@@ -186,10 +186,10 @@ export async function updateApplicationStatus(id: string, status: string) {
   await timeout(updateDoc(doc(db, "applications", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; brandUid: string; creatorUid: string; proofLink: string };
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; brandUid: string; creatorUid: string; proofLink: string; creatorUsername: string };
 function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: typeof d.amount === "number" ? d.amount : 0, brandUid: s("brandUid"), creatorUid: s("creatorUid"), proofLink: s("proofLink") };
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: typeof d.amount === "number" ? d.amount : 0, brandUid: s("brandUid"), creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername") };
 }
 export async function fetchMyOrders(uid: string): Promise<OrderDoc[]> {
   const out = new Map<string, OrderDoc>();
@@ -246,4 +246,161 @@ export async function setCampaignStatus(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
   const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
   await timeout(updateDoc(doc(db, "campaigns", id), { status, updatedAt: serverTimestamp() }), 8000);
+}
+
+// ---- Iteration 5: notifications, saved-search matching, tickets, reviews,
+// disputes, payout requests. All reads fall back to [] (labelled demo in UI);
+// writes throw so UI can show honest sync-failed states. Rules NOT deployed yet.
+export type NotifDoc = { id: string; icon: string; text: string; href: string; read: boolean; when: string };
+export async function fetchNotifications(uid: string): Promise<NotifDoc[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid), limit(100))));
+    return snap.docs.map((x) => { const d = x.data(); return {
+      id: x.id, icon: String(d.icon || "🔔"), text: String(d.text || "Update"),
+      href: typeof d.href === "string" && d.href.startsWith("/") ? d.href : "/dashboard",
+      read: d.read === true,
+      when: d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString("en-GB") : "",
+    }; });
+  } catch { return []; }
+}
+export async function markNotificationRead(id: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "notifications", id), { read: true }), 8000);
+}
+export async function markAllNotificationsRead(ids: string[]) {
+  for (const id of ids) await markNotificationRead(id);
+}
+
+export type SavedSearch = { id: string; kind: string; q: string; cats: string[]; plats: string[]; locs: string[]; maxBudget: number; minFollowers: number; minViews: number };
+export async function fetchSavedSearches(uid: string): Promise<SavedSearch[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "savedSearches"), where("ownerUid", "==", uid), limit(50))));
+    return snap.docs.map((x) => { const d = x.data(); const a = (k: string) => Array.isArray(d[k]) ? (d[k] as string[]) : [];
+      return { id: x.id, kind: String(d.kind || "creators"), q: String(d.q || ""), cats: a("cats"), plats: a("plats"), locs: a("locs"),
+        maxBudget: typeof d.maxBudget === "number" ? d.maxBudget : 0,
+        minFollowers: typeof d.minFollowers === "number" ? d.minFollowers : 0,
+        minViews: typeof d.minViews === "number" ? d.minViews : 0 }; });
+  } catch { return []; }
+}
+export async function deleteSavedSearch(id: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, deleteDoc } = await import("firebase/firestore");
+  await timeout(deleteDoc(doc(db, "savedSearches", id)), 8000);
+}
+// Client-side alert matching (honest label in UI): counts current creators /
+// campaigns that fit a saved search. No server push until rules+functions deploy.
+export function matchSavedSearch(s: SavedSearch, creatorList: Creator[], campaignList: Campaign[]) {
+  const parseN = (v: string) => { const m = v.match(/([\d.]+)\s*([KM])?/i); return m ? parseFloat(m[1]) * (m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1) : 0; };
+  const creatorsMatched = creatorList.filter((c) =>
+    (!s.q || `${c.name} ${c.category} ${c.location}`.toLowerCase().includes(s.q.toLowerCase())) &&
+    (!s.cats.length || s.cats.includes(c.category)) &&
+    (!s.plats.length || s.plats.some((p) => c.platforms.includes(p))) &&
+    (!s.locs.length || s.locs.includes(c.location)) &&
+    (!s.maxBudget || c.fromPrice <= s.maxBudget) &&
+    (!s.minFollowers || parseN(c.followers) >= s.minFollowers) &&
+    (!s.minViews || (c.avgViews ?? 0) >= s.minViews));
+  const campaignsMatched = campaignList.filter((c) =>
+    (!s.q || `${c.title} ${c.category} ${c.brand}`.toLowerCase().includes(s.q.toLowerCase())) &&
+    (!s.cats.length || s.cats.includes(c.category)) &&
+    (!s.plats.length || !c.platform || s.plats.includes(c.platform)));
+  return { creators: creatorsMatched, campaigns: campaignsMatched };
+}
+
+export type TicketDoc = { id: string; subject: string; category: string; status: string; body: string; ownerUid: string; replies: { from: string; text: string }[] };
+function mapTicket(id: string, d: Record<string, unknown>): TicketDoc {
+  const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
+  return { id, subject: s("subject", "Support ticket"), category: s("category", "General"), status: s("status", "open"),
+    body: s("body"), ownerUid: s("ownerUid"),
+    replies: Array.isArray(d.replies) ? (d.replies as { from: string; text: string }[]) : [] };
+}
+export const createTicketDoc = (uid: string, f: Record<string, unknown>) =>
+  addDocTo("tickets", { ...f, ownerUid: uid, status: "open", replies: [] });
+async function queryTickets(field: string | null, uid: string): Promise<TicketDoc[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const q = field ? query(collection(db, "tickets"), where(field, "==", uid), limit(100))
+      : query(collection(db, "tickets"), limit(100));
+    const snap = await timeout(getDocs(q));
+    return snap.docs.map((x) => mapTicket(x.id, x.data()));
+  } catch { return []; }
+}
+export const fetchMyTickets = (uid: string) => queryTickets("ownerUid", uid);
+export const fetchAdminTickets = () => queryTickets(null, "");
+export async function replyTicket(id: string, from: string, text: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, arrayUnion, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "tickets", id), {
+    replies: arrayUnion({ from, text, at: new Date().toISOString() }), updatedAt: serverTimestamp(),
+  }), 8000);
+}
+export async function setTicketStatus(id: string, status: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "tickets", id), { status, updatedAt: serverTimestamp() }), 8000);
+}
+
+export type ReviewDoc = { id: string; name: string; stars: number; text: string; when: string };
+export const createReviewDoc = (uid: string, f: Record<string, unknown>) =>
+  addDocTo("reviews", { ...f, brandUid: uid });
+export async function fetchReviewsForCreator(username: string): Promise<ReviewDoc[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "reviews"), where("creatorUsername", "==", username), limit(50))));
+    return snap.docs.map((x) => { const d = x.data(); return {
+      id: x.id, name: String(d.brandName || "Brand"), stars: typeof d.stars === "number" ? d.stars : 5,
+      text: String(d.text || ""),
+      when: d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString("en-GB") : "recently",
+    }; }).filter((r) => r.text);
+  } catch { return []; }
+}
+
+export type DisputeDoc = { id: string; orderId: string; reason: string; detail: string; evidenceLink: string; status: string; raisedBy: string };
+export const createDisputeDoc = (uid: string, f: Record<string, unknown>) =>
+  addDocTo("disputes", { ...f, raisedBy: uid, status: "open" });
+export async function fetchAdminDisputes(): Promise<DisputeDoc[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "disputes"), limit(100))));
+    return snap.docs.map((x) => { const d = x.data(); const s = (k: string) => String(d[k] || "");
+      return { id: x.id, orderId: s("orderId"), reason: s("reason"), detail: s("detail"),
+        evidenceLink: s("evidenceLink"), status: s("status") || "open", raisedBy: s("raisedBy") }; });
+  } catch { return []; }
+}
+export async function setDisputeStatus(id: string, status: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "disputes", id), { status, updatedAt: serverTimestamp() }), 8000);
+}
+
+export type PayoutDoc = { id: string; amount: number; method: string; account: string; status: string };
+export const createPayoutDoc = (uid: string, f: Record<string, unknown>) =>
+  addDocTo("payoutRequests", { ...f, ownerUid: uid, status: "requested" });
+export async function fetchMyPayouts(uid: string): Promise<PayoutDoc[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), where("ownerUid", "==", uid), limit(50))));
+    return snap.docs.map((x) => { const d = x.data(); return {
+      id: x.id, amount: typeof d.amount === "number" ? d.amount : 0,
+      method: String(d.method || ""), account: String(d.account || ""), status: String(d.status || "requested") }; });
+  } catch { return []; }
+}
+// Earnings from real orders: approved/completed = available, in-flight = held.
+export function earningsFromOrders(orders: OrderDoc[]) {
+  const done = orders.filter((o) => /approved|completed|paid/i.test(o.status));
+  const held = orders.filter((o) => !/approved|completed|paid|cancel|reject/i.test(o.status));
+  return {
+    available: done.reduce((a, o) => a + o.amount, 0),
+    held: held.reduce((a, o) => a + o.amount, 0),
+    lifetime: orders.reduce((a, o) => a + o.amount, 0),
+    completed: done.length,
+  };
 }

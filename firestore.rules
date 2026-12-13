@@ -40,12 +40,12 @@ service cloud.firestore {
     }
     // Applications & orders: participants only.
     match /applications/{id} {
-      allow read: if signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid));
       allow create: if signedIn() && request.resource.data.creatorUid == request.auth.uid;
       allow update: if signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid);
     }
     match /orders/{id} {
-      allow read: if signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid));
       allow create: if signedIn() && request.resource.data.brandUid == request.auth.uid;
       allow update: if signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid);
     }
@@ -66,7 +66,31 @@ service cloud.firestore {
     }
     match /notifications/{id} {
       allow read, update: if signedIn() && resource.data.ownerUid == request.auth.uid;
-      allow create, delete: if false;
+      // Self/admin-created only until Cloud Functions (Blaze) send system notices.
+      allow create: if isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid);
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+    // Support tickets: owner + admin.
+    match /tickets/{id} {
+      allow read, update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+    }
+    // Reviews: public read (shown on creator profiles), brand writes own.
+    match /reviews/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.brandUid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+    // Disputes: raiser + admin; held money freezes while open (ops process).
+    match /disputes/{id} {
+      allow read, update: if isAdmin() || (signedIn() && resource.data.raisedBy == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.raisedBy == request.auth.uid;
+    }
+    // Payout requests: owner creates/reads, admin processes.
+    match /payoutRequests/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isAdmin();
     }
     match /{document=**} { allow read, write: if false; }
   }

@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { creators, packagesFor, reviews, type Creator } from "@/lib/data";
-import { fetchCreator } from "@/lib/store";
-import { DemoBadge, LogoMockPreview, ProofPanel, toast } from "@/components/widgets";
+import { fetchCreator, fetchReviewsForCreator, type ReviewDoc } from "@/lib/store";
+import { DemoBadge, LogoMockPreview, ProofPanel, ShareButtons, toast } from "@/components/widgets";
 
 export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
@@ -12,6 +12,8 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   useEffect(() => { fetchCreator(username).then(({ item, live }) => { if (item) setC(item); setLive(live); }).finally(() => setChecked(true)); }, [username]);
   const [pkg, setPkg] = useState("standard");
   const [saved, setSaved] = useState(false);
+  const [liveReviews, setLiveReviews] = useState<ReviewDoc[]>([]);
+  useEffect(() => { fetchReviewsForCreator(username).then(setLiveReviews); }, [username]);
   useEffect(() => { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(username)); }, [username]);
   if (!c && !checked) return <div className="wrap" style={{ padding: 60 }}><div className="skel" style={{ minHeight: 280 }} /></div>;
   if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Creator not found</h1><p>This profile may have moved.</p><Link className="btn btn-purple" href="/creators">Browse creators</Link></div>;
@@ -37,7 +39,10 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
               {c.verified ? <span className="badge green">✔ Verified</span> : <span className="badge amber">Verification pending</span>}
             </div>
           </div>
-          <button className="btn btn-white" onClick={toggleSave} aria-pressed={saved}>{saved ? "💾 Saved" : "🤍 Save creator"}</button>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end" }}>
+            <button className="btn btn-white" onClick={toggleSave} aria-pressed={saved}>{saved ? "💾 Saved" : "🤍 Save creator"}</button>
+            <ShareButtons title={`${c.name} — logo promotion creator`} path={`/${c.username}`} />
+          </div>
         </div>
       </section>
       <div className="wrap profile-grid">
@@ -55,9 +60,10 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
             </div><p style={{ color: "var(--gray)", fontSize: 14 }}>Sample portfolio tiles — real video links appear here after onboarding.</p></section>
           <ProofPanel name={c.name} />
           <div style={{ marginBottom: 22 }}><LogoMockPreview compact /></div>
-          <section className="panel"><h3>Reviews</h3>
-            {reviews.map((r) => <div className="row" key={r.name}><div><b>{r.name}</b> <span className="stars">{"★".repeat(r.stars)}</span>
+          <section className="panel"><h3>Reviews {liveReviews.length ? <span className="badge green">● Live reviews</span> : <span className="badge amber">◐ Demo reviews</span>}</h3>
+            {(liveReviews.length ? liveReviews.map((r) => ({ name: r.name, stars: r.stars, text: r.text, when: r.when })) : reviews).map((r, i) => <div className="row" key={r.name + i}><div><b>{r.name}</b> <span className="stars">{"★".repeat(r.stars)}</span>
               <p style={{ color: "var(--gray)", margin: "6px 0 0", lineHeight: 1.6 }}>{r.text}</p></div><span className="badge gray">{r.when}</span></div>)}
+            <p style={{ color: "var(--gray)", fontSize: 13 }}>Reviews come only from completed orders in the order room.</p>
           </section>
         </div>
         <aside className="panel sticky-card" aria-label="Order">

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Campaign } from "@/lib/data";
 import { fetchCampaign, submitApplicationDoc } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
-import { DemoBadge, EscrowPipeline, toast } from "@/components/widgets";
+import { DemoBadge, EscrowPipeline, ShareButtons, toast } from "@/components/widgets";
 
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -52,6 +52,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         {c.funded ? <span className="badge green">✔ Advance held by platform</span> : <span className="badge amber">Funding in progress</span>}{" "}
         <span className="badge">🎯 {match}% match for active creators</span>{" "}<DemoBadge live={live} />
         <h1 style={{ fontSize: 40, margin: "16px 0 10px" }}>{c.title}</h1>
+        <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>
         <p style={{ fontWeight: 800 }}>🏢 {c.brand}{c.platform ? ` · ${c.platform}` : ""} · ⏳ {c.deadline}</p>
         <p style={{ color: "var(--gray)", fontSize: 17, lineHeight: 1.7 }}>{c.desc}</p>
         <div className="tiles">

@@ -136,3 +136,41 @@ export function ConfirmButton({ label, confirmText, onConfirm, className = "btn 
     </span>
   );
 }
+
+export function ShareButtons({ title, path }: { title: string; path: string }) {
+  const { t } = useLang();
+  const [copied, setCopied] = useState(false);
+  const url = typeof window !== "undefined" ? window.location.origin + path : "https://bhuiyan-peach.vercel.app" + path;
+  async function copy() {
+    try { await navigator.clipboard.writeText(url); setCopied(true); toast(t("copied")); }
+    catch { window.prompt(t("copyLink") + ":", url); }
+  }
+  async function nativeShare() {
+    if (navigator.share) { try { await navigator.share({ title, url }); return; } catch { /* fall through */ } }
+    copy();
+  }
+  const enc = encodeURIComponent(url); const encT = encodeURIComponent(title);
+  return (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} aria-label={t("share")}>
+      <button className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 14 }} onClick={nativeShare}>↗ {t("share")}</button>
+      <button className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 14 }} onClick={copy}>{copied ? "✅ " + t("copied") : "🔗 " + t("copyLink")}</button>
+      <a className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 14 }} target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encT}%20${enc}`}>WhatsApp</a>
+      <a className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 14 }} target="_blank" rel="noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${enc}`}>Facebook</a>
+      <a className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 14 }} target="_blank" rel="noreferrer" href={`https://t.me/share/url?url=${enc}&text=${encT}`}>Telegram</a>
+    </div>
+  );
+}
+// QR for print/share. Rendered by a public QR image service from the public
+// profile URL only (no private data); copy-link above works fully offline.
+export function QrCode({ path, label }: { path: string; label: string }) {
+  const url = "https://bhuiyan-peach.vercel.app" + path;
+  return (
+    <figure style={{ margin: 0, textAlign: "center" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&color=3b1470&data=${encodeURIComponent(url)}`}
+        alt={`QR code linking to ${label}`} width={180} height={180} loading="lazy"
+        style={{ borderRadius: 14, border: "1px solid var(--line)", background: "#fff" }} />
+      <figcaption style={{ color: "var(--gray)", fontSize: 13, marginTop: 8 }}>📷 Scan to open {label}</figcaption>
+    </figure>
+  );
+}

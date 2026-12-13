@@ -7,6 +7,7 @@ import { DemoBadge, Pagination, toast } from "@/components/widgets";
 import { fetchCreators, saveSearchDoc } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
+import { matchesQuery, didYouMean } from "@/lib/search";
 
 const platforms = ["Facebook", "TikTok", "YouTube", "Instagram"];
 const PAGE = 12;
@@ -51,16 +52,20 @@ function Directory() {
   }, [q, cats, plats, locs, sort, verifiedOnly, maxBudget, minFollowers, minViews, page, pathname, router]);
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => { set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]); setPage(1); };
+  const passes = (c: Creator, exclude = "") =>
+    matchesQuery(`${c.name} ${c.category} ${c.location} ${c.username ?? ""} ${c.tagline} ${c.platforms.join(" ")}`, q) &&
+    (exclude === "cat" || !cats.length || cats.includes(c.category)) &&
+    (exclude === "plat" || !plats.length || plats.some((p) => c.platforms.includes(p))) &&
+    (exclude === "loc" || !locs.length || locs.includes(c.location)) &&
+    (!verifiedOnly || c.verified) &&
+    (!maxBudget || c.fromPrice <= maxBudget) &&
+    (!minFollowers || parseN(c.followers) >= minFollowers) &&
+    (!minViews || (c.avgViews ?? 0) >= minViews);
+  // Facet counts scoped to the other active filters (not global totals).
+  const facetCount = (exclude: string, test: (c: Creator) => boolean) =>
+    items.filter((c) => passes(c, exclude) && test(c)).length;
   const results = useMemo(() => {
-    let r = items.filter((c) =>
-      (!q || `${c.name} ${c.category} ${c.location} ${c.username ?? ""}`.toLowerCase().includes(q.toLowerCase())) &&
-      (!cats.length || cats.includes(c.category)) &&
-      (!plats.length || plats.some((p) => c.platforms.includes(p))) &&
-      (!locs.length || locs.includes(c.location)) &&
-      (!verifiedOnly || c.verified) &&
-      (!maxBudget || c.fromPrice <= maxBudget) &&
-      (!minFollowers || parseN(c.followers) >= minFollowers) &&
-      (!minViews || (c.avgViews ?? 0) >= minViews));
+    let r = items.filter((c) => passes(c));
     const by: Record<string, (a: Creator, b: Creator) => number> = {
       "price-low": (a, b) => a.fromPrice - b.fromPrice, "price-high": (a, b) => b.fromPrice - a.fromPrice,
       rating: (a, b) => b.rating - a.rating, popular: (a, b) => b.jobs - a.jobs,
@@ -100,13 +105,13 @@ function Directory() {
           <div className="fgroup"><h4>Category</h4>
             {categories.map((c) => (
               <label key={c.name}><input type="checkbox" checked={cats.includes(c.name)} onChange={() => toggle(cats, setCats, c.name)} /> {c.name}
-                <span style={{ color: "var(--gray)", fontSize: 12 }}>({items.filter((x) => x.category === c.name).length})</span></label>
+                <span style={{ color: "var(--gray)", fontSize: 12 }}>({facetCount("cat", (x) => x.category === c.name)})</span></label>
             ))}</div>
           <div className="fgroup"><h4>Platform</h4>
-            {platforms.map((p) => <label key={p}><input type="checkbox" checked={plats.includes(p)} onChange={() => toggle(plats, setPlats, p)} /> {p}</label>)}</div>
+            {platforms.map((p) => <label key={p}><input type="checkbox" checked={plats.includes(p)} onChange={() => toggle(plats, setPlats, p)} /> {p} <span style={{ color: "var(--gray)", fontSize: 12 }}>({facetCount("plat", (x) => x.platforms.includes(p))})</span></label>)}</div>
           <div className="fgroup"><h4>District</h4>
             <div style={{ maxHeight: 190, overflowY: "auto" }}>
-              {districtOptions.map((d) => <label key={d}><input type="checkbox" checked={locs.includes(d)} onChange={() => toggle(locs, setLocs, d)} /> {d}</label>)}
+              {districtOptions.map((d) => <label key={d}><input type="checkbox" checked={locs.includes(d)} onChange={() => toggle(locs, setLocs, d)} /> {d} <span style={{ color: "var(--gray)", fontSize: 12 }}>({facetCount("loc", (x) => x.location === d)})</span></label>)}
             </div></div>
           <div className="fgroup"><h4>Budget (from price)</h4>
             <select className="input" value={maxBudget} onChange={(e) => { setMaxBudget(+e.target.value); setPage(1); }} aria-label="Maximum budget">
@@ -152,6 +157,8 @@ function Directory() {
             {!loading && <DemoBadge live={live} />}
           </p>
           {err && <div className="err">{err}</div>}
+          {!loading && q && results.length === 0 && (() => { const dym = didYouMean(q, [...categories.map((c) => c.name), ...allDistricts, ...platforms, ...items.map((c) => c.name)]); return dym ? (
+            <p style={{ color: "var(--gray)" }}>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => pickSearch(dym)}>{dym}</button> ?</p>) : null; })()}
           {loading ? <div className="grid3">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 320 }} />)}</div>
             : shown.length ? (
               <div className="grid3" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))" }}>

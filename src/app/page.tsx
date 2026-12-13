@@ -61,7 +61,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">Categories</span>
-            <h2>Every audience, one marketplace</h2>
+            <h2>{t("homeCatTitle")}</h2>
             <p>From village lifestyle to tech reviews — find creators whose viewers are already your customers.</p>
           </div>
           <div className="grid4">
@@ -82,7 +82,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">Featured Creators</span>
-            <h2>Popular creators ready for your logo</h2>
+            <h2>{t("homeFeatTitle")}</h2>
             <p>Verified profiles with real followers, real reach and clear starting prices.</p>
           </div>
           <div className="grid3">
@@ -99,7 +99,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">How It Works</span>
-            <h2>Simple for brands. Fair for creators.</h2>
+            <h2>{t("homeHowTitle")}</h2>
             <p>Money is held safely until work is delivered and approved. No advance risk, no chasing payments.</p>
           </div>
           <div style={{ textAlign: "center" }}>
@@ -135,7 +135,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">Live Campaigns</span>
-            <h2>Brands are hiring right now</h2>
+            <h2>{t("homeLiveTitle")}</h2>
             <p>Creators: apply to funded campaigns and start earning from your next video.</p>
           </div>
           <div className="grid3">
@@ -152,7 +152,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">Pricing</span>
-            <h2>Free to join. Grow when ready.</h2>
+            <h2>{t("homePriceTitle")}</h2>
             <p>Creators join free and keep earning. Pro unlocks more for serious promoters.</p>
           </div>
           <div className="grid3" style={{ maxWidth: 980, margin: "0 auto" }}>
@@ -241,7 +241,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">FAQ</span>
-            <h2>Questions, answered</h2>
+            <h2>{t("homeFaqTitle")}</h2>
           </div>
           <Faq items={faqs} />
           <div style={{ textAlign: "center", marginTop: 32 }}>
@@ -255,7 +255,7 @@ export default function Home() {
         <div className="wrap">
           <div className="cta">
             <div>
-              <h2>Ready to be seen everywhere?</h2>
+              <h2>{t("homeCtaTitle")}</h2>
               <p>Join as a brand or a creator — it takes two minutes.</p>
             </div>
             <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>

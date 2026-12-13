@@ -85,6 +85,33 @@ contrast note. 49 routes, dead-link crawl clean. Firestore rules still
 NOT deployed — deploy in Firebase console; graceful demo fallback
 until then.
 
+## Iteration 5 (live)
+
+Notifications read real Firestore docs with mark-read / mark-all-read;
+saved-search alerts match client-side against creators/campaigns (honest
+label: instant push needs Cloud Functions). Support tickets
+(`/dashboard/support`): create/list/reply writing Firestore `tickets`,
+admin ticket queue with reply/close. Reviews: star review form in the
+order room after approval writes `reviews`; creator profile shows live
+reviews when present, labelled demo otherwise. Disputes: order-room
+raise-dispute (reason/detail/evidence) writes `disputes`, freezes held
+money in UI, status timeline; admin dispute queue (refund brand /
+release to creator / under review). Wallet: earnings computed from real
+orders (available/held/lifetime/completed), payout request form writes
+`payoutRequests` and lists requests. i18n: 143 keys in each of
+bn/en/hi/ne (parity checked, no missing keys); home/hire/get-sponsor/
+calculator/checkout headings + CTAs translated. Onboarding checklists
+(creator + brand) on dashboard home with progress from real profile
+fields. Share buttons (Web Share/copy/WhatsApp/Facebook/Telegram) on
+profile, campaign and media kit; media-kit QR code; canonical + Twitter
+card OG metadata. Search transliteration aliases (Banglish/Bangla/
+Hindi/Nepali, e.g. gaming/geming/গেমিং/गेमिंग, hasi, ranna, fb/yt),
+did-you-mean suggestions, facet counts scoped to other active filters.
+50 build routes, dead-link crawl clean (52 hrefs). Firestore rules file
+extended (notifications/tickets/reviews/disputes/payoutRequests) but
+still NOT deployed — deploy in Firebase console; graceful demo
+fallback / honest sync-failed messages until then.
+
 ## Next
 
 Deploy Firestore rules, real payments (owner + Blaze decisions),

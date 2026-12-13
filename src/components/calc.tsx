@@ -1,8 +1,10 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useLang } from "@/lib/i18n";
 // Per-million-views calculator v2. Rate is USER-ENTERED — owner rate not locked.
 function Inner({ compact = false }: { compact?: boolean }) {
+  const { t } = useLang();
   const params = useSearchParams();
   const [mode, setMode] = useState<"views" | "budget">(params.get("mode") === "budget" ? "budget" : "views");
   const [views, setViews] = useState(+(params.get("views") ?? 1000000) || 1000000);
@@ -23,10 +25,10 @@ function Inner({ compact = false }: { compact?: boolean }) {
   }
   return (
     <div className="calc">
-      <span className="eyebrow" style={{ background: "rgba(255,255,255,.15)", color: "var(--lime)" }}>Views calculator</span>
-      <h2 style={{ fontSize: compact ? 30 : 38, margin: "14px 0 8px" }}>{mode === "views" ? "What does 1 million views cost?" : "How many views does my budget buy?"}</h2>
+      <span className="eyebrow" style={{ background: "rgba(255,255,255,.15)", color: "var(--lime)" }}>{t("viewsCalc")}</span>
+      <h2 style={{ fontSize: compact ? 30 : 38, margin: "14px 0 8px" }}>{mode === "views" ? t("calcTitleViews") : t("calcTitleBudget")}</h2>
       <p style={{ color: "#e9d5ff", lineHeight: 1.65, maxWidth: 620 }}>
-        Enter your own rate to see the maths. Final rates are agreed per campaign — this tool only shows how per-million-views pricing works.
+        {t("calcSub")}
       </p>
       <div className="tabs" role="tablist" aria-label="Calculator mode" style={{ margin: "18px 0 6px" }}>
         <button role="tab" aria-selected={mode === "views"} className={mode === "views" ? "on" : ""} onClick={() => setMode("views")}>Views → Cost</button>
@@ -48,12 +50,12 @@ function Inner({ compact = false }: { compact?: boolean }) {
       </div>
       <div className="splitbar" aria-hidden><i style={{ width: creatorPct + "%", background: "var(--lime)" }} /><i style={{ width: 100 - creatorPct + "%", background: "#c084fc" }} /></div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 16 }}>
-        <div><span style={{ color: "#d8b4fe", fontSize: 13, fontWeight: 700 }}>BRAND PAYS</span><b style={{ display: "block", fontSize: 32 }}>{fmt(total)}</b></div>
-        <div><span style={{ color: "var(--lime)", fontSize: 13, fontWeight: 700 }}>CREATORS EARN</span><b style={{ display: "block", fontSize: 32 }}>{fmt(creator)}</b></div>
+        <div><span style={{ color: "#d8b4fe", fontSize: 13, fontWeight: 700 }}>{t("brandPays")}</span><b style={{ display: "block", fontSize: 32 }}>{fmt(total)}</b></div>
+        <div><span style={{ color: "var(--lime)", fontSize: 13, fontWeight: 700 }}>{t("creatorsEarn")}</span><b style={{ display: "block", fontSize: 32 }}>{fmt(creator)}</b></div>
         <div><span style={{ color: "#d8b4fe", fontSize: 13, fontWeight: 700 }}>PLATFORM & COSTS</span><b style={{ display: "block", fontSize: 32 }}>{fmt(platform)}</b></div>
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 18 }}>
-        <button className="btn btn-white" onClick={share}>{copied ? "✅ Link copied" : "🔗 Share this calculation"}</button>
+        <button className="btn btn-white" onClick={share}>{copied ? "✅ " + t("copied") : "🔗 " + t("shareCalc")}</button>
         <span style={{ color: "#c4b5fd", fontSize: 13 }}>Example maths only — enter any rate. Money is held safely and released only after verified views are approved.</span>
       </div>
     </div>

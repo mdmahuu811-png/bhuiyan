@@ -1,5 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { fetchMyCreator, fetchMyOrders, fetchMyApplications } from "@/lib/store";
+import { useLang } from "@/lib/i18n";
 import { DashShell } from "@/components/dash";
 import { useAuth } from "@/lib/auth";
 import { demoOrders, demoApplications, demoNotifications } from "@/lib/data";
@@ -8,11 +11,36 @@ import { badgeCls } from "@/components/dash";
 export default function DashboardPage() {
   const { user, role, demo } = useAuth();
   const name = user?.name?.split(" ")[0];
+  const { t } = useLang();
+  const [prof, setProf] = useState<Record<string, unknown> | null>(null);
+  const [realCounts, setRealCounts] = useState<{ orders: number; apps: number } | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    fetchMyCreator(user.uid).then(setProf);
+    Promise.all([fetchMyOrders(user.uid), fetchMyApplications(user.uid)])
+      .then(([o, a]) => setRealCounts({ orders: o.length, apps: a.length }));
+  }, [user]);
+  const has = (k: string) => !!(prof && typeof prof[k] === "string" && (prof[k] as string).trim());
+  const socials = (prof?.socials ?? {}) as Record<string, string>;
+  const hasSocial = Object.values(socials).some((v) => v && v.trim()) ||
+    (Array.isArray(prof?.platforms) && (prof!.platforms as string[]).length > 0 && has("username"));
+  const hasPackages = Array.isArray(prof?.packages) && (prof!.packages as unknown[]).length > 0;
+  const verified = prof?.verified === true;
+  const verifPending = prof?.verificationStatus === "pending";
+  const profileDone = has("name") && has("username") && (has("bio") || has("tagline"));
   const checks: [boolean, string, string][] = role === "brand"
-    ? [[true, "Create your brand account", "/dashboard/profile"], [false, "Complete business profile (logo, industry, location)", "/dashboard/profile"],
-       [false, "Create your first campaign", "/dashboard/create-campaign"], [false, "Save creators you like", "/creators"], [false, "Deposit advance to go live", "/dashboard/orders"]]
-    : [[true, "Create your creator account", "/dashboard/profile"], [false, "Complete profile & platform links", "/dashboard/profile"],
-       [false, "Add your first package", "/dashboard/packages"], [false, "Submit for verification", "/dashboard/profile"], [false, "Apply to a live campaign", "/campaigns"]];
+    ? [[true, "Create your brand account", "/dashboard/profile"],
+       [profileDone, "Complete business profile (name, username, bio)", "/dashboard/profile"],
+       [(realCounts?.orders ?? 0) > 0, "Create your first campaign / order", "/dashboard/create-campaign"],
+       [false, "Save creators you like", "/creators"],
+       [(realCounts?.orders ?? 0) > 0, "Deposit advance to go live (demo checkout)", "/checkout"]]
+    : [[true, "Create your creator account", "/dashboard/profile"],
+       [profileDone && hasSocial, "Complete profile & platform links", "/dashboard/profile"],
+       [hasPackages, "Add your first package", "/dashboard/packages"],
+       [verified || verifPending, verified ? "Verified ✔ badge live" : verifPending ? "Verification submitted — under review" : "Submit for verification", "/dashboard/profile"],
+       [(realCounts?.apps ?? 0) > 0, "Apply to a live campaign", "/campaigns"]];
+  const doneCount = checks.filter(([d]) => d).length;
+  const pct = Math.round((doneCount / checks.length) * 100);
   return (
     <DashShell title={`Welcome${name ? `, ${name}` : ""} 👋`} sub={demo && !user ? "Demo preview with sample data." : role === "brand" ? "Hire creators, run campaigns, approve proof." : "Apply to campaigns, deliver proof, withdraw earnings."}>
       <div className="kpis">
@@ -22,7 +50,9 @@ export default function DashboardPage() {
         ).map(([b, s]) => <div className="kpi" key={s}><b>{b}</b><span>{s}</span></div>)}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 22 }}>
-        <section className="panel"><h3>🚀 Get started</h3>
+        <section className="panel"><h3>🚀 {t("getStartedCheck")} · {pct}%</h3>
+          <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Onboarding progress"><i style={{ width: pct + "%" }} /></div>
+          <p style={{ color: "var(--gray)", fontSize: 13 }}>{user ? "Progress from your real profile data." : "Demo preview — log in to track your real progress."}</p>
           {checks.map(([done, label, href]) => (
             <Link key={label} href={href} className="check"><span className={`dot ${done ? "done" : ""}`}>{done ? "✓" : ""}</span>{label}</Link>
           ))}

@@ -7,6 +7,7 @@ import { CampaignCard, PageHero } from "@/components/ui";
 import { DemoBadge, Pagination } from "@/components/widgets";
 import { fetchCampaigns } from "@/lib/store";
 import { useLang } from "@/lib/i18n";
+import { matchesQuery, didYouMean } from "@/lib/search";
 
 const PAGE = 12;
 function List() {
@@ -29,7 +30,7 @@ function List() {
   }, [q, cat, sort, fundedOnly, page, pathname, router]);
   const results = useMemo(() => {
     let r = items.filter((c) =>
-      (!q || `${c.title} ${c.brand} ${c.category}`.toLowerCase().includes(q.toLowerCase())) &&
+      matchesQuery(`${c.title} ${c.brand} ${c.category} ${c.desc} ${c.platform ?? ""}`, q) &&
       (!cat || c.category === cat) && (!fundedOnly || c.funded));
     if (sort === "budget") r = [...r].sort((a, b) => b.budget - a.budget);
     if (sort === "per-creator") r = [...r].sort((a, b) => b.budget / Math.max(1, b.creatorsNeeded) - a.budget / Math.max(1, a.creatorsNeeded));
@@ -65,7 +66,8 @@ function List() {
           </p>
           {loading ? <div className="grid3">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
             : shown.length ? <div className="grid3">{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
-            : <div className="panel empty"><div className="big">🔍</div><h3>No campaigns match</h3><p>Try a different search or category.</p></div>}
+            : <div className="panel empty"><div className="big">🔍</div><h3>No campaigns match</h3><p>Try a different search or category.</p>
+                {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}</div>}
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth" }); }} />
           <div className="cta" style={{ marginTop: 56 }}>
             <div><h2>Are you a brand?</h2><p>Post a campaign and reach verified creators in every district.</p></div>

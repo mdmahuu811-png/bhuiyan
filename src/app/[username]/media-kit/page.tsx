@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { creators, packagesFor, type Creator } from "@/lib/data";
 import { fetchCreator } from "@/lib/store";
-import { DemoBadge, ProofPanel } from "@/components/widgets";
+import { DemoBadge, ProofPanel, QrCode, ShareButtons } from "@/components/widgets";
 import { useLang } from "@/lib/i18n";
 
 export default function MediaKit({ params }: { params: Promise<{ username: string }> }) {
@@ -32,6 +32,14 @@ export default function MediaKit({ params }: { params: Promise<{ username: strin
       <section className="panel" style={{ marginBottom: 22 }}><h3>Packages</h3>
         {pkgs.map((p) => <div className="row" key={p.id}><div><b>{p.name}</b><p style={{ color: "var(--gray)", margin: "4px 0 0" }}>{p.desc} · {p.days}-day delivery</p></div><b style={{ color: "var(--purple-deep)", fontSize: 19 }}>৳{p.price.toLocaleString("en-IN")}</b></div>)}
         <p style={{ color: "var(--gray)", fontSize: 14 }}>Per-million-views campaigns also available — rate agreed per campaign, proven with live links.</p>
+      </section>
+      <section className="panel" style={{ marginBottom: 22, display: "flex", gap: 28, flexWrap: "wrap", alignItems: "center" }}>
+        <QrCode path={`/${c.username}`} label={`${c.name}'s profile`} />
+        <div style={{ flex: 1, minWidth: 260 }}>
+          <h3>Share this media kit</h3>
+          <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>Brands scan the QR on your printed kit or tap the link — it opens your live profile with packages and held-payment ordering.</p>
+          <div className="no-print"><ShareButtons title={`${c.name} — media kit`} path={`/${c.username}/media-kit`} /></div>
+        </div>
       </section>
       <ProofPanel name={c.name} />
       <div className="cta no-print"><div><h2>Hire {c.name.split(" ")[0]}</h2><p>Held payment protection on every order.</p></div>

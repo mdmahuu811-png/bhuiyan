@@ -11,7 +11,9 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "bhuiyan" },
   metadataBase: new URL("https://bhuiyan-peach.vercel.app"),
-  openGraph: { title: "bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views.", type: "website" },
+  alternates: { canonical: "/" },
+  openGraph: { title: "bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views.", type: "website", url: "/", siteName: "bhuiyan", locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views." },
   title: "bhuiyan — Logo Promotion Marketplace Bangladesh",
   description:
     "Hire verified Facebook, TikTok and YouTube creators in Bangladesh to promote your brand logo. Pay per million verified views. Creators earn from their audience.",

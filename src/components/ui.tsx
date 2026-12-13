@@ -207,3 +207,9 @@ export function PageHero({ title, sub }: { title: string; sub: string }) {
     </section>
   );
 }
+
+// Translated text for server pages (headings/CTAs follow the language switcher).
+export function T({ k }: { k: string }) { const { t } = useLang(); return <>{t(k)}</>; }
+export function HeroT({ titleKey, subKey }: { titleKey: string; subKey: string }) {
+  const { t } = useLang(); return <PageHero title={t(titleKey)} sub={t(subKey)} />;
+}
