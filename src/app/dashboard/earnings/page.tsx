@@ -9,6 +9,7 @@ import { DemoBadge, toast } from "@/components/widgets";
 import { HeldFundsPanel, PaymentRoutes } from "@/components/money";
 import { PAYOUT } from "@/lib/routes";
 import { PayoutMethodsPanel } from "@/components/account";
+import { StatementExport } from "@/components/control";
 
 const demoPayouts: PayoutDoc[] = [
   { id: "demo-p1", amount: 3000, method: "bKash", account: "01••• •••123", status: "paid (demo)" },
@@ -71,6 +72,7 @@ export default function P() {
       <PaymentRoutes compact />
       <div className="panel"><h3>Recent activity</h3>
         {activity.map(([tx, a]) => <div className="row" key={tx}><span>{tx}</span><b>{a}</b></div>)}
+        <StatementExport demo={!live} rows={[...activity.map(([tx,a])=>({label:tx,detail:live?"order activity":"demo activity",amount:a})),...payouts.map(p=>({label:"Payout "+p.method,detail:p.status,amount:fmt(p.amount)}))]} />
       </div>
     </DashShell>
   );

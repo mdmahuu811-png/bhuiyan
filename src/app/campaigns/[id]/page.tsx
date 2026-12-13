@@ -9,6 +9,7 @@ import { DemoBadge, EscrowPipeline, ShareButtons, toast } from "@/components/wid
 import { RightsMatrix, ReportBlock } from "@/components/proof";
 import { CampaignLifecycle } from "@/components/lifecycle";
 import { CloneCampaignButton } from "@/components/account";
+import { AssetPackView } from "@/components/control";
 import { briefVersion, campaignStage, stageAcceptsApplications } from "@/lib/lifecycle";
 
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -79,6 +80,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           </ul></section>
         <CampaignLifecycle c={c}/>
         <div style={{margin:"0 0 22px"}}><CloneCampaignButton campaign={c}/></div>
+        <AssetPackView pack={c.assetPack}/>
         <RightsMatrix value={c.rights}/>
 <div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>
 <EscrowPipeline />

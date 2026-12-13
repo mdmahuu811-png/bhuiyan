@@ -138,10 +138,24 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("compare wired in pipeline", /ApplicantCompare/.test(readFileSync(join(root,"src/app/dashboard/pipeline/page.tsx"),"utf8")));
 }
 
+// 3g) Iteration 16: withdraw only while open, asset pack https/hex,
+// statement demo-labelled in file, cancel request is not a cancellation.
+{
+  const ct = readFileSync(join(root, "src/lib/control.ts"), "utf8");
+  ok("withdraw only while application open", /canWithdraw/.test(ct) && /use the order room instead/.test(ct));
+  ok("asset pack https + hex validation", /u\.protocol === "https:"/.test(ct) && /assetErrColour/.test(ct));
+  ok("asset pack normalised on campaign read", /assetPack: normaliseAssetPack\(d\.assetPack\)/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
+  ok("statement demo labelled in file", /DEMO statement — sample data only/.test(ct) && /statementCsv/.test(ct));
+  ok("cancel request is not a cancellation", /A cancellation request is not a cancellation/.test(ct) && /nothing is refunded automatically/.test(ct));
+  ok("cancel preview by stage", /cancelStageBefore/.test(ct) && /cancelStageDispute/.test(ct));
+  ok("withdraw wired in applications", /WithdrawButton/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")));
+  ok("cancel panel wired in order room", /CancelRequestPanel/.test(readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
   for (const p of paths) {
     try {
       const r = await fetch(BASE + p, { redirect: "manual" });

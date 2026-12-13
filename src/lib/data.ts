@@ -1,6 +1,7 @@
 // Demo/sample data for phase 1 — replaced by real Firestore data in phase 2.
 import type { RightsMap } from "@/lib/proof";
 import type { PortfolioItem } from "@/lib/showcase";
+import type { AssetPack } from "@/lib/control";
 export type Creator = {
   id: string; name: string; category: string; location: string;
   followers: string; reach: string; fromPrice: number; rating: number;
@@ -33,7 +34,7 @@ export const categories = [
 
 export type Campaign = {
   id: string; title: string; brand: string; category: string; budget: number;
-  creatorsNeeded: number; applied: number; deadline: string; desc: string; funded: boolean; brandUid?: string; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap;
+  creatorsNeeded: number; applied: number; deadline: string; desc: string; funded: boolean; brandUid?: string; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap; assetPack?: AssetPack;
 };
 
 // Demo campaigns — sample numbers only, owner rates not locked yet.

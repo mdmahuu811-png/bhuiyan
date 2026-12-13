@@ -407,3 +407,34 @@ sign-out-everywhere not claimed, compare estimate, clone copies no
 money; live probes add /dashboard/earnings + /dashboard/pipeline).
 No new Firestore collections — payoutMethods is a field on the
 owner's existing doc under deployed rules; no rules redeploy.
+
+## Iteration 16 (live)
+
+Control / exit / records depth (`src/lib/control.ts` +
+`src/components/control.tsx`). **Application withdraw** in
+`/dashboard/applications`: creators can withdraw while an application
+is still open (applied/shortlisted), with an inline confirm; the brand
+sees it as withdrawn, no money is involved at application stage, and
+once selected into an order the exit path is the order room — never a
+silent delete. Real rows write `status: "withdrawn"` via the existing
+application update; demo rows are labelled demo. **Brand asset pack**
+in create-campaign (brief step): optional public https logo link,
+brand colour (hex-validated, swatch shown), tagline and short don'ts,
+saved as `assetPack` on the campaign doc and shown on the campaign
+detail so applicants see exactly what they would place; the final
+logo file is still supplied in the order room after selection (no
+Storage/Blaze needed). **Earnings statement CSV** in
+`/dashboard/earnings`: client-generated download of the activity +
+payout rows on screen; demo rows are labelled DEMO inside the file
+itself so it can never pass as a real financial record.
+**Cancellation-request panel** in the order room: stage-based preview
+(before work / proof in / approved-completed / dispute open) tied to
+the refund-by-stage terms, recorded as `cancelRequestedAt` on real
+orders — a request is explicitly not a cancellation and nothing is
+refunded automatically by the button. i18n +32 keys × bn/en/hi/ne
+parity (524 keys). Self-test extended (withdraw-only-while-open,
+asset https/hex, demo-labelled statement, cancel-not-cancellation;
+live probes add /dashboard/applications + /dashboard/create-campaign).
+No new Firestore collections — assetPack/cancelRequestedAt/withdrawn
+are fields/statuses on existing docs under deployed rules; no rules
+redeploy.

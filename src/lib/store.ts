@@ -6,6 +6,7 @@ import { normalizeRights, type RightsMap, type ProofState } from "@/lib/proof";
 import { mergeShortlist, normaliseDigest, type DigestPrefs, type HoldRequest } from "@/lib/growth";
 import { normaliseNotifPrefs, type NotifPrefs } from "@/lib/ops";
 import { normalisePortfolio, type PortfolioItem } from "@/lib/showcase";
+import { normaliseAssetPack } from "@/lib/control";
 
 const timeout = <T,>(p: Promise<T>, ms = 6000) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("firestore-timeout")), ms))]);
@@ -31,7 +32,7 @@ function mapCampaign(id: string, d: Record<string, unknown>): Campaign {
     id, title: s("title", "Campaign"), brand: s("brand", "Brand"), category: s("category", "Comedy & Entertainment"),
     budget: n("budget", 0), creatorsNeeded: n("creatorsNeeded", 1), applied: n("applied", 0),
     deadline: s("deadline", "Open"), desc: s("desc", s("brief", "")), funded: d.funded === true,
-    brandUid: s("brandUid", ""), platform: s("platform", "Facebook"), status: s("status","live"), deadlineDate: s("deadlineDate",""), rights: d.rights ? normalizeRights(d.rights) : undefined,
+    brandUid: s("brandUid", ""), platform: s("platform", "Facebook"), status: s("status","live"), deadlineDate: s("deadlineDate",""), rights: d.rights ? normalizeRights(d.rights) : undefined, assetPack: normaliseAssetPack(d.assetPack),
   };
 }
 
