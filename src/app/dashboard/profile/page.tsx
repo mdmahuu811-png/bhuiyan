@@ -1,10 +1,10 @@
 "use client"; import { useEffect,useState } from "react"; import { DashShell } from "@/components/dash";
 import { useAuth } from "@/lib/auth"; import { fetchMyCreator, saveCreatorProfile, requestVerification } from "@/lib/store"; import { DemoBadge } from "@/components/widgets";
-import { PortfolioEditor } from "@/components/showcase"; import { normalisePortfolio } from "@/lib/showcase";
+import { PortfolioEditor } from "@/components/showcase"; import { normalisePortfolio } from "@/lib/showcase"; import { VerificationStatusPanel, BrandTrustPanel } from "@/components/control";
 const blank={name:"",username:"",category:"Comedy & Entertainment",district:"Dhaka",bio:"",facebook:"",tiktok:"",youtube:"",instagram:""};
 export default function P(){const[f,setF]=useState(blank);const[msg,setMsg]=useState("");const[visible,setVisible]=useState(true);
 const[portfolio,setPortfolio]=useState<ReturnType<typeof normalisePortfolio>>([]);
-const[verif,setVerif]=useState("Not submitted");const[live,setLive]=useState(false);const{user}=useAuth();
+const[verif,setVerif]=useState("Not submitted");const[live,setLive]=useState(false);const{user,role}=useAuth();
 useEffect(()=>{try{const s=localStorage.getItem("bhuiyan-profile");if(s){const d=JSON.parse(s);setF({...blank,...d});setPortfolio(normalisePortfolio(d.portfolio))}}catch{}},[]);
 useEffect(()=>{if(!user)return;fetchMyCreator(user.uid).then(d=>{if(!d)return;setLive(true);
  const prof=(d.profile as Record<string,string>)||d;const soc=(d.socials as Record<string,string>)||{};
@@ -49,6 +49,8 @@ return(<DashShell title="My profile" sub="Verification, completion and public vi
 <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button className="btn btn-purple">Save profile</button>
 <button type="button" className="btn btn-ghost" onClick={verify}>Submit for verification ✔</button></div>
 </form>
+<VerificationStatusPanel status={verif} verified={verif==="✔ Verified"} brand={role==="brand"}/>
+{role==="brand"&&<BrandTrustPanel name={f.name} links={{Facebook:f.facebook,YouTube:f.youtube,Instagram:f.instagram,TikTok:f.tiktok}}/>}
 <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:18,marginTop:18}}>
 <div className="panel"><h3>✔ Verification checklist</h3>
 {checks.map(([label,ok])=>(<div className="row" key={label}><span>{ok?"✅":"⬜"} {label}</span><span className={ok?"badge green":"badge gray"}>{ok?"Done":"To do"}</span></div>))}

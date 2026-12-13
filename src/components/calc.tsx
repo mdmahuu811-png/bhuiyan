@@ -10,16 +10,13 @@ function Inner({ compact = false }: { compact?: boolean }) {
   const [views, setViews] = useState(+(params.get("views") ?? 1000000) || 1000000);
   const [budget, setBudget] = useState(+(params.get("budget") ?? 20000) || 20000);
   const [rate, setRate] = useState(+(params.get("rate") ?? 20000) || 20000); // example input only, editable
-  const [creatorPct, setCreatorPct] = useState(+(params.get("share") ?? 75) || 75);
   const [copied, setCopied] = useState(false);
   const total = mode === "views" ? Math.round((views / 1000000) * rate) : budget;
   const estViews = rate > 0 ? Math.round((budget / rate) * 1000000) : 0;
-  const creator = Math.round((total * creatorPct) / 100);
-  const platform = total - creator;
   const fmt = (n: number) => "৳" + n.toLocaleString("en-IN");
-  useEffect(() => { setCopied(false); }, [mode, views, budget, rate, creatorPct]);
+  useEffect(() => { setCopied(false); }, [mode, views, budget, rate]);
   async function share() {
-    const url = `${window.location.origin}/calculator?mode=${mode}&views=${views}&budget=${budget}&rate=${rate}&share=${creatorPct}`;
+    const url = `${window.location.origin}/calculator?mode=${mode}&views=${views}&budget=${budget}&rate=${rate}`;
     try { await navigator.clipboard.writeText(url); setCopied(true); }
     catch { window.prompt("Copy your calculator link:", url); }
   }
@@ -45,18 +42,14 @@ function Inner({ compact = false }: { compact?: boolean }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16, marginTop: 10 }}>
         <div><label className="lbl" style={{ color: "#fff" }}>Your rate per 1M views (৳)</label>
           <input className="input" type="number" min={0} value={rate} onChange={(e) => setRate(+e.target.value || 0)} aria-label="Rate per million views" /></div>
-        <div><label className="lbl" style={{ color: "#fff" }}>Creator share: {creatorPct}%</label>
-          <input type="range" min={50} max={95} value={creatorPct} onChange={(e) => setCreatorPct(+e.target.value)} aria-label="Creator share percent" /></div>
       </div>
-      <div className="splitbar" aria-hidden><i style={{ width: creatorPct + "%", background: "var(--lime)" }} /><i style={{ width: 100 - creatorPct + "%", background: "#c084fc" }} /></div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 16 }}>
-        <div><span style={{ color: "#d8b4fe", fontSize: 13, fontWeight: 700 }}>{t("brandPays")}</span><b style={{ display: "block", fontSize: 32 }}>{fmt(total)}</b></div>
-        <div><span style={{ color: "var(--lime)", fontSize: 13, fontWeight: 700 }}>{t("creatorsEarn")}</span><b style={{ display: "block", fontSize: 32 }}>{fmt(creator)}</b></div>
-        <div><span style={{ color: "#d8b4fe", fontSize: 13, fontWeight: 700 }}>PLATFORM & COSTS</span><b style={{ display: "block", fontSize: 32 }}>{fmt(platform)}</b></div>
+        <div><span style={{ color: "#d8b4fe", fontSize: 13, fontWeight: 700 }}>{t("calcTotalLabel")}</span><b style={{ display: "block", fontSize: 32 }}>{fmt(total)}</b></div>
+        <div><span style={{ color: "var(--lime)", fontSize: 13, fontWeight: 700 }}>{t("ratePerMillion")}</span><b style={{ display: "block", fontSize: 32 }}>{fmt(rate)}</b></div>
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 18 }}>
         <button className="btn btn-white" onClick={share}>{copied ? "✅ " + t("copied") : "🔗 " + t("shareCalc")}</button>
-        <span style={{ color: "#c4b5fd", fontSize: 13 }}>Example maths only — enter any rate. Money is held under the order terms; release follows approval of the counted views or a dispute decision.</span>
+        <span style={{ color: "#c4b5fd", fontSize: 13 }}>{t("splitPrivacyNote")} Money is held under the order terms; release follows approval of the counted views or a dispute decision.</span>
       </div>
     </div>
   );

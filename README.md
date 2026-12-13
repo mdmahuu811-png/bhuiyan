@@ -438,3 +438,29 @@ live probes add /dashboard/applications + /dashboard/create-campaign).
 No new Firestore collections — assetPack/cancelRequestedAt/withdrawn
 are fields/statuses on existing docs under deployed rules; no rules
 redeploy.
+
+**Iteration 16 addendum (Qwen Cycle 2 Round 2 audit):** (1) Public
+split removed — calculator and earnings estimator no longer show a
+creator-share % slider/split bar (the old 75% default leaked split
+confidentiality); only user-entered rate maths and gross campaign
+value are shown, with a note that the split is agreed privately per
+campaign. Share links no longer carry a `share` parameter.
+(2) Role-split signup step 2: brands are asked industry, district/
+thana, optional business website/page and preferred language — no
+creator handle, followers or niche; creators keep handle/category/
+platform links. Brand profile doc stores `industry`/`businessLink`
+and seeds brand-verification state. (3) Demo dashboard is now a
+labelled **sandbox**: banner states nothing is real, write actions
+that imply a real session (save profile, publish, payout, approve…)
+are blocked with a toast, exit-demo + login offered; navigation and
+device-only previews still work. (4) **Brand verification** request +
+status, **payout name-match** state (no method / matched / needs
+check — mismatch = extra checks, not rejection) and **platform
+ownership** states (linked ≠ owned until checked) in
+`/dashboard/profile`. (5) **Onboarding/verification status panel**:
+not-submitted / in-review / approved / not-approved / appeal-in-review
+with next-step copy, internal working-aim wording (not a promise),
+and an **appeal** flow with reason recorded on the user doc.
+i18n +41 keys × bn/en/hi/ne parity (565 keys). Self-test extended
+(no public split, sandbox gate, role-split signup, appeal/ownership/
+name-match states). No new Firestore collections; no rules redeploy.

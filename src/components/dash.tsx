@@ -5,17 +5,31 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
+import { isDemoBlockedAction } from "@/lib/control";
 
 type Item = [string, string, string];
 const creatorWork: Item[] = [["🔍", "browseCampaigns", "/campaigns"], ["📨", "myApplications", "/dashboard/applications"], ["📦", "myPackages", "/dashboard/packages"], ["🧾", "myOrders", "/dashboard/orders"]];
 const brandHire: Item[] = [["🎬", "findCreators", "/creators"], ["➕", "createCampaign", "/dashboard/create-campaign"], ["👥", "pipeline", "/dashboard/pipeline"], ["💾", "savedCreators", "/dashboard/saved"]];
 export function DashShell({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   const path = usePathname(); const router = useRouter();
-  const { user, role, loading, demo } = useAuth();
+  const { user, role, loading, demo, setDemo } = useAuth();
   const { t } = useLang();
   useEffect(() => {
     if (!loading && !user && !demo) router.replace(`/login?next=${encodeURIComponent(path)}`);
   }, [loading, user, demo, path, router]);
+  // Sandbox gate: in demo preview, block write actions that imply a
+  // real session. Navigation and device-only previews stay available.
+  useEffect(() => {
+    if (!demo || user) return;
+    const handler = (e: MouseEvent) => {
+      const btn = (e.target as HTMLElement).closest("button");
+      if (btn && isDemoBlockedAction(btn.textContent || "")) {
+        e.preventDefault(); e.stopPropagation(); toast(t("sandboxBlocked"));
+      }
+    };
+    document.addEventListener("click", handler, true);
+    return () => document.removeEventListener("click", handler, true);
+  }, [demo, user, t]);
   async function logout() {
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
     toast(t("logout")); router.push("/");
@@ -50,7 +64,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><span>🚪</span>{t("logout")}</a>
       </aside>
       <div className="dash-main">
-        {demo && !user && <div className="demo-banner">◐ Demo preview — sample data only. <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> to use your real account.</div>}
+        {demo && !user && <div className="demo-banner" role="status">🧪 <b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>
         {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6 }}>{sub}</p>}
         {children}

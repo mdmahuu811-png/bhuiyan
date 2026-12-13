@@ -38,21 +38,20 @@ export function RoiEstimator() {
   );
 }
 
-// Creator earnings estimator — rate/share user-entered examples only.
+// Creator earnings estimator — user-entered rate only; no public split %.
 export function EarningsEstimator() {
   const { t } = useLang();
   const [avgViews, setAvgViews] = useState(200000);
   const [videos, setVideos] = useState(8);
   const [rate, setRate] = useState(20000);
-  const [share, setShare] = useState(75);
   const monthlyViews = avgViews * videos;
   const gross = (monthlyViews / 1000000) * rate;
-  const earn = (gross * share) / 100;
+  const earn = gross;
   return (
     <section className="panel" aria-label={t("earnTitle")} style={{ marginBottom: 22 }}>
       <span className="eyebrow">Earnings</span>
       <h3 style={{ fontSize: 26, margin: "10px 0 6px" }}>{t("earnTitle")}</h3>
-      <p style={{ color: "var(--gray)", lineHeight: 1.65 }}>See what your existing views could earn. Enter your own numbers — actual rates are agreed per campaign.</p>
+      <p style={{ color: "var(--gray)", lineHeight: 1.65 }}>See the gross campaign value of your existing views at your own rate. {t("earnGrossNote")}</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16 }}>
         <div><label className="lbl" htmlFor="ee-avg">Avg views per video: {viewsFmt(avgViews)}</label>
           <input id="ee-avg" type="range" min={10000} max={2000000} step={10000} value={avgViews} onChange={(e) => setAvgViews(+e.target.value)} style={{ width: "100%" }} /></div>
@@ -60,13 +59,11 @@ export function EarningsEstimator() {
           <input id="ee-videos" type="range" min={1} max={30} value={videos} onChange={(e) => setVideos(+e.target.value)} style={{ width: "100%" }} /></div>
         <div><label className="lbl" htmlFor="ee-rate">{t("ratePerMillion")}</label>
           <input id="ee-rate" className="input" type="number" min={0} value={rate} onChange={(e) => setRate(+e.target.value || 0)} /></div>
-        <div><label className="lbl" htmlFor="ee-share">Creator share: {share}%</label>
-          <input id="ee-share" type="range" min={50} max={95} value={share} onChange={(e) => setShare(+e.target.value)} style={{ width: "100%" }} /></div>
       </div>
       <div className="tiles" style={{ marginTop: 18 }}>
         <div className="tile"><b>{viewsFmt(monthlyViews)}</b><span>Monthly views with logo</span></div>
-        <div className="tile"><b>{fmt(earn)}</b><span>Estimated monthly earnings</span></div>
-        <div className="tile"><b>{fmt(earn * 12)}</b><span>Estimated yearly</span></div>
+        <div className="tile"><b>{fmt(earn)}</b><span>{t("earnGrossLabel")} / month</span></div>
+        <div className="tile"><b>{fmt(earn * 12)}</b><span>{t("earnGrossLabel")} / year</span></div>
       </div>
       <Link href="/signup?role=creator" className="btn btn-lime">Become a creator →</Link>
     </section>

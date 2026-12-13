@@ -114,3 +114,83 @@ export function CancelRequestPanel({ status, amount, onRequest }: {
     </div>
   );
 }
+
+import { useEffect } from "react";
+import { useAuth } from "@/lib/auth";
+import {
+  normaliseVerifState, VERIF_NEXT_KEY, canAppeal, ownershipState,
+  payoutNameMatch, type VerifState,
+} from "@/lib/control";
+import {
+  fetchMyAccountDoc, fetchMyPayoutMethods,
+  requestVerificationAppeal, requestBrandVerification,
+} from "@/lib/store";
+
+// Onboarding / verification status + appeal (creator and brand).
+export function VerificationStatusPanel({ status, verified, brand = false }: {
+  status: string; verified?: boolean; brand?: boolean;
+}) {
+  const { t } = useLang(); const { user } = useAuth();
+  const [state, setState] = useState<VerifState>(() => normaliseVerifState(status, verified));
+  const [reason, setReason] = useState(""); const [busy, setBusy] = useState(false);
+  useEffect(() => { setState(normaliseVerifState(status, verified)); }, [status, verified]);
+  return (
+    <div className="panel" style={{ marginTop: 18 }}>
+      <h3>🛡 {t(brand ? "brandVerifTitle" : "verifStatusTitle")}</h3>
+      <div className="row"><b>{t("verifState_" + state)}</b>
+        <span style={{ color: "var(--gray)" }}>{t(VERIF_NEXT_KEY[state])}</span></div>
+      <p style={{ color: "var(--gray)", fontSize: 13 }}>{t("verifSlaNote")}</p>
+      {canAppeal(state) && (
+        <div>
+          <div className="field"><label className="lbl">{t("verifAppealReason")}</label>
+            <input className="input" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} /></div>
+          <button className="btn btn-purple" disabled={busy || !reason.trim()} onClick={async () => {
+            if (!user) { toast(t("verifAppealLogin")); return; }
+            setBusy(true);
+            try { await requestVerificationAppeal(user.uid, reason); setState("appeal_pending"); toast(t("verifAppealDone")); }
+            catch { toast(t("verifAppealFail")); } finally { setBusy(false); }
+          }}>{t("verifAppealBtn")}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Brand verification + payout name-match + platform ownership states.
+export function BrandTrustPanel({ name, links, ownershipChecked = false }: {
+  name: string; links: Record<string, string>; ownershipChecked?: boolean;
+}) {
+  const { t } = useLang(); const { user } = useAuth();
+  const [brandState, setBrandState] = useState<VerifState>("not_submitted");
+  const [match, setMatch] = useState<"no_method" | "matched" | "needs_check">("no_method");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!user) return;
+    fetchMyAccountDoc(user.uid).then((d) => {
+      const bv = (d.brandVerification as Record<string, unknown>) || {};
+      setBrandState(normaliseVerifState(bv.status ?? d.brandVerificationStatus, d.brandVerified));
+    }).catch(() => {});
+    fetchMyPayoutMethods(user.uid)
+      .then((ms) => setMatch(payoutNameMatch(name, ms.map((m) => m.holder)))).catch(() => {});
+  }, [user, name]);
+  return (
+    <div className="panel" style={{ marginTop: 18 }}>
+      <h3>🏢 {t("brandVerifTitle")}</h3>
+      <div className="row"><span>{t("brandVerifState")}</span><b>{t("verifState_" + brandState)}</b></div>
+      <div className="row"><span>{t("payoutNameMatch")}</span><b>{t("nameMatch_" + match)}</b></div>
+      {Object.entries(links).filter(([, v]) => v.trim()).map(([k, v]) => (
+        <div className="row" key={k}><span>{k}</span>
+          <b>{t("ownership_" + ownershipState(v, ownershipChecked))}</b></div>
+      ))}
+      <p style={{ color: "var(--gray)", fontSize: 13 }}>{t("brandVerifNote")}</p>
+      {brandState !== "approved" && brandState !== "pending" && (
+        <button className="btn btn-purple" disabled={busy} onClick={async () => {
+          if (!user) { toast(t("verifAppealLogin")); return; }
+          setBusy(true);
+          try { await requestBrandVerification(user.uid); setBrandState("pending"); toast(t("brandVerifDone")); }
+          catch { toast(t("verifAppealFail")); } finally { setBusy(false); }
+        }}>{t("brandVerifBtn")}</button>
+      )}
+    </div>
+  );
+}

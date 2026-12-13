@@ -37,9 +37,15 @@ function Inner() {
     try {
       const { db } = await import("@/lib/firebase");
       const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-      await setDoc(doc(db, "users", uid), {
+      await setDoc(doc(db, "users", uid), role === "brand" ? {
+        name: displayName, email: mail, role, industry: category, district, thana,
+        businessLink: links.facebook, languages: langs, verified: false,
+        brandVerification: { status: "not_submitted" }, brandVerificationStatus: "not_submitted",
+        profileComplete: 45, ageAttested: true, ageAttestedAt: serverTimestamp(), createdAt: serverTimestamp(),
+      } : {
         name: displayName, email: mail, role, username, category, district, thana,
-        platformLinks: links, languages: langs, verified: false, profileComplete: 45, ageAttested: true, ageAttestedAt: serverTimestamp(), createdAt: serverTimestamp(),
+        platformLinks: links, languages: langs, verified: false, verificationStatus: "not_submitted",
+        profileComplete: 45, ageAttested: true, ageAttestedAt: serverTimestamp(), createdAt: serverTimestamp(),
       }, { merge: true });
       if (role === "creator" && username) {
         await setDoc(doc(db, "creators", uid), {
@@ -122,7 +128,34 @@ function Inner() {
           <button className="btn btn-lime" style={{ width: "100%" }}>Continue →</button>
           <div className="divider">OR</div>
           <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>
+        </>) : role === "brand" ? (<>
+          <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("brandSignupNote")}</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
+            <div className="field"><label className="lbl" htmlFor="cat">{t("brandIndustry")}</label>
+              <select id="cat" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((c) => <option key={c.name}>{c.name}</option>)}</select></div>
+            <div className="field"><label className="lbl" htmlFor="district">District</label>
+              <select id="district" className="input" value={district} onChange={(e) => { setDistrict(e.target.value); setThana((thanas[e.target.value] ?? ["Sadar"])[0]); }}>
+                {districts.map((d) => <option key={d}>{d}</option>)}</select></div>
+            <div className="field"><label className="lbl" htmlFor="thana">Thana / Upazila</label>
+              <select id="thana" className="input" value={thana} onChange={(e) => setThana(e.target.value)}>
+                {(thanas[district] ?? ["Sadar", "Other"]).map((x) => <option key={x}>{x}</option>)}</select></div>
+          </div>
+          <div className="field"><label className="lbl" htmlFor="bizlink">{t("brandPageLink")}</label>
+            <input id="bizlink" className="input" type="url" value={links.facebook} onChange={(e) => setLinks({ ...links, facebook: e.target.value })} placeholder="https://…" /></div>
+          <div className="field"><span className="lbl">Preferred language</span>
+            <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+              {["Bangla", "English", "Hindi", "Nepali"].map((l) => (
+                <label key={l} style={{ display: "flex", gap: 7, alignItems: "center" }}>
+                  <input type="checkbox" checked={langs.includes(l)} onChange={(e) => setLangs(e.target.checked ? [...langs, l] : langs.filter((x) => x !== l))} /> {l}
+                </label>))}
+            </div></div>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>← Back</button>
+            <button className="btn btn-lime" style={{ flex: 1 }} disabled={busy}>
+              {busy ? "Creating account…" : "Join as a Brand"}</button>
+          </div>
         </>) : (<>
+          <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("creatorSignupNote")}</p>
           <div className="field"><label className="lbl" htmlFor="username">Username (your public profile link)</label>
             <input id="username" className="input" required pattern="[a-z0-9_]{3,30}" value={username}
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} placeholder="yourname" />
@@ -151,7 +184,7 @@ function Inner() {
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>← Back</button>
             <button className="btn btn-lime" style={{ flex: 1 }} disabled={busy || unameState.startsWith("❌")}>
-              {busy ? "Creating account…" : `Join as a ${role === "brand" ? "Brand" : "Creator"}`}</button>
+              {busy ? "Creating account…" : "Join as a Creator"}</button>
           </div>
         </>)}
       </form>

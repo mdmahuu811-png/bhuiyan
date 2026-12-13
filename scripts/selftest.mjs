@@ -152,6 +152,25 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("cancel panel wired in order room", /CancelRequestPanel/.test(readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8")));
 }
 
+// 3h) Iteration 16 addendum (Qwen Cycle 2 Round 2): no public split %,
+// role-split signup, sandbox gate, brand verification/appeal states.
+{
+  const calc = readFileSync(join(root, "src/components/calc.tsx"), "utf8");
+  const est = readFileSync(join(root, "src/components/estimators.tsx"), "utf8");
+  ok("calculator has no public creator-share split", !/creatorPct|Creator share/.test(calc) && !/share=/.test(calc));
+  ok("earnings estimator has no public split", !/Creator share|ee-share/.test(est) && /earnGrossNote/.test(est));
+  const ct = readFileSync(join(root, "src/lib/control.ts"), "utf8");
+  ok("split agreed privately note", /agreed privately per campaign/.test(ct));
+  ok("sandbox blocks real-session writes", /isDemoBlockedAction/.test(ct) && /Sandbox demo/.test(ct));
+  ok("verification states + appeal", /appeal_pending/.test(ct) && /canAppeal/.test(ct) && /not a promise/.test(ct));
+  ok("ownership linked is not owned", /linked_unchecked/.test(ct) && /never "owned"/.test(ct));
+  ok("payout name-match states", /payoutNameMatch/.test(ct) && /needs_check/.test(ct));
+  const signup = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
+  ok("brand signup asks no handle/niche", /brandSignupNote/.test(signup) && /role === "brand" \?/.test(signup));
+  ok("sandbox gate wired in dash shell", /isDemoBlockedAction/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
+  ok("brand trust panel wired in profile", /BrandTrustPanel/.test(readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

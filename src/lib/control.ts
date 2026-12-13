@@ -86,3 +86,69 @@ export const CANCEL_NOTE =
   "A cancellation request is not a cancellation. The other side or an " +
   "admin confirms it, and any held money follows the refund-by-stage " +
   "terms — nothing is refunded automatically by this button.";
+
+// ---- Qwen Cycle 2 Round 2 addendum ----
+// (1) Split confidentiality: public calculators show only user-entered
+// rate maths. The company/creator/platform split is agreed privately
+// per campaign and is never shown as a public percentage slider.
+export const SPLIT_PRIVACY_NOTE =
+  "This calculator shows only your entered rate maths. How a campaign " +
+  "amount is split is agreed privately per campaign and is not shown here.";
+
+// (4)+(5) Verification states incl. brand verification, platform
+// ownership, payout name-match, onboarding status + appeal.
+// Internal review aim is a working target, never a user promise.
+export type VerifState = "not_submitted" | "pending" | "approved" | "rejected" | "appeal_pending";
+export function normaliseVerifState(raw: unknown, verified?: unknown): VerifState {
+  if (verified === true) return "approved";
+  const s = String(raw ?? "").toLowerCase();
+  if (/appeal/.test(s)) return "appeal_pending";
+  if (/pend|review|submitted/.test(s)) return "pending";
+  if (/reject|declin|denied/.test(s)) return "rejected";
+  if (/approv|verified/.test(s)) return "approved";
+  return "not_submitted";
+}
+export const VERIF_NEXT_KEY: Record<VerifState, string> = {
+  not_submitted: "verifNextSubmit", pending: "verifNextPending",
+  approved: "verifNextApproved", rejected: "verifNextRejected",
+  appeal_pending: "verifNextAppeal",
+};
+export const VERIF_SLA_NOTE =
+  "Internal working aim only — not a promise. Reviews can take longer " +
+  "when links do not match or evidence is missing.";
+export function canAppeal(state: VerifState): boolean { return state === "rejected"; }
+
+// Platform ownership: a pasted link is "linked", never "owned", until
+// the verification check (e.g. code in bio / admin review) passes.
+export type OwnershipState = "not_linked" | "linked_unchecked" | "ownership_checked";
+export function ownershipState(link: string, checked: boolean): OwnershipState {
+  if (!link.trim()) return "not_linked";
+  return checked ? "ownership_checked" : "linked_unchecked";
+}
+
+// Payout name-match (KYC-lite): holder name vs account name, compared
+// loosely; a mismatch is a flag for extra checks, not an accusation.
+export type NameMatchState = "no_method" | "matched" | "needs_check";
+export function payoutNameMatch(accountName: string, holderNames: string[]): NameMatchState {
+  if (!holderNames.length) return "no_method";
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z\u0980-\u09ff ]/g, "").trim();
+  const a = norm(accountName);
+  if (!a) return "needs_check";
+  return holderNames.some((h) => { const n = norm(h); return n && (n === a || n.includes(a) || a.includes(n)); })
+    ? "matched" : "needs_check";
+}
+
+// (3) Demo sandbox: write actions that imply a real session are blocked
+// in demo preview; navigation and device-only previews stay available.
+export const DEMO_BLOCKED_ACTIONS = [
+  "save profile", "submit for verification", "publish campaign",
+  "request payout", "send ticket", "approve & release", "place order",
+  "submit application", "open dispute", "submit review",
+];
+export function isDemoBlockedAction(label: string): boolean {
+  const s = label.toLowerCase();
+  return DEMO_BLOCKED_ACTIONS.some((a) => s.includes(a));
+}
+export const DEMO_SANDBOX_NOTE =
+  "Sandbox demo — you are not signed in and nothing here is real. " +
+  "Actions that would write to an account are blocked; log in to use them.";

@@ -641,3 +641,18 @@ export async function fetchMyPayoutMethods(uid: string): Promise<PayoutMethod[]>
 export async function saveMyPayoutMethods(uid: string, list: PayoutMethod[]) {
   await patchMyUserDoc(uid, { payoutMethods: normalisePayoutMethods(list) });
 }
+
+// Iteration 16 addendum (Qwen): verification appeal + brand verification
+// request on the owner's users/{uid} doc (deployed rules permit).
+export async function requestVerificationAppeal(uid: string, reason: string) {
+  await patchMyUserDoc(uid, {
+    verificationStatus: "appeal_pending",
+    verificationAppeal: { reason: reason.trim().slice(0, 500), at: new Date().toISOString() },
+  });
+}
+export async function requestBrandVerification(uid: string) {
+  await patchMyUserDoc(uid, {
+    brandVerification: { status: "pending", requestedAt: new Date().toISOString() },
+    brandVerificationStatus: "pending",
+  });
+}
