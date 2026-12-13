@@ -106,10 +106,26 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("offer recorded on owner doc + thread", /offersSent/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
 }
 
+
+// 3e) Iteration 14: portfolio cap/https, repeat = new order at current
+// price, age self-declaration, brief scan flags but never approves.
+{
+  const sh = readFileSync(join(root, "src/lib/showcase.ts"), "utf8");
+  ok("portfolio capped at 3 (reference pattern)", /MAX_PORTFOLIO = 3/.test(sh));
+  ok("portfolio https-only, local hosts rejected", /u\.protocol !== "https:"/.test(sh) && /localhost/.test(sh));
+  ok("portfolio does not verify views", /do not verify view counts/.test(sh));
+  ok("repeat order is new order, current price", /brand-new order at the creator's current package/.test(sh) && /repeat=1/.test(sh));
+  ok("age is self-declaration not ID check", /self-declaration, not an ID check/.test(sh));
+  ok("brief scan never approves", /a clean\s*"?\s*\+?\s*"?scan does not approve|not a legal decision/.test(sh) && /scanBrief/.test(sh));
+  ok("safety flags recorded on campaign", /safetyFlags:scanBrief/.test(readFileSync(join(root,"src/app/dashboard/create-campaign/page.tsx"),"utf8")));
+  ok("age attestation recorded on signup", /ageAttested: true/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")));
+  ok("portfolio saved on creator doc", /portfolio: normalisePortfolio/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
   for (const p of paths) {
     try {
       const r = await fetch(BASE + p, { redirect: "manual" });

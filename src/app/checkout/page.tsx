@@ -30,6 +30,7 @@ function Inner() {
     <div className="wrap profile-grid">
       <div>
         <h1 style={{ marginTop: 0 }}>{t("checkout")} <span className="badge amber">{t("demoNoPayment")}</span></h1>
+        {q.get("repeat")==="1"&&<div className="ok" role="status" style={{marginBottom:18}}>↻ {t("repeatBanner")} {t("repeatNote")}</div>}
         <section className="panel" style={{ marginBottom: 22 }}><h3>1 · {t("checkoutStep1")}</h3>
           <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>Your deposit is <b>held by the platform under the order terms</b> — release follows your approval of the live post or a dispute decision. Refund before a creator is selected follows the refund-by-stage terms below.</p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>

@@ -347,3 +347,34 @@ order, round cap, no-paid-placement, export-excludes-secrets,
 deletion-safety; live probes add /rahimuddin + /dashboard/settings).
 No new Firestore collections — offers/deletion use the owner's
 `users/{uid}` doc under existing rules; no rules redeploy.
+
+## Iteration 14 (live)
+
+Portfolio / repeat-order / safety depth (`src/lib/showcase.ts` +
+`src/components/showcase.tsx`). **Real portfolio links**: creators add
+up to 3 of their own public posts (reference-pattern free cap; plan
+limits stay an owner decision) in `/dashboard/profile` with https-only
+validation (local/private hosts rejected), platform auto-detection and
+an own-work attestation; saved on `creators/{uid}.portfolio` under
+existing rules and shown on the public profile as real links —
+sample tiles remain only for demo profiles, honestly labelled, and the
+list never claims to verify view counts. Portfolio presence joins the
+verification checklist. **Repeat order / rehire**: real orders in
+`/dashboard/orders` get an "Order again" link to checkout
+(`?repeat=1`) with a banner stating it is a brand-new order at the
+creator's current package price — the old order/price/proof stay
+untouched and nothing is charged until checkout confirmation.
+**18+ attestation** at signup (email + Google paths, bn/en/hi/ne):
+self-declaration recorded as `users/{uid}.ageAttested`, explicitly
+not an ID check; final age policy remains owner/counsel. The
+reference pattern had no age gate. **Prohibited-brief wording scan**
+in create-campaign: gambling/betting, adult, weapons, drugs, fake
+views/followers and guaranteed-profit wording (en/bn/hi/ne keywords)
+flagged live in the brief step and recorded as `safetyFlags` on the
+campaign doc for admin review — a helper only, a clean scan is never
+an approval. i18n +34 keys × bn/en/hi/ne parity (449 keys). Self-test
+extended (portfolio cap/https, repeat-is-new-order, age
+self-declaration, scan-never-approves; live probes add
+/dashboard/profile, /dashboard/orders, repeat checkout). No new
+Firestore collections — portfolio/ageAttested/safetyFlags are fields
+on existing docs under deployed rules; no rules redeploy.

@@ -1,26 +1,30 @@
 "use client"; import { useEffect,useState } from "react"; import { DashShell } from "@/components/dash";
 import { useAuth } from "@/lib/auth"; import { fetchMyCreator, saveCreatorProfile, requestVerification } from "@/lib/store"; import { DemoBadge } from "@/components/widgets";
+import { PortfolioEditor } from "@/components/showcase"; import { normalisePortfolio } from "@/lib/showcase";
 const blank={name:"",username:"",category:"Comedy & Entertainment",district:"Dhaka",bio:"",facebook:"",tiktok:"",youtube:"",instagram:""};
 export default function P(){const[f,setF]=useState(blank);const[msg,setMsg]=useState("");const[visible,setVisible]=useState(true);
+const[portfolio,setPortfolio]=useState<ReturnType<typeof normalisePortfolio>>([]);
 const[verif,setVerif]=useState("Not submitted");const[live,setLive]=useState(false);const{user}=useAuth();
-useEffect(()=>{try{const s=localStorage.getItem("bhuiyan-profile");if(s)setF({...blank,...JSON.parse(s)})}catch{}},[]);
+useEffect(()=>{try{const s=localStorage.getItem("bhuiyan-profile");if(s){const d=JSON.parse(s);setF({...blank,...d});setPortfolio(normalisePortfolio(d.portfolio))}}catch{}},[]);
 useEffect(()=>{if(!user)return;fetchMyCreator(user.uid).then(d=>{if(!d)return;setLive(true);
  const prof=(d.profile as Record<string,string>)||d;const soc=(d.socials as Record<string,string>)||{};
  setF({name:String(prof.name||user.name||""),username:String(prof.username||""),category:String(prof.category||blank.category),
  district:String(prof.district||prof.location||"Dhaka"),bio:String(prof.bio||""),facebook:String(prof.facebook||soc.facebook||""),
  tiktok:String(prof.tiktok||soc.tiktok||""),youtube:String(prof.youtube||soc.youtube||""),instagram:String(prof.instagram||soc.instagram||"")});
+ setPortfolio(normalisePortfolio(d.portfolio));
  if(typeof d.publicVisible==="boolean")setVisible(d.publicVisible);
  setVerif(d.verified===true?"✔ Verified":String(d.verificationStatus||"Not submitted"));});},[user]);
 const checks:[string,boolean][]=[["Display name added",!!f.name.trim()],["Username chosen (public link)",!!f.username.trim()],
 ["Category selected",!!f.category.trim()],["District added",!!f.district.trim()],
 ["Bio written (40+ characters)",f.bio.trim().length>=40],
+["Portfolio link added (brands check style)",portfolio.length>0],
 ["At least one real platform link",!!(f.facebook||f.tiktok||f.youtube||f.instagram).trim()],
 ["Two or more platform links (stronger review)",[f.facebook,f.tiktok,f.youtube,f.instagram].filter(v=>v.trim()).length>=2]];
 const ready=checks.every(([,ok])=>ok);
 const filled=Object.values(f).filter(v=>String(v).trim()).length;const pct=Math.round(filled/Object.keys(f).length*100);
-async function save(e:React.FormEvent){e.preventDefault();localStorage.setItem("bhuiyan-profile",JSON.stringify(f));
+async function save(e:React.FormEvent){e.preventDefault();localStorage.setItem("bhuiyan-profile",JSON.stringify({...f,portfolio}));
  if(!user){setMsg("✅ Saved on this device. Log in to sync it to your account and publish your public profile.");return}
- try{await saveCreatorProfile(user.uid,f,visible,pct);setLive(true);setMsg("✅ Saved to your account — your public profile at /"+(f.username||"username")+" now reads this data.");}
+ try{await saveCreatorProfile(user.uid,{...f,portfolio},visible,pct);setLive(true);setMsg("✅ Saved to your account — your public profile at /"+(f.username||"username")+" now reads this data.");}
  catch{setMsg("✅ Saved on this device. Cloud sync failed (Firestore permissions may block it) — nothing was lost.");}}
 async function verify(){if(!user){setMsg("Log in first, then submit for verification.");return}
  try{await requestVerification(user.uid);setVerif("pending");setMsg("📨 Verification request sent. Admin reviews profile, socials and portfolio, then emails you.");}
@@ -39,6 +43,7 @@ return(<DashShell title="My profile" sub="Verification, completion and public vi
 {inp("name","Display name")}{inp("username","Username (your public link)","yourname")}{inp("category","Category")}{inp("district","District")}
 {inp("facebook","Facebook page/profile")}{inp("tiktok","TikTok")}{inp("youtube","YouTube")}{inp("instagram","Instagram")}</div>
 <div className="field"><label className="lbl" htmlFor="pf-bio">Bio</label><textarea id="pf-bio" className="input" rows={4} value={f.bio} onChange={e=>setF({...f,bio:e.target.value})} placeholder="What you create, your audience, why brands love working with you…"/></div>
+<PortfolioEditor items={portfolio} onChange={setPortfolio}/>
 <label style={{display:"flex",gap:10,alignItems:"center",margin:"14px 0",fontWeight:600}}>
 <input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)}/> Show my profile publicly in the directory</label>
 <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button className="btn btn-purple">Save profile</button>

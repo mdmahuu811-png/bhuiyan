@@ -5,6 +5,7 @@ import { creators as demoCreators, campaigns as demoCampaigns, type Creator, typ
 import { normalizeRights, type RightsMap, type ProofState } from "@/lib/proof";
 import { mergeShortlist, normaliseDigest, type DigestPrefs, type HoldRequest } from "@/lib/growth";
 import { normaliseNotifPrefs, type NotifPrefs } from "@/lib/ops";
+import { normalisePortfolio, type PortfolioItem } from "@/lib/showcase";
 
 const timeout = <T,>(p: Promise<T>, ms = 6000) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("firestore-timeout")), ms))]);
@@ -20,6 +21,7 @@ function mapCreator(id: string, d: Record<string, unknown>): Creator {
     verified: d.verified === true, hue: n("hue", 261), tagline: s("tagline", s("bio", "Logo promotion creator.")),
     avgViews: n("avgViews", 0) || undefined, bio: s("bio", ""),
     packages: Array.isArray(d.packages) ? (d.packages as Creator["packages"]) : undefined,
+    portfolio: normalisePortfolio(d.portfolio),
   };
 }
 function mapCampaign(id: string, d: Record<string, unknown>): Campaign {
@@ -128,7 +130,7 @@ export async function usernameTaken(username: string): Promise<boolean | null> {
 }
 
 // ---- Iteration 4: profile/packages persistence, pipeline, orders, admin ----
-export type ProfileForm = { name: string; username: string; category: string; district: string; bio: string; facebook: string; tiktok: string; youtube: string; instagram: string };
+export type ProfileForm = { name: string; username: string; category: string; district: string; bio: string; facebook: string; tiktok: string; youtube: string; instagram: string; portfolio?: PortfolioItem[] };
 export type PkgForm = { name: string; price: number; days: number; desc: string; rights?: RightsMap };
 
 export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: boolean, pct: number) {
@@ -140,6 +142,7 @@ export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: b
     name: f.name, username: f.username.toLowerCase().replace(/[^a-z0-9_]/g, ""), category: f.category,
     location: f.district, bio: f.bio, tagline: f.bio.slice(0, 140), platforms: platforms.length ? platforms : ["Facebook"],
     socials: { facebook: f.facebook, tiktok: f.tiktok, youtube: f.youtube, instagram: f.instagram },
+    portfolio: normalisePortfolio(f.portfolio ?? []),
     publicVisible: visible, profileComplete: pct, ownerUid: uid, updatedAt: serverTimestamp(),
   }, { merge: true }), 8000);
   await timeout(setDoc(doc(db, "users", uid), { profile: f, profileComplete: pct, publicVisible: visible }, { merge: true }), 8000);

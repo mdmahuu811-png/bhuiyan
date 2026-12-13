@@ -1,9 +1,10 @@
 // Demo/sample data for phase 1 — replaced by real Firestore data in phase 2.
 import type { RightsMap } from "@/lib/proof";
+import type { PortfolioItem } from "@/lib/showcase";
 export type Creator = {
   id: string; name: string; category: string; location: string;
   followers: string; reach: string; fromPrice: number; rating: number;
-  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string; avgViews?: number; bio?: string; packages?: {name:string;price:number;days:number;desc:string;rights?:RightsMap}[];
+  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string; avgViews?: number; bio?: string; packages?: {name:string;price:number;days:number;desc:string;rights?:RightsMap}[]; portfolio?: PortfolioItem[];
 };
 
 export const creators: Creator[] = [

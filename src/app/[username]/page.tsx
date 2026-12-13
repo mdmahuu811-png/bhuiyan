@@ -9,6 +9,7 @@ import { RightsMatrix, ReportBlock } from "@/components/proof";
 import { HoldRequestPanel } from "@/components/growth";
 import { MetricProvenancePanel, MaskedContactPanel } from "@/components/ops";
 import { OfferPanel } from "@/components/deals";
+import { PortfolioPanel } from "@/components/showcase";
 
 export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
@@ -59,10 +60,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
           <section className="panel" style={{ marginBottom: 22 }}><h3>About</h3>
             <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>{live && c.bio ? c.bio + " " : ""}{c.name} creates {c.category.toLowerCase()} content from {c.location} for audiences on {c.platforms.join(", ")}. Logo promotion is placed naturally inside regular videos — never as a forced ad break. Orders record the live post link as proof, with view counts checked under the order terms before release is decided.</p>
             <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>{live ? "Live creator profile." : "Demo profile shown with sample data while real creator profiles are onboarded."} <DemoBadge live={live} /></p></section>
-          <section className="panel" style={{ marginBottom: 22 }}><h3>Portfolio</h3>
-            <div className="grid3">{[1, 2, 3].map((i) => (
-              <div key={i} style={{ borderRadius: 14, height: 150, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 34, background: `linear-gradient(135deg,hsl(${(c.hue + i * 40) % 360},80%,42%),hsl(${(c.hue + i * 40 + 50) % 360},85%,58%))` }}>▶</div>))}
-            </div><p style={{ color: "var(--gray)", fontSize: 14 }}>Sample portfolio tiles — real video links appear here after onboarding.</p></section>
+          <PortfolioPanel items={c.portfolio} live={live} hue={c.hue} />
           <TrustPanel c={c} live={live} />
           <MetricProvenancePanel c={c} live={live} />
           <MaskedContactPanel />

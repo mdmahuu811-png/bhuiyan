@@ -15,7 +15,7 @@ function Inner() {
   const [step, setStep] = useState(1);
   const [role, setRole] = useState<"creator" | "brand">(params.get("role") === "brand" ? "brand" : "creator");
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false); const [consent, setConsent] = useState(false);
+  const [show, setShow] = useState(false); const [consent, setConsent] = useState(false); const [ageOk, setAgeOk] = useState(false);
   const [username, setUsername] = useState(""); const [unameState, setUnameState] = useState("");
   const [category, setCategory] = useState(categories[0].name);
   const [district, setDistrict] = useState("Dhaka"); const [thana, setThana] = useState(thanas.Dhaka[0]);
@@ -39,7 +39,7 @@ function Inner() {
       const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
       await setDoc(doc(db, "users", uid), {
         name: displayName, email: mail, role, username, category, district, thana,
-        platformLinks: links, languages: langs, verified: false, profileComplete: 45, createdAt: serverTimestamp(),
+        platformLinks: links, languages: langs, verified: false, profileComplete: 45, ageAttested: true, ageAttestedAt: serverTimestamp(), createdAt: serverTimestamp(),
       }, { merge: true });
       if (role === "creator" && username) {
         await setDoc(doc(db, "creators", uid), {
@@ -52,7 +52,7 @@ function Inner() {
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
-    if (step === 1) { if (!consent) { setErr(bn ? "শর্তাবলীতে সম্মতি দিন।" : "Please accept the Terms and Privacy Policy."); return; } setStep(2); return; }
+    if (step === 1) { if (!consent) { setErr(bn ? "শর্তাবলীতে সম্মতি দিন।" : "Please accept the Terms and Privacy Policy."); return; } if (!ageOk) { setErr(t("ageErr")); return; } setStep(2); return; }
     setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
@@ -71,6 +71,7 @@ function Inner() {
   }
   async function google() {
     if (!consent) { setErr(bn ? "শর্তাবলীতে সম্মতি দিন।" : "Please accept the Terms and Privacy Policy first."); return; }
+    if (!ageOk) { setErr(t("ageErr")); return; }
     setErr(""); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
@@ -113,6 +114,10 @@ function Inner() {
           <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.6, marginBottom: 18 }}>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 4 }} />
             <span>I agree to the <Link href="/terms" style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link>, <Link href="/privacy" style={{ color: "var(--purple)", fontWeight: 700 }}>Privacy Policy</Link>, <Link href="/refund-policy" style={{ color: "var(--purple)", fontWeight: 700 }}>Refund Policy</Link> and <Link href="/creator-rules" style={{ color: "var(--purple)", fontWeight: 700 }}>Creator Rules</Link>.</span>
+          </label>
+          <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.6, marginBottom: 18 }}>
+            <input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} style={{ marginTop: 4 }} />
+            <span>{t("ageAttest")} <small style={{ color: "var(--gray)" }}>{t("ageNote")}</small></span>
           </label>
           <button className="btn btn-lime" style={{ width: "100%" }}>Continue →</button>
           <div className="divider">OR</div>
