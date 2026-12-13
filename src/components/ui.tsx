@@ -1,0 +1,168 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { LANGS, Lang, useLang } from "@/lib/i18n";
+import type { Creator, Campaign } from "@/lib/data";
+
+export function Logo() {
+  return (
+    <Link href="/" className="logo" aria-label="bhuiyan home">
+      <span className="logo-mark">b</span>
+      bhui<span>yan</span>
+    </Link>
+  );
+}
+
+export function Header() {
+  const { lang, setLang, t } = useLang();
+  const [open, setOpen] = useState(false);
+  const links: [string, string][] = [
+    ["/creators", t("creators")],
+    ["/campaigns", t("campaigns")],
+    ["/categories", t("categories")],
+    ["/blog", t("blog")],
+    ["/help", t("help")],
+  ];
+  return (
+    <header className="hdr">
+      <div className="wrap hdr-in">
+        <Logo />
+        <nav className="nav">
+          {links.map(([href, label]) => (
+            <Link key={href} href={href}>{label}</Link>
+          ))}
+        </nav>
+        <div className="hdr-actions">
+          <select className="lang" aria-label="Language" value={lang}
+            onChange={(e) => setLang(e.target.value as Lang)}>
+            {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+          </select>
+          <Link href="/login" className="btn btn-ghost">{t("login")}</Link>
+          <Link href="/signup" className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
+          <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
+        </div>
+      </div>
+      <nav className={`mobile-nav ${open ? "open" : ""}`}>
+        {links.map(([href, label]) => (
+          <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
+        ))}
+        <Link href="/login">{t("login")}</Link>
+        <Link href="/signup" style={{ color: "var(--purple)" }}>{t("getStarted")}</Link>
+        <select className="lang" aria-label="Language" value={lang} style={{ alignSelf: "flex-start" }}
+          onChange={(e) => setLang(e.target.value as Lang)}>
+          {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+        </select>
+      </nav>
+    </header>
+  );
+}
+
+export function Footer() {
+  const cols: [string, [string, string][]][] = [
+    ["Marketplace", [["/creators", "Find Creators"], ["/campaigns", "Campaigns"], ["/categories", "Categories"], ["/signup", "Become a Creator"]]],
+    ["For Brands", [["/signup", "Hire Creators"], ["/campaigns", "Create a Campaign"], ["/help", "How It Works"], ["/help", "Pricing"]]],
+    ["Company", [["/blog", "Blog"], ["/help", "Help Centre"], ["/help", "About Us"], ["/help", "Contact"]]],
+    ["Legal", [["/help", "Terms of Service"], ["/help", "Privacy Policy"], ["/help", "Refund Policy"], ["/help", "Creator Rules"]]],
+  ];
+  return (
+    <footer className="footer">
+      <div className="wrap">
+        <div className="footer-grid">
+          <div>
+            <Logo />
+            <p style={{ lineHeight: 1.7, color: "#94a3b8", maxWidth: 320 }}>
+              Bangladesh&apos;s logo-promotion marketplace. Brands meet verified creators;
+              creators earn from the views they already get.
+            </p>
+            <p style={{ color: "#94a3b8", fontSize: 14 }}>Payouts via bKash · Nagad · Rocket · Upay · Bank</p>
+          </div>
+          {cols.map(([title, items]) => (
+            <div key={title}>
+              <h4>{title}</h4>
+              {items.map(([href, label]) => <Link key={label} href={href}>{label}</Link>)}
+            </div>
+          ))}
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} bhuiyan. All rights reserved.</span>
+          <span>Made in Bangladesh 🇧🇩</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export function CreatorCard({ c }: { c: Creator }) {
+  const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
+  return (
+    <article className="card creator">
+      <div className="creator-cover"
+        style={{ background: `linear-gradient(135deg,hsl(${c.hue},80%,42%),hsl(${(c.hue + 50) % 360},85%,58%))` }}>
+        <div className="avatar" style={{ background: `hsl(${c.hue},70%,32%)` }}>{initials}</div>
+      </div>
+      <div className="creator-body">
+        <h3>{c.name}{c.verified && <span className="verified" title="Verified creator">✔</span>}</h3>
+        <div className="meta"><span>🏷 {c.category}</span><span>📍 {c.location}</span></div>
+        <p style={{ margin: 0, color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{c.tagline}</p>
+        <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
+        <div className="meta">
+          <span>👥 <b style={{ color: "var(--ink)" }}>{c.followers}</b> followers</span>
+          <span>👁 <b style={{ color: "var(--ink)" }}>{c.reach}</b> reach</span>
+          <span>⭐ {c.rating.toFixed(1)} ({c.jobs} jobs)</span>
+        </div>
+        <div className="creator-foot">
+          <div className="price"><span>From </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b></div>
+          <Link href="/signup" className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14 }}>Hire</Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function CampaignCard({ c }: { c: Campaign }) {
+  const pct = Math.min(100, Math.round((c.applied / c.creatorsNeeded) * 100));
+  return (
+    <article className="card camp">
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <span className="chip">{c.category}</span>
+        {c.funded
+          ? <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>✔ Fully Funded</span>
+          : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>Funding</span>}
+        <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline}</span>
+      </div>
+      <h3>{c.title}</h3>
+      <p>{c.desc}</p>
+      <div className="camp-stats">
+        <div><b>৳{c.budget.toLocaleString("en-IN")}</b><span>Budget</span></div>
+        <div><b>{c.creatorsNeeded}</b><span>Creators needed</span></div>
+        <div><b>{c.applied}</b><span>Applied</span></div>
+      </div>
+      <div className="progress"><i style={{ width: `${pct}%` }} /></div>
+      <Link href="/signup" className="btn btn-lime" style={{ width: "100%" }}>Apply Now</Link>
+    </article>
+  );
+}
+
+export function Faq({ items }: { items: { q: string; a: string }[] }) {
+  const [open, setOpen] = useState(0);
+  return (
+    <div style={{ maxWidth: 860, margin: "0 auto" }}>
+      {items.map((f, i) => (
+        <div key={f.q} className="faq-item">
+          <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
+            {f.q}<span>{open === i ? "−" : "+"}</span>
+          </button>
+          {open === i && <div className="ans">{f.a}</div>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function PageHero({ title, sub }: { title: string; sub: string }) {
+  return (
+    <section className="page-hero">
+      <div className="wrap"><h1>{title}</h1><p>{sub}</p></div>
+    </section>
+  );
+}

@@ -1,9 +1,10 @@
 node_modules/
+.next/
+out/
 dist/
 .env
 .env.*
 !.env.example
 .firebase/
-firebase-debug.log
-firestore-debug.log
-ui-debug.log
+*-debug.log
+next-env.d.ts
