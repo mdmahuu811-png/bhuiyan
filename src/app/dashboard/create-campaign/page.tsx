@@ -1,8 +1,8 @@
 "use client"; import { useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash"; import { categories } from "@/lib/data"; import { useAuth } from "@/lib/auth"; import { createCampaignDoc } from "@/lib/store"; import { toast } from "@/components/widgets";
 export default function P(){const[step,setStep]=useState(0);
 const[f,setF]=useState({title:"",brand:"",category:categories[0].name,platform:"Facebook",budget:60000,creators:30,days:14,brief:"",advance:25});
-const[done,setDone]=useState(false); const[cid,setCid]=useState(""); const[err,setErr]=useState(""); const[busy,setBusy]=useState(false); const{user}=useAuth();
-useEffect(()=>{try{const s=localStorage.getItem("bhuiyan-campaign-draft");if(s)setF({...f,...JSON.parse(s)})}catch{}},[]);
+const[done,setDone]=useState(false);const[resumed,setResumed]=useState(false); const[cid,setCid]=useState(""); const[err,setErr]=useState(""); const[busy,setBusy]=useState(false); const{user}=useAuth();
+useEffect(()=>{try{const s=localStorage.getItem("bhuiyan-campaign-draft");if(s){const d=JSON.parse(s);setF(prev=>({...prev,...d}));if(d.title||d.brief)setResumed(true)}}catch{}},[]);
 useEffect(()=>{localStorage.setItem("bhuiyan-campaign-draft",JSON.stringify(f))},[f]);
 const per=Math.round(f.budget/Math.max(1,f.creators));
 const steps=["Basics","Budget","Brief","Review"];
@@ -11,6 +11,7 @@ if(done)return(<DashShell title="Campaign created (demo)"><div className="panel 
 <Link href="/dashboard/pipeline" className="btn btn-purple">View applications pipeline</Link></div></DashShell>);
 return(<DashShell title="Create campaign" sub="Draft auto-saves on this device as you type.">
 <div className="stepsbar">{steps.map((s,i)=>(<span key={s} className={i<=step?"on":""}>{i+1}. {s}</span>))}</div>
+{resumed&&<div className="ok" role="status" style={{marginBottom:16}}>💾 Draft resumed from this device — nothing was lost. <button className="btn btn-ghost" style={{padding:"6px 14px",fontSize:13,marginLeft:8}} onClick={()=>{localStorage.removeItem("bhuiyan-campaign-draft");setF({title:"",brand:"",category:categories[0].name,platform:"Facebook",budget:60000,creators:30,days:14,brief:"",advance:25});setResumed(false);setStep(0)}}>Start fresh</button></div>}
 <div className="panel">{err&&<div className="err">{err}</div>}
 {step===0&&<><div className="field"><label className="lbl">Campaign title</label><input className="input" value={f.title} onChange={e=>setF({...f,title:e.target.value})} placeholder="Logo promotion for our new product"/></div>
 <div className="field"><label className="lbl">Brand name</label><input className="input" value={f.brand} onChange={e=>setF({...f,brand:e.target.value})}/></div>
@@ -41,7 +42,14 @@ placeholder="Logo placement style, mention script, do/don't, deadline, proof nee
 ["Budget","৳"+f.budget.toLocaleString("en-IN")+" for "+f.creators+" creators ("+f.days+" days)"],
 ["Advance held",f.advance+"% = ৳"+Math.round(f.budget*f.advance/100).toLocaleString("en-IN")]].map(([k,v])=>(
 <div className="row" key={k}><span style={{color:"var(--gray)",fontWeight:700}}>{k}</span><b>{v}</b></div>))}
-<p style={{color:"var(--gray)",lineHeight:1.7}}>{f.brief}</p></div>}
+<p style={{color:"var(--gray)",lineHeight:1.7}}>{f.brief}</p>
+<h3 style={{marginTop:22}}>👀 How creators will see it</h3>
+<div className="card" style={{padding:22,maxWidth:460}}><span className="chip">{f.category}</span>{" "}
+<span className="badge amber">Pending review</span>
+<h3 style={{fontSize:20,margin:"12px 0 6px"}}>{f.title||"Your campaign title"}</h3>
+<p style={{color:"var(--gray)",margin:"0 0 8px"}}>🏢 {f.brand||"Your brand"} · {f.platform} · ⏳ {f.days} days</p>
+<p style={{lineHeight:1.7}}>{f.brief?f.brief.slice(0,180):"Your brief preview…"}</p>
+<b>৳{f.budget.toLocaleString("en-IN")}</b> <span style={{color:"var(--gray)"}}>for {f.creators} creators · advance held under order terms after deposit</span></div></div>}
 <div style={{display:"flex",gap:12,marginTop:24,flexWrap:"wrap"}}>
 {step>0&&<button className="btn btn-ghost" onClick={()=>setStep(step-1)}>← Back</button>}
 {step<3?<button className="btn btn-purple" onClick={()=>setStep(step+1)}>Continue →</button>

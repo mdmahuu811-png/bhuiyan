@@ -119,7 +119,10 @@ export function CookieConsent() {
 }
 export function AnnouncementBanner() {
   const [a, setA] = useState<{on:boolean;text:string}|null>(null);
-  useEffect(() => { try { setA(JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null")); } catch {} }, []);
+  useEffect(() => { let local=null; try { local=JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null"); } catch {}
+    if (local) setA(local);
+    import("@/lib/store").then(m=>m.fetchAnnouncement()).then(s=>{ if(s) setA(s); }).catch(()=>{});
+  }, []);
   if (!a?.on || !a.text) return null;
   return <div role="status" style={{background:"var(--lime)",color:"#1a2e05",textAlign:"center",fontWeight:800,padding:"10px 16px",fontSize:14}}>📣 {a.text}</div>;
 }

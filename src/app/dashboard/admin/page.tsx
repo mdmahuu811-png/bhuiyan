@@ -1,5 +1,5 @@
 "use client"; import { useEffect,useState } from "react"; import { DashShell } from "@/components/dash"; import { creators, badgeCls } from "@/lib/data";
-import { useAuth } from "@/lib/auth"; import { fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus, fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes, setDisputeStatus, type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc } from "@/lib/store";
+import { useAuth } from "@/lib/auth"; import { fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus, fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes, setDisputeStatus, fetchAdminClaims, decideAdminClaim, saveAnnouncement, type AdminClaim, type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets";
 export default function P(){const{user,role}=useAuth();const isAdmin=role==="admin";
 const[state,setState]=useState<Record<string,string>>({});const[pending,setPending]=useState<PendingUser[]|null>(null);
@@ -7,9 +7,9 @@ const[camps,setCamps]=useState<AdminCampaign[]>([]);const[campState,setCampState
 const[tickets,setTickets]=useState<TicketDoc[]>([]);const[ticketState,setTicketState]=useState<Record<string,string>>({});
 const[disputes,setDisputes]=useState<DisputeDoc[]>([]);const[dispState,setDispState]=useState<Record<string,string>>({});
 const[adminReply,setAdminReply]=useState<Record<string,string>>({});
-const[ann,setAnn]=useState({on:false,text:""});const[tmpl,setTmpl]=useState(0);
+const[ann,setAnn]=useState({on:false,text:""});const[tmpl,setTmpl]=useState(0);const[claims,setClaims]=useState<AdminClaim[]>([]);const[claimState,setClaimState]=useState<Record<string,string>>({});
 useEffect(()=>{try{const a=JSON.parse(localStorage.getItem("bhuiyan-announcement")||"null");if(a)setAnn(a)}catch{}},[]);
-useEffect(()=>{if(isAdmin){fetchPendingUsers().then(setPending);fetchAdminCampaigns().then(setCamps);fetchAdminTickets().then(setTickets);fetchAdminDisputes().then(setDisputes)}},[isAdmin]);
+useEffect(()=>{if(isAdmin){fetchPendingUsers().then(setPending);fetchAdminCampaigns().then(setCamps);fetchAdminTickets().then(setTickets);fetchAdminDisputes().then(setDisputes);fetchAdminClaims().then(setClaims)}},[isAdmin]);
 const live=isAdmin&&pending!==null;const queue=creators.slice(0,6);
 async function decide(uid:string,ok:boolean){setState({...state,[uid]:ok?"Approved":"Rejected"});
  try{await setVerification(uid,ok);toast(ok?"Creator verified ✔ — badge unlocked":"Verification rejected")}
@@ -81,11 +81,20 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 :<p style={{color:"var(--gray)"}}>Dispute queue appears here for admin accounts.</p>}
 </div>
 
-<div className="panel" style={{marginBottom:18}}><h3>📣 Announcement banner (this device)</h3>
-<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Preview toggle saved locally — shows at the top of the site on this browser. Server-wide announcements need backend config.</p>
+<div className="panel" style={{marginBottom:18}}><h3>🛡 Admin access requests</h3>
+{isAdmin?(claims.length?claims.map(cl=>{const s=claimState[cl.uid]||cl.status;return(
+<div className="row" key={cl.uid}><div><b>{cl.name||cl.email}</b><div style={{color:"var(--gray)",fontSize:14}}>{cl.email} · {cl.uid.slice(0,10)}…</div></div>
+<div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(s)}>{s}</span>
+<button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"approved"});try{await decideAdminClaim(cl.uid,true);toast("Admin approved — role written")}catch{toast("Sync failed — rules redeploy may be pending")}}}>✔ Make admin</button>
+<button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"rejected"});try{await decideAdminClaim(cl.uid,false)}catch{}}}>Reject</button></div></div>)})
+:<p style={{color:"var(--gray)"}}>No admin requests yet. Requests appear here after rules redeploy.</p>)
+:<p style={{color:"var(--gray)"}}>Request admin access from <a href="/dashboard/admin-setup" style={{fontWeight:800}}>Admin setup</a> — Muse handles the rest.</p>}
+</div>
+<div className="panel" style={{marginBottom:18}}><h3>📣 Announcement banner</h3>
+<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Admin saves go to server config (siteConfig) and show for everyone once rules are redeployed; until then this device preview still works. <a href="/dashboard/admin-setup" style={{fontWeight:800}}>Admin setup →</a></p>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:220}} placeholder="Banner text…" aria-label="Announcement text" value={ann.text} onChange={e=>setAnn({...ann,text:e.target.value})}/>
-<button className="btn btn-purple" onClick={()=>{const v={...ann,on:true};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));toast("Announcement on (this device) — reload to see it")}}>Turn on</button>
-<button className="btn btn-ghost" onClick={()=>{const v={...ann,on:false};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));toast("Announcement off")}}>Turn off</button></div>
+<button className="btn btn-purple" onClick={async()=>{const v={...ann,on:true};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(true,v.text);toast("Announcement ON for everyone")}catch{toast("Announcement on (this device) — server save pending rules redeploy")}}}>Turn on</button>
+<button className="btn btn-ghost" onClick={async()=>{const v={...ann,on:false};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(false,v.text);toast("Announcement OFF for everyone")}catch{toast("Announcement off (this device)")}}}>Turn off</button></div>
 <p style={{fontSize:14}}>Status: <b>{ann.on?"ON":"OFF"}</b>{ann.text?` · “${ann.text}”`:""}</p></div>
 <div className="panel"><h3>✉️ Email template previews</h3>
 <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>{["Verification approved","Proof submitted","Payout sent","Dispute opened"].map((n,i)=>(

@@ -17,6 +17,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   if (loading) return <div className="wrap" style={{ padding: 60 }}><div className="skel" style={{ minHeight: 300 }} /></div>;
   if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
   const perCreator = Math.round(c.budget / Math.max(1, c.creatorsNeeded));
+  const expired = /expired|closed|paused|completed/i.test(c.status||"") || (!!c.deadlineDate && new Date(c.deadlineDate).getTime() < Date.now()) || /ended|expired/i.test(c.deadline||"");
   const slotsLeft = Math.max(0, c.creatorsNeeded - c.applied);
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
   const match = Math.min(98, 62 + Math.round(perCreator / 120) + (c.funded ? 12 : 0));
@@ -52,6 +53,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         {c.funded ? <span className="badge green">✔ Advance held by platform</span> : <span className="badge amber">Funding in progress</span>}{" "}
         <span className="badge">🎯 {match}% match for active creators</span>{" "}<DemoBadge live={live} />
         <h1 style={{ fontSize: 40, margin: "16px 0 10px" }}>{c.title}</h1>
+        {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ This campaign is closed — applications are no longer accepted. <Link href="/campaigns" style={{fontWeight:800}}>Browse open campaigns →</Link> or save a search to be alerted about similar ones.</div>}
         <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>
         <p style={{ fontWeight: 800 }}>🏢 {c.brand}{c.platform ? ` · ${c.platform}` : ""} · ⏳ {c.deadline}</p>
         <p style={{ color: "var(--gray)", fontSize: 17, lineHeight: 1.7 }}>{c.desc}</p>
@@ -92,7 +94,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <div className="field"><label className="lbl" htmlFor="ddate">Delivery date</label>
               <input id="ddate" className="input" type="date" required value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
             {f.price && +f.price > perCreator * 2 && <div className="err">⚠ Well above the average per-creator budget (৳{perCreator.toLocaleString("en-IN")}) — brands may skip it.</div>}
-            <button className="btn btn-lime" style={{ width: "100%" }} disabled={busy}>{busy ? "Submitting…" : user || demo ? "Submit application" : "Sign up free & apply"}</button>
+            <button className="btn btn-lime" style={{ width: "100%" }} disabled={busy||expired}>{expired ? "Campaign closed" : busy ? "Submitting…" : user || demo ? "Submit application" : "Sign up free & apply"}</button>
           </form>)}
         <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>Free to apply · No fee on your first job</p>
       </aside>

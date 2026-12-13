@@ -11,6 +11,12 @@ useEffect(()=>{if(!user)return;fetchMyCreator(user.uid).then(d=>{if(!d)return;se
  tiktok:String(prof.tiktok||soc.tiktok||""),youtube:String(prof.youtube||soc.youtube||""),instagram:String(prof.instagram||soc.instagram||"")});
  if(typeof d.publicVisible==="boolean")setVisible(d.publicVisible);
  setVerif(d.verified===true?"✔ Verified":String(d.verificationStatus||"Not submitted"));});},[user]);
+const checks:[string,boolean][]=[["Display name added",!!f.name.trim()],["Username chosen (public link)",!!f.username.trim()],
+["Category selected",!!f.category.trim()],["District added",!!f.district.trim()],
+["Bio written (40+ characters)",f.bio.trim().length>=40],
+["At least one real platform link",!!(f.facebook||f.tiktok||f.youtube||f.instagram).trim()],
+["Two or more platform links (stronger review)",[f.facebook,f.tiktok,f.youtube,f.instagram].filter(v=>v.trim()).length>=2]];
+const ready=checks.every(([,ok])=>ok);
 const filled=Object.values(f).filter(v=>String(v).trim()).length;const pct=Math.round(filled/Object.keys(f).length*100);
 async function save(e:React.FormEvent){e.preventDefault();localStorage.setItem("bhuiyan-profile",JSON.stringify(f));
  if(!user){setMsg("✅ Saved on this device. Log in to sync it to your account and publish your public profile.");return}
@@ -37,4 +43,18 @@ return(<DashShell title="My profile" sub="Verification, completion and public vi
 <input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)}/> Show my profile publicly in the directory</label>
 <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button className="btn btn-purple">Save profile</button>
 <button type="button" className="btn btn-ghost" onClick={verify}>Submit for verification ✔</button></div>
-</form></DashShell>)}
+</form>
+<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:18,marginTop:18}}>
+<div className="panel"><h3>✔ Verification checklist</h3>
+{checks.map(([label,ok])=>(<div className="row" key={label}><span>{ok?"✅":"⬜"} {label}</span><span className={ok?"badge green":"badge gray"}>{ok?"Done":"To do"}</span></div>))}
+<p style={{color:"var(--gray)",lineHeight:1.7}}>{ready?"All set — submit for verification above. Admin checks that links match your name and recent posts are yours.":"Finish the ⬜ items before submitting — complete profiles are reviewed first."}</p></div>
+<div className="panel"><h3>👀 Public preview (before you publish)</h3>
+<div className="card" style={{padding:22}}><span className="chip">{f.category||"Category"}</span>{" "}
+{verif==="✔ Verified"&&<span className="badge green">✔ Verified</span>}
+<h3 style={{fontSize:22,margin:"12px 0 4px"}}>{f.name||"Your name"}</h3>
+<p style={{color:"var(--gray)",margin:"0 0 8px"}}>@{(f.username||"username").toLowerCase().replace(/[^a-z0-9_]/g,"")} · 📍 {f.district||"District"}</p>
+<p style={{lineHeight:1.7}}>{f.bio||"Your bio will appear here — tell brands what you create and who watches."}</p>
+<p style={{color:"var(--gray)",fontSize:14}}>{[f.facebook&&"Facebook",f.tiktok&&"TikTok",f.youtube&&"YouTube",f.instagram&&"Instagram"].filter(Boolean).join(" · ")||"No platform links yet"}</p>
+<span className={visible?"badge green":"badge amber"}>{visible?"🌐 Visible in directory after save":"🔒 Hidden — only you see this"}</span></div>
+<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.7}}>This is exactly how brands see your card. Save to publish changes.</p></div>
+</div></DashShell>)}

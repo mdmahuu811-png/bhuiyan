@@ -119,3 +119,44 @@ admin role assignment in console, Storage for uploads (Blaze).
 
 Brand name, per-million rates and advance % are owner decisions still
 pending — placeholder/demo values are used until locked.
+
+## Iteration 6 (live)
+
+Held-payment qualified wording (no unqualified escrow/guarantee claims),
+creator-card "From" price = brand price clarity, demo/sample labels on
+sample creators/campaigns/testimonials, Pricing in top nav, brief
+templates, availability calendar preview, shortlist compare, saved +
+recently viewed, printable invoice, admin email-template previews +
+announcement banner (device), `/status`, `/accessibility`, sitemap /
+dead-link crawl. 53 routes. Firestore rules PUBLISHED 2026-12-14 04:25
+Asia/Dhaka (Spark $0) — real reads/writes permitted per rules.
+
+## Iteration 7 (live)
+
+Self-test without owner: live routes 200; Firestore public reads
+verified (campaigns + reviews 200/empty, users/orders/creators-list
+403 for guests — private data denied); `/status` now runs a live
+browser self-test (public campaigns/reviews/announcement config).
+Admin bootstrap: `/dashboard/admin-setup` records a pending admin
+request (`adminClaims/{uid}`) — nobody can self-assign admin (rules
+block it); the first admin is set once by Muse with one console field
+`users/{uid}.role = "admin"` (owner never opens the console), after
+which admins approve requests in `/dashboard/admin` and the role is
+written automatically. Server announcement config:
+`siteConfig/announcement` public-read / admin-write, banner reads
+server first with device fallback; admin page saves to server when
+permitted. Creator onboarding: verification checklist + public card
+preview before publish on profile page. Brand campaign wizard: guest
+draft resume banner with start-fresh, creator-view preview card in
+review step. Expired/closed/paused campaign empty state with apply
+disabled. Blog: Hindi + Nepali bodies for the flagship article,
+4-language article switcher, honest fallback note for untranslated
+articles, mojibake fixes. 54 build routes, build passes, dead-link
+check clean.
+
+**Rules redeploy needed:** `firestore.rules` gained `siteConfig` +
+`adminClaims` matches — redeploy in Firebase console (Muse does this
+with tab control; owner action not required). Until redeployed,
+announcement falls back to device preview and admin requests show an
+honest sync message; nothing else breaks. Do not claim these two are
+server-live until redeployed.

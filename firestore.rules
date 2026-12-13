@@ -92,6 +92,20 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
       allow update: if isAdmin();
     }
+    // Site config (announcement banner): public read, admin write only.
+    match /siteConfig/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Admin bootstrap claims: user requests own claim; admin decides.
+    // A claim never grants admin by itself (role stays admin/console-only).
+    match /adminClaims/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isAdmin()
+        || (isOwner(uid) && request.resource.data.status == 'pending'
+            && !('role' in request.resource.data));
+      allow delete: if isAdmin();
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

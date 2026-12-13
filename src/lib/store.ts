@@ -26,7 +26,7 @@ function mapCampaign(id: string, d: Record<string, unknown>): Campaign {
     id, title: s("title", "Campaign"), brand: s("brand", "Brand"), category: s("category", "Comedy & Entertainment"),
     budget: n("budget", 0), creatorsNeeded: n("creatorsNeeded", 1), applied: n("applied", 0),
     deadline: s("deadline", "Open"), desc: s("desc", s("brief", "")), funded: d.funded === true,
-    brandUid: s("brandUid", ""), platform: s("platform", "Facebook"),
+    brandUid: s("brandUid", ""), platform: s("platform", "Facebook"), status: s("status","live"), deadlineDate: s("deadlineDate",""),
   };
 }
 
@@ -403,4 +403,63 @@ export function earningsFromOrders(orders: OrderDoc[]) {
     lifetime: orders.reduce((a, o) => a + o.amount, 0),
     completed: done.length,
   };
+}
+
+// ---- Iteration 7: site config, admin bootstrap claims, public health ----
+// siteConfig/announcement: public read, admin write (rules file updated;
+// redeploy rules in Firebase console for server-wide banner + claims).
+export async function fetchAnnouncement(): Promise<{on:boolean;text:string}|null> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { doc, getDoc } = await import("firebase/firestore");
+    const snap = await timeout(getDoc(doc(db, "siteConfig", "announcement")), 4000);
+    if (snap.exists()) { const d=snap.data(); return { on: d.on===true, text: String(d.text||"") }; }
+  } catch { /* local fallback in UI */ }
+  return null;
+}
+export async function saveAnnouncement(on:boolean, text:string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(setDoc(doc(db,"siteConfig","announcement"),{on,text,updatedAt:serverTimestamp()},{merge:true}),8000);
+}
+// Admin bootstrap: a signed-in user may only REQUEST admin (adminClaims/{uid}).
+// Nobody can self-assign role=admin; an existing admin (or one console field
+// for the very first admin, done by Muse) approves. Approving writes role.
+export async function requestAdminClaim(uid:string,email:string,name:string){
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(setDoc(doc(db,"adminClaims",uid),{uid,email,name,status:"pending",requestedAt:serverTimestamp()},{merge:true}),8000);
+}
+export async function fetchMyAdminClaim(uid:string):Promise<string>{
+  try{ const { db } = await import("@/lib/firebase");
+    const { doc, getDoc } = await import("firebase/firestore");
+    const s=await timeout(getDoc(doc(db,"adminClaims",uid)),4000);
+    return s.exists()?String(s.data().status||"pending"):"none";
+  }catch{ return "unknown"; }
+}
+export type AdminClaim={uid:string;email:string;name:string;status:string};
+export async function fetchAdminClaims():Promise<AdminClaim[]>{
+  try{ const { db } = await import("@/lib/firebase");
+    const { collection,getDocs,query,limit } = await import("firebase/firestore");
+    const snap=await timeout(getDocs(query(collection(db,"adminClaims"),limit(50))));
+    return snap.docs.map(x=>{const d=x.data();return{uid:x.id,email:String(d.email||""),name:String(d.name||""),status:String(d.status||"pending")}});
+  }catch{ return []; }
+}
+export async function decideAdminClaim(uid:string,approve:boolean){
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(setDoc(doc(db,"adminClaims",uid),{status:approve?"approved":"rejected",decidedAt:serverTimestamp()},{merge:true}),8000);
+  if(approve) await timeout(setDoc(doc(db,"users",uid),{role:"admin"},{merge:true}),8000);
+}
+// Public health probe used by /status self-test: campaigns+reviews are
+// public-read in rules; private collections must stay denied to guests.
+export async function fetchPublicHealth():Promise<{campaigns:boolean;reviews:boolean;announcement:boolean}>{
+  const probe=async(col:string)=>{ try{
+    const { db } = await import("@/lib/firebase");
+    const { collection,getDocs,query,limit } = await import("firebase/firestore");
+    await timeout(getDocs(query(collection(db,col),limit(1))),5000); return true;
+  }catch{ return false; } };
+  const [campaigns,reviews]=await Promise.all([probe("campaigns"),probe("reviews")]);
+  const announcement=(await fetchAnnouncement())!==null;
+  return {campaigns,reviews,announcement};
 }

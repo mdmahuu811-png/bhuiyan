@@ -6,7 +6,7 @@ import { useLang } from "@/lib/i18n";
 
 export default function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
-  const { lang, setLang } = useLang(); const bn = lang === "bn";
+  const { lang, setLang } = useLang(); const bn = lang === "bn"; const hi = lang === "hi"; const ne = lang === "ne";
   const p = posts.find((x) => x.slug === slug);
   if (!p) return <div className="wrap empty"><div className="big">🔍</div><h1>Article not found</h1><Link className="btn btn-purple" href="/blog">All articles</Link></div>;
   const related = posts.filter((x) => x.slug !== slug).slice(0, 3);
@@ -15,17 +15,20 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
       <section style={{ background: `linear-gradient(135deg,hsl(${p.hue},80%,32%),hsl(${(p.hue + 50) % 360},85%,48%))`, color: "#fff", padding: "64px 0" }}>
         <div className="wrap" style={{ maxWidth: 860 }}>
           <span className="chip" style={{ background: "var(--lime)", color: "#1a2e05" }}>{p.tag}</span>{" "}
-          <span className="chip">বাংলা + English</span>
-          <h1 style={{ fontSize: 40, lineHeight: 1.25, margin: "18px 0 12px" }}>{bn ? p.titleBn : p.titleEn}</h1>
+          <span className="chip">বাংলা · English · हिन्दी · नेपाली</span>
+          <h1 style={{ fontSize: 40, lineHeight: 1.25, margin: "18px 0 12px" }}>{bn ? p.titleBn : hi && p.titleHi ? p.titleHi : ne && p.titleNe ? p.titleNe : p.titleEn}</h1>
           <p style={{ opacity: .92 }}>{p.author} · {p.date} · {p.read}</p>
           <div style={{ display: "flex", gap: 10 }}>
             <button className="btn btn-white" aria-pressed={!bn} onClick={() => setLang("en")}>English</button>
             <button className="btn btn-white" aria-pressed={bn} onClick={() => setLang("bn")}>বাংলা</button>
+            <button className="btn btn-white" aria-pressed={hi} onClick={() => setLang("hi")}>हिन्दी</button>
+            <button className="btn btn-white" aria-pressed={ne} onClick={() => setLang("ne")}>नेपाली</button>
           </div>
         </div>
       </section>
       <div className="prose">
-        {(bn ? p.bodyBn : p.bodyEn).map((para, i) => <p key={i} style={{ fontSize: 17 }}>{para}</p>)}
+        {((hi||ne) && !(hi?p.bodyHi:p.bodyNe)) && <p className="ok">{hi?"इस लेख का हिन्दी संस्करण जल्द आ रहा है — नीचे English संस्करण है।":"यस लेखको नेपाली संस्करण चाँडै आउँदैछ — तल English संस्करण छ।"}</p>}
+        {(bn ? p.bodyBn : hi && p.bodyHi ? p.bodyHi : ne && p.bodyNe ? p.bodyNe : p.bodyEn).map((para, i) => <p key={i} style={{ fontSize: 17 }}>{para}</p>)}
         <div className="cta" style={{ marginTop: 44 }}>
           <div><h2>{bn ? "আজই শুরু করুন" : "Start today"}</h2><p>{bn ? "ভেরিফায়েড ক্রিয়েটর হায়ার করুন বা ক্রিয়েটর হয়ে আয় করুন।" : "Hire verified creators or earn as one."}</p></div>
           <Link href="/signup" className="btn btn-lime">Get Started →</Link>
