@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import { creators, packagesFor, reviews, type Creator } from "@/lib/data";
 import { fetchCreator, fetchReviewsForCreator, type ReviewDoc } from "@/lib/store";
 import { AvailabilityCalendar, DemoBadge, LogoMockPreview, ProofPanel, ShareButtons, toast } from "@/components/widgets";
+import { TrustPanel } from "@/components/money";
 
 export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
@@ -58,6 +59,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
             <div className="grid3">{[1, 2, 3].map((i) => (
               <div key={i} style={{ borderRadius: 14, height: 150, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 34, background: `linear-gradient(135deg,hsl(${(c.hue + i * 40) % 360},80%,42%),hsl(${(c.hue + i * 40 + 50) % 360},85%,58%))` }}>▶</div>))}
             </div><p style={{ color: "var(--gray)", fontSize: 14 }}>Sample portfolio tiles — real video links appear here after onboarding.</p></section>
+          <TrustPanel c={c} live={live} />
           <AvailabilityCalendar seed={c.hue} /><ProofPanel name={c.name} />
           <div style={{ marginBottom: 22 }}><LogoMockPreview compact /></div>
           <section className="panel"><h3>Reviews {liveReviews.length ? <span className="badge green">● Live reviews</span> : <span className="badge amber">◐ Demo reviews</span>}</h3>

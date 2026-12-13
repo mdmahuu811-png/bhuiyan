@@ -1,7 +1,7 @@
-"use client"; import { useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash"; import { categories } from "@/lib/data"; import { useAuth } from "@/lib/auth"; import { createCampaignDoc } from "@/lib/store"; import { toast } from "@/components/widgets";
+"use client"; import { useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash"; import { categories } from "@/lib/data"; import { useAuth } from "@/lib/auth"; import { createCampaignDoc } from "@/lib/store"; import { toast } from "@/components/widgets"; import { ConsistencyList, DisclosureHelper } from "@/components/money"; import { ADVANCE_OPTIONS, checkCampaignDraft } from "@/lib/routes"; import { useLang } from "@/lib/i18n";
 export default function P(){const[step,setStep]=useState(0);
 const[f,setF]=useState({title:"",brand:"",category:categories[0].name,platform:"Facebook",budget:60000,creators:30,days:14,brief:"",advance:25});
-const[done,setDone]=useState(false);const[resumed,setResumed]=useState(false); const[cid,setCid]=useState(""); const[err,setErr]=useState(""); const[busy,setBusy]=useState(false); const{user}=useAuth();
+const[done,setDone]=useState(false); const[attest,setAttest]=useState({disclosure:false,noGambling:false,original:false}); const{t}=useLang();const[resumed,setResumed]=useState(false); const[cid,setCid]=useState(""); const[err,setErr]=useState(""); const[busy,setBusy]=useState(false); const{user}=useAuth();
 useEffect(()=>{try{const s=localStorage.getItem("bhuiyan-campaign-draft");if(s){const d=JSON.parse(s);setF(prev=>({...prev,...d}));if(d.title||d.brief)setResumed(true)}}catch{}},[]);
 useEffect(()=>{localStorage.setItem("bhuiyan-campaign-draft",JSON.stringify(f))},[f]);
 const per=Math.round(f.budget/Math.max(1,f.creators));
@@ -25,7 +25,7 @@ return(<DashShell title="Create campaign" sub="Draft auto-saves on this device a
 <div className="tiles"><div className="tile"><b>৳{per.toLocaleString("en-IN")}</b><span>Budget per creator</span></div>
 <div className="tile"><b>৳{Math.round(f.budget*f.advance/100).toLocaleString("en-IN")}</b><span>{f.advance}% advance (held)</span></div></div>
 {per<1000&&<div className="err">⚠ Budget per creator is very low — quality creators may not apply. Consider fewer creators or a bigger budget.</div>}
-<label className="lbl">Advance to deposit now</label><div style={{display:"flex",gap:10}}>{[25,50,100].map(p=>(
+<label className="lbl">Advance to deposit now</label><div style={{display:"flex",gap:10}}>{ADVANCE_OPTIONS.map(p=>(
 <button key={p} className={`pay ${f.advance===p?"on":""}`} onClick={()=>setF({...f,advance:p})}>{p}%</button>))}</div>
 <p style={{fontSize:13,color:"var(--gray)"}}>Advance options preview — final policy is being set. Held money is refundable before a creator starts.</p></>}
 {step===2&&<><div style={{marginBottom:16}}><label className="lbl">Brief templates — tap to start, then edit</label>
@@ -37,7 +37,7 @@ return(<DashShell title="Create campaign" sub="Draft auto-saves on this device a
 <button key={name} className="btn btn-ghost" style={{fontSize:14}} onClick={()=>setF({...f,brief:text})}>{name}</button>))}</div></div>
 <div className="field"><label className="lbl">Brief for creators</label>
 <textarea className="input" rows={7} value={f.brief} onChange={e=>setF({...f,brief:e.target.value})}
-placeholder="Logo placement style, mention script, do/don't, deadline, proof needed…"/></div></>}
+placeholder="Logo placement style, mention script, do/don't, deadline, proof needed…"/></div><DisclosureHelper defaultBrand={f.brand}/></>}
 {step===3&&<div>{[["Title",f.title||"—"],["Brand",f.brand||"—"],["Category / platform",f.category+" · "+f.platform],
 ["Budget","৳"+f.budget.toLocaleString("en-IN")+" for "+f.creators+" creators ("+f.days+" days)"],
 ["Advance held",f.advance+"% = ৳"+Math.round(f.budget*f.advance/100).toLocaleString("en-IN")]].map(([k,v])=>(
@@ -49,9 +49,14 @@ placeholder="Logo placement style, mention script, do/don't, deadline, proof nee
 <h3 style={{fontSize:20,margin:"12px 0 6px"}}>{f.title||"Your campaign title"}</h3>
 <p style={{color:"var(--gray)",margin:"0 0 8px"}}>🏢 {f.brand||"Your brand"} · {f.platform} · ⏳ {f.days} days</p>
 <p style={{lineHeight:1.7}}>{f.brief?f.brief.slice(0,180):"Your brief preview…"}</p>
-<b>৳{f.budget.toLocaleString("en-IN")}</b> <span style={{color:"var(--gray)"}}>for {f.creators} creators · advance held under order terms after deposit</span></div></div>}
+<b>৳{f.budget.toLocaleString("en-IN")}</b> <span style={{color:"var(--gray)"}}>for {f.creators} creators · advance held under order terms after deposit</span></div>
+<ConsistencyList issues={checkCampaignDraft(f)}/>
+<div style={{marginTop:22}}><h3>✔ Attestations</h3>
+{([["disclosure",t("attestDisclosure")],["noGambling",t("attestNoGambling")],["original",t("attestOriginal")]] as const).map(([k,label])=>(
+<label key={k} style={{display:"flex",gap:10,alignItems:"flex-start",marginBottom:12,lineHeight:1.6,cursor:"pointer"}}>
+<input type="checkbox" checked={attest[k]} onChange={e=>setAttest({...attest,[k]:e.target.checked})} style={{marginTop:4}}/><span>{label}</span></label>))}</div></div>}
 <div style={{display:"flex",gap:12,marginTop:24,flexWrap:"wrap"}}>
 {step>0&&<button className="btn btn-ghost" onClick={()=>setStep(step-1)}>← Back</button>}
 {step<3?<button className="btn btn-purple" onClick={()=>setStep(step+1)}>Continue →</button>
-:<button className="btn btn-lime" disabled={busy} onClick={async()=>{setErr("");if(!f.title.trim()){setErr("Campaign title is required.");setStep(0);return}setBusy(true);try{if(user)setCid(await createCampaignDoc(user.uid,{title:f.title,brand:f.brand||"My Brand",category:f.category,platform:f.platform,budget:f.budget,creatorsNeeded:f.creators,days:f.days,desc:f.brief,brief:f.brief,advancePct:f.advance,deadline:f.days+" days left"}));localStorage.removeItem("bhuiyan-campaign-draft");setDone(true);toast("Campaign created")}catch{setErr("Could not save to the server (Firestore permissions may block it). Draft is still saved on this device.")}finally{setBusy(false)}}}>{busy?"Publishing…":"Publish campaign (demo payment)"}</button>}
+:<button className="btn btn-lime" disabled={busy} onClick={async()=>{setErr("");const issues=checkCampaignDraft(f).filter(i=>i.level==="error");if(issues.length){setErr(issues[0].msg);return}if(!attest.disclosure||!attest.noGambling||!attest.original){setErr("Tick all three attestations (disclosure, no gambling, original content) to publish.");return}setBusy(true);try{if(user)setCid(await createCampaignDoc(user.uid,{title:f.title,brand:f.brand||"My Brand",category:f.category,platform:f.platform,budget:f.budget,creatorsNeeded:f.creators,days:f.days,desc:f.brief,brief:f.brief,advancePct:f.advance,deadline:f.days+" days left"}));localStorage.removeItem("bhuiyan-campaign-draft");setDone(true);toast("Campaign created")}catch{setErr("Could not save to the server (Firestore permissions may block it). Draft is still saved on this device.")}finally{setBusy(false)}}}>{busy?"Publishing…":"Publish campaign (demo payment)"}</button>}
 </div></div></DashShell>)}

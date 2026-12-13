@@ -85,15 +85,15 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 {isAdmin?(claims.length?claims.map(cl=>{const s=claimState[cl.uid]||cl.status;return(
 <div className="row" key={cl.uid}><div><b>{cl.name||cl.email}</b><div style={{color:"var(--gray)",fontSize:14}}>{cl.email} · {cl.uid.slice(0,10)}…</div></div>
 <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(s)}>{s}</span>
-<button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"approved"});try{await decideAdminClaim(cl.uid,true);toast("Admin approved — role written")}catch{toast("Sync failed — rules redeploy may be pending")}}}>✔ Make admin</button>
+<button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"approved"});try{await decideAdminClaim(cl.uid,true);toast("Admin approved — role written")}catch{toast("Sync failed — check connection/permissions")}}}>✔ Make admin</button>
 <button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"rejected"});try{await decideAdminClaim(cl.uid,false)}catch{}}}>Reject</button></div></div>)})
-:<p style={{color:"var(--gray)"}}>No admin requests yet. Requests appear here after rules redeploy.</p>)
+:<p style={{color:"var(--gray)"}}>No admin requests yet. Requests from /dashboard/admin-setup appear here.</p>)
 :<p style={{color:"var(--gray)"}}>Request admin access from <a href="/dashboard/admin-setup" style={{fontWeight:800}}>Admin setup</a> — Muse handles the rest.</p>}
 </div>
 <div className="panel" style={{marginBottom:18}}><h3>📣 Announcement banner</h3>
-<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Admin saves go to server config (siteConfig) and show for everyone once rules are redeployed; until then this device preview still works. <a href="/dashboard/admin-setup" style={{fontWeight:800}}>Admin setup →</a></p>
+<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Admin saves go to server config (siteConfig, rules redeployed 2026-12-14 04:40) and show for everyone; device preview remains as fallback. <a href="/dashboard/admin-setup" style={{fontWeight:800}}>Admin setup →</a></p>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:220}} placeholder="Banner text…" aria-label="Announcement text" value={ann.text} onChange={e=>setAnn({...ann,text:e.target.value})}/>
-<button className="btn btn-purple" onClick={async()=>{const v={...ann,on:true};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(true,v.text);toast("Announcement ON for everyone")}catch{toast("Announcement on (this device) — server save pending rules redeploy")}}}>Turn on</button>
+<button className="btn btn-purple" onClick={async()=>{const v={...ann,on:true};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(true,v.text);toast("Announcement ON for everyone")}catch{toast("Announcement on (this device) — server save failed, check connection/permissions")}}}>Turn on</button>
 <button className="btn btn-ghost" onClick={async()=>{const v={...ann,on:false};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(false,v.text);toast("Announcement OFF for everyone")}catch{toast("Announcement off (this device)")}}}>Turn off</button></div>
 <p style={{fontSize:14}}>Status: <b>{ann.on?"ON":"OFF"}</b>{ann.text?` · “${ann.text}”`:""}</p></div>
 <div className="panel"><h3>✉️ Email template previews</h3>

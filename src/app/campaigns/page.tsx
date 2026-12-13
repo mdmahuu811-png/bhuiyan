@@ -8,6 +8,7 @@ import { DemoBadge, Pagination } from "@/components/widgets";
 import { fetchCampaigns } from "@/lib/store";
 import { useLang } from "@/lib/i18n";
 import { matchesQuery, didYouMean } from "@/lib/search";
+import { isCampaignClosed } from "@/lib/routes";
 
 const PAGE = 12;
 function List() {
@@ -29,7 +30,7 @@ function List() {
     router.replace(p.toString() ? `${pathname}?${p}` : pathname, { scroll: false });
   }, [q, cat, sort, fundedOnly, page, pathname, router]);
   const results = useMemo(() => {
-    let r = items.filter((c) =>
+    let r = items.filter((c) => !isCampaignClosed(c) &&
       matchesQuery(`${c.title} ${c.brand} ${c.category} ${c.desc} ${c.platform ?? ""}`, q) &&
       (!cat || c.category === cat) && (!fundedOnly || c.funded));
     if (sort === "budget") r = [...r].sort((a, b) => b.budget - a.budget);

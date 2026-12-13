@@ -5,6 +5,7 @@ import { faqs } from "@/lib/data";
 import { helpArticles } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 import { Faq, PageHero } from "@/components/ui";
+import { PaymentRoutes } from "@/components/money";
 
 const cats = [
   ["🚀", "Getting Started", "Accounts, profiles and verification"],
@@ -46,6 +47,7 @@ export default function HelpPage() {
                 <p>বাংলা + English →</p>
               </Link>))}
           </div>
+          <div style={{maxWidth:860,margin:"0 auto 64px"}}><PaymentRoutes /></div>
           <div className="sec-head"><h2>Frequently asked questions</h2></div>
           {shown.length ? <Faq items={shown} /> : (
             <p style={{ textAlign: "center", color: "var(--gray)" }}>

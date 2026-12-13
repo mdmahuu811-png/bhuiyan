@@ -1,6 +1,6 @@
 "use client"; import { use,useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash";
 import { demoOrders } from "@/lib/data"; import { fetchOrder, updateOrder, createReviewDoc, createDisputeDoc, type OrderDoc } from "@/lib/store";
-import { DemoBadge, toast } from "@/components/widgets"; import { useAuth } from "@/lib/auth"; import { useLang } from "@/lib/i18n";
+import { DemoBadge, toast } from "@/components/widgets"; import { useAuth } from "@/lib/auth"; import { useLang } from "@/lib/i18n"; import { DisclosureHelper, HeldFundsPanel } from "@/components/money";
 export default function P({params}:{params:Promise<{id:string}>}){const{id}=use(params);
 const{user}=useAuth();const{t}=useLang();
 const demo=demoOrders.find(x=>x.id===id);const[real,setReal]=useState<OrderDoc|null>(null);
@@ -49,6 +49,8 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 {timeline.map(([h,sub,done])=>(<div className="check" key={h} style={{opacity:done?1:.5}}>
 <span className={`dot ${done?"done":""}`}>{done?"✓":""}</span><span><b>{h}</b><br/><small style={{color:"var(--gray)"}}>{sub}</small></span></div>))}
 </div>
+<HeldFundsPanel amount={amount} stage={stage}/>
+<DisclosureHelper defaultBrand={withName}/>
 <div className="panel" style={{marginBottom:18}}><h3>{t("submitProof")}</h3>
 <p style={{color:"var(--gray)",lineHeight:1.7}}>Paste the live post link. Views are verified from the link itself — screenshots alone are never enough. <Link href="/view-verification" style={{fontWeight:700}}>How view verification works →</Link></p>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:240}} placeholder="https://facebook.com/…/videos/…" value={link} onChange={e=>setLink(e.target.value)} aria-label="Live post link"/>

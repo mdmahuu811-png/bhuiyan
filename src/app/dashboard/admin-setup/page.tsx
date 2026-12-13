@@ -5,7 +5,7 @@ export default function P(){const{user,role}=useAuth();const[claim,setClaim]=use
 useEffect(()=>{if(user)fetchMyAdminClaim(user.uid).then(setClaim)},[user]);
 async function req(){if(!user)return;setBusy(true);
  try{await requestAdminClaim(user.uid,user.email||"",user.name);setClaim("pending");toast("Admin request sent")}
- catch{toast("Request could not sync — rules redeploy may be pending; your details below are enough for Muse to set it up.")}
+ catch{toast("Request could not sync — check connection/permissions; your details below are enough for Muse to set it up.")}
  finally{setBusy(false)}}
 return(<DashShell title="🛡 Admin setup" sub="You do not need to touch any console. Muse handles the one-time setup; this page only records your request safely.">
 <div className="panel" style={{marginBottom:18}}><h3>Your account</h3>

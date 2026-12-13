@@ -6,6 +6,8 @@ import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchMyOrders, earningsFromOrders, createPayoutDoc, fetchMyPayouts, type PayoutDoc } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets";
+import { HeldFundsPanel, PaymentRoutes } from "@/components/money";
+import { PAYOUT } from "@/lib/routes";
 
 const demoPayouts: PayoutDoc[] = [
   { id: "demo-p1", amount: 3000, method: "bKash", account: "01••• •••123", status: "paid (demo)" },
@@ -58,11 +60,13 @@ export default function P() {
           <input className="input" style={{ width: 180 }} type="number" min={0} placeholder="Amount (৳)" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Payout amount in taka" />
           <button className="btn btn-lime" onClick={requestPayout}>{t("requestPayout")}</button>
         </div>
-        <p style={{ color: "var(--gray)", fontSize: 14 }}>Minimum withdrawal and timing are shown before you confirm in the live system. First job has no platform fee.{demo && !user ? " Demo preview — no money moves." : ""}</p>
+        <p style={{ color: "var(--gray)", fontSize: 14 }}>Illustrative minimum withdrawal ৳{PAYOUT.minWithdrawalIllustrative}; payout in {PAYOUT.window}. First job has no platform fee.{demo && !user ? " Demo preview — no money moves." : ""}</p>
         {payouts.map((p) => (
           <div className="row" key={p.id}><span>{fmt(p.amount)} → {p.method} {p.account}</span><span className={badgeCls(p.status)}>{p.status}</span></div>
         ))}
       </div>
+      <HeldFundsPanel amount={bal.held} stage="In progress" />
+      <PaymentRoutes compact />
       <div className="panel"><h3>Recent activity</h3>
         {activity.map(([tx, a]) => <div className="row" key={tx}><span>{tx}</span><b>{a}</b></div>)}
       </div>

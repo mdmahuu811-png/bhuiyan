@@ -7,6 +7,7 @@ import { fmtViews, pricePerMillion } from "@/lib/data";
 import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
+import { isCampaignClosed } from "@/lib/routes";
 
 export function Logo() {
   return (
@@ -163,6 +164,7 @@ export function CreatorCard({ c }: { c: Creator }) {
 export function CampaignCard({ c }: { c: Campaign }) {
   const { t } = useLang();
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
+  const closed = isCampaignClosed(c);
   const match = Math.min(98, 62 + Math.round((c.budget / Math.max(1, c.creatorsNeeded)) / 120) + (c.funded ? 12 : 0));
   return (
     <article className="card camp" style={{ position: "relative" }}>
@@ -172,7 +174,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
         {c.funded
           ? <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>✔ Fully Funded</span>
           : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>Funding</span>}
-        <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline}</span>
+        <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline}</span>{closed && <span className="badge gray">⌛ {t("campaignClosed")}</span>}
         <span className="chip" style={{ background: "#fdf4ff", color: "#a21caf" }}>🎯 {match}% match</span>
       </div>
       <h3>{c.title}</h3>
@@ -184,7 +186,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
         <div><b>{c.applied}</b><span>Applied</span></div>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>
-      <Link href={`/campaigns/${c.id}`} className="btn btn-lime" style={{ width: "100%" }}>View & Apply</Link>
+      <Link href={`/campaigns/${c.id}`} className="btn btn-lime" style={{ width: "100%" }}>{closed ? t("campaignClosed") : "View & Apply"}</Link>
     </article>
   );
 }

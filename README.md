@@ -154,9 +154,35 @@ disabled. Blog: Hindi + Nepali bodies for the flagship article,
 articles, mojibake fixes. 54 build routes, build passes, dead-link
 check clean.
 
-**Rules redeploy needed:** `firestore.rules` gained `siteConfig` +
-`adminClaims` matches — redeploy in Firebase console (Muse does this
-with tab control; owner action not required). Until redeployed,
-announcement falls back to device preview and admin requests show an
-honest sync message; nothing else breaks. Do not claim these two are
-server-live until redeployed.
+**Rules redeployed 2026-12-14 04:40 Asia/Dhaka** (console success,
+Spark $0): `siteConfig` + `adminClaims` matches are live per rules —
+server announcement and admin claim sync work; device preview remains
+only as fallback. First admin still set once via console field
+`users/{uid}.role = "admin"` (Muse, tab control), then in-app claim
+approval writes roles automatically.
+
+## Iteration 8 (live)
+
+Payment **route registry** (`src/lib/routes.ts`) is the single source of
+truth for money display: held vs direct routes (payer/payee/holder,
+illustrative 5% creator fee + first-job-free, refund-by-stage, dispute,
+payout methods/minimum/window, policy version) rendered consistently on
+pricing, checkout, order room, wallet and help — no hard-coded fee/
+advance copy elsewhere, qualified held wording, no guarantee claims.
+Itemised checkout (due-now held / due-later after approval, totals
+reconcile, advance 25/50/100% selectable preview — not locked) +
+demo-labelled receipt preview at checkout and after demo order.
+Refund panel + held-funds breakdown (held/releasable/disputed/refunded/
+released, sums to order amount) in order room and wallet.
+Trust-details panel + badge taxonomy on creator profile (social
+connected / ownership checked / metrics checked / Pro / brand verified,
+last-checked, limits, never blanket endorsement; sample profiles show
+"not checked"). Disclosure caption helper (#ad captions bn/en/hi/ne,
+copyable) in order room + campaign brief step; brief attestations
+(disclosure, no gambling, original content) required to publish.
+Campaign publish consistency checker in create-campaign review
+(card = detail budget/positions, future deadline, advance option;
+errors block publish) and listing logic (expired/closed campaigns never
+in the live list; card shows closed state, apply stays disabled).
+i18n +39 keys × bn/en/hi/ne parity. `/status` + admin wording updated
+for the 04:40 rules redeploy. Build passes, dead-link check clean.

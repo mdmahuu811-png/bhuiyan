@@ -7,5 +7,5 @@ const row=(label:string,ok:boolean|undefined,note:string)=>(<div className="row"
 return(<div className="panel" style={{marginTop:18}}><h3>🔎 Live self-test (from your browser)</h3>
 {row("Public campaigns read",h?.campaigns,"Guests can read campaigns; demo/sample campaigns stay labelled.")}
 {row("Public reviews read",h?.reviews,"Guests can read creator reviews.")}
-{row("Server announcement config",h?.announcement,"Turns OK after the latest security rules are redeployed; device preview works meanwhile.")}
+{row("Server announcement config",h?.announcement,"Rules redeployed 2026-12-14 04:40; device preview is the fallback if this probe fails.")}
 <p style={{color:"var(--gray)",fontSize:14,lineHeight:1.7}}>Private data (accounts, orders, messages) is never readable by guests — security rules deny it.</p></div>)}
