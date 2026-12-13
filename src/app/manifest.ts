@@ -1,0 +1,26 @@
+import type { MetadataRoute } from "next";
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "bhuiyan — Logo Promotion Marketplace",
+    short_name: "bhuiyan",
+    description: "Hire verified creators, pay per million verified views.",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#ffffff",
+    theme_color: "#6d28d9",
+    lang: "bn-BD",
+    categories: ["business", "shopping"],
+    icons: [
+      { src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/apple-icon", sizes: "180x180", type: "image/png", purpose: "any" },
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
+    ],
+    shortcuts: [
+      { name: "Find creators", url: "/creators" },
+      { name: "Campaigns", url: "/campaigns" },
+      { name: "Views calculator", url: "/calculator" },
+    ],
+  };
+}

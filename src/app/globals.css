@@ -274,3 +274,12 @@ label.lbl{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
 .chart-col span{font-size:11.5px;color:var(--gray);font-weight:700}
 .print-sheet{max-width:900px;margin:0 auto}
 @media print{.hdr,.footer,.cookie,.toasts,.no-print{display:none!important}body{background:#fff}.panel{box-shadow:none}}
+
+/* Iteration 4: accessibility + performance polish */
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--purple);color:#fff;padding:12px 20px;border-radius:0 0 12px 0;font-weight:700;z-index:100}
+.skip-link:focus{left:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--purple);outline-offset:2px;border-radius:6px}
+.side a:focus-visible,.bottomnav a:focus-visible{outline-offset:-3px}
+.eyebrow-lime{color:#3f6212} /* lime-dark on white passes AA; pure lime is for dark/purple backgrounds only */
+img{max-width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

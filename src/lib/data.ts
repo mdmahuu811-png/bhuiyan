@@ -2,7 +2,7 @@
 export type Creator = {
   id: string; name: string; category: string; location: string;
   followers: string; reach: string; fromPrice: number; rating: number;
-  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string; avgViews?: number;
+  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string; avgViews?: number; bio?: string; packages?: {name:string;price:number;days:number;desc:string}[];
 };
 
 export const creators: Creator[] = [

@@ -15,7 +15,8 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   useEffect(() => { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(username)); }, [username]);
   if (!c && !checked) return <div className="wrap" style={{ padding: 60 }}><div className="skel" style={{ minHeight: 280 }} /></div>;
   if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Creator not found</h1><p>This profile may have moved.</p><Link className="btn btn-purple" href="/creators">Browse creators</Link></div>;
-  const pkgs = packagesFor(c); const sel = pkgs.find((p) => p.id === pkg)!;
+  const livePkgs = live && c.packages?.length ? c.packages.map((p, i) => ({ id: "live" + i, name: p.name, price: p.price, days: p.days, desc: p.desc, features: ["Live link proof", "Views report", "Held payment"] })) : null;
+  const pkgs = livePkgs ?? packagesFor(c); const sel = pkgs.find((p) => p.id === pkg) ?? pkgs[0];
   const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   function toggleSave() {
     const cur = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[];
@@ -46,7 +47,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
               <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
           </div>
           <section className="panel" style={{ marginBottom: 22 }}><h3>About</h3>
-            <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>{c.name} creates {c.category.toLowerCase()} content from {c.location} for audiences on {c.platforms.join(", ")}. Logo promotion is placed naturally inside regular videos — never as a forced ad break. Every order includes the live post link as proof and a verified-views report before payment is released.</p>
+            <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>{live && c.bio ? c.bio + " " : ""}{c.name} creates {c.category.toLowerCase()} content from {c.location} for audiences on {c.platforms.join(", ")}. Logo promotion is placed naturally inside regular videos — never as a forced ad break. Every order includes the live post link as proof and a verified-views report before payment is released.</p>
             <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>{live ? "Live creator profile." : "Demo profile shown with sample data while real creator profiles are onboarded."} <DemoBadge live={live} /></p></section>
           <section className="panel" style={{ marginBottom: 22 }}><h3>Portfolio</h3>
             <div className="grid3">{[1, 2, 3].map((i) => (

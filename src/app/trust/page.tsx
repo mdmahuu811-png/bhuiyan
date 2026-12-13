@@ -1,4 +1,4 @@
-import { PageHero } from "@/components/ui"; import Link from "next/link";
+import { PageHero } from "@/components/ui"; import Link from "next/link"; import { CompareDirect } from "@/components/estimators";
 export const metadata={title:"Trust Centre — bhuiyan",description:"How held payments, verified views and anti-fraud checks keep brands and creators safe."};
 const items=[["🔒","Held payments","Brand deposits are held by the platform and released only after the live post is approved. Cancel before work starts and the held amount is refundable under the terms."],
 ["👁","Verified views","Views are checked from the live post link — never from screenshots alone. Both sides see the same numbers before money moves."],
@@ -9,4 +9,4 @@ const items=[["🔒","Held payments","Brand deposits are held by the platform an
 export default function P(){return(<><PageHero title="Trust centre" sub="Safety is the product. Here is exactly how brands and creators are protected."/>
 <section className="sec"><div className="wrap"><div className="grid3">{items.map(([i,h,p])=>(
 <div className="card step" key={h}><div style={{fontSize:34,marginBottom:12}}>{i}</div><h3>{h}</h3><p>{p}</p></div>))}</div>
-<div style={{textAlign:"center",marginTop:40}}><Link href="/signup" className="btn btn-lime">Join safely →</Link></div></div></section></>)}
+<div style={{marginTop:36}}><CompareDirect/></div><div style={{textAlign:"center",marginTop:40,display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><Link href="/view-verification" className="btn btn-ghost">How view verification works →</Link><Link href="/signup" className="btn btn-lime">Join safely →</Link></div></div></section></>)}

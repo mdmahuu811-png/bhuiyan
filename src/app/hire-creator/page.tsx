@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageHero, CreatorCard, Faq } from "@/components/ui";
 import { creators, faqs } from "@/lib/data";
-import ViewsCalculator from "@/components/calc";
+import ViewsCalculator from "@/components/calc"; import { RoiEstimator, CompareDirect } from "@/components/estimators";
 export const metadata={title:"Hire Creators — bhuiyan",description:"Hire verified Bangladeshi creators to carry your brand logo. Held payment, verified views."};
 export default function P(){return(<>
 <PageHero title="Hire creators. Grow your brand." sub="Your logo inside videos millions already watch — with payment held safely until you approve the live post."/>
@@ -15,6 +15,6 @@ export default function P(){return(<>
 <section className="sec" style={{background:"var(--lav)"}}><div className="wrap">
 <div className="sec-head"><span className="eyebrow">Featured</span><h2>Creators ready for your logo</h2></div>
 <div className="grid3">{creators.slice(0,3).map(c=><CreatorCard key={c.id} c={c}/>)}</div></div></section>
-<section className="sec"><div className="wrap"><ViewsCalculator compact/></div></section>
+<section className="sec"><div className="wrap"><ViewsCalculator compact/><div style={{marginTop:28}}><RoiEstimator/><CompareDirect/></div></div></section>
 <section className="sec" style={{paddingTop:0}}><div className="wrap"><div className="sec-head"><h2>Brand questions</h2></div><Faq items={faqs}/></div></section>
 </>)}

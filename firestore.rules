@@ -3,14 +3,29 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    // Admin role lives on users/{uid}.role, set manually in the console (never by clients).
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
     // User profile: owner reads/writes own doc.
     match /users/{uid} {
-      allow read, write: if isOwner(uid);
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && !('role' in request.resource.data && request.resource.data.role == 'admin');
+      allow update: if isAdmin()
+        || (isOwner(uid) && !('role' in request.resource.data.diff(resource.data).affectedKeys()));
+      allow delete: if isOwner(uid);
     }
     // Public creator profiles: anyone reads published, owner writes.
     match /creators/{uid} {
-      allow read: if resource.data.publicVisible == true || isOwner(uid);
-      allow create, update, delete: if isOwner(uid);
+      allow get: if isOwner(uid) || isAdmin() || (resource != null && resource.data.publicVisible == true);
+      allow list: if resource.data.publicVisible == true || isAdmin();
+      allow create: if isOwner(uid);
+      // Owner edits own profile but cannot self-verify; admin sets verified.
+      allow update: if isAdmin()
+        || (isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys()));
+      allow delete: if isOwner(uid) || isAdmin();
     }
     match /creatorProfiles/{uid} {
       allow read: if resource.data.publicVisible == true || isOwner(uid);
@@ -20,7 +35,8 @@ service cloud.firestore {
     match /campaigns/{id} {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.brandUid == request.auth.uid;
-      allow update, delete: if signedIn() && resource.data.brandUid == request.auth.uid;
+      allow update: if isAdmin() || (signedIn() && resource.data.brandUid == request.auth.uid);
+      allow delete: if isAdmin() || (signedIn() && resource.data.brandUid == request.auth.uid);
     }
     // Applications & orders: participants only.
     match /applications/{id} {

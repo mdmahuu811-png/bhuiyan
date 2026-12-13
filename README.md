@@ -63,10 +63,32 @@ per-route SEO metadata + OG image. Firestore rules updated
 (creators/threads/savedSearches) — deploy rules in Firebase console;
 no authenticated CLI route in the build environment.
 
+## Iteration 4 (live)
+
+Profile + packages persist to Firestore `creators/{uid}` (public profile
+reads live packages/bio), verification request flow; applications,
+brand pipeline and orders/order-room read real Firestore docs when
+logged in with status transitions writing back (shortlist/select/reject,
+proof/approve/revision), labelled demo otherwise. Admin (role=admin)
+verification queue reads pending creators, approve/reject writes the
+verified flag, campaign approve/pause moderation; rules file adds
+isAdmin() and blocks self-verification / self-admin. Hindi/Nepali
+strings more than doubled (dashboard/checkout/calculator/PWA/estimator
+labels, sidebar fully translated). PWA: manifest, generated purple/lime
+icons, service-worker offline shell + `/offline`, install prompt —
+website-to-app path. New: `/view-verification` explainer, campaign ROI
+estimator (calculator + hire-creator), creator earnings estimator
+(get-sponsor), platform-vs-direct comparison table (trust +
+hire-creator + view-verification). Accessibility: skip link,
+focus-visible rings, reduced-motion, aria labels/current, lime-on-white
+contrast note. 49 routes, dead-link crawl clean. Firestore rules still
+NOT deployed — deploy in Firebase console; graceful demo fallback
+until then.
+
 ## Next
 
 Deploy Firestore rules, real payments (owner + Blaze decisions),
-full hi/ne strings, admin role assignment, Storage for uploads.
+admin role assignment in console, Storage for uploads (Blaze).
 
 Brand name, per-million rates and advance % are owner decisions still
 pending — placeholder/demo values are used until locked.

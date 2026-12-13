@@ -7,8 +7,8 @@ import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
 
 type Item = [string, string, string];
-const creatorWork: Item[] = [["🔍", "Browse Campaigns", "/campaigns"], ["📨", "My Applications", "/dashboard/applications"], ["📦", "My Packages", "/dashboard/packages"], ["🧾", "My Orders", "/dashboard/orders"]];
-const brandHire: Item[] = [["🎬", "Find Creators", "/creators"], ["➕", "Create Campaign", "/dashboard/create-campaign"], ["👥", "Applications Pipeline", "/dashboard/pipeline"], ["💾", "Saved Creators", "/dashboard/saved"]];
+const creatorWork: Item[] = [["🔍", "browseCampaigns", "/campaigns"], ["📨", "myApplications", "/dashboard/applications"], ["📦", "myPackages", "/dashboard/packages"], ["🧾", "myOrders", "/dashboard/orders"]];
+const brandHire: Item[] = [["🎬", "findCreators", "/creators"], ["➕", "createCampaign", "/dashboard/create-campaign"], ["👥", "pipeline", "/dashboard/pipeline"], ["💾", "savedCreators", "/dashboard/saved"]];
 export function DashShell({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   const path = usePathname(); const router = useRouter();
   const { user, role, loading, demo } = useAuth();
@@ -30,12 +30,12 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
       </div></div>
   );
   const side: [string, Item[]][] = [
-    ["", [["🏠", "Overview", "/dashboard"], ["🔔", "Notifications", "/dashboard/notifications"]]],
-    ...(role !== "brand" ? [["Work", creatorWork] as [string, Item[]]] : []),
-    ...(role !== "creator" ? [["Hire", brandHire] as [string, Item[]]] : []),
-    ["Growth", [["📈", t("analytics"), "/dashboard/analytics"], ["💰", "Earnings & Wallet", "/dashboard/earnings"], ["🧮", "Views Calculator", "/calculator"]]],
-    ["Account", [["💬", "Messages", "/dashboard/messages"], ["👤", "Profile", "/dashboard/profile"], ["⚙️", "Settings", "/dashboard/settings"],
-      ...(role === "admin" ? [["🛡", "Admin: Verification", "/dashboard/admin"] as Item] : [])]],
+    ["", [["🏠", "overview", "/dashboard"], ["🔔", "notifications", "/dashboard/notifications"]]],
+    ...(role !== "brand" ? [[t("work"), creatorWork] as [string, Item[]]] : []),
+    ...(role !== "creator" ? [[t("hire"), brandHire] as [string, Item[]]] : []),
+    [t("growth"), [["📈", "analytics", "/dashboard/analytics"], ["💰", "earnings", "/dashboard/earnings"], ["🧮", "viewsCalc", "/calculator"]]],
+    [t("account"), [["💬", "messages", "/dashboard/messages"], ["👤", "profile", "/dashboard/profile"], ["⚙️", "settings", "/dashboard/settings"],
+      ...(role === "admin" ? [["🛡", "adminVerification", "/dashboard/admin"] as Item] : [])]],
   ];
   return (
     <div className="dash">
@@ -43,10 +43,10 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         {side.map(([g, items]) => (
           <div key={g || "main"}>{g && <h5>{g}</h5>}
             {items.map(([icon, label, href]) => (
-              <Link key={label} href={href} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}><span>{icon}</span>{label}</Link>
+              <Link key={label} href={href} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}><span aria-hidden>{icon}</span>{t(label)}</Link>
             ))}</div>
         ))}
-        <h5>Session</h5>
+        <h5>{t("session")}</h5>
         <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><span>🚪</span>{t("logout")}</a>
       </aside>
       <div className="dash-main">
@@ -56,8 +56,8 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         {children}
       </div>
       <nav className="bottomnav" aria-label="Dashboard mobile">
-        {[["🏠", "Home", "/dashboard"], ["🔍", "Campaigns", "/campaigns"], ["💬", "Messages", "/dashboard/messages"], ["📈", "Analytics", "/dashboard/analytics"], ["👤", "Profile", "/dashboard/profile"]].map(([i, l, h]) => (
-          <Link key={l} href={h}><span>{i}</span>{l}</Link>
+        {[["🏠", "home", "/dashboard"], ["🔍", "campaigns", "/campaigns"], ["💬", "messages", "/dashboard/messages"], ["📈", "analytics", "/dashboard/analytics"], ["👤", "profile", "/dashboard/profile"]].map(([i, l, h]) => (
+          <Link key={l} href={h} aria-current={path === h ? "page" : undefined}><span aria-hidden>{i}</span>{t(l)}</Link>
         ))}
       </nav>
     </div>

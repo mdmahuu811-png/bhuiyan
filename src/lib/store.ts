@@ -14,8 +14,9 @@ function mapCreator(id: string, d: Record<string, unknown>): Creator {
     location: s("location", "Dhaka"), followers: s("followers", "—"), reach: s("reach", "—"),
     fromPrice: n("fromPrice", 1000), rating: n("rating", 0), jobs: n("jobs", 0),
     platforms: Array.isArray(d.platforms) ? (d.platforms as string[]) : ["Facebook"],
-    verified: d.verified === true, hue: n("hue", 261), tagline: s("tagline", "Logo promotion creator."),
-    avgViews: n("avgViews", 0) || undefined,
+    verified: d.verified === true, hue: n("hue", 261), tagline: s("tagline", s("bio", "Logo promotion creator.")),
+    avgViews: n("avgViews", 0) || undefined, bio: s("bio", ""),
+    packages: Array.isArray(d.packages) ? (d.packages as Creator["packages"]) : undefined,
   };
 }
 function mapCampaign(id: string, d: Record<string, unknown>): Campaign {
@@ -121,4 +122,128 @@ export async function usernameTaken(username: string): Promise<boolean | null> {
     const snap = await timeout(getDocs(query(collection(db, "creators"), where("username", "==", username), limit(1))), 4000);
     return !snap.empty;
   } catch { return null; }
+}
+
+// ---- Iteration 4: profile/packages persistence, pipeline, orders, admin ----
+export type ProfileForm = { name: string; username: string; category: string; district: string; bio: string; facebook: string; tiktok: string; youtube: string; instagram: string };
+export type PkgForm = { name: string; price: number; days: number; desc: string };
+
+export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: boolean, pct: number) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const platforms = [["Facebook", f.facebook], ["TikTok", f.tiktok], ["YouTube", f.youtube], ["Instagram", f.instagram]]
+    .filter(([, v]) => v.trim()).map(([k]) => k);
+  await timeout(setDoc(doc(db, "creators", uid), {
+    name: f.name, username: f.username.toLowerCase().replace(/[^a-z0-9_]/g, ""), category: f.category,
+    location: f.district, bio: f.bio, tagline: f.bio.slice(0, 140), platforms: platforms.length ? platforms : ["Facebook"],
+    socials: { facebook: f.facebook, tiktok: f.tiktok, youtube: f.youtube, instagram: f.instagram },
+    publicVisible: visible, profileComplete: pct, ownerUid: uid, updatedAt: serverTimestamp(),
+  }, { merge: true }), 8000);
+  await timeout(setDoc(doc(db, "users", uid), { profile: f, profileComplete: pct, publicVisible: visible }, { merge: true }), 8000);
+}
+export async function fetchMyCreator(uid: string): Promise<Record<string, unknown> | null> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { doc, getDoc } = await import("firebase/firestore");
+    const snap = await timeout(getDoc(doc(db, "creators", uid)));
+    if (snap.exists()) return snap.data();
+    const u = await timeout(getDoc(doc(db, "users", uid)));
+    return u.exists() ? u.data() : null;
+  } catch { return null; }
+}
+export async function requestVerification(uid: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(setDoc(doc(db, "users", uid), { verificationStatus: "pending", verificationRequestedAt: serverTimestamp() }, { merge: true }), 8000);
+  await timeout(setDoc(doc(db, "creators", uid), { verificationStatus: "pending" }, { merge: true }), 8000);
+}
+export async function savePackages(uid: string, pkgs: PkgForm[]) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const fromPrice = pkgs.length ? Math.min(...pkgs.map((p) => p.price || 0)) : 0;
+  await timeout(setDoc(doc(db, "creators", uid), { packages: pkgs, fromPrice, updatedAt: serverTimestamp() }, { merge: true }), 8000);
+  await timeout(setDoc(doc(db, "users", uid), { packages: pkgs }, { merge: true }), 8000);
+}
+
+export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; brandUid: string; creatorName: string; status: string; quote: number; expectedViews: string };
+function mapApp(id: string, d: Record<string, unknown>): AppDoc {
+  const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
+  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), brandUid: s("brandUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? "") };
+}
+async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "applications"), where(field, "==", uid), limit(100))));
+    return snap.docs.map((x) => mapApp(x.id, x.data()));
+  } catch { return []; }
+}
+export const fetchMyApplications = (uid: string) => queryApps("creatorUid", uid);
+export const fetchBrandApplications = (uid: string) => queryApps("brandUid", uid);
+export async function updateApplicationStatus(id: string, status: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "applications", id), { status, updatedAt: serverTimestamp() }), 8000);
+}
+
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; brandUid: string; creatorUid: string; proofLink: string };
+function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
+  const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: typeof d.amount === "number" ? d.amount : 0, brandUid: s("brandUid"), creatorUid: s("creatorUid"), proofLink: s("proofLink") };
+}
+export async function fetchMyOrders(uid: string): Promise<OrderDoc[]> {
+  const out = new Map<string, OrderDoc>();
+  for (const field of ["brandUid", "creatorUid"]) {
+    try {
+      const { db } = await import("@/lib/firebase");
+      const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+      const snap = await timeout(getDocs(query(collection(db, "orders"), where(field, "==", uid), limit(100))));
+      snap.docs.forEach((x) => out.set(x.id, mapOrder(x.id, x.data())));
+    } catch { /* demo fallback in UI */ }
+  }
+  return [...out.values()];
+}
+export async function fetchOrder(id: string): Promise<OrderDoc | null> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { doc, getDoc } = await import("firebase/firestore");
+    const snap = await timeout(getDoc(doc(db, "orders", id)));
+    return snap.exists() ? mapOrder(snap.id, snap.data()) : null;
+  } catch { return null; }
+}
+export async function updateOrder(id: string, patch: Record<string, unknown>) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "orders", id), { ...patch, updatedAt: serverTimestamp() }), 8000);
+}
+
+export type PendingUser = { uid: string; name: string; username: string; category: string; location: string; status: string };
+export async function fetchPendingUsers(): Promise<PendingUser[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "creators"), where("verificationStatus", "==", "pending"), limit(100))));
+    return snap.docs.map((x) => { const d = x.data(); return { uid: x.id, name: String(d.name || "Creator"), username: String(d.username || ""), category: String(d.category || ""), location: String(d.location || ""), status: "Pending review" }; });
+  } catch { return []; }
+}
+export async function setVerification(uid: string, approved: boolean) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const patch = { verified: approved, verificationStatus: approved ? "approved" : "rejected", verificationReviewedAt: serverTimestamp() };
+  await timeout(setDoc(doc(db, "creators", uid), patch, { merge: true }), 8000);
+  await timeout(setDoc(doc(db, "users", uid), patch, { merge: true }), 8000);
+}
+export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string };
+export async function fetchAdminCampaigns(): Promise<AdminCampaign[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(100))));
+    return snap.docs.map((x) => { const d = x.data(); return { id: x.id, title: String(d.title || "Campaign"), brand: String(d.brand || "Brand"), budget: typeof d.budget === "number" ? d.budget : 0, status: String(d.status || "pending-review") }; });
+  } catch { return []; }
+}
+export async function setCampaignStatus(id: string, status: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "campaigns", id), { status, updatedAt: serverTimestamp() }), 8000);
 }

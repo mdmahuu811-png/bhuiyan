@@ -1,11 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
 import { CookieConsent, ToastHost } from "@/components/widgets";
 import { Header, Footer } from "@/components/ui";
+import { PwaInstall } from "@/components/pwa";
 
+export const viewport: Viewport = { themeColor: "#6d28d9", width: "device-width", initialScale: 1 };
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "bhuiyan" },
   metadataBase: new URL("https://bhuiyan-peach.vercel.app"),
   openGraph: { title: "bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views.", type: "website" },
   title: "bhuiyan — Logo Promotion Marketplace Bangladesh",
@@ -18,10 +22,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <LangProvider><AuthProvider>
+          <a href="#main" className="skip-link">Skip to content</a>
           <Header />
-          <main>{children}</main>
+          <main id="main">{children}</main>
           <Footer />
-          <CookieConsent /><ToastHost />
+          <CookieConsent /><ToastHost /><PwaInstall />
         </AuthProvider></LangProvider>
       </body>
     </html>
