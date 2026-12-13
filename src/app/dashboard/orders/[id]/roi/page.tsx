@@ -1,0 +1,88 @@
+"use client";
+// Post-campaign ROI report (iteration 9): printable, traces to the dated
+// view ledger in the order room, entered numbers only, demo-labelled.
+import { use, useEffect, useState } from "react";
+import Link from "next/link";
+import { DashShell } from "@/components/dash";
+import { demoOrders } from "@/lib/data";
+import { fetchOrder, type OrderDoc } from "@/lib/store";
+import { DemoBadge } from "@/components/widgets";
+import { useLang } from "@/lib/i18n";
+import { emptyProof, payableCalc, roiCalc, type ProofState } from "@/lib/proof";
+
+const fmt = (n: number) => "৳" + n.toLocaleString("en-IN");
+
+export default function P({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params); const { t } = useLang();
+  const demo = demoOrders.find((x) => x.id === id);
+  const [real, setReal] = useState<OrderDoc | null>(null);
+  const [proof, setProof] = useState<ProofState>(emptyProof());
+  const [spend, setSpend] = useState(0); const [views, setViews] = useState(0);
+  useEffect(() => { if (!demo) fetchOrder(id).then((o) => { setReal(o); if (o?.proof) setProof(o.proof); }); }, [id, demo]);
+  useEffect(() => {
+    try { const s = localStorage.getItem("bhuiyan-proof-" + id); if (s) setProof({ ...emptyProof(), ...JSON.parse(s) }); } catch { /* fresh */ }
+  }, [id]);
+  const title = real ? real.title : demo ? demo.title : "Order";
+  const withName = real ? real.withName : demo ? demo.with : "";
+  const amount = real ? real.amount : demo ? demo.amount : 0;
+  const calc = payableCalc(proof);
+  const effSpend = spend || calc.amount || amount;
+  const effViews = views || calc.payableViews || calc.verifiedViews;
+  const roi = roiCalc(effSpend, effViews);
+  const entries = [...proof.entries].sort((a, b) => a.date.localeCompare(b.date));
+  return (
+    <DashShell title={"📈 " + t("roiReport") + " · " + id.slice(0, 12)} sub={title + " — with " + withName}>
+      <div style={{ marginBottom: 14 }}><DemoBadge live={!!real} /></div>
+      <div className="panel" style={{ maxWidth: 820 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+          <b style={{ fontSize: 24 }}>bhui<span style={{ color: "var(--purple)" }}>yan</span></b>
+          <span className="badge amber">{real ? "Live order — entered numbers" : "Demo report — sample order"}</span>
+        </div>
+        <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>{t("roiNote")}</p>
+        <div className="tiles">
+          <div className="tile"><b>{fmt(effSpend)}</b><span>Spend counted</span></div>
+          <div className="tile"><b>{effViews.toLocaleString("en-IN")}</b><span>Views counted</span></div>
+          <div className="tile"><b>{roi.perThousand ? fmt(roi.perThousand) : "—"}</b><span>Cost per 1,000 views</span></div>
+          <div className="tile"><b>{roi.perMillion ? fmt(roi.perMillion) : "—"}</b><span>Cost per 1M views</span></div>
+        </div>
+        <h3 style={{ marginTop: 22 }}>Creator result</h3>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
+            <thead><tr>{["Creator", "Order amount", "Verified views", "Payable views", "Cost / 1M"].map((h) =>
+              <th key={h} style={{ textAlign: "left", padding: "10px 8px", borderBottom: "2px solid var(--line)" }}>{h}</th>)}</tr></thead>
+            <tbody><tr>
+              {[withName || "—", fmt(amount), calc.verifiedViews.toLocaleString("en-IN"),
+                calc.payableViews.toLocaleString("en-IN"), roi.perMillion ? fmt(roi.perMillion) : "—"].map((v, i) =>
+                <td key={i} style={{ padding: "10px 8px", borderBottom: "1px solid var(--line)" }}>{v}</td>)}
+            </tr></tbody>
+          </table>
+        </div>
+        <h3 style={{ marginTop: 22 }}>👁 {t("viewLedger")} (source of the view numbers)</h3>
+        {entries.length === 0
+          ? <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>No dated ledger entries yet. Add view counts in the <Link href={`/dashboard/orders/${id}`} style={{ fontWeight: 800 }}>order room Logo Proof pack</Link>, or enter totals below for a preview.</p>
+          : entries.map((e, i) => (
+            <div className="row" key={i}><span>{e.date} · {e.source}</span><b>{e.views.toLocaleString("en-IN")} views</b></div>))}
+        {proof.liveLink && <p style={{ color: "var(--gray)", fontSize: 14 }}>Live post: <a href={proof.liveLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{proof.liveLink}</a>
+          {" "}· logo {proof.logoSeconds}s · {proof.placement}</p>}
+        <h3 style={{ marginTop: 22 }}>Preview with your own numbers</h3>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 14 }}>
+          <div className="field"><label className="lbl">Spend (৳)</label>
+            <input className="input" type="number" min={0} value={spend || ""} placeholder={String(amount)}
+              onChange={(e) => setSpend(+e.target.value)} /></div>
+          <div className="field"><label className="lbl">Views</label>
+            <input className="input" type="number" min={0} value={views || ""} placeholder="250000"
+              onChange={(e) => setViews(+e.target.value)} /></div>
+        </div>
+        <p style={{ color: "var(--gray)", lineHeight: 1.7, fontSize: 14 }}>
+          Cost per view is simple division of the numbers above — it does not promise future views or sales.
+          Payable views follow the order terms (rate, cap and threshold in the order room) and evidence review.
+        </p>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button className="btn btn-purple" onClick={() => window.print()}>🖨 Print / save PDF</button>
+          <Link href={`/dashboard/orders/${id}`} className="btn btn-ghost">← Back to order room</Link>
+          <Link href={`/dashboard/orders/${id}/invoice`} className="btn btn-ghost">🧾 Invoice / receipt</Link>
+        </div>
+      </div>
+    </DashShell>
+  );
+}

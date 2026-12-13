@@ -1,29 +1,30 @@
 "use client"; import { useEffect,useState } from "react"; import { DashShell } from "@/components/dash"; import { creators, badgeCls } from "@/lib/data";
-import { useAuth } from "@/lib/auth"; import { fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus, fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes, setDisputeStatus, fetchAdminClaims, decideAdminClaim, saveAnnouncement, type AdminClaim, type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc } from "@/lib/store";
+import { useAuth } from "@/lib/auth"; import { fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus, fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes, setDisputeStatus, fetchAdminClaims, decideAdminClaim, saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs, type AdminClaim, type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc, type ReportDoc, type AuditEntry } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets";
 export default function P(){const{user,role}=useAuth();const isAdmin=role==="admin";
 const[state,setState]=useState<Record<string,string>>({});const[pending,setPending]=useState<PendingUser[]|null>(null);
 const[camps,setCamps]=useState<AdminCampaign[]>([]);const[campState,setCampState]=useState<Record<string,string>>({});
 const[tickets,setTickets]=useState<TicketDoc[]>([]);const[ticketState,setTicketState]=useState<Record<string,string>>({});
 const[disputes,setDisputes]=useState<DisputeDoc[]>([]);const[dispState,setDispState]=useState<Record<string,string>>({});
-const[adminReply,setAdminReply]=useState<Record<string,string>>({});
+const[adminReply,setAdminReply]=useState<Record<string,string>>({});const[reports,setReports]=useState<ReportDoc[]>([]);const[repState,setRepState]=useState<Record<string,string>>({});const[audit,setAudit]=useState<AuditEntry[]>([]);
 const[ann,setAnn]=useState({on:false,text:""});const[tmpl,setTmpl]=useState(0);const[claims,setClaims]=useState<AdminClaim[]>([]);const[claimState,setClaimState]=useState<Record<string,string>>({});
 useEffect(()=>{try{const a=JSON.parse(localStorage.getItem("bhuiyan-announcement")||"null");if(a)setAnn(a)}catch{}},[]);
-useEffect(()=>{if(isAdmin){fetchPendingUsers().then(setPending);fetchAdminCampaigns().then(setCamps);fetchAdminTickets().then(setTickets);fetchAdminDisputes().then(setDisputes);fetchAdminClaims().then(setClaims)}},[isAdmin]);
+useEffect(()=>{if(isAdmin){fetchPendingUsers().then(setPending);fetchAdminCampaigns().then(setCamps);fetchAdminTickets().then(setTickets);fetchAdminDisputes().then(setDisputes);fetchAdminClaims().then(setClaims);fetchAdminReports().then(setReports);fetchAuditLogs().then(setAudit)}},[isAdmin]);
+async function auditLog(action:string,target:string,detail=""){const e=await logAudit(user?.uid||"demo-admin",user?.name||"Admin (demo)",action,target,detail);setAudit(prev=>[e,...prev])}
 const live=isAdmin&&pending!==null;const queue=creators.slice(0,6);
 async function decide(uid:string,ok:boolean){setState({...state,[uid]:ok?"Approved":"Rejected"});
- try{await setVerification(uid,ok);toast(ok?"Creator verified ✔ — badge unlocked":"Verification rejected")}
+ try{await setVerification(uid,ok);await auditLog(ok?"verify.approve":"verify.reject",uid);toast(ok?"Creator verified ✔ — badge unlocked":"Verification rejected")}
  catch{toast("Updated on screen only — cloud sync failed (check connection / permissions).")}}
 async function camp(id:string,status:string){setCampState({...campState,[id]:status});
- try{await setCampaignStatus(id,status);toast("Campaign "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
+ try{await setCampaignStatus(id,status);await auditLog("campaign."+status,id);toast("Campaign "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
 async function ticket(id:string,status:string){setTicketState({...ticketState,[id]:status});
- try{await setTicketStatus(id,status);toast("Ticket "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
+ try{await setTicketStatus(id,status);await auditLog("ticket."+status,id);toast("Ticket "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
 async function ticketReply(tk:TicketDoc){const text=(adminReply[tk.id]||"").trim();if(!text)return;
  setTickets(tickets.map(x=>x.id===tk.id?{...x,replies:[...x.replies,{from:"Support",text}]}:x));setAdminReply({...adminReply,[tk.id]:""});
- try{await replyTicket(tk.id,"Support",text);await setTicketStatus(tk.id,"answered");setTicketState({...ticketState,[tk.id]:"answered"});toast("Reply sent")}
+ try{await replyTicket(tk.id,"Support",text);await setTicketStatus(tk.id,"answered");await auditLog("ticket.reply",tk.id);setTicketState({...ticketState,[tk.id]:"answered"});toast("Reply sent")}
  catch{toast("Reply shown on screen only — cloud sync failed.")}}
 async function dispute(id:string,status:string){setDispState({...dispState,[id]:status});
- try{await setDisputeStatus(id,status);toast("Dispute "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
+ try{await setDisputeStatus(id,status);await auditLog("dispute."+status,id);toast("Dispute "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
 const waiting=live?pending!.filter(u=>!state[u.uid]).length:queue.filter(c=>!state[c.id]).length;
 return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Review pending creators and moderate campaigns. Approve only after checking socials and portfolio.":"Demo queue — in production only admin accounts see real data. Your role: "+role}>
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
@@ -81,20 +82,36 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 :<p style={{color:"var(--gray)"}}>Dispute queue appears here for admin accounts.</p>}
 </div>
 
+<div className="panel" style={{marginBottom:18}}><h3>🚩 Guest reports queue</h3>
+{isAdmin?(reports.length?reports.map(r=>{const st=repState[r.id]||r.status;return(
+<div className="row" key={r.id}><div><b>{r.reason}</b>
+<div style={{color:"var(--gray)",fontSize:14}}>{r.id} · {r.targetType}: {r.targetName||r.targetId} · {r.detail}{r.evidenceLink?<> · <a href={r.evidenceLink} target="_blank" rel="noreferrer" style={{fontWeight:700}}>evidence ↗</a></>:""}{r.blockRequested?" · block requested":""}</div></div>
+<div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(st)}>{st}</span>
+{["under-review","action-taken","dismissed"].map(s=>(<button key={s} className="btn btn-ghost" style={{padding:"8px 14px",fontSize:13}} onClick={async()=>{setRepState({...repState,[r.id]:s});try{await setReportStatus(r.id,s);await auditLog("report."+s,r.id,r.reason);toast("Report "+s)}catch{toast("Updated on screen only — server sync needs rules redeploy / admin access.")}}}>{s}</button>))}</div></div>)})
+:<p style={{color:"var(--gray)"}}>No guest reports in Firestore yet. Reports from /report appear here after the iteration-9 rules redeploy; until then reporters keep a device copy with their receipt reference.</p>)
+:<p style={{color:"var(--gray)"}}>Report queue appears here for admin accounts. Anyone can file at <a href="/report" style={{fontWeight:800}}>/report</a> without an account.</p>}
+</div>
+<div className="panel" style={{marginBottom:18}}><h3>🧾 Admin audit log</h3>
+<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Who did what, when — verification, moderation, tickets, disputes, payouts, announcements, reports. Entries are append-only; server copy needs the iteration-9 rules redeploy, device copy is kept meanwhile.</p>
+{audit.length?audit.slice(0,30).map(e=>(
+<div className="row" key={e.id}><span><b>{e.action}</b> · {e.target}{e.detail?` · ${e.detail}`:""}<br/><small style={{color:"var(--gray)"}}>{e.actor}</small></span>
+<span className="badge gray">{e.when?new Date(e.when).toLocaleString("en-GB"):""}</span></div>))
+:<p style={{color:"var(--gray)"}}>No admin actions recorded on this device yet — actions you take above appear here.</p>}
+</div>
 <div className="panel" style={{marginBottom:18}}><h3>🛡 Admin access requests</h3>
 {isAdmin?(claims.length?claims.map(cl=>{const s=claimState[cl.uid]||cl.status;return(
 <div className="row" key={cl.uid}><div><b>{cl.name||cl.email}</b><div style={{color:"var(--gray)",fontSize:14}}>{cl.email} · {cl.uid.slice(0,10)}…</div></div>
 <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(s)}>{s}</span>
-<button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"approved"});try{await decideAdminClaim(cl.uid,true);toast("Admin approved — role written")}catch{toast("Sync failed — check connection/permissions")}}}>✔ Make admin</button>
-<button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"rejected"});try{await decideAdminClaim(cl.uid,false)}catch{}}}>Reject</button></div></div>)})
+<button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"approved"});try{await decideAdminClaim(cl.uid,true);await auditLog("adminClaim.approve",cl.uid,cl.email);toast("Admin approved — role written")}catch{toast("Sync failed — check connection/permissions")}}}>✔ Make admin</button>
+<button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"rejected"});try{await decideAdminClaim(cl.uid,false);await auditLog("adminClaim.reject",cl.uid,cl.email)}catch{}}}>Reject</button></div></div>)})
 :<p style={{color:"var(--gray)"}}>No admin requests yet. Requests from /dashboard/admin-setup appear here.</p>)
 :<p style={{color:"var(--gray)"}}>Request admin access from <a href="/dashboard/admin-setup" style={{fontWeight:800}}>Admin setup</a> — Muse handles the rest.</p>}
 </div>
 <div className="panel" style={{marginBottom:18}}><h3>📣 Announcement banner</h3>
 <p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Admin saves go to server config (siteConfig, rules redeployed 2026-12-14 04:40) and show for everyone; device preview remains as fallback. <a href="/dashboard/admin-setup" style={{fontWeight:800}}>Admin setup →</a></p>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:220}} placeholder="Banner text…" aria-label="Announcement text" value={ann.text} onChange={e=>setAnn({...ann,text:e.target.value})}/>
-<button className="btn btn-purple" onClick={async()=>{const v={...ann,on:true};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(true,v.text);toast("Announcement ON for everyone")}catch{toast("Announcement on (this device) — server save failed, check connection/permissions")}}}>Turn on</button>
-<button className="btn btn-ghost" onClick={async()=>{const v={...ann,on:false};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(false,v.text);toast("Announcement OFF for everyone")}catch{toast("Announcement off (this device)")}}}>Turn off</button></div>
+<button className="btn btn-purple" onClick={async()=>{const v={...ann,on:true};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(true,v.text);await auditLog("announcement.on","siteConfig",v.text.slice(0,80));toast("Announcement ON for everyone")}catch{toast("Announcement on (this device) — server save failed, check connection/permissions")}}}>Turn on</button>
+<button className="btn btn-ghost" onClick={async()=>{const v={...ann,on:false};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(false,v.text);await auditLog("announcement.off","siteConfig");toast("Announcement OFF for everyone")}catch{toast("Announcement off (this device)")}}}>Turn off</button></div>
 <p style={{fontSize:14}}>Status: <b>{ann.on?"ON":"OFF"}</b>{ann.text?` · “${ann.text}”`:""}</p></div>
 <div className="panel"><h3>✉️ Email template previews</h3>
 <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>{["Verification approved","Proof submitted","Payout sent","Dispute opened"].map((n,i)=>(

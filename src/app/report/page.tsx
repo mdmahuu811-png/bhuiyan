@@ -1,0 +1,151 @@
+"use client";
+// Guest report/block flow (iteration 9): no account needed, receipt
+// reference + status lookup. Server sync needs the iteration-9 rules
+// redeploy; until then the report is kept on this device and labelled so.
+import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useAuth } from "@/lib/auth";
+import { useLang } from "@/lib/i18n";
+import { createReportDoc, fetchReportStatus, newReportRef, type ReportDoc } from "@/lib/store";
+import { toast } from "@/components/widgets";
+
+const REASONS = ["Fake / bought views", "Logo not shown as agreed", "Scam or off-platform payment ask",
+  "Abusive or unsafe content", "Copyright / stolen content", "Spam", "Other"];
+
+function Inner() {
+  const q = useSearchParams(); const { user } = useAuth(); const { t } = useLang();
+  const [f, setF] = useState({
+    targetType: q.get("type") || "other", targetId: q.get("target") || "",
+    targetName: q.get("name") || "", reason: REASONS[0], detail: "",
+    evidenceLink: "", contact: "", block: false,
+  });
+  const [receipt, setReceipt] = useState(""); const [synced, setSynced] = useState(false);
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
+  const [lookup, setLookup] = useState(q.get("ref") || "");
+  const [found, setFound] = useState<ReportDoc | null>(null); const [lookupMsg, setLookupMsg] = useState("");
+  useEffect(() => { if (q.get("ref")) doLookup(q.get("ref")!); /* eslint-disable-next-line */ }, []);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault(); setErr("");
+    if (!f.detail.trim()) { setErr("Describe what happened first."); return; }
+    setBusy(true);
+    const ref = newReportRef();
+    const payload = { targetType: f.targetType, targetId: f.targetId, targetName: f.targetName,
+      reason: f.reason, detail: f.detail.trim(), evidenceLink: f.evidenceLink,
+      contact: f.contact, blockRequested: f.block };
+    // Honest local copy first — never lose a report if server write is denied.
+    try {
+      const cur = JSON.parse(localStorage.getItem("bhuiyan-my-reports") || "[]");
+      localStorage.setItem("bhuiyan-my-reports", JSON.stringify([{ ref, ...payload, status: "open", when: new Date().toISOString() }, ...cur].slice(0, 50)));
+      if (f.block && f.targetId) {
+        const blocked = JSON.parse(localStorage.getItem("bhuiyan-blocked") || "[]") as string[];
+        if (!blocked.includes(f.targetId)) localStorage.setItem("bhuiyan-blocked", JSON.stringify([...blocked, f.targetId]));
+      }
+    } catch { /* device storage unavailable */ }
+    try { await createReportDoc(ref, user?.uid || "guest", payload); setSynced(true); }
+    catch { setSynced(false); }
+    setReceipt(ref); setBusy(false);
+    toast("Report received 🚩");
+  }
+
+  async function doLookup(ref: string) {
+    setLookupMsg("Checking…"); setFound(null);
+    const remote = await fetchReportStatus(ref);
+    if (remote) { setFound(remote); setLookupMsg(""); return; }
+    try {
+      const mine = JSON.parse(localStorage.getItem("bhuiyan-my-reports") || "[]") as Record<string, string>[];
+      const local = mine.find((r) => r.ref === ref.trim().toUpperCase());
+      if (local) {
+        setFound({ id: local.ref, targetType: local.targetType, targetId: local.targetId, targetName: local.targetName,
+          reason: local.reason, detail: local.detail, evidenceLink: "", contact: "", blockRequested: false,
+          status: local.status + " (on this device — server sync pending rules redeploy)", reporterUid: "", when: "" });
+        setLookupMsg(""); return;
+      }
+    } catch { /* fall through */ }
+    setLookupMsg("No report found for that reference yet. If you just filed it, server sync may still be pending — keep the reference and check again later.");
+  }
+
+  return (
+    <div className="wrap" style={{ maxWidth: 760, padding: "48px 20px" }}>
+      <h1 style={{ marginTop: 0 }}>🚩 {t("reportTitle")}</h1>
+      <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>{t("reportNote")}</p>
+      {receipt ? (
+        <div className="panel">
+          <div className="ok" role="status">✅ {t("reportReceipt")}: <b style={{ fontSize: 20 }}>{receipt}</b></div>
+          <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>
+            {synced ? "Saved to the moderation queue. Admin reviews evidence and updates the status."
+              : "Kept safely on this device. Server sync starts after the latest security rules are redeployed — your reference stays valid, and this page can still show its status from this device."}
+            {f.block && f.targetId ? " This account/campaign is also blocked on this device." : ""}
+          </p>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button className="btn btn-purple" onClick={async () => {
+              try { await navigator.clipboard.writeText(receipt); toast("Reference copied ✓"); }
+              catch { toast("Copy failed — note the reference manually."); }
+            }}>Copy reference</button>
+            <Link className="btn btn-ghost" href="/creators">Browse creators</Link>
+            <Link className="btn btn-ghost" href="/help">Help Centre</Link>
+          </div>
+        </div>
+      ) : (
+        <form className="panel" onSubmit={submit}>
+          {err && <div className="err">{err}</div>}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
+            <div className="field"><label className="lbl" htmlFor="rt">Reporting</label>
+              <select id="rt" className="input" value={f.targetType} onChange={(e) => setF({ ...f, targetType: e.target.value })}>
+                {[["creator", "A creator"], ["campaign", "A campaign"], ["order", "An order"], ["other", "Something else"]].map(([v, l]) =>
+                  <option key={v} value={v}>{l}</option>)}
+              </select></div>
+            <div className="field"><label className="lbl" htmlFor="rn">Name / title (if known)</label>
+              <input id="rn" className="input" value={f.targetName} onChange={(e) => setF({ ...f, targetName: e.target.value })}
+                placeholder="Creator, campaign or order name" /></div>
+          </div>
+          <div className="field"><label className="lbl" htmlFor="rr">{t("reportReason")}</label>
+            <select id="rr" className="input" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })}>
+              {REASONS.map((r) => <option key={r}>{r}</option>)}
+            </select></div>
+          <div className="field"><label className="lbl" htmlFor="rd">{t("reportDetail")}</label>
+            <textarea id="rd" className="input" rows={5} required value={f.detail}
+              onChange={(e) => setF({ ...f, detail: e.target.value })}
+              placeholder="Dates, links, what was agreed and what actually happened…" /></div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
+            <div className="field"><label className="lbl" htmlFor="re">Evidence link (optional)</label>
+              <input id="re" className="input" placeholder="https://…" value={f.evidenceLink}
+                onChange={(e) => setF({ ...f, evidenceLink: e.target.value })} /></div>
+            <div className="field"><label className="lbl" htmlFor="rc">{t("reportContact")}</label>
+              <input id="rc" className="input" value={f.contact} onChange={(e) => setF({ ...f, contact: e.target.value })}
+                placeholder="Email or phone (optional)" /></div>
+          </div>
+          <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.6, cursor: "pointer", margin: "8px 0 16px" }}>
+            <input type="checkbox" checked={f.block} onChange={(e) => setF({ ...f, block: e.target.checked })} style={{ marginTop: 4 }} />
+            <span>Also block this {f.targetType} on my device</span></label>
+          <button className="btn btn-purple" disabled={busy}>{busy ? "Submitting…" : "🚩 " + t("reportSubmit")}</button>
+          <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6 }}>
+            Urgent safety issue? Also use the platform&apos;s own report tools (Facebook/TikTok/YouTube) — we cannot remove posts from other platforms.
+          </p>
+        </form>
+      )}
+
+      <section className="panel" style={{ marginTop: 22 }} aria-label={t("reportStatus")}>
+        <h3>🔎 {t("reportStatus")}</h3>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <input className="input" style={{ flex: 1, minWidth: 220 }} placeholder="RPT-XXXXXXXXXX"
+            aria-label="Report receipt reference" value={lookup} onChange={(e) => setLookup(e.target.value)} />
+          <button className="btn btn-ghost" onClick={() => lookup.trim() && doLookup(lookup)}>Check</button>
+        </div>
+        {lookupMsg && <p style={{ color: "var(--gray)", lineHeight: 1.6 }} role="status">{lookupMsg}</p>}
+        {found && (
+          <div style={{ marginTop: 14 }}>
+            {[["Reference", found.id], ["Status", found.status], ["Reason", found.reason],
+              ["About", found.targetName || found.targetType], ...(found.when ? [["Filed", found.when] as [string, string]] : [])]
+              .map(([k, v]) => <div className="row" key={k}><span style={{ color: "var(--gray)", fontWeight: 700 }}>{k}</span><b>{v}</b></div>)}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export default function ReportPage() {
+  return <Suspense fallback={<div className="wrap" style={{ padding: 60 }}><div className="skel" /></div>}><Inner /></Suspense>;
+}

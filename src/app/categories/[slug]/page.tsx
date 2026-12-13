@@ -38,8 +38,8 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
                 <Link href="/dashboard/create-campaign" className="btn btn-purple">Create the first campaign</Link></div>}
           <div className="sec-head" style={{ marginTop: 64 }}><h2>{cat.name} FAQ</h2></div>
           <Faq items={[
-            { q: `How do I hire a ${cat.name} creator?`, a: "Open a profile, compare followers, average views and packages, then order. Your deposit is held under the order terms and released only after you approve the live post." },
-            { q: "How is payment calculated?", a: "Packages are fixed-price, or campaigns can pay per million verified views at a rate agreed before work starts. Views are verified from the live link." },
+            { q: `How do I hire a ${cat.name} creator?`, a: "Open a profile, compare followers, average views and packages, then order. Your deposit is held under the order terms; release follows approval or a dispute decision." },
+            { q: "How is payment calculated?", a: "Packages are fixed-price, or campaigns can pay per million verified views at a rate agreed before work starts. Views are counted from the live link into a dated ledger." },
             { q: `I create ${cat.name} content — how do I join?`, a: "Sign up as a creator, complete your profile with platform links and portfolio, add packages, and submit for verification." },
           ]} />
         </div>

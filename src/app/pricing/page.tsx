@@ -13,12 +13,12 @@ const plans = [
   { name: "Creator Pro", amt: "৳999", per: "per year (preview)", hot: true, cta: "Go Pro", href: "/signup?role=creator",
     feats: ["Everything in Free", "Unlimited portfolio", "More packages", "Priority in search & match score", "Media kit + analytics"] },
   { name: "Brands", amt: "Per 1M views", per: "rate agreed per campaign", hot: false, cta: "Create campaign", href: "/dashboard/create-campaign",
-    feats: ["No fee on top of package price", "Advance held under the order terms by platform", "Verified-view proof on every job", "District & category targeting", "Refund before work starts"] },
+    feats: ["No fee on top of package price", "Advance held under the order terms by platform", "Live-link proof + dated view ledger", "District & category targeting", "Refund by stage under order terms"] },
 ];
 export default function PricingPage() {
   return (
     <>
-      <PageHero title="Pricing" sub="Free to join. Creators earn per verified views; brands pay only for real reach. Final per-million rate is agreed per campaign — never a surprise." />
+      <PageHero title="Pricing" sub="Free to join. Creators earn per agreed views; brands pay under the order terms for views counted from the live post. Final per-million rate is agreed per campaign and shown before any deposit." />
       <section className="sec" style={{ paddingTop: 56 }}>
         <div className="wrap">
           <div className="grid3">
@@ -41,7 +41,7 @@ export default function PricingPage() {
           <div className="sec-head" style={{ marginTop: 64 }}><h2>Pricing FAQ</h2></div>
           <Faq items={[
             { q: "What is the per-million-views rate?", a: "It is agreed per campaign between brand and creator, based on category, district and average views. Use the calculator above with your own rate to model any deal before committing." },
-            { q: "How much advance do brands deposit?", a: `Checkout previews ${ADVANCE_OPTIONS.join("%, ")}% advance options while final policy is set. Whatever you deposit is held by the platform and released only after you approve the live post.` },
+            { q: "How much advance do brands deposit?", a: `Checkout previews ${ADVANCE_OPTIONS.join("%, ")}% advance options while final policy is set. Whatever you deposit is held by the platform under the order terms; release follows approval or a dispute decision, and refund follows the stage rules.` },
             { q: "When do creators get paid?", a: "After proof approval, earnings move to the wallet and can be withdrawn to bKash, Nagad, Rocket, Upay or bank from the minimum amount shown in Earnings." },
           ]} />
         </div>

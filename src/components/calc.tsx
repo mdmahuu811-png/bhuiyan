@@ -56,7 +56,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 18 }}>
         <button className="btn btn-white" onClick={share}>{copied ? "✅ " + t("copied") : "🔗 " + t("shareCalc")}</button>
-        <span style={{ color: "#c4b5fd", fontSize: 13 }}>Example maths only — enter any rate. Money is held under the order terms and released only after verified views are approved.</span>
+        <span style={{ color: "#c4b5fd", fontSize: 13 }}>Example maths only — enter any rate. Money is held under the order terms; release follows approval of the counted views or a dispute decision.</span>
       </div>
     </div>
   );

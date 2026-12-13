@@ -6,6 +6,7 @@ import type { Campaign } from "@/lib/data";
 import { fetchCampaign, submitApplicationDoc } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { DemoBadge, EscrowPipeline, ShareButtons, toast } from "@/components/widgets";
+import { RightsMatrix, ReportBlock } from "@/components/proof";
 
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -73,7 +74,9 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <li>Able to post within the campaign window and submit the live link</li>
             <li>No competitor logo in the same video</li>
           </ul></section>
-        <EscrowPipeline />
+        <RightsMatrix value={c.rights}/>
+<div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>
+<EscrowPipeline />
       </div>
       <aside className="panel sticky-card">
         <h3>Apply to this campaign</h3>

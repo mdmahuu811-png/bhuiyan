@@ -4,7 +4,7 @@ import { posts, helpArticles } from "@/lib/content";
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://bhuiyan-peach.vercel.app";
   const routes = ["", "/creators", "/campaigns", "/categories", "/blog", "/help", "/pricing", "/hire-creator", "/get-sponsor",
-    "/calculator", "/trust", "/view-verification", "/about", "/contact", "/terms", "/privacy", "/refund-policy", "/creator-rules", "/status", "/accessibility", "/login", "/signup"];
+    "/calculator", "/trust", "/view-verification", "/about", "/contact", "/terms", "/privacy", "/refund-policy", "/creator-rules", "/status", "/accessibility", "/report", "/login", "/signup"];
   return [
     ...routes.map((r) => ({ url: base + r })),
     ...creators.map((c) => ({ url: `${base}/${c.username}` })),

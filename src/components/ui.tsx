@@ -87,7 +87,7 @@ export function Footer() {
   const cols: [string, [string, string][]][] = [
     ["Marketplace", [["/creators", "Find Creators"], ["/campaigns", "Campaigns"], ["/categories", "Categories"], ["/signup?role=creator", "Become a Creator"]]],
     ["For Brands", [["/hire-creator", "Hire Creators"], ["/dashboard/create-campaign", "Create a Campaign"], ["/calculator", "Views Calculator"], ["/pricing", "Pricing"], ["/trust", "Trust Centre"]]],
-    ["Company", [["/blog", "Blog"], ["/help", "Help Centre"], ["/about", "About Us"], ["/contact", "Contact"], ["/status", "Status"], ["/accessibility", "Accessibility"]]],
+    ["Company", [["/blog", "Blog"], ["/help", "Help Centre"], ["/about", "About Us"], ["/contact", "Contact"], ["/status", "Status"], ["/accessibility", "Accessibility"], ["/report", "Report a problem"]]],
     ["Legal", [["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"], ["/refund-policy", "Refund Policy"], ["/creator-rules", "Creator Rules"]]],
   ];
   return (

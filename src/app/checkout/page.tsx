@@ -9,6 +9,8 @@ import { ConfirmButton, EscrowPipeline, toast } from "@/components/widgets";
 import { useLang } from "@/lib/i18n";
 import { ItemisedSummary, PaymentRoutes, ReceiptPreview } from "@/components/money";
 import { ADVANCE_OPTIONS } from "@/lib/routes";
+import { RightsMatrix } from "@/components/proof";
+import { DEFAULT_RIGHTS } from "@/lib/proof";
 
 function Inner() {
   const { t } = useLang();
@@ -29,7 +31,7 @@ function Inner() {
       <div>
         <h1 style={{ marginTop: 0 }}>{t("checkout")} <span className="badge amber">{t("demoNoPayment")}</span></h1>
         <section className="panel" style={{ marginBottom: 22 }}><h3>1 · {t("checkoutStep1")}</h3>
-          <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>Your deposit is <b>held by the platform</b> — the creator is paid only after you approve the live post. If you cancel before a creator starts, the held amount is refundable under the terms.</p>
+          <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>Your deposit is <b>held by the platform under the order terms</b> — release follows your approval of the live post or a dispute decision. Refund before a creator is selected follows the refund-by-stage terms below.</p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             {ADVANCE_OPTIONS.map((p) => <button key={p} className={`pay ${advancePct === p ? "on" : ""}`} onClick={() => setAdvancePct(p)} aria-pressed={advancePct === p}>{p}% advance<br /><small>৳{Math.round(sel.price * p / 100).toLocaleString("en-IN")}</small></button>)}
           </div>
@@ -40,6 +42,7 @@ function Inner() {
           <p style={{ fontSize: 13, color: "var(--gray)" }}>Display preview only — no money moves in this demo checkout.</p></section>
         <div style={{ marginTop: 22 }}><EscrowPipeline /></div>
         <div style={{ marginTop: 22 }}><PaymentRoutes compact /></div>
+        <RightsMatrix value={DEFAULT_RIGHTS}/>
         <ReceiptPreview title={`${sel.name} — ${c.name}`} price={sel.price} advancePct={advancePct} method={pay} />
       </div>
       <aside className="panel sticky-card"><h3>{t("orderSummary")}</h3>
@@ -53,12 +56,12 @@ function Inner() {
             onConfirm={async () => {
               setErr("");
               try {
-                if (user) setOrderRef(await createOrderDoc(user.uid, { creatorUsername: c.username, creatorName: c.name, creatorUid: "", packageId: sel.id, packageName: sel.name, amount: sel.price, advancePct, advance, paymentMethod: pay }));
+                if (user) setOrderRef(await createOrderDoc(user.uid, { creatorUsername: c.username, creatorName: c.name, creatorUid: "", packageId: sel.id, packageName: sel.name, amount: sel.price, advancePct, advance, paymentMethod: pay, rights: DEFAULT_RIGHTS }));
                 setDone(true); toast("Demo order created");
               } catch { setErr("Could not save the order to the server (Firestore permissions may block it). No payment was taken."); }
             }} />
         )}
-        <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>🔒 Held payment · Approve before release · Refund before work starts</p>
+        <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>🔒 Held under order terms · Release after approval/dispute decision · Refund by stage (see terms)</p>
       </aside>
     </div>
   );

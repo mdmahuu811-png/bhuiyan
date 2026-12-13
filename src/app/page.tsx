@@ -12,7 +12,7 @@ const brandSteps = [
   ["Post your campaign", "Tell us your brand, budget and the kind of creators you want. Your money is held by the platform under the order terms."],
   ["Pick your creators", "Review verified profiles, followers, reach and prices. Approve only the creators who fit your brand."],
   ["Logo goes live", "Creators place your logo in their regular videos and submit the live post link as proof."],
-  ["Pay for real views", "Views are verified from the live link. Payment releases per million verified views — based on the verified-views report, not promises."],
+  ["Pay for counted views", "Views are counted from the live link into a dated ledger. Payment follows the order terms and evidence review — not promises."],
 ];
 const creatorSteps = [
   ["Create your profile", "Add your Facebook, TikTok, YouTube or Instagram accounts, portfolio and packages."],
@@ -203,7 +203,7 @@ export default function Home() {
           </div>
           <div className="grid3">
             {[
-              ["Our logo reached 3 lakh people in two weeks through village creators. We only paid for verified views — that fairness is rare.", "Demo Brand Owner", "Food brand, Dhaka"],
+              ["Our logo reached 3 lakh people in two weeks through village creators. We paid per views counted from the live links — that fairness is rare.", "Demo Brand Owner", "Food brand, Dhaka"],
               ["I was already posting daily. Now the same videos carry a logo and pay my rent. Withdrawal to bKash was smooth.", "Demo Creator", "Comedy creator, Chattogram"],
               ["Finding 30 fashion creators used to take a week of messages. Here it took one afternoon, with prices upfront.", "Demo Marketer", "Fashion page, Dhaka"],
             ].map(([quote, name, role]) => (

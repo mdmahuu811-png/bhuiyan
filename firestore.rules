@@ -106,6 +106,29 @@ service cloud.firestore {
             && !('role' in request.resource.data));
       allow delete: if isAdmin();
     }
+    // Guest reports (iteration 9): anyone may file (no account needed).
+    // Doc id is a long random receipt reference — keep it private; status
+    // lookup reads that one doc. Listing/moderation is admin-only.
+    // NOTE: added 2026-12-14 iteration 9 — REDEPLOY rules in Firebase
+    // console before server report sync works (UI keeps honest local copy).
+    match /reports/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if request.resource.data.status == 'open'
+        && request.resource.data.targetType in ['creator','campaign','order','other']
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() < 200
+        && request.resource.data.detail is string
+        && request.resource.data.detail.size() > 0 && request.resource.data.detail.size() < 4000;
+      allow update, delete: if isAdmin();
+    }
+    // Admin audit log (iteration 9): admins append who/when/what; entries
+    // are immutable from clients (no update/delete). REDEPLOY needed (above).
+    match /auditLogs/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

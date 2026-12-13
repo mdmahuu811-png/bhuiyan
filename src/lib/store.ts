@@ -2,6 +2,7 @@
 // Reads: creators/campaigns collections when present; else labelled demo data.
 // Writes throw on failure so UI can show honest demo/error states.
 import { creators as demoCreators, campaigns as demoCampaigns, type Creator, type Campaign } from "@/lib/data";
+import { normalizeRights, type RightsMap, type ProofState } from "@/lib/proof";
 
 const timeout = <T,>(p: Promise<T>, ms = 6000) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("firestore-timeout")), ms))]);
@@ -26,7 +27,7 @@ function mapCampaign(id: string, d: Record<string, unknown>): Campaign {
     id, title: s("title", "Campaign"), brand: s("brand", "Brand"), category: s("category", "Comedy & Entertainment"),
     budget: n("budget", 0), creatorsNeeded: n("creatorsNeeded", 1), applied: n("applied", 0),
     deadline: s("deadline", "Open"), desc: s("desc", s("brief", "")), funded: d.funded === true,
-    brandUid: s("brandUid", ""), platform: s("platform", "Facebook"), status: s("status","live"), deadlineDate: s("deadlineDate",""),
+    brandUid: s("brandUid", ""), platform: s("platform", "Facebook"), status: s("status","live"), deadlineDate: s("deadlineDate",""), rights: d.rights ? normalizeRights(d.rights) : undefined,
   };
 }
 
@@ -126,7 +127,7 @@ export async function usernameTaken(username: string): Promise<boolean | null> {
 
 // ---- Iteration 4: profile/packages persistence, pipeline, orders, admin ----
 export type ProfileForm = { name: string; username: string; category: string; district: string; bio: string; facebook: string; tiktok: string; youtube: string; instagram: string };
-export type PkgForm = { name: string; price: number; days: number; desc: string };
+export type PkgForm = { name: string; price: number; days: number; desc: string; rights?: RightsMap };
 
 export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: boolean, pct: number) {
   const { db } = await import("@/lib/firebase");
@@ -186,10 +187,10 @@ export async function updateApplicationStatus(id: string, status: string) {
   await timeout(updateDoc(doc(db, "applications", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; brandUid: string; creatorUid: string; proofLink: string; creatorUsername: string };
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; brandUid: string; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState };
 function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: typeof d.amount === "number" ? d.amount : 0, brandUid: s("brandUid"), creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername") };
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: typeof d.amount === "number" ? d.amount : 0, brandUid: s("brandUid"), creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined };
 }
 export async function fetchMyOrders(uid: string): Promise<OrderDoc[]> {
   const out = new Map<string, OrderDoc>();
@@ -462,4 +463,80 @@ export async function fetchPublicHealth():Promise<{campaigns:boolean;reviews:boo
   const [campaigns,reviews]=await Promise.all([probe("campaigns"),probe("reviews")]);
   const announcement=(await fetchAnnouncement())!==null;
   return {campaigns,reviews,announcement};
+}
+
+// ---- Iteration 9: guest reports, admin audit log ----
+// Reports: anyone (guest included) may file; receipt reference is the doc id
+// (long random, keep private). Rules additions for `reports` + `auditLogs`
+// are in firestore.rules — REDEPLOY NEEDED in Firebase console before server
+// sync works; until then writes are denied and UI keeps an honest local copy.
+export type ReportDoc = { id: string; targetType: string; targetId: string; targetName: string;
+  reason: string; detail: string; evidenceLink: string; contact: string; blockRequested: boolean;
+  status: string; reporterUid: string; when: string };
+function mapReport(id: string, d: Record<string, unknown>): ReportDoc {
+  const s = (k: string) => String(d[k] || "");
+  return { id, targetType: s("targetType"), targetId: s("targetId"), targetName: s("targetName"),
+    reason: s("reason"), detail: s("detail"), evidenceLink: s("evidenceLink"), contact: s("contact"),
+    blockRequested: d.blockRequested === true, status: s("status") || "open", reporterUid: s("reporterUid"),
+    when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "" };
+}
+export function newReportRef(): string {
+  const c = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let r = "RPT-";
+  const buf = new Uint32Array(10); crypto.getRandomValues(buf);
+  for (const n of buf) r += c[n % c.length];
+  return r;
+}
+export async function createReportDoc(ref: string, reporterUid: string, f: Record<string, unknown>) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(setDoc(doc(db, "reports", ref), { ...f, reporterUid, status: "open", createdAt: serverTimestamp() }), 8000);
+  return ref;
+}
+export async function fetchReportStatus(ref: string): Promise<ReportDoc | null> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { doc, getDoc } = await import("firebase/firestore");
+    const snap = await timeout(getDoc(doc(db, "reports", ref.trim().toUpperCase())), 5000);
+    return snap.exists() ? mapReport(snap.id, snap.data()) : null;
+  } catch { return null; }
+}
+export async function fetchAdminReports(): Promise<ReportDoc[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "reports"), limit(100))));
+    return snap.docs.map((x) => mapReport(x.id, x.data()));
+  } catch { return []; }
+}
+export async function setReportStatus(id: string, status: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "reports", id), { status, updatedAt: serverTimestamp() }), 8000);
+}
+// Audit log: every admin action is recorded who/when/what. Local copy always;
+// Firestore `auditLogs` best-effort (admin-only create/read in rules file).
+export type AuditEntry = { id: string; actor: string; action: string; target: string; detail: string; when: string };
+const AUDIT_KEY = "bhuiyan-audit";
+export function localAudit(): AuditEntry[] {
+  try { return JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]") as AuditEntry[]; } catch { return []; }
+}
+export async function logAudit(actorUid: string, actor: string, action: string, target: string, detail = "") {
+  const entry: AuditEntry = { id: "a" + Date.now().toString(36), actor, action, target, detail, when: new Date().toISOString() };
+  try { localStorage.setItem(AUDIT_KEY, JSON.stringify([entry, ...localAudit()].slice(0, 200))); } catch { /* device full */ }
+  try { await addDocTo("auditLogs", { actorUid, actor, action, target, detail }); } catch { /* local copy kept; rules redeploy pending */ }
+  return entry;
+}
+export async function fetchAuditLogs(): Promise<AuditEntry[]> {
+  const local = localAudit();
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "auditLogs"), limit(100))));
+    const remote = snap.docs.map((x) => { const d = x.data(); const s = (k: string) => String(d[k] || "");
+      return { id: x.id, actor: s("actor"), action: s("action"), target: s("target"), detail: s("detail"),
+        when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toISOString() : "" }; });
+    const seen = new Set(remote.map((e) => e.action + e.target + e.when.slice(0, 16)));
+    return [...remote, ...local.filter((e) => !seen.has(e.action + e.target + e.when.slice(0, 16)))]
+      .sort((a, b) => b.when.localeCompare(a.when));
+  } catch { return local; }
 }

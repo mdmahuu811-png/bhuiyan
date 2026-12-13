@@ -78,7 +78,7 @@ export function CompareDirect() {
   const rows: [string, string, string][] = [
     ["Payment safety", "Money held by platform, released after approval", "Pay first, hope the post happens"],
     ["View proof", "Verified from the live post link, both sides see it", "Screenshots you cannot check"],
-    ["Price", "Per million verified views — pay for real reach", "Flat fee whether 10K or 1M watch"],
+    ["Price", "Per million counted views — rate agreed per campaign", "Flat fee whether 10K or 1M watch"],
     ["Creator trust", "Admin-verified badge, real order reviews", "Unknown account, no history"],
     ["If it goes wrong", "Held money freezes, human dispute review", "Chase messages, no refund route"],
     ["Finding creators", "Filter by category, district, platform, avg views", "Search groups and inboxes manually"],

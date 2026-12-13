@@ -1,6 +1,6 @@
 import { PageHero } from "@/components/ui"; import Link from "next/link"; import { CompareDirect } from "@/components/estimators";
 export const metadata={title:"Trust Centre — bhuiyan",description:"How held payments, verified views and anti-fraud checks explain the checks for brands and creators."};
-const items=[["🔒","Held payments","Brand deposits are held by the platform and released only after the live post is approved. Cancel before work starts and the held amount is refundable under the terms."],
+const items=[["🔒","Held payments","Brand deposits are held by the platform under the order terms; release follows approval or a dispute decision. Refund before a creator is selected follows the stage rules in the refund policy."],
 ["👁","Verified views","Views are checked from the live post link — never from screenshots alone. Both sides see the same numbers before money moves."],
 ["✔","Verified creators","Profiles are reviewed by admin before the verified badge appears. Verification, profile completion and public visibility are separate, honest states."],
 ["🛡","Anti-fraud checklist","Live-link proof, view-source checks, duplicate-post detection, off-platform payment warnings and a dispute room with evidence from both sides."],

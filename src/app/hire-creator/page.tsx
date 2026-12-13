@@ -6,7 +6,7 @@ export const metadata={title:"Hire Creators — bhuiyan",description:"Hire verif
 export default function P(){return(<>
 <HeroT titleKey="hireTitle" subKey="hireSub"/>
 <section className="sec"><div className="wrap">
-<div className="grid3">{[["1 · Post or pick","Create a campaign or hire a creator package directly. Filter by category, district, platform and followers."],["2 · Deposit is held","Your advance stays with the platform. Creators start only on funded work; release follows approval or a dispute decision."],["3 · Approve & pay for views","Check the live link and verified views, approve, and payment releases. Pay per million verified views."]].map(([h,p])=>(
+<div className="grid3">{[["1 · Post or pick","Create a campaign or hire a creator package directly. Filter by category, district, platform and followers."],["2 · Deposit is held","Your advance stays with the platform. Creators start only on funded work; release follows approval or a dispute decision."],["3 · Approve & pay for views","Check the live link and dated view ledger, approve, and release follows the order terms. Rates are agreed per campaign."]].map(([h,p])=>(
 <div className="card step" key={h}><h3>{h}</h3><p>{p}</p></div>))}</div>
 <div style={{display:"flex",gap:14,justifyContent:"center",marginTop:40,flexWrap:"wrap"}}>
 <Link href="/dashboard/create-campaign" className="btn btn-lime"><T k="hireCta"/> →</Link>

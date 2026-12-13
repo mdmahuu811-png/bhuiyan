@@ -1,6 +1,8 @@
 "use client"; import { use,useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash";
 import { demoOrders } from "@/lib/data"; import { fetchOrder, updateOrder, createReviewDoc, createDisputeDoc, type OrderDoc } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets"; import { useAuth } from "@/lib/auth"; import { useLang } from "@/lib/i18n"; import { DisclosureHelper, HeldFundsPanel } from "@/components/money";
+import { RightsMatrix, LogoProofLedger, ReportBlock } from "@/components/proof";
+import { DEFAULT_RIGHTS, type RightsMap } from "@/lib/proof";
 export default function P({params}:{params:Promise<{id:string}>}){const{id}=use(params);
 const{user}=useAuth();const{t}=useLang();
 const demo=demoOrders.find(x=>x.id===id);const[real,setReal]=useState<OrderDoc|null>(null);
@@ -8,8 +10,8 @@ const[link,setLink]=useState("");const[stage,setStage]=useState(demo?.status||"L
 const[stars,setStars]=useState(5);const[reviewText,setReviewText]=useState("");const[reviewed,setReviewed]=useState(false);
 const[showDispute,setShowDispute]=useState(false);
 const[disp,setDisp]=useState({reason:"Work not delivered",detail:"",evidenceLink:""});
-const[disputeState,setDisputeState]=useState("");
-useEffect(()=>{if(!demo)fetchOrder(id).then(o=>{setReal(o);setStage(o?o.status:"Not found");if(o?.proofLink)setLink(o.proofLink)})},[id,demo]);
+const[disputeState,setDisputeState]=useState("");const[rights,setRights]=useState<RightsMap>(DEFAULT_RIGHTS);const[rightsFrozen,setRightsFrozen]=useState("");
+useEffect(()=>{if(!demo)fetchOrder(id).then(o=>{setReal(o);setStage(o?o.status:"Not found");if(o?.proofLink)setLink(o.proofLink);if(o?.rights)setRights(o.rights);if(o?.rightsFrozenAt)setRightsFrozen(o.rightsFrozenAt)})},[id,demo]);
 const title=real?real.title:demo?demo.title:"Order";const withName=real?real.withName:demo?demo.with:"";
 const amount=real?real.amount:demo?demo.amount:0;const live=!!real;
 const completed=/approved|completed|paid/i.test(stage);
@@ -50,6 +52,10 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <span className={`dot ${done?"done":""}`}>{done?"✓":""}</span><span><b>{h}</b><br/><small style={{color:"var(--gray)"}}>{sub}</small></span></div>))}
 </div>
 <HeldFundsPanel amount={amount} stage={stage}/>
+<RightsMatrix value={rights} frozenAt={rightsFrozen||undefined} onChange={rightsFrozen?undefined:setRights}/>
+{!rightsFrozen&&<div style={{margin:"-8px 0 18px"}}><button className="btn btn-ghost" onClick={async()=>{const at=new Date().toISOString().slice(0,10);setRightsFrozen(at);if(real){try{await updateOrder(real.id,{rights,rightsFrozenAt:at});toast("Rights snapshot frozen on this order 📜")}catch{toast("Frozen on screen — cloud sync failed (check connection / permissions).")}}else toast("Rights snapshot frozen (demo preview).")}}>📜 Freeze agreed rights snapshot</button>
+<p style={{color:"var(--gray)",fontSize:13,lineHeight:1.6}}>Freezing records the agreed rights above. Later changes need a new agreement from both sides in messages.</p></div>}
+<LogoProofLedger orderId={id} initialLink={link} onSave={real?async(p)=>{await updateOrder(real.id,{proof:p,proofLink:p.liveLink||link})}:undefined}/>
 <DisclosureHelper defaultBrand={withName}/>
 <div className="panel" style={{marginBottom:18}}><h3>{t("submitProof")}</h3>
 <p style={{color:"var(--gray)",lineHeight:1.7}}>Paste the live post link. Views are verified from the link itself — screenshots alone are never enough. <Link href="/view-verification" style={{fontWeight:700}}>How view verification works →</Link></p>
@@ -62,6 +68,8 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <button className="btn btn-ghost" onClick={()=>transition("In progress")}>↩ {t("requestRevision")}</button>
 <Link href="/dashboard/messages" className="btn btn-ghost">💬 Message</Link>
 <Link href={`/dashboard/orders/${id}/invoice`} className="btn btn-ghost">🧾 Invoice / receipt</Link>
+<Link href={`/dashboard/orders/${id}/roi`} className="btn btn-ghost">📈 ROI report</Link>
+<ReportBlock targetType="order" targetId={id} targetName={title}/>
 <button className="btn btn-ghost" onClick={()=>setShowDispute(!showDispute)} aria-expanded={showDispute}>⚖️ {t("raiseDispute")}</button></div>
 <p style={{color:"var(--gray)",fontSize:14}}>Disputes freeze held money while both sides submit evidence.</p>
 {showDispute&&(<div style={{borderTop:"1px solid var(--line)",paddingTop:16,marginTop:8}}>
@@ -83,6 +91,6 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <textarea className="input" rows={3} value={reviewText} onChange={e=>setReviewText(e.target.value)}
  placeholder="Was the logo placement natural? Did views match the live link? Delivered on time?" aria-label="Review text"/>
 <button className="btn btn-lime" style={{marginTop:14}} onClick={submitReview}>{t("submitReview")}</button></>)
-:<p style={{color:"var(--gray)",lineHeight:1.7}}>Reviews open after the order is approved/completed, so every review on a creator profile comes from a real paid job.</p>}
+:<p style={{color:"var(--gray)",lineHeight:1.7}}>Reviews open after the order is approved/completed, so reviews are tied to a completed order in this room.</p>}
 </div>
 </DashShell>)}

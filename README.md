@@ -186,3 +186,32 @@ errors block publish) and listing logic (expired/closed campaigns never
 in the live list; card shows closed state, apply stays disabled).
 i18n +39 keys × bn/en/hi/ne parity. `/status` + admin wording updated
 for the 04:40 rules redeploy. Build passes, dead-link check clean.
+
+## Iteration 9 (live)
+
+Guest **report/block** flow at `/report` (no account needed; report a
+creator/campaign/order, optional device block, long-random receipt
+reference `RPT-…`, status lookup by reference; honest device copy until
+server sync). Admin **reports queue** + **audit log** in `/dashboard/admin`
+(every verify/moderate/ticket/dispute/claim/announcement/report action
+recorded who/when/what; append-only). **Usage-rights matrix**
+(organic/paid/whitelisting/editing/exclusivity/logo placement-duration,
+included/optional/unavailable) editable in package editor + campaign
+brief, shown on creator profile + campaign detail + checkout, frozen as
+a dated snapshot in the order room. **Logo Proof pack + dated
+view-verification ledger** in the order room (live link, logo seconds,
+placement, screenshot link, disclosure check; dated view counts with
+source; payable-view maths both sides from user-entered rate with
+cap/threshold preview; saves to the order doc on real orders).
+**Post-campaign ROI report** `/dashboard/orders/[id]/roi` (printable,
+traces to the ledger, cost per 1k/1M views from entered numbers,
+demo-labelled). Guarantee-like copy softened to qualified terms-based
+wording site-wide (pricing/checkout/home/trust/content/estimators).
+i18n +38 keys × bn/en/hi/ne parity. 56 build routes, build passes,
+dead-link check clean (43 hrefs).
+
+**Rules redeploy needed (iteration 9):** `firestore.rules` adds
+`reports` (guest create, receipt-doc get, admin list/moderate) and
+`auditLogs` (admin append/read, immutable) matches — publish in Firebase
+console (Muse, tab control) before server report/audit sync works.
+Until then the UI keeps honest device copies and never claims deployed.

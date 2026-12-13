@@ -1,5 +1,7 @@
 "use client"; import { useEffect,useState } from "react"; import { DashShell } from "@/components/dash";
 import { useAuth } from "@/lib/auth"; import { fetchMyCreator, savePackages, type PkgForm } from "@/lib/store"; import { DemoBadge } from "@/components/widgets";
+import { RightsMatrix } from "@/components/proof";
+import { DEFAULT_RIGHTS } from "@/lib/proof";
 const seed:PkgForm[]=[{name:"Basic Logo Placement",price:3000,days:3,desc:"Logo in 1 video + pinned comment"},{name:"Standard Promotion",price:5400,days:5,desc:"Logo + mention in 2 videos"}];
 export default function P(){const[pkgs,setPkgs]=useState<PkgForm[]>(seed);const[msg,setMsg]=useState("");const[live,setLive]=useState(false);const{user}=useAuth();
 useEffect(()=>{try{const s=localStorage.getItem("bhuiyan-packages");if(s)setPkgs(JSON.parse(s))}catch{}},[]);
@@ -17,6 +19,7 @@ return(<DashShell title="My packages" sub="Packages are what brands order direct
 <div className="field"><label className="lbl" htmlFor={"pk-p"+i}>Price (৳)</label><input id={"pk-p"+i} className="input" type="number" value={p.price} onChange={e=>{const n=[...pkgs];n[i]={...p,price:+e.target.value};setPkgs(n)}}/></div>
 <div className="field"><label className="lbl" htmlFor={"pk-d"+i}>Delivery days</label><input id={"pk-d"+i} className="input" type="number" value={p.days} onChange={e=>{const n=[...pkgs];n[i]={...p,days:+e.target.value};setPkgs(n)}}/></div></div>
 <div className="field"><label className="lbl" htmlFor={"pk-x"+i}>Description</label><input id={"pk-x"+i} className="input" value={p.desc} onChange={e=>{const n=[...pkgs];n[i]={...p,desc:e.target.value};setPkgs(n)}}/></div>
+<RightsMatrix value={p.rights??DEFAULT_RIGHTS} onChange={r=>{const n=[...pkgs];n[i]={...p,rights:r};setPkgs(n)}}/>
 <button className="btn btn-ghost" aria-label={"Delete "+p.name} onClick={()=>save(pkgs.filter((_,j)=>j!==i))}>🗑 Delete</button></div>))}
 <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
 <button className="btn btn-purple" onClick={()=>save(pkgs)}>Save packages</button>

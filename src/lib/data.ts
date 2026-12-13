@@ -1,8 +1,9 @@
 // Demo/sample data for phase 1 — replaced by real Firestore data in phase 2.
+import type { RightsMap } from "@/lib/proof";
 export type Creator = {
   id: string; name: string; category: string; location: string;
   followers: string; reach: string; fromPrice: number; rating: number;
-  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string; avgViews?: number; bio?: string; packages?: {name:string;price:number;days:number;desc:string}[];
+  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string; avgViews?: number; bio?: string; packages?: {name:string;price:number;days:number;desc:string;rights?:RightsMap}[];
 };
 
 export const creators: Creator[] = [
@@ -31,7 +32,7 @@ export const categories = [
 
 export type Campaign = {
   id: string; title: string; brand: string; category: string; budget: number;
-  creatorsNeeded: number; applied: number; deadline: string; desc: string; funded: boolean; brandUid?: string; platform?: string; status?: string; deadlineDate?: string;
+  creatorsNeeded: number; applied: number; deadline: string; desc: string; funded: boolean; brandUid?: string; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap;
 };
 
 // Demo campaigns — sample numbers only, owner rates not locked yet.
@@ -42,15 +43,15 @@ export const campaigns: Campaign[] = [
 ];
 
 export const faqs = [
-  { q: "How does logo promotion work?", a: "A brand creates a campaign, creators apply, and approved creators place the brand logo in their videos. Views are verified from the live post link, and payment is released after approval." },
+  { q: "How does logo promotion work?", a: "A brand creates a campaign, creators apply, and approved creators place the brand logo in their videos. Views are counted from the live post link, and release follows approval or a dispute decision." },
   { q: "How do creators get paid?", a: "Earnings collect in your wallet on the platform. You can withdraw to bKash, Nagad, Rocket, Upay or bank once you reach the minimum withdrawal amount." },
-  { q: "Is my payment safe as a brand?", a: "Campaign money is held by the platform first. Creators are paid only after the work is delivered and approved, so release follows approval or a dispute decision under the Terms." },
+  { q: "Is my payment safe as a brand?", a: "Campaign money is held by the platform first. Release follows approval or a dispute decision under the Terms and evidence review." },
   { q: "How do I become a verified creator?", a: "Complete your profile, add your social accounts and portfolio, then submit for verification. Our team reviews and approves verified profiles with a badge." },
   { q: "Which platforms are supported?", a: "Facebook, TikTok, YouTube and Instagram creators can all join. Brands can filter creators by platform, category, location and followers." },
 ];
 
 // Demo packages/reviews/orders (sample data, replaced by Firestore data later).
-export type Pkg={id:string;name:string;price:number;days:number;desc:string;features:string[]};
+export type Pkg={id:string;name:string;price:number;days:number;desc:string;features:string[];rights?:RightsMap};
 export const packagesFor=(c:Creator):Pkg[]=>[
  {id:"basic",name:"Basic Logo Placement",price:c.fromPrice,days:3,desc:"Your logo on screen in 1 regular video, pinned comment mention.",features:["1 video logo placement","Pinned comment","Live link proof","Views report"]},
  {id:"standard",name:"Standard Promotion",price:Math.round(c.fromPrice*1.8),days:5,desc:"Logo + verbal mention in 2 videos across 7 days.",features:["2 videos, logo + mention","Story/post share","Live link proof","Views report"]},
