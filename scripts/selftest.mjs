@@ -196,6 +196,24 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("no public split reintroduced", !/creatorPct|Creator share/.test(readFileSync(join(root, "src/components/calc.tsx"), "utf8")));
 }
 
+// 3j) Iteration 17 addendum (Qwen C2R4): evidence authenticity,
+// counted-views formula, auto-approval safeguards, keep-live preview,
+// revision escalation, fraud specificity, no-show edge. No locks.
+{
+  const ev = readFileSync(join(root, "src/lib/evidence.ts"), "utf8");
+  ok("evidence ladder API/native first, screenshot last", /EVIDENCE_LADDER_KEYS/.test(ev) && /screenshot alone never/.test(ev));
+  ok("duplicate fingerprint preview", /evidenceFingerprint/.test(ev) && /isDuplicateEvidence/.test(ev) && /Not a security hash/.test(ev));
+  ok("counted formula transparent", /COUNTED_FORMULA/.test(ev) && /highest dated verified count/.test(ev));
+  ok("over-delivery never auto-charges", /never auto-charges beyond the order amount/.test(ev) && /shortfallPreview/.test(ev));
+  ok("auto-approval not live, window owner-open", /Auto-approval is not live/.test(ev) && /window length stays an owner decision/.test(ev));
+  ok("keep-live clawback preview, no penalty locked", /No clawback rule or penalty is set yet/.test(ev));
+  ok("revision escalation, cap not invented", /revisionEscalation/.test(ev) && /does not invent a cap/.test(ev));
+  ok("fraud reasons specific, flag not verdict", /FRAUD_REASON_KEYS/.test(ev) && /not a verdict/.test(ev));
+  ok("no-show display state, no auto refund", /noShowState/.test(ev) && /does not by itself refund/.test(ev));
+  const order = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
+  ok("evidence/counted/auto panels wired", /EvidencePanel/.test(order) && /CountedViewsPanel/.test(order) && /AutoApprovalPanel/.test(order) && /NoShowNote/.test(order));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

@@ -179,3 +179,100 @@ export function DisputePreview({ amount }: { amount: number }) {
     </div>
   );
 }
+
+import {
+  EVIDENCE_LADDER_KEYS, FRAUD_REASON_KEYS, AUTO_APPROVAL_SAFEGUARDS,
+  evidenceFingerprint, isDuplicateEvidence, shortfallPreview,
+  revisionEscalation, noShowState,
+} from "@/lib/evidence";
+
+export function EvidencePanel() {
+  const { t } = useLang();
+  const [link, setLink] = useState("");
+  const [seen, setSeen] = useState<string[]>([]);
+  const fp = link.trim() ? evidenceFingerprint(link) : "";
+  const dup = isDuplicateEvidence(link, seen);
+  return (
+    <div className="panel" style={{ marginBottom: 18 }}>
+      <h3>🔎 {t("evTitle")}</h3>
+      <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>{t("evNote")}</p>
+      <ol style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.8, paddingLeft: 20 }}>
+        {EVIDENCE_LADDER_KEYS.map((k) => <li key={k}>{t(k)}</li>)}
+      </ol>
+      <div className="field"><label className="lbl" htmlFor="ev-link">{t("evDupLabel")}</label>
+        <input id="ev-link" className="input" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" /></div>
+      {fp && <p style={{ fontSize: 13, color: dup ? "#b45309" : "var(--gray)" }} role="status">
+        {t("evFingerprint")}: <code>{fp}</code> — {dup ? t("evDuplicate") : t("evNotDuplicate")}</p>}
+      <button className="btn btn-ghost" disabled={!fp || dup}
+        onClick={() => { setSeen([...seen, fp]); toast(t("evRecorded")); }}>{t("evRecord")}</button>
+      <h4 style={{ margin: "18px 0 6px" }}>🚩 {t("fraudTitle")}</h4>
+      <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>{t("fraudNote")}</p>
+      <ul style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.8, paddingLeft: 20 }}>
+        {FRAUD_REASON_KEYS.map((k) => <li key={k}>{t(k)}</li>)}
+      </ul>
+    </div>
+  );
+}
+
+export function CountedViewsPanel({ amount }: { amount: number }) {
+  const { t } = useLang();
+  const [counted, setCounted] = useState("");
+  const [target, setTarget] = useState("");
+  const c = Number(counted) || 0, tg = Number(target) || 0;
+  const p = shortfallPreview(amount, c, tg);
+  return (
+    <div className="panel" style={{ marginBottom: 18 }}>
+      <h3>🧮 {t("countedTitle")}</h3>
+      <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>{t("countedFormula")}</p>
+      <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>{t("shortfallNote")}</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 12 }}>
+        <div className="field"><label className="lbl" htmlFor="cv-c">{t("countedViews")}</label>
+          <input id="cv-c" className="input" type="number" min={0} value={counted} onChange={(e) => setCounted(e.target.value)} placeholder="800000" /></div>
+        <div className="field"><label className="lbl" htmlFor="cv-t">{t("dispPrevTarget")}</label>
+          <input id="cv-t" className="input" type="number" min={0} value={target} onChange={(e) => setTarget(e.target.value)} placeholder="1000000" /></div>
+      </div>
+      {tg > 0 && (
+        <div className="tiles">
+          <div className="tile"><b>{Math.round(p.ratio * 100)}%</b><span>{t("dispPrevRatio")}</span></div>
+          <div className="tile"><b>৳{p.creatorPreview.toLocaleString("en-IN")}</b><span>{t("dispPrevCreator")}</span></div>
+          <div className="tile"><b>৳{p.refundPreview.toLocaleString("en-IN")}</b><span>{t("dispPrevRefund")}</span></div>
+          {p.overDelivered && <div className="tile"><b>+{p.overViews.toLocaleString("en-IN")}</b><span>{t("overViews")}</span></div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function AutoApprovalPanel() {
+  const { t } = useLang();
+  return (
+    <div className="panel" style={{ marginBottom: 18 }}>
+      <h3>⏱ {t("autoTitle")} <span className="badge amber">{t("previewOnly")}</span></h3>
+      <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>{t("autoNote")}</p>
+      <ul style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.8, paddingLeft: 20 }}>
+        {AUTO_APPROVAL_SAFEGUARDS.map((k) => <li key={k}>{t(k)}</li>)}
+      </ul>
+      <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>{t("keepLiveNote")}</p>
+    </div>
+  );
+}
+
+export function RevisionEscalationNote({ used, included }: { used: number; included: number }) {
+  const { t } = useLang();
+  const state = revisionEscalation(used, included);
+  return (
+    <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }} role="status">
+      {t("revEsc_" + state)} {t("revEscNote")}
+    </p>
+  );
+}
+
+export function NoShowNote({ status, dueDate, hasProof }: { status: string; dueDate?: string; hasProof: boolean }) {
+  const { t } = useLang();
+  if (noShowState(status, dueDate, hasProof) !== "no_show") return null;
+  return (
+    <div className="err" role="alert" style={{ marginBottom: 18, lineHeight: 1.6 }}>
+      ⚠ <b>{t("noShowTitle")}</b> {t("noShowNote")}
+    </div>
+  );
+}

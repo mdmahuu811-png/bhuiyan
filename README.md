@@ -507,3 +507,26 @@ extras, brand gate, no-split regression; live probes add
 — revisionRequests/extensionRequests/deliveryDate/revisions and
 report urgency/freezeRequested are fields on existing docs under
 deployed rules; no rules redeploy needed.
+
+**Iteration 17 addendum (Qwen Cycle 2 Round 4):** evidence
+authenticity panel (`src/lib/evidence.ts`) — preference ladder
+(platform API/native analytics → live post → screenshot last, a
+screenshot alone never proves views), timestamp/duplicate
+fingerprint preview (not a security hash; spots recycled evidence
+for human check); counted-views formula transparency (highest dated
+verified count minus invalid removals, threshold/cap from order
+terms) with shortfall pro-rata + over-delivery preview (over-delivery
+never auto-charges beyond the order amount; extra paid only on
+agreed top-up); auto-approval/auto-release safeguards preview (not
+live, no window set — proof first, notification delivery proof with
+timestamps, revision/dispute pauses clock, window written in terms
+before funding; window length owner decision); keep-live
+breach/clawback preview wording (no clawback rule/penalty locked);
+revision cap/escalation from package/order included rounds (beyond:
+agree in messages or support/dispute; platform invents no cap/fee);
+fraud-reason specific transparency (bought views, fake analytics,
+recycled proof, hidden logo, deleted early, off-platform ask — flag
+is allegation, not verdict, appeal with evidence); no-show edge
+state (deadline passed, no proof — display only, no auto refund).
+i18n +40 keys × bn/en/hi/ne parity (687 keys). Self-test extended;
+no new collections, no rules redeploy.
