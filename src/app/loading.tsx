@@ -1,0 +1,2 @@
+export default function Loading(){return(<div className="wrap" style={{padding:"60px 24px"}} aria-busy="true" aria-label="Loading">
+<div className="skel" style={{minHeight:200,marginBottom:20}}/><div className="grid3"><div className="skel"/><div className="skel"/><div className="skel"/></div></div>)}

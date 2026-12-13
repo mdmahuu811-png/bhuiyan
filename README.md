@@ -30,11 +30,24 @@ pricing, testimonials, FAQ), `/creators` directory with filters,
 
 Creator/campaign data in `src/lib/data.ts` is demo/sample data for phase 1.
 
-## Phase 2 (next)
+## Phase 2 (live iteration, demo data)
 
-Real Firestore data (creator profiles, campaigns, orders), profile completion
-+ admin verification, packages/portfolio, messaging, wallet/payouts,
-full 4-language strings, admin panel.
+Creator public profiles `/[username]`, `/hire-creator`, `/get-sponsor`,
+campaign detail + apply, demo checkout (held-payment explainer, advance
+options, bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI display),
+`/calculator` per-million-views tool (user-entered rate), `/trust`,
+`/about`, `/contact`, `/terms`, `/privacy`, 404, sitemap/robots.
+Dashboard: profile edit + completion/verification/visibility states,
+packages editor, applications, orders + order room (proof/approve),
+messages, earnings/wallet, settings, create-campaign wizard (draft
+autosave), applications pipeline, saved/compare creators, notifications,
+admin verification queue. Demo data labelled; Firestore rules file updated
+to owner/participant model (deploy rules separately).
+
+## Next
+
+Real Firestore data wiring, real payments (owner + Blaze decisions),
+full hi/ne strings, admin roles.
 
 Brand name, per-million rates and advance % are owner decisions still
 pending — placeholder/demo values are used until locked.

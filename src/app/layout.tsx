@@ -4,6 +4,8 @@ import { LangProvider } from "@/lib/i18n";
 import { Header, Footer } from "@/components/ui";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://bhuiyan-peach.vercel.app"),
+  openGraph: { title: "bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views.", type: "website" },
   title: "bhuiyan — Logo Promotion Marketplace Bangladesh",
   description:
     "Hire verified Facebook, TikTok and YouTube creators in Bangladesh to promote your brand logo. Pay per million verified views. Creators earn from their audience.",

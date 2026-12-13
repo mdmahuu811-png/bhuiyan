@@ -1,0 +1,74 @@
+"use client";
+import Link from "next/link";
+import { use, useEffect, useState } from "react";
+import { creators, packagesFor, reviews } from "@/lib/data";
+
+export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
+  const { username } = use(params);
+  const c = creators.find((x) => x.username === username || x.id === username);
+  const [pkg, setPkg] = useState("standard");
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(username)); }, [username]);
+  if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Creator not found</h1><p>This profile may have moved.</p><Link className="btn btn-purple" href="/creators">Browse creators</Link></div>;
+  const pkgs = packagesFor(c); const sel = pkgs.find((p) => p.id === pkg)!;
+  const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
+  function toggleSave() {
+    const cur = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[];
+    const next = saved ? cur.filter((x) => x !== username) : [...cur, username];
+    localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved);
+  }
+  return (
+    <>
+      <section style={{ background: `linear-gradient(135deg,hsl(${c.hue},80%,32%),hsl(${(c.hue + 60) % 360},85%,48%))`, color: "#fff", padding: "56px 0 44px" }}>
+        <div className="wrap" style={{ display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
+          <div className="avatar" style={{ width: 104, height: 104, fontSize: 38, background: `hsl(${c.hue},70%,26%)` }}>{initials}</div>
+          <div style={{ flex: 1, minWidth: 260 }}>
+            <h1 style={{ margin: "0 0 8px", fontSize: 40 }}>{c.name} {c.verified && <span title="Verified creator">✔</span>}</h1>
+            <p style={{ margin: 0, opacity: .92, lineHeight: 1.6 }}>{c.tagline}</p>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
+              <span className="badge">{c.category}</span><span className="badge">📍 {c.location}</span>
+              {c.platforms.map((p) => <span key={p} className="badge">{p}</span>)}
+              {c.verified ? <span className="badge green">✔ Verified</span> : <span className="badge amber">Verification pending</span>}
+            </div>
+          </div>
+          <button className="btn btn-white" onClick={toggleSave} aria-pressed={saved}>{saved ? "💾 Saved" : "🤍 Save creator"}</button>
+        </div>
+      </section>
+      <div className="wrap profile-grid">
+        <div>
+          <div className="tiles">
+            {[["👥 " + c.followers, "Followers"], ["👁 " + c.reach, "Total reach"], ["⭐ " + c.rating.toFixed(1), "Rating"], ["🧾 " + c.jobs, "Jobs done"]].map(([b, s]) => (
+              <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
+          </div>
+          <section className="panel" style={{ marginBottom: 22 }}><h3>About</h3>
+            <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>{c.name} creates {c.category.toLowerCase()} content from {c.location} for audiences on {c.platforms.join(", ")}. Logo promotion is placed naturally inside regular videos — never as a forced ad break. Every order includes the live post link as proof and a verified-views report before payment is released.</p>
+            <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>Demo profile shown with sample data while real creator profiles are onboarded.</p></section>
+          <section className="panel" style={{ marginBottom: 22 }}><h3>Portfolio</h3>
+            <div className="grid3">{[1, 2, 3].map((i) => (
+              <div key={i} style={{ borderRadius: 14, height: 150, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 34, background: `linear-gradient(135deg,hsl(${(c.hue + i * 40) % 360},80%,42%),hsl(${(c.hue + i * 40 + 50) % 360},85%,58%))` }}>▶</div>))}
+            </div><p style={{ color: "var(--gray)", fontSize: 14 }}>Sample portfolio tiles — real video links appear here after onboarding.</p></section>
+          <section className="panel"><h3>Reviews</h3>
+            {reviews.map((r) => <div className="row" key={r.name}><div><b>{r.name}</b> <span className="stars">{"★".repeat(r.stars)}</span>
+              <p style={{ color: "var(--gray)", margin: "6px 0 0", lineHeight: 1.6 }}>{r.text}</p></div><span className="badge gray">{r.when}</span></div>)}
+          </section>
+        </div>
+        <aside className="panel sticky-card" aria-label="Order">
+          <h3 style={{ marginBottom: 6 }}>Hire {c.name.split(" ")[0]}</h3>
+          <p style={{ color: "var(--gray)", fontSize: 14, marginTop: 0 }}>Money is held safely by the platform and released only after you approve the live post.</p>
+          {pkgs.map((p) => (
+            <button key={p.id} className={`pkg ${pkg === p.id ? "on" : ""}`} onClick={() => setPkg(p.id)} aria-pressed={pkg === p.id} style={{ width: "100%", textAlign: "left", cursor: "pointer" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}><b>{p.name}</b><b style={{ color: "var(--purple-deep)" }}>৳{p.price.toLocaleString("en-IN")}</b></div>
+              <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{p.desc} · {p.days}-day delivery</p>
+              <ul style={{ margin: 0, paddingLeft: 18, color: "var(--gray)", fontSize: 14, lineHeight: 1.7 }}>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
+            </button>))}
+          <Link href={`/checkout?creator=${c.username}&pkg=${sel.id}`} className="btn btn-lime" style={{ width: "100%" }}>Order — ৳{sel.price.toLocaleString("en-IN")}</Link>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
+            <Link href="/dashboard/messages" className="btn btn-ghost">💬 Message</Link>
+            <Link href="/dashboard/messages" className="btn btn-ghost">🤝 Negotiate</Link>
+          </div>
+          <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>🔒 Held payment · bKash · Nagad · Rocket · Upay · Card · Binance · OKX · UPI</p>
+        </aside>
+      </div>
+    </>
+  );
+}

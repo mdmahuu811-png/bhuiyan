@@ -1,0 +1,22 @@
+"use client"; import { useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash"; import { creators } from "@/lib/data"; import { CreatorCard } from "@/components/ui";
+export default function P(){const[saved,setSaved]=useState<string[]>([]);const[compare,setCompare]=useState<string[]>([]);
+useEffect(()=>{try{setSaved(JSON.parse(localStorage.getItem("bhuiyan-saved")||"[]"))}catch{}},[]);
+const list=creators.filter(c=>saved.includes(c.username||""));
+const cmp=creators.filter(c=>compare.includes(c.username||""));
+return(<DashShell title="Saved creators" sub="Your shortlist from creator profiles. Tick compare to see creators side by side.">
+{list.length===0?<div className="panel empty"><div className="big">🤍</div><h3>No saved creators yet</h3>
+<p>Tap “Save creator” on any profile and they will appear here.</p><Link href="/creators" className="btn btn-purple">Browse creators</Link></div>
+:<><div style={{display:"flex",gap:16,flexWrap:"wrap",marginBottom:18}}>{list.map(c=>(
+<label key={c.id} style={{fontWeight:700,display:"flex",gap:8,alignItems:"center"}}>
+<input type="checkbox" checked={compare.includes(c.username||"")}
+onChange={e=>setCompare(e.target.checked?[...compare,c.username||""]:compare.filter(x=>x!==c.username))}/> Compare {c.name}</label>))}</div>
+{cmp.length>1&&<div className="panel" style={{marginBottom:18,overflowX:"auto"}}><h3>Compare</h3>
+<table style={{width:"100%",borderCollapse:"collapse",minWidth:520}}><tbody>
+{[["Creator",cmp.map(c=>c.name)],["Followers",cmp.map(c=>c.followers)],["Reach",cmp.map(c=>c.reach)],
+["Rating",cmp.map(c=>"⭐ "+c.rating.toFixed(1))],["Jobs",cmp.map(c=>String(c.jobs))],
+["From price",cmp.map(c=>"৳"+c.fromPrice.toLocaleString("en-IN"))],["Verified",cmp.map(c=>c.verified?"✔ Yes":"Pending")]].map(([k,vals])=>(
+<tr key={k as string}><td style={{padding:10,fontWeight:800,borderBottom:"1px solid #f1f5f9"}}>{k}</td>
+{(vals as string[]).map((v,i)=>(<td key={i} style={{padding:10,borderBottom:"1px solid #f1f5f9"}}>{v}</td>))}</tr>))}
+</tbody></table></div>}
+<div className="grid3">{list.map(c=><CreatorCard key={c.id} c={c}/>)}</div></>}
+</DashShell>)}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { creators, categories, campaigns, faqs } from "@/lib/data";
 import { CreatorCard, CampaignCard, Faq } from "@/components/ui";
+import ViewsCalculator from "@/components/calc";
 
 const brandSteps = [
   ["Post your campaign", "Tell us your brand, budget and the kind of creators you want. Your money is held safely by the platform."],
@@ -211,6 +212,17 @@ export default function Home() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* CALCULATOR + TRUST */}
+      <section className="sec" style={{ paddingTop: 0 }}>
+        <div className="wrap"><ViewsCalculator compact />
+          <div className="grid3" style={{ marginTop: 28 }}>
+            {[["🔒 Held payments","Deposits stay with the platform until the live post is approved."],["👁 Verified views","Views checked from the live link — both sides see the same numbers."],["✔ Verified creators","Admin-reviewed profiles with honest completion and visibility states."]].map(([h,pp]) => (
+              <div className="card step" key={h}><h3>{h}</h3><p>{pp}</p></div>))}
+          </div>
+          <div style={{ textAlign: "center", marginTop: 28 }}><Link href="/trust" className="btn btn-ghost">Visit the Trust Centre →</Link></div>
         </div>
       </section>
 

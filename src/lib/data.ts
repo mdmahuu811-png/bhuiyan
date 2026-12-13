@@ -2,19 +2,19 @@
 export type Creator = {
   id: string; name: string; category: string; location: string;
   followers: string; reach: string; fromPrice: number; rating: number;
-  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string;
+  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string;
 };
 
 export const creators: Creator[] = [
-  { id: "demo-1", name: "Rahim Uddin", category: "Comedy & Entertainment", location: "Dhaka", followers: "1.2M", reach: "4.8M", fromPrice: 3000, rating: 4.9, jobs: 86, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 261, tagline: "Short comedy videos with natural logo placement for local brands." },
-  { id: "demo-2", name: "Fatema Akter", category: "Beauty & Fashion", location: "Chattogram", followers: "860K", reach: "2.9M", fromPrice: 2500, rating: 4.8, jobs: 64, platforms: ["Facebook", "Instagram", "TikTok"], verified: true, hue: 320, tagline: "Beauty routines and fashion hauls your customers actually watch." },
-  { id: "demo-3", name: "Tanvir Hasan", category: "Tech & Gadgets", location: "Dhaka", followers: "540K", reach: "1.7M", fromPrice: 2000, rating: 4.9, jobs: 52, platforms: ["YouTube", "Facebook"], verified: true, hue: 210, tagline: "Honest gadget reviews in Bangla, logo on every video." },
-  { id: "demo-4", name: "Sharmin Sultana", category: "Food & Cooking", location: "Khulna", followers: "720K", reach: "2.4M", fromPrice: 1800, rating: 4.7, jobs: 71, platforms: ["Facebook", "YouTube", "TikTok"], verified: false, hue: 24, tagline: "Home-style recipes with your brand in every kitchen scene." },
-  { id: "demo-5", name: "Ariful Islam", category: "Sports & Fitness", location: "Sylhet", followers: "390K", reach: "1.1M", fromPrice: 1500, rating: 4.8, jobs: 38, platforms: ["TikTok", "Facebook", "Instagram"], verified: true, hue: 150, tagline: "Cricket and fitness clips that travel fast across BD feeds." },
-  { id: "demo-6", name: "Nusrat Jahan", category: "Education", location: "Rajshahi", followers: "610K", reach: "1.9M", fromPrice: 1700, rating: 5.0, jobs: 47, platforms: ["YouTube", "Facebook"], verified: true, hue: 280, tagline: "Study tips students trust — clean, family-safe promotion." },
-  { id: "demo-7", name: "Kamal Hossain", category: "Village & Lifestyle", location: "Barishal", followers: "2.1M", reach: "7.6M", fromPrice: 4500, rating: 4.9, jobs: 112, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 90, tagline: "Village life stories with massive rural reach." },
-  { id: "demo-8", name: "Priya Das", category: "Music & Dance", location: "Dhaka", followers: "980K", reach: "3.3M", fromPrice: 2800, rating: 4.8, jobs: 59, platforms: ["TikTok", "Instagram", "YouTube"], verified: false, hue: 345, tagline: "Trending dance and cover songs, logo front and centre." },
-  { id: "demo-9", name: "Mehedi Rabbi", category: "Business & Finance", location: "Dhaka", followers: "310K", reach: "940K", fromPrice: 2200, rating: 4.9, jobs: 33, platforms: ["YouTube", "Facebook"], verified: true, hue: 190, tagline: "Small-business advice for owners who buy." },
+  { id: "demo-1", username: "rahimuddin", name: "Rahim Uddin", category: "Comedy & Entertainment", location: "Dhaka", followers: "1.2M", reach: "4.8M", fromPrice: 3000, rating: 4.9, jobs: 86, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 261, tagline: "Short comedy videos with natural logo placement for local brands." },
+  { id: "demo-2", username: "fatemaakter", name: "Fatema Akter", category: "Beauty & Fashion", location: "Chattogram", followers: "860K", reach: "2.9M", fromPrice: 2500, rating: 4.8, jobs: 64, platforms: ["Facebook", "Instagram", "TikTok"], verified: true, hue: 320, tagline: "Beauty routines and fashion hauls your customers actually watch." },
+  { id: "demo-3", username: "tanvirhasan", name: "Tanvir Hasan", category: "Tech & Gadgets", location: "Dhaka", followers: "540K", reach: "1.7M", fromPrice: 2000, rating: 4.9, jobs: 52, platforms: ["YouTube", "Facebook"], verified: true, hue: 210, tagline: "Honest gadget reviews in Bangla, logo on every video." },
+  { id: "demo-4", username: "sharminsultana", name: "Sharmin Sultana", category: "Food & Cooking", location: "Khulna", followers: "720K", reach: "2.4M", fromPrice: 1800, rating: 4.7, jobs: 71, platforms: ["Facebook", "YouTube", "TikTok"], verified: false, hue: 24, tagline: "Home-style recipes with your brand in every kitchen scene." },
+  { id: "demo-5", username: "arifulislam", name: "Ariful Islam", category: "Sports & Fitness", location: "Sylhet", followers: "390K", reach: "1.1M", fromPrice: 1500, rating: 4.8, jobs: 38, platforms: ["TikTok", "Facebook", "Instagram"], verified: true, hue: 150, tagline: "Cricket and fitness clips that travel fast across BD feeds." },
+  { id: "demo-6", username: "nusratjahan", name: "Nusrat Jahan", category: "Education", location: "Rajshahi", followers: "610K", reach: "1.9M", fromPrice: 1700, rating: 5.0, jobs: 47, platforms: ["YouTube", "Facebook"], verified: true, hue: 280, tagline: "Study tips students trust — clean, family-safe promotion." },
+  { id: "demo-7", username: "kamalhossain", name: "Kamal Hossain", category: "Village & Lifestyle", location: "Barishal", followers: "2.1M", reach: "7.6M", fromPrice: 4500, rating: 4.9, jobs: 112, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 90, tagline: "Village life stories with massive rural reach." },
+  { id: "demo-8", username: "priyadas", name: "Priya Das", category: "Music & Dance", location: "Dhaka", followers: "980K", reach: "3.3M", fromPrice: 2800, rating: 4.8, jobs: 59, platforms: ["TikTok", "Instagram", "YouTube"], verified: false, hue: 345, tagline: "Trending dance and cover songs, logo front and centre." },
+  { id: "demo-9", username: "mehedirabbi", name: "Mehedi Rabbi", category: "Business & Finance", location: "Dhaka", followers: "310K", reach: "940K", fromPrice: 2200, rating: 4.9, jobs: 33, platforms: ["YouTube", "Facebook"], verified: true, hue: 190, tagline: "Small-business advice for owners who buy." },
 ];
 
 export const categories = [
@@ -47,3 +47,40 @@ export const faqs = [
   { q: "How do I become a verified creator?", a: "Complete your profile, add your social accounts and portfolio, then submit for verification. Our team reviews and approves verified profiles with a badge." },
   { q: "Which platforms are supported?", a: "Facebook, TikTok, YouTube and Instagram creators can all join. Brands can filter creators by platform, category, location and followers." },
 ];
+
+// Demo packages/reviews/orders (sample data, replaced by Firestore data later).
+export type Pkg={id:string;name:string;price:number;days:number;desc:string;features:string[]};
+export const packagesFor=(c:Creator):Pkg[]=>[
+ {id:"basic",name:"Basic Logo Placement",price:c.fromPrice,days:3,desc:"Your logo on screen in 1 regular video, pinned comment mention.",features:["1 video logo placement","Pinned comment","Live link proof","Views report"]},
+ {id:"standard",name:"Standard Promotion",price:Math.round(c.fromPrice*1.8),days:5,desc:"Logo + verbal mention in 2 videos across 7 days.",features:["2 videos, logo + mention","Story/post share","Live link proof","Views report"]},
+ {id:"premium",name:"Premium Campaign",price:Math.round(c.fromPrice*3.2),days:10,desc:"Dedicated segment, logo throughout, 4 videos in 30 days.",features:["4 videos, dedicated segment","Logo throughout","Priority delivery","Full views dashboard"]},
+];
+export const reviews=[
+ {name:"Demo Brand Owner",stars:5,text:"Logo placement was natural and views report matched the live links exactly.",when:"2 weeks ago"},
+ {name:"Demo Shop Owner",stars:5,text:"Delivered on time, proof link shared the same day. Will hire again.",when:"1 month ago"},
+ {name:"Demo App Team",stars:4,text:"Good reach for the price. Communication through the order room was easy.",when:"2 months ago"},
+];
+export const paymentMethods=["bKash","Nagad","Rocket","Upay","Bank transfer","Card","Binance","OKX","UPI"];
+export const demoOrders=[
+ {id:"ORD-1001",title:"Logo placement — tea brand campaign",with:"Demo Brand",status:"In progress",amount:6000,due:"2 days"},
+ {id:"ORD-1002",title:"Standard promotion — fashion Eid post",with:"Demo Fashion",status:"Proof submitted",amount:4500,due:"Awaiting approval"},
+ {id:"ORD-1003",title:"Basic placement — gadget review",with:"Demo App",status:"Completed",amount:3000,due:"Paid"},
+];
+export const demoApplications=[
+ {id:"APP-201",campaign:"Logo promotion for a new tea brand",status:"Shortlisted",price:6000,when:"Yesterday"},
+ {id:"APP-202",campaign:"Eid campaign — fashion page promotion",status:"Under review",price:4500,when:"2 days ago"},
+ {id:"APP-203",campaign:"Mobile app launch — tech creators",status:"Applied",price:5000,when:"3 days ago"},
+];
+export const demoThreads=[
+ {id:"t1",name:"Demo Brand",last:"Please share the live link once posted 🙏",when:"10:24 AM",unread:2},
+ {id:"t2",name:"Demo Fashion",last:"Eid post looks great, approving today.",when:"Yesterday",unread:0},
+ {id:"t3",name:"Support",last:"Your verification is under review.",when:"Mon",unread:1},
+];
+export const demoNotifications=[
+ {icon:"✅",text:"Proof approved — ৳4,500 moved to available balance (demo)",when:"2h ago"},
+ {icon:"📨",text:"You were shortlisted for the tea brand campaign",when:"Yesterday"},
+ {icon:"✔",text:"Verification review started by admin",when:"2 days ago"},
+ {icon:"💰",text:"Payout method reminder: add bKash to withdraw",when:"3 days ago"},
+];
+
+export const badgeCls=(s:string)=>/complete|paid|approved|shortlist|funded/i.test(s)?"badge green":/progress|review|pending|funding|applied/i.test(s)?"badge amber":"badge gray";

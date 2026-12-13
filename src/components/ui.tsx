@@ -60,9 +60,9 @@ export function Header() {
 export function Footer() {
   const cols: [string, [string, string][]][] = [
     ["Marketplace", [["/creators", "Find Creators"], ["/campaigns", "Campaigns"], ["/categories", "Categories"], ["/signup", "Become a Creator"]]],
-    ["For Brands", [["/signup", "Hire Creators"], ["/campaigns", "Create a Campaign"], ["/help", "How It Works"], ["/help", "Pricing"]]],
-    ["Company", [["/blog", "Blog"], ["/help", "Help Centre"], ["/help", "About Us"], ["/help", "Contact"]]],
-    ["Legal", [["/help", "Terms of Service"], ["/help", "Privacy Policy"], ["/help", "Refund Policy"], ["/help", "Creator Rules"]]],
+    ["For Brands", [["/hire-creator", "Hire Creators"], ["/dashboard/create-campaign", "Create a Campaign"], ["/calculator", "Views Calculator"], ["/trust", "Trust Centre"]]],
+    ["Company", [["/blog", "Blog"], ["/help", "Help Centre"], ["/about", "About Us"], ["/contact", "Contact"]]],
+    ["Legal", [["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"], ["/terms", "Refund Policy"], ["/get-sponsor", "Creator Rules"]]],
   ];
   return (
     <footer className="footer">
@@ -74,7 +74,7 @@ export function Footer() {
               Bangladesh&apos;s logo-promotion marketplace. Brands meet verified creators;
               creators earn from the views they already get.
             </p>
-            <p style={{ color: "#94a3b8", fontSize: 14 }}>Payouts via bKash · Nagad · Rocket · Upay · Bank</p>
+            <p style={{ color: "#94a3b8", fontSize: 14 }}>Pay & withdraw: bKash · Nagad · Rocket · Upay · Bank · Card · Binance · OKX · UPI</p>
           </div>
           {cols.map(([title, items]) => (
             <div key={title}>
@@ -101,7 +101,7 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="avatar" style={{ background: `hsl(${c.hue},70%,32%)` }}>{initials}</div>
       </div>
       <div className="creator-body">
-        <h3>{c.name}{c.verified && <span className="verified" title="Verified creator">✔</span>}</h3>
+        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && <span className="verified" title="Verified creator">✔</span>}</h3>
         <div className="meta"><span>🏷 {c.category}</span><span>📍 {c.location}</span></div>
         <p style={{ margin: 0, color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{c.tagline}</p>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
@@ -112,7 +112,7 @@ export function CreatorCard({ c }: { c: Creator }) {
         </div>
         <div className="creator-foot">
           <div className="price"><span>From </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b></div>
-          <Link href="/signup" className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14 }}>Hire</Link>
+          <Link href={`/${c.username ?? c.id}`} className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14 }}>View & Hire</Link>
         </div>
       </div>
     </article>
@@ -138,7 +138,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
         <div><b>{c.applied}</b><span>Applied</span></div>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>
-      <Link href="/signup" className="btn btn-lime" style={{ width: "100%" }}>Apply Now</Link>
+      <Link href={`/campaigns/${c.id}`} className="btn btn-lime" style={{ width: "100%" }}>View & Apply</Link>
     </article>
   );
 }

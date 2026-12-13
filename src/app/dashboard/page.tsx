@@ -7,24 +7,24 @@ const side: [string, [string, string, string][]][] = [
   ["", [["🏠", "Overview", "/dashboard"]]],
   ["Work", [
     ["🔍", "Browse Campaigns", "/campaigns"],
-    ["📨", "My Applications", "/dashboard"],
-    ["📦", "My Packages", "/dashboard"],
-    ["🧾", "My Orders", "/dashboard"],
-    ["✉️", "Custom Requests", "/dashboard"],
+    ["📨", "My Applications", "/dashboard/applications"],
+    ["📦", "My Packages", "/dashboard/packages"],
+    ["🧾", "My Orders", "/dashboard/orders"],
+    ["✉️", "Create Campaign", "/dashboard/create-campaign"],
   ]],
   ["Hire", [
     ["🎬", "Find Creators", "/creators"],
-    ["🛒", "My Purchases", "/dashboard"],
-    ["💾", "Saved Creators", "/dashboard"],
+    ["🛒", "Applications Pipeline", "/dashboard/pipeline"],
+    ["💾", "Saved Creators", "/dashboard/saved"],
   ]],
   ["Growth", [
-    ["🖼", "Portfolio", "/dashboard"],
-    ["💰", "Earnings", "/dashboard"],
+    ["🖼", "Notifications", "/dashboard/notifications"],
+    ["💰", "Earnings", "/dashboard/earnings"],
   ]],
   ["Account", [
-    ["💬", "Messages", "/dashboard"],
-    ["👤", "Profile", "/dashboard"],
-    ["⚙️", "Settings", "/dashboard"],
+    ["💬", "Messages", "/dashboard/messages"],
+    ["👤", "Profile", "/dashboard/profile"],
+    ["⚙️", "Settings", "/dashboard/settings"],
   ]],
 ];
 

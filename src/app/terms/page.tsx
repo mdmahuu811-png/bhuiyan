@@ -1,0 +1,8 @@
+import { PageHero } from "@/components/ui";
+export const metadata={title:"Terms of Service — bhuiyan"};
+export default function P(){return(<><PageHero title="Terms of Service" sub="Last updated December 2026 · Bangla version available on request"/><div className="prose"><h2>1. The marketplace</h2><p>bhuiyan connects brands and creators for logo promotion. Creators place brand logos in their content; brands pay per agreed package or per million verified views.</p>
+<h2>2. Held payments & refunds</h2><p>Brand deposits are held by the platform. If a brand cancels before a creator is selected or work starts, the held amount is refunded within 7 working days. After work starts, refunds follow the dispute process. Creators are paid after delivery approval and deposit of any remaining balance.</p>
+<h2>3. Fees</h2><p>Account creation is free. A platform fee may apply to creator earnings on work paid through the platform; the first completed job is fee-free. Exact fees are shown before you confirm any order.</p>
+<h2>4. Content & disclosure</h2><p>Creators must follow platform rules of Facebook, TikTok, YouTube and Instagram, and disclose paid promotion where required. Fake views, bots or misleading proof lead to removal and held-fund review.</p>
+<h2>5. Disputes</h2><p>Either side may open a dispute in the order room. Held funds freeze while evidence is reviewed; the platform decision is final for held amounts.</p>
+<p><i>Plain-language summary for preview — final legal terms are being prepared with counsel.</i></p></div></>)}
