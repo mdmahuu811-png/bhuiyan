@@ -8,6 +8,7 @@ import { fetchMyOrders, earningsFromOrders, createPayoutDoc, fetchMyPayouts, typ
 import { DemoBadge, toast } from "@/components/widgets";
 import { HeldFundsPanel, PaymentRoutes } from "@/components/money";
 import { PAYOUT } from "@/lib/routes";
+import { PayoutMethodsPanel } from "@/components/account";
 
 const demoPayouts: PayoutDoc[] = [
   { id: "demo-p1", amount: 3000, method: "bKash", account: "01••• •••123", status: "paid (demo)" },
@@ -65,6 +66,7 @@ export default function P() {
           <div className="row" key={p.id}><span>{fmt(p.amount)} → {p.method} {p.account}</span><span className={badgeCls(p.status)}>{p.status}</span></div>
         ))}
       </div>
+      <PayoutMethodsPanel />
       <HeldFundsPanel amount={bal.held} stage="In progress" />
       <PaymentRoutes compact />
       <div className="panel"><h3>Recent activity</h3>

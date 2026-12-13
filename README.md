@@ -378,3 +378,32 @@ self-declaration, scan-never-approves; live probes add
 /dashboard/profile, /dashboard/orders, repeat checkout). No new
 Firestore collections — portfolio/ageAttested/safetyFlags are fields
 on existing docs under deployed rules; no rules redeploy.
+
+## Iteration 15 (live)
+
+Account / payout / selection depth (`src/lib/account.ts` +
+`src/components/account.tsx`). **Payout-method registry** in
+`/dashboard/earnings`: save up to 5 methods (bKash/Nagad/Rocket/Upay/
+Bank/Card/Binance/OKX/UPI display) with BD-mobile validation for
+wallets, holder-name match warning and a default method — only a
+**masked copy** (method + holder + last 3 digits) is stored on
+`users/{uid}.payoutMethods`; the full account number is never stored
+in the list and is confirmed at payout time; guest/demo stays
+device-only, honestly labelled; saving moves no money and promises no
+payout time. **Account security centre** in `/dashboard/settings`:
+PIN/OTP scam warning ("we will never ask"), real password-reset email
+and sign-out via Firebase, signed-in email display, security tips;
+sign-out-everywhere honestly labelled not enabled yet (needs backend)
+rather than faked. **Applicant comparison** in
+`/dashboard/pipeline`: quote vs creator-stated expected views with
+estimated ৳/1M-views maths, sorted, demo rows labelled — an estimate
+for comparison, never a view/earnings promise. **Campaign clone**:
+"Duplicate as new campaign" on campaign detail copies the brief into
+a fresh device draft for the wizard — copies no applications, orders
+or money, publishes nothing until the brand reviews and publishes.
+i18n +43 keys × bn/en/hi/ne parity (492 keys). Self-test extended
+(masked-only registry, BD mobile validation, never-ask-PIN/OTP,
+sign-out-everywhere not claimed, compare estimate, clone copies no
+money; live probes add /dashboard/earnings + /dashboard/pipeline).
+No new Firestore collections — payoutMethods is a field on the
+owner's existing doc under deployed rules; no rules redeploy.

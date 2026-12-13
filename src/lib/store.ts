@@ -629,3 +629,14 @@ export async function requestAccountDeletion(uid: string, reason: string) {
     deletionRequest: { status: "requested", reason: reason.trim().slice(0, 500), at: new Date().toISOString() },
   });
 }
+
+// Iteration 15: payout-method registry on the owner's users/{uid} doc
+// (already permitted by deployed rules — no redeploy). Masked copies only;
+// the full account number is never stored in this list.
+import { normalisePayoutMethods, type PayoutMethod } from "@/lib/account";
+export async function fetchMyPayoutMethods(uid: string): Promise<PayoutMethod[]> {
+  return normalisePayoutMethods((await myUserDoc(uid)).payoutMethods);
+}
+export async function saveMyPayoutMethods(uid: string, list: PayoutMethod[]) {
+  await patchMyUserDoc(uid, { payoutMethods: normalisePayoutMethods(list) });
+}

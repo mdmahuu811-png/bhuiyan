@@ -122,10 +122,26 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("portfolio saved on creator doc", /portfolio: normalisePortfolio/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
 }
 
+
+// 3f) Iteration 15: masked payout registry (full number never stored),
+// security centre honesty, compare estimate, clone copies no money/orders.
+{
+  const ac = readFileSync(join(root, "src/lib/account.ts"), "utf8");
+  ok("payout registry stores masked only", /full account number is never stored/.test(ac) && /masked\.includes\("•"\)/.test(ac));
+  ok("BD mobile validation for wallets", /01\[3-9\]/.test(ac) && /MAX_PAYOUT_METHODS = 5/.test(ac));
+  ok("security never asks PIN/OTP", /never ask for your bKash\/Nagad PIN, OTP/.test(ac));
+  ok("sign-out-everywhere not claimed", /not enabled yet, so it is not offered/.test(ac));
+  ok("compare per-million is estimate", /not a promise of views or earnings/.test(ac) && /estPerMillion/.test(ac));
+  ok("clone copies no applications/orders/money", /copies no applications, orders or money/.test(ac) && /cloneDraft/.test(ac));
+  ok("payout methods on owner doc", /payoutMethods: normalisePayoutMethods/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
+  ok("security panel wired in settings", /SecurityPanel/.test(readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8")));
+  ok("compare wired in pipeline", /ApplicantCompare/.test(readFileSync(join(root,"src/app/dashboard/pipeline/page.tsx"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
   for (const p of paths) {
     try {
       const r = await fetch(BASE + p, { redirect: "manual" });

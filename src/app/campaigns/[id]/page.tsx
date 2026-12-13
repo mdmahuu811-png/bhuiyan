@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { DemoBadge, EscrowPipeline, ShareButtons, toast } from "@/components/widgets";
 import { RightsMatrix, ReportBlock } from "@/components/proof";
 import { CampaignLifecycle } from "@/components/lifecycle";
+import { CloneCampaignButton } from "@/components/account";
 import { briefVersion, campaignStage, stageAcceptsApplications } from "@/lib/lifecycle";
 
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -77,6 +78,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <li>No competitor logo in the same video</li>
           </ul></section>
         <CampaignLifecycle c={c}/>
+        <div style={{margin:"0 0 22px"}}><CloneCampaignButton campaign={c}/></div>
         <RightsMatrix value={c.rights}/>
 <div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>
 <EscrowPipeline />

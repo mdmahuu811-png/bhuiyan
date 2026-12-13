@@ -1,5 +1,6 @@
 "use client"; import { useEffect,useState } from "react"; import { DashShell } from "@/components/dash"; import { creators } from "@/lib/data";
 import { useAuth } from "@/lib/auth"; import { fetchBrandApplications, updateApplicationStatus, type AppDoc } from "@/lib/store"; import { DemoBadge, toast } from "@/components/widgets";
+import { ApplicantCompare } from "@/components/account";
 const cols=["Applied","Shortlisted","Selected","Rejected"];
 const norm=(s:string)=>cols.find(c=>c.toLowerCase()===s.toLowerCase())||"Applied";
 export default function P(){const{user}=useAuth();const[real,setReal]=useState<AppDoc[]|null>(null);
@@ -11,6 +12,7 @@ async function move(a:AppDoc,col:string){setReal(real!.map(x=>x.id===a.id?{...x,
  catch{toast("Saved on screen only — cloud sync failed (check connection / permissions).")}}
 return(<DashShell title="Applications pipeline" sub="Review creator applications for your campaigns and move them through stages.">
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
+<ApplicantCompare rows={live?real!.map(a=>({name:a.creatorName,quote:a.quote,expectedViews:+a.expectedViews||0,status:a.status})):creators.filter(c=>state[c.id]).map(c=>({name:c.name,quote:c.fromPrice,expectedViews:c.avgViews||0,status:state[c.id],demo:true}))}/>
 <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))",gap:16}}>
 {cols.map(col=>{const items=live?real!.filter(a=>norm(a.status)===col):[];const demo=live?[]:creators.filter(c=>state[c.id]===col);
 return(<div key={col}><h3>{col} <span className="badge">{live?items.length:demo.length}</span></h3>
