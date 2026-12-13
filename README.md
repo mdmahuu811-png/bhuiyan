@@ -288,3 +288,34 @@ Number/date localisation helpers (bn-BD/en-GB/hi-IN/ne-NP Intl) in
 `src/lib/ops.ts`. i18n +34 keys × bn/en/hi/ne parity (297 keys).
 Self-test extended with iteration-11 honesty checks; build passes,
 dead-link clean (52 routes).
+
+## Iteration 12 (live)
+
+Lifecycle / version / triage depth + content-language parity.
+**Campaign lifecycle** (`src/lib/lifecycle.ts`): one derivation for
+draft → in-review → live → closing-soon (≤48h or ≥90% slots) →
+selection → delivery → completed, plus expired/paused/cancelled;
+campaign detail shows the timeline, current stage and **who acts
+next**; closing-soon chip on campaign cards; apply gating now reads
+the same stage derivation (no second expired check to drift).
+**Brief version snapshot**: stable fingerprint of everything an
+applicant relies on (title/brand/budget/slots/deadline/platform/
+funding/description/rights) shown on the campaign and **recorded on
+the application**, so later brief edits never silently change what
+someone applied to; device-side change notice lists fields changed
+since last viewed on that device (honestly labelled a device copy,
+not server history). **Order next-action** panel in the order room:
+who acts next (brand/creator/platform/nobody) + money state
+(held/frozen/released) derived from stage. **Admin triage**
+("Needs attention first"): all open queues in one order — disputes
+and guest reports P1 (money/safety), tickets + verification P2,
+campaign review + admin claims P3 — with ref, status and internal
+working-aim targets explicitly labelled not a user promise.
+**Content parity**: Hindi + Nepali titles/bodies for all 7 help
+articles and the 5 remaining blog posts (flagship already had them);
+help article page now has the 4-language switcher. i18n +68 keys ×
+bn/en/hi/ne parity (365 keys). Self-test extended (lifecycle,
+brief-version-on-application, triage order, 12 hi/ne content
+checks; live probes add /help/payouts, /blog/per-million-views-pricing,
+/campaigns/demo-c1). No new Firestore collections — application docs
+gain a `briefVersion` field under existing rules; no rules redeploy.

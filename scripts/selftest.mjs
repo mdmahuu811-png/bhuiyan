@@ -79,10 +79,24 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("masked contact policy present", /no phone, email or WhatsApp shown/i.test(ops));
 }
 
+// 3c) Iteration 12: lifecycle derivation, brief version fingerprint,
+// triage ordering, help/blog hi/ne parity in content.
+{
+  const lc = readFileSync(join(root, "src/lib/lifecycle.ts"), "utf8");
+  ok("campaign lifecycle stages derived", /campaignStage/.test(lc) && /closing/.test(lc) && /stageAcceptsApplications/.test(lc));
+  ok("brief version fingerprint recorded on application", /briefVersion/.test(lc) &&
+    readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8").includes("briefVersion: briefVersion(c!)"));
+  ok("triage disputes/reports first", /dispute: 1, report: 1, ticket: 2/.test(lc) && /[Ii]nternal ordering only/.test(lc));
+  const content = readFileSync(join(root, "src/lib/content.ts"), "utf8");
+  for (const slug of ["create-account","verification","apply-campaign","create-campaign","payouts","disputes","account-settings",
+                      "per-million-views-pricing","niches-cheapest-reach","get-verified-faster","choosing-creators-by-district","held-payments-explained"])
+    ok(`hi/ne body for ${slug}`, content.includes(`"${slug}": {`));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
   for (const p of paths) {
     try {
       const r = await fetch(BASE + p, { redirect: "manual" });

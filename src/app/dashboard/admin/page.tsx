@@ -1,6 +1,8 @@
 "use client"; import { useEffect,useState } from "react"; import { DashShell } from "@/components/dash"; import { creators, badgeCls } from "@/lib/data";
 import { useAuth } from "@/lib/auth"; import { fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus, fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes, setDisputeStatus, fetchAdminClaims, decideAdminClaim, saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs, type AdminClaim, type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc, type ReportDoc, type AuditEntry } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets";
+import { AdminTriage } from "@/components/lifecycle";
+import { triageItem } from "@/lib/lifecycle";
 export default function P(){const{user,role}=useAuth();const isAdmin=role==="admin";
 const[state,setState]=useState<Record<string,string>>({});const[pending,setPending]=useState<PendingUser[]|null>(null);
 const[camps,setCamps]=useState<AdminCampaign[]>([]);const[campState,setCampState]=useState<Record<string,string>>({});
@@ -33,6 +35,14 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 <div className="kpi"><b>{Object.values(state).filter(s=>s==="Rejected").length}</b><span>Rejected</span></div>
 <div className="kpi"><b>{tickets.filter(x=>(ticketState[x.id]||x.status)==="open").length}</b><span>Open tickets</span></div>
 <div className="kpi"><b>{disputes.filter(x=>(dispState[x.id]||x.status)==="open").length}</b><span>Open disputes</span></div></div>
+<AdminTriage items={[
+...disputes.map(d=>triageItem("dispute",d.id,d.reason,dispState[d.id]||d.status)),
+...reports.map(r=>triageItem("report",r.id,r.reason+" · "+(r.targetName||r.targetId),repState[r.id]||r.status)),
+...tickets.map(tk=>triageItem("ticket",tk.id,tk.subject,ticketState[tk.id]||tk.status)),
+...(live?pending!.map(u=>triageItem("verification",u.uid,u.name+" · "+u.category,state[u.uid]||u.status)):queue.filter(c=>!state[c.id]).map(c=>triageItem("verification",c.id,c.name+" (demo)","pending"))),
+...camps.filter(c=>!/live/i.test(campState[c.id]||c.status)).map(c=>triageItem("campaign",c.id,c.title,campState[c.id]||c.status)),
+...claims.map(cl=>triageItem("admin-claim",cl.uid,cl.name||cl.email,claimState[cl.uid]||cl.status)),
+]}/>
 <div className="panel" style={{marginBottom:18}}><h3>Verification queue</h3>
 {live?(pending!.length?pending!.map(u=>{const s=state[u.uid]||u.status;return(
 <div className="row" key={u.uid}><div><b>{u.name}</b><div style={{color:"var(--gray)",fontSize:14}}>@{u.username} · {u.category} · {u.location}</div></div>

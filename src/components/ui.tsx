@@ -8,6 +8,7 @@ import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
 import { isCampaignClosed } from "@/lib/routes";
+import { campaignStage } from "@/lib/lifecycle";
 
 export function Logo() {
   return (
@@ -176,6 +177,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
           : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>Funding</span>}
         <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline}</span>{closed && <span className="badge gray">⌛ {t("campaignClosed")}</span>}
         <span className="chip" style={{ background: "#fdf4ff", color: "#a21caf" }}>🎯 {match}% match</span>
+        {campaignStage(c)==="closing" && <span className="badge amber">⏰ {t("stage_closing")}</span>}
       </div>
       <h3>{c.title}</h3>
       <p style={{ margin: "0 0 8px", fontWeight: 700, color: "var(--ink)" }}>🏢 {c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>

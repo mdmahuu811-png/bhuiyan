@@ -7,6 +7,8 @@ import { fetchCampaign, submitApplicationDoc } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { DemoBadge, EscrowPipeline, ShareButtons, toast } from "@/components/widgets";
 import { RightsMatrix, ReportBlock } from "@/components/proof";
+import { CampaignLifecycle } from "@/components/lifecycle";
+import { briefVersion, campaignStage, stageAcceptsApplications } from "@/lib/lifecycle";
 
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -18,7 +20,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   if (loading) return <div className="wrap" style={{ padding: 60 }}><div className="skel" style={{ minHeight: 300 }} /></div>;
   if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
   const perCreator = Math.round(c.budget / Math.max(1, c.creatorsNeeded));
-  const expired = /expired|closed|paused|completed/i.test(c.status||"") || (!!c.deadlineDate && new Date(c.deadlineDate).getTime() < Date.now()) || /ended|expired/i.test(c.deadline||"");
+  const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
   const slotsLeft = Math.max(0, c.creatorsNeeded - c.applied);
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
   const match = Math.min(98, 62 + Math.round(perCreator / 120) + (c.funded ? 12 : 0));
@@ -30,7 +32,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       if (user) {
         const appId = await submitApplicationDoc(user.uid, {
           campaignId: id, campaignTitle: c!.title, brandUid: c!.brandUid ?? "", pitch: f.pitch,
-          price: +f.price, platformLink: f.platformLink, expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate,
+          price: +f.price, platformLink: f.platformLink, expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, briefVersion: briefVersion(c!),
         });
         setDone(`✅ Application submitted (ref ${appId.slice(0, 8)}). Track it in My Applications.`);
       } else setDone("✅ Application saved in demo preview. Log in to submit for real.");
@@ -74,6 +76,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <li>Able to post within the campaign window and submit the live link</li>
             <li>No competitor logo in the same video</li>
           </ul></section>
+        <CampaignLifecycle c={c}/>
         <RightsMatrix value={c.rights}/>
 <div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>
 <EscrowPipeline />
