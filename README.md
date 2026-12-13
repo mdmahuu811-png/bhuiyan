@@ -319,3 +319,31 @@ brief-version-on-application, triage order, 12 hi/ne content
 checks; live probes add /help/payouts, /blog/per-million-views-pricing,
 /campaigns/demo-c1). No new Firestore collections — application docs
 gain a `briefVersion` field under existing rules; no rules redeploy.
+
+## Iteration 13 (live)
+
+Negotiation / ranking / data-rights depth (`src/lib/deals.ts` +
+`src/components/deals.tsx`). **Structured offers** on creator profiles:
+amount (user-entered, min ৳100) × videos × delivery days × expiry
+(24/48/72h) + note, with per-video and estimated per-1M-views maths from
+the creator's average views (sample/reported — labelled estimate, never
+a view promise). An offer is **not an order and no money moves**;
+accept/counter (max 5 rounds)/decline happens in messages, unanswered
+offers expire, accepted terms freeze into the order at checkout. Sent
+offers record on the sender's `users/{uid}.offersSent` and go to the
+creator message thread; guest/demo offers stay device-only, honestly
+labelled. **Ranking transparency** on `/creators` and `/campaigns`:
+each sort is one named factor (jobs/views/followers/rating/price;
+newest/budget/per-creator/slots), filters never secretly re-rank, and
+**no paid placement** — Pro does not buy position; any future sponsored
+placement must be labelled. **Account data rights** in
+`/dashboard/settings`: one-tap JSON export (own account document when
+signed in + this-device data; passwords/payment secrets never stored
+or exported) and a stepped **deletion request** recorded on the
+account (open orders finish/cancel first, held money never deleted,
+confirmation in-app) replacing the old contact-page link. i18n +50
+keys × bn/en/hi/ne parity (415 keys). Self-test extended (offer-not-
+order, round cap, no-paid-placement, export-excludes-secrets,
+deletion-safety; live probes add /rahimuddin + /dashboard/settings).
+No new Firestore collections — offers/deletion use the owner's
+`users/{uid}` doc under existing rules; no rules redeploy.

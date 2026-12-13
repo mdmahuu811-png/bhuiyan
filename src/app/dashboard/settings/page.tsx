@@ -1,4 +1,5 @@
 "use client"; import { useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash"; import { LANGS,useLang,Lang } from "@/lib/i18n";
+import { DataRightsPanel } from "@/components/deals";
 export default function P(){const{lang,setLang}=useLang();const[msg,setMsg]=useState("");
 const[notify,setNotify]=useState({email:true,inapp:true,promo:false});
 return(<DashShell title="Settings" sub="Account, language and notification preferences.">
@@ -10,8 +11,9 @@ return(<DashShell title="Settings" sub="Account, language and notification prefe
 <label key={k} style={{display:"flex",gap:10,alignItems:"center",padding:"10px 0",fontWeight:600}}>
 <input type="checkbox" checked={notify[k]} onChange={e=>setNotify({...notify,[k]:e.target.checked})}/>{label}</label>))}
 <button className="btn btn-purple" onClick={()=>setMsg("✅ Preferences saved (demo).")}>Save preferences</button></div>
+<DataRightsPanel/>
 <div className="panel"><h3>Account</h3>
 <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><Link href="/dashboard/profile" className="btn btn-ghost">Edit profile</Link>
-<Link href="/contact" className="btn btn-ghost">Request account deletion</Link></div>
+<Link href="/privacy" className="btn btn-ghost">Privacy policy</Link></div>
 <p style={{color:"var(--gray)",fontSize:14}}>Deletion is processed after ongoing orders complete or cancel, so held money is never lost.</p></div>
 </DashShell>)}

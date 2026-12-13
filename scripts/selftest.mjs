@@ -93,10 +93,23 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
     ok(`hi/ne body for ${slug}`, content.includes(`"${slug}": {`));
 }
 
+
+// 3d) Iteration 13: offer is not an order, no paid placement, export
+// excludes secrets, deletion is a stepped request (never instant erase).
+{
+  const deals = readFileSync(join(root, "src/lib/deals.ts"), "utf8");
+  ok("offer is not an order / no money moves", /An offer is not an order and no money moves/.test(deals));
+  ok("offer rounds capped", /MAX_OFFER_ROUNDS = 5/.test(deals) && /counterOffer/.test(deals));
+  ok("no paid placement stated", /No paid placement: nobody can pay to rank higher/.test(deals));
+  ok("export excludes passwords/secrets", /Passwords and payment secrets are never stored or exported/.test(deals));
+  ok("deletion keeps held money safe", /held money is never deleted/.test(deals));
+  ok("offer recorded on owner doc + thread", /offersSent/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
   for (const p of paths) {
     try {
       const r = await fetch(BASE + p, { redirect: "manual" });

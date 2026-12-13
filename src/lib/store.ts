@@ -604,3 +604,25 @@ export async function fetchNotifPrefs(uid: string): Promise<NotifPrefs> {
 export async function saveNotifPrefs(uid: string, prefs: NotifPrefs) {
   await patchMyUserDoc(uid, { notificationPrefs: normaliseNotifPrefs(prefs) });
 }
+
+// Iteration 13: structured offers + account data rights. Both live on the
+// owner's users/{uid} doc (already permitted by deployed rules — no
+// redeploy). An offer also goes to the creator message thread.
+import { offerMessage, type OfferRecord } from "@/lib/deals";
+export async function fetchMyOffers(uid: string): Promise<OfferRecord[]> {
+  const d = await myUserDoc(uid);
+  return Array.isArray(d.offersSent) ? (d.offersSent as OfferRecord[]) : [];
+}
+export async function recordOffer(uid: string, offer: OfferRecord) {
+  const existing = await fetchMyOffers(uid).catch(() => [] as OfferRecord[]);
+  await patchMyUserDoc(uid, { offersSent: [offer, ...existing].slice(0, 50) });
+  await sendMessageDoc(uid, offer.creatorUsername, offer.creatorName, offerMessage(offer));
+}
+export async function fetchMyAccountDoc(uid: string): Promise<Record<string, unknown>> {
+  return myUserDoc(uid);
+}
+export async function requestAccountDeletion(uid: string, reason: string) {
+  await patchMyUserDoc(uid, {
+    deletionRequest: { status: "requested", reason: reason.trim().slice(0, 500), at: new Date().toISOString() },
+  });
+}

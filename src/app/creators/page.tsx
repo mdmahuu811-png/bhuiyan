@@ -8,6 +8,7 @@ import { fetchCreators, saveSearchDoc } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { matchesQuery, didYouMean } from "@/lib/search";
+import { RankingNote } from "@/components/deals";
 
 const platforms = ["Facebook", "TikTok", "YouTube", "Instagram"];
 const PAGE = 12;
@@ -152,6 +153,7 @@ function Directory() {
               <option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
             </select>
           </div>
+          <RankingNote sort={sort} />
           <p style={{ color: "var(--gray)", marginTop: 0, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
             {loading ? "Loading creators…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
             {!loading && <DemoBadge live={live} />}
