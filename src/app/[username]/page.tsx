@@ -10,9 +10,10 @@ import { HoldRequestPanel } from "@/components/growth";
 import { MetricProvenancePanel, MaskedContactPanel } from "@/components/ops";
 import { OfferPanel } from "@/components/deals";
 import { PortfolioPanel } from "@/components/showcase";
+import { useLang } from "@/lib/i18n";
 
 export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
-  const { username } = use(params);
+  const { username } = use(params); const { t } = useLang();
   const [c, setC] = useState<Creator | null>(() => creators.find((x) => x.username === username || x.id === username) ?? null);
   const [live, setLive] = useState(false); const [checked, setChecked] = useState(!!c);
   useEffect(() => { fetchCreator(username).then(({ item, live }) => { if (item) setC(item); setLive(live); }).finally(() => setChecked(true)); }, [username]);
@@ -23,7 +24,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   useEffect(() => { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(username)); }, [username]);
   if (!c && !checked) return <div className="wrap" style={{ padding: 60 }}><div className="skel" style={{ minHeight: 280 }} /></div>;
   if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Creator not found</h1><p>This profile may have moved.</p><Link className="btn btn-purple" href="/creators">Browse creators</Link></div>;
-  const livePkgs = live && c.packages?.length ? c.packages.map((p, i) => ({ id: "live" + i, name: p.name, price: p.price, days: p.days, desc: p.desc, rights: p.rights, features: ["Live link proof", "Views report", "Held payment"] })) : null;
+  const livePkgs = live && c.packages?.length ? c.packages.map((p, i) => ({ id: "live" + i, name: p.name, price: p.price, days: p.days, desc: p.desc, rights: p.rights, revisions: p.revisions, features: ["Live link proof", "Views report", "Held payment"] })) : null;
   const pkgs = livePkgs ?? packagesFor(c); const sel = pkgs.find((p) => p.id === pkg) ?? pkgs[0];
   const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   function toggleSave() {
@@ -80,7 +81,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
           {pkgs.map((p) => (
             <button key={p.id} className={`pkg ${pkg === p.id ? "on" : ""}`} onClick={() => setPkg(p.id)} aria-pressed={pkg === p.id} style={{ width: "100%", textAlign: "left", cursor: "pointer" }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}><b>{p.name}</b><b style={{ color: "var(--purple-deep)" }}>৳{p.price.toLocaleString("en-IN")}</b></div>
-              <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{p.desc} · {p.days}-day delivery</p>
+              <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{p.desc} · {p.days}-day delivery · {p.revisions ? `${p.revisions} ${t("pkgRevisionsShown")}` : t("pkgRevisionsUnstated")}</p>
               <ul style={{ margin: 0, paddingLeft: 18, color: "var(--gray)", fontSize: 14, lineHeight: 1.7 }}>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
             </button>))}
           <Link href={`/checkout?creator=${c.username}&pkg=${sel.id}`} className="btn btn-lime" style={{ width: "100%" }}>Order — ৳{sel.price.toLocaleString("en-IN")}</Link>

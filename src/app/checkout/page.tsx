@@ -8,6 +8,7 @@ import { createOrderDoc } from "@/lib/store";
 import { ConfirmButton, EscrowPipeline, toast } from "@/components/widgets";
 import { useLang } from "@/lib/i18n";
 import { ItemisedSummary, PaymentRoutes, ReceiptPreview } from "@/components/money";
+import { DirectRouteWarning } from "@/components/delivery";
 import { ADVANCE_OPTIONS } from "@/lib/routes";
 import { RightsMatrix } from "@/components/proof";
 import { DEFAULT_RIGHTS } from "@/lib/proof";
@@ -42,7 +43,7 @@ function Inner() {
             <button key={m} className={`pay ${pay === m ? "on" : ""}`} onClick={() => setPay(m)} aria-pressed={pay === m}>{m}</button>))}</div>
           <p style={{ fontSize: 13, color: "var(--gray)" }}>Display preview only — no money moves in this demo checkout.</p></section>
         <div style={{ marginTop: 22 }}><EscrowPipeline /></div>
-        <div style={{ marginTop: 22 }}><PaymentRoutes compact /></div>
+        <div style={{ marginTop: 22 }}><DirectRouteWarning /><PaymentRoutes compact /></div>
         <RightsMatrix value={DEFAULT_RIGHTS}/>
         <ReceiptPreview title={`${sel.name} — ${c.name}`} price={sel.price} advancePct={advancePct} method={pay} />
       </div>
@@ -57,7 +58,7 @@ function Inner() {
             onConfirm={async () => {
               setErr("");
               try {
-                if (user) setOrderRef(await createOrderDoc(user.uid, { creatorUsername: c.username, creatorName: c.name, creatorUid: "", packageId: sel.id, packageName: sel.name, amount: sel.price, advancePct, advance, paymentMethod: pay, rights: DEFAULT_RIGHTS }));
+                if (user) setOrderRef(await createOrderDoc(user.uid, { creatorUsername: c.username, creatorName: c.name, creatorUid: "", packageId: sel.id, packageName: sel.name, amount: sel.price, advancePct, advance, paymentMethod: pay, rights: DEFAULT_RIGHTS, deliveryDate: new Date(Date.now() + sel.days * 86400000).toISOString().slice(0, 10), revisionsIncluded: sel.revisions ?? 0 }));
                 setDone(true); toast("Demo order created");
               } catch { setErr("Could not save the order to the server (Firestore permissions may block it). No payment was taken."); }
             }} />

@@ -5,7 +5,7 @@ import type { AssetPack } from "@/lib/control";
 export type Creator = {
   id: string; name: string; category: string; location: string;
   followers: string; reach: string; fromPrice: number; rating: number;
-  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string; avgViews?: number; bio?: string; packages?: {name:string;price:number;days:number;desc:string;rights?:RightsMap}[]; portfolio?: PortfolioItem[];
+  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string; avgViews?: number; bio?: string; packages?: {name:string;price:number;days:number;desc:string;rights?:RightsMap;revisions?:number}[]; portfolio?: PortfolioItem[];
 };
 
 export const creators: Creator[] = [
@@ -53,7 +53,7 @@ export const faqs = [
 ];
 
 // Demo packages/reviews/orders (sample data, replaced by Firestore data later).
-export type Pkg={id:string;name:string;price:number;days:number;desc:string;features:string[];rights?:RightsMap};
+export type Pkg={id:string;name:string;price:number;days:number;desc:string;features:string[];rights?:RightsMap;revisions?:number};
 export const packagesFor=(c:Creator):Pkg[]=>[
  {id:"basic",name:"Basic Logo Placement",price:c.fromPrice,days:3,desc:"Your logo on screen in 1 regular video, pinned comment mention.",features:["1 video logo placement","Pinned comment","Live link proof","Views report"]},
  {id:"standard",name:"Standard Promotion",price:Math.round(c.fromPrice*1.8),days:5,desc:"Logo + verbal mention in 2 videos across 7 days.",features:["2 videos, logo + mention","Story/post share","Live link proof","Views report"]},

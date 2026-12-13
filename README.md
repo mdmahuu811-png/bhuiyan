@@ -464,3 +464,46 @@ and an **appeal** flow with reason recorded on the user doc.
 i18n +41 keys × bn/en/hi/ne parity (565 keys). Self-test extended
 (no public split, sandbox gate, role-split signup, appeal/ownership/
 name-match states). No new Firestore collections; no rules redeploy.
+
+## Iteration 17 (live)
+
+Delivery / revision / trust-fencing depth (`src/lib/delivery.ts` +
+`src/components/delivery.tsx`). **Structured revision requests** in
+the order room replace the vague stage flip: reason (logo not
+visible / wrong placement / mention missing / disclosure missing /
+wrong link / other) + required detail, recorded as
+`revisionRequests` on the order, open only after proof and closed on
+approval/dispute; a request releases/refunds nothing. **Delivery
+deadline panel**: agreed `deliveryDate` (checkout now sets it from
+package days, plus `revisionsIncluded`) with on-time / due-soon /
+overdue state — overdue is a display state, not an automatic refund.
+**Extension requests** with new date + reason recorded as
+`extensionRequests`; a request is not an approval and the original
+deadline stays until the other side confirms. **Package revisions
+included**: creators set revision rounds per package (0 = not
+stated, agree in order room; capped at 10, platform invents no cap),
+shown on the public profile. **Qwen Cycle 2 Round 3 trust fencing**:
+direct/off-platform route strongly fenced at checkout + order room
+(personal bKash/Nagad = outside held payment, no freeze, no refund
+route, never legitimised; keep/remove direct route stays an owner
+decision); **proof standard Day 0/3/7** checklist (live link, logo
+visibility, #ad disclosure, native-analytics dated counts checked on
+the live post, keep-live window); **dispute pro-rata preview**
+(verified vs target views, labelled illustrative — not the decision,
+appeal with new evidence, review timing internal aim not a promise);
+**report form** gains order/campaign ID, urgency (normal / urgent
+money / urgent safety), freeze-release request (request ≠ freeze)
+and https-only evidence-link validation (no upload until Storage);
+**brand verification gate preview** in create-campaign (pending
+review; funding/launch follow brand verification; gate strictness
+stays owner decision). KYC/payout name-match + platform-ownership
+states from iteration 16 verified still present. Public split/margin
+still never shown (Qwen pricing claims lagged iteration 16 — verified
+against live/README; no rates/split locked). i18n +82 keys ×
+bn/en/hi/ne parity (647 keys). Self-test extended (revision/extension
+honesty, direct fence, proof standard, pro-rata preview, report
+extras, brand gate, no-split regression; live probes add
+/dashboard/packages + demo order room). No new Firestore collections
+— revisionRequests/extensionRequests/deliveryDate/revisions and
+report urgency/freezeRequested are fields on existing docs under
+deployed rules; no rules redeploy needed.

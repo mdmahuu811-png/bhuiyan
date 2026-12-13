@@ -7,6 +7,7 @@ import { mergeShortlist, normaliseDigest, type DigestPrefs, type HoldRequest } f
 import { normaliseNotifPrefs, type NotifPrefs } from "@/lib/ops";
 import { normalisePortfolio, type PortfolioItem } from "@/lib/showcase";
 import { normaliseAssetPack } from "@/lib/control";
+import { normaliseRevisions, normaliseExtensions, normaliseRevisionsIncluded, type RevisionRequest, type ExtensionRequest } from "@/lib/delivery";
 
 const timeout = <T,>(p: Promise<T>, ms = 6000) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("firestore-timeout")), ms))]);
@@ -132,7 +133,7 @@ export async function usernameTaken(username: string): Promise<boolean | null> {
 
 // ---- Iteration 4: profile/packages persistence, pipeline, orders, admin ----
 export type ProfileForm = { name: string; username: string; category: string; district: string; bio: string; facebook: string; tiktok: string; youtube: string; instagram: string; portfolio?: PortfolioItem[] };
-export type PkgForm = { name: string; price: number; days: number; desc: string; rights?: RightsMap };
+export type PkgForm = { name: string; price: number; days: number; desc: string; rights?: RightsMap; revisions?: number };
 
 export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: boolean, pct: number) {
   const { db } = await import("@/lib/firebase");
@@ -164,7 +165,8 @@ export async function requestVerification(uid: string) {
   await timeout(setDoc(doc(db, "users", uid), { verificationStatus: "pending", verificationRequestedAt: serverTimestamp() }, { merge: true }), 8000);
   await timeout(setDoc(doc(db, "creators", uid), { verificationStatus: "pending" }, { merge: true }), 8000);
 }
-export async function savePackages(uid: string, pkgs: PkgForm[]) {
+export async function savePackages(uid: string, rawPkgs: PkgForm[]) {
+  const pkgs = rawPkgs.map((p) => ({ ...p, revisions: normaliseRevisionsIncluded(p.revisions) }));
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
   const fromPrice = pkgs.length ? Math.min(...pkgs.map((p) => p.price || 0)) : 0;
@@ -193,10 +195,10 @@ export async function updateApplicationStatus(id: string, status: string) {
   await timeout(updateDoc(doc(db, "applications", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; brandUid: string; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState };
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; brandUid: string; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; revisions: RevisionRequest[]; extensions: ExtensionRequest[] };
 function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: typeof d.amount === "number" ? d.amount : 0, brandUid: s("brandUid"), creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined };
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: typeof d.amount === "number" ? d.amount : 0, brandUid: s("brandUid"), creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests) };
 }
 export async function fetchMyOrders(uid: string): Promise<OrderDoc[]> {
   const out = new Map<string, OrderDoc>();

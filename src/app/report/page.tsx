@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { createReportDoc, fetchReportStatus, newReportRef, type ReportDoc } from "@/lib/store";
 import { toast } from "@/components/widgets";
+import { REPORT_URGENCY, validateReportExtra } from "@/lib/delivery";
 
 const REASONS = ["Fake / bought views", "Logo not shown as agreed", "Scam or off-platform payment ask",
   "Abusive or unsafe content", "Copyright / stolen content", "Spam", "Other"];
@@ -18,7 +19,7 @@ function Inner() {
   const [f, setF] = useState({
     targetType: q.get("type") || "other", targetId: q.get("target") || "",
     targetName: q.get("name") || "", reason: REASONS[0], detail: "",
-    evidenceLink: "", contact: "", block: false,
+    evidenceLink: "", contact: "", block: false, urgency: "normal", freeze: false,
   });
   const [receipt, setReceipt] = useState(""); const [synced, setSynced] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
@@ -29,11 +30,13 @@ function Inner() {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
     if (!f.detail.trim()) { setErr("Describe what happened first."); return; }
+    const extraErrs = validateReportExtra(f.targetId, f.urgency, f.evidenceLink);
+    if (extraErrs.length) { setErr(t(extraErrs[0])); return; }
     setBusy(true);
     const ref = newReportRef();
     const payload = { targetType: f.targetType, targetId: f.targetId, targetName: f.targetName,
       reason: f.reason, detail: f.detail.trim(), evidenceLink: f.evidenceLink,
-      contact: f.contact, blockRequested: f.block };
+      contact: f.contact, blockRequested: f.block, urgency: f.urgency, freezeRequested: f.freeze };
     // Honest local copy first — never lose a report if server write is denied.
     try {
       const cur = JSON.parse(localStorage.getItem("bhuiyan-my-reports") || "[]");
@@ -100,6 +103,15 @@ function Inner() {
               <input id="rn" className="input" value={f.targetName} onChange={(e) => setF({ ...f, targetName: e.target.value })}
                 placeholder="Creator, campaign or order name" /></div>
           </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
+            <div className="field"><label className="lbl" htmlFor="rid">{t("repTargetId")}</label>
+              <input id="rid" className="input" value={f.targetId} maxLength={80}
+                onChange={(e) => setF({ ...f, targetId: e.target.value })} placeholder="ORD-… / campaign ID" /></div>
+            <div className="field"><label className="lbl" htmlFor="ru">{t("repUrgency")}</label>
+              <select id="ru" className="input" value={f.urgency} onChange={(e) => setF({ ...f, urgency: e.target.value })}>
+                {REPORT_URGENCY.map((u) => <option key={u} value={u}>{t("repUrgency_" + u)}</option>)}
+              </select></div>
+          </div>
           <div className="field"><label className="lbl" htmlFor="rr">{t("reportReason")}</label>
             <select id="rr" className="input" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })}>
               {REASONS.map((r) => <option key={r}>{r}</option>)}
@@ -119,6 +131,10 @@ function Inner() {
           <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.6, cursor: "pointer", margin: "8px 0 16px" }}>
             <input type="checkbox" checked={f.block} onChange={(e) => setF({ ...f, block: e.target.checked })} style={{ marginTop: 4 }} />
             <span>Also block this {f.targetType} on my device</span></label>
+          <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.6, cursor: "pointer", margin: "8px 0 6px" }}>
+            <input type="checkbox" checked={f.freeze} onChange={(e) => setF({ ...f, freeze: e.target.checked })} style={{ marginTop: 4 }} />
+            <span>{t("repFreeze")}</span></label>
+          <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6, marginTop: 0 }}>{t("repFreezeNote")}</p>
           <button className="btn btn-purple" disabled={busy}>{busy ? "Submitting…" : "🚩 " + t("reportSubmit")}</button>
           <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6 }}>
             Urgent safety issue? Also use the platform&apos;s own report tools (Facebook/TikTok/YouTube) — we cannot remove posts from other platforms.

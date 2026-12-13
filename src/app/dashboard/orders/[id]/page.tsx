@@ -4,16 +4,17 @@ import { DemoBadge, toast } from "@/components/widgets"; import { useAuth } from
 import { RightsMatrix, LogoProofLedger, ReportBlock } from "@/components/proof";
 import { TopUpPanel } from "@/components/ops";
 import { OrderNextAction } from "@/components/lifecycle"; import { CancelRequestPanel } from "@/components/control";
+import { RevisionPanel, DeliveryPanel, DirectRouteWarning, ProofStandardChecklist, DisputePreview } from "@/components/delivery"; import type { RevisionRequest, ExtensionRequest } from "@/lib/delivery";
 import { DEFAULT_RIGHTS, type RightsMap } from "@/lib/proof";
 export default function P({params}:{params:Promise<{id:string}>}){const{id}=use(params);
 const{user}=useAuth();const{t}=useLang();
 const demo=demoOrders.find(x=>x.id===id);const[real,setReal]=useState<OrderDoc|null>(null);
 const[link,setLink]=useState("");const[stage,setStage]=useState(demo?.status||"Loading…");
 const[stars,setStars]=useState(5);const[reviewText,setReviewText]=useState("");const[reviewed,setReviewed]=useState(false);
-const[showDispute,setShowDispute]=useState(false);
+const[showDispute,setShowDispute]=useState(false);const[revisions,setRevisions]=useState<RevisionRequest[]>([]);const[extensions,setExtensions]=useState<ExtensionRequest[]>([]);
 const[disp,setDisp]=useState({reason:"Work not delivered",detail:"",evidenceLink:""});
 const[disputeState,setDisputeState]=useState("");const[rights,setRights]=useState<RightsMap>(DEFAULT_RIGHTS);const[rightsFrozen,setRightsFrozen]=useState("");
-useEffect(()=>{if(!demo)fetchOrder(id).then(o=>{setReal(o);setStage(o?o.status:"Not found");if(o?.proofLink)setLink(o.proofLink);if(o?.rights)setRights(o.rights);if(o?.rightsFrozenAt)setRightsFrozen(o.rightsFrozenAt)})},[id,demo]);
+useEffect(()=>{if(!demo)fetchOrder(id).then(o=>{setReal(o);setStage(o?o.status:"Not found");if(o?.proofLink)setLink(o.proofLink);if(o?.rights)setRights(o.rights);if(o?.rightsFrozenAt)setRightsFrozen(o.rightsFrozenAt);if(o){setRevisions(o.revisions);setExtensions(o.extensions)}})},[id,demo]);
 const title=real?real.title:demo?demo.title:"Order";const withName=real?real.withName:demo?demo.with:"";
 const amount=real?real.amount:demo?demo.amount:0;const live=!!real;
 const completed=/approved|completed|paid/i.test(stage);
@@ -54,13 +55,15 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <span className={`dot ${done?"done":""}`}>{done?"✓":""}</span><span><b>{h}</b><br/><small style={{color:"var(--gray)"}}>{sub}</small></span></div>))}
 </div>
 <OrderNextAction stage={stage}/>
+<DeliveryPanel dueDate={real?.deliveryDate} status={stage} extensions={extensions} demo={!real} onExtend={real?async(e)=>{const next=[...extensions,e];await updateOrder(real.id,{extensionRequests:next});setExtensions(next)}:async(e)=>{setExtensions([...extensions,e])}}/>
+<RevisionPanel status={stage} revisions={revisions} demo={!real} onRequest={async(r)=>{const next=[...revisions,r];if(real)await updateOrder(real.id,{revisionRequests:next,status:"Revision requested"});setRevisions(next);setStage("Revision requested")}}/>
 <CancelRequestPanel status={stage} amount={amount} onRequest={real?async()=>{await updateOrder(real.id,{cancelRequestedAt:new Date().toISOString(),cancelRequestStatus:"requested"})}:undefined}/>
 <HeldFundsPanel amount={amount} stage={stage}/>
 <TopUpPanel amount={amount} onRecord={real?async(topUp,newTotal)=>{await updateOrder(real.id,{topUps:[...((real as unknown as {topUps?:unknown[]}).topUps||[]),{topUp,newTotal,at:new Date().toISOString(),demo:true}]})}:undefined}/>
 <RightsMatrix value={rights} frozenAt={rightsFrozen||undefined} onChange={rightsFrozen?undefined:setRights}/>
 {!rightsFrozen&&<div style={{margin:"-8px 0 18px"}}><button className="btn btn-ghost" onClick={async()=>{const at=new Date().toISOString().slice(0,10);setRightsFrozen(at);if(real){try{await updateOrder(real.id,{rights,rightsFrozenAt:at});toast("Rights snapshot frozen on this order 📜")}catch{toast("Frozen on screen — cloud sync failed (check connection / permissions).")}}else toast("Rights snapshot frozen (demo preview).")}}>📜 Freeze agreed rights snapshot</button>
 <p style={{color:"var(--gray)",fontSize:13,lineHeight:1.6}}>Freezing records the agreed rights above. Later changes need a new agreement from both sides in messages.</p></div>}
-<LogoProofLedger orderId={id} initialLink={link} onSave={real?async(p)=>{await updateOrder(real.id,{proof:p,proofLink:p.liveLink||link})}:undefined}/>
+<DirectRouteWarning/><ProofStandardChecklist/><LogoProofLedger orderId={id} initialLink={link} onSave={real?async(p)=>{await updateOrder(real.id,{proof:p,proofLink:p.liveLink||link})}:undefined}/>
 <DisclosureHelper defaultBrand={withName}/>
 <div className="panel" style={{marginBottom:18}}><h3>{t("submitProof")}</h3>
 <p style={{color:"var(--gray)",lineHeight:1.7}}>Paste the live post link. Views are verified from the link itself — screenshots alone are never enough. <Link href="/view-verification" style={{fontWeight:700}}>How view verification works →</Link></p>
@@ -70,7 +73,6 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <div className="panel" style={{marginBottom:18}}><h3>Brand actions</h3>
 <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
 <button className="btn btn-purple" onClick={()=>transition("Approved")}>✔ {t("approveRelease")}</button>
-<button className="btn btn-ghost" onClick={()=>transition("In progress")}>↩ {t("requestRevision")}</button>
 <Link href="/dashboard/messages" className="btn btn-ghost">💬 Message</Link>
 <Link href={`/dashboard/orders/${id}/invoice`} className="btn btn-ghost">🧾 Invoice / receipt</Link>
 <Link href={`/dashboard/orders/${id}/roi`} className="btn btn-ghost">📈 ROI report</Link>
@@ -85,7 +87,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <textarea className="input" rows={4} value={disp.detail} onChange={e=>setDisp({...disp,detail:e.target.value})} placeholder="Dates, agreed placement, what the live post shows…" aria-label="Dispute details"/>
 <label className="lbl" style={{marginTop:14}}>Evidence link (live post / screenshot)</label>
 <input className="input" value={disp.evidenceLink} onChange={e=>setDisp({...disp,evidenceLink:e.target.value})} placeholder="https://…" aria-label="Evidence link"/>
-<button className="btn btn-purple" style={{marginTop:16}} onClick={submitDispute}>⚖️ Open dispute — freeze held money</button>
+<DisputePreview amount={amount}/><button className="btn btn-purple" style={{marginTop:16}} onClick={submitDispute}>⚖️ Open dispute — freeze held money</button>
 {disputeState&&<div className="ok" style={{marginTop:14}} role="status">⚖️ Dispute {disputeState}. Admin reviews evidence from both sides; held money stays frozen until decided. Track it via <Link href="/dashboard/support" style={{fontWeight:800}}>Support</Link>.</div>}
 </div>)}</div>
 <div className="panel"><h3>⭐ {t("writeReview")}</h3>

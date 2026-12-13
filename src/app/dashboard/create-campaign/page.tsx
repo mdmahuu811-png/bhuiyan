@@ -14,6 +14,7 @@ if(done)return(<DashShell title="Campaign created (demo)"><div className="panel 
 return(<DashShell title="Create campaign" sub="Draft auto-saves on this device as you type.">
 <div className="stepsbar">{steps.map((s,i)=>(<span key={s} className={i<=step?"on":""}>{i+1}. {s}</span>))}</div>
 {resumed&&<div className="ok" role="status" style={{marginBottom:16}}>💾 Draft resumed from this device — nothing was lost. <button className="btn btn-ghost" style={{padding:"6px 14px",fontSize:13,marginLeft:8}} onClick={()=>{localStorage.removeItem("bhuiyan-campaign-draft");setF({title:"",brand:"",category:categories[0].name,platform:"Facebook",budget:60000,creators:30,days:14,brief:"",advance:25,rights:DEFAULT_RIGHTS,assetPack:EMPTY_ASSET_PACK});setResumed(false);setStep(0)}}>Start fresh</button></div>}
+<div className="panel" style={{marginBottom:16}}><h3>🛡 {t("brandGateTitle")}</h3><p style={{color:"var(--gray)",lineHeight:1.7}}>{t("brandGateNote")}</p><Link href="/dashboard/profile" className="btn btn-ghost">{t("brandGateCta")}</Link></div>
 <div className="panel">{err&&<div className="err">{err}</div>}
 {step===0&&<><div className="field"><label className="lbl">Campaign title</label><input className="input" value={f.title} onChange={e=>setF({...f,title:e.target.value})} placeholder="Logo promotion for our new product"/></div>
 <div className="field"><label className="lbl">Brand name</label><input className="input" value={f.brand} onChange={e=>setF({...f,brand:e.target.value})}/></div>

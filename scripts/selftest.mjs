@@ -171,10 +171,35 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("brand trust panel wired in profile", /BrandTrustPanel/.test(readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8")));
 }
 
+// 3i) Iteration 17: structured revisions, delivery/extension honesty,
+// package revisions, Qwen C2R3 trust fencing (direct route, proof
+// standard, dispute pro-rata preview, report extras, brand gate).
+{
+  const dv = readFileSync(join(root, "src/lib/delivery.ts"), "utf8");
+  ok("revision request moves no money", /not release or refund held money|does not release/.test(dv) && /canRequestRevision/.test(dv));
+  ok("revision reasons structured", /logo_not_visible/.test(dv) && /disclosure_missing/.test(dv) && /validateRevision/.test(dv));
+  ok("overdue is display state not refund", /does not by itself refund or release/.test(dv) && /deliveryState/.test(dv));
+  ok("extension request is not approval", /An extension request is not an approval/.test(dv) && /original deadline stays/.test(dv));
+  ok("package revisions creator-set, capped", /MAX_PACKAGE_REVISIONS = 10/.test(dv) && /does not invent a cap/.test(dv));
+  ok("direct route fenced, personal bKash warned", /personal bKash\/Nagad number directly is outside held/.test(dv) && /cannot refund money it never held/.test(dv));
+  ok("proof standard Day0/3/7 native analytics", /PROOF_STANDARD_KEYS/.test(dv) && /native platform analytics/.test(dv) && /proofStdKeepLive/.test(dv));
+  ok("dispute pro-rata is preview not decision", /proRataPreview/.test(dv) && /not the dispute decision/.test(dv) && /appeal with new evidence/.test(dv));
+  ok("report urgency/freeze/evidence validation", /REPORT_URGENCY/.test(dv) && /validateReportExtra/.test(dv) && /does not by itself freeze/.test(dv));
+  const order = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
+  ok("revision+delivery panels wired in order room", /RevisionPanel/.test(order) && /DeliveryPanel/.test(order) && /revisionRequests:next/.test(order));
+  ok("direct warning + proof standard + dispute preview wired", /DirectRouteWarning/.test(order) && /ProofStandardChecklist/.test(order) && /DisputePreview/.test(order));
+  ok("direct warning at checkout", /DirectRouteWarning/.test(readFileSync(join(root, "src/app/checkout/page.tsx"), "utf8")));
+  ok("brand verification gate preview in create-campaign", /brandGateTitle/.test(readFileSync(join(root, "src/app/dashboard/create-campaign/page.tsx"), "utf8")));
+  const rep = readFileSync(join(root, "src/app/report/page.tsx"), "utf8");
+  ok("report ID/urgency/freeze wired", /repTargetId/.test(rep) && /freezeRequested/.test(rep) && /validateReportExtra/.test(rep));
+  ok("checkout sets deliveryDate + revisionsIncluded", /deliveryDate:/.test(readFileSync(join(root, "src/app/checkout/page.tsx"), "utf8")));
+  ok("no public split reintroduced", !/creatorPct|Creator share/.test(readFileSync(join(root, "src/components/calc.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
   for (const p of paths) {
     try {
       const r = await fetch(BASE + p, { redirect: "manual" });
