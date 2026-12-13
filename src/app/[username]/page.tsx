@@ -7,6 +7,7 @@ import { AvailabilityCalendar, DemoBadge, LogoMockPreview, ProofPanel, ShareButt
 import { TrustPanel } from "@/components/money";
 import { RightsMatrix, ReportBlock } from "@/components/proof";
 import { HoldRequestPanel } from "@/components/growth";
+import { MetricProvenancePanel, MaskedContactPanel } from "@/components/ops";
 
 export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
@@ -62,6 +63,8 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
               <div key={i} style={{ borderRadius: 14, height: 150, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 34, background: `linear-gradient(135deg,hsl(${(c.hue + i * 40) % 360},80%,42%),hsl(${(c.hue + i * 40 + 50) % 360},85%,58%))` }}>▶</div>))}
             </div><p style={{ color: "var(--gray)", fontSize: 14 }}>Sample portfolio tiles — real video links appear here after onboarding.</p></section>
           <TrustPanel c={c} live={live} />
+          <MetricProvenancePanel c={c} live={live} />
+          <MaskedContactPanel />
 <RightsMatrix value={sel.rights}/>
 <div style={{marginBottom:22}}><ReportBlock targetType="creator" targetId={c.username ?? c.id} targetName={c.name}/></div>
           <AvailabilityCalendar seed={c.hue} /><HoldRequestPanel username={c.username ?? username} name={c.name} /><ProofPanel name={c.name} />

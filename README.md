@@ -255,3 +255,36 @@ i18n +24 keys × bn/en/hi/ne parity. Build passes, self-test ALL PASS.
 **Rules redeployed 2026-12-14 04:52 Asia/Dhaka** (console success,
 Spark $0): iteration 9 `reports` + `auditLogs` matches are live — server
 report/audit sync works; device copies remain only as fallback.
+
+## Iteration 11 (live)
+
+Trust-ops depth from the brainstorm-compare backlog (metric provenance,
+masked contact, message safety, top-up, notification tiers, claim
+registry, referral design). **Metric provenance panel** on creator
+profiles: per-platform followers/avg-views with source + checked date +
+freshness state; sample profiles honestly "Sample — not checked" (no
+invented dates), live-unchecked "Creator-reported"; **combined-reach
+definition** shown (cross-platform sum double-counts people, never a
+unique-audience or view promise). **Masked contact**: no phone/email on
+public profiles (Ajgubi leaked a phone in a public package — opposite
+here); contact shared only inside a funded order. **Messages**: quick
+templates in bn/en/hi/ne, https link attachment with validation
+(local/private links rejected), safety scan warning on phone numbers /
+off-platform payment words / external links (warns, never blocks),
+report link in-thread. **Order top-up (child payment)**: add held money
+to an existing order under the same terms, min ৳100, totals reconcile
+(current + top-up = new held total), method display, demo-labelled, real
+orders record the top-up on the order doc. **Notification preference
+centre**: order/verification/payout/marketing toggles (marketing off by
+default), critical alerts (dispute/refund/payout decision) always-on and
+cannot be disabled; prefs sync to `users/{uid}.notificationPrefs`
+(deployed rules already permit — no redeploy); **mail-queue preview**
+shows what would queue when email sending is enabled — nothing is
+emailed yet. **Claim registry** `/claims`: every badge/money claim,
+evidence and possible states; unlisted claims are not made. **Referral
+preview** `/referral`: invite link records who invited whom; rewards are
+NOT live and no amount is promised (owner economics undecided).
+Number/date localisation helpers (bn-BD/en-GB/hi-IN/ne-NP Intl) in
+`src/lib/ops.ts`. i18n +34 keys × bn/en/hi/ne parity (297 keys).
+Self-test extended with iteration-11 honesty checks; build passes,
+dead-link clean (52 routes).

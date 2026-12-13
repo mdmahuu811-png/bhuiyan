@@ -12,6 +12,7 @@ import {
 } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets";
 import { DigestPanel } from "@/components/growth";
+import { NotificationPrefsPanel } from "@/components/ops";
 
 const demoNotifs: NotifDoc[] = demoNotifications.map((n, i) => ({ id: "demo-n" + i, icon: n.icon, text: n.text, href: "/dashboard", read: false, when: n.when }));
 
@@ -105,6 +106,7 @@ export default function P() {
         )}
         {demo && !user && <p style={{ color: "var(--gray)", fontSize: 13 }}>Demo preview — log in so alerts follow your account.</p>}
       </div>
+      <NotificationPrefsPanel />
       <DigestPanel />
     </DashShell>
   );

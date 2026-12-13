@@ -2,6 +2,7 @@
 import { demoOrders } from "@/lib/data"; import { fetchOrder, updateOrder, createReviewDoc, createDisputeDoc, type OrderDoc } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets"; import { useAuth } from "@/lib/auth"; import { useLang } from "@/lib/i18n"; import { DisclosureHelper, HeldFundsPanel } from "@/components/money";
 import { RightsMatrix, LogoProofLedger, ReportBlock } from "@/components/proof";
+import { TopUpPanel } from "@/components/ops";
 import { DEFAULT_RIGHTS, type RightsMap } from "@/lib/proof";
 export default function P({params}:{params:Promise<{id:string}>}){const{id}=use(params);
 const{user}=useAuth();const{t}=useLang();
@@ -52,6 +53,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <span className={`dot ${done?"done":""}`}>{done?"✓":""}</span><span><b>{h}</b><br/><small style={{color:"var(--gray)"}}>{sub}</small></span></div>))}
 </div>
 <HeldFundsPanel amount={amount} stage={stage}/>
+<TopUpPanel amount={amount} onRecord={real?async(topUp,newTotal)=>{await updateOrder(real.id,{topUps:[...((real as unknown as {topUps?:unknown[]}).topUps||[]),{topUp,newTotal,at:new Date().toISOString(),demo:true}]})}:undefined}/>
 <RightsMatrix value={rights} frozenAt={rightsFrozen||undefined} onChange={rightsFrozen?undefined:setRights}/>
 {!rightsFrozen&&<div style={{margin:"-8px 0 18px"}}><button className="btn btn-ghost" onClick={async()=>{const at=new Date().toISOString().slice(0,10);setRightsFrozen(at);if(real){try{await updateOrder(real.id,{rights,rightsFrozenAt:at});toast("Rights snapshot frozen on this order 📜")}catch{toast("Frozen on screen — cloud sync failed (check connection / permissions).")}}else toast("Rights snapshot frozen (demo preview).")}}>📜 Freeze agreed rights snapshot</button>
 <p style={{color:"var(--gray)",fontSize:13,lineHeight:1.6}}>Freezing records the agreed rights above. Later changes need a new agreement from both sides in messages.</p></div>}

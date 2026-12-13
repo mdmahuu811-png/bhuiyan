@@ -22,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/calculator", 0.7], ["/blog", 0.7], ["/help", 0.7], ["/trust", 0.6],
     ["/view-verification", 0.6], ["/about", 0.5], ["/contact", 0.5], ["/terms", 0.4],
     ["/privacy", 0.4], ["/refund-policy", 0.4], ["/creator-rules", 0.4],
-    ["/status", 0.3], ["/accessibility", 0.3], ["/report", 0.3], ["/login", 0.3], ["/signup", 0.5]];
+    ["/status", 0.3], ["/accessibility", 0.3], ["/report", 0.3], ["/claims", 0.4], ["/referral", 0.4], ["/login", 0.3], ["/signup", 0.5]];
   return [
     ...core.map(([r, p]) => entry(r, p, r === "" || r === "/creators" || r === "/campaigns" ? "daily" : "weekly")),
     ...creators.map((c) => entry(`/${c.username}`, 0.7, "weekly")),

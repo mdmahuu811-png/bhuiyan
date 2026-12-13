@@ -67,10 +67,22 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("hreflang bn/en/hi/ne present", ["bn-BD", "hi-IN", "ne-NP"].every((x) => seo.includes(x)));
 }
 
+// 3b) Iteration 11 honesty: referral rewards not promised, sample metrics
+// never "checked", top-up reconciles, critical alerts cannot be disabled.
+{
+  const ops = readFileSync(join(root, "src/lib/ops.ts"), "utf8");
+  ok("referral reward not promised", /not live yet and no reward amount is promised/.test(ops));
+  ok("sample metrics never checked", /Sample data \(demo profile\)/.test(ops) && /checkedAt: null/.test(ops));
+  ok("combined reach defined (double-count warning)", /counted twice/.test(ops));
+  ok("critical alerts always on", /criticalAlways: true/.test(ops));
+  ok("top-up reconciles (current + add = new total)", /newTotal: currentHeld \+ add/.test(ops));
+  ok("masked contact policy present", /no phone, email or WhatsApp shown/i.test(ops));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-    "/blog", "/help", "/trust", "/status", "/report", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
   for (const p of paths) {
     try {
       const r = await fetch(BASE + p, { redirect: "manual" });

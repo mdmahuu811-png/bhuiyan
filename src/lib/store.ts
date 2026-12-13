@@ -4,6 +4,7 @@
 import { creators as demoCreators, campaigns as demoCampaigns, type Creator, type Campaign } from "@/lib/data";
 import { normalizeRights, type RightsMap, type ProofState } from "@/lib/proof";
 import { mergeShortlist, normaliseDigest, type DigestPrefs, type HoldRequest } from "@/lib/growth";
+import { normaliseNotifPrefs, type NotifPrefs } from "@/lib/ops";
 
 const timeout = <T,>(p: Promise<T>, ms = 6000) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("firestore-timeout")), ms))]);
@@ -592,4 +593,14 @@ export async function addHoldRequest(uid: string, hold: HoldRequest) {
   await sendMessageDoc(uid, hold.creatorUsername, hold.creatorName,
     `Availability hold request for ${hold.date}. ${hold.note || ""} ` +
     `This reserves nothing and takes no payment — please confirm in an order if the slot works.`.trim());
+}
+
+// Iteration 11: notification preference tiers on the owner's users/{uid} doc
+// (already permitted by deployed rules — no redeploy). Critical alerts are
+// always-on by design and cannot be switched off in normaliseNotifPrefs.
+export async function fetchNotifPrefs(uid: string): Promise<NotifPrefs> {
+  return normaliseNotifPrefs((await myUserDoc(uid)).notificationPrefs);
+}
+export async function saveNotifPrefs(uid: string, prefs: NotifPrefs) {
+  await patchMyUserDoc(uid, { notificationPrefs: normaliseNotifPrefs(prefs) });
 }
