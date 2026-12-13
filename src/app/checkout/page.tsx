@@ -20,7 +20,7 @@ function Inner() {
   const advance = Math.round((sel.price * advancePct) / 100);
   if (done) return (
     <div className="wrap empty"><div className="big">🎉</div><h1>Demo order created</h1>
-      <p>No real payment was taken.{orderRef ? ` Order ref ${orderRef.slice(0, 8)} saved to your account (demo payment state).` : ""} In the live system the advance would now be held safely until you approve the work.</p>
+      <p>No real payment was taken.{orderRef ? ` Order ref ${orderRef.slice(0, 8)} saved to your account (demo payment state).` : ""} In the live system the advance would now be held under the order terms until you approve the work.</p>
       <Link className="btn btn-purple" href="/dashboard/orders">Go to my orders</Link></div>);
   return (
     <div className="wrap profile-grid">

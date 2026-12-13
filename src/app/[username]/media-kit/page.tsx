@@ -42,7 +42,7 @@ export default function MediaKit({ params }: { params: Promise<{ username: strin
         </div>
       </section>
       <ProofPanel name={c.name} />
-      <div className="cta no-print"><div><h2>Hire {c.name.split(" ")[0]}</h2><p>Held payment protection on every order.</p></div>
+      <div className="cta no-print"><div><h2>Hire {c.name.split(" ")[0]}</h2><p>Held-payment process on every order.</p></div>
         <Link href={`/checkout?creator=${c.username}&pkg=standard`} className="btn btn-lime">Order now →</Link></div>
     </div>
   );

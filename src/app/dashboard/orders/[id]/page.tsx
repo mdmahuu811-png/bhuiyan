@@ -41,7 +41,7 @@ const timeline:[string,string,boolean][]=[
 ];
 return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — with "+withName}>
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
-<div className="tiles"><div className="tile"><b>৳{amount.toLocaleString("en-IN")}</b><span>Held safely by platform</span></div>
+<div className="tiles"><div className="tile"><b>৳{amount.toLocaleString("en-IN")}</b><span>Held by platform (order terms)</span></div>
 <div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile"><b>{demo?demo.due:"—"}</b><span>Deadline</span></div></div>
 <div className="stepsbar" aria-label="Order progress">{["Funded","In progress","Proof submitted","Approved","Paid"].map(s=>(
 <span key={s} className={["Funded","In progress",stage].includes(s)||s===stage?"on":""}>{s}</span>))}</div>
@@ -59,6 +59,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <button className="btn btn-purple" onClick={()=>transition("Approved")}>✔ {t("approveRelease")}</button>
 <button className="btn btn-ghost" onClick={()=>transition("In progress")}>↩ {t("requestRevision")}</button>
 <Link href="/dashboard/messages" className="btn btn-ghost">💬 Message</Link>
+<Link href={`/dashboard/orders/${id}/invoice`} className="btn btn-ghost">🧾 Invoice / receipt</Link>
 <button className="btn btn-ghost" onClick={()=>setShowDispute(!showDispute)} aria-expanded={showDispute}>⚖️ {t("raiseDispute")}</button></div>
 <p style={{color:"var(--gray)",fontSize:14}}>Disputes freeze held money while both sides submit evidence.</p>
 {showDispute&&(<div style={{borderTop:"1px solid var(--line)",paddingTop:16,marginTop:8}}>

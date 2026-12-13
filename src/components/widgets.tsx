@@ -39,7 +39,7 @@ export function EscrowPipeline() {
             {i < escrowSteps.length - 1 && <i className="escrow-arrow" aria-hidden>→</i>}
           </div>
         ))}
-      </div>
+      </div><p style={{color:"var(--gray)",fontSize:13,lineHeight:1.6,margin:"14px 0 0"}}>Held payment is not a guarantee of views or sales. Release, refund and dispute outcomes follow the order terms and evidence review; off-platform payment is outside this process.</p>
     </section>
   );
 }
@@ -100,14 +100,38 @@ export function ProofPanel({ name }: { name: string }) {
 export function CookieConsent() {
   const { t } = useLang();
   const [show, setShow] = useState(false);
-  useEffect(() => { setShow(localStorage.getItem("bhuiyan-cookie-ok") !== "1"); }, []);
+  useEffect(() => {
+    setShow(!localStorage.getItem("bhuiyan-cookie-choice"));
+    const open = () => setShow(true);
+    window.addEventListener("bhuiyan-cookie-settings", open);
+    return () => window.removeEventListener("bhuiyan-cookie-settings", open);
+  }, []);
   if (!show) return null;
+  const choose = (v: string) => { localStorage.setItem("bhuiyan-cookie-choice", v); localStorage.setItem("bhuiyan-cookie-ok", "1"); setShow(false); };
   return (
-    <div className="cookie" role="region" aria-label="Cookie notice">
-      <span>🍪 {t("cookieText")} <Link href="/privacy" style={{ fontWeight: 800, textDecoration: "underline" }}>Privacy</Link></span>
-      <button className="btn btn-lime" style={{ padding: "9px 20px" }} onClick={() => { localStorage.setItem("bhuiyan-cookie-ok", "1"); setShow(false); }}>{t("cookieOk")}</button>
+    <div className="cookie" role="region" aria-label="Cookie choices">
+      <span>🍪 {t("cookieText")} {t("cookieNote")} <Link href="/privacy" style={{ fontWeight: 800, textDecoration: "underline" }}>Privacy</Link></span>
+      <span style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+      <button className="btn btn-ghost" style={{ padding: "9px 16px" }} onClick={() => choose("necessary")}>{t("cookieReject")}</button>
+      <button className="btn btn-lime" style={{ padding: "9px 20px" }} onClick={() => choose("accepted")}>{t("cookieOk")}</button></span>
     </div>
   );
+}
+export function AnnouncementBanner() {
+  const [a, setA] = useState<{on:boolean;text:string}|null>(null);
+  useEffect(() => { try { setA(JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null")); } catch {} }, []);
+  if (!a?.on || !a.text) return null;
+  return <div role="status" style={{background:"var(--lime)",color:"#1a2e05",textAlign:"center",fontWeight:800,padding:"10px 16px",fontSize:14}}>📣 {a.text}</div>;
+}
+export function AvailabilityCalendar({ seed = 1 }: { seed?: number }) {
+  const { t } = useLang();
+  const days = Array.from({length:14},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i+1);const busy=((i*7+seed*3)%5===0);return{d,busy}});
+  return <section className="panel" style={{marginBottom:22}}><h3>📅 {t("availability")}</h3>
+  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(74px,1fr))",gap:8}}>{days.map(({d,busy},i)=>(
+   <div key={i} style={{border:"1px solid var(--line)",borderRadius:12,padding:10,textAlign:"center",opacity:busy?.55:1}}>
+   <b style={{display:"block"}}>{d.toLocaleDateString("en-GB",{weekday:"short"})}</b><span>{d.getDate()} {d.toLocaleDateString("en-GB",{month:"short"})}</span>
+   <small style={{display:"block",fontWeight:800,color:busy?"#b45309":"#15803d"}}>{busy?"Booked":"Open"}</small></div>))}</div>
+  <p style={{color:"var(--gray)",fontSize:13}}>Preview calendar — creator confirms the exact slot in the order room before deposit.</p></section>;
 }
 // Toast system (event-based, no provider plumbing)
 export function toast(msg: string) { window.dispatchEvent(new CustomEvent("bhuiyan-toast", { detail: msg })); }

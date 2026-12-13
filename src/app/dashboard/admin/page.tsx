@@ -7,6 +7,8 @@ const[camps,setCamps]=useState<AdminCampaign[]>([]);const[campState,setCampState
 const[tickets,setTickets]=useState<TicketDoc[]>([]);const[ticketState,setTicketState]=useState<Record<string,string>>({});
 const[disputes,setDisputes]=useState<DisputeDoc[]>([]);const[dispState,setDispState]=useState<Record<string,string>>({});
 const[adminReply,setAdminReply]=useState<Record<string,string>>({});
+const[ann,setAnn]=useState({on:false,text:""});const[tmpl,setTmpl]=useState(0);
+useEffect(()=>{try{const a=JSON.parse(localStorage.getItem("bhuiyan-announcement")||"null");if(a)setAnn(a)}catch{}},[]);
 useEffect(()=>{if(isAdmin){fetchPendingUsers().then(setPending);fetchAdminCampaigns().then(setCamps);fetchAdminTickets().then(setTickets);fetchAdminDisputes().then(setDisputes)}},[isAdmin]);
 const live=isAdmin&&pending!==null;const queue=creators.slice(0,6);
 async function decide(uid:string,ok:boolean){setState({...state,[uid]:ok?"Approved":"Rejected"});
@@ -78,4 +80,21 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 :<p style={{color:"var(--gray)"}}>No disputes in Firestore yet. Held money freezes automatically when one opens.</p>)
 :<p style={{color:"var(--gray)"}}>Dispute queue appears here for admin accounts.</p>}
 </div>
+
+<div className="panel" style={{marginBottom:18}}><h3>📣 Announcement banner (this device)</h3>
+<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Preview toggle saved locally — shows at the top of the site on this browser. Server-wide announcements need backend config.</p>
+<div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:220}} placeholder="Banner text…" aria-label="Announcement text" value={ann.text} onChange={e=>setAnn({...ann,text:e.target.value})}/>
+<button className="btn btn-purple" onClick={()=>{const v={...ann,on:true};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));toast("Announcement on (this device) — reload to see it")}}>Turn on</button>
+<button className="btn btn-ghost" onClick={()=>{const v={...ann,on:false};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));toast("Announcement off")}}>Turn off</button></div>
+<p style={{fontSize:14}}>Status: <b>{ann.on?"ON":"OFF"}</b>{ann.text?` · “${ann.text}”`:""}</p></div>
+<div className="panel"><h3>✉️ Email template previews</h3>
+<div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>{["Verification approved","Proof submitted","Payout sent","Dispute opened"].map((n,i)=>(
+<button key={n} className={`pay ${tmpl===i?"on":""}`} onClick={()=>setTmpl(i)} aria-pressed={tmpl===i}>{n}</button>))}</div>
+<div style={{border:"1px solid var(--line)",borderRadius:14,padding:20,lineHeight:1.7}}>
+<b>{["Subject: You're verified ✔ — bhuiyan","Subject: Proof submitted for your order","Subject: Payout sent","Subject: Dispute opened — held money frozen"][tmpl]}</b>
+<p style={{color:"var(--gray)"}}>{["Hi {name}, your creator profile is verified. Your badge is live and you can apply to campaigns. — Team bhuiyan",
+"Hi {brand}, {creator} submitted the live post link. Review verified views in the order room, then approve or request a revision.",
+"Hi {name}, ৳{amount} was sent to your {method}. Timing depends on the provider; track it in Earnings & Wallet.",
+"Hi {name}, a dispute was opened on order {ref}. Held money stays frozen while both sides submit evidence and admin reviews."][tmpl]}</p>
+<p style={{color:"var(--gray)",fontSize:13}}>Preview only — no email is sent from here. Variables in {"{braces}"} fill from the order/profile in the live system.</p></div></div>
 </DashShell>)}

@@ -13,7 +13,7 @@ export default function CreatorRules() {
       <h2>One brand per video</h2>
       <p>Do not place a competitor&apos;s logo in the same video as a paid placement, and disclose paid promotion where the platform requires it.</p>
       <h2>Stay on-platform</h2>
-      <p>Chat, proof and payment stay inside bhuiyan. Asking a brand to pay outside removes held-payment protection for both sides and breaks these rules.</p>
+      <p>Chat, proof and payment stay inside bhuiyan. Asking a brand to pay outside removes held-payment process for both sides and breaks these rules.</p>
       <h2>Deadlines & ratings</h2>
       <p>Missed deadlines and unanswered order-room messages lower your rating and match score. If life happens, message the brand early — honest communication protects your account.</p>
       <h2>বাংলা সারসংক্ষেপ</h2>

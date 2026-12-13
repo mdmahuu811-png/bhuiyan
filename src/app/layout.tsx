@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
-import { CookieConsent, ToastHost } from "@/components/widgets";
+import { AnnouncementBanner, CookieConsent, ToastHost } from "@/components/widgets";
 import { Header, Footer } from "@/components/ui";
 import { PwaInstall } from "@/components/pwa";
 
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <LangProvider><AuthProvider>
           <a href="#main" className="skip-link">Skip to content</a>
-          <Header />
+          <AnnouncementBanner /><Header />
           <main id="main">{children}</main>
           <Footer />
           <CookieConsent /><ToastHost /><PwaInstall />

@@ -7,11 +7,11 @@ export const metadata: Metadata = { title: "Pricing — bhuiyan Logo Promotion M
 
 const plans = [
   { name: "Creator Free", amt: "৳0", per: "forever", hot: false, cta: "Join free", href: "/signup?role=creator",
-    feats: ["Public creator profile", "3 portfolio items", "Apply to live campaigns", "Held-payment protection", "Withdraw to bKash / Nagad / Rocket / Upay"] },
+    feats: ["Public creator profile", "3 portfolio items", "Apply to live campaigns", "Held-held-payment process", "Withdraw to bKash / Nagad / Rocket / Upay"] },
   { name: "Creator Pro", amt: "৳999", per: "per year (preview)", hot: true, cta: "Go Pro", href: "/signup?role=creator",
     feats: ["Everything in Free", "Unlimited portfolio", "More packages", "Priority in search & match score", "Media kit + analytics"] },
   { name: "Brands", amt: "Per 1M views", per: "rate agreed per campaign", hot: false, cta: "Create campaign", href: "/dashboard/create-campaign",
-    feats: ["No fee on top of package price", "Advance held safely by platform", "Verified-view proof on every job", "District & category targeting", "Refund before work starts"] },
+    feats: ["No fee on top of package price", "Advance held under the order terms by platform", "Verified-view proof on every job", "District & category targeting", "Refund before work starts"] },
 ];
 export default function PricingPage() {
   return (

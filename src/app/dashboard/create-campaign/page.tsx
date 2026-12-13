@@ -7,7 +7,7 @@ useEffect(()=>{localStorage.setItem("bhuiyan-campaign-draft",JSON.stringify(f))}
 const per=Math.round(f.budget/Math.max(1,f.creators));
 const steps=["Basics","Budget","Brief","Review"];
 if(done)return(<DashShell title="Campaign created (demo)"><div className="panel empty"><div className="big">🎉</div>
-<h2>{f.title||"Your campaign"}</h2><p>{cid?`Campaign saved (ref ${cid.slice(0,8)}), pending review. `:"Draft saved (demo). "}Deposit the {f.advance}% advance (held safely) and the campaign goes live after a quick review.</p>{cid&&<Link href={`/campaigns/${cid}`} className="btn btn-ghost" style={{marginRight:10}}>View campaign</Link>}
+<h2>{f.title||"Your campaign"}</h2><p>{cid?`Campaign saved (ref ${cid.slice(0,8)}), pending review. `:"Draft saved (demo). "}Deposit the {f.advance}% advance (held under the order terms) and the campaign goes live after a quick review.</p>{cid&&<Link href={`/campaigns/${cid}`} className="btn btn-ghost" style={{marginRight:10}}>View campaign</Link>}
 <Link href="/dashboard/pipeline" className="btn btn-purple">View applications pipeline</Link></div></DashShell>);
 return(<DashShell title="Create campaign" sub="Draft auto-saves on this device as you type.">
 <div className="stepsbar">{steps.map((s,i)=>(<span key={s} className={i<=step?"on":""}>{i+1}. {s}</span>))}</div>
@@ -27,9 +27,16 @@ return(<DashShell title="Create campaign" sub="Draft auto-saves on this device a
 <label className="lbl">Advance to deposit now</label><div style={{display:"flex",gap:10}}>{[25,50,100].map(p=>(
 <button key={p} className={`pay ${f.advance===p?"on":""}`} onClick={()=>setF({...f,advance:p})}>{p}%</button>))}</div>
 <p style={{fontSize:13,color:"var(--gray)"}}>Advance options preview — final policy is being set. Held money is refundable before a creator starts.</p></>}
-{step===2&&<div className="field"><label className="lbl">Brief for creators</label>
+{step===2&&<><div style={{marginBottom:16}}><label className="lbl">Brief templates — tap to start, then edit</label>
+<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{[
+["🍵 Product logo placement","Place our logo bottom-right inside the safe area for at least 8 seconds in your regular video. Do not cover faces or subtitles. Mention the brand name once naturally. Proof: live post link + screenshot showing the logo. Deadline: within the campaign window."],
+["📱 App launch mention","Show our app logo on screen for 8+ seconds and say one honest line about what the app does. No fake claims, no bought views. Proof: live link + screenshot. We check views from the live link."],
+["👗 Seasonal / Eid push","Logo visible in the opening and closing scenes, plus pinned comment with our page name. Keep your usual style — family-safe only. Proof: live link + screenshot showing logo and pinned comment."],
+["🏪 Local shop promotion","Mention our shop name and area once, logo bottom-right 8+ seconds inside safe area. Best for creators in our district. Proof: live link + screenshot."]].map(([name,text])=>(
+<button key={name} className="btn btn-ghost" style={{fontSize:14}} onClick={()=>setF({...f,brief:text})}>{name}</button>))}</div></div>
+<div className="field"><label className="lbl">Brief for creators</label>
 <textarea className="input" rows={7} value={f.brief} onChange={e=>setF({...f,brief:e.target.value})}
-placeholder="Logo placement style, mention script, do/don't, deadline, proof needed…"/></div>}
+placeholder="Logo placement style, mention script, do/don't, deadline, proof needed…"/></div></>}
 {step===3&&<div>{[["Title",f.title||"—"],["Brand",f.brand||"—"],["Category / platform",f.category+" · "+f.platform],
 ["Budget","৳"+f.budget.toLocaleString("en-IN")+" for "+f.creators+" creators ("+f.days+" days)"],
 ["Advance held",f.advance+"% = ৳"+Math.round(f.budget*f.advance/100).toLocaleString("en-IN")]].map(([k,v])=>(

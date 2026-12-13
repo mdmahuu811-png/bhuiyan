@@ -45,7 +45,7 @@ export default function DashboardPage() {
     <DashShell title={`Welcome${name ? `, ${name}` : ""} 👋`} sub={demo && !user ? "Demo preview with sample data." : role === "brand" ? "Hire creators, run campaigns, approve proof." : "Apply to campaigns, deliver proof, withdraw earnings."}>
       <div className="kpis">
         {(role === "brand"
-          ? [["2", "Active campaigns (demo)"], ["37", "Applications received"], ["৳60,000", "Budget held safely"], ["12", "Creators hired"]]
+          ? [["2", "Active campaigns (demo)"], ["37", "Applications received"], ["৳60,000", "Budget held under the order terms"], ["12", "Creators hired"]]
           : [["৳13,500", "Total earned (demo)"], ["3", "Active orders"], ["2", "Shortlisted applications"], ["4.9", "Your rating"]]
         ).map(([b, s]) => <div className="kpi" key={s}><b>{b}</b><span>{s}</span></div>)}
       </div>

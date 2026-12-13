@@ -13,7 +13,7 @@ export default function RefundPolicy() {
       <h2>Creator does not deliver</h2>
       <p>If a creator misses the delivery date without posting, the held amount for that order is refundable to the brand, and the creator&apos;s rating is affected.</p>
       <h2>How to request</h2>
-      <p>Open the order in your dashboard and choose “Request refund”, or contact support with your order reference. Never arrange refunds outside the platform — held-payment protection only applies inside.</p>
+      <p>Open the order in your dashboard and choose “Request refund”, or contact support with your order reference. Never arrange refunds outside the platform — held-payment process only applies inside.</p>
       <h2>বাংলা সারসংক্ষেপ</h2>
       <p>ক্রিয়েটর বাছাই/কাজ শুরুর আগে রিফান্ড চাইলে হেল্ড অগ্রিম পুরোটা ৭ কর্মদিবসের মধ্যে ফেরত। কাজ শুরুর পর বিরোধ প্রক্রিয়ায় অর্ডার রুমের প্রমাণ দেখে সিদ্ধান্ত হয়। ক্রিয়েটর ডেলিভারি না দিলে টাকা ফেরতযোগ্য।</p>
     </div>

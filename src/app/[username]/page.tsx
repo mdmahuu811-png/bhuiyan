@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { creators, packagesFor, reviews, type Creator } from "@/lib/data";
 import { fetchCreator, fetchReviewsForCreator, type ReviewDoc } from "@/lib/store";
-import { DemoBadge, LogoMockPreview, ProofPanel, ShareButtons, toast } from "@/components/widgets";
+import { AvailabilityCalendar, DemoBadge, LogoMockPreview, ProofPanel, ShareButtons, toast } from "@/components/widgets";
 
 export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
@@ -13,7 +13,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   const [pkg, setPkg] = useState("standard");
   const [saved, setSaved] = useState(false);
   const [liveReviews, setLiveReviews] = useState<ReviewDoc[]>([]);
-  useEffect(() => { fetchReviewsForCreator(username).then(setLiveReviews); }, [username]);
+  useEffect(() => { fetchReviewsForCreator(username).then(setLiveReviews); try{const cur=JSON.parse(localStorage.getItem("bhuiyan-recent")||"[]") as string[];localStorage.setItem("bhuiyan-recent",JSON.stringify([username,...cur.filter(x=>x!==username)].slice(0,8)))}catch{} }, [username]);
   useEffect(() => { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(username)); }, [username]);
   if (!c && !checked) return <div className="wrap" style={{ padding: 60 }}><div className="skel" style={{ minHeight: 280 }} /></div>;
   if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Creator not found</h1><p>This profile may have moved.</p><Link className="btn btn-purple" href="/creators">Browse creators</Link></div>;
@@ -58,7 +58,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
             <div className="grid3">{[1, 2, 3].map((i) => (
               <div key={i} style={{ borderRadius: 14, height: 150, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 34, background: `linear-gradient(135deg,hsl(${(c.hue + i * 40) % 360},80%,42%),hsl(${(c.hue + i * 40 + 50) % 360},85%,58%))` }}>▶</div>))}
             </div><p style={{ color: "var(--gray)", fontSize: 14 }}>Sample portfolio tiles — real video links appear here after onboarding.</p></section>
-          <ProofPanel name={c.name} />
+          <AvailabilityCalendar seed={c.hue} /><ProofPanel name={c.name} />
           <div style={{ marginBottom: 22 }}><LogoMockPreview compact /></div>
           <section className="panel"><h3>Reviews {liveReviews.length ? <span className="badge green">● Live reviews</span> : <span className="badge amber">◐ Demo reviews</span>}</h3>
             {(liveReviews.length ? liveReviews.map((r) => ({ name: r.name, stars: r.stars, text: r.text, when: r.when })) : reviews).map((r, i) => <div className="row" key={r.name + i}><div><b>{r.name}</b> <span className="stars">{"★".repeat(r.stars)}</span>
@@ -68,7 +68,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
         </div>
         <aside className="panel sticky-card" aria-label="Order">
           <h3 style={{ marginBottom: 6 }}>Hire {c.name.split(" ")[0]}</h3>
-          <p style={{ color: "var(--gray)", fontSize: 14, marginTop: 0 }}>Money is held safely by the platform and released only after you approve the live post.</p>
+          <p style={{ color: "var(--gray)", fontSize: 14, marginTop: 0 }}>Package price is what the brand pays for that package. Deposit is held under the order terms; release follows approval or a dispute decision.</p>
           {pkgs.map((p) => (
             <button key={p.id} className={`pkg ${pkg === p.id ? "on" : ""}`} onClick={() => setPkg(p.id)} aria-pressed={pkg === p.id} style={{ width: "100%", textAlign: "left", cursor: "pointer" }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}><b>{p.name}</b><b style={{ color: "var(--purple-deep)" }}>৳{p.price.toLocaleString("en-IN")}</b></div>

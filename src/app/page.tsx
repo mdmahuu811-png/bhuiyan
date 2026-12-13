@@ -9,10 +9,10 @@ import { EscrowPipeline, LogoMockPreview } from "@/components/widgets";
 import { slugify } from "@/lib/data";
 
 const brandSteps = [
-  ["Post your campaign", "Tell us your brand, budget and the kind of creators you want. Your money is held safely by the platform."],
+  ["Post your campaign", "Tell us your brand, budget and the kind of creators you want. Your money is held by the platform under the order terms."],
   ["Pick your creators", "Review verified profiles, followers, reach and prices. Approve only the creators who fit your brand."],
   ["Logo goes live", "Creators place your logo in their regular videos and submit the live post link as proof."],
-  ["Pay for real views", "Views are verified from the live link. Payment releases per million verified views — never for empty promises."],
+  ["Pay for real views", "Views are verified from the live link. Payment releases per million verified views — based on the verified-views report, not promises."],
 ];
 const creatorSteps = [
   ["Create your profile", "Add your Facebook, TikTok, YouTube or Instagram accounts, portfolio and packages."],
@@ -81,9 +81,9 @@ export default function Home() {
       <section className="sec" style={{ background: "var(--lav)", paddingTop: 72 }}>
         <div className="wrap">
           <div className="sec-head">
-            <span className="eyebrow">Featured Creators</span>
+            <span className="eyebrow">Featured Creators · Sample profiles</span>
             <h2>{t("homeFeatTitle")}</h2>
-            <p>Verified profiles with real followers, real reach and clear starting prices.</p>
+            <p>Sample profiles below while real creators onboard — starting price is the lowest package price the brand pays.</p>
           </div>
           <div className="grid3">
             {creators.slice(0, 6).map((c) => <CreatorCard key={c.id} c={c} />)}
@@ -100,7 +100,7 @@ export default function Home() {
           <div className="sec-head">
             <span className="eyebrow">How It Works</span>
             <h2>{t("homeHowTitle")}</h2>
-            <p>Money is held safely until work is delivered and approved. No advance risk, no chasing payments.</p>
+            <p>Money is held under the order terms until work is delivered and approved. Advance stays held until delivery is approved or a dispute is decided.</p>
           </div>
           <div style={{ textAlign: "center" }}>
             <div className="tabs" role="tablist">
@@ -118,9 +118,9 @@ export default function Home() {
           </div>
           <div className="grid3" style={{ marginTop: 24 }}>
             {[
-              ["🛡", "Held payment protection", "Campaign money stays with the platform until the creator delivers and you approve."],
+              ["🛡", "Held-payment process", "Campaign money stays with the platform until the creator delivers and you approve."],
               ["👁", "Verified view counting", "Every job is proven with a live post link and screenshot before payment releases."],
-              ["💸", "Fast local payouts", "Creators withdraw to bKash, Nagad, Rocket, Upay or bank — no foreign cards needed."],
+              ["💸", "Local payout options", "Creators withdraw to bKash, Nagad, Rocket, Upay or bank — no foreign cards needed."],
             ].map(([icon, title, desc]) => (
               <div key={title} className="card step">
                 <div className="cat-ic">{icon}</div><h3>{title}</h3><p>{desc}</p>
@@ -134,9 +134,9 @@ export default function Home() {
       <section className="sec" style={{ background: "#fffbf5" }}>
         <div className="wrap">
           <div className="sec-head">
-            <span className="eyebrow">Live Campaigns</span>
+            <span className="eyebrow">Campaigns · Sample listings</span>
             <h2>{t("homeLiveTitle")}</h2>
-            <p>Creators: apply to funded campaigns and start earning from your next video.</p>
+            <p>Sample campaigns while real brands onboard. Funded status is shown on each card.</p>
           </div>
           <div className="grid3">
             {campaigns.map((c) => <CampaignCard key={c.id} c={c} />)}
@@ -175,7 +175,7 @@ export default function Home() {
                 <li>Unlimited portfolio</li>
                 <li>More campaign applications</li>
                 <li>Priority in search results</li>
-                <li>Platform payment protection</li>
+                <li>Platform held-payment process</li>
               </ul>
               <Link href="/signup" className="btn btn-lime" style={{ width: "100%" }}>Go Pro</Link>
             </div>
@@ -198,8 +198,8 @@ export default function Home() {
       <section className="sec" style={{ background: "var(--lav)" }}>
         <div className="wrap">
           <div className="sec-head">
-            <span className="eyebrow">Loved by Both Sides</span>
-            <h2>Brands grow. Creators earn.</h2>
+            <span className="eyebrow">Sample stories · Demo testimonials</span>
+            <h2>How it should feel — sample stories</h2><p>Illustrative demo quotes, not real customer testimonials yet.</p>
           </div>
           <div className="grid3">
             {[

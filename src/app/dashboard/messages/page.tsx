@@ -65,7 +65,7 @@ function Inner() {
             <button className="btn btn-purple" onClick={send}>Send</button>
           </div>
           {note && <p style={{ fontSize: 13, color: "var(--gray)" }}>{note}</p>}
-          <p style={{ fontSize: 13, color: "var(--gray)" }}>⚠ Never pay outside the platform — held-payment protection only applies here.</p>
+          <p style={{ fontSize: 13, color: "var(--gray)" }}>⚠ Never pay outside the platform — held-payment process only applies here.</p>
         </div>
       </div>
     </DashShell>

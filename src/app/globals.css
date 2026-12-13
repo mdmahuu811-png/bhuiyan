@@ -283,3 +283,4 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .eyebrow-lime{color:#3f6212} /* lime-dark on white passes AA; pure lime is for dark/purple backgrounds only */
 img{max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.footer-cookie{background:none;border:0;color:#c4b5fd;font-weight:800;cursor:pointer;padding:0;text-decoration:underline}

@@ -31,6 +31,7 @@ export function Header() {
     ["/creators", t("creators")],
     ["/campaigns", t("campaigns")],
     ["/categories", t("categories")],
+    ["/pricing", t("pricing")],
     ["/blog", t("blog")],
     ["/help", t("help")],
   ];
@@ -83,9 +84,9 @@ export function Header() {
 
 export function Footer() {
   const cols: [string, [string, string][]][] = [
-    ["Marketplace", [["/creators", "Find Creators"], ["/campaigns", "Campaigns"], ["/categories", "Categories"], ["/signup", "Become a Creator"]]],
+    ["Marketplace", [["/creators", "Find Creators"], ["/campaigns", "Campaigns"], ["/categories", "Categories"], ["/signup?role=creator", "Become a Creator"]]],
     ["For Brands", [["/hire-creator", "Hire Creators"], ["/dashboard/create-campaign", "Create a Campaign"], ["/calculator", "Views Calculator"], ["/pricing", "Pricing"], ["/trust", "Trust Centre"]]],
-    ["Company", [["/blog", "Blog"], ["/help", "Help Centre"], ["/about", "About Us"], ["/contact", "Contact"]]],
+    ["Company", [["/blog", "Blog"], ["/help", "Help Centre"], ["/about", "About Us"], ["/contact", "Contact"], ["/status", "Status"], ["/accessibility", "Accessibility"]]],
     ["Legal", [["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"], ["/refund-policy", "Refund Policy"], ["/creator-rules", "Creator Rules"]]],
   ];
   return (
@@ -98,7 +99,8 @@ export function Footer() {
               Bangladesh&apos;s logo-promotion marketplace. Brands meet verified creators;
               creators earn from the views they already get.
             </p>
-            <p style={{ color: "#94a3b8", fontSize: 14 }}>Pay & withdraw: bKash · Nagad · Rocket · Upay · Bank · Card · Binance · OKX · UPI</p>
+            <p style={{ color: "#94a3b8", fontSize: 14, lineHeight: 1.65 }}>Payment methods shown: bKash · Nagad · Rocket · Upay · Bank · Card · Binance · OKX · UPI. Availability is confirmed at checkout; creator payout method, minimum and timing are shown before a payout request is confirmed. Demo checkout moves no money.</p>
+            <button className="footer-cookie" onClick={() => window.dispatchEvent(new Event("bhuiyan-cookie-settings"))}>Cookie settings</button>
           </div>
           {cols.map(([title, items]) => (
             <div key={title}>
@@ -117,6 +119,7 @@ export function Footer() {
 }
 
 export function CreatorCard({ c }: { c: Creator }) {
+  const { t } = useLang();
   const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   const ppm = pricePerMillion(c);
   const [saved, setSaved] = useState(false);
@@ -138,6 +141,7 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="avatar" style={{ background: `hsl(${c.hue},70%,32%)` }}>{initials}</div>
       </div>
       <div className="creator-body">
+        {c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} profile</span>}
         <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && <span className="verified" title="Verified creator">✔</span>}</h3>
         <div className="meta"><span>🏷 {c.category}</span><span>📍 {c.location}</span></div>
         <p style={{ margin: 0, color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{c.tagline}</p>
@@ -148,7 +152,7 @@ export function CreatorCard({ c }: { c: Creator }) {
           <span>⭐ {c.rating ? c.rating.toFixed(1) : "New"} ({c.jobs} jobs)</span>{c.avgViews ? <span>▶ <b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> avg views</span> : null}
         </div>
         <div className="creator-foot">
-          <div className="price"><span>From </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b>{ppm ? <div style={{ fontSize: 12, color: "var(--gray)" }}>≈ ৳{ppm.toLocaleString("en-IN")} / 1M views est.</div> : null}</div>
+          <div className="price"><span>{t("brandPaysFrom")} </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b><div style={{fontSize:12,color:"var(--gray)"}}>Lowest package price; final quote confirmed in order room before deposit.</div>{ppm ? <div style={{ fontSize: 12, color: "var(--gray)" }}>≈ ৳{ppm.toLocaleString("en-IN")} / 1M views est.</div> : null}</div>
           <Link href={`/${c.username ?? c.id}`} className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14 }}>View & Hire</Link>
         </div>
       </div>
@@ -157,13 +161,14 @@ export function CreatorCard({ c }: { c: Creator }) {
 }
 
 export function CampaignCard({ c }: { c: Campaign }) {
+  const { t } = useLang();
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
   const match = Math.min(98, 62 + Math.round((c.budget / Math.max(1, c.creatorsNeeded)) / 120) + (c.funded ? 12 : 0));
   return (
     <article className="card camp" style={{ position: "relative" }}>
       <Link href={`/campaigns/${c.id}`} className="card-stretch" aria-label={`View campaign ${c.title}`} />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <span className="chip">{c.category}</span>
+        <span className="chip">{c.category}</span>{c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} campaign</span>}
         {c.funded
           ? <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>✔ Fully Funded</span>
           : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>Funding</span>}

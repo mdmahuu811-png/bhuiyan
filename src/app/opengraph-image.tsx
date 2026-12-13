@@ -13,7 +13,7 @@ export default function OgImage() {
           bhuiyan
         </div>
         <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.15, marginTop: 36 }}>Your logo in videos millions already watch</div>
-        <div style={{ fontSize: 30, color: "#e9d5ff", marginTop: 24 }}>Hire verified creators · Pay per million verified views · Held payment protection</div>
+        <div style={{ fontSize: 30, color: "#e9d5ff", marginTop: 24 }}>Hire verified creators · Pay per million verified views · Held-payment process</div>
       </div>
     ), size);
 }
