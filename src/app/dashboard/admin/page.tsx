@@ -13,7 +13,7 @@ useEffect(()=>{if(isAdmin){fetchPendingUsers().then(setPending);fetchAdminCampai
 const live=isAdmin&&pending!==null;const queue=creators.slice(0,6);
 async function decide(uid:string,ok:boolean){setState({...state,[uid]:ok?"Approved":"Rejected"});
  try{await setVerification(uid,ok);toast(ok?"Creator verified ✔ — badge unlocked":"Verification rejected")}
- catch{toast("Updated on screen only — cloud sync failed (rules may not be deployed yet).")}}
+ catch{toast("Updated on screen only — cloud sync failed (check connection / permissions).")}}
 async function camp(id:string,status:string){setCampState({...campState,[id]:status});
  try{await setCampaignStatus(id,status);toast("Campaign "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
 async function ticket(id:string,status:string){setTicketState({...ticketState,[id]:status});

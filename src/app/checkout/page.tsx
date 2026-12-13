@@ -52,7 +52,7 @@ function Inner() {
               try {
                 if (user) setOrderRef(await createOrderDoc(user.uid, { creatorUsername: c.username, creatorName: c.name, creatorUid: "", packageId: sel.id, packageName: sel.name, amount: sel.price, advancePct, advance, paymentMethod: pay }));
                 setDone(true); toast("Demo order created");
-              } catch { setErr("Could not save the order to the server (Firestore rules may not be deployed yet). No payment was taken."); }
+              } catch { setErr("Could not save the order to the server (Firestore permissions may block it). No payment was taken."); }
             }} />
         )}
         <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>🔒 Held payment · Approve before release · Refund before work starts</p>

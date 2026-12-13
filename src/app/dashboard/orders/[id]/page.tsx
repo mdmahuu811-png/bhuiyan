@@ -16,12 +16,12 @@ const completed=/approved|completed|paid/i.test(stage);
 async function transition(status:string,patch:Record<string,unknown>={}){setStage(status);
  if(!real){toast("Demo order — stage updated on screen only.");return}
  try{await updateOrder(real.id,{status,...patch});toast("Order updated: "+status)}
- catch{toast("Updated on screen only — cloud sync failed (rules may not be deployed yet).")}}
+ catch{toast("Updated on screen only — cloud sync failed (check connection / permissions).")}}
 async function submitReview(){
  if(!reviewText.trim()){toast("Write a short review first.");return}
  setReviewed(true);
  if(user&&real){try{await createReviewDoc(user.uid,{creatorUsername:real.creatorUsername||"",creatorUid:real.creatorUid,orderId:real.id,brandName:user.name,stars,text:reviewText});toast("Review published on the creator profile ⭐")}
- catch{toast("Review shown on screen only — cloud sync failed (rules may not be deployed yet).")}}
+ catch{toast("Review shown on screen only — cloud sync failed (check connection / permissions).")}}
  else toast("Review noted in demo preview. Log in on a real order to publish.")}
 async function submitDispute(){
  if(!disp.detail.trim()){toast("Describe what happened first.");return}
@@ -29,7 +29,7 @@ async function submitDispute(){
  if(user){try{const did=await createDisputeDoc(user.uid,{orderId:id,reason:disp.reason,detail:disp.detail,evidenceLink:disp.evidenceLink});
    if(real)await updateOrder(real.id,{status:"Dispute open",disputeId:did});
    toast("Dispute opened — held money is frozen while admin reviews evidence.")}
- catch{toast("Dispute shown on screen only — cloud sync failed (rules may not be deployed yet).")}}
+ catch{toast("Dispute shown on screen only — cloud sync failed (check connection / permissions).")}}
  else toast("Dispute noted in demo preview. Log in to open for real.")}
 const timeline:[string,string,boolean][]=[
  ["💰 Funded","Brand advance held by platform",true],

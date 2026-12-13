@@ -33,7 +33,7 @@ export default function P() {
       if (user) { local.id = await createTicketDoc(user.uid, { subject: f.subject, category: f.category, body: f.body }); setLive(true); toast("Ticket sent — we reply here and by email."); }
       else toast("Ticket noted in demo preview. Log in to send for real.");
       setTickets([local, ...tickets]); setF({ subject: "", category: "General", body: "" });
-    } catch { toast("Could not save ticket (Firestore rules may not be deployed yet). Draft kept below."); setTickets([local, ...tickets]); }
+    } catch { toast("Could not save ticket (Firestore permissions may block it). Draft kept below."); setTickets([local, ...tickets]); }
     finally { setBusy(false); }
   }
   async function reply(tk: TicketDoc) {

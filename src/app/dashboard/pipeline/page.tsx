@@ -8,7 +8,7 @@ useEffect(()=>{if(user)fetchBrandApplications(user.uid).then(setReal)},[user]);
 const live=!!real&&real.length>0;
 async function move(a:AppDoc,col:string){setReal(real!.map(x=>x.id===a.id?{...x,status:col.toLowerCase()}:x));
  try{await updateApplicationStatus(a.id,col.toLowerCase());toast(a.creatorName+" → "+col)}
- catch{toast("Saved on screen only — cloud sync failed (rules may not be deployed yet).")}}
+ catch{toast("Saved on screen only — cloud sync failed (check connection / permissions).")}}
 return(<DashShell title="Applications pipeline" sub="Review creator applications for your campaigns and move them through stages.">
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
 <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))",gap:16}}>

@@ -33,7 +33,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         setDone(`✅ Application submitted (ref ${appId.slice(0, 8)}). Track it in My Applications.`);
       } else setDone("✅ Application saved in demo preview. Log in to submit for real.");
       toast("Application submitted");
-    } catch { setErr("Could not save to the server (Firestore rules may not be deployed yet). Your draft stays here — please retry after login."); }
+    } catch { setErr("Could not save to the server (Firestore permissions may block it). Your draft stays here — please retry after login."); }
     finally { setBusy(false); }
   }
   const brief: [string, string][] = [

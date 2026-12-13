@@ -7,7 +7,7 @@ useEffect(()=>{if(!user)return;fetchMyCreator(user.uid).then(d=>{const p=d?.pack
 async function save(next:PkgForm[]){setPkgs(next);localStorage.setItem("bhuiyan-packages",JSON.stringify(next));
  if(!user){setMsg("✅ Packages saved on this device. Log in to publish them on your public profile.");return}
  try{await savePackages(user.uid,next);setLive(true);setMsg("✅ Packages saved to your account — they now show on your public profile.");}
- catch{setMsg("✅ Saved on this device. Cloud sync failed (Firestore rules may not be deployed yet).")}}
+ catch{setMsg("✅ Saved on this device. Cloud sync failed (Firestore permissions may block it).")}}
 return(<DashShell title="My packages" sub="Packages are what brands order directly from your profile. Free plan: up to 3 packages.">
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
 {msg&&<div className="ok" role="status">{msg}</div>}

@@ -15,10 +15,10 @@ const filled=Object.values(f).filter(v=>String(v).trim()).length;const pct=Math.
 async function save(e:React.FormEvent){e.preventDefault();localStorage.setItem("bhuiyan-profile",JSON.stringify(f));
  if(!user){setMsg("✅ Saved on this device. Log in to sync it to your account and publish your public profile.");return}
  try{await saveCreatorProfile(user.uid,f,visible,pct);setLive(true);setMsg("✅ Saved to your account — your public profile at /"+(f.username||"username")+" now reads this data.");}
- catch{setMsg("✅ Saved on this device. Cloud sync failed (Firestore rules may not be deployed yet) — nothing was lost.");}}
+ catch{setMsg("✅ Saved on this device. Cloud sync failed (Firestore permissions may block it) — nothing was lost.");}}
 async function verify(){if(!user){setMsg("Log in first, then submit for verification.");return}
  try{await requestVerification(user.uid);setVerif("pending");setMsg("📨 Verification request sent. Admin reviews profile, socials and portfolio, then emails you.");}
- catch{setVerif("pending (demo)");setMsg("📨 Verification request noted on this device. Cloud sync is not enabled yet (rules not deployed).");}}
+ catch{setVerif("pending (demo)");setMsg("📨 Verification request noted on this device. Cloud sync failed — check connection.");}}
 const inp=(k:string,label:string,ph="")=>(<div className="field"><label className="lbl" htmlFor={"pf-"+k}>{label}</label>
 <input id={"pf-"+k} className="input" value={(f as any)[k]} placeholder={ph} onChange={e=>setF({...f,[k]:e.target.value})}/></div>);
 return(<DashShell title="My profile" sub="Verification, completion and public visibility are three separate states — you control each one.">

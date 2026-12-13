@@ -42,7 +42,7 @@ function Inner() {
     setMsgs((m) => ({ ...m, [active.id]: [...(m[active.id] || []), { me: true, text }] }));
     if (user) {
       try { await sendMessageDoc(user.uid, active.id, active.name, text); setNote("Saved to your account ✓"); }
-      catch { setNote("Shown locally — server save failed (Firestore rules may not be deployed yet)."); }
+      catch { setNote("Shown locally — server save failed (Firestore permissions may block it)."); }
     } else setNote("Demo preview — log in to save messages to your account.");
     toast("Message sent");
   }

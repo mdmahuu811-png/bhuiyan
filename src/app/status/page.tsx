@@ -3,7 +3,7 @@ import { PageHero } from "@/components/ui";
 export const metadata={title:"Status — bhuiyan",description:"Current service status and known preview limitations."};
 const rows=[["Website","Operational","Public pages, directory, campaigns, blog and help are live."],
 ["Accounts","Preview","Email/Google sign-in is wired; please report any login error with a screenshot."],
-["Database sync","Not yet enabled","Firestore rules are prepared in the repo but not deployed, so saved data may stay on-device and demo data is labelled."],
+["Database sync","Enabled","Firestore security rules are published; signed-in data syncs per those rules. Demo/sample data stays labelled until real profiles onboard."],
 ["Payments","Demo only","Checkout is a labelled demo — no real money moves yet."],
 ["Payouts","Preview","Payout requests are recorded in preview; method, minimum and timing will be confirmed before live launch."]];
 export default function P(){return(<><PageHero title="Service status" sub="Honest status, including what is still preview."/>

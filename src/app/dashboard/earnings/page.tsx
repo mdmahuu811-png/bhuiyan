@@ -38,7 +38,7 @@ export default function P() {
       if (user) { local.id = await createPayoutDoc(user.uid, { amount: amt, method, account: num }); toast("Payout requested — admin processes in batches."); }
       else toast("Payout noted in demo preview. Log in to request for real.");
       setPayouts([local, ...payouts]); setAmount("");
-    } catch { toast("Could not save payout request (Firestore rules may not be deployed yet)."); setPayouts([local, ...payouts]); }
+    } catch { toast("Could not save payout request (Firestore permissions may block it)."); setPayouts([local, ...payouts]); }
   }
   const fmt = (n: number) => "৳" + n.toLocaleString("en-IN");
   return (
