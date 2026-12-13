@@ -1,6 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth";
+import { fmtViews, pricePerMillion } from "@/lib/data";
+import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
 
@@ -15,7 +19,14 @@ export function Logo() {
 
 export function Header() {
   const { lang, setLang, t } = useLang();
+  const { user } = useAuth();
+  const router = useRouter(); const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  async function logout() {
+    try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
+    toast(t("logout")); router.push("/");
+  }
+  const nextQ = pathname && pathname !== "/" ? `?next=${encodeURIComponent(pathname)}` : "";
   const links: [string, string][] = [
     ["/creators", t("creators")],
     ["/campaigns", t("campaigns")],
@@ -37,8 +48,16 @@ export function Header() {
             onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
-          <Link href="/login" className="btn btn-ghost">{t("login")}</Link>
-          <Link href="/signup" className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
+          {user ? (<>
+            <Link href="/dashboard" className="hdr-user" aria-label={t("dashboard")}>
+              <span className="avatar-chip">{user.name.split(" ").map((x) => x[0]).slice(0, 2).join("")}</span>
+              <span className="hdr-user-name">{user.name}</span>
+            </Link>
+            <button className="btn btn-ghost" onClick={logout}>{t("logout")}</button>
+          </>) : (<>
+            <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
+            <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
+          </>)}
           <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
         </div>
       </div>
@@ -46,8 +65,13 @@ export function Header() {
         {links.map(([href, label]) => (
           <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
         ))}
-        <Link href="/login">{t("login")}</Link>
-        <Link href="/signup" style={{ color: "var(--purple)" }}>{t("getStarted")}</Link>
+        {user ? (<>
+          <Link href="/dashboard">{t("dashboard")} · {user.name}</Link>
+          <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}>{t("logout")}</a>
+        </>) : (<>
+          <Link href={`/login${nextQ}`}>{t("login")}</Link>
+          <Link href={`/signup${nextQ}`} style={{ color: "var(--purple)" }}>{t("getStarted")}</Link>
+        </>)}
         <select className="lang" aria-label="Language" value={lang} style={{ alignSelf: "flex-start" }}
           onChange={(e) => setLang(e.target.value as Lang)}>
           {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
@@ -60,9 +84,9 @@ export function Header() {
 export function Footer() {
   const cols: [string, [string, string][]][] = [
     ["Marketplace", [["/creators", "Find Creators"], ["/campaigns", "Campaigns"], ["/categories", "Categories"], ["/signup", "Become a Creator"]]],
-    ["For Brands", [["/hire-creator", "Hire Creators"], ["/dashboard/create-campaign", "Create a Campaign"], ["/calculator", "Views Calculator"], ["/trust", "Trust Centre"]]],
+    ["For Brands", [["/hire-creator", "Hire Creators"], ["/dashboard/create-campaign", "Create a Campaign"], ["/calculator", "Views Calculator"], ["/pricing", "Pricing"], ["/trust", "Trust Centre"]]],
     ["Company", [["/blog", "Blog"], ["/help", "Help Centre"], ["/about", "About Us"], ["/contact", "Contact"]]],
-    ["Legal", [["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"], ["/terms", "Refund Policy"], ["/get-sponsor", "Creator Rules"]]],
+    ["Legal", [["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"], ["/refund-policy", "Refund Policy"], ["/creator-rules", "Creator Rules"]]],
   ];
   return (
     <footer className="footer">
@@ -94,8 +118,21 @@ export function Footer() {
 
 export function CreatorCard({ c }: { c: Creator }) {
   const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
+  const ppm = pricePerMillion(c);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { try { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(c.username ?? c.id)); } catch {} }, [c.id, c.username]);
+  function toggleSave(e: React.MouseEvent) {
+    e.preventDefault(); e.stopPropagation();
+    const key = c.username ?? c.id;
+    const cur = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[];
+    const next = saved ? cur.filter((x) => x !== key) : [...cur, key];
+    localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved);
+    toast(saved ? "Removed from saved creators" : "Saved creator ❤️");
+  }
   return (
-    <article className="card creator">
+    <article className="card creator" style={{ position: "relative" }}>
+      <Link href={`/${c.username ?? c.id}`} className="card-stretch" aria-label={`View ${c.name}`} />
+      <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? "Unsave creator" : "Save creator"}>{saved ? "❤️" : "🤍"}</button>
       <div className="creator-cover"
         style={{ background: `linear-gradient(135deg,hsl(${c.hue},80%,42%),hsl(${(c.hue + 50) % 360},85%,58%))` }}>
         <div className="avatar" style={{ background: `hsl(${c.hue},70%,32%)` }}>{initials}</div>
@@ -108,10 +145,10 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="meta">
           <span>👥 <b style={{ color: "var(--ink)" }}>{c.followers}</b> followers</span>
           <span>👁 <b style={{ color: "var(--ink)" }}>{c.reach}</b> reach</span>
-          <span>⭐ {c.rating.toFixed(1)} ({c.jobs} jobs)</span>
+          <span>⭐ {c.rating ? c.rating.toFixed(1) : "New"} ({c.jobs} jobs)</span>{c.avgViews ? <span>▶ <b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> avg views</span> : null}
         </div>
         <div className="creator-foot">
-          <div className="price"><span>From </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b></div>
+          <div className="price"><span>From </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b>{ppm ? <div style={{ fontSize: 12, color: "var(--gray)" }}>≈ ৳{ppm.toLocaleString("en-IN")} / 1M views est.</div> : null}</div>
           <Link href={`/${c.username ?? c.id}`} className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14 }}>View & Hire</Link>
         </div>
       </div>
@@ -120,17 +157,21 @@ export function CreatorCard({ c }: { c: Creator }) {
 }
 
 export function CampaignCard({ c }: { c: Campaign }) {
-  const pct = Math.min(100, Math.round((c.applied / c.creatorsNeeded) * 100));
+  const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
+  const match = Math.min(98, 62 + Math.round((c.budget / Math.max(1, c.creatorsNeeded)) / 120) + (c.funded ? 12 : 0));
   return (
-    <article className="card camp">
+    <article className="card camp" style={{ position: "relative" }}>
+      <Link href={`/campaigns/${c.id}`} className="card-stretch" aria-label={`View campaign ${c.title}`} />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <span className="chip">{c.category}</span>
         {c.funded
           ? <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>✔ Fully Funded</span>
           : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>Funding</span>}
         <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline}</span>
+        <span className="chip" style={{ background: "#fdf4ff", color: "#a21caf" }}>🎯 {match}% match</span>
       </div>
       <h3>{c.title}</h3>
+      <p style={{ margin: "0 0 8px", fontWeight: 700, color: "var(--ink)" }}>🏢 {c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>
       <p>{c.desc}</p>
       <div className="camp-stats">
         <div><b>৳{c.budget.toLocaleString("en-IN")}</b><span>Budget</span></div>

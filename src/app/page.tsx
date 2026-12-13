@@ -5,6 +5,8 @@ import { useLang } from "@/lib/i18n";
 import { creators, categories, campaigns, faqs } from "@/lib/data";
 import { CreatorCard, CampaignCard, Faq } from "@/components/ui";
 import ViewsCalculator from "@/components/calc";
+import { EscrowPipeline, LogoMockPreview } from "@/components/widgets";
+import { slugify } from "@/lib/data";
 
 const brandSteps = [
   ["Post your campaign", "Tell us your brand, budget and the kind of creators you want. Your money is held safely by the platform."],
@@ -37,7 +39,7 @@ export default function Home() {
           </form>
           <div className="hero-chips">
             {categories.slice(0, 5).map((c) => (
-              <Link key={c.name} href="/categories">{c.icon} {c.name}</Link>
+              <Link key={c.name} href={`/categories/${slugify(c.name)}`}>{c.icon} {c.name}</Link>
             ))}
           </div>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", marginTop: 34, flexWrap: "wrap" }}>
@@ -45,11 +47,12 @@ export default function Home() {
             <Link href="/signup" className="btn btn-white">{t("earnBtn")}</Link>
           </div>
           <div className="stats">
-            <div className="stat"><b>210+</b><span>Verified creators</span></div>
-            <div className="stat"><b>50+</b><span>Brands promoted</span></div>
-            <div className="stat"><b>10M+</b><span>Views delivered</span></div>
-            <div className="stat"><b>64</b><span>Districts covered</span></div>
+            <div className="stat"><b>{creators.length}</b><span>Demo creators shown</span></div>
+            <div className="stat"><b>{campaigns.length}</b><span>Demo live campaigns</span></div>
+            <div className="stat"><b>{categories.length}</b><span>Categories</span></div>
+            <div className="stat"><b>64</b><span>Districts welcome</span></div>
           </div>
+          <p style={{ color: "#c4b5fd", fontSize: 13, marginTop: 14 }}>◐ Launch preview: sample profiles while real creators onboard — counts above are the actual profiles shown, never inflated.</p>
         </div>
       </section>
 
@@ -67,7 +70,7 @@ export default function Home() {
                 <div className="cat-ic">{c.icon}</div>
                 <h3>{c.name}</h3>
                 <p>{c.desc}</p>
-                <p style={{ marginTop: 12, fontWeight: 700, color: "var(--purple)" }}>{c.count} creators →</p>
+                <p style={{ marginTop: 12, fontWeight: 700, color: "var(--purple)" }}>{creators.filter((x) => x.category === c.name).length} demo creators →</p>
               </Link>
             ))}
           </div>
@@ -222,7 +225,14 @@ export default function Home() {
             {[["🔒 Held payments","Deposits stay with the platform until the live post is approved."],["👁 Verified views","Views checked from the live link — both sides see the same numbers."],["✔ Verified creators","Admin-reviewed profiles with honest completion and visibility states."]].map(([h,pp]) => (
               <div className="card step" key={h}><h3>{h}</h3><p>{pp}</p></div>))}
           </div>
-          <div style={{ textAlign: "center", marginTop: 28 }}><Link href="/trust" className="btn btn-ghost">Visit the Trust Centre →</Link></div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 22, marginTop: 28 }}>
+            <LogoMockPreview />
+            <EscrowPipeline />
+          </div>
+          <div style={{ textAlign: "center", marginTop: 28, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+            <Link href="/trust" className="btn btn-ghost">Visit the Trust Centre →</Link>
+            <Link href="/pricing" className="btn btn-ghost">See full pricing →</Link>
+          </div>
         </div>
       </section>
 

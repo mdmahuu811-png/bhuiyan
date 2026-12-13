@@ -1,0 +1,138 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useLang } from "@/lib/i18n";
+
+export function DemoBadge({ live }: { live: boolean }) {
+  const { t } = useLang();
+  return <span className={`badge ${live ? "green" : "amber"}`}>{live ? `● ${t("liveData")}` : `◐ ${t("demoMode")}`}</span>;
+}
+export function Pagination({ page, pages, onPage }: { page: number; pages: number; onPage: (p: number) => void }) {
+  const { t } = useLang();
+  if (pages <= 1) return null;
+  return (
+    <nav className="pagination" aria-label="Pagination">
+      <button className="btn btn-ghost" disabled={page <= 1} onClick={() => onPage(page - 1)}>← {t("prev")}</button>
+      {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
+        <button key={p} aria-current={p === page ? "page" : undefined} className={`pagebtn ${p === page ? "on" : ""}`} onClick={() => onPage(p)}>{p}</button>
+      ))}
+      <button className="btn btn-ghost" disabled={page >= pages} onClick={() => onPage(page + 1)}>{t("next")} →</button>
+    </nav>
+  );
+}
+const escrowSteps = [
+  ["💰", "Funded", "Brand advance held by platform"],
+  ["🎬", "Draft", "Creator prepares placement"],
+  ["▶️", "Live", "Post link submitted as proof"],
+  ["👁", "Views verified", "Checked from the live link"],
+  ["✅", "Released", "Earnings to creator wallet"],
+];
+export function EscrowPipeline() {
+  const { t } = useLang();
+  return (
+    <section className="panel" aria-label={t("escrowTitle")}>
+      <h3>🔒 {t("escrowTitle")}</h3>
+      <div className="escrow">
+        {escrowSteps.map(([icon, title, sub], i) => (
+          <div className="escrow-step" key={title}>
+            <div className="escrow-ic">{icon}</div><b>{title}</b><span>{sub}</span>
+            {i < escrowSteps.length - 1 && <i className="escrow-arrow" aria-hidden>→</i>}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+export function LogoMockPreview({ compact = false }: { compact?: boolean }) {
+  const { t } = useLang();
+  const [corner, setCorner] = useState("br");
+  const [size, setSize] = useState(18);
+  const [seconds, setSeconds] = useState(8);
+  const [playing, setPlaying] = useState(false);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => setTick((x) => (x + 1) % 16), 500);
+    return () => clearInterval(id);
+  }, [playing]);
+  const visible = !playing || tick / 2 < seconds;
+  const pos: React.CSSProperties = {
+    width: `${size}%`, position: "absolute",
+    ...(corner.includes("t") ? { top: "6%" } : { bottom: "10%" }),
+    ...(corner.includes("l") ? { left: "5%" } : { right: "5%" }),
+  };
+  return (
+    <div className="panel">
+      <h3>🖼 {t("logoPreview")} <span className="badge amber">DEMO</span></h3>
+      <div className="mock-frame" role="img" aria-label="Sample video frame with logo placement preview">
+        <div className="mock-scene"><span>🎬</span><small>Sample creator video frame · safe-area guide</small></div>
+        <div className="mock-safe" aria-hidden />
+        {visible && <div className="mock-logo" style={pos}>YOUR<br />LOGO</div>}
+        <div className="mock-bar"><i style={{ width: `${playing ? (tick / 16) * 100 : 0}%` }} /></div>
+      </div>
+      <div className="mock-controls">
+        <label>Corner
+          <select className="input" value={corner} onChange={(e) => setCorner(e.target.value)} aria-label="Logo corner">
+            <option value="br">Bottom right</option><option value="bl">Bottom left</option>
+            <option value="tr">Top right</option><option value="tl">Top left</option>
+          </select></label>
+        <label>Size {size}%<input type="range" min={10} max={32} value={size} onChange={(e) => setSize(+e.target.value)} aria-label="Logo size percent" /></label>
+        <label>On screen {seconds}s<input type="range" min={3} max={15} value={seconds} onChange={(e) => setSeconds(+e.target.value)} aria-label="Seconds on screen" /></label>
+        <button className="btn btn-purple" onClick={() => { setTick(0); setPlaying(!playing); }}>{playing ? "⏸ Pause" : "▶ Preview"}</button>
+      </div>
+      {!compact && <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>See exactly where your logo sits before you hire — corner, size and seconds are agreed in the campaign brief, then proven with the live link.</p>}
+    </div>
+  );
+}
+export function ProofPanel({ name }: { name: string }) {
+  return (
+    <section className="panel" style={{ marginBottom: 22 }}>
+      <h3>🧾 Logo Proof — how {name.split(" ")[0]} proves delivery</h3>
+      <div className="tiles">
+        {[["▶️ Live link", "Post URL in order room"], ["📸 Screenshot", "Logo visible in frame"], ["👁 Views check", "Verified from live link"], ["✅ Your approval", "Then payment releases"]].map(([b, s]) => (
+          <div className="tile" key={s}><b style={{ fontSize: 17 }}>{b}</b><span>{s}</span></div>
+        ))}
+      </div>
+      <p style={{ color: "var(--gray)", lineHeight: 1.7, margin: 0 }}>Every order carries the same proof chain, so brand and creator always look at identical numbers.</p>
+    </section>
+  );
+}
+export function CookieConsent() {
+  const { t } = useLang();
+  const [show, setShow] = useState(false);
+  useEffect(() => { setShow(localStorage.getItem("bhuiyan-cookie-ok") !== "1"); }, []);
+  if (!show) return null;
+  return (
+    <div className="cookie" role="region" aria-label="Cookie notice">
+      <span>🍪 {t("cookieText")} <Link href="/privacy" style={{ fontWeight: 800, textDecoration: "underline" }}>Privacy</Link></span>
+      <button className="btn btn-lime" style={{ padding: "9px 20px" }} onClick={() => { localStorage.setItem("bhuiyan-cookie-ok", "1"); setShow(false); }}>{t("cookieOk")}</button>
+    </div>
+  );
+}
+// Toast system (event-based, no provider plumbing)
+export function toast(msg: string) { window.dispatchEvent(new CustomEvent("bhuiyan-toast", { detail: msg })); }
+export function ToastHost() {
+  const [items, setItems] = useState<{ id: number; msg: string }[]>([]);
+  useEffect(() => {
+    const h = (e: Event) => {
+      const id = Date.now() + Math.random();
+      setItems((x) => [...x, { id, msg: (e as CustomEvent<string>).detail }]);
+      setTimeout(() => setItems((x) => x.filter((i) => i.id !== id)), 4200);
+    };
+    window.addEventListener("bhuiyan-toast", h);
+    return () => window.removeEventListener("bhuiyan-toast", h);
+  }, []);
+  return <div className="toasts" aria-live="polite">{items.map((i) => <div key={i.id} className="toast">✅ {i.msg}</div>)}</div>;
+}
+export function ConfirmButton({ label, confirmText, onConfirm, className = "btn btn-lime", style }: {
+  label: string; confirmText: string; onConfirm: () => void; className?: string; style?: React.CSSProperties;
+}) {
+  const [arm, setArm] = useState(false);
+  if (!arm) return <button className={className} style={style} onClick={() => setArm(true)}>{label}</button>;
+  return (
+    <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <button className={className} style={style} onClick={onConfirm}>{confirmText}</button>
+      <button className="btn btn-ghost" onClick={() => setArm(false)}>Cancel</button>
+    </span>
+  );
+}

@@ -1,0 +1,48 @@
+import Link from "next/link";
+import { PageHero, Faq } from "@/components/ui";
+import ViewsCalculator from "@/components/calc";
+import { EscrowPipeline } from "@/components/widgets";
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Pricing — bhuiyan Logo Promotion Marketplace", description: "Free and Pro creator plans, brand campaigns and per-million-views pricing. Rates agreed per campaign." };
+
+const plans = [
+  { name: "Creator Free", amt: "৳0", per: "forever", hot: false, cta: "Join free", href: "/signup?role=creator",
+    feats: ["Public creator profile", "3 portfolio items", "Apply to live campaigns", "Held-payment protection", "Withdraw to bKash / Nagad / Rocket / Upay"] },
+  { name: "Creator Pro", amt: "৳999", per: "per year (preview)", hot: true, cta: "Go Pro", href: "/signup?role=creator",
+    feats: ["Everything in Free", "Unlimited portfolio", "More packages", "Priority in search & match score", "Media kit + analytics"] },
+  { name: "Brands", amt: "Per 1M views", per: "rate agreed per campaign", hot: false, cta: "Create campaign", href: "/dashboard/create-campaign",
+    feats: ["No fee on top of package price", "Advance held safely by platform", "Verified-view proof on every job", "District & category targeting", "Refund before work starts"] },
+];
+export default function PricingPage() {
+  return (
+    <>
+      <PageHero title="Pricing" sub="Free to join. Creators earn per verified views; brands pay only for real reach. Final per-million rate is agreed per campaign — never a surprise." />
+      <section className="sec" style={{ paddingTop: 56 }}>
+        <div className="wrap">
+          <div className="grid3">
+            {plans.map((p) => (
+              <article key={p.name} className={`card plan ${p.hot ? "hot" : ""}`}>
+                <h3>{p.name}</h3>
+                <div className="amt">{p.amt}</div>
+                <p style={{ opacity: .8, marginTop: -8 }}>{p.per}</p>
+                <ul>{p.feats.map((f) => <li key={f}>{f}</li>)}</ul>
+                <Link href={p.href} className={`btn ${p.hot ? "btn-lime" : "btn-purple"}`} style={{ width: "100%" }}>{p.cta}</Link>
+              </article>))}
+          </div>
+          <p style={{ color: "var(--gray)", textAlign: "center", marginTop: 22 }}>
+            First creator job is fee-free; after that the platform fee shown at checkout applies to creator earnings.
+            Pay & withdraw: bKash · Nagad · Rocket · Upay · Bank · Card · Binance · OKX · UPI.
+          </p>
+          <div style={{ margin: "48px 0" }}><ViewsCalculator /></div>
+          <EscrowPipeline />
+          <div className="sec-head" style={{ marginTop: 64 }}><h2>Pricing FAQ</h2></div>
+          <Faq items={[
+            { q: "What is the per-million-views rate?", a: "It is agreed per campaign between brand and creator, based on category, district and average views. Use the calculator above with your own rate to model any deal before committing." },
+            { q: "How much advance do brands deposit?", a: "Checkout previews 25%, 50% and 100% advance options while final policy is set. Whatever you deposit is held by the platform and released only after you approve the live post." },
+            { q: "When do creators get paid?", a: "After proof approval, earnings move to the wallet and can be withdrawn to bKash, Nagad, Rocket, Upay or bank from the minimum amount shown in Earnings." },
+          ]} />
+        </div>
+      </section>
+    </>
+  );
+}

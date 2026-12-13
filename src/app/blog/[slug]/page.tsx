@@ -1,0 +1,45 @@
+"use client";
+import Link from "next/link";
+import { use } from "react";
+import { posts } from "@/lib/content";
+import { useLang } from "@/lib/i18n";
+
+export default function Article({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params);
+  const { lang, setLang } = useLang(); const bn = lang === "bn";
+  const p = posts.find((x) => x.slug === slug);
+  if (!p) return <div className="wrap empty"><div className="big">🔍</div><h1>Article not found</h1><Link className="btn btn-purple" href="/blog">All articles</Link></div>;
+  const related = posts.filter((x) => x.slug !== slug).slice(0, 3);
+  return (
+    <article>
+      <section style={{ background: `linear-gradient(135deg,hsl(${p.hue},80%,32%),hsl(${(p.hue + 50) % 360},85%,48%))`, color: "#fff", padding: "64px 0" }}>
+        <div className="wrap" style={{ maxWidth: 860 }}>
+          <span className="chip" style={{ background: "var(--lime)", color: "#1a2e05" }}>{p.tag}</span>{" "}
+          <span className="chip">বাংলা + English</span>
+          <h1 style={{ fontSize: 40, lineHeight: 1.25, margin: "18px 0 12px" }}>{bn ? p.titleBn : p.titleEn}</h1>
+          <p style={{ opacity: .92 }}>{p.author} · {p.date} · {p.read}</p>
+          <div style={{ display: "flex", gap: 10 }}>
+            <button className="btn btn-white" aria-pressed={!bn} onClick={() => setLang("en")}>English</button>
+            <button className="btn btn-white" aria-pressed={bn} onClick={() => setLang("bn")}>বাংলা</button>
+          </div>
+        </div>
+      </section>
+      <div className="prose">
+        {(bn ? p.bodyBn : p.bodyEn).map((para, i) => <p key={i} style={{ fontSize: 17 }}>{para}</p>)}
+        <div className="cta" style={{ marginTop: 44 }}>
+          <div><h2>{bn ? "আজই শুরু করুন" : "Start today"}</h2><p>{bn ? "ভেরিফায়েড ক্রিয়েটর হায়ার করুন বা ক্রিয়েটর হয়ে আয় করুন।" : "Hire verified creators or earn as one."}</p></div>
+          <Link href="/signup" className="btn btn-lime">Get Started →</Link>
+        </div>
+        <h2>Related articles</h2>
+        <div className="grid3">
+          {related.map((r) => (
+            <Link key={r.slug} href={`/blog/${r.slug}`} className="card" style={{ padding: 22 }}>
+              <span className="chip">{r.tag}</span>
+              <h3 style={{ fontSize: 17, lineHeight: 1.45 }}>{bn ? r.titleBn : r.titleEn}</h3>
+              <p style={{ color: "var(--gray)", fontSize: 13 }}>{r.date} · {r.read}</p>
+            </Link>))}
+        </div>
+      </div>
+    </article>
+  );
+}

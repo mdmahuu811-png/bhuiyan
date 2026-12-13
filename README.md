@@ -44,10 +44,29 @@ autosave), applications pipeline, saved/compare creators, notifications,
 admin verification queue. Demo data labelled; Firestore rules file updated
 to owner/participant model (deploy rules separately).
 
+## Iteration 3 (live)
+
+Real Firestore wiring with labelled demo fallback (`src/lib/store.ts`):
+creators/campaigns reads, campaign create, applications, orders (demo
+payment state), message threads, saved searches. Auth-gated dashboard
+(role-based sidebar, demo preview), header auth state, login/signup
+return-to + role/intent preservation, forgot/show password, consent,
+signup step 2 (username availability, category, district/thana, platform
+links, languages). Directory/campaign URL-state filters, autocomplete +
+recent searches, budget/follower/avg-views filters, 12-per-page
+pagination, clickable cards with heart-save and price-per-million
+estimate, honest demo counts. Blog articles, category landings, help
+articles (bn/en), pricing, refund-policy, creator-rules, analytics,
+printable media kit, logo mock preview, escrow pipeline, calculator v2
+(budget<->views, shareable), cookie consent (necessary only), toasts,
+per-route SEO metadata + OG image. Firestore rules updated
+(creators/threads/savedSearches) — deploy rules in Firebase console;
+no authenticated CLI route in the build environment.
+
 ## Next
 
-Real Firestore data wiring, real payments (owner + Blaze decisions),
-full hi/ne strings, admin roles.
+Deploy Firestore rules, real payments (owner + Blaze decisions),
+full hi/ne strings, admin role assignment, Storage for uploads.
 
 Brand name, per-million rates and advance % are owner decisions still
 pending — placeholder/demo values are used until locked.

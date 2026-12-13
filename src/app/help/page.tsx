@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { faqs } from "@/lib/data";
+import { helpArticles } from "@/lib/content";
+import { useLang } from "@/lib/i18n";
 import { Faq, PageHero } from "@/components/ui";
 
 const cats = [
@@ -13,6 +16,7 @@ const cats = [
 ];
 
 export default function HelpPage() {
+  const { lang } = useLang(); const bn = lang === "bn";
   const [q, setQ] = useState("");
   const shown = faqs.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q.toLowerCase()));
   return (
@@ -32,6 +36,15 @@ export default function HelpPage() {
                 <h3>{title}</h3><p>{desc}</p>
               </div>
             ))}
+          </div>
+          <div className="sec-head"><h2>Help articles</h2></div>
+          <div className="grid3" style={{ marginBottom: 64 }}>
+            {helpArticles.filter((a) => !q || `${a.titleEn} ${a.titleBn} ${a.cat}`.toLowerCase().includes(q.toLowerCase())).map((a) => (
+              <Link key={a.slug} href={`/help/${a.slug}`} className="card cat">
+                <span className="chip">{a.cat}</span>
+                <h3 style={{ marginTop: 14 }}>{bn ? a.titleBn : a.titleEn}</h3>
+                <p>বাংলা + English →</p>
+              </Link>))}
           </div>
           <div className="sec-head"><h2>Frequently asked questions</h2></div>
           {shown.length ? <Faq items={shown} /> : (

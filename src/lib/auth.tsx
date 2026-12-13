@@ -1,0 +1,38 @@
+"use client";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+export type Role = "creator" | "brand" | "admin";
+type AuthState = { user: { uid: string; email: string | null; name: string } | null; role: Role; loading: boolean; demo: boolean; setDemo: (v: boolean) => void };
+const Ctx = createContext<AuthState>({ user: null, role: "creator", loading: true, demo: false, setDemo: () => {} });
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthState["user"]>(null);
+  const [role, setRole] = useState<Role>("creator");
+  const [loading, setLoading] = useState(true);
+  const [demo, setDemoState] = useState(false);
+  useEffect(() => { setDemoState(sessionStorage.getItem("bhuiyan-demo") === "1"); }, []);
+  const setDemo = (v: boolean) => { setDemoState(v); v ? sessionStorage.setItem("bhuiyan-demo", "1") : sessionStorage.removeItem("bhuiyan-demo"); };
+  useEffect(() => {
+    let unsub = () => {};
+    (async () => {
+      try {
+        const { auth, db } = await import("@/lib/firebase");
+        const { onAuthStateChanged } = await import("firebase/auth");
+        const { doc, getDoc } = await import("firebase/firestore");
+        unsub = onAuthStateChanged(auth, async (u) => {
+          if (!u) { setUser(null); setLoading(false); return; }
+          setUser({ uid: u.uid, email: u.email, name: u.displayName || u.email || "Member" });
+          try {
+            const snap = await Promise.race([getDoc(doc(db, "users", u.uid)), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))]);
+            const r = (snap as { data: () => Record<string, unknown> | undefined }).data()?.role;
+            if (r === "brand" || r === "admin" || r === "creator") setRole(r);
+          } catch { /* role defaults to creator until profile doc readable */ }
+          setLoading(false);
+        });
+      } catch { setLoading(false); }
+    })();
+    return () => unsub();
+  }, []);
+  return <Ctx.Provider value={{ user, role, loading, demo, setDemo }}>{children}</Ctx.Provider>;
+}
+export const useAuth = () => useContext(Ctx);
+export const safeNext = (n: string | null, fallback = "/dashboard") =>
+  n && n.startsWith("/") && !n.startsWith("//") ? n : fallback;

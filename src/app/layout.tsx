@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
+import { AuthProvider } from "@/lib/auth";
+import { CookieConsent, ToastHost } from "@/components/widgets";
 import { Header, Footer } from "@/components/ui";
 
 export const metadata: Metadata = {
@@ -15,11 +17,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <LangProvider>
+        <LangProvider><AuthProvider>
           <Header />
           <main>{children}</main>
           <Footer />
-        </LangProvider>
+          <CookieConsent /><ToastHost />
+        </AuthProvider></LangProvider>
       </body>
     </html>
   );

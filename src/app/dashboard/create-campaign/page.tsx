@@ -1,17 +1,17 @@
-"use client"; import { useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash"; import { categories } from "@/lib/data";
+"use client"; import { useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash"; import { categories } from "@/lib/data"; import { useAuth } from "@/lib/auth"; import { createCampaignDoc } from "@/lib/store"; import { toast } from "@/components/widgets";
 export default function P(){const[step,setStep]=useState(0);
 const[f,setF]=useState({title:"",brand:"",category:categories[0].name,platform:"Facebook",budget:60000,creators:30,days:14,brief:"",advance:25});
-const[done,setDone]=useState(false);
+const[done,setDone]=useState(false); const[cid,setCid]=useState(""); const[err,setErr]=useState(""); const[busy,setBusy]=useState(false); const{user}=useAuth();
 useEffect(()=>{try{const s=localStorage.getItem("bhuiyan-campaign-draft");if(s)setF({...f,...JSON.parse(s)})}catch{}},[]);
 useEffect(()=>{localStorage.setItem("bhuiyan-campaign-draft",JSON.stringify(f))},[f]);
 const per=Math.round(f.budget/Math.max(1,f.creators));
 const steps=["Basics","Budget","Brief","Review"];
 if(done)return(<DashShell title="Campaign created (demo)"><div className="panel empty"><div className="big">🎉</div>
-<h2>{f.title||"Your campaign"}</h2><p>Draft saved. In the live system you would deposit the {f.advance}% advance (held safely) and the campaign goes live after a quick review.</p>
+<h2>{f.title||"Your campaign"}</h2><p>{cid?`Campaign saved (ref ${cid.slice(0,8)}), pending review. `:"Draft saved (demo). "}Deposit the {f.advance}% advance (held safely) and the campaign goes live after a quick review.</p>{cid&&<Link href={`/campaigns/${cid}`} className="btn btn-ghost" style={{marginRight:10}}>View campaign</Link>}
 <Link href="/dashboard/pipeline" className="btn btn-purple">View applications pipeline</Link></div></DashShell>);
 return(<DashShell title="Create campaign" sub="Draft auto-saves on this device as you type.">
 <div className="stepsbar">{steps.map((s,i)=>(<span key={s} className={i<=step?"on":""}>{i+1}. {s}</span>))}</div>
-<div className="panel">
+<div className="panel">{err&&<div className="err">{err}</div>}
 {step===0&&<><div className="field"><label className="lbl">Campaign title</label><input className="input" value={f.title} onChange={e=>setF({...f,title:e.target.value})} placeholder="Logo promotion for our new product"/></div>
 <div className="field"><label className="lbl">Brand name</label><input className="input" value={f.brand} onChange={e=>setF({...f,brand:e.target.value})}/></div>
 <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:14}}>
@@ -38,5 +38,5 @@ placeholder="Logo placement style, mention script, do/don't, deadline, proof nee
 <div style={{display:"flex",gap:12,marginTop:24,flexWrap:"wrap"}}>
 {step>0&&<button className="btn btn-ghost" onClick={()=>setStep(step-1)}>← Back</button>}
 {step<3?<button className="btn btn-purple" onClick={()=>setStep(step+1)}>Continue →</button>
-:<button className="btn btn-lime" onClick={()=>setDone(true)}>Publish campaign (demo)</button>}
+:<button className="btn btn-lime" disabled={busy} onClick={async()=>{setErr("");if(!f.title.trim()){setErr("Campaign title is required.");setStep(0);return}setBusy(true);try{if(user)setCid(await createCampaignDoc(user.uid,{title:f.title,brand:f.brand||"My Brand",category:f.category,platform:f.platform,budget:f.budget,creatorsNeeded:f.creators,days:f.days,desc:f.brief,brief:f.brief,advancePct:f.advance,deadline:f.days+" days left"}));localStorage.removeItem("bhuiyan-campaign-draft");setDone(true);toast("Campaign created")}catch{setErr("Could not save to the server (Firestore rules may not be deployed yet). Draft is still saved on this device.")}finally{setBusy(false)}}}>{busy?"Publishing…":"Publish campaign (demo payment)"}</button>}
 </div></div></DashShell>)}

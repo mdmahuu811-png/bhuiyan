@@ -1,25 +1,79 @@
+"use client";
 import Link from "next/link";
-import { campaigns } from "@/lib/data";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { categories, type Campaign } from "@/lib/data";
 import { CampaignCard, PageHero } from "@/components/ui";
+import { DemoBadge, Pagination } from "@/components/widgets";
+import { fetchCampaigns } from "@/lib/store";
+import { useLang } from "@/lib/i18n";
 
-export default function CampaignsPage() {
+const PAGE = 12;
+function List() {
+  const params = useSearchParams(); const router = useRouter(); const pathname = usePathname();
+  const { t } = useLang();
+  const [items, setItems] = useState<Campaign[]>([]); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true);
+  const [q, setQ] = useState(params.get("q") ?? "");
+  const [cat, setCat] = useState(params.get("cat") ?? "");
+  const [sort, setSort] = useState(params.get("sort") ?? "newest");
+  const [fundedOnly, setFundedOnly] = useState(params.get("funded") === "1");
+  const [page, setPage] = useState(Math.max(1, +(params.get("page") ?? 1)));
+  const listRef = useRef<HTMLDivElement>(null); const first = useRef(true);
+  useEffect(() => { fetchCampaigns().then(({ items, live }) => { setItems(items); setLive(live); }).finally(() => setLoading(false)); }, []);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const p = new URLSearchParams();
+    if (q) p.set("q", q); if (cat) p.set("cat", cat); if (sort !== "newest") p.set("sort", sort);
+    if (fundedOnly) p.set("funded", "1"); if (page > 1) p.set("page", String(page));
+    router.replace(p.toString() ? `${pathname}?${p}` : pathname, { scroll: false });
+  }, [q, cat, sort, fundedOnly, page, pathname, router]);
+  const results = useMemo(() => {
+    let r = items.filter((c) =>
+      (!q || `${c.title} ${c.brand} ${c.category}`.toLowerCase().includes(q.toLowerCase())) &&
+      (!cat || c.category === cat) && (!fundedOnly || c.funded));
+    if (sort === "budget") r = [...r].sort((a, b) => b.budget - a.budget);
+    if (sort === "per-creator") r = [...r].sort((a, b) => b.budget / Math.max(1, b.creatorsNeeded) - a.budget / Math.max(1, a.creatorsNeeded));
+    if (sort === "slots") r = [...r].sort((a, b) => (b.creatorsNeeded - b.applied) - (a.creatorsNeeded - a.applied));
+    return r;
+  }, [items, q, cat, sort, fundedOnly]);
+  const pages = Math.max(1, Math.ceil(results.length / PAGE));
+  const safePage = Math.min(page, pages);
+  const shown = results.slice((safePage - 1) * PAGE, safePage * PAGE);
   return (
     <>
       <PageHero title="Live Campaigns" sub="Funded brand campaigns looking for creators right now. Apply in one tap after signup." />
-      <section className="sec" style={{ paddingTop: 56 }}>
-        <div className="wrap">
-          <div className="grid3">
-            {campaigns.map((c) => <CampaignCard key={c.id} c={c} />)}
+      <section className="sec" style={{ paddingTop: 48 }}>
+        <div className="wrap" ref={listRef}>
+          <div className="toolbar">
+            <input className="input" placeholder="🔍 Search campaigns or brands…" value={q} aria-label="Search campaigns"
+              onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+            <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }} aria-label="Category">
+              <option value="">All categories</option>
+              {categories.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+            </select>
+            <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sort campaigns">
+              <option value="newest">Newest</option><option value="budget">Highest budget</option>
+              <option value="per-creator">Highest pay per creator</option><option value="slots">Most slots open</option>
+            </select>
+            <label style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 700 }}>
+              <input type="checkbox" checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> Funded only ✔
+            </label>
           </div>
+          <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
+            {loading ? "Loading campaigns…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
+            {!loading && <DemoBadge live={live} />}
+          </p>
+          {loading ? <div className="grid3">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
+            : shown.length ? <div className="grid3">{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
+            : <div className="panel empty"><div className="big">🔍</div><h3>No campaigns match</h3><p>Try a different search or category.</p></div>}
+          <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth" }); }} />
           <div className="cta" style={{ marginTop: 56 }}>
-            <div>
-              <h2>Are you a brand?</h2>
-              <p>Create a campaign and let verified creators come to you.</p>
-            </div>
-            <Link href="/signup" className="btn btn-lime">Create a Campaign</Link>
+            <div><h2>Are you a brand?</h2><p>Post a campaign and reach verified creators in every district.</p></div>
+            <Link href="/dashboard/create-campaign" className="btn btn-lime">Create a campaign →</Link>
           </div>
         </div>
       </section>
     </>
   );
 }
+export default function CampaignsPage() { return <Suspense><List /></Suspense>; }

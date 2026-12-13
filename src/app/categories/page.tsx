@@ -1,20 +1,20 @@
 import Link from "next/link";
-import { categories, creators } from "@/lib/data";
+import { categories, creators, slugify } from "@/lib/data";
 import { CreatorCard, PageHero } from "@/components/ui";
 
 export default function CategoriesPage() {
   return (
     <>
-      <PageHero title="Categories" sub="Browse creators by the content their audience loves — and the customers you want to reach." />
+      <PageHero title="Categories" sub="Browse creators by the content their audience loves. Counts show current demo profiles while real creators onboard." />
       <section className="sec" style={{ paddingTop: 56 }}>
         <div className="wrap">
           <div className="grid4">
             {categories.map((c) => (
-              <Link key={c.name} href="/creators" className="card cat">
+              <Link key={c.name} href={`/categories/${slugify(c.name)}`} className="card cat">
                 <div className="cat-ic">{c.icon}</div>
                 <h3>{c.name}</h3>
                 <p>{c.desc}</p>
-                <p style={{ marginTop: 12, fontWeight: 700, color: "var(--purple)" }}>{c.count} creators →</p>
+                <p style={{ marginTop: 12, fontWeight: 700, color: "var(--purple)" }}>{creators.filter((x) => x.category === c.name).length} demo creators →</p>
               </Link>
             ))}
           </div>

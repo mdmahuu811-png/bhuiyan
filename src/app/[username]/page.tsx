@@ -1,21 +1,26 @@
 "use client";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
-import { creators, packagesFor, reviews } from "@/lib/data";
+import { creators, packagesFor, reviews, type Creator } from "@/lib/data";
+import { fetchCreator } from "@/lib/store";
+import { DemoBadge, LogoMockPreview, ProofPanel, toast } from "@/components/widgets";
 
 export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
-  const c = creators.find((x) => x.username === username || x.id === username);
+  const [c, setC] = useState<Creator | null>(() => creators.find((x) => x.username === username || x.id === username) ?? null);
+  const [live, setLive] = useState(false); const [checked, setChecked] = useState(!!c);
+  useEffect(() => { fetchCreator(username).then(({ item, live }) => { if (item) setC(item); setLive(live); }).finally(() => setChecked(true)); }, [username]);
   const [pkg, setPkg] = useState("standard");
   const [saved, setSaved] = useState(false);
   useEffect(() => { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(username)); }, [username]);
+  if (!c && !checked) return <div className="wrap" style={{ padding: 60 }}><div className="skel" style={{ minHeight: 280 }} /></div>;
   if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Creator not found</h1><p>This profile may have moved.</p><Link className="btn btn-purple" href="/creators">Browse creators</Link></div>;
   const pkgs = packagesFor(c); const sel = pkgs.find((p) => p.id === pkg)!;
   const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   function toggleSave() {
     const cur = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[];
     const next = saved ? cur.filter((x) => x !== username) : [...cur, username];
-    localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved);
+    localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved); toast(saved ? "Removed from saved" : "Saved creator ❤️");
   }
   return (
     <>
@@ -42,11 +47,13 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
           </div>
           <section className="panel" style={{ marginBottom: 22 }}><h3>About</h3>
             <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>{c.name} creates {c.category.toLowerCase()} content from {c.location} for audiences on {c.platforms.join(", ")}. Logo promotion is placed naturally inside regular videos — never as a forced ad break. Every order includes the live post link as proof and a verified-views report before payment is released.</p>
-            <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>Demo profile shown with sample data while real creator profiles are onboarded.</p></section>
+            <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>{live ? "Live creator profile." : "Demo profile shown with sample data while real creator profiles are onboarded."} <DemoBadge live={live} /></p></section>
           <section className="panel" style={{ marginBottom: 22 }}><h3>Portfolio</h3>
             <div className="grid3">{[1, 2, 3].map((i) => (
               <div key={i} style={{ borderRadius: 14, height: 150, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 34, background: `linear-gradient(135deg,hsl(${(c.hue + i * 40) % 360},80%,42%),hsl(${(c.hue + i * 40 + 50) % 360},85%,58%))` }}>▶</div>))}
             </div><p style={{ color: "var(--gray)", fontSize: 14 }}>Sample portfolio tiles — real video links appear here after onboarding.</p></section>
+          <ProofPanel name={c.name} />
+          <div style={{ marginBottom: 22 }}><LogoMockPreview compact /></div>
           <section className="panel"><h3>Reviews</h3>
             {reviews.map((r) => <div className="row" key={r.name}><div><b>{r.name}</b> <span className="stars">{"★".repeat(r.stars)}</span>
               <p style={{ color: "var(--gray)", margin: "6px 0 0", lineHeight: 1.6 }}>{r.text}</p></div><span className="badge gray">{r.when}</span></div>)}
@@ -63,9 +70,10 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
             </button>))}
           <Link href={`/checkout?creator=${c.username}&pkg=${sel.id}`} className="btn btn-lime" style={{ width: "100%" }}>Order — ৳{sel.price.toLocaleString("en-IN")}</Link>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
-            <Link href="/dashboard/messages" className="btn btn-ghost">💬 Message</Link>
-            <Link href="/dashboard/messages" className="btn btn-ghost">🤝 Negotiate</Link>
+            <Link href={`/login?next=${encodeURIComponent(`/dashboard/messages?to=${c.username}`)}`} className="btn btn-ghost">💬 Message</Link>
+            <Link href={`/login?next=${encodeURIComponent(`/dashboard/messages?to=${c.username}&intent=negotiate`)}`} className="btn btn-ghost">🤝 Negotiate</Link>
           </div>
+          <Link href={`/${c.username}/media-kit`} className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}>📄 Media kit (printable)</Link>
           <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>🔒 Held payment · bKash · Nagad · Rocket · Upay · Card · Binance · OKX · UPI</p>
         </aside>
       </div>

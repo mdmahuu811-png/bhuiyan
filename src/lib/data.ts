@@ -2,19 +2,19 @@
 export type Creator = {
   id: string; name: string; category: string; location: string;
   followers: string; reach: string; fromPrice: number; rating: number;
-  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string;
+  jobs: number; platforms: string[]; verified: boolean; hue: number; tagline: string; username?: string; avgViews?: number;
 };
 
 export const creators: Creator[] = [
-  { id: "demo-1", username: "rahimuddin", name: "Rahim Uddin", category: "Comedy & Entertainment", location: "Dhaka", followers: "1.2M", reach: "4.8M", fromPrice: 3000, rating: 4.9, jobs: 86, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 261, tagline: "Short comedy videos with natural logo placement for local brands." },
-  { id: "demo-2", username: "fatemaakter", name: "Fatema Akter", category: "Beauty & Fashion", location: "Chattogram", followers: "860K", reach: "2.9M", fromPrice: 2500, rating: 4.8, jobs: 64, platforms: ["Facebook", "Instagram", "TikTok"], verified: true, hue: 320, tagline: "Beauty routines and fashion hauls your customers actually watch." },
-  { id: "demo-3", username: "tanvirhasan", name: "Tanvir Hasan", category: "Tech & Gadgets", location: "Dhaka", followers: "540K", reach: "1.7M", fromPrice: 2000, rating: 4.9, jobs: 52, platforms: ["YouTube", "Facebook"], verified: true, hue: 210, tagline: "Honest gadget reviews in Bangla, logo on every video." },
-  { id: "demo-4", username: "sharminsultana", name: "Sharmin Sultana", category: "Food & Cooking", location: "Khulna", followers: "720K", reach: "2.4M", fromPrice: 1800, rating: 4.7, jobs: 71, platforms: ["Facebook", "YouTube", "TikTok"], verified: false, hue: 24, tagline: "Home-style recipes with your brand in every kitchen scene." },
-  { id: "demo-5", username: "arifulislam", name: "Ariful Islam", category: "Sports & Fitness", location: "Sylhet", followers: "390K", reach: "1.1M", fromPrice: 1500, rating: 4.8, jobs: 38, platforms: ["TikTok", "Facebook", "Instagram"], verified: true, hue: 150, tagline: "Cricket and fitness clips that travel fast across BD feeds." },
-  { id: "demo-6", username: "nusratjahan", name: "Nusrat Jahan", category: "Education", location: "Rajshahi", followers: "610K", reach: "1.9M", fromPrice: 1700, rating: 5.0, jobs: 47, platforms: ["YouTube", "Facebook"], verified: true, hue: 280, tagline: "Study tips students trust — clean, family-safe promotion." },
-  { id: "demo-7", username: "kamalhossain", name: "Kamal Hossain", category: "Village & Lifestyle", location: "Barishal", followers: "2.1M", reach: "7.6M", fromPrice: 4500, rating: 4.9, jobs: 112, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 90, tagline: "Village life stories with massive rural reach." },
-  { id: "demo-8", username: "priyadas", name: "Priya Das", category: "Music & Dance", location: "Dhaka", followers: "980K", reach: "3.3M", fromPrice: 2800, rating: 4.8, jobs: 59, platforms: ["TikTok", "Instagram", "YouTube"], verified: false, hue: 345, tagline: "Trending dance and cover songs, logo front and centre." },
-  { id: "demo-9", username: "mehedirabbi", name: "Mehedi Rabbi", category: "Business & Finance", location: "Dhaka", followers: "310K", reach: "940K", fromPrice: 2200, rating: 4.9, jobs: 33, platforms: ["YouTube", "Facebook"], verified: true, hue: 190, tagline: "Small-business advice for owners who buy." },
+  { id: "demo-1", username: "rahimuddin", name: "Rahim Uddin", category: "Comedy & Entertainment", location: "Dhaka", followers: "1.2M", reach: "4.8M", fromPrice: 3000, rating: 4.9, jobs: 86, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 261, avgViews: 420000, tagline: "Short comedy videos with natural logo placement for local brands." },
+  { id: "demo-2", username: "fatemaakter", name: "Fatema Akter", category: "Beauty & Fashion", location: "Chattogram", followers: "860K", reach: "2.9M", fromPrice: 2500, rating: 4.8, jobs: 64, platforms: ["Facebook", "Instagram", "TikTok"], verified: true, hue: 320, avgViews: 260000, tagline: "Beauty routines and fashion hauls your customers actually watch." },
+  { id: "demo-3", username: "tanvirhasan", name: "Tanvir Hasan", category: "Tech & Gadgets", location: "Dhaka", followers: "540K", reach: "1.7M", fromPrice: 2000, rating: 4.9, jobs: 52, platforms: ["YouTube", "Facebook"], verified: true, hue: 210, avgViews: 150000, tagline: "Honest gadget reviews in Bangla, logo on every video." },
+  { id: "demo-4", username: "sharminsultana", name: "Sharmin Sultana", category: "Food & Cooking", location: "Khulna", followers: "720K", reach: "2.4M", fromPrice: 1800, rating: 4.7, jobs: 71, platforms: ["Facebook", "YouTube", "TikTok"], verified: false, hue: 24, avgViews: 210000, tagline: "Home-style recipes with your brand in every kitchen scene." },
+  { id: "demo-5", username: "arifulislam", name: "Ariful Islam", category: "Sports & Fitness", location: "Sylhet", followers: "390K", reach: "1.1M", fromPrice: 1500, rating: 4.8, jobs: 38, platforms: ["TikTok", "Facebook", "Instagram"], verified: true, hue: 150, avgViews: 98000, tagline: "Cricket and fitness clips that travel fast across BD feeds." },
+  { id: "demo-6", username: "nusratjahan", name: "Nusrat Jahan", category: "Education", location: "Rajshahi", followers: "610K", reach: "1.9M", fromPrice: 1700, rating: 5.0, jobs: 47, platforms: ["YouTube", "Facebook"], verified: true, hue: 280, avgViews: 170000, tagline: "Study tips students trust — clean, family-safe promotion." },
+  { id: "demo-7", username: "kamalhossain", name: "Kamal Hossain", category: "Village & Lifestyle", location: "Barishal", followers: "2.1M", reach: "7.6M", fromPrice: 4500, rating: 4.9, jobs: 112, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 90, avgViews: 680000, tagline: "Village life stories with massive rural reach." },
+  { id: "demo-8", username: "priyadas", name: "Priya Das", category: "Music & Dance", location: "Dhaka", followers: "980K", reach: "3.3M", fromPrice: 2800, rating: 4.8, jobs: 59, platforms: ["TikTok", "Instagram", "YouTube"], verified: false, hue: 345, avgViews: 300000, tagline: "Trending dance and cover songs, logo front and centre." },
+  { id: "demo-9", username: "mehedirabbi", name: "Mehedi Rabbi", category: "Business & Finance", location: "Dhaka", followers: "310K", reach: "940K", fromPrice: 2200, rating: 4.9, jobs: 33, platforms: ["YouTube", "Facebook"], verified: true, hue: 190, avgViews: 84000, tagline: "Small-business advice for owners who buy." },
 ];
 
 export const categories = [
@@ -25,12 +25,13 @@ export const categories = [
   { icon: "🏏", name: "Sports & Fitness", count: 21, desc: "Cricket, football and fitness audiences across BD." },
   { icon: "📚", name: "Education", count: 19, desc: "Teachers and study creators students trust." },
   { icon: "🌾", name: "Village & Lifestyle", count: 27, desc: "Rural life content with huge organic reach." },
+  { icon: "💼", name: "Business & Finance", count: 14, desc: "Business, finance and entrepreneurship creators owners trust." },
   { icon: "🎵", name: "Music & Dance", count: 22, desc: "Singers and dancers riding every trend." },
 ];
 
 export type Campaign = {
   id: string; title: string; brand: string; category: string; budget: number;
-  creatorsNeeded: number; applied: number; deadline: string; desc: string; funded: boolean;
+  creatorsNeeded: number; applied: number; deadline: string; desc: string; funded: boolean; brandUid?: string; platform?: string;
 };
 
 // Demo campaigns — sample numbers only, owner rates not locked yet.
@@ -84,3 +85,16 @@ export const demoNotifications=[
 ];
 
 export const badgeCls=(s:string)=>/complete|paid|approved|shortlist|funded/i.test(s)?"badge green":/progress|review|pending|funding|applied/i.test(s)?"badge amber":"badge gray";
+
+export const districts = ["Dhaka","Chattogram","Khulna","Rajshahi","Barishal","Sylhet","Rangpur","Mymensingh","Cumilla","Narayanganj","Gazipur","Cox's Bazar","Jashore","Bogura","Dinajpur","Tangail","Faridpur","Noakhali","Kushtia","Pabna"];
+export const thanas: Record<string,string[]> = {
+  Dhaka:["Mirpur","Uttara","Dhanmondi","Mohammadpur","Gulshan","Banani","Motijheel","Jatrabari","Savar","Keraniganj"],
+  Chattogram:["Kotwali","Pahartali","Halishahar","Patiya","Sitakunda","Hathazari"],
+  Khulna:["Sonadanga","Khalishpur","Daulatpur","Bagerhat Sadar"],
+  Rajshahi:["Boalia","Motihar","Paba","Bagha"],
+  Barishal:["Kotwali","Bakerganj","Babuganj"],
+  Sylhet:["Kotwali","Beanibazar","Golapganj","Osmani Nagar"],
+};
+export const slugify=(s:string)=>s.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+export const fmtViews=(n?:number)=>!n?"—":n>=1000000?(n/1000000).toFixed(1)+"M":Math.round(n/1000)+"K";
+export const pricePerMillion=(c:Creator)=>c.avgViews?Math.round(c.fromPrice/(c.avgViews/1000000)):null;
