@@ -7,6 +7,8 @@ import { CreatorCard, CampaignCard, Faq } from "@/components/ui";
 import ViewsCalculator from "@/components/calc";
 import { EscrowPipeline, LogoMockPreview } from "@/components/widgets";
 import { slugify } from "@/lib/data";
+import { JsonLd } from "@/components/seo";
+import { faqLd } from "@/lib/seo";
 
 const brandSteps = [
   ["Post your campaign", "Tell us your brand, budget and the kind of creators you want. Your money is held by the platform under the order terms."],
@@ -27,6 +29,7 @@ export default function Home() {
   const steps = tab === "brand" ? brandSteps : creatorSteps;
   return (
     <>
+      <JsonLd data={faqLd(faqs)} />
       {/* HERO */}
       <section className="hero">
         <div className="wrap hero-in">

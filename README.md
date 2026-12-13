@@ -215,3 +215,43 @@ dead-link check clean (43 hrefs).
 `auditLogs` (admin append/read, immutable) matches — publish in Firebase
 console (Muse, tab control) before server report/audit sync works.
 Until then the UI keeps honest device copies and never claims deployed.
+
+## Iteration 10 (live)
+
+Growth / app-path polish from the brainstorm-compare backlog.
+**Structured data + hreflang** (`src/lib/seo.ts`): Organization + WebSite
+(with creator SearchAction) site-wide, FAQPage on home from the same FAQs
+shown on the page, BreadcrumbList on category/campaign/creator pages;
+hreflang bn-BD/en/hi-IN/ne-NP + x-default in metadata and sitemap.
+No rating/review schema is emitted (no verified review corpus — never
+invented). OG/Twitter completed on category pages. **Sitemap**: lastmod
+(content-build date), changeFrequency, priority, hreflang alternates.
+**Perf**: Plus Jakarta Sans now self-hosted/subset via `next/font`
+(replaces render-blocking Google Fonts CSS @import, display=swap);
+compression on, powered-by header off, AVIF/WebP image formats.
+Recorded 2026-12-14: 57 build route entries, shared First Load JS 103 kB,
+heaviest routes ~152 kB First Load (create-campaign, order room),
+`.next/static` 2.4 MB. **Shortlist-through-auth merge**: guest device
+shortlist merges (union, deduped) into `users/{uid}.shortlist` on login
+and follows the account; honest device-only label until synced.
+**Saved-search digest design UI** on notifications (daily/weekly/off,
+in-app/email-when-enabled, quiet hours; prefs sync to the user doc,
+device copy otherwise; email honestly labelled not sending yet).
+**Media-kit v2**: rate-card heading, est. per-1M-views per package,
+metrics honesty note, **multi-currency display toggle** BDT/INR/NPR —
+indicative rounded conversion only, orders settle in BDT, labelled in
+bn/en/hi/ne. **Availability hold requests** on creator profiles (date +
+note, recorded on requester's doc + messaged to creator thread; reserves
+nothing, no payment, lapses after 48h unconfirmed) with the
+**response-time definition** displayed (median first reply over completed
+orders; "New" until measurable, not an availability promise).
+Shortlist/digest/holds use the owner's `users/{uid}` doc — already
+permitted by deployed rules, no redeploy needed for iteration 10.
+**Self-test script**: `npm run selftest` (i18n parity 255 keys ×
+bn/en/hi/ne, dead-link vs routes, structured-data honesty) and
+`npm run selftest -- --live` (live routes + Firestore guest probes).
+i18n +24 keys × bn/en/hi/ne parity. Build passes, self-test ALL PASS.
+
+**Rules redeployed 2026-12-14 04:52 Asia/Dhaka** (console success,
+Spark $0): iteration 9 `reports` + `auditLogs` matches are live — server
+report/audit sync works; device copies remain only as fallback.

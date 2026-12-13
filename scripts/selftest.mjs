@@ -1,0 +1,93 @@
+// Iteration 10 A-to-Z self-test. One command: npm run selftest [-- --live]
+// Checks: i18n parity (bn/en/hi/ne), dead internal links vs App Router routes,
+// structured-data honesty (no fake ratings), and with --live: live routes +
+// Firestore guest rules probes. Exit code 1 on any FAIL.
+import { readFileSync, readdirSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { join, relative } from "node:path";
+import ts from "typescript";
+
+const root = new URL("..", import.meta.url).pathname;
+const live = process.argv.includes("--live");
+const BASE = process.env.SELFTEST_BASE || "https://bhuiyan-peach.vercel.app";
+let fails = 0;
+const ok = (name, cond, extra = "") => {
+  console.log(`${cond ? "PASS" : "FAIL"}  ${name}${extra ? " — " + extra : ""}`);
+  if (!cond) fails++;
+};
+const walk = (dir) => readdirSync(dir).flatMap((f) => {
+  const p = join(dir, f);
+  return statSync(p).isDirectory() ? walk(p) : [p];
+});
+
+// 1) i18n parity: transpile i18n.tsx, read the real dict.
+{
+  const src = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  const js = ts.transpileModule(src + "\nexport { dict };", {
+    compilerOptions: { module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const tmp = join(root, ".selftest-i18n.mjs");
+  writeFileSync(tmp, js);
+  try {
+    const { dict } = await import(tmp);
+    const langs = Object.keys(dict);
+    const all = new Set(langs.flatMap((l) => Object.keys(dict[l])));
+    for (const l of langs) {
+      const missing = [...all].filter((k) => !(k in dict[l]) || !String(dict[l][k]).trim());
+      ok(`i18n parity ${l} (${Object.keys(dict[l]).length}/${all.size} keys)`, missing.length === 0,
+        missing.length ? "missing: " + missing.slice(0, 8).join(",") : "");
+    }
+  } finally { unlinkSync(tmp); }
+}
+
+// 2) Dead links: every static internal href must match a route or public file.
+{
+  const routeDirs = walk(join(root, "src/app"))
+    .filter((f) => f.endsWith("/page.tsx"))
+    .map((f) => "/" + relative(join(root, "src/app"), f).replace(/\/page\.tsx$/, "").replace(/^page\.tsx$/, ""));
+  const patterns = routeDirs.map((r) => new RegExp("^" +
+    r.replace(/\[[^\]]+\]/g, "[^/]+").replace(/\//g, "\\/") + "$"));
+  const publicFiles = new Set(walk(join(root, "public")).map((f) => "/" + relative(join(root, "public"), f)));
+  const hrefs = new Set();
+  for (const f of walk(join(root, "src")).filter((x) => /\.tsx?$/.test(x))) {
+    const s = readFileSync(f, "utf8");
+    for (const m of s.matchAll(/href=(?:"(\/[^"#?]*)"|\{`(\/[^`$#?]*))/g)) hrefs.add(m[1] || m[2]);
+    for (const m of s.matchAll(/href:\s*"(\/[^"#?]*)"/g)) hrefs.add(m[1]);
+  }
+  const dead = [...hrefs].filter((h) => h && h !== "/" &&
+    !publicFiles.has(h) && !patterns.some((re) => re.test(h.replace(/\/$/, "") || "/")));
+  ok(`dead-link check (${hrefs.size} hrefs, ${routeDirs.length} routes)`, dead.length === 0,
+    dead.length ? "dead: " + dead.join(", ") : "");
+  console.log(`      routes: ${routeDirs.sort().join(" ")}`);
+}
+
+// 3) Structured-data honesty: JSON-LD must never invent ratings/reviews.
+{
+  const seo = readFileSync(join(root, "src/lib/seo.ts"), "utf8");
+  ok("no fake rating/review schema", !/"(aggregateRating|reviewCount|ratingValue)"\s*:/.test(seo));
+  ok("hreflang bn/en/hi/ne present", ["bn-BD", "hi-IN", "ne-NP"].every((x) => seo.includes(x)));
+}
+
+// 4) Live routes + Firestore guest probes (opt-in: --live).
+if (live) {
+  const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
+    "/blog", "/help", "/trust", "/status", "/report", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+  for (const p of paths) {
+    try {
+      const r = await fetch(BASE + p, { redirect: "manual" });
+      ok(`live ${p}`, r.status === 200, `HTTP ${r.status}`);
+    } catch (e) { ok(`live ${p}`, false, String(e.message || e)); }
+  }
+  const fsBase = "https://firestore.googleapis.com/v1/projects/bhuiyan-96435/databases/(default)/documents";
+  const probes = [["campaigns", 200], ["reviews", 200], ["users", 403], ["orders", 403]];
+  for (const [col, want] of probes) {
+    try {
+      const r = await fetch(`${fsBase}/${col}?pageSize=1`);
+      ok(`firestore guest ${col}`, r.status === want, `HTTP ${r.status}, want ${want}`);
+    } catch (e) { ok(`firestore guest ${col}`, false, String(e.message || e)); }
+  }
+} else {
+  console.log("SKIP  live checks (run with --live)");
+}
+
+console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
+process.exit(fails ? 1 : 0);

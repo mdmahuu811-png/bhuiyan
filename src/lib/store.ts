@@ -3,6 +3,7 @@
 // Writes throw on failure so UI can show honest demo/error states.
 import { creators as demoCreators, campaigns as demoCampaigns, type Creator, type Campaign } from "@/lib/data";
 import { normalizeRights, type RightsMap, type ProofState } from "@/lib/proof";
+import { mergeShortlist, normaliseDigest, type DigestPrefs, type HoldRequest } from "@/lib/growth";
 
 const timeout = <T,>(p: Promise<T>, ms = 6000) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("firestore-timeout")), ms))]);
@@ -539,4 +540,56 @@ export async function fetchAuditLogs(): Promise<AuditEntry[]> {
     return [...remote, ...local.filter((e) => !seen.has(e.action + e.target + e.when.slice(0, 16)))]
       .sort((a, b) => b.when.localeCompare(a.when));
   } catch { return local; }
+}
+
+// ---- Iteration 10: shortlist-through-auth, digest prefs, availability holds ----
+// All three live on the owner's own users/{uid} doc, which the deployed rules
+// already permit (owner update, role untouched) — no rules redeploy needed.
+async function myUserDoc(uid: string): Promise<Record<string, unknown>> {
+  const { db } = await import("@/lib/firebase");
+  const { doc, getDoc } = await import("firebase/firestore");
+  const snap = await timeout(getDoc(doc(db, "users", uid)));
+  return (snap.data() as Record<string, unknown>) || {};
+}
+async function patchMyUserDoc(uid: string, patch: Record<string, unknown>) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc } = await import("firebase/firestore");
+  await timeout(setDoc(doc(db, "users", uid), patch, { merge: true }), 8000);
+}
+
+// Merge the guest device shortlist into the account shortlist; returns the
+// merged list and how many guest entries were newly added. Throws on sync
+// failure so the UI can keep the honest device-only label.
+export async function mergeGuestShortlist(uid: string, guest: string[]):
+  Promise<{ merged: string[]; added: number }> {
+  const d = await myUserDoc(uid);
+  const account = Array.isArray(d.shortlist) ? (d.shortlist as string[]) : [];
+  const merged = mergeShortlist(account, guest);
+  const added = merged.filter((u) => !account.includes(u)).length;
+  if (added || merged.length !== account.length) await patchMyUserDoc(uid, { shortlist: merged });
+  return { merged, added };
+}
+export async function saveShortlist(uid: string, list: string[]) {
+  await patchMyUserDoc(uid, { shortlist: mergeShortlist(list, []) });
+}
+
+export async function fetchDigestPrefs(uid: string): Promise<DigestPrefs> {
+  return normaliseDigest((await myUserDoc(uid)).digestPrefs);
+}
+export async function saveDigestPrefs(uid: string, prefs: DigestPrefs) {
+  await patchMyUserDoc(uid, { digestPrefs: normaliseDigest(prefs) });
+}
+
+// Hold requests are recorded on the requester's doc and messaged to the
+// creator thread; a hold reserves nothing until confirmed in an order.
+export async function fetchMyHolds(uid: string): Promise<HoldRequest[]> {
+  const d = await myUserDoc(uid);
+  return Array.isArray(d.holds) ? (d.holds as HoldRequest[]) : [];
+}
+export async function addHoldRequest(uid: string, hold: HoldRequest) {
+  const existing = await fetchMyHolds(uid).catch(() => [] as HoldRequest[]);
+  await patchMyUserDoc(uid, { holds: [hold, ...existing].slice(0, 50) });
+  await sendMessageDoc(uid, hold.creatorUsername, hold.creatorName,
+    `Availability hold request for ${hold.date}. ${hold.note || ""} ` +
+    `This reserves nothing and takes no payment — please confirm in an order if the slot works.`.trim());
 }

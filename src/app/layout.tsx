@@ -1,17 +1,29 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
 import { AnnouncementBanner, CookieConsent, ToastHost } from "@/components/widgets";
 import { Header, Footer } from "@/components/ui";
 import { PwaInstall } from "@/components/pwa";
+import { JsonLd } from "@/components/seo";
+import { organizationLd, websiteLd, langAlternates } from "@/lib/seo";
+
+// Self-hosted, subsetted font (iteration 10 perf): replaces the render-blocking
+// Google Fonts CSS @import; display=swap avoids invisible text.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-jakarta",
+});
 
 export const viewport: Viewport = { themeColor: "#6d28d9", width: "device-width", initialScale: 1 };
 export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "bhuiyan" },
   metadataBase: new URL("https://bhuiyan-peach.vercel.app"),
-  alternates: { canonical: "/" },
+  alternates: langAlternates("/"),
   openGraph: { title: "bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views.", type: "website", url: "/", siteName: "bhuiyan", locale: "en_US" },
   twitter: { card: "summary_large_image", title: "bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views." },
   title: "bhuiyan — Logo Promotion Marketplace Bangladesh",
@@ -21,8 +33,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={jakarta.variable}>
       <body>
+        <JsonLd data={organizationLd} />
+        <JsonLd data={websiteLd} />
         <LangProvider><AuthProvider>
           <a href="#main" className="skip-link">Skip to content</a>
           <AnnouncementBanner /><Header />

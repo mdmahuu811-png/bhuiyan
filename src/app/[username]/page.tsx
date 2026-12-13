@@ -6,6 +6,7 @@ import { fetchCreator, fetchReviewsForCreator, type ReviewDoc } from "@/lib/stor
 import { AvailabilityCalendar, DemoBadge, LogoMockPreview, ProofPanel, ShareButtons, toast } from "@/components/widgets";
 import { TrustPanel } from "@/components/money";
 import { RightsMatrix, ReportBlock } from "@/components/proof";
+import { HoldRequestPanel } from "@/components/growth";
 
 export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
@@ -63,7 +64,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
           <TrustPanel c={c} live={live} />
 <RightsMatrix value={sel.rights}/>
 <div style={{marginBottom:22}}><ReportBlock targetType="creator" targetId={c.username ?? c.id} targetName={c.name}/></div>
-          <AvailabilityCalendar seed={c.hue} /><ProofPanel name={c.name} />
+          <AvailabilityCalendar seed={c.hue} /><HoldRequestPanel username={c.username ?? username} name={c.name} /><ProofPanel name={c.name} />
           <div style={{ marginBottom: 22 }}><LogoMockPreview compact /></div>
           <section className="panel"><h3>Reviews {liveReviews.length ? <span className="badge green">● Live reviews</span> : <span className="badge amber">◐ Demo reviews</span>}</h3>
             {(liveReviews.length ? liveReviews.map((r) => ({ name: r.name, stars: r.stars, text: r.text, when: r.when })) : reviews).map((r, i) => <div className="row" key={r.name + i}><div><b>{r.name}</b> <span className="stars">{"★".repeat(r.stars)}</span>

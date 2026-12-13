@@ -1,9 +1,11 @@
-"use client"; import { useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash"; import { creators } from "@/lib/data"; import { CreatorCard } from "@/components/ui";
-export default function P(){const[saved,setSaved]=useState<string[]>([]);const[compare,setCompare]=useState<string[]>([]);const[recent,setRecent]=useState<string[]>([]);
-useEffect(()=>{try{setSaved(JSON.parse(localStorage.getItem("bhuiyan-saved")||"[]"));setRecent(JSON.parse(localStorage.getItem("bhuiyan-recent")||"[]"))}catch{}},[]);
+"use client"; import { useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash"; import { creators } from "@/lib/data"; import { CreatorCard } from "@/components/ui"; import { useAuth } from "@/lib/auth"; import { useLang } from "@/lib/i18n";
+export default function P(){const{user}=useAuth();const{t}=useLang();const[merged,setMerged]=useState<boolean|null>(null);const[saved,setSaved]=useState<string[]>([]);const[compare,setCompare]=useState<string[]>([]);const[recent,setRecent]=useState<string[]>([]);
+useEffect(()=>{let guest:string[]=[];try{guest=JSON.parse(localStorage.getItem("bhuiyan-saved")||"[]");setSaved(guest);setRecent(JSON.parse(localStorage.getItem("bhuiyan-recent")||"[]"))}catch{}
+if(user){import("@/lib/store").then(m=>m.mergeGuestShortlist(user.uid,guest)).then(({merged})=>{setSaved(merged);setMerged(true);try{localStorage.setItem("bhuiyan-saved",JSON.stringify(merged))}catch{}}).catch(()=>setMerged(false));}},[user]);
 const list=creators.filter(c=>saved.includes(c.username||""));
 const cmp=creators.filter(c=>compare.includes(c.username||""));const recentList=recent.map(u=>creators.find(c=>c.username===u)).filter(Boolean) as typeof creators;
 return(<DashShell title="Saved creators" sub="Your shortlist from creator profiles. Tick compare to see creators side by side.">
+<p style={{color:"var(--gray)",marginTop:0}}>{merged?t("shortlistMerged"):t("shortlistDevice")}</p>
 {list.length===0?<div className="panel empty"><div className="big">🤍</div><h3>No saved creators yet</h3>
 <p>Tap “Save creator” on any profile and they will appear here.</p><Link href="/creators" className="btn btn-purple">Browse creators</Link></div>
 :<><div style={{display:"flex",gap:16,flexWrap:"wrap",marginBottom:18}}>{list.map(c=>(
