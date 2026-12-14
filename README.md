@@ -1387,3 +1387,21 @@ x bn/en/hi/ne. Self-test 3aw block. No new Firestore collections,
 no rules redeploy. Preview GO / Bounded Sandbox Pilot
 CONDITIONAL / RealMoney STRICT NO-GO; rails displayed fencing
 only; owner-open rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 48 (live)
+
+NEW OWNER FOCUS (Toufiq 2026-12-14): strong, simple, beautiful,
+app-like — Ajgubi pattern and same work, calm and easy, native
+phone-app quality. Duck new-focus blueprint (`src/lib/ops48.ts`).
+Visible simplification: calm home with one primary action (search),
+one quiet secondary link, small mascot, no stats wall; nav five
+primary + More (nothing removed, mobile/footer keep all routes);
+category chips, three creators, three campaigns, duplicate
+trust/testimonial clutter removed; creator cards essentials only;
+white app bottom navigation on phones (Home/Creators/Campaigns/
+Profile, safe-area), slim announcement banner. i18n parity 1025
+keys x bn/en/hi/ne. Self-test 3ax block. No new Firestore
+collections, no rules redeploy. Preview GO / Bounded Sandbox Pilot
+CONDITIONAL / RealMoney STRICT NO-GO; rails displayed fencing only;
+bn/en/hi/ne enabled; owner-open rates/advance/contact/mascot
+name/domain/legal. Copilot permanently dropped, never counted.

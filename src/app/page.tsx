@@ -5,7 +5,6 @@ import { useLang } from "@/lib/i18n";
 import { creators, categories, campaigns, faqs, SITE_STATS } from "@/lib/data";
 import { CreatorCard, CampaignCard, Faq } from "@/components/ui";
 import ViewsCalculator from "@/components/calc";
-import { EscrowPipeline, LogoMockPreview } from "@/components/widgets";
 import { slugify } from "@/lib/data";
 import { JsonLd } from "@/components/seo";
 import { faqLd } from "@/lib/seo";
@@ -37,22 +36,13 @@ export default function Home() {
           <span className="hero-badge">✦ {t("heroBadge")}</span>
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
-          <form className="searchbar" action="/creators">
-            <input name="q" placeholder={t("searchPh")} aria-label="Search creators" />
-            <button className="btn btn-lime" type="submit">🔍 {t("search")}</button>
+          <form className="searchbar searchbar-simple" action="/creators" role="search">
+            <input name="q" placeholder={t("searchPh")} aria-label={t("search")} autoComplete="off" />
+            <button className="btn btn-purple" type="submit">{t("search")}</button>
           </form>
-          <div style={{ display: "flex", gap: 14, justifyContent: "center", marginTop: 34, flexWrap: "wrap" }}>
-            <Link href="/creators" className="btn btn-lime">{t("hireBtn")} →</Link>
-            <Link href="/signup" className="btn btn-white">{t("earnBtn")}</Link>
-          </div>
+          <p className="hero-quiet"><Link href="/signup">{t("earnBtn")} →</Link></p>
           <img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" />
-          <div className="stats">
-            <div className="stat"><b>{SITE_STATS.demoCreators}</b><span>Demo creators shown</span></div>
-            <div className="stat"><b>{SITE_STATS.demoCampaigns}</b><span>Demo live campaigns</span></div>
-            <div className="stat"><b>{SITE_STATS.categories}</b><span>Categories</span></div>
-            <div className="stat"><b>{SITE_STATS.districtsWelcome}</b><span>Districts welcome</span></div>
-          </div>
-          <p style={{ color: "#64748b", fontSize: 13, marginTop: 14 }}>◐ Launch preview: sample profiles while real creators onboard — counts shown are actual profiles, never inflated.</p>
+          <p className="hero-note">◐ {SITE_STATS.demoCreators} demo creators · {t("simple48Note")}</p>
         </div>
       </section>
 
@@ -64,14 +54,9 @@ export default function Home() {
             <h2>{t("homeCatTitle")}</h2>
             <p>From village lifestyle to tech reviews — find creators whose viewers are already your customers.</p>
           </div>
-          <div className="grid4">
+          <div className="cat-row">
             {categories.map((c) => (
-              <Link key={c.name} href="/categories" className="card cat">
-                <div className="cat-ic">{c.icon}</div>
-                <h3>{c.name}</h3>
-                <p>{c.desc}</p>
-                <p style={{ marginTop: 12, fontWeight: 700, color: "var(--purple)" }}>{creators.filter((x) => x.category === c.name).length} demo creators →</p>
-              </Link>
+              <Link key={c.name} href="/categories" className="cat-chip"><span aria-hidden>{c.icon}</span>{c.name}</Link>
             ))}
           </div>
         </div>
@@ -86,7 +71,7 @@ export default function Home() {
             <p>Sample profiles below while real creators onboard — starting price is the lowest package price the brand pays.</p>
           </div>
           <div className="grid3">
-            {creators.slice(0, 6).map((c) => <CreatorCard key={c.id} c={c} />)}
+            {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
           </div>
           <div style={{ textAlign: "center", marginTop: 44 }}>
             <Link href="/creators" className="btn btn-purple">View All Creators →</Link>
@@ -116,17 +101,6 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <div className="grid3" style={{ marginTop: 24 }}>
-            {[
-              ["🛡", "Held-payment process", "Campaign money stays with the platform until the creator delivers and you approve."],
-              ["👁", "Verified view counting", "Every job is proven with a live post link and screenshot before payment releases."],
-              ["💸", "Local payout options", "Creators withdraw to bKash, Nagad, Rocket, Upay or bank — no foreign cards needed."],
-            ].map(([icon, title, desc]) => (
-              <div key={title} className="card step">
-                <div className="cat-ic">{icon}</div><h3>{title}</h3><p>{desc}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -139,7 +113,7 @@ export default function Home() {
             <p>Sample campaigns while real brands onboard. Funded status is shown on each card.</p>
           </div>
           <div className="grid3">
-            {campaigns.map((c) => <CampaignCard key={c.id} c={c} />)}
+            {campaigns.slice(0, 3).map((c) => <CampaignCard key={c.id} c={c} />)}
           </div>
           <div style={{ textAlign: "center", marginTop: 44 }}>
             <Link href="/campaigns" className="btn btn-ghost">See All Campaigns →</Link>
@@ -194,42 +168,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section className="sec" style={{ background: "var(--lav)" }}>
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">Sample stories · Demo testimonials</span>
-            <h2>How it should feel — sample stories</h2><p>Illustrative demo quotes, not real customer testimonials yet.</p>
-          </div>
-          <div className="grid3">
-            {[
-              ["Our logo reached 3 lakh people in two weeks through village creators. We paid per views counted from the live links — that fairness is rare.", "Demo Brand Owner", "Food brand, Dhaka"],
-              ["I was already posting daily. Now the same videos carry a logo and pay my rent. Withdrawal to bKash was smooth.", "Demo Creator", "Comedy creator, Chattogram"],
-              ["Finding 30 fashion creators used to take a week of messages. Here it took one afternoon, with prices upfront.", "Demo Marketer", "Fashion page, Dhaka"],
-            ].map(([quote, name, role]) => (
-              <div key={name} className="card quote">
-                <div className="stars">★★★★★</div>
-                <p>“{quote}”</p>
-                <b>{name}</b>
-                <div style={{ color: "var(--gray)", fontSize: 14 }}>{role}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* CALCULATOR + TRUST */}
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap"><ViewsCalculator compact />
-          <div className="grid3" style={{ marginTop: 28 }}>
-            {[["🔒 Held payments","Deposits stay with the platform until the live post is approved."],["👁 Verified views","Views checked from the live link — both sides see the same numbers."],["✔ Verified creators","Admin-reviewed profiles with honest completion and visibility states."]].map(([h,pp]) => (
-              <div className="card step" key={h}><h3>{h}</h3><p>{pp}</p></div>))}
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 22, marginTop: 28 }}>
-            <LogoMockPreview />
-            <EscrowPipeline />
-          </div>
-          <div style={{ textAlign: "center", marginTop: 28, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+          <div style={{ textAlign: "center", marginTop: 24, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <Link href="/trust" className="btn btn-ghost">Visit the Trust Centre →</Link>
             <Link href="/pricing" className="btn btn-ghost">See full pricing →</Link>
           </div>
@@ -260,8 +202,7 @@ export default function Home() {
             </div>
             <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
               <Link href="/signup" className="btn btn-lime">Get Started Free</Link>
-              <Link href="/creators" className="btn btn-white">Browse Creators</Link>
-            </div>
+              </div>
           </div>
         </div>
       </section>

@@ -545,6 +545,15 @@ const extra47: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra47) as Lang[]) Object.assign(dict[l], extra47[l]);
 
+// Iteration 48 calm/simple/app-like keys (bn/en/hi/ne).
+const extra48: Record<Lang, Record<string, string>> = {
+ en:{"simple48Note":"Launch preview — sample profiles are labelled sample, counts are never inflated","more48":"More","home48":"Home","simple48Title":"Simple first: one clear action on every screen"},
+ bn:{"simple48Note":"Launch preview — sample প্রোফাইল sample হিসেবেই চিহ্নিত, সংখ্যা কখনো বাড়ানো হয় না","more48":"আরো","home48":"হোম","simple48Title":"আগে সহজ: প্রতিটা screen-এ একটা পরিষ্কার কাজ"},
+ hi:{"simple48Note":"Launch preview — sample प्रोफ़ाइल sample ही labelled हैं, संख्या कभी बढ़ाई नहीं जाती","more48":"और","home48":"होम","simple48Title":"पहले सरल: हर screen पर एक साफ़ काम"},
+ ne:{"simple48Note":"Launch preview — sample प्रोफाइल sample नै labelled छन्, सङ्ख्या कहिल्यै बढाइँदैन","more48":"थप","home48":"गृह","simple48Title":"पहिले सरल: हरेक screen मा एउटा स्पष्ट काम"},
+};
+for (const l of Object.keys(extra48) as Lang[]) Object.assign(dict[l], extra48[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

@@ -51,26 +51,41 @@ export function Header() {
     toast(t("logout")); router.push("/");
   }
   const nextQ = pathname && pathname !== "/" ? `?next=${encodeURIComponent(pathname)}` : "";
-  const links: [string, string][] = [
+  // Iteration 48 calm nav: five primary destinations up front, the rest
+  // one tap away under More — nothing removed, mobile menu lists all ten.
+  const primary: [string, string][] = [
     ["/creators", t("creators")],
     ["/campaigns", t("campaigns")],
     ["/categories", t("categories")],
+    ["/pricing", t("pricing")],
+    ["/help", t("help")],
+  ];
+  const more: [string, string][] = [
     ["/hire-creator", t("navHire")],
     ["/get-sponsor", t("navSponsor")],
-    ["/pricing", t("pricing")],
     ["/trust", t("navTrust")],
     ["/calculator", t("calculator") ?? "Calculator"],
     ["/blog", t("blog")],
-    ["/help", t("help")],
   ];
+  const links = [...primary, ...more];
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => { setMoreOpen(false); }, [pathname]);
   return (
     <header className="hdr">
       <div className="wrap hdr-in">
         <Logo />
         <nav className="nav">
-          {links.map(([href, label]) => (
+          {primary.map(([href, label]) => (
             <Link key={href} href={href} className={pathname === href ? "on" : ""} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
           ))}
+          <span className="nav-more">
+            <button type="button" aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen(!moreOpen)}>{t("more48")} ▾</button>
+            {moreOpen && <span className="nav-more-menu">
+              {more.map(([href, label]) => (
+                <Link key={href} href={href} onClick={() => setMoreOpen(false)} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+              ))}
+            </span>}
+          </span>
         </nav>
         <div className="hdr-actions">
           <select className="lang" aria-label={t("langLabel")} value={lang}
@@ -170,15 +185,13 @@ export function CreatorCard({ c }: { c: Creator }) {
         {c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} profile</span>}
         <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && (c.id.startsWith("demo") ? <span className="badge gray" title="Sample profile — badge shown as preview only, not a real verification">◐ {t("sampleVerified")}</span> : <span className="verified" title="Verified creator">✔</span>)}</h3>
         <div className="meta"><span>🏷 {c.category}</span><span>📍 {c.location}</span></div>
-        <p style={{ margin: 0, color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{c.tagline}</p>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
-        <div className="meta">
+        <div className="meta" title={t("metricsNote")}>
           <span>👥 <b style={{ color: "var(--ink)" }}>{c.followers}</b> {t("followersLbl")}</span>
-          <span>👁 <b style={{ color: "var(--ink)" }}>{c.reach}</b> {t("reachLbl")}</span>
           <span>⭐ {c.rating ? c.rating.toFixed(1) : "New"}{c.id.startsWith("demo") ? " (sample)" : ""} ({c.jobs} {c.jobs === 1 ? "job" : "jobs"})</span>{c.avgViews ? <span>▶ <b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
         </div>
-        <div style={{fontSize:12,color:"var(--gray)"}}>{t("metricsNote")}</div><div className="creator-foot">
-          <div className="price"><span>{t("brandPaysFrom")} </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b><div style={{fontSize:12,color:"var(--gray)"}}>Lowest package price; final quote confirmed in order room before deposit.</div>{ppm ? <div style={{ fontSize: 12, color: "var(--gray)" }}>≈ ৳{ppm.toLocaleString("en-IN")} / 1M views est.</div> : null}</div>
+        <div className="creator-foot">
+          <div className="price"><span>{t("brandPaysFrom")} </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b>{ppm ? <div style={{ fontSize: 12, color: "var(--gray)" }}>≈ ৳{ppm.toLocaleString("en-IN")} / 1M views est.</div> : null}</div>
           <Link href={`/${c.username ?? c.id}`} className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14 }}>{t("viewHire")}</Link>
         </div>
       </div>
@@ -248,4 +261,28 @@ export function PageHero({ title, sub }: { title: string; sub: string }) {
 export function T({ k }: { k: string }) { const { t } = useLang(); return <>{t(k)}</>; }
 export function HeroT({ titleKey, subKey }: { titleKey: string; subKey: string }) {
   const { t } = useLang(); return <PageHero title={t(titleKey)} sub={t(subKey)} />;
+}
+
+// Iteration 48 app shell: calm bottom navigation on phones, like a native
+// app. Hidden on desktop and inside the dashboard (which has its own).
+export function AppBottomNav() {
+  const { t } = useLang();
+  const { user } = useAuth();
+  const pathname = usePathname();
+  if (pathname?.startsWith("/dashboard")) return null;
+  const items: [string, string, string][] = [
+    ["🏠", t("home48"), "/"],
+    ["🔍", t("creators"), "/creators"],
+    ["📣", t("campaigns"), "/campaigns"],
+    ["👤", user ? t("dashboard") : t("login"), user ? "/dashboard" : "/login"],
+  ];
+  return (
+    <nav className="app-bottomnav" aria-label={t("home48")}>
+      {items.map(([icon, label, href]) => (
+        <Link key={href} href={href} className={pathname === href ? "on" : ""} aria-current={pathname === href ? "page" : undefined}>
+          <span aria-hidden>{icon}</span>{label}
+        </Link>
+      ))}
+    </nav>
+  );
 }

@@ -828,6 +828,21 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops47 wired in admin", /Ref47Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3ax) Iteration 48 owner focus: strong, simple, beautiful, app-like.
+{
+  const o = readFileSync(join(root, "src/lib/ops48.ts"), "utf8");
+  ok("simple48 blueprint", /SIMPLE48/.test(o) && /one primary action/.test(o) && /nothing removed/.test(o) && /essentials only/.test(o) && /bottom navigation/.test(o));
+  ok("simple48 helper", /simple48/.test(o) && /false-claim-blocked/.test(o));
+  const page = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+  ok("calm home one primary", /searchbar-simple/.test(page) && /hero-quiet/.test(page) && !/className="stats"/.test(page) && !/Demo Brand Owner/.test(page) && /creators\.slice\(0, 3\)/.test(page));
+  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+  ok("calm nav + app bottomnav", /nav-more/.test(ui) && /AppBottomNav/.test(ui) && /app-bottomnav/.test(ui));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("app-like css", /Iteration 48/.test(css) && /\.app-bottomnav\{display:flex/.test(css) && /safe-area-inset-bottom/.test(css));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("simple48 keys 4-lang", (i18n.match(/simple48Note/g)||[]).length >= 4 && (i18n.match(/more48/g)||[]).length >= 4);
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

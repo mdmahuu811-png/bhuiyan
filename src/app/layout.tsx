@@ -4,7 +4,7 @@ import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
 import { AnnouncementBanner, CookieConsent, ToastHost } from "@/components/widgets";
-import { Header, Footer } from "@/components/ui";
+import { Header, Footer, AppBottomNav } from "@/components/ui";
 import { PwaInstall } from "@/components/pwa";
 import { MascotCoach } from "@/components/mascot";
 import { JsonLd } from "@/components/seo";
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a href="#main" className="skip-link">Skip to content</a>
           <AnnouncementBanner /><Header />
           <main id="main">{children}</main>
-          <Footer />
+          <Footer /><AppBottomNav />
           <CookieConsent /><ToastHost /><PwaInstall /><MascotCoach />
         </AuthProvider></LangProvider>
       </body>

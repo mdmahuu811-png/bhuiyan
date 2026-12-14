@@ -124,7 +124,7 @@ export function AnnouncementBanner() {
     import("@/lib/store").then(m=>m.fetchAnnouncement()).then(s=>{ if(s) setA(s); }).catch(()=>{});
   }, []);
   if (!a?.on || !a.text) return null;
-  return <div role="status" style={{background:"var(--lime)",color:"#1a2e05",textAlign:"center",fontWeight:800,padding:"10px 16px",fontSize:14}}>📣 {a.text}</div>;
+  return <div role="status" style={{background:"#faf7ff",color:"var(--purple-deep)",textAlign:"center",fontWeight:600,padding:"7px 16px",fontSize:13.5,borderBottom:"1px solid #ede9fe"}}>📣 {a.text}</div>;
 }
 export function AvailabilityCalendar({ seed = 1 }: { seed?: number }) {
   const { t } = useLang();

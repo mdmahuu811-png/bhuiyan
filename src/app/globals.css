@@ -430,3 +430,45 @@ body{line-height:1.65}
 .logo-word{height:34px;width:auto;flex-shrink:0;display:block}
 .footer .logo-word{height:38px}
 @media(max-width:1240px){.logo-word{height:30px}}
+
+/* Iteration 48 — owner focus: strong, simple, beautiful, app-like.
+   Calm home, one primary action, small mascot, essentials-only cards,
+   native-feeling bottom nav on phones. Ajgubi pattern kept, clutter cut. */
+.hero-in{padding:44px 0 40px}
+.hero h1{font-size:clamp(34px,5vw,52px);margin:16px auto 12px;max-width:760px}
+.hero-sub{font-size:17px;max-width:600px;margin-bottom:26px}
+.searchbar-simple{max-width:620px;border-radius:999px;padding:6px}
+.searchbar-simple input{padding:12px 18px}
+.searchbar-simple .btn{border-radius:999px;padding:12px 26px}
+.hero-quiet{margin:16px 0 0;font-weight:700}
+.hero-quiet a{color:var(--purple-deep);text-decoration:underline;text-underline-offset:3px}
+.hero-mascot{width:min(190px,52vw);margin:22px auto 4px}
+.hero-note{color:#64748b;font-size:13px;margin:8px auto 0;max-width:560px;line-height:1.55}
+.sec{padding:56px 0}
+.sec-head{margin-bottom:32px}
+.sec-head h2{font-size:clamp(26px,3.4vw,36px)}
+.cat-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:860px;margin:0 auto}
+.cat-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #ede9fe;border-radius:999px;padding:11px 18px;font-weight:700;font-size:15px;min-height:44px}
+.cat-chip:hover{border-color:var(--purple);color:var(--purple-deep)}
+.creator-cover{height:96px}
+.avatar{width:56px;height:56px;font-size:20px}
+.nav-more{position:relative}
+.nav-more>button{background:none;border:0;font:inherit;font-weight:600;color:#475569;padding:8px 2px;cursor:pointer;white-space:nowrap}
+.nav-more>button:hover{color:var(--purple)}
+.nav-more-menu{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1px solid #f1f5f9;border-radius:14px;box-shadow:0 18px 44px rgba(15,23,42,.12);padding:8px;display:flex;flex-direction:column;min-width:190px;z-index:60}
+.nav-more-menu a{padding:10px 12px;border-radius:9px;font-weight:600}
+.nav-more-menu a:hover{background:#faf7ff}
+.app-bottomnav{display:none}
+.mascot-coach-btn img{width:64px}
+@media(max-width:768px){
+ .app-bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:65;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid #f1f5f9;box-shadow:0 -8px 30px rgba(15,23,42,.07);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .app-bottomnav a{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#64748b;font-size:11.5px;font-weight:700;border-radius:12px}
+ .app-bottomnav a span{font-size:20px;line-height:1}
+ .app-bottomnav a.on{color:var(--purple)}
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ .mascot-coach{bottom:calc(78px + env(safe-area-inset-bottom))}
+ .hero-in{padding:32px 0 34px}
+ .searchbar-simple{border-radius:18px}
+ .sec{padding:44px 0}
+}
+@media(prefers-reduced-motion:reduce){.card:hover{transform:none}}
