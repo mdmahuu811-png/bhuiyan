@@ -716,4 +716,4 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .side{display:flex;flex-direction:column}
 .side-signout{margin-top:auto;padding-top:14px;border-top:1px solid #ede9fe}
 .side-signout a:active{background:#111827!important;color:#fff!important}
-@media(max-width:900px){.side{display:none}}
+@media(max-width:768px){.side{display:none}}
