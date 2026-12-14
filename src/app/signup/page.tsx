@@ -16,7 +16,7 @@ function Inner() {
   const next = safeNext(params.get("next"));
   const { t, lang } = useLang(); const bn = lang === "bn";
   const [step, setStep] = useState(1);
-  const [role, setRole] = useState<"creator" | "brand">("creator");
+  const role = "creator" as const; // promoter-only (owner lock)
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [show, setShow] = useState(false); const [consent, setConsent] = useState(false); const [ageOk, setAgeOk] = useState(false);
   const [username, setUsername] = useState(""); const [unameState, setUnameState] = useState("");
@@ -29,10 +29,10 @@ function Inner() {
   useEffect(() => { if (name && !username) setUsername(slugify(name).replace(/-/g, "")); }, [name]); // eslint-disable-line
   useEffect(() => {
     if (!username || username.length < 3) { setUnameState(""); return; }
-    if (isReservedUsername(username)) { setUnameState("❌ " + t("reservedName")); return; }
+    if (isReservedUsername(username)) { setUnameState(t("reservedName")); return; }
     const id = setTimeout(async () => {
       const taken = await usernameTaken(username);
-      setUnameState(taken === null ? "Availability check unavailable — you can still continue" : taken ? "❌ Username taken, try another" : "✅ Username available");
+      setUnameState(taken === null ? "Availability check unavailable — you can still continue" : taken ? "Username taken, try another" : "Username available");
     }, 600);
     return () => clearTimeout(id);
   }, [username]);
@@ -41,17 +41,12 @@ function Inner() {
     try {
       const { db } = await import("@/lib/firebase");
       const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-      await setDoc(doc(db, "users", uid), role === "brand" ? {
-        name: displayName, email: mail, role, industry: category, district, thana,
-        businessLink: links.facebook, languages: langs, verified: false,
-        brandVerification: { status: "not_submitted" }, brandVerificationStatus: "not_submitted",
-        profileComplete: 45, ageAttested: true, ageAttestedAt: serverTimestamp(), createdAt: serverTimestamp(),
-      } : {
+      await setDoc(doc(db, "users", uid), {
         name: displayName, email: mail, role, username, category, district, thana,
         platformLinks: links, languages: langs, verified: false, verificationStatus: "not_submitted",
         profileComplete: 45, ageAttested: true, ageAttestedAt: serverTimestamp(), createdAt: serverTimestamp(),
       }, { merge: true });
-      if (role === "creator" && username) {
+      if (username) {
         await setDoc(doc(db, "creators", uid), {
           username, name: displayName, category, location: district, thana, platforms: Object.entries(links).filter(([, v]) => v).map(([k]) => k[0].toUpperCase() + k.slice(1)),
           platformLinks: links, languages: langs, verified: false, publicVisible: false, fromPrice: 1000, hue: 261,
@@ -63,7 +58,7 @@ function Inner() {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
     if (step === 1) { if (!consent) { setErr(bn ? "শর্তাবলীতে সম্মতি দিন।" : "Please accept the Terms and Privacy Policy."); return; } if (!ageOk) { setErr(t("ageErr")); return; } setStep(2); return; }
-    if (role === "creator" && isReservedUsername(username)) { setErr(t("reservedName")); return; }
+    if (isReservedUsername(username)) { setErr(t("reservedName")); return; }
     setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
@@ -97,8 +92,8 @@ function Inner() {
     <div className="auth">
       <div className="auth-side">
         <h1>Join <em>bhuiyan</em> today</h1>
-        <p>Brands get seen. Creators get paid. One account works for both.</p>
-        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Rocket, UPI, Binance, Bank account shown — display only in preview</li><li>Support in English &amp; Bangla</li></ul>
+        <p>Bhuiyan posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.</p>
+        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Rocket, UPI, Binance, Bank account shown — display only in preview</li><li>English, Bangla, Hindi and Nepali</li></ul>
       </div>
       <form className="auth-form" onSubmit={submit}>
         <h2>Create your account</h2>
@@ -107,7 +102,7 @@ function Inner() {
         {params.get("next") && <div className="ok" role="status">↩ {t("loginToContinue")} <b>{next}</b></div>}
         {err && <div className="err" role="alert">{err}</div>}
         {step === 1 ? (<>
-          <div className="field"><label className="lbl" htmlFor="name">{role === "brand" ? "Business / your name" : "Full name"}</label>
+          <div className="field"><label className="lbl" htmlFor="name">Full name</label>
             <input id="name" className="input" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" /></div>
           <div className="field"><label className="lbl" htmlFor="email">Email</label>
             <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
@@ -128,38 +123,12 @@ function Inner() {
           <button className="btn btn-lime" style={{ width: "100%" }}>Continue →</button>
           <div className="divider">OR</div>
           <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>
-        </>) : role === "brand" ? (<>
-          <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("brandSignupNote")}</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
-            <div className="field"><label className="lbl" htmlFor="cat">{t("brandIndustry")}</label>
-              <select id="cat" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((c) => <option key={c.name}>{c.name}</option>)}</select></div>
-            <div className="field"><label className="lbl" htmlFor="district">District</label>
-              <select id="district" className="input" value={district} onChange={(e) => { setDistrict(e.target.value); setThana((thanas[e.target.value] ?? ["Sadar"])[0]); }}>
-                {districts.map((d) => <option key={d}>{d}</option>)}</select></div>
-            <div className="field"><label className="lbl" htmlFor="thana">Thana / Upazila</label>
-              <select id="thana" className="input" value={thana} onChange={(e) => setThana(e.target.value)}>
-                {(thanas[district] ?? ["Sadar", "Other"]).map((x) => <option key={x}>{x}</option>)}</select></div>
-          </div>
-          <div className="field"><label className="lbl" htmlFor="bizlink">{t("brandPageLink")}</label>
-            <input id="bizlink" className="input" type="url" value={links.facebook} onChange={(e) => setLinks({ ...links, facebook: e.target.value })} placeholder="https://…" /></div>
-          <div className="field"><span className="lbl">Preferred language</span>
-            <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-              {["English", "Bangla", "Hindi", "Nepali"].map((l) => (
-                <label key={l} style={{ display: "flex", gap: 7, alignItems: "center" }}>
-                  <input type="checkbox" checked={langs.includes(l)} onChange={(e) => setLangs(e.target.checked ? [...langs, l] : langs.filter((x) => x !== l))} /> {l}
-                </label>))}
-            </div></div>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>← Back</button>
-            <button className="btn btn-lime" style={{ flex: 1 }} disabled={busy}>
-              {busy ? "Creating account…" : "Join as a Brand"}</button>
-          </div>
         </>) : (<>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("creatorSignupNote")}</p>
           <div className="field"><label className="lbl" htmlFor="username">Username (your public profile link)</label>
             <input id="username" className="input" required pattern="[a-z0-9_]{3,30}" value={username}
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} placeholder="yourname" />
-            <small style={{ color: unameState.startsWith("❌") ? "#b91c1c" : "var(--gray)" }}>bhuiyan…/{username || "yourname"} {unameState && `· ${unameState}`}</small></div>
+            <small style={{ color: unameState.includes("taken") ? "#b91c1c" : "var(--gray)" }}>bhuiyan…/{username || "yourname"} {unameState && `· ${unameState}`}</small></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
             <div className="field"><label className="lbl" htmlFor="cat">Category</label>
               <select id="cat" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((c) => <option key={c.name}>{c.name}</option>)}</select></div>
@@ -185,8 +154,8 @@ function Inner() {
             </div></div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>← Back</button>
-            <button className="btn btn-lime" style={{ flex: 1 }} disabled={busy || unameState.startsWith("❌")}>
-              {busy ? "Creating account…" : "Join as a Creator"}</button>
+            <button className="btn btn-lime" style={{ flex: 1 }} disabled={busy || unameState.includes("taken")}>
+              {busy ? "Creating account…" : "Join as a promoter"}</button>
           </div>
         </>)}
       </form>

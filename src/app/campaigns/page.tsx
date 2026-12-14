@@ -63,12 +63,12 @@ function List() {
   const shown = results.slice((safePage - 1) * PAGE, safePage * PAGE);
   return (
     <>
-      <PageHero title="Live Campaigns" sub="Funded brand campaigns looking for creators right now. Apply in one tap after signup." />
+      <PageHero title="Live Campaigns" sub="Campaigns posted by Bhuiyan. Promoters apply, work, submit proof and get paid per million counted views in US dollars ($)." />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
           <div className="toolbar">
-            <input className="input" placeholder="Search campaigns or brands…" value={q} aria-label="Search campaigns"
+            <input className="input" placeholder="Search campaigns…" value={q} aria-label="Search campaigns"
               onChange={(e) => { setQ(e.target.value); setPage(1); }} />
             <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }} aria-label="Category">
               <option value="">All categories</option>
@@ -105,8 +105,8 @@ function List() {
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth" }); }} />
           <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} kind="campaigns" /><CampBudget31/><ApplyGuide32/><FundingGuide33/><PayoutGuide34/><DisputeGuide35/><VerifyGuide36/><NotifGuide37/><SecGuide38/><PricingGuide39/><CreatorGuide40/><DataGuide41/><DashGuide42/><CheckoutGuide43/><PayoutGuide44/><NotifGuide45/><PrivGuide46/><RefGuide47/></details>
           <div className="cta" style={{ marginTop: 56 }}>
-            <div><h2>Are you a brand?</h2><p>Post a campaign and reach verified creators in every district.</p></div>
-            <Link href="/campaigns" className="btn btn-purple">Create a campaign</Link>
+            <div><h2>New here?</h2><p>Join as a promoter, complete your profile and apply to a live campaign.</p></div>
+            <Link href="/signup" className="btn btn-purple">Join as a promoter</Link>
           </div>
         </div>
       </section>

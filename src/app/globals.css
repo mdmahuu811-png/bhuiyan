@@ -1212,3 +1212,6 @@ input:focus,textarea:focus,select:focus{border-color:#6d28d9;box-shadow:0 0 0 2p
 }
 @media(max-width:480px){.stats74{grid-template-columns:1fr 1fr;gap:12px}.card74{padding:20px}.dash-main{padding:20px 14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Iteration 80: empty-state line icon tile (Ajgubi pattern) */
+.big80{display:flex;justify-content:center;color:#55657A;margin-bottom:12px}

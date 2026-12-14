@@ -1723,3 +1723,18 @@ later, rails displayed, no pay.
 Owner restore (Iteration 68): bottom-right floating Iftopia
 logo button back — click opens the same overlay panel (not a
 full page), top pill kept, no duplicate panel.
+
+
+## Iteration 80 (live)
+
+Promoter-only public copy sweep: home How-it-works steps now read
+Bhuiyan posts / promoters apply (no brand tab copy), pricing card is
+Promoter earnings, hero search goes to campaigns, FAQ/footer/search
+strings updated in English/Bangla/Hindi/Nepali; signup dead brand
+role/branch removed (promoter-only account, plain username status);
+campaigns page brand CTA replaced with Join as a promoter; About and
+metadata (blog/help/campaigns/login/signup/trust/checkout) promoter-
+only; public profile, campaign detail and category empty states use
+outline line icons instead of emoji. Dollar-only $, payment six
+(bKash/Nagad/Rocket/UPI/Binance/Bank account), language order
+English/Bangla/Hindi/Nepali, floating Iftopia, bell panel kept.

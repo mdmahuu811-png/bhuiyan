@@ -31,11 +31,11 @@ export default function Home() {
           <span className="hero-badge">{t("heroBadge")}</span>
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
-          <form className="searchbar searchbar-simple" action="/creators" role="search">
+          <form className="searchbar searchbar-simple" action="/campaigns" role="search">
             <span className="search-icon72"><LineIcon name="search" size={19} /></span><input name="q" placeholder={t("searchPh")} aria-label={t("search")} autoComplete="off" />
             <button className="btn btn-purple" type="submit">{t("search")}</button>
           </form>
-          <div className="popular51"><span>{t("popular51")}</span>{categories.slice(0,5).map((c)=><Link key={c.name} href={`/creators?q=${encodeURIComponent(c.name)}`}>{t(catKey63[c.name] ?? c.name)}</Link>)}</div>
+          <div className="popular51"><span>{t("popular51")}</span>{categories.slice(0,5).map((c)=><Link key={c.name} href={`/campaigns?q=${encodeURIComponent(c.name)}`}>{t(catKey63[c.name] ?? c.name)}</Link>)}</div>
           <nav className="strip58 strip64 strip65 strip70" aria-label={t("simple64Note")}>
             <Link href="/campaigns"><LineIcon name="megaphone" size={20} /><b>{t("browse69")}</b><small>{t("browse69Sub")}</small></Link>
             <Link href="/view-verification"><LineIcon name="check" size={20} /><b>{t("proof63")}</b><small>{t("proof63Sub")}</small></Link>
@@ -78,9 +78,9 @@ export default function Home() {
             
           </div>
           <div style={{ textAlign: "center" }}>
-            <div className="tabs" role="tablist">
-              <button className={tab === "brand" ? "on" : ""} onClick={() => setTab("brand")}>{t("forBrands63")}</button>
-              <button className={tab === "creator" ? "on" : ""} onClick={() => setTab("creator")}>{t("forCreators63")}</button>
+            <div className="tabs" role="tablist" aria-label={t("howEyebrow63")}>
+              <button type="button" role="tab" aria-selected={tab === "brand"} className={tab === "brand" ? "on" : ""} onClick={() => setTab("brand")}>{t("howCamp80")}</button>
+              <button type="button" role="tab" aria-selected={tab === "creator"} className={tab === "creator" ? "on" : ""} onClick={() => setTab("creator")}>{t("forCreators63")}</button>
             </div>
           </div>
           <div className="grid4">
@@ -128,7 +128,7 @@ export default function Home() {
               <Link href="/signup" className="btn btn-purple" style={{ width: "100%" }}>{t("goPro63")}</Link>
             </div>
             <div className="card plan">
-              <h3>{t("forBrands63")}</h3>
+              <h3>{t("promoterEarn80")}</h3>
               <div className="amt">{t("per1m63")}</div>
               <ul>
                 <li>{t("payPer63")}</li>

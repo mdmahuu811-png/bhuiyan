@@ -166,7 +166,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ownership linked is not owned", /linked_unchecked/.test(ct) && /never "owned"/.test(ct));
   ok("payout name-match states", /payoutNameMatch/.test(ct) && /needs_check/.test(ct));
   const signup = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
-  ok("brand signup asks no handle/niche", /brandSignupNote/.test(signup) && /role === "brand" \?/.test(signup));
+  ok("brand signup removed promoter-only (80)", !/brandSignupNote|Join as a Brand/.test(signup));
   ok("sandbox gate wired in dash shell", /isDemoBlockedAction/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("brand trust panel removed promoter-only (69/73)", !/BrandTrustPanel/.test(readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8")));
 }
@@ -920,7 +920,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("helpLangs order en first x4", (i18n.match(/helpLangs:"English · বাংলা · हिन्दी · नेपाली"/g)||[]).length === 4 && !/helpLangs:"বাংলা/.test(i18n));
   ok("simple52 keys 4-lang", (i18n.match(/lang52/g)||[]).length >= 4 && (i18n.match(/simple52Note/g)||[]).length >= 4);
   const signup = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
-  ok("signup chips en first", (signup.match(/\["English", "Bangla", "Hindi", "Nepali"\]/g)||[]).length === 2 && !/\["Bangla", "English"/.test(signup));
+  ok("signup chips en first", (signup.match(/\["English", "Bangla", "Hindi", "Nepali"\]/g)||[]).length === 1 && !/\["Bangla", "English"/.test(signup));
   const blog = readFileSync(join(root, "src/app/blog/[slug]/page.tsx"), "utf8");
   const contact = readFileSync(join(root, "src/app/contact/page.tsx"), "utf8");
   ok("blog contact lang list en first", /English · বাংলা · हिन्दी · नेपाली/.test(blog) && /English · বাংলা · हिन्दी · नेपाली/.test(contact) && !/বাংলা · English/.test(blog + contact));
@@ -1230,6 +1230,20 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("overview79 i18n steps real stats", /stepAccount79/.test(ov) && /welcome79/.test(ov) && !/Create your promoter account/.test(ov) && /demo && !user \? "\$112" : "\$0"/.test(ov) && /href="\/dashboard\/applications"/.test(ov));
   ok("loading79 skeleton", /skel76-card/.test(loading) && /aria-busy/.test(loading));
   ok("i18n79 keys 4-lang", (i18n.match(/welcome79/g)||[]).length>=4 && (i18n.match(/stepApply79/g)||[]).length>=4);
+}
+// Iteration 80: promoter-only public copy, no brand signup/CTA, line-icon empties.
+{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8");
+  const signup=readFileSync(join(root,"src/app/signup/page.tsx"),"utf8");
+  const camps=readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8");
+  const about=readFileSync(join(root,"src/app/about/page.tsx"),"utf8");
+  const prof=readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  ok("home80 promoter steps pricing search", /howCamp80/.test(home) && /promoterEarn80/.test(home) && /action="\/campaigns"/.test(home) && !/forBrands63/.test(home));
+  ok("signup80 no brand role", !/brand/i.test(signup) && /Join as a promoter/.test(signup));
+  ok("campaigns80 no brand CTA", !/Are you a brand|Create a campaign/.test(camps) && /posted by Bhuiyan/.test(camps));
+  ok("about80 promoter payment6", /posted by Bhuiyan|posts each campaign/.test(about) && /UPI, Binance and Bank account/.test(about) && !/Upay|OKX/.test(about));
+  ok("profile80 line icons no emoji", /big80/.test(prof) && !/[\u{1F300}-\u{1FAFF}]/u.test(prof));
+  ok("i18n80 keys 4-lang", (i18n.match(/howCamp80/g)||[]).length>=4 && (i18n.match(/promoterEarn80/g)||[]).length>=4);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

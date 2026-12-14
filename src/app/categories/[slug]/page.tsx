@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { LineIcon } from "@/components/line-icon";
 import { use, useEffect, useState } from "react";
 import { categories, slugify, type Creator, type Campaign } from "@/lib/data";
 import { CreatorCard, CampaignCard, Faq, PageHero } from "@/components/ui";
@@ -16,7 +17,7 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
       setCreators(a.items); setCampaigns(b.items); setLive(a.live || b.live);
     }).finally(() => setLoading(false));
   }, []);
-  if (!cat) return <div className="wrap empty"><div className="big">🔍</div><h1>Category not found</h1><Link className="btn btn-purple" href="/categories">All categories</Link></div>;
+  if (!cat) return <div className="wrap empty"><div className="big80"><LineIcon name="search" size={44} /></div><h1>Category not found</h1><Link className="btn btn-purple" href="/categories">All categories</Link></div>;
   const inCat = creators.filter((c) => c.category === cat.name);
   const camps = campaigns.filter((c) => c.category === cat.name);
   return (
@@ -29,12 +30,12 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
           <div className="sec-head" style={{ textAlign: "left", margin: "24px 0" }}><h2 style={{ fontSize: 30 }}>Creators</h2></div>
           {loading ? <div className="skel" style={{ minHeight: 240 }} />
             : inCat.length ? <div className="grid3">{inCat.map((c) => <CreatorCard key={c.id} c={c} />)}</div>
-            : <div className="panel empty"><div className="big">🎬</div><h3>No creators here yet</h3>
-                <p>Be the first {cat.name} creator brands find.</p>
+            : <div className="panel empty"><div className="big80"><LineIcon name="clapper" size={44} /></div><h3>No creators here yet</h3>
+                <p>Be the first {cat.name} promoter here — complete your profile and apply to live campaigns.</p>
                 <Link href="/signup?role=creator" className="btn btn-lime">Join as a creator</Link></div>}
           <div className="sec-head" style={{ textAlign: "left", margin: "48px 0 24px" }}><h2 style={{ fontSize: 30 }}>Live campaigns</h2></div>
           {camps.length ? <div className="grid3">{camps.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
-            : <div className="panel empty"><div className="big">📣</div><h3>No live campaigns in {cat.name} right now</h3>
+            : <div className="panel empty"><div className="big80"><LineIcon name="megaphone" size={44} /></div><h3>No live campaigns in {cat.name} right now</h3>
                 <Link href="/campaigns" className="btn btn-purple">Create the first campaign</Link></div>}
           <div className="sec-head" style={{ marginTop: 64 }}><h2>{cat.name} FAQ</h2></div>
           <Faq items={[

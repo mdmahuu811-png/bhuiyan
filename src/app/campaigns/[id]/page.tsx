@@ -69,7 +69,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <span className="chip">{c.category}</span>{" "}
         {(c.id.startsWith("demo") || !live)
           ? <span className="badge amber">◐ {c.funded ? t("sampleFunded") : t("sampleFunding")}</span>
-          : c.funded ? <span className="badge green">✔ {t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>}{" "}
+          : c.funded ? <span className="badge green">{t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>}{" "}
         <DemoBadge live={live} />
         <h1 style={{ fontSize: "clamp(28px,4vw,36px)", margin: "14px 0 8px" }}>{c.title}</h1>
         {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ This campaign is closed — applications are no longer accepted. <Link href="/campaigns" style={{fontWeight:800}}>Browse open campaigns →</Link> or save a search to be alerted about similar ones.</div>}
@@ -107,7 +107,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <section className="panel" style={{ marginBottom: 22 }}><h3>Structured brief</h3>
           {brief.map(([k, v]) => <div className="row" key={k}><b style={{ minWidth: 170 }}>{k}</b><span style={{ color: "var(--gray)", flex: 1, lineHeight: 1.6 }}>{v}</span></div>)}
         </section>
-        <section className="panel" style={{ marginBottom: 22 }}><h3>✅ Eligibility checklist</h3>
+        <section className="panel" style={{ marginBottom: 22 }}><h3>Eligibility checklist</h3>
           <ul style={{ color: "var(--gray)", lineHeight: 1.9, paddingLeft: 20, margin: 0 }}>
             <li>Public {c.platform ?? "Facebook/TikTok/YouTube"} account in {c.category}</li>
             <li>Verified profile preferred — complete profiles are reviewed first</li>
@@ -132,7 +132,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           <span><LineIcon name="clock" size={16} />{c.deadline}</span>
         </div>
         <h3>Apply to this campaign</h3>
-        <p style={{ color: "var(--gray)", fontSize: 14 }}>⏳ {c.deadline} · by {c.brand}{live ? "" : " (demo campaign)"}</p>
+        <p style={{ color: "var(--gray)", fontSize: 14 }}>Deadline: {c.deadline} · by {c.brand}{live ? "" : " (demo campaign)"}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/applications" style={{ fontWeight: 800 }}>My Applications →</Link></div> : (
           <form onSubmit={apply}>
             {err && <div className="err">{err}</div>}
@@ -148,7 +148,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             </div>
             <div className="field"><label className="lbl" htmlFor="ddate">Delivery date</label>
               <input id="ddate" className="input" type="date" required value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
-            {f.price && +f.price > perCreator * 2 && <div className="err">⚠ Well above the average per-creator budget (${perCreator.toLocaleString("en-US")}) — brands may skip it.</div>}
+            {f.price && +f.price > perCreator * 2 && <div className="err">Well above the average per-creator budget (${perCreator.toLocaleString("en-US")}) — it may not be selected.</div>}
             <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.</span></label>
