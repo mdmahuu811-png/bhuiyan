@@ -747,6 +747,23 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops42 wired in admin", /Dash42Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+
+// 3as) Iteration 43 (Duck checkout + UIUX-196 + Perplexity 215
+// + Arena round 2; Copilot permanently dropped).
+{
+  const o = readFileSync(join(root, "src/lib/ops43.ts"), "utf8");
+  ok("checkout43 honest preview", /CHECKOUT43/.test(o) && /never silently zero/.test(o) && /no real payment/.test(o) && /never called escrow/.test(o));
+  ok("chat43 uiux196 provisional", /CHAT43/.test(o) && /UIUX-196/.test(o) && /provisional spec only/.test(o));
+  ok("perp43 round215 open", /PERP43/.test(o) && /Round 215/.test(o) && /not final brand approval/.test(o));
+  ok("arena43 spec/no-go", /ARENA43/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
+  ok("ops43 helpers", /checkout43/.test(o) && /real-payment-blocked/.test(o) && /chat43/.test(o) && /mascot-claim-blocked/.test(o) && /perp43/.test(o) && /clearance-claim-blocked/.test(o) && /arena43/.test(o) && /real-money-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public checkout guide", /CheckoutGuide43/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops43 keys 4-lang", (i18n.match(/checkout43Title/g)||[]).length >= 4 && (i18n.match(/checkoutHowDef/g)||[]).length >= 4);
+  ok("ops43 wired in admin", /Checkout43Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

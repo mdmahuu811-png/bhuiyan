@@ -1289,3 +1289,22 @@ Firestore collections, no rules redeploy. Preview GO / Bounded
 Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
 fencing only; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 43 (live)
+
+Duck checkout audit + ChatGPT UIUX-196 + Perplexity Round 215 +
+Arena round 2 (`src/lib/ops43.ts` + `src/components/ops43.tsx`,
+admin-wired, checkout explainer public at `/campaigns`): full price
+with currency/unit/fee/tax before confirm, illustrative or
+to-confirm never silently zero, demo takes no real payment/funding/
+refund; advance 25/50/100 selectable previews with consequences
+first, final percentage owner-open, held never escrow/guaranteed;
+rails displayed equal, displayed is not enabled, nothing moves
+money. UIUX-196 and Round 215 recorded provisional spec only, no
+fabricated titles/findings; Arena proposals stay proposals, counsel
+pending. Copilot permanently dropped, never counted.
+i18n parity 988 keys x bn/en/hi/ne. Self-test 3as block. No new
+Firestore collections, no rules redeploy. Preview GO / Bounded
+Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
+fencing only; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.
