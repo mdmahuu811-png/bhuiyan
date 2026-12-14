@@ -1177,13 +1177,13 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
   const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("sidebar77 ajgubi sections separate items", /"overview","\/dashboard"/.test(dash) && /"work"/.test(dash) && /browseCampaigns/.test(dash) && /myApplications/.test(dash) && /myPackages/.test(dash) && /myOrders/.test(dash) && !/"growth"/.test(dash) && !/portfolio77/.test(dash) && /earnings77/.test(dash) && /"account"/.test(dash) && !/findCreators|viewsCalc|customRequests|\"messages\"/.test(dash) && /side-signout/.test(dash));
+  ok("sidebar77 ajgubi sections separate items", /"overview","\/dashboard"/.test(dash) && /"work"/.test(dash) && /browseCampaigns/.test(dash) && /myApplications/.test(dash) && !/myPackages/.test(dash) && /myOrders/.test(dash) && !/"growth"/.test(dash) && !/portfolio77/.test(dash) && /earnings77/.test(dash) && /"account"/.test(dash) && !/findCreators|viewsCalc|customRequests|\"messages\"/.test(dash) && /side-signout/.test(dash));
   ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
   ok("campaigns74 tabs browse saved applications", /SegTabs74/.test(camp) && /saved74/.test(camp) && /myApplications/.test(camp) && /Empty74/.test(camp) && /apps85-summary/.test(camp));
   ok("orders77 proof tabs own status", /pendingPayment77/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
   ok("earnings74 export withdraw chart tabs rails", /StatementExport/.test(earn) && /requestPayout76/.test(earn) && /earn88-chart/.test(earn) && /payouts74/.test(earn) && /paymentMethods/.test(earn));
   ok("settings74 icon tabs prefs here", /account74/.test(sett) && /notifications74/.test(sett) && /payoutTab74/.test(sett) && /security74/.test(sett) && /LANGS\.map/.test(sett));
-  ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /completeProfileFirst77/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
+  ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
   ok("overview74 welcome steps stats empties", /viewPublic74/.test(ov) && /completeSteps74/.test(ov) && /Stat74/.test(ov) && /recentApps74/.test(ov) && /payoutHistory74/.test(ov) && !/👋/.test(ov));
   ok("portfolio74 inside profile planbar notice", /id="portfolio"/.test(pf) && /planBar74/.test(pf) && /portfolioNotice74/.test(pf));
   ok("tokens74 seg empty stat head css", /\.seg74\{/.test(css) && /\.empty74\{[^}]*dashed/.test(css) && /\.stat74-tile\.lav/.test(css) && /\.head74-tile\{[^}]*linear-gradient/.test(css) && /\.btn74\{border-radius:12px/.test(css));
@@ -1335,15 +1335,12 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("apps85 no duplicate browse applications", !/appShown/.test(br) && /apps85-summary/.test(br) && /\/dashboard\/applications/.test(br));
   ok("apps85 px stats tabs empty row", /\.apps85-tabs \.seg74\{width:640px/.test(css) && /\.apps85-row\{min-height:150px;padding:32px/.test(css) && /\.apps85-empty \.empty74\{min-height:380px;padding:48px/.test(css) && /\.apps85-stats\{grid-template-columns:repeat\(3/.test(css));
 }
-{ // Iteration 86 My Packages PX+functional
+{ // Iteration 86 packages removed by owner 2026-12-14 23:38 (in 89)
   const pk=readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("pack86 gate px icon64 h28 cta190x52", /size=\{64\}/.test(pk) && /\.pack86-gate h2\{font-size:28px/.test(css) && /\.pack86-gatecta\{width:190px;min-height:52px/.test(css));
-  ok("pack86 crud states preview", /createPack86/.test(pk) && /duplicate86/.test(pk) && /archive86/.test(pk) && /preview86/.test(pk) && /"draft" \| "pending" \| "active" \| "paused" \| "rejected" \| "archived"/.test(pk));
-  ok("pack86 deliverables placement keeplive rate", /deliverables/.test(pk) && /placement/.test(pk) && /keepLive/.test(pk) && /p\.price \/ p\.viewsM/.test(pk));
-  ok("pack86 draft gate persist real empty", /packGate86/.test(pk) && /bhuiyan-packages86/.test(pk) && /user \? \[\] : SEED/.test(pk) && /savePackages/.test(pk));
-  ok("pack86 i18n four langs", (i18n.match(/createPack86:/g)||[]).length===4 && /extra86/.test(i18n));
+  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+  const pub=readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8");
+  ok("packages89 removed sidebar mobile redirect", !/myPackages|dashboard\/packages/.test(dash) && /redirect\("\/dashboard\/campaigns"\)/.test(pk));
+  ok("packages89 no public package cards applications stays", !/pkgs\.map/.test(pub) && /myApplications/.test(dash));
 }
 { // Iteration 87 My Orders PX+functional
   const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
@@ -1384,6 +1381,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("profile89 completeness6 verify gate", /chkName89/.test(pf) && /payoutOk89/.test(pf) && /disabled=\{pct < 100/.test(pf) && /verifyGate89/.test(pf));
   ok("profile89 photo validation username district unsaved", /image\/jpeg.*image\/png.*image\/gif/.test(pf) && /photoBad89/.test(pf) && /pf-username|field\("username"/.test(pf) && /field\("district"/.test(pf) && /beforeunload/.test(pf) && /unsaved89/.test(pf));
   ok("profile89 bank full exact six notif note", /BankFields83/.test(pf) && /bankBranch/.test(pf) && !/Upay|OKX/.test(pf) && /notifNote89/.test(pf));
+  ok("profile89 packages gone", !/myPackages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("profile89 i18n four langs", (i18n.match(/verifyGate89:/g)||[]).length===4 && /extra89/.test(i18n));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");

@@ -85,7 +85,6 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
     ["work", [
       ["search","browseCampaigns","/dashboard/campaigns",["/dashboard/campaigns","/campaigns","/dashboard/saved"]],
       ["briefcase","myApplications","/dashboard/applications",["/dashboard/applications"]],
-      ["box","myPackages","/dashboard/packages",["/dashboard/packages"]],
       ["bag","myOrders","/dashboard/orders",["/dashboard/orders","/dashboard/my-work"]],
       ["wallet","earnings77","/dashboard/earnings",["/dashboard/earnings"]],
     ]],
