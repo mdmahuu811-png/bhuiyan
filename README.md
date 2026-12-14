@@ -1176,3 +1176,25 @@ Firestore collections, no rules redeploy. Preview GO / Bounded
 Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
 fencing only; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 37 (live)
+
+Duck notifications + support + Mascot AI audits + ChatGPT UIUX-186
+identity owner-review pack (`src/lib/ops37.ts` +
+`src/components/ops37.tsx`, admin-wired, notifications explainer
+public at `/campaigns`): every notification event maps trigger to
+recipient to classification to channel to template, essential and
+marketing separate, payout notices never claim money sent/held/
+released while payments are not enabled, quiet hours/timezone/digest
+preferences, privacy-safe previews, stable event-id dedupe; support
+six plain categories, no unsupported hours/SLA/resolution promise,
+status + next step, reopen/appeal/escalation defined; Mascot AI
+clearly automated, no credentials, no payment/payout/verification/
+dispute decision, grounded cited answers, chips route to help/intake
+only. Mistral v1.8 prompt submitted but account limit exhausted
+(~3h unlock) — nothing fabricated in its place.
+i18n parity 930 keys x bn/en/hi/ne. Self-test 3am block. No new
+Firestore collections, no rules redeploy. Preview GO / Bounded
+Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
+fencing only; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.

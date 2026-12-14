@@ -653,6 +653,20 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops36 wired in admin", /Ver36Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3am) Iteration 37 (Duck notifications/support/Mascot AI + UIUX-186).
+{
+  const o = readFileSync(join(root, "src/lib/ops37.ts"), "utf8");
+  ok("notif37 essential/marketing/no-money-claim", /NOTIF37/.test(o) && /essential and marketing stay separate/.test(o) && /never claim money was sent, held or released/.test(o) && /stable event id deduplicates/.test(o));
+  ok("supp37 categories/no-promise", /SUPP37/.test(o) && /six plain categories/.test(o) && /No unsupported hours/.test(o) && /reopen, appeal and escalation are defined/.test(o));
+  ok("masc37 automated/no-decision/uiux186", /MASC37/.test(o) && /clearly automated/.test(o) && /makes no payment, payout, verification or dispute decision/.test(o) && /UIUX-186/.test(o) && /Mistral v1.8 waits/.test(o));
+  ok("ops37 helpers", /notif37/.test(o) && /money-claim-blocked/.test(o) && /supp37/.test(o) && /unsupported-promise-blocked/.test(o) && /masc37/.test(o) && /decision-claim-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public notifications guide", /NotifGuide37/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops37 keys 4-lang", (i18n.match(/notif37Title/g)||[]).length >= 4 && (i18n.match(/notifHowDef/g)||[]).length >= 4);
+  ok("ops37 wired in admin", /Notif37Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
