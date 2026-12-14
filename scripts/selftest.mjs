@@ -968,6 +968,29 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("lang order54 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 
+// Iteration 55: rate clarity, calm search/profile/campaign/work/you.
+{
+  const o = readFileSync(join(root, "src/lib/ops55.ts"), "utf8");
+  ok("simple55 blueprint", /SIMPLE55/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-212\/213/.test(o) && /Round 232/.test(o) && /Arena round 11/.test(o) && /Teamily round 12/.test(o));
+  ok("simple55 helper", /simple55/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER55 = \["en", "bn", "hi", "ne"\]/.test(o));
+  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+  ok("cards55 rate amount + slots", /rate55/.test(ui) && /slots55/.test(ui) && /perCreator55/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire"));
+  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
+  const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("search55 rate note both", /rate-note55/.test(cr) && /avg55/.test(cr) && /rate-note55/.test(ca));
+  const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
+  ok("profile55 rate box", /rate-box55/.test(prof) && /pricePerMillion/.test(prof) && /avg55/.test(prof));
+  const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
+  ok("work55 you list lang order", /you55/.test(dash) && /English · বাংলা · हिन्दी · नेपाली/.test(dash) && dash.indexOf("you55") < dash.indexOf("work53-fold"));
+  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+  ok("mascot55 chips rate/apply", /chips55/.test(mas) && /chipRate55/.test(mas) && /chipApply55/.test(mas) && /slice\(0,4\)/.test(mas));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("simple55 css", /Iteration 55/.test(css) && /\.rate-box55/.test(css) && /\.you55/.test(css));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("simple55 keys 4-lang", (i18n.match(/rate55/g)||[]).length >= 4 && (i18n.match(/chipRate55/g)||[]).length >= 4 && (i18n.match(/simple55Note/g)||[]).length >= 4);
+  ok("lang order55 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

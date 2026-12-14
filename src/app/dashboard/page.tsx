@@ -59,6 +59,14 @@ export default function DashboardPage() {
         <Link href="/dashboard/orders"><b>{t("active53")}</b><span>{realCounts?.orders ?? 3}</span></Link>
         <Link href="/dashboard/orders"><b>{t("done53")}</b><span>{doneCount}</span></Link>
       </nav>
+      <nav className="you55" aria-label={t("you55")}>
+        <h3>{t("you55")}</h3>
+        <Link href="/dashboard/profile">👤 {t("profile")}</Link>
+        <Link href="/dashboard/settings">🌐 English · বাংলা · हिन्दी · नेपाली</Link>
+        <Link href="/dashboard/notifications">🔔 Notifications</Link>
+        <Link href="/creators">🤍 {t("saved55")}</Link>
+        <Link href="/help">❓ {t("help")}</Link>
+      </nav>
       <details className="fold49 work53-fold"><summary>{t("moreDetails49")}</summary>
       <div className="kpis">
         {(role === "brand"

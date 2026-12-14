@@ -87,6 +87,7 @@ function List() {
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{c.name}</button>)}
           </div>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
+          <p className="rate-note55">💡 {t("simple55Note")}</p>
           <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
             {loading ? "Loading campaigns…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
             {!loading && <DemoBadge live={live} />}

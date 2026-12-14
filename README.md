@@ -1526,3 +1526,24 @@ rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; rails displayed fencing only; en/bn/hi/ne
 enabled; owner-open rates/advance/contact/mascot name/domain/legal.
 Copilot permanently dropped, never counted.
+
+## Iteration 55 (live)
+
+Language order English, Bangla, Hindi, Nepali locked everywhere
+(owner 2026-12-14 15:43). Visible simplification
+(`src/lib/ops55.ts`; inputs Duck migration/prototype, Arena round
+11, Teamily round 12, ChatGPT UIUX-212/213, Perplexity Round 232,
+recorded provisional spec only, owner options blank): creator cards
+lead with the rate amount (taka per 1M views estimate, package-from
+second), campaign cards lead with total budget, budget per creator
+and slots left, search pages carry a calm rate note (average views
+an estimate, not a guarantee), profile order card shows the selected
+package amount big with per-1M estimate, Work adds a calm You list
+(profile, language in owner order, notifications, saved, help), and
+Mascot AI chips follow search/campaign screens (rate, apply).
+Nothing removed. i18n parity 1087 keys x en/bn/hi/ne. Self-test
+iteration-55 block. No new Firestore collections, no rules redeploy.
+Preview GO / Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT
+NO-GO; rails displayed fencing only; en/bn/hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal. Copilot permanently
+dropped, never counted.

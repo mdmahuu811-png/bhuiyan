@@ -601,6 +601,15 @@ const extra54: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra54) as Lang[]) Object.assign(dict[l], extra54[l]);
 
+// Iteration 55 search/profile/campaign/work/you + rate clarity keys.
+const extra55: Record<Lang, Record<string, string>> = {
+ en:{"rate55":"per 1M views est.","from55":"Package from","avg55":"Average views are an estimate, not a guarantee","slots55":"Slots left","perCreator55":"Budget per creator","you55":"You","saved55":"Saved creators","chipRate55":"Explain the rate amount","chipApply55":"How do I apply to a campaign?","simple55Note":"Simple first: rate amount, slots and next step — details one tap away"},
+ bn:{"rate55":"প্রতি 1M views আনুমানিক","from55":"Package শুরু","avg55":"Average views আনুমানিক, guarantee নয়","slots55":"Slot বাকি","perCreator55":"Creator প্রতি budget","you55":"তুমি","saved55":"Saved creator","chipRate55":"Rate amount বুঝিয়ে দাও","chipApply55":"Campaign-এ কীভাবে apply করবো?","simple55Note":"আগে সহজ: rate amount, slot আর পরের step — detail এক tap দূরে"},
+ hi:{"rate55":"प्रति 1M views अनुमानित","from55":"Package शुरू","avg55":"Average views अनुमानित हैं, guarantee नहीं","slots55":"Slots बाकी","perCreator55":"Creator प्रति budget","you55":"आप","saved55":"Saved creators","chipRate55":"Rate amount समझाएँ","chipApply55":"Campaign में कैसे apply करूँ?","simple55Note":"पहले सरल: rate amount, slots और अगला step — details एक tap दूर"},
+ ne:{"rate55":"प्रति 1M views अनुमानित","from55":"Package सुरु","avg55":"Average views अनुमानित हो, guarantee होइन","slots55":"Slots बाँकी","perCreator55":"Creator प्रति budget","you55":"तपाईं","saved55":"Saved creators","chipRate55":"Rate amount बुझाउनुहोस्","chipApply55":"Campaign मा कसरी apply गर्ने?","simple55Note":"पहिले सरल: rate amount, slots र अर्को step — details एक tap टाढा"},
+};
+for (const l of Object.keys(extra55) as Lang[]) Object.assign(dict[l], extra55[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

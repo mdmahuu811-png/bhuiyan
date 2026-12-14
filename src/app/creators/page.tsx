@@ -164,6 +164,7 @@ function Directory() {
             {loading ? "Loading creators…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
             {!loading && <DemoBadge live={live} />}
           </p>
+          <p className="rate-note55">💡 {t("avg55")} · {t("simple55Note")}</p>
           {err && <div className="err">{err}</div>}
           {!loading && q && results.length === 0 && (() => { const dym = didYouMean(q, [...categories.map((c) => c.name), ...allDistricts, ...platforms, ...items.map((c) => c.name)]); return dym ? (
             <p style={{ color: "var(--gray)" }}>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => pickSearch(dym)}>{dym}</button> ?</p>) : null; })()}

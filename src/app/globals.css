@@ -573,3 +573,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .mascot54{box-shadow:var(--shadow54)}
 @media(max-width:560px){.quick54{grid-template-columns:1fr 1fr;gap:10px}.quick54-card{padding:16px;min-height:108px}.quick54-card b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.quick54-card{transition:none}}
+
+/* Iteration 55 — rate amount clarity, calm search/profile/work/you. */
+.rate55 b{font-size:21px;color:var(--purple-deep)}.rate55 span{font-weight:700;color:var(--gray);font-size:13px}
+.rate-note55{color:var(--gray);font-size:14px;line-height:1.6;margin:0 0 16px}
+.camp55 .camp-stats b{font-size:19px;color:var(--purple-deep)}
+.rate-box55{background:#faf7ff;border:1px solid #ede9fe;border-radius:18px;padding:16px;margin:0 0 16px;display:flex;flex-direction:column;gap:3px}
+.rate-box55 span{font-size:13px;font-weight:800;color:var(--gray)}.rate-box55 b{font-size:30px;color:var(--purple-deep);line-height:1.1}.rate-box55 small{color:var(--gray);line-height:1.5}
+.you55{background:#fff;border:1px solid #ede9fe;border-radius:20px;padding:8px 18px;margin:0 0 18px}
+.you55 h3{margin:12px 0 4px}.you55 a{display:flex;align-items:center;min-height:52px;font-weight:700;color:var(--ink);border-top:1px solid #f3f0fb}
+.you55 a:first-of-type{border-top:0}.chips55 button{min-height:44px}
+@media(max-width:560px){.rate55 b{font-size:19px}.rate-box55 b{font-size:26px}}

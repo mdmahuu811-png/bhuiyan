@@ -194,7 +194,7 @@ export function CreatorCard({ c }: { c: Creator }) {
           <span>⭐ {c.rating ? c.rating.toFixed(1) : "New"}{c.id.startsWith("demo") ? " (sample)" : ""} ({c.jobs} {c.jobs === 1 ? "job" : "jobs"})</span>{c.avgViews ? <span>▶ <b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
         </div>
         <div className="creator-foot">
-          <div className="price"><span>{t("brandPaysFrom")} </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b>{ppm ? <div style={{ fontSize: 12, color: "var(--gray)" }}>≈ ৳{ppm.toLocaleString("en-IN")} / 1M views est.</div> : null}</div>
+          <div className="price rate55">{ppm ? <><b>≈ ৳{ppm.toLocaleString("en-IN")}</b><span> {t("rate55")}</span><div style={{ fontSize: 13, color: "var(--gray)" }}>{t("from55")} ৳{c.fromPrice.toLocaleString("en-IN")}</div></> : <><span>{t("from55")} </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b></>}</div>
           <Link href={`/${c.username ?? c.id}`} className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14 }}>{t("viewHire")}</Link>
         </div>
       </div>
@@ -207,7 +207,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
   const closed = isCampaignClosed(c);
   return (
-    <article className="card camp" style={{ position: "relative" }}>
+    <article className="card camp camp55" style={{ position: "relative" }}>
       <Link href={`/campaigns/${c.id}`} className="card-stretch" aria-label={`View campaign ${c.title}`} />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <span className="chip">{c.category}</span>{c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} campaign</span>}
@@ -226,8 +226,8 @@ export function CampaignCard({ c }: { c: Campaign }) {
       <div className="camp-stats">
         <div><b>৳{c.budget.toLocaleString("en-IN")}</b><span>Budget</span></div>
         <div><b>{c.creatorsNeeded}</b><span>{c.creatorsNeeded === 1 ? "Creator" : "Creators"} needed</span></div>
-        <div><b>৳{Math.round(c.budget / Math.max(1, c.creatorsNeeded)).toLocaleString("en-IN")}</b><span>Budget per creator (before any agreed split)</span></div>
-        <div><b>{c.applied}</b><span>Applied</span></div>
+        <div><b>৳{Math.round(c.budget / Math.max(1, c.creatorsNeeded)).toLocaleString("en-IN")}</b><span title="Budget per creator (before any agreed split)">{t("perCreator55")}</span></div>
+        <div><b>{Math.max(0, c.creatorsNeeded - c.applied)}</b><span>{t("slots55")} · {c.applied} applied</span></div>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>
       {c.id.startsWith("demo") && <p style={{ fontSize: 12, color: "var(--gray)", margin: "8px 0 0", lineHeight: 1.55 }}>◐ {t("sampleValues")}</p>}
