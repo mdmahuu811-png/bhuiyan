@@ -537,6 +537,22 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops29 wired in admin", /Checkout29Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3af) Iteration 30 (Duck dashboard/trust/SEO + ChatGPT onboarding).
+{
+  const o = readFileSync(join(root, "src/lib/ops30.ts"), "utf8");
+  ok("dash30 demo/live provenance", /DASH30/.test(o) && /demo and live are distinguishable on every surface/.test(o) && /never shows invented balances/.test(o));
+  ok("trust30 policy/consent/entity-open", /TRUST30/.test(o) && /scope, version, effective date/.test(o) && /never invented/.test(o) && /unbundled/.test(o) && /held is never escrow/.test(o));
+  ok("seo30 sitemap/demo/hreflang/404", /SEO30/.test(o) && /every sitemap URL resolves/.test(o) && /excluded and noindex/.test(o) && /hreflang bn-BD/.test(o) && /real 404/.test(o));
+  ok("onboard30 role/resume/no-card/wordmark-pending", /ONBOARD30/.test(o) && /role choice first/.test(o) && /no card, no payment/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
+  ok("ops30 helpers", /demoLiveLabel30/.test(o) && /demo-sample-not-real-money/.test(o) && /policyVersion30/.test(o) && /sitemapGuard30/.test(o) && /onboardStep30/.test(o));
+  const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
+  const tr = readFileSync(join(root, "src/app/trust/page.tsx"), "utf8");
+  ok("public onboard checklist + policy panel", /OnboardChecklist30/.test(gs) && /PolicyPanel30/.test(tr));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops30 keys 4-lang", (i18n.match(/onbNoCard/g)||[]).length >= 4 && (i18n.match(/polScopeDef/g)||[]).length >= 4);
+  ok("ops30 wired in admin", /Dash30Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

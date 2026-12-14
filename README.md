@@ -1017,3 +1017,29 @@ Firestore collections, no rules redeploy. Preview GO / Bounded Sandbox
 Pilot CONDITIONAL / RealMoney STRICT NO-GO; all rails displayed fencing
 only, displayed ≠ enabled; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal/wordmark.
+
+## Iteration 30 (live)
+
+Duck dashboard/trust/SEO audits + ChatGPT onboarding
+(`src/lib/ops30.ts` + `src/components/ops30.tsx`, admin-wired;
+onboarding checklist public at `/get-started`, policy panel at
+`/trust`). **Dashboard**: demo/live distinguishable on every surface,
+earnings/balances/payouts/orders/clawbacks labelled with provenance,
+next steps per item, masked saved methods, demo-labelled CSV, no
+invented balances on error. **Trust/legal**: every policy states
+scope/version/effective date, responsible entity owner-open and never
+invented, consent unbundled, refund/dispute/appeal/IP/tax wording
+matches flows + glossary, held never escrow/guarantee. **SEO**:
+every sitemap URL resolves to its intended page, demo excluded +
+noindex, signup indexation explicit, hreflang equivalent content,
+canonical/meta/structured only what pages show, real 404 unknown
+slugs. **Onboarding**: role first, one resumable next step per role,
+Mascot AI coach step one dismissible, language persists, demo
+labelled, no card/payment/rate promised. **Wordmark**: design sample
+pending owner choice — plain Bhuiyan + locked purple/lime chameleon
+stay, no logo sample locked. i18n parity 864 keys × bn/en/hi/ne.
+Self-test 3af block. No new Firestore collections, no rules
+redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; all rails displayed fencing only,
+displayed ≠ enabled; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal/wordmark.
