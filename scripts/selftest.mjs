@@ -1392,5 +1392,13 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("settings90 screenshot-compare px fixes", /st90-verif\{grid-column:1\/-1/.test(css) && /pay75-card\{min-height:92px/.test(css) && /st75-paymode\{min-height:104px/.test(css) && /st90 \.st75-pass\{max-width:380px\}/.test(css));
   ok("settings90 i18n four langs", (i18n.match(/unsaved90:/g)||[]).length===4 && /extra90/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
 }
+{ // Iteration 91 screenshot-compare PX batch
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+  ok("i91 narrow1120 specificity profile settings", /\.dash-in77\.dash-narrow77\{max-width:1120px;margin:0 auto\}/.test(css));
+  ok("i91 applications h1 32 orders tabs nowrap", /data-path=\{path\}/.test(dash) && /applications"\] h1\{font-size:32px/.test(css) && /ord87-tabs \.seg74\{flex-wrap:nowrap/.test(css));
+  ok("i91 earnings actions 52 nowrap", /earn88-cta\{height:52px;white-space:nowrap\}/.test(css) && /earn88-export \.btn\{height:52px/.test(css));
+  ok("i91 sidebar locked no overview packages", !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
