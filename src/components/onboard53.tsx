@@ -11,7 +11,7 @@ export function Onboard53() {
   const [step, setStep] = useState(0);
   const [role, setRole] = useState<"brand" | "creator">("brand");
   const goals = role === "brand"
-    ? [["/creators", t("goalFind53")], ["/dashboard/create-campaign", t("goalCamp53")], ["/signup?role=brand", t("goalJoin53")]]
+    ? [["/creators", t("goalFind53")], ["/campaigns", t("goalCamp53")], ["/signup?role=brand", t("goalJoin53")]]
     : [["/campaigns", t("goalEarn53")], ["/signup?role=creator", t("goalJoin53")], ["/creators", t("goalLook53")]];
   return (
     <section className="onboard53" aria-label={t("onboard53")}>

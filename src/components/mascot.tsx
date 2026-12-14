@@ -106,7 +106,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     setTimeout(() => { setMsgs((m) => [...m, { from: "mascot", text: hit ? hit.a[lang] : FALLBACK[lang], href: hit?.href }]); setTyping(false); }, 550);
     setQ("");
   }
-  const chips = pathname?.startsWith("/dashboard/create-campaign") ? [t("chipCreate56"), t("chipAdvance")]
+  const chips = pathname?.startsWith("/campaigns") ? [t("chipCreate56"), t("chipAdvance")]
     : pathname?.startsWith("/creators") ? [t("chipRate55"), t("chipCompare54")]
     : pathname?.startsWith("/campaigns") ? [t("chipApply55"), t("chipRate55")]
     : pathname?.startsWith("/pricing") || pathname?.startsWith("/calculator") || pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")]

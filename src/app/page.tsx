@@ -17,7 +17,7 @@ const creatorSteps = [["cs1t63","cs1d63"],["cs2t63","cs2d63"],["cs3t63","cs3d63"
 const catKey63: Record<string,string> = {"Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63"};
 export default function Home() {
   const { t } = useLang(); const { user, demo } = useAuth();
-  const [tab, setTab] = useState<"brand" | "creator">("brand");
+  const [tab, setTab] = useState<"brand" | "creator">("creator");
   const steps = tab === "brand" ? brandSteps : creatorSteps;
   return (
     <>
@@ -36,8 +36,8 @@ export default function Home() {
           </form>
           <div className="popular51"><span>{t("popular51")}</span>{categories.slice(0,5).map((c)=><Link key={c.name} href={`/creators?q=${encodeURIComponent(c.name)}`}>{t(catKey63[c.name] ?? c.name)}</Link>)}</div>
           <nav className="strip58 strip64 strip65" aria-label={t("simple64Note")}>
-            <Link href="/creators"><span aria-hidden>🔎</span><b>{t("find63")}</b><small>{t("find63Sub")}</small></Link>
-            <Link href="/get-started"><span aria-hidden>📣</span><b>{t("start64")}</b><small>{t("start64Sub")}</small></Link>
+            <Link href="/work-with-bhuiyan"><span aria-hidden>🤝</span><b>{t("work69")}</b><small>{t("work69Sub")}</small></Link>
+            <Link href="/campaigns"><span aria-hidden>📣</span><b>{t("browse69")}</b><small>{t("browse69Sub")}</small></Link>
             <Link href="/view-verification"><span aria-hidden>✓</span><b>{t("proof63")}</b><small>{t("proof63Sub")}</small></Link>
           </nav>
           <p className="views58 note64 calm65">👀 {t("calm65")} · {SITE_STATS.demoCreators} {t("demoCreators63")}</p>
@@ -52,7 +52,7 @@ export default function Home() {
             <span className="eyebrow">{t("featEyebrow63")}</span>
             <h2>{t("homeFeatTitle")}</h2>
           </div>
-          <p className="calm68">🧭 {t("calm68")}</p>
+          <p className="calm68">🧭 {t("calm68")}</p><p className="calm69">📣 {t("calm69")}</p>
           <div className="grid3">
             {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
           </div>
@@ -134,7 +134,7 @@ export default function Home() {
                 <li>{t("filterDistrict63")}</li>
                 <li>{t("dedicatedSupport63")}</li>
               </ul>
-              <Link href="/signup" className="btn btn-purple" style={{ width: "100%" }}>{t("startCampaign63")}</Link>
+              <Link href="/work-with-bhuiyan" className="btn btn-purple" style={{ width: "100%" }}>{t("startCampaign63")}</Link>
             </div>
           </div>
           <div className="calc66"><ViewsCalculator compact /></div>

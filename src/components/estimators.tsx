@@ -33,7 +33,7 @@ export function RoiEstimator() {
         <div className="tile"><b>{fmt(perCreator)}</b><span>Budget per creator</span></div>
         <div className="tile"><b>{fmt(rate / 1000)}</b><span>Cost per 1,000 views</span></div>
       </div>
-      <Link href="/dashboard/create-campaign" className="btn btn-lime">Start this campaign →</Link>
+      <Link href="/campaigns" className="btn btn-lime">Start this campaign →</Link>
     </section>
   );
 }

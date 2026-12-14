@@ -15,7 +15,7 @@ function Inner() {
   const next = safeNext(params.get("next"));
   const { t, lang } = useLang(); const bn = lang === "bn";
   const [step, setStep] = useState(1);
-  const [role, setRole] = useState<"creator" | "brand">(params.get("role") === "brand" ? "brand" : "creator");
+  const [role, setRole] = useState<"creator" | "brand">("creator");
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [show, setShow] = useState(false); const [consent, setConsent] = useState(false); const [ageOk, setAgeOk] = useState(false);
   const [username, setUsername] = useState(""); const [unameState, setUnameState] = useState("");
@@ -106,12 +106,6 @@ function Inner() {
         {params.get("next") && <div className="ok" role="status">↩ {t("loginToContinue")} <b>{next}</b></div>}
         {err && <div className="err" role="alert">{err}</div>}
         {step === 1 ? (<>
-          <div className="role-grid" role="radiogroup" aria-label="Account type">
-            <button type="button" className={`role ${role === "creator" ? "on" : ""}`} onClick={() => setRole("creator")} aria-checked={role === "creator"} role="radio">
-              <b>🎬 I&apos;m a Creator</b><span>Earn by placing brand logos in my videos.</span></button>
-            <button type="button" className={`role ${role === "brand" ? "on" : ""}`} onClick={() => setRole("brand")} aria-checked={role === "brand"} role="radio">
-              <b>🏢 I&apos;m a Brand</b><span>Promote my logo through verified creators.</span></button>
-          </div>
           <div className="field"><label className="lbl" htmlFor="name">{role === "brand" ? "Business / your name" : "Full name"}</label>
             <input id="name" className="input" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" /></div>
           <div className="field"><label className="lbl" htmlFor="email">Email</label>

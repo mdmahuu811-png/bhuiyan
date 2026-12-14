@@ -90,7 +90,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
               <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{p.desc} · {p.days}-day delivery · {p.revisions ? `${p.revisions} ${t("pkgRevisionsShown")}` : t("pkgRevisionsUnstated")}</p>
               <ul style={{ margin: 0, paddingLeft: 18, color: "var(--gray)", fontSize: 14, lineHeight: 1.7 }}>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
             </button>))}
-          <Link href={`/checkout?creator=${c.username}&pkg=${sel.id}`} className="btn btn-lime" style={{ width: "100%" }}>Order — ৳{sel.price.toLocaleString("en-IN")}</Link>
+          <Link href={`/campaigns`} className="btn btn-lime" style={{ width: "100%" }}>Order — ৳{sel.price.toLocaleString("en-IN")}</Link>
           <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center", margin: "10px 0 0" }}>💬 {t("simple49Note")}</p>
           <Link href={`/${c.username}/media-kit`} className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}>📄 Media kit (printable)</Link>
           <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>🔒 Held payment · bKash · Nagad · Rocket · Upay · Card · Binance · OKX · UPI</p>

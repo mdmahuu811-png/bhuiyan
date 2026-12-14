@@ -1,8 +1,8 @@
 # bhuiyan
 
-Logo-promotion marketplace website (Bangladesh). Brands hire verified
-Facebook/TikTok/YouTube/Instagram creators to carry their logo; creators earn
-per million verified views.
+Logo-promotion website (Bangladesh). Iteration 69: owner Toufiq/Bhuiyan posts
+campaigns, promoters apply/work/submit proof and earn per million counted
+views. No brand side; companies send a private lead via Work with Bhuiyan.
 
 ## Stack
 

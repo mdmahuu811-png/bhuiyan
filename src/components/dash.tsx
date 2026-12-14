@@ -9,7 +9,6 @@ import { isDemoBlockedAction } from "@/lib/control";
 
 type Item = [string, string, string];
 const creatorWork: Item[] = [["🔍", "browseCampaigns", "/campaigns"], ["📨", "myApplications", "/dashboard/applications"], ["📦", "myPackages", "/dashboard/packages"], ["🧾", "myOrders", "/dashboard/orders"]];
-const brandHire: Item[] = [["🎬", "findCreators", "/creators"], ["➕", "createCampaign", "/dashboard/create-campaign"], ["👥", "pipeline", "/dashboard/pipeline"], ["💾", "savedCreators", "/dashboard/saved"]];
 export function DashShell({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   const path = usePathname(); const router = useRouter();
   const { user, role, loading, demo, setDemo } = useAuth();
@@ -44,9 +43,8 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
       </div></div>
   );
   const side: [string, Item[]][] = [
-    ["", [["🏠", "overview", "/dashboard"], ["📦", "myPackages", "/dashboard/packages"], ["🧾", "myOrders", "/dashboard/orders"], ["✉️", "customReq61", "/hire-creator"], ["🎬", "findCreators", "/creators"]]],
+    ["", [["🏠", "overview", "/dashboard"], ["📦", "myPackages", "/dashboard/packages"], ["🧾", "myOrders", "/dashboard/orders"], ["🤝", "work69", "/work-with-bhuiyan"], ["🎬", "findCreators", "/creators"]]],
     ...(role !== "brand" ? [[t("work"), creatorWork.filter((i) => i[1] !== "myPackages" && i[1] !== "myOrders")] as [string, Item[]]] : []),
-    ...(role !== "creator" ? [[t("hire"), brandHire.filter((i) => i[1] !== "findCreators")] as [string, Item[]]] : []),
     [t("growth"), [["📈", "analytics", "/dashboard/analytics"], ["💰", "earnings", "/dashboard/earnings"], ["🧮", "viewsCalc", "/calculator"]]],
     [t("account"), [["🦎", "mascotChat", "/dashboard/iftopia"], ["🎧", "mascotEscalate", "/dashboard/support"], ["👤", "profile", "/dashboard/profile"], ["⚙️", "settings", "/dashboard/settings"],
       ...(role === "admin" ? [["🛡", "adminVerification", "/dashboard/admin"] as Item] : user ? [["🛡", "adminVerification", "/dashboard/admin-setup"] as Item] : [])]],
@@ -54,7 +52,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
   return (
     <div className="dash">
       <aside className="side" aria-label="Dashboard">
-        <div className="side-user"><span className="side-avatar">{(user?.name || "D").split(" ").map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "brand" ? "Brand" : role === "admin" ? "Admin" : "Creator"}</small></span></div>
+        <div className="side-user"><span className="side-avatar">{(user?.name || "D").split(" ").map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Creator"}</small></span></div>
         {side.map(([g, items]) => (
           <div key={g || "main"}>{g && <h5>{g}</h5>}
             {items.map(([icon, label, href]) => (

@@ -164,7 +164,7 @@ export function CloneCampaignButton({ campaign }: { campaign: CloneSource }) {
   function clone() {
     try { localStorage.setItem("bhuiyan-campaign-draft", JSON.stringify(cloneDraft(campaign))); } catch { /* device full */ }
     toast(t("cloneDone"));
-    router.push("/dashboard/create-campaign");
+    router.push("/campaigns");
   }
   return (
     <span style={{ display: "inline-flex", flexDirection: "column", gap: 6 }}>

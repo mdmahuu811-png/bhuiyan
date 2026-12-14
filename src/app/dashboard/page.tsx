@@ -31,9 +31,9 @@ export default function DashboardPage() {
   const checks: [boolean, string, string][] = role === "brand"
     ? [[true, "Create your brand account", "/dashboard/profile"],
        [profileDone, "Complete business profile (name, username, bio)", "/dashboard/profile"],
-       [(realCounts?.orders ?? 0) > 0, "Create your first campaign / order", "/dashboard/create-campaign"],
+       [(realCounts?.orders ?? 0) > 0, "Create your first campaign / order", "/campaigns"],
        [false, "Save creators you like", "/creators"],
-       [(realCounts?.orders ?? 0) > 0, "Deposit advance to go live (demo checkout)", "/checkout"]]
+       [(realCounts?.orders ?? 0) > 0, "Browse Bhuiyan campaigns", "/campaigns"]]
     : [[true, "Create your creator account", "/dashboard/profile"],
        [profileDone && hasSocial, "Complete profile & platform links", "/dashboard/profile"],
        [hasPackages, "Add your first package", "/dashboard/packages"],
@@ -50,7 +50,7 @@ export default function DashboardPage() {
         </section>) : null; })()}
       <div className="quick49">
         {(role === "brand"
-          ? [["/dashboard/create-campaign", "📣 Create campaign"], ["/creators", "🔍 Find creators"], ["/dashboard/orders", "🧾 Orders"]]
+          ? [["/campaigns", "📣 Create campaign"], ["/creators", "🔍 Find creators"], ["/dashboard/orders", "🧾 Orders"]]
           : [["/campaigns", "📣 Live campaigns"], ["/dashboard/packages", "🎁 My packages"], ["/dashboard/earnings", "💰 Earnings"]]
         ).map(([href, label]) => <Link key={href} href={href} className="btn btn-ghost">{label}</Link>)}
       </div>

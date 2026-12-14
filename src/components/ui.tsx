@@ -62,8 +62,8 @@ export function Header() {
     ["/help", t("help")],
   ];
   const more: [string, string][] = [
-    ["/hire-creator", t("navHire")],
-    ["/get-sponsor", t("navSponsor")],
+    ["/work-with-bhuiyan", t("work69")],
+    ["/campaigns", t("browse69")],
     ["/trust", t("navTrust")],
     ["/calculator", t("calculator") ?? "Calculator"],
     ["/blog", t("blog")],
@@ -126,10 +126,10 @@ export function Footer() {
   const { t } = useLang();
   const cols: [string, [string, string][]][] = [
     [t("footMarket"), [["/creators", t("creators")], ["/campaigns", t("campaigns")], ["/categories", t("categories")], ["/pricing", t("pricing")]]],
-    [t("footBrands"), [["/hire-creator", t("navHire")], ["/dashboard/create-campaign", t("campaigns")], ["/calculator", t("calculator")], ["/trust", t("navTrust")]]],
+    [t("footBrands"), [["/work-with-bhuiyan", t("work69")], ["/campaigns", t("campaigns")], ["/calculator", t("calculator")], ["/trust", t("navTrust")]]],
     [t("footCompany"), [["/help", t("help")], ["/blog", t("blog")], ["/terms", t("navTerms")], ["/privacy", t("navPrivacy")]]],
   ];
-  const moreLinks: [string, string][] = [["/signup?role=creator", t("chipJoin")], ["/get-sponsor", t("navSponsor")], ["/about", t("about")], ["/contact", t("contact")], ["/report", t("report")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]];
+  const moreLinks: [string, string][] = [["/signup?role=creator", t("chipJoin")], ["/campaigns", t("browse69")], ["/about", t("about")], ["/contact", t("contact")], ["/report", t("report")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]];
   return (
     <footer className="footer">
       <div className="wrap">

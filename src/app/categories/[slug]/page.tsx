@@ -35,7 +35,7 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
           <div className="sec-head" style={{ textAlign: "left", margin: "48px 0 24px" }}><h2 style={{ fontSize: 30 }}>Live campaigns</h2></div>
           {camps.length ? <div className="grid3">{camps.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><div className="big">📣</div><h3>No live campaigns in {cat.name} right now</h3>
-                <Link href="/dashboard/create-campaign" className="btn btn-purple">Create the first campaign</Link></div>}
+                <Link href="/campaigns" className="btn btn-purple">Create the first campaign</Link></div>}
           <div className="sec-head" style={{ marginTop: 64 }}><h2>{cat.name} FAQ</h2></div>
           <Faq items={[
             { q: `How do I hire a ${cat.name} creator?`, a: "Open a profile, compare followers, average views and packages, then order. Your deposit is held under the order terms; release follows approval or a dispute decision." },

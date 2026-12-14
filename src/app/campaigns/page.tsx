@@ -106,7 +106,7 @@ function List() {
           <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} kind="campaigns" /><CampBudget31/><ApplyGuide32/><FundingGuide33/><PayoutGuide34/><DisputeGuide35/><VerifyGuide36/><NotifGuide37/><SecGuide38/><PricingGuide39/><CreatorGuide40/><DataGuide41/><DashGuide42/><CheckoutGuide43/><PayoutGuide44/><NotifGuide45/><PrivGuide46/><RefGuide47/></details>
           <div className="cta" style={{ marginTop: 56 }}>
             <div><h2>Are you a brand?</h2><p>Post a campaign and reach verified creators in every district.</p></div>
-            <Link href="/dashboard/create-campaign" className="btn btn-lime">Create a campaign →</Link>
+            <Link href="/campaigns" className="btn btn-lime">Create a campaign →</Link>
           </div>
         </div>
       </section>

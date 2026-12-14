@@ -816,3 +816,5 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .ifto-float68-ai{position:absolute;top:-6px;right:-6px;background:#164BCE;color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:2px 6px}
 @media(max-width:640px){.ifto-float68{width:54px;height:54px}.ifto-float68 img{width:42px;height:42px}}
 @media(prefers-reduced-motion:reduce){.ifto-float68:hover{transform:none}}
+
+.calm69{text-align:center;color:var(--gray);font-weight:600;margin:0 auto 22px;max-width:760px;line-height:1.65}

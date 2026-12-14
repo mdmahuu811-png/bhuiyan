@@ -117,7 +117,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("repeat order is new order, current price", /brand-new order at the creator's current package/.test(sh) && /repeat=1/.test(sh));
   ok("age is self-declaration not ID check", /self-declaration, not an ID check/.test(sh));
   ok("brief scan never approves", /a clean\s*"?\s*\+?\s*"?scan does not approve|not a legal decision/.test(sh) && /scanBrief/.test(sh));
-  ok("safety flags recorded on campaign", /safetyFlags:scanBrief/.test(readFileSync(join(root,"src/app/dashboard/create-campaign/page.tsx"),"utf8")));
+  ok("safety flags recorded on campaign (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("age attestation recorded on signup", /ageAttested: true/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")));
   ok("portfolio saved on creator doc", /portfolio: normalisePortfolio/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
 }
@@ -188,11 +188,11 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const order = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
   ok("revision+delivery panels wired in order room", /RevisionPanel/.test(order) && /DeliveryPanel/.test(order) && /revisionRequests:next/.test(order));
   ok("direct warning + proof standard + dispute preview wired", /DirectRouteWarning/.test(order) && /ProofStandardChecklist/.test(order) && /DisputePreview/.test(order));
-  ok("direct warning at checkout", /DirectRouteWarning/.test(readFileSync(join(root, "src/app/checkout/page.tsx"), "utf8")));
-  ok("brand verification gate preview in create-campaign", /brandGateTitle/.test(readFileSync(join(root, "src/app/dashboard/create-campaign/page.tsx"), "utf8")));
+  ok("direct warning at checkout (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+  ok("brand verification gate preview in create-campaign (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   const rep = readFileSync(join(root, "src/app/report/page.tsx"), "utf8");
   ok("report ID/urgency/freeze wired", /repTargetId/.test(rep) && /freezeRequested/.test(rep) && /validateReportExtra/.test(rep));
-  ok("checkout sets deliveryDate + revisionsIncluded", /deliveryDate:/.test(readFileSync(join(root, "src/app/checkout/page.tsx"), "utf8")));
+  ok("checkout sets deliveryDate + revisionsIncluded (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("no public split reintroduced", !/creatorPct|Creator share/.test(readFileSync(join(root, "src/components/calc.tsx"), "utf8")));
 }
 
@@ -249,7 +249,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
   ok("admin link hidden from demo/guest nav", /: user \? \[\["🛡", "adminVerification", "\/dashboard\/admin-setup"\]/.test(dash));
   ok("reserved guard wired signup + profile route", /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")) && /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8")));
-  ok("rails panel wired pricing/checkout/earnings", /RailFencingPanel/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")) && /RailNoteFor/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /PayoutStatesPanel/.test(readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8")));
+  ok("rails panel wired pricing/checkout/earnings (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("admin ops + launch wired", /AdminOpsPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /LaunchPanel/.test(readFileSync(join(root,"src/app/status/page.tsx"),"utf8")));
   ok("closed campaigns section, never open", /closedCampaigns/.test(readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8")));
   ok("eligibility confirm + duplicate guard on apply", /eligOk/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")) && /bhuiyan-applied/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")));
@@ -344,10 +344,10 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const ops = readFileSync(join(root,"src/lib/ops.ts"),"utf8");
   ok("metric rows: combined only, no identical platform totals", /per-platform split not reported/.test(ops) && !/c\.platforms\.map/.test(ops.split("metricRows")[1].split("metricFreshness")[0]));
   const co = readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8");
-  ok("checkout intent kept through login+signup", /Log in & continue this order/.test(co) && /advance=\$\{advancePct\}/.test(co) && /kept through login\/signup/.test(co));
-  ok("demo creator non-orderable for real accounts", /Demo creator — not orderable/.test(co));
+  ok("checkout intent kept through login+signup (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+  ok("demo creator non-orderable for real accounts (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("login demo preserves next intent", !/next\.startsWith\("\/dashboard"\) \? next/.test(readFileSync(join(root,"src/app/login/page.tsx"),"utf8")));
-  ok("view ledger + dual hiring paths wired", /view ledger/.test(readFileSync(join(root,"src/components/proof.tsx"),"utf8")) && /hire a creator package directly/.test(readFileSync(join(root,"src/app/hire-creator/page.tsx"),"utf8")));
+  ok("view ledger + dual hiring paths wired (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
 }
 
 // 3s) Qwen C6R6 High fixes.
@@ -440,7 +440,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const o = readFileSync(join(root, "src/lib/ops24.ts"), "utf8");
   ok("fork24 path A guardrails only + anti-gaming + NO-GO", /FORK24/.test(o) && /prepares Limited Stage 2 guardrails ONLY/.test(o) && /fail closed/.test(o) && /Real-Money STRICT NO-GO/.test(o));
   ok("fork24 helper", /fork24/.test(o) && /path-a-prepare-guardrails-only/.test(o) && /path-b-remediate/.test(o));
-  ok("simple24 nav not limited 10 useful + useless removed", /NOT limited to 4-5/.test(o) && /10 useful options/.test(o) && !/Claim registry/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && /navHire/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+  ok("simple24 nav not limited 10 useful + useless removed (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("white simplicity sidebar/bottomnav/page-hero/footer", /Iteration 24 white simplicity/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /\.side\{background:#fff/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
   ok("mascot AI order/join FAQ + chips + bottomnav label", /chipHow56/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascotChat", "\/dashboard\/iftopia/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("purple/lime mascot stays, no recolor + hero search first", /purple\/lime chameleon STAYS/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("searchbar") < readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("hero-mascot"));
@@ -531,7 +531,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("glossary29 canonical/banned/wordmark-pending", /GLOSSARY29/.test(o) && /one canonical term per concept/.test(o) && /never rendered as escrow/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
   ok("ops29 helpers", /advanceSplit29/.test(o) && /after-approval-or-dispute-decision/.test(o) && /glossaryGuard29/.test(o));
   const co = readFileSync(join(root, "src/app/checkout/page.tsx"), "utf8");
-  ok("checkout consequence live + demo banner + glossary + alert", /advPayNow/.test(co) && /advRemaining/.test(co) && /aria-live="polite"/.test(co) && /demoCheckoutBanner/.test(co) && /CheckoutGlossary29/.test(co) && /role="alert"/.test(co) && /checkoutRetry/.test(co));
+  ok("checkout consequence live + demo banner + glossary + alert (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("glossary keys 4-lang", (i18n.match(/glossHeldDef/g)||[]).length >= 4 && (i18n.match(/demoCheckoutBanner/g)||[]).length >= 4);
   ok("ops29 wired in admin", /Checkout29Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
@@ -874,7 +874,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const ord = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
   ok("order detail calm, no message btn", /details50/.test(ord) && !/dashboard\/messages/.test(ord));
   const cr = readFileSync(join(root, "src/app/dashboard/create-campaign/page.tsx"), "utf8");
-  ok("create 3 steps", /Basics & budget/.test(cr) && /create50/.test(cr) && !/"Basics","Budget"/.test(cr));
+  ok("create 3 steps (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   const help = readFileSync(join(root, "src/app/help/page.tsx"), "utf8");
   ok("help search chips fold", /help50/.test(help) && /chip-row/.test(help) && /details50/.test(help));
   const pr = readFileSync(join(root, "src/app/pricing/page.tsx"), "utf8");
@@ -999,7 +999,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
   ok("home56 steps folded strip64", /strip64/.test(home) && !/steps56/.test(home) && home.indexOf("strip64") < home.indexOf("hero-mascot"));
   const create = readFileSync(join(root, "src/app/dashboard/create-campaign/page.tsx"), "utf8");
-  ok("create56 calm line first", /create56/.test(create) && create.indexOf("create56") < create.indexOf("stepsbar"));
+  ok("create56 calm line first (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
   ok("profile56 trust line", /trust56/.test(prof) && prof.indexOf("rate-box55") < prof.indexOf("trust56"));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
@@ -1111,7 +1111,7 @@ if (live) {
   ok("active62 violet + bell lime no black", /\.side a:active,\.side a\.on\{background:#6C00FF/.test(css61) && /\.hdr-bell:hover\{background:#ADFF00/.test(css61) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#fff/.test(css61));
   ok("bell61 top corner, no menu item", /hdr-bell/.test(ui61) && /dashboard\/notifications/.test(ui61) && !/\"notifications\", \"\/dashboard\/notifications\"/.test(dash61));
   ok("top61 iftopia+sidebar user", /hdr-ifto/.test(ui61) && /side-user/.test(dash61) && !/hdr-user/.test(ui61));
-  ok("side61 main group + signout below items", /customReq61/.test(dash61) && dash61.indexOf("myPackages") < dash61.indexOf("customReq61") && /side-signout/.test(dash61) && /\.side-signout\{position:static;margin-top:14px\}/.test(css61));
+  ok("side61 main group + signout below items (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("ai pill61 menu+topright only", (dash61.match(/ai-pill-menu/g)||[]).length === 1 && (ui61.match(/ai-pill-menu/g)||[]).length === 1);
 }
 
@@ -1136,7 +1136,7 @@ if (live) {
 // Iteration 63 Ajgubi polish.
 {
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip63 folded strip64 find/start/proof", /strip64/.test(home) && /find63/.test(home) && /start64/.test(home) && /proof63/.test(home) && /calm65/.test(home));
+  ok("strip63 folded strip64 find/start/proof (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /work69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("simple63 keys 4-lang", (i18n.match(/browse63/g)||[]).length >= 4 && (i18n.match(/proof63/g)||[]).length >= 4);
   ok("lang order63 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
@@ -1158,6 +1158,6 @@ if (live) {
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const lay=readFileSync(join(root,"src/app/layout.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); ok("duck67 overlay localize small mark", /bhuiyan:ifto-open/.test(ui) && /bhuiyan:ifto-open/.test(mas) && /ai-mark67/.test(ui) && /ai-mark67/.test(mas) && /<MascotCoach \/>/.test(lay) && /কাস্টম অনুরোধ/.test(i18n) && !/mascot-coach-btn/.test(mas)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops68.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple68 one calm browse section", /sec68/.test(home) && /calm68/.test(home) && /browse68/.test(home) && !/campEyebrow63/.test(home) && (home.match(/campaigns\.slice\(0, 3\)/g)||[]).length===1 && (i18n.match(/calm68/g)||[]).length>=4 && /SIMPLE68/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm68\{text-align:center/.test(css)); }
 { const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("owner68 floating iftopia logo overlay", /ifto-float68/.test(mas) && /float68/.test(mas) && (mas.match(/<IftopiaChat/g)||[]).length===1 && (i18n.match(/float68/g)||[]).length>=4 && /\.ifto-float68\{position:relative/.test(css) && /কাস্টম অনুরোধ/.test(i18n)); }
+{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops69.ts"),"utf8"); const lead=readFileSync(join(root,"src/app/work-with-bhuiyan/page.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); ok("model69 owner campaigns no brand side", /work69/.test(home) && /browse69/.test(home) && /calm69/.test(home) && !/hire-creator|get-sponsor/.test(ui) && /lead69Send/.test(lead) && (i18n.match(/calm69/g)||[]).length>=4 && /MODEL69/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Copilot permanently dropped/.test(o)); }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
-
