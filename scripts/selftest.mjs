@@ -951,6 +951,23 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple53 css", /Iteration 53/.test(css) && /\.onboard53/.test(css) && /\.toggle53/.test(css) && /\.work53/.test(css));
 }
 
+
+// Iteration 54: home first screen, tokens, Mascot chips, lang order.
+{
+  const o = readFileSync(join(root, "src/lib/ops54.ts"), "utf8");
+  ok("simple54 blueprint", /SIMPLE54/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-211/.test(o) && /Round 231/.test(o) && /Arena round 10/.test(o) && /Teamily/.test(o) && /round 11/.test(o));
+  ok("simple54 helper+tokens", /simple54/.test(o) && /false-claim-blocked/.test(o) && /TOKENS54/.test(o) && /LANG_ORDER54 = \["en", "bn", "hi", "ne"\]/.test(o));
+  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+  ok("home54 first screen actions+lang line", /home54/.test(home) && /quick54/.test(home) && /do54/.test(home) && home.indexOf("searchbar") < home.indexOf("quick54") && home.indexOf("quick54") < home.indexOf("hero-mascot"));
+  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+  ok("mascot54 contextual chips work/you/compare", /chips54/.test(mas) && /chipWork54/.test(mas) && /chipYou54/.test(mas) && /chipCompare54/.test(mas) && /slice\(0,4\)/.test(mas) && /average views are not a guarantee/.test(mas));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("simple54 css tokens", /Iteration 54/.test(css) && /--canvas54/.test(css) && /--radius54/.test(css) && /\.quick54-card/.test(css) && /focus-visible/.test(css));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("simple54 keys 4-lang + lang54 order", (i18n.match(/do54/g)||[]).length >= 4 && (i18n.match(/chipWork54/g)||[]).length >= 4 && (i18n.match(/"lang54":"English · বাংলা · हिन्दी · नेपाली"/g)||[]).length === 4);
+  ok("lang order54 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

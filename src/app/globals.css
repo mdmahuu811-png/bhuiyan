@@ -550,3 +550,26 @@ body{line-height:1.65}
 .toggle53 a{min-height:48px;display:inline-flex;align-items:center;padding:10px 28px;border-radius:999px;font-weight:800;color:var(--purple-deep)}
 .toggle53 a.on{background:#fff;box-shadow:0 2px 10px rgba(80,40,160,.14)}
 @media(max-width:640px){.work53{grid-template-columns:1fr 1fr 1fr;gap:8px}.toggle53{display:flex}.toggle53 a{flex:1;justify-content:center}}
+
+/* Iteration 54 — home first screen app-like, visual tokens, Mascot chips.
+   Language order English, Bangla, Hindi, Nepali everywhere. */
+:root{--canvas54:#faf9fc;--surface54:#fff;--radius54:20px;--radius-sm54:14px;--border54:#ede9fe;--shadow54:0 10px 30px rgba(80,40,160,.07);--touch54:44px}
+body{background:var(--canvas54)}
+.card,.panel{border-radius:var(--radius54);border-color:var(--border54)}
+.btn{min-height:48px;border-radius:999px}
+.input,.lang{border-radius:var(--radius-sm54)}
+.chip,.cat-chip,.popular51 a{border-color:var(--border54)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.home54 .hero-in{padding-top:36px}
+.do54{font-weight:800;color:var(--purple-deep);margin:22px 0 12px;font-size:17px}
+.quick54{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:620px;margin:0 auto;text-align:left}
+.quick54-card{background:var(--surface54);border:1px solid var(--border54);border-radius:var(--radius54);padding:20px;box-shadow:var(--shadow54);display:flex;flex-direction:column;gap:5px;min-height:118px}
+.quick54-card span{font-size:26px;line-height:1}
+.quick54-card b{font-size:18px;color:var(--ink)}
+.quick54-card small{color:var(--gray);line-height:1.5;font-size:14px}
+.quick54-card:hover{border-color:var(--purple)}
+.lang54{margin:16px 0 0;color:#64748b;font-weight:700;font-size:14px;letter-spacing:.01em}
+.chips54 button{min-height:var(--touch54);border-radius:999px}
+.mascot54{box-shadow:var(--shadow54)}
+@media(max-width:560px){.quick54{grid-template-columns:1fr 1fr;gap:10px}.quick54-card{padding:16px;min-height:108px}.quick54-card b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.quick54-card{transition:none}}

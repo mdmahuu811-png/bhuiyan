@@ -592,6 +592,15 @@ const extra53: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra53) as Lang[]) Object.assign(dict[l], extra53[l]);
 
+// Iteration 54 home/tokens/mascot chips keys (en/bn/hi/ne, owner order).
+const extra54: Record<Lang, Record<string, string>> = {
+ en:{"do54":"What do you want to do?","find54":"Find creators","find54Sub":"Search by category, district or platform","start54":"Start a campaign","start54Sub":"Post your logo work in 3 easy steps","lang54":"English · বাংলা · हिन्दी · नेपाली","chipWork54":"What is my next step in Work?","chipYou54":"How do I finish my profile?","chipCompare54":"How do I compare creators?"},
+ bn:{"do54":"তুমি কী করতে চাও?","find54":"Creator খুঁজো","find54Sub":"Category, district বা platform দিয়ে search করো","start54":"Campaign শুরু করো","start54Sub":"3টা সহজ step-এ logo work দাও","lang54":"English · বাংলা · हिन्दी · नेपाली","chipWork54":"Work-এ আমার পরের step কী?","chipYou54":"আমার profile কীভাবে শেষ করবো?","chipCompare54":"Creator দের কীভাবে compare করবো?"},
+ hi:{"do54":"आप क्या करना चाहते हैं?","find54":"Creators खोजें","find54Sub":"Category, district या platform से search करें","start54":"Campaign शुरू करें","start54Sub":"3 आसान steps में logo work दें","lang54":"English · বাংলা · हिन्दी · नेपाली","chipWork54":"Work में मेरा अगला step क्या है?","chipYou54":"मेरी profile कैसे पूरी करूँ?","chipCompare54":"Creators को कैसे compare करूँ?"},
+ ne:{"do54":"तपाईं के गर्न चाहनुहुन्छ?","find54":"Creators खोज्नुहोस्","find54Sub":"Category, district वा platform बाट search गर्नुहोस्","start54":"Campaign सुरु गर्नुहोस्","start54Sub":"3 सजिला steps मा logo work दिनुहोस्","lang54":"English · বাংলা · हिन्दी · नेपाली","chipWork54":"Work मा मेरो अर्को step के हो?","chipYou54":"मेरो profile कसरी पूरा गर्ने?","chipCompare54":"Creators कसरी compare गर्ने?"},
+};
+for (const l of Object.keys(extra54) as Lang[]) Object.assign(dict[l], extra54[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

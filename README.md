@@ -1505,3 +1505,24 @@ Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails
 displayed fencing only; en/bn/hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal. Copilot permanently
 dropped, never counted.
+
+## Iteration 54 (live)
+
+Language order English, Bangla, Hindi, Nepali locked everywhere
+(owner 2026-12-14 15:43), now also visible on the home first
+screen. Visible simplification (`src/lib/ops54.ts`; inputs Duck
+work/you/mascot/visual, Arena round 10, Teamily round 11, ChatGPT
+UIUX-211, Perplexity Round 231, recorded provisional spec only,
+owner options blank): home first screen app-like — one question,
+search, two big actions (Find creators / Start a campaign),
+language line, small mascot below; one visual token system
+(canvas/surface/radius/spacing/soft shadow, 44px touch, visible
+focus) across cards, buttons, inputs and chips; Mascot AI chips
+follow the screen (Work next step, Your profile, Compare
+creators), 4 chips with the rest folded, average views never a
+guarantee. Nothing removed. i18n parity 1077 keys x en/bn/hi/ne.
+Self-test iteration-54 block. No new Firestore collections, no
+rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; rails displayed fencing only; en/bn/hi/ne
+enabled; owner-open rates/advance/contact/mascot name/domain/legal.
+Copilot permanently dropped, never counted.

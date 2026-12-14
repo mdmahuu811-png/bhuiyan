@@ -65,6 +65,11 @@ const FAQ: QA[] = [
     bn: "আমি শুধু তোমার ডিভাইসে এই চ্যাট মনে রাখি — নিচে যেকোনো সময় মুছে ফেলো। Account data export/deletion Settings এ; held money আর dispute evidence কখনো delete হয় না।",
     hi: "मुझे केवल आपके डिवाइस पर यह चैट याद है — नीचे कभी भी मिटाएँ। Account data export/deletion Settings में है; held money और dispute evidence कभी delete नहीं होते।",
     ne: "मलाई तपाईंको डिभाइसमा यो च्याट मात्र याद छ — तल जुनसुकै बेला मेटाउनुहोस्। Account data export/deletion Settings मा छ; held money र dispute evidence कहिल्यै delete हुँदैन।" } },
+  { href: "/dashboard", keys: ["next step", "work", "পরের step", "अगला step", "अर्को step", "compare", "finish my profile", "profile কীভাবে", "profile कैसे", "profile कसरी"], a: {
+    en: "Open Work: needs action first, then active, then done. To compare creators, check category, district, platform, average views and the per-million rate together — average views are not a guarantee. Finish your profile from You/Profile, one section at a time.",
+    bn: "Work খোলো: আগে needs action, তারপর active, তারপর done। Creator compare করতে category, district, platform, average views আর per-million rate একসাথে দেখো — average views guarantee নয়। Profile একটা একটা section করে শেষ করো।",
+    hi: "Work खोलें: पहले needs action, फिर active, फिर done। Creators compare करने के लिए category, district, platform, average views और per-million rate साथ देखें — average views guarantee नहीं है। Profile एक-एक section करके पूरी करें।",
+    ne: "Work खोल्नुहोस्: पहिले needs action, त्यसपछि active, त्यसपछि done। Creators compare गर्न category, district, platform, average views र per-million rate सँगै हेर्नुहोस् — average views guarantee होइन। Profile एक-एक section गरेर पूरा गर्नुहोस्।" } },
 ];
 const FALLBACK: Record<Lang, string> = {
   en: "I do not have that answer yet — escalate to admin below and a human will reply.",
@@ -92,7 +97,7 @@ export function MascotCoach() {
   return (
     <div className="mascot-coach">
       {open && (
-        <section className="mascot-chat mascot51" aria-label={t("mascotChat")}>
+        <section className="mascot-chat mascot51 mascot54" aria-label={t("mascotChat")}>
           <header><img src={MASCOT_POSE_WAVING} alt="" width={44} height={34} />
             <div><b>{t("mascotChat")}</b><div className="mascot-chat-sub">{t("mascotChatSub")}</div></div>
             <button type="button" aria-label="Close" onClick={() => setOpen(false)}>✕</button></header>
@@ -100,8 +105,8 @@ export function MascotCoach() {
             <div className="mascot-msg mascot">{new Date().getHours() < 12 ? "☀️ " : new Date().getHours() < 18 ? "🌤️ " : "🌙 "}{t("mascotHello")}</div><div className="mascot-msg mascot">{t("mascotDailyTip")}</div><p className="mascot-trust">{t("mascotMemory")} <button type="button" onClick={() => { try { localStorage.removeItem("bhuiyan:guest:v1"); } catch {} setMsgs([]); }}>{t("mascotClearMemory")}</button></p>
             {msgs.map((m, i) => <div key={i} className={`mascot-msg ${m.from}`}>{m.text}{m.href && <> <Link href={m.href}>{t("mascotRelated")} →</Link></>}</div>)}{typing && <div className="mascot-msg" role="status" aria-label="Mascot AI typing">•••</div>}
           </div>
-          <div className="mascot-chips">
-            {(() => { const ctx = pathname?.startsWith("/calculator") ? [t("chipViews"), t("chipPay")] : pathname?.startsWith("/pricing") ? [t("chipAdvance"), t("chipFee")] : pathname?.startsWith("/creators") ? [t("chipVerify"), t("chipJoin")] : pathname?.startsWith("/campaigns") ? [t("chipOrder"), t("chipAdvance")] : pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")] : []; const all=[...new Set([...ctx, t("chipPay"), t("chipVerify"), t("chipPayout"), t("chipDispute"), t("chipOrder"), t("chipJoin"), t("chipPrivacy")])]; return <>{all.slice(0,4).map((c)=><button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}<details className="mascot-more51"><summary>{t("moreQ51")}</summary><div>{all.slice(4).map((c)=><button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}</div></details></>; })()}
+          <div className="mascot-chips chips54">
+            {(() => { const ctx = pathname?.startsWith("/dashboard") ? [t("chipWork54"), t("chipYou54")] : pathname?.startsWith("/calculator") ? [t("chipViews"), t("chipPay")] : pathname?.startsWith("/pricing") ? [t("chipAdvance"), t("chipFee")] : pathname?.startsWith("/creators") ? [t("chipCompare54"), t("chipVerify")] : pathname?.startsWith("/campaigns") ? [t("chipOrder"), t("chipAdvance")] : pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")] : [t("chipCompare54"), t("chipWork54")]; const all=[...new Set([...ctx, t("chipPay"), t("chipVerify"), t("chipPayout"), t("chipDispute"), t("chipOrder"), t("chipJoin"), t("chipPrivacy")])]; return <>{all.slice(0,4).map((c)=><button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}<details className="mascot-more51"><summary>{t("moreQ51")}</summary><div>{all.slice(4).map((c)=><button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}</div></details></>; })()}
           </div>
           <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("mascotAsk")} aria-label={t("mascotAsk")} />

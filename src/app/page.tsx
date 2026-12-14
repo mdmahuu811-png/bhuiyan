@@ -31,7 +31,7 @@ export default function Home() {
     <>
       <JsonLd data={faqLd(faqs)} />
       {/* HERO */}
-      <section className="hero home51">
+      <section className="hero home51 home54">
         <div className="wrap hero-in">
           <span className="hero-badge">✦ {t("heroBadge")}</span>
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
@@ -41,6 +41,12 @@ export default function Home() {
             <button className="btn btn-purple" type="submit">{t("search")}</button>
           </form>
           <div className="popular51"><span>{t("popular51")}</span>{categories.slice(0,5).map((c)=><Link key={c.name} href={`/creators?q=${encodeURIComponent(c.name)}`}>{c.name}</Link>)}</div>
+          <p className="do54">{t("do54")}</p>
+          <div className="quick54">
+            <Link href="/creators" className="quick54-card"><span aria-hidden>🔎</span><b>{t("find54")}</b><small>{t("find54Sub")}</small></Link>
+            <Link href="/get-started" className="quick54-card"><span aria-hidden>📣</span><b>{t("start54")}</b><small>{t("start54Sub")}</small></Link>
+          </div>
+          <p className="lang54">{t("lang54")}</p>
           <p className="hero-quiet"><Link href="/signup">{t("earnBtn")} →</Link></p>
           <img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" />
           <p className="hero-note">◐ {SITE_STATS.demoCreators} demo creators · {t("simple48Note")}</p>
