@@ -17,6 +17,7 @@ export const SIMPLE58 = [
   "Home calm strip: one account web + Android app, calm notifications, clear pricing (Duck)",
   "Arena 13 trust: each platform counts views differently, platforms can remove views later",
   "Iftopia chip: web and app same account?",
+  "Clean Iftopia chat (owner direct): avatar + name + AI pill, warm greeting, max 4 chips, pill composer Ask Iftopia, tiny human link; demo threads/templates/option lists removed from chat",
 ] as const;
 export const LANG_ORDER58 = ["en", "bn", "hi", "ne"] as const;
 export function simple58(copy: string): string {

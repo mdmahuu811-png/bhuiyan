@@ -77,6 +77,11 @@ FAQ.push({ href: "/get-started", keys: ["how does", "কীভাবে কা�
   hi: "सरल: 1) Creator या campaign खोजें, 2) काम से पहले rate और terms तय करें, 3) creator logo लगाकर live link proof देता है; views उसी link से गिने जाते हैं। Campaign बनाने के लिए: Basics & budget, Brief, Review — draft auto-save होता है, preview में कोई charge नहीं।",
   ne: "सरल: 1) Creator वा campaign खोज्नुहोस्, 2) कामअघि rate र terms तय गर्नुहोस्, 3) creator ले logo राखेर live link proof दिन्छ; views त्यही link बाट गनिन्छ। Campaign बनाउन: Basics & budget, Brief, Review — draft auto-save हुन्छ, preview मा कुनै charge छैन।" } });
 
+FAQ.push({ href: "/get-started", keys: ["same account", "same login", "একই account", "same account চলবে", "app use", "web and app"], a: {
+  en: "Yes — one account for both. Web now, Android app next, same login, same Work, same Iftopia.",
+  bn: "হ্যাঁ — দুই জায়গাতেই একটাই account। এখন web, এরপর Android app, same login, same Work, same Iftopia।",
+  hi: "हाँ — दोनों के लिए एक ही account। अभी web, फिर Android app, same login, same Work, same Iftopia।",
+  ne: "हो — दुवैका लागि एउटै account। अहिले web, त्यसपछि Android app, same login, same Work, same Iftopia।" } });
 FAQ.push({ href: "/trust", keys: ["demo and what is real", "কোনটা demo", "क्या demo", "के demo", "identity checked"], a: {
   en: "Demo/sample profiles and campaigns are labelled as demo — they are not real offers. Identity checked means identity only, not content, audience or performance. Average views are an estimate, never a guarantee.",
   bn: "Demo/sample profile আর campaign labelled থাকে — ওগুলো real offer নয়। Identity checked মানে শুধু identity, content/audience/performance নয়। Average views আনুমানিক, guarantee নয়।",
@@ -88,46 +93,56 @@ const FALLBACK: Record<Lang, string> = {
   hi: "यह जवाब मेरे पास अभी नहीं है — नीचे admin को भेजें, इंसान जवाब देगा।",
   ne: "यो जवाफ मसँग अहिले छैन — तल admin लाई पठाउनुहोस्, मानिसले जवाफ दिन्छ।",
 };
-export function MascotCoach() {
+export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose?: () => void }) {
   const { t, lang } = useLang();
-  const [open, setOpen] = useState(false); const [q, setQ] = useState("");
+  const [q, setQ] = useState("");
   const [msgs, setMsgs] = useState<{ from: "me" | "mascot"; text: string; href?: string }[]>([]);
-  const [bounce, setBounce] = useState(0); const [typing, setTyping] = useState(false);
+  const [typing, setTyping] = useState(false);
   const pathname = usePathname();
-  const dense = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin)/.test(pathname);
-  useEffect(() => { try { const k = "bhuiyan:guest:v1"; const cur = JSON.parse(localStorage.getItem(k) || "{}"); localStorage.setItem(k, JSON.stringify({ ...cur, lang, tipDate: new Date().toISOString().slice(0, 10), memory: "device-only" })); } catch {} }, [lang]);
-  const checkout = pathname?.startsWith("/checkout");
-  if (dense) return null; // Tier0/absence: no mascot on auth; checkout = Ask pill only, never celebratory
   function ask(text: string) {
     const s = text.trim(); if (!s) return;
     const hit = FAQ.find((f) => f.keys.some((k) => s.toLowerCase().includes(k)));
     setMsgs((m) => [...m, { from: "me", text: s }]); setTyping(true);
-    setTimeout(() => { setMsgs((m) => [...m, { from: "mascot", text: hit ? hit.a[lang] : FALLBACK[lang], href: hit?.href }]); try { const k = "bhuiyan:guest:v1"; const cur = JSON.parse(localStorage.getItem(k) || "{}"); localStorage.setItem(k, JSON.stringify({ ...cur, lastTopic: hit?.href || "unknown", memory: "device-only" })); } catch {} setTyping(false); }, 550);
-    setQ(""); setBounce(bounce + 1);
+    setTimeout(() => { setMsgs((m) => [...m, { from: "mascot", text: hit ? hit.a[lang] : FALLBACK[lang], href: hit?.href }]); setTyping(false); }, 550);
+    setQ("");
   }
+  const chips = pathname?.startsWith("/dashboard/create-campaign") ? [t("chipCreate56"), t("chipAdvance")]
+    : pathname?.startsWith("/creators") ? [t("chipRate55"), t("chipCompare54")]
+    : pathname?.startsWith("/campaigns") ? [t("chipApply55"), t("chipRate55")]
+    : pathname?.startsWith("/pricing") || pathname?.startsWith("/calculator") || pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")]
+    : [t("chipHow56"), t("chipTrust57"), t("chipApp58")];
+  return (
+    <section className={`mascot-chat mascot51 mascot54 ifto58${full ? " ifto58-full" : ""}`} aria-label={t("mascotChat")}>
+      <header><span className="ifto58-avatar"><img src={MASCOT_POSE_WAVING} alt="" width={44} height={34} /></span>
+        <div><b>{t("mascotChat")}</b> <span className="ai-pill56">AI</span></div>
+        {onClose && <button type="button" aria-label="Close" onClick={onClose}>✕</button>}</header>
+      <div className="mascot-msgs">
+        <div className="mascot-msg mascot">{t("hello58")}</div>
+        {msgs.map((m, i) => <div key={i} className={`mascot-msg ${m.from}`}>{m.text}{m.href && <> <Link href={m.href}>{t("mascotRelated")} →</Link></>}</div>)}
+        {typing && <div className="mascot-msg" role="status" aria-label="Iftopia typing">•••</div>}
+      </div>
+      {msgs.length === 0 && <div className="mascot-chips chips54 chips55 chips56 chips57 chips58">
+        {chips.slice(0, 4).map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
+      </div>}
+      <form className="ifto58-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ask58")} aria-label={t("ask58")} />
+        <button type="submit" aria-label={t("mascotSend")}>↑</button>
+      </form>
+      <p className="ifto58-human"><Link href="/dashboard/support">{t("human58")}</Link></p>
+    </section>
+  );
+}
+export function MascotCoach() {
+  const { t } = useLang();
+  const [open, setOpen] = useState(false);
+  const [bounce, setBounce] = useState(0);
+  const pathname = usePathname();
+  const dense = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin|dashboard\/messages)/.test(pathname);
+  const checkout = pathname?.startsWith("/checkout");
+  if (dense) return null;
   return (
     <div className="mascot-coach">
-      {open && (
-        <section className="mascot-chat mascot51 mascot54" aria-label={t("mascotChat")}>
-          <header><img src={MASCOT_POSE_WAVING} alt="" width={44} height={34} />
-            <div><b>{t("mascotChat")}</b> <span className="ai-pill56">AI</span><div className="mascot-chat-sub">{t("mascotChatSub")}</div></div>
-            <button type="button" aria-label="Close" onClick={() => setOpen(false)}>✕</button></header>
-          <div className="mascot-msgs">
-            <div className="mascot-msg mascot">{new Date().getHours() < 12 ? "☀️ " : new Date().getHours() < 18 ? "🌤️ " : "🌙 "}{t("mascotHello")}</div><div className="mascot-msg mascot">{t("mascotDailyTip")}</div><p className="mascot-trust">{t("mascotMemory")} <button type="button" onClick={() => { try { localStorage.removeItem("bhuiyan:guest:v1"); } catch {} setMsgs([]); }}>{t("mascotClearMemory")}</button></p>
-            {msgs.map((m, i) => <div key={i} className={`mascot-msg ${m.from}`}>{m.text}{m.href && <> <Link href={m.href}>{t("mascotRelated")} →</Link></>}</div>)}{typing && <div className="mascot-msg" role="status" aria-label="Iftopia typing">•••</div>}
-          </div>
-          <div className="mascot-chips chips54 chips55 chips56 chips57 chips58">
-            {(() => { const ctx = pathname?.startsWith("/dashboard/create-campaign") ? [t("chipCreate56"), t("chipAdvance")] : pathname?.startsWith("/dashboard") ? [t("chipWork54"), t("chipYou54")] : pathname?.startsWith("/calculator") ? [t("chipViews"), t("chipPay")] : pathname?.startsWith("/pricing") ? [t("chipAdvance"), t("chipFee")] : pathname?.startsWith("/creators") ? [t("chipRate55"), t("chipCompare54")] : pathname?.startsWith("/campaigns") ? [t("chipApply55"), t("chipRate55")] : pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")] : [t("chipHow56"), t("chipTrust57"), t("chipApp58")]; const all=[...new Set([...ctx, t("chipPay"), t("chipVerify"), t("chipPayout"), t("chipDispute"), t("chipOrder"), t("chipJoin"), t("chipPrivacy")])]; return <>{all.slice(0,4).map((c)=><button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}<details className="mascot-more51"><summary>{t("moreQ51")}</summary><div>{all.slice(4).map((c)=><button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}</div></details></>; })()}
-          </div>
-          <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("mascotAsk")} aria-label={t("mascotAsk")} />
-            <button type="submit" className="btn btn-purple">{t("mascotSend")}</button>
-          </form>
-          <p className="mascot-trust">{t("mascotTrust")}</p>
-          <p className="mascot-escalate"><Link href="/dashboard/support">{t("mascotEscalate")} →</Link>{" · "}
-            <Link href="/report">{t("report") ?? "Report"}</Link>{" · "}<Link href="/privacy">{t("navPrivacy")}</Link>{" · "}<Link href="/terms">{t("navTerms")}</Link></p>
-        </section>
-      )}
+      {open && <IftopiaChat onClose={() => setOpen(false)} />}
       {checkout && !open ? <button type="button" className="mascot-ask-pill" onClick={() => setOpen(true)}>🦎 {t("mascotChat")} <span className="ai-pill56">AI</span></button> :
       <button type="button" className="mascot-coach-btn" aria-label={t("mascotChat")} aria-expanded={open}
         onClick={() => { setOpen(!open); setBounce(bounce + 1); }}>

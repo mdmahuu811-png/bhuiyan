@@ -644,6 +644,14 @@ const extra58: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra58) as Lang[]) Object.assign(dict[l], extra58[l]);
 
+const extra58b: Record<Lang, Record<string, string>> = {
+ en:{"ask58":"Ask Iftopia…","hello58":"Hi, I am Iftopia. How can I help you today?","human58":"Need a human? Contact support"},
+ bn:{"ask58":"Iftopia-কে জিজ্ঞেস করো…","hello58":"হাই, আমি ইপটোপিয়া। আজ কীভাবে সাহায্য করতে পারি?","human58":"মানুষ দরকার? Support-এ যাও"},
+ hi:{"ask58":"Iftopia से पूछें…","hello58":"हाय, मैं Iftopia हूँ। आज कैसे मदद करूँ?","human58":"इंसान चाहिए? Support से संपर्क करें"},
+ ne:{"ask58":"Iftopia लाई सोध्नुहोस्…","hello58":"हाइ, म Iftopia हुँ। आज कसरी मद्दत गरूँ?","human58":"मानिस चाहिन्छ? Support मा जानुहोस्"},
+};
+for (const l of Object.keys(extra58b) as Lang[]) Object.assign(dict[l], extra58b[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

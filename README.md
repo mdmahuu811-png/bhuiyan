@@ -1615,8 +1615,12 @@ platforms can remove views later), Iftopia chip web/app same
 account. Inputs Duck notifications/pricing/accessibility, Arena
 round 13, Teamily rounds 16-17, ChatGPT UIUX-218, Perplexity
 Round 237, provisional spec only. Nothing removed. i18n parity
-1118 keys x en/bn/hi/ne. Self-test iteration-58 block. No new
+1121 keys x en/bn/hi/ne. Self-test iteration-58 block. No new
 Firestore collections, no rules redeploy. Preview GO / Bounded
 Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails
 displayed fencing only; owner-open rates/advance/contact/domain/
 legal. Copilot permanently dropped, never counted.
+Owner direct (same iteration): Iftopia chat cleaned Mino-style —
+avatar + name + AI pill, warm greeting, max 4 chips, pill composer
+Ask Iftopia, clean bubbles, tiny human link; demo threads/
+templates/option lists removed from chat + Messages page.

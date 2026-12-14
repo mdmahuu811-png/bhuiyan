@@ -429,7 +429,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("demo profile/campaign noindex metadata", /demo\/sample profile noindex/.test(readFileSync(join(root,"src/app/[username]/layout.tsx"),"utf8")) && /demo campaign noindex/.test(readFileSync(join(root,"src/app/campaigns/[id]/layout.tsx"),"utf8")) && /robots: \{ index: false/.test(readFileSync(join(root,"src/app/login/layout.tsx"),"utf8")));
   ok("blog/help slug real 404 + static params + noindex unknown", /notFound\(\)/.test(readFileSync(join(root,"src/app/blog/[slug]/page.tsx"),"utf8")) && /notFound\(\)/.test(readFileSync(join(root,"src/app/help/[slug]/page.tsx"),"utf8")) && /generateStaticParams/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")) && /index: false, follow: false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
   ok("mascot 12-pose confirmed + crops + animation", /12-pose pack confirmed by Toufiq/.test(o) && /MASCOT_POSE_MEGAPHONE/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /mascot-bob/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MASCOT_POSE_SLEEPING/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")));
-  ok("mascot cutout system header/coach/tips/dynamicParams", /transparent cutout/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /MascotCoach/.test(readFileSync(join(root,"src/app/layout.tsx"),"utf8")) && /mascotHello/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /logo-mascot/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && /dynamicParams = false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
+  ok("mascot cutout system header/coach/tips/dynamicParams", /transparent cutout/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /MascotCoach/.test(readFileSync(join(root,"src/app/layout.tsx"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /logo-mascot/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && /dynamicParams = false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
   ok("mascot AI chat FAQ 4-lang + escalate + dash label", /Mascot AI chat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /FALLBACK/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /dashboard\/support/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascotChat/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("simplicity white hero, useful nav kept, useless removed", /white, clean, necessary only/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && !/hero-chips/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /categories/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("ops23 wired in admin", /GateE23Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
@@ -442,11 +442,11 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("fork24 helper", /fork24/.test(o) && /path-a-prepare-guardrails-only/.test(o) && /path-b-remediate/.test(o));
   ok("simple24 nav not limited 10 useful + useless removed", /NOT limited to 4-5/.test(o) && /10 useful options/.test(o) && !/Claim registry/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && /navHire/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("white simplicity sidebar/bottomnav/page-hero/footer", /Iteration 24 white simplicity/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /\.side\{background:#fff/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
-  ok("mascot AI order/join FAQ + chips + bottomnav label", /chipOrder/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascotChat", "\/dashboard\/messages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
+  ok("mascot AI order/join FAQ + chips + bottomnav label", /chipHow56/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascotChat", "\/dashboard\/messages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("purple/lime mascot stays, no recolor + hero search first", /purple\/lime chameleon STAYS/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("searchbar") < readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("hero-mascot"));
-  ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /mascotTrust/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /Wordmark v4 mark/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
-  ok("mino tiers/voice/memory/ask-pill", /Mino tiers T0/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /mascotMemory/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascot-ask-pill/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
-  ok("bhuiyan locked + guest state + image budget + mistral trust", /Bhuiyan name LOCKED/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /bhuiyan:guest:v1/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /"Bhuiyan/.test(readFileSync(join(root,"src/app/manifest.ts"),"utf8")));
+  ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /human58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /Wordmark v4 mark/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
+  ok("mino tiers/voice/memory/ask-pill", /Mino tiers T0/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascot-ask-pill/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
+  ok("bhuiyan locked + guest state + image budget + mistral trust", /Bhuiyan name LOCKED/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /IftopiaChat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /"Bhuiyan/.test(readFileSync(join(root,"src/app/manifest.ts"),"utf8")));
   ok("ops24 wired in admin", /Fork24Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
@@ -464,7 +464,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("calculator + footer labels 4-lang", /"calculator":"ক্যালকুলেটর"/.test(i18n) && /footTagline/.test(i18n) && /metricsNote/.test(ui));
   ok("hero verified fenced launch-preview all langs", !/ভেরিফায়েড Facebook/.test(i18n) && (i18n.match(/Launch preview/g)||[]).length >= 4);
   const m = readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
-  ok("mascot AI context chips + advance/fee/views/privacy FAQ + related links", /chipAdvance/.test(m) && /chipPrivacy/.test(m) && /mascotRelated/.test(m) && /lastTopic/.test(m) && /mascotClearMemory/.test(m));
+  ok("mascot AI context chips + advance/fee/views/privacy FAQ + related links", /chipAdvance/.test(m) && /privacy/.test(m) && /mascotRelated/.test(m) && /hello58/.test(m));
   ok("ops25 wired in admin", /Mino25Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
@@ -900,7 +900,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
   ok("profile reviews folded", /profile51/.test(prof) && /Reviews come only/.test(prof));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("mascot 4 chips fold", /mascot51/.test(mas) && /slice\(0,4\)/.test(mas) && /moreQ51/.test(mas));
+  ok("mascot 4 chips fold", /mascot51/.test(mas) && /slice\(0, 4\)/.test(mas) && !/moreQ51/.test(mas));
   const login = readFileSync(join(root, "src/app/login/page.tsx"), "utf8");
   const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
   ok("login get-started calm", /auth51/.test(login) && /welcome51/.test(login) && /Onboard53/.test(gs) && /fold49/.test(gs));
@@ -960,7 +960,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
   ok("home54 first screen actions+lang line", /home54/.test(home) && /quick54/.test(home) && /do54/.test(home) && home.indexOf("searchbar") < home.indexOf("quick54") && home.indexOf("quick54") < home.indexOf("hero-mascot"));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("mascot54 contextual chips work/you/compare", /chips54/.test(mas) && /chipWork54/.test(mas) && /chipYou54/.test(mas) && /chipCompare54/.test(mas) && /slice\(0,4\)/.test(mas) && /average views are not a guarantee/.test(mas));
+  ok("mascot54 contextual chips work/you/compare", /chips54/.test(mas) && /chipCompare54/.test(mas) && /slice\(0, 4\)/.test(mas) && /average views are not a guarantee/.test(mas));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("simple54 css tokens", /Iteration 54/.test(css) && /--canvas54/.test(css) && /--radius54/.test(css) && /\.quick54-card/.test(css) && /focus-visible/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -983,7 +983,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
   ok("work55 you list lang order", /you55/.test(dash) && /English · বাংলা · हिन्दी · नेपाली/.test(dash) && dash.indexOf("you55") < dash.indexOf("work53-fold"));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("mascot55 chips rate/apply", /chips55/.test(mas) && /chipRate55/.test(mas) && /chipApply55/.test(mas) && /slice\(0,4\)/.test(mas));
+  ok("mascot55 chips rate/apply", /chips55/.test(mas) && /chipRate55/.test(mas) && /chipApply55/.test(mas) && /slice\(0, 4\)/.test(mas));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("simple55 css", /Iteration 55/.test(css) && /\.rate-box55/.test(css) && /\.you55/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -1003,7 +1003,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
   ok("profile56 trust line", /trust56/.test(prof) && prof.indexOf("rate-box55") < prof.indexOf("trust56"));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("mascot56 chips how/create", /chips56/.test(mas) && /chipHow56/.test(mas) && /chipCreate56/.test(mas) && /slice\(0,4\)/.test(mas));
+  ok("mascot56 chips how/create", /chips56/.test(mas) && /chipHow56/.test(mas) && /chipCreate56/.test(mas) && /slice\(0, 4\)/.test(mas));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("simple56 css", /Iteration 56/.test(css) && /\.steps56/.test(css) && /\.create56/.test(css) && /\.trust56/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -1024,7 +1024,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("work57 logged-in tiles first", /work57/.test(home) && home.indexOf("work56") < home.indexOf("work57") && home.indexOf("work57") < home.indexOf("hero-badge"));
   ok("ifto57 stage + trust57", /ifto57/.test(home) && /trust57/.test(home) && home.indexOf("steps56") < home.indexOf("trust57"));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("iftopia57 chips trust", /chips57/.test(mas) && /chipTrust57/.test(mas) && /slice\(0,4\)/.test(mas));
+  ok("iftopia57 chips trust", /chips57/.test(mas) && /chipTrust57/.test(mas) && /slice\(0, 4\)/.test(mas));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("simple57 css 3d", /Iteration 57/.test(css) && /\.work57/.test(css) && /\.ifto57/.test(css) && /perspective/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -1043,7 +1043,10 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
   ok("strip58 home calm", /strip58/.test(home) && /app58/.test(home) && /views58/.test(home) && home.indexOf("trust57") < home.indexOf("strip58") && home.indexOf("strip58") < home.indexOf("hero-mascot"));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("iftopia58 chip app", /chipApp58/.test(mas) && /slice\(0,4\)/.test(mas));
+  ok("iftopia58 chip app", /chipApp58/.test(mas) && /slice\(0, 4\)/.test(mas));
+  ok("iftopia58 clean chat", /IftopiaChat/.test(mas) && /ask58/.test(mas) && /hello58/.test(mas) && /human58/.test(mas) && !/mascotDailyTip|mascot-more51|mascotMemory/.test(mas));
+  const msg58 = readFileSync(join(root, "src/app/dashboard/messages/page.tsx"), "utf8");
+  ok("messages58 clean iftopia only", /IftopiaChat full/.test(msg58) && !/demoThreads|MESSAGE_TEMPLATES|thread/.test(msg58));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("simple58 css", /Iteration 58/.test(css) && /\.strip58/.test(css) && /prefers-reduced-motion/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
