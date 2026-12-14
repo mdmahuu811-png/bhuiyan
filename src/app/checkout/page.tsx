@@ -12,6 +12,7 @@ import { DirectRouteWarning } from "@/components/delivery";
 import { RailNoteFor, DirectWaiverNote, FeeTaxPanel } from "@/components/ops18";
 import { ADVANCE_OPTIONS } from "@/lib/routes";
 import { RightsMatrix } from "@/components/proof";
+import { CheckoutGlossary29 } from "@/components/ops29";
 import { DEFAULT_RIGHTS } from "@/lib/proof";
 
 function Inner() {
@@ -32,12 +33,17 @@ function Inner() {
     <div className="wrap profile-grid">
       <div>
         <h1 style={{ marginTop: 0 }}>{t("checkout")} <span className="badge amber">{t("demoNoPayment")}</span></h1>
+        <div className="ok" role="status" style={{marginBottom:18}}>◐ {t("demoCheckoutBanner")}</div>
         {q.get("repeat")==="1"&&<div className="ok" role="status" style={{marginBottom:18}}>↻ {t("repeatBanner")} {t("repeatNote")}</div>}
         <section className="panel" style={{ marginBottom: 22 }}><h3>1 · {t("checkoutStep1")}</h3>
           <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>Your deposit is <b>held by the platform under the order terms</b> — release follows your approval of the live post or a dispute decision. Refund before a creator is selected follows the refund-by-stage terms below.</p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             {ADVANCE_OPTIONS.map((p) => <button key={p} className={`pay ${advancePct === p ? "on" : ""}`} onClick={() => setAdvancePct(p)} aria-pressed={advancePct === p}>{p}% advance<br /><small>৳{Math.round(sel.price * p / 100).toLocaleString("en-IN")}</small></button>)}
           </div>
+          <div role="status" aria-live="polite" style={{ marginTop: 14, lineHeight: 1.7 }}>
+            <div className="row"><span>{t("advPayNow")} ({advancePct}%)</span><b>৳{advance.toLocaleString("en-IN")}</b></div>
+            <div className="row"><span>{t("advRemaining")}</span><b>৳{(sel.price - advance).toLocaleString("en-IN")}</b></div>
+            <p style={{ fontSize: 13, color: "var(--gray)" }}>{t("advRefundNote")}</p></div>
           <p style={{ fontSize: 13, color: "var(--gray)" }}>Advance % is being finalised — shown here so you can preview every option.</p></section>
         <section className="panel"><h3>2 · {t("checkoutStep2")}</h3>
           <div className="paygrid">{paymentMethods.map((m) => (
@@ -48,11 +54,12 @@ function Inner() {
         <div style={{ marginTop: 22 }}><DirectWaiverNote /><DirectRouteWarning /><FeeTaxPanel /><PaymentRoutes compact /></div>
         <RightsMatrix value={DEFAULT_RIGHTS}/>
         <ReceiptPreview title={`${sel.name} — ${c.name}`} price={sel.price} advancePct={advancePct} method={pay} />
+        <CheckoutGlossary29 />
       </div>
       <aside className="panel sticky-card"><h3>{t("orderSummary")}</h3>
         <div className="row"><span>{sel.name}<br /><small style={{ color: "var(--gray)" }}>by {c.name} · {sel.days}-day delivery</small></span><b>৳{sel.price.toLocaleString("en-IN")}</b></div>
         <ItemisedSummary price={sel.price} advancePct={advancePct} />
-        {err && <div className="err" style={{ marginTop: 14 }}>{err}</div>}
+        {err && <div className="err" role="alert" style={{ marginTop: 14 }}>{err} {t("checkoutRetry")}</div>}
         {!user && !demo ? (
           <>
           <Link className="btn btn-lime" style={{ width: "100%", marginTop: 18 }} href={`/signup?role=brand&next=${encodeURIComponent(`/checkout?creator=${c.username}&pkg=${sel.id}&advance=${advancePct}&pay=${encodeURIComponent(pay)}`)}`}>Sign up free & place order</Link>

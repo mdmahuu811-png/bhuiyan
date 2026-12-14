@@ -524,6 +524,19 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops28 wired in admin", /Lang28Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3ae) Iteration 29 (Duck checkout audit + Qwen glossary).
+{
+  const o = readFileSync(join(root, "src/lib/ops29.ts"), "utf8");
+  ok("checkout29 consequences/demo/consistency/recovery", /CHECKOUT29/.test(o) && /BEFORE confirmation/.test(o) && /no real payment, no real funding/.test(o) && /never enabled without approval evidence/.test(o) && /role=alert/.test(o));
+  ok("glossary29 canonical/banned/wordmark-pending", /GLOSSARY29/.test(o) && /one canonical term per concept/.test(o) && /never rendered as escrow/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
+  ok("ops29 helpers", /advanceSplit29/.test(o) && /after-approval-or-dispute-decision/.test(o) && /glossaryGuard29/.test(o));
+  const co = readFileSync(join(root, "src/app/checkout/page.tsx"), "utf8");
+  ok("checkout consequence live + demo banner + glossary + alert", /advPayNow/.test(co) && /advRemaining/.test(co) && /aria-live="polite"/.test(co) && /demoCheckoutBanner/.test(co) && /CheckoutGlossary29/.test(co) && /role="alert"/.test(co) && /checkoutRetry/.test(co));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("glossary keys 4-lang", (i18n.match(/glossHeldDef/g)||[]).length >= 4 && (i18n.match(/demoCheckoutBanner/g)||[]).length >= 4);
+  ok("ops29 wired in admin", /Checkout29Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

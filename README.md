@@ -995,3 +995,25 @@ collections, no rules redeploy. Preview GO / Bounded Sandbox Pilot
 CONDITIONAL / RealMoney STRICT NO-GO; all rails displayed fencing
 only, displayed ≠ enabled; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal/wordmark.
+
+## Iteration 29 (live)
+
+Duck checkout audit + Qwen glossary (`src/lib/ops29.ts` +
+`src/components/ops29.tsx`, admin-wired; glossary public at checkout).
+**Checkout**: advance 25/50/100 consequences before confirmation —
+pay-now + remaining-after-approval/dispute-decision + refund-by-stage
+update live (aria-live) in bn/en/hi/ne; demo banner (no real payment/
+funding/refund), demo creator not orderable; fee/VAT/held/refund/dispute
+wording consistent checkout/order-room/support, held never escrow/
+guarantee; Binance/OKX/UPI/manual displayed, never enabled without
+approval evidence; save failure role=alert + retry + no-payment line.
+**Qwen glossary**: canonical advance/held/counted-views/dispute/
+refund-by-stage terms 4-lang at checkout, banned substitutions
+(escrow/guaranteed/final-rate) guarded; hi/ne native proofreading
+owner-open. **Wordmark**: design sample pending owner choice — plain
+Bhuiyan + locked purple/lime chameleon stay, no logo sample locked.
+i18n parity 845 keys × bn/en/hi/ne. Self-test 3ae block. No new
+Firestore collections, no rules redeploy. Preview GO / Bounded Sandbox
+Pilot CONDITIONAL / RealMoney STRICT NO-GO; all rails displayed fencing
+only, displayed ≠ enabled; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal/wordmark.
