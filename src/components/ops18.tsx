@@ -265,9 +265,9 @@ export function ProofExtrasPanel() {
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <input className="input" type="number" min={0} value={target} onChange={(e) => setTarget(e.target.value)} aria-label="Target views" style={{ width: 160 }} />
         <input className="input" type="number" min={0} value={counted} onChange={(e) => setCounted(e.target.value)} aria-label="Counted views" style={{ width: 160 }} />
-        <input className="input" type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Order amount in taka" style={{ width: 160 }} />
+        <input className="input" type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Order amount in dollar" style={{ width: 160 }} />
       </div>
-      <p style={gray}>{m.pct}% of target · illustrative pro-rata ৳{m.proRata.toLocaleString("en-IN")}. {m.note}</p>
+      <p style={gray}>{m.pct}% of target · illustrative pro-rata ${m.proRata.toLocaleString("en-US")}. {m.note}</p>
       <p style={{ ...gray, fontWeight: 700, marginBottom: 4 }}>Dispute evidence timeline</p>
       <Bullets items={DISPUTE_TIMELINE} />
       <p style={{ ...gray, fontWeight: 700, marginBottom: 4 }}>State-machine guards</p>

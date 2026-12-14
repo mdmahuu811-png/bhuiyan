@@ -89,7 +89,7 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 <p style={{color:"var(--gray)",fontSize:14}}>Approving unlocks the verified badge on the creator profile. Email + in-app notification follow in the live system.</p></div>
 <div className="panel" style={{marginBottom:18}}><h3>Campaign moderation</h3>
 {isAdmin?(camps.length?camps.map(c=>{const s=campState[c.id]||c.status;return(
-<div className="row" key={c.id}><div><b>{c.title}</b><div style={{color:"var(--gray)",fontSize:14}}>{c.brand} · budget ৳{c.budget.toLocaleString("en-IN")}</div></div>
+<div className="row" key={c.id}><div><b>{c.title}</b><div style={{color:"var(--gray)",fontSize:14}}>{c.brand} · budget ${c.budget.toLocaleString("en-US")}</div></div>
 <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(s)}>{s}</span>
 <button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={()=>camp(c.id,"live")}>✔ Approve live</button>
 <button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={()=>camp(c.id,"paused")}>⏸ Pause</button></div></div>)})
@@ -161,7 +161,7 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 <b>{["Subject: You're verified ✔ — bhuiyan","Subject: Proof submitted for your order","Subject: Payout sent","Subject: Dispute opened — held money frozen"][tmpl]}</b>
 <p style={{color:"var(--gray)"}}>{["Hi {name}, your creator profile is verified. Your badge is live and you can apply to campaigns. — Team bhuiyan",
 "Hi {brand}, {creator} submitted the live post link. Review verified views in the order room, then approve or request a revision.",
-"Hi {name}, ৳{amount} was sent to your {method}. Timing depends on the provider; track it in Earnings & Wallet.",
+"Hi {name}, ${amount} was sent to your {method}. Timing depends on the provider; track it in Earnings & Wallet.",
 "Hi {name}, a dispute was opened on order {ref}. Held money stays frozen while both sides submit evidence and admin reviews."][tmpl]}</p>
 <p style={{color:"var(--gray)",fontSize:13}}>Preview only — no email is sent from here. Variables in {"{braces}"} fill from the order/profile in the live system.</p></div></div>
 </DashShell>)}

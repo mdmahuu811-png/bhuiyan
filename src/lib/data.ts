@@ -9,15 +9,15 @@ export type Creator = {
 };
 
 export const creators: Creator[] = [
-  { id: "demo-1", username: "rahimuddin", name: "Rahim Uddin", category: "Comedy & Entertainment", location: "Dhaka", followers: "1.2M", reach: "4.8M", fromPrice: 3000, rating: 4.9, jobs: 86, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 261, avgViews: 420000, tagline: "Short comedy videos with natural logo placement for local brands." },
-  { id: "demo-2", username: "fatemaakter", name: "Fatema Akter", category: "Beauty & Fashion", location: "Chattogram", followers: "860K", reach: "2.9M", fromPrice: 2500, rating: 4.8, jobs: 64, platforms: ["Facebook", "Instagram", "TikTok"], verified: true, hue: 320, avgViews: 260000, tagline: "Beauty routines and fashion hauls your customers actually watch." },
-  { id: "demo-3", username: "tanvirhasan", name: "Tanvir Hasan", category: "Tech & Gadgets", location: "Dhaka", followers: "540K", reach: "1.7M", fromPrice: 2000, rating: 4.9, jobs: 52, platforms: ["YouTube", "Facebook"], verified: true, hue: 210, avgViews: 150000, tagline: "Honest gadget reviews in Bangla, logo on every video." },
-  { id: "demo-4", username: "sharminsultana", name: "Sharmin Sultana", category: "Food & Cooking", location: "Khulna", followers: "720K", reach: "2.4M", fromPrice: 1800, rating: 4.7, jobs: 71, platforms: ["Facebook", "YouTube", "TikTok"], verified: false, hue: 24, avgViews: 210000, tagline: "Home-style recipes with your brand in every kitchen scene." },
-  { id: "demo-5", username: "arifulislam", name: "Ariful Islam", category: "Sports & Fitness", location: "Sylhet", followers: "390K", reach: "1.1M", fromPrice: 1500, rating: 4.8, jobs: 38, platforms: ["TikTok", "Facebook", "Instagram"], verified: true, hue: 150, avgViews: 98000, tagline: "Cricket and fitness clips that travel fast across BD feeds." },
-  { id: "demo-6", username: "nusratjahan", name: "Nusrat Jahan", category: "Education", location: "Rajshahi", followers: "610K", reach: "1.9M", fromPrice: 1700, rating: 5.0, jobs: 47, platforms: ["YouTube", "Facebook"], verified: true, hue: 280, avgViews: 170000, tagline: "Study tips students trust — clean, family-safe promotion." },
-  { id: "demo-7", username: "kamalhossain", name: "Kamal Hossain", category: "Village & Lifestyle", location: "Barishal", followers: "2.1M", reach: "7.6M", fromPrice: 4500, rating: 4.9, jobs: 112, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 90, avgViews: 680000, tagline: "Village life stories with massive rural reach." },
-  { id: "demo-8", username: "priyadas", name: "Priya Das", category: "Music & Dance", location: "Dhaka", followers: "980K", reach: "3.3M", fromPrice: 2800, rating: 4.8, jobs: 59, platforms: ["TikTok", "Instagram", "YouTube"], verified: false, hue: 345, avgViews: 300000, tagline: "Trending dance and cover songs, logo front and centre." },
-  { id: "demo-9", username: "mehedirabbi", name: "Mehedi Rabbi", category: "Business & Finance", location: "Dhaka", followers: "310K", reach: "940K", fromPrice: 2200, rating: 4.9, jobs: 33, platforms: ["YouTube", "Facebook"], verified: true, hue: 190, avgViews: 84000, tagline: "Small-business advice for owners who buy." },
+  { id: "demo-1", username: "rahimuddin", name: "Rahim Uddin", category: "Comedy & Entertainment", location: "Dhaka", followers: "1.2M", reach: "4.8M", fromPrice: 25, rating: 4.9, jobs: 86, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 261, avgViews: 420000, tagline: "Short comedy videos with natural logo placement for local brands." },
+  { id: "demo-2", username: "fatemaakter", name: "Fatema Akter", category: "Beauty & Fashion", location: "Chattogram", followers: "860K", reach: "2.9M", fromPrice: 20, rating: 4.8, jobs: 64, platforms: ["Facebook", "Instagram", "TikTok"], verified: true, hue: 320, avgViews: 260000, tagline: "Beauty routines and fashion hauls your customers actually watch." },
+  { id: "demo-3", username: "tanvirhasan", name: "Tanvir Hasan", category: "Tech & Gadgets", location: "Dhaka", followers: "540K", reach: "1.7M", fromPrice: 15, rating: 4.9, jobs: 52, platforms: ["YouTube", "Facebook"], verified: true, hue: 210, avgViews: 150000, tagline: "Honest gadget reviews in Bangla, logo on every video." },
+  { id: "demo-4", username: "sharminsultana", name: "Sharmin Sultana", category: "Food & Cooking", location: "Khulna", followers: "720K", reach: "2.4M", fromPrice: 15, rating: 4.7, jobs: 71, platforms: ["Facebook", "YouTube", "TikTok"], verified: false, hue: 24, avgViews: 210000, tagline: "Home-style recipes with your brand in every kitchen scene." },
+  { id: "demo-5", username: "arifulislam", name: "Ariful Islam", category: "Sports & Fitness", location: "Sylhet", followers: "390K", reach: "1.1M", fromPrice: 12, rating: 4.8, jobs: 38, platforms: ["TikTok", "Facebook", "Instagram"], verified: true, hue: 150, avgViews: 98000, tagline: "Cricket and fitness clips that travel fast across BD feeds." },
+  { id: "demo-6", username: "nusratjahan", name: "Nusrat Jahan", category: "Education", location: "Rajshahi", followers: "610K", reach: "1.9M", fromPrice: 14, rating: 5.0, jobs: 47, platforms: ["YouTube", "Facebook"], verified: true, hue: 280, avgViews: 170000, tagline: "Study tips students trust — clean, family-safe promotion." },
+  { id: "demo-7", username: "kamalhossain", name: "Kamal Hossain", category: "Village & Lifestyle", location: "Barishal", followers: "2.1M", reach: "7.6M", fromPrice: 35, rating: 4.9, jobs: 112, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 90, avgViews: 680000, tagline: "Village life stories with massive rural reach." },
+  { id: "demo-8", username: "priyadas", name: "Priya Das", category: "Music & Dance", location: "Dhaka", followers: "980K", reach: "3.3M", fromPrice: 22, rating: 4.8, jobs: 59, platforms: ["TikTok", "Instagram", "YouTube"], verified: false, hue: 345, avgViews: 300000, tagline: "Trending dance and cover songs, logo front and centre." },
+  { id: "demo-9", username: "mehedirabbi", name: "Mehedi Rabbi", category: "Business & Finance", location: "Dhaka", followers: "310K", reach: "940K", fromPrice: 18, rating: 4.9, jobs: 33, platforms: ["YouTube", "Facebook"], verified: true, hue: 190, avgViews: 84000, tagline: "Small-business advice for owners who buy." },
 ];
 
 export const categories = [
@@ -39,14 +39,14 @@ export type Campaign = {
 
 // Demo campaigns — sample numbers only, owner rates not locked yet.
 export const campaigns: Campaign[] = [
-  { id: "demo-c1", title: "Logo promotion for a new tea brand", brand: "Demo Brand", category: "Food & Cooking", budget: 100000, creatorsNeeded: 50, applied: 37, deadline: "7 days left", desc: "Place our logo in your regular videos for 30 days. Payment per million verified views, proof with live link and screenshot.", funded: true },
-  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Demo Fashion", category: "Beauty & Fashion", budget: 60000, creatorsNeeded: 30, applied: 18, deadline: "12 days left", desc: "Fashion and beauty creators wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
-  { id: "demo-c3", title: "Mobile app launch — tech creators", brand: "Demo App", category: "Tech & Gadgets", budget: 80000, creatorsNeeded: 25, applied: 9, deadline: "20 days left", desc: "Tech reviewers to feature our app logo and a short mention in upcoming videos.", funded: false },
+  { id: "demo-c1", title: "Logo promotion for a new tea brand", brand: "Demo Brand", category: "Food & Cooking", budget: 1000, creatorsNeeded: 50, applied: 37, deadline: "7 days left", desc: "Place our logo in your regular videos for 30 days. Payment per million verified views, proof with live link and screenshot.", funded: true },
+  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Demo Fashion", category: "Beauty & Fashion", budget: 600, creatorsNeeded: 30, applied: 18, deadline: "12 days left", desc: "Fashion and beauty creators wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
+  { id: "demo-c3", title: "Mobile app launch — tech creators", brand: "Demo App", category: "Tech & Gadgets", budget: 800, creatorsNeeded: 25, applied: 9, deadline: "20 days left", desc: "Tech reviewers to feature our app logo and a short mention in upcoming videos.", funded: false },
 ];
 
 export const faqs = [
   { q: "How does logo promotion work?", a: "A brand creates a campaign, creators apply, and approved creators place the brand logo in their videos. Views are counted from the live post link, and release follows approval or a dispute decision." },
-  { q: "How do creators get paid?", a: "Earnings collect in your wallet on the platform. You can withdraw to bKash, Nagad, Rocket, UPI, Binance or bank account once you reach the minimum withdrawal amount." },
+  { q: "How do creators get paid?", a: "Earnings collect in your wallet on the platform. You can withdraw in US dollars ($) to bKash, Nagad, Rocket, UPI, Binance or bank account once you reach the minimum withdrawal amount." },
   { q: "Is my payment safe as a brand?", a: "Campaign money is held by the platform first. Release follows approval or a dispute decision under the Terms and evidence review." },
   { q: "How do I become a verified creator?", a: "Complete your profile, add your social accounts and portfolio, then submit for verification. Our team reviews and approves verified profiles with a badge." },
   { q: "Which platforms are supported?", a: "Facebook, TikTok, YouTube and Instagram creators can all join. Brands can filter creators by platform, category, location and followers." },
@@ -66,14 +66,14 @@ export const reviews=[
 ];
 export const paymentMethods=["bKash","Nagad","Rocket","UPI","Binance","Bank account"];
 export const demoOrders=[
- {id:"ORD-1001",title:"Logo placement — tea brand campaign",with:"Demo Brand",status:"In progress",amount:6000,due:"2 days"},
- {id:"ORD-1002",title:"Standard promotion — fashion Eid post",with:"Demo Fashion",status:"Proof submitted",amount:4500,due:"Awaiting approval"},
- {id:"ORD-1003",title:"Basic placement — gadget review",with:"Demo App",status:"Completed",amount:3000,due:"Paid"},
+ {id:"ORD-1001",title:"Logo placement — tea brand campaign",with:"Demo Brand",status:"In progress",amount:50,due:"2 days"},
+ {id:"ORD-1002",title:"Standard promotion — fashion Eid post",with:"Demo Fashion",status:"Proof submitted",amount:38,due:"Awaiting approval"},
+ {id:"ORD-1003",title:"Basic placement — gadget review",with:"Demo App",status:"Completed",amount:25,due:"Paid"},
 ];
 export const demoApplications=[
- {id:"APP-201",campaign:"Logo promotion for a new tea brand",status:"Shortlisted",price:6000,when:"Yesterday"},
- {id:"APP-202",campaign:"Eid campaign — fashion page promotion",status:"Under review",price:4500,when:"2 days ago"},
- {id:"APP-203",campaign:"Mobile app launch — tech creators",status:"Applied",price:5000,when:"3 days ago"},
+ {id:"APP-201",campaign:"Logo promotion for a new tea brand",status:"Shortlisted",price:50,when:"Yesterday"},
+ {id:"APP-202",campaign:"Eid campaign — fashion page promotion",status:"Under review",price:38,when:"2 days ago"},
+ {id:"APP-203",campaign:"Mobile app launch — tech creators",status:"Applied",price:42,when:"3 days ago"},
 ];
 export const demoThreads=[
  {id:"t1",name:"Demo Brand",last:"Please share the live link once posted 🙏",when:"10:24 AM",unread:2},
@@ -81,7 +81,7 @@ export const demoThreads=[
  {id:"t3",name:"Support",last:"Your verification is under review.",when:"Mon",unread:1},
 ];
 export const demoNotifications=[
- {icon:"✅",text:"Proof approved — ৳4,500 moved to available balance (demo)",when:"2h ago"},
+ {icon:"✅",text:"Proof approved — $38 moved to available balance (demo)",when:"2h ago"},
  {icon:"📨",text:"You were shortlisted for the tea brand campaign",when:"Yesterday"},
  {icon:"✔",text:"Verification review started by admin",when:"2 days ago"},
  {icon:"💰",text:"Payout method reminder: add bKash to withdraw",when:"3 days ago"},

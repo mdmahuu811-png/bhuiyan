@@ -45,7 +45,7 @@ export default function P() {
             <div className="row74" key={x.id}>
               <span style={{ flex: 1, minWidth: 220 }}><b>{x.title}</b><br />
                 <small style={{ color: "var(--gray)" }}>{x.id.slice(0, 8)}{x.due ? ` · ${x.due}` : ""}{live ? "" : " (demo)"}</small></span>
-              <b>৳{x.amount.toLocaleString("en-IN")}</b>
+              <b>${x.amount.toLocaleString("en-US")}</b>
               <span className={badgeCls(x.status)}>{x.status}</span>
               {bucket(x.status) === "active" && (
                 <span className="filter74" style={{ width: "100%" }}>

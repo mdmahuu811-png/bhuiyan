@@ -118,7 +118,7 @@ export type LedgerEntry = { key: string; kind: string; amount: number };
 export function applyLedger(entries: LedgerEntry[], next: LedgerEntry) {
   if (entries.some((e) => e.key === next.key))
     return { entries, applied: false, note: `Idempotency key "${next.key}" already applied — replay is a no-op success, balance unchanged, no duplicate payout.` };
-  return { entries: [...entries, next], applied: true, note: `Applied ${next.kind} ৳${next.amount} under key "${next.key}" (append-only; corrections are contra-entries, history is never edited).` };
+  return { entries: [...entries, next], applied: true, note: `Applied ${next.kind} $${next.amount} under key "${next.key}" (append-only; corrections are contra-entries, history is never edited).` };
 }
 export const LEDGER_C = [
   "Append-only test ledger: credit/debit/hold/release/chargeback/reversal entries linked to campaign/proof/dispute; never overwrite or delete history",

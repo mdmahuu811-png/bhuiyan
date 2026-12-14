@@ -17,11 +17,11 @@ return(<DashShell title="Applications pipeline" sub="Review creator applications
 {cols.map(col=>{const items=live?real!.filter(a=>norm(a.status)===col):[];const demo=live?[]:creators.filter(c=>state[c.id]===col);
 return(<div key={col}><h3>{col} <span className="badge">{live?items.length:demo.length}</span></h3>
 {items.map(a=>(<div className="panel" key={a.id} style={{marginBottom:12,padding:18}}>
-<b>{a.creatorName}</b><div style={{color:"var(--gray)",fontSize:14,margin:"6px 0"}}>{a.campaignTitle} · quote ৳{a.quote.toLocaleString("en-IN")}{a.expectedViews?" · ~"+a.expectedViews+" views":""}</div>
+<b>{a.creatorName}</b><div style={{color:"var(--gray)",fontSize:14,margin:"6px 0"}}>{a.campaignTitle} · quote ${a.quote.toLocaleString("en-US")}{a.expectedViews?" · ~"+a.expectedViews+" views":""}</div>
 <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{cols.filter(x=>x!==col).map(x=>(
 <button key={x} className="btn btn-ghost" style={{padding:"7px 12px",fontSize:13}} aria-label={"Move "+a.creatorName+" to "+x} onClick={()=>move(a,x)}>{x}</button>))}</div></div>))}
 {demo.map(c=>(<div className="panel" key={c.id} style={{marginBottom:12,padding:18}}>
-<b>{c.name}</b>{c.verified&&" ✔"}<div style={{color:"var(--gray)",fontSize:14,margin:"6px 0"}}>{c.category} · {c.followers} followers · from ৳{c.fromPrice.toLocaleString("en-IN")} (demo)</div>
+<b>{c.name}</b>{c.verified&&" ✔"}<div style={{color:"var(--gray)",fontSize:14,margin:"6px 0"}}>{c.category} · {c.followers} followers · from ${c.fromPrice.toLocaleString("en-US")} (demo)</div>
 <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{cols.filter(x=>x!==col).map(x=>(
 <button key={x} className="btn btn-ghost" style={{padding:"7px 12px",fontSize:13}} onClick={()=>setState({...state,[c.id]:x})}>{x}</button>))}</div></div>))}
 {(live?items.length:demo.length)===0&&<div className="empty" style={{padding:28}}>No creators here yet</div>}

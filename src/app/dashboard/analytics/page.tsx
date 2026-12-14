@@ -19,8 +19,8 @@ export default function AnalyticsPage() {
       </div>
       <div className="kpis">
         {(view === "creator"
-          ? [["1.12M", "Verified views (Dec, demo)"], ["৳6,200", "Earned (Dec)"], ["38%", "Application → hire rate"], ["4.9", "Average rating"]]
-          : [["3.4M", "Campaign views (demo)"], ["৳18,400", "Spent per 1M views avg"], ["64", "Creators reached"], ["2.1%", "Click-through to profile"]]
+          ? [["1.12M", "Verified views (Dec, demo)"], ["$52", "Earned (Dec)"], ["38%", "Application → hire rate"], ["4.9", "Average rating"]]
+          : [["3.4M", "Campaign views (demo)"], ["$153", "Spent per 1M views avg"], ["64", "Creators reached"], ["2.1%", "Click-through to profile"]]
         ).map(([b, s]) => <div className="kpi" key={s}><b>{b}</b><span>{s}</span></div>)}
       </div>
       <section className="panel" style={{ marginBottom: 22 }}>
@@ -39,7 +39,7 @@ export default function AnalyticsPage() {
         {months.map((m, i) => (
           <div className="row" key={m}><span>{m} 2026</span>
             <span style={{ flex: 1, margin: "0 18px" }}><span className="progress" style={{ display: "block", margin: 0 }}><i style={{ width: `${(earn[i] / Math.max(...earn)) * 100}%` }} /></span></span>
-            <b>৳{earn[i].toLocaleString("en-IN")}</b></div>
+            <b>${earn[i].toLocaleString("en-US")}</b></div>
         ))}
         <p style={{ color: "var(--gray)", fontSize: 14 }}>Conversion tip: profiles with a media kit and proof panel get hired more — share yours from your public profile.</p>
       </section>

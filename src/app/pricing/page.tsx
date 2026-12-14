@@ -10,9 +10,9 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Pricing — bhuiyan Logo Promotion Marketplace", description: "Free and Pro promoter plans and per-million-views earnings. Campaigns posted by Bhuiyan." };
 
 const plans = [
-  { name: "Creator Free", amt: "৳0", per: "forever", hot: false, cta: "Join free", href: "/signup?role=creator",
+  { name: "Creator Free", amt: "$0", per: "forever", hot: false, cta: "Join free", href: "/signup?role=creator",
     feats: ["Public creator profile", "3 portfolio items", "Apply to live campaigns", "Held-payment process (see routes below)", "Withdraw to bKash / Nagad / Rocket / UPI / Binance / Bank account"] },
-  { name: "Creator Pro", amt: "৳999", per: "per year (preview)", hot: true, cta: "Go Pro", href: "/signup?role=creator",
+  { name: "Creator Pro", amt: "$8", per: "per year (preview)", hot: true, cta: "Go Pro", href: "/signup?role=creator",
     feats: ["Everything in Free", "Unlimited portfolio", "More packages", "Pro never buys search position or match score", "Media kit + analytics"] },
   { name: "Promoter earnings", amt: "Per 1M views", per: "rate shown on each campaign", hot: false, cta: "Browse campaigns", href: "/campaigns",
     feats: ["Campaigns posted by Bhuiyan only", "Apply, work, submit live-link proof", "Views counted from the live post", "Paid per million counted views", "Your own status only — lists stay private"] },

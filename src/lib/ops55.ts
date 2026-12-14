@@ -11,7 +11,7 @@
 // mascot name/domain/legal; no pay/Blaze, RealMoney STRICT NO-GO,
 // Copilot permanently dropped, never counted.
 export const SIMPLE55 = [
-  "Search cards lead with the rate amount: taka per 1M views estimate, package-from second, average views never a guarantee",
+  "Search cards lead with the rate amount: dollar per 1M views estimate, package-from second, average views never a guarantee",
   "Campaign cards lead with total budget, budget per creator and slots left; secondary chips stay, nothing removed",
   "Profile order card shows selected package amount big with per-1M estimate; Work adds a calm You list",
   "Mascot AI chips follow search, profile and campaign screens — 4 chips, rest folded",

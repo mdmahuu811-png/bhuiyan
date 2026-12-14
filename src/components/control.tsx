@@ -99,7 +99,7 @@ export function CancelRequestPanel({ status, amount, onRequest }: {
       <h3>🛑 {t("cancelTitle")}</h3>
       <p style={{ color: "var(--gray)", fontSize: 14 }}>{t(preview.key)}</p>
       <p style={{ color: "var(--gray)", fontSize: 14 }}>
-        {t("cancelAmount")}: <b>৳{amount.toLocaleString("en-IN")}</b> · {t("cancelNote")}</p>
+        {t("cancelAmount")}: <b>${amount.toLocaleString("en-US")}</b> · {t("cancelNote")}</p>
       {done ? <div className="ok" role="status">{t("cancelDone")}</div>
         : !confirm ? <button className="btn btn-ghost" onClick={() => setConfirm(true)}>{t("cancelBtn")}</button>
         : <span style={{ display: "inline-flex", gap: 8, flexWrap: "wrap" }}>

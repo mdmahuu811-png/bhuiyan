@@ -69,7 +69,7 @@ export function offerState(o: OfferRecord, now = new Date()): OfferRecord["statu
 export function offerMessage(o: OfferRecord): string {
   return [
     `Structured offer ${o.id} (round ${o.round}/${MAX_OFFER_ROUNDS}): ` +
-    `৳${o.amount.toLocaleString("en-IN")} for ${o.videos} video(s), ` +
+    `$${o.amount.toLocaleString("en-US")} for ${o.videos} video(s), ` +
     `delivery in ${o.days} day(s), offer expires ${o.expiresAt.slice(0, 16).replace("T", " ")} UTC.`,
     o.note ? `Note: ${o.note}` : "",
     "Please accept, counter or decline here. No money moves until an order is funded under its terms.",

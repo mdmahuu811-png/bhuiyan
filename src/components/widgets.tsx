@@ -149,7 +149,7 @@ export function ToastHost() {
     window.addEventListener("bhuiyan-toast", h);
     return () => window.removeEventListener("bhuiyan-toast", h);
   }, []);
-  return <div className="toasts" aria-live="polite">{items.map((i) => <div key={i.id} className="toast">✅ {i.msg}</div>)}</div>;
+  return <div className="toasts" aria-live="polite">{items.map((i) => <div key={i.id} className="toast"><span className="toast-check" aria-hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg></span>{i.msg}</div>)}</div>;
 }
 export function ConfirmButton({ label, confirmText, onConfirm, className = "btn btn-lime", style }: {
   label: string; confirmText: string; onConfirm: () => void; className?: string; style?: React.CSSProperties;

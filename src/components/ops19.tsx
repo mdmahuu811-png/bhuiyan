@@ -44,10 +44,10 @@ export function RegionalPanel() {
       <Bullets items={REGIONAL} />
       <H>Display-currency estimate (your own rate)</H>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <input className="input" type="number" min={0} value={amt} onChange={(e) => setAmt(e.target.value)} aria-label="Amount in taka" style={{ width: 160 }} />
-        <input className="input" type="number" min={0} step="any" value={rate} onChange={(e) => setRate(e.target.value)} aria-label="Your rate per taka" placeholder="rate per ৳1" style={{ width: 160 }} />
+        <input className="input" type="number" min={0} value={amt} onChange={(e) => setAmt(e.target.value)} aria-label="Amount in dollar" style={{ width: 160 }} />
+        <input className="input" type="number" min={0} step="any" value={rate} onChange={(e) => setRate(e.target.value)} aria-label="Your rate per dollar" placeholder="rate per $0" style={{ width: 160 }} />
       </div>
-      <p style={gray} role="status">{fx.converted ? `≈ ${fx.converted.toLocaleString("en-IN")} (display only). ` : ""}{fx.note}</p>
+      <p style={gray} role="status">{fx.converted ? `≈ ${fx.converted.toLocaleString("en-US")} (display only). ` : ""}{fx.note}</p>
     </Panel>
   );
 }
@@ -73,7 +73,7 @@ export function SliceCPanel() {
   const [ledgerNote, setLedgerNote] = useState("Apply the same payout key twice — the replay must be a no-op.");
   const demoKey = "payout_demo_001";
   const apply = () => {
-    const r = applyLedger(entries, { key: demoKey, kind: "payout", amount: 5000 });
+    const r = applyLedger(entries, { key: demoKey, kind: "payout", amount: 42 });
     setEntries(r.entries); setLedgerNote(r.note);
   };
   return (
@@ -99,7 +99,7 @@ export function SliceCPanel() {
       <p style={gray} role="status">{url.trim() ? `Fingerprint: ${proofFingerprint("facebook", url, "")} — same URL always gives the same fingerprint. ` : ""}{PROOF_HASH_NOTE}</p>
       <H>Ledger idempotency (replay = no-op)</H>
       <button className="btn btn-ghost" style={{ padding: "8px 16px", fontSize: 14 }} onClick={apply}>
-        Apply payout ৳5,000 · key {demoKey} ({entries.length} applied)
+        Apply payout $42 · key {demoKey} ({entries.length} applied)
       </button>
       <p style={gray} role="status">{ledgerNote}</p>
       <Bullets items={LEDGER_C} />

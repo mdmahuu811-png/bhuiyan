@@ -10,7 +10,7 @@ import {
 import type { Creator } from "@/lib/data";
 import { toast } from "@/components/widgets";
 
-const fmt = (n: number) => "৳" + n.toLocaleString("en-IN");
+const fmt = (n: number) => "$" + n.toLocaleString("en-US");
 const gray = { color: "var(--gray)", lineHeight: 1.7 } as const;
 
 /** Held vs direct routes, from the registry. compact = held route only. */
@@ -108,7 +108,7 @@ export function TrustPanel({ c, live }: { c: Creator; live: boolean }) {
   const rows: [string, string, string][] = [
     [t("socialConnected"), c.platforms.join(", ") || "—", c.platforms.length ? "connected" : "none"],
     [t("ownershipChecked"), live && c.verified ? "Admin reviewed account ownership" : t("notChecked"), live && c.verified ? "checked" : "pending"],
-    [t("metricsChecked"), live && c.avgViews ? `Avg views ${c.avgViews.toLocaleString("en-IN")} (creator-reported, spot-checked)` : t("notChecked") + (live ? "" : " — sample profile"), live && c.avgViews ? "checked" : "pending"],
+    [t("metricsChecked"), live && c.avgViews ? `Avg views ${c.avgViews.toLocaleString("en-US")} (creator-reported, spot-checked)` : t("notChecked") + (live ? "" : " — sample profile"), live && c.avgViews ? "checked" : "pending"],
     [t("proBadge"), "Paid plan — more portfolio/packages; not a quality check", "info"],
     [t("brandVerified"), "Shown on brand profiles after business review", "info"],
   ];

@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
 import { isDemoBlockedAction } from "@/lib/control";
 import { LineIcon } from "@/components/line-icon";
+import { HelpModal76, Skeleton76 } from "@/components/inner76";
 
 type Item = [string, string, string];
 // Iteration 71: Ajgubi-style monochrome outline icons (no emoji, no box).
@@ -37,6 +38,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
   const path = usePathname(); const router = useRouter();
   const { user, role, loading, demo, setDemo } = useAuth();
   const { t } = useLang();
+  const [helpOpen, setHelpOpen] = useState(false);
   useEffect(() => {
     if (!loading && !user && !demo) router.replace(`/login?next=${encodeURIComponent(path)}`);
   }, [loading, user, demo, path, router]);
@@ -57,7 +59,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
     toast(t("logout")); router.push("/");
   }
-  if (loading) return <div className="wrap" style={{ padding: 60 }}><div className="skel" /><p style={{ color: "var(--gray)" }}>Loading your dashboard…</p></div>;
+  if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /><p style={{ color: "var(--gray)" }}>Loading your dashboard…</p></div>;
   if (!user && !demo) return (
     <div className="wrap empty"><div className="big big72"><LineIcon name="shield" size={34} /></div><h1>{t("loginToContinue")}</h1>
       <p>Dashboard is for members. Log in, create a free account, or preview with demo data.</p>
@@ -92,7 +94,12 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
       </aside>
       <div className="dash-main">
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
-        <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
+          <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>
+          <button type="button" className="btn btn-ghost btn74 help76-btn" onClick={() => setHelpOpen(true)}>
+            <LineIcon name="help" size={18} />{t("getHelp76")}</button>
+        </div>
+        <HelpModal76 open={helpOpen} onClose={() => setHelpOpen(false)} />
         {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6 }}>{sub}</p>}
         {children}
       </div>

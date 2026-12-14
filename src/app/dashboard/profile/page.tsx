@@ -10,6 +10,7 @@ import { fetchMyCreator, saveCreatorProfile, requestVerification } from "@/lib/s
 import { PortfolioEditor } from "@/components/showcase";
 import { normalisePortfolio } from "@/lib/showcase";
 import { LineIcon } from "@/components/line-icon";
+import { PortfolioAddModal76 } from "@/components/inner76";
 import { useLang } from "@/lib/i18n";
 import { PayoutPicker75, PAY75_TINT } from "@/components/pay75";
 
@@ -28,6 +29,7 @@ const SOCIALS: [string, string, string, string][] = [
 export default function P() {
   const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [visible, setVisible] = useState(true);
   const [portfolio, setPortfolio] = useState<ReturnType<typeof normalisePortfolio>>([]);
+  const [addWorkOpen, setAddWorkOpen] = useState(false);
   const [verif, setVerif] = useState("Not submitted"); const [live, setLive] = useState(false);
   const [langs, setLangs] = useState<string[]>(["Bangla"]);
   const [cats, setCats] = useState<string[]>([blank.category]);
@@ -188,10 +190,15 @@ export default function P() {
         {section("clapper", t("portfolio73"), t("portfolioSub73"), <>
           <div className="planbar74"><LineIcon name="sparkles" size={17} />{t("planBar74")} · {portfolio.length}/3</div>
           <div className="notice74"><LineIcon name="help" size={18} />{t("portfolioNotice74")}</div>
+          <p style={{ margin: "0 0 14px" }}>
+            <button type="button" className="btn btn-purple btn74" onClick={() => setAddWorkOpen(true)}>
+              <LineIcon name="upload" size={17} />{t("addWork76")}</button></p>
           {portfolio.length === 0
             ? <div className="pf73-empty"><LineIcon name="folder" size={56} /><b>{t("noPortfolio73")}</b><p>{t("noPortfolioSub73")}</p>
                 <PortfolioEditor items={portfolio} onChange={setPortfolio} /></div>
             : <PortfolioEditor items={portfolio} onChange={setPortfolio} />}
+          <PortfolioAddModal76 open={addWorkOpen} onClose={() => setAddWorkOpen(false)}
+            onAdd={(item) => setPortfolio((prev) => [...prev, item].slice(0, 3))} />
         </>)}
         </div>
 
@@ -212,7 +219,7 @@ export default function P() {
         <section className="pf73-reach">
           <span className="pf73-reachico"><LineIcon name="check" size={22} /></span>
           <span className="pf73-reachtxt"><small>{t("totalReach73")}</small>
-            <b>{reach.toLocaleString("en-IN")}</b><small>{t("totalReachSub73")}</small></span>
+            <b>{reach.toLocaleString("en-US")}</b><small>{t("totalReachSub73")}</small></span>
           <button className="btn btn-purple pf73-save"><LineIcon name="save" size={18} />{t("saveProfile")}</button>
         </section>
         <p className="pf73-note">{live ? t("liveNote73") : t("deviceNote73")}</p>

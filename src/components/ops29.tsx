@@ -8,7 +8,7 @@ const Bullets = ({ items }: { items: readonly string[] }) => <ul style={{ ...gra
 export function Checkout29Panel() {
   const { t } = useLang();
   return <section className="panel" aria-label={t("checkout29Title")} style={{ marginBottom: 18 }}><h3>🧾 {t("checkout29Title")} <span className="badge gray">{t("previewLbl")}</span></h3><Bullets items={CHECKOUT29} />
-    <p style={gray}>Advance checker (preview): ৳10,000 @ 25% → <b role="status">{advanceSplit29(10000, 25)}</b></p></section>;
+    <p style={gray}>Advance checker (preview): $83 @ 25% → <b role="status">{advanceSplit29(10000, 25)}</b></p></section>;
 }
 export function Glossary29Panel() {
   const { t } = useLang();

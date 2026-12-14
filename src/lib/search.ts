@@ -22,7 +22,7 @@ const ALIASES: Record<string, string[]> = {
   "গ্রাম": ["village"], "गाउँ": ["village"], "गाँव": ["village"],
   music: ["music"], gan: ["music"], song: ["music"], dance: ["music"], nach: ["music"],
   "গান": ["music"], "নাচ": ["music"], "गाना": ["music"], "गीत": ["music"], "नाच": ["music"],
-  business: ["business"], finance: ["business"], taka: ["business"], bebsha: ["business"], byabsha: ["business"],
+  business: ["business"], finance: ["business"], dollar: ["business"], bebsha: ["business"], byabsha: ["business"],
   "ব্যবসা": ["business"], "টাকা": ["business"], "व्यवसाय": ["business"], "पैसा": ["business"],
   dhaka: ["dhaka"], "ঢাকা": ["dhaka"], chattogram: ["chattogram"], chittagong: ["chattogram"],
   "চট্টগ্রাম": ["chattogram"], khulna: ["khulna"], "খুলনা": ["khulna"], sylhet: ["sylhet"], "সিলেট": ["sylhet"],

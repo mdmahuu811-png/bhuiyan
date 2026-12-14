@@ -16,7 +16,7 @@ import { fmtNum, fmtDate } from "@/lib/ops";
 import { toast } from "@/components/widgets";
 
 const gray = { color: "var(--gray)", lineHeight: 1.7 } as const;
-const fmt = (n: number) => "৳" + n.toLocaleString("en-IN");
+const fmt = (n: number) => "$" + n.toLocaleString("en-US");
 
 export function OfferPanel({ c, pkgPrice }: { c: Creator; pkgPrice: number }) {
   const { t, lang } = useLang();

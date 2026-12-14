@@ -13,6 +13,8 @@ import { AssetPackView } from "@/components/control";
 import { briefVersion, campaignStage, stageAcceptsApplications } from "@/lib/lifecycle";
 import { MatchHonestyPanel } from "@/components/ops18";
 import { useLang } from "@/lib/i18n";
+import { LineIcon } from "@/components/line-icon";
+import { Modal76, Skeleton76 } from "@/components/inner76";
 
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -20,8 +22,9 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const [c, setC] = useState<Campaign | null>(null); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true);
   const [f, setF] = useState({ pitch: "", price: "", platformLink: "", expectedViews: "", deliveryDate: "" });
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
   useEffect(() => { fetchCampaign(id).then(({ item, live }) => { setC(item); setLive(live); }).finally(() => setLoading(false)); }, [id]);
-  if (loading) return <div className="wrap" style={{ padding: 60 }}><div className="skel" style={{ minHeight: 300 }} /></div>;
+  if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /></div>;
   if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
   const perCreator = Math.round(c.budget / Math.max(1, c.creatorsNeeded));
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
@@ -41,10 +44,10 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           campaignId: id, campaignTitle: c!.title, brandUid: c!.brandUid ?? "", pitch: f.pitch,
           price: +f.price, platformLink: f.platformLink, expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, briefVersion: briefVersion(c!),
         });
-        setDone(`✅ Application submitted (ref ${appId.slice(0, 8)}). Track it in My Applications.`);
-      } else setDone("✅ Application saved in demo preview. Log in to submit for real.");
+        setDone(`Application submitted (ref ${appId.slice(0, 8)}). Track it in My Applications.`);
+      } else setDone("Application saved in demo preview. Log in to submit for real.");
       try { const d = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; localStorage.setItem("bhuiyan-applied", JSON.stringify([...new Set([...d, id])])); } catch {}
-      toast("Application submitted");
+      setApplied(true); setConfirmOpen(false); toast("Application submitted successfully!");
     } catch { setErr("Could not save to the server (Firestore permissions may block it). Your draft stays here — please retry after login."); }
     finally { setBusy(false); }
   }
@@ -60,6 +63,9 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   return (
     <div className="wrap profile-grid">
       <div>
+        <Link href="/campaigns" className="camp76-back"><LineIcon name="back" size={17} />{t("backCampaigns76")}</Link>
+        <div className="camp76-card">
+        <span className="badge green">{t("active74")}</span>{" "}
         <span className="chip">{c.category}</span>{" "}
         {(c.id.startsWith("demo") || !live)
           ? <span className="badge amber">◐ {c.funded ? t("sampleFunded") : t("sampleFunding")}</span>
@@ -68,10 +74,31 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <h1 style={{ fontSize: "clamp(28px,4vw,36px)", margin: "14px 0 8px" }}>{c.title}</h1>
         {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ This campaign is closed — applications are no longer accepted. <Link href="/campaigns" style={{fontWeight:800}}>Browse open campaigns →</Link> or save a search to be alerted about similar ones.</div>}
         <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>
-        <p style={{ fontWeight: 800 }}>🏢 {c.brand}{c.platform ? ` · ${c.platform}` : ""} · ⏳ {c.deadline}</p>
-        <p style={{ color: "var(--gray)", fontSize: 17, lineHeight: 1.7 }}>{c.desc}</p>
+        <div className="camp76-meta">
+          <span><LineIcon name="briefcase" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</span>
+          <span><LineIcon name="users" size={17} />{c.creatorsNeeded} promoters needed</span>
+          <span><LineIcon name="clock" size={17} />{c.deadline}</span>
+          <span><LineIcon name="calendar" size={17} />{t("dollarNote76")}</span>
+        </div>
+        <p className="camp76-desc">{c.desc}</p>
+        <section className="camp76-sec"><h3>{t("requirements76")}</h3>
+          <div className="camp76-req">
+            <span><LineIcon name="check" size={18} />Public {c.platform ?? "Facebook / TikTok / YouTube"} account in {c.category}</span>
+            <span><LineIcon name="check" size={18} />Logo visible in frame, proof with live link and screenshot</span>
+            <span><LineIcon name="check" size={18} />Payment in US dollars ($) per million verified views</span>
+          </div></section>
+        <section className="camp76-sec"><h3>{t("guidelines76")}</h3>
+          <div className="camp76-req">
+            <span><LineIcon name="check" size={18} />Place the logo inside your regular content, in your own style</span>
+            <span><LineIcon name="check" size={18} />No competitor logo in the same video, no bought views</span>
+          </div></section>
+        <section className="camp76-sec"><h3>{t("aboutBrand76")}</h3>
+          <p style={{ color: "var(--gray)", lineHeight: 1.7, margin: 0 }}>
+            <LineIcon name="building" size={18} /> {c.brand} — campaign posted by Bhuiyan. Promoters apply, work, submit proof and get paid in dollars.</p>
+        </section>
+        </div>
         <div className="tiles">
-          {[["৳" + c.budget.toLocaleString("en-IN"), "Total budget"], ["৳" + perCreator.toLocaleString("en-IN"), "Avg per creator"], [String(slotsLeft), "Slots left"]].map(([b, s]) => (
+          {[["$" + c.budget.toLocaleString("en-US"), "Total budget"], ["$" + perCreator.toLocaleString("en-US"), "Avg per creator"], [String(slotsLeft), "Slots left"]].map(([b, s]) => (
             <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
         </div>
         <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Slots filled"><i style={{ width: `${pct}%` }} /></div>
@@ -96,7 +123,14 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
 <div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>
 <EscrowPipeline /></details>
       </div>
-      <aside className="panel sticky-card">
+      <aside className="pay76-card sticky-card">
+        <h3 style={{ marginTop: 0 }}>{t("payment76")}</h3>
+        <div className="pay76-amt">${perCreator.toLocaleString("en-US")}</div>
+        <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}>{t("perPromoter76")} · {t("totalBudget76")} ${c.budget.toLocaleString("en-US")}</p>
+        <div className="camp76-meta" style={{ margin: "0 0 18px" }}>
+          <span><LineIcon name="users" size={16} />{slotsLeft} slots left</span>
+          <span><LineIcon name="clock" size={16} />{c.deadline}</span>
+        </div>
         <h3>Apply to this campaign</h3>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>⏳ {c.deadline} · by {c.brand}{live ? "" : " (demo campaign)"}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/applications" style={{ fontWeight: 800 }}>My Applications →</Link></div> : (
@@ -109,18 +143,31 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div className="field"><label className="lbl" htmlFor="views">Expected views</label>
                 <input id="views" className="input" type="number" min={0} required value={f.expectedViews} onChange={(e) => setF({ ...f, expectedViews: e.target.value })} placeholder="150000" /></div>
-              <div className="field"><label className="lbl" htmlFor="price">Your quote (৳)</label>
-                <input id="price" className="input" type="number" min={100} required value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder={String(perCreator)} /></div>
+              <div className="field"><label className="lbl" htmlFor="price">{t("quoteUsd76")}</label>
+                <input id="price" className="input" type="number" min={1} required value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder={String(perCreator)} /></div>
             </div>
             <div className="field"><label className="lbl" htmlFor="ddate">Delivery date</label>
               <input id="ddate" className="input" type="date" required value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
-            {f.price && +f.price > perCreator * 2 && <div className="err">⚠ Well above the average per-creator budget (৳{perCreator.toLocaleString("en-IN")}) — brands may skip it.</div>}
+            {f.price && +f.price > perCreator * 2 && <div className="err">⚠ Well above the average per-creator budget (${perCreator.toLocaleString("en-US")}) — brands may skip it.</div>}
             <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.</span></label>
-            <button className="btn btn-lime" style={{ width: "100%" }} disabled={busy||expired}>{expired ? "Campaign closed" : busy ? "Submitting…" : user || demo ? "Submit application" : "Sign up free & apply"}</button>
+            {applied
+              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled><LineIcon name="check" size={18} />{t("applied76")}</button>
+              : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}
+                  onClick={() => setConfirmOpen(true)}>{expired ? "Campaign closed" : busy ? "Submitting…" : t("apply")}</button>}
+            <Modal76 open={confirmOpen} onClose={() => setConfirmOpen(false)} title={t("confirmApply76")} sub={t("confirmApplySub76")}
+              footer={<>
+                <button type="button" className="btn btn-ghost btn74" onClick={() => setConfirmOpen(false)}>{t("cancel76")}</button>
+                <button type="submit" className="btn btn-purple btn74" disabled={busy}>{t("apply")}</button>
+              </>}>
+              <div className="payout76-bal"><LineIcon name="wallet" size={26} />
+                <span><small style={{ color: "#64748b" }}>{t("payment76")}</small>
+                  <b>${(f.price ? +f.price : perCreator).toLocaleString("en-US")}</b></span></div>
+              <p style={{ color: "#64748b", lineHeight: 1.65, margin: 0 }}>{c.title} · {c.brand} · {t("dollarNote76")}</p>
+            </Modal76>
           </form>)}
-        <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>Free to apply · No fee on your first job</p>
+        <p className="pay76-helper"><LineIcon name="shield" size={17} />{t("heldHelper76")}</p>
       </aside>
     </div>
   );

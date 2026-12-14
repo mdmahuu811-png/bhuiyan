@@ -2,14 +2,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-const fmt = (n: number) => "৳" + Math.round(n).toLocaleString("en-IN");
+const fmt = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 const viewsFmt = (n: number) => n >= 1000000 ? (n / 1000000).toFixed(2) + "M" : Math.round(n / 1000) + "K";
 
 // Campaign ROI estimator — rate is user-entered, owner rate not locked.
 export function RoiEstimator() {
   const { t } = useLang();
-  const [budget, setBudget] = useState(60000);
-  const [rate, setRate] = useState(20000);
+  const [budget, setBudget] = useState(600);
+  const [rate, setRate] = useState(150);
   const [avgViews, setAvgViews] = useState(250000);
   const estViews = rate > 0 ? (budget / rate) * 1000000 : 0;
   const creatorsNeeded = avgViews > 0 ? Math.max(1, Math.ceil(estViews / avgViews)) : 0;
@@ -21,7 +21,7 @@ export function RoiEstimator() {
       <p style={{ color: "var(--gray)", lineHeight: 1.65 }}>Enter your budget and your own rate to plan a campaign. Final rates are agreed per campaign — this is planning maths, not a price list.</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16 }}>
         <div><label className="lbl" htmlFor="roi-budget">{t("yourBudget")}: {fmt(budget)}</label>
-          <input id="roi-budget" type="range" min={5000} max={500000} step={5000} value={budget} onChange={(e) => setBudget(+e.target.value)} style={{ width: "100%" }} /></div>
+          <input id="roi-budget" type="range" min={50} max={5000} step={50} value={budget} onChange={(e) => setBudget(+e.target.value)} style={{ width: "100%" }} /></div>
         <div><label className="lbl" htmlFor="roi-rate">{t("ratePerMillion")}</label>
           <input id="roi-rate" className="input" type="number" min={0} value={rate} onChange={(e) => setRate(+e.target.value || 0)} /></div>
         <div><label className="lbl" htmlFor="roi-avg">Avg views per creator video</label>
@@ -43,7 +43,7 @@ export function EarningsEstimator() {
   const { t } = useLang();
   const [avgViews, setAvgViews] = useState(200000);
   const [videos, setVideos] = useState(8);
-  const [rate, setRate] = useState(20000);
+  const [rate, setRate] = useState(150);
   const monthlyViews = avgViews * videos;
   const gross = (monthlyViews / 1000000) * rate;
   const earn = gross;

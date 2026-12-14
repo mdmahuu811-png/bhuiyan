@@ -143,9 +143,9 @@ export function ApplicantCompare({ rows }: { rows: CompareRow[] }) {
               const per = estPerMillion(r.quote, r.expectedViews);
               return (<tr key={r.name + i}>
                 <td style={{ padding: "8px 10px" }}><b>{r.name}</b>{r.demo && <span className="badge amber" style={{ marginLeft: 6 }}>demo</span>}</td>
-                <td style={{ padding: "8px 10px" }}>৳{r.quote.toLocaleString("en-IN")}</td>
-                <td style={{ padding: "8px 10px" }}>{r.expectedViews ? "~" + r.expectedViews.toLocaleString("en-IN") : "—"}</td>
-                <td style={{ padding: "8px 10px" }}>{per ? "৳" + per.toLocaleString("en-IN") : "—"}</td>
+                <td style={{ padding: "8px 10px" }}>${r.quote.toLocaleString("en-US")}</td>
+                <td style={{ padding: "8px 10px" }}>{r.expectedViews ? "~" + r.expectedViews.toLocaleString("en-US") : "—"}</td>
+                <td style={{ padding: "8px 10px" }}>{per ? "$" + per.toLocaleString("en-US") : "—"}</td>
                 <td style={{ padding: "8px 10px" }}>{r.status}</td>
               </tr>);
             })}</tbody>

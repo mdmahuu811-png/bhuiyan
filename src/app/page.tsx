@@ -106,7 +106,7 @@ export default function Home() {
           <div className="grid3" style={{ maxWidth: 980, margin: "0 auto" }}>
             <div className="card plan">
               <h3>{t("creatorFree63")}</h3>
-              <div className="amt">৳0</div>
+              <div className="amt">$0</div>
               <ul>
                 <li>{t("publicProfile63")}</li>
                 <li>{t("applyLive63")}</li>
@@ -118,7 +118,7 @@ export default function Home() {
             <div className="card plan hot">
               <span className="chip chip72">{t("previewPlan63")}</span>
               <h3 style={{ marginTop: 14 }}>{t("creatorPro63")}</h3>
-              <div className="amt">৳999<span style={{ fontSize: 16, fontWeight: 600 }}>{t("perYear63")}</span></div>
+              <div className="amt">$8<span style={{ fontSize: 16, fontWeight: 600 }}>{t("perYear63")}</span></div>
               <ul>
                 <li>{t("unlimitedPortfolio63")}</li>
                 <li>{t("moreApps63")}</li>

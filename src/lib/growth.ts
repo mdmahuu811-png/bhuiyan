@@ -1,21 +1,14 @@
-// Iteration 10 growth helpers: indicative multi-currency display, shortlist
-// merge, saved-search digest preferences, availability holds.
-// Money rule: BDT is the only settlement currency. INR/NPR figures are
-// display-only conversions at a labelled indicative rate — never a quote.
-
-export type Currency = "BDT" | "INR" | "NPR";
-export const CURRENCIES: { code: Currency; symbol: string; label: string; perBdt: number }[] = [
-  { code: "BDT", symbol: "৳", label: "৳ BDT", perBdt: 1 },
-  // Indicative display rates only (rounded, not live FX, not a payment quote).
-  { code: "INR", symbol: "₹", label: "₹ INR", perBdt: 0.72 },
-  { code: "NPR", symbol: "रू", label: "रू NPR", perBdt: 1.15 },
+// Iteration 76 owner lock: US dollar ($) is the ONLY currency shown
+// anywhere on Bhuiyan — total earn, balance, budgets, rates, payouts
+// and transfers are all in dollars. Payment method names (bKash,
+// Nagad, Rocket, UPI, Binance, Bank account) stay; amounts are $.
+export type Currency = "USD";
+export const CURRENCIES: { code: Currency; symbol: string; label: string; perUsd: number }[] = [
+  { code: "USD", symbol: "$", label: "$ USD", perUsd: 1 },
 ];
 export const FX_NOTE_DATE = "2026-12-14";
-
-export function formatMoney(bdt: number, cur: Currency): string {
-  const c = CURRENCIES.find((x) => x.code === cur) ?? CURRENCIES[0];
-  const v = Math.round(bdt * c.perBdt);
-  return `${c.symbol}${v.toLocaleString("en-IN")}${cur === "BDT" ? "" : " ≈"}`;
+export function formatMoney(usd: number, _cur: Currency = "USD"): string {
+  return `$${Math.round(usd).toLocaleString("en-US")}`;
 }
 
 // Guest shortlist (device) merged into the account shortlist on login:

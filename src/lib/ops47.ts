@@ -14,7 +14,7 @@ export const REF47 = [
   "The referral dashboard separates estimated, pending, approved, expired, reversed and paid, and in preview every amount is illustrative and not payable, with no withdraw action",
 ] as const;
 export const PRO47 = [
-  "Duck Pro audit: Pro cannot purchase ranking, matching, selection, verification or dispute outcomes, and the 999 taka per year figure stays a preview, not a live offer, until currency, tax and renewal are confirmed",
+  "Duck Pro audit: Pro cannot purchase ranking, matching, selection, verification or dispute outcomes, and the 999 dollar per year figure stays a preview, not a live offer, until currency, tax and renewal are confirmed",
   "Earned, paid, active, expired and cancelled stay separate, paid means a real transaction only, and the Pro badge shows subscription status only, never identity, quality, trust or ownership",
   "Renewal, cancel, grace and refund terms come before signup, cancelling is accessible with end date and remaining access confirmed, and fairness tests review tier differences periodically",
 ] as const;

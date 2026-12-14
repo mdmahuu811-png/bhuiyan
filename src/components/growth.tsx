@@ -12,7 +12,7 @@ import {
 import { toast } from "@/components/widgets";
 
 export function useCurrency(): [Currency, (c: Currency) => void] {
-  const [cur, setCur] = useState<Currency>("BDT");
+  const [cur, setCur] = useState<Currency>("USD");
   useEffect(() => {
     const s = localStorage.getItem("bhuiyan-currency") as Currency | null;
     if (s && CURRENCIES.some((c) => c.code === s)) setCur(s);
@@ -31,17 +31,13 @@ export function CurrencyToggle({ cur, setCur }: { cur: Currency; setCur: (c: Cur
           style={{ padding: "6px 14px", fontSize: 14, ...(cur === c.code ? { borderColor: "var(--purple)", color: "var(--purple-deep)", background: "var(--lav)" } : {}) }}
           onClick={() => setCur(c.code)}>{c.label}</button>
       ))}
-      {cur !== "BDT" && (
-        <small style={{ color: "var(--gray)", flexBasis: "100%" }}>
-          {t("fxIndicative")} ({FX_NOTE_DATE})
-        </small>
-      )}
+      <small style={{ color: "var(--gray)", flexBasis: "100%" }}>{t("fxIndicative")}</small>
     </div>
   );
 }
 
 export function Money({ bdt, cur }: { bdt: number; cur: Currency }) {
-  return <>{formatMoney(bdt, cur)}{cur !== "BDT" && <small style={{ color: "var(--gray)", fontWeight: 600 }}> (৳{bdt.toLocaleString("en-IN")})</small>}</>;
+  return <>{formatMoney(bdt, cur)}</>;
 }
 
 const DIGEST_KEY = "bhuiyan-digest-prefs";

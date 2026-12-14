@@ -6,7 +6,7 @@ export const SLICE_C21 = [
   "I21-01 campaign state machine draft→pending_brand_review→funded_active⇄paused→completed|cancelled|expired; illegal transitions rejected + audit-logged, whose-turn + one primary action per role",
   "I21-02 proof & pro-rate: FB/TT/YT disclosure, proofHash dedup (match = hold, never verdict), anti-fake-view anomaly hold, counted views itemised; pro-rate/clawback + minimum sample owner-open",
   "I21-03 dispute freeze/appeal opened→evidence_window→under_review→escalated→resolved_*→appealed→final_closed; dispute_hold freezes contested money, evidence protected, final_closed never reopens",
-  "I21-04 idempotent test ledger: credit/debit/hold/release/chargeback/reversal append-only, idempotencyKey replay = no-op, webhook signature + nonce replay guard, ৳0/hold states",
+  "I21-04 idempotent test ledger: credit/debit/hold/release/chargeback/reversal append-only, idempotencyKey replay = no-op, webhook signature + nonce replay guard, $0/hold states",
   "I21-05 concurrency + contra-entries + daily reconciliation 0 unexplained variance + retry/DLQ; refund/chargeback/FX contra-entries never edit history",
   "I21-06 ops queues proof/dispute/fraud/finance with SLA start/pause/stop (lengths owner-open), bn/en macros, reviewer QA sampling (rate owner-open)",
   "I21-07 consent-gated v1 analytics rollups/BI, SRM + cohort-floor suppression, demo excluded, analytics never edits the ledger",

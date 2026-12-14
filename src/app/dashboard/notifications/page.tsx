@@ -85,7 +85,7 @@ export default function P() {
           <div className="row" key={s.id}>
             <span>
               <b>{s.q || s.cats.join(", ") || "All creators"}</b>
-              <span style={{ color: "var(--gray)" }}> · {[...s.plats, ...s.locs].join(", ") || "any platform/district"}{s.maxBudget ? ` · up to ৳${s.maxBudget.toLocaleString("en-IN")}` : ""}</span>
+              <span style={{ color: "var(--gray)" }}> · {[...s.plats, ...s.locs].join(", ") || "any platform/district"}{s.maxBudget ? ` · up to $${s.maxBudget.toLocaleString("en-US")}` : ""}</span>
               <br /><span className="badge green">{creators} creators {t("matchesNow")}</span>{" "}
               <span className="badge">{campaigns} campaigns {t("matchesNow")}</span>
             </span>

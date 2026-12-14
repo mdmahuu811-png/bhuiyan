@@ -134,7 +134,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("compare per-million is estimate", /not a promise of views or earnings/.test(ac) && /estPerMillion/.test(ac));
   ok("clone copies no applications/orders/money", /copies no applications, orders or money/.test(ac) && /cloneDraft/.test(ac));
   ok("payout methods on owner doc", /payoutMethods: normalisePayoutMethods/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
-  ok("security panel wired in settings (75 exact tab)", /changePass75/.test(readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8")));
+  ok("security panel wired in settings (75 exact tab)", /changePassword76/.test(readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8")));
   ok("compare wired in pipeline", /ApplicantCompare/.test(readFileSync(join(root,"src/app/dashboard/pipeline/page.tsx"),"utf8")));
 }
 
@@ -1198,14 +1198,26 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("settings75 exact 4 tabs no account type", /st75/.test(sett) && /accountInfo75/.test(sett) && /customUrl75/.test(sett) && /proFeature75/.test(sett) && /01XXXXXXXXX/.test(sett) && /LANGS\.map/.test(sett) && !/Account Type|accountType/.test(sett));
+  ok("settings76 exact 4 tabs district thana promoter url no pro", /st75/.test(sett) && /accountInfo75/.test(sett) && /customUrl75/.test(sett) && !/proFeature75/.test(sett) && /district76/.test(sett) && /thana76/.test(sett) && /\/promoter\//.test(sett) && !/st-bio/.test(sett) && /LANGS\.map/.test(sett) && !/Account Type|accountType/.test(sett));
   ok("settings75 notif 4+3+1 toggles", /paymentNotif75/.test(sett) && /pushNotif75/.test(sett) && /orderUpdates75/.test(sett) && /messageAlerts75/.test(sett) && /promotional75/.test(sett) && /notifSound75/.test(sett) && /savePrefs75/.test(sett));
   ok("settings75 payout escrow direct six logos", /escrow75/.test(sett) && /direct75/.test(sett) && /PayoutPicker75/.test(sett) && /payHelper75/.test(sett) && /savePayout75/.test(sett));
-  ok("settings75 security pass 2fa sessions danger", /changePass75/.test(sett) && /passHelper75/.test(sett) && /twoFa75/.test(sett) && /sessions75/.test(sett) && /danger75/.test(sett) && /deleteNote75/.test(sett) && /st75-modal/.test(sett));
+  ok("settings76 security only new confirm tips disabled", /changePassword76/.test(sett) && /passHelper75/.test(sett) && /passwordTips76/.test(sett) && /newPass\.length < 8/.test(sett) && !/twoFa75|sessions75|danger75|currentPass75/.test(sett));
   ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /PayoutPicker75/.test(pf) && /paymentNotif75/.test(pf) && !/tagline73|dob73|languages73|pf-username|displayName73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
   ok("pay75 six real logos only", /"bKash", "Nagad", "Rocket", "UPI", "Binance", "Bank account"/.test(pay) && /bKash logo/.test(pay) && /Nagad logo/.test(pay) && /Rocket logo/.test(pay) && /UPI logo/.test(pay) && /Binance logo/.test(pay) && !/Upay|OKX/.test(pay+data+earn) && /PayoutPicker75/.test(earn));
   ok("css75 st pay pf grid", /\.st75\{max-width:1120px/.test(css) && /\.pay75-grid\.cols3/.test(css) && /\.pf75-grid3/.test(css) && /\.st75-danger/.test(css));
   ok("i18n75 keys 4-lang", (i18n.match(/accountInfo75/g)||[]).length>=4 && (i18n.match(/escrow75/g)||[]).length>=4 && (i18n.match(/danger75/g)||[]).length>=4 && (i18n.match(/ageRange75/g)||[]).length>=4);
+  const inner=readFileSync(join(root,"src/components/inner76.tsx"),"utf8");
+  const camp=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
+  const dashc=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
+  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+  const growth=readFileSync(join(root,"src/lib/growth.ts"),"utf8");
+  ok("dollar76 only USD no taka symbol", !/[\u09F3\u20B9]/.test(i18n+data+earn+camp+dashc+pf+sett) && /ONLY currency/.test(growth) && /budget: 1000/.test(data) && /fromPrice: 25/.test(data) && /available: 38/.test(earn) && (i18n.match(/dollarNote76/g)||[]).length>=4);
+  ok("inner76 modal dropdown skeleton help portfolio", /modal76-back/.test(inner) && /Drop76/.test(inner) && /Skeleton76/.test(inner) && /HelpModal76/.test(inner) && /PortfolioAddModal76/.test(inner) && /Escape/.test(inner));
+  ok("css76 inner states", /\.modal76\{/.test(css) && /\.drop76-opt\.sel\{background:#84cc16/.test(css) && /:focus-visible\{outline:2px solid #6d28d9/.test(css) && /\.btn:disabled/.test(css) && /\.toast-check/.test(css) && /\.skel76-card/.test(css) && /notif73-row:hover\{background:#84cc16/.test(css));
+  ok("campaign76 detail payment confirm applied", /camp76-back/.test(camp) && /pay76-amt/.test(camp) && /confirmApply76/.test(camp) && /applied76/.test(camp) && /requirements76/.test(camp) && /heldHelper76/.test(camp));
+  ok("applications76 tabs stats rows", /pendingReview76/.test(dashc) && /activeJobs76/.test(dashc) && /pendingPayouts76/.test(dashc) && /app76-tile/.test(dashc) && /Drop76/.test(dashc));
+  ok("payout76 modal help76 dash", /requestPayout76/.test(earn) && /payout76-bal/.test(earn) && /insufficient76/.test(earn) && /HelpModal76/.test(dash) && /Skeleton76/.test(dash) && /addWork76/.test(pf));
+  ok("i18n76 keys 4-lang", (i18n.match(/confirmApply76/g)||[]).length>=4 && (i18n.match(/requestPayout76/g)||[]).length>=4 && (i18n.match(/passwordTips76/g)||[]).length>=4);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

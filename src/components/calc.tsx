@@ -9,12 +9,12 @@ function Inner({ compact = false }: { compact?: boolean }) {
   const params = useSearchParams();
   const [mode, setMode] = useState<"views" | "budget">(params.get("mode") === "budget" ? "budget" : "views");
   const [views, setViews] = useState(+(params.get("views") ?? 1000000) || 1000000);
-  const [budget, setBudget] = useState(+(params.get("budget") ?? 20000) || 20000);
-  const [rate, setRate] = useState(+(params.get("rate") ?? 20000) || 20000); // illustrative example input only — NOT the platform rate (owner-open), editable
+  const [budget, setBudget] = useState(+(params.get("budget") ?? 1000) || 1000);
+  const [rate, setRate] = useState(+(params.get("rate") ?? 150) || 150); // illustrative example input only — NOT the platform rate (owner-open), editable
   const [copied, setCopied] = useState(false);
   const total = mode === "views" ? Math.round((views / 1000000) * rate) : budget;
   const estViews = rate > 0 ? Math.round((budget / rate) * 1000000) : 0;
-  const fmt = (n: number) => "৳" + n.toLocaleString("en-IN");
+  const fmt = (n: number) => "$" + n.toLocaleString("en-US");
   useEffect(() => { setCopied(false); }, [mode, views, budget, rate]);
   async function share() {
     const url = `${window.location.origin}/calculator?mode=${mode}&views=${views}&budget=${budget}&rate=${rate}`;
@@ -37,11 +37,11 @@ function Inner({ compact = false }: { compact?: boolean }) {
         <input type="range" min={100000} max={10000000} step={100000} value={views} onChange={(e) => setViews(+e.target.value)} aria-label="Target verified views" />
       </>) : (<>
         <label className="lbl" style={{ color: "#fff", marginTop: 14 }}>Your budget: {fmt(budget)}</label>
-        <input type="range" min={1000} max={200000} step={1000} value={budget} onChange={(e) => setBudget(+e.target.value)} aria-label="Budget in taka" />
+        <input type="range" min={50} max={5000} step={50} value={budget} onChange={(e) => setBudget(+e.target.value)} aria-label="Budget in dollar" />
         <p style={{ color: "var(--lime)", fontWeight: 800, fontSize: 20, margin: "8px 0 0" }}>≈ {(estViews / 1000000).toFixed(2)}M verified views at your rate</p>
       </>)}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16, marginTop: 10 }}>
-        <div><label className="lbl" style={{ color: "#fff" }}>Your rate per 1M views (৳) — illustrative example, not the platform rate</label>
+        <div><label className="lbl" style={{ color: "#fff" }}>Your rate per 1M views ($) — illustrative example, not the platform rate</label>
           <input className="input" type="number" min={0} value={rate} onChange={(e) => setRate(+e.target.value || 0)} aria-label="Rate per million views" /></div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 16 }}>

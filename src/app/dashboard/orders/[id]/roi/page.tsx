@@ -10,7 +10,7 @@ import { DemoBadge } from "@/components/widgets";
 import { useLang } from "@/lib/i18n";
 import { emptyProof, payableCalc, roiCalc, type ProofState } from "@/lib/proof";
 
-const fmt = (n: number) => "৳" + n.toLocaleString("en-IN");
+const fmt = (n: number) => "$" + n.toLocaleString("en-US");
 
 export default function P({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params); const { t } = useLang();
@@ -41,7 +41,7 @@ export default function P({ params }: { params: Promise<{ id: string }> }) {
         <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>{t("roiNote")}</p>
         <div className="tiles">
           <div className="tile"><b>{fmt(effSpend)}</b><span>Spend counted</span></div>
-          <div className="tile"><b>{effViews.toLocaleString("en-IN")}</b><span>Views counted</span></div>
+          <div className="tile"><b>{effViews.toLocaleString("en-US")}</b><span>Views counted</span></div>
           <div className="tile"><b>{roi.perThousand ? fmt(roi.perThousand) : "—"}</b><span>Cost per 1,000 views</span></div>
           <div className="tile"><b>{roi.perMillion ? fmt(roi.perMillion) : "—"}</b><span>Cost per 1M views</span></div>
         </div>
@@ -51,8 +51,8 @@ export default function P({ params }: { params: Promise<{ id: string }> }) {
             <thead><tr>{["Creator", "Order amount", "Verified views", "Payable views", "Cost / 1M"].map((h) =>
               <th key={h} style={{ textAlign: "left", padding: "10px 8px", borderBottom: "2px solid var(--line)" }}>{h}</th>)}</tr></thead>
             <tbody><tr>
-              {[withName || "—", fmt(amount), calc.verifiedViews.toLocaleString("en-IN"),
-                calc.payableViews.toLocaleString("en-IN"), roi.perMillion ? fmt(roi.perMillion) : "—"].map((v, i) =>
+              {[withName || "—", fmt(amount), calc.verifiedViews.toLocaleString("en-US"),
+                calc.payableViews.toLocaleString("en-US"), roi.perMillion ? fmt(roi.perMillion) : "—"].map((v, i) =>
                 <td key={i} style={{ padding: "10px 8px", borderBottom: "1px solid var(--line)" }}>{v}</td>)}
             </tr></tbody>
           </table>
@@ -61,12 +61,12 @@ export default function P({ params }: { params: Promise<{ id: string }> }) {
         {entries.length === 0
           ? <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>No dated ledger entries yet. Add view counts in the <Link href={`/dashboard/orders/${id}`} style={{ fontWeight: 800 }}>order room Logo Proof pack</Link>, or enter totals below for a preview.</p>
           : entries.map((e, i) => (
-            <div className="row" key={i}><span>{e.date} · {e.source}</span><b>{e.views.toLocaleString("en-IN")} views</b></div>))}
+            <div className="row" key={i}><span>{e.date} · {e.source}</span><b>{e.views.toLocaleString("en-US")} views</b></div>))}
         {proof.liveLink && <p style={{ color: "var(--gray)", fontSize: 14 }}>Live post: <a href={proof.liveLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{proof.liveLink}</a>
           {" "}· logo {proof.logoSeconds}s · {proof.placement}</p>}
         <h3 style={{ marginTop: 22 }}>Preview with your own numbers</h3>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 14 }}>
-          <div className="field"><label className="lbl">Spend (৳)</label>
+          <div className="field"><label className="lbl">Spend ($)</label>
             <input className="input" type="number" min={0} value={spend || ""} placeholder={String(amount)}
               onChange={(e) => setSpend(+e.target.value)} /></div>
           <div className="field"><label className="lbl">Views</label>

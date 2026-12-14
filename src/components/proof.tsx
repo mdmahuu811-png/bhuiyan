@@ -10,7 +10,7 @@ import {
 } from "@/lib/proof";
 import { toast } from "@/components/widgets";
 
-const fmt = (n: number) => "৳" + n.toLocaleString("en-IN");
+const fmt = (n: number) => "$" + n.toLocaleString("en-US");
 const gray = { color: "var(--gray)", lineHeight: 1.7 } as const;
 const stateBadge = (s: RightState) =>
   s === "included" ? "badge green" : s === "optional" ? "badge amber" : "badge gray";
@@ -98,7 +98,7 @@ export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
         ? <p style={gray}>{t("ledgerEmpty")}</p>
         : [...p.entries].sort((a, b) => a.date.localeCompare(b.date)).map((e, i) => (
           <div className="row" key={i}><span>{e.date} · {e.source}</span>
-            <b>{e.views.toLocaleString("en-IN")} views</b></div>))}
+            <b>{e.views.toLocaleString("en-US")} views</b></div>))}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginTop: 12 }}>
         <div className="field"><label className="lbl">Date</label>
           <input className="input" type="date" value={entry.date} onChange={(e) => setEntry({ ...entry, date: e.target.value })} /></div>
@@ -128,10 +128,10 @@ export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
           <input className="input" type="number" min={0} value={p.thresholdViews || ""} placeholder="0 = none"
             onChange={(e) => save({ ...p, thresholdViews: +e.target.value })} /></div>
       </div>
-      <div className="row"><span>{t("verifiedViewsLabel")}</span><b>{calc.verifiedViews.toLocaleString("en-IN")}</b></div>
-      <div className="row"><span>{t("payableViews")}</span><b>{calc.payableViews.toLocaleString("en-IN")}</b></div>
+      <div className="row"><span>{t("verifiedViewsLabel")}</span><b>{calc.verifiedViews.toLocaleString("en-US")}</b></div>
+      <div className="row"><span>{t("payableViews")}</span><b>{calc.payableViews.toLocaleString("en-US")}</b></div>
       <div className="row"><span>{t("payableAmount")}</span><b>{p.ratePerMillion ? fmt(calc.amount) : "— enter your rate"}</b></div>
-      {calc.belowThreshold && <div className="err" role="status">Below the agreed view threshold — payable amount stays ৳0 until the threshold is reached (preview terms).</div>}
+      {calc.belowThreshold && <div className="err" role="status">Below the agreed view threshold — payable amount stays $0 until the threshold is reached (preview terms).</div>}
       <p style={{ ...gray, fontSize: 13 }}>{t("payableNote")}</p>
       {onSave && <button className="btn btn-purple" onClick={async () => {
         try { await onSave(p); toast("Proof pack saved to the order ✓"); }

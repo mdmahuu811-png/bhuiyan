@@ -10,6 +10,8 @@ import { useAuth } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74 } from "@/components/ajgubi74";
 import { PayoutPicker75, PAY75_TINT } from "@/components/pay75";
+import { Drop76 } from "@/components/inner76";
+import { districts, thanas } from "@/lib/data";
 
 const PREFS = ["campaign", "application", "payment", "digest", "work", "message", "promo", "sound"] as const;
 type Pref = (typeof PREFS)[number];
@@ -26,8 +28,9 @@ export default function P() {
     { campaign: true, application: true, payment: true, digest: true, work: true, message: true, promo: true, sound: true });
   const [payMode, setPayMode] = useState("escrow");
   const [method, setMethod] = useState("bKash"); const [payNum, setPayNum] = useState("");
-  const [show, setShow] = useState([false, false, false]);
-  const [delOpen, setDelOpen] = useState(false);
+  const [show, setShow] = useState([false, false]);
+  const [district, setDistrict] = useState("Dhaka"); const [thana, setThana] = useState("Mirpur");
+  const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
   useEffect(() => {
     if (user) { setName((v) => v || user.name || ""); setEmail((v) => v || user.email || ""); }
     try {
@@ -48,10 +51,10 @@ export default function P() {
         className={`pf73-switch${notify[k] ? " on" : ""}`}
         onClick={() => setNotify({ ...notify, [k]: !notify[k] })}><i /></button></div>
   );
-  const field = (id: string, label: string, icon: string, val: string, set: (v: string) => void, ph = "", type = "text") => (
+  const field = (id: string, label: string, icon: string, val: string, set: (v: string) => void, ph = "", type = "text", disabled = false) => (
     <div className="pf73-field"><label className="pf73-lbl" htmlFor={id}>{label}</label>
       <span className="pf73-inwrap"><LineIcon name={icon} size={17} />
-        <input id={id} className="pf73-input" type={type} value={val} placeholder={ph}
+        <input id={id} className="pf73-input" type={type} value={val} placeholder={ph} disabled={disabled} style={disabled ? { background: "#f1f5f9", color: "#94a3b8" } : undefined}
           onChange={(e) => set(e.target.value)} /></span></div>
   );
   const card = (title: string, sub: string, body: React.ReactNode, badge?: React.ReactNode) => (
@@ -68,7 +71,8 @@ export default function P() {
     <div className="pf73-field st75-pass">
       <label className="pf73-lbl" htmlFor={"st-pass" + i}>{label}</label>
       <span className="pf73-inwrap"><LineIcon name="lock" size={17} />
-        <input id={"st-pass" + i} className="pf73-input" type={show[i] ? "text" : "password"} autoComplete="off" />
+        <input id={"st-pass" + i} className="pf73-input" type={show[i] ? "text" : "password"} autoComplete="off"
+          value={i === 0 ? newPass : confirmPass} onChange={(e) => (i === 0 ? setNewPass : setConfirmPass)(e.target.value)} />
         <button type="button" className="st75-eye" aria-label={show[i] ? t("hide75") : t("show75")}
           onClick={() => setShow(show.map((v, j) => (j === i ? !v : v)))}>
           <LineIcon name="eye" size={18} /></button></span>
@@ -92,27 +96,27 @@ export default function P() {
           {card(t("accountInfo75"), t("accountInfoSub75"), <>
             <div className="pf73-grid">
               {field("st-name", t("fullName75"), "user", name, setName)}
-              {field("st-email", t("emailAddr75"), "mail", email, setEmail, "", "email")}
+              {field("st-email", t("emailAddr75"), "mail", email, setEmail, "", "email", true)}
               {field("st-phone", t("phoneNum75"), "phone", phone, setPhone, "01XXXXXXXXX", "tel")}
-              {field("st-loc", t("location75"), "pin", loc, setLoc, "City, Country")}
-              <div className="pf73-field pf73-full">
-                <label className="pf73-lbl" htmlFor="st-bio">{t("bio73")}</label>
-                <textarea id="st-bio" className="pf73-input pf73-area" rows={3} value={bio}
-                  placeholder="Tell us about yourself..." onChange={(e) => setBio(e.target.value)} />
-              </div>
+              <div className="pf73-field"><label className="pf73-lbl">{t("district76")}</label>
+                <Drop76 label={t("district76")} value={district} onChange={(v) => { setDistrict(v); setThana((thanas[v] || [""])[0]); }}
+                  options={districts.map((d) => ({ value: d, label: d }))} /></div>
+              <div className="pf73-field"><label className="pf73-lbl">{t("thana76")}</label>
+                <Drop76 label={t("thana76")} value={thana} onChange={setThana}
+                  options={(thanas[district] || [thana]).map((d) => ({ value: d, label: d }))} /></div>
             </div>
             {saveBtn(t("saveChanges75"))}
           </>)}
           {card(t("customUrl75"), t("customUrlSub75"), <>
             <div className="pf73-field" style={{ maxWidth: 520 }}>
               <label className="pf73-lbl" htmlFor="st-username">{t("username73")}</label>
-              <span className="pf73-inwrap"><span className="pf73-at">@</span>
+              <span className="pf73-inwrap"><span className="pf73-at">/promoter/</span>
                 <input id="st-username" className="pf73-input" value={username} placeholder="yourusername"
                   onChange={(e) => setUsername(e.target.value)} /></span>
-              <small className="pf73-help">{t("usernameHelper75").replace("{u}", (username || "yourusername").toLowerCase().replace(/[^a-z0-9_]/g, ""))}</small>
+              <small className="pf73-help" style={{ display: "block", background: "#f5f3ff", borderRadius: 10, padding: "10px 12px", marginTop: 8 }}>bhuiyan-peach.vercel.app/promoter/{(username || "yourusername").toLowerCase().replace(/[^a-z0-9_]/g, "")}</small>
             </div>
             {saveBtn(t("saveUsername75"))}
-          </>, <span className="st75-pro"><LineIcon name="crown" size={15} />{t("proFeature75")}</span>)}
+          </>)}
           {card(t("lang52"), t("simple52Note"),
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{LANGS.map((l) => (
               <button key={l.code} className={`pay ${lang === l.code ? "on" : ""}`} aria-pressed={lang === l.code}
@@ -158,50 +162,17 @@ export default function P() {
           </div>
           {saveBtn(t("savePayout75"), "wallet")}
         </>)}
-        {tab === "security" && <>
-          {card(t("changePass75"), t("changePassSub75"), <>
-            {passField(0, t("currentPass75"))}
-            {passField(1, t("newPass75"), t("passHelper75"))}
-            {passField(2, t("confirmPass75"))}
-            {saveBtn(t("updatePass75"), "shield")}
+        {tab === "security" && card(t("changePassword76"), t("changePassSub75"), <>
+            {passField(0, t("newPass75"), t("passHelper75"))}
+            {passField(1, t("confirmPass75"))}
+            <p className="st75-save"><button className="btn btn-purple btn74" disabled={newPass.length < 8 || newPass !== confirmPass} onClick={persist}>
+              <LineIcon name="shield" size={17} />{t("changePassword76")}</button></p>
+            <h4 className="st75-subhead">{t("passwordTips76")}</h4>
+            <ul style={{ color: "#64748b", lineHeight: 1.9, paddingLeft: 20, margin: 0 }}>
+              <li>{t("passTip1_76")}</li><li>{t("passTip2_76")}</li><li>{t("passTip3_76")}</li>
+            </ul>
           </>)}
-          {card(t("twoFa75"), t("twoFaSub75"),
-            <div className="st75-row">
-              <span className="st75-rowico"><LineIcon name="shield" size={22} /></span>
-              <span className="st75-rowtxt"><b>{t("authApp75")}</b><small>{t("authAppSub75")}</small></span>
-              <button className="btn btn-ghost btn74" onClick={() => setMsg(t("authAppSub75"))}>{t("enable75")}</button>
-            </div>)}
-          {card(t("sessions75"), t("sessionsSub75"),
-            <div className="st75-row">
-              <span className="st75-rowico"><LineIcon name="monitor" size={22} /></span>
-              <span className="st75-rowtxt">
-                <b>{t("currentSession75")} <span className="badge green">{t("active74")}</span></b>
-                <small>{t("sessionMeta75")}</small><small>{t("lastActive75")}</small></span>
-            </div>)}
-          <section className="card74 st75-card st75-danger">
-            <div className="st75-cardhead"><span><h3 className="st75-dangerh">{t("danger75")}</h3></span></div>
-            <div className="st75-row">
-              <span className="st75-rowtxt"><b>{t("deleteAcc75")}</b><small>{t("deleteSub75")}</small></span>
-              <button className="btn btn74 st75-delbtn" onClick={() => setDelOpen(true)}>
-                <LineIcon name="trash" size={17} />{t("deleteAcc75")}</button>
-            </div>
-          </section>
-        </>}
       </div>
-      {delOpen && (
-        <div className="st75-modalwrap" role="dialog" aria-modal="true" aria-label={t("deleteAcc75")}>
-          <div className="st75-modal">
-            <h3>{t("deleteAcc75")}</h3>
-            <p>{t("deleteSub75")}</p>
-            <p className="st75-modalnote">{t("deleteNote75")}</p>
-            <div className="st75-modalactions">
-              <button className="btn btn-ghost btn74" onClick={() => setDelOpen(false)}>{t("cancel75")}</button>
-              <button className="btn btn74 st75-delbtn" onClick={() => { setDelOpen(false); setMsg(t("deleteNote75")); }}>
-                <LineIcon name="trash" size={17} />{t("deleteConfirm75")}</button>
-            </div>
-          </div>
-        </div>
-      )}
     </DashShell>
   );
 }

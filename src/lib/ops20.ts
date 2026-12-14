@@ -8,7 +8,7 @@
 
 // ---------- Gemini Slice A: parity / rails / fixtures / consent ----------
 export const SLICE_A20 = [
-  "A20-01 parity evidence: /, /creators, /campaigns, /get-sponsor, /get-started, /dashboard, /app-shell routes return non-404 with own brand/copy/code; card order Category → Location → Followers → From ৳ → Total reach → Verified (approved_verified only, sample tick fenced)",
+  "A20-01 parity evidence: /, /creators, /campaigns, /get-sponsor, /get-started, /dashboard, /app-shell routes return non-404 with own brand/copy/code; card order Category → Location → Followers → From $ → Total reach → Verified (approved_verified only, sample tick fenced)",
   "A20-02 rails evidence: every BD rail + Binance + OKX + India UPI-type displayed with fencing, 0 hidden in any state incl. outage; displayed ≠ enabled, unapproved live execution blocked",
   "A20-03 fixtures: offline / permission-denied / loading / empty / error / logged-out states labelled on every route; demo rows never masquerade as real in any fixture",
   "A20-04 locales: bn-BD / en / hi-IN / ne-NP at 100% and 130% text size, 0 overflow on core flows, en fallback named honestly; hi/ne legal preview fencing, never disabled",
@@ -101,7 +101,7 @@ export const DUCK_PRICING20 = [
   "Fee base defined before any number: fee % applies to a named base (order amount / counted-views value / payout) — base, payer and timing written beside every fee figure; illustrative 5% stays labelled illustrative, owner-open",
   "Eligible-view rules: counted views = highest dated verified count minus itemised invalid removals (bought/bot/duplicate/removed-post), threshold + cap from order terms, platform view definitions per FB/TT/YT, disclosure required",
   "Advance reconciliation: due-now held + due-later = order total, always; advance % is a selectable preview (25/50/100, owner-open), top-ups are child payments under same terms, refund-by-stage sums back to the same total",
-  "No naked money numbers: every ৳ figure carries basis (per-creator / per-1M-views / total), source and date or an example/demo label; calculator default is illustrative, not the platform rate",
+  "No naked money numbers: every $ figure carries basis (per-creator / per-1M-views / total), source and date or an example/demo label; calculator default is illustrative, not the platform rate",
 ] as const;
 export const GROK_COLD20 = [
   "Cold-start empty states: zero real creators/campaigns shows honest empty + waitlist/join path, never demo rows dressed as supply; sample section stays separately labelled",

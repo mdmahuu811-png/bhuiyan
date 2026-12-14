@@ -11,7 +11,7 @@ export function Mino25Panel() {
     <p style={gray}>Placement checker (preview): surface <input className="input" value={surface} onChange={(e) => setSurface(e.target.value)} aria-label="Surface" style={{ maxWidth: 160 }} /> → <b role="status">{mascotTier25(surface)}</b></p></section>;
 }
 export function Trust25Panel() {
-  const { t } = useLang(); const [held, setHeld] = useState(10000);
+  const { t } = useLang(); const [held, setHeld] = useState(83);
   return <section className="panel" aria-label={t("trust25Title")} style={{ marginBottom: 18 }}><h3>🛡️ {t("trust25Title")} <span className="badge gray">{t("previewLbl")}</span></h3><Bullets items={[...TRUST25, ...PLAN25]} />
-    <p style={gray}>Ledger v1.2 checker (preview): held ৳<input className="input" type="number" value={held} onChange={(e) => setHeld(Number(e.target.value))} aria-label="Held amount" style={{ maxWidth: 100 }} /> vs releasable+disputed+refunded+released ৳10000 → <b role="status">{ledger25(held, 6000, 1000, 1000, 2000)}</b></p></section>;
+    <p style={gray}>Ledger v1.2 checker (preview): held $<input className="input" type="number" value={held} onChange={(e) => setHeld(Number(e.target.value))} aria-label="Held amount" style={{ maxWidth: 100 }} /> vs releasable+disputed+refunded+released $83 → <b role="status">{ledger25(held, 6000, 1000, 1000, 2000)}</b></p></section>;
 }

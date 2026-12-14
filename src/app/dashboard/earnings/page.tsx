@@ -16,18 +16,20 @@ import { StatementExport } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Stat74, Search74 } from "@/components/ajgubi74";
 import { PayoutPicker75 } from "@/components/pay75";
+import { Modal76, Drop76 } from "@/components/inner76";
 
 const demoPayouts: PayoutDoc[] = [
-  { id: "demo-p1", amount: 3000, method: "bKash", account: "01••• •••123", status: "paid (demo)" },
+  { id: "demo-p1", amount: 25, method: "bKash", account: "01••• •••123", status: "paid (demo)" },
 ];
 const MONTHS: [string, number][] = [["Jul", 20], ["Aug", 35], ["Sep", 28], ["Oct", 52], ["Nov", 44], ["Dec", 68]];
 export default function P() {
   const { user, demo } = useAuth(); const { t } = useLang();
   const [method, setMethod] = useState("bKash"); const [num, setNum] = useState("");
   const [amount, setAmount] = useState("");
-  const [bal, setBal] = useState({ available: 4500, held: 6000, lifetime: 13500, completed: 3 });
+  const [bal, setBal] = useState({ available: 38, held: 50, lifetime: 112, completed: 3 });
+  const [payoutOpen, setPayoutOpen] = useState(false);
   const [live, setLive] = useState(false);
-  const [activity, setActivity] = useState<[string, string][]>([["Proof approved — fashion Eid post", "+৳4,500"], ["Campaign funded — tea brand (held)", "৳6,000 held"], ["Campaign completed — gadget review", "+৳3,000"]]);
+  const [activity, setActivity] = useState<[string, string][]>([["Proof approved — fashion Eid post", "+$38"], ["Campaign funded — tea brand (held)", "$50 held"], ["Campaign completed — gadget review", "+$25"]]);
   const [payouts, setPayouts] = useState<PayoutDoc[]>(demoPayouts);
   const [tab, setTab] = useState("payouts");
   const [q, setQ] = useState(""); const [statusF, setStatusF] = useState("");
@@ -36,7 +38,7 @@ export default function P() {
     fetchMyOrders(user.uid).then((orders) => {
       if (orders.length) {
         setBal(earningsFromOrders(orders)); setLive(true);
-        setActivity(orders.slice(0, 8).map((o) => [`${o.title} — ${o.status}`, "৳" + o.amount.toLocaleString("en-IN")]));
+        setActivity(orders.slice(0, 8).map((o) => [`${o.title} — ${o.status}`, "$" + o.amount.toLocaleString("en-US")]));
       }
     });
     fetchMyPayouts(user.uid).then((rows) => { if (rows.length) setPayouts(rows); });
@@ -53,7 +55,9 @@ export default function P() {
       setPayouts([local, ...payouts]); setAmount("");
     } catch { toast("Could not save payout request."); setPayouts([local, ...payouts]); }
   }
-  const fmt = (n: number) => "৳" + n.toLocaleString("en-IN");
+  const fmt = (n: number) => "$" + n.toLocaleString("en-US");
+  const amtNum = Math.round(+amount || 0);
+  const payoutValid = amtNum >= 5 && amtNum <= bal.available && !!num.trim();
   const payoutShown = payouts.filter((p) =>
     (!statusF || p.status.toLowerCase().includes(statusF)) &&
     (!q || (p.method + " " + p.account + " " + p.status).toLowerCase().includes(q.toLowerCase())));
@@ -64,7 +68,7 @@ export default function P() {
         <span style={{ marginRight: "auto" }}><DemoBadge live={live} /></span>
         <span className="head74-actions">
           <StatementExport demo={!live} rows={[...activity.map(([tx, a]) => ({ label: tx, detail: live ? "campaign activity" : "demo activity", amount: a })), ...payouts.map((p) => ({ label: "Payout " + p.method, detail: p.status, amount: fmt(p.amount) }))]} />
-          <a href="#withdraw74" className="btn btn-purple btn74"><LineIcon name="wallet" size={18} />{t("withdraw74")}</a>
+          <button type="button" className="btn btn-purple btn74" onClick={() => setPayoutOpen(true)}><LineIcon name="wallet" size={18} />{t("requestPayout76")}</button>
         </span>
       </div>
       <div className="stats74">
@@ -88,7 +92,7 @@ export default function P() {
         <div className="filter74">
           <span className="search74"><LineIcon name="wallet" size={17} />
             <input placeholder={method + " account number / ID"} value={num} onChange={(e) => setNum(e.target.value)} aria-label="Payout account" /></span>
-          <input className="sel74" style={{ width: 180 }} type="number" min={0} placeholder="Amount (৳)" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Payout amount in taka" />
+          <input className="sel74" style={{ width: 180 }} type="number" min={0} placeholder="Amount ($)" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Payout amount in US dollars" />
           <button className="btn btn-purple btn74" onClick={requestPayout}><LineIcon name="send" size={17} />{t("withdraw74")}</button>
         </div>
       </section>
@@ -101,11 +105,11 @@ export default function P() {
       <section className="card74">
         <div className="filter74" style={{ marginBottom: 8 }}>
           <Search74 value={q} onChange={setQ} placeholder={t("search74")} label={t("search74")} />
-          <select className="sel74" value={statusF} onChange={(e) => setStatusF(e.target.value)} aria-label={t("status74")}>
-            <option value="">{t("all74")} · {t("status74")}</option>
-            <option value="paid">{t("paid74")}</option>
-            <option value="requested">{t("pending74")}</option>
-          </select>
+          <Drop76 label={t("status74")} value={statusF} onChange={setStatusF} options={[
+            { value: "", label: `${t("all74")} · ${t("status74")}` },
+            { value: "paid", label: t("paid74") },
+            { value: "requested", label: t("pending74") },
+          ]} />
         </div>
         {tab === "payouts"
           ? (payoutShown.length
@@ -116,6 +120,28 @@ export default function P() {
             ? campShown.map(([tx, a]) => <div className="row74" key={tx}><span style={{ flex: 1, minWidth: 200 }}>{tx}</span><b>{a}</b></div>)
             : <Empty74 icon="wallet" title={t("noRows74")} />)}
       </section>
+      <Modal76 open={payoutOpen} onClose={() => setPayoutOpen(false)} title={t("requestPayout76")}
+        sub={`${t("minMax76")}${fmt(bal.available)} · ${t("dollarNote76")}`}
+        footer={<>
+          <button type="button" className="btn btn-ghost btn74" onClick={() => setPayoutOpen(false)}>{t("cancel76")}</button>
+          <button type="button" className="btn btn-purple btn74" disabled={!payoutValid}
+            onClick={async () => { await requestPayout(); setPayoutOpen(false); }}>
+            <LineIcon name="wallet" size={17} />{t("submitRequest76")}</button>
+        </>}>
+        <div className="payout76-bal"><LineIcon name="wallet" size={28} />
+          <span><small style={{ color: "#64748b" }}>{t("availableBalance76")}</small><b>{fmt(bal.available)}</b></span></div>
+        {amtNum > bal.available && (
+          <div className="payout76-alert" role="alert"><LineIcon name="help" size={19} />{t("insufficient76")}</div>)}
+        <div className="form76">
+          <div style={{ marginBottom: 4 }}><PayoutPicker75 value={method} onChange={setMethod} label={t("preferred75")} cols={3} /></div>
+          <div className="pf73-field"><label className="pf73-lbl" htmlFor="payout-acct">{method} {t("accountNumber73")}</label>
+            <input id="payout-acct" className="pf73-input" value={num} onChange={(e) => setNum(e.target.value)} placeholder="01XXXXXXXXX" /></div>
+          <div className="pf73-field"><label className="pf73-lbl" htmlFor="payout-amt">{t("requestPayout76")} ($)</label>
+            <input id="payout-amt" className="pf73-input" type="number" min={5} max={bal.available} autoFocus
+              value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Payout amount in US dollars" />
+            <small className="pf73-help">{t("minMax76")}{fmt(bal.available)}</small></div>
+        </div>
+      </Modal76>
     </DashShell>
   );
 }

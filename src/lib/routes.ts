@@ -20,7 +20,7 @@ export const CREATOR_FEE = {
 } as const;
 
 export const PAYOUT = {
-  minWithdrawalIllustrative: 100, // ৳, illustrative
+  minWithdrawalIllustrative: 5, // $, illustrative
   window: "manual batches after approval (exact timing shown before you confirm in the live system)",
   methods: ["bKash", "Nagad", "Rocket", "Upay", "Bank transfer", "Card", "Binance", "OKX", "UPI"],
 } as const;
@@ -56,7 +56,7 @@ export const PAYMENT_ROUTES: PaymentRoute[] = [
       { stage: "Dispute open", outcome: "Held money frozen; both sides submit evidence; admin decides release or refund" },
     ],
     dispute: "In-platform dispute freezes held money while evidence is reviewed.",
-    payout: `Creator withdraws from wallet (${PAYOUT.methods.slice(0, 5).join(" / ")}…), illustrative minimum ৳${PAYOUT.minWithdrawalIllustrative}, ${PAYOUT.window}.`,
+    payout: `Creator withdraws from wallet (${PAYOUT.methods.slice(0, 5).join(" / ")}…), illustrative minimum $${PAYOUT.minWithdrawalIllustrative}, ${PAYOUT.window}.`,
   },
   {
     id: "direct",
@@ -136,11 +136,11 @@ export function checkCampaignDraft(d: {
   const issues: ConsistencyIssue[] = [];
   if (!d.title.trim()) issues.push({ level: "error", msg: "Campaign title is required — it is the headline on both the card and the detail page." });
   if (!d.brand.trim()) issues.push({ level: "warn", msg: "Brand name is empty — creators will see a placeholder brand." });
-  if (!(d.budget > 0)) issues.push({ level: "error", msg: "Budget must be above ৳0 — card and detail show this exact figure." });
+  if (!(d.budget > 0)) issues.push({ level: "error", msg: "Budget must be above $0 — card and detail show this exact figure." });
   if (!(d.creators >= 1)) issues.push({ level: "error", msg: "Creators needed must be at least 1 (positions on the card = positions on the detail page)." });
   if (!(d.days >= 1)) issues.push({ level: "error", msg: "Campaign days must be at least 1 — a past deadline would make the campaign expired on publish." });
   if (d.budget > 0 && d.creators >= 1 && d.budget / d.creators < 1000)
-    issues.push({ level: "warn", msg: `Budget per creator is ৳${Math.round(d.budget / d.creators).toLocaleString("en-IN")} — quality creators may not apply.` });
+    issues.push({ level: "warn", msg: `Budget per creator is $${Math.round(d.budget / d.creators).toLocaleString("en-US")} — quality creators may not apply.` });
   if (!(ADVANCE_OPTIONS as readonly number[]).includes(d.advance))
     issues.push({ level: "error", msg: "Advance must be one of the preview options (25% / 50% / 100%)." });
   if (d.brief.trim().length < 40)

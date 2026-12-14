@@ -83,14 +83,14 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
         <aside className="panel sticky-card" aria-label="Order">
           <h3 style={{ marginBottom: 6 }}>Hire {c.name.split(" ")[0]}</h3>
           <p style={{ color: "var(--gray)", fontSize: 14, marginTop: 0 }}>Package price is what the brand pays for that package. Deposit is held under the order terms; release follows approval or a dispute decision.</p>
-          <div className="rate-box55"><span>{t("from55")}</span><b>৳{sel.price.toLocaleString("en-IN")}</b>{pricePerMillion(c) ? <small>≈ ৳{pricePerMillion(c)!.toLocaleString("en-IN")} {t("rate55")} · {fmtViews(c.avgViews)} avg views</small> : null}<small>{t("avg55")}</small></div><p className="trust56">🛡 {t("trust56")}</p>
+          <div className="rate-box55"><span>{t("from55")}</span><b>${sel.price.toLocaleString("en-US")}</b>{pricePerMillion(c) ? <small>≈ ${pricePerMillion(c)!.toLocaleString("en-US")} {t("rate55")} · {fmtViews(c.avgViews)} avg views</small> : null}<small>{t("avg55")}</small></div><p className="trust56">🛡 {t("trust56")}</p>
           {pkgs.map((p) => (
             <button key={p.id} className={`pkg ${pkg === p.id ? "on" : ""}`} onClick={() => setPkg(p.id)} aria-pressed={pkg === p.id} style={{ width: "100%", textAlign: "left", cursor: "pointer" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}><b>{p.name}</b><b style={{ color: "var(--purple-deep)" }}>৳{p.price.toLocaleString("en-IN")}</b></div>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}><b>{p.name}</b><b style={{ color: "var(--purple-deep)" }}>${p.price.toLocaleString("en-US")}</b></div>
               <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{p.desc} · {p.days}-day delivery · {p.revisions ? `${p.revisions} ${t("pkgRevisionsShown")}` : t("pkgRevisionsUnstated")}</p>
               <ul style={{ margin: 0, paddingLeft: 18, color: "var(--gray)", fontSize: 14, lineHeight: 1.7 }}>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
             </button>))}
-          <Link href={`/campaigns`} className="btn btn-lime" style={{ width: "100%" }}>Order — ৳{sel.price.toLocaleString("en-IN")}</Link>
+          <Link href={`/campaigns`} className="btn btn-lime" style={{ width: "100%" }}>Order — ${sel.price.toLocaleString("en-US")}</Link>
           <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center", margin: "10px 0 0" }}>💬 {t("simple49Note")}</p>
           <Link href={`/${c.username}/media-kit`} className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}>📄 Media kit (printable)</Link>
           <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>🔒 Held payment · bKash · Nagad · Rocket · UPI · Binance · Bank account</p>

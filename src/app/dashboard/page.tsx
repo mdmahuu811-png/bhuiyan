@@ -69,8 +69,8 @@ export default function DashboardPage() {
         <Stat74 i={1} icon="eye" value="—" label={t("statViews74")} />
         <Stat74 i={2} icon="briefcase" value={String(counts?.work ?? 1)} label={t("statWork74")} />
         <Stat74 i={3} icon="check" value="1" label={t("statDone74")} />
-        <Stat74 i={0} icon="wallet" value="৳13,500" label={t("statEarn74")} />
-        <Stat74 i={1} icon="clock" value="৳6,000" label={t("statPend74")} />
+        <Stat74 i={0} icon="wallet" value="$112" label={t("statEarn74")} />
+        <Stat74 i={1} icon="clock" value="$50" label={t("statPend74")} />
       </div>
       <div className="grid74">
         <section className="card74" style={{ marginBottom: 0 }}>

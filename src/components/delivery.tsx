@@ -171,8 +171,8 @@ export function DisputePreview({ amount }: { amount: number }) {
       {tg > 0 && (
         <div className="tiles">
           <div className="tile"><b>{Math.round(ratio * 100)}%</b><span>{t("dispPrevRatio")}</span></div>
-          <div className="tile"><b>৳{creator.toLocaleString("en-IN")}</b><span>{t("dispPrevCreator")}</span></div>
-          <div className="tile"><b>৳{(amount - creator).toLocaleString("en-IN")}</b><span>{t("dispPrevRefund")}</span></div>
+          <div className="tile"><b>${creator.toLocaleString("en-US")}</b><span>{t("dispPrevCreator")}</span></div>
+          <div className="tile"><b>${(amount - creator).toLocaleString("en-US")}</b><span>{t("dispPrevRefund")}</span></div>
         </div>
       )}
       <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6 }}>{t("dispSlaNote")}</p>
@@ -234,9 +234,9 @@ export function CountedViewsPanel({ amount }: { amount: number }) {
       {tg > 0 && (
         <div className="tiles">
           <div className="tile"><b>{Math.round(p.ratio * 100)}%</b><span>{t("dispPrevRatio")}</span></div>
-          <div className="tile"><b>৳{p.creatorPreview.toLocaleString("en-IN")}</b><span>{t("dispPrevCreator")}</span></div>
-          <div className="tile"><b>৳{p.refundPreview.toLocaleString("en-IN")}</b><span>{t("dispPrevRefund")}</span></div>
-          {p.overDelivered && <div className="tile"><b>+{p.overViews.toLocaleString("en-IN")}</b><span>{t("overViews")}</span></div>}
+          <div className="tile"><b>${p.creatorPreview.toLocaleString("en-US")}</b><span>{t("dispPrevCreator")}</span></div>
+          <div className="tile"><b>${p.refundPreview.toLocaleString("en-US")}</b><span>{t("dispPrevRefund")}</span></div>
+          {p.overDelivered && <div className="tile"><b>+{p.overViews.toLocaleString("en-US")}</b><span>{t("overViews")}</span></div>}
         </div>
       )}
     </div>

@@ -191,7 +191,7 @@ export function CreatorCard({ c }: { c: Creator }) {
           <span><LineIcon name="star" size={16} />{c.rating ? c.rating.toFixed(1) : t("new63")}{c.id.startsWith("demo") ? ` (${t("sample63")})` : ""} ({c.jobs} {c.jobs === 1 ? t("job63") : t("jobs63")})</span>{c.avgViews ? <span><LineIcon name="play" size={16} /><b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
         </div>
         <div className="creator-foot">
-          <div className="price rate55">{ppm ? <><b>≈ ৳{ppm.toLocaleString("en-IN")}</b><span> {t("rate55")}</span><div style={{ fontSize: 13, color: "var(--gray)" }}>{t("from55")} ৳{c.fromPrice.toLocaleString("en-IN")}</div></> : <><span>{t("from55")} </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b></>}</div>
+          <div className="price rate55">{ppm ? <><b>≈ ${ppm.toLocaleString("en-US")}</b><span> {t("rate55")}</span><div style={{ fontSize: 13, color: "var(--gray)" }}>{t("from55")} ${c.fromPrice.toLocaleString("en-US")}</div></> : <><span>{t("from55")} </span><b>${c.fromPrice.toLocaleString("en-US")}</b></>}</div>
           <Link href={`/${c.username ?? c.id}`} className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14 }}>{t("viewHire")}</Link>
         </div>
       </div>
@@ -221,9 +221,9 @@ export function CampaignCard({ c }: { c: Campaign }) {
       <p className="brand72"><LineIcon name="building" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>
       <p>{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
       <div className="camp-stats">
-        <div><b>৳{c.budget.toLocaleString("en-IN")}</b><span>{t("budget63")}</span></div>
+        <div><b>${c.budget.toLocaleString("en-US")}</b><span>{t("budget63")}</span></div>
         <div><b>{c.creatorsNeeded}</b><span>{c.creatorsNeeded === 1 ? t("creatorNeeded63") : t("creatorsNeeded63")}</span></div>
-        <div><b>৳{Math.round(c.budget / Math.max(1, c.creatorsNeeded)).toLocaleString("en-IN")}</b><span title="Budget per creator (before any agreed split)">{t("perCreator55")}</span></div>
+        <div><b>${Math.round(c.budget / Math.max(1, c.creatorsNeeded)).toLocaleString("en-US")}</b><span title="Budget per creator (before any agreed split)">{t("perCreator55")}</span></div>
         <div><b>{Math.max(0, c.creatorsNeeded - c.applied)}</b><span>{t("slots55")} · {c.applied} {t("applied63")}</span></div>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>

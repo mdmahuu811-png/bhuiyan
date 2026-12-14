@@ -120,7 +120,7 @@ function Directory() {
             </div></div>
           <div className="fgroup"><h4>Budget (from price)</h4>
             <select className="input" value={maxBudget} onChange={(e) => { setMaxBudget(+e.target.value); setPage(1); }} aria-label="Maximum budget">
-              <option value={0}>Any budget</option><option value={2000}>Up to ৳2,000</option><option value={3000}>Up to ৳3,000</option><option value={5000}>Up to ৳5,000</option>
+              <option value={0}>Any budget</option><option value={15}>Up to $15</option><option value={25}>Up to $25</option><option value={40}>Up to $40</option>
             </select></div>
           <div className="fgroup"><h4>Followers tier</h4>
             <select className="input" value={minFollowers} onChange={(e) => { setMinFollowers(+e.target.value); setPage(1); }} aria-label="Minimum followers">

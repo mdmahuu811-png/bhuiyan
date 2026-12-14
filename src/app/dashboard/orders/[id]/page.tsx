@@ -47,7 +47,7 @@ const timeline:[string,string,boolean][]=[
 ];
 return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — with "+withName}>
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
-<div className="tiles"><div className="tile"><b>৳{amount.toLocaleString("en-IN")}</b><span>Held by platform (order terms)</span></div>
+<div className="tiles"><div className="tile"><b>${amount.toLocaleString("en-US")}</b><span>Held by platform (order terms)</span></div>
 <div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile"><b>{demo?demo.due:"—"}</b><span>Deadline</span></div></div>
 <div className="stepsbar" aria-label={t("orderProgress")}>{["Funded","In progress","Proof submitted","Approved","Paid"].map(s=>(
 <span key={s} className={["Funded","In progress",stage].includes(s)||s===stage?"on":""} aria-current={s===stage?"step":undefined}>{s}</span>))}</div>

@@ -8,7 +8,7 @@
 // displayed != enabled, bn/en/hi/ne, no pay/Blaze, RealMoney NO-GO.
 export const PRO39 = [
   "Duck Pro audit: Pro never buys search rank, match, selection or verification; Pro, verification and ranking stay independent systems with ranking fairness tests showing no preferential treatment",
-  "The 999 taka per year Pro figure is a preview only: currency, interval, renewal, included benefits, badge expiry, cancel, refund and grace states stay explicit, with no unexpected status change and nothing purchasable yet",
+  "The 999 dollar per year Pro figure is a preview only: currency, interval, renewal, included benefits, badge expiry, cancel, refund and grace states stay explicit, with no unexpected status change and nothing purchasable yet",
   "ChatGPT UIUX-188/189/190 keep admin, settings and notifications mascot-restrained: coach silence on task screens, no urgency, outcome, payment or verification implied by the mascot",
 ] as const;
 export const PRICE39 = [
