@@ -1,57 +1,140 @@
 "use client";
-// Iteration 77 My Applications — separate sidebar page (Ajgubi pattern):
-// stats, Active/Pending/Paid/Rejected icon tabs, rows with $ budget.
+// Iteration 85 My Applications PX + functional (Ajgubi measured):
+// stats 3col 478x118 pad24, tabs 640x52 pad6 tab152x40, empty 380 pad48,
+// row150 pad32 tile56. One money truth: total = active+pending+paid
+// (demo $113), pending = active+pending held (demo $88), paid row $25 —
+// same numbers as Overview/Earnings/Orders. Canonical status
+// Applied→Under Review→Shortlisted→Selected→Completed→Paid
+// (+Rejected/Withdrawn/Expired/Cancelled), withdraw only while open
+// (applied/under review/shortlisted), row link + detail, brand/$-per-1M/
+// deadline/next step, search/platform filter/sort. Promoter-only, $ only.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashShell, badgeCls } from "@/components/dash";
-import { demoApplications } from "@/lib/data";
+import { campaigns, demoApplications } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchMyApplications, updateApplicationStatus, type AppDoc } from "@/lib/store";
 import { WithdrawButton } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
-import { SegTabs74, Empty74, Stat74 } from "@/components/ajgubi74";
+import { SegTabs74, Empty74, Stat74, Search74 } from "@/components/ajgubi74";
+import { Drop76, Skeleton76 } from "@/components/inner76";
+
+type Canon = "applied" | "underReview" | "shortlisted" | "selected" | "completed" | "paid" | "rejected" | "withdrawn" | "expired" | "cancelled";
+const canon = (s: string): Canon => {
+  const v = s.trim().toLowerCase();
+  if (/paid/.test(v)) return "paid";
+  if (/complete/.test(v)) return "completed";
+  if (/select|approved|accept/.test(v)) return "selected";
+  if (/shortlist/.test(v)) return "shortlisted";
+  if (/under review|in review|review/.test(v)) return "underReview";
+  if (/reject|declin/.test(v)) return "rejected";
+  if (/withdraw/.test(v)) return "withdrawn";
+  if (/expir/.test(v)) return "expired";
+  if (/cancel/.test(v)) return "cancelled";
+  return "applied";
+};
+const bucket = (c: Canon) =>
+  c === "paid" || c === "completed" ? "paid"
+  : c === "shortlisted" || c === "selected" ? "active"
+  : c === "applied" || c === "underReview" ? "pending" : "rejected";
+const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 export default function P() {
-  const { user, demo } = useAuth(); const { t } = useLang();
+  const { user } = useAuth(); const { t } = useLang();
   const [real, setReal] = useState<AppDoc[] | null>(null);
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]);
+  const [q, setQ] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
+  const [open, setOpen] = useState<string>("");
   useEffect(() => { if (user) fetchMyApplications(user.uid).then(setReal); }, [user]);
   const live = !!user; // real account: empty stays empty, demo rows only in demo preview
-  const apps = live
-    ? (real ?? []).map((a) => ({ id: a.id, title: a.campaignTitle, status: a.status, budget: a.quote, meta: "YouTube • Video" }))
-    : demoApplications.map((a) => ({ id: a.id, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: a.price, meta: `YouTube • Video · ${a.when} (demo)` }));
-  const bucket = (s: string) => /paid|complete/i.test(s) ? "paid" : /shortlist|accept|approved|selected|active/i.test(s) ? "active" : /reject|declin|withdraw/i.test(s) ? "rejected" : "pending";
-  const shown = apps.filter((a) => tab === "all" || bucket(a.status) === tab);
-  const sum = (b: string) => apps.filter((a) => bucket(a.status) === b).reduce((n, a) => n + a.budget, 0);
+  const campOf = (id?: string, title?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.title === title);
+  const apps = (live
+    ? (real ?? []).map((a) => {
+        const c = campOf(a.campaignId, a.campaignTitle);
+        return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: a.quote,
+          brand: c?.brand ?? "Bhuiyan", rate: c?.ratePerMillion ?? null, deadline: c?.deadline ?? "", platform: c?.platform ?? "",
+          pitch: a.expectedViews ? `${t("expectedViews85")}: ${a.expectedViews}` : "", when: "" };
+      })
+    : demoApplications.map((a) => {
+        const c = campOf(a.campaignId, a.campaign);
+        return { id: a.id, campaignId: a.campaignId, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: a.price,
+          brand: c?.brand ?? "Bhuiyan", rate: c?.ratePerMillion ?? null, deadline: c?.deadline ?? "", platform: c?.platform ?? "",
+          pitch: a.pitch, when: `${a.when} (demo)` };
+      })).map((a) => ({ ...a, canon: canon(a.status) }));
+  const shown = apps
+    .filter((a) => (tab === "all" || bucket(a.canon) === tab)
+      && (!plat || a.platform.includes(plat))
+      && (!q || (a.title + " " + a.brand + " " + a.platform).toLowerCase().includes(q.trim().toLowerCase())))
+    .sort((a, b) => sort === "budget" ? b.budget - a.budget
+      : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
+      : sort === "deadline" ? (parseInt(a.deadline) || 999) - (parseInt(b.deadline) || 999) : 0);
+  // One truth with Overview/Earnings/Orders: pending = held (active+pending),
+  // total = pending + paid. Demo: $88 + $25 = $113.
+  const pendingSum = apps.filter((a) => ["active", "pending"].includes(bucket(a.canon))).reduce((n, a) => n + a.budget, 0);
+  const paidSum = apps.filter((a) => bucket(a.canon) === "paid").reduce((n, a) => n + a.budget, 0);
+  const clearFilters = () => { setQ(""); setPlat(""); setSort("new"); setTab("all"); };
   return (
     <DashShell title={t("myApplications")} sub={t("applicationsSub77")}>
-      <div className="stats74">
-        <span className="stat76-green"><Stat74 i={2} icon="wallet" value={`$${sum("paid").toLocaleString("en-US")}`} label={t("totalEarned74")} /></span>
-        <span className="stat76-amber"><Stat74 i={1} icon="clock" value={`$${sum("pending").toLocaleString("en-US")}`} label={t("pendingPayouts76")} /></span>
-        <Stat74 i={0} icon="briefcase" value={String(apps.filter((a) => bucket(a.status) === "active").length)} label={t("activeJobs76")} />
+      <div className="stats74 apps85-stats">
+        <span className="stat76-green"><Stat74 i={2} icon="wallet" value={money(pendingSum + paidSum)} label={t("totalEarned74")} /></span>
+        <span className="stat76-amber"><Stat74 i={1} icon="clock" value={money(pendingSum)} label={t("pendingPayouts76")} /></span>
+        <Stat74 i={0} icon="briefcase" value={String(apps.filter((a) => bucket(a.canon) === "active").length)} label={t("activeJobs76")} />
       </div>
-      <div className="tabs74"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
+      <section className="card74 browse84-filter apps85-filter">
+        <div className="filter74">
+          <Search74 value={q} onChange={setQ} placeholder={t("searchApps85")} label={t("searchApps85")} />
+          <Drop76 label={t("platform84")} value={plat} onChange={setPlat}
+            options={[{ value: "", label: `${t("all74")} · ${t("platform84")}` }, ...["Facebook", "TikTok", "YouTube"].map((x) => ({ value: x, label: x }))]} />
+          <Drop76 label={t("sort84")} value={sort} onChange={setSort}
+            options={[{ value: "new", label: t("sortNew84") }, { value: "budget", label: t("sortBudget85") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }]} />
+        </div>
+      </section>
+      <div className="tabs74 apps85-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
         { id: "all", label: t("all74"), icon: "upload", count: apps.length },
-        { id: "active", label: t("active74"), icon: "upload", count: apps.filter((a) => bucket(a.status) === "active").length },
-        { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.status) === "pending").length },
-        { id: "paid", label: t("paid74"), icon: "check", count: apps.filter((a) => bucket(a.status) === "paid").length },
-        { id: "rejected", label: t("rejected74"), icon: "x", count: apps.filter((a) => bucket(a.status) === "rejected").length },
+        { id: "active", label: t("active74"), icon: "upload", count: apps.filter((a) => bucket(a.canon) === "active").length },
+        { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
+        { id: "paid", label: t("paid74"), icon: "check", count: apps.filter((a) => bucket(a.canon) === "paid").length },
+        { id: "rejected", label: t("rejected74"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "rejected").length },
       ]} /></div>
-      {shown.length ? <section className="card74">
+      <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q || plat || tab !== "all") && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
+      {live && real === null ? <Skeleton76 rows={3} />
+      : shown.length ? <section className="apps85-list">
         {shown.map((a) => (
-          <div className="app76-row" key={a.id}>
+          <article className="app76-row apps85-row" key={a.id}>
             <span className="app76-tile"><LineIcon name="briefcase" size={26} /></span>
-            <span style={{ flex: 1, minWidth: 200 }}><b>{a.title}</b><br />
-              <small style={{ color: "var(--gray)" }}>{a.meta}</small><br />
-              <span className="app76-budget">{t("budget76")}: ${a.budget.toLocaleString("en-US")}</span></span>
-            <span className={badgeCls(a.status)}>{bucket(a.status) === "pending" ? t("pendingReview76") : a.status}</span>
-            <WithdrawButton status={a.status} onWithdraw={async () => {
-              if (live) { await updateApplicationStatus(a.id, "withdrawn"); setReal(real!.map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); }
-              else setOff([...off, a.id]);
-            }} />
-          </div>))}
+            <span className="apps85-main">
+              {a.campaignId
+                ? <Link className="apps85-title" href={`/campaigns/${a.campaignId}`}>{a.title}</Link>
+                : <b className="apps85-title">{a.title}</b>}
+              <small className="apps85-meta">{a.brand}{a.platform ? ` · ${a.platform}` : ""}{a.when ? ` · ${a.when}` : ""}</small>
+              <span className="apps85-facts">
+                <span className="app76-budget">{t("budget76")}: {money(a.budget)}</span>
+                {a.rate !== null && <span>{t("rate85")}: ${a.rate} / 1M</span>}
+                {a.deadline && <span>{t("deadline85")}: {a.deadline}</span>}
+              </span>
+              <small className="apps85-next">{t("nextStep85")}: {t(`next85_${a.canon}`)}</small>
+              {open === a.id && <span className="apps85-detail">
+                {a.pitch && <small>{t("pitch85")}: {a.pitch}</small>}
+                <small>{t("status85")}: {t(`st85_${a.canon}`)} · {t("budget76")}: {money(a.budget)}{a.rate !== null ? ` · $${a.rate} / 1M` : ""}</small>
+                {a.campaignId && <Link href={`/campaigns/${a.campaignId}`}>{t("viewCampaign85")} →</Link>}
+              </span>}
+            </span>
+            <span className="apps85-side">
+              <span className={badgeCls(a.status)}>{t(`st85_${a.canon}`)}</span>
+              <button type="button" className="btn btn-ghost apps85-detailbtn" aria-expanded={open === a.id}
+                onClick={() => setOpen(open === a.id ? "" : a.id)}>{t("details85")}</button>
+              <WithdrawButton status={a.status} onWithdraw={async () => {
+                if (live) { await updateApplicationStatus(a.id, "withdrawn"); setReal((real ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); }
+                else setOff([...off, a.id]);
+              }} />
+            </span>
+          </article>))}
         <p style={{ margin: "16px 0 0" }}><Link href="/dashboard/campaigns" style={{ color: "var(--purple)", fontWeight: 700 }}>{t("browseCampaigns")} →</Link></p>
-      </section> : <Empty74 icon="briefcase" title={t("noApps74")} sub={t("noAppsSub74")} cta={t("browseCampaigns")} href="/dashboard/campaigns" />}
+      </section>
+      : apps.length
+        ? <div className="apps85-empty"><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} /></div>
+        : <div className="apps85-empty"><Empty74 icon="briefcase" title={t("noApps74")} sub={t("noAppsSub74")} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
     </DashShell>
   );
 }

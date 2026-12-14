@@ -148,7 +148,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("statement demo labelled in file", /DEMO statement — sample data only/.test(ct) && /statementCsv/.test(ct));
   ok("cancel request is not a cancellation", /A cancellation request is not a cancellation/.test(ct) && /nothing is refunded automatically/.test(ct));
   ok("cancel preview by stage", /cancelStageBefore/.test(ct) && /cancelStageDispute/.test(ct));
-  ok("withdraw wired in applications (i74 campaigns tab)", /WithdrawButton/.test(readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8")));
+  ok("withdraw wired in applications (i85 own page, no browse dup)", /WithdrawButton/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && !/WithdrawButton/.test(readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8")));
   ok("cancel panel wired in order room", /CancelRequestPanel/.test(readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8")));
 }
 
@@ -1179,11 +1179,11 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
   ok("sidebar77 ajgubi sections separate items", /"overview","\/dashboard"/.test(dash) && /"work"/.test(dash) && /browseCampaigns/.test(dash) && /myApplications/.test(dash) && /myPackages/.test(dash) && /myOrders/.test(dash) && !/"growth"/.test(dash) && !/portfolio77/.test(dash) && /earnings77/.test(dash) && /"account"/.test(dash) && !/findCreators|viewsCalc|customRequests|\"messages\"/.test(dash) && /side-signout/.test(dash));
   ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
-  ok("campaigns74 tabs browse saved applications", /SegTabs74/.test(camp) && /saved74/.test(camp) && /myApplications/.test(camp) && /Empty74/.test(camp) && /briefcase/.test(camp));
+  ok("campaigns74 tabs browse saved applications", /SegTabs74/.test(camp) && /saved74/.test(camp) && /myApplications/.test(camp) && /Empty74/.test(camp) && /apps85-summary/.test(camp));
   ok("orders77 proof tabs own status", /pendingPayment77/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
   ok("earnings74 export withdraw chart tabs rails", /export74|StatementExport/.test(earn) && /withdraw74/.test(earn) && /chart74/.test(earn) && /payouts74/.test(earn) && /paymentMethods/.test(earn));
   ok("settings74 icon tabs prefs here", /account74/.test(sett) && /notifications74/.test(sett) && /payoutTab74/.test(sett) && /security74/.test(sett) && /LANGS\.map/.test(sett));
-  ok("pages77 applications packages portfolio-redirect", /pendingReview76/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /completeProfileFirst77/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
+  ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /completeProfileFirst77/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
   ok("overview74 welcome steps stats empties", /viewPublic74/.test(ov) && /completeSteps74/.test(ov) && /Stat74/.test(ov) && /recentApps74/.test(ov) && /payoutHistory74/.test(ov) && !/👋/.test(ov));
   ok("portfolio74 inside profile planbar notice", /id="portfolio"/.test(pf) && /planBar74/.test(pf) && /portfolioNotice74/.test(pf));
   ok("tokens74 seg empty stat head css", /\.seg74\{/.test(css) && /\.empty74\{[^}]*dashed/.test(css) && /\.stat74-tile\.lav/.test(css) && /\.head74-tile\{[^}]*linear-gradient/.test(css) && /\.btn74\{border-radius:12px/.test(css));
@@ -1215,7 +1215,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("inner76 modal dropdown skeleton help portfolio", /modal76-back/.test(inner) && /Drop76/.test(inner) && /Skeleton76/.test(inner) && /HelpModal76/.test(inner) && /PortfolioAddModal76/.test(inner) && /Escape/.test(inner));
   ok("css76 inner states", /\.modal76\{/.test(css) && /\.drop76-opt\.sel\{background:#84cc16/.test(css) && /:focus-visible\{outline:2px solid #6d28d9/.test(css) && /\.btn:disabled/.test(css) && /\.toast-check/.test(css) && /\.skel76-card/.test(css) && /notif73-row:hover\{background:#84cc16/.test(css));
   ok("campaign76 detail payment confirm applied", /camp76-back/.test(camp) && /pay76-amt/.test(camp) && /confirmApply76/.test(camp) && /applied76/.test(camp) && /requirements76/.test(camp) && /heldHelper76/.test(camp));
-  ok("applications76 tabs stats rows", /pendingReview76/.test(dashc) && /activeJobs76/.test(dashc) && /pendingPayouts76/.test(dashc) && /app76-tile/.test(dashc) && /Drop76/.test(dashc));
+  const apps85=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8"); ok("applications76 tabs stats rows", /st85_/.test(apps85) && /activeJobs76/.test(apps85) && /pendingPayouts76/.test(apps85) && /app76-tile/.test(apps85) && /Drop76/.test(apps85));
   const ui78=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
   ok("payout76 modal help78 topbar", /requestPayout76/.test(earn) && /payout76-bal/.test(earn) && /insufficient76/.test(earn) && /HelpModal76/.test(ui78) && /LangSelect82/.test(ui78) && /gethelp78/.test(ui78) && !/HelpModal76/.test(dash) && /Skeleton76/.test(dash) && /addWork76/.test(pf));
   ok("i18n76 keys 4-lang", (i18n.match(/confirmApply76/g)||[]).length>=4 && (i18n.match(/requestPayout76/g)||[]).length>=4 && (i18n.match(/passwordTips76/g)||[]).length>=4);
@@ -1320,6 +1320,20 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("detail84 validate before confirm applied rate", /applyNeed84/.test(det) && /bhuiyan-applied/.test(det) && /ratePerMillion \?\? perCreator/.test(det));
   ok("orders84 no brand approve proof url no dup head", !/Brand actions|approveRelease/.test(od) && /https\?:/.test(od) && !/IconHead74/.test(ol));
   ok("footer84 exact six rails", (i18n.match(/footPayments:"Payouts?/g)||[]).length>=1 && /bKash · Nagad · Rocket · UPI · Binance · Bank account/.test(i18n));
+}
+{ // Iteration 85 My Applications PX+functional
+  const ap=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
+  const br=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const ctl=readFileSync(join(root,"src/lib/control.ts"),"utf8");
+  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+  ok("apps85 stats one truth 113/88", /pendingSum \+ paidSum/.test(ap) && /price:50/.test(data) && /price:38/.test(data) && /price:25/.test(data));
+  ok("apps85 canonical status next step", /st85_\$\{a\.canon\}/.test(ap) && /next85_\$\{a\.canon\}/.test(ap) && /underReview/.test(ap));
+  ok("apps85 row link brand rate deadline detail", /\/campaigns\/\$\{a\.campaignId\}/.test(ap) && /rate85/.test(ap) && /deadline85/.test(ap) && /apps85-detail/.test(ap));
+  ok("apps85 search filter sort", /searchApps85/.test(ap) && /platform84/.test(ap) && /sortBudget85/.test(ap));
+  ok("apps85 withdraw consistent under review", /"under review"/.test(ctl) && /"shortlisted"/.test(ctl) && !/"selected"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0]));
+  ok("apps85 no duplicate browse applications", !/appShown/.test(br) && /apps85-summary/.test(br) && /\/dashboard\/applications/.test(br));
+  ok("apps85 px stats tabs empty row", /\.apps85-tabs \.seg74\{width:640px/.test(css) && /\.apps85-row\{min-height:150px;padding:32px/.test(css) && /\.apps85-empty \.empty74\{min-height:380px;padding:48px/.test(css) && /\.apps85-stats\{grid-template-columns:repeat\(3/.test(css));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

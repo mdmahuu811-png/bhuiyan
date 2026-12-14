@@ -71,9 +71,9 @@ export const demoOrders=[
  {id:"ORD-1003",title:"Basic placement — gadget review",with:"Demo App",status:"Completed",amount:25,due:"Paid"},
 ];
 export const demoApplications=[
- {id:"APP-201",campaign:"Logo promotion for a new tea brand",status:"Shortlisted",price:50,when:"Yesterday"},
- {id:"APP-202",campaign:"Eid campaign — fashion page promotion",status:"Under review",price:38,when:"2 days ago"},
- {id:"APP-203",campaign:"Mobile app launch — tech creators",status:"Paid",price:25,when:"3 days ago"},
+ {id:"APP-201",campaignId:"demo-c1",campaign:"Logo promotion for a new tea brand",status:"Shortlisted",price:50,when:"Yesterday",pitch:"Daily tea-time videos, logo bottom-right in every post (demo pitch)."},
+ {id:"APP-202",campaignId:"demo-c2",campaign:"Eid campaign — fashion page promotion",status:"Under review",price:38,when:"2 days ago",pitch:"Eid outfit videos with logo placement and pinned comment (demo pitch)."},
+ {id:"APP-203",campaignId:"demo-c3",campaign:"Mobile app launch — tech creators",status:"Paid",price:25,when:"3 days ago",pitch:"App review video with logo and short mention (demo pitch)."},
 ];
 export const demoThreads=[
  {id:"t1",name:"Demo Brand",last:"Please share the live link once posted 🙏",when:"10:24 AM",unread:2},
