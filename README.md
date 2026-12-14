@@ -1250,3 +1250,22 @@ Firestore collections, no rules redeploy. Preview GO / Bounded
 Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
 fencing only; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 41 (live)
+
+Duck data-rights / account-settings audits + ChatGPT UIUX-193 auth
+entry + Perplexity Round 213 spacing/layout + Poe P0 checklist
+(`src/lib/ops41.ts` + `src/components/ops41.tsx`, admin-wired,
+data-rights explainer public at `/campaigns`): access/correction/
+export/deletion/marketing-objection routes with receipt/status/result,
+closure vs deletion effects before confirm, retained categories
+explained, appeal; settings user-controlled, roles change without
+data loss, masked payout methods, sessions sign-out, never paid gate;
+auth entry options open, mascot restrained never implying security or
+asking secrets; spacing provisional, rails neutral strip; Poe
+uncertainty flagged, nothing locks rate/advance/contact/legal.
+Copilot permanently dropped, never counted. i18n parity 968 keys x
+bn/en/hi/ne. Self-test 3aq block. No new Firestore collections, no
+rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; rails displayed fencing only; hi/ne enabled;
+owner-open rates/advance/contact/mascot name/domain/legal.

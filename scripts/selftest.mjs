@@ -714,6 +714,23 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops40 wired in admin", /Creator40Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+
+// 3aq) Iteration 41 (Duck data-rights/settings + UIUX-193 + Perplexity 213
+// + Poe checklist; Copilot permanently dropped).
+{
+  const o = readFileSync(join(root, "src/lib/ops41.ts"), "utf8");
+  ok("data41 rights route", /DATA41/.test(o) && /receipt, status and result/.test(o) && /closure versus deletion/.test(o) && /appealed/.test(o));
+  ok("settings41 user controlled", /SETTINGS41/.test(o) && /without data loss/.test(o) && /never a paid gate/.test(o));
+  ok("auth41 uiux193/perplexity213", /AUTH41/.test(o) && /UIUX-193/.test(o) && /Round 213/.test(o) && /never implying security/.test(o));
+  ok("poe41 checklist/uncertainty", /POE41/.test(o) && /P0 before any build/.test(o) && /not verified from public information/.test(o) && /Copilot permanently dropped/.test(o));
+  ok("ops41 helpers", /data41/.test(o) && /instant-erasure-blocked/.test(o) && /settings41/.test(o) && /private-leak-blocked/.test(o) && /auth41/.test(o) && /mascot-secret-blocked/.test(o) && /poe41/.test(o) && /zero-money-boundary-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public data guide", /DataGuide41/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops41 keys 4-lang", (i18n.match(/data41Title/g)||[]).length >= 4 && (i18n.match(/dataHowDef/g)||[]).length >= 4);
+  ok("ops41 wired in admin", /Data41Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
