@@ -11,6 +11,7 @@ import { isCampaignClosed } from "@/lib/routes";
 import { MASCOT_POSE_THUMBS } from "@/lib/mascot";
 import { campaignStage } from "@/lib/lifecycle";
 
+const catKey63ui: Record<string,string> = {"Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63"};
 export function Logo() {
   const { t } = useLang();
   return (
@@ -181,13 +182,13 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="avatar" style={{ background: `hsl(${c.hue},70%,32%)` }}>{initials}</div>
       </div>
       <div className="creator-body">
-        {c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} profile</span>}
+        {c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} {t("profile63")}</span>}
         <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && (c.id.startsWith("demo") ? <span className="badge gray" title="Sample profile — badge shown as preview only, not a real verification">◐ {t("sampleVerified")}</span> : <span className="verified" title="Verified creator">✔</span>)}</h3>
-        <div className="meta"><span>🏷 {c.category}</span><span>📍 {c.location}</span></div>
+        <div className="meta"><span>🏷 {t(catKey63ui[c.category] ?? c.category)}</span><span>📍 {c.location}</span></div>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta" title={t("metricsNote")}>
           <span>👥 <b style={{ color: "var(--ink)" }}>{c.followers}</b> {t("followersLbl")}</span>
-          <span>⭐ {c.rating ? c.rating.toFixed(1) : "New"}{c.id.startsWith("demo") ? " (sample)" : ""} ({c.jobs} {c.jobs === 1 ? "job" : "jobs"})</span>{c.avgViews ? <span>▶ <b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
+          <span>⭐ {c.rating ? c.rating.toFixed(1) : t("new63")}{c.id.startsWith("demo") ? ` (${t("sample63")})` : ""} ({c.jobs} {c.jobs === 1 ? t("job63") : t("jobs63")})</span>{c.avgViews ? <span>▶ <b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
         </div>
         <div className="creator-foot">
           <div className="price rate55">{ppm ? <><b>≈ ৳{ppm.toLocaleString("en-IN")}</b><span> {t("rate55")}</span><div style={{ fontSize: 13, color: "var(--gray)" }}>{t("from55")} ৳{c.fromPrice.toLocaleString("en-IN")}</div></> : <><span>{t("from55")} </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b></>}</div>
@@ -206,24 +207,24 @@ export function CampaignCard({ c }: { c: Campaign }) {
     <article className="card camp camp55" style={{ position: "relative" }}>
       <Link href={`/campaigns/${c.id}`} className="card-stretch" aria-label={`View campaign ${c.title}`} />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <span className="chip">{c.category}</span>{c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} campaign</span>}
+        <span className="chip">{t(catKey63ui[c.category] ?? c.category)}</span>{c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} {t("campaign63")}</span>}
         {c.funded
           ? (c.id.startsWith("demo")
             ? <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>◐ {t("sampleFunded")}</span>
             : <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>✔ {t("advanceHeld")}</span>)
           : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>{c.id.startsWith("demo") ? `◐ ${t("sampleFunding")}` : t("fundingProgress")}</span>}
-        <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline}</span>{closed && <span className="badge gray">⌛ {t("campaignClosed")}</span>}
+        <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline === "7 days left" ? t("daysLeft763") : c.deadline === "12 days left" ? t("daysLeft1263") : c.deadline === "20 days left" ? t("daysLeft2063") : c.deadline}</span>{closed && <span className="badge gray">⌛ {t("campaignClosed")}</span>}
         <span className="chip" style={{ background: "#fdf4ff", color: "#a21caf" }}>🎯 {t("checkEligibility")}</span>
         {campaignStage(c)==="closing" && <span className="badge amber">⏰ {t("stage_closing")}</span>}
       </div>
-      <h3>{c.title}</h3>
+      <h3>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</h3>
       <p style={{ margin: "0 0 8px", fontWeight: 700, color: "var(--ink)" }}>🏢 {c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>
-      <p>{c.desc}</p>
+      <p>{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
       <div className="camp-stats">
-        <div><b>৳{c.budget.toLocaleString("en-IN")}</b><span>Budget</span></div>
-        <div><b>{c.creatorsNeeded}</b><span>{c.creatorsNeeded === 1 ? "Creator" : "Creators"} needed</span></div>
+        <div><b>৳{c.budget.toLocaleString("en-IN")}</b><span>{t("budget63")}</span></div>
+        <div><b>{c.creatorsNeeded}</b><span>{c.creatorsNeeded === 1 ? t("creatorNeeded63") : t("creatorsNeeded63")}</span></div>
         <div><b>৳{Math.round(c.budget / Math.max(1, c.creatorsNeeded)).toLocaleString("en-IN")}</b><span title="Budget per creator (before any agreed split)">{t("perCreator55")}</span></div>
-        <div><b>{Math.max(0, c.creatorsNeeded - c.applied)}</b><span>{t("slots55")} · {c.applied} applied</span></div>
+        <div><b>{Math.max(0, c.creatorsNeeded - c.applied)}</b><span>{t("slots55")} · {c.applied} {t("applied63")}</span></div>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>
       {c.id.startsWith("demo") && <p style={{ fontSize: 12, color: "var(--gray)", margin: "8px 0 0", lineHeight: 1.55 }}>◐ {t("sampleValues")}</p>}

@@ -11,19 +11,10 @@ import { faqLd } from "@/lib/seo";
 import { MASCOT_POSE_MEGAPHONE } from "@/lib/mascot";
 import { useAuth } from "@/lib/auth";
 
-const brandSteps = [
-  ["Post your campaign", "Tell us your brand, budget and the kind of creators you want. Your money is held by the platform under the order terms."],
-  ["Pick your creators", "Review verified profiles, followers, reach and prices. Approve only the creators who fit your brand."],
-  ["Logo goes live", "Creators place your logo in their regular videos and submit the live post link as proof."],
-  ["Pay for counted views", "Views are counted from the live link into a dated ledger. Payment follows the order terms and evidence review — not promises."],
-];
-const creatorSteps = [
-  ["Create your profile", "Add your Facebook, TikTok, YouTube or Instagram accounts, portfolio and packages."],
-  ["Get verified", "Submit your profile for review. Verified creators get the badge brands trust."],
-  ["Apply to campaigns", "Browse live brand campaigns and apply with one tap. Or wait for brands to hire you directly."],
-  ["Earn & withdraw", "Place the logo, submit proof, get paid to your wallet. Withdraw to bKash, Nagad, Rocket, Upay or bank."],
-];
+const brandSteps = [["bs1t63","bs1d63"],["bs2t63","bs2d63"],["bs3t63","bs3d63"],["bs4t63","bs4d63"]];
+const creatorSteps = [["cs1t63","cs1d63"],["cs2t63","cs2d63"],["cs3t63","cs3d63"],["cs4t63","cs4d63"]];
 
+const catKey63: Record<string,string> = {"Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63"};
 export default function Home() {
   const { t } = useLang(); const { user, demo } = useAuth();
   const [tab, setTab] = useState<"brand" | "creator">("brand");
@@ -64,7 +55,7 @@ export default function Home() {
           <p className="views58 note63">👀 {t("note63")}</p>
           <p className="hero-quiet"><Link href="/signup">{t("earnBtn")} →</Link></p>
           <figure className="ifto57"><img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" /><figcaption><b>{t("ifto57")}</b> <span className="ai-pill56">AI</span><small>{t("ifto57Sub")}</small></figcaption></figure>
-          <p className="hero-note">◐ {SITE_STATS.demoCreators} demo creators · {t("simple48Note")}</p>
+          <p className="hero-note">◐ {SITE_STATS.demoCreators} {t("demoCreators63")} · {t("simple48Note")}</p>
         </div>
       </section>
 
@@ -72,13 +63,13 @@ export default function Home() {
       <section className="sec">
         <div className="wrap">
           <div className="sec-head">
-            <span className="eyebrow">Categories</span>
+            <span className="eyebrow">{t("catEyebrow63")}</span>
             <h2>{t("homeCatTitle")}</h2>
             
           </div>
           <div className="cat-row">
             {categories.map((c) => (
-              <Link key={c.name} href="/categories" className="cat-chip"><span aria-hidden>{c.icon}</span>{c.name}</Link>
+              <Link key={c.name} href="/categories" className="cat-chip"><span aria-hidden>{c.icon}</span>{t(catKey63[c.name] ?? c.name)}</Link>
             ))}
           </div>
         </div>
@@ -88,7 +79,7 @@ export default function Home() {
       <section className="sec" style={{ background: "var(--lav)", paddingTop: 72 }}>
         <div className="wrap">
           <div className="sec-head">
-            <span className="eyebrow">Featured Creators · Sample profiles</span>
+            <span className="eyebrow">{t("featEyebrow63")}</span>
             <h2>{t("homeFeatTitle")}</h2>
             
           </div>
@@ -96,7 +87,7 @@ export default function Home() {
             {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
           </div>
           <div style={{ textAlign: "center", marginTop: 44 }}>
-            <Link href="/creators" className="btn btn-purple">View All Creators →</Link>
+            <Link href="/creators" className="btn btn-purple">{t("viewAllCreators63")}</Link>
           </div>
         </div>
       </section>
@@ -105,21 +96,21 @@ export default function Home() {
       <section className="sec">
         <div className="wrap">
           <div className="sec-head">
-            <span className="eyebrow">How It Works</span>
+            <span className="eyebrow">{t("howEyebrow63")}</span>
             <h2>{t("homeHowTitle")}</h2>
             
           </div>
           <div style={{ textAlign: "center" }}>
             <div className="tabs" role="tablist">
-              <button className={tab === "brand" ? "on" : ""} onClick={() => setTab("brand")}>For Brands</button>
-              <button className={tab === "creator" ? "on" : ""} onClick={() => setTab("creator")}>For Creators</button>
+              <button className={tab === "brand" ? "on" : ""} onClick={() => setTab("brand")}>{t("forBrands63")}</button>
+              <button className={tab === "creator" ? "on" : ""} onClick={() => setTab("creator")}>{t("forCreators63")}</button>
             </div>
           </div>
           <div className="grid4">
             {steps.map(([title, desc], i) => (
               <div key={title} className="card step">
                 <div className="step-num">{i + 1}</div>
-                <h3>{title}</h3><p>{desc}</p>
+                <h3>{t(title)}</h3><p>{t(desc)}</p>
               </div>
             ))}
           </div>
@@ -130,7 +121,7 @@ export default function Home() {
       <section className="sec" style={{ background: "#fffbf5" }}>
         <div className="wrap">
           <div className="sec-head">
-            <span className="eyebrow">Campaigns · Sample listings</span>
+            <span className="eyebrow">{t("campEyebrow63")}</span>
             <h2>{t("homeLiveTitle")}</h2>
             
           </div>
@@ -138,7 +129,7 @@ export default function Home() {
             {campaigns.slice(0, 3).map((c) => <CampaignCard key={c.id} c={c} />)}
           </div>
           <div style={{ textAlign: "center", marginTop: 44 }}>
-            <Link href="/campaigns" className="btn btn-ghost">See All Campaigns →</Link>
+            <Link href="/campaigns" className="btn btn-ghost">{t("seeAllCamp63")}</Link>
           </div>
         </div>
       </section>
@@ -147,44 +138,44 @@ export default function Home() {
       <section className="sec">
         <div className="wrap">
           <div className="sec-head">
-            <span className="eyebrow">Pricing</span>
+            <span className="eyebrow">{t("pricingEyebrow63")}</span>
             <h2>{t("homePriceTitle")}</h2>
             
           </div>
           <div className="grid3" style={{ maxWidth: 980, margin: "0 auto" }}>
             <div className="card plan">
-              <h3>Creator Free</h3>
+              <h3>{t("creatorFree63")}</h3>
               <div className="amt">৳0</div>
               <ul>
-                <li>Public creator profile</li>
-                <li>Apply to live campaigns</li>
-                <li>3 portfolio items</li>
-                <li>Wallet &amp; local payouts</li>
+                <li>{t("publicProfile63")}</li>
+                <li>{t("applyLive63")}</li>
+                <li>{t("portfolio363")}</li>
+                <li>{t("walletPayout63")}</li>
               </ul>
-              <Link href="/signup" className="btn btn-ghost" style={{ width: "100%" }}>Join Free</Link>
+              <Link href="/signup" className="btn btn-ghost" style={{ width: "100%" }}>{t("joinFree63")}</Link>
             </div>
             <div className="card plan hot">
-              <span className="chip" style={{ background: "var(--lime)", color: "#1a2e05" }}>Preview plan</span>
-              <h3 style={{ marginTop: 14 }}>Creator Pro</h3>
-              <div className="amt">৳999<span style={{ fontSize: 16, fontWeight: 600 }}> / year</span></div>
+              <span className="chip" style={{ background: "var(--lime)", color: "#1a2e05" }}>{t("previewPlan63")}</span>
+              <h3 style={{ marginTop: 14 }}>{t("creatorPro63")}</h3>
+              <div className="amt">৳999<span style={{ fontSize: 16, fontWeight: 600 }}>{t("perYear63")}</span></div>
               <ul>
-                <li>Unlimited portfolio</li>
-                <li>More campaign applications</li>
-                <li>Pro never buys search position or match score</li>
-                <li>Platform held-payment process</li>
+                <li>{t("unlimitedPortfolio63")}</li>
+                <li>{t("moreApps63")}</li>
+                <li>{t("proNever63")}</li>
+                <li>{t("heldProcess63")}</li>
               </ul>
-              <Link href="/signup" className="btn btn-lime" style={{ width: "100%" }}>Go Pro</Link>
+              <Link href="/signup" className="btn btn-lime" style={{ width: "100%" }}>{t("goPro63")}</Link>
             </div>
             <div className="card plan">
-              <h3>For Brands</h3>
-              <div className="amt">Per 1M views</div>
+              <h3>{t("forBrands63")}</h3>
+              <div className="amt">{t("per1m63")}</div>
               <ul>
-                <li>Pay per million counted views (terms agreed per campaign)</li>
-                <li>Held payment until approval</li>
-                <li>Filter by district &amp; category</li>
-                <li>Dedicated campaign support</li>
+                <li>{t("payPer63")}</li>
+                <li>{t("heldApproval63")}</li>
+                <li>{t("filterDistrict63")}</li>
+                <li>{t("dedicatedSupport63")}</li>
               </ul>
-              <Link href="/signup" className="btn btn-purple" style={{ width: "100%" }}>Start a Campaign</Link>
+              <Link href="/signup" className="btn btn-purple" style={{ width: "100%" }}>{t("startCampaign63")}</Link>
             </div>
           </div>
         </div>
@@ -194,8 +185,8 @@ export default function Home() {
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap"><ViewsCalculator compact />
           <div style={{ textAlign: "center", marginTop: 24, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/trust" className="btn btn-ghost">Visit the Trust Centre →</Link>
-            <Link href="/pricing" className="btn btn-ghost">See full pricing →</Link>
+            <Link href="/trust" className="btn btn-ghost">{t("trustCentre63")}</Link>
+            <Link href="/pricing" className="btn btn-ghost">{t("fullPricing63")}</Link>
           </div>
         </div>
       </section>
@@ -207,9 +198,9 @@ export default function Home() {
             <span className="eyebrow">FAQ</span>
             <h2>{t("homeFaqTitle")}</h2>
           </div>
-          <Faq items={faqs} />
+          <Faq items={[1,2,3,4,5].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
           <div style={{ textAlign: "center", marginTop: 32 }}>
-            <Link href="/help" className="btn btn-ghost">Visit Help Centre →</Link>
+            <Link href="/help" className="btn btn-ghost">{t("helpCentre63")}</Link>
           </div>
         </div>
       </section>
@@ -220,10 +211,10 @@ export default function Home() {
           <div className="cta">
             <div>
               <h2>{t("homeCtaTitle")}</h2>
-              <p>Join as a brand or a creator — it takes two minutes.</p>
+              <p>{t("ctaSub63")}</p>
             </div>
             <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-              <Link href="/signup" className="btn btn-lime">Get Started Free</Link>
+              <Link href="/signup" className="btn btn-lime">{t("getStartedFree63")}</Link>
               </div>
           </div>
         </div>

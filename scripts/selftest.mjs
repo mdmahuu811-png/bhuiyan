@@ -402,7 +402,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("i18n visible coverage 3 measures + mixed defects", /I18N_COVERAGE21/.test(o) && /visible-string coverage per screen/.test(o) && /partly translated/.test(o) && /hi\/ne stay enabled/.test(o));
   ok("duck vendor build/buy/partner + rubric + red flags", /VENDOR21/.test(o) && /mandatory fail overrides score/.test(o) && /never assumed approved/.test(o));
   ok("qwen/grok verdicts + owner open + NO-GO", /QWEN_GROK21/.test(o) && /cold-start emptiness/.test(o) && /RealMoney STRICT NO-GO/.test(o) && /AI consensus locks nothing/.test(o));
-  ok("duck P0 pro/hero/lang/skeleton/metrics/sample", /DUCK_P0_21/.test(o) && /Pro never buys search position/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && !/Priority in search results/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && !/millions already watch/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /bhuiyan-lang/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /aria-busy/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /Counted-views formula/.test(o));
+  ok("duck P0 pro/hero/lang/skeleton/metrics/sample", /DUCK_P0_21/.test(o) && /proNever63/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && !/Priority in search results/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && !/millions already watch/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /bhuiyan-lang/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /aria-busy/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /Counted-views formula/.test(o));
   ok("ops21 wired in admin", /SliceC21Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
@@ -1147,6 +1147,7 @@ if (live) {
   ok("sidebar63 halka violet gray scrollbar signout eye", /\.side a\{font-weight:400;color:#55657A/.test(css) && /background:#6C00FF/.test(css) && /scrollbar-color:#8A8D91/.test(css) && /\.side-signout a\{background:#fff1f2/.test(css));
   ok("ifto63 clean white pill blue AI", /\.hdr-ifto\{height:44px;background:#fff/.test(css) && /\.ai-pill-menu\{background:#164BCE;color:#fff/.test(css));
 }
+{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); ok("localize63b entire home lower 4-lang", /faq\$\{n\}q63/.test(home) && /bs1t63/.test(home) && /catComedy63/.test(home) && (i18n.match(/faq5a63/g)||[]).length>=4 && (i18n.match(/camp1t63/g)||[]).length>=4 && /budget63/.test(ui) && !/>View All Creators/.test(home) && !/>For Brands</.test(home)); }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
 
