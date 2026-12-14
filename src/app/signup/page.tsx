@@ -97,7 +97,7 @@ function Inner() {
       <div className="auth-side">
         <h1>Join <em>bhuiyan</em> today</h1>
         <p>Brands get seen. Creators get paid. One account works for both.</p>
-        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Rocket, Upay, Binance, OKX, UPI shown — display only in preview</li><li>Support in Bangla &amp; English</li></ul>
+        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Rocket, Upay, Binance, OKX, UPI shown — display only in preview</li><li>Support in English &amp; Bangla</li></ul>
       </div>
       <form className="auth-form" onSubmit={submit}>
         <h2>Create your account</h2>
@@ -149,7 +149,7 @@ function Inner() {
             <input id="bizlink" className="input" type="url" value={links.facebook} onChange={(e) => setLinks({ ...links, facebook: e.target.value })} placeholder="https://…" /></div>
           <div className="field"><span className="lbl">Preferred language</span>
             <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-              {["Bangla", "English", "Hindi", "Nepali"].map((l) => (
+              {["English", "Bangla", "Hindi", "Nepali"].map((l) => (
                 <label key={l} style={{ display: "flex", gap: 7, alignItems: "center" }}>
                   <input type="checkbox" checked={langs.includes(l)} onChange={(e) => setLangs(e.target.checked ? [...langs, l] : langs.filter((x) => x !== l))} /> {l}
                 </label>))}
@@ -183,7 +183,7 @@ function Inner() {
           </details>
           <div className="field"><span className="lbl">Languages you create in</span>
             <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-              {["Bangla", "English", "Hindi", "Nepali"].map((l) => (
+              {["English", "Bangla", "Hindi", "Nepali"].map((l) => (
                 <label key={l} style={{ display: "flex", gap: 7, alignItems: "center" }}>
                   <input type="checkbox" checked={langs.includes(l)} onChange={(e) => setLangs(e.target.checked ? [...langs, l] : langs.filter((x) => x !== l))} /> {l}
                 </label>))}

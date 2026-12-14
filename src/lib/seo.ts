@@ -12,8 +12,8 @@ export function langAlternates(path: string) {
   return {
     canonical: path,
     languages: {
-      "bn-BD": `${p}/?lang=bn`,
       en: `${p}/?lang=en`,
+      "bn-BD": `${p}/?lang=bn`,
       "hi-IN": `${p}/?lang=hi`,
       "ne-NP": `${p}/?lang=ne`,
       "x-default": path,
@@ -30,7 +30,7 @@ export const organizationLd = {
   description:
     "Logo-promotion marketplace in Bangladesh: brands hire Facebook, TikTok and YouTube creators and pay per million counted views agreed per campaign (launch preview).",
   areaServed: ["BD", "IN", "NP"],
-  knowsLanguage: ["bn-BD", "en", "hi-IN", "ne-NP"],
+  knowsLanguage: ["en", "bn-BD", "hi-IN", "ne-NP"],
 };
 
 export const websiteLd = {
@@ -38,7 +38,7 @@ export const websiteLd = {
   "@type": "WebSite",
   name: SITE_NAME,
   url: SITE,
-  inLanguage: ["bn-BD", "en", "hi-IN", "ne-NP"],
+  inLanguage: ["en", "bn-BD", "hi-IN", "ne-NP"],
   potentialAction: {
     "@type": "SearchAction",
     target: { "@type": "EntryPoint", urlTemplate: `${SITE}/creators?q={search_term_string}` },

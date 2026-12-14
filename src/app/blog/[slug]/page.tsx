@@ -16,7 +16,7 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
       <section style={{ background: `linear-gradient(135deg,hsl(${p.hue},80%,32%),hsl(${(p.hue + 50) % 360},85%,48%))`, color: "#fff", padding: "64px 0" }}>
         <div className="wrap" style={{ maxWidth: 860 }}>
           <span className="chip" style={{ background: "var(--lime)", color: "#1a2e05" }}>{p.tag}</span>{" "}
-          <span className="chip">বাংলা · English · हिन्दी · नेपाली</span>
+          <span className="chip">English · বাংলা · हिन्दी · नेपाली</span>
           <h1 style={{ fontSize: 40, lineHeight: 1.25, margin: "18px 0 12px" }}>{bn ? p.titleBn : hi && p.titleHi ? p.titleHi : ne && p.titleNe ? p.titleNe : p.titleEn}</h1>
           <p style={{ opacity: .92 }}>{p.author} · {p.date} · {p.read}</p>
           <div style={{ display: "flex", gap: 10 }}>

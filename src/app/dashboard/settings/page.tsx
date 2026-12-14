@@ -1,12 +1,12 @@
 "use client"; import { useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash"; import { LANGS,useLang,Lang } from "@/lib/i18n";
 import { DataRightsPanel } from "@/components/deals";
 import { SecurityPanel } from "@/components/account";
-export default function P(){const{lang,setLang}=useLang();const[msg,setMsg]=useState("");
+export default function P(){const{lang,setLang,t}=useLang();const[msg,setMsg]=useState("");
 const[notify,setNotify]=useState({email:true,inapp:true,promo:false});
 return(<DashShell title="Settings" sub="Account, language and notification preferences.">
-<div className="panel" style={{marginBottom:18}}><h3>Language</h3>
+<div className="panel lang52" style={{marginBottom:18}}><h3>{t("lang52")}</h3><p style={{color:"var(--gray)",fontSize:14,marginTop:0}}>{t("simple52Note")}</p>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>{LANGS.map(l=>(
-<button key={l.code} className={`pay ${lang===l.code?"on":""}`} onClick={()=>{setLang(l.code as Lang);setMsg("✅ Language saved.")}}>{l.label}</button>))}</div></div>
+<button key={l.code} className={`pay ${lang===l.code?"on":""}`} onClick={()=>{setLang(l.code as Lang);setMsg("✅ "+t("langSaved52"))}}>{l.label}</button>))}</div></div>
 <div className="panel" style={{marginBottom:18}}><h3>Notifications</h3>{msg&&<div className="ok">{msg}</div>}
 {([["email","Email notifications"],["inapp","In-app notifications"],["promo","Tips & promotions"]] as const).map(([k,label])=>(
 <label key={k} style={{display:"flex",gap:10,alignItems:"center",padding:"10px 0",fontWeight:600}}>

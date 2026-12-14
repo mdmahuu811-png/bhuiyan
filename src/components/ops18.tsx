@@ -192,11 +192,11 @@ export function LaunchPanel() {
 }
 export function SupportMacrosPanel() {
   const { t } = useLang();
-  const [lang2, setLang2] = useState<"en" | "bn">("bn");
+  const [lang2, setLang2] = useState<"en" | "bn">("en");
   return (
     <Panel title={`💬 ${t("macrosTitle")}`} badge={t("previewLbl")}>
       <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-        {(["bn", "en"] as const).map((l) => (
+        {(["en", "bn"] as const).map((l) => (
           <button key={l} className={`pay ${lang2 === l ? "on" : ""}`} aria-pressed={lang2 === l}
             onClick={() => setLang2(l)}>{l === "bn" ? "বাংলা" : "English"}</button>
         ))}

@@ -6,7 +6,7 @@
 import type { Lang } from "@/lib/i18n";
 import type { Creator } from "@/lib/data";
 
-export const LOCALES: Record<Lang, string> = { bn: "bn-BD", en: "en-GB", hi: "hi-IN", ne: "ne-NP" };
+export const LOCALES: Record<Lang, string> = { en: "en-GB", bn: "bn-BD", hi: "hi-IN", ne: "ne-NP" };
 export const fmtNum = (n: number, lang: Lang) => new Intl.NumberFormat(LOCALES[lang]).format(n);
 export const fmtDate = (iso: string, lang: Lang) => {
   const d = new Date(iso); return isNaN(+d) ? iso : new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: "medium" }).format(d);

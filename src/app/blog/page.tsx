@@ -13,7 +13,7 @@ export default function BlogPage() {
     (!q || `${p.titleEn} ${p.titleBn}`.toLowerCase().includes(q.toLowerCase())));
   return (
     <>
-      <PageHero title="Blog" sub="Guides for brands and creators growing with logo promotion in Bangladesh. বাংলা ও English." />
+      <PageHero title="Blog" sub="Guides for brands and creators growing with logo promotion in Bangladesh. English ও বাংলা." />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <div className="toolbar">
@@ -28,7 +28,7 @@ export default function BlogPage() {
                   <Link href={`/blog/${p.slug}`} className="card-stretch" aria-label={bn ? p.titleBn : p.titleEn} />
                   <div style={{ height: 180, background: `linear-gradient(135deg,hsl(${p.hue},80%,42%),hsl(${(p.hue + 50) % 360},85%,58%))`, display: "flex", alignItems: "flex-end", padding: 18, gap: 8 }}>
                     <span className="chip" style={{ background: "var(--lime)", color: "#1a2e05" }}>{p.tag}</span>
-                    <span className="chip">বাংলা + English</span>
+                    <span className="chip">English + বাংলা</span>
                   </div>
                   <div style={{ padding: 24 }}>
                     <h3 style={{ margin: "0 0 10px", fontSize: 19, lineHeight: 1.4 }}>{bn ? p.titleBn : p.titleEn}</h3>

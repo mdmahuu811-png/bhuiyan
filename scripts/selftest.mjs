@@ -910,6 +910,30 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple51 keys 4-lang", (i18n.match(/popular51/g)||[]).length >= 4 && (i18n.match(/moreQ51/g)||[]).length >= 4);
 }
 
+// 3bb) Iteration 52 owner language order en/bn/hi/ne + calm screens.
+{
+  const o = readFileSync(join(root, "src/lib/ops52.ts"), "utf8");
+  ok("simple52 blueprint", /SIMPLE52/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-207/.test(o) && /Round 227/.test(o) && /Arena round 9/.test(o) && /Teamily round 7/.test(o));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  const langsBlock = i18n.slice(i18n.indexOf("export const LANGS"), i18n.indexOf("];", i18n.indexOf("export const LANGS")));
+  ok("LANGS order en bn hi ne", langsBlock.indexOf('"en"') < langsBlock.indexOf('"bn"') && langsBlock.indexOf('"bn"') < langsBlock.indexOf('"hi"') && langsBlock.indexOf('"hi"') < langsBlock.indexOf('"ne"'));
+  ok("helpLangs order en first x4", (i18n.match(/helpLangs:"English · বাংলা · हिन्दी · नेपाली"/g)||[]).length === 4 && !/helpLangs:"বাংলা/.test(i18n));
+  ok("simple52 keys 4-lang", (i18n.match(/lang52/g)||[]).length >= 4 && (i18n.match(/simple52Note/g)||[]).length >= 4);
+  const signup = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
+  ok("signup chips en first", (signup.match(/\["English", "Bangla", "Hindi", "Nepali"\]/g)||[]).length === 2 && !/\["Bangla", "English"/.test(signup));
+  const blog = readFileSync(join(root, "src/app/blog/[slug]/page.tsx"), "utf8");
+  const contact = readFileSync(join(root, "src/app/contact/page.tsx"), "utf8");
+  ok("blog contact lang list en first", /English · বাংলা · हिन्दी · नेपाली/.test(blog) && /English · বাংলা · हिन्दी · नेपाली/.test(contact) && !/বাংলা · English/.test(blog + contact));
+  const seo = readFileSync(join(root, "src/lib/seo.ts"), "utf8");
+  ok("hreflang order en first", seo.indexOf('en: `${p}/?lang=en`') < seo.indexOf('"bn-BD"') && /knowsLanguage: \["en", "bn-BD", "hi-IN", "ne-NP"\]/.test(seo));
+  const cat = readFileSync(join(root, "src/app/categories/page.tsx"), "utf8");
+  ok("categories calm trending folded", /cat52/.test(cat) && /fold49 cat52-fold/.test(cat) && /Trending creators/.test(cat));
+  const set = readFileSync(join(root, "src/app/dashboard/settings/page.tsx"), "utf8");
+  ok("settings language first pills", /lang52/.test(set) && set.indexOf("LANGS.map") < set.indexOf("Notifications"));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("simple52 css", /Iteration 52/.test(css) && /\.lang52/.test(css) && /\.cat52/.test(css));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

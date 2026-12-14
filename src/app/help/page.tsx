@@ -22,7 +22,7 @@ export default function HelpPage() {
   const shown = faqs.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <PageHero title="Help Centre" sub="Answers for brands and creators — in Bangla and English." />
+      <PageHero title="Help Centre" sub="Answers for brands and creators — in English and Bangla." />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <div style={{ maxWidth: 680, margin: "0 auto 48px" }}>
@@ -43,7 +43,7 @@ export default function HelpPage() {
               <Link key={a.slug} href={`/help/${a.slug}`} className="card cat">
                 <span className="chip">{a.cat}</span>
                 <h3 style={{ marginTop: 14 }}>{bn ? a.titleBn : a.titleEn}</h3>
-                <p>বাংলা + English →</p>
+                <p>English + বাংলা →</p>
               </Link>))}
           </div>
           <details className="fold49" style={{maxWidth:860,margin:"0 auto 48px"}}><summary>{t("details50")}</summary><PaymentRoutes /></details>

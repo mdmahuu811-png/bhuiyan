@@ -6,7 +6,7 @@ export default function CategoriesPage() {
   return (
     <>
       <PageHero title="Categories" sub="Browse creators by the content their audience loves. Counts show current demo profiles while real creators onboard." />
-      <section className="sec" style={{ paddingTop: 56 }}>
+      <section className="sec cat52" style={{ paddingTop: 36 }}>
         <div className="wrap">
           <div className="grid4">
             {categories.map((c) => (
@@ -18,13 +18,11 @@ export default function CategoriesPage() {
               </Link>
             ))}
           </div>
-          <div className="sec-head" style={{ marginTop: 72 }}>
-            <span className="eyebrow">Trending Now</span>
-            <h2>Creators brands are hiring this week</h2>
-          </div>
-          <div className="grid3">
-            {creators.slice(6, 9).map((c) => <CreatorCard key={c.id} c={c} />)}
-          </div>
+          <details className="fold49 cat52-fold"><summary>Trending creators</summary>
+            <div className="grid3" style={{ paddingBottom: 18 }}>
+              {creators.slice(6, 9).map((c) => <CreatorCard key={c.id} c={c} />)}
+            </div>
+          </details>
         </div>
       </section>
     </>

@@ -1,10 +1,12 @@
 "use client";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
-export type Lang = "bn" | "en" | "hi" | "ne";
+export type Lang = "en" | "bn" | "hi" | "ne";
+// Owner order 2026-12-14: language display order everywhere is
+// English, Bangla, Hindi, Nepali — all four stay enabled.
 export const LANGS: { code: Lang; label: string }[] = [
-  { code: "bn", label: "বাংলা" },
   { code: "en", label: "English" },
+  { code: "bn", label: "বাংলা" },
   { code: "hi", label: "हिन्दी" },
   { code: "ne", label: "नेपाली" },
 ];
@@ -132,7 +134,7 @@ const extra12: Record<Lang, Record<string,string>> = {
  triageTitle:"Needs attention first",triageNote:"All open queues in one order: disputes and reports first (money and safety), then tickets and verification, then campaigns and admin claims. Targets are internal working aims, not a promise to users.",triageRef:"ref",triageEmpty:"Nothing open across the queues right now. 🎉",triageP1:"P1 · first",triageP2:"P2",triageP3:"P3",
  triage_dispute:"Dispute",triage_report:"Guest report",triage_ticket:"Support ticket",triage_verification:"Verification",triage_campaign:"Campaign review",triage_admin_claim:"Admin claim",
  triageTargetDispute:"internal aim: first look same working day",triageTargetReport:"internal aim: first look same working day",triageTargetTicket:"internal aim: reply within 1 working day",triageTargetVerify:"internal aim: review within 2 working days",triageTargetCampaign:"internal aim: review within 2 working days",triageTargetClaim:"internal aim: decide within 2 working days",
- helpLangs:"বাংলা · English · हिन्दी · नेपाली",stillStuck:"Still stuck?",stillStuckBody:"Log in and open a support ticket from your dashboard, or message Support in Messages. We reply within 24–48 hours on working days.",moreHelp:"More help"},
+ helpLangs:"English · বাংলা · हिन्दी · नेपाली",stillStuck:"Still stuck?",stillStuckBody:"Log in and open a support ticket from your dashboard, or message Support in Messages. We reply within 24–48 hours on working days.",moreHelp:"More help"},
  bn:{lifecycle:"ক্যাম্পেইনের ধাপ",whoActsNext:"এরপর কার কাজ",briefVersion:"ব্রিফের সংস্করণ",briefVersionNote:"আপনার আবেদনে এই সংস্করণ রেকর্ড থাকে, তাই পরে ব্রিফ বদলালেও আপনি যাতে আবেদন করেছিলেন তা নীরবে বদলে যায় না।",briefChanged:"এই ডিভাইসে শেষ দেখার পর ব্রিফ বদলেছে",briefChangedNote:"আবেদনের আগে বদলানো অংশগুলো দেখুন। এই তুলনা ডিভাইসে সেভ করা কপি দিয়ে।",
  stage_draft:"ড্রাফট",stage_in_review:"রিভিউতে",stage_live:"লাইভ",stage_closing:"শীঘ্রই বন্ধ",stage_selection:"বাছাই",stage_delivery:"ডেলিভারি",stage_completed:"সম্পূর্ণ",stage_expired:"মেয়াদ শেষ",stage_paused:"বিরতি",stage_cancelled:"বাতিল",
  nextDraft:"ব্র্যান্ড — ক্যাম্পেইন শেষ করে প্রকাশ করুন।",nextInReview:"প্ল্যাটফর্ম — লাইভ হওয়ার আগে রিভিউ।",nextLive:"ক্রিয়েটর — পিচ, দাম ও ডেলিভারি তারিখ দিয়ে আবেদন করুন।",nextClosing:"ক্রিয়েটর — দ্রুত আবেদন করুন; স্লট বা সময় প্রায় শেষ।",nextSelection:"ব্র্যান্ড — ক্রিয়েটর শর্টলিস্ট ও বাছাই করুন।",nextDelivery:"ক্রিয়েটর — ডেলিভারি দিয়ে অর্ডার রুমে লাইভ লিংক জমা দিন।",nextCompleted:"কারও নয় — ক্যাম্পেইন সম্পূর্ণ।",nextExpired:"কারও নয় — আবেদন বন্ধ।",nextPaused:"প্ল্যাটফর্ম — রিভিউর জন্য বিরতি; এসময় আবেদন নয়।",nextCancelled:"কারও নয় — ক্যাম্পেইন বাতিল।",
@@ -142,7 +144,7 @@ const extra12: Record<Lang, Record<string,string>> = {
  triageTitle:"আগে যা দেখতে হবে",triageNote:"সব খোলা কিউ এক ক্রমে: আগে বিরোধ ও রিপোর্ট (টাকা ও নিরাপত্তা), তারপর টিকিট ও ভেরিফিকেশন, তারপর ক্যাম্পেইন ও অ্যাডমিন দাবি। লক্ষ্য অভ্যন্তরীণ কাজের উদ্দেশ্য, ব্যবহারকারীর কাছে প্রতিশ্রুতি নয়।",triageRef:"রেফ",triageEmpty:"এখন কোনো কিউতে খোলা কিছু নেই। 🎉",triageP1:"P1 · আগে",triageP2:"P2",triageP3:"P3",
  triage_dispute:"বিরোধ",triage_report:"অতিথি রিপোর্ট",triage_ticket:"সাপোর্ট টিকিট",triage_verification:"ভেরিফিকেশন",triage_campaign:"ক্যাম্পেইন রিভিউ",triage_admin_claim:"অ্যাডমিন দাবি",
  triageTargetDispute:"অভ্যন্তরীণ লক্ষ্য: একই কর্মদিবসে প্রথম দেখা",triageTargetReport:"অভ্যন্তরীণ লক্ষ্য: একই কর্মদিবসে প্রথম দেখা",triageTargetTicket:"অভ্যন্তরীণ লক্ষ্য: ১ কর্মদিবসে উত্তর",triageTargetVerify:"অভ্যন্তরীণ লক্ষ্য: ২ কর্মদিবসে রিভিউ",triageTargetCampaign:"অভ্যন্তরীণ লক্ষ্য: ২ কর্মদিবসে রিভিউ",triageTargetClaim:"অভ্যন্তরীণ লক্ষ্য: ২ কর্মদিবসে সিদ্ধান্ত",
- helpLangs:"বাংলা · English · हिन्दी · नेपाली",stillStuck:"এখনও আটকে আছেন?",stillStuckBody:"লগ ইন করে ড্যাশবোর্ড থেকে সাপোর্ট টিকিট খুলুন, বা মেসেজে Support-কে লিখুন। কর্মদিবসে ২৪–৪৮ ঘণ্টায় উত্তর দিই।",moreHelp:"আরও সাহায্য"},
+ helpLangs:"English · বাংলা · हिन्दी · नेपाली",stillStuck:"এখনও আটকে আছেন?",stillStuckBody:"লগ ইন করে ড্যাশবোর্ড থেকে সাপোর্ট টিকিট খুলুন, বা মেসেজে Support-কে লিখুন। কর্মদিবসে ২৪–৪৮ ঘণ্টায় উত্তর দিই।",moreHelp:"আরও সাহায্য"},
  hi:{lifecycle:"कैंपेन चरण",whoActsNext:"अगला कदम किसका",briefVersion:"ब्रीफ़ संस्करण",briefVersionNote:"आपका आवेदन यह संस्करण रिकॉर्ड करता है, इसलिए बाद के ब्रीफ़ बदलाव चुपचाप वह नहीं बदलते जिस पर आपने आवेदन किया।",briefChanged:"इस डिवाइस पर पिछली बार देखने के बाद ब्रीफ़ बदला है",briefChangedNote:"आवेदन से पहले बदले हिस्से देखें। यह तुलना डिवाइस पर सहेजी प्रति से है।",
  stage_draft:"ड्राफ़्ट",stage_in_review:"समीक्षा में",stage_live:"लाइव",stage_closing:"जल्द बंद",stage_selection:"चयन",stage_delivery:"डिलीवरी",stage_completed:"पूर्ण",stage_expired:"समाप्त",stage_paused:"रुका",stage_cancelled:"रद्द",
  nextDraft:"ब्रांड — कैंपेन पूरा करके प्रकाशित करें।",nextInReview:"प्लेटफ़ॉर्म — लाइव होने से पहले समीक्षा।",nextLive:"क्रिएटर — पिच, दाम और डिलीवरी तिथि के साथ आवेदन करें।",nextClosing:"क्रिएटर — जल्द आवेदन करें; स्लॉट या समय लगभग भर गया है।",nextSelection:"ब्रांड — क्रिएटर शॉर्टलिस्ट और चुनें।",nextDelivery:"क्रिएटर — डिलीवर करके ऑर्डर रूम में लाइव लिंक भेजें।",nextCompleted:"किसी का नहीं — कैंपेन पूर्ण है।",nextExpired:"किसी का नहीं — आवेदन बंद हैं।",nextPaused:"प्लेटफ़ॉर्म — समीक्षा के लिए रुका; इस बीच आवेदन नहीं।",nextCancelled:"किसी का नहीं — कैंपेन रद्द हुआ।",
@@ -152,7 +154,7 @@ const extra12: Record<Lang, Record<string,string>> = {
  triageTitle:"पहले क्या देखना है",triageNote:"सभी खुली कतारें एक क्रम में: पहले विवाद और रिपोर्ट (पैसा और सुरक्षा), फिर टिकट और सत्यापन, फिर कैंपेन और एडमिन दावे। लक्ष्य आंतरिक कार्य-उद्देश्य हैं, उपयोगकर्ताओं से वादा नहीं।",triageRef:"रेफ़",triageEmpty:"अभी किसी कतार में कुछ खुला नहीं है। 🎉",triageP1:"P1 · पहले",triageP2:"P2",triageP3:"P3",
  triage_dispute:"विवाद",triage_report:"अतिथि रिपोर्ट",triage_ticket:"सहायता टिकट",triage_verification:"सत्यापन",triage_campaign:"कैंपेन समीक्षा",triage_admin_claim:"एडमिन दावा",
  triageTargetDispute:"आंतरिक लक्ष्य: उसी कार्यदिवस पहली नज़र",triageTargetReport:"आंतरिक लक्ष्य: उसी कार्यदिवस पहली नज़र",triageTargetTicket:"आंतरिक लक्ष्य: 1 कार्यदिवस में जवाब",triageTargetVerify:"आंतरिक लक्ष्य: 2 कार्यदिवस में समीक्षा",triageTargetCampaign:"आंतरिक लक्ष्य: 2 कार्यदिवस में समीक्षा",triageTargetClaim:"आंतरिक लक्ष्य: 2 कार्यदिवस में निर्णय",
- helpLangs:"বাংলা · English · हिन्दी · नेपाली",stillStuck:"अब भी अटके हैं?",stillStuckBody:"लॉग इन करके डैशबोर्ड से सहायता टिकट खोलें, या संदेश में Support को लिखें। कार्यदिवसों में 24–48 घंटे में जवाब देते हैं।",moreHelp:"और सहायता"},
+ helpLangs:"English · বাংলা · हिन्दी · नेपाली",stillStuck:"अब भी अटके हैं?",stillStuckBody:"लॉग इन करके डैशबोर्ड से सहायता टिकट खोलें, या संदेश में Support को लिखें। कार्यदिवसों में 24–48 घंटे में जवाब देते हैं।",moreHelp:"और सहायता"},
  ne:{lifecycle:"क्याम्पेन चरण",whoActsNext:"अर्को कदम कसको",briefVersion:"ब्रिफ संस्करण",briefVersionNote:"तपाईंको आवेदनले यो संस्करण रेकर्ड गर्छ, त्यसैले पछिका ब्रिफ परिवर्तनले तपाईंले आवेदन गरेको कुरा चुपचाप बदल्दैन।",briefChanged:"यो डिभाइसमा पछिल्लो पटक हेरेपछि ब्रिफ बदलिएको छ",briefChangedNote:"आवेदनअघि बदलिएका भाग हेर्नुहोस्। यो तुलना डिभाइसमा सेभ गरिएको प्रतिसँग हो।",
  stage_draft:"ड्राफ्ट",stage_in_review:"समीक्षामा",stage_live:"लाइभ",stage_closing:"चाँडै बन्द",stage_selection:"छनोट",stage_delivery:"डेलिभरी",stage_completed:"पूर्ण",stage_expired:"म्याद सकियो",stage_paused:"रोकिएको",stage_cancelled:"रद्द",
  nextDraft:"ब्रान्ड — क्याम्पेन पूरा गरेर प्रकाशित गर्नुहोस्।",nextInReview:"प्लेटफर्म — लाइभ हुनुअघि समीक्षा।",nextLive:"क्रिएटर — पिच, मूल्य र डेलिभरी मितिसहित आवेदन गर्नुहोस्।",nextClosing:"क्रिएटर — चाँडै आवेदन गर्नुहोस्; स्लट वा समय लगभग भरियो।",nextSelection:"ब्रान्ड — क्रिएटर सर्टलिस्ट र छान्नुहोस्।",nextDelivery:"क्रिएटर — डेलिभरी गरेर अर्डर रुममा लाइभ लिङ्क पठाउनुहोस्।",nextCompleted:"कसैको होइन — क्याम्पेन पूर्ण छ।",nextExpired:"कसैको होइन — आवेदन बन्द छ।",nextPaused:"प्लेटफर्म — समीक्षाका लागि रोकिएको; यसबीच आवेदन छैन।",nextCancelled:"कसैको होइन — क्याम्पेन रद्द भयो।",
@@ -162,7 +164,7 @@ const extra12: Record<Lang, Record<string,string>> = {
  triageTitle:"पहिले के हेर्ने",triageNote:"सबै खुला लाइन एउटै क्रममा: पहिले विवाद र रिपोर्ट (पैसा र सुरक्षा), त्यसपछि टिकट र प्रमाणीकरण, त्यसपछि क्याम्पेन र एडमिन दाबी। लक्ष्य आन्तरिक कार्य उद्देश्य हुन्, प्रयोगकर्तालाई बाचा होइन।",triageRef:"रेफ",triageEmpty:"अहिले कुनै लाइनमा खुला केही छैन। 🎉",triageP1:"P1 · पहिले",triageP2:"P2",triageP3:"P3",
  triage_dispute:"विवाद",triage_report:"पाहुना रिपोर्ट",triage_ticket:"सहायता टिकट",triage_verification:"प्रमाणीकरण",triage_campaign:"क्याम्पेन समीक्षा",triage_admin_claim:"एडमिन दाबी",
  triageTargetDispute:"आन्तरिक लक्ष्य: त्यही कार्यदिन पहिलो हेराइ",triageTargetReport:"आन्तरिक लक्ष्य: त्यही कार्यदिन पहिलो हेराइ",triageTargetTicket:"आन्तरिक लक्ष्य: १ कार्यदिनमा जवाफ",triageTargetVerify:"आन्तरिक लक्ष्य: २ कार्यदिनमा समीक्षा",triageTargetCampaign:"आन्तरिक लक्ष्य: २ कार्यदिनमा समीक्षा",triageTargetClaim:"आन्तरिक लक्ष्य: २ कार्यदिनमा निर्णय",
- helpLangs:"বাংলা · English · हिन्दी · नेपाली",stillStuck:"अझै अड्किनुभयो?",stillStuckBody:"लग इन गरेर ड्यासबोर्डबाट सहायता टिकट खोल्नुहोस्, वा सन्देशमा Support लाई लेख्नुहोस्। कार्यदिनमा २४–४८ घण्टामा जवाफ दिन्छौं।",moreHelp:"थप सहायता"},
+ helpLangs:"English · বাংলা · हिन्दी · नेपाली",stillStuck:"अझै अड्किनुभयो?",stillStuckBody:"लग इन गरेर ड्यासबोर्डबाट सहायता टिकट खोल्नुहोस्, वा सन्देशमा Support लाई लेख्नुहोस्। कार्यदिनमा २४–४८ घण्टामा जवाफ दिन्छौं।",moreHelp:"थप सहायता"},
 };
 for (const l of Object.keys(extra12) as Lang[]) Object.assign(dict[l], extra12[l]);
 
@@ -571,6 +573,15 @@ const extra50: Record<Lang, Record<string, string>> = {
  ne:{"details50":"थप details","create50":"3 सजिला steps मा बनाउनुहोस्","help50":"पहिले search — वा topic tap गर्नुहोस्","price50":"पहिले plans, details तल","footerMore50":"थप links","simple50Note":"पहिले सरल: एउटा स्पष्ट काम, details एक tap टाढा","popular51":"लोकप्रिय:","ask51":"जे पनि सोध्नुहोस् — वा प्रश्न tap गर्नुहोस्","start51":"एक tap मा सुरु","welcome51":"फेरि स्वागत छ","moreQ51":"थप प्रश्न","simple51Note":"सरल, सुन्दर, app जस्तो — एक पटकमा एउटा स्पष्ट काम"},
 };
 for (const l of Object.keys(extra50) as Lang[]) Object.assign(dict[l], extra50[l]);
+
+// Iteration 52 language order + calm categories/settings keys (en/bn/hi/ne).
+const extra52: Record<Lang, Record<string, string>> = {
+ en:{"lang52":"Language — English, Bangla, Hindi, Nepali","langSaved52":"Language saved.","cats52":"Pick a category","trending52":"Trending creators","simple52Note":"Simple first: pick one thing, details one tap away","settings52":"Settings"},
+ bn:{"lang52":"ভাষা — English, বাংলা, हिन्दी, नेपाली","langSaved52":"ভাষা সংরক্ষিত হয়েছে।","cats52":"একটা category বেছে নাও","trending52":"Trending creator","simple52Note":"আগে সহজ: একটা বেছে নাও, detail এক tap দূরে","settings52":"Settings"},
+ hi:{"lang52":"भाषा — English, বাংলা, हिन्दी, नेपाली","langSaved52":"भाषा saved हो गई।","cats52":"एक category चुनें","trending52":"Trending creators","simple52Note":"पहले सरल: एक चुनें, details एक tap दूर","settings52":"Settings"},
+ ne:{"lang52":"भाषा — English, বাংলা, हिन्दी, नेपाली","langSaved52":"भाषा saved भयो।","cats52":"एउटा category छान्नुहोस्","trending52":"Trending creators","simple52Note":"पहिले सरल: एउटा छान्नुहोस्, details एक tap टाढा","settings52":"Settings"},
+};
+for (const l of Object.keys(extra52) as Lang[]) Object.assign(dict[l], extra52[l]);
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,

@@ -528,3 +528,7 @@ body{line-height:1.65}
 .login-mascot51{width:min(170px,46vw);height:auto}
 .start51 .panel{border-radius:22px}.start51 .btn{min-height:52px;border-radius:999px}
 @media(max-width:768px){.search51{top:64px}.sec{padding:40px 0}}
+
+/* Iteration 52 — language order en/bn/hi/ne, calm categories/settings. */
+.lang52 .pay{min-height:52px;padding:12px 22px;border-radius:999px;font-size:16px}
+.cat52 .grid4{gap:16px}.cat52-fold{margin-top:36px}.cat52-fold>summary{font-size:17px}

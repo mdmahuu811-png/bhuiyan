@@ -1465,3 +1465,22 @@ Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
 fencing only; bn/en/hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal. Copilot permanently
 dropped, never counted.
+
+## Iteration 52 (live)
+
+Owner priority order 2026-12-14 15:43 applied site-wide: language
+display order is English, Bangla, Hindi, Nepali everywhere (header
+and mobile selectors, dashboard settings, signup language chips,
+blog/help/contact/about/accessibility lists, hreflang and sitemap
+order) — was Bangla first; all four languages stay enabled, default
+and saved choice unchanged. Visible simplification continued
+(`src/lib/ops52.ts`; inputs Duck campaign flow, Arena round 9,
+Teamily round 7, ChatGPT UIUX-207, Perplexity Round 227, recorded
+provisional spec only, owner options blank): categories calm with
+trending creators folded below, settings language first with big
+pills in owner order. Nothing removed. i18n parity 1049 keys x
+en/bn/hi/ne. Self-test 3bb block. No new Firestore collections, no
+rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; rails displayed fencing only; en/bn/hi/ne
+enabled; owner-open rates/advance/contact/mascot name/domain/legal.
+Copilot permanently dropped, never counted.

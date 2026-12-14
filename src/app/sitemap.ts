@@ -11,7 +11,7 @@ function entry(path: string, priority: number, changeFrequency: MetadataRoute.Si
   return {
     url, lastModified: BUILD_DATE, changeFrequency, priority,
     alternates: { languages: {
-      "bn-BD": `${url}?lang=bn`, en: `${url}?lang=en`,
+      en: `${url}?lang=en`, "bn-BD": `${url}?lang=bn`,
       "hi-IN": `${url}?lang=hi`, "ne-NP": `${url}?lang=ne`,
     } },
   };
