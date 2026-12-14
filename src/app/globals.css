@@ -808,3 +808,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 /* Iteration 68 one calm browse section */
 .sec68{padding-bottom:64px}.calm68{text-align:center;font-weight:600;color:#475569;margin:0 auto 28px;max-width:720px;line-height:1.6}.sub68{text-align:center;font-size:24px;margin:44px 0 24px}.browse68{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:40px}
 @media(max-width:560px){.calm68{font-size:13px}.sub68{font-size:20px;margin:32px 0 18px}.browse68{gap:10px}}
+
+/* Iteration 68 owner restore: bottom-right floating Iftopia logo, click opens same overlay */
+.ifto-float68{position:relative;width:60px;height:60px;border:0;border-radius:20px;background:linear-gradient(135deg,#7c3aed,#a3e635);display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 28px rgba(80,40,160,.35);padding:0;align-self:flex-end}
+.ifto-float68 img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(60,30,110,.35))}
+.ifto-float68:hover{transform:translateY(-2px)}.ifto-float68:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.ifto-float68-ai{position:absolute;top:-6px;right:-6px;background:#164BCE;color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:2px 6px}
+@media(max-width:640px){.ifto-float68{width:54px;height:54px}.ifto-float68 img{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.ifto-float68:hover{transform:none}}

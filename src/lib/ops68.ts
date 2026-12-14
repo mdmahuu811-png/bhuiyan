@@ -1,5 +1,9 @@
 // Iteration 68 — one calm browse section, own Bhuiyan/Iftopia.
 // Add: calm68 creators-first line (English/Bangla/Hindi/Nepali).
+// Owner 18:23 restore: bottom-right floating Iftopia logo
+// button, click opens same overlay panel, no duplicate panel,
+// top pill kept. Localize: custom request/demo wording in
+// English/Bangla/Hindi/Nepali order.
 // Remove/fold: separate campaigns section folded into featured
 // creators; duplicate view-all buttons become one link row.
 // Improve: home one decision per section, strip64 Find/Start/

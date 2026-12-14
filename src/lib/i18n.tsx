@@ -736,10 +736,10 @@ const extra67: Record<Lang, Record<string, string>> = {
 for (const l of Object.keys(extra67) as Lang[]) Object.assign(dict[l], extra67[l]);
 // Iteration 68 one calm browse section.
 const extra68: Record<Lang, Record<string, string>> = {
- en:{"calm68":"Creators first, campaigns next — one calm browse · English · Bangla · Hindi · Nepali","simple68Note":"One calm browse section"},
- bn:{"calm68":"আগে creator, পরে campaign — একটা সহজ browse · English · Bangla · Hindi · Nepali","simple68Note":"একটা সহজ browse section"},
- hi:{"calm68":"पहले creator, फिर campaign — एक सरल browse · English · Bangla · Hindi · Nepali","simple68Note":"एक सरल browse section"},
- ne:{"calm68":"पहिले creator, पछि campaign — एउटा सरल browse · English · Bangla · Hindi · Nepali","simple68Note":"एउटा सरल browse section"},
+ en:{"calm68":"Creators first, campaigns next — one calm browse · English · Bangla · Hindi · Nepali","simple68Note":"One calm browse section","float68":"Talk to Iftopia"},
+ bn:{"calm68":"আগে creator, পরে campaign — একটা সহজ browse · English · Bangla · Hindi · Nepali","simple68Note":"একটা সহজ browse section","float68":"Iftopia-র সাথে কথা বলো"},
+ hi:{"calm68":"पहले creator, फिर campaign — एक सरल browse · English · Bangla · Hindi · Nepali","simple68Note":"एक सरल browse section","float68":"Iftopia से बात करें"},
+ ne:{"calm68":"पहिले creator, पछि campaign — एउटा सरल browse · English · Bangla · Hindi · Nepali","simple68Note":"एउटा सरल browse section","float68":"Iftopia सँग कुरा गर्नुहोस्"},
 };
 for (const l of Object.keys(extra68) as Lang[]) Object.assign(dict[l], extra68[l]);
 

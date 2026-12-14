@@ -1719,3 +1719,6 @@ campaigns together with calm68 creators-first line
 and duplicate view-all buttons folded into one link row.
 Strip64 Find/Start/Proof kept. Chat unchanged, web first Expo
 later, rails displayed, no pay.
+Owner restore (Iteration 68): bottom-right floating Iftopia
+logo button back — click opens the same overlay panel (not a
+full page), top pill kept, no duplicate panel.

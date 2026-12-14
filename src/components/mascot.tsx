@@ -147,7 +147,7 @@ export function MascotCoach() {
   return (
     <div className="mascot-coach">
       {open && <IftopiaChat onClose={() => setOpen(false)} />}
-      {checkout && !open && <button type="button" className="mascot-ask-pill" onClick={() => setOpen(true)}>🦎 {t("mascotChat")} <span className="ai-pill56">AI</span></button>}
+      {!open && <button type="button" className="ifto-float68" aria-label={`${t("float68")}, AI`} title={t("float68")} onClick={() => setOpen(true)}><img src={MASCOT_POSE_WAVING} alt="" width={44} height={44} /><span className="ai-pill56 ifto-float68-ai" aria-hidden>AI</span></button>}
     </div>
   );
 }
