@@ -1405,3 +1405,23 @@ collections, no rules redeploy. Preview GO / Bounded Sandbox Pilot
 CONDITIONAL / RealMoney STRICT NO-GO; rails displayed fencing only;
 bn/en/hi/ne enabled; owner-open rates/advance/contact/mascot
 name/domain/legal. Copilot permanently dropped, never counted.
+
+## Iteration 49 (live)
+
+Owner focus continued — strong, simple, beautiful, app-like on the
+main screens (`src/lib/ops49.ts`, Duck screens input: search,
+creator profile, campaign builder, onboarding, dashboard). Visible
+simplification, nothing removed: creators/campaigns lists first with
+one-tap category chips, all 17 campaign guides + ranking notes folded
+below the list; creator profile calm (who, numbers, packages, one
+order action; trust/rights/proof/report under More details; Message/
+Negotiate buttons removed — Mascot AI replaces Messages); dashboard
+home leads with Your next step + quick actions before KPIs; signup
+platform links optional and folded, rails line honest (display only
+in preview). Slim page hero, white fold cards, 44px+ chips, sticky
+order card above phone bottom nav. i18n parity 1031 keys x
+bn/en/hi/ne. Self-test 3ay block. No new Firestore collections, no
+rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; rails displayed fencing only; bn/en/hi/ne
+enabled; owner-open rates/advance/contact/mascot name/domain/legal.
+Copilot permanently dropped, never counted.

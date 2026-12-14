@@ -472,3 +472,26 @@ body{line-height:1.65}
  .sec{padding:44px 0}
 }
 @media(prefers-reduced-motion:reduce){.card:hover{transform:none}}
+
+/* Iteration 49 — simple screens: lists first, detail folded, app-like. */
+.page-hero{padding:36px 0 28px}.page-hero h1{font-size:clamp(28px,4vw,40px);margin-bottom:8px}.page-hero p{font-size:16px}
+.directory{padding:28px 0 64px}.filters{border-radius:20px;background:#fff}
+.chip-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chip-row::-webkit-scrollbar{display:none}
+.chip-row button{flex:0 0 auto;min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid #ede9fe;background:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:#475569}
+.chip-row button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.fold49{border:1px solid #f1f5f9;border-radius:20px;background:#fff;padding:6px 20px;margin:22px 0}
+.fold49>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--purple-deep);list-style:none}
+.fold49>summary::-webkit-details-marker{display:none}
+.fold49>summary::after{content:"▾";margin-left:auto;color:#94a3b8}
+.fold49[open]>summary::after{content:"▴"}
+.profile-hero49{padding:36px 0 30px!important}.profile-hero49 h1{font-size:clamp(28px,4vw,36px)!important}
+.next49{background:linear-gradient(135deg,#faf7ff,#fff);border:1px solid #ede9fe;border-radius:20px;padding:22px;margin-bottom:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.next49 h3{margin:0 0 6px;font-size:20px}.next49 p{margin:0;color:var(--gray);line-height:1.6}
+.quick49{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.quick49 a{min-height:48px;display:inline-flex;align-items:center}
+.auth-side ul{line-height:2}
+@media(max-width:900px){
+ .directory{padding:20px 0 48px}.filters{order:2}
+ .sticky-card{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 -8px 30px rgba(15,23,42,.12)}
+ .kpis{grid-template-columns:repeat(2,1fr);gap:12px}.kpi{padding:16px}.kpi b{font-size:22px}
+}

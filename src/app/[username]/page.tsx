@@ -36,7 +36,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   }
   return (
     <>
-      <section style={{ background: `linear-gradient(135deg,hsl(${c.hue},80%,32%),hsl(${(c.hue + 60) % 360},85%,48%))`, color: "#fff", padding: "56px 0 44px" }}>
+      <section className="profile-hero49" style={{ background: `linear-gradient(135deg,hsl(${c.hue},80%,32%),hsl(${(c.hue + 60) % 360},85%,48%))`, color: "#fff", padding: "56px 0 44px" }}>
         <div className="wrap" style={{ display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
           <div className="avatar" style={{ width: 104, height: 104, fontSize: 38, background: `hsl(${c.hue},70%,26%)` }}>{initials}</div>
           <div style={{ flex: 1, minWidth: 260 }}>
@@ -64,6 +64,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
             <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>{live && c.bio ? c.bio + " " : ""}{c.name} creates {c.category.toLowerCase()} content from {c.location} for audiences on {c.platforms.join(", ")}. Logo promotion is placed naturally inside regular videos — never as a forced ad break. Orders record the live post link as proof, with view counts checked under the order terms before release is decided.</p>
             <p style={{ color: "var(--gray)", lineHeight: 1.75 }}>{live ? "Live creator profile." : "Demo profile shown with sample data while real creator profiles are onboarded."} <DemoBadge live={live} /></p></section>
           <PortfolioPanel items={c.portfolio} live={live} hue={c.hue} />
+          <details className="fold49"><summary>{t("moreDetails49")}</summary>
           <TrustPanel c={c} live={live} />
           <MetricProvenancePanel c={c} live={live} />
           <MaskedContactPanel />
@@ -71,6 +72,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
 <div style={{marginBottom:22}}><ReportBlock targetType="creator" targetId={c.username ?? c.id} targetName={c.name}/></div>
           <AvailabilityCalendar seed={c.hue} /><HoldRequestPanel username={c.username ?? username} name={c.name} /><OfferPanel c={c} pkgPrice={sel.price} /><ProofPanel name={c.name} />
           <div style={{ marginBottom: 22 }}><LogoMockPreview compact /></div>
+          </details>
           <section className="panel"><h3>Reviews {liveReviews.length ? <span className="badge green">● Live reviews</span> : <span className="badge amber">◐ Demo reviews</span>}</h3>
             {(liveReviews.length ? liveReviews.map((r) => ({ name: r.name, stars: r.stars, text: r.text, when: r.when })) : reviews).map((r, i) => <div className="row" key={r.name + i}><div><b>{r.name}</b> <span className="stars">{"★".repeat(r.stars)}</span>
               <p style={{ color: "var(--gray)", margin: "6px 0 0", lineHeight: 1.6 }}>{r.text}</p></div><span className="badge gray">{r.when}</span></div>)}
@@ -87,10 +89,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
               <ul style={{ margin: 0, paddingLeft: 18, color: "var(--gray)", fontSize: 14, lineHeight: 1.7 }}>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
             </button>))}
           <Link href={`/checkout?creator=${c.username}&pkg=${sel.id}`} className="btn btn-lime" style={{ width: "100%" }}>Order — ৳{sel.price.toLocaleString("en-IN")}</Link>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
-            <Link href={`/login?next=${encodeURIComponent(`/dashboard/messages?to=${c.username}`)}`} className="btn btn-ghost">💬 Message</Link>
-            <Link href={`/login?next=${encodeURIComponent(`/dashboard/messages?to=${c.username}&intent=negotiate`)}`} className="btn btn-ghost">🤝 Negotiate</Link>
-          </div>
+          <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center", margin: "10px 0 0" }}>💬 {t("simple49Note")}</p>
           <Link href={`/${c.username}/media-kit`} className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}>📄 Media kit (printable)</Link>
           <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>🔒 Held payment · bKash · Nagad · Rocket · Upay · Card · Binance · OKX · UPI</p>
         </aside>

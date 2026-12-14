@@ -101,7 +101,7 @@ function Directory() {
   return (
     <>
       <PageHero title="Find Creators" sub="Verified Bangladeshi creators ready to carry your logo. Filter by category, platform, district, budget and views." />
-      <div className="wrap directory">
+      <div className="wrap directory simple49">
         <aside className="filters">
           <h3>Filters</h3>
           <div className="fgroup"><h4>Category</h4>
@@ -154,7 +154,11 @@ function Directory() {
               <option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
             </select>
           </div>
-          <RankingNote sort={sort} />
+          <div className="chip-row" role="group" aria-label="Category">
+            <button type="button" className={!cats.length ? "on" : ""} onClick={() => { setCats([]); setPage(1); }}>{t("all49")}</button>
+            {categories.map((c) => <button key={c.name} type="button" className={cats.includes(c.name) ? "on" : ""} aria-pressed={cats.includes(c.name)} onClick={() => toggle(cats, setCats, c.name)}>{c.name}</button>)}
+          </div>
+          <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} /></details>
           <p style={{ color: "var(--gray)", marginTop: 0, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
             {loading ? "Loading creators…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
             {!loading && <DemoBadge live={live} />}

@@ -80,7 +80,10 @@ function List() {
               <input type="checkbox" checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
             </label>
           </div>
-          <RankingNote sort={sort} kind="campaigns" /><CampBudget31/><ApplyGuide32/><FundingGuide33/><PayoutGuide34/><DisputeGuide35/><VerifyGuide36/><NotifGuide37/><SecGuide38/><PricingGuide39/><CreatorGuide40/><DataGuide41/><DashGuide42/><CheckoutGuide43/><PayoutGuide44/><NotifGuide45/><PrivGuide46/><RefGuide47/>
+          <div className="chip-row" role="group" aria-label="Category">
+            <button type="button" className={!cat ? "on" : ""} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
+            {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{c.name}</button>)}
+          </div>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
           <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
             {loading ? "Loading campaigns…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
@@ -97,6 +100,7 @@ function List() {
               <div className="grid3">{items.filter((c) => isCampaignClosed(c)).slice(0, 6).map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             </section>)}
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth" }); }} />
+          <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} kind="campaigns" /><CampBudget31/><ApplyGuide32/><FundingGuide33/><PayoutGuide34/><DisputeGuide35/><VerifyGuide36/><NotifGuide37/><SecGuide38/><PricingGuide39/><CreatorGuide40/><DataGuide41/><DashGuide42/><CheckoutGuide43/><PayoutGuide44/><NotifGuide45/><PrivGuide46/><RefGuide47/></details>
           <div className="cta" style={{ marginTop: 56 }}>
             <div><h2>Are you a brand?</h2><p>Post a campaign and reach verified creators in every district.</p></div>
             <Link href="/dashboard/create-campaign" className="btn btn-lime">Create a campaign →</Link>

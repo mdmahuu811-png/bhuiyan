@@ -843,6 +843,27 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple48 keys 4-lang", (i18n.match(/simple48Note/g)||[]).length >= 4 && (i18n.match(/more48/g)||[]).length >= 4);
 }
 
+// 3ay) Iteration 49 simple screens (Duck screens input).
+{
+  const o = readFileSync(join(root, "src/lib/ops49.ts"), "utf8");
+  ok("simple49 blueprint", /SIMPLE49/.test(o) && /lists first/.test(o) && /next step/.test(o) && /nothing removed/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o));
+  ok("simple49 helper", /simple49/.test(o) && /false-claim-blocked/.test(o));
+  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
+  ok("creators chips + folded guides", /chip-row/.test(cr) && /fold49/.test(cr) && /RankingNote/.test(cr));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("campaigns list first guides folded", /chip-row/.test(camp) && camp.indexOf("CampaignCard") < camp.indexOf("RefGuide47") && /fold49/.test(camp));
+  const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
+  ok("profile calm fold, no message buttons", /profile-hero49/.test(prof) && /moreDetails49/.test(prof) && !/dashboard\/messages/.test(prof));
+  const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
+  ok("dashboard next step first", /next49/.test(dash) && /quick49/.test(dash) && dash.indexOf("next49") < dash.indexOf('className="kpis"'));
+  const su = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
+  ok("signup light honest rails", /optionalLinks49/.test(su) && /display only in preview/.test(su) && !/Withdraw to bKash/.test(su));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("simple49 css", /Iteration 49/.test(css) && /\.chip-row/.test(css) && /\.fold49/.test(css));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("simple49 keys 4-lang", (i18n.match(/guides49/g)||[]).length >= 4 && (i18n.match(/nextStep49/g)||[]).length >= 4);
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

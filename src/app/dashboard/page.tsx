@@ -43,6 +43,17 @@ export default function DashboardPage() {
   const pct = Math.round((doneCount / checks.length) * 100);
   return (
     <DashShell title={`Welcome${name ? `, ${name}` : ""} 👋`} sub={demo && !user ? "Demo preview with sample data." : role === "brand" ? "Hire creators, run campaigns, approve proof." : "Apply to campaigns, deliver proof, withdraw earnings."}>
+      {(() => { const nx = checks.find(([d]) => !d); return nx ? (
+        <section className="next49" aria-label={t("nextStep49")}>
+          <div style={{ flex: 1, minWidth: 220 }}><h3>👉 {t("nextStep49")}</h3><p>{nx[1]} · {pct}%</p></div>
+          <Link href={nx[2]} className="btn btn-purple">{t("nextStep49")} →</Link>
+        </section>) : null; })()}
+      <div className="quick49">
+        {(role === "brand"
+          ? [["/dashboard/create-campaign", "📣 Create campaign"], ["/creators", "🔍 Find creators"], ["/dashboard/orders", "🧾 Orders"]]
+          : [["/campaigns", "📣 Live campaigns"], ["/dashboard/packages", "🎁 My packages"], ["/dashboard/earnings", "💰 Earnings"]]
+        ).map(([href, label]) => <Link key={href} href={href} className="btn btn-ghost">{label}</Link>)}
+      </div>
       <div className="kpis">
         {(role === "brand"
           ? [["2", "Active campaigns (demo)"], ["37", "Applications received"], ["৳60,000", "Budget held under the order terms"], ["12", "Creators hired"]]

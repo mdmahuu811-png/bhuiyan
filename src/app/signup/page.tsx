@@ -97,7 +97,7 @@ function Inner() {
       <div className="auth-side">
         <h1>Join <em>bhuiyan</em> today</h1>
         <p>Brands get seen. Creators get paid. One account works for both.</p>
-        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>Withdraw to bKash, Nagad, Rocket, Upay</li><li>Support in Bangla &amp; English</li></ul>
+        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Rocket, Upay, Binance, OKX, UPI shown — display only in preview</li><li>Support in Bangla &amp; English</li></ul>
       </div>
       <form className="auth-form" onSubmit={submit}>
         <h2>Create your account</h2>
@@ -175,10 +175,12 @@ function Inner() {
               <select id="thana" className="input" value={thana} onChange={(e) => setThana(e.target.value)}>
                 {(thanas[district] ?? ["Sadar", "Other"]).map((x) => <option key={x}>{x}</option>)}</select></div>
           </div>
+          <details className="fold49"><summary>{t("optionalLinks49")}</summary>
           {(["facebook", "tiktok", "youtube", "instagram"] as const).map((k) => (
             <div className="field" key={k}><label className="lbl" htmlFor={k}>{k[0].toUpperCase() + k.slice(1)} link</label>
               <input id={k} className="input" type="url" value={links[k]} onChange={(e) => setLinks({ ...links, [k]: e.target.value })} placeholder={`https://${k}.com/yourpage`} /></div>
           ))}
+          </details>
           <div className="field"><span className="lbl">Languages you create in</span>
             <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
               {["Bangla", "English", "Hindi", "Nepali"].map((l) => (

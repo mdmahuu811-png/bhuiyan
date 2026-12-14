@@ -554,6 +554,15 @@ const extra48: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra48) as Lang[]) Object.assign(dict[l], extra48[l]);
 
+// Iteration 49 simple screens keys (bn/en/hi/ne).
+const extra49: Record<Lang, Record<string, string>> = {
+ en:{"guides49":"How it works — guides","moreDetails49":"More details","nextStep49":"Your next step","all49":"All","optionalLinks49":"Platform links (optional, add later anytime)","simple49Note":"Simple first: search, choose, done — details stay one tap away"},
+ bn:{"guides49":"কীভাবে কাজ করে — guide","moreDetails49":"আরো detail","nextStep49":"তোমার পরের step","all49":"সব","optionalLinks49":"Platform link (optional, পরে যেকোনো সময় যোগ করা যাবে)","simple49Note":"আগে সহজ: search, বেছে নাও, শেষ — detail এক tap দূরে"},
+ hi:{"guides49":"कैसे काम करता है — guides","moreDetails49":"और details","nextStep49":"आपका अगला step","all49":"सभी","optionalLinks49":"Platform links (optional, बाद में कभी भी जोड़ें)","simple49Note":"पहले सरल: search, चुनें, done — details एक tap दूर"},
+ ne:{"guides49":"कसरी काम गर्छ — guides","moreDetails49":"थप details","nextStep49":"तपाईंको अर्को step","all49":"सबै","optionalLinks49":"Platform links (optional, पछि जुनसुकै बेला थप्नुहोस्)","simple49Note":"पहिले सरल: search, छान्नुहोस्, done — details एक tap टाढा"},
+};
+for (const l of Object.keys(extra49) as Lang[]) Object.assign(dict[l], extra49[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });
