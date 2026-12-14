@@ -112,16 +112,20 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     : pathname?.startsWith("/pricing") || pathname?.startsWith("/calculator") || pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")]
     : [t("chipHow56"), t("chipTrust57"), t("chipApp58")];
   return (
-    <section className={`mascot-chat mascot51 mascot54 ifto58${full ? " ifto58-full" : ""}`} aria-label={t("mascotChat")}>
+    <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59${full ? " ifto58-full" : ""}`} aria-label={t("mascotChat")}>
       <header><span className="ifto58-avatar"><img src={MASCOT_POSE_WAVING} alt="" width={44} height={34} /></span>
         <div><b>{t("mascotChat")}</b> <span className="ai-pill56">AI</span></div>
         {onClose && <button type="button" aria-label="Close" onClick={onClose}>✕</button>}</header>
+      {msgs.length === 0 && <div className="ifto59-empty">
+        <span className="ifto59-stage"><img className="mascot-bob" src={MASCOT_POSE_WAVING} alt="" width={150} height={98} /></span>
+        <b>{t("mascotChat")} <span className="ai-pill56">AI</span></b>
+        <p>{t("hello58")}</p><small>{t("sub59")}</small>
+      </div>}
       <div className="mascot-msgs">
-        <div className="mascot-msg mascot">{t("hello58")}</div>
         {msgs.map((m, i) => <div key={i} className={`mascot-msg ${m.from}`}>{m.text}{m.href && <> <Link href={m.href}>{t("mascotRelated")} →</Link></>}</div>)}
         {typing && <div className="mascot-msg" role="status" aria-label="Iftopia typing">•••</div>}
       </div>
-      {msgs.length === 0 && <div className="mascot-chips chips54 chips55 chips56 chips57 chips58">
+      {msgs.length === 0 && <div className="mascot-chips ifto59-suggest">
         {chips.slice(0, 4).map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
       </div>}
       <form className="ifto58-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>

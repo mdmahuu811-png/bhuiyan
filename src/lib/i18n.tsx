@@ -652,6 +652,15 @@ const extra58b: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra58b) as Lang[]) Object.assign(dict[l], extra58b[l]);
 
+// Iteration 59 Mino-clean Iftopia empty state.
+const extra59: Record<Lang, Record<string, string>> = {
+ en:{"sub59":"Ask anything about creators, campaigns or your Work","try59":"Try asking"},
+ bn:{"sub59":"Creator, campaign বা তোমার Work নিয়ে যেকোনো কিছু জিজ্ঞেস করো","try59":"জিজ্ঞেস করে দেখো"},
+ hi:{"sub59":"Creators, campaigns या अपने Work के बारे में कुछ भी पूछें","try59":"पूछकर देखें"},
+ ne:{"sub59":"Creators, campaigns वा आफ्नो Work बारे केही पनि सोध्नुहोस्","try59":"सोधेर हेर्नुहोस्"},
+};
+for (const l of Object.keys(extra59) as Lang[]) Object.assign(dict[l], extra59[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });
