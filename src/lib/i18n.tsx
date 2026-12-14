@@ -635,6 +635,15 @@ const extra57: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra57) as Lang[]) Object.assign(dict[l], extra57[l]);
 
+// Iteration 58 web+Android shared core / calm strip keys.
+const extra58: Record<Lang, Record<string, string>> = {
+ en:{"app58":"One account — web now, Android app next","app58Sub":"Same login, same Work, same Iftopia on both","notif58":"Calm notifications","notif58Sub":"Only real updates — no spam, no fake urgency","price58":"Clear pricing","price58Sub":"Rate per 1M views first — estimate, not a guarantee","views58":"Each platform counts views differently · platforms can remove views later","chipApp58":"Will web and app use the same account?","simple58Note":"Simple first, app-ready"},
+ bn:{"app58":"একটাই account — এখন web, এরপর Android app","app58Sub":"দুই জায়গাতেই same login, same Work, same Iftopia","notif58":"শান্ত notification","notif58Sub":"শুধু আসল update — spam নেই, ভুয়া তাড়া নেই","price58":"পরিষ্কার pricing","price58Sub":"আগে প্রতি 1M views rate — আনুমানিক, guarantee নয়","views58":"প্রতিটা platform আলাদাভাবে views গোনে · platform পরে views সরাতে পারে","chipApp58":"Web আর app-এ কি same account চলবে?","simple58Note":"আগে সহজ, app-ready"},
+ hi:{"app58":"एक ही account — अभी web, फिर Android app","app58Sub":"दोनों पर same login, same Work, same Iftopia","notif58":"शांत notifications","notif58Sub":"सिर्फ असली updates — spam नहीं, झूठी urgency नहीं","price58":"साफ pricing","price58Sub":"पहले प्रति 1M views rate — अनुमानित, guarantee नहीं","views58":"हर platform views अलग गिनता है · platform बाद में views हटा सकता है","chipApp58":"क्या web और app में same account चलेगा?","simple58Note":"पहले सरल, app-ready"},
+ ne:{"app58":"एउटै account — अहिले web, त्यसपछि Android app","app58Sub":"दुवैमा same login, same Work, same Iftopia","notif58":"शान्त notifications","notif58Sub":"वास्तविक updates मात्र — spam छैन, झूटो urgency छैन","price58":"स्पष्ट pricing","price58Sub":"पहिले प्रति 1M views rate — अनुमानित, guarantee होइन","views58":"हरेक platform ले views फरक गन्छ · platform ले पछि views हटाउन सक्छ","chipApp58":"के web र app मा same account चल्छ?","simple58Note":"पहिले सरल, app-ready"},
+};
+for (const l of Object.keys(extra58) as Lang[]) Object.assign(dict[l], extra58[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

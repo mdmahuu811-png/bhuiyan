@@ -1032,6 +1032,25 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("lang order57 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 
+
+// Iteration 58: shared web+Expo core, calm strip, Arena13 views trust.
+{
+  const o = readFileSync(join(root, "src/lib/ops58.ts"), "utf8");
+  ok("simple58 blueprint", /SIMPLE58/.test(o) && /Iftopia/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /Arena round 13/.test(o) && /Teamily/.test(o) && /16-17/.test(o) && /UIUX-218/.test(o) && /Round 237/.test(o) && /NOT a WebView/.test(o));
+  ok("simple58 helper", /simple58/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER58 = \["en", "bn", "hi", "ne"\]/.test(o));
+  const sh = readFileSync(join(root, "src/lib/shared.ts"), "utf8");
+  ok("shared58 core", /LANG_ORDER = \["en", "bn", "hi", "ne"\]/.test(sh) && /bhuiyan-96435/.test(sh) && /estimatePerMillion/.test(sh) && /TOKENS/.test(sh) && /TABS/.test(sh) && !/from "next|from "react|document\.|window\./.test(sh));
+  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+  ok("strip58 home calm", /strip58/.test(home) && /app58/.test(home) && /views58/.test(home) && home.indexOf("trust57") < home.indexOf("strip58") && home.indexOf("strip58") < home.indexOf("hero-mascot"));
+  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+  ok("iftopia58 chip app", /chipApp58/.test(mas) && /slice\(0,4\)/.test(mas));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("simple58 css", /Iteration 58/.test(css) && /\.strip58/.test(css) && /prefers-reduced-motion/.test(css));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("simple58 keys 4-lang", (i18n.match(/app58/g)||[]).length >= 4 && (i18n.match(/chipApp58/g)||[]).length >= 4 && (i18n.match(/views58/g)||[]).length >= 4);
+  ok("lang order58 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

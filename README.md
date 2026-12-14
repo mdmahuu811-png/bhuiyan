@@ -1600,3 +1600,23 @@ Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails
 displayed fencing only; en/bn/hi/ne enabled; owner-open
 rates/advance/contact/domain/legal. Copilot permanently dropped,
 never counted.
+
+## Iteration 58 (live)
+
+Owner direction: complete web marketplace + dedicated Android app
+(Expo cross-platform, NOT a WebView wrapper), same Firebase
+backend/auth/accounts. Web prepared: platform-agnostic shared core
+`src/lib/shared.ts` (tokens, language order English/Bangla/Hindi/
+Nepali, tabs web<->Expo, Firebase project, collections, estimate
+logic, guardrails) for the Expo app to reuse. Visible: home calm
+strip (one account web+app, calm notifications, clear pricing),
+Arena-13 views trust line (each platform counts views differently;
+platforms can remove views later), Iftopia chip web/app same
+account. Inputs Duck notifications/pricing/accessibility, Arena
+round 13, Teamily rounds 16-17, ChatGPT UIUX-218, Perplexity
+Round 237, provisional spec only. Nothing removed. i18n parity
+1118 keys x en/bn/hi/ne. Self-test iteration-58 block. No new
+Firestore collections, no rules redeploy. Preview GO / Bounded
+Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails
+displayed fencing only; owner-open rates/advance/contact/domain/
+legal. Copilot permanently dropped, never counted.
