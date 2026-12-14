@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { posts } from "@/lib/content";
 import { langAlternates } from "@/lib/seo";
+import { notFound } from "next/navigation";
 export const dynamicParams = false; // unknown slug = server 404
 export function generateStaticParams() { return posts.map((p) => ({ slug: p.slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -12,4 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: { title, description: p.descEn, type: "article", url: `/blog/${p.slug}` },
     twitter: { card: "summary_large_image", title, description: p.descEn } };
 }
-export default function Layout({ children }: { children: React.ReactNode }) { return children; }
+export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!posts.some((x) => x.slug === slug)) notFound();
+  return children;
+}

@@ -48,7 +48,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
     ...(role !== "brand" ? [[t("work"), creatorWork] as [string, Item[]]] : []),
     ...(role !== "creator" ? [[t("hire"), brandHire] as [string, Item[]]] : []),
     [t("growth"), [["📈", "analytics", "/dashboard/analytics"], ["💰", "earnings", "/dashboard/earnings"], ["🧮", "viewsCalc", "/calculator"]]],
-    [t("account"), [["💬", "messages", "/dashboard/messages"], ["🎧", "support", "/dashboard/support"], ["👤", "profile", "/dashboard/profile"], ["⚙️", "settings", "/dashboard/settings"],
+    [t("account"), [["🦎", "mascotChat", "/dashboard/messages"], ["🎧", "mascotEscalate", "/dashboard/support"], ["👤", "profile", "/dashboard/profile"], ["⚙️", "settings", "/dashboard/settings"],
       ...(role === "admin" ? [["🛡", "adminVerification", "/dashboard/admin"] as Item] : user ? [["🛡", "adminVerification", "/dashboard/admin-setup"] as Item] : [])]],
   ];
   return (

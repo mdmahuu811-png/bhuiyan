@@ -323,3 +323,17 @@ body{line-height:1.65}
 .mascot-coach-btn:hover img{animation:mascot-wave .6s ease-in-out}
 .mascot-tip{max-width:260px;background:var(--purple);color:#fff;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.55;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 @media(max-width:640px){.mascot-coach-btn img{width:64px}.mascot-tip{max-width:210px}}
+
+.mascot-chat{width:min(340px,88vw);background:#fff;color:#1c1033;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
+.mascot-chat header{display:flex;gap:10px;align-items:center;background:var(--purple);color:#fff;padding:12px 14px}
+.mascot-chat header img{width:44px;height:auto}
+.mascot-chat header button{margin-left:auto;background:none;border:0;color:#fff;font-size:16px;cursor:pointer}
+.mascot-chat-sub{font-size:12px;opacity:.9;line-height:1.4}
+.mascot-msgs{max-height:260px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.mascot-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.55;background:#f1eafd;align-self:flex-start}
+.mascot-msg.me{background:var(--lime);align-self:flex-end}
+.mascot-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}
+.mascot-chips button{border:1px solid var(--purple);color:var(--purple);background:#fff;border-radius:999px;padding:5px 10px;cursor:pointer;font-size:13px}
+.mascot-chat form{display:flex;gap:8px;padding:0 12px 10px}
+.mascot-chat form input{flex:1;border:1px solid #ddd;border-radius:12px;padding:10px;font-size:14px;min-width:0}
+.mascot-escalate{padding:0 12px 12px;margin:0;font-size:13px}

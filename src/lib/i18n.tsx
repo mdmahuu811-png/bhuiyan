@@ -330,6 +330,13 @@ const extra23b: Record<Lang, Record<string,string>> = {
  ne:{"mascotTip1": "हाइ! म तपाईंको लोगो-प्रोमोशन साथी हुँ। ब्रान्डले प्रति मिलियन गनिएको भ्युमा भुक्तानी गर्छ।", "mascotTip2": "क्रिएटर: प्रोफाइल पूरा गर्नुहोस् र वास्तविक पोर्टफोलियो लिङ्क दिनुहोस्।", "mascotTip3": "लाइभ पोस्ट स्वीकृत नहुँदासम्म पैसा राखिन्छ — प्लेटफर्मबाहिर भुक्तानी नगर्नुहोस्।", "mascotCoach": "मास्कट टिप्स"},
 };
 for (const l of Object.keys(extra23b) as Lang[]) Object.assign(dict[l], extra23b[l]);
+const extra23c: Record<Lang, Record<string,string>> = {
+ en:{"mascotChat": "Mascot AI", "mascotChatSub": "Ask me anything — instant FAQ answers, admin escalation when needed.", "mascotAsk": "Type your question…", "mascotSend": "Ask", "mascotEscalate": "Escalate to admin", "mascotHello": "Hi! Ask about payment, verification, payouts, disputes or campaigns."},
+ bn:{"mascotChat": "মাসকট AI", "mascotChatSub": "যেকোনো প্রশ্ন করো — সাথে সাথে FAQ উত্তর, দরকারে admin এর কাছে পাঠাবো।", "mascotAsk": "তোমার প্রশ্ন লিখো…", "mascotSend": "জিজ্ঞেস করো", "mascotEscalate": "Admin এর কাছে পাঠাও", "mascotHello": "হাই! পেমেন্ট, ভেরিফিকেশন, পেআউট, বিরোধ বা ক্যাম্পেইন নিয়ে জিজ্ঞেস করো।"},
+ hi:{"mascotChat": "मैस्कॉट AI", "mascotChatSub": "कुछ भी पूछें — तुरंत FAQ जवाब, ज़रूरत पर admin को भेजूँगा।", "mascotAsk": "अपना सवाल लिखें…", "mascotSend": "पूछें", "mascotEscalate": "Admin को भेजें", "mascotHello": "हाय! भुगतान, सत्यापन, पेआउट, विवाद या कैंपेन के बारे में पूछें।"},
+ ne:{"mascotChat": "मास्कट AI", "mascotChatSub": "जे पनि सोध्नुहोस् — तुरुन्त FAQ जवाफ, चाहिए admin लाई पठाउँछु।", "mascotAsk": "आफ्नो प्रश्न लेख्नुहोस्…", "mascotSend": "सोध्नुहोस्", "mascotEscalate": "Admin लाई पठाउनुहोस्", "mascotHello": "हाइ! भुक्तानी, प्रमाणीकरण, पेआउट, विवाद वा क्याम्पेनबारे सोध्नुहोस्।"},
+};
+for (const l of Object.keys(extra23c) as Lang[]) Object.assign(dict[l], extra23c[l]);
 
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
