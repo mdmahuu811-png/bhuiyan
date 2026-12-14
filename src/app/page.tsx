@@ -104,14 +104,15 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PRICING */}
-      <section className="sec">
+      {/* PRICING + CALCULATOR — one calm money section (Iteration 66) */}
+      <section className="sec sec66">
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">{t("pricingEyebrow63")}</span>
             <h2>{t("homePriceTitle")}</h2>
             
           </div>
+          <p className="calm66">🧮 {t("calm66")}</p>
           <div className="grid3" style={{ maxWidth: 980, margin: "0 auto" }}>
             <div className="card plan">
               <h3>{t("creatorFree63")}</h3>
@@ -148,16 +149,7 @@ export default function Home() {
               <Link href="/signup" className="btn btn-purple" style={{ width: "100%" }}>{t("startCampaign63")}</Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* CALCULATOR + TRUST */}
-      <section className="sec" style={{ paddingTop: 0 }}>
-        <div className="wrap"><ViewsCalculator compact />
-          <div style={{ textAlign: "center", marginTop: 24, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/trust" className="btn btn-ghost">{t("trustCentre63")}</Link>
-            <Link href="/pricing" className="btn btn-ghost">{t("fullPricing63")}</Link>
-          </div>
+          <div className="calc66"><ViewsCalculator compact /></div>
         </div>
       </section>
 

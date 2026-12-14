@@ -1699,3 +1699,10 @@ line (English/Bangla/Hindi/Nepali), mascot smaller, duplicate
 categories section folded (popular chips in hero remain).
 Strip64 Find/Start/Proof kept. Chat unchanged, web first Expo
 later, rails displayed, no pay.
+
+Iteration 66: one calm money section — pricing + calculator
+together with calm66 estimate-first line
+(English/Bangla/Hindi/Nepali), separate calculator section
+and duplicate trust/full-pricing buttons folded (nav/footer
+keep them). Strip64 Find/Start/Proof kept. Chat unchanged,
+web first Expo later, rails displayed, no pay.

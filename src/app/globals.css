@@ -794,3 +794,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .ifto65{max-width:340px;margin-top:18px}
 @media(max-width:560px){.ifto65{max-width:280px}.calm65{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.strip65 a{transition:none}}
+
+/* Iteration 66 one calm money section */
+.sec66{padding-bottom:56px}.calm66{text-align:center;font-weight:600;color:#475569;margin:0 auto 28px;max-width:720px;line-height:1.6}.calc66{margin-top:40px}
+@media(max-width:560px){.calm66{font-size:13px}.calc66{margin-top:28px}}
