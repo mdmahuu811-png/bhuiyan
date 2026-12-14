@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHero, Faq } from "@/components/ui";
+import { PageHero, Faq, T } from "@/components/ui";
 import ViewsCalculator from "@/components/calc";
 import { EscrowPipeline } from "@/components/widgets";
 import { PaymentRoutes } from "@/components/money";
@@ -37,14 +37,16 @@ export default function PricingPage() {
             First creator job is fee-free; after that an illustrative {CREATOR_FEE.illustrativePct}% platform fee applies to creator earnings (final fee shown before any order is confirmed).
             Pay & withdraw: {PAYOUT.methods.join(" · ")}.
           </p>
-          <div style={{ margin: "48px 0" }}><ViewsCalculator /></div>
+          <p style={{ color: "var(--gray)", textAlign: "center", marginTop: 28 }}><T k="price50" /></p>
+          <div style={{ margin: "24px 0 40px" }}><ViewsCalculator /></div>
+          <details className="fold49"><summary><T k="details50" /></summary>
           <RailFencingPanel />
           <FeeTaxPanel />
           <ProBillingPanel />
           <EnterprisePanel />
           <RegionalPanel />
           <PaymentRoutes />
-          <EscrowPipeline />
+          <EscrowPipeline /></details>
           <div className="sec-head" style={{ marginTop: 64 }}><h2>Pricing FAQ</h2></div>
           <Faq items={[
             { q: "What is the per-million-views rate?", a: "It is agreed per campaign between brand and creator, based on category, district and average views. Use the calculator above with your own rate to model any deal before committing." },

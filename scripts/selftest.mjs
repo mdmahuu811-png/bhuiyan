@@ -864,6 +864,29 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple49 keys 4-lang", (i18n.match(/guides49/g)||[]).length >= 4 && (i18n.match(/nextStep49/g)||[]).length >= 4);
 }
 
+// 3az) Iteration 50 simple detail/create/help/pricing/footer.
+{
+  const o = readFileSync(join(root, "src/lib/ops50.ts"), "utf8");
+  ok("simple50 blueprint", /SIMPLE50/.test(o) && /3 steps/.test(o) && /nothing removed/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-205/.test(o) && /Round 225/.test(o));
+  ok("simple50 helper", /simple50/.test(o) && /false-claim-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8");
+  ok("campaign detail calm fold", /details50/.test(camp) && /fold49/.test(camp) && !/no fake match/.test(camp));
+  const ord = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
+  ok("order detail calm, no message btn", /details50/.test(ord) && !/dashboard\/messages/.test(ord));
+  const cr = readFileSync(join(root, "src/app/dashboard/create-campaign/page.tsx"), "utf8");
+  ok("create 3 steps", /Basics & budget/.test(cr) && /create50/.test(cr) && !/"Basics","Budget"/.test(cr));
+  const help = readFileSync(join(root, "src/app/help/page.tsx"), "utf8");
+  ok("help search chips fold", /help50/.test(help) && /chip-row/.test(help) && /details50/.test(help));
+  const pr = readFileSync(join(root, "src/app/pricing/page.tsx"), "utf8");
+  ok("pricing plans first fold", /price50/.test(pr) && pr.indexOf("ViewsCalculator") < pr.indexOf("RailFencingPanel") && /fold49/.test(pr));
+  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+  ok("footer declutter more fold", /footer-more/.test(ui) && /footerMore50/.test(ui) && /moreLinks/.test(ui));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("simple50 css", /Iteration 50/.test(css) && /\.footer-more/.test(css));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("simple50 keys 4-lang", (i18n.match(/details50/g)||[]).length >= 4 && (i18n.match(/create50/g)||[]).length >= 4);
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

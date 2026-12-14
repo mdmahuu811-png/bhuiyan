@@ -563,6 +563,15 @@ const extra49: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra49) as Lang[]) Object.assign(dict[l], extra49[l]);
 
+// Iteration 50 simple detail/create/help/pricing/footer keys (bn/en/hi/ne).
+const extra50: Record<Lang, Record<string, string>> = {
+ en:{"details50":"More details","create50":"Create in 3 easy steps","help50":"Search first — or tap a topic","price50":"Plans first, details below","footerMore50":"More links","simple50Note":"Simple first: one clear action, details one tap away"},
+ bn:{"details50":"আরো detail","create50":"3টা সহজ step-এ তৈরি করো","help50":"আগে search — অথবা topic-এ tap করো","price50":"আগে plan, detail নিচে","footerMore50":"আরো link","simple50Note":"আগে সহজ: একটা পরিষ্কার কাজ, detail এক tap দূরে"},
+ hi:{"details50":"और details","create50":"3 आसान steps में बनाएं","help50":"पहले search — या topic tap करें","price50":"पहले plans, details नीचे","footerMore50":"और links","simple50Note":"पहले सरल: एक साफ़ काम, details एक tap दूर"},
+ ne:{"details50":"थप details","create50":"3 सजिला steps मा बनाउनुहोस्","help50":"पहिले search — वा topic tap गर्नुहोस्","price50":"पहिले plans, details तल","footerMore50":"थप links","simple50Note":"पहिले सरल: एउटा स्पष्ट काम, details एक tap टाढा"},
+};
+for (const l of Object.keys(extra50) as Lang[]) Object.assign(dict[l], extra50[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

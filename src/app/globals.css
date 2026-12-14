@@ -495,3 +495,14 @@ body{line-height:1.65}
  .sticky-card{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 -8px 30px rgba(15,23,42,.12)}
  .kpis{grid-template-columns:repeat(2,1fr);gap:12px}.kpi{padding:16px}.kpi b{font-size:22px}
 }
+
+/* Iteration 50 — simple detail/create/help/pricing/footer, app-like. */
+.footer-grid{grid-template-columns:2fr 1fr 1fr 1fr;padding-bottom:28px}
+.footer-more{border-top:1px solid rgba(148,163,184,.25);padding:14px 0}
+.footer-more>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:#cbd5e1;list-style:none}
+.footer-more>summary::-webkit-details-marker{display:none}
+.footer-more div{display:flex;flex-wrap:wrap;gap:8px 22px;padding-bottom:10px}
+.footer-more a{min-height:44px;display:inline-flex;align-items:center}
+.stepsbar span{min-height:48px;display:flex;align-items:center;justify-content:center}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.footer-grid{grid-template-columns:1fr}}

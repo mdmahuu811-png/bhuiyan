@@ -1425,3 +1425,23 @@ rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; rails displayed fencing only; bn/en/hi/ne
 enabled; owner-open rates/advance/contact/mascot name/domain/legal.
 Copilot permanently dropped, never counted.
+
+## Iteration 50 (live)
+
+Owner focus continued — strong, simple, beautiful, app-like
+(`src/lib/ops50.ts`; inputs Duck migration/prototype, Teamily
+round 5, ChatGPT UIUX-205, Perplexity Round 225, recorded
+provisional spec only, owner options blank). Visible simplification,
+nothing removed: campaign detail calm (budget, per-creator, slots,
+brief, eligibility, apply first; lifecycle/rights/proof/report
+folded); order room one timeline, proof and actions first, secondary
+panels folded, Message button removed (Mascot AI replaces Messages);
+create campaign now 3 steps (basics & budget, brief, review) with
+brand gate folded; help search + one-tap topic chips, payment routes
+folded; pricing plans + calculator first, policy panels folded;
+footer three calm columns with extra links folded. i18n parity 1037
+keys x bn/en/hi/ne. Self-test 3az block. No new Firestore
+collections, no rules redeploy. Preview GO / Bounded Sandbox Pilot
+CONDITIONAL / RealMoney STRICT NO-GO; rails displayed fencing only;
+bn/en/hi/ne enabled; owner-open rates/advance/contact/mascot
+name/domain/legal. Copilot permanently dropped, never counted.

@@ -51,11 +51,12 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile"><b>{demo?demo.due:"—"}</b><span>Deadline</span></div></div>
 <div className="stepsbar" aria-label={t("orderProgress")}>{["Funded","In progress","Proof submitted","Approved","Paid"].map(s=>(
 <span key={s} className={["Funded","In progress",stage].includes(s)||s===stage?"on":""} aria-current={s===stage?"step":undefined}>{s}</span>))}</div>
-<div className="panel" style={{marginBottom:18}}><h3>🧭 Status timeline</h3>
+<details className="fold49"><summary>🧭 Status timeline</summary><div className="panel" style={{marginBottom:18}}>
 {timeline.map(([h,sub,done])=>(<div className="check" key={h} style={{opacity:done?1:.5}}>
 <span className={`dot ${done?"done":""}`}>{done?"✓":""}</span><span><b>{h}</b><br/><small style={{color:"var(--gray)"}}>{sub}</small></span></div>))}
-</div>
+</div></details>
 <OrderNextAction stage={stage}/>
+<details className="fold49"><summary>{t("details50")}</summary>
 <NoShowNote status={stage} dueDate={real?.deliveryDate} hasProof={!!link}/><DeliveryPanel dueDate={real?.deliveryDate} status={stage} extensions={extensions} demo={!real} onExtend={real?async(e)=>{const next=[...extensions,e];await updateOrder(real.id,{extensionRequests:next});setExtensions(next)}:async(e)=>{setExtensions([...extensions,e])}}/>
 <RevisionPanel status={stage} revisions={revisions} demo={!real} onRequest={async(r)=>{const next=[...revisions,r];if(real)await updateOrder(real.id,{revisionRequests:next,status:"Revision requested"});setRevisions(next);setStage("Revision requested")}}/><RevisionEscalationNote used={revisions.length} included={real?.revisionsIncluded ?? 0}/>
 <CancelRequestPanel status={stage} amount={amount} onRequest={real?async()=>{await updateOrder(real.id,{cancelRequestedAt:new Date().toISOString(),cancelRequestStatus:"requested"})}:undefined}/>
@@ -66,6 +67,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <p style={{color:"var(--gray)",fontSize:13,lineHeight:1.6}}>Freezing records the agreed rights above. Later changes need a new agreement from both sides in messages.</p></div>}
 <DirectWaiverNote/><ProofExtrasPanel/><OrderGuardsPanel/><DirectRouteWarning/><ProofStandardChecklist/><EvidencePanel/><CountedViewsPanel amount={amount}/><AutoApprovalPanel/><LogoProofLedger orderId={id} initialLink={link} onSave={real?async(p)=>{await updateOrder(real.id,{proof:p,proofLink:p.liveLink||link})}:undefined}/>
 <DisclosureHelper defaultBrand={withName}/>
+</details>
 <div className="panel" style={{marginBottom:18}}><h3>{t("submitProof")}</h3>
 <p style={{color:"var(--gray)",lineHeight:1.7}}>Paste the live post link. Views are verified from the link itself — screenshots alone are never enough. <Link href="/view-verification" style={{fontWeight:700}}>How view verification works →</Link></p>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:240}} placeholder="https://facebook.com/…/videos/…" value={link} onChange={e=>setLink(e.target.value)} aria-label={t("livePostLink")}/>
@@ -74,7 +76,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <div className="panel" style={{marginBottom:18}}><h3>Brand actions</h3>
 <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
 <button className="btn btn-purple" onClick={()=>transition("Approved")}>✔ {t("approveRelease")}</button>
-<Link href="/dashboard/messages" className="btn btn-ghost">💬 Message</Link>
+<Link href="/help" className="btn btn-ghost">🛟 Help</Link>
 <Link href={`/dashboard/orders/${id}/invoice`} className="btn btn-ghost">🧾 Invoice / receipt</Link>
 <Link href={`/dashboard/orders/${id}/roi`} className="btn btn-ghost">📈 ROI report</Link>
 <ReportBlock targetType="order" targetId={id} targetName={title}/>

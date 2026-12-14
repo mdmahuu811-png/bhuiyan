@@ -64,14 +64,14 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         {(c.id.startsWith("demo") || !live)
           ? <span className="badge amber">◐ {c.funded ? t("sampleFunded") : t("sampleFunding")}</span>
           : c.funded ? <span className="badge green">✔ {t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>}{" "}
-        <span className="badge">🎯 Check eligibility below — no fake match %</span>{" "}<DemoBadge live={live} />
-        <h1 style={{ fontSize: 40, margin: "16px 0 10px" }}>{c.title}</h1>
+        <DemoBadge live={live} />
+        <h1 style={{ fontSize: "clamp(28px,4vw,36px)", margin: "14px 0 8px" }}>{c.title}</h1>
         {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ This campaign is closed — applications are no longer accepted. <Link href="/campaigns" style={{fontWeight:800}}>Browse open campaigns →</Link> or save a search to be alerted about similar ones.</div>}
         <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>
         <p style={{ fontWeight: 800 }}>🏢 {c.brand}{c.platform ? ` · ${c.platform}` : ""} · ⏳ {c.deadline}</p>
         <p style={{ color: "var(--gray)", fontSize: 17, lineHeight: 1.7 }}>{c.desc}</p>
         <div className="tiles">
-          {[["৳" + c.budget.toLocaleString("en-IN"), "Total budget"], [String(c.creatorsNeeded), "Creators needed"], [String(c.applied), "Applied"], ["৳" + perCreator.toLocaleString("en-IN"), "Avg per creator"], [String(slotsLeft), "Slots left"]].map(([b, s]) => (
+          {[["৳" + c.budget.toLocaleString("en-IN"), "Total budget"], ["৳" + perCreator.toLocaleString("en-IN"), "Avg per creator"], [String(slotsLeft), "Slots left"]].map(([b, s]) => (
             <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
         </div>
         <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Slots filled"><i style={{ width: `${pct}%` }} /></div>
@@ -87,13 +87,14 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <li>Able to post within the campaign window and submit the live link</li>
             <li>No competitor logo in the same video</li>
           </ul></section>
+        <details className="fold49"><summary>{t("details50")}</summary>
         <MatchHonestyPanel signedIn={!!user}/>
         <CampaignLifecycle c={c}/>
         <div style={{margin:"0 0 22px"}}><CloneCampaignButton campaign={c}/></div>
         <AssetPackView pack={c.assetPack}/>
         <RightsMatrix value={c.rights}/>
 <div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>
-<EscrowPipeline />
+<EscrowPipeline /></details>
       </div>
       <aside className="panel sticky-card">
         <h3>Apply to this campaign</h3>

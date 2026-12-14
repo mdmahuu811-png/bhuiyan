@@ -128,11 +128,11 @@ export function Header() {
 export function Footer() {
   const { t } = useLang();
   const cols: [string, [string, string][]][] = [
-    [t("footMarket"), [["/creators", t("creators")], ["/campaigns", t("campaigns")], ["/categories", t("categories")], ["/signup?role=creator", t("chipJoin")]]],
-    [t("footBrands"), [["/hire-creator", t("navHire")], ["/dashboard/create-campaign", t("campaigns")], ["/calculator", t("calculator")], ["/pricing", t("pricing")], ["/trust", t("navTrust")]]],
-    [t("footCompany"), [["/blog", t("blog")], ["/help", t("help")], ["/about", t("about")], ["/contact", t("contact")], ["/report", t("report")]]],
-    [t("footLegal"), [["/terms", t("navTerms")], ["/privacy", t("navPrivacy")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]]],
+    [t("footMarket"), [["/creators", t("creators")], ["/campaigns", t("campaigns")], ["/categories", t("categories")], ["/pricing", t("pricing")]]],
+    [t("footBrands"), [["/hire-creator", t("navHire")], ["/dashboard/create-campaign", t("campaigns")], ["/calculator", t("calculator")], ["/trust", t("navTrust")]]],
+    [t("footCompany"), [["/help", t("help")], ["/blog", t("blog")], ["/terms", t("navTerms")], ["/privacy", t("navPrivacy")]]],
   ];
+  const moreLinks: [string, string][] = [["/signup?role=creator", t("chipJoin")], ["/get-sponsor", t("navSponsor")], ["/about", t("about")], ["/contact", t("contact")], ["/report", t("report")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]];
   return (
     <footer className="footer">
       <div className="wrap">
@@ -140,7 +140,7 @@ export function Footer() {
           <div>
             <Logo />
             <p style={{ lineHeight: 1.7, color: "#94a3b8", maxWidth: 320 }}>{t("footTagline")}</p>
-            <p style={{ color: "#94a3b8", fontSize: 14, lineHeight: 1.65 }}>{t("footPayments")}</p><p style={{ color: "#94a3b8", fontSize: 13, lineHeight: 1.65 }}>{t("footDomain")}</p>
+            <p style={{ color: "#94a3b8", fontSize: 14, lineHeight: 1.65 }}>{t("footPayments")}</p>
             <button className="footer-cookie" onClick={() => window.dispatchEvent(new Event("bhuiyan-cookie-settings"))}>{t("cookieSettings")}</button>
           </div>
           {cols.map(([title, items]) => (
@@ -150,6 +150,9 @@ export function Footer() {
             </div>
           ))}
         </div>
+        <details className="footer-more"><summary>{t("footerMore50")}</summary>
+          <p style={{ color: "#94a3b8", fontSize: 13, lineHeight: 1.65 }}>{t("footDomain")}</p><div>{moreLinks.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</div>
+        </details>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Bhuiyan. All rights reserved.</span>
           <span>Made in Bangladesh 🇧🇩</span>

@@ -17,7 +17,7 @@ const cats = [
 ];
 
 export default function HelpPage() {
-  const { lang } = useLang(); const bn = lang === "bn";
+  const { lang, t } = useLang(); const bn = lang === "bn";
   const [q, setQ] = useState("");
   const shown = faqs.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q.toLowerCase()));
   return (
@@ -30,12 +30,11 @@ export default function HelpPage() {
               placeholder="🔍 Search help articles…" value={q} onChange={(e) => setQ(e.target.value)}
               aria-label="Search help" />
           </div>
-          <div className="grid3" style={{ marginBottom: 64 }}>
-            {cats.map(([icon, title, desc]) => (
-              <div key={title} className="card cat">
-                <div className="cat-ic">{icon}</div>
-                <h3>{title}</h3><p>{desc}</p>
-              </div>
+          <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")}</p>
+          <div className="chip-row" style={{ justifyContent: "center", marginBottom: 40 }}>
+            <button type="button" className={!q ? "on" : ""} onClick={() => setQ("")}>{t("all49")}</button>
+            {cats.map(([icon, title]) => (
+              <button key={title} type="button" className={q === title ? "on" : ""} onClick={() => setQ(title)}>{icon} {title}</button>
             ))}
           </div>
           <div className="sec-head"><h2>Help articles</h2></div>
@@ -47,7 +46,7 @@ export default function HelpPage() {
                 <p>বাংলা + English →</p>
               </Link>))}
           </div>
-          <div style={{maxWidth:860,margin:"0 auto 64px"}}><PaymentRoutes /></div>
+          <details className="fold49" style={{maxWidth:860,margin:"0 auto 48px"}}><summary>{t("details50")}</summary><PaymentRoutes /></details>
           <div className="sec-head"><h2>Frequently asked questions</h2></div>
           {shown.length ? <Faq items={shown} /> : (
             <p style={{ textAlign: "center", color: "var(--gray)" }}>
