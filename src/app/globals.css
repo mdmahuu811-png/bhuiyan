@@ -788,3 +788,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .ifto64-logo img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(60,30,110,.28))}
 .ifto64-ai{margin-left:auto!important;flex:none;background:#164BCE;color:#fff}
 .ifto64-head button{flex:none}
+
+/* Iteration 65 calmer hero */
+.strip65{margin-top:18px}.calm65{font-weight:600;margin-top:14px}
+.ifto65{max-width:340px;margin-top:18px}
+@media(max-width:560px){.ifto65{max-width:280px}.calm65{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.strip65 a{transition:none}}

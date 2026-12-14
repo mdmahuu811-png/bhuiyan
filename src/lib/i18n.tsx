@@ -710,6 +710,14 @@ const extra64: Record<Lang, Record<string, string>> = {
  ne:{"start64":"Campaign सुरु गर्नुहोस्","start64Sub":"Logo, budget र creator — तीन सजिला step","note64":"एउटा सरल सुरुवात · English · Bangla · Hindi · Nepali","simple64Note":"यहाँबाट सुरु गर्नुहोस्","iftoPage64":"Iftopia लाई सोध्नुहोस् — तपाईंको भाषामा मद्दत"},
 };
 for (const l of Object.keys(extra64) as Lang[]) Object.assign(dict[l], extra64[l]);
+// Iteration 65 calmer hero, categories folded.
+const extra65: Record<Lang, Record<string, string>> = {
+ en:{"calm65":"Search, choose, proof — one calm start · English · Bangla · Hindi · Nepali","simple65Note":"One calm start"},
+ bn:{"calm65":"Search, বেছে নাও, proof — একটা সহজ শুরু · English · Bangla · Hindi · Nepali","simple65Note":"একটা সহজ শুরু"},
+ hi:{"calm65":"Search, चुनें, proof — एक सरल शुरुआत · English · Bangla · Hindi · Nepali","simple65Note":"एक सरल शुरुआत"},
+ ne:{"calm65":"Search, छान्नुहोस्, proof — एउटा सरल सुरुवात · English · Bangla · Hindi · Nepali","simple65Note":"एउटा सरल सुरुवात"},
+};
+for (const l of Object.keys(extra65) as Lang[]) Object.assign(dict[l], extra65[l]);
 
 // Iteration 63b localize entire home lower sections, all 4 languages.
 const extra63b: Record<Lang, Record<string, string>> = {

@@ -35,30 +35,13 @@ export default function Home() {
             <button className="btn btn-purple" type="submit">{t("search")}</button>
           </form>
           <div className="popular51"><span>{t("popular51")}</span>{categories.slice(0,5).map((c)=><Link key={c.name} href={`/creators?q=${encodeURIComponent(c.name)}`}>{t(catKey63[c.name] ?? c.name)}</Link>)}</div>
-          <nav className="strip58 strip64" aria-label={t("simple64Note")}>
+          <nav className="strip58 strip64 strip65" aria-label={t("simple64Note")}>
             <Link href="/creators"><span aria-hidden>🔎</span><b>{t("find63")}</b><small>{t("find63Sub")}</small></Link>
             <Link href="/get-started"><span aria-hidden>📣</span><b>{t("start64")}</b><small>{t("start64Sub")}</small></Link>
             <Link href="/view-verification"><span aria-hidden>✓</span><b>{t("proof63")}</b><small>{t("proof63Sub")}</small></Link>
           </nav>
-          <p className="views58 note64">👀 {t("note64")}</p>
-          <figure className="ifto57"><img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" /><figcaption><b>{t("ifto57")}</b> <span className="ai-pill56">AI</span><small>{t("ifto57Sub")}</small></figcaption></figure>
-          <p className="hero-note">◐ {SITE_STATS.demoCreators} {t("demoCreators63")} · {t("simple48Note")}</p>
-        </div>
-      </section>
-
-      {/* CATEGORIES */}
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">{t("catEyebrow63")}</span>
-            <h2>{t("homeCatTitle")}</h2>
-            
-          </div>
-          <div className="cat-row">
-            {categories.map((c) => (
-              <Link key={c.name} href="/categories" className="cat-chip"><span aria-hidden>{c.icon}</span>{t(catKey63[c.name] ?? c.name)}</Link>
-            ))}
-          </div>
+          <p className="views58 note64 calm65">👀 {t("calm65")} · {SITE_STATS.demoCreators} {t("demoCreators63")}</p>
+          <figure className="ifto57 ifto65"><img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" /><figcaption><b>{t("ifto57")}</b> <span className="ai-pill56">AI</span><small>{t("ifto57Sub")}</small></figcaption></figure>
         </div>
       </section>
 

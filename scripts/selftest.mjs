@@ -1118,7 +1118,7 @@ if (live) {
 // Iteration 62: Ajgubi shell, no downside bar.
 {
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip62 folded strip64", /strip64/.test(home) && /view-verification/.test(home) && /note64/.test(home));
+  ok("strip62 folded strip64", /strip64/.test(home) && /view-verification/.test(home) && /calm65/.test(home));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("simple62 keys 4-lang", (i18n.match(/proof62/g)||[]).length >= 4 && (i18n.match(/work62/g)||[]).length >= 4);
   ok("lang order62 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
@@ -1136,7 +1136,7 @@ if (live) {
 // Iteration 63 Ajgubi polish.
 {
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip63 folded strip64 find/start/proof", /strip64/.test(home) && /find63/.test(home) && /start64/.test(home) && /proof63/.test(home) && /note64/.test(home));
+  ok("strip63 folded strip64 find/start/proof", /strip64/.test(home) && /find63/.test(home) && /start64/.test(home) && /proof63/.test(home) && /calm65/.test(home));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("simple63 keys 4-lang", (i18n.match(/browse63/g)||[]).length >= 4 && (i18n.match(/proof63/g)||[]).length >= 4);
   ok("lang order63 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
@@ -1152,6 +1152,7 @@ if (live) {
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops64.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple64 one calm hero", /strip64/.test(home) && !/quick54|steps56|trust57|strip63/.test(home) && /catKey63\[c.name\]/.test(home) && (i18n.match(/start64/g)||[]).length>=4 && (i18n.match(/note64/g)||[]).length>=4 && /SIMPLE64/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.strip64\{margin-top:20px\}/.test(css) && /hdr-ifto-ai\{margin-left:auto/.test(css)); }
 { const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("panel64 logo left AI far end no duplicate greeting", /ifto64-logo/.test(mas) && /ifto64-ai/.test(mas) && (mas.match(/ai-pill56/g)||[]).length===1 && /\.ifto64-ai\{margin-left:auto/.test(css) && /background:#164BCE/.test(css)); }
 { const pg=readFileSync(join(root,"src/app/dashboard/iftopia/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("iftopia64 route registered localized", /IftopiaChat full/.test(pg) && /iftoPage64/.test(pg) && (i18n.match(/iftoPage64/g)||[]).length>=4 && /dashboard\/iftopia/.test(ui) && /dashboard\/iftopia/.test(dash)); }
+{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops65.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple65 calmer hero categories folded", /strip65/.test(home) && /calm65/.test(home) && /ifto65/.test(home) && !/cat-row/.test(home) && !/hero-note/.test(home) && (i18n.match(/calm65/g)||[]).length>=4 && /SIMPLE65/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.ifto65\{max-width:340px/.test(css)); }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
 

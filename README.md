@@ -1693,3 +1693,9 @@ name middle, blue AI far end; duplicate greeting name+AI removed.
 /dashboard/iftopia registered (Duck QA 404 fix), localized
 subtitle English/Bangla/Hindi/Nepali; header/sidebar Iftopia
 links point there, /dashboard/messages kept working.
+
+Iteration 65: hero calmer — note lines merged into one calm65
+line (English/Bangla/Hindi/Nepali), mascot smaller, duplicate
+categories section folded (popular chips in hero remain).
+Strip64 Find/Start/Proof kept. Chat unchanged, web first Expo
+later, rails displayed, no pay.
