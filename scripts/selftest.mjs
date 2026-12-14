@@ -812,6 +812,22 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops46 wired in admin", /Priv46Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3aw) Iteration 47 (Duck referral/Pro/pricing/calculator +
+// UIUX-200/201 + Perplexity 219/220 + Arena 5 + Teamily 1; Copilot dropped).
+{
+  const o = readFileSync(join(root, "src/lib/ops47.ts"), "utf8");
+  ok("ref47 illustrative", /REF47/.test(o) && /not payable/.test(o) && /never unexplained auto-cancel/.test(o));
+  ok("pro47 no advantage", /PRO47/.test(o) && /cannot purchase ranking/.test(o) && /subscription status only/.test(o));
+  ok("price47 estimates", /PRICE47/.test(o) && /never a quote/.test(o) && /held is never escrow/.test(o));
+  ok("chat47 rounds", /CHAT47/.test(o) && /UIUX-200/.test(o) && /UIUX-201/.test(o) && /Rounds 219 and 220/.test(o) && /Arena round 5/.test(o) && /Teamily round 1/.test(o) && /not adopted/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
+  ok("ops47 helpers", /ref47/.test(o) && /lifetime-promise-blocked/.test(o) && /pro47/.test(o) && /paid-advantage-blocked/.test(o) && /price47/.test(o) && /false-quote-blocked/.test(o) && /chat47/.test(o) && /clearance-or-money-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public referral guide", /RefGuide47/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops47 keys 4-lang", (i18n.match(/ref47Title/g)||[]).length >= 4 && (i18n.match(/refHowDef/g)||[]).length >= 4);
+  ok("ops47 wired in admin", /Ref47Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

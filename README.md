@@ -1365,3 +1365,25 @@ block. No new Firestore collections, no rules redeploy. Preview
 GO / Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO;
 rails displayed fencing only; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 47 (live)
+
+Duck referral / Pro / pricing / calculator audits + ChatGPT
+UIUX-200/201 + Perplexity Rounds 219/220 + Arena round 5 +
+Teamily round 1 (`src/lib/ops47.ts` + `src/components/ops47.tsx`,
+admin-wired, referral explainer public at `/campaigns`): referral
+amounts illustrative and not payable, attribution fixed before
+signup, fraud flags human-reviewed; Pro never buys ranking,
+matching, selection or verification, badge is subscription status
+only; per-million pricing and calculator outputs are labelled
+estimates, never quotes or earnings, held never escrow. Duck
+search audit requested, not yet returned, no finding recorded.
+UIUX-200/201, Rounds 219/220, Arena round 5 and Teamily round 1
+recorded provisional spec only, no name selected or cleared,
+categories-not-brands and Hindi/Nepali-gated suggestions not
+adopted, named rails stay displayed, bn/en/hi/ne enabled.
+Copilot permanently dropped, never counted. i18n parity 1021 keys
+x bn/en/hi/ne. Self-test 3aw block. No new Firestore collections,
+no rules redeploy. Preview GO / Bounded Sandbox Pilot
+CONDITIONAL / RealMoney STRICT NO-GO; rails displayed fencing
+only; owner-open rates/advance/contact/mascot name/domain/legal.
