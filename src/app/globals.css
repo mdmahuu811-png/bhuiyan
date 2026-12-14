@@ -506,3 +506,25 @@ body{line-height:1.65}
 .stepsbar span{min-height:48px;display:flex;align-items:center;justify-content:center}
 @media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.footer-grid{grid-template-columns:1fr}}
+
+/* Iteration 51 — home/search/profile/Mascot AI/login beauty, app-like. */
+.home51{background:linear-gradient(180deg,#faf7ff,#fff)}
+.popular51{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:16px;color:#64748b;font-size:14px;font-weight:700}
+.popular51 a{min-height:44px;display:inline-flex;align-items:center;padding:8px 15px;background:#fff;border:1px solid #ede9fe;border-radius:999px;color:var(--purple-deep)}
+.card,.panel{border-radius:22px}
+.sec{padding:48px 0}.sec-head{margin-bottom:26px}
+.search51{position:sticky;top:76px;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);padding:10px;border:1px solid #f1f5f9;border-radius:20px;box-shadow:0 10px 30px rgba(15,23,42,.06)}
+.search51 .input{min-height:52px;border-radius:999px;padding:12px 20px}
+.profile51>summary{font-size:17px}
+.tiles .tile{border-radius:18px}
+.mascot51{border-radius:24px;overflow:hidden}
+.mascot51 header{background:linear-gradient(135deg,#faf7ff,#fff)}
+.mascot51 .mascot-msg{border-radius:18px}
+.mascot51 form input{min-height:52px;border-radius:999px;padding:12px 18px}
+.mascot51 form .btn{border-radius:999px;min-height:52px}
+.mascot-more51{flex-basis:100%}.mascot-more51 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--purple-deep)}
+.mascot-more51 div{display:flex;gap:8px;flex-wrap:wrap}
+.auth51 .auth-form{border-radius:24px}.auth51 .input{min-height:52px;border-radius:14px}.auth51 .btn{min-height:52px;border-radius:999px}
+.login-mascot51{width:min(170px,46vw);height:auto}
+.start51 .panel{border-radius:22px}.start51 .btn{min-height:52px;border-radius:999px}
+@media(max-width:768px){.search51{top:64px}.sec{padding:40px 0}}

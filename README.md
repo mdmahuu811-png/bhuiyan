@@ -1445,3 +1445,23 @@ collections, no rules redeploy. Preview GO / Bounded Sandbox Pilot
 CONDITIONAL / RealMoney STRICT NO-GO; rails displayed fencing only;
 bn/en/hi/ne enabled; owner-open rates/advance/contact/mascot
 name/domain/legal. Copilot permanently dropped, never counted.
+
+## Iteration 51 (live)
+
+Owner focus continued — strong, simple, beautiful, app-like
+(`src/lib/ops51.ts`; inputs Duck home/search/profile, Arena round 8,
+Teamily round 6, ChatGPT UIUX-206, Perplexity Round 226, recorded
+provisional spec only, owner options blank). Visible simplification,
+nothing removed: home one search + popular one-tap chips, short
+section heads, calm cards (pricing/calculator/FAQ stay); search
+sticky pill bar, category chips, guides folded below results;
+profile who/numbers/packages/order first, reviews folded; Mascot AI
+four question chips first, more folded, pill composer, human
+escalation visible; login one calm card with small mascot,
+get-started brand/creator/login one tap with checklist/rails folded.
+i18n parity 1043 keys x bn/en/hi/ne. Self-test 3ba block. No new
+Firestore collections, no rules redeploy. Preview GO / Bounded
+Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
+fencing only; bn/en/hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal. Copilot permanently
+dropped, never counted.

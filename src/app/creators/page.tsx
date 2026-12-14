@@ -134,7 +134,7 @@ function Directory() {
           <button className="btn btn-purple" style={{ width: "100%" }} onClick={saveAlert}>🔔 {t("saveSearch")}</button>
         </aside>
         <div ref={listRef}>
-          <div className="toolbar">
+          <div className="toolbar search51">
             <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
               <input className="input" placeholder="🔍 Search by name, category or district…" value={q} role="combobox" aria-expanded={suggestOpen} aria-label="Search creators"
                 onChange={(e) => { setQ(e.target.value); setPage(1); setSuggestOpen(true); }}
@@ -158,7 +158,6 @@ function Directory() {
             <button type="button" className={!cats.length ? "on" : ""} onClick={() => { setCats([]); setPage(1); }}>{t("all49")}</button>
             {categories.map((c) => <button key={c.name} type="button" className={cats.includes(c.name) ? "on" : ""} aria-pressed={cats.includes(c.name)} onClick={() => toggle(cats, setCats, c.name)}>{c.name}</button>)}
           </div>
-          <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} /></details>
           <p style={{ color: "var(--gray)", marginTop: 0, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
             {loading ? "Loading creators…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
             {!loading && <DemoBadge live={live} />}
@@ -178,6 +177,7 @@ function Directory() {
                 <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setLocs([]); setVerifiedOnly(false); setMaxBudget(0); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button>
                 <button className="btn btn-purple" onClick={saveAlert}>🔔 {t("saveSearch")}</button></div>
               </div>)}
+          <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} /></details>
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
         </div>
       </div>

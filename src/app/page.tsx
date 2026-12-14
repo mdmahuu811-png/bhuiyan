@@ -31,7 +31,7 @@ export default function Home() {
     <>
       <JsonLd data={faqLd(faqs)} />
       {/* HERO */}
-      <section className="hero">
+      <section className="hero home51">
         <div className="wrap hero-in">
           <span className="hero-badge">✦ {t("heroBadge")}</span>
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
@@ -40,6 +40,7 @@ export default function Home() {
             <input name="q" placeholder={t("searchPh")} aria-label={t("search")} autoComplete="off" />
             <button className="btn btn-purple" type="submit">{t("search")}</button>
           </form>
+          <div className="popular51"><span>{t("popular51")}</span>{categories.slice(0,5).map((c)=><Link key={c.name} href={`/creators?q=${encodeURIComponent(c.name)}`}>{c.name}</Link>)}</div>
           <p className="hero-quiet"><Link href="/signup">{t("earnBtn")} →</Link></p>
           <img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" />
           <p className="hero-note">◐ {SITE_STATS.demoCreators} demo creators · {t("simple48Note")}</p>
@@ -52,7 +53,7 @@ export default function Home() {
           <div className="sec-head">
             <span className="eyebrow">Categories</span>
             <h2>{t("homeCatTitle")}</h2>
-            <p>From village lifestyle to tech reviews — find creators whose viewers are already your customers.</p>
+            
           </div>
           <div className="cat-row">
             {categories.map((c) => (
@@ -68,7 +69,7 @@ export default function Home() {
           <div className="sec-head">
             <span className="eyebrow">Featured Creators · Sample profiles</span>
             <h2>{t("homeFeatTitle")}</h2>
-            <p>Sample profiles below while real creators onboard — starting price is the lowest package price the brand pays.</p>
+            
           </div>
           <div className="grid3">
             {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
@@ -85,7 +86,7 @@ export default function Home() {
           <div className="sec-head">
             <span className="eyebrow">How It Works</span>
             <h2>{t("homeHowTitle")}</h2>
-            <p>Money is held under the order terms until work is delivered and approved. Advance stays held until delivery is approved or a dispute is decided.</p>
+            
           </div>
           <div style={{ textAlign: "center" }}>
             <div className="tabs" role="tablist">
@@ -110,7 +111,7 @@ export default function Home() {
           <div className="sec-head">
             <span className="eyebrow">Campaigns · Sample listings</span>
             <h2>{t("homeLiveTitle")}</h2>
-            <p>Sample campaigns while real brands onboard. Funded status is shown on each card.</p>
+            
           </div>
           <div className="grid3">
             {campaigns.slice(0, 3).map((c) => <CampaignCard key={c.id} c={c} />)}
@@ -127,7 +128,7 @@ export default function Home() {
           <div className="sec-head">
             <span className="eyebrow">Pricing</span>
             <h2>{t("homePriceTitle")}</h2>
-            <p>Creators join free and keep earning. Pro unlocks more for serious promoters.</p>
+            
           </div>
           <div className="grid3" style={{ maxWidth: 980, margin: "0 auto" }}>
             <div className="card plan">

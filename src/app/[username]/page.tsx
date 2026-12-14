@@ -73,11 +73,11 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
           <AvailabilityCalendar seed={c.hue} /><HoldRequestPanel username={c.username ?? username} name={c.name} /><OfferPanel c={c} pkgPrice={sel.price} /><ProofPanel name={c.name} />
           <div style={{ marginBottom: 22 }}><LogoMockPreview compact /></div>
           </details>
-          <section className="panel"><h3>Reviews {liveReviews.length ? <span className="badge green">● Live reviews</span> : <span className="badge amber">◐ Demo reviews</span>}</h3>
+          <details className="fold49 profile51"><summary>Reviews</summary><section className="panel"><h3>Reviews {liveReviews.length ? <span className="badge green">● Live reviews</span> : <span className="badge amber">◐ Demo reviews</span>}</h3>
             {(liveReviews.length ? liveReviews.map((r) => ({ name: r.name, stars: r.stars, text: r.text, when: r.when })) : reviews).map((r, i) => <div className="row" key={r.name + i}><div><b>{r.name}</b> <span className="stars">{"★".repeat(r.stars)}</span>
               <p style={{ color: "var(--gray)", margin: "6px 0 0", lineHeight: 1.6 }}>{r.text}</p></div><span className="badge gray">{r.when}</span></div>)}
             <p style={{ color: "var(--gray)", fontSize: 13 }}>Reviews come only from completed orders in the order room.</p>
-          </section>
+          </section></details>
         </div>
         <aside className="panel sticky-card" aria-label="Order">
           <h3 style={{ marginBottom: 6 }}>Hire {c.name.split(" ")[0]}</h3>

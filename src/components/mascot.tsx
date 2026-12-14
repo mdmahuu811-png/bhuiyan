@@ -92,7 +92,7 @@ export function MascotCoach() {
   return (
     <div className="mascot-coach">
       {open && (
-        <section className="mascot-chat" aria-label={t("mascotChat")}>
+        <section className="mascot-chat mascot51" aria-label={t("mascotChat")}>
           <header><img src={MASCOT_POSE_WAVING} alt="" width={44} height={34} />
             <div><b>{t("mascotChat")}</b><div className="mascot-chat-sub">{t("mascotChatSub")}</div></div>
             <button type="button" aria-label="Close" onClick={() => setOpen(false)}>✕</button></header>
@@ -101,8 +101,7 @@ export function MascotCoach() {
             {msgs.map((m, i) => <div key={i} className={`mascot-msg ${m.from}`}>{m.text}{m.href && <> <Link href={m.href}>{t("mascotRelated")} →</Link></>}</div>)}{typing && <div className="mascot-msg" role="status" aria-label="Mascot AI typing">•••</div>}
           </div>
           <div className="mascot-chips">
-            {(() => { const ctx = pathname?.startsWith("/calculator") ? [t("chipViews"), t("chipPay")] : pathname?.startsWith("/pricing") ? [t("chipAdvance"), t("chipFee")] : pathname?.startsWith("/creators") ? [t("chipVerify"), t("chipJoin")] : pathname?.startsWith("/campaigns") ? [t("chipOrder"), t("chipAdvance")] : pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")] : []; return [...new Set([...ctx, t("chipPay"), t("chipVerify"), t("chipPayout"), t("chipDispute"), t("chipOrder"), t("chipJoin"), t("chipPrivacy")])]; })().map((c) => (
-              <button key={c} type="button" onClick={() => ask(c)}>{c}</button>))}
+            {(() => { const ctx = pathname?.startsWith("/calculator") ? [t("chipViews"), t("chipPay")] : pathname?.startsWith("/pricing") ? [t("chipAdvance"), t("chipFee")] : pathname?.startsWith("/creators") ? [t("chipVerify"), t("chipJoin")] : pathname?.startsWith("/campaigns") ? [t("chipOrder"), t("chipAdvance")] : pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")] : []; const all=[...new Set([...ctx, t("chipPay"), t("chipVerify"), t("chipPayout"), t("chipDispute"), t("chipOrder"), t("chipJoin"), t("chipPrivacy")])]; return <>{all.slice(0,4).map((c)=><button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}<details className="mascot-more51"><summary>{t("moreQ51")}</summary><div>{all.slice(4).map((c)=><button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}</div></details></>; })()}
           </div>
           <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("mascotAsk")} aria-label={t("mascotAsk")} />

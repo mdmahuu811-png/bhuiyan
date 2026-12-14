@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext, useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
+import { MASCOT_POSE_WAVING } from "@/lib/mascot";
 import { toast } from "@/components/widgets";
 
 function Inner() {
@@ -46,11 +47,9 @@ function Inner() {
     finally { setBusy(false); }
   }
   return (
-    <div className="auth">
+    <div className="auth auth51">
       <div className="auth-side">
-        <h1>Welcome back to <em>bhuiyan</em></h1>
-        <p>Your campaigns, orders, messages and wallet are waiting.</p>
-        <ul><li>Held-payment process on every job</li><li>Creators welcome from all 64 districts (launch preview)</li><li>Payouts to bKash, Nagad, Rocket &amp; Upay</li></ul>
+        <img className="login-mascot51 mascot-bob" src={MASCOT_POSE_WAVING} alt="" width={437} height={284} /><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
       <form className="auth-form" onSubmit={submit}>
         <h2>{t("login")}</h2>
