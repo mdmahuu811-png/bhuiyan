@@ -1630,3 +1630,59 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#6d28d9;flex:none}
 }
 @media(max-width:900px){.side{display:none}}
 @media(max-width:640px){.hdr-dash82 .gethelp78{width:44px;height:44px}}
+
+/* Iteration 83 Overview functional: card heads, view-all, collapse,
+   clickable rows/stats, error retry, help hints/tickets, lang chevron. */
+.ov83-cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.ov83-cardhead h3{display:flex;align-items:center;gap:10px;margin:0}
+.ov83-cardhead .sub74{margin:4px 0 0}
+.ov83-viewall{color:#6d28d9;font-size:15px;font-weight:650;white-space:nowrap;padding:6px 2px}
+.ov83-viewall:hover{text-decoration:underline}
+.ov83-collapse{flex:none;width:40px;height:40px;border:1px solid var(--border);border-radius:12px;background:#fff;color:#475569;display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
+.ov83-collapse:hover{background:#84cc16;color:#111827}
+.ov83-collapse .line-icon72{transition:transform .2s}
+.ov83-collapse[aria-expanded="false"] .line-icon72{transform:rotate(-90deg)}
+.ov83-rowlink{color:inherit;transition:background .15s,border-color .15s}
+.ov83-rowlink:hover{background:#f5f3ff;border-color:#ddd6fe}
+.ov83-rowtitle{display:block;font-size:16px;font-weight:650;color:var(--ink)}
+.ov83-rowmeta{display:block;font-size:14px;color:#64748b;margin-top:2px}
+.ov83-statlink{display:block;color:inherit;border-radius:16px;transition:box-shadow .15s,transform .15s}
+.ov83-statlink:hover{box-shadow:0 10px 28px rgba(109,40,217,.14);transform:translateY(-1px)}
+.ov83-fullstack{display:grid;gap:20px;margin-bottom:24px;min-width:0}
+.ov83-nextstep{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:18px;border-radius:12px;background:#6d28d9;color:#fff;font-size:16px;font-weight:700;transition:background .15s,box-shadow .15s}
+.ov83-nextstep:hover{background:#5b21b6;box-shadow:0 10px 24px rgba(109,40,217,.28)}
+.ov83-error{display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #ef4444;border-radius:16px;padding:18px 22px;margin-bottom:24px;color:#7f1d1d}
+.ov83-error b{font-size:16px}.ov83-error p{margin:2px 0 0;font-size:14px;color:#991b1b}
+.ov83-hint{font-size:13px;color:#b45309;margin:6px 0 0}
+.ov83-tickets{display:grid;gap:10px}
+.ov83-ticket{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.ov83-ticket b{display:block;font-size:15px;color:var(--ink)}
+.ov83-ticket small{display:block;font-size:13px;color:#64748b;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang82 .lang82-chev{transition:transform .2s}
+.lang82.open .lang82-chev{transform:rotate(180deg)}
+.notif73-markall:disabled{opacity:.45;cursor:default}
+.side-user{color:inherit;transition:background .15s}
+.side-user:hover{background:#e8edf5}
+@media(max-width:900px){
+  .ov83-cardhead{gap:10px}
+  .ov83-viewall{font-size:14px}
+}
+/* Iteration 83: Ajgubi dashboard top bar = logo, language, Get Help,
+   bell — public marketing nav hidden on dashboard routes only. */
+.hdr-dash82 .nav{display:none}
+.hdr-dash82 .hdr-actions{margin-left:auto}
+/* Bank payout fields (owner 22:26): bank name, branch, holder, number
+   in a centered balanced column like Ajgubi. */
+.bank83{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;text-align:left}
+@media(max-width:640px){.bank83{grid-template-columns:1fr}}
+.bank83 .pf73-field{margin:0}
+
+/* Iteration 83 PX audit fixes vs Ajgubi measured: stats 5+1 at wide,
+   step label 17, buttons 48, detail panel padding 24 radius 12. */
+.stats74{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.step74-label{font-size:17px}
+.btn74{min-height:48px}
+.pf73-paynum{padding:24px;border-radius:12px}
+.pf73-input{min-height:48px;border-radius:10px}
+.pf73-lbl{font-size:15px}
+@media(max-width:640px){.stats74{grid-template-columns:repeat(2,minmax(0,1fr))}}

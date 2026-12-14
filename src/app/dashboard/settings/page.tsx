@@ -9,7 +9,7 @@ import { LANGS, useLang, Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74 } from "@/components/ajgubi74";
-import { PayoutPicker75, PAY75_TINT } from "@/components/pay75";
+import { PayoutPicker75, PAY75_TINT, BankFields83, type Bank83 } from "@/components/pay75";
 import { Drop76 } from "@/components/inner76";
 import { districts, thanas } from "@/lib/data";
 
@@ -28,6 +28,7 @@ export default function P() {
     { campaign: true, application: true, payment: true, digest: true, work: true, message: true, promo: true, sound: true });
   const [payMode, setPayMode] = useState("escrow");
   const [method, setMethod] = useState("bKash"); const [payNum, setPayNum] = useState("");
+  const [bank, setBank] = useState<Bank83>({ bankName: "", bankBranch: "", bankHolder: "" });
   const [show, setShow] = useState([false, false]);
   const [district, setDistrict] = useState("Dhaka"); const [thana, setThana] = useState("Mirpur");
   const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
@@ -37,12 +38,12 @@ export default function P() {
       const s = JSON.parse(localStorage.getItem("bhuiyan-settings75") || "{}");
       if (s.phone) setPhone(s.phone); if (s.loc) setLoc(s.loc); if (s.bio) setBio(s.bio);
       if (s.username) setUsername(s.username); if (s.notify) setNotify((n) => ({ ...n, ...s.notify }));
-      if (s.payMode) setPayMode(s.payMode); if (s.method) setMethod(s.method); if (s.payNum) setPayNum(s.payNum);
+      if (s.payMode) setPayMode(s.payMode); if (s.method) setMethod(s.method); if (s.payNum) setPayNum(s.payNum); if (s.bank) setBank(s.bank);
     } catch {}
   }, [user]);
   const persist = () => {
     try { localStorage.setItem("bhuiyan-settings75", JSON.stringify(
-      { phone, loc, bio, username, notify, payMode, method, payNum })); } catch {}
+      { phone, loc, bio, username, notify, payMode, method, payNum, bank })); } catch {}
     setMsg(t("savedAccount73"));
   };
   const toggle = (k: Pref, label: string, sub: string) => (
@@ -152,13 +153,17 @@ export default function P() {
           <h4 className="st75-subhead">{t("preferred75")}</h4>
           <PayoutPicker75 value={method} onChange={setMethod} label={t("preferred75")} cols={3} />
           <div className="pf73-paynum" style={{ background: tint.bg }}>
+            {method === "Bank account" ? (
+              <BankFields83 idPrefix="st" value={bank} onChange={(k, v) => setBank({ ...bank, [k]: v })}
+                number={payNum} onNumber={setPayNum} />
+            ) : (<>
             <div className="pf73-field">
-              <label className="pf73-lbl" htmlFor="st-paynum">{method} {t("accountNumber73")}</label>
+              <label className="pf73-lbl" htmlFor="st-paynum">{method === "Bank account" ? t("bankNumber83") : method + " " + t("accountNumber73")}</label>
               <span className="pf73-inwrap"><LineIcon name="wallet" size={17} />
                 <input id="st-paynum" className="pf73-input" value={payNum} placeholder="01XXXXXXXXX"
                   onChange={(e) => setPayNum(e.target.value)} /></span>
               <small className="pf73-help">{t("payHelper75").replace("{m}", method)}</small>
-            </div>
+            </div></>)}
           </div>
           {saveBtn(t("savePayout75"), "wallet")}
         </>)}

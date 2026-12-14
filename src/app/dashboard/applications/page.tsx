@@ -12,13 +12,13 @@ import { WithdrawButton } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Stat74 } from "@/components/ajgubi74";
 export default function P() {
-  const { user } = useAuth(); const { t } = useLang();
+  const { user, demo } = useAuth(); const { t } = useLang();
   const [real, setReal] = useState<AppDoc[] | null>(null);
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]);
   useEffect(() => { if (user) fetchMyApplications(user.uid).then(setReal); }, [user]);
-  const live = !!real && real.length > 0;
+  const live = !!user; // real account: empty stays empty, demo rows only in demo preview
   const apps = live
-    ? real!.map((a) => ({ id: a.id, title: a.campaignTitle, status: a.status, budget: a.quote, meta: "YouTube • Video" }))
+    ? (real ?? []).map((a) => ({ id: a.id, title: a.campaignTitle, status: a.status, budget: a.quote, meta: "YouTube • Video" }))
     : demoApplications.map((a) => ({ id: a.id, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: a.price, meta: `YouTube • Video · ${a.when} (demo)` }));
   const bucket = (s: string) => /paid|complete/i.test(s) ? "paid" : /shortlist|accept|approved|selected|active/i.test(s) ? "active" : /reject|declin|withdraw/i.test(s) ? "rejected" : "pending";
   const shown = apps.filter((a) => tab === "all" || bucket(a.status) === tab);

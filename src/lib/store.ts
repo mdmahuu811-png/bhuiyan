@@ -146,6 +146,8 @@ export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: b
     socials: { facebook: f.facebook, tiktok: f.tiktok, youtube: f.youtube, instagram: f.instagram, x: f.x || "" },
     portfolio: normalisePortfolio(f.portfolio ?? []),
     publicVisible: visible, profileComplete: pct, ownerUid: uid, updatedAt: serverTimestamp(),
+    ...((f as Record<string, unknown>).avatarUrl ? { avatarUrl: (f as Record<string, unknown>).avatarUrl } : {}),
+    ...((f as Record<string, unknown>).coverUrl ? { coverUrl: (f as Record<string, unknown>).coverUrl } : {}),
   }, { merge: true }), 8000);
   await timeout(setDoc(doc(db, "users", uid), { profile: f, profileComplete: pct, publicVisible: visible }, { merge: true }), 8000);
 }

@@ -10,8 +10,9 @@ import { demoNotifications } from "@/lib/data";
 import { fetchNotifications, markNotificationRead, markAllNotificationsRead, type NotifDoc } from "@/lib/store";
 import { LineIcon } from "@/components/line-icon";
 
+const DEMO_HREF83 = ["/dashboard/earnings", "/dashboard/applications", "/dashboard/profile", "/dashboard/settings"];
 const demoNotifs: NotifDoc[] = demoNotifications.map((n, i) => ({
-  id: "demo-n" + i, icon: n.icon, text: n.text, href: "/dashboard", read: i > 0, when: n.when,
+  id: "demo-n" + i, icon: n.icon, text: n.text, href: DEMO_HREF83[i] || "/dashboard", read: i > 0, when: n.when,
 }));
 const typeIcon = (n: NotifDoc) =>
   /payout|balance|wallet|অর্থ|payment/i.test(n.text) ? "wallet"
@@ -27,8 +28,12 @@ export function Bell73() {
   const wrapRef = useRef<HTMLSpanElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!user) return;
-    fetchNotifications(user.uid).then((rows) => { if (rows.length) { setNotifs(rows); setLive(true); } }).catch(() => {});
+    if (!user) { setNotifs(demoNotifs); setLive(false); return; }
+    // Real account: show only real notifications — empty stays empty,
+    // never demo rows (Iteration 83 Overview functional fix).
+    fetchNotifications(user.uid)
+      .then((rows) => { setNotifs(rows); setLive(true); })
+      .catch(() => { setNotifs([]); setLive(true); });
   }, [user]);
   useEffect(() => {
     if (!open) return;
@@ -62,7 +67,7 @@ export function Bell73() {
         <div className="notif73-panel" role="menu" aria-label={t("notifications")}>
           <div className="notif73-head">
             <b>{t("notifications")}</b>
-            <button type="button" className="notif73-markall" onClick={markAll}>
+            <button type="button" className="notif73-markall" onClick={markAll} disabled={unread === 0}>
               <LineIcon name="checkcheck" size={16} />{t("markAll73")}
             </button>
           </div>

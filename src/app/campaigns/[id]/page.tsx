@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Campaign } from "@/lib/data";
-import { fetchCampaign, submitApplicationDoc } from "@/lib/store";
+import { fetchCampaign, submitApplicationDoc, fetchMyApplications } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { DemoBadge, EscrowPipeline, ShareButtons, toast } from "@/components/widgets";
 import { RightsMatrix, ReportBlock } from "@/components/proof";
@@ -23,6 +23,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const [f, setF] = useState({ pitch: "", price: "", platformLink: "", expectedViews: "", deliveryDate: "" });
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
+  const [eligOk, setEligOk] = useState(false);
   useEffect(() => { fetchCampaign(id).then(({ item, live }) => { setC(item); setLive(live); }).finally(() => setLoading(false)); }, [id]);
   if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /></div>;
   if (!c) return <div className="wrap empty"><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
@@ -30,7 +31,6 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
   const slotsLeft = Math.max(0, c.creatorsNeeded - c.applied);
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
-  const [eligOk, setEligOk] = useState(false);
   async function apply(e: React.FormEvent) {
     e.preventDefault(); setErr("");
     if (!eligOk) { setErr("Confirm the eligibility checklist first — it protects your application from instant rejection."); return; }
@@ -40,6 +40,11 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
     setBusy(true);
     try {
       if (user) {
+        const mine = await fetchMyApplications(user.uid);
+        if (mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status))) {
+          setErr("You already applied to this campaign — one application per promoter per campaign. Track it in My Applications.");
+          setApplied(true); setConfirmOpen(false); return;
+        }
         const appId = await submitApplicationDoc(user.uid, {
           campaignId: id, campaignTitle: c!.title, brandUid: c!.brandUid ?? "", pitch: f.pitch,
           price: +f.price, platformLink: f.platformLink, expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, briefVersion: briefVersion(c!),

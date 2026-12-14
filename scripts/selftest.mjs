@@ -245,7 +245,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("hi/ne legal preview not disabled", /languages are never disabled/.test(o));
   ok("seo schema honesty, no noindex unasked", /no invented ratings/.test(o) && /no noindex/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("campaign card has no match %", !/% match/.test(ui) && /checkEligibility/.test(ui));
+  ok("campaign card has no match %", !/% match/.test(ui) && !/checkEligibility/.test(ui)); // i83 dead chip removed
   const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
   ok("admin link hidden from demo/guest nav (i77 admin only)", /role==="admin" \? \[\["shield","adminVerification","\/dashboard\/admin"/.test(dash));
   ok("reserved guard wired signup + profile route", /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")) && /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8")));
@@ -372,7 +372,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("get-started route exists + reserved", /Get started/.test(readFileSync(join(root,"src/app/get-started/page.tsx"),"utf8")) && /"get-started"/.test(readFileSync(join(root,"src/lib/ops18.ts"),"utf8")));
   ok("single-source SITE_STATS", /SITE_STATS/.test(readFileSync(join(root,"src/lib/data.ts"),"utf8")) && /SITE_STATS\.demoCreators/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
   const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("sample tick/rating/funded fencing + per-creator budget + plural", /sampleVerified/.test(ui) && /sampleFunded/.test(ui) && /Budget per creator/.test(ui) && /c\.jobs === 1/.test(ui));
+  ok("sample tick/rating/funded fencing + per-creator budget + plural", /sampleVerified/.test(ui) && /sampleFunded/.test(ui) && /perMillion/.test(ui) && /c\.jobs === 1/.test(ui));
   ok("pwa dismissal persists (localStorage)", /localStorage/.test(readFileSync(join(root,"src/components/pwa.tsx"),"utf8")));
   ok("calculator illustrative + contact aim not guarantee", /illustrative example, not the platform rate/.test(readFileSync(join(root,"src/components/calc.tsx"),"utf8")) && /an aim, not a guarantee/.test(readFileSync(join(root,"src/app/contact/page.tsx"),"utf8")));
   ok("demo governance + no #1 claim register", /DEMO_GOVERNANCE/.test(readFileSync(join(root,"src/lib/ops19.ts"),"utf8")));
@@ -974,7 +974,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple55 blueprint", /SIMPLE55/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-212\/213/.test(o) && /Round 232/.test(o) && /Arena round 11/.test(o) && /Teamily round 12/.test(o));
   ok("simple55 helper", /simple55/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER55 = \["en", "bn", "hi", "ne"\]/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("cards55 rate amount + slots", /rate55/.test(ui) && /slots55/.test(ui) && /perCreator55/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire"));
+  ok("cards55 rate amount + slots", /rate55/.test(ui) && /slots55/.test(ui) && /ratePerMillion/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire")); // i83 $/1M on card
   const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
   const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
   ok("search55 rate note both", /rate-note55/.test(cr) && /avg55/.test(cr) && /rate-note55/.test(ca));
@@ -1003,7 +1003,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
   ok("profile56 trust line", /trust56/.test(prof) && prof.indexOf("rate-box55") < prof.indexOf("trust56"));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("mascot56 chips how/create", /chipHow56/.test(mas) && /chipCreate56/.test(mas) && /slice\(0, 4\)/.test(mas));
+  ok("mascot56 chips how/create", /chipHow56/.test(mas) && !/chipCreate56/.test(mas) && /slice\(0, 4\)/.test(mas)); // i83 promoter-only: create-campaign chip removed
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("simple56 css", /Iteration 56/.test(css) && /\.steps56/.test(css) && /\.create56/.test(css) && /\.trust56/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -1211,7 +1211,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const dashc=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
   const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
   const growth=readFileSync(join(root,"src/lib/growth.ts"),"utf8");
-  ok("dollar76 only USD no taka symbol", !/[\u09F3\u20B9]/.test(i18n+data+earn+camp+dashc+pf+sett) && /ONLY currency/.test(growth) && /budget: 1000/.test(data) && /fromPrice: 25/.test(data) && /available: 38/.test(earn) && (i18n.match(/dollarNote76/g)||[]).length>=4);
+  ok("dollar76 only USD no taka symbol", !/[\u09F3\u20B9]/.test(i18n+data+earn+camp+dashc+pf+sett) && /ONLY currency/.test(growth) && /budget: 1000/.test(data) && /fromPrice: 25/.test(data) && /available: 25/.test(earn) && (i18n.match(/dollarNote76/g)||[]).length>=4);
   ok("inner76 modal dropdown skeleton help portfolio", /modal76-back/.test(inner) && /Drop76/.test(inner) && /Skeleton76/.test(inner) && /HelpModal76/.test(inner) && /PortfolioAddModal76/.test(inner) && /Escape/.test(inner));
   ok("css76 inner states", /\.modal76\{/.test(css) && /\.drop76-opt\.sel\{background:#84cc16/.test(css) && /:focus-visible\{outline:2px solid #6d28d9/.test(css) && /\.btn:disabled/.test(css) && /\.toast-check/.test(css) && /\.skel76-card/.test(css) && /notif73-row:hover\{background:#84cc16/.test(css));
   ok("campaign76 detail payment confirm applied", /camp76-back/.test(camp) && /pay76-amt/.test(camp) && /confirmApply76/.test(camp) && /applied76/.test(camp) && /requirements76/.test(camp) && /heldHelper76/.test(camp));
@@ -1227,7 +1227,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const loading=readFileSync(join(root,"src/app/loading.tsx"),"utf8");
   ok("mobile79 dash nav active violet", /dash-mnav79/.test(dash) && /\.dash-mnav79 a\.on\{background:#6C00FF/.test(css) && /prefers-reduced-motion/.test(css));
-  ok("overview79 i18n steps real stats", /stepAccount79/.test(ov) && /welcome79/.test(ov) && !/Create your promoter account/.test(ov) && /demo && !user \? "\$112" : "\$0"/.test(ov) && /href="\/dashboard\/applications"/.test(ov));
+  ok("overview79 i18n steps real stats", /stepAccount79/.test(ov) && /welcome79/.test(ov) && !/Create your promoter account/.test(ov) && /earningsFromOrders/.test(ov) && /href="\/dashboard\/applications"/.test(ov));
   ok("loading79 skeleton", /skel76-card/.test(loading) && /aria-busy/.test(loading));
   ok("i18n79 keys 4-lang", (i18n.match(/welcome79/g)||[]).length>=4 && (i18n.match(/stepApply79/g)||[]).length>=4);
 }
@@ -1281,6 +1281,28 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
 { const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   ok("overview82 banner opps sizes", /ov82-banner/.test(ov) && /ov82-opps/.test(ov) && /actions=/.test(ov) && /\.step74\{min-height:68px/.test(css) && /\.stat74-txt b\{font-size:30px\}/.test(css));
+}
+{ // Iteration 83 Overview functional + flow: real data, collapse,
+  // view-all, clickable stats/rows, error!=zero, bell/help/ifto fixes,
+  // apply duplicate server check, proof saved, photo upload, real zero.
+  const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
+  const notif=readFileSync(join(root,"src/components/notif73.tsx"),"utf8");
+  const inner=readFileSync(join(root,"src/components/inner76.tsx"),"utf8");
+  const mascot=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
+  const camp=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
+  const orders=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+  const apps=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
+  const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+  const prof=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+  ok("overview83 real apps payouts earnings", /fetchMyPayouts/.test(ov) && /fetchMyApplications/.test(ov) && /earningsFromOrders/.test(ov) && /minimumFractionDigits: 2/.test(ov));
+  ok("overview83 collapse viewall statlinks nextstep", /aria-expanded=\{stepsOpen\}/.test(ov) && /viewAll83/.test(ov) && /ov83-statlink/.test(ov) && /ov83-nextstep/.test(ov) && /ov83-fullstack/.test(ov));
+  ok("overview83 error retry skeleton verified-only", /loadErr83/.test(ov) && /Skeleton76/.test(ov) && /\[verified, "shield"/.test(ov) && /focus=social/.test(ov));
+  ok("bell83 real empty no demo", /setNotifs\(rows\); setLive\(true\)/.test(notif) && /disabled=\{unread === 0\}/.test(notif));
+  ok("help83 ticket saved validated", /createTicketDoc/.test(inner) && /ticketNeed83/.test(inner) && /bhuiyan-tickets83/.test(inner));
+  ok("ifto83 promoter-only answers", !/Creator or Brand|Brands create a campaign/.test(mascot) && /no brand account/.test(mascot));
+  ok("flow83 apply duplicate server check", /fetchMyApplications\(user\.uid\)/.test(camp) && /already applied/.test(camp));
+  ok("flow83 proof saved real empty", /updateOrder\(x\.id/.test(orders) && /proof_submitted/.test(orders) && /const live = !!user/.test(orders) && /const live = !!user/.test(apps));
+  ok("flow83 earnings real zero photo upload", /true zero stays/.test(earn) && /pickImage/.test(prof) && /avatarUrl/.test(prof));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

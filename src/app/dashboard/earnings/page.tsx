@@ -26,22 +26,21 @@ export default function P() {
   const { user, demo } = useAuth(); const { t } = useLang();
   const [method, setMethod] = useState("bKash"); const [num, setNum] = useState("");
   const [amount, setAmount] = useState("");
-  const [bal, setBal] = useState({ available: 38, held: 50, lifetime: 112, completed: 3 });
+  const [bal, setBal] = useState({ available: 25, held: 88, lifetime: 113, completed: 1 });
   const [payoutOpen, setPayoutOpen] = useState(false);
   const [live, setLive] = useState(false);
-  const [activity, setActivity] = useState<[string, string][]>([["Proof approved — fashion Eid post", "+$38"], ["Campaign funded — tea brand (held)", "$50 held"], ["Campaign completed — gadget review", "+$25"]]);
+  const [activity, setActivity] = useState<[string, string][]>([["Logo placement — tea brand campaign (held)", "$50.00 held"], ["Standard promotion — fashion Eid post (proof submitted)", "$38.00 held"], ["Basic placement — gadget review (completed)", "+$25.00"]]);
   const [payouts, setPayouts] = useState<PayoutDoc[]>(demoPayouts);
   const [tab, setTab] = useState("payouts");
   const [q, setQ] = useState(""); const [statusF, setStatusF] = useState("");
   useEffect(() => {
     if (!user) return;
+    // Real account: true zero stays $0.00 — demo balances never shown.
     fetchMyOrders(user.uid).then((orders) => {
-      if (orders.length) {
-        setBal(earningsFromOrders(orders)); setLive(true);
-        setActivity(orders.slice(0, 8).map((o) => [`${o.title} — ${o.status}`, "$" + o.amount.toLocaleString("en-US")]));
-      }
-    });
-    fetchMyPayouts(user.uid).then((rows) => { if (rows.length) setPayouts(rows); });
+      setBal(earningsFromOrders(orders)); setLive(true);
+      setActivity(orders.slice(0, 8).map((o) => [`${o.title} — ${o.status}`, "$" + o.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })]));
+    }).catch(() => { setBal({ available: 0, held: 0, lifetime: 0, completed: 0 }); setLive(true); setActivity([]); });
+    fetchMyPayouts(user.uid).then((rows) => setPayouts(rows)).catch(() => setPayouts([]));
   }, [user]);
   async function requestPayout() {
     const amt = Math.round(+amount || 0);
@@ -55,7 +54,7 @@ export default function P() {
       setPayouts([local, ...payouts]); setAmount("");
     } catch { toast("Could not save payout request."); setPayouts([local, ...payouts]); }
   }
-  const fmt = (n: number) => "$" + n.toLocaleString("en-US");
+  const fmt = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const amtNum = Math.round(+amount || 0);
   const payoutValid = amtNum >= 5 && amtNum <= bal.available && !!num.trim();
   const payoutShown = payouts.filter((p) =>
@@ -80,9 +79,9 @@ export default function P() {
       <section className="card74">
         <h3><LineIcon name="chart" size={20} />{t("monthly74")}</h3>
         <div className="chart74" aria-hidden="true">
-          {MONTHS.map(([m, v]) => (
-            <div className="chart74-col" key={m}><div className="chart74-bar" style={{ height: v + "%" }} /><small>{m}</small></div>
-          ))}
+          {MONTHS.map(([m, v]) => { const h = live ? 0 : v; return (
+            <div className="chart74-col" key={m}><div className="chart74-bar" style={{ height: h + "%" }} /><small>{m}</small></div>
+          ); })}
         </div>
       </section>
       <section className="card74" id="withdraw74">

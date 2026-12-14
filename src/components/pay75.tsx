@@ -2,6 +2,8 @@
 // Iteration 75: owner six payout methods with real recognizable brand
 // marks recreated as inline SVG (bKash/Nagad/Rocket/UPI/Binance) plus a
 // bank line-icon tile. Display only — no real money movement.
+import { useLang } from "@/lib/i18n";
+import { LineIcon } from "@/components/line-icon";
 export const PAY75 = ["bKash", "Nagad", "Rocket", "UPI", "Binance", "Bank account"] as const;
 export const PAY75_TINT: Record<string, { border: string; bg: string }> = {
   bKash: { border: "#E2136E", bg: "#FDF2F8" },
@@ -79,6 +81,40 @@ export function PayoutPicker75({ value, onChange, label, cols = 3 }: {
           </button>
         );
       })}
+    </div>
+  );
+}
+
+// Iteration 83 (owner 22:26): Bank account = full Ajgubi field set —
+// bank name, branch, account holder, account number — centered
+// balanced column. Used by Profile + Settings payout.
+export type Bank83 = { bankName: string; bankBranch: string; bankHolder: string };
+export function BankFields83({ value, onChange, idPrefix, number, onNumber }: {
+  value: Bank83; onChange: (k: keyof Bank83, v: string) => void; idPrefix: string;
+  number: string; onNumber: (v: string) => void;
+}) {
+  const { t } = useLang();
+  const rows: [keyof Bank83, string, string, string][] = [
+    ["bankName", t("bankName83"), "building", "Dutch-Bangla Bank"],
+    ["bankBranch", t("bankBranch83"), "pin", "Gulshan Branch"],
+    ["bankHolder", t("bankHolder83"), "user", ""],
+  ];
+  return (
+    <div className="bank83">
+      {rows.map(([k, label, icon, ph]) => (
+        <div className="pf73-field" key={k}>
+          <label className="pf73-lbl" htmlFor={`${idPrefix}-${k}`}>{label}</label>
+          <span className="pf73-inwrap"><LineIcon name={icon} size={17} />
+            <input id={`${idPrefix}-${k}`} className="pf73-input" value={value[k]} placeholder={ph}
+              onChange={(e) => onChange(k, e.target.value)} /></span>
+        </div>
+      ))}
+      <div className="pf73-field">
+        <label className="pf73-lbl" htmlFor={`${idPrefix}-bankNumber`}>{t("bankNumber83")}</label>
+        <span className="pf73-inwrap"><LineIcon name="wallet" size={17} />
+          <input id={`${idPrefix}-bankNumber`} className="pf73-input" value={number} inputMode="numeric"
+            onChange={(e) => onNumber(e.target.value)} /></span>
+      </div>
     </div>
   );
 }

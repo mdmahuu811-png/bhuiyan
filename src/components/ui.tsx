@@ -53,9 +53,9 @@ export function LangSelect82({ wide = false }: { wide?: boolean }) {
   }, [open]);
   const cur = LANGS.find((l) => l.code === lang) || LANGS[0];
   return (
-    <span className={`lang82${wide ? " lang82-wide" : ""}`}>
+    <span className={`lang82${wide ? " lang82-wide" : ""}${open ? " open" : ""}`}>
       <button type="button" className="lang82-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={t("langLabel")} onClick={() => setOpen(!open)}>
-        <LineIcon name="globe" size={17} /><span>{cur.label}</span><LineIcon name="chevron" size={15} />
+        <LineIcon name="globe" size={17} /><span>{cur.label}</span><span className="lang82-chev"><LineIcon name="chevron" size={15} /></span>
       </button>
       {open && (
         <span className="lang82-menu" role="listbox" aria-label={t("langLabel")}>
@@ -74,7 +74,7 @@ export function LangSelect82({ wide = false }: { wide?: boolean }) {
 
 export function Header() {
   const { lang, setLang, t } = useLang();
-  const { user, demo } = useAuth();
+  const { user, demo, setDemo } = useAuth();
   const router = useRouter(); const pathname = usePathname();
   const [open, setOpen] = useState(false); const [helpOpen,setHelpOpen]=useState(false);
   useEffect(() => { setOpen(false); }, [pathname]);
@@ -86,8 +86,9 @@ export function Header() {
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("resize", onResize); };
   }, [open]);
   async function logout() {
+    if (demo && !user) { setDemo(false); setOpen(false); toast(t("exitDemo")); router.push("/"); return; }
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
-    toast(t("logout")); router.push("/");
+    setDemo(false); setOpen(false); toast(t("logout")); router.push("/");
   }
   const nextQ = pathname && pathname !== "/" ? `?next=${encodeURIComponent(pathname)}` : "";
   // Iteration 48 calm nav: five primary destinations up front, the rest
@@ -108,6 +109,13 @@ export function Header() {
   const links = [...primary, ...more];
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => { setMoreOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onDoc = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest(".nav-more")) setMoreOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMoreOpen(false); };
+    document.addEventListener("mousedown", onDoc); document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("keydown", onKey); };
+  }, [moreOpen]);
   return (
     <header className={`hdr${pathname?.startsWith("/dashboard") ? " hdr-dash82" : ""}`}>
       <div className="wrap hdr-in">
@@ -133,7 +141,7 @@ export function Header() {
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
-          <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
+          <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}><LineIcon name={open ? "x" : "menu"} size={21} /></button>
           {(user || demo) && <Bell73 />}
         </div>
       </div>
@@ -144,6 +152,9 @@ export function Header() {
         {user ? (<>
           <Link href="/dashboard">{t("dashboard")} · {user.name}</Link>
           <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}>{t("logout")}</a>
+        </>) : demo ? (<>
+          <Link href="/dashboard">{t("dashboard")} · Demo</Link>
+          <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}>{t("exitDemo")}</a>
         </>) : (<>
           <Link href={`/login${nextQ}`}>{t("login")}</Link>
           <Link href={`/signup${nextQ}`} style={{ color: "var(--purple)" }}>{t("getStarted")}</Link>
@@ -246,8 +257,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
             : <span className="chip chip72">{t("advanceHeld")}</span>)
           : <span className="chip chip72">{c.id.startsWith("demo") ? t("sampleFunding") : t("fundingProgress")}</span>}
         <span className="chip chip72">{c.deadline === "7 days left" ? t("daysLeft763") : c.deadline === "12 days left" ? t("daysLeft1263") : c.deadline === "20 days left" ? t("daysLeft2063") : c.deadline}</span>{closed && <span className="badge gray">{t("campaignClosed")}</span>}
-        <span className="chip chip72">{t("checkEligibility")}</span>
-        {campaignStage(c)==="closing" && <span className="badge gray">{t("stage_closing")}</span>}
+                {campaignStage(c)==="closing" && <span className="badge gray">{t("stage_closing")}</span>}
       </div>
       <h3>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</h3>
       <p className="brand72"><LineIcon name="building" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>
@@ -255,7 +265,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
       <div className="camp-stats">
         <div><b>${c.budget.toLocaleString("en-US")}</b><span>{t("budget63")}</span></div>
         <div><b>{c.creatorsNeeded}</b><span>{c.creatorsNeeded === 1 ? t("creatorNeeded63") : t("creatorsNeeded63")}</span></div>
-        <div><b>${Math.round(c.budget / Math.max(1, c.creatorsNeeded)).toLocaleString("en-US")}</b><span title="Budget per creator (before any agreed split)">{t("perCreator55")}</span></div>
+        <div><b>${(c.ratePerMillion ?? Math.round(c.budget / Math.max(1, c.creatorsNeeded))).toLocaleString("en-US")} / 1M</b><span>{t("perMillion")}</span></div>
         <div><b>{Math.max(0, c.creatorsNeeded - c.applied)}</b><span>{t("slots55")} · {c.applied} {t("applied63")}</span></div>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>

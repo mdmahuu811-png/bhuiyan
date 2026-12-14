@@ -59,9 +59,14 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
     return () => document.removeEventListener("click", handler, true);
   }, [demo, user, t]);
   async function logout() {
+    if (demo && !user) { setDemo(false); toast(t("exitDemo")); router.push("/"); return; }
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
-    toast(t("logout")); router.push("/");
+    setDemo(false); toast(t("logout")); router.push("/");
   }
+  // Mobile pill nav: keep the active item visible (Ajgubi scroll cue).
+  useEffect(() => {
+    document.querySelector(".dash-mnav79 a.on")?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [path]);
   if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /><p style={{ color: "var(--gray)" }}>{t("loading79")}</p></div>;
   if (!user && !demo) return (
     <div className="wrap empty"><div className="big big72"><LineIcon name="shield" size={34} /></div><h1>{t("loginToContinue")}</h1>
@@ -109,14 +114,14 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
           </div>
         ))}
         </nav>
-        <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{t("logout")}</a></div>
+        <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{demo && !user ? t("exitDemo") : t("logout")}</a></div>
       </aside>
       <div className="dash-main"><div className={/\/dashboard\/(profile|settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
         <nav className="dash-mnav79" aria-label={t("dashNav79")}>{groups.flatMap(([,items])=>items).map(([icon,label,href,match])=> label==="ifto82" ? (<a key={label} href="/dashboard/iftopia" className={isOn(href,match)?"on":""} onClick={(e)=>{e.preventDefault();window.dispatchEvent(new Event("bhuiyan:ifto-open"));}}><img className="side-ifto82" src={MASCOT_POSE_WAVING} alt="" width={22} height={22}/>{t(label)}<span className="ai-pill56" aria-hidden>AI</span></a>) : (<Link key={label} href={href} className={isOn(href,match)?"on":""} aria-current={isOn(href,match)?"page":undefined}><SideIcon71 name={icon}/>{t(label)}</Link>))}</nav>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <span style={{ minWidth: 0 }}>
-            {title && <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>}
+            {title && <h1 style={{ margin: "0 0 6px", fontSize: 34 }}>{title}</h1>}
             {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6, fontSize: 17 }}>{sub}</p>}
           </span>
           {actions && <span className="head74-actions">{actions}</span>}

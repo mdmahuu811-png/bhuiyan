@@ -34,13 +34,13 @@ export const categories = [
 
 export type Campaign = {
   id: string; title: string; brand: string; category: string; budget: number;
-  creatorsNeeded: number; applied: number; deadline: string; desc: string; funded: boolean; brandUid?: string; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap; assetPack?: AssetPack;
+  creatorsNeeded: number; applied: number; deadline: string; desc: string; funded: boolean; ratePerMillion?: number; brandUid?: string; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap; assetPack?: AssetPack;
 };
 
 // Demo campaigns — sample numbers only, owner rates not locked yet.
 export const campaigns: Campaign[] = [
-  { id: "demo-c1", title: "Logo promotion for a new tea brand", brand: "Demo Brand", category: "Food & Cooking", budget: 1000, creatorsNeeded: 50, applied: 37, deadline: "7 days left", desc: "Place our logo in your regular videos for 30 days. Payment per million verified views, proof with live link and screenshot.", funded: true },
-  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Demo Fashion", category: "Beauty & Fashion", budget: 600, creatorsNeeded: 30, applied: 18, deadline: "12 days left", desc: "Fashion and beauty creators wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
+  { id: "demo-c1", title: "Logo promotion for a new tea brand", brand: "Demo Brand", category: "Food & Cooking", budget: 1000, ratePerMillion: 20, creatorsNeeded: 50, applied: 37, deadline: "7 days left", desc: "Place our logo in your regular videos for 30 days. Payment per million verified views, proof with live link and screenshot.", funded: true },
+  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Demo Fashion", category: "Beauty & Fashion", budget: 600, ratePerMillion: 20, creatorsNeeded: 30, applied: 18, deadline: "12 days left", desc: "Fashion and beauty creators wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
   { id: "demo-c3", title: "Mobile app launch — tech creators", brand: "Demo App", category: "Tech & Gadgets", budget: 800, creatorsNeeded: 25, applied: 9, deadline: "20 days left", desc: "Tech reviewers to feature our app logo and a short mention in upcoming videos.", funded: false },
 ];
 
@@ -73,7 +73,7 @@ export const demoOrders=[
 export const demoApplications=[
  {id:"APP-201",campaign:"Logo promotion for a new tea brand",status:"Shortlisted",price:50,when:"Yesterday"},
  {id:"APP-202",campaign:"Eid campaign — fashion page promotion",status:"Under review",price:38,when:"2 days ago"},
- {id:"APP-203",campaign:"Mobile app launch — tech creators",status:"Applied",price:42,when:"3 days ago"},
+ {id:"APP-203",campaign:"Mobile app launch — tech creators",status:"Paid",price:25,when:"3 days ago"},
 ];
 export const demoThreads=[
  {id:"t1",name:"Demo Brand",last:"Please share the live link once posted 🙏",when:"10:24 AM",unread:2},

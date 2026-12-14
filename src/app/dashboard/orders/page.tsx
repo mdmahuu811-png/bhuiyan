@@ -7,7 +7,7 @@ import { DashShell, badgeCls } from "@/components/dash";
 import { demoOrders } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyOrders, type OrderDoc } from "@/lib/store";
+import { fetchMyOrders, updateOrder, type OrderDoc } from "@/lib/store";
 import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, IconHead74 } from "@/components/ajgubi74";
@@ -16,16 +16,16 @@ const bucket = (s: string) =>
   /cancel/i.test(s) ? "cancelled" : /paid|complete/i.test(s) ? "completed" :
   /approved|pending payment/i.test(s) ? "pendingpay" : "active";
 export default function P() {
-  const { user } = useAuth(); const { t } = useLang();
+  const { user, demo } = useAuth(); const { t } = useLang();
   const [real, setReal] = useState<OrderDoc[] | null>(null);
   const [tab, setTab] = useState("active");
   const [links, setLinks] = useState<Record<string, string>>({});
   const [sent, setSent] = useState<string[]>([]);
   useEffect(() => { if (user) fetchMyOrders(user.uid).then(setReal); }, [user]);
-  const live = !!real && real.length > 0;
+  const live = !!user;
   const work: Work[] = live
-    ? real!.map((o) => ({ id: o.id, title: o.title, status: o.status, amount: o.amount, due: o.deliveryDate || "" }))
-    : demoOrders.map((o) => ({ id: o.id, title: o.title, status: sent.includes(o.id) ? "Proof submitted" : o.status, amount: o.amount, due: o.due }));
+    ? (real ?? []).map((o) => ({ id: o.id, title: o.title, status: o.status, amount: o.amount, due: o.deliveryDate || "" }))
+    : demoOrders.map((o) => ({ id: o.id, title: o.title, status: sent.includes(o.id) ? "proof_submitted" : o.status, amount: o.amount, due: o.due }));
   const shown = work.filter((x) => bucket(x.status) === tab);
   const count = (b: string) => work.filter((x) => bucket(x.status) === b).length;
   return (
@@ -48,10 +48,16 @@ export default function P() {
               <span className="filter74" style={{ width: "100%" }}>
                 <span className="search74"><LineIcon name="send" size={17} />
                   <input value={links[x.id] || ""} onChange={(e) => setLinks({ ...links, [x.id]: e.target.value })} placeholder={t("proofLink74")} aria-label={t("proofLink74")} /></span>
-                <button type="button" className="btn btn-purple btn74" onClick={() => {
-                  if (!(links[x.id] || "").trim()) { toast(t("proofLink74")); return; }
+                <button type="button" className="btn btn-purple btn74" disabled={sent.includes(x.id)} onClick={async () => {
+                  const link = (links[x.id] || "").trim();
+                  if (!/^https?:\/\/\S+\.\S+/.test(link)) { toast(t("proofLink74")); return; }
+                  if (live) {
+                    try { await updateOrder(x.id, { proofLink: link, status: "proof_submitted" }); }
+                    catch { toast(t("loadErr83")); return; }
+                    setReal((rows) => (rows ?? []).map((o) => o.id === x.id ? { ...o, proofLink: link, status: "proof_submitted" } : o));
+                  }
                   setSent([...sent, x.id]); toast(t("proofSent74"));
-                }}><LineIcon name="upload" size={17} />{t("submitProof74")}</button>
+                }}><LineIcon name="upload" size={17} />{sent.includes(x.id) ? t("proofPending74") : t("submitProof74")}</button>
               </span>)}
           </div>))}
       </section> : <Empty74 icon="bag" title={t("noOrders77")} sub={t("noOrdersSub77")} cta={t("browseCampaigns")} href="/dashboard/campaigns" />}

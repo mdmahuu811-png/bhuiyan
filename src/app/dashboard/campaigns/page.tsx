@@ -16,7 +16,7 @@ import { Drop76 } from "@/components/inner76";
 
 type Tab = "browse" | "saved" | "applications";
 export default function P() {
-  const { user } = useAuth(); const { t } = useLang();
+  const { user, demo } = useAuth(); const { t } = useLang();
   const [tab, setTab] = useState<Tab>("browse");
   const [q, setQ] = useState(""); const [cat, setCat] = useState("");
   const [savedIds, setSavedIds] = useState<string[]>([]);
@@ -37,9 +37,9 @@ export default function P() {
     (!cat || c.category === cat) &&
     (!q || (c.title + " " + c.brand + " " + c.category).toLowerCase().includes(q.toLowerCase())));
   const savedList = campaigns.filter((c) => savedIds.includes(c.id));
-  const live = !!real && real.length > 0;
+  const live = !!user; // real account: empty stays empty, demo rows only in demo preview
   const apps = live
-    ? real!.map((a) => ({ id: a.id, title: a.campaignTitle, status: a.status, budget: a.quote, meta: "YouTube • Video" }))
+    ? (real ?? []).map((a) => ({ id: a.id, title: a.campaignTitle, status: a.status, budget: a.quote, meta: "YouTube • Video" }))
     : demoApplications.map((a) => ({ id: a.id, title: a.campaign, status: demoOff.includes(a.id) ? "withdrawn" : a.status, budget: a.price, meta: `YouTube • Video · ${a.when} (demo)` }));
   const bucket = (s: string) => /paid|complete/i.test(s) ? "paid" : /shortlist|accept|approved|selected|active/i.test(s) ? "active" : /reject|declin|withdraw/i.test(s) ? "rejected" : "pending";
   const appShown = apps.filter((a) => appTab === "all" || bucket(a.status) === appTab);

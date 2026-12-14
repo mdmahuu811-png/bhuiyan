@@ -10,6 +10,8 @@ import { LineIcon } from "@/components/line-icon";
 import { useLang } from "@/lib/i18n";
 import { SegTabs74, Empty74 } from "@/components/ajgubi74";
 import { toast } from "@/components/widgets";
+import { useAuth } from "@/lib/auth";
+import { createTicketDoc, fetchMyTickets, type TicketDoc } from "@/lib/store";
 
 export function Modal76({ open, onClose, title, sub, children, footer, label }: {
   open: boolean; onClose: () => void; title: string; sub?: string;
@@ -90,20 +92,57 @@ export function Skeleton76({ rows = 3 }: { rows?: number }) {
 
 export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLang();
+  const { user } = useAuth();
   const [tab, setTab] = useState("new");
   const [cat, setCat] = useState("general");
   const [subject, setSubject] = useState(""); const [message, setMessage] = useState("");
+  const [files, setFiles] = useState<string[]>([]);
+  const [tickets, setTickets] = useState<TicketDoc[]>([]);
+  const [sending, setSending] = useState(false);
+  const valid = subject.trim().length >= 3 && message.trim().length >= 10;
+  useEffect(() => {
+    if (!open) return;
+    try {
+      const local = JSON.parse(localStorage.getItem("bhuiyan-tickets83") || "[]") as TicketDoc[];
+      setTickets(local);
+    } catch { setTickets([]); }
+    if (user) fetchMyTickets(user.uid).then((rows) => { if (rows.length) setTickets(rows); }).catch(() => {});
+  }, [open, user]);
+  async function send() {
+    if (!valid || sending) { if (!valid) toast(t("ticketNeed83")); return; }
+    setSending(true);
+    const body = message.trim() + (files.length ? `\n[${t("attachments76")}: ${files.join(", ")}]` : "");
+    const local: TicketDoc = { id: "local-" + Date.now(), subject: subject.trim(), category: cat, status: "open", body, ownerUid: user?.uid || "", replies: [] };
+    try {
+      if (user) {
+        local.id = await createTicketDoc(user.uid, { subject: local.subject, category: cat, body });
+        toast(t("ticketSent76"));
+      } else {
+        const prev = JSON.parse(localStorage.getItem("bhuiyan-tickets83") || "[]") as TicketDoc[];
+        localStorage.setItem("bhuiyan-tickets83", JSON.stringify([local, ...prev].slice(0, 20)));
+        toast(t("ticketDevice83"));
+      }
+    } catch {
+      try {
+        const prev = JSON.parse(localStorage.getItem("bhuiyan-tickets83") || "[]") as TicketDoc[];
+        localStorage.setItem("bhuiyan-tickets83", JSON.stringify([local, ...prev].slice(0, 20)));
+      } catch {}
+      toast(t("ticketFail83"));
+    }
+    setTickets((rows) => [local, ...rows.filter((r) => r.id !== local.id)]);
+    setSubject(""); setMessage(""); setFiles([]); setSending(false); setTab("mine");
+  }
   return (
     <Modal76 open={open} onClose={onClose} title={t("helpSupport76")} sub={t("helpSupportSub76")}
       footer={tab === "new" ? <>
         <button type="button" className="btn btn-ghost btn74" onClick={onClose}>{t("cancel76")}</button>
-        <button type="button" className="btn btn-purple btn74" onClick={() => { toast(t("ticketSent76")); onClose(); }}>
-          <LineIcon name="send" size={17} />{t("sendMessage76")}</button>
+        <button type="button" className="btn btn-purple btn74" disabled={!valid || sending} onClick={send}>
+          <LineIcon name="send" size={17} />{sending ? t("loading79") : t("sendMessage76")}</button>
       </> : <button type="button" className="btn btn-ghost btn74" onClick={onClose}>{t("cancel76")}</button>}>
       <div className="tabs74" style={{ marginBottom: 18 }}>
         <SegTabs74 label={t("helpSupport76")} value={tab} onChange={setTab} tabs={[
           { id: "new", label: t("newTicket76"), icon: "upload" },
-          { id: "mine", label: t("myTickets76"), icon: "receipt" },
+          { id: "mine", label: t("myTickets76"), icon: "receipt", count: tickets.length },
         ]} />
       </div>
       {tab === "new" ? (
@@ -115,15 +154,27 @@ export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => v
             { value: "campaign", label: t("campaignQ76") },
             { value: "account", label: t("accountQ76") },
           ]} />
-          <div className="pf73-field"><label className="pf73-lbl" htmlFor="help-subject">{t("subject76")}</label>
+          <div className="pf73-field"><label className="pf73-lbl" htmlFor="help-subject">{t("subject76")} *</label>
             <input id="help-subject" className="pf73-input" value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
-          <div className="pf73-field"><label className="pf73-lbl" htmlFor="help-message">{t("message76")}</label>
+          <div className="pf73-field"><label className="pf73-lbl" htmlFor="help-message">{t("message76")} *</label>
             <textarea id="help-message" className="pf73-input pf73-area" rows={4} value={message} onChange={(e) => setMessage(e.target.value)} /></div>
+          {!valid && (subject || message) ? <p className="ov83-hint" role="status">{t("ticketNeed83")}</p> : null}
           <label className="pf73-lbl">{t("attachments76")}</label>
           <label className="dropzone76">
-            <LineIcon name="upload" size={26} /><span>{t("uploadFiles76")}</span>
-            <input type="file" multiple hidden aria-label={t("attachments76")} />
+            <LineIcon name="upload" size={26} /><span>{files.length ? files.join(", ") : t("uploadFiles76")}</span>
+            <input type="file" multiple hidden aria-label={t("attachments76")}
+              onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5).map((f) => f.name))} />
           </label>
+          {files.length > 0 && <p className="ov83-hint">{t("attachNote83")}</p>}
+        </div>
+      ) : tickets.length ? (
+        <div className="ov83-tickets">
+          {tickets.map((tk) => (
+            <div className="ov83-ticket" key={tk.id}>
+              <span style={{ flex: 1, minWidth: 0 }}><b>{tk.subject}</b><small>{tk.category} · {tk.body.slice(0, 90)}</small></span>
+              <span className="badge amber">{tk.status}</span>
+            </div>
+          ))}
         </div>
       ) : <Empty74 icon="receipt" title={t("noTickets76")} sub={t("noTicketsSub76")} />}
     </Modal76>
