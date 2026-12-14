@@ -387,6 +387,14 @@ const extra26: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra26) as Lang[]) Object.assign(dict[l], extra26[l]);
 
+const extra27: Record<Lang, Record<string,string>> = {
+ en:{"header27Title":"Iteration 27 header: no language flash, zoom-safe","campaign27Title":"Campaign sample-funded fencing","menuLabel":"Menu","sampleFunded":"Sample: funded preview — no money held","sampleFunding":"Sample: funding preview","sampleValues":"Sample values — budget, slots and applied counts are illustrative, not real money or real applications.","fundedOnlyLbl":"Funded only (includes sample-funded previews)","advanceHeld":"Advance held by platform","fundingProgress":"Funding in progress"},
+ bn:{"header27Title":"Iteration 27 header: ভাষার flash নেই, zoom-safe","campaign27Title":"Campaign sample-funded fencing","menuLabel":"মেনু","sampleFunded":"নমুনা: funded preview — কোনো টাকা held নেই","sampleFunding":"নমুনা: funding preview","sampleValues":"নমুনা মান — বাজেট, slot ও আবেদনের সংখ্যা illustrative, আসল টাকা বা আসল আবেদন নয়।","fundedOnlyLbl":"শুধু funded (sample-funded preview সহ)","advanceHeld":"অগ্রিম প্ল্যাটফর্মে held আছে","fundingProgress":"Funding চলছে"},
+ hi:{"header27Title":"Iteration 27 header: भाषा flash नहीं, zoom-safe","campaign27Title":"Campaign sample-funded fencing","menuLabel":"मेनू","sampleFunded":"नमूना: funded preview — कोई पैसा held नहीं","sampleFunding":"नमूना: funding preview","sampleValues":"नमूना मान — बजट, slot और आवेदन संख्या illustrative हैं, असली पैसा या असली आवेदन नहीं।","fundedOnlyLbl":"केवल funded (sample-funded preview सहित)","advanceHeld":"अग्रिम प्लेटफ़ॉर्म पर held है","fundingProgress":"Funding जारी है"},
+ ne:{"header27Title":"Iteration 27 header: भाषा flash छैन, zoom-safe","campaign27Title":"Campaign sample-funded fencing","menuLabel":"मेनु","sampleFunded":"नमूना: funded preview — कुनै पैसा held छैन","sampleFunding":"नमूना: funding preview","sampleValues":"नमूना मान — बजेट, slot र आवेदन संख्या illustrative हुन्, वास्तविक पैसा वा वास्तविक आवेदन होइनन्।","fundedOnlyLbl":"funded मात्र (sample-funded preview सहित)","advanceHeld":"अग्रिम प्लेटफर्ममा held छ","fundingProgress":"Funding जारी छ"},
+};
+for (const l of Object.keys(extra27) as Lang[]) Object.assign(dict[l], extra27[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });
@@ -396,6 +404,11 @@ export function LangProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem("bhuiyan-lang") as Lang | null;
     if (saved && dict[saved]) { setLangState(saved); document.documentElement.lang = saved === "bn" ? "bn-BD" : saved === "hi" ? "hi-IN" : saved === "ne" ? "ne-NP" : "en"; }
+    // Reveal after the saved language is applied (pre-paint script hid the
+    // English SSR header to avoid FOUC/clipped-then-swap); next frame so the
+    // localised header is what first paints.
+    const raf = requestAnimationFrame(() => document.documentElement.classList.remove("lang-pending"));
+    return () => cancelAnimationFrame(raf);
   }, []);
   const setLang = (l: Lang) => {
     setLangState(l);

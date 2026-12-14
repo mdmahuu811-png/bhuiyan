@@ -25,6 +25,14 @@ export function Header() {
   const { user } = useAuth();
   const router = useRouter(); const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onResize = () => { if (window.innerWidth > 1240) setOpen(false); };
+    window.addEventListener("keydown", onKey); window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("resize", onResize); };
+  }, [open]);
   async function logout() {
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
     toast(t("logout")); router.push("/");
@@ -66,12 +74,12 @@ export function Header() {
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
-          <button className="burger" aria-label="Menu" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
+          <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
         </div>
       </div>
-      <nav id="site-menu" aria-label="Menu" className={`mobile-nav ${open ? "open" : ""}`}>
+      <nav id="site-menu" aria-label={t("menuLabel")} className={`mobile-nav ${open ? "open" : ""}`}>
         {links.map(([href, label]) => (
-          <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
+          <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
         ))}
         {user ? (<>
           <Link href="/dashboard">{t("dashboard")} · {user.name}</Link>
@@ -175,8 +183,10 @@ export function CampaignCard({ c }: { c: Campaign }) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <span className="chip">{c.category}</span>{c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} campaign</span>}
         {c.funded
-          ? <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>{c.id.startsWith("demo") ? "◐ Sample: Fully Funded" : "✔ Fully Funded"}</span>
-          : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>Funding</span>}
+          ? (c.id.startsWith("demo")
+            ? <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>◐ {t("sampleFunded")}</span>
+            : <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>✔ {t("advanceHeld")}</span>)
+          : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>{c.id.startsWith("demo") ? `◐ ${t("sampleFunding")}` : t("fundingProgress")}</span>}
         <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline}</span>{closed && <span className="badge gray">⌛ {t("campaignClosed")}</span>}
         <span className="chip" style={{ background: "#fdf4ff", color: "#a21caf" }}>🎯 {t("checkEligibility")}</span>
         {campaignStage(c)==="closing" && <span className="badge amber">⏰ {t("stage_closing")}</span>}
@@ -191,6 +201,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
         <div><b>{c.applied}</b><span>Applied</span></div>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>
+      {c.id.startsWith("demo") && <p style={{ fontSize: 12, color: "var(--gray)", margin: "8px 0 0", lineHeight: 1.55 }}>◐ {t("sampleValues")}</p>}
       <Link href={`/campaigns/${c.id}`} className="btn btn-lime" style={{ width: "100%" }}>{closed ? t("campaignClosed") : t("viewApply")}</Link>
     </article>
   );

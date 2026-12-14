@@ -940,3 +940,31 @@ rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; all rails displayed fencing only,
 displayed ≠ enabled; hi/ne enabled; owner-open rates/advance/contact/
 mascot name/domain/legal/referral reward.
+
+## Iteration 27 (live)
+
+Header FOUC/zoom/hamburger + campaign sample-funded fencing
+(`src/lib/ops27.ts` + `src/components/ops27.tsx`, admin-wired).
+**FOUC**: pre-paint inline script reads saved `bhuiyan-lang`, sets html
+lang + `lang-pending` (header/main/footer visibility-hidden, space
+reserved, no CLS) until LangProvider applies the saved language —
+no English flash, no clipped header swapping width; 1.2s safety
+timeout reveals regardless. **Zoom/widths bn/en/hi/ne**: all 10 nav
+items visible desktop 1920/1600/1366 (compact gap/font 1241–1500,
+user name hides before nav clips); zoom shrinks CSS width into the
+1240px hamburger instead of clipping; hamburger 44px, localised Menu
+label, closes on route change/Escape/resize, mobile aria-current +
+44px rows, Login/Get Started/language inside menu. **Wordmark**:
+design sample pending owner choice — plain one-word Bhuiyan text +
+locked purple/lime chameleon stay, no new logo design locked.
+**Perplexity campaign fencing**: demo/sample campaigns never say
+"Advance held by platform" or bare "Fully Funded" — card + detail
+show "Sample: funded preview — no money held" (bn/en/hi/ne,
+amber/grey), sample budget/slots/applied carry a sample-values note,
+funded-only filter labelled as including sample-funded previews.
+Duck search/profile/campaign/header acceptance carried. i18n parity
+813 keys × bn/en/hi/ne. Self-test 3ac block. No new Firestore
+collections, no rules redeploy. Preview GO / Bounded Sandbox Pilot
+CONDITIONAL / RealMoney STRICT NO-GO; all rails displayed fencing
+only, displayed ≠ enabled; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal/wordmark.

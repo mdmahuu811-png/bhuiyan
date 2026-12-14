@@ -60,7 +60,7 @@ function List() {
               <option value="per-creator">Highest pay per creator</option><option value="slots">Most slots open</option>
             </select>
             <label style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 700 }}>
-              <input type="checkbox" checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> Funded only ✔
+              <input type="checkbox" checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
             </label>
           </div>
           <RankingNote sort={sort} kind="campaigns" />

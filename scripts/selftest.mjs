@@ -372,7 +372,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("get-started route exists + reserved", /Get started/.test(readFileSync(join(root,"src/app/get-started/page.tsx"),"utf8")) && /"get-started"/.test(readFileSync(join(root,"src/lib/ops18.ts"),"utf8")));
   ok("single-source SITE_STATS", /SITE_STATS/.test(readFileSync(join(root,"src/lib/data.ts"),"utf8")) && /SITE_STATS\.demoCreators/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
   const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("sample tick/rating/funded fencing + per-creator budget + plural", /sampleVerified/.test(ui) && /Sample: Fully Funded/.test(ui) && /Budget per creator/.test(ui) && /c\.jobs === 1/.test(ui));
+  ok("sample tick/rating/funded fencing + per-creator budget + plural", /sampleVerified/.test(ui) && /sampleFunded/.test(ui) && /Budget per creator/.test(ui) && /c\.jobs === 1/.test(ui));
   ok("pwa dismissal persists (localStorage)", /localStorage/.test(readFileSync(join(root,"src/components/pwa.tsx"),"utf8")));
   ok("calculator illustrative + contact aim not guarantee", /illustrative example, not the platform rate/.test(readFileSync(join(root,"src/components/calc.tsx"),"utf8")) && /an aim, not a guarantee/.test(readFileSync(join(root,"src/app/contact/page.tsx"),"utf8")));
   ok("demo governance + no #1 claim register", /DEMO_GOVERNANCE/.test(readFileSync(join(root,"src/lib/ops19.ts"),"utf8")));
@@ -483,6 +483,27 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("header P0 full-width + hamburger 1240 + no scroll strip", /Iteration 26 header P0/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /max-width:1240px/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /aria-expanded/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("sample tick fenced visible + pro no priority", /sampleVerified/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && !/Priority in search results(?!' removed)/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
   ok("ops26 wired in admin", /Search26Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
+// 3ac) Iteration 27 (header FOUC/zoom/hamburger + campaign sample-funded fencing).
+{
+  const o = readFileSync(join(root, "src/lib/ops27.ts"), "utf8");
+  ok("header27 fouc/zoom/hamburger/wordmark-pending", /HEADER27/.test(o) && /lang-pending/.test(o) && /1240px breakpoint/.test(o) && /Wordmark pending owner choice/.test(o) && /no new logo design locked/.test(o));
+  ok("campaign27 sample-funded fencing + duck carry", /CAMPAIGN27/.test(o) && /never says Advance held/.test(o) && /sample-funded-preview-no-money-held/.test(o) && /Pro buys no search/.test(o));
+  ok("header27 helpers", /headerMode27/.test(o) && /hamburger-all-10-items/.test(o) && /fundedLabel27/.test(o));
+  const layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
+  ok("pre-paint lang script + safety timeout", /bhuiyan-lang/.test(layout) && /lang-pending/.test(layout) && /1200/.test(layout));
+  ok("provider reveals after saved lang", /classList\.remove\("lang-pending"\)/.test(readFileSync(join(root, "src/lib/i18n.tsx"), "utf8")));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("lang-pending visibility + zoom compact + burger 44", /\.lang-pending \.hdr/.test(css) && /min-width:1241px/.test(css) && /\.burger\{min-width:44px/.test(css));
+  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+  ok("hamburger escape/resize/route close + localised menu", /Escape/.test(ui) && /innerWidth > 1240/.test(ui) && /menuLabel/.test(ui));
+  ok("wordmark plain Bhuiyan unchanged", /\n      Bhuiyan\n/.test(ui) && !/Bhui<span/.test(ui));
+  ok("campaign card sample-funded fenced + sample values", /sampleFunded/.test(ui) && /sampleValues/.test(ui) && !/Sample: Fully Funded/.test(ui));
+  const cd = readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8");
+  ok("campaign detail demo never advance-held", /sampleFunded/.test(cd) && !/✔ Advance held by platform/.test(cd));
+  ok("funded filter includes sample label", /fundedOnlyLbl/.test(readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8")));
+  ok("ops27 wired in admin", /Header27Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 4) Live routes + Firestore guest probes (opt-in: --live).
