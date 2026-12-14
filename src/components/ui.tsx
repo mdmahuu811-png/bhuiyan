@@ -94,7 +94,7 @@ export function Header() {
           <span className="lang-pill78" role="group" aria-label={t("langLabel")}>
             {LANGS.map((l) => <button key={l.code} type="button" title={l.label} aria-label={l.label} aria-pressed={lang===l.code} className={lang===l.code?"on":""} onClick={() => setLang(l.code)}>{{en:"EN",bn:"বাং",hi:"हि",ne:"ने"}[l.code]}</button>)}
           </span>
-          <button type="button" className="btn btn-ghost gethelp78" onClick={() => setHelpOpen(true)}><LineIcon name="help" size={18} />{t("getHelp76")}</button>
+          <button type="button" className="btn btn-ghost gethelp78" aria-label={t("getHelp76")} title={t("getHelp76")} onClick={() => setHelpOpen(true)}><LineIcon name="help" size={18} />{t("getHelp76")}</button>
           <HelpModal76 open={helpOpen} onClose={() => setHelpOpen(false)} />
           {user ? null : (<>
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>

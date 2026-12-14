@@ -1738,3 +1738,9 @@ only; public profile, campaign detail and category empty states use
 outline line icons instead of emoji. Dollar-only $, payment six
 (bKash/Nagad/Rocket/UPI/Binance/Bank account), language order
 English/Bangla/Hindi/Nepali, floating Iftopia, bell panel kept.
+Mobile (owner phone check): <=640px Ajgubi phone pattern — header
+icon-only Get Help + burger + bell, hero/search stack, cards 1-col,
+segmented tabs scroll (Settings tabs 2x2), forms 16px/48px, dashboard
+pill nav + 2-col stats, profile/settings min-widths removed, modal/
+notification/toast fit 360px, floating Iftopia clear of content,
+no horizontal overflow; desktop sizes unchanged.

@@ -1245,5 +1245,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("profile80 line icons no emoji", /big80/.test(prof) && !/[\u{1F300}-\u{1FAFF}]/u.test(prof));
   ok("i18n80 keys 4-lang", (i18n.match(/howCamp80/g)||[]).length>=4 && (i18n.match(/promoterEarn80/g)||[]).length>=4);
 }
+{ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  ok("mobile80 phone pattern", /Iteration 80 MOBILE/.test(css) && /overflow-x:hidden/.test(css) && /\.grid74\{grid-template-columns:1fr/.test(css) && /font-size:16px;min-height:48px/.test(css) && /\.notif73-panel\{position:fixed;top:70px;left:12px;right:12px/.test(css) && /\.gethelp78\{font-size:0/.test(css) && /\.st75-tabs \.seg74\{display:grid;grid-template-columns:1fr 1fr/.test(css));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
