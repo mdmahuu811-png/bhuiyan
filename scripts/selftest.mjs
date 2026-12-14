@@ -1335,5 +1335,15 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("apps85 no duplicate browse applications", !/appShown/.test(br) && /apps85-summary/.test(br) && /\/dashboard\/applications/.test(br));
   ok("apps85 px stats tabs empty row", /\.apps85-tabs \.seg74\{width:640px/.test(css) && /\.apps85-row\{min-height:150px;padding:32px/.test(css) && /\.apps85-empty \.empty74\{min-height:380px;padding:48px/.test(css) && /\.apps85-stats\{grid-template-columns:repeat\(3/.test(css));
 }
+{ // Iteration 86 My Packages PX+functional
+  const pk=readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  ok("pack86 gate px icon64 h28 cta190x52", /size=\{64\}/.test(pk) && /\.pack86-gate h2\{font-size:28px/.test(css) && /\.pack86-gatecta\{width:190px;min-height:52px/.test(css));
+  ok("pack86 crud states preview", /createPack86/.test(pk) && /duplicate86/.test(pk) && /archive86/.test(pk) && /preview86/.test(pk) && /"draft" \| "pending" \| "active" \| "paused" \| "rejected" \| "archived"/.test(pk));
+  ok("pack86 deliverables placement keeplive rate", /deliverables/.test(pk) && /placement/.test(pk) && /keepLive/.test(pk) && /p\.price \/ p\.viewsM/.test(pk));
+  ok("pack86 draft gate persist real empty", /packGate86/.test(pk) && /bhuiyan-packages86/.test(pk) && /user \? \[\] : SEED/.test(pk) && /savePackages/.test(pk));
+  ok("pack86 i18n four langs", (i18n.match(/createPack86:/g)||[]).length===4 && /extra86/.test(i18n));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
