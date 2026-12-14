@@ -1108,9 +1108,10 @@ if (live) {
   ok("floating61 not clipped", /\.mascot-coach\{right:max\(28px/.test(css61) && /\.mascot-coach-btn\{padding:10px;overflow:visible\}/.test(css61));
   const layout61 = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
   ok("font61 Inter natural", /Inter/.test(layout61) && !/Plus_Jakarta/.test(layout61));
-  ok("active61 blue instant + bell dark", /\.side a:active,\.side a\.on\{background:#2563eb/.test(css61) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#111827/.test(css61));
+  ok("active61 blue instant + bell dark", /\.side a:active,\.side a\.on\{background:#4f46e5/.test(css61) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#111827/.test(css61));
   ok("bell61 top corner, no menu item", /hdr-bell/.test(ui61) && /dashboard\/notifications/.test(ui61) && !/\"notifications\", \"\/dashboard\/notifications\"/.test(dash61));
-  ok("ai pill61 menu only", (dash61.match(/ai-pill-menu/g)||[]).length === 1 && !/ai-pill/.test(ui61));
+  ok("top61 iftopia+sidebar user", /hdr-ifto/.test(ui61) && /side-user/.test(dash61) && !/hdr-user/.test(ui61));
+  ok("ai pill61 menu+topright only", (dash61.match(/ai-pill-menu/g)||[]).length === 1 && (ui61.match(/ai-pill-menu/g)||[]).length === 1);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

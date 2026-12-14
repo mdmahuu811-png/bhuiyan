@@ -697,7 +697,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 /* Owner 17:03: instant click states. Sidebar/nav clicked item = blue
    immediately (:active + .on); notification bell click/active = dark. */
 .side a{transition:none}
-.side a:active,.side a.on{background:#2563eb!important;color:#fff!important}
+.side a:active,.side a.on{background:#4f46e5!important;color:#fff!important;font-weight:600}.side a.on::after{content:"›";margin-left:auto;font-weight:700}
 .nav a:active,.nav a.on{color:#2563eb!important}
 .bottomnav a:active,.bottomnav a.on,.app-bottomnav a:active,.app-bottomnav a.on{color:#2563eb!important}
 .hdr-bell:active,.hdr-bell.on{background:#111827!important;border-color:#111827}
+
+/* Owner 17:04 Ajgubi pattern: sidebar top name+role card, Iftopia top-right. */
+.side-user{display:flex;gap:11px;align-items:center;background:#f5f3ff;border:1px solid #ede9fe;border-radius:14px;padding:12px;margin-bottom:14px}
+.side-avatar{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#6d28d9;color:#fff;font-weight:700;flex:none}
+.side-avatar i{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+.side-user b{display:block;font-size:16px;color:#111827}.side-user small{color:#6b7280;font-size:13px}
+.hdr-ifto{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#111827;font-weight:700;padding:6px 10px;border-radius:999px;background:#f5f3ff;border:1px solid #ede9fe;flex:none}
+.hdr-ifto:hover{background:#ede9fe}.hdr-ifto:active{background:#4f46e5;color:#fff}
+.hdr-bell:hover{outline:2px solid #111827;background:#ecfccb}
+@media(max-width:760px){.hdr-ifto b{display:none}}

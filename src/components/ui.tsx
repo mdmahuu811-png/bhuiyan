@@ -92,14 +92,9 @@ export function Header() {
             onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
+          <Link href="/dashboard/messages" className="hdr-ifto" aria-label={t("mascotChat")}><img src={MASCOT_POSE_THUMBS} alt="" width={34} height={26} /><b>{t("mascotChat")}</b><span className="ai-pill-menu">AI</span></Link>
           {(user || demo) && <Link href="/dashboard/notifications" className={`hdr-bell${pathname === "/dashboard/notifications" ? " on" : ""}`} aria-current={pathname === "/dashboard/notifications" ? "page" : undefined} aria-label={t("notifications")} title={t("notifications")}><span aria-hidden>🔔</span></Link>}
-          {user ? (<>
-            <Link href="/dashboard" className="hdr-user" aria-label={t("dashboard")}>
-              <span className="avatar-chip">{user.name.split(" ").map((x) => x[0]).slice(0, 2).join("")}</span>
-              <span className="hdr-user-name">{user.name}</span>
-            </Link>
-            <button className="btn btn-ghost" onClick={logout}>{t("logout")}</button>
-          </>) : (<>
+          {user ? null : (<>
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}

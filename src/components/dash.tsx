@@ -54,6 +54,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
   return (
     <div className="dash">
       <aside className="side" aria-label="Dashboard">
+        <div className="side-user"><span className="side-avatar">{(user?.name || "D").split(" ").map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "brand" ? "Brand" : role === "admin" ? "Admin" : "Creator"}</small></span></div>
         {side.map(([g, items]) => (
           <div key={g || "main"}>{g && <h5>{g}</h5>}
             {items.map(([icon, label, href]) => (

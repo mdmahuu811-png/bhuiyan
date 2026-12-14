@@ -1653,3 +1653,9 @@ Owner 17:03: font switched Plus Jakarta Sans -> Inter (Ajgubi-style
 natural, less artificial). Instant click states: sidebar/nav clicked
 item turns blue immediately (:active + active route), notification
 bell in top corner turns black/dark on click and on its page.
+Owner 17:04 (Ajgubi pattern): logged-in name + Creator/Brand card
+at sidebar top-left (purple avatar, green dot); no account/logout
+in header corner. Top-right: Iftopia mascot + name + small blue AI
+pill, language selector (English, Bangla, Hindi, Nepali), bell at
+extreme corner (hover lime + black outline, click dark). Sidebar
+active item indigo-violet pill, white semibold, chevron, instant.
