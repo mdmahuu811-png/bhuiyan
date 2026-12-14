@@ -20,8 +20,8 @@ function Inner() {
   const c = creators.find((x) => x.username === q.get("creator")) || creators[0];
   const pkgs = packagesFor(c);
   const sel = pkgs.find((p) => p.id === q.get("pkg")) || pkgs[1];
-  const [pay, setPay] = useState("bKash");
-  const [advancePct, setAdvancePct] = useState(25);
+  const [pay, setPay] = useState(q.get("pay") || "bKash");
+  const [advancePct, setAdvancePct] = useState([25,50,100].includes(+(q.get("advance")||25)) ? +(q.get("advance")||25) : 25);
   const [done, setDone] = useState(false); const [orderRef, setOrderRef] = useState(""); const [err, setErr] = useState(""); const { user, demo } = useAuth();
   const advance = Math.round((sel.price * advancePct) / 100);
   if (done) return (
@@ -54,7 +54,13 @@ function Inner() {
         <ItemisedSummary price={sel.price} advancePct={advancePct} />
         {err && <div className="err" style={{ marginTop: 14 }}>{err}</div>}
         {!user && !demo ? (
-          <Link className="btn btn-lime" style={{ width: "100%", marginTop: 18 }} href={`/signup?role=brand&next=${encodeURIComponent(`/checkout?creator=${c.username}&pkg=${sel.id}`)}`}>Sign up free & place order</Link>
+          <>
+          <Link className="btn btn-lime" style={{ width: "100%", marginTop: 18 }} href={`/signup?role=brand&next=${encodeURIComponent(`/checkout?creator=${c.username}&pkg=${sel.id}&advance=${advancePct}&pay=${encodeURIComponent(pay)}`)}`}>Sign up free & place order</Link>
+          <Link className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }} href={`/login?next=${encodeURIComponent(`/checkout?creator=${c.username}&pkg=${sel.id}&advance=${advancePct}&pay=${encodeURIComponent(pay)}`)}`}>Log in & continue this order</Link>
+          <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>Your creator, package, advance and payment choice are kept through login/signup.</p>
+          </>
+        ) : user && c.id.startsWith("demo-") ? (
+          <div className="err" role="status" style={{ marginTop: 18 }}>◐ Demo creator — not orderable. This sample profile cannot receive a real order; browse live creators or use View demo to preview the flow. No payment was taken.</div>
         ) : (
           <ConfirmButton label={`Place demo order via ${pay}`} confirmText="Confirm demo order ✓" style={{ width: "100%", marginTop: 18 }}
             onConfirm={async () => {

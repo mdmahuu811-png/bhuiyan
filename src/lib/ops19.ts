@@ -163,3 +163,35 @@ export const SLICE_C = [
   "C09 all rails displayed + fencing in every state incl. simulated outage — 0 hidden, 0 live money",
   "C10 integration/concurrency/state suite + flag rollback drill on test data; exit = checks green, 38 decisions open",
 ] as const;
+
+// ---------- Gemini Slice D: closed pilot (preview, caps owner-open) ----------
+export const SLICE_D = [
+  "D01 allowlist: invite-only pilot cohort, named brands/creators, no public signup into pilot; allowlist changes audit-logged",
+  "D02 caps: per-campaign, per-user and total pilot funding caps are owner decisions — preview shows cap fields empty, never a guessed number",
+  "D03 kill switch: one flag pauses new pilot orders/funding instantly; held money and dispute rights are never killed with it",
+  "D04 pilot terms: written pilot agreement (scope, caps, exit, data use) accepted before first pilot order; preview terms are not live terms",
+  "D05 locale: pilot runs bn/en first with hi/ne preview labels intact; no language silently dropped",
+  "D06 isolation: pilot data flagged and separated from demo/sample; demo rows can never enter pilot metrics or payouts",
+  "D07 backup: backup taken and restore rehearsed before pilot starts; untested backup counts as no backup",
+  "D08 metrics + dry-run: full dry-run with test money first (order→proof→counted views→release/refund/dispute), exit criteria written before real pilot; real-money stays NO-GO until gates pass",
+] as const;
+
+// ---------- Gemini Slice E: real-money gate (preview, NO-GO stands) ----------
+export const SLICE_E = [
+  "E01 counsel: terms/privacy/refund/creator-rules signed off by counsel in bn+en; hi/ne strategy owner/counsel call",
+  "E02 proof: counted-views formula, disclosure, proofHash dedup and human review proven on pilot evidence, not slides",
+  "E03 rail enablement: rails enabled one by one in owner-chosen order with fencing kept; display never equals enablement, no rail removed",
+  "E04 financial simulation: ledger, dual control, reconciliation, chargeback/clawback and negative-balance paths simulated end-to-end with test money",
+  "E05 restore drill: backup restore + flag rollback rehearsed with timings recorded; failed drill blocks launch",
+  "E06 phased rollout: closed pilot → limited public → full, each phase gated on written exit criteria, kill switch armed throughout",
+  "E07 scorecard: Preview GO / Pilot conditional / RealMoney NO-GO until every must-fix is evidence-green; owner signs the gate, silence never signs",
+  "E08 hypercare: 14-day war-room, pause/freeze/fence/rollback triggers, BN+EN comms ready before launch day",
+] as const;
+
+// ---------- Duck audit + ChatGPT UIUX-163 notes ----------
+export const AUDIT19_NOTES = [
+  "Filter counts never show (0) while loading — a loading ellipsis replaces facet counts until data arrives (Duck live-audit fix)",
+  "Demo/sample labels stay strong on every surface; authenticated and mobile flows are labelled unaudited until checked on real accounts/devices",
+  "Metric provenance: every follower/view/rating figure carries its source + date or is labelled demo/estimate — no naked numbers",
+  "Campaign-detail boundary options (UIUX-163) stay open for owner decision: brief-first vs budget-first vs creator-fit-first layouts are options, none adopted",
+] as const;

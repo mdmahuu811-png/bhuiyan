@@ -288,6 +288,14 @@ const extra19: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra19) as Lang[]) Object.assign(dict[l], extra19[l]);
 
+const extra19b: Record<Lang, Record<string,string>> = {
+ en:{"sliceDETitle": "Slice D/E: closed pilot and real-money gate"},
+ bn:{"sliceDETitle": "স্লাইস D/E: ক্লোজড পাইলট ও রিয়েল-মানি গেট"},
+ hi:{"sliceDETitle": "स्लाइस D/E: बंद पायलट और वास्तविक-धन गेट"},
+ ne:{"sliceDETitle": "स्लाइस D/E: बन्द पाइलट र वास्तविक-धन गेट"},
+};
+for (const l of Object.keys(extra19b) as Lang[]) Object.assign(dict[l], extra19b[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

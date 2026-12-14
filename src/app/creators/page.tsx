@@ -106,13 +106,13 @@ function Directory() {
           <div className="fgroup"><h4>Category</h4>
             {categories.map((c) => (
               <label key={c.name}><input type="checkbox" checked={cats.includes(c.name)} onChange={() => toggle(cats, setCats, c.name)} /> {c.name}
-                <span style={{ color: "var(--gray)", fontSize: 12 }}>({facetCount("cat", (x) => x.category === c.name)})</span></label>
+                <span style={{ color: "var(--gray)", fontSize: 12 }}>({loading ? "…" : facetCount("cat", (x) => x.category === c.name)})</span></label>
             ))}</div>
           <div className="fgroup"><h4>Platform</h4>
-            {platforms.map((p) => <label key={p}><input type="checkbox" checked={plats.includes(p)} onChange={() => toggle(plats, setPlats, p)} /> {p} <span style={{ color: "var(--gray)", fontSize: 12 }}>({facetCount("plat", (x) => x.platforms.includes(p))})</span></label>)}</div>
+            {platforms.map((p) => <label key={p}><input type="checkbox" checked={plats.includes(p)} onChange={() => toggle(plats, setPlats, p)} /> {p} <span style={{ color: "var(--gray)", fontSize: 12 }}>({loading ? "…" : facetCount("plat", (x) => x.platforms.includes(p))})</span></label>)}</div>
           <div className="fgroup"><h4>District</h4>
             <div style={{ maxHeight: 190, overflowY: "auto" }}>
-              {districtOptions.map((d) => <label key={d}><input type="checkbox" checked={locs.includes(d)} onChange={() => toggle(locs, setLocs, d)} /> {d} <span style={{ color: "var(--gray)", fontSize: 12 }}>({facetCount("loc", (x) => x.location === d)})</span></label>)}
+              {districtOptions.map((d) => <label key={d}><input type="checkbox" checked={locs.includes(d)} onChange={() => toggle(locs, setLocs, d)} /> {d} <span style={{ color: "var(--gray)", fontSize: 12 }}>({loading ? "…" : facetCount("loc", (x) => x.location === d)})</span></label>)}
             </div></div>
           <div className="fgroup"><h4>Budget (from price)</h4>
             <select className="input" value={maxBudget} onChange={(e) => { setMaxBudget(+e.target.value); setPage(1); }} aria-label="Maximum budget">

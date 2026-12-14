@@ -19,14 +19,16 @@ export type MetricRow = { platform: string; followers: string; avgViews?: number
 export function metricRows(c: Creator, live: boolean): MetricRow[] {
   const stored = (c as Creator & { metrics?: MetricRow[] }).metrics;
   if (live && stored?.length) return stored;
-  return c.platforms.map((p) => ({
-    platform: p,
+  // No per-platform split is stored, so never repeat the combined total on
+  // every platform row (identical rows summed past total reach — Duck P0).
+  return [{
+    platform: `All platforms combined (${c.platforms.join(" · ")}) — per-platform split not reported`,
     followers: c.followers,
     avgViews: c.avgViews,
-    source: live ? "Creator-reported at profile setup" : "Sample data (demo profile)",
+    source: live ? "Creator-reported combined total at profile setup" : "Sample combined total (demo profile)",
     checkedAt: null,
     state: live ? "reported" : "sample",
-  }));
+  }];
 }
 export function metricFreshness(checkedAt: string | null, now = Date.now()): "fresh" | "aging" | "stale" | "unchecked" {
   if (!checkedAt) return "unchecked";

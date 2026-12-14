@@ -72,7 +72,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
 {
   const ops = readFileSync(join(root, "src/lib/ops.ts"), "utf8");
   ok("referral reward not promised", /not live yet and no reward amount is promised/.test(ops));
-  ok("sample metrics never checked", /Sample data \(demo profile\)/.test(ops) && /checkedAt: null/.test(ops));
+  ok("sample metrics never checked", /Sample combined total \(demo profile\)/.test(ops) && /checkedAt: null/.test(ops));
   ok("combined reach defined (double-count warning)", /counted twice/.test(ops));
   ok("critical alerts always on", /criticalAlways: true/.test(ops));
   ok("top-up reconciles (current + add = new total)", /newTotal: currentHeld \+ add/.test(ops));
@@ -327,6 +327,27 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops queues/analytics consent/notifications", /OPS_QUEUES/.test(o) && /analyticsConsent/.test(o) && /preferred locale/.test(o));
   ok("38 decisions open, realmoney NO-GO", /38 owner decisions remain open/.test(o));
   ok("ops19 wired admin+pricing", /SliceCPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /EnterprisePanel/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
+}
+
+// 3q) Iteration 19 addendum (Slice D/E + Duck audit fix).
+{
+  const o = readFileSync(join(root, "src/lib/ops19.ts"), "utf8");
+  ok("slice D01-08 pilot allowlist/caps/kill/dry-run", /SLICE_D/.test(o) && /D08 metrics/.test(o) && /never a guessed number/.test(o));
+  ok("slice E01-08 counsel/rail/sim/restore/hypercare NO-GO", /SLICE_E/.test(o) && /E08 hypercare/.test(o) && /silence never signs/.test(o));
+  ok("audit notes provenance/UIUX163 open", /AUDIT19_NOTES/.test(o) && /Metric provenance/.test(o) && /none adopted/.test(o));
+  const cr = readFileSync(join(root,"src/app/creators/page.tsx"),"utf8");
+  ok("filter counts never (0) while loading", (cr.match(/loading \? "…"/g)||[]).length===3);
+}
+
+// 3r) P0 audit fixes (Duck metric/checkout, Grok demo/verification/ledger/dual-hiring).
+{
+  const ops = readFileSync(join(root,"src/lib/ops.ts"),"utf8");
+  ok("metric rows: combined only, no identical platform totals", /per-platform split not reported/.test(ops) && !/c\.platforms\.map/.test(ops.split("metricRows")[1].split("metricFreshness")[0]));
+  const co = readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8");
+  ok("checkout intent kept through login+signup", /Log in & continue this order/.test(co) && /advance=\$\{advancePct\}/.test(co) && /kept through login\/signup/.test(co));
+  ok("demo creator non-orderable for real accounts", /Demo creator — not orderable/.test(co));
+  ok("login demo preserves next intent", !/next\.startsWith\("\/dashboard"\) \? next/.test(readFileSync(join(root,"src/app/login/page.tsx"),"utf8")));
+  ok("view ledger + dual hiring paths wired", /view ledger/.test(readFileSync(join(root,"src/components/proof.tsx"),"utf8")) && /hire a creator package directly/.test(readFileSync(join(root,"src/app/hire-creator/page.tsx"),"utf8")));
 }
 
 // 4) Live routes + Firestore guest probes (opt-in: --live).

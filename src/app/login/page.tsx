@@ -70,7 +70,7 @@ function Inner() {
         <div className="divider">OR</div>
         <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>
         <button type="button" className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}
-          onClick={() => { setDemo(true); router.push(next.startsWith("/dashboard") ? next : "/dashboard"); }}>◐ {t("viewDemo")}</button>
+          onClick={() => { setDemo(true); router.push(next); }}>◐ {t("viewDemo")}</button>
       </form>
     </div>
   );

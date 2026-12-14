@@ -659,3 +659,29 @@ preferred-locale notifications + messaging spam/link/off-platform guard.
 i18n +4 keys × bn/en/hi/ne parity (731 keys). Self-test 3p block. No new
 Firestore collections, no rules redeploy. Preview GO / Pilot conditional /
 RealMoney NO-GO; rails displayed; 38 owner decisions open, none locked.
+
+**Iteration 19 addendum (Gemini Slice D/E + Duck audit + UIUX-163):**
+closed-pilot preview D01–D08 (allowlist, owner-open caps never guessed,
+kill switch that never kills held-money/dispute rights, pilot terms,
+bn/en + hi/ne preview, demo isolation, backup+restore rehearsal, test-money
+dry-run with written exit criteria) and real-money gate E01–E08 (counsel
+sign-off, proof proven on pilot evidence, rail enablement one-by-one with
+fencing kept and no rail removed, financial simulation, restore drill,
+phased rollout, scorecard with owner-signed gate, 14-day hypercare).
+Duck live-audit fix: creator filter facet counts show a loading ellipsis
+instead of (0) while data loads; demo labels strong, authenticated/mobile
+labelled unaudited, metric provenance (source+date or demo/estimate label).
+Campaign-detail boundary options (UIUX-163) remain open, none adopted.
+i18n 732 keys × bn/en/hi/ne. RealMoney NO-GO; rails displayed; no locks.
+
+**Iteration 19 addendum 2 (Duck/Grok P0 fixes):** metric provenance no
+longer repeats the combined follower/avg-view total on every platform row
+(identical rows summed past total reach) — one combined row, per-platform
+split honestly "not reported" until stored. Checkout intent (creator,
+package, advance %, payment method) is preserved through both signup and
+login, with an explicit "Log in & continue this order" path; demo-mode
+login also returns to the intended page instead of dropping to dashboard.
+Demo/sample creators are non-orderable for real signed-in accounts (banner,
+no order doc, no payment); demo preview flow unchanged. Verification
+criteria, dated view ledger and dual hiring paths (campaign apply + direct
+package hire) confirmed wired. No locks; rails displayed.
