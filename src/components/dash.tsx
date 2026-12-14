@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
 import { isDemoBlockedAction } from "@/lib/control";
+import { LineIcon } from "@/components/line-icon";
 
 type Item = [string, string, string];
 // Iteration 71: Ajgubi-style monochrome outline icons (no emoji, no box).
@@ -57,7 +58,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
   }
   if (loading) return <div className="wrap" style={{ padding: 60 }}><div className="skel" /><p style={{ color: "var(--gray)" }}>Loading your dashboard…</p></div>;
   if (!user && !demo) return (
-    <div className="wrap empty"><div className="big">🔐</div><h1>{t("loginToContinue")}</h1>
+    <div className="wrap empty"><div className="big big72"><LineIcon name="shield" size={34} /></div><h1>{t("loginToContinue")}</h1>
       <p>Dashboard is for members. Log in, create a free account, or preview with demo data.</p>
       <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
         <Link className="btn btn-purple" href={`/login?next=${encodeURIComponent(path)}`}>{t("login")}</Link>
@@ -84,7 +85,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{t("logout")}</a></div>
       </aside>
       <div className="dash-main">
-        {demo && !user && <div className="demo-banner" role="status">🧪 <b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
+        {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>
         {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6 }}>{sub}</p>}
         {children}

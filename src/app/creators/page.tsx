@@ -1,4 +1,5 @@
 "use client";
+import { LineIcon } from "@/components/line-icon";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { MASCOT_POSE_SLEEPING } from "@/lib/mascot";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -133,12 +134,12 @@ function Directory() {
           <button className="btn btn-ghost" style={{ width: "100%", marginBottom: 10 }}
             onClick={() => { setQ(""); setCats([]); setPlats([]); setLocs([]); setVerifiedOnly(false); setMaxBudget(0); setMinFollowers(0); setMinViews(0); setPage(1); }}>
             Clear all filters</button>
-          <button className="btn btn-purple" style={{ width: "100%" }} onClick={saveAlert}>🔔 {t("saveSearch")}</button>
+          <button className="btn btn-purple" style={{ width: "100%" }} onClick={saveAlert}><LineIcon name="bell" size={17} /> {t("saveSearch")}</button>
         </aside>
         <div ref={listRef}>
           <div className="toolbar search51">
             <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-              <input className="input" placeholder="🔍 Search by name, category or district…" value={q} role="combobox" aria-expanded={suggestOpen} aria-label="Search creators"
+              <input className="input" placeholder="Search by name, category or district…" value={q} role="combobox" aria-expanded={suggestOpen} aria-label="Search creators"
                 onChange={(e) => { setQ(e.target.value); setPage(1); setSuggestOpen(true); }}
                 onFocus={() => setSuggestOpen(true)} onBlur={() => setTimeout(() => setSuggestOpen(false), 180)}
                 onKeyDown={(e) => { if (e.key === "Enter" && q) pickSearch(q); if (e.key === "Escape") setSuggestOpen(false); }} />
@@ -146,7 +147,7 @@ function Directory() {
                 <div className="suggest" role="listbox">
                   {suggestions.map((s) => (
                     <button key={s.label + s.hint} role="option" aria-selected={false} onMouseDown={() => pickSearch(s.label)}>
-                      <span>{s.hint === "Recent search" ? "🕘" : "🔍"}</span><b>{s.label}</b><span style={{ color: "var(--gray)", fontSize: 13 }}>{s.hint}</span>
+                      <LineIcon name={s.hint === "Recent search" ? "clock" : "search"} size={17} /><b>{s.label}</b><span style={{ color: "var(--gray)", fontSize: 13 }}>{s.hint}</span>
                     </button>))}
                 </div>)}
             </div>
@@ -178,7 +179,7 @@ function Directory() {
                 <p style={{ color: "var(--gray)" }}>{t("noMatchBody")}</p>
                 <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
                 <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setLocs([]); setVerifiedOnly(false); setMaxBudget(0); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button>
-                <button className="btn btn-purple" onClick={saveAlert}>🔔 {t("saveSearch")}</button></div>
+                <button className="btn btn-purple" onClick={saveAlert}><LineIcon name="bell" size={17} /> {t("saveSearch")}</button></div>
               </div>)}
           <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} /></details>
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />

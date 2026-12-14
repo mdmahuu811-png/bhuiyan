@@ -68,7 +68,7 @@ function List() {
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
           <div className="toolbar">
-            <input className="input" placeholder="🔍 Search campaigns or brands…" value={q} aria-label="Search campaigns"
+            <input className="input" placeholder="Search campaigns or brands…" value={q} aria-label="Search campaigns"
               onChange={(e) => { setQ(e.target.value); setPage(1); }} />
             <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }} aria-label="Category">
               <option value="">All categories</option>
@@ -87,7 +87,7 @@ function List() {
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{c.name}</button>)}
           </div>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
-          <p className="rate-note55">💡 {t("simple55Note")}</p>
+          <p className="rate-note55">{t("simple55Note")}</p>
           <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
             {loading ? "Loading campaigns…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
             {!loading && <DemoBadge live={live} />}
@@ -98,7 +98,7 @@ function List() {
                 {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}</div>}
           {items.some((c) => isCampaignClosed(c)) && (
             <section aria-label={t("closedCampaigns")} style={{ marginTop: 48 }}>
-              <h2>⌛ {t("closedCampaigns")}</h2>
+              <h2>{t("closedCampaigns")}</h2>
               <p style={{ color: "var(--gray)" }}>Past-deadline campaigns are never shown as open and accept no applications.</p>
               <div className="grid3">{items.filter((c) => isCampaignClosed(c)).slice(0, 6).map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             </section>)}
@@ -106,7 +106,7 @@ function List() {
           <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} kind="campaigns" /><CampBudget31/><ApplyGuide32/><FundingGuide33/><PayoutGuide34/><DisputeGuide35/><VerifyGuide36/><NotifGuide37/><SecGuide38/><PricingGuide39/><CreatorGuide40/><DataGuide41/><DashGuide42/><CheckoutGuide43/><PayoutGuide44/><NotifGuide45/><PrivGuide46/><RefGuide47/></details>
           <div className="cta" style={{ marginTop: 56 }}>
             <div><h2>Are you a brand?</h2><p>Post a campaign and reach verified creators in every district.</p></div>
-            <Link href="/campaigns" className="btn btn-lime">Create a campaign →</Link>
+            <Link href="/campaigns" className="btn btn-purple">Create a campaign</Link>
           </div>
         </div>
       </section>

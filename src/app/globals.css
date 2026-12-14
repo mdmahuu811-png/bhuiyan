@@ -834,3 +834,40 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .side-signout a:hover .side-icon71{color:#9f1239}
 .side-signout a:active{background:#ffe4e6!important;color:#be123c!important}
 .side-signout a:active .side-icon71{color:#9f1239}
+
+/* Iteration 72 Ajgubi light/thin pattern everywhere: outline icons, no emoji.
+   Slate grey inactive, near-black hover, white on violet; thin progress. */
+.line-icon72{flex:none;color:#55657A;background:none;vertical-align:-3px}
+a:hover .line-icon72,button:hover .line-icon72{color:#111827}
+.btn-purple .line-icon72,.btn-apply72 .line-icon72,.side a.on .line-icon72{color:#fff}
+.hdr-bell{position:relative;color:#55657A}
+.hdr-bell .line-icon72{color:#111827}
+.bell-badge72{position:absolute;top:5px;right:5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+.heart{color:#55657A;display:grid;place-items:center}
+.heart:hover{color:#111827}
+.heart[aria-pressed="true"]{color:#be123c}
+.heart[aria-pressed="true"] .line-icon72{color:#be123c}
+.meta72 span{display:inline-flex;align-items:center;gap:5px}
+.verified{display:inline-flex;color:#6C00FF;vertical-align:-2px}
+.verified .line-icon72{color:#6C00FF}
+.chip72{background:#f1f5f9!important;color:#475569!important}
+.brand72{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-weight:700;color:var(--ink)}
+.camp-cta72{display:flex;gap:10px;margin-top:14px}
+.btn-details72{flex:1;background:#fff;color:#111827;border:1px solid #cbd5e1;border-radius:12px;padding:12px 16px;font-weight:700;text-align:center}
+.btn-details72:hover{border-color:#111827}
+.btn-apply72{flex:1;background:#6C00FF;color:#fff;border:1px solid #6C00FF;border-radius:12px;padding:12px 16px;font-weight:700;text-align:center}
+.btn-apply72:hover{background:#5b00d6}
+.cta72{border-radius:12px}
+.btn-lime{background:#6C00FF;color:#fff;border-radius:12px;padding:13px 26px;font-size:16px}
+.btn-lime:hover{background:#5b00d6;transform:none}
+.progress{height:5px;background:#ede9fe}
+.progress i{background:#6C00FF}
+.search-icon72{display:grid;place-items:center;padding-left:10px;color:#55657A}
+.work56 .line-icon72,.work57 .line-icon72,.strip64 .line-icon72{color:#55657A}
+.work56:hover .line-icon72,.work57 a:hover .line-icon72,.strip64 a:hover .line-icon72{color:#111827}
+.h72{display:flex;align-items:center;gap:8px}
+.pill72{display:inline-flex;align-items:center;gap:8px;border-radius:12px}
+.you55 a{gap:10px}
+.you55 a:hover{color:#111827}
+.big72{display:grid;place-items:center;color:#55657A}
+.btn-white{display:inline-flex;align-items:center;gap:8px}

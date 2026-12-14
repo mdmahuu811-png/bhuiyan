@@ -10,6 +10,7 @@ import type { Creator, Campaign } from "@/lib/data";
 import { isCampaignClosed } from "@/lib/routes";
 import { MASCOT_POSE_THUMBS, MASCOT_POSE_WAVING } from "@/lib/mascot";
 import { campaignStage } from "@/lib/lifecycle";
+import { LineIcon } from "@/components/line-icon";
 
 const catKey63ui: Record<string,string> = {"Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63"};
 export function Logo() {
@@ -97,7 +98,7 @@ export function Header() {
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
           <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
-          {(user || demo) && <Link href="/dashboard/notifications" className={`hdr-bell${pathname === "/dashboard/notifications" ? " on" : ""}`} aria-current={pathname === "/dashboard/notifications" ? "page" : undefined} aria-label={t("notifications")} title={t("notifications")}><span aria-hidden>🔔</span></Link>}
+          {(user || demo) && <Link href="/dashboard/notifications" className={`hdr-bell${pathname === "/dashboard/notifications" ? " on" : ""}`} aria-current={pathname === "/dashboard/notifications" ? "page" : undefined} aria-label={t("notifications")} title={t("notifications")}><LineIcon name="bell" size={21} /><span className="bell-badge72" aria-hidden>1</span></Link>}
         </div>
       </div>
       <nav id="site-menu" aria-label={t("menuLabel")} className={`mobile-nav ${open ? "open" : ""}`}>
@@ -150,7 +151,7 @@ export function Footer() {
         </details>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Bhuiyan. All rights reserved.</span>
-          <span>Made in Bangladesh 🇧🇩</span>
+          <span>Made in Bangladesh</span>
         </div>
       </div>
     </footer>
@@ -169,24 +170,24 @@ export function CreatorCard({ c }: { c: Creator }) {
     const cur = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[];
     const next = saved ? cur.filter((x) => x !== key) : [...cur, key];
     localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved);
-    toast(saved ? "Removed from saved creators" : "Saved creator ❤️");
+    toast(saved ? "Removed from saved creators" : "Saved creator");
   }
   return (
     <article className="card creator" style={{ position: "relative" }}>
       <Link href={`/${c.username ?? c.id}`} className="card-stretch" aria-label={`View ${c.name}`} />
-      <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")}>{saved ? "❤️" : "🤍"}</button>
+      <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")}><LineIcon name="heart" size={20} filled={saved} /></button>
       <div className="creator-cover"
         style={{ background: `linear-gradient(135deg,hsl(${c.hue},80%,42%),hsl(${(c.hue + 50) % 360},85%,58%))` }}>
         <div className="avatar" style={{ background: `hsl(${c.hue},70%,32%)` }}>{initials}</div>
       </div>
       <div className="creator-body">
-        {c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} {t("profile63")}</span>}
-        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && (c.id.startsWith("demo") ? <span className="badge gray" title="Sample profile — badge shown as preview only, not a real verification">◐ {t("sampleVerified")}</span> : <span className="verified" title="Verified creator">✔</span>)}</h3>
-        <div className="meta"><span>🏷 {t(catKey63ui[c.category] ?? c.category)}</span><span>📍 {c.location}</span></div>
+        {c.id.startsWith("demo") && <span className="badge gray">{t("sample")} {t("profile63")}</span>}
+        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && (c.id.startsWith("demo") ? <span className="badge gray" title="Sample profile — badge shown as preview only, not a real verification">{t("sampleVerified")}</span> : <span className="verified" title="Verified creator"><LineIcon name="check" size={14} /></span>)}</h3>
+        <div className="meta meta72"><span><LineIcon name="tag" size={16} />{t(catKey63ui[c.category] ?? c.category)}</span><span><LineIcon name="pin" size={16} />{c.location}</span></div>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
-        <div className="meta" title={t("metricsNote")}>
-          <span>👥 <b style={{ color: "var(--ink)" }}>{c.followers}</b> {t("followersLbl")}</span>
-          <span>⭐ {c.rating ? c.rating.toFixed(1) : t("new63")}{c.id.startsWith("demo") ? ` (${t("sample63")})` : ""} ({c.jobs} {c.jobs === 1 ? t("job63") : t("jobs63")})</span>{c.avgViews ? <span>▶ <b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
+        <div className="meta meta72" title={t("metricsNote")}>
+          <span><LineIcon name="users" size={16} /><b style={{ color: "var(--ink)" }}>{c.followers}</b> {t("followersLbl")}</span>
+          <span><LineIcon name="star" size={16} />{c.rating ? c.rating.toFixed(1) : t("new63")}{c.id.startsWith("demo") ? ` (${t("sample63")})` : ""} ({c.jobs} {c.jobs === 1 ? t("job63") : t("jobs63")})</span>{c.avgViews ? <span><LineIcon name="play" size={16} /><b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
         </div>
         <div className="creator-foot">
           <div className="price rate55">{ppm ? <><b>≈ ৳{ppm.toLocaleString("en-IN")}</b><span> {t("rate55")}</span><div style={{ fontSize: 13, color: "var(--gray)" }}>{t("from55")} ৳{c.fromPrice.toLocaleString("en-IN")}</div></> : <><span>{t("from55")} </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b></>}</div>
@@ -205,18 +206,18 @@ export function CampaignCard({ c }: { c: Campaign }) {
     <article className="card camp camp55" style={{ position: "relative" }}>
       <Link href={`/campaigns/${c.id}`} className="card-stretch" aria-label={`View campaign ${c.title}`} />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <span className="chip">{t(catKey63ui[c.category] ?? c.category)}</span>{c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} {t("campaign63")}</span>}
+        <span className="chip">{t(catKey63ui[c.category] ?? c.category)}</span>{c.id.startsWith("demo") && <span className="badge gray">{t("sample")} {t("campaign63")}</span>}
         {c.funded
           ? (c.id.startsWith("demo")
-            ? <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>◐ {t("sampleFunded")}</span>
-            : <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>✔ {t("advanceHeld")}</span>)
-          : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>{c.id.startsWith("demo") ? `◐ ${t("sampleFunding")}` : t("fundingProgress")}</span>}
-        <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline === "7 days left" ? t("daysLeft763") : c.deadline === "12 days left" ? t("daysLeft1263") : c.deadline === "20 days left" ? t("daysLeft2063") : c.deadline}</span>{closed && <span className="badge gray">⌛ {t("campaignClosed")}</span>}
-        <span className="chip" style={{ background: "#fdf4ff", color: "#a21caf" }}>🎯 {t("checkEligibility")}</span>
-        {campaignStage(c)==="closing" && <span className="badge amber">⏰ {t("stage_closing")}</span>}
+            ? <span className="chip chip72">{t("sampleFunded")}</span>
+            : <span className="chip chip72">{t("advanceHeld")}</span>)
+          : <span className="chip chip72">{c.id.startsWith("demo") ? t("sampleFunding") : t("fundingProgress")}</span>}
+        <span className="chip chip72">{c.deadline === "7 days left" ? t("daysLeft763") : c.deadline === "12 days left" ? t("daysLeft1263") : c.deadline === "20 days left" ? t("daysLeft2063") : c.deadline}</span>{closed && <span className="badge gray">{t("campaignClosed")}</span>}
+        <span className="chip chip72">{t("checkEligibility")}</span>
+        {campaignStage(c)==="closing" && <span className="badge gray">{t("stage_closing")}</span>}
       </div>
       <h3>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</h3>
-      <p style={{ margin: "0 0 8px", fontWeight: 700, color: "var(--ink)" }}>🏢 {c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>
+      <p className="brand72"><LineIcon name="building" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>
       <p>{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
       <div className="camp-stats">
         <div><b>৳{c.budget.toLocaleString("en-IN")}</b><span>{t("budget63")}</span></div>
@@ -225,8 +226,8 @@ export function CampaignCard({ c }: { c: Campaign }) {
         <div><b>{Math.max(0, c.creatorsNeeded - c.applied)}</b><span>{t("slots55")} · {c.applied} {t("applied63")}</span></div>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>
-      {c.id.startsWith("demo") && <p style={{ fontSize: 12, color: "var(--gray)", margin: "8px 0 0", lineHeight: 1.55 }}>◐ {t("sampleValues")}</p>}
-      <Link href={`/campaigns/${c.id}`} className="btn btn-lime" style={{ width: "100%" }}>{closed ? t("campaignClosed") : t("viewApply")}</Link>
+      {c.id.startsWith("demo") && <p style={{ fontSize: 12, color: "var(--gray)", margin: "8px 0 0", lineHeight: 1.55 }}>{t("sampleValues")}</p>}
+      {closed ? <Link href={`/campaigns/${c.id}`} className="btn btn-ghost cta72" style={{ width: "100%" }}>{t("campaignClosed")}</Link> : <div className="camp-cta72"><Link href={`/campaigns/${c.id}`} className="btn btn-details72">{t("details50")}</Link><Link href={`/campaigns/${c.id}`} className="btn btn-apply72">{t("apply")}</Link></div>}
     </article>
   );
 }

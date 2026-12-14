@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/lib/i18n";
+import { LineIcon } from "@/components/line-icon";
 // Per-million-views calculator v2. Rate is USER-ENTERED — owner rate not locked.
 function Inner({ compact = false }: { compact?: boolean }) {
   const { t } = useLang();
@@ -48,7 +49,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
         <div><span style={{ color: "var(--lime)", fontSize: 13, fontWeight: 700 }}>{t("ratePerMillion")}</span><b style={{ display: "block", fontSize: 32 }}>{fmt(rate)}</b></div>
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 18 }}>
-        <button className="btn btn-white" onClick={share}>{copied ? "✅ " + t("copied") : "🔗 " + t("shareCalc")}</button>
+        <button className="btn btn-white" onClick={share}><LineIcon name={copied ? "check" : "share"} size={17} />{copied ? t("copied") : t("shareCalc")}</button>
         <span style={{ color: "#c4b5fd", fontSize: 13 }}>{t("splitPrivacyNote")} Money is held under the order terms; release follows approval of the counted views or a dispute decision.</span>
       </div>
     </div>
