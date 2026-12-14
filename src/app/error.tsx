@@ -9,7 +9,7 @@ export default function Error({ reset }: { error: Error; reset: () => void }) {
       <p>This page hit a problem. Your account and data are safe — retry, or go back to Overview.</p>
       <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
         <button type="button" className="btn btn-purple" onClick={reset}>Retry</button>
-        <Link className="btn btn-ghost" href="/dashboard">Overview</Link>
+        <Link className="btn btn-ghost" href="/dashboard/campaigns">Browse campaigns</Link>
       </div>
     </div>
   );

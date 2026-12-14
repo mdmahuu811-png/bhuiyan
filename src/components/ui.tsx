@@ -150,10 +150,10 @@ export function Header() {
           <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
         ))}
         {user ? (<>
-          <Link href="/dashboard">{t("dashboard")} · {user.name}</Link>
+          <Link href="/dashboard/campaigns">{t("dashboard")} · {user.name}</Link>
           <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}>{t("logout")}</a>
         </>) : demo ? (<>
-          <Link href="/dashboard">{t("dashboard")} · Demo</Link>
+          <Link href="/dashboard/campaigns">{t("dashboard")} · Demo</Link>
           <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}>{t("exitDemo")}</a>
         </>) : (<>
           <Link href={`/login${nextQ}`}>{t("login")}</Link>

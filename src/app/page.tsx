@@ -26,8 +26,8 @@ export default function Home() {
       {/* HERO */}
       <section className="hero home51 home54">
         <div className="wrap hero-in">
-          {(user || demo) && <Link href="/dashboard" className="work56"><LineIcon name="compass" size={22} /><span><b>{t("hi56")}{user?.name ? `, ${user.name.split(" ")[0]}` : ""} · {t("work56")}</b><small>{t("work56Sub")}</small></span><b className="work56-cta">{t("work56Cta")}</b></Link>}
-          {(user || demo) && <nav className="work57" aria-label={t("work56")}><Link href="/dashboard"><LineIcon name="bell" size={20} /><b>{t("work57a")}</b></Link><Link href="/dashboard/orders"><LineIcon name="receipt" size={20} /><b>{t("work57b")}</b></Link><Link href="/campaigns"><LineIcon name="search" size={20} /><b>{t("work57c")}</b></Link></nav>}
+          {(user || demo) && <Link href="/dashboard/campaigns" className="work56"><LineIcon name="compass" size={22} /><span><b>{t("hi56")}{user?.name ? `, ${user.name.split(" ")[0]}` : ""} · {t("work56")}</b><small>{t("work56Sub")}</small></span><b className="work56-cta">{t("work56Cta")}</b></Link>}
+          {(user || demo) && <nav className="work57" aria-label={t("work56")}><Link href="/dashboard/campaigns"><LineIcon name="bell" size={20} /><b>{t("work57a")}</b></Link><Link href="/dashboard/orders"><LineIcon name="receipt" size={20} /><b>{t("work57b")}</b></Link><Link href="/campaigns"><LineIcon name="search" size={20} /><b>{t("work57c")}</b></Link></nav>}
           <span className="hero-badge">{t("heroBadge")}</span>
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>

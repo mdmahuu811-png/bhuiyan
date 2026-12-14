@@ -1881,3 +1881,4 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .pf89 .pf73-save{min-width:230px;min-height:56px}
 .pf89 .pf73-verifybtn:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:640px){.pf89 .pf73-card{padding:20px}.pf89 .pf73-save{min-width:0;width:100%}}
+.pf89-checktop{display:flex;flex-wrap:wrap;gap:8px}

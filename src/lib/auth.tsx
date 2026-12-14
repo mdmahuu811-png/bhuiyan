@@ -37,8 +37,8 @@ export const useAuth = () => useContext(Ctx);
 // Owner bug 2026-12-14 16:18: generic next ("/", login, signup,
  // get-started, empty) must land on Work (/dashboard), never back on
  // the guest marketing home. Only meaningful deep links are preserved.
-const GENERIC_NEXT56 = new Set(["", "/", "/login", "/signup", "/get-started"]);
-export const safeNext = (n: string | null, fallback = "/dashboard") => {
+const GENERIC_NEXT56 = new Set(["", "/", "/login", "/signup", "/get-started", "/dashboard"]);
+export const safeNext = (n: string | null, fallback = "/dashboard/campaigns") => {
   if (!n) return fallback;
   const path = n.split(/[?#]/)[0];
   return n.startsWith("/") && !n.startsWith("//") && !GENERIC_NEXT56.has(path) ? n : fallback;

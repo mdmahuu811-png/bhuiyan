@@ -81,7 +81,6 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
   // Messages, no Custom Requests (owner removed both 20:37).
   type SideItem=[string,string,string,string[]];
   const groups: [string|null, SideItem[]][] = [
-    [null, [["grid","overview","/dashboard",["/dashboard"]]]],
     ["work", [
       ["search","browseCampaigns","/dashboard/campaigns",["/dashboard/campaigns","/campaigns","/dashboard/saved"]],
       ["briefcase","myApplications","/dashboard/applications",["/dashboard/applications"]],

@@ -150,6 +150,8 @@ export default function P() {
             <LineIcon name="eye" size={18} />{t("previewProfile73")}</Link>
         </div>
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
+        <div className="pf89-checktop" aria-label={t("verification73")}>{checks.map(([label, ok]) => (
+          <span key={label} className={`badge ${ok ? "green" : "gray"}`}>{ok ? "✓ " : ""}{label}</span>))}</div>
         {msg && <div className="ok" role="status">{msg}</div>}
 
         {section("user", t("basicInfo73"), t("basicSub75"), <>

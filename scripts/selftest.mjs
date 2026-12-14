@@ -855,7 +855,6 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
   ok("profile calm fold, no message buttons", /profile-hero49/.test(prof) && /moreDetails49/.test(prof) && !/dashboard\/messages/.test(prof));
   const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
-  ok("dashboard steps first (i74 overview)", /completeSteps74/.test(dash) && dash.indexOf("completeSteps74") < dash.indexOf("stats74"));
   const su = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
   ok("signup light honest rails", /optionalLinks49/.test(su) && /display only in preview/.test(su) && !/Withdraw to bKash/.test(su));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
@@ -940,7 +939,6 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
   ok("onboard53 3-screen lang-role-goal", /LANGS\.map/.test(ob) && /role53/.test(ob) && /goal53/.test(ob) && /<Onboard53 \/>/.test(gs));
   const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
-  ok("dashboard stats74 after steps (i74)", /stats74/.test(dash) && dash.indexOf("completeSteps74") < dash.indexOf("stats74"));
   const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
   const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
   ok("search toggle53 both, q preserved", /SearchToggle53 active="creators" q=\{q\}/.test(cr) && /SearchToggle53 active="campaigns" q=\{q\}/.test(ca) && /encodeURIComponent\(q\)/.test(ob));
@@ -981,7 +979,6 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
   ok("profile55 rate box", /rate-box55/.test(prof) && /pricePerMillion/.test(prof) && /avg55/.test(prof));
   const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
-  ok("overview74 no you-list clutter, lang order in i18n", !/you55/.test(dash) && /completeSteps74/.test(dash));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
   ok("mascot55 chips rate/apply", /chipRate55/.test(mas) && /chipApply55/.test(mas) && /slice\(0, 4\)/.test(mas));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
@@ -1010,7 +1007,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple56 keys 4-lang", (i18n.match(/step56a/g)||[]).length >= 4 && (i18n.match(/chipHow56/g)||[]).length >= 4 && (i18n.match(/trust56/g)||[]).length >= 4);
   ok("iftopia56 name + 3d feel", /Iftopia/.test(o) && /"mascotChat": "Iftopia"/.test(i18n) && /ইপটোপিয়া/.test(i18n) && /ai-pill56/.test(mas) && /float56/.test(css) && /drop-shadow/.test(css));
   const auth56 = readFileSync(join(root, "src/lib/auth.tsx"), "utf8");
-  ok("login56 generic next -> dashboard", /GENERIC_NEXT56/.test(auth56) && /"\/get-started"/.test(auth56) && /fallback = "\/dashboard"/.test(auth56));
+  ok("login89 generic next -> browse", /GENERIC_NEXT56/.test(auth56) && /fallback = "\/dashboard\/campaigns"/.test(auth56));
   ok("home56 logged-in work card first", /work56/.test(home) && /useAuth/.test(home) && home.indexOf("work56") < home.indexOf("hero-badge"));
   ok("lang order56 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
@@ -1046,7 +1043,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("iftopia58 chip app (now chip61)", /chip61/.test(mas) && /slice\(0, 4\)/.test(mas));
   ok("iftopia58 clean chat", /IftopiaChat/.test(mas) && /ask58/.test(mas) && /hello58/.test(mas) && /human58/.test(mas) && !/mascotDailyTip|mascot-more51|mascotMemory/.test(mas));
   const msg58 = readFileSync(join(root, "src/app/dashboard/messages/page.tsx"), "utf8");
-  ok("messages77 removed redirect overview", /redirect\("\/dashboard"\)/.test(msg58));
+  ok("messages89 removed redirect browse", /redirect\("\/dashboard\/campaigns"\)/.test(msg58));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("simple58 css", /Iteration 58/.test(css) && /\.strip58/.test(css) && /prefers-reduced-motion/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -1177,14 +1174,13 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
   const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("sidebar77 ajgubi sections separate items", /"overview","\/dashboard"/.test(dash) && /"work"/.test(dash) && /browseCampaigns/.test(dash) && /myApplications/.test(dash) && !/myPackages/.test(dash) && /myOrders/.test(dash) && !/"growth"/.test(dash) && !/portfolio77/.test(dash) && /earnings77/.test(dash) && /"account"/.test(dash) && !/findCreators|viewsCalc|customRequests|\"messages\"/.test(dash) && /side-signout/.test(dash));
-  ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
+  ok("sidebar77 ajgubi sections separate items", !/"overview","\/dashboard"/.test(dash) && /"work"/.test(dash) && /browseCampaigns/.test(dash) && /myApplications/.test(dash) && !/myPackages/.test(dash) && /myOrders/.test(dash) && !/"growth"/.test(dash) && !/portfolio77/.test(dash) && /earnings77/.test(dash) && /"account"/.test(dash) && !/findCreators|viewsCalc|customRequests|\"messages\"/.test(dash) && /side-signout/.test(dash));
+  ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard\/campaigns"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
   ok("campaigns74 tabs browse saved applications", /SegTabs74/.test(camp) && /saved74/.test(camp) && /myApplications/.test(camp) && /Empty74/.test(camp) && /apps85-summary/.test(camp));
   ok("orders77 proof tabs own status", /pendingPayment77/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
   ok("earnings74 export withdraw chart tabs rails", /StatementExport/.test(earn) && /requestPayout76/.test(earn) && /earn88-chart/.test(earn) && /payouts74/.test(earn) && /paymentMethods/.test(earn));
   ok("settings74 icon tabs prefs here", /account74/.test(sett) && /notifications74/.test(sett) && /payoutTab74/.test(sett) && /security74/.test(sett) && /LANGS\.map/.test(sett));
   ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
-  ok("overview74 welcome steps stats empties", /viewPublic74/.test(ov) && /completeSteps74/.test(ov) && /Stat74/.test(ov) && /recentApps74/.test(ov) && /payoutHistory74/.test(ov) && !/👋/.test(ov));
   ok("portfolio74 inside profile planbar notice", /id="portfolio"/.test(pf) && /planBar74/.test(pf) && /portfolioNotice74/.test(pf));
   ok("tokens74 seg empty stat head css", /\.seg74\{/.test(css) && /\.empty74\{[^}]*dashed/.test(css) && /\.stat74-tile\.lav/.test(css) && /\.head74-tile\{[^}]*linear-gradient/.test(css) && /\.btn74\{border-radius:12px/.test(css));
   ok("i18n74 keys 4-lang + floating only", (i18n.match(/myWork74/g)||[]).length>=4 && (i18n.match(/earningsPayouts74/g)||[]).length>=4 && (i18n.match(/proofPending74/g)||[]).length>=4 && /ifto-float68/.test(mas) && !/hdr-ifto/.test(ui) && /Bell73/.test(ui));
@@ -1227,7 +1223,6 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const loading=readFileSync(join(root,"src/app/loading.tsx"),"utf8");
   ok("mobile79 dash nav active violet", /dash-mnav79/.test(dash) && /\.dash-mnav79 a\.on\{background:#6C00FF/.test(css) && /prefers-reduced-motion/.test(css));
-  ok("overview79 i18n steps real stats", /stepAccount79/.test(ov) && /welcome79/.test(ov) && !/Create your promoter account/.test(ov) && /earningsFromOrders/.test(ov) && /href="\/dashboard\/applications"/.test(ov));
   ok("loading79 skeleton", /skel76-card/.test(loading) && /aria-busy/.test(loading));
   ok("i18n79 keys 4-lang", (i18n.match(/welcome79/g)||[]).length>=4 && (i18n.match(/stepApply79/g)||[]).length>=4);
 }
@@ -1280,7 +1275,6 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
 }
 { const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  ok("overview82 banner opps sizes", /ov82-banner/.test(ov) && /ov82-opps/.test(ov) && /actions=/.test(ov) && /\.step74\{min-height:68px/.test(css) && /\.stat74-txt b\{font-size:30px\}/.test(css));
 }
 { // Iteration 83 Overview functional + flow: real data, collapse,
   // view-all, clickable stats/rows, error!=zero, bell/help/ifto fixes,
@@ -1294,9 +1288,6 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const apps=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
   const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
   const prof=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
-  ok("overview83 real apps payouts earnings", /fetchMyPayouts/.test(ov) && /fetchMyApplications/.test(ov) && /earningsFromOrders/.test(ov) && /minimumFractionDigits: 2/.test(ov));
-  ok("overview83 collapse viewall statlinks nextstep", /aria-expanded=\{stepsOpen\}/.test(ov) && /viewAll83/.test(ov) && /ov83-statlink/.test(ov) && /ov83-nextstep/.test(ov) && /ov83-fullstack/.test(ov));
-  ok("overview83 error retry skeleton verified-only", /loadErr83/.test(ov) && /Skeleton76/.test(ov) && /\[verified, "shield"/.test(ov) && /focus=social/.test(ov));
   ok("bell83 real empty no demo", /setNotifs\(rows\); setLive\(true\)/.test(notif) && /disabled=\{unread === 0\}/.test(notif));
   ok("help83 ticket saved validated", /createTicketDoc/.test(inner) && /ticketNeed83/.test(inner) && /bhuiyan-tickets83/.test(inner));
   ok("ifto83 promoter-only answers", !/Creator or Brand|Brands create a campaign/.test(mascot) && /no brand account/.test(mascot));
@@ -1381,6 +1372,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("profile89 completeness6 verify gate", /chkName89/.test(pf) && /payoutOk89/.test(pf) && /disabled=\{pct < 100/.test(pf) && /verifyGate89/.test(pf));
   ok("profile89 photo validation username district unsaved", /image\/jpeg.*image\/png.*image\/gif/.test(pf) && /photoBad89/.test(pf) && /pf-username|field\("username"/.test(pf) && /field\("district"/.test(pf) && /beforeunload/.test(pf) && /unsaved89/.test(pf));
   ok("profile89 bank full exact six notif note", /BankFields83/.test(pf) && /bankBranch/.test(pf) && !/Upay|OKX/.test(pf) && /notifNote89/.test(pf));
+  ok("overview89 removed sidebar root login", !/"overview","\/dashboard"/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8")) && /pf89-checktop/.test(pf));
   ok("profile89 packages gone", !/myPackages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("profile89 i18n four langs", (i18n.match(/verifyGate89:/g)||[]).length===4 && /extra89/.test(i18n));
 }

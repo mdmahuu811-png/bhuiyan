@@ -1,3 +1,3 @@
 import { redirect } from "next/navigation";
 // Iteration 77: Messages removed by owner — Iftopia floating logo is the chat entry.
-export default function P() { redirect("/dashboard"); }
+export default function P() { redirect("/dashboard/campaigns"); }
