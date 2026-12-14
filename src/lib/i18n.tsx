@@ -25,7 +25,7 @@ const dict: Record<Lang, Record<string, string>> = {
     login: "লগইন", getStarted: "শুরু করুন", dashboard: "ড্যাশবোর্ড",
     heroBadge: "বাংলাদেশের লোগো-প্রমোশন মার্কেটপ্লেস",
     heroTitleA: "আপনার লোগো সেই ভিডিওতে,", heroTitleB: "যা আপনার দর্শক ইতিমধ্যে দেখে",
-    heroSub: "ভেরিফায়েড Facebook, TikTok ও YouTube ক্রিয়েটরদের ভিডিওতে আপনার ব্র্যান্ডের লোগো বসান। প্রতি মিলিয়ন ভেরিফায়েড ভিউ অনুযায়ী পেমেন্ট — ব্রিফ থেকে প্রমাণ পর্যন্ত ট্র্যাক করা।",
+    heroSub: "Facebook, TikTok ও YouTube ক্রিয়েটরদের ভিডিওতে আপনার ব্র্যান্ডের লোগো বসান। প্রতি মিলিয়ন গণনা করা ভিউ অনুযায়ী পেমেন্ট — ব্রিফ থেকে প্রমাণ পর্যন্ত ট্র্যাক করা। Launch preview: sample প্রোফাইল sample হিসেবে চিহ্নিত।",
     searchPh: "ক্রিয়েটর, ক্যাটাগরি, জেলা খুঁজুন…", search: "খুঁজুন",
     hireBtn: "ক্রিয়েটর হায়ার করুন", earnBtn: "ক্রিয়েটর হয়ে আয় করুন",
   },
@@ -34,7 +34,7 @@ const dict: Record<Lang, Record<string, string>> = {
     login: "लॉग इन", getStarted: "शुरू करें", dashboard: "डैशबोर्ड",
     heroBadge: "लोगो-प्रोमोशन मार्केटप्लेस",
     heroTitleA: "आपका लोगो उन वीडियो में", heroTitleB: "जो आपके दर्शक पहले से देखते हैं",
-    heroSub: "सत्यापित क्रिएटर्स के वीडियो में अपना ब्रांड लोगो लगवाएँ। प्रति मिलियन सत्यापित व्यू पर भुगतान।",
+    heroSub: "क्रिएटर्स के वीडियो में अपना ब्रांड लोगो लगवाएँ। प्रति मिलियन गिने व्यू पर भुगतान। Launch preview: sample प्रोफ़ाइल sample के रूप में चिह्नित हैं।",
     searchPh: "क्रिएटर, श्रेणी खोजें…", search: "खोजें",
     hireBtn: "क्रिएटर हायर करें", earnBtn: "क्रिएटर बनकर कमाएँ",
   },
@@ -43,7 +43,7 @@ const dict: Record<Lang, Record<string, string>> = {
     login: "लग इन", getStarted: "सुरु गर्नुहोस्", dashboard: "ड्यासबोर्ड",
     heroBadge: "लोगो-प्रोमोसन मार्केटप्लेस",
     heroTitleA: "तपाईंको लोगो ती भिडियोमा", heroTitleB: "जुन तपाईंका दर्शकले पहिले नै हेर्छन्",
-    heroSub: "प्रमाणित क्रिएटरहरूको भिडियोमा आफ्नो ब्रान्ड लोगो राख्नुहोस्। प्रति मिलियन प्रमाणित भ्यूमा भुक्तानी।",
+    heroSub: "क्रिएटरहरूको भिडियोमा आफ्नो ब्रान्ड लोगो राख्नुहोस्। प्रति मिलियन गनिएको भ्यूमा भुक्तानी। Launch preview: sample प्रोफाइल sample भनेर चिन्हित छन्।",
     searchPh: "क्रिएटर, श्रेणी खोज्नुहोस्…", search: "खोज्नुहोस्",
     hireBtn: "क्रिएटर भर्ना गर्नुहोस्", earnBtn: "क्रिएटर भएर कमाउनुहोस्",
   },
@@ -362,6 +362,22 @@ const extra24c: Record<Lang, Record<string,string>> = {
  ne:{"mascotDailyTip":"आजको टिप: स्पष्ट लोगो + लाइभ लिङ्क प्रमाण छिटो स्वीकृत हुन्छ। दबाब छैन — एक कदम गरेर अगाडि बढ्नुहोस्।","mascotMemory":"मलाई याद भएको: तपाईंको डिभाइसमा यो च्याट मात्र। तपाईंले यहाँ नभनेसम्म तपाईंको ब्रान्ड, अर्डर वा भुक्तानी म जान्दिनँ।"},
 };
 for (const l of Object.keys(extra24c) as Lang[]) Object.assign(dict[l], extra24c[l]);
+
+const extra25: Record<Lang, Record<string,string>> = {
+ en:{"mino25Title":"Iteration 25 Mino mascot system","trust25Title":"Mascot trust + order ledger v1.2","chipAdvance":"Advance?","chipFee":"Fee?","chipViews":"Counted views?","chipPrivacy":"My data?","mascotClearMemory":"Clear what I remember","mascotContext":"On this page I can help with:","mascotRelated":"Related page"},
+ bn:{"mino25Title":"Iteration 25 Mino মাসকট সিস্টেম","trust25Title":"মাসকট ট্রাস্ট + অর্ডার লেজার v1.2","chipAdvance":"অগ্রিম?","chipFee":"ফি?","chipViews":"গণনা করা ভিউ?","chipPrivacy":"আমার ডেটা?","mascotClearMemory":"আমার মনে রাখা মুছে ফেলো","mascotContext":"এই পেজে আমি সাহায্য করতে পারি:","mascotRelated":"সম্পর্কিত পেজ"},
+ hi:{"mino25Title":"Iteration 25 Mino मैस्कॉट सिस्टम","trust25Title":"मैस्कॉट ट्रस्ट + ऑर्डर लेजर v1.2","chipAdvance":"अग्रिम?","chipFee":"शुल्क?","chipViews":"गिने व्यूज़?","chipPrivacy":"मेरा डेटा?","mascotClearMemory":"मेरी याद मिटाएँ","mascotContext":"इस पेज पर मैं मदद कर सकता हूँ:","mascotRelated":"संबंधित पेज"},
+ ne:{"mino25Title":"Iteration 25 Mino मास्कट प्रणाली","trust25Title":"मास्कट ट्रस्ट + अर्डर लेजर v1.2","chipAdvance":"अग्रिम?","chipFee":"शुल्क?","chipViews":"गनिएको भ्यु?","chipPrivacy":"मेरो डेटा?","mascotClearMemory":"मेरो सम्झना मेटाउनुहोस्","mascotContext":"यस पेजमा म मद्दत गर्न सक्छु:","mascotRelated":"सम्बन्धित पेज"},
+};
+for (const l of Object.keys(extra25) as Lang[]) Object.assign(dict[l], extra25[l]);
+
+const extra25b: Record<Lang, Record<string,string>> = {
+ en:{"calculator":"Calculator","report":"Report","footMarket":"Marketplace","footBrands":"For Brands","footCompany":"Company","footLegal":"Legal","footTagline":"Bangladesh's logo-promotion marketplace. Brands meet creators; creators earn from counted views. Launch preview: sample profiles are labelled sample.","footPayments":"Payment methods shown: bKash · Nagad · Rocket · Upay · Bank · Card · Binance · OKX · UPI. Availability confirmed at checkout; demo checkout moves no money.","footDomain":"Bhuiyan is our app name; no domain or trademark ownership is claimed here.","viewHire":"View & Hire","viewApply":"View & Apply","followersLbl":"followers","reachLbl":"reach","avgViewsLbl":"avg views","metricsNote":"Metrics: sample/reported, source + date on profile — never a view promise."},
+ bn:{"calculator":"ক্যালকুলেটর","report":"রিপোর্ট","footMarket":"মার্কেটপ্লেস","footBrands":"ব্র্যান্ডদের জন্য","footCompany":"কোম্পানি","footLegal":"আইনি","footTagline":"বাংলাদেশের লোগো-প্রমোশন মার্কেটপ্লেস। ব্র্যান্ড ও ক্রিয়েটর মিলিত হয়; ক্রিয়েটররা গণনা করা ভিউ থেকে আয় করে। Launch preview: sample প্রোফাইল sample হিসেবে চিহ্নিত।","footPayments":"পেমেন্ট মাধ্যম: bKash · Nagad · Rocket · Upay · Bank · Card · Binance · OKX · UPI। প্রাপ্যতা checkout এ নিশ্চিত হয়; demo checkout এ টাকা নড়ে না।","footDomain":"Bhuiyan আমাদের app এর নাম; এখানে কোনো domain বা trademark মালিকানা দাবি করা হয় না।","viewHire":"দেখুন ও হায়ার করুন","viewApply":"দেখুন ও আবেদন করুন","followersLbl":"ফলোয়ার","reachLbl":"রিচ","avgViewsLbl":"গড় ভিউ","metricsNote":"মেট্রিক: sample/reported, প্রোফাইলে source + date — ভিউয়ের প্রতিশ্রুতি নয়।"},
+ hi:{"calculator":"कैलकुलेटर","report":"रिपोर्ट","footMarket":"मार्केटप्लेस","footBrands":"ब्रांड के लिए","footCompany":"कंपनी","footLegal":"कानूनी","footTagline":"बांग्लादेश का लोगो-प्रोमोशन मार्केटप्लेस। ब्रांड और क्रिएटर मिलते हैं; क्रिएटर गिने व्यूज़ से कमाते हैं। Launch preview: sample प्रोफ़ाइल sample चिह्नित हैं।","footPayments":"भुगतान माध्यम: bKash · Nagad · Rocket · Upay · Bank · Card · Binance · OKX · UPI। उपलब्धता checkout पर तय होती है; demo checkout में पैसा नहीं चलता।","footDomain":"Bhuiyan हमारे app का नाम है; यहाँ कोई domain या trademark स्वामित्व दावा नहीं किया जाता।","viewHire":"देखें और हायर करें","viewApply":"देखें और आवेदन करें","followersLbl":"फ़ॉलोअर्स","reachLbl":"रीच","avgViewsLbl":"औसत व्यूज़","metricsNote":"मेट्रिक: sample/reported, प्रोफ़ाइल पर source + date — व्यू का वादा नहीं।"},
+ ne:{"calculator":"क्यालकुलेटर","report":"रिपोर्ट","footMarket":"मार्केटप्लेस","footBrands":"ब्रान्डका लागि","footCompany":"कम्पनी","footLegal":"कानुनी","footTagline":"बङ्गलादेशको लोगो-प्रोमोसन मार्केटप्लेस। ब्रान्ड र क्रिएटर भेटिन्छन्; क्रिएटर गनिएको भ्युबाट कमाउँछन्। Launch preview: sample प्रोफाइल sample चिन्हित छन्।","footPayments":"भुक्तानी माध्यम: bKash · Nagad · Rocket · Upay · Bank · Card · Binance · OKX · UPI। उपलब्धता checkout मा तय हुन्छ; demo checkout मा पैसा चल्दैन।","footDomain":"Bhuiyan हाम्रो app को नाम हो; यहाँ कुनै domain वा trademark स्वामित्व दाबी गरिँदैन।","viewHire":"हेर्नुहोस् र हायर गर्नुहोस्","viewApply":"हेर्नुहोस् र आवेदन गर्नुहोस्","followersLbl":"फलोअर","reachLbl":"रिच","avgViewsLbl":"औसत भ्यु","metricsNote":"मेट्रिक: sample/reported, प्रोफाइलमा source + date — भ्युको प्रतिज्ञा होइन।"},
+};
+for (const l of Object.keys(extra25b) as Lang[]) Object.assign(dict[l], extra25b[l]);
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,

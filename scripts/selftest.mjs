@@ -450,6 +450,24 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops24 wired in admin", /Fork24Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
+// 3aa) Iteration 25 (Mino system + mascot trust/ledger + Duck I24 fixes).
+{
+  const o = readFileSync(join(root, "src/lib/ops25.ts"), "utf8");
+  ok("mino25 tiers/voice/memory/gaps", /MINO25/.test(o) && /four tiers/.test(o) && /first-person only inside bubbles/.test(o) && /clear-memory/.test(o) && /Beat Mino gaps/.test(o));
+  ok("trust25 never guarantor + ledger v1.2", /TRUST25/.test(o) && /never guarantor/.test(o) && /contra-entries, never edits/.test(o) && /0 unexplained variance/.test(o));
+  ok("placement + ledger checkers", /mascotTier25/.test(o) && /absent-or-ask-pill-only/.test(o) && /ledger25/.test(o) && /reconciled-0-variance/.test(o));
+  ok("domain honesty no ownership claim", /bhuiyan\.com is used by an unrelated/.test(o) && /never implies domain\/trademark ownership/.test(o) && /footDomain/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+  const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+  ok("logo one word Bhuiyan, no split", />Bhuiyan</.test(ui) || /\n      Bhuiyan\n/.test(ui));
+  ok("nav nowrap one-line scroll-safe", /Iteration 25 Duck nav fix/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /flex-wrap:nowrap/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
+  const i18n = readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  ok("calculator + footer labels 4-lang", /"calculator":"ক্যালকুলেটর"/.test(i18n) && /footTagline/.test(i18n) && /metricsNote/.test(ui));
+  ok("hero verified fenced launch-preview all langs", !/ভেরিফায়েড Facebook/.test(i18n) && (i18n.match(/Launch preview/g)||[]).length >= 4);
+  const m = readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
+  ok("mascot AI context chips + advance/fee/views/privacy FAQ + related links", /chipAdvance/.test(m) && /chipPrivacy/.test(m) && /mascotRelated/.test(m) && /lastTopic/.test(m) && /mascotClearMemory/.test(m));
+  ok("ops25 wired in admin", /Mino25Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

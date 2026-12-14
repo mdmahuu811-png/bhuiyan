@@ -881,3 +881,35 @@ Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; all rails
 displayed with fencing only; hi/ne enabled; 38 owner decisions open.
 
 Name locked: **Bhuiyan** (owner 2026-12-14) across wordmark/title/manifest/OG; mascot name open.
+
+## Iteration 25 (live)
+
+Mino mascot system + trust/ledger + Duck I24 fixes (`src/lib/ops25.ts` +
+`src/components/ops25.tsx`, wired into admin). **Mino code pattern**
+(original application): one component, two artworks, four tiers
+(T0 identity / T1 companion-speech / T2 hero-chat / T3 splash),
+size inversely proportional to work, absent on data/pricing/checkout/
+order-room except Ask pill; voice registers (system third-person,
+mascot first-person in bubbles), instruction+reassurance, time
+greeting, daily tip, guest-memory transparency with clear-memory,
+empty-state/404 gaps beaten, route image budget. **Mistral trust**:
+mascot points to evidence, never guarantor (no verified/payment/
+escrow implication), colour fixed, absent checkout-celebration/cards/
+legal/dispute/report/admin, ≤1 per viewport; **order-room ledger
+v1.2** append-only dated entries, contra-entry corrections,
+idempotency, held reconciliation 0 variance (interactive checkers).
+**Mascot AI depth**: context-aware chips per route, advance/fee/
+counted-views/privacy FAQ in bn/en/hi/ne with related-page links,
+device-only last-topic memory + clear control; owner-open items
+stated open. **Duck I24 fixes**: 10-item nav one line no-wrap
+scroll-safe (options kept, not capped), logo one word **Bhuiyan**
+(no Bhui/yan split), Calculator + footer + creator-card labels in
+4 languages, hero verified claim fenced as launch-preview sample in
+bn/en/hi/ne, metrics provenance note on cards. **Domain honesty**:
+Bhuiyan is the locked app name only — bhuiyan.com belongs to an
+unrelated advisory firm, .com.bd/.app unchecked; no domain/trademark
+ownership implied (footer note). i18n parity 795 keys × bn/en/hi/ne. Self-test 3aa block. No new Firestore collections, no
+rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; all rails displayed with fencing only,
+displayed ≠ enabled; hi/ne enabled; owner-open rates/advance/
+contact/mascot name/domain/legal.
