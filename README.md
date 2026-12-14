@@ -1678,3 +1678,5 @@ Nepali. Inputs Duck/ChatGPT/Perplexity/NotebookLM/v0/Gemini/
 Prooflytics. Web first Expo later, rails displayed, no pay.
 
 Iteration 63b: entire home lower sections localized English/Bangla/Hindi/Nepali (categories, featured, how-it-works steps, campaigns, pricing, FAQ, CTA, card labels, demo campaign text).
+
+Owner 17:29: Iftopia pill balanced — small purple/lime chameleon logo left in squircle, name middle, blue AI label at far end.

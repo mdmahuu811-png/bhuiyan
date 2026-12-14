@@ -8,7 +8,7 @@ import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
 import { isCampaignClosed } from "@/lib/routes";
-import { MASCOT_POSE_THUMBS } from "@/lib/mascot";
+import { MASCOT_POSE_THUMBS, MASCOT_POSE_WAVING } from "@/lib/mascot";
 import { campaignStage } from "@/lib/lifecycle";
 
 const catKey63ui: Record<string,string> = {"Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63"};
@@ -93,7 +93,7 @@ export function Header() {
             onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
-          <Link href="/dashboard/messages" className="hdr-ifto" aria-label={t("mascotChat")}><img src={MASCOT_POSE_THUMBS} alt="" width={34} height={26} /><b>{t("mascotChat")}</b><span className="ai-pill-menu">AI</span></Link>
+          <Link href="/dashboard/messages" className="hdr-ifto" aria-label={`${t("mascotChat")}, AI`}><span className="hdr-ifto-logo"><img src={MASCOT_POSE_WAVING} alt="" width={34} height={34} /></span><b>{t("mascotChat")}</b><span className="ai-pill-menu hdr-ifto-ai">AI</span></Link>
           {user ? null : (<>
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>

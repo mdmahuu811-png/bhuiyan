@@ -1148,6 +1148,7 @@ if (live) {
   ok("ifto63 clean white pill blue AI", /\.hdr-ifto\{height:44px;background:#fff/.test(css) && /\.ai-pill-menu\{background:#164BCE;color:#fff/.test(css));
 }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); ok("localize63b entire home lower 4-lang", /faq\$\{n\}q63/.test(home) && /bs1t63/.test(home) && /catComedy63/.test(home) && (i18n.match(/faq5a63/g)||[]).length>=4 && (i18n.match(/camp1t63/g)||[]).length>=4 && /budget63/.test(ui) && !/>View All Creators/.test(home) && !/>For Brands</.test(home)); }
+{ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("ifto63c chameleon logo left AI far end", /hdr-ifto-logo/.test(ui) && /MASCOT_POSE_WAVING/.test(ui) && /hdr-ifto-ai/.test(ui) && /\.hdr-ifto-ai\{margin-left:auto/.test(css) && /min-width:172px/.test(css)); }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
 
