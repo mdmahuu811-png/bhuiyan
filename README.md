@@ -1220,3 +1220,33 @@ Firestore collections, no rules redeploy. Preview GO / Bounded
 Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
 fencing only; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 39 (live)
+
+Duck Pro/pricing/calculator/search audits + ChatGPT UIUX-188/189/190
++ Perplexity Rounds 209/210 + Z.ai Spec v17 (`src/lib/ops39.ts` +
+`src/components/ops39.tsx`, admin-wired, pricing explainer public at
+`/campaigns`): Pro never buys rank/match/selection/verification,
+999/year preview only, 5% fee illustrative, calculator estimate with
+assumptions, fair ranking no paid placement. Copilot permanently
+dropped by Toufiq 2026-12-14. i18n parity 948 keys x bn/en/hi/ne.
+Self-test 3ao block. No new Firestore collections, no rules redeploy.
+Preview GO / Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT
+NO-GO; rails displayed fencing only; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 40 (live)
+
+Duck creator profile / campaign builder / onboarding / mobile audits
++ ChatGPT UIUX-191/192 + Perplexity Rounds 211/212
+(`src/lib/ops40.ts` + `src/components/ops40.tsx`, admin-wired,
+creator explainer public at `/campaigns`): unconfirmed never verified,
+metrics source/as-of, combined followers aggregate, plain campaign
+brief with separate budget/rate/cap/advance, minimal resumable
+onboarding with optional marketing off by default, mobile fits every
+width no clipping. Copilot permanently dropped, never counted.
+i18n parity 957 keys x bn/en/hi/ne. Self-test 3ap block. No new
+Firestore collections, no rules redeploy. Preview GO / Bounded
+Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
+fencing only; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.

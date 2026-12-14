@@ -697,6 +697,23 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops39 wired in admin", /Pro39Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+
+// 3ap) Iteration 40 (Duck creator/campaign/onboarding/mobile + UIUX-191/192
+// + Perplexity 211/212; Copilot permanently dropped).
+{
+  const o = readFileSync(join(root, "src/lib/ops40.ts"), "utf8");
+  ok("creator40 honest profile", /CREATOR40/.test(o) && /unconfirmed is never shown as verified/.test(o) && /never unique people/.test(o) && /Pro never affects search, match, selection, verification/.test(o));
+  ok("camp40 plain brief", /CAMP40/.test(o) && /total budget, per-creator rate, cap and advance stay separate/.test(o) && /drafts stay unpublished/.test(o));
+  ok("onboard40 minimal consent", /ONBOARD40/.test(o) && /changeable later without losing work/.test(o) && /nothing preselected/.test(o) && /verification is never sold|never grants verification/.test(o));
+  ok("mobile40 fits/uiux191-192/perplexity211-212", /MOBILE40/.test(o) && /no clipping/.test(o) && /UIUX-191\/192/.test(o) && /Rounds 211\/212/.test(o) && /Copilot permanently dropped/.test(o));
+  ok("ops40 helpers", /creator40/.test(o) && /precise-location-blocked/.test(o) && /camp40/.test(o) && /rights-overreach-blocked/.test(o) && /onboard40/.test(o) && /paid-verification-blocked/.test(o) && /mobile40/.test(o) && /desktop-only-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public creator guide", /CreatorGuide40/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops40 keys 4-lang", (i18n.match(/creator40Title/g)||[]).length >= 4 && (i18n.match(/creatorHowDef/g)||[]).length >= 4);
+  ok("ops40 wired in admin", /Creator40Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
