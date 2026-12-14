@@ -10,7 +10,7 @@ import { useLang } from "@/lib/i18n";
 import { fetchMyOrders, updateOrder, type OrderDoc } from "@/lib/store";
 import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
-import { SegTabs74, Empty74, IconHead74 } from "@/components/ajgubi74";
+import { SegTabs74, Empty74 } from "@/components/ajgubi74";
 type Work = { id: string; title: string; status: string; amount: number; due: string };
 const bucket = (s: string) =>
   /cancel/i.test(s) ? "cancelled" : /paid|complete/i.test(s) ? "completed" :
@@ -30,7 +30,6 @@ export default function P() {
   const count = (b: string) => work.filter((x) => bucket(x.status) === b).length;
   return (
     <DashShell title={t("myOrders")} sub={t("ordersSub77")}>
-      <IconHead74 icon="bag" title={t("myOrders")} sub={t("ordersSub77")} />
       <div className="tabs74"><SegTabs74 label={t("myOrders")} value={tab} onChange={setTab} tabs={[
         { id: "active", label: t("active74"), icon: "bag", count: count("active") },
         { id: "pendingpay", label: t("pendingPayment77"), icon: "clock", count: count("pendingpay") },
@@ -50,7 +49,7 @@ export default function P() {
                   <input value={links[x.id] || ""} onChange={(e) => setLinks({ ...links, [x.id]: e.target.value })} placeholder={t("proofLink74")} aria-label={t("proofLink74")} /></span>
                 <button type="button" className="btn btn-purple btn74" disabled={sent.includes(x.id)} onClick={async () => {
                   const link = (links[x.id] || "").trim();
-                  if (!/^https?:\/\/\S+\.\S+/.test(link)) { toast(t("proofLink74")); return; }
+                  if (!/^https?:\/\/\S+\.\S+/.test(link)) { toast(t("applyNeed84")); return; }
                   if (live) {
                     try { await updateOrder(x.id, { proofLink: link, status: "proof_submitted" }); }
                     catch { toast(t("loadErr83")); return; }

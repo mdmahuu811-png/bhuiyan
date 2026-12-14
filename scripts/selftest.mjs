@@ -1313,5 +1313,13 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("browse84 card rate max elig applied save", /maxPer84/.test(ui) && /camp84-eligbtn/.test(ui) && /camp84-applied/.test(ui) && /onSave/.test(ui) && /ratePerMillion: 32/.test(data));
   ok("browse84 px grid filter card", /\.grid74\{grid-template-columns:repeat\(3/.test(css) && /browse84-bar\{min-height:56px/.test(css) && /\.camp84\{padding:24px/.test(css));
 }
+{ const det=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
+  const od=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
+  const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  ok("detail84 validate before confirm applied rate", /applyNeed84/.test(det) && /bhuiyan-applied/.test(det) && /ratePerMillion \?\? perCreator/.test(det));
+  ok("orders84 no brand approve proof url no dup head", !/Brand actions|approveRelease/.test(od) && /https\?:/.test(od) && !/IconHead74/.test(ol));
+  ok("footer84 exact six rails", (i18n.match(/footPayments:"Payouts?/g)||[]).length>=1 && /bKash · Nagad · Rocket · UPI · Binance · Bank account/.test(i18n));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

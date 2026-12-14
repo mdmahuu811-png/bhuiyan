@@ -24,6 +24,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
   const [eligOk, setEligOk] = useState(false);
+  useEffect(() => { try { if ((JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]).includes(id)) setApplied(true); } catch {}
+    if (user) fetchMyApplications(user.uid).then((mine) => { if (mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status))) setApplied(true); }).catch(() => {}); }, [id, user]);
   useEffect(() => { fetchCampaign(id).then(({ item, live }) => { setC(item); setLive(live); }).finally(() => setLoading(false)); }, [id]);
   if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /></div>;
   if (!c) return <div className="wrap empty"><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
@@ -103,7 +105,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         </section>
         </div>
         <div className="tiles">
-          {[["$" + c.budget.toLocaleString("en-US"), "Total budget"], ["$" + perCreator.toLocaleString("en-US"), "Avg per creator"], [String(slotsLeft), "Slots left"]].map(([b, s]) => (
+          {[["$" + (c.ratePerMillion ?? perCreator).toLocaleString("en-US") + " / 1M", t("perMillion")], ["$" + c.budget.toLocaleString("en-US"), "Total budget"], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), "Slots left"]].map(([b, s]) => (
             <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
         </div>
         <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Slots filled"><i style={{ width: `${pct}%` }} /></div>
@@ -131,7 +133,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       <aside className="pay76-card sticky-card">
         <h3 style={{ marginTop: 0 }}>{t("payment76")}</h3>
         <div className="pay76-amt">${perCreator.toLocaleString("en-US")}</div>
-        <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}>{t("perPromoter76")} · {t("totalBudget76")} ${c.budget.toLocaleString("en-US")}</p>
+        <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}><b>${(c.ratePerMillion ?? perCreator).toLocaleString("en-US")} / 1M</b> {t("perMillion")} · {t("perPromoter76")} · {t("totalBudget76")} ${c.budget.toLocaleString("en-US")}</p>
         <div className="camp76-meta" style={{ margin: "0 0 18px" }}>
           <span><LineIcon name="users" size={16} />{slotsLeft} slots left</span>
           <span><LineIcon name="clock" size={16} />{c.deadline}</span>
@@ -160,7 +162,15 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             {applied
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled><LineIcon name="check" size={18} />{t("applied76")}</button>
               : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}
-                  onClick={() => setConfirmOpen(true)}>{expired ? "Campaign closed" : busy ? "Submitting…" : t("apply")}</button>}
+                  onClick={() => {
+                    if (f.pitch.trim().length < 10) { setErr(t("applyNeed84")); document.getElementById("pitch")?.focus(); return; }
+                    if (!/^https?:\/\/\S+\.\S+/.test(f.platformLink.trim())) { setErr(t("applyNeed84")); document.getElementById("plink")?.focus(); return; }
+                    if (!(+f.expectedViews > 0)) { setErr(t("applyNeed84")); document.getElementById("views")?.focus(); return; }
+                    if (!(+f.price > 0)) { setErr(t("applyNeed84")); document.getElementById("price")?.focus(); return; }
+                    if (!f.deliveryDate) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
+                    if (!eligOk) { setErr(t("applyElig84")); return; }
+                    setErr(""); setConfirmOpen(true);
+                  }}>{expired ? "Campaign closed" : busy ? "Submitting…" : t("apply")}</button>}
             <Modal76 open={confirmOpen} onClose={() => setConfirmOpen(false)} title={t("confirmApply76")} sub={t("confirmApplySub76")}
               footer={<>
                 <button type="button" className="btn btn-ghost btn74" onClick={() => setConfirmOpen(false)}>{t("cancel76")}</button>
