@@ -731,6 +731,22 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops41 wired in admin", /Data41Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3ar) Iteration 42 (Duck dashboard/order-room + UIUX-194/195
+// + Perplexity 214 + Arena gap; Copilot permanently dropped).
+{
+  const o = readFileSync(join(root, "src/lib/ops42.ts"), "utf8");
+  ok("dash42 role overview", /DASH42/.test(o) && /no false urgency/.test(o) && /never guaranteed or withdrawable/.test(o));
+  ok("order42 ledger truth", /ORDER42/.test(o) && /append-only/.test(o) && /screenshot alone is never enough/.test(o));
+  ok("browse42 uiux194-195/perplexity214", /BROWSE42/.test(o) && /UIUX-194/.test(o) && /UIUX-195/.test(o) && /Round 214/.test(o) && /never implies endorsement/.test(o));
+  ok("arena42 gap/limits", /ARENA42/.test(o) && /P0 gaps/.test(o) && /need counsel/.test(o) && /Copilot permanently dropped/.test(o));
+  ok("ops42 helpers", /dash42/.test(o) && /demo-as-live-blocked/.test(o) && /order42/.test(o) && /append-only-blocked/.test(o) && /browse42/.test(o) && /endorsement-blocked/.test(o) && /arena42/.test(o) && /escrow-claim-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public dashboard guide", /DashGuide42/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops42 keys 4-lang", (i18n.match(/dash42Title/g)||[]).length >= 4 && (i18n.match(/dashHowDef/g)||[]).length >= 4);
+  ok("ops42 wired in admin", /Dash42Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

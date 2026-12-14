@@ -1269,3 +1269,23 @@ bn/en/hi/ne. Self-test 3aq block. No new Firestore collections, no
 rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; rails displayed fencing only; hi/ne enabled;
 owner-open rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 42 (live)
+
+Duck dashboard / order-room audits + ChatGPT UIUX-194/195 public
+browse + Perplexity Round 214 motion + Arena gap analysis
+(`src/lib/ops42.ts` + `src/components/ops42.tsx`, admin-wired,
+dashboard explainer public at `/campaigns`): role overviews
+permission-relevant, next action actor/deadline/timezone no false
+urgency, demo labelled separate, estimates never guaranteed;
+order-room ledger/timeline append-only, same numbers both sides,
+proof live link + checkpoint views, screenshot alone never enough;
+public browse options open, mascot never endorses; motion
+provisional, rails static neutral strip; Arena P0 gaps recorded
+with its own unverified limits, nothing locks rate/advance/
+contact/legal. Copilot permanently dropped, never counted.
+i18n parity 978 keys x bn/en/hi/ne. Self-test 3ar block. No new
+Firestore collections, no rules redeploy. Preview GO / Bounded
+Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
+fencing only; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.
