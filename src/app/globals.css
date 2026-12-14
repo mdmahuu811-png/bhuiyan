@@ -1905,3 +1905,10 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .st90-badge.ok{background:#dcfce7;color:#166534}
 .st90-link{background:none;border:none;color:#7c3aed;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;text-align:left;padding:0;width:fit-content}
 @media(max-width:820px){.st90 .st75-card{padding:22px}.st90 .st75-tabs .seg74{width:100%}}
+/* Iteration 90 screenshot-compare vs Ajgubi Settings: verif row full-width,
+   payout option104, method338x92 (gap21), security panel380 */
+.st90 .st90-verif{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px}
+.st90 .st75-paymode{min-height:104px;box-sizing:border-box}
+.st90 .pay75-grid.cols3{gap:21px}
+.st90 .pay75-card{min-height:92px;box-sizing:border-box}
+.st90 .st75-pass{max-width:380px}

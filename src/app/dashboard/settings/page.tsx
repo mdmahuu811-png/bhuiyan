@@ -173,12 +173,6 @@ export default function P() {
             {toggle("payment", t("paymentNotif75"), t("paymentNotifSub75"))}
             {toggle("digest", t("weeklyDigest73"), t("weeklyDigestSub73"))}
           </div>
-          <h4 className="st75-subhead">{t("pushNotif75")}</h4>
-          <div className="pf73-toggles">
-            {toggle("work", t("orderUpdates75"), t("orderUpdatesSub75"))}
-            {toggle("message", t("messageAlerts75"), t("messageAlertsSub75"))}
-            {toggle("promo", t("promotional75"), t("promotionalSub75"))}
-          </div>
           <h4 className="st75-subhead">{t("sound75")}</h4>
           <div className="pf73-toggles">{toggle("sound", t("notifSound75"), t("notifSoundSub75"))}</div>
           {saveBtn(t("savePrefs75"))}

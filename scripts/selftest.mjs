@@ -1195,7 +1195,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   ok("settings76 exact 4 tabs district thana promoter url no pro", /st75/.test(sett) && /accountInfo75/.test(sett) && /customUrl75/.test(sett) && !/proFeature75/.test(sett) && /district76/.test(sett) && /thana76/.test(sett) && /\/promoter\//.test(sett) && !/st-bio/.test(sett) && /LANGS\.map/.test(sett) && !/Account Type|accountType/.test(sett));
-  ok("settings75 notif 4+3+1 toggles", /paymentNotif75/.test(sett) && /pushNotif75/.test(sett) && /orderUpdates75/.test(sett) && /messageAlerts75/.test(sett) && /promotional75/.test(sett) && /notifSound75/.test(sett) && /savePrefs75/.test(sett));
+  ok("settings90 notif email4+sound no push (ajgubi render)", /paymentNotif75/.test(sett) && !/pushNotif75/.test(sett) && /notifSound75/.test(sett) && /savePrefs75/.test(sett));
   ok("settings75 payout escrow direct six logos", /escrow75/.test(sett) && /direct75/.test(sett) && /PayoutPicker75/.test(sett) && /payHelper75/.test(sett) && /savePayout75/.test(sett));
   ok("settings76 security only new confirm tips disabled", /changePassword76/.test(sett) && /passHelper75/.test(sett) && /passwordTips76/.test(sett) && /newPass\.length < 8/.test(sett) && !/twoFa75|sessions75|danger75/.test(sett));
   ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /PayoutPicker75/.test(pf) && /paymentNotif75/.test(pf) && !/tagline73|dob73|languages73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
@@ -1389,6 +1389,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("settings90 security current password reauth", /currentPass90/.test(sett) && /reauthenticateWithCredential/.test(sett) && /updatePassword/.test(sett) && /passSame90/.test(sett));
   const dash90=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
   ok("settings90 sidebar work account no overview packages", /browseCampaigns/.test(dash90) && /myApplications/.test(dash90) && /myOrders/.test(dash90) && /earnings77/.test(dash90) && /ifto82/.test(dash90) && !/myPackages/.test(dash90) && !/"overview","\/dashboard"/.test(dash90));
+  ok("settings90 screenshot-compare px fixes", /st90-verif\{grid-column:1\/-1/.test(css) && /pay75-card\{min-height:92px/.test(css) && /st75-paymode\{min-height:104px/.test(css) && /st90 \.st75-pass\{max-width:380px\}/.test(css));
   ok("settings90 i18n four langs", (i18n.match(/unsaved90:/g)||[]).length===4 && /extra90/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
