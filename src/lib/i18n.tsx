@@ -694,6 +694,15 @@ const extra62: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra62) as Lang[]) Object.assign(dict[l], extra62[l]);
 
+// Iteration 63 Ajgubi shell polish.
+const extra63: Record<Lang, Record<string, string>> = {
+ en:{"browse63":"Browse campaigns","browse63Sub":"Open work first — budget, slots and deadline clear","find63":"Find creators","find63Sub":"Rate per 1M views shown as an estimate","proof63":"Proof, plainly","proof63Sub":"Live link + dated counts, checked before release talk","note63":"Simple first · English · Bangla · Hindi · Nepali","simple63Note":"Simple first"},
+ bn:{"browse63":"Campaign দেখো","browse63Sub":"আগে open কাজ — budget, slot, deadline পরিষ্কার","find63":"Creator খুঁজো","find63Sub":"প্রতি 1M views rate আনুমানিক হিসেবে দেখানো","proof63":"Proof, সহজভাবে","proof63Sub":"Live link + dated count, release-এর আগে check","note63":"আগে সহজ · English · Bangla · Hindi · Nepali","simple63Note":"আগে সহজ"},
+ hi:{"browse63":"Campaign देखें","browse63Sub":"पहले open काम — budget, slot, deadline साफ","find63":"Creator खोजें","find63Sub":"प्रति 1M views rate अनुमान के रूप में","proof63":"Proof, साफ शब्दों में","proof63Sub":"Live link + dated count, release से पहले check","note63":"पहले सरल · English · Bangla · Hindi · Nepali","simple63Note":"पहले सरल"},
+ ne:{"browse63":"Campaign हेर्नुहोस्","browse63Sub":"पहिले open काम — budget, slot, deadline स्पष्ट","find63":"Creator खोज्नुहोस्","find63Sub":"प्रति 1M views rate अनुमानका रूपमा","proof63":"Proof, स्पष्ट रूपमा","proof63Sub":"Live link + dated count, release अघि check","note63":"पहिले सरल · English · Bangla · Hindi · Nepali","simple63Note":"पहिले सरल"},
+};
+for (const l of Object.keys(extra63) as Lang[]) Object.assign(dict[l], extra63[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

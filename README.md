@@ -1667,3 +1667,12 @@ Iteration 62: downside bottom bars removed (dashboard + app);
 notification bell extreme top-right corner; Iftopia logo+name+
 small blue AI pill visible on mobile; home strip62 proof /
 calculator / Your Work. Language English, Bangla, Hindi, Nepali.
+
+Iteration 63: Ajgubi shell polish — clean white Iftopia pill +
+solid small blue AI top-right (chat unchanged), bell hover lime
+only / click white never black, sidebar inactive light 400 slate
++ active violet, thin gray scrollbar, Sign out with items below
+eye-catching (not far pinned), account top-left Creator, Inter,
+home strip63 browse/find/proof. Language English, Bangla, Hindi,
+Nepali. Inputs Duck/ChatGPT/Perplexity/NotebookLM/v0/Gemini/
+Prooflytics. Web first Expo later, rails displayed, no pay.

@@ -750,3 +750,21 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .side-signout{position:static;margin-top:18px;padding-top:14px}
 .side-signout a{background:#fff1f2;color:#be123c!important;font-weight:600;border:1px solid #ffe4e6}
 .side-signout a:hover{background:#ffe4e6}
+
+/* Iteration 63 Ajgubi polish (owner 17:15-17:17). */
+.strip63{margin-top:18px}.note63{font-weight:600}
+.ai-pill-menu{background:#164BCE;color:#fff;font-size:11px;font-weight:700;padding:2px 7px}
+.hdr-ifto{border-radius:999px}
+.hdr-bell{border-color:transparent;border-radius:12px}
+.hdr-bell:hover{background:#ADFF00!important}
+.hdr-bell:active,.hdr-bell.on{background:#fff!important;border-color:transparent}
+.side-user{background:#f3f4f6;border-color:#eef0f3}
+.side h5{font-size:12px;font-weight:600;letter-spacing:.08em;color:#9AA3B2;text-transform:uppercase}
+.side{scrollbar-color:#8A8D91 #f7f7f7}
+.side::-webkit-scrollbar{width:8px}
+.side::-webkit-scrollbar-thumb{background:#8A8D91;border-radius:999px}
+.side::-webkit-scrollbar-thumb:hover{background:#555}
+.side::-webkit-scrollbar-track{background:#f7f7f7}
+.side-signout{position:static;margin-top:14px}
+.side-signout a{display:flex;align-items:center;gap:10px;border-radius:12px;padding:12px 14px}
+@media(prefers-reduced-motion:reduce){.strip63 a{transition:none}}
