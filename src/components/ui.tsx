@@ -16,7 +16,19 @@ export function Logo() {
   return (
     <Link href="/" className="logo" aria-label={t("homeLabel")}>
       <img className="logo-mascot" src={MASCOT_POSE_THUMBS} alt="" width={44} height={34} />
-      Bhuiyan
+      {/* Wordmark v4 (owner-approved for now, 2026-12-14): purple/lime
+          gradient B-h-u-i-y-a-n, lime spiral i-dot, lime play circle in a. */}
+      <svg className="logo-word" viewBox="0 0 112 38" role="img" aria-label="Bhuiyan" focusable="false">
+        <defs>
+          <linearGradient id="bhuiyan-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#7c3aed" /><stop offset=".55" stopColor="#9333ea" /><stop offset="1" stopColor="#84cc16" />
+          </linearGradient>
+        </defs>
+        <text x="0" y="30" fontSize="29" fontWeight="800" letterSpacing="-1" fill="url(#bhuiyan-grad)" fontFamily="inherit">Bhuıyan</text>
+        <path d="M56 4c3 0 5 2 5 4.4 0 3.4-3.6 5-6.4 3.6-2.2-1.1-2.4-4-.6-5.6 1.4-1.3 3.8-.8 4.6.9" fill="none" stroke="#84cc16" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx="82" cy="23" r="6.4" fill="#a3e635" />
+        <path d="M80 19.6l5 3.4-5 3.4z" fill="#fff" />
+      </svg>
     </Link>
   );
 }

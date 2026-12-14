@@ -444,7 +444,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("white simplicity sidebar/bottomnav/page-hero/footer", /Iteration 24 white simplicity/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /\.side\{background:#fff/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
   ok("mascot AI order/join FAQ + chips + bottomnav label", /chipOrder/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascotChat", "\/dashboard\/messages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("purple/lime mascot stays, no recolor + hero search first", /purple\/lime chameleon STAYS/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("searchbar") < readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("hero-mascot"));
-  ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /mascotTrust/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /🦎/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
+  ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /mascotTrust/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /Wordmark v4 mark/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
   ok("mino tiers/voice/memory/ask-pill", /Mino tiers T0/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /mascotMemory/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascot-ask-pill/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
   ok("bhuiyan locked + guest state + image budget + mistral trust", /Bhuiyan name LOCKED/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /bhuiyan:guest:v1/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /"Bhuiyan/.test(readFileSync(join(root,"src/app/manifest.ts"),"utf8")));
   ok("ops24 wired in admin", /Fork24Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
@@ -458,7 +458,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("placement + ledger checkers", /mascotTier25/.test(o) && /absent-or-ask-pill-only/.test(o) && /ledger25/.test(o) && /reconciled-0-variance/.test(o));
   ok("domain honesty no ownership claim", /bhuiyan\.com is used by an unrelated/.test(o) && /never implies domain\/trademark ownership/.test(o) && /footDomain/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("logo one word Bhuiyan, no split", />Bhuiyan</.test(ui) || /\n      Bhuiyan\n/.test(ui));
+  ok("logo wordmark v4 one word Bhuiyan", /Bhuıyan/.test(ui) && /aria-label="Bhuiyan"/.test(ui));
   ok("nav nowrap one-line scroll-safe", /Iteration 25 Duck nav fix/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /flex-wrap:nowrap/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
   const i18n = readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   ok("calculator + footer labels 4-lang", /"calculator":"ক্যালকুলেটর"/.test(i18n) && /footTagline/.test(i18n) && /metricsNote/.test(ui));
@@ -498,7 +498,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("lang-pending visibility + zoom compact + burger 44", /\.lang-pending \.hdr/.test(css) && /min-width:1241px/.test(css) && /\.burger\{min-width:44px/.test(css));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
   ok("hamburger escape/resize/route close + localised menu", /Escape/.test(ui) && /innerWidth > 1240/.test(ui) && /menuLabel/.test(ui));
-  ok("wordmark plain Bhuiyan unchanged", /\n      Bhuiyan\n/.test(ui) && !/Bhui<span/.test(ui));
+  ok("wordmark v4 svg in ui (owner-approved for now)", /logo-word/.test(ui) && /Bhuıyan/.test(ui) && /bhuiyan-grad/.test(ui));
   ok("campaign card sample-funded fenced + sample values", /sampleFunded/.test(ui) && /sampleValues/.test(ui) && !/Sample: Fully Funded/.test(ui));
   const cd = readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8");
   ok("campaign detail demo never advance-held", /sampleFunded/.test(cd) && !/✔ Advance held by platform/.test(cd));
@@ -514,7 +514,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops28 helpers", /chromeLabel28/.test(o) && /shellMode28/.test(o) && /bottomnav-48px-safe-area/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
   ok("ui chrome localised, no english aria/footer", /langLabel/.test(ui) && /saveCreator/.test(ui) && /cookieSettings/.test(ui) && !/aria-label="Language"/.test(ui) && !/"About"/.test(ui));
-  ok("wordmark plain Bhuiyan unchanged", /\n      Bhuiyan\n/.test(ui) && !/Bhui<span/.test(ui));
+  ok("wordmark v4 svg in ui (owner-approved for now)", /logo-word/.test(ui) && /Bhuıyan/.test(ui) && /bhuiyan-grad/.test(ui));
   const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
   ok("bottomnav localised + aria-current class", /dashMobile/.test(dash) && /className=\{path === h \? "on"/.test(dash));
   const ord = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
@@ -551,6 +551,25 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("ops30 keys 4-lang", (i18n.match(/onbNoCard/g)||[]).length >= 4 && (i18n.match(/polScopeDef/g)||[]).length >= 4);
   ok("ops30 wired in admin", /Dash30Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
+// 3ag) Iteration 31 (wordmark v4 + Mistral campaign + Qwen entry + Duck demo).
+{
+  const o = readFileSync(join(root, "src/lib/ops31.ts"), "utf8");
+  ok("wordmark31 v4 applied/change-later", /WORDMARK31/.test(o) && /all letters B-h-u-i-y-a-n/.test(o) && /spiral tail-curl as the i-dot/.test(o) && /play triangle inside the a/.test(o) && /change it later/.test(o));
+  ok("camp31 dual/eligibility/no-urgency/fencing", /CAMP31/.test(o) && /dual budget/.test(o) && /sum of per-creator suborders/.test(o) && /plain reasons/.test(o) && /No urgency theatre/.test(o) && /mascot stays absent from funding/.test(o));
+  ok("entry31 first-paint/hi-ne-open", /ENTRY31/.test(o) && /first paint uses the saved language/.test(o) && /native proofreading stays owner-open/.test(o));
+  ok("duck31 demo/no-money/provenance", /DUCK31/.test(o) && /never imply real money/.test(o) && /Metric provenance/.test(o));
+  ok("ops31 helpers", /dualBudget31/.test(o) && /aggregate-equals-sum-of-suborders/.test(o) && /eligibility31/.test(o) && /urgency31/.test(o) && /banned-copy-blocked/.test(o));
+  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+  ok("header/footer logo v4 + mascot exact", /logo-word/.test(ui) && /MASCOT_POSE_THUMBS/.test(ui) && /aria-label="Bhuiyan"/.test(ui));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public camp budget explainer", /CampBudget31/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops31 keys 4-lang", (i18n.match(/camp31Title/g)||[]).length >= 4 && (i18n.match(/campNoUrgency/g)||[]).length >= 4);
+  ok("ops31 wired in admin", /Camp31Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+  const icon = readFileSync(join(root, "public/icon.svg"), "utf8");
+  ok("favicon v4 play circle", /#a3e635/.test(icon) && />B</.test(icon));
 }
 
 // 4) Live routes + Firestore guest probes (opt-in: --live).

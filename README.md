@@ -1043,3 +1043,23 @@ redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; all rails displayed fencing only,
 displayed ≠ enabled; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal/wordmark.
+
+## Iteration 31 (live)
+
+Wordmark v4 applied (owner-approved for now 2026-12-14, change later
+if disliked): clean vector SVG in header/footer — purple/lime
+gradient, all letters B-h-u-i-y-a-n, lime spiral i-dot, lime play
+circle inside the a, locked purple/lime chameleon beside it;
+favicon/apple/OG/manifest icon follow the same mark; header one
+line, hamburger below 1240px. Mistral v1.3 campaign lifecycle
+(`src/lib/ops31.ts` + `src/components/ops31.tsx`, admin-wired,
+budget explainer public at `/campaigns`): dual budget total +
+per-creator, aggregate = sum of suborders, plain eligibility
+reasons, no urgency/countdown, sample fencing, mascot absent
+funding. Qwen Cycle9R1 entry/localization first-paint; Duck v26
+demo/no-money/metric provenance P0. i18n parity 872 keys ×
+bn/en/hi/ne. Self-test 3ag block. No new Firestore collections,
+no rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL
+/ RealMoney STRICT NO-GO; all rails displayed fencing only,
+displayed ≠ enabled; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.
