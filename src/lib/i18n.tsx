@@ -670,6 +670,15 @@ const extra60: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra60) as Lang[]) Object.assign(dict[l], extra60[l]);
 
+// Iteration 61 one calm strip: verification / calculator / hire.
+const extra61: Record<Lang, Record<string, string>> = {
+ en:{"verify61":"How views are checked","verify61Sub":"Live link + dated counts — identity checked means identity only","calc61":"Try the calculator","calc61Sub":"Your rate, your maths — an estimate, never a guarantee","hire61":"Hire by category","hire61Sub":"Pick a category, see creators, agree terms before work","note61":"Each platform counts views differently · platforms can remove views later","chip61":"How is my logo proof checked?","simple61Note":"Simple first"},
+ bn:{"verify61":"Views কীভাবে check হয়","verify61Sub":"Live link + dated count — identity checked মানে শুধু identity","calc61":"Calculator-এ হিসাব দেখো","calc61Sub":"তোমার rate, তোমার হিসাব — আনুমানিক, guarantee নয়","hire61":"Category ধরে hire করো","hire61Sub":"Category বাছো, creator দেখো, কাজের আগে terms ঠিক করো","note61":"প্রতিটা platform আলাদাভাবে views গোনে · platform পরে views সরাতে পারে","chip61":"আমার logo proof কীভাবে check হয়?","simple61Note":"আগে সহজ"},
+ hi:{"verify61":"Views कैसे check होते हैं","verify61Sub":"Live link + dated count — identity checked का मतलब सिर्फ identity","calc61":"Calculator में हिसाब देखें","calc61Sub":"आपकी rate, आपका हिसाब — अनुमानित, guarantee नहीं","hire61":"Category से hire करें","hire61Sub":"Category चुनें, creators देखें, काम से पहले terms तय करें","note61":"हर platform views अलग गिनता है · platform बाद में views हटा सकता है","chip61":"मेरा logo proof कैसे check होता है?","simple61Note":"पहले सरल"},
+ ne:{"verify61":"Views कसरी check हुन्छ","verify61Sub":"Live link + dated count — identity checked भनेको identity मात्र","calc61":"Calculator मा हिसाब हेर्नुहोस्","calc61Sub":"तपाईंको rate, तपाईंको हिसाब — अनुमानित, guarantee होइन","hire61":"Category बाट hire गर्नुहोस्","hire61Sub":"Category छान्नुहोस्, creators हेर्नुहोस्, कामअघि terms तय गर्नुहोस्","note61":"हरेक platform ले views फरक गन्छ · platform ले पछि views हटाउन सक्छ","chip61":"मेरो logo proof कसरी check हुन्छ?","simple61Note":"पहिले सरल"},
+};
+for (const l of Object.keys(extra61) as Lang[]) Object.assign(dict[l], extra61[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

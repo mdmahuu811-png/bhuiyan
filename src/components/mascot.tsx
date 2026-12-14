@@ -110,7 +110,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     : pathname?.startsWith("/creators") ? [t("chipRate55"), t("chipCompare54")]
     : pathname?.startsWith("/campaigns") ? [t("chipApply55"), t("chipRate55")]
     : pathname?.startsWith("/pricing") || pathname?.startsWith("/calculator") || pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")]
-    : [t("chipHow56"), t("chipTrust57"), t("chipApp58")];
+    : [t("chipHow56"), t("chipTrust57"), t("chip61")];
   return (
     <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59${full ? " ifto58-full" : ""}`} aria-label={t("mascotChat")}>
       <header><span className="ifto58-avatar"><img src={MASCOT_POSE_WAVING} alt="" width={44} height={34} /></span>

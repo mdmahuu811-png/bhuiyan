@@ -1041,9 +1041,9 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const sh = readFileSync(join(root, "src/lib/shared.ts"), "utf8");
   ok("shared58 core", /LANG_ORDER = \["en", "bn", "hi", "ne"\]/.test(sh) && /bhuiyan-96435/.test(sh) && /estimatePerMillion/.test(sh) && /TOKENS/.test(sh) && /TABS/.test(sh) && !/from "next|from "react|document\.|window\./.test(sh));
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip58 home calm", /strip58/.test(home) && /app58/.test(home) && /views58/.test(home) && home.indexOf("trust57") < home.indexOf("strip58") && home.indexOf("strip58") < home.indexOf("hero-mascot"));
+  ok("strip58 folded into strip61 (i61)", /strip61/.test(home) && !/strip60/.test(home) && home.indexOf("trust57") < home.indexOf("strip61") && home.indexOf("strip61") < home.indexOf("hero-mascot"));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("iftopia58 chip app", /chipApp58/.test(mas) && /slice\(0, 4\)/.test(mas));
+  ok("iftopia58 chip app (now chip61)", /chip61/.test(mas) && /slice\(0, 4\)/.test(mas));
   ok("iftopia58 clean chat", /IftopiaChat/.test(mas) && /ask58/.test(mas) && /hello58/.test(mas) && /human58/.test(mas) && !/mascotDailyTip|mascot-more51|mascotMemory/.test(mas));
   const msg58 = readFileSync(join(root, "src/app/dashboard/messages/page.tsx"), "utf8");
   ok("messages58 clean iftopia only", /IftopiaChat full/.test(msg58) && !/demoThreads|MESSAGE_TEMPLATES|thread/.test(msg58));
@@ -1084,11 +1084,23 @@ if (live) {
 // Iteration 60: calm trust strip + Mino-clean Iftopia.
 {
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip60 status/accessibility/cookie", /strip60/.test(home) && /\/status/.test(home) && /\/accessibility/.test(home) && /verify60/.test(home));
+  ok("strip60 folded into strip61 (i61)", /strip61/.test(home) && /verify61/.test(home) && !/strip60/.test(home));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("simple60 keys 4-lang", (i18n.match(/status60/g)||[]).length >= 4 && (i18n.match(/verify60/g)||[]).length >= 4);
   const o = readFileSync(join(root, "src/lib/ops60.ts"), "utf8");
   ok("simple60 blueprint", /SIMPLE60/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o));
+}
+// Iteration 61: one calm strip, purple/lime kept, Mino-clean Iftopia.
+{
+  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+  ok("strip61 verify/calc/hire", /strip61/.test(home) && /view-verification/.test(home) && /\/calculator/.test(home) && /hire-creator/.test(home) && /note61/.test(home));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("simple61 keys 4-lang", (i18n.match(/verify61/g)||[]).length >= 4 && (i18n.match(/calc61/g)||[]).length >= 4 && (i18n.match(/chip61/g)||[]).length >= 4);
+  ok("lang order61 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+  const o = readFileSync(join(root, "src/lib/ops61.ts"), "utf8");
+  ok("simple61 blueprint", /SIMPLE61/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /teal\/amber = proposal only/.test(o) && /purple\/lime stays/.test(o) && /UIUX-224/.test(o) && /Round 243/.test(o) && /Copilot permanently dropped/.test(o));
+  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+  ok("iftopia61 clean chat chip", /chip61/.test(mas) && /ask58/.test(mas) && !/mascotDailyTip|mascot-more51/.test(mas));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

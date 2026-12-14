@@ -679,3 +679,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 
 /* I60 calm trust strip: status/accessibility/cookie, verification plain words */
 .strip60{margin-top:12px}.verify60{font-weight:600}
+
+/* Iteration 61: one calm strip (folded 58+60), purple/lime only. */
+.strip61{margin-top:18px}.note61{font-weight:600}
+@media(prefers-reduced-motion:reduce){.strip61 a{transition:none}}

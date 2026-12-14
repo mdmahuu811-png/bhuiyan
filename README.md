@@ -1624,3 +1624,21 @@ Owner direct (same iteration): Iftopia chat cleaned Mino-style —
 avatar + name + AI pill, warm greeting, max 4 chips, pill composer
 Ask Iftopia, clean bubbles, tiny human link; demo threads/
 templates/option lists removed from chat + Messages page.
+
+## Iteration 59-61 (live)
+
+59: Mino-clean Iftopia empty state (centred mascot glow+shadow,
+name+AI pill, greeting, suggestion rows, pill composer, tiny human
+link; option clutter removed). 60: calm trust strip (status,
+accessibility, cookie choice, identity-only verification line).
+61: home folds the two 3-tile strips (58+60) into ONE calm strip —
+How views are checked / Try the calculator / Hire by category —
+with one views trust line; status/accessibility/cookie/pricing
+links stay in footer/nav. Iftopia default suggestion now asks how
+logo proof is checked. Inputs Duck verification/logo/calculator/
+category/hire, ChatGPT UIUX-224, Perplexity Round 243, NotebookLM
+v0 prototype (teal/amber proposal only, NOT adopted — purple/lime
+chameleon exact). Language order English, Bangla, Hindi, Nepali.
+Web first, then Expo Android (not WebView), same Firebase/auth.
+Rails displayed fencing only; owner-open rates/advance/contact/
+domain/legal; RealMoney STRICT NO-GO; Copilot permanently dropped.
