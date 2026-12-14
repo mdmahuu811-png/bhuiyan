@@ -1356,6 +1356,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("orders87 search sort counts sync", /searchOrders87/.test(ol) && /sortAccrued87/.test(ol) && /count\("active"\)/.test(ol) && /sum\("completed"\)/.test(ol));
   ok("orders87 row detail rate counted accrued deadline", /\/dashboard\/orders\/\$\{x\.id\}/.test(ol) && /counted \/ 1_000_000/.test(ol) && /fmtDate\(x\.deadline\)/.test(ol) && /ratePerMillion:20,countedViews:1250000/.test(data));
   ok("orders87 timeline revision dispute", /timeline87/.test(ol) && /#dispute/.test(ol) && /id="dispute"/.test(od) && !/Brand advance/.test(od));
+  ok("orders87 no brand approve anywhere", !/approveRelease|Approve & release/.test(i18n) && !/Brand actions/.test(od+ol));
   ok("orders87 i18n four langs", (i18n.match(/searchOrders87:/g)||[]).length===4 && /extra87/.test(i18n));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");

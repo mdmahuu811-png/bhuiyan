@@ -151,7 +151,7 @@ export function DisclosureHelper({ defaultBrand = "" }: { defaultBrand?: string 
       <h3>🏷 {t("disclosureHelper")}</h3>
       <p style={gray}>{t("disclosureNote")}</p>
       <input className="input" value={brand} onChange={(e) => setBrand(e.target.value)}
-        placeholder="Brand name" aria-label="Brand name for caption" style={{ marginBottom: 12 }} />
+        placeholder="Campaign name" aria-label="Campaign name for caption" style={{ marginBottom: 12 }} />
       {caps.map((cap) => (
         <div className="row" key={cap}>
           <span style={{ lineHeight: 1.6 }}>{cap}</span>
