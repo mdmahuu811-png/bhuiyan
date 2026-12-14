@@ -1,4 +1,5 @@
 "use client";
+// Iteration 90 Settings PX+functional (75 pattern kept).
 // Iteration 75 Settings — exact Ajgubi pattern: narrower centered column,
 // segmented 4 equal icon tabs Account/Notifications/Payout/Security.
 // Promoter-only, no role-switch card. Payout = owner six methods with
@@ -29,9 +30,12 @@ export default function P() {
   const [payMode, setPayMode] = useState("escrow");
   const [method, setMethod] = useState("bKash"); const [payNum, setPayNum] = useState("");
   const [bank, setBank] = useState<Bank83>({ bankName: "", bankBranch: "", bankHolder: "" });
-  const [show, setShow] = useState([false, false]);
+  const [show, setShow] = useState([false, false, false]);
   const [district, setDistrict] = useState("Dhaka"); const [thana, setThana] = useState("Mirpur");
   const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
+  const [curPass, setCurPass] = useState(""); const [dirty, setDirty] = useState(false);
+  const [err, setErr] = useState(""); const [emailVer, setEmailVer] = useState<boolean | null>(null);
+  const { demo } = useAuth();
   useEffect(() => {
     if (user) { setName((v) => v || user.name || ""); setEmail((v) => v || user.email || ""); }
     try {
@@ -41,7 +45,32 @@ export default function P() {
       if (s.payMode) setPayMode(s.payMode); if (s.method) setMethod(s.method); if (s.payNum) setPayNum(s.payNum); if (s.bank) setBank(s.bank);
     } catch {}
   }, [user]);
+  const RESERVED90 = ["admin","bhuiyan","settings","profile","dashboard","login","signup","campaigns","earnings","orders","applications","iftopia","support","help","api","rahimuddin","fatemaakter","tanvirhasan","sharminsultana","arifulislam","nusratjahan","kamalhossain","priyadas","mehedirabbi"];
+  const userState = !username ? "empty" : !/^[a-z0-9_]{3,30}$/.test(username) ? "bad" : RESERVED90.includes(username) ? "taken" : "ok";
+  const mask90 = (v: string) => v.length > 3 ? "••• •••" + v.slice(-3) : v;
+  const nameMismatch90 = method === "Bank account" && bank.bankHolder && name &&
+    bank.bankHolder.trim().toLowerCase() !== name.trim().toLowerCase();
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [dirty]);
+  useEffect(() => { (async () => { try {
+    const { auth } = await import("@/lib/firebase");
+    setEmailVer(auth.currentUser ? auth.currentUser.emailVerified : null);
+  } catch {} })(); }, [user]);
   const persist = () => {
+    if (phone && !/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) { setErr(t("phoneBad90")); return; }
+    if (username && userState !== "ok") { setErr(t("usernameBad90")); return; }
+    if (payNum || method === "Bank account") {
+      const bad = method === "Bank account"
+        ? !(bank.bankName && bank.bankBranch && bank.bankHolder && payNum.replace(/\D/g, "").length >= 6)
+        : ["bKash", "Nagad", "Rocket"].includes(method) ? !/^01[3-9]\d{8}$/.test(payNum.replace(/[\s-]/g, ""))
+        : method === "UPI" ? !payNum.includes("@") : payNum.trim().length < 6;
+      if (bad) { setErr(t("payoutBad90")); return; }
+    }
+    setErr(""); setDirty(false);
     try { localStorage.setItem("bhuiyan-settings75", JSON.stringify(
       { phone, loc, bio, username, notify, payMode, method, payNum, bank })); } catch {}
     setMsg(t("savedAccount73"));
@@ -50,13 +79,13 @@ export default function P() {
     <div className="pf73-toggle-row" key={k}><span><b>{label}</b><small>{sub}</small></span>
       <button type="button" role="switch" aria-checked={notify[k]} aria-label={label}
         className={`pf73-switch${notify[k] ? " on" : ""}`}
-        onClick={() => setNotify({ ...notify, [k]: !notify[k] })}><i /></button></div>
+        onClick={() => { setDirty(true); setNotify({ ...notify, [k]: !notify[k] }); }}><i /></button></div>
   );
   const field = (id: string, label: string, icon: string, val: string, set: (v: string) => void, ph = "", type = "text", disabled = false) => (
     <div className="pf73-field"><label className="pf73-lbl" htmlFor={id}>{label}</label>
       <span className="pf73-inwrap"><LineIcon name={icon} size={17} />
         <input id={id} className="pf73-input" type={type} value={val} placeholder={ph} disabled={disabled} style={disabled ? { background: "#f1f5f9", color: "#94a3b8" } : undefined}
-          onChange={(e) => set(e.target.value)} /></span></div>
+          onChange={(e) => { setDirty(true); set(e.target.value); }} /></span></div>
   );
   const card = (title: string, sub: string, body: React.ReactNode, badge?: React.ReactNode) => (
     <section className="card74 st75-card">
@@ -65,15 +94,15 @@ export default function P() {
     </section>
   );
   const saveBtn = (label: string, icon = "save") => (
-    <p className="st75-save"><button className="btn btn-purple btn74" onClick={persist}>
+    <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" onClick={persist}>
       <LineIcon name={icon} size={17} />{label}</button></p>
   );
   const passField = (i: number, label: string, helper?: string) => (
     <div className="pf73-field st75-pass">
       <label className="pf73-lbl" htmlFor={"st-pass" + i}>{label}</label>
       <span className="pf73-inwrap"><LineIcon name="lock" size={17} />
-        <input id={"st-pass" + i} className="pf73-input" type={show[i] ? "text" : "password"} autoComplete="off"
-          value={i === 0 ? newPass : confirmPass} onChange={(e) => (i === 0 ? setNewPass : setConfirmPass)(e.target.value)} />
+        <input id={"st-pass" + i} className="pf73-input" type={show[i] ? "text" : "password"}
+          value={i === 0 ? curPass : i === 1 ? newPass : confirmPass} autoComplete={i === 0 ? "current-password" : "new-password"} onChange={(e) => (i === 0 ? setCurPass : i === 1 ? setNewPass : setConfirmPass)(e.target.value)} />
         <button type="button" className="st75-eye" aria-label={show[i] ? t("hide75") : t("show75")}
           onClick={() => setShow(show.map((v, j) => (j === i ? !v : v)))}>
           <LineIcon name="eye" size={18} /></button></span>
@@ -83,7 +112,7 @@ export default function P() {
   const tint = PAY75_TINT[method] || PAY75_TINT.bKash;
   return (
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
-      <div className="st75">
+      <div className="st75 st90">
         <div className="tabs74 st75-tabs">
           <SegTabs74 label={t("settings")} value={tab} onChange={setTab} tabs={[
             { id: "account", label: t("account74"), icon: "user" },
@@ -92,6 +121,8 @@ export default function P() {
             { id: "security", label: t("security74"), icon: "shield" },
           ]} />
         </div>
+        {dirty && <div className="st90-unsaved" role="status">{t("unsaved90")}</div>}
+        {err && <div className="st90-errbox" role="alert">{err}</div>}
         {msg && <div className="ok" role="status" style={{ marginBottom: 18 }}>{msg}</div>}
         {tab === "account" && <>
           {card(t("accountInfo75"), t("accountInfoSub75"), <>
@@ -99,11 +130,19 @@ export default function P() {
               {field("st-name", t("fullName75"), "user", name, setName)}
               {field("st-email", t("emailAddr75"), "mail", email, setEmail, "", "email", true)}
               {field("st-phone", t("phoneNum75"), "phone", phone, setPhone, "01XXXXXXXXX", "tel")}
+              <div className="pf73-field st90-verif">
+                <span className={emailVer ? "st90-badge ok" : "st90-badge"}>{t("emailAddr75")}: {demo ? t("demoAcct90") : emailVer ? t("verified90") : t("notVerified90")}</span>
+                {!demo && user && emailVer === false && <button type="button" className="st90-link" onClick={async () => {
+                  try { const { auth } = await import("@/lib/firebase"); const { sendEmailVerification } = await import("firebase/auth");
+                    if (auth.currentUser) { await sendEmailVerification(auth.currentUser); setMsg(t("verifSent90")); } }
+                  catch { setErr(t("verifFail90")); } }}>{t("resendVerif90")}</button>}
+                <span className="st90-badge">{t("phoneNum75")}: {phone ? t("phoneVerif90") : t("phoneAdd90")}</span>
+              </div>
               <div className="pf73-field"><label className="pf73-lbl">{t("district76")}</label>
-                <Drop76 label={t("district76")} value={district} onChange={(v) => { setDistrict(v); setThana((thanas[v] || [""])[0]); }}
+                <Drop76 label={t("district76")} value={district} onChange={(v) => { setDirty(true); setDistrict(v); setThana((thanas[v] || [""])[0]); }}
                   options={districts.map((d) => ({ value: d, label: d }))} /></div>
               <div className="pf73-field"><label className="pf73-lbl">{t("thana76")}</label>
-                <Drop76 label={t("thana76")} value={thana} onChange={setThana}
+                <Drop76 label={t("thana76")} value={thana} onChange={(v) => { setDirty(true); setThana(v); }}
                   options={(thanas[district] || [thana]).map((d) => ({ value: d, label: d }))} /></div>
             </div>
             {saveBtn(t("saveChanges75"))}
@@ -113,10 +152,12 @@ export default function P() {
               <label className="pf73-lbl" htmlFor="st-username">{t("username73")}</label>
               <span className="pf73-inwrap"><span className="pf73-at">/promoter/</span>
                 <input id="st-username" className="pf73-input" value={username} placeholder="yourusername"
-                  onChange={(e) => setUsername(e.target.value)} /></span>
-              <small className="pf73-help" style={{ display: "block", background: "#f5f3ff", borderRadius: 10, padding: "10px 12px", marginTop: 8 }}>bhuiyan-peach.vercel.app/promoter/{(username || "yourusername").toLowerCase().replace(/[^a-z0-9_]/g, "")}</small>
+                  onChange={(e) => { setDirty(true); setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "")); }} /></span>
+              <small className="pf73-help" style={{ display: "block", background: "#f5f3ff", borderRadius: 10, padding: "10px 12px", marginTop: 8 }}>bhuiyan-peach.vercel.app/promoter/{username || "yourusername"}</small>
+              {username && <small className={userState === "ok" ? "st90-ok" : "st90-err"} role="status">{userState === "ok" ? t("usernameFree90") : userState === "taken" ? t("usernameTaken90") : t("usernameBad90")}</small>}
             </div>
-            {saveBtn(t("saveUsername75"))}
+            <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" disabled={userState !== "ok"} onClick={persist}>
+              <LineIcon name="save" size={17} />{t("saveUsername75")}</button></p>
           </>)}
           {card(t("lang52"), t("simple52Note"),
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{LANGS.map((l) => (
@@ -124,6 +165,7 @@ export default function P() {
                 onClick={() => { setLang(l.code as Lang); setMsg(t("langSaved52")); }}>{l.label}</button>))}</div>)}
         </>}
         {tab === "notifications" && card(t("notifPrefs75"), t("notifPrefsSub75"), <>
+          <p className="pf73-help" style={{ margin: "0 0 14px" }}>{t("notifCanon90")}</p>
           <h4 className="st75-subhead">{t("emailNotif73")}</h4>
           <div className="pf73-toggles">
             {toggle("campaign", t("newCampaignAlerts73"), t("newCampaignAlertsSub73"))}
@@ -145,32 +187,47 @@ export default function P() {
           <div className="st75-paymodes" role="radiogroup" aria-label={t("paymentPrefs75")}>
             {([["escrow", t("escrow75"), t("escrowSub75")], ["direct", t("direct75"), t("directSub75")]] as const).map(([id, title, sub]) => (
               <button type="button" key={id} role="radio" aria-checked={payMode === id}
-                className={`st75-paymode${payMode === id ? " on" : ""}`} onClick={() => setPayMode(id)}>
+                className={`st75-paymode${payMode === id ? " on" : ""}`} onClick={() => { setDirty(true); setPayMode(id); }}>
                 <span className="st75-check" aria-hidden>{payMode === id && <LineIcon name="check" size={14} />}</span>
                 <span><b>{title}</b><small>{sub}</small></span>
               </button>))}
           </div>
           <h4 className="st75-subhead">{t("preferred75")}</h4>
-          <PayoutPicker75 value={method} onChange={setMethod} label={t("preferred75")} cols={3} />
+          <PayoutPicker75 value={method} onChange={(v) => { setDirty(true); setMethod(v); }} label={t("preferred75")} cols={3} />
           <div className="pf73-paynum" style={{ background: tint.bg }}>
             {method === "Bank account" ? (
-              <BankFields83 idPrefix="st" value={bank} onChange={(k, v) => setBank({ ...bank, [k]: v })}
-                number={payNum} onNumber={setPayNum} />
+              <BankFields83 idPrefix="st" value={bank} onChange={(k, v) => { setDirty(true); setBank({ ...bank, [k]: v }); }}
+                number={payNum} onNumber={(v) => { setDirty(true); setPayNum(v); }} />
             ) : (<>
             <div className="pf73-field">
               <label className="pf73-lbl" htmlFor="st-paynum">{method === "Bank account" ? t("bankNumber83") : method + " " + t("accountNumber73")}</label>
               <span className="pf73-inwrap"><LineIcon name="wallet" size={17} />
                 <input id="st-paynum" className="pf73-input" value={payNum} placeholder="01XXXXXXXXX"
-                  onChange={(e) => setPayNum(e.target.value)} /></span>
+                  onChange={(e) => { setDirty(true); setPayNum(e.target.value); }} /></span>
               <small className="pf73-help">{t("payHelper75").replace("{m}", method)}</small>
             </div></>)}
           </div>
+          {payNum && <p className="pf73-help" style={{ marginTop: 12 }}>{method}: <b>{mask90(payNum)}</b> · {t("maskNote90")}</p>}
+          <p className={nameMismatch90 ? "st90-err" : "pf73-help"} role={nameMismatch90 ? "alert" : undefined} style={{ marginTop: 8 }}>{t("nameMatch90")}</p>
           {saveBtn(t("savePayout75"), "wallet")}
         </>)}
         {tab === "security" && card(t("changePassword76"), t("changePassSub75"), <>
-            {passField(0, t("newPass75"), t("passHelper75"))}
-            {passField(1, t("confirmPass75"))}
-            <p className="st75-save"><button className="btn btn-purple btn74" disabled={newPass.length < 8 || newPass !== confirmPass} onClick={persist}>
+            {passField(0, t("currentPass90"))}
+            {passField(1, t("newPass75"), t("passHelper75"))}
+            {passField(2, t("confirmPass75"))}
+            {newPass && newPass === curPass && <p className="st90-err" role="alert">{t("passSame90")}</p>}
+            <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" disabled={!curPass || newPass.length < 8 || !/[a-zA-Z]/.test(newPass) || !/\d/.test(newPass) || newPass !== confirmPass || newPass === curPass} onClick={async () => {
+              setErr("");
+              if (demo || !user) { setMsg(t("passDemo90")); setCurPass(""); setNewPass(""); setConfirmPass(""); return; }
+              try {
+                const { auth } = await import("@/lib/firebase");
+                const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } = await import("firebase/auth");
+                const u = auth.currentUser; if (!u || !u.email) throw new Error("no-user");
+                await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, curPass));
+                await updatePassword(u, newPass);
+                setMsg(t("passChanged90")); setCurPass(""); setNewPass(""); setConfirmPass("");
+              } catch { setErr(t("passWrong90")); }
+            }}>
               <LineIcon name="shield" size={17} />{t("changePassword76")}</button></p>
             <h4 className="st75-subhead">{t("passwordTips76")}</h4>
             <ul style={{ color: "#64748b", lineHeight: 1.9, paddingLeft: 20, margin: 0 }}>
