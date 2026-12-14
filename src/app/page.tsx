@@ -42,11 +42,6 @@ export default function Home() {
             <input name="q" placeholder={t("searchPh")} aria-label="Search creators" />
             <button className="btn btn-lime" type="submit">🔍 {t("search")}</button>
           </form>
-          <div className="hero-chips">
-            {categories.slice(0, 5).map((c) => (
-              <Link key={c.name} href={`/categories/${slugify(c.name)}`}>{c.icon} {c.name}</Link>
-            ))}
-          </div>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", marginTop: 34, flexWrap: "wrap" }}>
             <Link href="/creators" className="btn btn-lime">{t("hireBtn")} →</Link>
             <Link href="/signup" className="btn btn-white">{t("earnBtn")}</Link>
@@ -57,7 +52,7 @@ export default function Home() {
             <div className="stat"><b>{SITE_STATS.categories}</b><span>Categories</span></div>
             <div className="stat"><b>{SITE_STATS.districtsWelcome}</b><span>Districts welcome</span></div>
           </div>
-          <p style={{ color: "#c4b5fd", fontSize: 13, marginTop: 14 }}>◐ Launch preview: sample profiles while real creators onboard — counts above are the actual profiles shown, never inflated.</p>
+          <p style={{ color: "#64748b", fontSize: 13, marginTop: 14 }}>◐ Launch preview: sample profiles while real creators onboard — counts shown are actual profiles, never inflated.</p>
         </div>
       </section>
 

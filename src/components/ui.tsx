@@ -35,6 +35,7 @@ export function Header() {
     ["/campaigns", t("campaigns")],
     ["/categories", t("categories")],
     ["/pricing", t("pricing")],
+    ["/calculator", t("calculator") ?? "Calculator"],
     ["/blog", t("blog")],
     ["/help", t("help")],
   ];

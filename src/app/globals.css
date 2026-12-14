@@ -337,3 +337,23 @@ body{line-height:1.65}
 .mascot-chat form{display:flex;gap:8px;padding:0 12px 10px}
 .mascot-chat form input{flex:1;border:1px solid #ddd;border-radius:12px;padding:10px;font-size:14px;min-width:0}
 .mascot-escalate{padding:0 12px 12px;margin:0;font-size:13px}
+
+/* Iteration 23 simplicity (Vocabrain/Mino vibe): white, clean, necessary only */
+.hdr{background:rgba(255,255,255,.96);border-bottom:1px solid #f1f5f9}
+.hdr-in{height:64px;gap:28px}
+.nav{gap:28px}.nav a{font-size:15px;color:#475569}
+.hero{background:linear-gradient(180deg,#ffffff 0%,#faf7ff 70%,#f3efff 100%);color:var(--ink)}
+.hero::after{background:radial-gradient(circle,rgba(163,230,53,.28),transparent 65%)}
+.hero-in{padding:64px 0 60px}
+.hero-badge{background:#f1eafd;border-color:#e9d5ff;color:var(--purple-deep)}
+.hero h1{color:#1c1033;font-size:56px}
+.hero h1 em{color:var(--purple)}
+.hero-sub{color:#475569}
+.searchbar{box-shadow:0 16px 44px rgba(109,40,217,.16);border:1px solid #ede9fe}
+.hero-mascot{box-shadow:none;filter:drop-shadow(0 22px 34px rgba(109,40,217,.30)) saturate(1.15)}
+.btn-white{background:#fff;color:var(--purple-deep);border:1px solid #e9d5ff}
+.sec{padding:72px 0}
+.card{border-color:#f1f5f9;box-shadow:0 4px 24px rgba(15,23,42,.05)}
+@media(max-width:640px){.hero h1{font-size:38px}.hero-in{padding:44px 0 40px}}
+
+.stats{color:var(--ink)}.stat span{color:#64748b}
