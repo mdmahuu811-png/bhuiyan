@@ -608,6 +608,23 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops33 wired in admin", /Fund33Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3aj) Iteration 34 (Duck payout/proof audits + UIUX-182 splash + Mistral).
+{
+  const o = readFileSync(join(root, "src/lib/ops34.ts"), "utf8");
+  ok("pay34 past-tense/numbers/rails/demo", /PAY34/.test(o) && /past-tense fact with a date/.test(o) && /masked destination rail/.test(o) && /displayed is not enabled/.test(o) && /mascot stays absent from payout/.test(o));
+  ok("proof34 glossary/exclusion/states", /PROOF34/.test(o) && /counted views follow the frozen glossary/.test(o) && /screenshots alone are never enough/.test(o) && /view count alone is never presented as verified proof/.test(o));
+  ok("splash34 identity/honest/non-blocking", /SPLASH34/.test(o) && /identity only/.test(o) && /never a trust, verification or payment seal/.test(o) && /no artificial delay/.test(o) && /never a fake video-player control/.test(o));
+  ok("mist34 ledger/reconcile/no-guarantor", /MIST34/.test(o) && /append-only idempotent/.test(o) && /zero variance/.test(o) && /never verify proof, approve payout or act as guarantor/.test(o));
+  ok("ops34 helpers", /payout34/.test(o) && /banned-promise-blocked/.test(o) && /proof34/.test(o) && /not-verified-proof-blocked/.test(o) && /splash34/.test(o) && /identity-only-non-blocking-ok/.test(o));
+  const loading = readFileSync(join(root, "src/app/loading.tsx"), "utf8");
+  ok("loading labelled status", /role="status"/.test(loading) && /Loading Bhuiyan/.test(loading));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public payout guide", /PayoutGuide34/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops34 keys 4-lang", (i18n.match(/pay34Title/g)||[]).length >= 4 && (i18n.match(/payoutHowDef/g)||[]).length >= 4);
+  ok("ops34 wired in admin", /Pay34Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

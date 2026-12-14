@@ -1085,7 +1085,7 @@ RealMoney STRICT NO-GO; all rails displayed fencing only,
 displayed ≠ enabled; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
 
-## Iteration 33 (live)
+## Iteration 33
 
 Duck funding/order audits + ChatGPT UIUX-181 app icon + Qwen
 money-copy QA + Mistral v1.5 funding ledger (`src/lib/ops33.ts` +
@@ -1110,4 +1110,27 @@ AI never guarantor. i18n parity 893 keys × bn/en/hi/ne. Self-test
 3ai block. No new Firestore collections, no rules redeploy.
 Preview GO / Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT
 NO-GO; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 34 (live)
+
+Duck payout/proof audits + ChatGPT UIUX-182 splash/loading identity
++ Mistral payout/proof ledger (`src/lib/ops34.ts` +
+`src/components/ops34.tsx`, admin-wired, payout/proof explainer
+public at `/campaigns`): payout states past-tense dated facts, never
+instant-arrival promises, same numbers both sides with masked
+destination, rails displayed fencing only
+(bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI, displayed !=
+enabled), demo earnings never pay out, mascot absent payout;
+counted views glossary-exact with source/window/checkpoint evidence,
+screenshots alone never enough, invalid/paid/bot exclusion with
+plain appealable reason, proof states plain; splash/loading
+provisional v4 identity only on white ground, labelled status,
+reserved space, saved language first paint, reduced-motion, no
+artificial delay/countdown/fake player; ledger append-only
+idempotent, proof+money zero variance, dispute freezes both,
+Mascot AI never verifier/guarantor. i18n parity 903 keys x
+bn/en/hi/ne. Self-test 3aj block. No new Firestore collections, no
+rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
