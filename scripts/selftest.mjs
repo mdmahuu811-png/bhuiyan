@@ -1345,5 +1345,18 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("pack86 draft gate persist real empty", /packGate86/.test(pk) && /bhuiyan-packages86/.test(pk) && /user \? \[\] : SEED/.test(pk) && /savePackages/.test(pk));
   ok("pack86 i18n four langs", (i18n.match(/createPack86:/g)||[]).length===4 && /extra86/.test(i18n));
 }
+{ // Iteration 87 My Orders PX+functional
+  const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+  const od=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  ok("orders87 px tile64 h1 tabs620 empty320", /\.ord87-tile\{width:64px;height:64px/.test(css) && /\.ord87-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.ord87-tabs \.seg74\{width:620px/.test(css) && /\.ord87-empty \.empty74\{min-height:320px/.test(css));
+  ok("orders87 proof state no resubmit waiting", /canProof = x\.canon === "inProgress" \|\| x\.canon === "revision"/.test(ol) && /proofWaiting87/.test(ol) && /proofState87/.test(od));
+  ok("orders87 search sort counts sync", /searchOrders87/.test(ol) && /sortAccrued87/.test(ol) && /count\("active"\)/.test(ol) && /sum\("completed"\)/.test(ol));
+  ok("orders87 row detail rate counted accrued deadline", /\/dashboard\/orders\/\$\{x\.id\}/.test(ol) && /counted \/ 1_000_000/.test(ol) && /fmtDate\(x\.deadline\)/.test(ol) && /ratePerMillion:20,countedViews:1250000/.test(data));
+  ok("orders87 timeline revision dispute", /timeline87/.test(ol) && /#dispute/.test(ol) && /id="dispute"/.test(od) && !/Brand advance/.test(od));
+  ok("orders87 i18n four langs", (i18n.match(/searchOrders87:/g)||[]).length===4 && /extra87/.test(i18n));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

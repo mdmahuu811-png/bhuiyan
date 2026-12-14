@@ -66,9 +66,9 @@ export const reviews=[
 ];
 export const paymentMethods=["bKash","Nagad","Rocket","UPI","Binance","Bank account"];
 export const demoOrders=[
- {id:"ORD-1001",title:"Logo placement — tea brand campaign",with:"Demo Brand",status:"In progress",amount:50,due:"2 days"},
- {id:"ORD-1002",title:"Standard promotion — fashion Eid post",with:"Demo Fashion",status:"Proof submitted",amount:38,due:"Awaiting approval"},
- {id:"ORD-1003",title:"Basic placement — gadget review",with:"Demo App",status:"Completed",amount:25,due:"Paid"},
+ {id:"ORD-1001",campaignId:"demo-c1",title:"Logo placement — tea brand campaign",with:"Demo Brand",status:"In progress",amount:50,due:"2 days",dueDays:2,ratePerMillion:20,countedViews:1250000,proofLink:""},
+ {id:"ORD-1002",campaignId:"demo-c2",title:"Standard promotion — fashion Eid post",with:"Demo Fashion",status:"Proof submitted",amount:38,due:"Awaiting approval",dueDays:5,ratePerMillion:20,countedViews:1900000,proofLink:"https://facebook.com/demo/videos/1002"},
+ {id:"ORD-1003",campaignId:"demo-c3",title:"Basic placement — gadget review",with:"Demo App",status:"Paid",amount:25,due:"Paid",dueDays:-3,ratePerMillion:32,countedViews:781250,proofLink:"https://youtube.com/watch?v=demo1003"},
 ];
 export const demoApplications=[
  {id:"APP-201",campaignId:"demo-c1",campaign:"Logo promotion for a new tea brand",status:"Shortlisted",price:50,when:"Yesterday",pitch:"Daily tea-time videos, logo bottom-right in every post (demo pitch)."},

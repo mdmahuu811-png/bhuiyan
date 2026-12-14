@@ -1,65 +1,184 @@
 "use client";
-// Iteration 77 My Orders — separate sidebar page (Ajgubi pattern):
-// icon-tile header, count tabs Active/Pending Payment/Completed/
-// Cancelled, dashed empty, proof submit. Own status only, $ amounts.
+// Iteration 87 My Orders PX + functional (Ajgubi measured, master
+// system): header tile64 r16 gradient, H1 36 sub17, tabs620x52 pad6
+// tab40 with synced counts, empty320 dashed icon56 heading20.
+// Canonical status In progress→Proof submitted→(Revision requested→
+// resubmit)→Pending payment→Paid (+Cancelled/Dispute). Proof form
+// only when action is needed — proof_submitted waits, never resubmits.
+// Row link to order room, $/1M rate, counted views, accrued $
+// (counted/1M x rate, capped at order amount), absolute deadline,
+// next step, timeline detail, search/sort, money sums sync with
+// Overview/Applications/Earnings (demo held $88 + paid $25 = $113).
+// Sidebar format locked, promoter-only, dollar-only.
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashShell, badgeCls } from "@/components/dash";
-import { demoOrders } from "@/lib/data";
+import { campaigns, demoOrders } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchMyOrders, updateOrder, type OrderDoc } from "@/lib/store";
 import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
-import { SegTabs74, Empty74 } from "@/components/ajgubi74";
-type Work = { id: string; title: string; status: string; amount: number; due: string };
-const bucket = (s: string) =>
-  /cancel/i.test(s) ? "cancelled" : /paid|complete/i.test(s) ? "completed" :
-  /approved|pending payment/i.test(s) ? "pendingpay" : "active";
+import { SegTabs74, Empty74, Search74 } from "@/components/ajgubi74";
+import { Drop76, Skeleton76 } from "@/components/inner76";
+
+type Canon = "inProgress" | "proofSubmitted" | "revision" | "pendingPay" | "paid" | "cancelled" | "disputed";
+const canon = (s: string): Canon => {
+  const v = s.trim().toLowerCase();
+  if (/disput/.test(v)) return "disputed";
+  if (/cancel|reject/.test(v)) return "cancelled";
+  if (/paid|complete/.test(v)) return "paid";
+  if (/approved|pending payment|pendingpay/.test(v)) return "pendingPay";
+  if (/revision/.test(v)) return "revision";
+  if (/proof/.test(v)) return "proofSubmitted";
+  return "inProgress";
+};
+const bucket = (c: Canon) =>
+  c === "paid" ? "completed" : c === "pendingPay" ? "pendingpay"
+  : c === "cancelled" ? "cancelled" : "active";
+const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
 export default function P() {
-  const { user, demo } = useAuth(); const { t } = useLang();
+  const { user } = useAuth(); const { t } = useLang();
   const [real, setReal] = useState<OrderDoc[] | null>(null);
   const [tab, setTab] = useState("active");
+  const [q, setQ] = useState(""); const [sort, setSort] = useState("new");
   const [links, setLinks] = useState<Record<string, string>>({});
-  const [sent, setSent] = useState<string[]>([]);
+  const [sent, setSent] = useState<Record<string, string>>({});
+  const [open, setOpen] = useState("");
   useEffect(() => { if (user) fetchMyOrders(user.uid).then(setReal); }, [user]);
+  useEffect(() => { try { setSent(JSON.parse(localStorage.getItem("bhuiyan-proof87") || "{}")); } catch {} }, []);
   const live = !!user;
-  const work: Work[] = live
-    ? (real ?? []).map((o) => ({ id: o.id, title: o.title, status: o.status, amount: o.amount, due: o.deliveryDate || "" }))
-    : demoOrders.map((o) => ({ id: o.id, title: o.title, status: sent.includes(o.id) ? "proof_submitted" : o.status, amount: o.amount, due: o.due }));
-  const shown = work.filter((x) => bucket(x.status) === tab);
-  const count = (b: string) => work.filter((x) => bucket(x.status) === b).length;
+  const campOf = (id?: string, brand?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.brand === brand);
+  const work = (live
+    ? (real ?? []).map((o) => {
+        const c = campOf(o.campaignId, o.withName);
+        const dl = o.deliveryDate ? new Date(o.deliveryDate) : null;
+        return { id: o.id, title: o.title, brand: c?.brand ?? "Bhuiyan", platform: c?.platform ?? "",
+          status: o.status, amount: o.amount, rate: o.ratePerMillion ?? c?.ratePerMillion ?? null,
+          counted: o.countedViews ?? null, proof: o.proofLink || "",
+          deadline: dl && !isNaN(dl.getTime()) ? dl : null, demo: false };
+      })
+    : demoOrders.map((o) => {
+        const c = campOf(o.campaignId, o.with);
+        const dl = new Date(); dl.setDate(dl.getDate() + o.dueDays);
+        return { id: o.id, title: o.title, brand: o.with, platform: c?.platform ?? "",
+          status: sent[o.id] ? "proof_submitted" : o.status, amount: o.amount,
+          rate: o.ratePerMillion, counted: o.countedViews,
+          proof: sent[o.id] || o.proofLink, deadline: dl, demo: true };
+      })).map((x) => {
+        const cn = canon(x.status);
+        const accrued = x.rate !== null && x.counted !== null
+          ? Math.min(x.amount, (x.counted / 1_000_000) * x.rate) : null;
+        const days = x.deadline ? Math.ceil((x.deadline.getTime() - Date.now()) / 86400000) : null;
+        return { ...x, canon: cn, accrued, days };
+      });
+  const shown = work
+    .filter((x) => bucket(x.canon) === tab
+      && (!q || (x.title + " " + x.brand + " " + x.id + " " + x.platform).toLowerCase().includes(q.trim().toLowerCase())))
+    .sort((a, b) => sort === "amount" ? b.amount - a.amount
+      : sort === "accrued" ? (b.accrued ?? 0) - (a.accrued ?? 0)
+      : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
+      : sort === "deadline" ? (a.deadline?.getTime() ?? 9e15) - (b.deadline?.getTime() ?? 9e15) : 0);
+  const count = (b: string) => work.filter((x) => bucket(x.canon) === b).length;
+  const sum = (b: string) => work.filter((x) => bucket(x.canon) === b).reduce((n, x) => n + x.amount, 0);
+  const clearFilters = () => { setQ(""); setSort("new"); };
+  const steps: Canon[] = ["inProgress", "proofSubmitted", "pendingPay", "paid"];
   return (
-    <DashShell title={t("myOrders")} sub={t("ordersSub77")}>
-      <div className="tabs74"><SegTabs74 label={t("myOrders")} value={tab} onChange={setTab} tabs={[
+    <DashShell title="" sub="">
+      <div className="ord87-head">
+        <span className="ord87-tile"><LineIcon name="bag" size={30} /></span>
+        <span className="ord87-headtxt"><h1>{t("myOrders")}</h1><p>{t("ordersSub77")}</p></span>
+      </div>
+      <div className="ord87-sums" aria-label={t("myOrders")}>
+        <span>{t("sumActive87")}: <b>{money(sum("active"))}</b></span>
+        <span>{t("sumPending87")}: <b>{money(sum("pendingpay"))}</b></span>
+        <span>{t("sumPaid87")}: <b>{money(sum("completed"))}</b></span>
+        <Link href="/dashboard/earnings">{t("earnings77")} →</Link>
+      </div>
+      <section className="card74 browse84-filter apps85-filter">
+        <div className="filter74">
+          <Search74 value={q} onChange={setQ} placeholder={t("searchOrders87")} label={t("searchOrders87")} />
+          <Drop76 label={t("sort84")} value={sort} onChange={setSort}
+            options={[{ value: "new", label: t("sortNew84") }, { value: "deadline", label: t("sortDeadline84") },
+              { value: "amount", label: t("sortAmount87") }, { value: "accrued", label: t("sortAccrued87") },
+              { value: "rate", label: t("sortRate84") }]} />
+        </div>
+      </section>
+      <div className="tabs74 ord87-tabs"><SegTabs74 label={t("myOrders")} value={tab} onChange={setTab} tabs={[
         { id: "active", label: t("active74"), icon: "bag", count: count("active") },
         { id: "pendingpay", label: t("pendingPayment77"), icon: "clock", count: count("pendingpay") },
         { id: "completed", label: t("completed74"), icon: "check", count: count("completed") },
         { id: "cancelled", label: t("cancelled77"), icon: "x", count: count("cancelled") },
       ]} /></div>
-      {shown.length ? <section className="card74">
-        {shown.map((x) => (
-          <div className="row74" key={x.id}>
-            <span style={{ flex: 1, minWidth: 220 }}><b>{x.title}</b><br />
-              <small style={{ color: "var(--gray)" }}>{x.id.slice(0, 8)}{x.due ? ` · ${x.due}` : ""}{live ? "" : " (demo)"}</small></span>
-            <b>${x.amount.toLocaleString("en-US")}</b>
-            <span className={badgeCls(x.status)}>{x.status}</span>
-            {bucket(x.status) === "active" && (
-              <span className="filter74" style={{ width: "100%" }}>
-                <span className="search74"><LineIcon name="send" size={17} />
-                  <input value={links[x.id] || ""} onChange={(e) => setLinks({ ...links, [x.id]: e.target.value })} placeholder={t("proofLink74")} aria-label={t("proofLink74")} /></span>
-                <button type="button" className="btn btn-purple btn74" disabled={sent.includes(x.id)} onClick={async () => {
-                  const link = (links[x.id] || "").trim();
-                  if (!/^https?:\/\/\S+\.\S+/.test(link)) { toast(t("applyNeed84")); return; }
-                  if (live) {
-                    try { await updateOrder(x.id, { proofLink: link, status: "proof_submitted" }); }
-                    catch { toast(t("loadErr83")); return; }
-                    setReal((rows) => (rows ?? []).map((o) => o.id === x.id ? { ...o, proofLink: link, status: "proof_submitted" } : o));
-                  }
-                  setSent([...sent, x.id]); toast(t("proofSent74"));
-                }}><LineIcon name="upload" size={17} />{sent.includes(x.id) ? t("proofPending74") : t("submitProof74")}</button>
-              </span>)}
-          </div>))}
-      </section> : <Empty74 icon="bag" title={t("noOrders77")} sub={t("noOrdersSub77")} cta={t("browseCampaigns")} href="/dashboard/campaigns" />}
+      <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{q && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
+      {live && real === null ? <Skeleton76 rows={3} />
+      : shown.length ? <section className="apps85-list">
+        {shown.map((x) => {
+          const canProof = x.canon === "inProgress" || x.canon === "revision";
+          const stageIdx = x.canon === "revision" ? 1 : steps.indexOf(x.canon);
+          return (
+          <article className="app76-row apps85-row ord87-row" key={x.id}>
+            <span className="app76-tile"><LineIcon name="bag" size={26} /></span>
+            <span className="apps85-main">
+              <Link className="apps85-title" href={`/dashboard/orders/${x.id}`}>{x.title}</Link>
+              <small className="apps85-meta">{x.id}{x.demo ? " (demo)" : ""} · {x.brand}{x.platform ? ` · ${x.platform}` : ""}</small>
+              <span className="apps85-facts">
+                <span className="app76-budget">{t("orderAmount87")}: {money(x.amount)}</span>
+                {x.rate !== null && <span>{t("rate85")}: ${x.rate} / 1M</span>}
+                {x.counted !== null && <span>{t("counted87")}: {x.counted.toLocaleString("en-US")}</span>}
+                {x.accrued !== null && <span>{t("accrued87")}: <b>{money(x.accrued)}</b></span>}
+                {x.deadline && <span>{t("deadline85")}: {fmtDate(x.deadline)}{x.days !== null && x.canon !== "paid" && x.canon !== "cancelled"
+                  ? ` (${x.days >= 0 ? `${x.days} ${t("daysLeft87")}` : t("overdue87")})` : ""}</span>}
+              </span>
+              <small className="apps85-next">{t("nextStep85")}: {t(`next87_${x.canon}`)}</small>
+              {x.canon === "proofSubmitted" && <small className="ord87-wait"><LineIcon name="clock" size={15} />{t("proofWaiting87")}
+                {x.proof && <> · <a href={x.proof} target="_blank" rel="noreferrer">{t("viewProof87")} ↗</a></>}</small>}
+              {x.canon === "revision" && <small className="ord87-rev">{t("revision87")}</small>}
+              {canProof && (
+                <span className="filter74 ord87-proof">
+                  <span className="search74"><LineIcon name="send" size={17} />
+                    <input value={links[x.id] || ""} onChange={(e) => setLinks({ ...links, [x.id]: e.target.value })}
+                      placeholder={t("proofLink74")} aria-label={t("proofLink74")} /></span>
+                  <button type="button" className="btn btn-purple btn74" onClick={async () => {
+                    const link = (links[x.id] || "").trim();
+                    if (!/^https?:\/\/\S+\.\S+/.test(link)) { toast(t("applyNeed84")); return; }
+                    if (live) {
+                      try { await updateOrder(x.id, { proofLink: link, status: "proof_submitted" }); }
+                      catch { toast(t("loadErr83")); return; }
+                      setReal((rows) => (rows ?? []).map((o) => o.id === x.id ? { ...o, proofLink: link, status: "proof_submitted" } : o));
+                    } else {
+                      const next = { ...sent, [x.id]: link }; setSent(next);
+                      try { localStorage.setItem("bhuiyan-proof87", JSON.stringify(next)); } catch {}
+                    }
+                    toast(t("proofSent74"));
+                  }}><LineIcon name="upload" size={17} />{x.canon === "revision" ? t("resubmit87") : t("submitProof74")}</button>
+                </span>)}
+              {open === x.id && <span className="apps85-detail">
+                <small><b>{t("timeline87")}</b></small>
+                {steps.map((s, i) => <small key={s} className={stageIdx >= i ? "ord87-done" : ""}>
+                  {stageIdx >= i ? "✓" : "○"} {t(`st87_${s}`)}</small>)}
+                {x.canon === "disputed" && <small className="ord87-rev">⚠ {t("st87_disputed")}</small>}
+                <small>
+                  <Link href={`/dashboard/orders/${x.id}`}>{t("openOrder87")} →</Link>{" · "}
+                  <Link href={`/dashboard/orders/${x.id}/invoice`}>{t("invoice87")}</Link>{" · "}
+                  <Link href={`/dashboard/orders/${x.id}#dispute`}>{t("dispute87")}</Link>
+                </small>
+              </span>}
+            </span>
+            <span className="apps85-side">
+              <span className={badgeCls(x.status)}>{t(`st87_${x.canon}`)}</span>
+              <b className="ord87-amt">{money(x.amount)}</b>
+              <button type="button" className="btn btn-ghost apps85-detailbtn" aria-expanded={open === x.id}
+                onClick={() => setOpen(open === x.id ? "" : x.id)}>{t("details85")}</button>
+              <Link className="btn btn-ghost apps85-detailbtn" href={`/dashboard/orders/${x.id}`}>{t("openOrder87")}</Link>
+            </span>
+          </article>); })}
+      </section>
+      : work.length
+        ? <div className="ord87-empty"><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} /></div>
+        : <div className="ord87-empty"><Empty74 icon="bag" title={t("noOrders77")} sub={t("noOrdersSub77")} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
     </DashShell>
   );
 }

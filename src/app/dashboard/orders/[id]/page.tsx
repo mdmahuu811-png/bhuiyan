@@ -15,10 +15,15 @@ const[stars,setStars]=useState(5);const[reviewText,setReviewText]=useState("");c
 const[showDispute,setShowDispute]=useState(false);const[revisions,setRevisions]=useState<RevisionRequest[]>([]);const[extensions,setExtensions]=useState<ExtensionRequest[]>([]);
 const[disp,setDisp]=useState({reason:"Work not delivered",detail:"",evidenceLink:""});
 const[disputeState,setDisputeState]=useState("");const[rights,setRights]=useState<RightsMap>(DEFAULT_RIGHTS);const[rightsFrozen,setRightsFrozen]=useState("");
-useEffect(()=>{if(!demo)fetchOrder(id).then(o=>{setReal(o);setStage(o?o.status:"Not found");if(o?.proofLink)setLink(o.proofLink);if(o?.rights)setRights(o.rights);if(o?.rightsFrozenAt)setRightsFrozen(o.rightsFrozenAt);if(o){setRevisions(o.revisions);setExtensions(o.extensions)}})},[id,demo]);
+useEffect(()=>{if(location.hash==="#dispute")setShowDispute(true);if(!demo)fetchOrder(id).then(o=>{setReal(o);setStage(o?o.status:"Not found");if(o?.proofLink)setLink(o.proofLink);if(o?.rights)setRights(o.rights);if(o?.rightsFrozenAt)setRightsFrozen(o.rightsFrozenAt);if(o){setRevisions(o.revisions);setExtensions(o.extensions)}})},[id,demo]);
 const title=real?real.title:demo?demo.title:"Order";const withName=real?real.withName:demo?demo.with:"";
 const amount=real?real.amount:demo?demo.amount:0;const live=!!real;
 const completed=/approved|completed|paid/i.test(stage);
+const rate87=real?.ratePerMillion??demo?.ratePerMillion??null;
+const counted87=real?.countedViews??demo?.countedViews??null;
+const accrued87=rate87!==null&&counted87!==null?Math.min(amount,(counted87/1000000)*rate87):null;
+const dl87=real?.deliveryDate?new Date(real.deliveryDate):demo?(()=>{const d=new Date();d.setDate(d.getDate()+demo.dueDays);return d})():null;
+const proofState87=/revision/i.test(stage)?"revision":/proof/i.test(stage)?"waiting":completed||/cancel|disput/i.test(stage)?"closed":"open";
 async function transition(status:string,patch:Record<string,unknown>={}){setStage(status);
  if(!real){toast("Demo order — stage updated on screen only.");return}
  try{await updateOrder(real.id,{status,...patch});toast("Order updated: "+status)}
@@ -38,17 +43,20 @@ async function submitDispute(){
  catch{toast("Dispute shown on screen only — cloud sync failed (check connection / permissions).")}}
  else toast("Dispute noted in demo preview. Log in to open for real.")}
 const timeline:[string,string,boolean][]=[
- ["💰 Funded","Brand advance held by platform",true],
- ["🎬 In progress","Creator prepares logo placement",/progress|proof|approved|completed|paid|dispute/i.test(stage)],
- ["▶️ Proof submitted","Live post link shared in this room",/proof|approved|completed|paid/i.test(stage)],
- ["👁 Views verified","Checked from the live link, not screenshots",/approved|completed|paid/i.test(stage)],
- ["✅ Approved & released","Earnings move to creator wallet",completed],
- ...(disputeState?[["⚖️ Dispute open","Held money frozen · both sides submit evidence · admin decides",true] as [string,string,boolean]]:[]),
+ ["Funded","Campaign money held by Bhuiyan for this order",true],
+ ["In progress","Creator prepares logo placement",/progress|proof|approved|completed|paid|dispute/i.test(stage)],
+ ["Proof submitted","Live post link shared in this room",/proof|approved|completed|paid/i.test(stage)],
+ ["Views verified","Checked from the live link, not screenshots",/approved|completed|paid/i.test(stage)],
+ ["Approved & released","Earnings move to your Earnings balance",completed],
+ ...(disputeState?[["Dispute open","Held money frozen · both sides submit evidence · admin decides",true] as [string,string,boolean]]:[]),
 ];
 return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — with "+withName}>
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
 <div className="tiles"><div className="tile"><b>${amount.toLocaleString("en-US")}</b><span>Held by platform (order terms)</span></div>
-<div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile"><b>{demo?demo.due:"—"}</b><span>Deadline</span></div></div>
+<div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile"><b>{dl87?dl87.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—"}</b><span>Deadline (absolute)</span></div>
+{rate87!==null&&<div className="tile"><b>${rate87} / 1M</b><span>Rate per 1M counted views</span></div>}
+{counted87!==null&&<div className="tile"><b>{counted87.toLocaleString("en-US")}</b><span>Counted views</span></div>}
+{accrued87!==null&&<div className="tile"><b>${accrued87.toFixed(2)}</b><span>Accrued so far (capped at ${amount})</span></div>}</div>
 <div className="stepsbar" aria-label={t("orderProgress")}>{["Funded","In progress","Proof submitted","Approved","Paid"].map(s=>(
 <span key={s} className={["Funded","In progress",stage].includes(s)||s===stage?"on":""} aria-current={s===stage?"step":undefined}>{s}</span>))}</div>
 <details className="fold49"><summary>🧭 Status timeline</summary><div className="panel" style={{marginBottom:18}}>
@@ -68,12 +76,16 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <DirectWaiverNote/><ProofExtrasPanel/><OrderGuardsPanel/><DirectRouteWarning/><ProofStandardChecklist/><EvidencePanel/><CountedViewsPanel amount={amount}/><AutoApprovalPanel/><LogoProofLedger orderId={id} initialLink={link} onSave={real?async(p)=>{await updateOrder(real.id,{proof:p,proofLink:p.liveLink||link})}:undefined}/>
 <DisclosureHelper defaultBrand={withName}/>
 </details>
-<div className="panel" style={{marginBottom:18}}><h3>{t("submitProof")}</h3>
+<div className="panel" style={{marginBottom:18}} id="proof"><h3>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</h3>
+{proofState87==="waiting"?<><p style={{color:"var(--gray)",lineHeight:1.7}}>{t("proofWaiting87")}</p>
+{link&&<p><a href={link} target="_blank" rel="noreferrer" style={{fontWeight:700}}>{t("viewProof87")} ↗</a></p>}</>
+:proofState87==="closed"?<p style={{color:"var(--gray)",lineHeight:1.7}}>{t(`next87_${/paid|complete/i.test(stage)?"paid":/cancel/i.test(stage)?"cancelled":"disputed"}`)}</p>
+:<>{proofState87==="revision"&&<p className="ord87-rev">{t("revision87")}</p>}
 <p style={{color:"var(--gray)",lineHeight:1.7}}>Paste the live post link. Views are verified from the link itself — screenshots alone are never enough. <Link href="/view-verification" style={{fontWeight:700}}>How view verification works →</Link></p>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:240}} placeholder="https://facebook.com/…/videos/…" value={link} onChange={e=>setLink(e.target.value)} aria-label={t("livePostLink")}/>
-<button className="btn btn-lime" onClick={()=>/^https?:\/\/\S+\.\S+/.test(link.trim())?transition("Proof submitted",{proofLink:link.trim()}):toast("Paste a valid live post link first (https://…).")}>{t("submitProof")}</button></div>
-{stage==="Proof submitted"&&<div className="ok" style={{marginTop:14}} role="status">✅ Proof received{live?" and saved":" (demo)"}. Bhuiyan reviews views, then releases payment.</div>}</div>
-<div className="panel" style={{marginBottom:18}}><h3>Order actions</h3>
+<button className="btn btn-purple" onClick={()=>/^https?:\/\/\S+\.\S+/.test(link.trim())?transition("Proof submitted",{proofLink:link.trim()}):toast("Paste a valid live post link first (https://…).")}>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</button></div></>}
+</div>
+<div className="panel" style={{marginBottom:18}} id="dispute"><h3>Order actions</h3>
 <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
 <p style={{color:"var(--gray)",lineHeight:1.7,margin:"0 0 12px"}}>Bhuiyan checks your proof and views, then releases payment in dollars. You only submit proof here.</p><Link href="/help" className="btn btn-ghost">🛟 Help</Link>
 <Link href={`/dashboard/orders/${id}/invoice`} className="btn btn-ghost">🧾 Invoice / receipt</Link>

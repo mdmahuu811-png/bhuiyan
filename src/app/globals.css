@@ -1791,3 +1791,27 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .pack86-sheetbtns{display:flex;justify-content:flex-end;gap:12px}
 .pack86-sheetbtns button{min-height:48px;padding:0 20px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;font-weight:650;cursor:pointer}
 @media(max-width:640px){.pack86-row2,.pack86-row3{grid-template-columns:1fr}.pack86-sheet{padding:22px 18px}.pack86-gate{padding:32px 18px}.pack86-create{width:100%;justify-content:center}}
+
+/* Iteration 87 My Orders PX (Ajgubi tile64 H1 36 tabs620 empty320) */
+.ord87-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:28px 0 22px}
+.ord87-tile{width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,#6d28d9,#84cc16);color:#fff}
+.ord87-headtxt{flex:1;min-width:220px}
+.ord87-headtxt h1{margin:0;font-size:36px;line-height:42px;color:#111827;letter-spacing:-.02em}
+.ord87-headtxt p{margin:4px 0 0;color:#64748b;font-size:17px;line-height:1.6}
+.ord87-sums{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 20px;margin:0 0 20px;color:#475569;font-size:15px}
+.ord87-sums b{color:#111827}
+.ord87-sums a{margin-left:auto;color:#6d28d9;font-weight:700;text-decoration:none}
+.ord87-tabs .seg74{width:620px;max-width:100%;min-height:52px;padding:6px;box-sizing:border-box}
+.ord87-tabs .seg74 button{flex:1;justify-content:center;min-height:40px;padding:8px 10px;border-radius:10px;font-size:15px;white-space:nowrap}
+.ord87-row{align-items:flex-start}
+.ord87-amt{font-size:18px;color:#111827}
+.ord87-proof{width:100%;margin-top:10px}
+.ord87-proof .search74{flex:1 1 280px;min-width:0}
+.ord87-wait{display:flex;align-items:center;gap:7px;color:#475569;font-size:14px;margin-top:4px;flex-wrap:wrap}
+.ord87-wait a{color:#6d28d9;font-weight:700;text-decoration:none}
+.ord87-rev{color:#b45309;font-size:14px;font-weight:650}
+.ord87-done{color:#15803d;font-weight:650}
+.ord87-empty .empty74{min-height:320px;padding:48px;justify-content:center;box-sizing:border-box}
+.ord87-empty .empty74 b{font-size:20px;color:#111827}
+.ord87-empty .empty74 p{font-size:16px}
+@media(max-width:640px){.ord87-head{margin-top:16px}.ord87-headtxt h1{font-size:30px;line-height:36px}.ord87-empty .empty74{padding:36px 18px;min-height:280px}.ord87-sums a{margin-left:0}}
