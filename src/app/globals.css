@@ -373,3 +373,14 @@ body{line-height:1.65}
 .footer-bottom{border-top-color:#f1f5f9}
 .hero-mascot{border-radius:28px;filter:drop-shadow(0 24px 38px rgba(13,148,136,.35)) saturate(1.12)}
 .mascot-chat header{background:linear-gradient(120deg,#0d9488,#7c3aed)}
+
+/* I24 addendum: hero first-viewport + mascot system restraint/safe-area */
+.hero-in{padding:48px 0 52px}.hero h1{font-size:50px;margin:20px auto 14px}
+.hero-mascot{width:min(330px,80vw);aspect-ratio:640/427;object-fit:cover;margin:30px auto 6px;filter:drop-shadow(0 20px 32px rgba(109,40,217,.30)) saturate(1.12)}
+.mascot-coach{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+.mascot-coach-btn:focus-visible,.mascot-chips button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.mascot-trust{padding:0 12px;margin:0 0 8px;font-size:12px;line-height:1.55;color:#64748b}
+.mascot-hint{display:flex;gap:14px;align-items:center;background:#faf7ff;border:1px solid #ede9fe;border-radius:18px;padding:14px 18px;margin:0 auto 26px;max-width:760px}
+.mascot-hint img{width:72px;height:auto}.mascot-hint p{margin:0;line-height:1.6;color:#475569}
+@media(max-width:640px){.hero-in{padding:36px 0 40px}.hero h1{font-size:36px}.hero-mascot{width:min(260px,78vw)}.mascot-coach{bottom:max(84px,env(safe-area-inset-bottom))}.mascot-chat{width:min(340px,92vw)}}
+@media(prefers-reduced-motion:reduce){.mascot-bob,.mascot-bounce,.mascot-sway,.mascot-wave{animation:none!important}}

@@ -35,7 +35,6 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-in">
           <span className="hero-badge">✦ {t("heroBadge")}</span>
-          <img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} fetchPriority="high" />
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
           <form className="searchbar" action="/creators">
@@ -46,6 +45,7 @@ export default function Home() {
             <Link href="/creators" className="btn btn-lime">{t("hireBtn")} →</Link>
             <Link href="/signup" className="btn btn-white">{t("earnBtn")}</Link>
           </div>
+          <img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" />
           <div className="stats">
             <div className="stat"><b>{SITE_STATS.demoCreators}</b><span>Demo creators shown</span></div>
             <div className="stat"><b>{SITE_STATS.demoCampaigns}</b><span>Demo live campaigns</span></div>

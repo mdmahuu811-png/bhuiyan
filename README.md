@@ -871,9 +871,11 @@ footer clutter removed (Status/Accessibility/Claim/Referral links; pages
 remain). Dashboard sidebar, mobile bottom nav, page heroes and footer go
 white/clean. **Mascot AI**: FAQ bn/en/hi/ne extended (order/logo-proof/
 views, join creator/brand), 6 chips, bottom-nav Mascot AI label, admin
-escalation. **Mascot colour**: attractive teal + gold chameleon hero
-(different colour per Toufiq), purple/lime poses kept elsewhere; name
-owner-open. i18n +5 keys × bn/en/hi/ne parity (755 keys). Self-test 3z
+escalation. **Mascot**: purple/lime chameleon STAYS exactly (owner correction, no
+recolor); Mino-system restraint/coach/states, Duck P0 hero search-first +
+Mascot AI trust/privacy/policy + localized chips + safe-area, P1 coach
+hint + chameleon favicon. Name owner-open. i18n +14 keys × bn/en/hi/ne
+parity (764 keys). Self-test 3z
 block. No new Firestore collections, no rules redeploy. Preview GO /
 Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; all rails
 displayed with fencing only; hi/ne enabled; 38 owner decisions open.

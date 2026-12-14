@@ -1,5 +1,5 @@
 // Iteration 24 — Gemini I24 decision fork (prepares guardrails, enables
-// nothing) + Toufiq simplicity direction + attractive mascot colour.
+// nothing) + Toufiq simplicity direction + mascot system.
 // Owner decisions open, all rails displayed with fencing, hi/ne enabled,
 // RealMoney STRICT NO-GO. No pay/upgrade, no new Firestore collections.
 export const FORK24 = [
@@ -17,6 +17,8 @@ export const SIMPLE24 = [
   "Removed as useless: footer Company clutter (Status/Accessibility/Claim registry/Referral preview links) — pages still exist, footer keeps necessary Help/About/Contact/Report + legal",
   "White simplicity extended: dashboard sidebar + mobile bottom nav + page heroes go white/clean (was dark), active item purple pill, beauty via spacing not decoration",
   "Mascot AI (Toufiq-confirmed, replaces Messages entry): chameleon avatar chat, instant FAQ bn/en/hi/ne now incl. order/signup/logo-proof/views, escalate to admin; honest FAQ, no fake AI claim",
-  "Attractive mascot colour: teal + gold chameleon (different colour, eye-catching balanced) as hero; purple/lime poses remain for coach/empty/success; mascot name still owner-open",
+  "Mascot character/colour UNCHANGED: purple/lime chameleon stays exactly (owner 2026-12-14, no recolor swap); Mino-system development only — placement restraint, coach moments, states; name owner-open",
+  "Duck P0: hero search + CTA in first viewport (mascot below, smaller, lazy, fixed aspect no CLS); Mascot AI panel labels FAQ scope/privacy/no sensitive payment data/human escalation/policy links/no guarantee-escrow; bn/en/hi/ne greeting/chips/placeholder/trust consistent; floating button safe-area, focus-visible, never covers CTA on mobile",
+  "Duck P1: coach hint on calculator (+ onboarding/empty/loading/404/help moments), favicon/app-icon chameleon tile from existing character; mascot absent on checkout/login/signup dense screens",
   "Ajgubi exact pattern kept A-to-Z (flows/fields/states, own name/logo/code) with research improvements layered; all rails displayed 0 hidden, displayed != enabled, hi/ne enabled",
 ] as const;

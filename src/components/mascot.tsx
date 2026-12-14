@@ -4,6 +4,7 @@
 // escalate to admin via support ticket / guest report. No fake AI claim:
 // answers are the platform FAQ, unknown questions escalate.
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang, type Lang } from "@/lib/i18n";
 import { MASCOT_POSE_WAVING, MASCOT_POSE_THINKING } from "@/lib/mascot";
@@ -55,11 +56,14 @@ export function MascotCoach() {
   const { t, lang } = useLang();
   const [open, setOpen] = useState(false); const [q, setQ] = useState("");
   const [msgs, setMsgs] = useState<{ from: "me" | "mascot"; text: string }[]>([]);
-  const [bounce, setBounce] = useState(0);
+  const [bounce, setBounce] = useState(0); const [typing, setTyping] = useState(false);
+  const pathname = usePathname();
+  if (pathname && /^\/(checkout|login|signup)/.test(pathname)) return null; // placement restraint: dense money/auth screens
   function ask(text: string) {
     const s = text.trim(); if (!s) return;
     const hit = FAQ.find((f) => f.keys.some((k) => s.toLowerCase().includes(k)));
-    setMsgs((m) => [...m, { from: "me", text: s }, { from: "mascot", text: hit ? hit.a[lang] : FALLBACK[lang] }]);
+    setMsgs((m) => [...m, { from: "me", text: s }]); setTyping(true);
+    setTimeout(() => { setMsgs((m) => [...m, { from: "mascot", text: hit ? hit.a[lang] : FALLBACK[lang] }]); setTyping(false); }, 550);
     setQ(""); setBounce(bounce + 1);
   }
   return (
@@ -71,18 +75,19 @@ export function MascotCoach() {
             <button type="button" aria-label="Close" onClick={() => setOpen(false)}>✕</button></header>
           <div className="mascot-msgs">
             <div className="mascot-msg mascot">{t("mascotHello")}</div>
-            {msgs.map((m, i) => <div key={i} className={`mascot-msg ${m.from}`}>{m.text}</div>)}
+            {msgs.map((m, i) => <div key={i} className={`mascot-msg ${m.from}`}>{m.text}</div>)}{typing && <div className="mascot-msg" role="status" aria-label="Mascot AI typing">•••</div>}
           </div>
           <div className="mascot-chips">
-            {["Payment?", "Verification?", "Payout?", "Dispute?", "Order & logo?", "Join as creator?"].map((c) => (
+            {[t("chipPay"), t("chipVerify"), t("chipPayout"), t("chipDispute"), t("chipOrder"), t("chipJoin")].map((c) => (
               <button key={c} type="button" onClick={() => ask(c)}>{c}</button>))}
           </div>
           <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("mascotAsk")} aria-label={t("mascotAsk")} />
             <button type="submit" className="btn btn-purple">{t("mascotSend")}</button>
           </form>
+          <p className="mascot-trust">{t("mascotTrust")}</p>
           <p className="mascot-escalate"><Link href="/dashboard/support">{t("mascotEscalate")} →</Link>{" · "}
-            <Link href="/report">{t("report") ?? "Report"}</Link></p>
+            <Link href="/report">{t("report") ?? "Report"}</Link>{" · "}<Link href="/privacy">{t("navPrivacy")}</Link>{" · "}<Link href="/terms">{t("navTerms")}</Link></p>
         </section>
       )}
       <button type="button" className="mascot-coach-btn" aria-label={t("mascotChat")} aria-expanded={open}
@@ -91,4 +96,10 @@ export function MascotCoach() {
       </button>
     </div>
   );
+}
+
+/** Coach hint (Mino system): personality at help moments only, never dense grids. */
+export function MascotHint({ textKey }: { textKey: string }) {
+  const { t } = useLang();
+  return <div className="mascot-hint"><img src={MASCOT_POSE_WAVING} alt="" width={72} height={47} loading="lazy" /><p>{t(textKey)}</p></div>;
 }

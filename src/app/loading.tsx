@@ -1,2 +1,3 @@
-export default function Loading(){return(<div className="wrap" style={{padding:"60px 24px"}} aria-busy="true" aria-label="Loading">
-<div className="skel" style={{minHeight:200,marginBottom:20}}/><div className="grid3"><div className="skel"/><div className="skel"/><div className="skel"/></div></div>)}
+import { MASCOT_POSE_WAVING } from "@/lib/mascot";
+export default function Loading(){return(<div className="wrap empty" style={{padding:"70px 24px"}} aria-busy="true" aria-label="Loading">
+<img className="empty-mascot mascot-bounce" src={MASCOT_POSE_WAVING} alt="" width={437} height={284}/><p style={{color:"var(--gray)"}}>Loading…</p></div>)}

@@ -347,6 +347,14 @@ const extra24: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra24) as Lang[]) Object.assign(dict[l], extra24[l]);
 
+const extra24b: Record<Lang, Record<string,string>> = {
+ en:{"chipPay":"Payment?","chipVerify":"Verification?","chipPayout":"Payout?","chipDispute":"Dispute?","chipOrder":"Order & logo?","chipJoin":"Join as creator?","navPrivacy":"Privacy","navTerms":"Terms","mascotTrust":"FAQ help only — never share passwords, PINs or payment codes here. I cannot guarantee payment, verification or escrow; a human admin decides those."},
+ bn:{"chipPay":"পেমেন্ট?","chipVerify":"ভেরিফিকেশন?","chipPayout":"পেআউট?","chipDispute":"বিরোধ?","chipOrder":"অর্ডার ও লোগো?","chipJoin":"ক্রিয়েটর হবো?","navPrivacy":"প্রাইভেসি","navTerms":"শর্তাবলি","mascotTrust":"শুধু FAQ সাহায্য — এখানে পাসওয়ার্ড, PIN বা পেমেন্ট কোড দিও না। পেমেন্ট, ভেরিফিকেশন বা escrow এর গ্যারান্টি আমি দিতে পারি না; মানুষ admin সিদ্ধান্ত নেয়।"},
+ hi:{"chipPay":"भुगतान?","chipVerify":"सत्यापन?","chipPayout":"पेआउट?","chipDispute":"विवाद?","chipOrder":"ऑर्डर और लोगो?","chipJoin":"क्रिएटर बनूँ?","navPrivacy":"गोपनीयता","navTerms":"शर्तें","mascotTrust":"केवल FAQ मदद — यहाँ पासवर्ड, PIN या भुगतान कोड न दें। भुगतान, सत्यापन या escrow की गारंटी मैं नहीं दे सकता; इंसान admin निर्णय लेता है।"},
+ ne:{"chipPay":"भुक्तानी?","chipVerify":"प्रमाणीकरण?","chipPayout":"पेआउट?","chipDispute":"विवाद?","chipOrder":"अर्डर र लोगो?","chipJoin":"क्रिएटर बन्ने?","navPrivacy":"गोपनीयता","navTerms":"सर्तहरू","mascotTrust":"FAQ मद्दत मात्र — यहाँ पासवर्ड, PIN वा भुक्तानी कोड नदिनुहोस्। भुक्तानी, प्रमाणीकरण वा escrow को ग्यारेन्टी म दिन सक्दिनँ; मानिस admin ले निर्णय गर्छ।"},
+};
+for (const l of Object.keys(extra24b) as Lang[]) Object.assign(dict[l], extra24b[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

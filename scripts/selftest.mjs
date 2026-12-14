@@ -442,8 +442,9 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("fork24 helper", /fork24/.test(o) && /path-a-prepare-guardrails-only/.test(o) && /path-b-remediate/.test(o));
   ok("simple24 nav not limited 10 useful + useless removed", /NOT limited to 4-5/.test(o) && /10 useful options/.test(o) && !/Claim registry/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && /navHire/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("white simplicity sidebar/bottomnav/page-hero/footer", /Iteration 24 white simplicity/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /\.side\{background:#fff/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
-  ok("mascot AI order/join FAQ + chips + bottomnav label", /Order & logo/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascotChat", "\/dashboard\/messages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
-  ok("teal-gold attractive mascot hero", /teal \+ gold/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /MASCOT_POSE_MEGAPHONE/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
+  ok("mascot AI order/join FAQ + chips + bottomnav label", /chipOrder/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascotChat", "\/dashboard\/messages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
+  ok("purple/lime mascot stays, no recolor + hero search first", /purple\/lime chameleon STAYS/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("searchbar") < readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("hero-mascot"));
+  ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /mascotTrust/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /🦎/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
   ok("ops24 wired in admin", /Fork24Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
