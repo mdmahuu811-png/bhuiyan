@@ -93,7 +93,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
           <Link href={`/campaigns`} className="btn btn-lime" style={{ width: "100%" }}>Order — ৳{sel.price.toLocaleString("en-IN")}</Link>
           <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center", margin: "10px 0 0" }}>💬 {t("simple49Note")}</p>
           <Link href={`/${c.username}/media-kit`} className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}>📄 Media kit (printable)</Link>
-          <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>🔒 Held payment · bKash · Nagad · Rocket · Upay · Card · Binance · OKX · UPI</p>
+          <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>🔒 Held payment · bKash · Nagad · Rocket · UPI · Binance · Bank account</p>
         </aside>
       </div>
     </>

@@ -11,7 +11,7 @@ export default function P() {
       <Onboard53 />
       <details className="fold49"><summary>More details</summary><div className="pose-strip"><img className="mascot-bounce" src={MASCOT_POSE_JUMPING} alt="Our chameleon mascot jumping with joy" width={437} height={284} loading="lazy" /><img className="mascot-bob" src={MASCOT_POSE_THUMBS} alt="Our chameleon mascot giving a thumbs up" width={437} height={284} loading="lazy" /></div>
       <OnboardChecklist30 />
-      <p style={{ color: "var(--gray)", fontSize: 14, marginTop: 22 }}>💳 Payment options shown across the site: bKash · Nagad · Rocket · Upay · Bank · Card · Binance · OKX · UPI — availability confirmed at order time, high-risk rails need manual review. Displayed does not mean enabled yet.</p>
+      <p style={{ color: "var(--gray)", fontSize: 14, marginTop: 22 }}>💳 Payment options shown across the site: bKash · Nagad · Rocket · UPI · Binance · Bank account — availability confirmed at order time, high-risk rails need manual review. Displayed does not mean enabled yet.</p>
       <p style={{ color: "var(--gray)", fontSize: 14 }}>Stuck entering the site? <Link href="/help">Help centre</Link> · <Link href="/contact">Contact</Link> · <Link href="/status">Status</Link></p></details>
     </div></>);
 }

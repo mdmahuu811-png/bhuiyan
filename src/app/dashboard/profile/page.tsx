@@ -11,20 +11,19 @@ import { PortfolioEditor } from "@/components/showcase";
 import { normalisePortfolio } from "@/lib/showcase";
 import { LineIcon } from "@/components/line-icon";
 import { useLang } from "@/lib/i18n";
+import { PayoutPicker75, PAY75_TINT } from "@/components/pay75";
 
 const blank = {
   name: "", username: "", category: "Comedy & Entertainment", district: "Dhaka", bio: "",
-  tagline: "", dob: "", gender: "", facebook: "", tiktok: "", youtube: "", instagram: "", x: "",
+  tagline: "", dob: "", gender: "", ageRange: "", facebook: "", tiktok: "", youtube: "", instagram: "", x: "",
   facebookFollowers: "", tiktokFollowers: "", youtubeFollowers: "", instagramFollowers: "", xFollowers: "",
   payoutMethod: "bKash", payoutNumber: "",
 };
 const CATS = ["Comedy & Entertainment", "Beauty & Fashion", "Food & Cooking", "Tech & Gadgets", "Sports & Fitness", "Education", "Village & Lifestyle", "Business & Finance", "Music & Dance"];
-const LANGCHIPS = ["English", "Bangla", "Hindi", "Nepali"]; // owner order
 const SOCIALS: [string, string, string, string][] = [
-  ["facebook", "Facebook", "f", "#1877F2"], ["instagram", "Instagram", "◎", "linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)"],
-  ["tiktok", "TikTok", "♪", "#111827"], ["youtube", "YouTube", "▶", "#DC2626"], ["x", "X (Twitter)", "𝕏", "#000"],
+  ["facebook", "Facebook", "f", "#1877F2"], ["youtube", "YouTube", "▶", "#DC2626"],
+  ["instagram", "Instagram", "◎", "linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)"], ["tiktok", "TikTok", "♪", "#111827"],
 ];
-const PAYOUTS: [string, string][] = [["bKash", "#E2136E"], ["Nagad", "#EE4023"], ["Rocket", "#8C3494"], ["Upay", "#0B7A3E"], ["Bank Transfer", "#334155"], ["Binance", "#F0B90B"], ["OKX", "#111827"], ["UPI", "#5F259F"]];
 
 export default function P() {
   const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [visible, setVisible] = useState(true);
@@ -32,7 +31,7 @@ export default function P() {
   const [verif, setVerif] = useState("Not submitted"); const [live, setLive] = useState(false);
   const [langs, setLangs] = useState<string[]>(["Bangla"]);
   const [cats, setCats] = useState<string[]>([blank.category]);
-  const [prefs, setPrefs] = useState({ campaign: true, application: true, digest: false });
+  const [prefs, setPrefs] = useState({ campaign: true, application: true, payment: true, digest: true });
   const [coverName, setCoverName] = useState("");
   const { user } = useAuth(); const { t } = useLang();
   useEffect(() => { try { const s = localStorage.getItem("bhuiyan-profile"); if (s) { const d = JSON.parse(s); setF({ ...blank, ...d }); setPortfolio(normalisePortfolio(d.portfolio)); if (d.langs) setLangs(d.langs); if (d.cats) setCats(d.cats); if (d.prefs) setPrefs(d.prefs); } } catch {} }, []);
@@ -53,13 +52,13 @@ export default function P() {
     });
   }, [user]);
   const set = (k: string, v: string) => setF({ ...f, [k]: v });
-  const reach = [f.facebookFollowers, f.tiktokFollowers, f.youtubeFollowers, f.instagramFollowers, f.xFollowers]
+  const payMethod = ["bKash","Nagad","Rocket","UPI","Binance","Bank account"].includes(f.payoutMethod) ? f.payoutMethod : "bKash";
+  const reach = [f.facebookFollowers, f.tiktokFollowers, f.youtubeFollowers, f.instagramFollowers]
     .reduce((a, v) => a + (parseInt(v.replace(/[^0-9]/g, ""), 10) || 0), 0);
   const checks: [string, boolean][] = [
-    [t("chkName73"), !!f.name.trim()], [t("chkUser73"), !!f.username.trim()],
-    [t("chkCat73"), cats.length > 0], [t("chkDistrict73"), !!f.district.trim()],
-    [t("chkBio73"), f.bio.trim().length >= 40], [t("chkPortfolio73"), portfolio.length > 0],
-    [t("chkPlatform73"), !!(f.facebook || f.tiktok || f.youtube || f.instagram || f.x).trim()],
+    [t("chkCat73"), !!f.category], [t("chkBio73"), f.bio.trim().length >= 40],
+    [t("chkPortfolio73"), portfolio.length > 0],
+    [t("chkPlatform73"), !!(f.facebook || f.tiktok || f.youtube || f.instagram).trim()],
     [t("chkPayout73"), !!f.payoutNumber.trim()],
   ];
   const pct = Math.round(checks.filter(([, ok]) => ok).length / checks.length * 100);
@@ -114,7 +113,7 @@ export default function P() {
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
         {msg && <div className="ok" role="status">{msg}</div>}
 
-        {section("user", t("basicInfo73"), t("basicInfoSub73"), <>
+        {section("user", t("basicInfo73"), t("basicSub75"), <>
           <div className="pf73-avatarblock">
             <span className="pf73-avatar">{(f.name || user?.name || "P").trim().charAt(0).toUpperCase()}</span>
             <b>{f.name || user?.name || t("yourName73")}</b><small>{t("promoter73")}</small>
@@ -122,60 +121,41 @@ export default function P() {
               <input type="file" accept="image/*" hidden onChange={(e) => setCoverName(e.target.files?.[0]?.name || "")} /></label>
             <small className="pf73-help">JPG, PNG or GIF. Max 5MB{coverName ? " · " + coverName : ""}</small>
           </div>
-          <div className="pf73-grid">
-            {field("name", t("displayName73"), { req: true })}
+          <div className="pf73-field" style={{ marginBottom: 24 }}>
+            <label className="pf73-lbl" htmlFor="pf-bio">{t("bio73")}</label>
+            <textarea id="pf-bio" className="pf73-input pf73-area" rows={4} maxLength={500} value={f.bio}
+              placeholder={t("bioPh75")} onChange={(e) => set("bio", e.target.value)} />
+          </div>
+          <div className="pf75-grid3">
             <div className="pf73-field">
-              <label className="pf73-lbl" htmlFor="pf-username">{t("username73")}<span className="pf73-req"> *</span></label>
-              <span className="pf73-inwrap"><span className="pf73-at">@</span>
-                <input id="pf-username" className="pf73-input" value={f.username} placeholder="yourname" onChange={(e) => set("username", e.target.value)} /></span>
-              <small className="pf73-help">bhuiyan-peach.vercel.app/{(f.username || "username").toLowerCase().replace(/[^a-z0-9_]/g, "")}</small>
+              <label className="pf73-lbl" htmlFor="pf-category">{t("contentCat75")}</label>
+              <span className="pf73-inwrap"><select id="pf-category" className="pf73-input" value={f.category}
+                onChange={(e) => { set("category", e.target.value); setCats([e.target.value]); }}>
+                <option value="">{t("selectCat75")}</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
+                <LineIcon name="chevron" size={16} /></span>
             </div>
-            <div className="pf73-field pf73-full">
-              <label className="pf73-lbl" htmlFor="pf-tagline">{t("tagline73")}</label>
-              <span className="pf73-inwrap"><input id="pf-tagline" className="pf73-input" maxLength={100} value={f.tagline} onChange={(e) => set("tagline", e.target.value)} /></span>
-              <small className="pf73-help">{f.tagline.length}/100</small>
+            <div className="pf73-field">
+              <label className="pf73-lbl" htmlFor="pf-age">{t("ageRange75")}</label>
+              <span className="pf73-inwrap"><select id="pf-age" className="pf73-input" value={f.ageRange} onChange={(e) => set("ageRange", e.target.value)}>
+                <option value="">—</option><option>13–17</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45+</option></select>
+                <LineIcon name="chevron" size={16} /></span>
             </div>
-            <div className="pf73-field pf73-full">
-              <label className="pf73-lbl" htmlFor="pf-bio">{t("bio73")}</label>
-              <textarea id="pf-bio" className="pf73-input pf73-area" rows={4} maxLength={500} value={f.bio}
-                placeholder={t("bioPh73")} onChange={(e) => set("bio", e.target.value)} />
-              <small className="pf73-help">{f.bio.length}/500</small>
-            </div>
-            {field("district", t("location73"), { icon: "pin" })}
-            {field("dob", t("dob73"), { icon: "calendar", type: "date" })}
             <div className="pf73-field">
               <label className="pf73-lbl" htmlFor="pf-gender">{t("gender73")}</label>
               <span className="pf73-inwrap"><select id="pf-gender" className="pf73-input" value={f.gender} onChange={(e) => set("gender", e.target.value)}>
                 <option value="">—</option><option>{t("male73")}</option><option>{t("female73")}</option><option>{t("other73")}</option></select>
                 <LineIcon name="chevron" size={16} /></span>
             </div>
-            <div className="pf73-field">
-              <span className="pf73-lbl">{t("languages73")}</span>
-              <span className="pf73-chips">{LANGCHIPS.map((l) => (
-                <label key={l} className={`pf73-langchip${langs.includes(l) ? " on" : ""}`}>
-                  <input type="checkbox" checked={langs.includes(l)}
-                    onChange={(e) => setLangs(e.target.checked ? [...langs, l] : langs.filter((x) => x !== l))} />{l}</label>))}</span>
-            </div>
-            <div className="pf73-field pf73-full">
-              <span className="pf73-lbl">{t("categories73")}</span>
-              <span className="pf73-chips">{cats.map((c) => (
-                <span key={c} className="pf73-catchip">{c}
-                  <button type="button" aria-label={"Remove " + c} onClick={() => setCats(cats.filter((x) => x !== c))}>×</button></span>))}
-                <select className="pf73-input pf73-catsel" value="" aria-label={t("categories73")}
-                  onChange={(e) => { if (e.target.value && !cats.includes(e.target.value)) setCats([...cats, e.target.value]); }}>
-                  <option value="">{t("addCategory73")}</option>
-                  {CATS.filter((c) => !cats.includes(c)).map((c) => <option key={c}>{c}</option>)}
-                </select></span>
-            </div>
+          </div>
+          <div className="pf73-field" style={{ marginTop: 24 }}>
+            <span className="pf73-lbl">{t("cover73")}</span>
+            <label className="pf73-dropzone">
+              <span className="pf73-dropico"><LineIcon name="image" size={26} /></span>
+              <b>{t("coverUpload73")}</b><small>{t("coverGuide73")}</small>
+              <input type="file" accept="image/*" hidden onChange={(e) => setCoverName(e.target.files?.[0]?.name || "")} />
+            </label>
           </div>
         </>)}
-
-        {section("image", t("cover73"), t("coverSub73"),
-          <label className="pf73-dropzone">
-            <span className="pf73-dropico"><LineIcon name="image" size={26} /></span>
-            <b>{t("coverUpload73")}</b><small>{t("coverGuide73")}</small>
-            <input type="file" accept="image/*" hidden onChange={(e) => setCoverName(e.target.files?.[0]?.name || "")} />
-          </label>)}
 
         {section("users", t("social73"), t("socialSub73"),
           <div className="pf73-socials">{SOCIALS.map(([k, label, glyph, bg]) => (
@@ -191,22 +171,16 @@ export default function P() {
             </div>))}</div>)}
 
         {section("wallet", t("payout73"), t("payoutSub73"), <>
-          <div className="pf73-payouts" role="radiogroup" aria-label={t("payout73")}>
-            {PAYOUTS.map(([m, color]) => (
-              <button type="button" key={m} role="radio" aria-checked={f.payoutMethod === m}
-                className={`pf73-paycard${f.payoutMethod === m ? " on" : ""}`} onClick={() => set("payoutMethod", m)}>
-                <span className="pf73-paytile" style={{ background: color }} aria-hidden>{m.charAt(0)}</span>
-                <b>{m}</b><span className="pf73-radio" aria-hidden />
-              </button>))}
-          </div>
-          <div className="pf73-paynum">
-            {field("payoutNumber", f.payoutMethod + " " + t("accountNumber73"), { helper: t("payoutHelper73") })}
+          <PayoutPicker75 value={payMethod} onChange={(m) => set("payoutMethod", m)} label={t("payout73")} cols={2} />
+          <div className="pf73-paynum" style={{ background: (PAY75_TINT[payMethod] || PAY75_TINT.bKash).bg }}>
+            {field("payoutNumber", payMethod + " " + t("accountNumber73"), { helper: t("payHelper75").replace("{m}", payMethod) })}
           </div>
         </>)}
 
         {section("bell", t("emailNotif73"), t("emailNotifSub73"), <div className="pf73-toggles">
           {toggle("campaign", t("newCampaignAlerts73"), t("newCampaignAlertsSub73"))}
           {toggle("application", t("applicationUpdates73"), t("applicationUpdatesSub73"))}
+          {toggle("payment", t("paymentNotif75"), t("paymentNotifSub75"))}
           {toggle("digest", t("weeklyDigest73"), t("weeklyDigestSub73"))}
         </div>)}
 

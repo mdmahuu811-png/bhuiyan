@@ -44,6 +44,12 @@ const P: Record<string, React.ReactNode> = {
   x: <path d="m6 6 12 12M18 6 6 18"/>,
   upload: <><path d="M12 16V4"/><path d="m7 8.5 5-5 5 5"/><path d="M4 20h16"/></>,
   coin: <><circle cx="12" cy="12" r="9"/><path d="M9.5 8.5h5M9.5 11.5h5M10 8.5c2.5 0 4 1.2 4 3s-1.6 3-4.5 3L14 19"/></>,
+  lock: <><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.4"/></>,
+  crown: <path d="m3.5 18 1.8-9L10 13l2-6 2 6 4.7-4 1.8 9Z"/>,
+  trash: <><path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13.5h9L17.5 7"/><path d="M10 11v6M14 11v6"/></>,
+  monitor: <><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 16.5v4"/></>,
+  volume: <><path d="M4 10v4h3.5L12 18V6l-4.5 4Z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></>,
+  gear: <><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></>,
   back: <path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>,
 };
 export function LineIcon({ name, size = 20, filled = false }: { name: string; size?: number; filled?: boolean }) {

@@ -134,7 +134,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("compare per-million is estimate", /not a promise of views or earnings/.test(ac) && /estPerMillion/.test(ac));
   ok("clone copies no applications/orders/money", /copies no applications, orders or money/.test(ac) && /cloneDraft/.test(ac));
   ok("payout methods on owner doc", /payoutMethods: normalisePayoutMethods/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
-  ok("security panel wired in settings", /SecurityPanel/.test(readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8")));
+  ok("security panel wired in settings (75 exact tab)", /changePass75/.test(readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8")));
   ok("compare wired in pipeline", /ApplicantCompare/.test(readFileSync(join(root,"src/app/dashboard/pipeline/page.tsx"),"utf8")));
 }
 
@@ -1162,7 +1162,7 @@ if (live) {
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("side71 outline svg icons no emoji", /SideIcon71/.test(dash) && /strokeWidth="2"/.test(dash) && /strokeLinecap="round"/.test(dash) && !/🏠|📦|🧾|🎬|🔍|📨|📈|💰|🧮|🦎|🎧|👤|⚙️|🚪/.test(dash) && /\.side-icon71\{width:21px;height:21px;flex:none;color:#55657A;background:none\}/.test(css) && /\.side a:hover\{background:#f3f4f6;color:#111827\}/.test(css) && /\.side a\.on \.side-icon71\{color:#fff\}/.test(css) && /side-signout a \.side-icon71\{color:#be123c\}/.test(css) && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const nb=readFileSync(join(root,"src/components/notif73.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8"); const np=readFileSync(join(root,"src/app/dashboard/notifications/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
 ok("notif73 bell dropdown panel ajgubi", /Bell73/.test(ui) && !/href="\/dashboard\/notifications" className=\{`hdr-bell/.test(ui) && /notif73-panel/.test(nb) && /Escape/.test(nb) && /mousedown/.test(nb) && /markAll73/.test(nb) && /\.notif73-panel\{[^}]*width:min\(390px/.test(css) && /height:440px/.test(css) && /\.notif73-row\.unread\{background:#f5f3ff\}/.test(css) && /\.notif73-dot\{[^}]*background:#6C00FF/.test(css) && !/NotificationPrefsPanel|DigestPanel/.test(np) && /prefsMoved73/.test(np));
-ok("profile73 ajgubi sections promoter only", /pf73-headtile/.test(pf) && /basicInfo73/.test(pf) && /cover73/.test(pf) && /social73/.test(pf) && /payout73/.test(pf) && /emailNotif73/.test(pf) && /totalReach73/.test(pf) && /pf73-avatar/.test(pf) && /1200/.test(i18n) && /Binance/.test(pf) && /OKX/.test(pf) && /UPI/.test(pf) && !/IdentityPanel|BrandTrustPanel|work-with-bhuiyan/.test(pf) && /LANGCHIPS = \["English", "Bangla", "Hindi", "Nepali"\]/.test(pf) && (i18n.match(/promoterProfile73/g)||[]).length>=4 && (i18n.match(/markAll73/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
+ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf) && /basicInfo73/.test(pf) && /cover73/.test(pf) && /social73/.test(pf) && /payout73/.test(pf) && /emailNotif73/.test(pf) && /totalReach73/.test(pf) && /pf73-avatar/.test(pf) && /1200/.test(i18n) && /PayoutPicker75/.test(pf) && !/OKX|Upay|LANGCHIPS/.test(pf) && !/IdentityPanel|BrandTrustPanel|work-with-bhuiyan/.test(pf) && (i18n.match(/promoterProfile73/g)||[]).length>=4 && (i18n.match(/markAll73/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 
 // Iteration 74: final 6-item sidebar + Ajgubi page patterns.
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
@@ -1188,6 +1188,24 @@ ok("profile73 ajgubi sections promoter only", /pf73-headtile/.test(pf) && /basic
   ok("portfolio74 inside profile planbar notice", /id="portfolio"/.test(pf) && /planBar74/.test(pf) && /portfolioNotice74/.test(pf));
   ok("tokens74 seg empty stat head css", /\.seg74\{/.test(css) && /\.empty74\{[^}]*dashed/.test(css) && /\.stat74-tile\.lav/.test(css) && /\.head74-tile\{[^}]*linear-gradient/.test(css) && /\.btn74\{border-radius:12px/.test(css));
   ok("i18n74 keys 4-lang + floating only", (i18n.match(/myWork74/g)||[]).length>=4 && (i18n.match(/earningsPayouts74/g)||[]).length>=4 && (i18n.match(/proofPending74/g)||[]).length>=4 && /ifto-float68/.test(mas) && !/hdr-ifto/.test(ui) && /Bell73/.test(ui));
+}
+
+// Iteration 75: exact Settings/Profile + owner six payout real logos.
+{ const sett=readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8");
+  const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+  const pay=readFileSync(join(root,"src/components/pay75.tsx"),"utf8");
+  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+  const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  ok("settings75 exact 4 tabs no account type", /st75/.test(sett) && /accountInfo75/.test(sett) && /customUrl75/.test(sett) && /proFeature75/.test(sett) && /01XXXXXXXXX/.test(sett) && /LANGS\.map/.test(sett) && !/Account Type|accountType/.test(sett));
+  ok("settings75 notif 4+3+1 toggles", /paymentNotif75/.test(sett) && /pushNotif75/.test(sett) && /orderUpdates75/.test(sett) && /messageAlerts75/.test(sett) && /promotional75/.test(sett) && /notifSound75/.test(sett) && /savePrefs75/.test(sett));
+  ok("settings75 payout escrow direct six logos", /escrow75/.test(sett) && /direct75/.test(sett) && /PayoutPicker75/.test(sett) && /payHelper75/.test(sett) && /savePayout75/.test(sett));
+  ok("settings75 security pass 2fa sessions danger", /changePass75/.test(sett) && /passHelper75/.test(sett) && /twoFa75/.test(sett) && /sessions75/.test(sett) && /danger75/.test(sett) && /deleteNote75/.test(sett) && /st75-modal/.test(sett));
+  ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /PayoutPicker75/.test(pf) && /paymentNotif75/.test(pf) && !/tagline73|dob73|languages73|pf-username|displayName73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
+  ok("pay75 six real logos only", /"bKash", "Nagad", "Rocket", "UPI", "Binance", "Bank account"/.test(pay) && /bKash logo/.test(pay) && /Nagad logo/.test(pay) && /Rocket logo/.test(pay) && /UPI logo/.test(pay) && /Binance logo/.test(pay) && !/Upay|OKX/.test(pay+data+earn) && /PayoutPicker75/.test(earn));
+  ok("css75 st pay pf grid", /\.st75\{max-width:1120px/.test(css) && /\.pay75-grid\.cols3/.test(css) && /\.pf75-grid3/.test(css) && /\.st75-danger/.test(css));
+  ok("i18n75 keys 4-lang", (i18n.match(/accountInfo75/g)||[]).length>=4 && (i18n.match(/escrow75/g)||[]).length>=4 && (i18n.match(/danger75/g)||[]).length>=4 && (i18n.match(/ageRange75/g)||[]).length>=4);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

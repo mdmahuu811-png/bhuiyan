@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
-import { paymentMethods } from "@/lib/data";
+import { PayoutPicker75 } from "@/components/pay75";
 import { toast } from "@/components/widgets";
 import {
   MAX_PAYOUT_METHODS, PAYOUT_REGISTRY_NOTE, SECURITY_NOTE, COMPARE_NOTE, CLONE_NOTE,
@@ -67,8 +67,7 @@ export function PayoutMethodsPanel() {
         </div>
       ))}
       {list.length === 0 && <p style={gray}>{t("payEmpty")}</p>}
-      <div className="paygrid" style={{ margin: "14px 0" }}>{paymentMethods.map((m) => (
-        <button key={m} className={`pay ${method === m ? "on" : ""}`} onClick={() => setMethod(m)} aria-pressed={method === m}>{m}</button>))}</div>
+      <div style={{ margin: "14px 0" }}><PayoutPicker75 value={method} onChange={setMethod} label={t("preferred75")} cols={3} /></div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <input className="input" style={{ flex: 1, minWidth: 200 }} placeholder={t("payHolderPh")}
           value={holder} onChange={(e) => setHolder(e.target.value)} aria-label={t("payHolderPh")} />

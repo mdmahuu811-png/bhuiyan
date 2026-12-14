@@ -3,7 +3,7 @@
 // download) + Withdraw (violet, wallet), 4 stat cards with tiny grey
 // icons, monthly chart card, segmented Payouts/Campaigns tabs with
 // search + status, thin-icon empty states. Payment rails displayed
-// (bKash/Nagad/Rocket/Upay/Binance/OKX/UPI) — display only, no real
+// (bKash/Nagad/Rocket/UPI/Binance/Bank account) — display only, no real
 // money movement in preview.
 import { useEffect, useState } from "react";
 import { DashShell, badgeCls } from "@/components/dash";
@@ -15,6 +15,7 @@ import { DemoBadge, toast } from "@/components/widgets";
 import { StatementExport } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Stat74, Search74 } from "@/components/ajgubi74";
+import { PayoutPicker75 } from "@/components/pay75";
 
 const demoPayouts: PayoutDoc[] = [
   { id: "demo-p1", amount: 3000, method: "bKash", account: "01••• •••123", status: "paid (demo)" },
@@ -83,8 +84,7 @@ export default function P() {
       <section className="card74" id="withdraw74">
         <h3><LineIcon name="wallet" size={20} />{t("withdraw74")}</h3>
         <p className="sub74">{paymentMethods.join(" · ")}{demo && !user ? " — demo preview, no money moves." : ""}</p>
-        <div className="paygrid" style={{ marginBottom: 16 }}>{paymentMethods.map((m) => (
-          <button key={m} className={`pay ${method === m ? "on" : ""}`} onClick={() => setMethod(m)} aria-pressed={method === m}>{m}</button>))}</div>
+        <div style={{ marginBottom: 16 }}><PayoutPicker75 value={method} onChange={setMethod} label={t("preferred75")} cols={3} /></div>
         <div className="filter74">
           <span className="search74"><LineIcon name="wallet" size={17} />
             <input placeholder={method + " account number / ID"} value={num} onChange={(e) => setNum(e.target.value)} aria-label="Payout account" /></span>

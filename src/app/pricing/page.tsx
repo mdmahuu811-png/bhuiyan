@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Pricing — bhuiyan Logo Promotion M
 
 const plans = [
   { name: "Creator Free", amt: "৳0", per: "forever", hot: false, cta: "Join free", href: "/signup?role=creator",
-    feats: ["Public creator profile", "3 portfolio items", "Apply to live campaigns", "Held-payment process (see routes below)", "Withdraw to bKash / Nagad / Rocket / Upay"] },
+    feats: ["Public creator profile", "3 portfolio items", "Apply to live campaigns", "Held-payment process (see routes below)", "Withdraw to bKash / Nagad / Rocket / UPI / Binance / Bank account"] },
   { name: "Creator Pro", amt: "৳999", per: "per year (preview)", hot: true, cta: "Go Pro", href: "/signup?role=creator",
     feats: ["Everything in Free", "Unlimited portfolio", "More packages", "Pro never buys search position or match score", "Media kit + analytics"] },
   { name: "Promoter earnings", amt: "Per 1M views", per: "rate shown on each campaign", hot: false, cta: "Browse campaigns", href: "/campaigns",
@@ -51,7 +51,7 @@ export default function PricingPage() {
           <Faq items={[
             { q: "What is the per-million-views rate?", a: "It is agreed per campaign between brand and creator, based on category, district and average views. Use the calculator above with your own rate to model any deal before committing." },
             { q: "Who posts the campaigns?", a: "Bhuiyan posts every campaign personally. Promoters browse, apply, work, submit proof and get paid per million counted views." },
-            { q: "When do creators get paid?", a: "After proof approval, earnings move to the wallet and can be withdrawn to bKash, Nagad, Rocket, Upay or bank from the minimum amount shown in Earnings." },
+            { q: "When do creators get paid?", a: "After proof approval, earnings move to the wallet and can be withdrawn to bKash, Nagad, Rocket, UPI, Binance or bank account from the minimum amount shown in Earnings." },
           ]} />
         </div>
       </section>

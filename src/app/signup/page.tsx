@@ -97,7 +97,7 @@ function Inner() {
       <div className="auth-side">
         <h1>Join <em>bhuiyan</em> today</h1>
         <p>Brands get seen. Creators get paid. One account works for both.</p>
-        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Rocket, Upay, Binance, OKX, UPI shown — display only in preview</li><li>Support in English &amp; Bangla</li></ul>
+        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Rocket, UPI, Binance, Bank account shown — display only in preview</li><li>Support in English &amp; Bangla</li></ul>
       </div>
       <form className="auth-form" onSubmit={submit}>
         <h2>Create your account</h2>

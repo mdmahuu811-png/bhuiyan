@@ -46,7 +46,7 @@ export const campaigns: Campaign[] = [
 
 export const faqs = [
   { q: "How does logo promotion work?", a: "A brand creates a campaign, creators apply, and approved creators place the brand logo in their videos. Views are counted from the live post link, and release follows approval or a dispute decision." },
-  { q: "How do creators get paid?", a: "Earnings collect in your wallet on the platform. You can withdraw to bKash, Nagad, Rocket, Upay or bank once you reach the minimum withdrawal amount." },
+  { q: "How do creators get paid?", a: "Earnings collect in your wallet on the platform. You can withdraw to bKash, Nagad, Rocket, UPI, Binance or bank account once you reach the minimum withdrawal amount." },
   { q: "Is my payment safe as a brand?", a: "Campaign money is held by the platform first. Release follows approval or a dispute decision under the Terms and evidence review." },
   { q: "How do I become a verified creator?", a: "Complete your profile, add your social accounts and portfolio, then submit for verification. Our team reviews and approves verified profiles with a badge." },
   { q: "Which platforms are supported?", a: "Facebook, TikTok, YouTube and Instagram creators can all join. Brands can filter creators by platform, category, location and followers." },
@@ -64,7 +64,7 @@ export const reviews=[
  {name:"Demo Shop Owner",stars:5,text:"Delivered on time, proof link shared the same day. Will hire again.",when:"1 month ago"},
  {name:"Demo App Team",stars:4,text:"Good reach for the price. Communication through the order room was easy.",when:"2 months ago"},
 ];
-export const paymentMethods=["bKash","Nagad","Rocket","Upay","Bank transfer","Card","Binance","OKX","UPI"];
+export const paymentMethods=["bKash","Nagad","Rocket","UPI","Binance","Bank account"];
 export const demoOrders=[
  {id:"ORD-1001",title:"Logo placement — tea brand campaign",with:"Demo Brand",status:"In progress",amount:6000,due:"2 days"},
  {id:"ORD-1002",title:"Standard promotion — fashion Eid post",with:"Demo Fashion",status:"Proof submitted",amount:4500,due:"Awaiting approval"},
