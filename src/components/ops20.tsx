@@ -2,7 +2,7 @@
 // Iteration 20 panels — render from src/lib/ops20.ts only. Preview/spec.
 import { useState } from "react";
 import { useLang } from "@/lib/i18n";
-import { SLICE_A20, SLICE_B20, GROK20, CAMPAIGN_STATES20, DISPUTE_CODES20, REMEDIATION20, disputeRef } from "@/lib/ops20";
+import { SLICE_A20, SLICE_B20, GROK20, CAMPAIGN_STATES20, DISPUTE_CODES20, REMEDIATION20, DUCK_PRICING20, GROK_COLD20, disputeRef } from "@/lib/ops20";
 
 const gray = { color: "var(--gray)", lineHeight: 1.7 } as const;
 const small = { ...gray, fontSize: 13 } as const;
@@ -65,6 +65,10 @@ export function Remediation20Panel() {
   return (
     <Panel title={`🧭 ${t("remediation20Title")}`} badge={t("previewLbl")}>
       <Bullets items={REMEDIATION20} />
+      <H>Duck pricing P0 — examples vs live terms, fee base, eligible views, advance reconciliation</H>
+      <Bullets items={DUCK_PRICING20} />
+      <H>Grok — cold-start/waitlist, contact masking + break-glass, ownership expiry, evidence hash, brand verification</H>
+      <Bullets items={GROK_COLD20} />
       <p style={small}>0/8 must-fix closed until evidence exists. Preview GO / Pilot conditional / RealMoney NO-GO; rails displayed; no lock.</p>
     </Panel>
   );

@@ -388,6 +388,8 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("campaign states + pricing basis + timer wording", /CAMPAIGN_STATES20/.test(o) && /per million verified views/.test(o) && /never bare 'expires/.test(o));
   ok("dispute codes 25/7/11/4 + DS ref", /25 opening codes/.test(o) && /DS-SAMPLE/.test(o) && /final_closed never reopens/.test(o));
   ok("remediation 0/8 + re-drill gates + NO-GO", /REMEDIATION20/.test(o) && /any bypass success cancels Go/.test(o) && /RealMoney STRICT NO-GO/.test(o));
+  ok("duck pricing examples/fee-base/eligible/advance-recon", /DUCK_PRICING20/.test(o) && /Example only/.test(o) && /due-now held \+ due-later = order total/.test(o));
+  ok("grok cold-start/waitlist/masking/break-glass/expiry/hash/brand", /GROK_COLD20/.test(o) && /break-glass/.test(o) && /linked ≠ owned again/.test(o));
   ok("ops20 wired in admin", /Remediation20Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 

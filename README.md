@@ -755,3 +755,14 @@ bn/en/hi/ne parity (736 keys). Self-test 3v block. No new Firestore
 collections, no rules redeploy. Preview GO / Pilot conditional /
 RealMoney NO-GO; all rails displayed with fencing only, hi/ne enabled
 with preview fencing; 38 owner decisions open, none locked.
+
+**Iteration 20 addendum (Duck pricing P0 + Grok cold-start):** examples
+separated from live terms (labelled, terms snapshot wins), fee base
+named beside every fee figure (illustrative stays illustrative),
+eligible-view rules itemised, advance reconciliation (due-now +
+due-later = total, % selectable preview owner-open); cold-start honest
+empty + waitlist (demo never dressed as supply), contact masking with
+funded-order unmask + break-glass (reason + second approver + audit),
+ownership expiry/recheck, evidence hash freeze (match = hold, never
+auto-verdict), brand verification states. hi/ne enabled, rails
+displayed fencing only, no locks.

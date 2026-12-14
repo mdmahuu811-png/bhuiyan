@@ -94,3 +94,20 @@ export const REMEDIATION20 = [
   "Cohort preview only (caps owner-open, never guessed): allowlist, kill switch, 14-day hypercare, expand only after 0 P1 + dispute rate under threshold + 100% dual-control — thresholds owner-open",
   "Verdict unchanged: Preview GO (synthetic) / Closed Pilot CONDITIONAL / RealMoney STRICT NO-GO until 8/8 evidence-green",
 ] as const;
+
+// ---------- Addendum: Duck pricing P0 + Grok cold-start/masking ----------
+export const DUCK_PRICING20 = [
+  "Separate examples from live terms: every worked example is labelled 'Example only — not a live rate/term'; live terms live in one versioned terms snapshot, examples never override it",
+  "Fee base defined before any number: fee % applies to a named base (order amount / counted-views value / payout) — base, payer and timing written beside every fee figure; illustrative 5% stays labelled illustrative, owner-open",
+  "Eligible-view rules: counted views = highest dated verified count minus itemised invalid removals (bought/bot/duplicate/removed-post), threshold + cap from order terms, platform view definitions per FB/TT/YT, disclosure required",
+  "Advance reconciliation: due-now held + due-later = order total, always; advance % is a selectable preview (25/50/100, owner-open), top-ups are child payments under same terms, refund-by-stage sums back to the same total",
+  "No naked money numbers: every ৳ figure carries basis (per-creator / per-1M-views / total), source and date or an example/demo label; calculator default is illustrative, not the platform rate",
+] as const;
+export const GROK_COLD20 = [
+  "Cold-start empty states: zero real creators/campaigns shows honest empty + waitlist/join path, never demo rows dressed as supply; sample section stays separately labelled",
+  "Waitlist: brand/creator waitlist with category + district, position honesty (no invented queue number), notify on real supply; waitlist data never sold/shared",
+  "Contact masking: phone/email masked everywhere public; unmask only inside a funded order to the counterparty, every unmask audit-logged; break-glass admin unmask needs reason + second approver + audit entry",
+  "Ownership expiry: platform ownership check expires/rechecks on handle change or stale date; expired ownership = badge paused (not deleted), recheck path shown, linked ≠ owned again until rechecked",
+  "Evidence hash: proof fingerprint + frozen snapshot (link, seconds, corner, disclosure, dated counts); hash match = hold for human review, never auto-reject/clawback/ban; appeal with native analytics",
+  "Brand verification: Trade License / business identity states (not-submitted / in-review / verified / needs-info / rejected / appeal); funding gate strictness owner-open; brand verified ≠ payment guarantee",
+] as const;
