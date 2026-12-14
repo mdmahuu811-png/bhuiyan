@@ -625,6 +625,20 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops34 wired in admin", /Pay34Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3ak) Iteration 35 (Duck dispute audit + UIUX-183 favicon/share + Mistral v1.5/v1.6).
+{
+  const o = readFileSync(join(root, "src/lib/ops35.ts"), "utf8");
+  ok("disp35 plain-state/freeze/no-prediction", /DISP35/.test(o) && /one plain state with who acts next/.test(o) && /freezes release and payout for that order only/.test(o) && /no surface predicts the result/.test(o) && /mascot stays absent from dispute/.test(o));
+  ok("share35 identity/never-proof", /SHARE35/.test(o) && /one provisional v4 mark family/.test(o) && /A share preview is never proof/.test(o) && /never a fake video-player control/.test(o));
+  ok("mist35 separate-states/pro-earned", /MIST35/.test(o) && /three separate states/.test(o) && /never displayed as passed/.test(o) && /Pro never buys search rank/.test(o) && /Mascot AI never verifies or approves/.test(o));
+  ok("ops35 helpers", /dispute35/.test(o) && /outcome-prediction-blocked/.test(o) && /share35/.test(o) && /identity-only-ok/.test(o) && /verify35/.test(o) && /separate-state-ok/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public dispute guide", /DisputeGuide35/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops35 keys 4-lang", (i18n.match(/disp35Title/g)||[]).length >= 4 && (i18n.match(/dispHowDef/g)||[]).length >= 4);
+  ok("ops35 wired in admin", /Disp35Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

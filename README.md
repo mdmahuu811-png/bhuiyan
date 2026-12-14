@@ -1134,3 +1134,25 @@ bn/en/hi/ne. Self-test 3aj block. No new Firestore collections, no
 rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 35 (live)
+
+Duck dispute audit + ChatGPT UIUX-183 favicon/social-share identity
++ Mistral v1.5/v1.6 verification/KYC-for-payout/Pro
+(`src/lib/ops35.ts` + `src/components/ops35.tsx`, admin-wired,
+dispute explainer public at `/campaigns`): dispute one plain state
+with next actor, same amount/proof/timeline both sides, freeze
+that order only, evidence live link + checkpoint views, decision
+plain reason + appeal window, no outcome/refund-date prediction,
+mascot absent dispute; one provisional v4 mark family favicon/
+app-icon/maskable/apple/share-image identity only, share preview
+never proof, no sample metrics or invented counts, play circle
+never fake player; verification/completion/visibility three
+separate states, badge = identity + channel ownership only,
+payout name-match to-be-confirmed never shown passed, Pro earned
+never buys search/selection, append-only decisions, Mascot AI
+never verifies. i18n parity 912 keys x bn/en/hi/ne. Self-test
+3ak block. No new Firestore collections, no rules redeploy.
+Preview GO / Bounded Sandbox Pilot CONDITIONAL / RealMoney
+STRICT NO-GO; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.
