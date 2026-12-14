@@ -1009,6 +1009,9 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("simple56 keys 4-lang", (i18n.match(/step56a/g)||[]).length >= 4 && (i18n.match(/chipHow56/g)||[]).length >= 4 && (i18n.match(/trust56/g)||[]).length >= 4);
   ok("iftopia56 name + 3d feel", /Iftopia/.test(o) && /"mascotChat": "Iftopia"/.test(i18n) && /ইপটোপিয়া/.test(i18n) && /ai-pill56/.test(mas) && /float56/.test(css) && /drop-shadow/.test(css));
+  const auth56 = readFileSync(join(root, "src/lib/auth.tsx"), "utf8");
+  ok("login56 generic next -> dashboard", /GENERIC_NEXT56/.test(auth56) && /"\/get-started"/.test(auth56) && /fallback = "\/dashboard"/.test(auth56));
+  ok("home56 logged-in work card first", /work56/.test(home) && /useAuth/.test(home) && home.indexOf("work56") < home.indexOf("hero-badge"));
   ok("lang order56 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 

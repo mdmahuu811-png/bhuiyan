@@ -9,6 +9,7 @@ import { slugify } from "@/lib/data";
 import { JsonLd } from "@/components/seo";
 import { faqLd } from "@/lib/seo";
 import { MASCOT_POSE_MEGAPHONE } from "@/lib/mascot";
+import { useAuth } from "@/lib/auth";
 
 const brandSteps = [
   ["Post your campaign", "Tell us your brand, budget and the kind of creators you want. Your money is held by the platform under the order terms."],
@@ -24,7 +25,7 @@ const creatorSteps = [
 ];
 
 export default function Home() {
-  const { t } = useLang();
+  const { t } = useLang(); const { user, demo } = useAuth();
   const [tab, setTab] = useState<"brand" | "creator">("brand");
   const steps = tab === "brand" ? brandSteps : creatorSteps;
   return (
@@ -33,6 +34,7 @@ export default function Home() {
       {/* HERO */}
       <section className="hero home51 home54">
         <div className="wrap hero-in">
+          {(user || demo) && <Link href="/dashboard" className="work56"><span aria-hidden>🧭</span><span><b>{t("hi56")}{user?.name ? `, ${user.name.split(" ")[0]}` : ""} · {t("work56")}</b><small>{t("work56Sub")}</small></span><b className="work56-cta">{t("work56Cta")}</b></Link>}
           <span className="hero-badge">✦ {t("heroBadge")}</span>
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>

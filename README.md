@@ -1561,7 +1561,7 @@ opens with one calm line (3 steps, draft auto-saves, nothing
 charged in preview), profile order card adds one trust line
 (terms before work, proof before release), and Mascot AI chips
 follow home and create screens (how it works, create help).
-Nothing removed. i18n parity 1097 keys x en/bn/hi/ne. Self-test
+Nothing removed. i18n parity 1101 keys x en/bn/hi/ne. Self-test
 iteration-56 block. No new Firestore collections, no rules
 redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; rails displayed fencing only; en/bn/hi/ne
@@ -1574,3 +1574,9 @@ menu/chat header/Ask pill, concept unchanged (replaces Messages).
 3D-feel depth added (Mino lesson, no Three.js): soft glow +
 contact shadow + gentle float on the mascot, AI pill beside the
 name, hover lift on home cards.
+
+Owner bug fix 2026-12-14 16:18 (same iteration): login/signup/
+Google/demo with generic next ("/", empty, /login, /signup,
+/get-started) now land on /dashboard (Work); only meaningful
+deep links are preserved. Logged-in home shows a personalized
+Your Work continue card first, before the guest hero.

@@ -34,5 +34,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={{ user, role, loading, demo, setDemo }}>{children}</Ctx.Provider>;
 }
 export const useAuth = () => useContext(Ctx);
-export const safeNext = (n: string | null, fallback = "/dashboard") =>
-  n && n.startsWith("/") && !n.startsWith("//") ? n : fallback;
+// Owner bug 2026-12-14 16:18: generic next ("/", login, signup,
+ // get-started, empty) must land on Work (/dashboard), never back on
+ // the guest marketing home. Only meaningful deep links are preserved.
+const GENERIC_NEXT56 = new Set(["", "/", "/login", "/signup", "/get-started"]);
+export const safeNext = (n: string | null, fallback = "/dashboard") => {
+  if (!n) return fallback;
+  const path = n.split(/[?#]/)[0];
+  return n.startsWith("/") && !n.startsWith("//") && !GENERIC_NEXT56.has(path) ? n : fallback;
+};

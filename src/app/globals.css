@@ -606,3 +606,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .quick54-card:hover,.steps56 div:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(80,40,160,.14)}
 @keyframes float56{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.hero-mascot{animation:none}.quick54-card,.steps56 div{transition:none}}
+
+/* Iteration 56c — logged-in home Your Work card first. */
+.work56{display:flex;align-items:center;gap:14px;max-width:620px;margin:0 auto 22px;background:#fff;border:1px solid var(--border54,#ede9fe);border-radius:20px;padding:16px 20px;box-shadow:0 18px 36px rgba(80,40,160,.12);text-align:left;transition:transform .18s ease}
+.work56:hover{transform:translateY(-3px)}
+.work56>span:first-child{font-size:28px}
+.work56 span b{display:block;color:var(--ink);font-size:17px}
+.work56 small{color:var(--gray);line-height:1.45}
+.work56-cta{margin-left:auto;color:var(--purple-deep);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.work56{transition:none}}

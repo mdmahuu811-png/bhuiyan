@@ -618,6 +618,13 @@ const extra56: Record<Lang, Record<string, string>> = {
  ne:{"step56a":"1 · खोज्नुहोस्","step56aSub":"Creator वा campaign","step56b":"2 · तय गर्नुहोस्","step56bSub":"पहिले rate र terms","step56c":"3 · प्रमाण","step56cSub":"Live link, counted views","create56":"3 सजिला steps · draft auto-save हुन्छ · preview मा कुनै charge छैन","trust56":"कामअघि terms तय · release अघि proof · average views अनुमानित","chipHow56":"Bhuiyan कसरी काम गर्छ?","chipCreate56":"Campaign बनाउन मद्दत गर्नुहोस्"},
 };
 for (const l of Object.keys(extra56) as Lang[]) Object.assign(dict[l], extra56[l]);
+const extra56b: Record<Lang, Record<string, string>> = {
+ en:{"work56":"Your Work","work56Sub":"Continue where you left off — needs action first","work56Cta":"Open Work →","hi56":"Welcome back"},
+ bn:{"work56":"তোমার Work","work56Sub":"যেখানে থেমেছিলে সেখান থেকে শুরু করো — আগে needs action","work56Cta":"Work খোলো →","hi56":"আবার স্বাগতম"},
+ hi:{"work56":"आपका Work","work56Sub":"जहाँ छोड़ा था वहीं से जारी रखें — पहले needs action","work56Cta":"Work खोलें →","hi56":"फिर से स्वागत है"},
+ ne:{"work56":"तपाईंको Work","work56Sub":"जहाँ छोड्नुभयो त्यहीँबाट जारी राख्नुहोस् — पहिले needs action","work56Cta":"Work खोल्नुहोस् →","hi56":"फेरि स्वागत छ"},
+};
+for (const l of Object.keys(extra56b) as Lang[]) Object.assign(dict[l], extra56b[l]);
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
