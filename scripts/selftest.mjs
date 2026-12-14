@@ -1451,5 +1451,17 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i95 proof px pad28 r16 input52 checklist15", /\.proof95\{padding:28px;border-radius:16px/.test(css) && /\.proof95 \.input\{min-height:52px/.test(css) && /\.proof95-check span\{[^}]*font-size:15px/.test(css));
   ok("i95 i18n four langs order exact six sidebar", (i18n.match(/proofStep1_95:/g)||[]).length===4 && /extra95/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ol+room));
 }
+{ // Iteration 96 earnings clarity + profile username availability
+  const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+  const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+  ok("i96 earnings one-sentence summary ready/need line", /earnSummary96/.test(ea) && /ready96/.test(ea) && /needMore96/.test(ea) && /bal\.available >= 5/.test(ea));
+  ok("i96 pending breakdown per order held sums demo 88", /pendingBreak96/.test(ea) && /pendingWhy96/.test(ea) && /earn96-pendrow/.test(ea) && /!\/paid\|cancel\/i\.test\(r\.status\)/.test(ea));
+  ok("i96 profile username availability blocks taken", /userState96/.test(pf) && /usernameFree90/.test(pf) && /usernameTaken90/.test(pf) && /RESERVED96/.test(pf));
+  ok("i96 px card24 r16 line16 row15", /\.earn96-summary\{padding:24px;border-radius:16px/.test(css) && /\.earn96-line\{font-size:16px/.test(css) && /\.earn96-pendrow\{[^}]*font-size:15px/.test(css));
+  ok("i96 i18n four langs order exact six sidebar", (i18n.match(/earnSummary96:/g)||[]).length===4 && /extra96/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ea+pf));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

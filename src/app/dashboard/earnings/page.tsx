@@ -99,6 +99,20 @@ export default function P() {
           </div>
         ))}
       </div>
+      <section className="card74 earn96-summary" aria-label={t("pendingBreak96")}>
+        <p className="earn96-line">{t("earnSummary96").replace("{avail}", fmt(bal.available)).replace("{held}", fmt(bal.held)).replace("{life}", fmt(bal.lifetime))}</p>
+        <p className="earn96-ready">{bal.available >= 5 ? t("ready96") : t("needMore96").replace("{need}", fmt(5 - bal.available))}</p>
+        {bal.held > 0 && <>
+          <h3>{t("pendingBreak96")}</h3>
+          <p className="earn96-why">{t("pendingWhy96")}</p>
+          {rows.filter((r) => !/paid|cancel/i.test(r.status)).map((r) => (
+            <div className="earn96-pendrow" key={r.id}>
+              <Link href={`/dashboard/orders/${r.id}`}>{r.title}</Link>
+              <span className={badgeCls(r.status)}>{r.status}</span>
+              <b>{fmt(r.amount)}</b>
+            </div>))}
+        </>}
+      </section>
       <section className="card74 earn88-chartcard">
         <h3><LineIcon name="chart" size={20} />{t("monthly74")}</h3>
         <div className="earn88-chart" role="img" aria-label={MONTHS.map(([m, v]) => `${m} ${fmt(live ? 0 : v)}`).join(", ")}>

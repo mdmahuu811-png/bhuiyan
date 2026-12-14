@@ -2017,3 +2017,17 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .ord87-tabs .seg74{width:min(760px,100%)}
 .ord87-tabs .seg74 button{white-space:nowrap;padding:0 18px;font-size:15px;flex:0 0 auto}
 @media(max-width:760px){.ord87-tabs .seg74{overflow-x:auto;justify-content:flex-start}}
+
+/* Iteration 96 screenshot-compare vs Ajgubi Earnings/Profile PX:
+   summary card r16 pad24 (Ajgubi card), line16, pending row15
+   pad14, username state13.5 under input48 — no overflow. */
+.earn96-summary{padding:24px;border-radius:16px;margin-bottom:20px}
+.earn96-line{font-size:16px;line-height:1.55;font-weight:650;color:#111827;margin:0 0 6px}
+.earn96-ready{font-size:15px;color:#475569;margin:0}
+.earn96-summary h3{font-size:18px;margin:18px 0 6px}
+.earn96-why{font-size:15px;line-height:1.55;color:#475569;margin:0 0 8px}
+.earn96-pendrow{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #e5e7eb;font-size:15px;min-width:0}
+.earn96-pendrow a{flex:1;min-width:0;font-weight:650;color:#111827;text-decoration:none;overflow-wrap:anywhere}
+.earn96-pendrow b{white-space:nowrap}
+.pf96-uname{display:flex;flex-direction:column;gap:4px;min-width:0}
+@media(max-width:640px){.earn96-summary{padding:20px 18px}.earn96-pendrow{flex-wrap:wrap;gap:8px}}

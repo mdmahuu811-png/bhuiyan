@@ -939,6 +939,15 @@ const extra95: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra95) as Lang[]) Object.assign(dict[l], extra95[l]);
 
+// Iteration 96 earnings clarity (English > Bangla > Hindi > Nepali).
+const extra96: Record<Lang, Record<string,string>> = {
+ en:{earnSummary96:"{avail} ready to request · {held} pending while Bhuiyan checks proof and counted views · {life} earned in total.",pendingBreak96:"Why is money pending?",pendingWhy96:"Each order below is held until its proof and counted views are checked — nothing is lost, it moves to Available after approval.",ready96:"You can request a payout now (preview minimum $5).",needMore96:"You need {need} more in Available to reach the $5 preview minimum."},
+ bn:{earnSummary96:"{avail} request করার জন্য ready · {held} pending — Bhuiyan proof আর counted views check করছে · মোট আয় {life}।",pendingBreak96:"Money pending কেন?",pendingWhy96:"নিচের প্রতিটা order proof আর counted views check না হওয়া পর্যন্ত held — কিছু হারায় না, approve হলেই Available-এ যাবে।",ready96:"এখনই payout request করতে পারবেন (preview minimum $5)।",needMore96:"$5 preview minimum-এ পৌঁছাতে Available-এ আরো {need} লাগবে।"},
+ hi:{earnSummary96:"{avail} request के लिए ready · {held} pending — Bhuiyan proof और counted views check कर रहा है · कुल कमाई {life}।",pendingBreak96:"पैसा pending क्यों है?",pendingWhy96:"नीचे हर order proof और counted views check होने तक held है — कुछ खोता नहीं, approve होते ही Available में जाएगा।",ready96:"अभी payout request कर सकते हैं (preview minimum $5)।",needMore96:"$5 preview minimum तक पहुँचने के लिए Available में {need} और चाहिए।"},
+ ne:{earnSummary96:"{avail} request गर्न ready · {held} pending — Bhuiyan ले proof र counted views check गर्दैछ · कुल आम्दानी {life}।",pendingBreak96:"पैसा pending किन?",pendingWhy96:"तलको हरेक order proof र counted views check नभएसम्म held छ — केही हराउँदैन, approve भएपछि Available मा जान्छ।",ready96:"अहिले नै payout request गर्न सक्नुहुन्छ (preview minimum $5)।",needMore96:"$5 preview minimum पुग्न Available मा थप {need} चाहिन्छ।"},
+};
+for (const l of Object.keys(extra96) as Lang[]) Object.assign(dict[l], extra96[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

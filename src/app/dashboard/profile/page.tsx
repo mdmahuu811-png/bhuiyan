@@ -98,10 +98,13 @@ export default function P() {
     [t("chkPlatform73"), !!(f.facebook || f.tiktok || f.youtube || f.instagram).trim()],
     [t("chkPayout73"), payoutOk89],
   ];
+  const RESERVED96 = ["admin","bhuiyan","settings","profile","dashboard","login","signup","campaigns","earnings","orders","applications","iftopia","support","help","api","rahimuddin","fatemaakter","tanvirhasan","sharminsultana","arifulislam","nusratjahan","kamalhossain","priyadas","mehedirabbi"];
+  const uname96 = f.username.trim().toLowerCase();
+  const userState96 = !uname96 ? "empty" : !/^[a-z0-9_]{3,30}$/.test(uname96) ? "bad" : RESERVED96.includes(uname96) ? "taken" : "ok";
   const pct = Math.round(checks.filter(([, ok]) => ok).length / checks.length * 100);
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (f.username && !/^[a-z0-9_]{3,30}$/.test(f.username.trim().toLowerCase())) { setMsg(t("usernameBad89")); document.getElementById("pf-username")?.focus(); return; }
+    if (userState96 === "bad" || userState96 === "taken") { setMsg(t(userState96 === "taken" ? "usernameTaken90" : "usernameBad90")); document.getElementById("pf-username")?.focus(); return; }
     const data = { ...f, category: cats[0] || f.category, portfolio, langs, cats, prefs, avatarUrl, coverUrl };
     localStorage.setItem("bhuiyan-profile", JSON.stringify(data)); setDirty(false);
     if (!user) { setMsg(t("savedDevice73")); return; }
@@ -166,7 +169,8 @@ export default function P() {
           </div>
           <div className="pf73-grid" style={{ marginBottom: 24 }}>
             {field("name", t("displayName73"), { ph: t("yourName73") })}
-            {field("username", t("username73"), { ph: "your_name", helper: t("usernameHelp89") })}
+            <span className="pf96-uname">{field("username", t("username73"), { ph: "your_name", helper: t("usernameHelp89") })}
+              {uname96 && <small className={userState96 === "ok" ? "st90-ok" : "st90-err"} role="status">{userState96 === "ok" ? t("usernameFree90") : userState96 === "taken" ? t("usernameTaken90") : t("usernameBad90")}</small>}</span>
             {field("district", t("location73"), { ph: "Dhaka" })}
           </div>
           <div className="pf73-field" style={{ marginBottom: 24 }}>
