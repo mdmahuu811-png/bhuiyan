@@ -896,6 +896,15 @@ const extra88: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra88) as Lang[]) Object.assign(dict[l], extra88[l]);
 
+// Iteration 89 Profile PX + functional.
+const extra89: Record<Lang, Record<string,string>> = {
+ en:{chkName89:"Name + username (public link)",usernameHelp89:"3–30 letters, numbers or _ — your public link",usernameBad89:"Username: 3–30 letters, numbers or _ only.",ageHelp89:"Promoters must be 18 or older.",photoType89:"JPG, PNG or GIF only.",photoSize89:"Photo is over 5MB — choose a smaller file.",photoBad89:"That image could not be read — try another file.",publicLock89:"Unlocks after verification is approved.",verifyGate89:"Complete all checklist items first — now {pct}%.",notifNote89:"Same switches as Settings → Notifications — one place to change them.",openSettings89:"Open Settings",unsaved89:"Unsaved changes"},
+ bn:{chkName89:"নাম + username (public link)",usernameHelp89:"3–30 letter, number বা _ — তোমার public link",usernameBad89:"Username: শুধু 3–30 letter, number বা _।",ageHelp89:"Promoter-এর বয়স 18+ হতে হবে।",photoType89:"শুধু JPG, PNG বা GIF।",photoSize89:"ছবি 5MB-এর বেশি — ছোট file বেছে নাও।",photoBad89:"ছবিটা পড়া যায়নি — অন্য file চেষ্টা করো।",publicLock89:"Verification approve হলে unlock হবে।",verifyGate89:"আগে checklist-এর সব item শেষ করো — এখন {pct}%।",notifNote89:"Settings → Notifications-এর একই switch — এক জায়গা থেকে বদলাও।",openSettings89:"Settings খোলো",unsaved89:"Unsaved change আছে"},
+ hi:{chkName89:"नाम + username (public link)",usernameHelp89:"3–30 letter, number या _ — आपका public link",usernameBad89:"Username: केवल 3–30 letter, number या _।",ageHelp89:"Promoter की उम्र 18+ होनी चाहिए।",photoType89:"केवल JPG, PNG या GIF।",photoSize89:"फोटो 5MB से बड़ी है — छोटी file चुनें।",photoBad89:"वह image पढ़ी नहीं गई — दूसरी file आज़माएं।",publicLock89:"Verification approve होने पर unlock होगा।",verifyGate89:"पहले checklist के सभी item पूरे करें — अभी {pct}%।",notifNote89:"Settings → Notifications के वही switch — एक जगह से बदलें।",openSettings89:"Settings खोलें",unsaved89:"Unsaved changes"},
+ ne:{chkName89:"नाम + username (public link)",usernameHelp89:"3–30 letter, number वा _ — तपाईंको public link",usernameBad89:"Username: 3–30 letter, number वा _ मात्र।",ageHelp89:"Promoter को उमेर 18+ हुनुपर्छ।",photoType89:"JPG, PNG वा GIF मात्र।",photoSize89:"फोटो 5MB भन्दा ठूलो छ — सानो file छान्नुहोस्।",photoBad89:"त्यो image पढिएन — अर्को file प्रयास गर्नुहोस्।",publicLock89:"Verification approve भएपछि unlock हुन्छ।",verifyGate89:"पहिले checklist का सबै item पूरा गर्नुहोस् — अहिले {pct}%।",notifNote89:"Settings → Notifications कै switch — एक ठाउँबाट बदल्नुहोस्।",openSettings89:"Settings खोल्नुहोस्",unsaved89:"Unsaved changes"},
+};
+for (const l of Object.keys(extra89) as Lang[]) Object.assign(dict[l], extra89[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

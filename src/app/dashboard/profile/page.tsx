@@ -27,7 +27,7 @@ const SOCIALS: [string, string, string, string][] = [
 ];
 
 export default function P() {
-  const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [visible, setVisible] = useState(true);
+  const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [visible, setVisible] = useState(false); const [dirty, setDirty] = useState(false);
   const [portfolio, setPortfolio] = useState<ReturnType<typeof normalisePortfolio>>([]);
   const [addWorkOpen, setAddWorkOpen] = useState(false);
   const [verif, setVerif] = useState("Not submitted"); const [live, setLive] = useState(false);
@@ -40,8 +40,8 @@ export default function P() {
   // with the profile (data URL — no storage bucket on free plan).
   function pickImage(file: File | undefined, max: number, apply: (url: string) => void) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) { setMsg("JPG, PNG or GIF only."); return; }
-    if (file.size > 5 * 1024 * 1024) { setMsg("Max 5MB."); return; }
+    if (!["image/jpeg","image/png","image/gif"].includes(file.type)) { setMsg(t("photoType89")); return; }
+    if (file.size > 5 * 1024 * 1024) { setMsg(t("photoSize89")); return; }
     const img = new Image(); const url = URL.createObjectURL(file);
     img.onload = () => {
       const scale = Math.min(1, max / Math.max(img.width, img.height));
@@ -50,6 +50,7 @@ export default function P() {
       cv.getContext("2d")?.drawImage(img, 0, 0, cv.width, cv.height);
       URL.revokeObjectURL(url); apply(cv.toDataURL("image/jpeg", 0.82));
     };
+    img.onerror = () => { URL.revokeObjectURL(url); setMsg(t("photoBad89")); };
     img.src = url;
   }
   const { user } = useAuth(); const { t } = useLang();
@@ -62,6 +63,7 @@ export default function P() {
     const id = setTimeout(() => { target?.scrollIntoView({ behavior: "smooth", block: "start" }); if (f83 === "bio") (target as HTMLElement)?.focus?.(); }, 350);
     return () => clearTimeout(id);
   }, []);
+  useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
   useEffect(() => { try { const s = localStorage.getItem("bhuiyan-profile"); if (s) { const d = JSON.parse(s); setF({ ...blank, ...d }); setPortfolio(normalisePortfolio(d.portfolio)); if (d.langs) setLangs(d.langs); if (d.cats) setCats(d.cats); if (d.prefs) setPrefs(d.prefs); if (d.avatarUrl) setAvatarUrl(d.avatarUrl); if (d.coverUrl) setCoverUrl(d.coverUrl); } } catch {} }, []);
   useEffect(() => {
     if (!user) return;
@@ -85,22 +87,29 @@ export default function P() {
   const payMethod = ["bKash","Nagad","Rocket","UPI","Binance","Bank account"].includes(f.payoutMethod) ? f.payoutMethod : "bKash";
   const reach = [f.facebookFollowers, f.tiktokFollowers, f.youtubeFollowers, f.instagramFollowers]
     .reduce((a, v) => a + (parseInt(v.replace(/[^0-9]/g, ""), 10) || 0), 0);
+  const payoutOk89 = payMethod === "Bank account"
+    ? !!(f.bankName.trim() && f.bankBranch.trim() && f.bankHolder.trim() && f.payoutNumber.trim())
+    : !!f.payoutNumber.trim();
+  // One completeness definition (6 checks) — same fields Overview reads.
   const checks: [string, boolean][] = [
-    [t("chkCat73"), !!f.category], [t("chkBio73"), f.bio.trim().length >= 40],
+    [t("chkName89"), !!(f.name.trim() && /^[a-z0-9_]{3,30}$/.test(f.username.trim().toLowerCase()))],
+    [t("chkCat73"), !!(f.category && f.district.trim())], [t("chkBio73"), f.bio.trim().length >= 40],
     [t("chkPortfolio73"), portfolio.length > 0],
     [t("chkPlatform73"), !!(f.facebook || f.tiktok || f.youtube || f.instagram).trim()],
-    [t("chkPayout73"), !!f.payoutNumber.trim()],
+    [t("chkPayout73"), payoutOk89],
   ];
   const pct = Math.round(checks.filter(([, ok]) => ok).length / checks.length * 100);
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    if (f.username && !/^[a-z0-9_]{3,30}$/.test(f.username.trim().toLowerCase())) { setMsg(t("usernameBad89")); document.getElementById("pf-username")?.focus(); return; }
     const data = { ...f, category: cats[0] || f.category, portfolio, langs, cats, prefs, avatarUrl, coverUrl };
-    localStorage.setItem("bhuiyan-profile", JSON.stringify(data));
+    localStorage.setItem("bhuiyan-profile", JSON.stringify(data)); setDirty(false);
     if (!user) { setMsg(t("savedDevice73")); return; }
-    try { await saveCreatorProfile(user.uid, data, visible, pct); setLive(true); setMsg(t("savedAccount73")); }
+    try { await saveCreatorProfile(user.uid, data, verif === "Verified" && visible, pct); setLive(true); setMsg(t("savedAccount73")); }
     catch { setMsg(t("savedDevice73")); }
   }
   async function verify() {
+    if (pct < 100) { setMsg(t("verifyGate89").replace("{pct}", String(pct))); document.getElementById("focus-verify")?.scrollIntoView({ behavior: "smooth" }); return; }
     if (!user) { setMsg(t("loginFirst73")); return; }
     try { await requestVerification(user.uid); setVerif("pending"); setMsg(t("verifySent73")); }
     catch { setVerif("pending"); setMsg(t("verifySent73")); }
@@ -128,13 +137,13 @@ export default function P() {
   );
   return (
     <DashShell title="">
-      <form onSubmit={save} className="pf73">
+      <form onSubmit={save} className="pf73 pf89" onChange={() => setDirty(true)}>
         <div className="pf73-head">
           <span className="pf73-headtile"><LineIcon name="sparkles" size={32} /></span>
           <span className="pf73-headtxt"><h2>{t("promoterProfile73")}</h2><p>{t("promoterProfileSub73")}</p>
             <span className="pf73-badges">
               <span className={`badge ${verif === "Verified" ? "green" : "amber"}`}>{verif === "Verified" ? t("verified73") : t("notVerified73")}</span>
-              <span className={`badge ${visible ? "green" : "gray"}`}>{visible ? t("public73") : t("hidden73")}</span>
+              <span className={`badge ${verif === "Verified" && visible ? "green" : "gray"}`}>{verif === "Verified" && visible ? t("public73") : t("hidden73")}</span>
               <span className="badge gray">{pct}% {t("complete73")}</span>
             </span></span>
           <Link className="btn btn-ghost pf73-preview" href={f.username ? "/" + f.username.toLowerCase().replace(/[^a-z0-9_]/g, "") : "/creators"}>
@@ -150,13 +159,18 @@ export default function P() {
               : (f.name || user?.name || "P").trim().charAt(0).toUpperCase()}</span>
             <b>{f.name || user?.name || t("yourName73")}</b><small>{t("promoter73")}</small>
             <label className="btn btn-ghost pf73-changephoto"><LineIcon name="camera" size={17} />{t("changePhoto73")}
-              <input type="file" accept="image/*" hidden aria-label={t("changePhoto73")} onChange={(e) => pickImage(e.target.files?.[0], 256, setAvatarUrl)} /></label>
+              <input type="file" accept="image/jpeg,image/png,image/gif" hidden aria-label={t("changePhoto73")} onChange={(e) => pickImage(e.target.files?.[0], 256, setAvatarUrl)} /></label>
             <small className="pf73-help">JPG, PNG or GIF. Max 5MB</small>
+          </div>
+          <div className="pf73-grid" style={{ marginBottom: 24 }}>
+            {field("name", t("displayName73"), { ph: t("yourName73") })}
+            {field("username", t("username73"), { ph: "your_name", helper: t("usernameHelp89") })}
+            {field("district", t("location73"), { ph: "Dhaka" })}
           </div>
           <div className="pf73-field" style={{ marginBottom: 24 }}>
             <label className="pf73-lbl" htmlFor="pf-bio">{t("bio73")}</label>
             <textarea id="pf-bio" className="pf73-input pf73-area" rows={4} maxLength={500} value={f.bio}
-              placeholder={t("bioPh75")} onChange={(e) => set("bio", e.target.value)} />
+              placeholder={t("bioPh75")} onChange={(e) => set("bio", e.target.value)} /><small className="pf73-help">{f.bio.length}/500</small>
           </div>
           <div className="pf75-grid3">
             <div className="pf73-field">
@@ -169,8 +183,9 @@ export default function P() {
             <div className="pf73-field">
               <label className="pf73-lbl" htmlFor="pf-age">{t("ageRange75")}</label>
               <span className="pf73-inwrap"><select id="pf-age" className="pf73-input" value={f.ageRange} onChange={(e) => set("ageRange", e.target.value)}>
-                <option value="">—</option><option>13–17</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45+</option></select>
+                <option value="">—</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45+</option></select>
                 <LineIcon name="chevron" size={16} /></span>
+              <small className="pf73-help">{t("ageHelp89")}</small>
             </div>
             <div className="pf73-field">
               <label className="pf73-lbl" htmlFor="pf-gender">{t("gender73")}</label>
@@ -186,7 +201,7 @@ export default function P() {
               {coverUrl
                 ? <img src={coverUrl} alt="Cover" style={{ width: "100%", maxHeight: 180, objectFit: "cover", borderRadius: 12 }} />
                 : <><b>{t("coverUpload73")}</b><small>{t("coverGuide73")}</small></>}
-              <input type="file" accept="image/*" hidden aria-label={t("cover73")} onChange={(e) => { setCoverName(e.target.files?.[0]?.name || ""); pickImage(e.target.files?.[0], 1200, setCoverUrl); }} />
+              <input type="file" accept="image/jpeg,image/png,image/gif" hidden aria-label={t("cover73")} onChange={(e) => { setCoverName(e.target.files?.[0]?.name || ""); pickImage(e.target.files?.[0], 1200, setCoverUrl); }} />
             </label>
           </div>
         </>)}
@@ -216,12 +231,12 @@ export default function P() {
         </>)}
 
         </div>
-        {section("bell", t("emailNotif73"), t("emailNotifSub73"), <div className="pf73-toggles">
+        {section("bell", t("emailNotif73"), t("emailNotifSub73"), <><p className="pf73-help" style={{margin:"0 0 14px"}}>{t("notifNote89")} <Link href="/dashboard/settings">{t("openSettings89")}</Link></p><div className="pf73-toggles">
           {toggle("campaign", t("newCampaignAlerts73"), t("newCampaignAlertsSub73"))}
           {toggle("application", t("applicationUpdates73"), t("applicationUpdatesSub73"))}
           {toggle("payment", t("paymentNotif75"), t("paymentNotifSub75"))}
           {toggle("digest", t("weeklyDigest73"), t("weeklyDigestSub73"))}
-        </div>)}
+        </div></>)}
 
         <div id="portfolio">
         {section("clapper", t("portfolio73"), t("portfolioSub73"), <>
@@ -231,8 +246,7 @@ export default function P() {
             <button type="button" className="btn btn-purple btn74" onClick={() => setAddWorkOpen(true)}>
               <LineIcon name="upload" size={17} />{t("addWork76")}</button></p>
           {portfolio.length === 0
-            ? <div className="pf73-empty"><LineIcon name="folder" size={56} /><b>{t("noPortfolio73")}</b><p>{t("noPortfolioSub73")}</p>
-                <PortfolioEditor items={portfolio} onChange={setPortfolio} /></div>
+            ? <div className="pf73-empty"><LineIcon name="folder" size={56} /><b>{t("noPortfolio73")}</b><p>{t("noPortfolioSub73")}</p></div>
             : <PortfolioEditor items={portfolio} onChange={setPortfolio} />}
           <PortfolioAddModal76 open={addWorkOpen} onClose={() => setAddWorkOpen(false)}
             onAdd={(item) => setPortfolio((prev) => [...prev, item].slice(0, 3))} />
@@ -248,8 +262,11 @@ export default function P() {
               <span>{label}</span><span className={`badge ${ok ? "green" : "gray"}`}>{ok ? t("done73") : t("todo73")}</span>
             </div>))}</div>
           <label className="pf73-visible">
-            <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} /> {t("showPublic73")}</label>
-          <button type="button" className="btn btn-ghost pf73-verifybtn" onClick={verify}>
+            <input type="checkbox" checked={verif === "Verified" && visible} disabled={verif !== "Verified"}
+              onChange={(e) => { setVisible(e.target.checked); setDirty(true); }} /> {t("showPublic73")}
+            {verif !== "Verified" && <small className="pf73-help">{t("publicLock89")}</small>}</label>
+          <button type="button" className="btn btn-ghost pf73-verifybtn" onClick={verify} disabled={pct < 100 || verif === "pending" || verif === "Verified"}
+            title={pct < 100 ? t("verifyGate89").replace("{pct}", String(pct)) : undefined}>
             <LineIcon name="shield" size={17} />{t("submitVerification")}</button>
         </section>
 
@@ -257,7 +274,7 @@ export default function P() {
           <span className="pf73-reachico"><LineIcon name="check" size={22} /></span>
           <span className="pf73-reachtxt"><small>{t("totalReach73")}</small>
             <b>{reach.toLocaleString("en-US")}</b><small>{t("totalReachSub73")}</small></span>
-          <button className="btn btn-purple pf73-save"><LineIcon name="save" size={18} />{t("saveProfile")}</button>
+          {dirty && <span className="badge amber" role="status">{t("unsaved89")}</span>}<button className="btn btn-purple pf73-save"><LineIcon name="save" size={18} />{t("saveProfile")}</button>
         </section>
         <p className="pf73-note">{live ? t("liveNote73") : t("deviceNote73")}</p>
       </form>

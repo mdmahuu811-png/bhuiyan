@@ -1865,3 +1865,19 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .toast-x88{background:#ef4444}
 @media(max-width:900px){.earn88-stats{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.earn88-head{margin-top:16px}.earn88-headtxt h1{font-size:30px;line-height:36px}.earn88-actions{width:100%}.earn88-cta,.earn88-export,.earn88-export .btn{flex:1;width:auto}.earn88-chartcard,.earn88-history{padding:20px 16px}.earn88-chart{height:180px}.earn88-rails a{margin-left:0}.earn88-status{width:100%}}
+
+/* Iteration 89 Profile Ajgubi PX: centered1120 (dash-narrow77), gap28 pad32 */
+.pf89{gap:28px}
+.pf89 .pf73-headtxt h2{font-size:34px}
+.pf89 .pf73-avatar{width:128px;height:128px}
+.pf89 .pf73-changephoto{min-width:170px;min-height:44px;justify-content:center}
+.pf89 .pf73-area{min-height:110px}
+.pf89 .pf73-social{min-height:128px}
+.pf89 .pf73-paynum{padding:24px}
+.pf89 .pf73-toggle-row{min-height:84px}
+.pf89 .pf73-switch{width:52px;height:28px}
+.pf89 .pf73-switch i{width:22px;height:22px}
+.pf89 .pf73-reach{min-height:112px}
+.pf89 .pf73-save{min-width:230px;min-height:56px}
+.pf89 .pf73-verifybtn:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:640px){.pf89 .pf73-card{padding:20px}.pf89 .pf73-save{min-width:0;width:100%}}

@@ -1202,7 +1202,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("settings75 notif 4+3+1 toggles", /paymentNotif75/.test(sett) && /pushNotif75/.test(sett) && /orderUpdates75/.test(sett) && /messageAlerts75/.test(sett) && /promotional75/.test(sett) && /notifSound75/.test(sett) && /savePrefs75/.test(sett));
   ok("settings75 payout escrow direct six logos", /escrow75/.test(sett) && /direct75/.test(sett) && /PayoutPicker75/.test(sett) && /payHelper75/.test(sett) && /savePayout75/.test(sett));
   ok("settings76 security only new confirm tips disabled", /changePassword76/.test(sett) && /passHelper75/.test(sett) && /passwordTips76/.test(sett) && /newPass\.length < 8/.test(sett) && !/twoFa75|sessions75|danger75|currentPass75/.test(sett));
-  ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /PayoutPicker75/.test(pf) && /paymentNotif75/.test(pf) && !/tagline73|dob73|languages73|pf-username|displayName73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
+  ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /PayoutPicker75/.test(pf) && /paymentNotif75/.test(pf) && !/tagline73|dob73|languages73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
   ok("pay75 six real logos only", /"bKash", "Nagad", "Rocket", "UPI", "Binance", "Bank account"/.test(pay) && /bKash logo/.test(pay) && /Nagad logo/.test(pay) && /Rocket logo/.test(pay) && /UPI logo/.test(pay) && /Binance logo/.test(pay) && !/Upay|OKX/.test(pay+data+earn) && /PayoutPicker75/.test(earn));
   ok("css75 st pay pf grid", /\.st75\{max-width:1120px/.test(css) && /\.pay75-grid\.cols3/.test(css) && /\.pf75-grid3/.test(css) && /\.st75-danger/.test(css));
   ok("i18n75 keys 4-lang", (i18n.match(/accountInfo75/g)||[]).length>=4 && (i18n.match(/escrow75/g)||[]).length>=4 && (i18n.match(/danger75/g)||[]).length>=4 && (i18n.match(/ageRange75/g)||[]).length>=4);
@@ -1372,6 +1372,19 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("earn88 history date ref order rate counted masked", /fmtDate88\(p\.createdAt\)/.test(ea) && /p\.reference/.test(ea) && /\/dashboard\/orders\/\$\{r\.id\}/.test(ea) && /\$\{r\.rate\}\/1M/.test(ea) && /counted\.toLocaleString/.test(ea) && /mask88\(p\.account\)/.test(ea) && /createdAt\?: string; reference\?: string/.test(store));
   ok("earn88 terms preview no invented lock exact six", /terms88/.test(ea) && /owner confirm/.test(i18n) && /bKash\/Nagad\/Rocket\/UPI\/Binance\/Bank account/.test(ea) && !/Upay|OKX/.test(ea));
   ok("earn88 i18n four langs", (i18n.match(/searchEarn88:/g)||[]).length===4 && /extra88/.test(i18n));
+}
+{ // Iteration 89 Profile PX+functional
+  const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  ok("profile89 px centered1120 avatar128 save230x56", /dash-narrow77\{max-width:1120px\}/.test(css) && /\.pf89 \.pf73-avatar\{width:128px;height:128px\}/.test(css) && /\.pf89 \.pf73-save\{min-width:230px;min-height:56px\}/.test(css) && /\.pf89\{gap:28px\}/.test(css));
+  ok("profile89 public locked until verified", /disabled=\{verif !== "Verified"\}/.test(pf) && /verif === "Verified" && visible/.test(pf) && /publicLock89/.test(pf));
+  ok("profile89 no minor age 18plus", !/13–17/.test(pf) && /ageHelp89/.test(pf));
+  ok("profile89 one portfolio path", (pf.match(/PortfolioEditor/g)||[]).length===2 && /PortfolioAddModal76/.test(pf));
+  ok("profile89 completeness6 verify gate", /chkName89/.test(pf) && /payoutOk89/.test(pf) && /disabled=\{pct < 100/.test(pf) && /verifyGate89/.test(pf));
+  ok("profile89 photo validation username district unsaved", /image\/jpeg.*image\/png.*image\/gif/.test(pf) && /photoBad89/.test(pf) && /pf-username|field\("username"/.test(pf) && /field\("district"/.test(pf) && /beforeunload/.test(pf) && /unsaved89/.test(pf));
+  ok("profile89 bank full exact six notif note", /BankFields83/.test(pf) && /bankBranch/.test(pf) && !/Upay|OKX/.test(pf) && /notifNote89/.test(pf));
+  ok("profile89 i18n four langs", (i18n.match(/verifyGate89:/g)||[]).length===4 && /extra89/.test(i18n));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
