@@ -1744,3 +1744,7 @@ segmented tabs scroll (Settings tabs 2x2), forms 16px/48px, dashboard
 pill nav + 2-col stats, profile/settings min-widths removed, modal/
 notification/toast fit 360px, floating Iftopia clear of content,
 no horizontal overflow; desktop sizes unchanged.
+
+## Iteration 81 (mobile root fix)
+
+Owner phone screenshot: dashboard content 1344px wide on 360px phone, cards cut at right edge. Root cause: grid items' default min-width:auto let the nowrap pill nav stretch .dash-main. Fixed with min-width:0/max-width:100% + minmax(0,1fr) on dashboard/directory/profile grids, head actions stack full-width, Ajgubi mobile tokens (64px header, 16px padding, card radius20-24, full-width stacked buttons, creator 2-col, auth input56/submit56, 96px floating clearance). Verified headless Chrome overflow audit 360/390/430/768 across 18 pages: no element beyond viewport.

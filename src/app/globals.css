@@ -1307,3 +1307,101 @@ input:focus,textarea:focus,select:focus{border-color:#6d28d9;box-shadow:0 0 0 2p
  .close67{flex-direction:column}.close67 .btn{width:100%;min-height:48px}
  .browse68{flex-direction:column}.browse68 .btn{width:100%;min-height:48px}
 }
+
+/* Iteration 81 MOBILE ROOT FIX (owner phone screenshot 21:40):
+   dashboard content was 1344px wide on a 360px phone. Cause: grid
+   items default min-width:auto, so the nowrap pill nav's min-content
+   stretched .dash-main/.dash-in77 past the viewport and every card
+   was cut at the right edge. Ajgubi phone pattern: single column,
+   compact topbar, cards full width inside padding, nothing cut.
+   Fix at the root (min-width:0 + minmax(0,1fr)), overflow-x hidden
+   stays only as a guard. */
+.dash{grid-template-columns:350px minmax(0,1fr)}
+.dash-main,.dash-in77,.side{min-width:0;max-width:100%}
+.dash-in77>*{min-width:0;max-width:100%}
+.dash-mnav79{max-width:100%;min-width:0}
+.directory{grid-template-columns:260px minmax(0,1fr)}
+.directory>*,.profile-grid>*,.grid3>*,.grid4>*,.grid74>*,.stats74>*,.kpis>*,.tiles>*{min-width:0}
+.filters,.toolbar,.chip-row,.head74,.filter74,.row74,.tabs74{min-width:0;max-width:100%}
+.chip-row{overflow-x:auto}
+.grid74{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
+input,select,textarea{max-width:100%}
+.dash-main p,.dash-main h1,.dash-main h2,.demo-banner{overflow-wrap:break-word}
+@media(max-width:1240px){.dash{grid-template-columns:300px minmax(0,1fr)}}
+@media(max-width:1024px){.directory{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+ .dash{grid-template-columns:minmax(0,1fr)}
+ .dash-main{padding:22px 16px 88px}
+ .head74{flex-direction:column;align-items:stretch}
+ .head74-txt{min-width:0}
+ .head74-actions{display:flex;gap:10px;flex-wrap:wrap;width:100%}
+ .head74-actions .btn{flex:1 1 160px;min-height:48px}
+ .stats74{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card74{padding:22px}
+ .seg74{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .seg74::-webkit-scrollbar{display:none}
+ .seg74 button{flex:none;white-space:nowrap;min-height:44px}
+ .st75-tabs .seg74{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+ .filter74{flex-wrap:wrap}
+ .search74{flex:1 1 200px;min-width:0}
+ .pf73-grid,.pf75-grid3{grid-template-columns:minmax(0,1fr)}
+ .pf73-socialfields{min-width:0}
+ .modal76{width:min(640px,100%);max-height:94dvh;overflow-y:auto}
+ .notif73-panel{position:fixed;top:70px;left:12px;right:12px;width:auto;height:min(440px,78dvh)}
+ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+ .profile-grid{grid-template-columns:minmax(0,1fr)}
+ .sticky-card{position:static;width:100%}
+ .mascot-chat{width:min(350px,calc(100vw - 20px));max-height:calc(100dvh - 96px);display:flex;flex-direction:column}
+ .footer a{padding:8px 0}
+}
+@media(max-width:640px){
+ .dash-main{padding:18px 14px 88px}
+ .head74-actions{flex-direction:column}
+ .head74-actions .btn{width:100%;flex:none}
+ .row74{flex-wrap:wrap}
+ .row74>*{min-width:0!important}
+ .demo-banner{line-height:1.6}
+ .directory{padding:20px 0 48px}
+ .filters{padding:18px}
+ .creator-foot{flex-wrap:wrap;gap:12px}
+ .creator-foot .btn{min-height:44px}
+ .heart{width:44px;height:44px}
+ .faq-item button{min-height:52px;padding:16px 18px}
+ .faq-item .ans{padding:0 18px 18px}
+ .role-grid{grid-template-columns:minmax(0,1fr)}
+ .stepsbar span{min-width:0;flex:1 1 40%}
+ .bubble{max-width:88%}
+ .cookie{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));flex-direction:column;align-items:stretch}
+ .cookie .btn{min-height:48px}
+}
+
+/* Iteration 81 Ajgubi mobile tokens (540px audit): sticky 64px header,
+   16px content padding, cards radius20-24 pad20-24, primary buttons
+   full-width stacked 56px, chips 44-48 scroll-peek, creator grid
+   2-col, campaign 1-col inset stats, auth input56/submit60,
+   floating clearance 96px. Bell corner + dashboard pill nav kept. */
+@media(max-width:640px){
+ .mobile-nav a{min-height:56px}
+ .sec-head h2{font-size:30px}
+ .card74,.panel{border-radius:20px;padding:20px}
+ .camp{border-radius:24px;padding:22px}
+ .camp-stats{border-radius:16px}
+ .card.creator{border-radius:20px}
+ .grid3:has(>.creator){grid-template-columns:1fr 1fr!important;gap:12px}
+ .creator-cover{height:104px;padding:12px}
+ .creator-body{padding:12px;gap:8px}
+ .creator-body h3{font-size:16px}
+ .creator-foot{flex-direction:column;align-items:stretch}
+ .creator-foot .btn{width:100%;min-height:48px}
+ .chip{min-height:32px}
+ .chip-row button{min-height:46px}
+ .camp-cta72{flex-direction:column}
+ .camp-cta72 a{min-height:52px;display:flex;align-items:center;justify-content:center;width:100%}
+ .plan .btn,.auth-form .btn{width:100%;min-height:56px;border-radius:16px}
+ .auth-form .input{min-height:56px;border-radius:12px}
+ .auth-form{border-radius:24px}
+ .btn-purple,.btn-lime,.btn-white{border-radius:14px}
+ .dash-main{padding-bottom:96px}
+ .footer{padding-bottom:96px}
+ .dash-main h1{font-size:27px!important}
+}

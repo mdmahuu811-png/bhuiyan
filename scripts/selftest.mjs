@@ -1248,5 +1248,10 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
 { const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   ok("mobile80 phone pattern", /Iteration 80 MOBILE/.test(css) && /overflow-x:hidden/.test(css) && /\.grid74\{grid-template-columns:1fr/.test(css) && /font-size:16px;min-height:48px/.test(css) && /\.notif73-panel\{position:fixed;top:70px;left:12px;right:12px/.test(css) && /\.gethelp78\{font-size:0/.test(css) && /\.st75-tabs \.seg74\{display:grid;grid-template-columns:1fr 1fr/.test(css));
 }
+// Iteration 81: mobile overflow root fix + Ajgubi mobile tokens.
+{ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  ok("mobile81 root min-width0 minmax", /\.dash-main,\.dash-in77,\.side\{min-width:0;max-width:100%\}/.test(css) && /grid-template-columns:minmax\(0,1fr\)/.test(css) && /\.dash-mnav79\{max-width:100%;min-width:0\}/.test(css) && /\.directory>\*/.test(css));
+  ok("mobile81 ajgubi tokens", /Ajgubi mobile tokens/.test(css) && /\.grid3:has\(>\.creator\)\{grid-template-columns:1fr 1fr/.test(css) && /\.auth-form \.input\{min-height:56px/.test(css) && /padding-bottom:96px/.test(css) && /\.mobile-nav a\{min-height:56px\}/.test(css));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

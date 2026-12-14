@@ -171,7 +171,7 @@ function Directory() {
             <p style={{ color: "var(--gray)" }}>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => pickSearch(dym)}>{dym}</button> ?</p>) : null; })()}
           {loading ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 320 }} />)}</div>
             : shown.length ? (
-              <div className="grid3" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))" }}>
+              <div className="grid3" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(280px,100%),1fr))" }}>
                 {shown.map((c) => <CreatorCard key={c.id} c={c} />)}
               </div>) : (
               <div className="panel" style={{ textAlign: "center", padding: 56 }}>

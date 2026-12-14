@@ -50,7 +50,7 @@ export default function P() {
     <DashShell title={`🎧 ${t("supportTickets")}`} sub="Orders, payments, verification or safety — one thread per problem, answered here. Typical reply within 24 hours on working days.">
       <div style={{ marginBottom: 14 }}><DemoBadge live={live} /></div>
       <SupportMacrosPanel />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 22, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(320px,100%),1fr))", gap: 22, alignItems: "start" }}>
         <form className="panel" onSubmit={submit}>
           <h3>✉️ {t("newTicket")}</h3>
           <label className="lbl">Subject</label>
