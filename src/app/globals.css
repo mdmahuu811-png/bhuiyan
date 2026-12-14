@@ -532,3 +532,21 @@ body{line-height:1.65}
 /* Iteration 52 — language order en/bn/hi/ne, calm categories/settings. */
 .lang52 .pay{min-height:52px;padding:12px 22px;border-radius:999px;font-size:16px}
 .cat52 .grid4{gap:16px}.cat52-fold{margin-top:36px}.cat52-fold>summary{font-size:17px}
+
+/* Iteration 53 — 3-screen onboarding, Work chips, search toggle. */
+.onboard53{background:#fff;border:1px solid #ede9fe;border-radius:24px;padding:28px 22px;text-align:center;max-width:720px;margin:8px auto 28px}
+.onboard53 h2{margin:10px 0 18px;font-size:clamp(22px,4vw,30px)}
+.onboard53-dots{display:flex;gap:8px;justify-content:center}.onboard53-dots i{width:34px;height:6px;border-radius:999px;background:#e9e4f5}.onboard53-dots i.on{background:var(--purple)}
+.onboard53-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.onboard53-row button,.onboard53-row .btn{min-height:56px;padding:14px 26px;border-radius:999px;font-size:17px;font-weight:800;border:2px solid #ede9fe;background:#faf7ff;cursor:pointer;color:var(--purple-deep)}
+.onboard53-row button.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+.onboard53-skip{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:20px;font-weight:700}
+.onboard53-skip button{background:none;border:0;cursor:pointer;font:inherit;color:var(--purple-deep)}
+.work53{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.work53 a{background:#fff;border:1px solid #ede9fe;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px;min-height:76px}
+.work53 a span{font-size:26px;font-weight:900;color:var(--purple-deep)}
+.work53-fold{margin-top:6px}
+.toggle53{display:inline-flex;background:#f1edfb;border-radius:999px;padding:5px;margin:18px 0 6px}
+.toggle53 a{min-height:48px;display:inline-flex;align-items:center;padding:10px 28px;border-radius:999px;font-weight:800;color:var(--purple-deep)}
+.toggle53 a.on{background:#fff;box-shadow:0 2px 10px rgba(80,40,160,.14)}
+@media(max-width:640px){.work53{grid-template-columns:1fr 1fr 1fr;gap:8px}.toggle53{display:flex}.toggle53 a{flex:1;justify-content:center}}

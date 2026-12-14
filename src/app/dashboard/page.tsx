@@ -54,6 +54,12 @@ export default function DashboardPage() {
           : [["/campaigns", "📣 Live campaigns"], ["/dashboard/packages", "🎁 My packages"], ["/dashboard/earnings", "💰 Earnings"]]
         ).map(([href, label]) => <Link key={href} href={href} className="btn btn-ghost">{label}</Link>)}
       </div>
+      <nav className="work53" aria-label={t("work53")}>
+        <Link href={role === "brand" ? "/dashboard/orders" : "/dashboard/applications"}><b>{t("needs53")}</b><span>{checks.filter(([d]) => !d).length}</span></Link>
+        <Link href="/dashboard/orders"><b>{t("active53")}</b><span>{realCounts?.orders ?? 3}</span></Link>
+        <Link href="/dashboard/orders"><b>{t("done53")}</b><span>{doneCount}</span></Link>
+      </nav>
+      <details className="fold49 work53-fold"><summary>{t("moreDetails49")}</summary>
       <div className="kpis">
         {(role === "brand"
           ? [["2", "Active campaigns (demo)"], ["37", "Applications received"], ["৳60,000", "Budget held under the order terms"], ["12", "Creators hired"]]
@@ -83,6 +89,7 @@ export default function DashboardPage() {
           <Link href="/dashboard/analytics" className="btn btn-purple">Open analytics</Link>
         </section>
       </div>
+      </details>
     </DashShell>
   );
 }

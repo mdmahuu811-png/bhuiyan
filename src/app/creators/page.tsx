@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { matchesQuery, didYouMean } from "@/lib/search";
 import { RankingNote } from "@/components/deals";
+import { SearchToggle53 } from "@/components/onboard53";
 
 const platforms = ["Facebook", "TikTok", "YouTube", "Instagram"];
 const PAGE = 12;
@@ -101,6 +102,7 @@ function Directory() {
   return (
     <>
       <PageHero title="Find Creators" sub="Verified Bangladeshi creators ready to carry your logo. Filter by category, platform, district, budget and views." />
+      <div className="wrap"><SearchToggle53 active="creators" q={q} /></div>
       <div className="wrap directory simple49">
         <aside className="filters">
           <h3>Filters</h3>

@@ -1484,3 +1484,24 @@ rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; rails displayed fencing only; en/bn/hi/ne
 enabled; owner-open rates/advance/contact/mascot name/domain/legal.
 Copilot permanently dropped, never counted.
+
+## Iteration 53 (live)
+
+Language order English, Bangla, Hindi, Nepali locked everywhere
+(owner 2026-12-14 15:43), manifest lang now en. Visible
+simplification (`src/lib/ops53.ts`; inputs Duck onboarding/home/
+search/profile/campaign, Arena round 10, Teamily rounds 9-10,
+ChatGPT UIUX-208/209/210, Perplexity Rounds 228/229/230, recorded
+provisional spec only, owner options blank): get-started is now a
+3-screen onboarding (language pills in owner order, role, goal —
+one choice per screen, skip/login anytime, checklist and rails
+folded below); dashboard opens as Work (needs action / active /
+done chips) with KPI wall and analytics folded under More details;
+creators and campaigns share a Creators/Campaigns search toggle
+that keeps the typed query when switching. Nothing removed.
+i18n parity 1068 keys x en/bn/hi/ne. Self-test iteration-53 block.
+No new Firestore collections, no rules redeploy. Preview GO /
+Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails
+displayed fencing only; en/bn/hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal. Copilot permanently
+dropped, never counted.

@@ -11,6 +11,7 @@ import { useLang } from "@/lib/i18n";
 import { matchesQuery, didYouMean } from "@/lib/search";
 import { isCampaignClosed } from "@/lib/routes";
 import { RankingNote } from "@/components/deals";
+import { SearchToggle53 } from "@/components/onboard53";
 import { CampBudget31 } from "@/components/ops31";
 import { ApplyGuide32 } from "@/components/ops32";
 import { FundingGuide33 } from "@/components/ops33";
@@ -65,6 +66,7 @@ function List() {
       <PageHero title="Live Campaigns" sub="Funded brand campaigns looking for creators right now. Apply in one tap after signup." />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap" ref={listRef}>
+          <SearchToggle53 active="campaigns" q={q} />
           <div className="toolbar">
             <input className="input" placeholder="🔍 Search campaigns or brands…" value={q} aria-label="Search campaigns"
               onChange={(e) => { setQ(e.target.value); setPage(1); }} />

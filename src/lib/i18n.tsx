@@ -583,6 +583,15 @@ const extra52: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra52) as Lang[]) Object.assign(dict[l], extra52[l]);
 
+// Iteration 53 onboarding/work/search keys (en/bn/hi/ne, owner order).
+const extra53: Record<Lang, Record<string, string>> = {
+ en:{"onboard53":"Get started in 3 steps","role53":"Who are you?","brand53":"I am a brand","creator53":"I am a creator","goal53":"What do you want first?","goalFind53":"Find creators","goalCamp53":"Start a campaign","goalEarn53":"Find campaigns to earn","goalJoin53":"Join free","goalLook53":"Just look around","back53":"Back","work53":"Your work","needs53":"Needs action","active53":"Active","done53":"Done","search53":"Search","creators53":"Creators","campaigns53":"Campaigns","simple53Note":"Simple first: language, role, goal — done in seconds"},
+ bn:{"onboard53":"3 step-এ শুরু করো","role53":"তুমি কে?","brand53":"আমি brand","creator53":"আমি creator","goal53":"আগে কী চাও?","goalFind53":"Creator খুঁজি","goalCamp53":"Campaign শুরু করি","goalEarn53":"আয়ের campaign খুঁজি","goalJoin53":"Free join করি","goalLook53":"শুধু দেখি","back53":"পেছনে","work53":"তোমার কাজ","needs53":"Action দরকার","active53":"চলতেছে","done53":"শেষ","search53":"Search","creators53":"Creator","campaigns53":"Campaign","simple53Note":"আগে সহজ: ভাষা, role, goal — কয়েক second-এ শেষ"},
+ hi:{"onboard53":"3 steps में शुरू करें","role53":"आप कौन हैं?","brand53":"मैं brand हूँ","creator53":"मैं creator हूँ","goal53":"पहले क्या चाहिए?","goalFind53":"Creators खोजें","goalCamp53":"Campaign शुरू करें","goalEarn53":"कमाई के campaigns खोजें","goalJoin53":"Free join करें","goalLook53":"बस देखें","back53":"पीछे","work53":"आपका काम","needs53":"Action चाहिए","active53":"Active","done53":"Done","search53":"Search","creators53":"Creators","campaigns53":"Campaigns","simple53Note":"पहले सरल: भाषा, role, goal — seconds में done"},
+ ne:{"onboard53":"3 steps मा सुरु गर्नुहोस्","role53":"तपाईं को हुनुहुन्छ?","brand53":"म brand हुँ","creator53":"म creator हुँ","goal53":"पहिले के चाहिन्छ?","goalFind53":"Creators खोज्नुहोस्","goalCamp53":"Campaign सुरु गर्नुहोस्","goalEarn53":"कमाइका campaigns खोज्नुहोस्","goalJoin53":"Free join गर्नुहोस्","goalLook53":"हेर्न मात्र","back53":"पछाडि","work53":"तपाईंको काम","needs53":"Action चाहिन्छ","active53":"Active","done53":"Done","search53":"Search","creators53":"Creators","campaigns53":"Campaigns","simple53Note":"पहिले सरल: भाषा, role, goal — seconds मा done"},
+};
+for (const l of Object.keys(extra53) as Lang[]) Object.assign(dict[l], extra53[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

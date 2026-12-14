@@ -903,7 +903,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("mascot 4 chips fold", /mascot51/.test(mas) && /slice\(0,4\)/.test(mas) && /moreQ51/.test(mas));
   const login = readFileSync(join(root, "src/app/login/page.tsx"), "utf8");
   const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
-  ok("login get-started calm", /auth51/.test(login) && /welcome51/.test(login) && /start51/.test(gs) && /fold49/.test(gs));
+  ok("login get-started calm", /auth51/.test(login) && /welcome51/.test(login) && /Onboard53/.test(gs) && /fold49/.test(gs));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("simple51 css", /Iteration 51/.test(css) && /\.popular51/.test(css) && /\.mascot51/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -932,6 +932,23 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("settings language first pills", /lang52/.test(set) && set.indexOf("LANGS.map") < set.indexOf("Notifications"));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("simple52 css", /Iteration 52/.test(css) && /\.lang52/.test(css) && /\.cat52/.test(css));
+}
+
+// Iteration 53: onboarding 3-screen, Work chips, search toggle, lang order.
+{
+  const ob = readFileSync(join(root, "src/components/onboard53.tsx"), "utf8");
+  const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
+  ok("onboard53 3-screen lang-role-goal", /LANGS\.map/.test(ob) && /role53/.test(ob) && /goal53/.test(ob) && /<Onboard53 \/>/.test(gs));
+  const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
+  ok("dashboard work53 chips + kpi folded", /work53/.test(dash) && dash.indexOf("work53") < dash.indexOf('className="kpis"') && /work53-fold/.test(dash));
+  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
+  const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("search toggle53 both, q preserved", /SearchToggle53 active="creators" q=\{q\}/.test(cr) && /SearchToggle53 active="campaigns" q=\{q\}/.test(ca) && /encodeURIComponent\(q\)/.test(ob));
+  const man = readFileSync(join(root, "src/app/manifest.ts"), "utf8");
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("lang order53 en first everywhere", /lang: "en"/.test(man) && i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("simple53 css", /Iteration 53/.test(css) && /\.onboard53/.test(css) && /\.toggle53/.test(css) && /\.work53/.test(css));
 }
 
 // 4) Live routes + Firestore guest probes (opt-in: --live).
