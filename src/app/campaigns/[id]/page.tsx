@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { campaignMaxCap, campaignRate, type Campaign } from "@/lib/data";
+import { campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineLabel, campaignDeadlineDays, type Campaign } from "@/lib/data";
 import { fetchCampaign, submitApplicationDoc, fetchMyApplications } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { DemoBadge, EscrowPipeline, ShareButtons, toast } from "@/components/widgets";
@@ -31,8 +31,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   if (!c) return <div className="wrap empty"><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
   const perCreator = campaignMaxCap(c);
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
-  const slotsLeft = Math.max(0, c.creatorsNeeded - c.applied);
-  const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
+  const slotsLeft = slotsRemaining(c);
+  const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
   async function apply(e: React.FormEvent) {
     e.preventDefault(); setErr("");
     if (!eligOk) { setErr("Confirm the eligibility checklist first — it protects your application from instant rejection."); return; }
@@ -84,7 +84,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <div className="camp76-meta">
           <span><LineIcon name="briefcase" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</span>
           <span><LineIcon name="users" size={17} />{c.creatorsNeeded} promoters needed</span>
-          <span><LineIcon name="clock" size={17} />{c.deadline}</span>
+          <span><LineIcon name="clock" size={17} />{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")})</span>
           <span><LineIcon name="calendar" size={17} />{t("dollarNote76")}</span>
         </div>
         <p className="camp76-desc">{c.desc}</p>
@@ -105,11 +105,11 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         </section>
         </div>
         <div className="tiles">
-          {[["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], ["$" + c.budget.toLocaleString("en-US"), "Total budget"], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), "Slots left"]].map(([b, s]) => (
+          {[["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], ["$" + c.budget.toLocaleString("en-US"), "Total budget"], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), t("slotsRemaining94")]].map(([b, s]) => (
             <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
         </div>
         <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Slots filled"><i style={{ width: `${pct}%` }} /></div>
-        <p style={{ color: "var(--gray)", fontSize: 14 }}>{c.applied} of {c.creatorsNeeded} slots applied for ({pct}%)</p>
+        <p style={{ color: "var(--gray)", fontSize: 14 }}>{c.applied} {t("applicationsReceived94")} · {c.selected ?? 0} {t("selected94")} of {c.creatorsNeeded} ({pct}%) · {slotsLeft} {t("slotsRemaining94")}</p>
         {(c.id.startsWith("demo") || !live) && <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6 }}>◐ {t("sampleValues")}</p>}
         <section className="panel" style={{ marginBottom: 22 }}><h3>Structured brief</h3>
           {brief.map(([k, v]) => <div className="row" key={k}><b style={{ minWidth: 170 }}>{k}</b><span style={{ color: "var(--gray)", flex: 1, lineHeight: 1.6 }}>{v}</span></div>)}
@@ -135,11 +135,11 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <div className="pay76-amt">${perCreator.toLocaleString("en-US")}</div>
         <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b> · {t("perPromoter76")} · {t("totalBudget76")} ${c.budget.toLocaleString("en-US")}</p>
         <div className="camp76-meta" style={{ margin: "0 0 18px" }}>
-          <span><LineIcon name="users" size={16} />{slotsLeft} slots left</span>
-          <span><LineIcon name="clock" size={16} />{c.deadline}</span>
+          <span><LineIcon name="users" size={16} />{slotsLeft} {t("slotsRemaining94")}</span>
+          <span><LineIcon name="clock" size={16} />{t("ends94")} {campaignDeadlineLabel(c)}</span>
         </div>
         <h3>Apply to this campaign</h3>
-        <p style={{ color: "var(--gray)", fontSize: 14 }}>Deadline: {c.deadline} · by {c.brand}{live ? "" : " (demo campaign)"}</p>
+        <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")}) · by {c.brand}{live ? "" : " (demo campaign)"}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/applications" style={{ fontWeight: 800 }}>My Applications →</Link></div> : (
           <form onSubmit={apply}>
             {err && <div className="err">{err}</div>}

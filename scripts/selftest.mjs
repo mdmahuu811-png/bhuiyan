@@ -972,7 +972,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple55 blueprint", /SIMPLE55/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-212\/213/.test(o) && /Round 232/.test(o) && /Arena round 11/.test(o) && /Teamily round 12/.test(o));
   ok("simple55 helper", /simple55/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER55 = \["en", "bn", "hi", "ne"\]/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("cards55 rate amount + slots", /rate55/.test(ui) && /slots55/.test(ui) && /campaignRate/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire")); // i83 $/1M on card
+  ok("cards55 rate amount + slots", /rate55/.test(ui) && /slotsRemaining94/.test(ui) && /campaignRate/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire")); // i83 $/1M on card
   const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
   const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
   ok("search55 rate note both", /rate-note55/.test(cr) && /avg55/.test(cr) && /rate-note55/.test(ca));
@@ -1320,7 +1320,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
   ok("apps85 stats one truth 113/88", /pendingSum \+ paidSum/.test(ap) && /price:50/.test(data) && /price:38/.test(data) && /price:25/.test(data));
   ok("apps85 canonical status next step", /st85_\$\{a\.canon\}/.test(ap) && /next85_\$\{a\.canon\}/.test(ap) && /underReview/.test(ap));
-  ok("apps85 row link brand rate deadline detail", /\/campaigns\/\$\{a\.campaignId\}/.test(ap) && /rate85/.test(ap) && /deadline85/.test(ap) && /apps85-detail/.test(ap));
+  ok("apps85 row link brand rate deadline detail", /\/campaigns\/\$\{a\.campaignId\}/.test(ap) && /rate85/.test(ap) && /ends94/.test(ap) && /apps85-detail/.test(ap));
   ok("apps85 search filter sort", /searchApps85/.test(ap) && /platform84/.test(ap) && /sortCap92/.test(ap));
   ok("apps85 withdraw consistent under review", /"under review"/.test(ctl) && /"shortlisted"/.test(ctl) && !/"selected"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0]));
   ok("apps85 no duplicate browse applications", !/appShown/.test(br) && /apps85-summary/.test(br) && /\/dashboard\/applications/.test(br));
@@ -1410,7 +1410,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   ok("i92 canonical cap browse=apps=orders", /campaignMaxCap/.test(data) && /budget: 2500/.test(data) && /budget: 1140/.test(data) && /budget: 625/.test(data) && /campaignMaxCap\(c\)/.test(ui) && /campaignMaxCap\(c\)/.test(ap) && /campaignMaxCap\(c\)/.test(ol) && /maxCap92/.test(ap) && /maxCap92/.test(ol));
   ok("i92 accrued capped at cap", /accruedFor/.test(data) && /Math\.min\(cap/.test(data) && /accruedFor\(x\.counted, x\.rate, x\.cap\)/.test(ol));
-  ok("i92 active count same definition", /activeOrderCount/.test(data) && /isActiveOrderStatus/.test(data) && /activeOrderCount\(live/.test(ap) && /demoOrders\.map/.test(ap) && /fetchMyOrders/.test(ap));
+  ok("i92 active count same definition", /activeOrderCount/.test(data) && /isActiveOrderStatus/.test(data)); // i94 stat=tab one definition below
   ok("i92 rate phrase per 1M counted views", /perMillion:"per 1M counted views"/.test(i18n) && !/per 1M views \(est\.\)/.test(i18n) && /t\("perMillion"\)/.test(ap) && /t\("perMillion"\)/.test(ol) && /t\("perMillion"\)/.test(ea) && !/verified views/.test(data));
   ok("i92 px orders tabs620 earnings132 h1", /\.ord87-tabs \.seg74\{width:620px/.test(css) && /earn88-stats \.stat74\{min-height:132px/.test(css) && /data-path="\/dashboard\/settings"\] h1\{font-size:36px/.test(css));
   ok("i92 i18n four langs order", (i18n.match(/maxCap92:/g)||[]).length===4 && /extra92/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
@@ -1423,6 +1423,20 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i93 campaigns h1-48 search60 card20 apply52", /clamp\(34px,3\.6vw,48px\)/.test(css) && /toolbar \.input\{min-height:60px/.test(css) && /\.camp\{border-radius:20px;padding:28px\}/.test(css) && /\.camp \.btn\{min-height:52px\}/.test(css));
   ok("i93 auth52 label15 creator cover200", /\.auth \.input\{min-height:52px/.test(css) && /auth label\.lbl\{font-size:15px\}/.test(css) && /creator-cover\{height:200px\}/.test(css));
   ok("i93 sidebar locked no overview packages", !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash));
+}
+{ // Iteration 94 Active stat=tab, slots vs applications, absolute deadline
+  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+  const ap=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
+  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+  const det=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  ok("i94 active stat equals active tab one count", /const activeCount = apps\.filter/.test(ap) && /value=\{String\(activeCount\)\}/.test(ap) && /count: activeCount/.test(ap) && !/activeOrderCount\(live/.test(ap));
+  ok("i94 demo active 2 selected sync orders", /APP-201[\s\S]*status:"Shortlisted"/.test(data) && /APP-202[\s\S]*status:"Selected"/.test(data));
+  ok("i94 slots from selected not applied", /slotsRemaining/.test(data) && /creatorsNeeded - \(c\.selected/.test(data) && /slotsRemaining\(c\)/.test(ui) && /slotsRemaining\(c\)/.test(det) && !/creatorsNeeded - c\.applied/.test(ui) && !/creatorsNeeded - c\.applied/.test(det));
+  ok("i94 copy applications received vs slots remaining", /applicationsReceived94/.test(ui) && /slotsRemaining94/.test(ui) && /applicationsReceived94/.test(det) && (i18n.match(/applicationsReceived94:/g)||[]).length===4);
+  ok("i94 absolute deadline dhaka everywhere", /11:59 PM Asia\/Dhaka/.test(data) && /campaignDeadlineLabel\(c\)/.test(ui) && /campaignDeadlineLabel\(c\)/.test(det) && /campaignDeadlineLabel\(c\)/.test(ap) && /ends94/.test(ap));
+  ok("i94 px meta wrap no overflow", /camp84-meta span\{flex-wrap:wrap;min-width:0\}/.test(css));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -34,14 +34,14 @@ export const categories = [
 
 export type Campaign = {
   id: string; title: string; brand: string; category: string; budget: number;
-  creatorsNeeded: number; applied: number; deadline: string; desc: string; funded: boolean; ratePerMillion?: number; brandUid?: string; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap; assetPack?: AssetPack;
+  creatorsNeeded: number; applied: number; selected?: number; deadline: string; deadlineDays?: number; desc: string; funded: boolean; ratePerMillion?: number; brandUid?: string; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap; assetPack?: AssetPack;
 };
 
 // Demo campaigns — sample numbers only, owner rates not locked yet.
 export const campaigns: Campaign[] = [
-  { id: "demo-c1", title: "Logo promotion for a new tea brand", brand: "Demo Brand", category: "Food & Cooking", budget: 2500, ratePerMillion: 20, creatorsNeeded: 50, applied: 37, deadline: "7 days left", desc: "Place our logo in your regular videos for 30 days. Payment per 1M counted views, proof with live link and screenshot.", funded: true, platform: "Facebook · TikTok · YouTube" },
-  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Demo Fashion", category: "Beauty & Fashion", budget: 1140, ratePerMillion: 20, creatorsNeeded: 30, applied: 18, deadline: "12 days left", platform: "Facebook · TikTok", desc: "Fashion and beauty creators wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
-  { id: "demo-c3", title: "Mobile app launch — tech creators", brand: "Demo App", category: "Tech & Gadgets", budget: 625, ratePerMillion: 32, creatorsNeeded: 25, applied: 9, deadline: "20 days left", platform: "YouTube · Facebook", desc: "Tech reviewers to feature our app logo and a short mention in upcoming videos.", funded: false },
+  { id: "demo-c1", title: "Logo promotion for a new tea brand", brand: "Demo Brand", category: "Food & Cooking", budget: 2500, ratePerMillion: 20, creatorsNeeded: 50, applied: 37, selected: 21, deadline: "7 days left", deadlineDays: 7, desc: "Place our logo in your regular videos for 30 days. Payment per 1M counted views, proof with live link and screenshot.", funded: true, platform: "Facebook · TikTok · YouTube" },
+  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Demo Fashion", category: "Beauty & Fashion", budget: 1140, ratePerMillion: 20, creatorsNeeded: 30, applied: 18, selected: 12, deadline: "12 days left", deadlineDays: 12, platform: "Facebook · TikTok", desc: "Fashion and beauty creators wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
+  { id: "demo-c3", title: "Mobile app launch — tech creators", brand: "Demo App", category: "Tech & Gadgets", budget: 625, ratePerMillion: 32, creatorsNeeded: 25, applied: 9, selected: 4, deadline: "20 days left", deadlineDays: 20, platform: "YouTube · Facebook", desc: "Tech reviewers to feature our app logo and a short mention in upcoming videos.", funded: false },
 ];
 
 // Canonical money (Iteration 92): ONE definition everywhere —
@@ -57,6 +57,18 @@ export const isActiveOrderStatus = (status: string) =>
   !/paid|complete|cancel|reject|approved|pending payment/i.test(status);
 export const activeOrderCount = (statuses: string[]) =>
   statuses.filter(isActiveOrderStatus).length;
+// Iteration 94: applications received never fill slots — only selected
+// promoters do. One slots definition + one absolute deadline everywhere.
+export const slotsRemaining = (c: Pick<Campaign, "creatorsNeeded" | "selected">) =>
+  Math.max(0, c.creatorsNeeded - (c.selected ?? 0));
+export const campaignDeadlineDays = (c: Pick<Campaign, "deadline" | "deadlineDays">) =>
+  c.deadlineDays ?? (parseInt(c.deadline) || 999);
+export const campaignDeadlineLabel = (c: Pick<Campaign, "deadline" | "deadlineDays" | "deadlineDate">) => {
+  const days = campaignDeadlineDays(c);
+  const base = c.deadlineDate ? new Date(c.deadlineDate) : new Date(Date.now() + days * 86400000);
+  const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" }).format(base);
+  return `${date}, 11:59 PM Asia/Dhaka`;
+};
 
 export const faqs = [
   { q: "How does logo promotion work?", a: "A brand creates a campaign, creators apply, and approved creators place the brand logo in their videos. Views are counted from the live post link, and release follows approval or a dispute decision." },
@@ -86,7 +98,7 @@ export const demoOrders=[
 ];
 export const demoApplications=[
  {id:"APP-201",campaignId:"demo-c1",campaign:"Logo promotion for a new tea brand",status:"Shortlisted",price:50,when:"Yesterday",pitch:"Daily tea-time videos, logo bottom-right in every post (demo pitch)."},
- {id:"APP-202",campaignId:"demo-c2",campaign:"Eid campaign — fashion page promotion",status:"Under review",price:38,when:"2 days ago",pitch:"Eid outfit videos with logo placement and pinned comment (demo pitch)."},
+ {id:"APP-202",campaignId:"demo-c2",campaign:"Eid campaign — fashion page promotion",status:"Selected",price:38,when:"2 days ago",pitch:"Eid outfit videos with logo placement and pinned comment (demo pitch)."},
  {id:"APP-203",campaignId:"demo-c3",campaign:"Mobile app launch — tech creators",status:"Paid",price:25,when:"3 days ago",pitch:"App review video with logo and short mention (demo pitch)."},
 ];
 export const demoThreads=[

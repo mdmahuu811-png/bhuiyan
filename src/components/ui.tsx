@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate } from "@/lib/data";
+import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineLabel, campaignDeadlineDays } from "@/lib/data";
 import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
@@ -245,10 +245,10 @@ export function CreatorCard({ c }: { c: Creator }) {
 export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved?: boolean; onSave?: () => void; applied?: boolean }) {
   const { t } = useLang();
   const [elig, setElig] = useState(false);
-  const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
+  const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
   const closed = isCampaignClosed(c);
   const maxPer = campaignMaxCap(c);
-  const slots = Math.max(0, c.creatorsNeeded - c.applied);
+  const slots = slotsRemaining(c);
   return (
     <article className="card camp camp55 camp84" style={{ position: "relative" }}>
       <div className="camp84-top">
@@ -264,11 +264,11 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
         <div><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b><span>{t("rate85")}</span></div>
         <div><b>${maxPer.toLocaleString("en-US")}</b><span>{t("maxPer84")}</span></div>
         <div><b>${c.budget.toLocaleString("en-US")}</b><span>{t("budget63")}</span></div>
-        <div><b>{slots}</b><span>{t("slots55")} · {c.applied} {t("applied63")}</span></div>
+        <div><b>{slots}</b><span>{t("slotsRemaining94")}</span></div>
       </div>
       <div className="camp84-meta">
-        <span><LineIcon name="clock" size={18} />{c.deadline === "7 days left" ? t("daysLeft763") : c.deadline === "12 days left" ? t("daysLeft1263") : c.deadline === "20 days left" ? t("daysLeft2063") : c.deadline}</span>
-        <span><LineIcon name="users" size={18} />{c.creatorsNeeded} {t("creatorsNeeded63")}</span>
+        <span><LineIcon name="clock" size={18} />{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")})</span>
+        <span><LineIcon name="users" size={18} />{c.applied} {t("applicationsReceived94")} · {c.selected ?? 0} {t("selected94")} · {slots} {t("slotsRemaining94")}</span>
         <span>{c.funded ? (c.id.startsWith("demo") ? t("sampleFunded") : t("advanceHeld")) : (c.id.startsWith("demo") ? t("sampleFunding") : t("fundingProgress"))}</span>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>

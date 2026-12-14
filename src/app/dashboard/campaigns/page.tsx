@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashShell } from "@/components/dash";
 import { CampaignCard } from "@/components/ui";
-import { campaigns, categories, demoApplications } from "@/lib/data";
+import { campaigns, categories, demoApplications, slotsRemaining, campaignDeadlineDays } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchMyApplications, type AppDoc } from "@/lib/store";
@@ -30,13 +30,13 @@ export default function P() {
     const next = savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id];
     setSavedIds(next); localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next));
   }
-  const days = (c: (typeof campaigns)[number]) => parseInt(c.deadline) || 999;
+  const days = (c: (typeof campaigns)[number]) => campaignDeadlineDays(c);
   const shown = campaigns.filter((c) =>
     (!cat || c.category === cat) && (!plat || (c.platform ?? "").includes(plat)) &&
     (!q || (c.title + " " + c.brand + " " + c.category + " " + (c.platform ?? "")).toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => sort === "rate" ? (b.ratePerMillion ?? 0) - (a.ratePerMillion ?? 0)
       : sort === "deadline" ? days(a) - days(b)
-      : sort === "slots" ? (b.creatorsNeeded - b.applied) - (a.creatorsNeeded - a.applied) : 0);
+      : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : 0);
   const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !/withdraw|reject|declin/i.test(a.status)).map((a) => a.campaignId)]);
   const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); };
   const savedList = campaigns.filter((c) => savedIds.includes(c.id));

@@ -921,6 +921,14 @@ const extra92: Record<Lang, Record<string,string>> = {
  ne:{maxCap92:"अधिकतम cap",sortCap92:"सबैभन्दा बढी max cap ($)"},
 };
 for (const l of Object.keys(extra92) as Lang[]) Object.assign(dict[l], extra92[l]);
+// Iteration 94 slots/deadline labels (English > Bangla > Hindi > Nepali).
+const extra94: Record<Lang, Record<string,string>> = {
+ en:{ends94:"Ends",applicationsReceived94:"applications received",slotsRemaining94:"slots remaining",selected94:"selected",daysLeft94:"days left"},
+ bn:{ends94:"শেষ",applicationsReceived94:"application এসেছে",slotsRemaining94:"slot বাকি",selected94:"selected",daysLeft94:"দিন বাকি"},
+ hi:{ends94:"समाप्त",applicationsReceived94:"application मिले",slotsRemaining94:"slot बाकी",selected94:"selected",daysLeft94:"दिन बाकी"},
+ ne:{ends94:"समाप्त",applicationsReceived94:"application आएका",slotsRemaining94:"slot बाँकी",selected94:"selected",daysLeft94:"दिन बाँकी"},
+};
+for (const l of Object.keys(extra94) as Lang[]) Object.assign(dict[l], extra94[l]);
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,

@@ -1992,3 +1992,11 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .pay76-card{border-radius:20px;padding:28px}
 @media(max-width:900px){.sec{padding:56px 0}.hero-in{padding:44px 0 40px}.creator-cover{height:140px}.cta{padding:36px 26px}.cta h2{font-size:30px}}
 @media(max-width:640px){.hero h1{font-size:38px}.toolbar .input{min-height:52px}.camp{padding:22px}.auth-form{max-width:none}}
+
+/* Iteration 94 screenshot-compare: absolute-deadline + slots copy wraps
+   inside Ajgubi card rhythm (meta15, gap16, stats label13) — no overflow. */
+.camp84-meta{gap:8px 16px}
+.camp84-meta span{flex-wrap:wrap;min-width:0}
+.camp84-stats span{line-height:1.35}
+.apps85-facts span{min-width:0}
+@media(max-width:640px){.camp84-meta{font-size:14px;gap:6px 12px}}

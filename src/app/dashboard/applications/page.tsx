@@ -11,10 +11,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashShell, badgeCls } from "@/components/dash";
-import { campaigns, demoApplications, demoOrders, campaignMaxCap, campaignRate, activeOrderCount } from "@/lib/data";
+import { campaigns, demoApplications, campaignMaxCap, campaignRate, campaignDeadlineLabel, campaignDeadlineDays } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyApplications, fetchMyOrders, updateApplicationStatus, type AppDoc } from "@/lib/store";
+import { fetchMyApplications, updateApplicationStatus, type AppDoc } from "@/lib/store";
 import { WithdrawButton } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Stat74, Search74 } from "@/components/ajgubi74";
@@ -42,24 +42,24 @@ const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDi
 
 export default function P() {
   const { user } = useAuth(); const { t } = useLang();
-  const [real, setReal] = useState<AppDoc[] | null>(null); const [orderStatuses, setOrderStatuses] = useState<string[] | null>(null);
+  const [real, setReal] = useState<AppDoc[] | null>(null);
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]);
   const [q, setQ] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
   const [open, setOpen] = useState<string>("");
-  useEffect(() => { if (user) { fetchMyApplications(user.uid).then(setReal); fetchMyOrders(user.uid).then((o) => setOrderStatuses(o.map((x) => x.status))); } }, [user]);
+  useEffect(() => { if (user) fetchMyApplications(user.uid).then(setReal); }, [user]);
   const live = !!user; // real account: empty stays empty, demo rows only in demo preview
   const campOf = (id?: string, title?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.title === title);
   const apps = (live
     ? (real ?? []).map((a) => {
         const c = campOf(a.campaignId, a.campaignTitle);
         return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: c ? campaignMaxCap(c) : a.quote,
-          brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c?.deadline ?? "", platform: c?.platform ?? "",
+          brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
           pitch: a.expectedViews ? `${t("expectedViews85")}: ${a.expectedViews}` : "", when: "" };
       })
     : demoApplications.map((a) => {
         const c = campOf(a.campaignId, a.campaign);
         return { id: a.id, campaignId: a.campaignId, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: c ? campaignMaxCap(c) : a.price,
-          brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c?.deadline ?? "", platform: c?.platform ?? "",
+          brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
           pitch: a.pitch, when: `${a.when} (demo)` };
       })).map((a) => ({ ...a, canon: canon(a.status) }));
   const shown = apps
@@ -68,9 +68,12 @@ export default function P() {
       && (!q || (a.title + " " + a.brand + " " + a.platform).toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => sort === "budget" ? b.budget - a.budget
       : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
-      : sort === "deadline" ? (parseInt(a.deadline) || 999) - (parseInt(b.deadline) || 999) : 0);
+      : sort === "deadline" ? a.deadlineDays - b.deadlineDays : 0);
   // One truth with Overview/Earnings/Orders: pending = held (active+pending),
   // total = pending + paid. Demo: $88 + $25 = $113.
+  // Iteration 94 ONE Active definition: shortlisted/selected applications.
+  // Stat and Active tab read this same count — they can never disagree.
+  const activeCount = apps.filter((a) => bucket(a.canon) === "active").length;
   const pendingSum = apps.filter((a) => ["active", "pending"].includes(bucket(a.canon))).reduce((n, a) => n + a.budget, 0);
   const paidSum = apps.filter((a) => bucket(a.canon) === "paid").reduce((n, a) => n + a.budget, 0);
   const clearFilters = () => { setQ(""); setPlat(""); setSort("new"); setTab("all"); };
@@ -79,7 +82,7 @@ export default function P() {
       <div className="stats74 apps85-stats">
         <span className="stat76-green"><Stat74 i={2} icon="wallet" value={money(pendingSum + paidSum)} label={t("totalEarned74")} /></span>
         <span className="stat76-amber"><Stat74 i={1} icon="clock" value={money(pendingSum)} label={t("pendingPayouts76")} /></span>
-        <Stat74 i={0} icon="briefcase" value={String(activeOrderCount(live ? (orderStatuses ?? []) : demoOrders.map((o) => o.status)))} label={t("activeJobs76")} />
+        <Stat74 i={0} icon="briefcase" value={String(activeCount)} label={t("activeJobs76")} />
       </div>
       <section className="card74 browse84-filter apps85-filter">
         <div className="filter74">
@@ -92,7 +95,7 @@ export default function P() {
       </section>
       <div className="tabs74 apps85-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
         { id: "all", label: t("all74"), icon: "upload", count: apps.length },
-        { id: "active", label: t("active74"), icon: "upload", count: apps.filter((a) => bucket(a.canon) === "active").length },
+        { id: "active", label: t("active74"), icon: "upload", count: activeCount },
         { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
         { id: "paid", label: t("paid74"), icon: "check", count: apps.filter((a) => bucket(a.canon) === "paid").length },
         { id: "rejected", label: t("rejected74"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "rejected").length },
@@ -111,7 +114,7 @@ export default function P() {
               <span className="apps85-facts">
                 <span className="app76-budget">{t("maxCap92")}: {money(a.budget)}</span>
                 {a.rate !== null && <span>{t("rate85")}: ${a.rate} {t("perMillion")}</span>}
-                {a.deadline && <span>{t("deadline85")}: {a.deadline}</span>}
+                {a.deadline && <span>{t("ends94")} {a.deadline} ({a.deadlineDays} {t("daysLeft94")})</span>}
               </span>
               <small className="apps85-next">{t("nextStep85")}: {t(`next85_${a.canon}`)}</small>
               {open === a.id && <span className="apps85-detail">

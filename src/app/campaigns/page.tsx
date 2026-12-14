@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MASCOT_POSE_SLEEPING } from "@/lib/mascot";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { categories, type Campaign } from "@/lib/data";
+import { categories, slotsRemaining, type Campaign } from "@/lib/data";
 import { CampaignCard, PageHero } from "@/components/ui";
 import { DemoBadge, Pagination } from "@/components/widgets";
 import { fetchCampaigns } from "@/lib/store";
@@ -55,7 +55,7 @@ function List() {
       (!cat || c.category === cat) && (!fundedOnly || c.funded));
     if (sort === "budget") r = [...r].sort((a, b) => b.budget - a.budget);
     if (sort === "per-creator") r = [...r].sort((a, b) => b.budget / Math.max(1, b.creatorsNeeded) - a.budget / Math.max(1, a.creatorsNeeded));
-    if (sort === "slots") r = [...r].sort((a, b) => (b.creatorsNeeded - b.applied) - (a.creatorsNeeded - a.applied));
+    if (sort === "slots") r = [...r].sort((a, b) => slotsRemaining(b) - slotsRemaining(a));
     return r;
   }, [items, q, cat, sort, fundedOnly]);
   const pages = Math.max(1, Math.ceil(results.length / PAGE));
