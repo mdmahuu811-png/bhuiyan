@@ -821,3 +821,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 
 .calm70{text-align:center;color:var(--gray);font-weight:600;margin:14px auto 0;max-width:760px;line-height:1.65}
 .strip70{margin-top:20px}
+
+/* Iteration 71 Ajgubi-style sidebar outline icons: no emoji, no background box. */
+.side a{gap:12px}
+.side-icon71{width:21px;height:21px;flex:none;color:#55657A;background:none}
+.side a:hover{background:#f3f4f6;color:#111827}
+.side a:hover .side-icon71{color:#111827}
+.side a:active,.side a.on{background:#6C00FF!important;color:#fff!important}
+.side a:active .side-icon71,.side a.on .side-icon71{color:#fff}
+.side-signout a .side-icon71{color:#be123c}
+.side-signout a:hover{background:#ffe4e6;color:#be123c}
+.side-signout a:hover .side-icon71{color:#9f1239}
+.side-signout a:active{background:#ffe4e6!important;color:#be123c!important}
+.side-signout a:active .side-icon71{color:#9f1239}

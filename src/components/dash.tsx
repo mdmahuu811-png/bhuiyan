@@ -8,7 +8,29 @@ import { toast } from "@/components/widgets";
 import { isDemoBlockedAction } from "@/lib/control";
 
 type Item = [string, string, string];
-const creatorWork: Item[] = [["🔍", "browseCampaigns", "/campaigns"], ["📨", "myApplications", "/dashboard/applications"], ["📦", "myPackages", "/dashboard/packages"], ["🧾", "myOrders", "/dashboard/orders"]];
+// Iteration 71: Ajgubi-style monochrome outline icons (no emoji, no box).
+const ICON71: Record<string, React.ReactNode> = {
+  home: <><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></>,
+  box: <><path d="M21 8.2 12 3 3 8.2v7.6L12 21l9-5.2Z"/><path d="m3.3 8.3 8.7 5 8.7-5"/><path d="M12 13.3V21"/></>,
+  receipt: <><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6"/></>,
+  clapper: <><rect x="3" y="9" width="18" height="11" rx="2"/><path d="m3.5 9 1.6-5h15L21.5 9"/><path d="m8 4.2-1.8 4.8M13.5 4.2l-1.8 4.8M19 4.2l-1.8 4.8"/></>,
+  search: <><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.8-4.8"/></>,
+  send: <><path d="M21 3 10.2 13.8"/><path d="M21 3 14.5 21l-4.3-7.2L3 9.5Z"/></>,
+  chart: <><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></>,
+  wallet: <><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="15" r="1" fill="currentColor" stroke="none"/></>,
+  calc: <><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></>,
+  sparkles: <><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8Z"/></>,
+  headset: <><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/><path d="M19 20a3 3 0 0 1-3 2h-2"/></>,
+  user: <><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></>,
+  gear: <><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></>,
+  shield: <><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.8 4-2.1 7-5.2 7-9.8V5.8Z"/><path d="m9 11.8 2.2 2.2L15.5 9.7"/></>,
+  logout: <><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/><path d="m10 8-4 4 4 4M6 12h11"/></>,
+};
+function SideIcon71({ name }: { name: string }) {
+  return <svg className="side-icon71" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICON71[name] || ICON71.home}</svg>;
+}
+
+const creatorWork: Item[] = [["search", "browseCampaigns", "/campaigns"], ["send", "myApplications", "/dashboard/applications"], ["box", "myPackages", "/dashboard/packages"], ["receipt", "myOrders", "/dashboard/orders"]];
 export function DashShell({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   const path = usePathname(); const router = useRouter();
   const { user, role, loading, demo, setDemo } = useAuth();
@@ -43,11 +65,11 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
       </div></div>
   );
   const side: [string, Item[]][] = [
-    ["", [["🏠", "overview", "/dashboard"], ["📦", "myPackages", "/dashboard/packages"], ["🧾", "myOrders", "/dashboard/orders"], ["🎬", "findCreators", "/creators"]]],
+    ["", [["home", "overview", "/dashboard"], ["box", "myPackages", "/dashboard/packages"], ["receipt", "myOrders", "/dashboard/orders"], ["clapper", "findCreators", "/creators"]]],
     ...(role !== "brand" ? [[t("work"), creatorWork.filter((i) => i[1] !== "myPackages" && i[1] !== "myOrders")] as [string, Item[]]] : []),
-    [t("growth"), [["📈", "analytics", "/dashboard/analytics"], ["💰", "earnings", "/dashboard/earnings"], ["🧮", "viewsCalc", "/calculator"]]],
-    [t("account"), [["🦎", "mascotChat", "/dashboard/iftopia"], ["🎧", "mascotEscalate", "/dashboard/support"], ["👤", "profile", "/dashboard/profile"], ["⚙️", "settings", "/dashboard/settings"],
-      ...(role === "admin" ? [["🛡", "adminVerification", "/dashboard/admin"] as Item] : user ? [["🛡", "adminVerification", "/dashboard/admin-setup"] as Item] : [])]],
+    [t("growth"), [["chart", "analytics", "/dashboard/analytics"], ["wallet", "earnings", "/dashboard/earnings"], ["calc", "viewsCalc", "/calculator"]]],
+    [t("account"), [["sparkles", "mascotChat", "/dashboard/iftopia"], ["headset", "mascotEscalate", "/dashboard/support"], ["user", "profile", "/dashboard/profile"], ["gear", "settings", "/dashboard/settings"],
+      ...(role === "admin" ? [["shield", "adminVerification", "/dashboard/admin"] as Item] : user ? [["shield", "adminVerification", "/dashboard/admin-setup"] as Item] : [])]],
   ];
   return (
     <div className="dash">
@@ -56,10 +78,10 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         {side.map(([g, items]) => (
           <div key={g || "main"}>{g && <h5>{g}</h5>}
             {items.map(([icon, label, href]) => (
-              <Link key={label} href={href} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}><span aria-hidden>{icon}</span>{t(label)}{label === "mascotChat" && <span className="ai-pill-menu">AI</span>}</Link>
+              <Link key={label} href={href} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}{label === "mascotChat" && <span className="ai-pill-menu">AI</span>}</Link>
             ))}</div>
         ))}
-        <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><span aria-hidden>🚪</span>{t("logout")}</a></div>
+        <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{t("logout")}</a></div>
       </aside>
       <div className="dash-main">
         {demo && !user && <div className="demo-banner" role="status">🧪 <b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}

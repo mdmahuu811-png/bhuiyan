@@ -1,6 +1,6 @@
 # bhuiyan
 
-Logo-promotion website (Bangladesh). Iteration 70: owner Toufiq/Bhuiyan posts
+Logo-promotion website (Bangladesh). Iteration 71: Ajgubi-style monochrome outline SVG sidebar icons (no emoji/box). Iteration 70: owner Toufiq/Bhuiyan posts
 campaigns himself (companies contact him personally), promoters
 apply/work/submit proof and earn per million counted views.
 No brand side, no company form; promoter-only public site.
