@@ -44,9 +44,9 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
       </div></div>
   );
   const side: [string, Item[]][] = [
-    ["", [["🏠", "overview", "/dashboard"]]],
-    ...(role !== "brand" ? [[t("work"), creatorWork] as [string, Item[]]] : []),
-    ...(role !== "creator" ? [[t("hire"), brandHire] as [string, Item[]]] : []),
+    ["", [["🏠", "overview", "/dashboard"], ["📦", "myPackages", "/dashboard/packages"], ["🧾", "myOrders", "/dashboard/orders"], ["✉️", "customReq61", "/hire-creator"], ["🎬", "findCreators", "/creators"]]],
+    ...(role !== "brand" ? [[t("work"), creatorWork.filter((i) => i[1] !== "myPackages" && i[1] !== "myOrders")] as [string, Item[]]] : []),
+    ...(role !== "creator" ? [[t("hire"), brandHire.filter((i) => i[1] !== "findCreators")] as [string, Item[]]] : []),
     [t("growth"), [["📈", "analytics", "/dashboard/analytics"], ["💰", "earnings", "/dashboard/earnings"], ["🧮", "viewsCalc", "/calculator"]]],
     [t("account"), [["🦎", "mascotChat", "/dashboard/messages"], ["🎧", "mascotEscalate", "/dashboard/support"], ["👤", "profile", "/dashboard/profile"], ["⚙️", "settings", "/dashboard/settings"],
       ...(role === "admin" ? [["🛡", "adminVerification", "/dashboard/admin"] as Item] : user ? [["🛡", "adminVerification", "/dashboard/admin-setup"] as Item] : [])]],
@@ -61,8 +61,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
               <Link key={label} href={href} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}><span aria-hidden>{icon}</span>{t(label)}{label === "mascotChat" && <span className="ai-pill-menu">AI</span>}</Link>
             ))}</div>
         ))}
-        <h5>{t("session")}</h5>
-        <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><span>🚪</span>{t("logout")}</a>
+        <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><span aria-hidden>🚪</span>{t("logout")}</a></div>
       </aside>
       <div className="dash-main">
         {demo && !user && <div className="demo-banner" role="status">🧪 <b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}

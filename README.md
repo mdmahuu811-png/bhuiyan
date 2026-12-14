@@ -1659,3 +1659,6 @@ in header corner. Top-right: Iftopia mascot + name + small blue AI
 pill, language selector (English, Bangla, Hindi, Nepali), bell at
 extreme corner (hover lime + black outline, click dark). Sidebar
 active item indigo-violet pill, white semibold, chevron, instant.
+Owner 17:07: sidebar main group above (Overview, My Packages,
+My Orders, Custom Request -> hire-creator, Find Creator); Sign out
+separate at the very bottom of the sidebar (Ajgubi-style).

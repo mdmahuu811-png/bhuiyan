@@ -711,3 +711,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .hdr-ifto:hover{background:#ede9fe}.hdr-ifto:active{background:#4f46e5;color:#fff}
 .hdr-bell:hover{outline:2px solid #111827;background:#ecfccb}
 @media(max-width:760px){.hdr-ifto b{display:none}}
+
+/* Owner 17:07: Sign out separate at very bottom of sidebar. */
+.side{display:flex;flex-direction:column}
+.side-signout{margin-top:auto;padding-top:14px;border-top:1px solid #ede9fe}
+.side-signout a:active{background:#111827!important;color:#fff!important}
+@media(max-width:900px){.side{display:none}}

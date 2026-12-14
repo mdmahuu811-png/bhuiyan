@@ -1111,6 +1111,7 @@ if (live) {
   ok("active61 blue instant + bell dark", /\.side a:active,\.side a\.on\{background:#4f46e5/.test(css61) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#111827/.test(css61));
   ok("bell61 top corner, no menu item", /hdr-bell/.test(ui61) && /dashboard\/notifications/.test(ui61) && !/\"notifications\", \"\/dashboard\/notifications\"/.test(dash61));
   ok("top61 iftopia+sidebar user", /hdr-ifto/.test(ui61) && /side-user/.test(dash61) && !/hdr-user/.test(ui61));
+  ok("side61 main group + signout bottom", /customReq61/.test(dash61) && dash61.indexOf("myPackages") < dash61.indexOf("customReq61") && /side-signout/.test(dash61) && /side-signout\{margin-top:auto/.test(css61));
   ok("ai pill61 menu+topright only", (dash61.match(/ai-pill-menu/g)||[]).length === 1 && (ui61.match(/ai-pill-menu/g)||[]).length === 1);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
