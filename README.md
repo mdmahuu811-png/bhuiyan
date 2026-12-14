@@ -1346,3 +1346,22 @@ No new Firestore collections, no rules redeploy. Preview GO /
 Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails
 displayed fencing only; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 46 (live)
+
+Duck privacy / analytics audits + ChatGPT UIUX-199 + Perplexity
+Round 218 + Arena round 4 (`src/lib/ops46.ts` +
+`src/components/ops46.tsx`, admin-wired, privacy explainer public
+at `/campaigns`): data map separates public from private, sensitive
+data out of public pages and analytics, optional consent never a
+condition for verification or support; analytics events labelled
+real or demo, payout-screen views never claim money moved, metrics
+carry unit/window/source/as-of. UIUX-199, Round 218 and Arena
+round 4 recorded provisional spec only; Arena categories-not-brands
+and Hindi/Nepali-gated suggestions not adopted, named rails stay
+displayed, bn/en/hi/ne enabled. Copilot permanently dropped,
+never counted. i18n parity 1011 keys x bn/en/hi/ne. Self-test 3av
+block. No new Firestore collections, no rules redeploy. Preview
+GO / Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO;
+rails displayed fencing only; owner-open
+rates/advance/contact/mascot name/domain/legal.

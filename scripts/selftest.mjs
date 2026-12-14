@@ -797,6 +797,21 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops45 wired in admin", /Notif45Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3av) Iteration 46 (Duck privacy/analytics + UIUX-199 +
+// Perplexity 218 + Arena 4; Copilot dropped).
+{
+  const o = readFileSync(join(root, "src/lib/ops46.ts"), "utf8");
+  ok("priv46 data map", /PRIV46/.test(o) && /data map/.test(o) && /never a condition for verification/.test(o));
+  ok("analytics46 labelled", /ANALYTICS46/.test(o) && /real or demo/.test(o) && /never payment attempts/.test(o));
+  ok("chat46 uiux199/perp218/arena4", /CHAT46/.test(o) && /UIUX-199/.test(o) && /Round 218/.test(o) && /Arena round 4/.test(o) && /not adopted/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
+  ok("ops46 helpers", /priv46/.test(o) && /sensitive-sharing-blocked/.test(o) && /analytics46/.test(o) && /false-money-event-blocked/.test(o) && /chat46/.test(o) && /clearance-or-money-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public privacy guide", /PrivGuide46/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops46 keys 4-lang", (i18n.match(/priv46Title/g)||[]).length >= 4 && (i18n.match(/privHowDef/g)||[]).length >= 4);
+  ok("ops46 wired in admin", /Priv46Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
