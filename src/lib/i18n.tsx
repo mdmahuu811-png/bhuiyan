@@ -323,6 +323,13 @@ const extra23: Record<Lang, Record<string,string>> = {
  ne:{"gateE23Title": "स्लाइस E गेट-तयारी (सक्रिय होइन)", "trust23Title": "विश्वास अडिट: दाबी, नमुना लेबल, राखिएको रकम", "seo23Title": "SEO: डेमो noindex + slug 404 सुधार"},
 };
 for (const l of Object.keys(extra23) as Lang[]) Object.assign(dict[l], extra23[l]);
+const extra23b: Record<Lang, Record<string,string>> = {
+ en:{"mascotTip1": "Hi! I am your logo-promotion buddy. Brands pay per million counted views.", "mascotTip2": "Creators: complete your profile and add real portfolio links to get picked.", "mascotTip3": "Money stays held until the live post is approved — never pay outside the platform.", "mascotCoach": "Mascot tips"},
+ bn:{"mascotTip1": "হাই! আমি তোমার লোগো-প্রমোশন বন্ধু। ব্র্যান্ডরা প্রতি মিলিয়ন গণনা করা ভিউতে পেমেন্ট করে।", "mascotTip2": "ক্রিয়েটররা: প্রোফাইল সম্পূর্ণ করো আর আসল পোর্টফোলিও লিংক দাও।", "mascotTip3": "লাইভ পোস্ট অনুমোদন না হওয়া পর্যন্ত টাকা হেল্ড থাকে — প্ল্যাটফর্মের বাইরে পেমেন্ট নয়।", "mascotCoach": "মাসকট টিপস"},
+ hi:{"mascotTip1": "हाय! मैं आपका लोगो-प्रोमोशन साथी हूँ। ब्रांड प्रति मिलियन गिने व्यूज़ पर भुगतान करते हैं।", "mascotTip2": "क्रिएटर: प्रोफ़ाइल पूरी करें और असली पोर्टफ़ोलियो लिंक दें।", "mascotTip3": "लाइव पोस्ट स्वीकृत होने तक पैसा रखा रहता है — प्लेटफ़ॉर्म के बाहर भुगतान न करें।", "mascotCoach": "मैस्कॉट टिप्स"},
+ ne:{"mascotTip1": "हाइ! म तपाईंको लोगो-प्रोमोशन साथी हुँ। ब्रान्डले प्रति मिलियन गनिएको भ्युमा भुक्तानी गर्छ।", "mascotTip2": "क्रिएटर: प्रोफाइल पूरा गर्नुहोस् र वास्तविक पोर्टफोलियो लिङ्क दिनुहोस्।", "mascotTip3": "लाइभ पोस्ट स्वीकृत नहुँदासम्म पैसा राखिन्छ — प्लेटफर्मबाहिर भुक्तानी नगर्नुहोस्।", "mascotCoach": "मास्कट टिप्स"},
+};
+for (const l of Object.keys(extra23b) as Lang[]) Object.assign(dict[l], extra23b[l]);
 
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({

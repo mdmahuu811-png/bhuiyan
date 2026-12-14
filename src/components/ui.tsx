@@ -8,12 +8,13 @@ import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
 import { isCampaignClosed } from "@/lib/routes";
+import { MASCOT_POSE_THUMBS } from "@/lib/mascot";
 import { campaignStage } from "@/lib/lifecycle";
 
 export function Logo() {
   return (
     <Link href="/" className="logo" aria-label="bhuiyan home">
-      <span className="logo-mark">b</span>
+      <img className="logo-mascot" src={MASCOT_POSE_THUMBS} alt="" width={44} height={34} />
       bhui<span>yan</span>
     </Link>
   );

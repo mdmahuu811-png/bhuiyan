@@ -314,3 +314,12 @@ body{line-height:1.65}
 .pose-mascot{display:block;width:min(260px,72vw);height:auto;margin:0 auto 14px;border-radius:18px}
 .pose-strip{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:26px 0 6px}
 .pose-strip img{width:min(210px,42vw);height:auto;border-radius:16px}
+
+.logo-mascot{width:44px;height:34px;object-fit:contain;transition:transform .25s}
+.logo:hover .logo-mascot{animation:mascot-wave .6s ease-in-out}
+.mascot-coach{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.mascot-coach-btn{background:none;border:0;cursor:pointer;padding:0;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3))}
+.mascot-coach-btn img{width:84px;height:auto}
+.mascot-coach-btn:hover img{animation:mascot-wave .6s ease-in-out}
+.mascot-tip{max-width:260px;background:var(--purple);color:#fff;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.55;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+@media(max-width:640px){.mascot-coach-btn img{width:64px}.mascot-tip{max-width:210px}}

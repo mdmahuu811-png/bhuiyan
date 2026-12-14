@@ -851,7 +851,7 @@ confirmed the 12-pose chameleon pack — cropped poses on site
 (megaphone hero, sleeping empty states, thinking 404, waving +
 jumping/thumbs-up get-started) with light CSS movement
 (bob/bounce/sway/wave, reduced-motion honoured). i18n +3 keys ×
-bn/en/hi/ne parity (746 keys). Self-test 3y block + live 404 probes.
+bn/en/hi/ne parity (750 keys). Self-test 3y block + live 404 probes.
 No new Firestore collections, no rules redeploy. Preview GO /
 Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; all
 rails displayed with fencing only; hi/ne enabled; 38 owner

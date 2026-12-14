@@ -6,6 +6,7 @@ import { AuthProvider } from "@/lib/auth";
 import { AnnouncementBanner, CookieConsent, ToastHost } from "@/components/widgets";
 import { Header, Footer } from "@/components/ui";
 import { PwaInstall } from "@/components/pwa";
+import { MascotCoach } from "@/components/mascot";
 import { JsonLd } from "@/components/seo";
 import { organizationLd, websiteLd, langAlternates } from "@/lib/seo";
 
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AnnouncementBanner /><Header />
           <main id="main">{children}</main>
           <Footer />
-          <CookieConsent /><ToastHost /><PwaInstall />
+          <CookieConsent /><ToastHost /><PwaInstall /><MascotCoach />
         </AuthProvider></LangProvider>
       </body>
     </html>
