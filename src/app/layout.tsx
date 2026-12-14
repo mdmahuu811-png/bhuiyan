@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AnnouncementBanner /><Header />
           <main id="main">{children}</main>
           <Footer /><AppBottomNav />
-          <CookieConsent /><ToastHost /><PwaInstall /><MascotCoach />
+          <CookieConsent /><ToastHost /><PwaInstall />{/* I62: header Iftopia only, no floating duplicate */}
         </AuthProvider></LangProvider>
       </body>
     </html>

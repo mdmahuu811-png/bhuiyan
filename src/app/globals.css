@@ -723,3 +723,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .bottomnav,.app-bottomnav{display:none!important}
 @media(max-width:760px){.hdr-ifto{padding:5px 8px;gap:4px}.hdr-ifto b{display:inline;font-size:13px}.hdr-ifto img{width:26px;height:20px}}
 @media(prefers-reduced-motion:reduce){.strip62 a{transition:none}}
+
+/* Owner 17:15-17:16 Ajgubi exact: halka sidebar, dense main, bell lime hover only, clean Iftopia pill. */
+.side a{font-weight:400;color:#55657A;font-size:16.5px}
+.side a:active,.side a.on{background:#6C00FF!important;color:#fff!important;font-weight:600}
+.dash-main h1{font-size:36px!important;font-weight:700;color:#101828;letter-spacing:-.02em}
+.dash-main h2,.dash-main h3{font-weight:650;color:#101828}
+.hdr-bell:hover{background:#ADFF00!important;outline:none}
+.hdr-bell:active,.hdr-bell.on{background:#fff!important;border-color:#ede9fe;color:#111827}
+.hdr-ifto{height:44px;background:#fff;border:1px solid #e5e7eb;box-shadow:0 1px 4px rgba(16,24,40,.06);padding:5px 12px 5px 6px;gap:7px;align-items:center}
+.hdr-ifto img{width:32px;height:32px;object-fit:cover;border-radius:10px;background:#f5f3ff}
+.hdr-ifto b{font-weight:600;font-size:15px;color:#101828}
+.hdr-ifto .ai-pill-menu{margin-left:0;align-self:center}
+.hdr-ifto:hover{background:#fff;border-color:#d1d5db}
+.hdr-ifto:active{background:#f5f3ff;color:#101828}
+.lang{height:44px}
+
+/* Owner 17:16 sidebar scrollbar + signout pinned outside scroll. */
+.side{position:sticky;top:72px;height:calc(100vh - 72px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c4b5fd transparent}
+.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:#c4b5fd;border-radius:999px}.side::-webkit-scrollbar-track{background:transparent}
+.side-signout{position:sticky;bottom:0;background:#fff;padding-bottom:6px}
+.mascot-coach{display:none!important}
+
+/* Owner 17:17 signout closer below items, eye-catching, gray scrollbar. */
+.side{scrollbar-color:#9ca3af #f3f4f6}.side::-webkit-scrollbar-thumb{background:#9ca3af}.side::-webkit-scrollbar-track{background:#f3f4f6}
+.side-signout{position:static;margin-top:18px;padding-top:14px}
+.side-signout a{background:#fff1f2;color:#be123c!important;font-weight:600;border:1px solid #ffe4e6}
+.side-signout a:hover{background:#ffe4e6}

@@ -1105,10 +1105,10 @@ if (live) {
   ok("ai pill61 menu small blue, chat unchanged", /\.ai-pill-menu\{[^}]*background:#dbeafe[^}]*color:#1d4ed8/.test(css61) && /\.ai-pill56\{[^}]*linear-gradient/.test(css61));
   const ui61 = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
   const dash61 = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
-  ok("floating61 not clipped", /\.mascot-coach\{right:max\(28px/.test(css61) && /\.mascot-coach-btn\{padding:10px;overflow:visible\}/.test(css61));
+  ok("floating duplicate removed i62", /\.mascot-coach\{display:none/.test(css61));
   const layout61 = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
   ok("font61 Inter natural", /Inter/.test(layout61) && !/Plus_Jakarta/.test(layout61));
-  ok("active61 blue instant + bell dark", /\.side a:active,\.side a\.on\{background:#4f46e5/.test(css61) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#111827/.test(css61));
+  ok("active62 violet + bell lime no black", /\.side a:active,\.side a\.on\{background:#6C00FF/.test(css61) && /\.hdr-bell:hover\{background:#ADFF00/.test(css61) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#fff/.test(css61));
   ok("bell61 top corner, no menu item", /hdr-bell/.test(ui61) && /dashboard\/notifications/.test(ui61) && !/\"notifications\", \"\/dashboard\/notifications\"/.test(dash61));
   ok("top61 iftopia+sidebar user", /hdr-ifto/.test(ui61) && /side-user/.test(dash61) && !/hdr-user/.test(ui61));
   ok("side61 main group + signout bottom", /customReq61/.test(dash61) && dash61.indexOf("myPackages") < dash61.indexOf("customReq61") && /side-signout/.test(dash61) && /side-signout\{margin-top:auto/.test(css61));
@@ -1131,5 +1131,8 @@ if (live) {
   ok("bell62 extreme corner after burger", ui.indexOf('className="burger"') < ui.indexOf('hdr-bell'));
   ok("iftopia62 name visible mobile", /\.hdr-ifto b\{display:inline/.test(css) && (ui.match(/ai-pill-menu/g)||[]).length === 1);
 }
+{ const css62b=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("halka62 sidebar + dense main + clean ifto pill", /\.side a\{font-weight:400;color:#55657A/.test(css62b) && /\.dash-main h1\{font-size:36px/.test(css62b) && /\.hdr-ifto\{height:44px;background:#fff/.test(css62b)); }
+{ const css62c=readFileSync(join(root,"src/app/globals.css"),"utf8"); const lay62=readFileSync(join(root,"src/app/layout.tsx"),"utf8"); ok("sidebar62 scrollbar+signout pinned, no floating", /scrollbar-width:thin/.test(css62c) && /\.side-signout\{position:static;margin-top:18px/.test(css62c) && !/<MascotCoach \/>/.test(lay62)); }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
+
