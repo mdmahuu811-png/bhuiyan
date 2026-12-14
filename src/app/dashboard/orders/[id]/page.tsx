@@ -54,7 +54,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
 <div className="tiles"><div className="tile"><b>${amount.toLocaleString("en-US")}</b><span>Held by platform (order terms)</span></div>
 <div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile"><b>{dl87?dl87.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—"}</b><span>Deadline (absolute)</span></div>
-{rate87!==null&&<div className="tile"><b>${rate87} / 1M</b><span>Rate per 1M counted views</span></div>}
+{rate87!==null&&<div className="tile"><b>${rate87} per 1M counted views</b><span>Rate</span></div>}
 {counted87!==null&&<div className="tile"><b>{counted87.toLocaleString("en-US")}</b><span>Counted views</span></div>}
 {accrued87!==null&&<div className="tile"><b>${accrued87.toFixed(2)}</b><span>Accrued so far (capped at ${amount})</span></div>}</div>
 <div className="stepsbar" aria-label={t("orderProgress")}>{["Funded","In progress","Proof submitted","Approved","Paid"].map(s=>(

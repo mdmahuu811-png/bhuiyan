@@ -13,7 +13,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashShell, badgeCls } from "@/components/dash";
-import { campaigns, demoOrders } from "@/lib/data";
+import { campaigns, demoOrders, campaignMaxCap, campaignRate, accruedFor } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchMyOrders, updateOrder, type OrderDoc } from "@/lib/store";
@@ -56,7 +56,7 @@ export default function P() {
         const c = campOf(o.campaignId, o.withName);
         const dl = o.deliveryDate ? new Date(o.deliveryDate) : null;
         return { id: o.id, title: o.title, brand: c?.brand ?? "Bhuiyan", platform: c?.platform ?? "",
-          status: o.status, amount: o.amount, rate: o.ratePerMillion ?? c?.ratePerMillion ?? null,
+          status: o.status, amount: o.amount, cap: c ? campaignMaxCap(c) : o.amount, rate: o.ratePerMillion ?? (c ? campaignRate(c) : null),
           counted: o.countedViews ?? null, proof: o.proofLink || "",
           deadline: dl && !isNaN(dl.getTime()) ? dl : null, demo: false };
       })
@@ -64,13 +64,13 @@ export default function P() {
         const c = campOf(o.campaignId, o.with);
         const dl = new Date(); dl.setDate(dl.getDate() + o.dueDays);
         return { id: o.id, title: o.title, brand: o.with, platform: c?.platform ?? "",
-          status: sent[o.id] ? "proof_submitted" : o.status, amount: o.amount,
+          status: sent[o.id] ? "proof_submitted" : o.status, amount: o.amount, cap: c ? campaignMaxCap(c) : o.amount,
           rate: o.ratePerMillion, counted: o.countedViews,
           proof: sent[o.id] || o.proofLink, deadline: dl, demo: true };
       })).map((x) => {
         const cn = canon(x.status);
         const accrued = x.rate !== null && x.counted !== null
-          ? Math.min(x.amount, (x.counted / 1_000_000) * x.rate) : null;
+          ? accruedFor(x.counted, x.rate, x.cap) : null;
         const days = x.deadline ? Math.ceil((x.deadline.getTime() - Date.now()) / 86400000) : null;
         return { ...x, canon: cn, accrued, days };
       });
@@ -125,8 +125,8 @@ export default function P() {
               <Link className="apps85-title" href={`/dashboard/orders/${x.id}`}>{x.title}</Link>
               <small className="apps85-meta">{x.id}{x.demo ? " (demo)" : ""} · {x.brand}{x.platform ? ` · ${x.platform}` : ""}</small>
               <span className="apps85-facts">
-                <span className="app76-budget">{t("orderAmount87")}: {money(x.amount)}</span>
-                {x.rate !== null && <span>{t("rate85")}: ${x.rate} / 1M</span>}
+                <span className="app76-budget">{t("maxCap92")}: {money(x.cap)}</span>
+                {x.rate !== null && <span>{t("rate85")}: ${x.rate} {t("perMillion")}</span>}
                 {x.counted !== null && <span>{t("counted87")}: {x.counted.toLocaleString("en-US")}</span>}
                 {x.accrued !== null && <span>{t("accrued87")}: <b>{money(x.accrued)}</b></span>}
                 {x.deadline && <span>{t("deadline85")}: {fmtDate(x.deadline)}{x.days !== null && x.canon !== "paid" && x.canon !== "cancelled"

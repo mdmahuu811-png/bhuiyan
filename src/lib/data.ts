@@ -39,10 +39,24 @@ export type Campaign = {
 
 // Demo campaigns — sample numbers only, owner rates not locked yet.
 export const campaigns: Campaign[] = [
-  { id: "demo-c1", title: "Logo promotion for a new tea brand", brand: "Demo Brand", category: "Food & Cooking", budget: 1000, ratePerMillion: 20, creatorsNeeded: 50, applied: 37, deadline: "7 days left", desc: "Place our logo in your regular videos for 30 days. Payment per million verified views, proof with live link and screenshot.", funded: true, platform: "Facebook · TikTok · YouTube" },
-  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Demo Fashion", category: "Beauty & Fashion", budget: 600, ratePerMillion: 20, creatorsNeeded: 30, applied: 18, deadline: "12 days left", platform: "Facebook · TikTok", desc: "Fashion and beauty creators wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
-  { id: "demo-c3", title: "Mobile app launch — tech creators", brand: "Demo App", category: "Tech & Gadgets", budget: 800, ratePerMillion: 32, creatorsNeeded: 25, applied: 9, deadline: "20 days left", platform: "YouTube · Facebook", desc: "Tech reviewers to feature our app logo and a short mention in upcoming videos.", funded: false },
+  { id: "demo-c1", title: "Logo promotion for a new tea brand", brand: "Demo Brand", category: "Food & Cooking", budget: 2500, ratePerMillion: 20, creatorsNeeded: 50, applied: 37, deadline: "7 days left", desc: "Place our logo in your regular videos for 30 days. Payment per 1M counted views, proof with live link and screenshot.", funded: true, platform: "Facebook · TikTok · YouTube" },
+  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Demo Fashion", category: "Beauty & Fashion", budget: 1140, ratePerMillion: 20, creatorsNeeded: 30, applied: 18, deadline: "12 days left", platform: "Facebook · TikTok", desc: "Fashion and beauty creators wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
+  { id: "demo-c3", title: "Mobile app launch — tech creators", brand: "Demo App", category: "Tech & Gadgets", budget: 625, ratePerMillion: 32, creatorsNeeded: 25, applied: 9, deadline: "20 days left", platform: "YouTube · Facebook", desc: "Tech reviewers to feature our app logo and a short mention in upcoming videos.", funded: false },
 ];
+
+// Canonical money (Iteration 92): ONE definition everywhere —
+// Browse max cap = budget/creatorsNeeded; Applications budget and
+// Orders max cap read the same cap, accrued never exceeds it, and
+// Active jobs = active orders (in progress/proof/revision/dispute).
+export const campaignMaxCap = (c: Pick<Campaign, "budget" | "creatorsNeeded">) =>
+  Math.round(c.budget / Math.max(1, c.creatorsNeeded));
+export const campaignRate = (c: Campaign) => c.ratePerMillion ?? campaignMaxCap(c);
+export const accruedFor = (counted: number, rate: number, cap: number) =>
+  Math.min(cap, (counted / 1_000_000) * rate);
+export const isActiveOrderStatus = (status: string) =>
+  !/paid|complete|cancel|reject|approved|pending payment/i.test(status);
+export const activeOrderCount = (statuses: string[]) =>
+  statuses.filter(isActiveOrderStatus).length;
 
 export const faqs = [
   { q: "How does logo promotion work?", a: "A brand creates a campaign, creators apply, and approved creators place the brand logo in their videos. Views are counted from the live post link, and release follows approval or a dispute decision." },

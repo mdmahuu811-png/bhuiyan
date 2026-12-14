@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Campaign } from "@/lib/data";
+import { campaignMaxCap, campaignRate, type Campaign } from "@/lib/data";
 import { fetchCampaign, submitApplicationDoc, fetchMyApplications } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { DemoBadge, EscrowPipeline, ShareButtons, toast } from "@/components/widgets";
@@ -29,7 +29,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   useEffect(() => { fetchCampaign(id).then(({ item, live }) => { setC(item); setLive(live); }).finally(() => setLoading(false)); }, [id]);
   if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /></div>;
   if (!c) return <div className="wrap empty"><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
-  const perCreator = Math.round(c.budget / Math.max(1, c.creatorsNeeded));
+  const perCreator = campaignMaxCap(c);
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
   const slotsLeft = Math.max(0, c.creatorsNeeded - c.applied);
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
@@ -92,7 +92,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           <div className="camp76-req">
             <span><LineIcon name="check" size={18} />Public {c.platform ?? "Facebook / TikTok / YouTube"} account in {c.category}</span>
             <span><LineIcon name="check" size={18} />Logo visible in frame, proof with live link and screenshot</span>
-            <span><LineIcon name="check" size={18} />Payment in US dollars ($) per million verified views</span>
+            <span><LineIcon name="check" size={18} />Payment in US dollars ($) per 1M counted views</span>
           </div></section>
         <section className="camp76-sec"><h3>{t("guidelines76")}</h3>
           <div className="camp76-req">
@@ -105,7 +105,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         </section>
         </div>
         <div className="tiles">
-          {[["$" + (c.ratePerMillion ?? perCreator).toLocaleString("en-US") + " / 1M", t("perMillion")], ["$" + c.budget.toLocaleString("en-US"), "Total budget"], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), "Slots left"]].map(([b, s]) => (
+          {[["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], ["$" + c.budget.toLocaleString("en-US"), "Total budget"], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), "Slots left"]].map(([b, s]) => (
             <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
         </div>
         <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Slots filled"><i style={{ width: `${pct}%` }} /></div>
@@ -133,7 +133,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       <aside className="pay76-card sticky-card">
         <h3 style={{ marginTop: 0 }}>{t("payment76")}</h3>
         <div className="pay76-amt">${perCreator.toLocaleString("en-US")}</div>
-        <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}><b>${(c.ratePerMillion ?? perCreator).toLocaleString("en-US")} / 1M</b> {t("perMillion")} · {t("perPromoter76")} · {t("totalBudget76")} ${c.budget.toLocaleString("en-US")}</p>
+        <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b> · {t("perPromoter76")} · {t("totalBudget76")} ${c.budget.toLocaleString("en-US")}</p>
         <div className="camp76-meta" style={{ margin: "0 0 18px" }}>
           <span><LineIcon name="users" size={16} />{slotsLeft} slots left</span>
           <span><LineIcon name="clock" size={16} />{c.deadline}</span>

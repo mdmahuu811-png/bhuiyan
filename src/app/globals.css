@@ -1939,3 +1939,17 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .st90 .st75-tabs{display:flex;justify-content:flex-start}
 .cookie{max-width:480px;padding:14px 16px;font-size:13.5px}
 @media(max-width:640px){.ord87-tabs .seg74{width:100%;overflow-x:auto}.earn88-export .btn{min-width:0}.apps85-side{max-width:none;justify-content:flex-start}.cookie{max-width:none}}
+
+/* Iteration 92 screenshot-compare second pass vs Ajgubi measured PX:
+   Orders tabs back to Ajgubi 620x52 one row (i91 660 too wide),
+   Browse rate tile phrase wraps clean, Applications/Orders facts
+   one rhythm, Earnings stat 132, Profile H1 34 / Settings 36. */
+.ord87-tabs .seg74{width:620px;max-width:100%;min-height:52px;padding:6px;flex-wrap:nowrap;box-sizing:border-box}
+.ord87-tabs .seg74 button{flex:1;min-width:0;min-height:40px;padding:8px 4px;font-size:14px;white-space:nowrap;justify-content:center}
+.camp84-stats b{font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.apps85-facts{gap:8px 18px;flex-wrap:wrap}
+.earn88-stats .stat74{min-height:132px;padding:24px;box-sizing:border-box}
+.dash-in77[data-path="/dashboard/profile"] h1,.pf89 .pf73-headtxt h2{font-size:34px!important;line-height:40px}
+.dash-in77[data-path="/dashboard/settings"] h1{font-size:36px!important;line-height:42px}
+.dash-in77[data-path="/dashboard/campaigns"] h1,.dash-in77[data-path="/dashboard/earnings"] h1,.dash-in77[data-path="/dashboard/orders"] h1{font-size:36px!important;line-height:42px}
+@media(max-width:640px){.ord87-tabs .seg74{width:100%;overflow-x:auto}.earn88-stats .stat74{min-height:0;padding:18px}}

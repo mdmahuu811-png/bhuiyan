@@ -972,7 +972,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple55 blueprint", /SIMPLE55/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-212\/213/.test(o) && /Round 232/.test(o) && /Arena round 11/.test(o) && /Teamily round 12/.test(o));
   ok("simple55 helper", /simple55/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER55 = \["en", "bn", "hi", "ne"\]/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("cards55 rate amount + slots", /rate55/.test(ui) && /slots55/.test(ui) && /ratePerMillion/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire")); // i83 $/1M on card
+  ok("cards55 rate amount + slots", /rate55/.test(ui) && /slots55/.test(ui) && /campaignRate/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire")); // i83 $/1M on card
   const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
   const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
   ok("search55 rate note both", /rate-note55/.test(cr) && /avg55/.test(cr) && /rate-note55/.test(ca));
@@ -1207,7 +1207,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const dashc=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
   const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
   const growth=readFileSync(join(root,"src/lib/growth.ts"),"utf8");
-  ok("dollar76 only USD no taka symbol", !/[\u09F3\u20B9]/.test(i18n+data+earn+camp+dashc+pf+sett) && /ONLY currency/.test(growth) && /budget: 1000/.test(data) && /fromPrice: 25/.test(data) && /available: 25/.test(earn) && (i18n.match(/dollarNote76/g)||[]).length>=4);
+  ok("dollar76 only USD no taka symbol", !/[\u09F3\u20B9]/.test(i18n+data+earn+camp+dashc+pf+sett) && /ONLY currency/.test(growth) && /budget: 2500/.test(data) && /fromPrice: 25/.test(data) && /available: 25/.test(earn) && (i18n.match(/dollarNote76/g)||[]).length>=4);
   ok("inner76 modal dropdown skeleton help portfolio", /modal76-back/.test(inner) && /Drop76/.test(inner) && /Skeleton76/.test(inner) && /HelpModal76/.test(inner) && /PortfolioAddModal76/.test(inner) && /Escape/.test(inner));
   ok("css76 inner states", /\.modal76\{/.test(css) && /\.drop76-opt\.sel\{background:#84cc16/.test(css) && /:focus-visible\{outline:2px solid #6d28d9/.test(css) && /\.btn:disabled/.test(css) && /\.toast-check/.test(css) && /\.skel76-card/.test(css) && /notif73-row:hover\{background:#84cc16/.test(css));
   ok("campaign76 detail payment confirm applied", /camp76-back/.test(camp) && /pay76-amt/.test(camp) && /confirmApply76/.test(camp) && /applied76/.test(camp) && /requirements76/.test(camp) && /heldHelper76/.test(camp));
@@ -1308,7 +1308,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const od=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
   const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("detail84 validate before confirm applied rate", /applyNeed84/.test(det) && /bhuiyan-applied/.test(det) && /ratePerMillion \?\? perCreator/.test(det));
+  ok("detail84 validate before confirm applied rate", /applyNeed84/.test(det) && /bhuiyan-applied/.test(det) && /campaignRate\(c\)/.test(det));
   ok("orders84 no brand approve proof url no dup head", !/Brand actions|approveRelease/.test(od) && /https\?:/.test(od) && !/IconHead74/.test(ol));
   ok("footer84 exact six rails", (i18n.match(/footPayments:"Payouts?/g)||[]).length>=1 && /bKash · Nagad · Rocket · UPI · Binance · Bank account/.test(i18n));
 }
@@ -1321,7 +1321,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("apps85 stats one truth 113/88", /pendingSum \+ paidSum/.test(ap) && /price:50/.test(data) && /price:38/.test(data) && /price:25/.test(data));
   ok("apps85 canonical status next step", /st85_\$\{a\.canon\}/.test(ap) && /next85_\$\{a\.canon\}/.test(ap) && /underReview/.test(ap));
   ok("apps85 row link brand rate deadline detail", /\/campaigns\/\$\{a\.campaignId\}/.test(ap) && /rate85/.test(ap) && /deadline85/.test(ap) && /apps85-detail/.test(ap));
-  ok("apps85 search filter sort", /searchApps85/.test(ap) && /platform84/.test(ap) && /sortBudget85/.test(ap));
+  ok("apps85 search filter sort", /searchApps85/.test(ap) && /platform84/.test(ap) && /sortCap92/.test(ap));
   ok("apps85 withdraw consistent under review", /"under review"/.test(ctl) && /"shortlisted"/.test(ctl) && !/"selected"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0]));
   ok("apps85 no duplicate browse applications", !/appShown/.test(br) && /apps85-summary/.test(br) && /\/dashboard\/applications/.test(br));
   ok("apps85 px stats tabs empty row", /\.apps85-tabs \.seg74\{width:640px/.test(css) && /\.apps85-row\{min-height:150px;padding:32px/.test(css) && /\.apps85-empty \.empty74\{min-height:380px;padding:48px/.test(css) && /\.apps85-stats\{grid-template-columns:repeat\(3/.test(css));
@@ -1342,7 +1342,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("orders87 px tile64 h1 tabs620 empty320", /\.ord87-tile\{width:64px;height:64px/.test(css) && /\.ord87-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.ord87-tabs \.seg74\{width:620px/.test(css) && /\.ord87-empty \.empty74\{min-height:320px/.test(css));
   ok("orders87 proof state no resubmit waiting", /canProof = x\.canon === "inProgress" \|\| x\.canon === "revision"/.test(ol) && /proofWaiting87/.test(ol) && /proofState87/.test(od));
   ok("orders87 search sort counts sync", /searchOrders87/.test(ol) && /sortAccrued87/.test(ol) && /count\("active"\)/.test(ol) && /sum\("completed"\)/.test(ol));
-  ok("orders87 row detail rate counted accrued deadline", /\/dashboard\/orders\/\$\{x\.id\}/.test(ol) && /counted \/ 1_000_000/.test(ol) && /fmtDate\(x\.deadline\)/.test(ol) && /ratePerMillion:20,countedViews:1250000/.test(data));
+  ok("orders87 row detail rate counted accrued deadline", /\/dashboard\/orders\/\$\{x\.id\}/.test(ol) && /accruedFor\(x\.counted/.test(ol) && /fmtDate\(x\.deadline\)/.test(ol) && /ratePerMillion:20,countedViews:1250000/.test(data));
   ok("orders87 timeline revision dispute", /timeline87/.test(ol) && /#dispute/.test(ol) && /id="dispute"/.test(od) && !/Brand advance/.test(od));
   ok("orders87 no brand approve anywhere", !/approveRelease|Approve & release/.test(i18n) && !/Brand actions/.test(od+ol));
   ok("orders87 i18n four langs", (i18n.match(/searchOrders87:/g)||[]).length===4 && /extra87/.test(i18n));
@@ -1357,7 +1357,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("earn88 one payout cta no duplicate withdraw card", (ea.match(/setPayoutOpen\(true\)/g)||[]).length===1 && !/withdraw74/.test(ea) && /earn88-rails/.test(ea));
   ok("earn88 red error toast", /toast-error88/.test(wd) && /toast-x88/.test(wd) && /role=\{i\.kind === "error" \? "alert"/.test(wd) && /toast\(t\("needMin88"\), "error"\)/.test(ea));
   ok("earn88 chart values axis tooltip sum113", /earn88-axis/.test(ea) && /data-tip/.test(ea) && /\["Dec", 24\]/.test(ea) && /12 \+ 18|demo truth: \$113/.test(ea));
-  ok("earn88 history date ref order rate counted masked", /fmtDate88\(p\.createdAt\)/.test(ea) && /p\.reference/.test(ea) && /\/dashboard\/orders\/\$\{r\.id\}/.test(ea) && /\$\{r\.rate\}\/1M/.test(ea) && /counted\.toLocaleString/.test(ea) && /mask88\(p\.account\)/.test(ea) && /createdAt\?: string; reference\?: string/.test(store));
+  ok("earn88 history date ref order rate counted masked", /fmtDate88\(p\.createdAt\)/.test(ea) && /p\.reference/.test(ea) && /\/dashboard\/orders\/\$\{r\.id\}/.test(ea) && /r\.rate.*perMillion/.test(ea) && /counted\.toLocaleString/.test(ea) && /mask88\(p\.account\)/.test(ea) && /createdAt\?: string; reference\?: string/.test(store));
   ok("earn88 terms preview no invented lock exact six", /terms88/.test(ea) && /owner confirm/.test(i18n) && /bKash\/Nagad\/Rocket\/UPI\/Binance\/Bank account/.test(ea) && !/Upay|OKX/.test(ea));
   ok("earn88 i18n four langs", (i18n.match(/searchEarn88:/g)||[]).length===4 && /extra88/.test(i18n));
 }
@@ -1399,6 +1399,21 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i91 applications h1 32 orders tabs nowrap", /data-path=\{path\}/.test(dash) && /applications"\] h1\{font-size:32px/.test(css) && /ord87-tabs \.seg74\{flex-wrap:nowrap/.test(css));
   ok("i91 earnings actions 52 nowrap", /earn88-cta\{height:52px;white-space:nowrap\}/.test(css) && /earn88-export \.btn\{height:52px/.test(css));
   ok("i91 sidebar locked no overview packages", !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash));
+}
+{ // Iteration 92 canonical money + PX second pass
+  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+  const ap=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
+  const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+  const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  ok("i92 canonical cap browse=apps=orders", /campaignMaxCap/.test(data) && /budget: 2500/.test(data) && /budget: 1140/.test(data) && /budget: 625/.test(data) && /campaignMaxCap\(c\)/.test(ui) && /campaignMaxCap\(c\)/.test(ap) && /campaignMaxCap\(c\)/.test(ol) && /maxCap92/.test(ap) && /maxCap92/.test(ol));
+  ok("i92 accrued capped at cap", /accruedFor/.test(data) && /Math\.min\(cap/.test(data) && /accruedFor\(x\.counted, x\.rate, x\.cap\)/.test(ol));
+  ok("i92 active count same definition", /activeOrderCount/.test(data) && /isActiveOrderStatus/.test(data) && /activeOrderCount\(live/.test(ap) && /demoOrders\.map/.test(ap) && /fetchMyOrders/.test(ap));
+  ok("i92 rate phrase per 1M counted views", /perMillion:"per 1M counted views"/.test(i18n) && !/per 1M views \(est\.\)/.test(i18n) && /t\("perMillion"\)/.test(ap) && /t\("perMillion"\)/.test(ol) && /t\("perMillion"\)/.test(ea) && !/verified views/.test(data));
+  ok("i92 px orders tabs620 earnings132 h1", /\.ord87-tabs \.seg74\{width:620px/.test(css) && /earn88-stats \.stat74\{min-height:132px/.test(css) && /data-path="\/dashboard\/settings"\] h1\{font-size:36px/.test(css));
+  ok("i92 i18n four langs order", (i18n.match(/maxCap92:/g)||[]).length===4 && /extra92/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

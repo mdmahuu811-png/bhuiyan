@@ -11,10 +11,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashShell, badgeCls } from "@/components/dash";
-import { campaigns, demoApplications } from "@/lib/data";
+import { campaigns, demoApplications, demoOrders, campaignMaxCap, campaignRate, activeOrderCount } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyApplications, updateApplicationStatus, type AppDoc } from "@/lib/store";
+import { fetchMyApplications, fetchMyOrders, updateApplicationStatus, type AppDoc } from "@/lib/store";
 import { WithdrawButton } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Stat74, Search74 } from "@/components/ajgubi74";
@@ -42,24 +42,24 @@ const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDi
 
 export default function P() {
   const { user } = useAuth(); const { t } = useLang();
-  const [real, setReal] = useState<AppDoc[] | null>(null);
+  const [real, setReal] = useState<AppDoc[] | null>(null); const [orderStatuses, setOrderStatuses] = useState<string[] | null>(null);
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]);
   const [q, setQ] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
   const [open, setOpen] = useState<string>("");
-  useEffect(() => { if (user) fetchMyApplications(user.uid).then(setReal); }, [user]);
+  useEffect(() => { if (user) { fetchMyApplications(user.uid).then(setReal); fetchMyOrders(user.uid).then((o) => setOrderStatuses(o.map((x) => x.status))); } }, [user]);
   const live = !!user; // real account: empty stays empty, demo rows only in demo preview
   const campOf = (id?: string, title?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.title === title);
   const apps = (live
     ? (real ?? []).map((a) => {
         const c = campOf(a.campaignId, a.campaignTitle);
-        return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: a.quote,
-          brand: c?.brand ?? "Bhuiyan", rate: c?.ratePerMillion ?? null, deadline: c?.deadline ?? "", platform: c?.platform ?? "",
+        return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: c ? campaignMaxCap(c) : a.quote,
+          brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c?.deadline ?? "", platform: c?.platform ?? "",
           pitch: a.expectedViews ? `${t("expectedViews85")}: ${a.expectedViews}` : "", when: "" };
       })
     : demoApplications.map((a) => {
         const c = campOf(a.campaignId, a.campaign);
-        return { id: a.id, campaignId: a.campaignId, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: a.price,
-          brand: c?.brand ?? "Bhuiyan", rate: c?.ratePerMillion ?? null, deadline: c?.deadline ?? "", platform: c?.platform ?? "",
+        return { id: a.id, campaignId: a.campaignId, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: c ? campaignMaxCap(c) : a.price,
+          brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c?.deadline ?? "", platform: c?.platform ?? "",
           pitch: a.pitch, when: `${a.when} (demo)` };
       })).map((a) => ({ ...a, canon: canon(a.status) }));
   const shown = apps
@@ -79,7 +79,7 @@ export default function P() {
       <div className="stats74 apps85-stats">
         <span className="stat76-green"><Stat74 i={2} icon="wallet" value={money(pendingSum + paidSum)} label={t("totalEarned74")} /></span>
         <span className="stat76-amber"><Stat74 i={1} icon="clock" value={money(pendingSum)} label={t("pendingPayouts76")} /></span>
-        <Stat74 i={0} icon="briefcase" value={String(apps.filter((a) => bucket(a.canon) === "active").length)} label={t("activeJobs76")} />
+        <Stat74 i={0} icon="briefcase" value={String(activeOrderCount(live ? (orderStatuses ?? []) : demoOrders.map((o) => o.status)))} label={t("activeJobs76")} />
       </div>
       <section className="card74 browse84-filter apps85-filter">
         <div className="filter74">
@@ -87,7 +87,7 @@ export default function P() {
           <Drop76 label={t("platform84")} value={plat} onChange={setPlat}
             options={[{ value: "", label: `${t("all74")} · ${t("platform84")}` }, ...["Facebook", "TikTok", "YouTube"].map((x) => ({ value: x, label: x }))]} />
           <Drop76 label={t("sort84")} value={sort} onChange={setSort}
-            options={[{ value: "new", label: t("sortNew84") }, { value: "budget", label: t("sortBudget85") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }]} />
+            options={[{ value: "new", label: t("sortNew84") }, { value: "budget", label: t("sortCap92") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }]} />
         </div>
       </section>
       <div className="tabs74 apps85-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
@@ -109,14 +109,14 @@ export default function P() {
                 : <b className="apps85-title">{a.title}</b>}
               <small className="apps85-meta">{a.brand}{a.platform ? ` · ${a.platform}` : ""}{a.when ? ` · ${a.when}` : ""}</small>
               <span className="apps85-facts">
-                <span className="app76-budget">{t("budget76")}: {money(a.budget)}</span>
-                {a.rate !== null && <span>{t("rate85")}: ${a.rate} / 1M</span>}
+                <span className="app76-budget">{t("maxCap92")}: {money(a.budget)}</span>
+                {a.rate !== null && <span>{t("rate85")}: ${a.rate} {t("perMillion")}</span>}
                 {a.deadline && <span>{t("deadline85")}: {a.deadline}</span>}
               </span>
               <small className="apps85-next">{t("nextStep85")}: {t(`next85_${a.canon}`)}</small>
               {open === a.id && <span className="apps85-detail">
                 {a.pitch && <small>{t("pitch85")}: {a.pitch}</small>}
-                <small>{t("status85")}: {t(`st85_${a.canon}`)} · {t("budget76")}: {money(a.budget)}{a.rate !== null ? ` · $${a.rate} / 1M` : ""}</small>
+                <small>{t("status85")}: {t(`st85_${a.canon}`)} · {t("maxCap92")}: {money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}</small>
                 {a.campaignId && <Link href={`/campaigns/${a.campaignId}`}>{t("viewCampaign85")} →</Link>}
               </span>}
             </span>

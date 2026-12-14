@@ -146,7 +146,7 @@ export default function P() {
               <div className="row74 earn88-row" key={r.id}>
                 <span className="earn88-main">
                   <Link className="earn88-title" href={`/dashboard/orders/${r.id}`}>{r.title}</Link>
-                  <small>{r.id}{r.rate ? ` · $${r.rate}/1M` : ""}{r.counted ? ` · ${r.counted.toLocaleString("en-US")} ${t("counted87")}` : ""}{r.date ? ` · ${fmtDate88(r.date) === "—" ? r.date : fmtDate88(r.date)}` : ""}</small>
+                  <small>{r.id}{r.rate ? ` · $${r.rate} ${t("perMillion")}` : ""}{r.counted ? ` · ${r.counted.toLocaleString("en-US")} ${t("counted87")}` : ""}{r.date ? ` · ${fmtDate88(r.date) === "—" ? r.date : fmtDate88(r.date)}` : ""}</small>
                 </span>
                 <span className={badgeCls(r.status)}>{r.status}</span>
                 <b className="earn88-amt">{fmt(r.amount)}</b>

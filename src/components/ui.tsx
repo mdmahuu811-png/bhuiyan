@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { fmtViews, pricePerMillion } from "@/lib/data";
+import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate } from "@/lib/data";
 import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
@@ -247,7 +247,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const [elig, setElig] = useState(false);
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
   const closed = isCampaignClosed(c);
-  const maxPer = Math.round(c.budget / Math.max(1, c.creatorsNeeded));
+  const maxPer = campaignMaxCap(c);
   const slots = Math.max(0, c.creatorsNeeded - c.applied);
   return (
     <article className="card camp camp55 camp84" style={{ position: "relative" }}>
@@ -261,7 +261,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <p className="brand72"><LineIcon name="building" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>
       <p className="camp84-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
       <div className="camp-stats camp84-stats">
-        <div><b>${(c.ratePerMillion ?? maxPer).toLocaleString("en-US")} / 1M</b><span>{t("perMillion")}</span></div>
+        <div><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b><span>{t("rate85")}</span></div>
         <div><b>${maxPer.toLocaleString("en-US")}</b><span>{t("maxPer84")}</span></div>
         <div><b>${c.budget.toLocaleString("en-US")}</b><span>{t("budget63")}</span></div>
         <div><b>{slots}</b><span>{t("slots55")} · {c.applied} {t("applied63")}</span></div>
