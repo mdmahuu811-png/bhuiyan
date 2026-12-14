@@ -44,7 +44,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
       </div></div>
   );
   const side: [string, Item[]][] = [
-    ["", [["🏠", "overview", "/dashboard"], ["🔔", "notifications", "/dashboard/notifications"]]],
+    ["", [["🏠", "overview", "/dashboard"]]],
     ...(role !== "brand" ? [[t("work"), creatorWork] as [string, Item[]]] : []),
     ...(role !== "creator" ? [[t("hire"), brandHire] as [string, Item[]]] : []),
     [t("growth"), [["📈", "analytics", "/dashboard/analytics"], ["💰", "earnings", "/dashboard/earnings"], ["🧮", "viewsCalc", "/calculator"]]],

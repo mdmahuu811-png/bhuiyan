@@ -1646,3 +1646,6 @@ Owner 16:54/16:56 addendum: ONLY the dashboard menu label
 "Iftopia" (beside Escalate to admin / Profile / Settings) carries
 a small blue AI pill on its right (Mino-style) so people understand
 it is AI. The Iftopia chat page itself is unchanged.
+Owner 17:01: notification bell moved to the top corner of the
+header (Ajgubi-style, logged-in/demo); notifications item removed
+from the dashboard side menu. No downside notification bar.

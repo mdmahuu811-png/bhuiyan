@@ -1106,6 +1106,7 @@ if (live) {
   const ui61 = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
   const dash61 = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
   ok("floating61 not clipped", /\.mascot-coach\{right:max\(28px/.test(css61) && /\.mascot-coach-btn\{padding:10px;overflow:visible\}/.test(css61));
+  ok("bell61 top corner, no menu item", /hdr-bell/.test(ui61) && /dashboard\/notifications/.test(ui61) && !/\"notifications\", \"\/dashboard\/notifications\"/.test(dash61));
   ok("ai pill61 menu only", (dash61.match(/ai-pill-menu/g)||[]).length === 1 && !/ai-pill/.test(ui61));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");

@@ -689,3 +689,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .mascot-coach{right:max(28px,env(safe-area-inset-right))}
 .mascot-coach-btn{padding:10px;overflow:visible}
 .mascot-coach-btn img{display:block}
+
+/* Owner 17:01: notification bell in top corner (Ajgubi-style). */
+.hdr-bell{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #ede9fe;font-size:19px;text-decoration:none;flex:none}
+.hdr-bell:hover{background:#f5f3ff}.hdr-bell:focus-visible{outline:3px solid var(--purple,#7c3aed);outline-offset:2px}
