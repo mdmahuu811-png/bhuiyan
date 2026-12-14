@@ -13,6 +13,7 @@ import { isCampaignClosed } from "@/lib/routes";
 import { RankingNote } from "@/components/deals";
 import { CampBudget31 } from "@/components/ops31";
 import { ApplyGuide32 } from "@/components/ops32";
+import { FundingGuide33 } from "@/components/ops33";
 
 const PAGE = 12;
 function List() {
@@ -65,7 +66,7 @@ function List() {
               <input type="checkbox" checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
             </label>
           </div>
-          <RankingNote sort={sort} kind="campaigns" /><CampBudget31/><ApplyGuide32/>
+          <RankingNote sort={sort} kind="campaigns" /><CampBudget31/><ApplyGuide32/><FundingGuide33/>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
           <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
             {loading ? "Loading campaigns…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}

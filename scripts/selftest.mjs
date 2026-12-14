@@ -590,6 +590,24 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops32 wired in admin", /Camp32Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3ai) Iteration 33 (Duck funding/order audits + UIUX-181 app icon + Qwen + Mistral v1.5).
+{
+  const o = readFileSync(join(root, "src/lib/ops33.ts"), "utf8");
+  ok("fund33 qualified/quote/advance/rails", /FUND33/.test(o) && /never a bare Fully Funded/.test(o) && /Final quote before any deposit/.test(o) && /selectable 25\/50\/100 preview/.test(o) && /displayed is not enabled/.test(o) && /mascot stays absent from funding/.test(o));
+  ok("order33 state/proof/dispute/demo", /ORDER33/.test(o) && /one plain state at a time/.test(o) && /screenshots alone are never enough/.test(o) && /Dispute freezes release/.test(o) && /demo orders stay labelled demo/.test(o));
+  ok("icon33 safe-zone/family/identity", /ICON33/.test(o) && /maskable safe zone/.test(o) && /48\/192\/512 manifest icons/.test(o) && /never a trust, verification or payment seal/.test(o));
+  ok("qwen33 glossary/banned/wrap", /QWEN33/.test(o) && /frozen glossary exactly/.test(o) && /Banned-copy scan/.test(o) && /44px rows/.test(o));
+  ok("mist33 ledger/append-only/no-guarantor", /MIST33/.test(o) && /zero variance/.test(o) && /append-only and idempotent/.test(o) && /never act as guarantor/.test(o));
+  ok("ops33 helpers", /funding33/.test(o) && /bare-funded-blocked/.test(o) && /quote33/.test(o) && /same-numbers-both-sides/.test(o) && /order33/.test(o) && /icon33/.test(o) && /identity-safe-zone-ok/.test(o));
+  const icon = readFileSync(join(root, "public/icon.svg"), "utf8");
+  ok("icon v4 safe-zone play circle", /#a3e635/.test(icon) && />B</.test(icon) && /cx="352" cy="352" r="62"/.test(icon));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public funding guide", /FundingGuide33/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops33 keys 4-lang", (i18n.match(/fund33Title/g)||[]).length >= 4 && (i18n.match(/fundHowDef/g)||[]).length >= 4);
+  ok("ops33 wired in admin", /Fund33Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

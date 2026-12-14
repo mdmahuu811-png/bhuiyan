@@ -1084,3 +1084,30 @@ redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; all rails displayed fencing only,
 displayed ≠ enabled; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 33 (live)
+
+Duck funding/order audits + ChatGPT UIUX-181 app icon + Qwen
+money-copy QA + Mistral v1.5 funding ledger (`src/lib/ops33.ts` +
+`src/components/ops33.tsx`, admin-wired, funding/order explainer
+public at `/campaigns`): funded state always qualified (sample
+preview / advance held preview / fully funded, never bare Fully
+Funded, sample never real money), final quote before deposit with
+same numbers both sides, advance 25/50/100 selectable preview with
+consequences (owner-open), rails displayed fencing only
+(bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI, displayed !=
+enabled, held never escrow/guarantee, mascot absent funding/
+checkout); order room one plain state with next actor, live-link +
+view-evidence proof (screenshots alone never enough), dispute
+freezes release, append-only timeline, demo labelled; app icon
+white B on purple gradient with lime play circle moved inside the
+maskable safe zone, one family favicon/48/192/512/maskable/apple,
+identity only never trust/payment seal, wordmark v4 provisional;
+glossary-exact bn/en/hi/ne money copy, banned-promise scan, 44px
+wrap, hi/ne proofreading owner-open; ledger aggregate = sum of
+suborders, zero variance, append-only idempotent entries, Mascot
+AI never guarantor. i18n parity 893 keys × bn/en/hi/ne. Self-test
+3ai block. No new Firestore collections, no rules redeploy.
+Preview GO / Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT
+NO-GO; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.
