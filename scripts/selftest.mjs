@@ -780,6 +780,23 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops44 wired in admin", /Payout44Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+
+// 3au) Iteration 45 (Duck notifications/support/admin/security
+// + UIUX-198 + Perplexity 217 + Z.ai v19; Copilot dropped).
+{
+  const o = readFileSync(join(root, "src/lib/ops45.ts"), "utf8");
+  ok("notif45 true event", /NOTIF45/.test(o) && /true event only/.test(o) && /never suppresses essential/.test(o));
+  ok("support45 no secrets", /SUPPORT45/.test(o) && /never asks for payment credentials/.test(o) && /reopen window/.test(o));
+  ok("admin45 least privilege", /ADMIN45/.test(o) && /least-privilege/.test(o) && /maker-checker/.test(o) && /never imply escrow/.test(o));
+  ok("chat45 uiux198/perp217/z19", /CHAT45/.test(o) && /UIUX-198/.test(o) && /Round 217/.test(o) && /Spec v19/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
+  ok("ops45 helpers", /notif45/.test(o) && /false-event-blocked/.test(o) && /support45/.test(o) && /secret-request-blocked/.test(o) && /admin45/.test(o) && /unscoped-action-blocked/.test(o) && /chat45/.test(o) && /clearance-or-money-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public notifications guide", /NotifGuide45/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops45 keys 4-lang", (i18n.match(/notif45Title/g)||[]).length >= 4 && (i18n.match(/notifHowDef/g)||[]).length >= 4);
+  ok("ops45 wired in admin", /Notif45Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

@@ -1327,3 +1327,22 @@ bn/en/hi/ne. Self-test 3at block. No new Firestore collections, no
 rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; rails displayed fencing only; hi/ne enabled;
 owner-open rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 45 (live)
+
+Duck notifications / support / admin / security audits + ChatGPT
+UIUX-198 + Perplexity Round 217 + Z.ai Spec v19
+(`src/lib/ops45.ts` + `src/components/ops45.tsx`, admin-wired,
+notifications explainer public at `/campaigns`): notifications
+state the true event only, essential separate from marketing,
+sensitive details off lock screens; Help before ticket, support
+never asks secrets, cases trackable with reopen window; admin
+queues distinct, least-privilege, maker-checker, audit-logged,
+MFA, controls never imply escrow or an operational rail.
+UIUX-198, Round 217 and Spec v19 recorded provisional spec only,
+no fabricated titles/findings. Copilot permanently dropped, never
+counted. i18n parity 1008 keys x bn/en/hi/ne. Self-test 3au block.
+No new Firestore collections, no rules redeploy. Preview GO /
+Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails
+displayed fencing only; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.
