@@ -49,8 +49,8 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
 <div className="tiles"><div className="tile"><b>৳{amount.toLocaleString("en-IN")}</b><span>Held by platform (order terms)</span></div>
 <div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile"><b>{demo?demo.due:"—"}</b><span>Deadline</span></div></div>
-<div className="stepsbar" aria-label="Order progress">{["Funded","In progress","Proof submitted","Approved","Paid"].map(s=>(
-<span key={s} className={["Funded","In progress",stage].includes(s)||s===stage?"on":""}>{s}</span>))}</div>
+<div className="stepsbar" aria-label={t("orderProgress")}>{["Funded","In progress","Proof submitted","Approved","Paid"].map(s=>(
+<span key={s} className={["Funded","In progress",stage].includes(s)||s===stage?"on":""} aria-current={s===stage?"step":undefined}>{s}</span>))}</div>
 <div className="panel" style={{marginBottom:18}}><h3>🧭 Status timeline</h3>
 {timeline.map(([h,sub,done])=>(<div className="check" key={h} style={{opacity:done?1:.5}}>
 <span className={`dot ${done?"done":""}`}>{done?"✓":""}</span><span><b>{h}</b><br/><small style={{color:"var(--gray)"}}>{sub}</small></span></div>))}
@@ -68,7 +68,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <DisclosureHelper defaultBrand={withName}/>
 <div className="panel" style={{marginBottom:18}}><h3>{t("submitProof")}</h3>
 <p style={{color:"var(--gray)",lineHeight:1.7}}>Paste the live post link. Views are verified from the link itself — screenshots alone are never enough. <Link href="/view-verification" style={{fontWeight:700}}>How view verification works →</Link></p>
-<div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:240}} placeholder="https://facebook.com/…/videos/…" value={link} onChange={e=>setLink(e.target.value)} aria-label="Live post link"/>
+<div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:240}} placeholder="https://facebook.com/…/videos/…" value={link} onChange={e=>setLink(e.target.value)} aria-label={t("livePostLink")}/>
 <button className="btn btn-lime" onClick={()=>link?transition("Proof submitted",{proofLink:link}):toast("Paste the live post link first.")}>{t("submitProof")}</button></div>
 {stage==="Proof submitted"&&<div className="ok" style={{marginTop:14}} role="status">✅ Proof received{live?" and saved":" (demo)"}. Brand reviews views, then approves release.</div>}</div>
 <div className="panel" style={{marginBottom:18}}><h3>Brand actions</h3>
@@ -93,7 +93,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 </div>)}</div>
 <div className="panel"><h3>⭐ {t("writeReview")}</h3>
 {completed?(reviewed?<div className="ok" role="status">⭐ Thanks — your {stars}-star review helps other brands hire with confidence.</div>:<>
-<div role="radiogroup" aria-label="Star rating" style={{display:"flex",gap:6,marginBottom:12}}>
+<div role="radiogroup" aria-label={t("starRating")} style={{display:"flex",gap:6,marginBottom:12}}>
 {[1,2,3,4,5].map(n=>(<button key={n} role="radio" aria-checked={stars===n} onClick={()=>setStars(n)}
  style={{fontSize:30,background:"none",border:"none",cursor:"pointer",color:n<=stars?"#f59e0b":"#d1d5db",padding:2}} aria-label={n+" stars"}>★</button>))}</div>
 <textarea className="input" rows={3} value={reviewText} onChange={e=>setReviewText(e.target.value)}

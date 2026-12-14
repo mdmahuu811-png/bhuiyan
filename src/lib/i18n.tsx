@@ -395,6 +395,14 @@ const extra27: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra27) as Lang[]) Object.assign(dict[l], extra27[l]);
 
+const extra28: Record<Lang, Record<string,string>> = {
+ en:{"lang28Title":"Iteration 28 language completeness + accessibility","order28Title":"Order room + mobile shell","langLabel":"Language","homeLabel":"Bhuiyan home","saveCreator":"Save creator","unsaveCreator":"Unsave creator","cookieSettings":"Cookie settings","about":"About","contact":"Contact","refund":"Refund","creatorRules":"Creator Rules","dashMobile":"Dashboard mobile navigation","orderProgress":"Order progress","livePostLink":"Live post link","starRating":"Star rating"},
+ bn:{"lang28Title":"Iteration 28 ভাষা সম্পূর্ণতা + accessibility","order28Title":"অর্ডার রুম + মোবাইল shell","langLabel":"ভাষা","homeLabel":"Bhuiyan হোম","saveCreator":"ক্রিয়েটর সেভ করুন","unsaveCreator":"সেভ সরান","cookieSettings":"কুকি সেটিংস","about":"সম্পর্কে","contact":"যোগাযোগ","refund":"রিফান্ড","creatorRules":"ক্রিয়েটর নিয়ম","dashMobile":"ড্যাশবোর্ড মোবাইল নেভিগেশন","orderProgress":"অর্ডারের অগ্রগতি","livePostLink":"লাইভ পোস্টের লিংক","starRating":"স্টার রেটিং"},
+ hi:{"lang28Title":"Iteration 28 भाषा पूर्णता + accessibility","order28Title":"ऑर्डर रूम + मोबाइल shell","langLabel":"भाषा","homeLabel":"Bhuiyan होम","saveCreator":"क्रिएटर सेव करें","unsaveCreator":"सेव हटाएँ","cookieSettings":"कुकी सेटिंग्स","about":"बारे में","contact":"संपर्क","refund":"रिफंड","creatorRules":"क्रिएटर नियम","dashMobile":"डैशबोर्ड मोबाइल नेविगेशन","orderProgress":"ऑर्डर प्रगति","livePostLink":"लाइव पोस्ट लिंक","starRating":"स्टार रेटिंग"},
+ ne:{"lang28Title":"Iteration 28 भाषा पूर्णता + accessibility","order28Title":"अर्डर रुम + मोबाइल shell","langLabel":"भाषा","homeLabel":"Bhuiyan गृह","saveCreator":"क्रिएटर सेभ गर्नुहोस्","unsaveCreator":"सेभ हटाउनुहोस्","cookieSettings":"कुकी सेटिङहरू","about":"बारेमा","contact":"सम्पर्क","refund":"रिफन्ड","creatorRules":"क्रिएटर नियमहरू","dashMobile":"ड्यासबोर्ड मोबाइल नेभिगेसन","orderProgress":"अर्डर प्रगति","livePostLink":"लाइभ पोस्ट लिङ्क","starRating":"स्टार रेटिङ"},
+};
+for (const l of Object.keys(extra28) as Lang[]) Object.assign(dict[l], extra28[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

@@ -506,6 +506,24 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops27 wired in admin", /Header27Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3ad) Iteration 28 (language completeness/a11y + order room/mobile shell).
+{
+  const o = readFileSync(join(root, "src/lib/ops28.ts"), "utf8");
+  ok("lang28 completeness/qwen qa/duck a11y", /LANG28/.test(o) && /no mixed-English chrome/.test(o) && /native-speaker proofreading/.test(o) && /44px/.test(o));
+  ok("order28 perplexity/chatgpt shell + wordmark pending", /ORDER28/.test(o) && /final quote confirmed in the order room/.test(o) && /bottom navigation/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
+  ok("ops28 helpers", /chromeLabel28/.test(o) && /shellMode28/.test(o) && /bottomnav-48px-safe-area/.test(o));
+  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+  ok("ui chrome localised, no english aria/footer", /langLabel/.test(ui) && /saveCreator/.test(ui) && /cookieSettings/.test(ui) && !/aria-label="Language"/.test(ui) && !/"About"/.test(ui));
+  ok("wordmark plain Bhuiyan unchanged", /\n      Bhuiyan\n/.test(ui) && !/Bhui<span/.test(ui));
+  const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
+  ok("bottomnav localised + aria-current class", /dashMobile/.test(dash) && /className=\{path === h \? "on"/.test(dash));
+  const ord = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
+  ok("order steps aria-current + localised labels", /orderProgress/.test(ord) && /aria-current=\{s===stage\?"step"/.test(ord) && /livePostLink/.test(ord) && /starRating/.test(ord));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("css heart44 bottomnav48 steps outline", /\.heart\{width:44px/.test(css) && /bottomnav a\{min-height:48px/.test(css) && /aria-current="step"/.test(css));
+  ok("ops28 wired in admin", /Lang28Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

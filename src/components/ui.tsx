@@ -12,8 +12,9 @@ import { MASCOT_POSE_THUMBS } from "@/lib/mascot";
 import { campaignStage } from "@/lib/lifecycle";
 
 export function Logo() {
+  const { t } = useLang();
   return (
-    <Link href="/" className="logo" aria-label="Bhuiyan home">
+    <Link href="/" className="logo" aria-label={t("homeLabel")}>
       <img className="logo-mascot" src={MASCOT_POSE_THUMBS} alt="" width={44} height={34} />
       Bhuiyan
     </Link>
@@ -60,7 +61,7 @@ export function Header() {
           ))}
         </nav>
         <div className="hdr-actions">
-          <select className="lang" aria-label="Language" value={lang}
+          <select className="lang" aria-label={t("langLabel")} value={lang}
             onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
@@ -88,7 +89,7 @@ export function Header() {
           <Link href={`/login${nextQ}`}>{t("login")}</Link>
           <Link href={`/signup${nextQ}`} style={{ color: "var(--purple)" }}>{t("getStarted")}</Link>
         </>)}
-        <select className="lang" aria-label="Language" value={lang} style={{ alignSelf: "flex-start" }}
+        <select className="lang" aria-label={t("langLabel")} value={lang} style={{ alignSelf: "flex-start" }}
           onChange={(e) => setLang(e.target.value as Lang)}>
           {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </select>
@@ -102,8 +103,8 @@ export function Footer() {
   const cols: [string, [string, string][]][] = [
     [t("footMarket"), [["/creators", t("creators")], ["/campaigns", t("campaigns")], ["/categories", t("categories")], ["/signup?role=creator", t("chipJoin")]]],
     [t("footBrands"), [["/hire-creator", t("navHire")], ["/dashboard/create-campaign", t("campaigns")], ["/calculator", t("calculator")], ["/pricing", t("pricing")], ["/trust", t("navTrust")]]],
-    [t("footCompany"), [["/blog", t("blog")], ["/help", t("help")], ["/about", "About"], ["/contact", "Contact"], ["/report", t("report")]]],
-    [t("footLegal"), [["/terms", t("navTerms")], ["/privacy", t("navPrivacy")], ["/refund-policy", "Refund"], ["/creator-rules", "Creator Rules"]]],
+    [t("footCompany"), [["/blog", t("blog")], ["/help", t("help")], ["/about", t("about")], ["/contact", t("contact")], ["/report", t("report")]]],
+    [t("footLegal"), [["/terms", t("navTerms")], ["/privacy", t("navPrivacy")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]]],
   ];
   return (
     <footer className="footer">
@@ -113,7 +114,7 @@ export function Footer() {
             <Logo />
             <p style={{ lineHeight: 1.7, color: "#94a3b8", maxWidth: 320 }}>{t("footTagline")}</p>
             <p style={{ color: "#94a3b8", fontSize: 14, lineHeight: 1.65 }}>{t("footPayments")}</p><p style={{ color: "#94a3b8", fontSize: 13, lineHeight: 1.65 }}>{t("footDomain")}</p>
-            <button className="footer-cookie" onClick={() => window.dispatchEvent(new Event("bhuiyan-cookie-settings"))}>Cookie settings</button>
+            <button className="footer-cookie" onClick={() => window.dispatchEvent(new Event("bhuiyan-cookie-settings"))}>{t("cookieSettings")}</button>
           </div>
           {cols.map(([title, items]) => (
             <div key={title}>
@@ -148,7 +149,7 @@ export function CreatorCard({ c }: { c: Creator }) {
   return (
     <article className="card creator" style={{ position: "relative" }}>
       <Link href={`/${c.username ?? c.id}`} className="card-stretch" aria-label={`View ${c.name}`} />
-      <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? "Unsave creator" : "Save creator"}>{saved ? "❤️" : "🤍"}</button>
+      <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")}>{saved ? "❤️" : "🤍"}</button>
       <div className="creator-cover"
         style={{ background: `linear-gradient(135deg,hsl(${c.hue},80%,42%),hsl(${(c.hue + 50) % 360},85%,58%))` }}>
         <div className="avatar" style={{ background: `hsl(${c.hue},70%,32%)` }}>{initials}</div>

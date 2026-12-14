@@ -420,3 +420,9 @@ body{line-height:1.65}
 .mobile-nav a[aria-current="page"]{color:var(--purple);font-weight:800}
 .mobile-nav .lang{min-height:44px}
 @media(max-width:1240px){.burger{display:flex}.hdr-in{gap:10px}.logo{font-size:21px}.logo-mascot{width:38px;height:30px}}
+
+/* Iteration 28: Duck a11y touch targets + ChatGPT mobile shell.
+   Wordmark plain Bhuiyan pending owner sample choice (no lock). */
+.heart{width:44px;height:44px}
+@media(max-width:768px){.bottomnav a{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.bottomnav a.on{color:#fff}.bottomnav a.on span{filter:none}}
+.stepsbar span[aria-current="step"]{outline:3px solid var(--lime);outline-offset:2px}

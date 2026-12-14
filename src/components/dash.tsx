@@ -69,9 +69,9 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6 }}>{sub}</p>}
         {children}
       </div>
-      <nav className="bottomnav" aria-label="Dashboard mobile">
+      <nav className="bottomnav" aria-label={t("dashMobile")}>
         {[["🏠", "home", "/dashboard"], ["🔍", "campaigns", "/campaigns"], ["🦎", "mascotChat", "/dashboard/messages"], ["📈", "analytics", "/dashboard/analytics"], ["👤", "profile", "/dashboard/profile"]].map(([i, l, h]) => (
-          <Link key={l} href={h} aria-current={path === h ? "page" : undefined}><span aria-hidden>{i}</span>{t(l)}</Link>
+          <Link key={l} href={h} className={path === h ? "on" : ""} aria-current={path === h ? "page" : undefined}><span aria-hidden>{i}</span>{t(l)}</Link>
         ))}
       </nav>
     </div>

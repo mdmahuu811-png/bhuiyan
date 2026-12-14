@@ -968,3 +968,30 @@ collections, no rules redeploy. Preview GO / Bounded Sandbox Pilot
 CONDITIONAL / RealMoney STRICT NO-GO; all rails displayed fencing
 only, displayed ≠ enabled; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal/wordmark.
+
+## Iteration 28 (live)
+
+Language completeness + accessibility + order room + mobile shell
+(`src/lib/ops28.ts` + `src/components/ops28.tsx`, admin-wired).
+**Duck language completeness**: hard-coded English chrome (language
+selector, save/unsave creator, cookie settings, About/Contact/Refund/
+Creator Rules footer, dashboard mobile nav, order progress/live-link/
+star-rating labels) now reads bn/en/hi/ne strings — no mixed-English
+chrome; saved language still pre-paint, no wrong-language flash.
+**Qwen localization QA**: parity rechecked, long bn/hi/ne labels wrap
+in 44px rows; native hi/ne proofreading stays owner-open, machine
+strings never claimed final. **Duck accessibility**: heart save 44px,
+bottom-nav 48px rows with aria-current, order steps aria-current step,
+labelled star radiogroup, decorative mascot alt, reduced-motion.
+**Perplexity order room**: final quote confirmed before deposit,
+advance held until approval/dispute decision, Funded→Released steps +
+timeline, both sides same numbers, live-link proof. **ChatGPT mobile
+shell**: bottom nav Home/Campaigns/Mascot AI/Analytics/Profile,
+safe-area, content clear of bar; header hamburger under 1240px.
+**Wordmark**: design sample pending owner choice — plain Bhuiyan +
+locked purple/lime chameleon stay, no logo sample locked. i18n parity
+828 keys × bn/en/hi/ne. Self-test 3ad block. No new Firestore
+collections, no rules redeploy. Preview GO / Bounded Sandbox Pilot
+CONDITIONAL / RealMoney STRICT NO-GO; all rails displayed fencing
+only, displayed ≠ enabled; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal/wordmark.
