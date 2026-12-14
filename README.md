@@ -1680,3 +1680,13 @@ Prooflytics. Web first Expo later, rails displayed, no pay.
 Iteration 63b: entire home lower sections localized English/Bangla/Hindi/Nepali (categories, featured, how-it-works steps, campaigns, pricing, FAQ, CTA, card labels, demo campaign text).
 
 Owner 17:29: Iftopia pill balanced — small purple/lime chameleon logo left in squircle, name middle, blue AI label at far end.
+
+Iteration 64: hero simplified to one calm strip64 — Find
+creators / Start a campaign / Proof plainly — duplicate quick
+cards, steps, trust line, language line and strip63 folded from
+hero; popular categories localized English/Bangla/Hindi/Nepali.
+Iftopia pill balanced owner 17:29 (small chameleon logo left,
+name middle, blue AI far end). Chat unchanged, web first Expo
+later, rails displayed, no pay.
+Panel header balanced: small purple/lime chameleon logo left,
+name middle, blue AI far end; duplicate greeting name+AI removed.

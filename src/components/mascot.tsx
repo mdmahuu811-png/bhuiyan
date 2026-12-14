@@ -113,12 +113,11 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     : [t("chipHow56"), t("chipTrust57"), t("chip61")];
   return (
     <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59${full ? " ifto58-full" : ""}`} aria-label={t("mascotChat")}>
-      <header><span className="ifto58-avatar"><img src={MASCOT_POSE_WAVING} alt="" width={44} height={34} /></span>
-        <div><b>{t("mascotChat")}</b> <span className="ai-pill56">AI</span></div>
+      <header className="ifto64-head"><span className="ifto64-logo"><img src={MASCOT_POSE_WAVING} alt="" width={34} height={34} /></span>
+        <b>{t("mascotChat")}</b><span className="ai-pill-menu ifto64-ai">AI</span>
         {onClose && <button type="button" aria-label="Close" onClick={onClose}>✕</button>}</header>
       {msgs.length === 0 && <div className="ifto59-empty">
         <span className="ifto59-stage"><img className="mascot-bob" src={MASCOT_POSE_WAVING} alt="" width={150} height={98} /></span>
-        <b>{t("mascotChat")} <span className="ai-pill56">AI</span></b>
         <p>{t("hello58")}</p><small>{t("sub59")}</small>
       </div>}
       <div className="mascot-msgs">

@@ -702,6 +702,14 @@ const extra63: Record<Lang, Record<string, string>> = {
  ne:{"browse63":"Campaign हेर्नुहोस्","browse63Sub":"पहिले open काम — budget, slot, deadline स्पष्ट","find63":"Creator खोज्नुहोस्","find63Sub":"प्रति 1M views rate अनुमानका रूपमा","proof63":"Proof, स्पष्ट रूपमा","proof63Sub":"Live link + dated count, release अघि check","note63":"पहिले सरल · English · Bangla · Hindi · Nepali","simple63Note":"पहिले सरल"},
 };
 for (const l of Object.keys(extra63) as Lang[]) Object.assign(dict[l], extra63[l]);
+// Iteration 64 one calm hero strip.
+const extra64: Record<Lang, Record<string, string>> = {
+ en:{"start64":"Start a campaign","start64Sub":"Logo, budget and creators — three calm steps","note64":"One calm start · English · Bangla · Hindi · Nepali","simple64Note":"Start here"},
+ bn:{"start64":"Campaign শুরু করো","start64Sub":"Logo, budget আর creator — তিনটা সহজ step","note64":"একটা সহজ শুরু · English · Bangla · Hindi · Nepali","simple64Note":"এখান থেকে শুরু"},
+ hi:{"start64":"Campaign शुरू करें","start64Sub":"Logo, budget और creator — तीन आसान step","note64":"एक सरल शुरुआत · English · Bangla · Hindi · Nepali","simple64Note":"यहाँ से शुरू करें"},
+ ne:{"start64":"Campaign सुरु गर्नुहोस्","start64Sub":"Logo, budget र creator — तीन सजिला step","note64":"एउटा सरल सुरुवात · English · Bangla · Hindi · Nepali","simple64Note":"यहाँबाट सुरु गर्नुहोस्"},
+};
+for (const l of Object.keys(extra64) as Lang[]) Object.assign(dict[l], extra64[l]);
 
 // Iteration 63b localize entire home lower sections, all 4 languages.
 const extra63b: Record<Lang, Record<string, string>> = {

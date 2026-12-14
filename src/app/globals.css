@@ -776,3 +776,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .hdr-ifto b{white-space:nowrap}
 .hdr-ifto-ai{margin-left:auto!important;flex:none}
 @media(max-width:760px){.hdr-ifto{min-width:148px}.hdr-ifto-logo{width:32px;height:32px}.hdr-ifto-logo img{width:30px;height:30px}}
+
+/* Iteration 64: one calm hero strip, duplicate cards/steps folded. */
+.strip64{margin-top:20px}.note64{font-weight:600}
+@media(max-width:560px){.strip64{gap:8px}.strip64 a{padding:12px}.strip64 b{font-size:14px}.strip64 small{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.strip64 a{transition:none}}
+
+/* Iteration 64b Duck panel: small logo left, name, blue AI far end; no duplicate greeting AI. */
+.ifto64-head{display:flex;align-items:center;gap:8px}
+.ifto64-logo{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#a3e635);overflow:hidden;flex:none}
+.ifto64-logo img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(60,30,110,.28))}
+.ifto64-ai{margin-left:auto!important;flex:none;background:#164BCE;color:#fff}
+.ifto64-head button{flex:none}

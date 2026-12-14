@@ -34,26 +34,13 @@ export default function Home() {
             <input name="q" placeholder={t("searchPh")} aria-label={t("search")} autoComplete="off" />
             <button className="btn btn-purple" type="submit">{t("search")}</button>
           </form>
-          <div className="popular51"><span>{t("popular51")}</span>{categories.slice(0,5).map((c)=><Link key={c.name} href={`/creators?q=${encodeURIComponent(c.name)}`}>{c.name}</Link>)}</div>
-          <p className="do54">{t("do54")}</p>
-          <div className="quick54">
-            <Link href="/creators" className="quick54-card"><span aria-hidden>🔎</span><b>{t("find54")}</b><small>{t("find54Sub")}</small></Link>
-            <Link href="/get-started" className="quick54-card"><span aria-hidden>📣</span><b>{t("start54")}</b><small>{t("start54Sub")}</small></Link>
-          </div>
-          <p className="lang54">{t("lang54")}</p>
-          <div className="steps56" aria-label={t("chipHow56")}>
-            <div><b>{t("step56a")}</b><small>{t("step56aSub")}</small></div>
-            <div><b>{t("step56b")}</b><small>{t("step56bSub")}</small></div>
-            <div><b>{t("step56c")}</b><small>{t("step56cSub")}</small></div>
-          </div>
-          <p className="trust57">🛡️ {t("trust57")}</p>
-          <nav className="strip58 strip63" aria-label={t("simple63Note")}>
-            <Link href="/campaigns"><span aria-hidden>📣</span><b>{t("browse63")}</b><small>{t("browse63Sub")}</small></Link>
+          <div className="popular51"><span>{t("popular51")}</span>{categories.slice(0,5).map((c)=><Link key={c.name} href={`/creators?q=${encodeURIComponent(c.name)}`}>{t(catKey63[c.name] ?? c.name)}</Link>)}</div>
+          <nav className="strip58 strip64" aria-label={t("simple64Note")}>
             <Link href="/creators"><span aria-hidden>🔎</span><b>{t("find63")}</b><small>{t("find63Sub")}</small></Link>
+            <Link href="/get-started"><span aria-hidden>📣</span><b>{t("start64")}</b><small>{t("start64Sub")}</small></Link>
             <Link href="/view-verification"><span aria-hidden>✓</span><b>{t("proof63")}</b><small>{t("proof63Sub")}</small></Link>
           </nav>
-          <p className="views58 note63">👀 {t("note63")}</p>
-          <p className="hero-quiet"><Link href="/signup">{t("earnBtn")} →</Link></p>
+          <p className="views58 note64">👀 {t("note64")}</p>
           <figure className="ifto57"><img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" /><figcaption><b>{t("ifto57")}</b> <span className="ai-pill56">AI</span><small>{t("ifto57Sub")}</small></figcaption></figure>
           <p className="hero-note">◐ {SITE_STATS.demoCreators} {t("demoCreators63")} · {t("simple48Note")}</p>
         </div>
