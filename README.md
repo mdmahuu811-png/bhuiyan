@@ -631,3 +631,31 @@ keys ×4. Preview GO / Pilot conditional / RealMoney NO-GO; rails
 displayed; no locks, no new collections, no rules redeploy.
 
 **Iteration 18 addendum 4 (Gemini Loop84 Slice B):** B01–B10 auth/RBAC/IDOR/2FA/dual-control/KYC name-match/brand+IP/fraud+masking/cold-start saved+rehire/SEO+rollback preview in consolidation panel. 38 decisions open, rails displayed, no locks.
+
+## Iteration 19 (live)
+
+Qwen C6R5 + Gemini Slice C as previews (`src/lib/ops19.ts` +
+`src/components/ops19.tsx`, wired into admin + pricing). **Enterprise**:
+team workspaces/roles, approval chains (preparer ≠ approver), bulk ops
+audit-logged, white-label brand pages only (terms/fencing never hidden),
+agency API keys/scopes/rate-limits/webhook signatures, SLA tiers as aims,
+packaging options — no price locked, no checkout. **Regional**:
+multi-currency display estimate at a user-entered rate only (no live rate
+fetched/promised, settlement stays in order currency, FX spread owner-open),
+bn/en/hi/ne everywhere (hi/ne legal preview, never disabled), rail fencing
+by region/eligibility with every rail displayed, tax-variant placeholders
+(no invented rates), locale formats, hreflang. **Year-2**: quarterly KPI
+dashboard definitions, hiring-trigger proposals, tech-debt/scaling metrics,
+experiment guardrails/SRM, quarterly decision gates (silence ≠ decision),
+demo excluded from metrics. **Slice C**: C01–C10 — campaign/proof/wallet/
+dispute state machines with interactive illegal-transition checker
+(dispute_hold never settles directly, final_closed never reopens),
+proofHash preview fingerprint (recycled-proof flag, not a verdict),
+append-only test ledger with idempotency replay = no-op demo, webhook
+replay guard, daily reconciliation 0 unexplained variance, retry/DLQ jobs,
+ops queues (proof/dispute/fraud/finance) with SLA start/pause/stop +
+bn/en macros + QA sampling, consent-gated v1 analytics + cohort floor,
+preferred-locale notifications + messaging spam/link/off-platform guard.
+i18n +4 keys × bn/en/hi/ne parity (731 keys). Self-test 3p block. No new
+Firestore collections, no rules redeploy. Preview GO / Pilot conditional /
+RealMoney NO-GO; rails displayed; 38 owner decisions open, none locked.

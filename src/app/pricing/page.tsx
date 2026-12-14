@@ -4,6 +4,7 @@ import ViewsCalculator from "@/components/calc";
 import { EscrowPipeline } from "@/components/widgets";
 import { PaymentRoutes } from "@/components/money";
 import { RailFencingPanel, FeeTaxPanel, ProBillingPanel } from "@/components/ops18";
+import { EnterprisePanel, RegionalPanel } from "@/components/ops19";
 import { ADVANCE_OPTIONS, CREATOR_FEE, PAYOUT } from "@/lib/routes";
 import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Pricing — bhuiyan Logo Promotion Marketplace", description: "Free and Pro creator plans, brand campaigns and per-million-views pricing. Rates agreed per campaign." };
@@ -40,6 +41,8 @@ export default function PricingPage() {
           <RailFencingPanel />
           <FeeTaxPanel />
           <ProBillingPanel />
+          <EnterprisePanel />
+          <RegionalPanel />
           <PaymentRoutes />
           <EscrowPipeline />
           <div className="sec-head" style={{ marginTop: 64 }}><h2>Pricing FAQ</h2></div>

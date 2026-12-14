@@ -279,6 +279,15 @@ const extra18e: Record<Lang, Record<string,string>> = {
  ne:{"consolidationTitle": "एकीकरण: यात्रा, गेट, ब्याकलग, सुरक्षा"},
 };
 for (const l of Object.keys(extra18e) as Lang[]) Object.assign(dict[l], extra18e[l]);
+// Iteration 19 keys: enterprise/regional/year2/sliceC
+const extra19: Record<Lang, Record<string,string>> = {
+ en:{"enterpriseTitle": "Enterprise, teams and agency API preview", "regionalTitle": "Regional expansion and multi-currency preview", "year2Title": "Year-2 roadmap tracking preview", "sliceCTitle": "Slice C: state machines, ledger, ops queues"},
+ bn:{"enterpriseTitle": "এন্টারপ্রাইজ, টিম ও এজেন্সি API প্রিভিউ", "regionalTitle": "আঞ্চলিক সম্প্রসারণ ও মাল্টি-কারেন্সি প্রিভিউ", "year2Title": "দ্বিতীয় বছরের রোডম্যাপ ট্র্যাকিং প্রিভিউ", "sliceCTitle": "স্লাইস C: স্টেট মেশিন, লেজার, অপস কিউ"},
+ hi:{"enterpriseTitle": "एंटरप्राइज़, टीम और एजेंसी API पूर्वावलोकन", "regionalTitle": "क्षेत्रीय विस्तार और बहु-मुद्रा पूर्वावलोकन", "year2Title": "दूसरे वर्ष का रोडमैप ट्रैकिंग पूर्वावलोकन", "sliceCTitle": "स्लाइस C: स्टेट मशीन, लेजर, ऑप्स कतारें"},
+ ne:{"enterpriseTitle": "इन्टरप्राइज, टोली र एजेन्सी API पूर्वावलोकन", "regionalTitle": "क्षेत्रीय विस्तार र बहु-मुद्रा पूर्वावलोकन", "year2Title": "दोस्रो वर्षको रोडम्याप ट्र्याकिङ पूर्वावलोकन", "sliceCTitle": "स्लाइस C: स्टेट मेसिन, लेजर, अप्स लाइनहरू"},
+};
+for (const l of Object.keys(extra19) as Lang[]) Object.assign(dict[l], extra19[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

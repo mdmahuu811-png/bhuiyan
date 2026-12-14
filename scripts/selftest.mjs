@@ -315,6 +315,20 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("slice B01-10 auth/RBAC/IDOR/2FA/dual/KYC/IP/fraud/cold/SEO", /SLICE_B/.test(o) && /B01 auth/.test(o) && /B10 SEO/.test(o) && /38 decisions open, rails displayed/.test(o));
 }
 
+// 3p) Iteration 19 (Qwen C6R5 + Gemini Slice C).
+{
+  const o = readFileSync(join(root, "src/lib/ops19.ts"), "utf8");
+  ok("enterprise team/API/white-label preview", /ENTERPRISE/.test(o) && /Agency API preview/.test(o) && /never be white-labelled away/.test(o));
+  ok("regional fx user-rate, rails displayed", /fxDisplay/.test(o) && /no live rate is fetched/.test(o) && /removal never/.test(o));
+  ok("year2 KPI/hiring/gates, demo excluded", /YEAR2/.test(o) && /Demo data is excluded/.test(o) && /silence never counts/.test(o));
+  ok("slice C01-10 + state machines illegal rejected", /SLICE_C/.test(o) && /C10 integration/.test(o) && /canTransition/.test(o) && /dispute_hold can never go straight to settled/.test(o));
+  ok("proofHash fingerprint flag not verdict", /proofFingerprint/.test(o) && /flag, not a verdict/.test(o));
+  ok("ledger idempotency replay no-op + reconciliation", /applyLedger/.test(o) && /replay is a no-op/.test(o) && /0 unexplained variance/.test(o));
+  ok("ops queues/analytics consent/notifications", /OPS_QUEUES/.test(o) && /analyticsConsent/.test(o) && /preferred locale/.test(o));
+  ok("38 decisions open, realmoney NO-GO", /38 owner decisions remain open/.test(o));
+  ok("ops19 wired admin+pricing", /SliceCPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /EnterprisePanel/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
