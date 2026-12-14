@@ -685,6 +685,15 @@ const extra61b: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra61b) as Lang[]) Object.assign(dict[l], extra61b[l]);
 
+// Iteration 62 Ajgubi shell: proof / calculator / your Work.
+const extra62: Record<Lang, Record<string, string>> = {
+ en:{"proof62":"Proof before payment talk","proof62Sub":"Live link + dated counts — identity checked means identity only","calc62":"Try the calculator","calc62Sub":"Your rate, your maths — an estimate, never a guarantee","work62":"Your Work, one place","work62Sub":"Needs action first, then active, then done","note62":"Each platform counts views differently · platforms can remove views later","simple62Note":"Simple first"},
+ bn:{"proof62":"Payment-এর আগে proof","proof62Sub":"Live link + dated count — identity checked মানে শুধু identity","calc62":"Calculator-এ হিসাব দেখো","calc62Sub":"তোমার rate, তোমার হিসাব — আনুমানিক, guarantee নয়","work62":"তোমার Work, এক জায়গায়","work62Sub":"আগে needs action, তারপর active, তারপর done","note62":"প্রতিটা platform আলাদাভাবে views গোনে · platform পরে views সরাতে পারে","simple62Note":"আগে সহজ"},
+ hi:{"proof62":"Payment से पहले proof","proof62Sub":"Live link + dated count — identity checked का मतलब सिर्फ identity","calc62":"Calculator में हिसाब देखें","calc62Sub":"आपकी rate, आपका हिसाब — अनुमानित, guarantee नहीं","work62":"आपका Work, एक जगह","work62Sub":"पहले needs action, फिर active, फिर done","note62":"हर platform views अलग गिनता है · platform बाद में views हटा सकता है","simple62Note":"पहले सरल"},
+ ne:{"proof62":"Payment अघि proof","proof62Sub":"Live link + dated count — identity checked भनेको identity मात्र","calc62":"Calculator मा हिसाब हेर्नुहोस्","calc62Sub":"तपाईंको rate, तपाईंको हिसाब — अनुमानित, guarantee होइन","work62":"तपाईंको Work, एक ठाउँमा","work62Sub":"पहिले needs action, त्यसपछि active, त्यसपछि done","note62":"हरेक platform ले views फरक गन्छ · platform ले पछि views हटाउन सक्छ","simple62Note":"पहिले सरल"},
+};
+for (const l of Object.keys(extra62) as Lang[]) Object.assign(dict[l], extra62[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

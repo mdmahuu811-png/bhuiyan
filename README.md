@@ -1662,3 +1662,8 @@ active item indigo-violet pill, white semibold, chevron, instant.
 Owner 17:07: sidebar main group above (Overview, My Packages,
 My Orders, Custom Request -> hire-creator, Find Creator); Sign out
 separate at the very bottom of the sidebar (Ajgubi-style).
+
+Iteration 62: downside bottom bars removed (dashboard + app);
+notification bell extreme top-right corner; Iftopia logo+name+
+small blue AI pill visible on mobile; home strip62 proof /
+calculator / Your Work. Language English, Bangla, Hindi, Nepali.

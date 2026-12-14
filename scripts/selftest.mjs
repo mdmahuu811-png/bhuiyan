@@ -516,7 +516,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ui chrome localised, no english aria/footer", /langLabel/.test(ui) && /saveCreator/.test(ui) && /cookieSettings/.test(ui) && !/aria-label="Language"/.test(ui) && !/"About"/.test(ui));
   ok("wordmark v4 svg in ui (owner-approved for now)", /logo-word/.test(ui) && /Bhuıyan/.test(ui) && /bhuiyan-grad/.test(ui));
   const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
-  ok("bottomnav localised + aria-current class", /dashMobile/.test(dash) && /className=\{path === h \? "on"/.test(dash));
+  ok("bottomnav removed i62", !/className="bottomnav"/.test(dash));
   const ord = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
   ok("order steps aria-current + localised labels", /orderProgress/.test(ord) && /aria-current=\{s===stage\?"step"/.test(ord) && /livePostLink/.test(ord) && /starRating/.test(ord));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
@@ -836,7 +836,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const page = readFileSync(join(root, "src/app/page.tsx"), "utf8");
   ok("calm home one primary", /searchbar-simple/.test(page) && /hero-quiet/.test(page) && !/className="stats"/.test(page) && !/Demo Brand Owner/.test(page) && /creators\.slice\(0, 3\)/.test(page));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("calm nav + app bottomnav", /nav-more/.test(ui) && /AppBottomNav/.test(ui) && /app-bottomnav/.test(ui));
+  ok("calm nav, app bottomnav removed i62", /nav-more/.test(ui) && /AppBottomNav\(\) \{ return null/.test(ui));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("app-like css", /Iteration 48/.test(css) && /\.app-bottomnav\{display:flex/.test(css) && /safe-area-inset-bottom/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -1041,7 +1041,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const sh = readFileSync(join(root, "src/lib/shared.ts"), "utf8");
   ok("shared58 core", /LANG_ORDER = \["en", "bn", "hi", "ne"\]/.test(sh) && /bhuiyan-96435/.test(sh) && /estimatePerMillion/.test(sh) && /TOKENS/.test(sh) && /TABS/.test(sh) && !/from "next|from "react|document\.|window\./.test(sh));
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip58 folded into strip61 (i61)", /strip61/.test(home) && !/strip60/.test(home) && home.indexOf("trust57") < home.indexOf("strip61") && home.indexOf("strip61") < home.indexOf("hero-mascot"));
+  ok("strip58 folded into strip62 (i62)", /strip62/.test(home) && !/strip60/.test(home) && home.indexOf("trust57") < home.indexOf("strip62") && home.indexOf("strip62") < home.indexOf("hero-mascot"));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
   ok("iftopia58 chip app (now chip61)", /chip61/.test(mas) && /slice\(0, 4\)/.test(mas));
   ok("iftopia58 clean chat", /IftopiaChat/.test(mas) && /ask58/.test(mas) && /hello58/.test(mas) && /human58/.test(mas) && !/mascotDailyTip|mascot-more51|mascotMemory/.test(mas));
@@ -1084,7 +1084,7 @@ if (live) {
 // Iteration 60: calm trust strip + Mino-clean Iftopia.
 {
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip60 folded into strip61 (i61)", /strip61/.test(home) && /verify61/.test(home) && !/strip60/.test(home));
+  ok("strip60 folded into strip62 (i62)", /strip62/.test(home) && /proof62/.test(home) && !/strip60/.test(home));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("simple60 keys 4-lang", (i18n.match(/status60/g)||[]).length >= 4 && (i18n.match(/verify60/g)||[]).length >= 4);
   const o = readFileSync(join(root, "src/lib/ops60.ts"), "utf8");
@@ -1093,7 +1093,7 @@ if (live) {
 // Iteration 61: one calm strip, purple/lime kept, Mino-clean Iftopia.
 {
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip61 verify/calc/hire", /strip61/.test(home) && /view-verification/.test(home) && /\/calculator/.test(home) && /hire-creator/.test(home) && /note61/.test(home));
+  ok("strip61 folded into strip62 (i62)", /strip62/.test(home) && !/strip61/.test(home));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("simple61 keys 4-lang", (i18n.match(/verify61/g)||[]).length >= 4 && (i18n.match(/calc61/g)||[]).length >= 4 && (i18n.match(/chip61/g)||[]).length >= 4);
   ok("lang order61 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
@@ -1113,6 +1113,23 @@ if (live) {
   ok("top61 iftopia+sidebar user", /hdr-ifto/.test(ui61) && /side-user/.test(dash61) && !/hdr-user/.test(ui61));
   ok("side61 main group + signout bottom", /customReq61/.test(dash61) && dash61.indexOf("myPackages") < dash61.indexOf("customReq61") && /side-signout/.test(dash61) && /side-signout\{margin-top:auto/.test(css61));
   ok("ai pill61 menu+topright only", (dash61.match(/ai-pill-menu/g)||[]).length === 1 && (ui61.match(/ai-pill-menu/g)||[]).length === 1);
+}
+
+// Iteration 62: Ajgubi shell, no downside bar.
+{
+  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+  ok("strip62 proof/calc/work", /strip62/.test(home) && /view-verification/.test(home) && /\/calculator/.test(home) && /\/dashboard/.test(home) && /note62/.test(home));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("simple62 keys 4-lang", (i18n.match(/proof62/g)||[]).length >= 4 && (i18n.match(/work62/g)||[]).length >= 4);
+  ok("lang order62 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+  const o = readFileSync(join(root, "src/lib/ops62.ts"), "utf8");
+  ok("simple62 blueprint", /SIMPLE62/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o));
+  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+  const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("no downside bar62", !/className="bottomnav"/.test(dash) && /AppBottomNav\(\) \{ return null/.test(ui) && /\.bottomnav,\.app-bottomnav\{display:none/.test(css));
+  ok("bell62 extreme corner after burger", ui.indexOf('className="burger"') < ui.indexOf('hdr-bell'));
+  ok("iftopia62 name visible mobile", /\.hdr-ifto b\{display:inline/.test(css) && (ui.match(/ai-pill-menu/g)||[]).length === 1);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

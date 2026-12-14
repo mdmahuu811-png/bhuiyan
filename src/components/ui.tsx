@@ -93,12 +93,12 @@ export function Header() {
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
           <Link href="/dashboard/messages" className="hdr-ifto" aria-label={t("mascotChat")}><img src={MASCOT_POSE_THUMBS} alt="" width={34} height={26} /><b>{t("mascotChat")}</b><span className="ai-pill-menu">AI</span></Link>
-          {(user || demo) && <Link href="/dashboard/notifications" className={`hdr-bell${pathname === "/dashboard/notifications" ? " on" : ""}`} aria-current={pathname === "/dashboard/notifications" ? "page" : undefined} aria-label={t("notifications")} title={t("notifications")}><span aria-hidden>🔔</span></Link>}
           {user ? null : (<>
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
           <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
+          {(user || demo) && <Link href="/dashboard/notifications" className={`hdr-bell${pathname === "/dashboard/notifications" ? " on" : ""}`} aria-current={pathname === "/dashboard/notifications" ? "page" : undefined} aria-label={t("notifications")} title={t("notifications")}><span aria-hidden>🔔</span></Link>}
         </div>
       </div>
       <nav id="site-menu" aria-label={t("menuLabel")} className={`mobile-nav ${open ? "open" : ""}`}>
@@ -262,26 +262,5 @@ export function HeroT({ titleKey, subKey }: { titleKey: string; subKey: string }
   const { t } = useLang(); return <PageHero title={t(titleKey)} sub={t(subKey)} />;
 }
 
-// Iteration 48 app shell: calm bottom navigation on phones, like a native
-// app. Hidden on desktop and inside the dashboard (which has its own).
-export function AppBottomNav() {
-  const { t } = useLang();
-  const { user } = useAuth();
-  const pathname = usePathname();
-  if (pathname?.startsWith("/dashboard")) return null;
-  const items: [string, string, string][] = [
-    ["🏠", t("home48"), "/"],
-    ["🔍", t("creators"), "/creators"],
-    ["📣", t("campaigns"), "/campaigns"],
-    ["👤", user ? t("dashboard") : t("login"), user ? "/dashboard" : "/login"],
-  ];
-  return (
-    <nav className="app-bottomnav" aria-label={t("home48")}>
-      {items.map(([icon, label, href]) => (
-        <Link key={href} href={href} className={pathname === href ? "on" : ""} aria-current={pathname === href ? "page" : undefined}>
-          <span aria-hidden>{icon}</span>{label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
+// Iteration 62: no downside/bottom bar (owner Ajgubi pattern).
+export function AppBottomNav() { return null; }

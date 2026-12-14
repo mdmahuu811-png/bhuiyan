@@ -717,3 +717,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .side-signout{margin-top:auto;padding-top:14px;border-top:1px solid #ede9fe}
 .side-signout a:active{background:#111827!important;color:#fff!important}
 @media(max-width:768px){.side{display:none}}
+
+/* Iteration 62: no downside bar, bell extreme corner, Iftopia name visible mobile. */
+.strip62{margin-top:18px}.note62{font-weight:600}
+.bottomnav,.app-bottomnav{display:none!important}
+@media(max-width:760px){.hdr-ifto{padding:5px 8px;gap:4px}.hdr-ifto b{display:inline;font-size:13px}.hdr-ifto img{width:26px;height:20px}}
+@media(prefers-reduced-motion:reduce){.strip62 a{transition:none}}

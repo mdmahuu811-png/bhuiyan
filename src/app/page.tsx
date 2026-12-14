@@ -56,12 +56,12 @@ export default function Home() {
             <div><b>{t("step56c")}</b><small>{t("step56cSub")}</small></div>
           </div>
           <p className="trust57">🛡️ {t("trust57")}</p>
-          <nav className="strip58 strip61" aria-label={t("simple61Note")}>
-            <Link href="/view-verification"><span aria-hidden>✓</span><b>{t("verify61")}</b><small>{t("verify61Sub")}</small></Link>
-            <Link href="/calculator"><span aria-hidden>🧮</span><b>{t("calc61")}</b><small>{t("calc61Sub")}</small></Link>
-            <Link href="/hire-creator"><span aria-hidden>🎯</span><b>{t("hire61")}</b><small>{t("hire61Sub")}</small></Link>
+          <nav className="strip58 strip62" aria-label={t("simple62Note")}>
+            <Link href="/view-verification"><span aria-hidden>✓</span><b>{t("proof62")}</b><small>{t("proof62Sub")}</small></Link>
+            <Link href="/calculator"><span aria-hidden>🧮</span><b>{t("calc62")}</b><small>{t("calc62Sub")}</small></Link>
+            <Link href="/dashboard"><span aria-hidden>🎯</span><b>{t("work62")}</b><small>{t("work62Sub")}</small></Link>
           </nav>
-          <p className="views58 note61">👀 {t("note61")}</p>
+          <p className="views58 note62">👀 {t("note62")}</p>
           <p className="hero-quiet"><Link href="/signup">{t("earnBtn")} →</Link></p>
           <figure className="ifto57"><img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" /><figcaption><b>{t("ifto57")}</b> <span className="ai-pill56">AI</span><small>{t("ifto57Sub")}</small></figcaption></figure>
           <p className="hero-note">◐ {SITE_STATS.demoCreators} demo creators · {t("simple48Note")}</p>
