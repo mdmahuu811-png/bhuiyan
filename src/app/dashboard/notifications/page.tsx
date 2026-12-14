@@ -11,8 +11,7 @@ import {
   type NotifDoc, type SavedSearch,
 } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets";
-import { DigestPanel } from "@/components/growth";
-import { NotificationPrefsPanel } from "@/components/ops";
+import { LineIcon } from "@/components/line-icon";
 
 const demoNotifs: NotifDoc[] = demoNotifications.map((n, i) => ({ id: "demo-n" + i, icon: n.icon, text: n.text, href: "/dashboard", read: false, when: n.when }));
 
@@ -53,7 +52,7 @@ export default function P() {
   async function markAll() {
     const unread = notifs.filter((n) => !n.read).map((n) => n.id);
     setNotifs(notifs.map((n) => ({ ...n, read: true })));
-    if (live && unread.length) { try { await markAllNotificationsRead(unread); toast("All caught up ✔"); } catch { toast("Marked on screen only — cloud sync failed."); } }
+    if (live && unread.length) { try { await markAllNotificationsRead(unread); toast(t("markAll73")); } catch { toast("Marked on screen only — cloud sync failed."); } }
   }
   async function removeAlert(id: string) {
     setAlerts(alerts.filter((a) => a.s.id !== id));
@@ -65,21 +64,19 @@ export default function P() {
       <div style={{ marginBottom: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <DemoBadge live={live} />{unread > 0 && <span className="badge amber">{unread} unread</span>}
       </div>
-      <div className="panel">
+      <div className="panel notif73-page">
+        <div className="notif73-head"><b>{t("notifications")}</b>
+          <button type="button" className="notif73-markall" onClick={markAll}><LineIcon name="checkcheck" size={16} />{t("markAll73")}</button></div>
         {notifs.map((n) => (
-          <div className="row" key={n.id} style={{ opacity: n.read ? .55 : 1 }}>
-            <span><span style={{ fontSize: 20, marginRight: 10 }} aria-hidden>{n.icon}</span>
-              <Link href={n.href} onClick={() => markOne(n)} style={{ fontWeight: n.read ? 400 : 700 }}>{n.text}</Link></span>
-            <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <span className="badge gray">{n.when}</span>
-              {!n.read && <button className="btn btn-ghost" style={{ padding: "6px 14px", fontSize: 13 }} onClick={() => markOne(n)}>Mark read</button>}
-            </span>
-          </div>
+          <Link key={n.id} href={n.href} onClick={() => markOne(n)} className={`notif73-row${n.read ? "" : " unread"}`}>
+            <span className="notif73-ico"><LineIcon name="bell" size={18} /></span>
+            <span className="notif73-txt"><b>{n.text}</b><small>{n.when}</small></span>
+            {!n.read && <span className="notif73-dot" aria-hidden />}
+          </Link>
         ))}
-        <button className="btn btn-ghost" style={{ marginTop: 16 }} onClick={markAll}>{t("markAllRead")}</button>
       </div>
       <div className="panel" style={{ marginTop: 18 }}>
-        <h3>🔔 {t("savedAlerts")} {alertsLive ? "" : "(this device / demo data)"}</h3>
+        <h3 className="notif73-savedh"><LineIcon name="bell" size={19} /> {t("savedAlerts")} {alertsLive ? "" : "(this device / demo data)"}</h3>
         <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>
           Matches are checked on this page against current creators and campaigns
           {alertsLive ? " from your saved alerts" : ""}. Instant push alerts switch on with the live backend.
@@ -106,8 +103,7 @@ export default function P() {
         )}
         {demo && !user && <p style={{ color: "var(--gray)", fontSize: 13 }}>Demo preview — log in so alerts follow your account.</p>}
       </div>
-      <NotificationPrefsPanel />
-      <DigestPanel />
+      <p style={{color:"var(--gray)",fontSize:14}}>{t("prefsMoved73")} <Link href="/dashboard/profile">{t("profile")}</Link></p>
     </DashShell>
   );
 }

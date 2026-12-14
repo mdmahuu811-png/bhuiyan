@@ -132,7 +132,7 @@ export async function usernameTaken(username: string): Promise<boolean | null> {
 }
 
 // ---- Iteration 4: profile/packages persistence, pipeline, orders, admin ----
-export type ProfileForm = { name: string; username: string; category: string; district: string; bio: string; facebook: string; tiktok: string; youtube: string; instagram: string; portfolio?: PortfolioItem[] };
+export type ProfileForm = { name: string; username: string; category: string; district: string; bio: string; facebook: string; tiktok: string; youtube: string; instagram: string; portfolio?: PortfolioItem[]; tagline?: string; dob?: string; gender?: string; x?: string; payoutMethod?: string; payoutNumber?: string; [k: string]: unknown };
 export type PkgForm = { name: string; price: number; days: number; desc: string; rights?: RightsMap; revisions?: number };
 
 export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: boolean, pct: number) {
@@ -142,8 +142,8 @@ export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: b
     .filter(([, v]) => v.trim()).map(([k]) => k);
   await timeout(setDoc(doc(db, "creators", uid), {
     name: f.name, username: f.username.toLowerCase().replace(/[^a-z0-9_]/g, ""), category: f.category,
-    location: f.district, bio: f.bio, tagline: f.bio.slice(0, 140), platforms: platforms.length ? platforms : ["Facebook"],
-    socials: { facebook: f.facebook, tiktok: f.tiktok, youtube: f.youtube, instagram: f.instagram },
+    location: f.district, bio: f.bio, tagline: f.tagline || f.bio.slice(0, 140), platforms: platforms.length ? platforms : ["Facebook"],
+    socials: { facebook: f.facebook, tiktok: f.tiktok, youtube: f.youtube, instagram: f.instagram, x: f.x || "" },
     portfolio: normalisePortfolio(f.portfolio ?? []),
     publicVisible: visible, profileComplete: pct, ownerUid: uid, updatedAt: serverTimestamp(),
   }, { merge: true }), 8000);

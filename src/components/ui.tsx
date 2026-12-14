@@ -11,6 +11,7 @@ import { isCampaignClosed } from "@/lib/routes";
 import { MASCOT_POSE_THUMBS, MASCOT_POSE_WAVING } from "@/lib/mascot";
 import { campaignStage } from "@/lib/lifecycle";
 import { LineIcon } from "@/components/line-icon";
+import { Bell73 } from "@/components/notif73";
 
 const catKey63ui: Record<string,string> = {"Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63"};
 export function Logo() {
@@ -98,7 +99,7 @@ export function Header() {
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
           <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
-          {(user || demo) && <Link href="/dashboard/notifications" className={`hdr-bell${pathname === "/dashboard/notifications" ? " on" : ""}`} aria-current={pathname === "/dashboard/notifications" ? "page" : undefined} aria-label={t("notifications")} title={t("notifications")}><LineIcon name="bell" size={21} /><span className="bell-badge72" aria-hidden>1</span></Link>}
+          {(user || demo) && <Bell73 />}
         </div>
       </div>
       <nav id="site-menu" aria-label={t("menuLabel")} className={`mobile-nav ${open ? "open" : ""}`}>

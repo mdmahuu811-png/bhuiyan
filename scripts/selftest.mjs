@@ -168,7 +168,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const signup = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
   ok("brand signup asks no handle/niche", /brandSignupNote/.test(signup) && /role === "brand" \?/.test(signup));
   ok("sandbox gate wired in dash shell", /isDemoBlockedAction/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
-  ok("brand trust panel wired in profile", /BrandTrustPanel/.test(readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8")));
+  ok("brand trust panel removed promoter-only (69/73)", !/BrandTrustPanel/.test(readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8")));
 }
 
 // 3i) Iteration 17: structured revisions, delivery/extension honesty,
@@ -1109,7 +1109,7 @@ if (live) {
   const layout61 = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
   ok("font61 Inter natural", /Inter/.test(layout61) && !/Plus_Jakarta/.test(layout61));
   ok("active62 violet + bell lime no black", /\.side a:active,\.side a\.on\{background:#6C00FF/.test(css61) && /\.hdr-bell:hover\{background:#ADFF00/.test(css61) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#fff/.test(css61));
-  ok("bell61 top corner, no menu item", /hdr-bell/.test(ui61) && /dashboard\/notifications/.test(ui61) && !/\"notifications\", \"\/dashboard\/notifications\"/.test(dash61));
+  ok("bell61 top corner, no menu item (73 panel)", /Bell73/.test(ui61) && !/\"notifications\", \"\/dashboard\/notifications\"/.test(dash61));
   ok("top61 iftopia+sidebar user (70 pill removed)", !/hdr-ifto/.test(ui61) && /side-user/.test(dash61) && !/hdr-user/.test(ui61));
   ok("side61 main group + signout below items (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("ai pill61 menu+topright only", (dash61.match(/ai-pill-menu/g)||[]).length === 1 && (ui61.match(/ai-pill-menu/g)||[]).length === 0);
@@ -1128,7 +1128,7 @@ if (live) {
   const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("no downside bar62", !/className="bottomnav"/.test(dash) && /AppBottomNav\(\) \{ return null/.test(ui) && /\.bottomnav,\.app-bottomnav\{display:none/.test(css));
-  ok("bell62 extreme corner after burger", ui.indexOf('className="burger"') < ui.indexOf('hdr-bell'));
+  ok("bell62 extreme corner after burger (73)", ui.indexOf('className="burger"') < ui.indexOf('<Bell73'));
   ok("iftopia62 name visible mobile (70 pill removed)", !/hdr-ifto/.test(ui));
 }
 { const css62b=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("halka62 sidebar + dense main + clean ifto pill", /\.side a\{font-weight:400;color:#55657A/.test(css62b) && /\.dash-main h1\{font-size:36px/.test(css62b)); }
@@ -1160,5 +1160,8 @@ if (live) {
 { const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("owner68 floating iftopia logo overlay", /ifto-float68/.test(mas) && /float68/.test(mas) && (mas.match(/<IftopiaChat/g)||[]).length===1 && (i18n.match(/float68/g)||[]).length>=4 && /\.ifto-float68\{position:relative/.test(css) && /কাস্টম অনুরোধ/.test(i18n)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops70.ts"),"utf8"); const redir=readFileSync(join(root,"src/app/work-with-bhuiyan/page.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("model70 promoter only no work-with-bhuiyan", /strip70/.test(home) && /join70/.test(home) && /calm70/.test(home) && !/work-with-bhuiyan|work69|lead69/.test(home+ui+dash) && /redirect\("\/campaigns"\)/.test(redir) && (i18n.match(/calm70/g)||[]).length>=4 && (i18n.match(/join70/g)||[]).length>=4 && !/lead69Send/.test(i18n) && /MODEL70/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Copilot permanently dropped/.test(o)); }
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("side71 outline svg icons no emoji", /SideIcon71/.test(dash) && /strokeWidth="2"/.test(dash) && /strokeLinecap="round"/.test(dash) && !/🏠|📦|🧾|🎬|🔍|📨|📈|💰|🧮|🦎|🎧|👤|⚙️|🚪/.test(dash) && /\.side-icon71\{width:21px;height:21px;flex:none;color:#55657A;background:none\}/.test(css) && /\.side a:hover\{background:#f3f4f6;color:#111827\}/.test(css) && /\.side a\.on \.side-icon71\{color:#fff\}/.test(css) && /side-signout a \.side-icon71\{color:#be123c\}/.test(css) && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
+{ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const nb=readFileSync(join(root,"src/components/notif73.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8"); const np=readFileSync(join(root,"src/app/dashboard/notifications/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
+ok("notif73 bell dropdown panel ajgubi", /Bell73/.test(ui) && !/href="\/dashboard\/notifications" className=\{`hdr-bell/.test(ui) && /notif73-panel/.test(nb) && /Escape/.test(nb) && /mousedown/.test(nb) && /markAll73/.test(nb) && /\.notif73-panel\{[^}]*width:min\(390px/.test(css) && /height:440px/.test(css) && /\.notif73-row\.unread\{background:#f5f3ff\}/.test(css) && /\.notif73-dot\{[^}]*background:#6C00FF/.test(css) && !/NotificationPrefsPanel|DigestPanel/.test(np) && /prefsMoved73/.test(np));
+ok("profile73 ajgubi sections promoter only", /pf73-headtile/.test(pf) && /basicInfo73/.test(pf) && /cover73/.test(pf) && /social73/.test(pf) && /payout73/.test(pf) && /emailNotif73/.test(pf) && /totalReach73/.test(pf) && /pf73-avatar/.test(pf) && /1200/.test(i18n) && /Binance/.test(pf) && /OKX/.test(pf) && /UPI/.test(pf) && !/IdentityPanel|BrandTrustPanel|work-with-bhuiyan/.test(pf) && /LANGCHIPS = \["English", "Bangla", "Hindi", "Nepali"\]/.test(pf) && (i18n.match(/promoterProfile73/g)||[]).length>=4 && (i18n.match(/markAll73/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
