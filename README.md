@@ -1706,3 +1706,9 @@ together with calm66 estimate-first line
 and duplicate trust/full-pricing buttons folded (nav/footer
 keep them). Strip64 Find/Start/Proof kept. Chat unchanged,
 web first Expo later, rails displayed, no pay.
+
+Iteration 67: one calm closing section — FAQ + help + start
+together with calm67 questions-first line
+(English/Bangla/Hindi/Nepali), separate big CTA section
+folded. Strip64 Find/Start/Proof kept. Chat unchanged, web
+first Expo later, rails displayed, no pay.

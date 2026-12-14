@@ -798,3 +798,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 /* Iteration 66 one calm money section */
 .sec66{padding-bottom:56px}.calm66{text-align:center;font-weight:600;color:#475569;margin:0 auto 28px;max-width:720px;line-height:1.6}.calc66{margin-top:40px}
 @media(max-width:560px){.calm66{font-size:13px}.calc66{margin-top:28px}}
+
+.sec67{padding-bottom:72px}.calm67{text-align:center;font-weight:600;color:#475569;margin:0 auto 28px;max-width:720px;line-height:1.6}.close67{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:32px}
+@media(max-width:560px){.calm67{font-size:13px}.close67{gap:10px}}

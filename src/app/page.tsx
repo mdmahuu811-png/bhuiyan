@@ -153,34 +153,22 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="sec">
+      {/* FAQ + START — one calm closing section (Iteration 67) */}
+      <section className="sec sec67">
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">FAQ</span>
             <h2>{t("homeFaqTitle")}</h2>
           </div>
+          <p className="calm67">💬 {t("calm67")}</p>
           <Faq items={[1,2,3,4,5].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
-          <div style={{ textAlign: "center", marginTop: 32 }}>
+          <div className="close67">
             <Link href="/help" className="btn btn-ghost">{t("helpCentre63")}</Link>
+            <Link href="/signup" className="btn btn-lime">{t("getStartedFree63")}</Link>
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section style={{ padding: "0 0 84px" }}>
-        <div className="wrap">
-          <div className="cta">
-            <div>
-              <h2>{t("homeCtaTitle")}</h2>
-              <p>{t("ctaSub63")}</p>
-            </div>
-            <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-              <Link href="/signup" className="btn btn-lime">{t("getStartedFree63")}</Link>
-              </div>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
