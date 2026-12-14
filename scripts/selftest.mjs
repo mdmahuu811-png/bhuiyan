@@ -245,7 +245,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("hi/ne legal preview not disabled", /languages are never disabled/.test(o));
   ok("seo schema honesty, no noindex unasked", /no invented ratings/.test(o) && /no noindex/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("campaign card has no match %", !/% match/.test(ui) && !/checkEligibility/.test(ui)); // i83 dead chip removed
+  ok("campaign card has no match %, eligibility interactive84", !/% match/.test(ui) && /camp84-eligbtn/.test(ui));
   const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
   ok("admin link hidden from demo/guest nav (i77 admin only)", /role==="admin" \? \[\["shield","adminVerification","\/dashboard\/admin"/.test(dash));
   ok("reserved guard wired signup + profile route", /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")) && /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8")));
@@ -1303,6 +1303,15 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("flow83 apply duplicate server check", /fetchMyApplications\(user\.uid\)/.test(camp) && /already applied/.test(camp));
   ok("flow83 proof saved real empty", /updateOrder\(x\.id/.test(orders) && /proof_submitted/.test(orders) && /const live = !!user/.test(orders) && /const live = !!user/.test(apps));
   ok("flow83 earnings real zero photo upload", /true zero stays/.test(earn) && /pickImage/.test(prof) && /avatarUrl/.test(prof));
+}
+{ // Iteration 84 Browse PX+functional
+  const br=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
+  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+  ok("browse84 platform sort count clear", /platform84/.test(br) && /sortRate84/.test(br) && /browse84-count/.test(br) && /clearFilters/.test(br));
+  ok("browse84 card rate max elig applied save", /maxPer84/.test(ui) && /camp84-eligbtn/.test(ui) && /camp84-applied/.test(ui) && /onSave/.test(ui) && /ratePerMillion: 32/.test(data));
+  ok("browse84 px grid filter card", /\.grid74\{grid-template-columns:repeat\(3/.test(css) && /browse84-bar\{min-height:56px/.test(css) && /\.camp84\{padding:24px/.test(css));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -18,7 +18,7 @@ type Tab = "browse" | "saved" | "applications";
 export default function P() {
   const { user, demo } = useAuth(); const { t } = useLang();
   const [tab, setTab] = useState<Tab>("browse");
-  const [q, setQ] = useState(""); const [cat, setCat] = useState("");
+  const [q, setQ] = useState(""); const [cat, setCat] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new"); const [appliedIds, setAppliedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [real, setReal] = useState<AppDoc[] | null>(null);
   const [appTab, setAppTab] = useState("all");
@@ -26,16 +26,22 @@ export default function P() {
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get("tab");
     if (p === "saved" || p === "applications") setTab(p);
-    try { setSavedIds(JSON.parse(localStorage.getItem("bhuiyan-saved-campaigns") || "[]")); } catch {}
+    try { setSavedIds(JSON.parse(localStorage.getItem("bhuiyan-saved-campaigns") || "[]")); setAppliedIds(JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]")); } catch {}
   }, []);
   useEffect(() => { if (user) fetchMyApplications(user.uid).then(setReal); }, [user]);
   function toggleSave(id: string) {
     const next = savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id];
     setSavedIds(next); localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next));
   }
+  const days = (c: (typeof campaigns)[number]) => parseInt(c.deadline) || 999;
   const shown = campaigns.filter((c) =>
-    (!cat || c.category === cat) &&
-    (!q || (c.title + " " + c.brand + " " + c.category).toLowerCase().includes(q.toLowerCase())));
+    (!cat || c.category === cat) && (!plat || (c.platform ?? "").includes(plat)) &&
+    (!q || (c.title + " " + c.brand + " " + c.category + " " + (c.platform ?? "")).toLowerCase().includes(q.trim().toLowerCase())))
+    .sort((a, b) => sort === "rate" ? (b.ratePerMillion ?? 0) - (a.ratePerMillion ?? 0)
+      : sort === "deadline" ? days(a) - days(b)
+      : sort === "slots" ? (b.creatorsNeeded - b.applied) - (a.creatorsNeeded - a.applied) : 0);
+  const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !/withdraw|reject|declin/i.test(a.status)).map((a) => a.campaignId)]);
+  const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); };
   const savedList = campaigns.filter((c) => savedIds.includes(c.id));
   const live = !!user; // real account: empty stays empty, demo rows only in demo preview
   const apps = live
@@ -44,12 +50,7 @@ export default function P() {
   const bucket = (s: string) => /paid|complete/i.test(s) ? "paid" : /shortlist|accept|approved|selected|active/i.test(s) ? "active" : /reject|declin|withdraw/i.test(s) ? "rejected" : "pending";
   const appShown = apps.filter((a) => appTab === "all" || bucket(a.status) === appTab);
   const card = (c: (typeof campaigns)[number]) => (
-    <div key={c.id}>
-      <CampaignCard c={c} />
-      <button type="button" className="btn btn-ghost btn74" style={{ marginTop: 10 }} aria-pressed={savedIds.includes(c.id)} onClick={() => toggleSave(c.id)}>
-        <LineIcon name="heart" size={17} filled={savedIds.includes(c.id)} />{savedIds.includes(c.id) ? t("savedCamp74") : t("saveCamp74")}
-      </button>
-    </div>
+    <CampaignCard key={c.id} c={c} saved={savedIds.includes(c.id)} applied={appliedSet.has(c.id)} onSave={() => toggleSave(c.id)} />
   );
   return (
     <DashShell title={t("browseCampaigns")} sub={t("campaignsSub74")}>
@@ -61,16 +62,22 @@ export default function P() {
         ]} />
       </div>
       {tab === "browse" && <>
-        <section className="card74">
+        <div className="browse84-bar"><LineIcon name="sparkles" size={18} /><span>{t("browseBar84")}</span></div>
+        <section className="card74 browse84-filter">
           <div className="filter74">
             <Search74 value={q} onChange={setQ} placeholder={t("searchCamp74")} label={t("searchCamp74")} />
+            <Drop76 label={t("platform84")} value={plat} onChange={setPlat}
+              options={[{ value: "", label: `${t("all74")} · ${t("platform84")}` }, ...["Facebook", "TikTok", "YouTube"].map((x) => ({ value: x, label: x }))]} />
             <Drop76 label={t("categories")} value={cat} onChange={setCat}
               options={[{ value: "", label: `${t("all74")} · ${t("categories")}` }, ...categories.map((c) => ({ value: c.name, label: c.name }))]} />
+            <Drop76 label={t("sort84")} value={sort} onChange={setSort}
+              options={[{ value: "new", label: t("sortNew84") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }, { value: "slots", label: t("sortSlots84") }]} />
           </div>
         </section>
+        <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q || cat || plat) && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
         {shown.length
           ? <div className="grid74">{shown.map(card)}</div>
-          : <Empty74 icon="search" title={t("noRows74")} sub={t("searchCamp74")} />}
+          : <Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} />}
       </>}
       {tab === "saved" && (savedList.length
         ? <div className="grid74">{savedList.map(card)}</div>

@@ -242,35 +242,55 @@ export function CreatorCard({ c }: { c: Creator }) {
   );
 }
 
-export function CampaignCard({ c }: { c: Campaign }) {
+export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved?: boolean; onSave?: () => void; applied?: boolean }) {
   const { t } = useLang();
+  const [elig, setElig] = useState(false);
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
   const closed = isCampaignClosed(c);
+  const maxPer = Math.round(c.budget / Math.max(1, c.creatorsNeeded));
+  const slots = Math.max(0, c.creatorsNeeded - c.applied);
   return (
-    <article className="card camp camp55" style={{ position: "relative" }}>
-      <Link href={`/campaigns/${c.id}`} className="card-stretch" aria-label={`View campaign ${c.title}`} />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <span className="chip">{t(catKey63ui[c.category] ?? c.category)}</span>{c.id.startsWith("demo") && <span className="badge gray">{t("sample")} {t("campaign63")}</span>}
-        {c.funded
-          ? (c.id.startsWith("demo")
-            ? <span className="chip chip72">{t("sampleFunded")}</span>
-            : <span className="chip chip72">{t("advanceHeld")}</span>)
-          : <span className="chip chip72">{c.id.startsWith("demo") ? t("sampleFunding") : t("fundingProgress")}</span>}
-        <span className="chip chip72">{c.deadline === "7 days left" ? t("daysLeft763") : c.deadline === "12 days left" ? t("daysLeft1263") : c.deadline === "20 days left" ? t("daysLeft2063") : c.deadline}</span>{closed && <span className="badge gray">{t("campaignClosed")}</span>}
-                {campaignStage(c)==="closing" && <span className="badge gray">{t("stage_closing")}</span>}
+    <article className="card camp camp55 camp84" style={{ position: "relative" }}>
+      <div className="camp84-top">
+        <span className="camp84-tile" aria-hidden="true"><LineIcon name="megaphone" size={20} /></span>
+        <span className="chip">{t(catKey63ui[c.category] ?? c.category)}</span>
+        {c.id.startsWith("demo") && <span className="badge gray">{t("sample")} {t("campaign63")}</span>}
+        <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
       </div>
-      <h3>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</h3>
+      <h3><Link href={`/campaigns/${c.id}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       <p className="brand72"><LineIcon name="building" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>
-      <p>{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
-      <div className="camp-stats">
+      <p className="camp84-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
+      <div className="camp-stats camp84-stats">
+        <div><b>${(c.ratePerMillion ?? maxPer).toLocaleString("en-US")} / 1M</b><span>{t("perMillion")}</span></div>
+        <div><b>${maxPer.toLocaleString("en-US")}</b><span>{t("maxPer84")}</span></div>
         <div><b>${c.budget.toLocaleString("en-US")}</b><span>{t("budget63")}</span></div>
-        <div><b>{c.creatorsNeeded}</b><span>{c.creatorsNeeded === 1 ? t("creatorNeeded63") : t("creatorsNeeded63")}</span></div>
-        <div><b>${(c.ratePerMillion ?? Math.round(c.budget / Math.max(1, c.creatorsNeeded))).toLocaleString("en-US")} / 1M</b><span>{t("perMillion")}</span></div>
-        <div><b>{Math.max(0, c.creatorsNeeded - c.applied)}</b><span>{t("slots55")} · {c.applied} {t("applied63")}</span></div>
+        <div><b>{slots}</b><span>{t("slots55")} · {c.applied} {t("applied63")}</span></div>
+      </div>
+      <div className="camp84-meta">
+        <span><LineIcon name="clock" size={18} />{c.deadline === "7 days left" ? t("daysLeft763") : c.deadline === "12 days left" ? t("daysLeft1263") : c.deadline === "20 days left" ? t("daysLeft2063") : c.deadline}</span>
+        <span><LineIcon name="users" size={18} />{c.creatorsNeeded} {t("creatorsNeeded63")}</span>
+        <span>{c.funded ? (c.id.startsWith("demo") ? t("sampleFunded") : t("advanceHeld")) : (c.id.startsWith("demo") ? t("sampleFunding") : t("fundingProgress"))}</span>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>
+      <button type="button" className="camp84-eligbtn" aria-expanded={elig} onClick={() => setElig(!elig)}>
+        <LineIcon name="shield" size={17} />{t("checkEligibility")}<span aria-hidden="true">{elig ? "−" : "+"}</span>
+      </button>
+      {elig && <div className="camp84-elig">
+        <p>{t("elig84")}</p>
+        <Link href="/dashboard/profile?focus=social">{t("eligSocial84")} →</Link>
+        <Link href="/dashboard/profile?focus=payout">{t("eligPayout84")} →</Link>
+        <small>{t("slotNote")}</small>
+      </div>}
       {c.id.startsWith("demo") && <p style={{ fontSize: 12, color: "var(--gray)", margin: "8px 0 0", lineHeight: 1.55 }}>{t("sampleValues")}</p>}
-      {closed ? <Link href={`/campaigns/${c.id}`} className="btn btn-ghost cta72" style={{ width: "100%" }}>{t("campaignClosed")}</Link> : <div className="camp-cta72"><Link href={`/campaigns/${c.id}`} className="btn btn-details72">{t("details50")}</Link><Link href={`/campaigns/${c.id}`} className="btn btn-apply72">{t("apply")}</Link></div>}
+      <div className="camp-cta72 camp84-cta">
+        <Link href={`/campaigns/${c.id}`} className="btn btn-details72"><LineIcon name="eye" size={18} />{t("details50")}</Link>
+        {applied
+          ? <button type="button" className="btn camp84-applied" disabled><LineIcon name="check" size={18} />{t("applied84")}</button>
+          : closed || slots === 0
+            ? <button type="button" className="btn camp84-applied" disabled>{closed ? t("campaignClosed") : t("full84")}</button>
+            : <Link href={`/campaigns/${c.id}`} className="btn btn-apply72"><LineIcon name="send" size={18} />{t("apply")}</Link>}
+        {onSave && <button type="button" className="btn btn-ghost camp84-save" aria-pressed={!!saved} aria-label={saved ? t("savedCamp74") : t("saveCamp74")} onClick={onSave}><LineIcon name="heart" size={18} filled={!!saved} /></button>}
+      </div>
     </article>
   );
 }
