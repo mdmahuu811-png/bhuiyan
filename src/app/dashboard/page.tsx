@@ -32,18 +32,18 @@ export default function DashboardPage() {
   const verified = prof?.verified === true;
   const verifPending = prof?.verificationStatus === "pending";
   const steps: [boolean, string, string, string][] = [
-    [true, "user", "Create your promoter account", "/dashboard/profile"],
-    [has("name") && has("username") && (has("bio") || has("tagline")), "sparkles", "Complete your profile", "/dashboard/profile"],
-    [hasSocial, "users", "Add your social accounts", "/dashboard/profile"],
-    [hasPortfolio, "folder", "Add a portfolio work sample", "/dashboard/profile#portfolio"],
-    [verified || verifPending, "shield", verified ? "Verified badge live" : verifPending ? "Verification under review" : "Submit for verification", "/dashboard/profile"],
-    [(counts?.apps ?? 0) > 0, "send", "Apply to a live campaign", "/dashboard/campaigns"],
+    [true, "user", t("stepAccount79"), "/dashboard/profile"],
+    [has("name") && has("username") && (has("bio") || has("tagline")), "sparkles", t("stepProfile79"), "/dashboard/profile"],
+    [hasSocial, "users", t("stepSocial79"), "/dashboard/profile"],
+    [hasPortfolio, "folder", t("stepPortfolio79"), "/dashboard/portfolio"],
+    [verified || verifPending, "shield", verified ? t("stepVerified79") : verifPending ? t("stepReview79") : t("stepVerify79"), "/dashboard/profile"],
+    [(counts?.apps ?? 0) > 0, "send", t("stepApply79"), "/dashboard/campaigns"],
   ];
   const done = steps.filter(([d]) => d).length;
   const pct = Math.round((done / steps.length) * 100);
   const username = typeof prof?.username === "string" ? prof.username : "";
   return (
-    <DashShell title={`Welcome${name ? `, ${name}` : ""}`} sub={demo && !user ? "Demo preview with sample data." : t("welcomeSub74")}>
+    <DashShell title={`${t("welcome79")}${name ? `, ${name}` : ""}`} sub={demo && !user ? t("demoPreview79") : t("welcomeSub74")}>
       <div className="head74" style={{ marginTop: -12 }}>
         <span className="head74-actions">
           <Link href={username ? "/" + username : "/dashboard/profile"} className="btn btn-ghost btn74"><LineIcon name="eye" size={18} />{t("viewPublic74")}</Link>
@@ -65,20 +65,21 @@ export default function DashboardPage() {
         </div>
       </section>
       <div className="stats74">
-        <Stat74 i={0} icon="send" value={String(counts?.apps ?? 3)} label={t("statApps74")} />
+        <Stat74 i={0} icon="send" value={String(counts?.apps ?? (demo && !user ? 3 : 0))} label={t("statApps74")} />
         <Stat74 i={1} icon="eye" value="—" label={t("statViews74")} />
-        <Stat74 i={2} icon="briefcase" value={String(counts?.work ?? 1)} label={t("statWork74")} />
-        <Stat74 i={3} icon="check" value="1" label={t("statDone74")} />
-        <Stat74 i={0} icon="wallet" value="$112" label={t("statEarn74")} />
-        <Stat74 i={1} icon="clock" value="$50" label={t("statPend74")} />
+        <Stat74 i={2} icon="briefcase" value={String(counts?.work ?? (demo && !user ? 1 : 0))} label={t("statWork74")} />
+        <Stat74 i={3} icon="check" value={demo && !user ? "1" : "0"} label={t("statDone74")} />
+        <Stat74 i={0} icon="wallet" value={demo && !user ? "$112" : "$0"} label={t("statEarn74")} />
+        <Stat74 i={1} icon="clock" value={demo && !user ? "$50" : "$0"} label={t("statPend74")} />
       </div>
       <div className="grid74">
         <section className="card74" style={{ marginBottom: 0 }}>
           <h3><LineIcon name="send" size={20} />{t("recentApps74")}</h3>
-          {demoApplications.map((a) => (
+          {(demo && !user ? demoApplications : []).map((a) => (
             <div className="row74" key={a.id}><span style={{ flex: 1, minWidth: 180 }}>{a.campaign}</span><span className={badgeCls(a.status)}>{a.status}</span></div>
           ))}
-          <p style={{ margin: "16px 0 0" }}><Link href="/dashboard/campaigns?tab=applications" style={{ color: "var(--purple)", fontWeight: 700 }}>{t("myApplications")} →</Link></p>
+          {!(demo && !user) && <Empty74 icon="send" title={t("noApps74")} sub={t("noAppsSub74")} cta={t("browseCampaigns")} href="/dashboard/campaigns" />}
+          <p style={{ margin: "16px 0 0" }}><Link href="/dashboard/applications" style={{ color: "var(--purple)", fontWeight: 700 }}>{t("myApplications")} →</Link></p>
         </section>
         <section className="card74" style={{ marginBottom: 0 }}>
           <h3><LineIcon name="wallet" size={20} />{t("payoutHistory74")}</h3>

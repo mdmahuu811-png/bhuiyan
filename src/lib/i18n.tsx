@@ -806,6 +806,15 @@ const extra77: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra77) as Lang[]) Object.assign(dict[l], extra77[l]);
 
+// Iteration 79: overview steps/welcome + mobile dashboard nav.
+const extra79: Record<Lang, Record<string, string>> = {
+ en:{welcome79:"Welcome",demoPreview79:"Demo preview with sample data.",stepAccount79:"Create your promoter account",stepProfile79:"Complete your profile",stepSocial79:"Add your social accounts",stepPortfolio79:"Add a portfolio work sample",stepVerify79:"Submit for verification",stepVerified79:"Verified badge live",stepReview79:"Verification under review",stepApply79:"Apply to a live campaign",loading79:"Loading…",dashNav79:"Dashboard navigation"},
+ bn:{welcome79:"স্বাগতম",demoPreview79:"নমুনা ডেটাসহ ডেমো প্রিভিউ।",stepAccount79:"প্রমোটার অ্যাকাউন্ট তৈরি করুন",stepProfile79:"প্রোফাইল সম্পূর্ণ করুন",stepSocial79:"সোশ্যাল অ্যাকাউন্ট যোগ করুন",stepPortfolio79:"পোর্টফোলিও কাজের নমুনা যোগ করুন",stepVerify79:"যাচাইয়ের জন্য জমা দিন",stepVerified79:"Verified ব্যাজ চালু",stepReview79:"যাচাই চলছে",stepApply79:"লাইভ ক্যাম্পেইনে আবেদন করুন",loading79:"লোড হচ্ছে…",dashNav79:"ড্যাশবোর্ড নেভিগেশন"},
+ hi:{welcome79:"स्वागत है",demoPreview79:"नमूना डेटा के साथ डेमो प्रीव्यू।",stepAccount79:"प्रमोटर खाता बनाएँ",stepProfile79:"प्रोफ़ाइल पूरी करें",stepSocial79:"सोशल खाते जोड़ें",stepPortfolio79:"पोर्टफ़ोलियो काम का नमूना जोड़ें",stepVerify79:"सत्यापन के लिए भेजें",stepVerified79:"Verified बैज लाइव है",stepReview79:"सत्यापन जाँच में है",stepApply79:"लाइव अभियान में आवेदन करें",loading79:"लोड हो रहा है…",dashNav79:"डैशबोर्ड नेविगेशन"},
+ ne:{welcome79:"स्वागत छ",demoPreview79:"नमुना डेटासहित डेमो प्रिभ्यू।",stepAccount79:"प्रमोटर खाता बनाउनुहोस्",stepProfile79:"प्रोफाइल पूरा गर्नुहोस्",stepSocial79:"सामाजिक खाता थप्नुहोस्",stepPortfolio79:"पोर्टफोलियो कामको नमुना थप्नुहोस्",stepVerify79:"प्रमाणीकरणका लागि पठाउनुहोस्",stepVerified79:"Verified ब्याज लाइभ छ",stepReview79:"प्रमाणीकरण जाँचमा छ",stepApply79:"लाइभ क्याम्पेनमा आवेदन गर्नुहोस्",loading79:"लोड हुँदैछ…",dashNav79:"ड्यासबोर्ड नेभिगेसन"},
+};
+for (const l of Object.keys(extra79) as Lang[]) Object.assign(dict[l], extra79[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

@@ -1196,3 +1196,19 @@ input:focus,textarea:focus,select:focus{border-color:#6d28d9;box-shadow:0 0 0 2p
 .tile78{width:56px;height:56px;border-radius:14px;background:#ede9fe;color:#6d28d9;display:grid;place-items:center;margin-bottom:14px}
 @media(max-width:1240px){.hdr-actions .gethelp78{display:inline-flex!important}.lang-pill78 button{padding:6px 7px}}
 @media(max-width:640px){.gethelp78{padding:9px 11px!important}.lang-pill78{display:none}}
+
+/* Iteration 79: mobile dashboard nav (sidebar hidden <900px),
+   reduced motion, comfortable tap targets. */
+.dash-mnav79{display:none}
+@media(max-width:900px){
+ .dash-mnav79{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;margin:0 -2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .dash-mnav79::-webkit-scrollbar{display:none}
+ .dash-mnav79 a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;color:#55657A;font-size:14.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+ .dash-mnav79 a .side-icon71{width:18px;height:18px;color:#55657A}
+ .dash-mnav79 a.on{background:#6C00FF;border-color:#6C00FF;color:#fff}
+ .dash-mnav79 a.on .side-icon71{color:#fff}
+ .head74-actions{display:flex;gap:10px;flex-wrap:wrap}
+ .stats74{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){.stats74{grid-template-columns:1fr 1fr;gap:12px}.card74{padding:20px}.dash-main{padding:20px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

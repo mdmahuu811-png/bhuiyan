@@ -1220,5 +1220,16 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("payout76 modal help78 topbar", /requestPayout76/.test(earn) && /payout76-bal/.test(earn) && /insufficient76/.test(earn) && /HelpModal76/.test(ui78) && /lang-pill78/.test(ui78) && /gethelp78/.test(ui78) && !/HelpModal76/.test(dash) && /Skeleton76/.test(dash) && /addWork76/.test(pf));
   ok("i18n76 keys 4-lang", (i18n.match(/confirmApply76/g)||[]).length>=4 && (i18n.match(/requestPayout76/g)||[]).length>=4 && (i18n.match(/passwordTips76/g)||[]).length>=4);
 }
+// Iteration 79: mobile dashboard nav, overview i18n/real stats, skeleton loading.
+{ const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+  const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  const loading=readFileSync(join(root,"src/app/loading.tsx"),"utf8");
+  ok("mobile79 dash nav active violet", /dash-mnav79/.test(dash) && /\.dash-mnav79 a\.on\{background:#6C00FF/.test(css) && /prefers-reduced-motion/.test(css));
+  ok("overview79 i18n steps real stats", /stepAccount79/.test(ov) && /welcome79/.test(ov) && !/Create your promoter account/.test(ov) && /demo && !user \? "\$112" : "\$0"/.test(ov) && /href="\/dashboard\/applications"/.test(ov));
+  ok("loading79 skeleton", /skel76-card/.test(loading) && /aria-busy/.test(loading));
+  ok("i18n79 keys 4-lang", (i18n.match(/welcome79/g)||[]).length>=4 && (i18n.match(/stepApply79/g)||[]).length>=4);
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

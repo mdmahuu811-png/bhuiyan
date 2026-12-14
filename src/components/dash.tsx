@@ -61,7 +61,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
     toast(t("logout")); router.push("/");
   }
-  if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /><p style={{ color: "var(--gray)" }}>Loading your dashboard…</p></div>;
+  if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /><p style={{ color: "var(--gray)" }}>{t("loading79")}</p></div>;
   if (!user && !demo) return (
     <div className="wrap empty"><div className="big big72"><LineIcon name="shield" size={34} /></div><h1>{t("loginToContinue")}</h1>
       <p>Dashboard is for members. Log in, create a free account, or preview with demo data.</p>
@@ -111,6 +111,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{t("logout")}</a></div>
       </aside>
       <div className="dash-main"><div className={/\/dashboard\/(profile|settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
+        <nav className="dash-mnav79" aria-label={t("dashNav79")}>{groups.flatMap(([,items])=>items).map(([icon,label,href,match])=>(<Link key={label} href={href} className={isOn(href,match)?"on":""} aria-current={isOn(href,match)?"page":undefined}><SideIcon71 name={icon}/>{t(label)}</Link>))}</nav>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>
