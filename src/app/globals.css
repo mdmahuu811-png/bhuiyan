@@ -584,3 +584,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .you55 h3{margin:12px 0 4px}.you55 a{display:flex;align-items:center;min-height:52px;font-weight:700;color:var(--ink);border-top:1px solid #f3f0fb}
 .you55 a:first-of-type{border-top:0}.chips55 button{min-height:44px}
 @media(max-width:560px){.rate55 b{font-size:19px}.rate-box55 b{font-size:26px}}
+
+/* Iteration 56 — home 3 steps, create calm line, profile trust line. */
+.steps56{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:620px;margin:18px auto 0;text-align:left}
+.steps56 div{background:var(--surface54,#fff);border:1px solid var(--border54,#ede9fe);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:3px}
+.steps56 b{color:var(--purple-deep);font-size:16px}.steps56 small{color:var(--gray);line-height:1.45;font-size:13px}
+.create56{color:var(--gray);font-weight:700;font-size:14px;margin:0 0 14px}
+.trust56{color:var(--gray);font-size:13px;line-height:1.55;margin:0 0 16px}
+.chips56 button{min-height:44px}
+@media(max-width:560px){.steps56{gap:8px}.steps56 div{padding:12px}.steps56 b{font-size:14px}}

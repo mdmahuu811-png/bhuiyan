@@ -610,6 +610,15 @@ const extra55: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra55) as Lang[]) Object.assign(dict[l], extra55[l]);
 
+// Iteration 56 home steps/create/profile trust + Mascot chip keys.
+const extra56: Record<Lang, Record<string, string>> = {
+ en:{"step56a":"1 · Find","step56aSub":"Creator or campaign","step56b":"2 · Agree","step56bSub":"Rate and terms first","step56c":"3 · Proof","step56cSub":"Live link, counted views","create56":"3 easy steps · draft auto-saves · nothing charged in preview","trust56":"Terms agreed before work · proof before release · average views are an estimate","chipHow56":"How does Bhuiyan work?","chipCreate56":"Help me create a campaign"},
+ bn:{"step56a":"1 · খুঁজো","step56aSub":"Creator বা campaign","step56b":"2 · ঠিক করো","step56bSub":"আগে rate আর terms","step56c":"3 · প্রমাণ","step56cSub":"Live link, counted views","create56":"3টা সহজ step · draft auto-save হয় · preview-তে কোনো charge নেই","trust56":"কাজের আগে terms ঠিক · release-এর আগে proof · average views আনুমানিক","chipHow56":"Bhuiyan কীভাবে কাজ করে?","chipCreate56":"Campaign বানাতে সাহায্য করো"},
+ hi:{"step56a":"1 · खोजें","step56aSub":"Creator या campaign","step56b":"2 · तय करें","step56bSub":"पहले rate और terms","step56c":"3 · प्रमाण","step56cSub":"Live link, counted views","create56":"3 आसान steps · draft auto-save होता है · preview में कोई charge नहीं","trust56":"काम से पहले terms तय · release से पहले proof · average views अनुमानित","chipHow56":"Bhuiyan कैसे काम करता है?","chipCreate56":"Campaign बनाने में मदद करें"},
+ ne:{"step56a":"1 · खोज्नुहोस्","step56aSub":"Creator वा campaign","step56b":"2 · तय गर्नुहोस्","step56bSub":"पहिले rate र terms","step56c":"3 · प्रमाण","step56cSub":"Live link, counted views","create56":"3 सजिला steps · draft auto-save हुन्छ · preview मा कुनै charge छैन","trust56":"कामअघि terms तय · release अघि proof · average views अनुमानित","chipHow56":"Bhuiyan कसरी काम गर्छ?","chipCreate56":"Campaign बनाउन मद्दत गर्नुहोस्"},
+};
+for (const l of Object.keys(extra56) as Lang[]) Object.assign(dict[l], extra56[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

@@ -47,6 +47,11 @@ export default function Home() {
             <Link href="/get-started" className="quick54-card"><span aria-hidden>📣</span><b>{t("start54")}</b><small>{t("start54Sub")}</small></Link>
           </div>
           <p className="lang54">{t("lang54")}</p>
+          <div className="steps56" aria-label={t("chipHow56")}>
+            <div><b>{t("step56a")}</b><small>{t("step56aSub")}</small></div>
+            <div><b>{t("step56b")}</b><small>{t("step56bSub")}</small></div>
+            <div><b>{t("step56c")}</b><small>{t("step56cSub")}</small></div>
+          </div>
           <p className="hero-quiet"><Link href="/signup">{t("earnBtn")} →</Link></p>
           <img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" />
           <p className="hero-note">◐ {SITE_STATS.demoCreators} demo creators · {t("simple48Note")}</p>

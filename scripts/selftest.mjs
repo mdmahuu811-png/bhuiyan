@@ -991,6 +991,26 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("lang order55 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 
+// Iteration 56: home 3 steps, create calm, profile trust, Mascot chips.
+{
+  const o = readFileSync(join(root, "src/lib/ops56.ts"), "utf8");
+  ok("simple56 blueprint", /SIMPLE56/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-214\/215/.test(o) && /Rounds 233\/234/.test(o) && /Arena round 12/.test(o) && /Teamily/.test(o) && /round 14/.test(o));
+  ok("simple56 helper", /simple56/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER56 = \["en", "bn", "hi", "ne"\]/.test(o));
+  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+  ok("home56 3 steps after lang line", /steps56/.test(home) && /step56a/.test(home) && /step56c/.test(home) && home.indexOf("lang54") < home.indexOf("steps56") && home.indexOf("steps56") < home.indexOf("hero-mascot"));
+  const create = readFileSync(join(root, "src/app/dashboard/create-campaign/page.tsx"), "utf8");
+  ok("create56 calm line first", /create56/.test(create) && create.indexOf("create56") < create.indexOf("stepsbar"));
+  const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
+  ok("profile56 trust line", /trust56/.test(prof) && prof.indexOf("rate-box55") < prof.indexOf("trust56"));
+  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+  ok("mascot56 chips how/create", /chips56/.test(mas) && /chipHow56/.test(mas) && /chipCreate56/.test(mas) && /slice\(0,4\)/.test(mas));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("simple56 css", /Iteration 56/.test(css) && /\.steps56/.test(css) && /\.create56/.test(css) && /\.trust56/.test(css));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("simple56 keys 4-lang", (i18n.match(/step56a/g)||[]).length >= 4 && (i18n.match(/chipHow56/g)||[]).length >= 4 && (i18n.match(/trust56/g)||[]).length >= 4);
+  ok("lang order56 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

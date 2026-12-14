@@ -1547,3 +1547,23 @@ Preview GO / Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT
 NO-GO; rails displayed fencing only; en/bn/hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal. Copilot permanently
 dropped, never counted.
+
+## Iteration 56 (live)
+
+Language order English, Bangla, Hindi, Nepali locked everywhere
+(owner 2026-12-14 15:43). Visible simplification
+(`src/lib/ops56.ts`; inputs Duck blueprint/owner/inventory, Arena
+round 12, Teamily round 14, ChatGPT UIUX-214/215, Perplexity
+Rounds 233/234, recorded provisional spec only, owner options
+blank): home first screen shows the whole job in 3 calm steps
+(find, agree terms, proof and counted views), create campaign
+opens with one calm line (3 steps, draft auto-saves, nothing
+charged in preview), profile order card adds one trust line
+(terms before work, proof before release), and Mascot AI chips
+follow home and create screens (how it works, create help).
+Nothing removed. i18n parity 1097 keys x en/bn/hi/ne. Self-test
+iteration-56 block. No new Firestore collections, no rules
+redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; rails displayed fencing only; en/bn/hi/ne
+enabled; owner-open rates/advance/contact/mascot name/domain/legal.
+Copilot permanently dropped, never counted.
