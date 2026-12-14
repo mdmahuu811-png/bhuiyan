@@ -1415,5 +1415,14 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i92 px orders tabs620 earnings132 h1", /\.ord87-tabs \.seg74\{width:620px/.test(css) && /earn88-stats \.stat74\{min-height:132px/.test(css) && /data-path="\/dashboard\/settings"\] h1\{font-size:36px/.test(css));
   ok("i92 i18n four langs order", (i18n.match(/maxCap92:/g)||[]).length===4 && /extra92/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
 }
+{ // Iteration 93 screenshot-compare third pass public+dashboard PX
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+  ok("i93 wrap1440 hero68 badge40 search52", /max-width:1440px;padding:0 32px/.test(css) && /clamp\(38px,4\.4vw,68px\)/.test(css) && /hero-badge\{min-height:40px/.test(css) && /searchbar-simple \.btn\{min-height:52px;min-width:150px\}/.test(css));
+  ok("i93 sec80 h2-40 faq900x72 cta48", /\.sec\{padding:80px 0\}/.test(css) && /faq-item\{max-width:900px/.test(css) && /faq-item button\{min-height:72px/.test(css) && /\.cta\{padding:48px/.test(css));
+  ok("i93 campaigns h1-48 search60 card20 apply52", /clamp\(34px,3\.6vw,48px\)/.test(css) && /toolbar \.input\{min-height:60px/.test(css) && /\.camp\{border-radius:20px;padding:28px\}/.test(css) && /\.camp \.btn\{min-height:52px\}/.test(css));
+  ok("i93 auth52 label15 creator cover200", /\.auth \.input\{min-height:52px/.test(css) && /auth label\.lbl\{font-size:15px\}/.test(css) && /creator-cover\{height:200px\}/.test(css));
+  ok("i93 sidebar locked no overview packages", !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

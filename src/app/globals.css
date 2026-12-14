@@ -1953,3 +1953,42 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .dash-in77[data-path="/dashboard/settings"] h1{font-size:36px!important;line-height:42px}
 .dash-in77[data-path="/dashboard/campaigns"] h1,.dash-in77[data-path="/dashboard/earnings"] h1,.dash-in77[data-path="/dashboard/orders"] h1{font-size:36px!important;line-height:42px}
 @media(max-width:640px){.ord87-tabs .seg74{width:100%;overflow-x:auto}.earn88-stats .stat74{min-height:0;padding:18px}}
+
+/* Iteration 93 screenshot-compare third pass vs Ajgubi measured PX
+   (1920): public wrap1280->1440 standard, hero H1 52->68 badge40
+   search btn52, sec80 H2 40, FAQ900x72, CTA pad48 H2 40 btn56,
+   campaigns H1 48 search60 card r20 pad28 apply52, creator cover
+   150->200 avatar72, auth input/btn52 label15 (signup matched
+   login), header72 nav16 at >=1600 only (no overflow below). */
+@media(min-width:1280px){.wrap{max-width:1440px;padding:0 32px}}
+@media(min-width:1600px){.hdr-in{height:72px;gap:36px}.nav{gap:36px}.nav a{font-size:16px}}
+.hero-in{padding:72px 0 64px}
+.hero h1{font-size:clamp(38px,4.4vw,68px);max-width:980px;line-height:1.06}
+.hero-badge{min-height:40px;box-sizing:border-box}
+.hero-sub{font-size:18px;max-width:680px}
+.searchbar-simple{max-width:720px}
+.searchbar-simple input{min-height:52px;box-sizing:border-box}
+.searchbar-simple .btn{min-height:52px;min-width:150px}
+.sec{padding:80px 0}
+.sec-head h2{font-size:clamp(30px,3.2vw,40px)}
+.faq-item{max-width:900px;margin-left:auto;margin-right:auto}
+.faq-item button{min-height:72px;align-items:center}
+.cta{padding:48px;border-radius:24px}
+.cta h2{font-size:40px}
+.cta .btn{min-height:56px;padding:0 28px}
+.page-hero{padding:56px 0 48px}
+.page-hero h1{font-size:clamp(34px,3.6vw,48px)}
+.toolbar .input{min-height:60px;box-sizing:border-box}
+.toolbar select.input{flex-basis:220px}
+.camp{border-radius:20px;padding:28px}
+.camp .btn{min-height:52px}
+.creator-cover{height:200px}
+.creator .avatar{width:72px;height:72px;font-size:26px}
+.auth .input{min-height:52px;border-radius:12px;box-sizing:border-box}
+.auth .btn{min-height:52px}
+.auth label.lbl{font-size:15px}
+.auth-form{max-width:560px}
+.camp76-card{border-radius:20px}
+.pay76-card{border-radius:20px;padding:28px}
+@media(max-width:900px){.sec{padding:56px 0}.hero-in{padding:44px 0 40px}.creator-cover{height:140px}.cta{padding:36px 26px}.cta h2{font-size:30px}}
+@media(max-width:640px){.hero h1{font-size:38px}.toolbar .input{min-height:52px}.camp{padding:22px}.auth-form{max-width:none}}
