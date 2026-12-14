@@ -195,3 +195,25 @@ export const AUDIT19_NOTES = [
   "Metric provenance: every follower/view/rating figure carries its source + date or is labelled demo/estimate — no naked numbers",
   "Campaign-detail boundary options (UIUX-163) stay open for owner decision: brief-first vs budget-first vs creator-fit-first layouts are options, none adopted",
 ] as const;
+
+// ---------- Language inventory + adversarial honesty (Duck/Gemini) ----------
+export const LANG_INVENTORY = [
+  "Fully localised (bn/en/hi/ne): navigation, home, creators/campaigns filters, pricing headings, dashboard shell, status, referral, claims",
+  "Partially mixed surfaces (honest inventory): legal pages EN + clickable Bangla summary (hi/ne legal preview), admin ops panels EN with localised titles, checkout/order-room guidance notes EN, support macros bn/en",
+  "Rule: a surface is never claimed fully translated while mixed; mixed surfaces carry preview labelling and stay enabled in all 4 languages",
+  "Fix order: checkout + order room first (money), then legal hi/ne certified, then admin panels; owner/counsel decides legal precedence",
+] as const;
+export const ADVERSARIAL19 = [
+  "Non-escrow copy: deposits are 'held by the platform under the order terms' — never called escrow, trust account or guaranteed; release/refund follows approval, dispute decision or refund-by-stage terms only",
+  "Security ≠ consent: security controls (auth, RBAC, audit, fraud checks) protect everyone and are not optional consent toggles; analytics/marketing consent is separate, off means off, and refusing it never blocks core flows",
+  "proofHash holds: a fingerprint match places proof on hold for human review — it never auto-rejects, auto-claws-back or auto-bans; creator can appeal with native analytics",
+  "Displayed ≠ enabled matrix: BD wallets (bKash/Nagad/Rocket/Upay) displayed + confirm-at-order · Bank/Card displayed + manual review · Binance/OKX displayed + high-risk fencing · UPI displayed + high-risk fencing — enablement order and timing owner-open, no rail removed",
+] as const;
+
+export const DEMO_GOVERNANCE = [
+  "Demo governance: sample creators/campaigns are labelled on every card, profile, checkout and metric; sample verified ticks, ratings and funded chips say 'sample'",
+  "Demo creators are non-orderable for real accounts; demo data never enters metrics, payouts, reviews or Year-2 KPIs",
+  "Claims register: no '#1', 'best' or 'leading' claim is made anywhere; any future claim needs evidence + register entry before it ships",
+  "Single-source stats: every public count derives from SITE_STATS (actual data shown); conflicting/inflated numbers are a P0 defect",
+  "Held wording only: 'held by the platform under the order terms' — never escrow/trust/guaranteed; hi/ne stay enabled with preview fencing, never disabled",
+] as const;

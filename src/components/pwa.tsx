@@ -8,7 +8,7 @@ export function PwaInstall() {
   const [show, setShow] = useState(false);
   useEffect(() => {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
-    const on = (e: Event) => { e.preventDefault(); setDeferred(e as BIP); if (!sessionStorage.getItem("bhuiyan-pwa-dismissed")) setShow(true); };
+    const on = (e: Event) => { e.preventDefault(); setDeferred(e as BIP); if (!localStorage.getItem("bhuiyan-pwa-dismissed")) setShow(true); };
     window.addEventListener("beforeinstallprompt", on);
     return () => window.removeEventListener("beforeinstallprompt", on);
   }, []);
@@ -19,7 +19,7 @@ export function PwaInstall() {
       <img src="/icon.svg" alt="" width={48} height={48} loading="lazy" style={{ borderRadius: 12 }} />
       <div style={{ flex: 1 }}><b>{t("installApp")}</b><div style={{ color: "var(--gray)", fontSize: 14 }}>{t("installSub")}</div></div>
       <button className="btn btn-lime" style={{ padding: "10px 18px" }} onClick={async () => { await deferred.prompt(); setShow(false); }}>{t("install")}</button>
-      <button className="btn btn-ghost" style={{ padding: "10px 14px" }} aria-label={t("notNow")} onClick={() => { sessionStorage.setItem("bhuiyan-pwa-dismissed", "1"); setShow(false); }}>✕</button>
+      <button className="btn btn-ghost" style={{ padding: "10px 14px" }} aria-label={t("notNow")} onClick={() => { localStorage.setItem("bhuiyan-pwa-dismissed", "1"); setShow(false); }}>✕</button>
     </div>
   );
 }

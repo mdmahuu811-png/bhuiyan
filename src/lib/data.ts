@@ -101,3 +101,12 @@ export const thanas: Record<string,string[]> = {
 export const slugify=(s:string)=>s.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 export const fmtViews=(n?:number)=>!n?"—":n>=1000000?(n/1000000).toFixed(1)+"M":Math.round(n/1000)+"K";
 export const pricePerMillion=(c:Creator)=>c.avgViews?Math.round(c.fromPrice/(c.avgViews/1000000)):null;
+
+/** Single source for every public count — derived from the actual data shown,
+ *  never inflated. All surfaces must read from here. */
+export const SITE_STATS = {
+  demoCreators: creators.length,
+  demoCampaigns: campaigns.length,
+  categories: categories.length,
+  districtsWelcome: 64,
+} as const;

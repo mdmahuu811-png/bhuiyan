@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 import {
   ENTERPRISE, REGIONAL, YEAR2, SLICE_C, STATE_MACHINE_NOTES, TRANSITIONS,
   canTransition, proofFingerprint, PROOF_HASH_NOTE, applyLedger, LEDGER_C,
-  OPS_QUEUES, ANALYTICS_C, NOTIFY_C, SLICE_D, SLICE_E, AUDIT19_NOTES, fxDisplay, type Machine, type LedgerEntry,
+  OPS_QUEUES, ANALYTICS_C, NOTIFY_C, SLICE_D, SLICE_E, AUDIT19_NOTES, LANG_INVENTORY, ADVERSARIAL19, DEMO_GOVERNANCE, fxDisplay, type Machine, type LedgerEntry,
 } from "@/lib/ops19";
 
 const gray = { color: "var(--gray)", lineHeight: 1.7 } as const;
@@ -118,6 +118,9 @@ export function SliceDEPanel() {
       <H>Slice D — closed pilot (caps owner-open)</H><Bullets items={SLICE_D} />
       <H>Slice E — real-money gate (NO-GO stands)</H><Bullets items={SLICE_E} />
       <H>Audit honesty</H><Bullets items={AUDIT19_NOTES} />
+      <H>Language coverage inventory (mixed surfaces named)</H><Bullets items={LANG_INVENTORY} />
+      <H>Adversarial honesty</H><Bullets items={ADVERSARIAL19} />
+      <H>Demo governance + claims register</H><Bullets items={DEMO_GOVERNANCE} />
       <p style={small}>All rails displayed with fencing; owner caps/decisions open; real-money NO-GO.</p>
     </Panel>
   );

@@ -39,7 +39,7 @@ export function EscrowPipeline() {
             {i < escrowSteps.length - 1 && <i className="escrow-arrow" aria-hidden>→</i>}
           </div>
         ))}
-      </div><p style={{color:"var(--gray)",fontSize:13,lineHeight:1.6,margin:"14px 0 0"}}>Held payment is not a guarantee of views or sales. Release, refund and dispute outcomes follow the order terms and evidence review; off-platform payment is outside this process.</p>
+      </div><p style={{color:"var(--gray)",fontSize:13,lineHeight:1.6,margin:"14px 0 0"}}>Held by the platform under the order terms — this is not escrow, not a trust account and not a guarantee of views or sales. Release, refund and dispute outcomes follow the order terms and evidence review; off-platform payment is outside this process.</p>
     </section>
   );
 }

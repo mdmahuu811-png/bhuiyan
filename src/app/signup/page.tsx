@@ -75,7 +75,7 @@ function Inner() {
     } catch (ex: unknown) {
       const code = (ex as { code?: string })?.code ?? "";
       setErr(code.includes("email-already-in-use") ? "This email already has an account. Please log in instead."
-        : code.includes("weak-password") ? "Password is too weak — use at least 6 characters."
+        : code.includes("weak-password") ? "Password is too weak — use at least 8 characters (preview policy, final policy owner-open)."
         : "Could not create your account. Please check your details and try again.");
     } finally { setBusy(false); }
   }
@@ -103,7 +103,7 @@ function Inner() {
         <h2>Create your account</h2>
         <p className="sub">Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>{t("login")}</Link></p>
         <div className="stepsbar"><span className={step >= 1 ? "on" : ""}>1. Account</span><span className={step >= 2 ? "on" : ""}>2. Profile</span></div>
-        {params.get("next") && <div className="ok">↩ {t("loginToContinue")}</div>}
+        {params.get("next") && <div className="ok" role="status">↩ {t("loginToContinue")} <b>{next}</b></div>}
         {err && <div className="err" role="alert">{err}</div>}
         {step === 1 ? (<>
           <div className="role-grid" role="radiogroup" aria-label="Account type">
@@ -118,7 +118,7 @@ function Inner() {
             <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
           <div className="field"><label className="lbl" htmlFor="password">Password</label>
             <div style={{ display: "flex", gap: 8 }}>
-              <input id="password" className="input" type={show ? "text" : "password"} required minLength={6} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters — longer passphrase is stronger" />
+              <input id="password" className="input" type={show ? "text" : "password"} required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters (preview policy) — longer passphrase is stronger" />
               <button type="button" className="btn btn-ghost" aria-pressed={show} aria-label={show ? t("hidePassword") : t("showPassword")} onClick={() => setShow(!show)}>{show ? "🙈" : "👁"}</button>
               <PasswordMeter pw={password} />
             </div></div>

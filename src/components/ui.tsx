@@ -144,14 +144,14 @@ export function CreatorCard({ c }: { c: Creator }) {
       </div>
       <div className="creator-body">
         {c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} profile</span>}
-        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && <span className="verified" title="Verified creator">✔</span>}</h3>
+        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && <span className="verified" title={c.id.startsWith("demo") ? "Sample verified badge (demo profile — not a real verification)" : "Verified creator"}>✔</span>}</h3>
         <div className="meta"><span>🏷 {c.category}</span><span>📍 {c.location}</span></div>
         <p style={{ margin: 0, color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{c.tagline}</p>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta">
           <span>👥 <b style={{ color: "var(--ink)" }}>{c.followers}</b> followers</span>
           <span>👁 <b style={{ color: "var(--ink)" }}>{c.reach}</b> reach</span>
-          <span>⭐ {c.rating ? c.rating.toFixed(1) : "New"} ({c.jobs} jobs)</span>{c.avgViews ? <span>▶ <b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> avg views</span> : null}
+          <span>⭐ {c.rating ? c.rating.toFixed(1) : "New"}{c.id.startsWith("demo") ? " (sample)" : ""} ({c.jobs} {c.jobs === 1 ? "job" : "jobs"})</span>{c.avgViews ? <span>▶ <b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> avg views</span> : null}
         </div>
         <div className="creator-foot">
           <div className="price"><span>{t("brandPaysFrom")} </span><b>৳{c.fromPrice.toLocaleString("en-IN")}</b><div style={{fontSize:12,color:"var(--gray)"}}>Lowest package price; final quote confirmed in order room before deposit.</div>{ppm ? <div style={{ fontSize: 12, color: "var(--gray)" }}>≈ ৳{ppm.toLocaleString("en-IN")} / 1M views est.</div> : null}</div>
@@ -172,7 +172,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <span className="chip">{c.category}</span>{c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} campaign</span>}
         {c.funded
-          ? <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>✔ Fully Funded</span>
+          ? <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>{c.id.startsWith("demo") ? "◐ Sample: Fully Funded" : "✔ Fully Funded"}</span>
           : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>Funding</span>}
         <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline}</span>{closed && <span className="badge gray">⌛ {t("campaignClosed")}</span>}
         <span className="chip" style={{ background: "#fdf4ff", color: "#a21caf" }}>🎯 {t("checkEligibility")}</span>
@@ -183,7 +183,8 @@ export function CampaignCard({ c }: { c: Campaign }) {
       <p>{c.desc}</p>
       <div className="camp-stats">
         <div><b>৳{c.budget.toLocaleString("en-IN")}</b><span>Budget</span></div>
-        <div><b>{c.creatorsNeeded}</b><span>Creators needed</span></div>
+        <div><b>{c.creatorsNeeded}</b><span>{c.creatorsNeeded === 1 ? "Creator" : "Creators"} needed</span></div>
+        <div><b>৳{Math.round(c.budget / Math.max(1, c.creatorsNeeded)).toLocaleString("en-IN")}</b><span>Budget per creator (before any agreed split)</span></div>
         <div><b>{c.applied}</b><span>Applied</span></div>
       </div>
       <div className="progress"><i style={{ width: `${pct}%` }} /></div>

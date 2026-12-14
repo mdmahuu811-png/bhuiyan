@@ -350,10 +350,38 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("view ledger + dual hiring paths wired", /view ledger/.test(readFileSync(join(root,"src/components/proof.tsx"),"utf8")) && /hire a creator package directly/.test(readFileSync(join(root,"src/app/hire-creator/page.tsx"),"utf8")));
 }
 
+// 3s) Qwen C6R6 High fixes.
+{
+  ok("pro never buys position", /Pro never buys search position/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
+  const su = readFileSync(join(root,"src/app/signup/page.tsx"),"utf8");
+  ok("password 8+ preview policy", /minLength=\{8\}/.test(su) && /preview policy/.test(su));
+  ok("bangla legal clickable terms+privacy", /href="#bn"/.test(readFileSync(join(root,"src/app/terms/page.tsx"),"utf8")) && /id="bn"/.test(readFileSync(join(root,"src/app/privacy/page.tsx"),"utf8")));
+  ok("high-risk rail fencing x4", (readFileSync(join(root,"src/lib/ops18.ts"),"utf8").match(/High-risk rail fencing/g)||[]).length>=4);
+}
+
+// 3t) Language inventory + adversarial honesty.
+{
+  const o = readFileSync(join(root,"src/lib/ops19.ts"),"utf8");
+  ok("language mixed-surface inventory", /LANG_INVENTORY/.test(o) && /Partially mixed surfaces/.test(o));
+  ok("non-escrow + security-vs-consent + proofHash hold + displayed matrix", /never called escrow/.test(o) && /Security ≠ consent/.test(o) && /never auto-rejects/.test(o) && /Displayed ≠ enabled matrix/.test(o));
+  ok("pipeline non-escrow copy", /not escrow, not a trust account/.test(readFileSync(join(root,"src/components/widgets.tsx"),"utf8")));
+}
+
+// 3u) Owner P0: get-started, stats, claims, sample fencing, hygiene.
+{
+  ok("get-started route exists + reserved", /Get started/.test(readFileSync(join(root,"src/app/get-started/page.tsx"),"utf8")) && /"get-started"/.test(readFileSync(join(root,"src/lib/ops18.ts"),"utf8")));
+  ok("single-source SITE_STATS", /SITE_STATS/.test(readFileSync(join(root,"src/lib/data.ts"),"utf8")) && /SITE_STATS\.demoCreators/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
+  const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+  ok("sample tick/rating/funded fencing + per-creator budget + plural", /Sample verified badge/.test(ui) && /Sample: Fully Funded/.test(ui) && /Budget per creator/.test(ui) && /c\.jobs === 1/.test(ui));
+  ok("pwa dismissal persists (localStorage)", /localStorage/.test(readFileSync(join(root,"src/components/pwa.tsx"),"utf8")));
+  ok("calculator illustrative + contact aim not guarantee", /illustrative example, not the platform rate/.test(readFileSync(join(root,"src/components/calc.tsx"),"utf8")) && /an aim, not a guarantee/.test(readFileSync(join(root,"src/app/contact/page.tsx"),"utf8")));
+  ok("demo governance + no #1 claim register", /DEMO_GOVERNANCE/.test(readFileSync(join(root,"src/lib/ops19.ts"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/admin", "/dashboard/admin", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/admin", "/dashboard/admin", "/get-started", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
   for (const p of paths) {
     try {
       const r = await fetch(BASE + p, { redirect: "manual" });

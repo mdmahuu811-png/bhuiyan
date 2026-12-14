@@ -9,7 +9,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
   const [mode, setMode] = useState<"views" | "budget">(params.get("mode") === "budget" ? "budget" : "views");
   const [views, setViews] = useState(+(params.get("views") ?? 1000000) || 1000000);
   const [budget, setBudget] = useState(+(params.get("budget") ?? 20000) || 20000);
-  const [rate, setRate] = useState(+(params.get("rate") ?? 20000) || 20000); // example input only, editable
+  const [rate, setRate] = useState(+(params.get("rate") ?? 20000) || 20000); // illustrative example input only — NOT the platform rate (owner-open), editable
   const [copied, setCopied] = useState(false);
   const total = mode === "views" ? Math.round((views / 1000000) * rate) : budget;
   const estViews = rate > 0 ? Math.round((budget / rate) * 1000000) : 0;
@@ -40,7 +40,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
         <p style={{ color: "var(--lime)", fontWeight: 800, fontSize: 20, margin: "8px 0 0" }}>≈ {(estViews / 1000000).toFixed(2)}M verified views at your rate</p>
       </>)}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16, marginTop: 10 }}>
-        <div><label className="lbl" style={{ color: "#fff" }}>Your rate per 1M views (৳)</label>
+        <div><label className="lbl" style={{ color: "#fff" }}>Your rate per 1M views (৳) — illustrative example, not the platform rate</label>
           <input className="input" type="number" min={0} value={rate} onChange={(e) => setRate(+e.target.value || 0)} aria-label="Rate per million views" /></div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 16 }}>

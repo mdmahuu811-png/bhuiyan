@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLang } from "@/lib/i18n";
-import { creators, categories, campaigns, faqs } from "@/lib/data";
+import { creators, categories, campaigns, faqs, SITE_STATS } from "@/lib/data";
 import { CreatorCard, CampaignCard, Faq } from "@/components/ui";
 import ViewsCalculator from "@/components/calc";
 import { EscrowPipeline, LogoMockPreview } from "@/components/widgets";
@@ -50,10 +50,10 @@ export default function Home() {
             <Link href="/signup" className="btn btn-white">{t("earnBtn")}</Link>
           </div>
           <div className="stats">
-            <div className="stat"><b>{creators.length}</b><span>Demo creators shown</span></div>
-            <div className="stat"><b>{campaigns.length}</b><span>Demo live campaigns</span></div>
-            <div className="stat"><b>{categories.length}</b><span>Categories</span></div>
-            <div className="stat"><b>64</b><span>Districts welcome</span></div>
+            <div className="stat"><b>{SITE_STATS.demoCreators}</b><span>Demo creators shown</span></div>
+            <div className="stat"><b>{SITE_STATS.demoCampaigns}</b><span>Demo live campaigns</span></div>
+            <div className="stat"><b>{SITE_STATS.categories}</b><span>Categories</span></div>
+            <div className="stat"><b>{SITE_STATS.districtsWelcome}</b><span>Districts welcome</span></div>
           </div>
           <p style={{ color: "#c4b5fd", fontSize: 13, marginTop: 14 }}>◐ Launch preview: sample profiles while real creators onboard — counts above are the actual profiles shown, never inflated.</p>
         </div>

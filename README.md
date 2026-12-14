@@ -685,3 +685,38 @@ Demo/sample creators are non-orderable for real signed-in accounts (banner,
 no order doc, no payment); demo preview flow unchanged. Verification
 criteria, dated view ledger and dual hiring paths (campaign apply + direct
 package hire) confirmed wired. No locks; rails displayed.
+
+**Iteration 19 addendum 3 (Qwen C6R6 High):** Pro copy contradiction fixed
+("Pro never buys search position or match score", matching ranking
+transparency); password minimum preview raised 6→8 characters with
+preview-policy labelling (final policy owner-open); native Bangla legal
+summary is now clickable on Terms + Privacy (EN/বাংলা anchor nav,
+cross-linked, counsel-final + language-precedence owner-open); high-risk
+rails (Card/Binance/OKX/UPI) carry explicit fencing — displayed only, live
+use after manual review + eligibility/KYC check + possible delay, never
+instant/guaranteed. Rails all displayed; no owner decision locked.
+
+**Iteration 19 addendum 4 (Duck language inventory + Gemini adversarial):**
+mixed-language surfaces inventoried honestly (legal EN+Bangla summary,
+admin panels EN with localised titles, checkout/order-room notes EN,
+macros bn/en) with fix order and no false "fully translated" claim; all
+4 languages stay enabled. Non-escrow copy explicit in the held-payment
+pipeline ("not escrow, not a trust account, not a guarantee"). Security
+controls separated from analytics/marketing consent. proofHash match =
+hold for human review, never auto-reject/clawback/ban. Displayed≠enabled
+rail matrix recorded; enablement owner-open, no rail removed.
+
+**Iteration 19 addendum 5 (owner P0 + DeepSeek/Claude P0):** `/get-started`
+is now a real entry page (brand/creator/login/demo paths, rails displayed
+with fencing) instead of falling into creator-not-found, and is a reserved
+username + sitemap entry. Public counts are single-source (`SITE_STATS`,
+derived from actual data shown); inflated/conflicting district claims
+softened to "welcome (launch preview)". No "#1/best/leading" claim exists;
+claims-register rule recorded. Sample verified tick/rating/funded chips are
+fenced as sample; campaign cards show budget per creator; pluralisation
+fixed (1 job/creator). PWA install dismissal persists in localStorage.
+Calculator default rate labelled illustrative example, not the platform
+rate (owner-open); contact reply time is an aim, not a guarantee; signup
+next-banner names the destination; checkout intent preserved (addendum 2).
+Held wording only (never escrow); hi/ne enabled with preview fencing;
+rails displayed in all contexts, fencing only, never removed.

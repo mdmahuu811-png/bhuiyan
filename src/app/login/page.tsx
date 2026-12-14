@@ -50,7 +50,7 @@ function Inner() {
       <div className="auth-side">
         <h1>Welcome back to <em>bhuiyan</em></h1>
         <p>Your campaigns, orders, messages and wallet are waiting.</p>
-        <ul><li>Held-payment process on every job</li><li>Verified creators across 64 districts</li><li>Payouts to bKash, Nagad, Rocket &amp; Upay</li></ul>
+        <ul><li>Held-payment process on every job</li><li>Creators welcome from all 64 districts (launch preview)</li><li>Payouts to bKash, Nagad, Rocket &amp; Upay</li></ul>
       </div>
       <form className="auth-form" onSubmit={submit}>
         <h2>{t("login")}</h2>

@@ -21,10 +21,10 @@ export const RAILS: Rail[] = [
   { name: "Rocket", group: "Bangladesh mobile wallet", state: "confirmed_at_order", note: "Shown for deposit and payout; availability confirmed when the order is placed." },
   { name: "Upay", group: "Bangladesh mobile wallet", state: "confirmed_at_order", note: "Shown for deposit and payout; availability confirmed when the order is placed." },
   { name: "Bank transfer", group: "Bank", state: "manual_review", note: "Displayed; bank details are checked by a human before a live transfer is accepted." },
-  { name: "Card", group: "Card", state: "manual_review", note: "Displayed; card acceptance starts only with a live gateway, confirmed at checkout." },
-  { name: "Binance", group: "International dollar platform", state: "manual_review", note: "Displayed at the owner's direction; selectable live only after manual review of the order." },
-  { name: "OKX", group: "International dollar platform", state: "manual_review", note: "Displayed at the owner's direction; selectable live only after manual review of the order." },
-  { name: "UPI", group: "India UPI-type", state: "manual_review", note: "Displayed for India-side brands/creators; selectable live only after manual review." },
+  { name: "Card", group: "Card", state: "manual_review", note: "High-risk rail fencing: displayed only; live use needs gateway + manual review, eligibility check and possible delay — never instant, never guaranteed." },
+  { name: "Binance", group: "International dollar platform", state: "manual_review", note: "High-risk rail fencing: displayed at owner direction; live use only after manual review, eligibility/KYC check and possible delay — never instant." },
+  { name: "OKX", group: "International dollar platform", state: "manual_review", note: "High-risk rail fencing: displayed at owner direction; live use only after manual review, eligibility/KYC check and possible delay — never instant." },
+  { name: "UPI", group: "India UPI-type", state: "manual_review", note: "High-risk rail fencing: displayed for India-side users; live use only after manual review, eligibility check and possible delay — never instant." },
 ];
 export const RAIL_FENCE =
   "Every rail above is displayed. Displayed does not mean enabled for every order: " +
@@ -92,7 +92,7 @@ export const RESERVED_USERNAMES = new Set([
   // live top-level routes (a creator profile must never collide)
   "about", "accessibility", "blog", "calculator", "campaigns", "categories",
   "checkout", "claims", "contact", "creator-rules", "creators", "dashboard",
-  "get-sponsor", "help", "hire-creator", "login", "offline", "pricing",
+  "get-sponsor", "get-started", "help", "hire-creator", "login", "offline", "pricing",
   "privacy", "referral", "refund-policy", "report", "signup", "status",
   "terms", "trust", "view-verification",
   // admin / support / system names
