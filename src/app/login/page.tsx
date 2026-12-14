@@ -60,9 +60,9 @@ function Inner() {
         <div className="field"><label className="lbl" htmlFor="email">Email</label>
           <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
         <div className="field"><label className="lbl" htmlFor="password">Password</label>
-          <div style={{ display: "flex", gap: 8 }}>
+          <div className="pw82">
             <input id="password" className="input" type={show ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
-            <button type="button" className="btn btn-ghost" aria-pressed={show} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
+            <button type="button" className="pw82-eye" aria-pressed={show} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
           </div>
           <button type="button" onClick={forgot} disabled={busy} style={{ background: "none", border: 0, color: "var(--purple)", fontWeight: 700, padding: "8px 0", cursor: "pointer" }}>{t("forgot")}</button>
         </div>

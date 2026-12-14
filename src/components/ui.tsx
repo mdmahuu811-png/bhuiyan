@@ -37,6 +37,41 @@ export function Logo() {
   );
 }
 
+
+// Iteration 82 owner: language back to compact dropdown (previous
+// system), small + balanced — white hairline, chevron, full names
+// English/Bangla/Hindi/Nepali, selected lime + check (Ajgubi).
+export function LangSelect82({ wide = false }: { wide?: boolean }) {
+  const { lang, setLang, t } = useLang();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest(".lang82")) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("click", close); document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("click", close); document.removeEventListener("keydown", key); };
+  }, [open]);
+  const cur = LANGS.find((l) => l.code === lang) || LANGS[0];
+  return (
+    <span className={`lang82${wide ? " lang82-wide" : ""}`}>
+      <button type="button" className="lang82-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={t("langLabel")} onClick={() => setOpen(!open)}>
+        <LineIcon name="globe" size={17} /><span>{cur.label}</span><LineIcon name="chevron" size={15} />
+      </button>
+      {open && (
+        <span className="lang82-menu" role="listbox" aria-label={t("langLabel")}>
+          {LANGS.map((l) => (
+            <button key={l.code} type="button" role="option" aria-selected={lang === l.code}
+              className={`lang82-opt${lang === l.code ? " sel" : ""}`}
+              onClick={() => { setLang(l.code); setOpen(false); }}>
+              <span>{l.label}</span>{lang === l.code && <LineIcon name="check" size={16} />}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function Header() {
   const { lang, setLang, t } = useLang();
   const { user, demo } = useAuth();
@@ -91,12 +126,10 @@ export function Header() {
           </span>
         </nav>
         <div className="hdr-actions">
-          <span className="lang-pill78" role="group" aria-label={t("langLabel")}>
-            {LANGS.map((l) => <button key={l.code} type="button" title={l.label} aria-label={l.label} aria-pressed={lang===l.code} className={lang===l.code?"on":""} onClick={() => setLang(l.code)}>{{en:"EN",bn:"বাং",hi:"हि",ne:"ने"}[l.code]}</button>)}
-          </span>
+          <LangSelect82 />
           <button type="button" className="btn btn-ghost gethelp78" aria-label={t("getHelp76")} title={t("getHelp76")} onClick={() => setHelpOpen(true)}><LineIcon name="help" size={18} />{t("getHelp76")}</button>
           <HelpModal76 open={helpOpen} onClose={() => setHelpOpen(false)} />
-          {user ? null : (<>
+          {(user || demo) ? null : (<>
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
@@ -115,10 +148,7 @@ export function Header() {
           <Link href={`/login${nextQ}`}>{t("login")}</Link>
           <Link href={`/signup${nextQ}`} style={{ color: "var(--purple)" }}>{t("getStarted")}</Link>
         </>)}
-        <select className="lang" aria-label={t("langLabel")} value={lang} style={{ alignSelf: "flex-start" }}
-          onChange={(e) => setLang(e.target.value as Lang)}>
-          {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-        </select>
+        <LangSelect82 wide />
       </nav>
     </header>
   );

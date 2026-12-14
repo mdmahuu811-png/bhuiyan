@@ -1405,3 +1405,62 @@ input,select,textarea{max-width:100%}
  .footer{padding-bottom:96px}
  .dash-main h1{font-size:27px!important}
 }
+
+/* Iteration 82: screenshot-verified visual pass (headless Chrome
+   360/390/430/768/1440) vs Ajgubi tokens. Light cookie card (was
+   huge dark block + emoji, overlapped floating Iftopia), equal
+   language segments, nav More matches nav size, dashboard head
+   actions one 48px row, stat label above value, password eye
+   inside field, 12px button radius. */
+.btn{border-radius:12px}
+.cookie{left:18px;right:auto;bottom:18px;max-width:560px;margin:0;background:#fff;color:#334155;border:1px solid #e8edf3;border-radius:16px;padding:16px 18px;box-shadow:0 18px 44px rgba(15,23,42,.16);font-size:14px}
+.cookie .btn{min-height:44px;padding:0 18px;white-space:nowrap}
+.cookie a{color:#6d28d9}
+.nav-more>button{font:inherit;font-size:clamp(13.5px,.82vw,15.5px);font-weight:600;color:#334155;background:none;border:0;cursor:pointer;padding:8px 2px;white-space:nowrap}
+.nav-more>button:hover{color:var(--purple)}
+.lang-pill78{align-items:center}
+.lang-pill78 button{min-width:38px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
+.hdr-actions .btn{min-height:44px}
+.searchbar input{padding:10px 6px}
+.head74{align-items:center}
+.head74-actions{align-items:center}
+.head74-actions .btn{min-height:48px;white-space:nowrap}
+.stat74-txt{flex-direction:column-reverse;gap:2px}
+.stat74-txt small{font-size:13.5px}
+.pw82{position:relative}
+.pw82 .input{width:100%;padding-right:52px}
+.pw82-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:transparent;color:#94a3b8;display:grid;place-items:center;cursor:pointer;border-radius:10px}
+.pw82-eye:hover{color:#111827;background:#f1f5f9}
+input[type=checkbox]{width:20px;height:20px;accent-color:#6d28d9;flex:none}
+.chart74-bar{min-height:4px}
+@media(max-width:640px){
+ .cookie{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:none;flex-direction:column;align-items:stretch;gap:12px;padding:16px}
+ .cookie .btn{flex:1;min-height:48px}
+ .head74-actions .btn{white-space:normal}
+ .hero-sub{padding:0 4px}
+}
+
+/* Iteration 82 owner: Iftopia in ACCOUNT above Profile (mascot +
+   AI pill, opens overlay; floating logo kept) and language back to
+   compact dropdown — white hairline radius12, chevron, full names
+   English/Bangla/Hindi/Nepali, selected lime + check. */
+.side-ifto82{width:26px;height:26px;object-fit:contain;flex:none;margin-left:-3px}
+.side-ifto82-ai{margin-left:auto}
+.side-group77 a.on .side-ifto82-ai{background:#2563eb;color:#fff}
+.dash-mnav79 .side-ifto82{width:22px;height:22px;margin-left:0}
+.lang82{position:relative;display:inline-flex}
+.lang82-btn{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 12px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;font:inherit;font-size:14.5px;font-weight:600;color:#111827;cursor:pointer;white-space:nowrap}
+.lang82-btn svg{color:#64748b;flex:none}
+.lang82-btn:hover{border-color:#cbd5e1}
+.lang82-btn:focus-visible{outline:2px solid #6d28d9;outline-offset:2px}
+.lang82-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:90;min-width:178px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 24px 60px rgba(15,23,42,.18);padding:6px;display:grid;gap:2px}
+.lang82-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:0 12px;border:0;background:transparent;border-radius:8px;font:inherit;font-size:15px;color:#111827;cursor:pointer;text-align:left}
+.lang82-opt:hover{background:#f1f5f9}
+.lang82-opt.sel{background:#84cc16;font-weight:700}
+.lang82-wide{display:flex;width:100%;margin-top:8px}
+.lang82-wide .lang82-btn{width:100%;min-height:52px;justify-content:flex-start;font-size:16px}
+.lang82-wide .lang82-btn svg:last-child{margin-left:auto}
+.lang82-wide .lang82-menu{left:0;right:0;top:auto;bottom:calc(100% + 6px)}
+@media(max-width:640px){.hdr-actions .lang82{display:none}}
+.side-ifto82{width:34px;height:34px;margin:-4px -7px -4px -6px}
+.dash-mnav79 .side-ifto82{width:26px;height:26px;margin:-2px -2px -2px -4px}

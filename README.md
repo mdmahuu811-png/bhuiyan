@@ -1748,3 +1748,17 @@ no horizontal overflow; desktop sizes unchanged.
 ## Iteration 81 (mobile root fix)
 
 Owner phone screenshot: dashboard content 1344px wide on 360px phone, cards cut at right edge. Root cause: grid items' default min-width:auto let the nowrap pill nav stretch .dash-main. Fixed with min-width:0/max-width:100% + minmax(0,1fr) on dashboard/directory/profile grids, head actions stack full-width, Ajgubi mobile tokens (64px header, 16px padding, card radius20-24, full-width stacked buttons, creator 2-col, auth input56/submit56, 96px floating clearance). Verified headless Chrome overflow audit 360/390/430/768 across 18 pages: no element beyond viewport.
+
+## Iteration 82 (screenshot visual pass)
+
+Headless Chrome screenshots 360/390/430/768/1440 (home, campaigns,
+pricing, login, dashboard overview/campaigns/earnings/profile/
+settings) vs Ajgubi tokens. Fixed: cookie banner light compact card
+(no emoji, no floating-Iftopia overlap), equal language segments,
+nav More size match, demo dashboard header hides Log in/Get Started,
+profile duplicate title removed, earnings actions one 48px row
+(statement export line icon), stat label above value, password eye
+inside field (login/signup), Sign out wording, 12px button radius,
+20px accent checkboxes. Promoter-only, dollar-only, payment six,
+language order English/Bangla/Hindi/Nepali kept.
+Owner 21:56: Iftopia item in sidebar ACCOUNT above Profile (mascot + AI pill, opens overlay, floating logo kept, mobile pill included); language selector back to compact dropdown (full names English/Bangla/Hindi/Nepali, white hairline, chevron, selected lime + check), mobile menu same.

@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
+import { LineIcon } from "@/components/line-icon";
 import {
   canWithdraw, validateAssetPack, statementCsv, cancelPreview,
   type AssetPack, type StatementRow,
@@ -75,15 +76,14 @@ export function AssetPackView({ pack }: { pack?: AssetPack }) {
 export function StatementExport({ rows, demo }: { rows: StatementRow[]; demo: boolean }) {
   const { t } = useLang();
   return (
-    <div style={{ marginTop: 14 }}>
-      <button className="btn btn-ghost" onClick={() => {
+    <div>
+      <button className="btn btn-ghost" title={t("statementNote")} onClick={() => {
         const blob = new Blob([statementCsv(rows, demo)], { type: "text/csv" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `bhuiyan-statement${demo ? "-demo" : ""}.csv`;
         a.click(); URL.revokeObjectURL(a.href); toast(t("statementDone"));
-      }}>⬇ {t("statementBtn")}</button>
-      <p style={{ color: "var(--gray)", fontSize: 13 }}>{t("statementNote")}</p>
+      }}><LineIcon name="download" size={17} />{t("statementBtn")}</button>
     </div>
   );
 }

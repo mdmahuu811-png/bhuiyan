@@ -442,7 +442,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("fork24 helper", /fork24/.test(o) && /path-a-prepare-guardrails-only/.test(o) && /path-b-remediate/.test(o));
   ok("simple24 nav not limited 10 useful + useless removed (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("white simplicity sidebar/bottomnav/page-hero/footer", /Iteration 24 white simplicity/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /\.side\{background:#fff/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
-  ok("mascot AI order/join FAQ + chips (i74 no sidebar item)", /chipHow56/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && !/dashboard\/iftopia/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
+  ok("mascot AI order/join FAQ + chips (owner82 sidebar item)", /chipHow56/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /ifto82/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("purple/lime mascot stays, no recolor + hero search first", /purple\/lime chameleon STAYS/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("searchbar") < readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("hero-mascot"));
   ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /human58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /Wordmark v4 mark/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
   ok("mino tiers/voice/memory/ask-pill", /Mino tiers T0/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascot-ask-pill/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
@@ -1151,7 +1151,7 @@ if (live) {
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("ifto70 top pill removed floating only", !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops64.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple64 one calm hero", /strip64/.test(home) && !/quick54|steps56|trust57|strip63/.test(home) && /catKey63\[c.name\]/.test(home) && (i18n.match(/start64/g)||[]).length>=4 && (i18n.match(/note64/g)||[]).length>=4 && /SIMPLE64/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.strip64\{margin-top:20px\}/.test(css)); }
 { const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("panel64 logo left AI far end no duplicate greeting", /ifto64-logo/.test(mas) && /ifto64-ai/.test(mas) && (mas.match(/ai-pill56/g)||[]).length===1 && /\.ifto64-ai\{margin-left:auto/.test(css) && /background:#164BCE/.test(css)); }
-{ const pg=readFileSync(join(root,"src/app/dashboard/iftopia/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("iftopia64 route registered localized", /IftopiaChat full/.test(pg) && /iftoPage64/.test(pg) && (i18n.match(/iftoPage64/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && !/dashboard\/iftopia/.test(dash)); }
+{ const pg=readFileSync(join(root,"src/app/dashboard/iftopia/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("iftopia64 route registered localized", /IftopiaChat full/.test(pg) && /iftoPage64/.test(pg) && (i18n.match(/iftoPage64/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && /dashboard\/iftopia/.test(dash)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops65.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple65 calmer hero categories folded", /strip65/.test(home) && /calm65/.test(home) && /ifto65/.test(home) && !/cat-row/.test(home) && !/hero-note/.test(home) && (i18n.match(/calm65/g)||[]).length>=4 && /SIMPLE65/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.ifto65\{max-width:340px/.test(css)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops66.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple66 one calm money section", /sec66/.test(home) && /calm66/.test(home) && /calc66/.test(home) && !/trustCentre63|fullPricing63/.test(home) && (i18n.match(/calm66/g)||[]).length>=4 && /SIMPLE66/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm66\{text-align:center/.test(css)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops67.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple67 one calm closing section", /sec67/.test(home) && /calm67/.test(home) && /close67/.test(home) && !/homeCtaTitle|ctaSub63/.test(home) && (i18n.match(/calm67/g)||[]).length>=4 && /SIMPLE67/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm67\{text-align:center/.test(css)); }
@@ -1217,7 +1217,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("campaign76 detail payment confirm applied", /camp76-back/.test(camp) && /pay76-amt/.test(camp) && /confirmApply76/.test(camp) && /applied76/.test(camp) && /requirements76/.test(camp) && /heldHelper76/.test(camp));
   ok("applications76 tabs stats rows", /pendingReview76/.test(dashc) && /activeJobs76/.test(dashc) && /pendingPayouts76/.test(dashc) && /app76-tile/.test(dashc) && /Drop76/.test(dashc));
   const ui78=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("payout76 modal help78 topbar", /requestPayout76/.test(earn) && /payout76-bal/.test(earn) && /insufficient76/.test(earn) && /HelpModal76/.test(ui78) && /lang-pill78/.test(ui78) && /gethelp78/.test(ui78) && !/HelpModal76/.test(dash) && /Skeleton76/.test(dash) && /addWork76/.test(pf));
+  ok("payout76 modal help78 topbar", /requestPayout76/.test(earn) && /payout76-bal/.test(earn) && /insufficient76/.test(earn) && /HelpModal76/.test(ui78) && /LangSelect82/.test(ui78) && /gethelp78/.test(ui78) && !/HelpModal76/.test(dash) && /Skeleton76/.test(dash) && /addWork76/.test(pf));
   ok("i18n76 keys 4-lang", (i18n.match(/confirmApply76/g)||[]).length>=4 && (i18n.match(/requestPayout76/g)||[]).length>=4 && (i18n.match(/passwordTips76/g)||[]).length>=4);
 }
 // Iteration 79: mobile dashboard nav, overview i18n/real stats, skeleton loading.
@@ -1252,6 +1252,21 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
 { const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   ok("mobile81 root min-width0 minmax", /\.dash-main,\.dash-in77,\.side\{min-width:0;max-width:100%\}/.test(css) && /grid-template-columns:minmax\(0,1fr\)/.test(css) && /\.dash-mnav79\{max-width:100%;min-width:0\}/.test(css) && /\.directory>\*/.test(css));
   ok("mobile81 ajgubi tokens", /Ajgubi mobile tokens/.test(css) && /\.grid3:has\(>\.creator\)\{grid-template-columns:1fr 1fr/.test(css) && /\.auth-form \.input\{min-height:56px/.test(css) && /padding-bottom:96px/.test(css) && /\.mobile-nav a\{min-height:56px\}/.test(css));
+}
+// Iteration 82: screenshot visual pass.
+{ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+  const prof=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+  const wid=readFileSync(join(root,"src/components/widgets.tsx"),"utf8");
+  ok("visual82 light cookie no emoji", /\.cookie\{left:18px;right:auto/.test(css) && !/🍪/.test(wid));
+  ok("visual82 header demo no auth btns", /\(user \|\| demo\) \? null/.test(ui));
+  ok("visual82 profile single head", /DashShell title=""/.test(prof));
+  ok("visual82 pw eye + stat label", /\.pw82-eye\{position:absolute/.test(css) && /column-reverse/.test(css));
+}
+{ const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+  ok("owner82 iftopia account above profile", dash.indexOf('"ifto82"')>-1 && dash.indexOf('"ifto82"')<dash.indexOf('"profile","/dashboard/profile"') && /bhuiyan:ifto-open/.test(dash));
+  ok("owner82 lang dropdown not pill", /LangSelect82/.test(ui) && !/lang-pill78/.test(ui));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

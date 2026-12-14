@@ -99,7 +99,7 @@ export default function P() {
         className={`pf73-switch${prefs[k] ? " on" : ""}`} onClick={() => setPrefs({ ...prefs, [k]: !prefs[k] })}><i /></button></div>
   );
   return (
-    <DashShell title={t("promoterProfile73")} sub={t("promoterProfileSub73")}>
+    <DashShell title="">
       <form onSubmit={save} className="pf73">
         <div className="pf73-head">
           <span className="pf73-headtile"><LineIcon name="sparkles" size={32} /></span>

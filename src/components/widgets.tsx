@@ -110,10 +110,10 @@ export function CookieConsent() {
   const choose = (v: string) => { localStorage.setItem("bhuiyan-cookie-choice", v); localStorage.setItem("bhuiyan-cookie-ok", "1"); setShow(false); };
   return (
     <div className="cookie" role="region" aria-label="Cookie choices">
-      <span>🍪 {t("cookieText")} {t("cookieNote")} <Link href="/privacy" style={{ fontWeight: 800, textDecoration: "underline" }}>Privacy</Link></span>
+      <span>{t("cookieText")} {t("cookieNote")} <Link href="/privacy" style={{ fontWeight: 800, textDecoration: "underline" }}>Privacy</Link></span>
       <span style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-      <button className="btn btn-ghost" style={{ padding: "9px 16px" }} onClick={() => choose("necessary")}>{t("cookieReject")}</button>
-      <button className="btn btn-lime" style={{ padding: "9px 20px" }} onClick={() => choose("accepted")}>{t("cookieOk")}</button></span>
+      <button className="btn btn-ghost"  onClick={() => choose("necessary")}>{t("cookieReject")}</button>
+      <button className="btn btn-lime"  onClick={() => choose("accepted")}>{t("cookieOk")}</button></span>
     </div>
   );
 }

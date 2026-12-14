@@ -8,6 +8,7 @@ import { toast } from "@/components/widgets";
 import { isDemoBlockedAction } from "@/lib/control";
 import { LineIcon } from "@/components/line-icon";
 import { Skeleton76 } from "@/components/inner76";
+import { MASCOT_POSE_WAVING } from "@/lib/mascot";
 
 type Item = [string, string, string];
 // Iteration 71: Ajgubi-style monochrome outline icons (no emoji, no box).
@@ -87,6 +88,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
       ["wallet","earnings77","/dashboard/earnings",["/dashboard/earnings"]],
     ]],
     ["account", [
+      ["sparkles","ifto82","/dashboard/iftopia",["/dashboard/iftopia"]],
       ["user","profile","/dashboard/profile",["/dashboard/profile"]],
       ["gear","settings","/dashboard/settings",["/dashboard/settings"]],
       ...(role==="admin" ? [["shield","adminVerification","/dashboard/admin",["/dashboard/admin"]] as SideItem] : []),
@@ -103,7 +105,9 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
           <div key={g || "top"} className="side-group77">
             {g && <h5>{t(g)}</h5>}
             {items.map(([icon, label, href, match]) => (
-              <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}</Link>
+              label === "ifto82"
+                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event("bhuiyan:ifto-open")); }}><img className="side-ifto82" src={MASCOT_POSE_WAVING} alt="" width={26} height={26} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
+                : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}</Link>
             ))}
           </div>
         ))}
@@ -111,10 +115,10 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{t("logout")}</a></div>
       </aside>
       <div className="dash-main"><div className={/\/dashboard\/(profile|settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
-        <nav className="dash-mnav79" aria-label={t("dashNav79")}>{groups.flatMap(([,items])=>items).map(([icon,label,href,match])=>(<Link key={label} href={href} className={isOn(href,match)?"on":""} aria-current={isOn(href,match)?"page":undefined}><SideIcon71 name={icon}/>{t(label)}</Link>))}</nav>
+        <nav className="dash-mnav79" aria-label={t("dashNav79")}>{groups.flatMap(([,items])=>items).map(([icon,label,href,match])=> label==="ifto82" ? (<a key={label} href="/dashboard/iftopia" className={isOn(href,match)?"on":""} onClick={(e)=>{e.preventDefault();window.dispatchEvent(new Event("bhuiyan:ifto-open"));}}><img className="side-ifto82" src={MASCOT_POSE_WAVING} alt="" width={22} height={22}/>{t(label)}<span className="ai-pill56" aria-hidden>AI</span></a>) : (<Link key={label} href={href} className={isOn(href,match)?"on":""} aria-current={isOn(href,match)?"page":undefined}><SideIcon71 name={icon}/>{t(label)}</Link>))}</nav>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
-          <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>
+          {title && <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>}
         </div>
         {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6 }}>{sub}</p>}
         {children}
