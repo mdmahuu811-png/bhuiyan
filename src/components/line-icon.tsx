@@ -37,6 +37,14 @@ const P: Record<string, React.ReactNode> = {
   folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5v8A2 2 0 0 1 19 19.5H5A2 2 0 0 1 3 17.5Z"/>,
   save: <><path d="M5 3h11l3 3v15H5Z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></>,
   send: <><path d="M21 3 10.2 13.8"/><path d="M21 3 14.5 21l-4.3-7.2L3 9.5Z"/></>,
+  download: <><path d="M12 3v12"/><path d="m7 10.5 5 5 5-5"/><path d="M4 20h16"/></>,
+  briefcase: <><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v1.5"/><path d="M3 13h18"/></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></>,
+  phone: <path d="M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/>,
+  x: <path d="m6 6 12 12M18 6 6 18"/>,
+  upload: <><path d="M12 16V4"/><path d="m7 8.5 5-5 5 5"/><path d="M4 20h16"/></>,
+  coin: <><circle cx="12" cy="12" r="9"/><path d="M9.5 8.5h5M9.5 11.5h5M10 8.5c2.5 0 4 1.2 4 3s-1.6 3-4.5 3L14 19"/></>,
+  back: <path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>,
 };
 export function LineIcon({ name, size = 20, filled = false }: { name: string; size?: number; filled?: boolean }) {
   return (

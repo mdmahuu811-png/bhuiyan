@@ -25,13 +25,14 @@ const ICON71: Record<string, React.ReactNode> = {
   user: <><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></>,
   gear: <><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></>,
   shield: <><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.8 4-2.1 7-5.2 7-9.8V5.8Z"/><path d="m9 11.8 2.2 2.2L15.5 9.7"/></>,
+  megaphone: <><path d="m3 11 14-5v12L3 13Z"/><path d="M7 13.5V19a1.5 1.5 0 0 0 3 0v-4.2"/></>,
+  briefcase: <><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5"/><path d="M3 13h18"/></>,
   logout: <><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/><path d="m10 8-4 4 4 4M6 12h11"/></>,
 };
 function SideIcon71({ name }: { name: string }) {
   return <svg className="side-icon71" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICON71[name] || ICON71.home}</svg>;
 }
 
-const creatorWork: Item[] = [["search", "browseCampaigns", "/campaigns"], ["send", "myApplications", "/dashboard/applications"], ["box", "myPackages", "/dashboard/packages"], ["receipt", "myOrders", "/dashboard/orders"]];
 export function DashShell({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   const path = usePathname(); const router = useRouter();
   const { user, role, loading, demo, setDemo } = useAuth();
@@ -65,22 +66,27 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         <Link className="btn btn-ghost" href={`/signup?next=${encodeURIComponent(path)}`}>{t("getStarted")}</Link>
       </div></div>
   );
-  const side: [string, Item[]][] = [
-    ["", [["home", "overview", "/dashboard"], ["box", "myPackages", "/dashboard/packages"], ["receipt", "myOrders", "/dashboard/orders"], ["clapper", "findCreators", "/creators"]]],
-    ...(role !== "brand" ? [[t("work"), creatorWork.filter((i) => i[1] !== "myPackages" && i[1] !== "myOrders")] as [string, Item[]]] : []),
-    [t("growth"), [["chart", "analytics", "/dashboard/analytics"], ["wallet", "earnings", "/dashboard/earnings"], ["calc", "viewsCalc", "/calculator"]]],
-    [t("account"), [["sparkles", "mascotChat", "/dashboard/iftopia"], ["headset", "mascotEscalate", "/dashboard/support"], ["user", "profile", "/dashboard/profile"], ["gear", "settings", "/dashboard/settings"],
-      ...(role === "admin" ? [["shield", "adminVerification", "/dashboard/admin"] as Item] : user ? [["shield", "adminVerification", "/dashboard/admin-setup"] as Item] : [])]],
+  // Iteration 74 (owner-approved AI final list): 6 promoter items only.
+  // Campaigns holds Browse/Saved/My Applications tabs; Profile holds
+  // Portfolio. No My Orders / My Packages / Custom Requests / Iftopia
+  // item (floating bottom-right Iftopia is the only AI entry).
+  const side: [string, string, string, string[]][] = [
+    ["home", "overview", "/dashboard", ["/dashboard"]],
+    ["megaphone", "campaigns", "/dashboard/campaigns", ["/dashboard/campaigns", "/campaigns", "/dashboard/applications", "/dashboard/saved"]],
+    ["briefcase", "myWork74", "/dashboard/my-work", ["/dashboard/my-work", "/dashboard/orders"]],
+    ["wallet", "earningsPayouts74", "/dashboard/earnings", ["/dashboard/earnings"]],
+    ["user", "profile", "/dashboard/profile", ["/dashboard/profile", "/dashboard/packages"]],
+    ["gear", "settings", "/dashboard/settings", ["/dashboard/settings"]],
+    ...(role === "admin" ? [["shield", "adminVerification", "/dashboard/admin", ["/dashboard/admin"]] as [string, string, string, string[]]] : []),
   ];
+  const isOn = (href: string, match: string[]) =>
+    href === "/dashboard" ? path === "/dashboard" : match.some((m) => path === m || path.startsWith(m + "/"));
   return (
     <div className="dash">
       <aside className="side" aria-label="Dashboard">
-        <div className="side-user"><span className="side-avatar">{(user?.name || "D").split(" ").map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Creator"}</small></span></div>
-        {side.map(([g, items]) => (
-          <div key={g || "main"}>{g && <h5>{g}</h5>}
-            {items.map(([icon, label, href]) => (
-              <Link key={label} href={href} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}{label === "mascotChat" && <span className="ai-pill-menu">AI</span>}</Link>
-            ))}</div>
+        <div className="side-user"><span className="side-avatar">{(user?.name || "D").split(" ").map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small></span></div>
+        {side.map(([icon, label, href, match]) => (
+          <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}</Link>
         ))}
         <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{t("logout")}</a></div>
       </aside>

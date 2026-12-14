@@ -210,11 +210,16 @@ export default function P() {
           {toggle("digest", t("weeklyDigest73"), t("weeklyDigestSub73"))}
         </div>)}
 
-        {section("clapper", t("portfolio73"), t("portfolioSub73"),
-          portfolio.length === 0
+        <div id="portfolio">
+        {section("clapper", t("portfolio73"), t("portfolioSub73"), <>
+          <div className="planbar74"><LineIcon name="sparkles" size={17} />{t("planBar74")} · {portfolio.length}/3</div>
+          <div className="notice74"><LineIcon name="help" size={18} />{t("portfolioNotice74")}</div>
+          {portfolio.length === 0
             ? <div className="pf73-empty"><LineIcon name="folder" size={56} /><b>{t("noPortfolio73")}</b><p>{t("noPortfolioSub73")}</p>
                 <PortfolioEditor items={portfolio} onChange={setPortfolio} /></div>
-            : <PortfolioEditor items={portfolio} onChange={setPortfolio} />)}
+            : <PortfolioEditor items={portfolio} onChange={setPortfolio} />}
+        </>)}
+        </div>
 
         <section className="pf73-card">
           <div className="pf73-sechead"><span className="pf73-secico"><LineIcon name="shield" size={20} /></span>
