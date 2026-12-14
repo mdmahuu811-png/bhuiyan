@@ -5,6 +5,7 @@ import { AdminTriage } from "@/components/lifecycle";
 import { triageItem } from "@/lib/lifecycle";
 import { AdminOpsPanel, LaunchPanel, SupportMacrosPanel, GoNoGoPanel, GrowthImplPanel, ConsolidationPanel } from "@/components/ops18";
 import { EnterprisePanel, RegionalPanel, Year2Panel, SliceCPanel, SliceDEPanel } from "@/components/ops19";
+import { SliceAB20Panel, Grok20Panel, StatesDispute20Panel, Remediation20Panel } from "@/components/ops20";
 export default function P(){const{user,role}=useAuth();const isAdmin=role==="admin";
 const[state,setState]=useState<Record<string,string>>({});const[pending,setPending]=useState<PendingUser[]|null>(null);
 const[camps,setCamps]=useState<AdminCampaign[]>([]);const[campState,setCampState]=useState<Record<string,string>>({});
@@ -45,7 +46,7 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 ...camps.filter(c=>!/live/i.test(campState[c.id]||c.status)).map(c=>triageItem("campaign",c.id,c.title,campState[c.id]||c.status)),
 ...claims.map(cl=>triageItem("admin-claim",cl.uid,cl.name||cl.email,claimState[cl.uid]||cl.status)),
 ]}/>
-<GoNoGoPanel/><SliceCPanel/><SliceDEPanel/><EnterprisePanel/><RegionalPanel/><Year2Panel/><GrowthImplPanel/><ConsolidationPanel/><AdminOpsPanel/><LaunchPanel/><SupportMacrosPanel/>
+<Remediation20Panel/><SliceAB20Panel/><Grok20Panel/><StatesDispute20Panel/><GoNoGoPanel/><SliceCPanel/><SliceDEPanel/><EnterprisePanel/><RegionalPanel/><Year2Panel/><GrowthImplPanel/><ConsolidationPanel/><AdminOpsPanel/><LaunchPanel/><SupportMacrosPanel/>
 <div className="panel" style={{marginBottom:18}}><h3>Verification queue</h3>
 {live?(pending!.length?pending!.map(u=>{const s=state[u.uid]||u.status;return(
 <div className="row" key={u.uid}><div><b>{u.name}</b><div style={{color:"var(--gray)",fontSize:14}}>@{u.username} · {u.category} · {u.location}</div></div>

@@ -378,6 +378,19 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("demo governance + no #1 claim register", /DEMO_GOVERNANCE/.test(readFileSync(join(root,"src/lib/ops19.ts"),"utf8")));
 }
 
+
+// 3v) Iteration 20 (Gemini Slice A/B + Grok I20 + Perplexity states/codes + Qwen board).
+{
+  const o = readFileSync(join(root, "src/lib/ops20.ts"), "utf8");
+  ok("slice A20 parity/rails/fixtures/locales/consent/deletion", /SLICE_A20/.test(o) && /0 hidden/.test(o) && /130%/.test(o) && /held money and dispute evidence are never deleted/.test(o));
+  ok("slice B20 RBAC/IDOR/dual/KYC/EXIF/masking", /SLICE_B20/.test(o) && /guest KYC read must fail/.test(o) && /raw ID never stored/.test(o) && /split\/margin never shown/.test(o));
+  ok("grok I20-01..18 + cut line", /I20-01 hard demo quarantine/.test(o) && /I20-18 WCAG/.test(o) && /out of Iteration 20/.test(o));
+  ok("campaign states + pricing basis + timer wording", /CAMPAIGN_STATES20/.test(o) && /per million verified views/.test(o) && /never bare 'expires/.test(o));
+  ok("dispute codes 25/7/11/4 + DS ref", /25 opening codes/.test(o) && /DS-SAMPLE/.test(o) && /final_closed never reopens/.test(o));
+  ok("remediation 0/8 + re-drill gates + NO-GO", /REMEDIATION20/.test(o) && /any bypass success cancels Go/.test(o) && /RealMoney STRICT NO-GO/.test(o));
+  ok("ops20 wired in admin", /Remediation20Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

@@ -720,3 +720,38 @@ rate (owner-open); contact reply time is an aim, not a guarantee; signup
 next-banner names the destination; checkout intent preserved (addendum 2).
 Held wording only (never escrow); hi/ne enabled with preview fencing;
 rails displayed in all contexts, fencing only, never removed.
+
+## Iteration 20 (live)
+
+Slice A/B evidence + trust scope previews (`src/lib/ops20.ts` +
+`src/components/ops20.tsx`, wired into admin). **Gemini Slice A**:
+parity evidence (non-404 routes incl. `/get-started`, card order
+Category→Location→Followers→From ৳→Total reach→Verified
+approved_verified only), all rails displayed + fencing (0 hidden,
+displayed ≠ enabled), 6 fixtures, bn/en/hi/ne 100%/130% + en fallback,
+analyticsConsent vs security separation, deletion hold (held money /
+dispute evidence never deleted). **Slice B**: auth rate-limit + 8+
+password preview, RBAC/IDOR 403 (guest KYC read fails), dual control
+(preparer ≠ approver, threshold owner-open), KYC/name-match (raw ID
+never stored), brand ownership (linked ≠ owned, duplicate handle
+blocked), upload/EXIF/SSRF guards, IP/fraud freeze-as-review, rate/
+split masking (public split never shown). **Grok I20-01..18**: hard
+demo quarantine, ownership proof, evidence freeze, logo checklist,
+SLA aims, single-appeal dispute freeze, four-eyes, age/prohibited,
+organic/paid declaration, demo/draft/private noindex, critical
+4-locale localisation, low-end Android, analytics integrity, rail
+fencing with staleness warning, IP takedown, privacy/breach stub,
+status/incident/restore drill, WCAG 2.2 AA baseline; cut line — money
+movement / native binary / paid ranking / weaker quarantine = out.
+**Perplexity**: campaign/application/order state machines (funding
+badge only, whose-turn, one primary action per role), pricing-basis
+display, timer wording, dispute taxonomy (25 opening / 7 evidence /
+11 outcome / 4 appeal codes, DS-xxxx-xxxx references, facts not
+accusations). **Qwen remediation board**: 0/8 must-fix evidence-gated
+(owner decisions, first admin, rail fencing, fee/tax counsel, BN
+legal, Firestore audit/restore, macros/Pro copy, recorded Go call),
+re-drill pass gates, cohort preview caps owner-open. i18n +4 keys ×
+bn/en/hi/ne parity (736 keys). Self-test 3v block. No new Firestore
+collections, no rules redeploy. Preview GO / Pilot conditional /
+RealMoney NO-GO; all rails displayed with fencing only, hi/ne enabled
+with preview fencing; 38 owner decisions open, none locked.

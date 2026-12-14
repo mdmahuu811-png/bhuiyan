@@ -295,6 +295,14 @@ const extra19b: Record<Lang, Record<string,string>> = {
  ne:{"sliceDETitle": "स्लाइस D/E: बन्द पाइलट र वास्तविक-धन गेट"},
 };
 for (const l of Object.keys(extra19b) as Lang[]) Object.assign(dict[l], extra19b[l]);
+const extra20: Record<Lang, Record<string,string>> = {
+ en:{"sliceAB20Title": "Slice A/B evidence: parity, rails, identity, security", "grok20Title": "Iteration 20 trust scope (demo quarantine to WCAG)", "states20Title": "Campaign states and dispute codes", "remediation20Title": "Remediation board: 0/8 must-fix, evidence-gated"},
+ bn:{"sliceAB20Title": "স্লাইস A/B প্রমাণ: প্যারিটি, রেল, পরিচয়, নিরাপত্তা", "grok20Title": "ইটারেশন ২০ ট্রাস্ট স্কোপ (ডেমো কোয়ারান্টিন থেকে WCAG)", "states20Title": "ক্যাম্পেইন স্টেট ও ডিসপিউট কোড", "remediation20Title": "রিমিডিয়েশন বোর্ড: 0/8 মাস্ট-ফিক্স, প্রমাণ-নির্ভর"},
+ hi:{"sliceAB20Title": "स्लाइस A/B साक्ष्य: समानता, रेल, पहचान, सुरक्षा", "grok20Title": "इटरेशन 20 ट्रस्ट स्कोप (डेमो क्वारंटीन से WCAG)", "states20Title": "अभियान स्थितियाँ और विवाद कोड", "remediation20Title": "उपचार बोर्ड: 0/8 आवश्यक सुधार, साक्ष्य-आधारित"},
+ ne:{"sliceAB20Title": "स्लाइस A/B प्रमाण: समानता, रेल, पहिचान, सुरक्षा", "grok20Title": "इटरेशन २० ट्रस्ट स्कोप (डेमो क्वारेन्टाइनदेखि WCAG)", "states20Title": "क्याम्पेन अवस्था र विवाद कोड", "remediation20Title": "सुधार बोर्ड: 0/8 अनिवार्य सुधार, प्रमाण-आधारित"},
+};
+for (const l of Object.keys(extra20) as Lang[]) Object.assign(dict[l], extra20[l]);
+
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
