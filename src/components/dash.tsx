@@ -43,7 +43,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
       </div></div>
   );
   const side: [string, Item[]][] = [
-    ["", [["🏠", "overview", "/dashboard"], ["📦", "myPackages", "/dashboard/packages"], ["🧾", "myOrders", "/dashboard/orders"], ["🤝", "work69", "/work-with-bhuiyan"], ["🎬", "findCreators", "/creators"]]],
+    ["", [["🏠", "overview", "/dashboard"], ["📦", "myPackages", "/dashboard/packages"], ["🧾", "myOrders", "/dashboard/orders"], ["🎬", "findCreators", "/creators"]]],
     ...(role !== "brand" ? [[t("work"), creatorWork.filter((i) => i[1] !== "myPackages" && i[1] !== "myOrders")] as [string, Item[]]] : []),
     [t("growth"), [["📈", "analytics", "/dashboard/analytics"], ["💰", "earnings", "/dashboard/earnings"], ["🧮", "viewsCalc", "/calculator"]]],
     [t("account"), [["🦎", "mascotChat", "/dashboard/iftopia"], ["🎧", "mascotEscalate", "/dashboard/support"], ["👤", "profile", "/dashboard/profile"], ["⚙️", "settings", "/dashboard/settings"],

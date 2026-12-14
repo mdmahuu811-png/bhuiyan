@@ -818,3 +818,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 @media(prefers-reduced-motion:reduce){.ifto-float68:hover{transform:none}}
 
 .calm69{text-align:center;color:var(--gray);font-weight:600;margin:0 auto 22px;max-width:760px;line-height:1.65}
+
+.calm70{text-align:center;color:var(--gray);font-weight:600;margin:14px auto 0;max-width:760px;line-height:1.65}
+.strip70{margin-top:20px}

@@ -35,11 +35,12 @@ export default function Home() {
             <button className="btn btn-purple" type="submit">{t("search")}</button>
           </form>
           <div className="popular51"><span>{t("popular51")}</span>{categories.slice(0,5).map((c)=><Link key={c.name} href={`/creators?q=${encodeURIComponent(c.name)}`}>{t(catKey63[c.name] ?? c.name)}</Link>)}</div>
-          <nav className="strip58 strip64 strip65" aria-label={t("simple64Note")}>
-            <Link href="/work-with-bhuiyan"><span aria-hidden>🤝</span><b>{t("work69")}</b><small>{t("work69Sub")}</small></Link>
+          <nav className="strip58 strip64 strip65 strip70" aria-label={t("simple64Note")}>
             <Link href="/campaigns"><span aria-hidden>📣</span><b>{t("browse69")}</b><small>{t("browse69Sub")}</small></Link>
             <Link href="/view-verification"><span aria-hidden>✓</span><b>{t("proof63")}</b><small>{t("proof63Sub")}</small></Link>
+            <Link href="/signup"><span aria-hidden>🎬</span><b>{t("join70")}</b><small>{t("join70Sub")}</small></Link>
           </nav>
+          <p className="calm70">🎬 {t("calm70")}</p>
           <p className="views58 note64 calm65">👀 {t("calm65")} · {SITE_STATS.demoCreators} {t("demoCreators63")}</p>
           <figure className="ifto57 ifto65"><img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" /><figcaption><b>{t("ifto57")}</b> <span className="ai-pill56">AI</span><small>{t("ifto57Sub")}</small></figcaption></figure>
         </div>
@@ -134,7 +135,7 @@ export default function Home() {
                 <li>{t("filterDistrict63")}</li>
                 <li>{t("dedicatedSupport63")}</li>
               </ul>
-              <Link href="/work-with-bhuiyan" className="btn btn-purple" style={{ width: "100%" }}>{t("startCampaign63")}</Link>
+              <Link href="/campaigns" className="btn btn-purple" style={{ width: "100%" }}>{t("startCampaign63")}</Link>
             </div>
           </div>
           <div className="calc66"><ViewsCalculator compact /></div>

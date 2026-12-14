@@ -62,7 +62,6 @@ export function Header() {
     ["/help", t("help")],
   ];
   const more: [string, string][] = [
-    ["/work-with-bhuiyan", t("work69")],
     ["/campaigns", t("browse69")],
     ["/trust", t("navTrust")],
     ["/calculator", t("calculator") ?? "Calculator"],
@@ -93,7 +92,6 @@ export function Header() {
             onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
-          <Link href="/dashboard/iftopia" className="hdr-ifto" aria-label={`${t("mascotChat")}, AI`} onClick={(e)=>{e.preventDefault();window.dispatchEvent(new Event("bhuiyan:ifto-open"));}}><span className="hdr-ifto-logo"><img src={MASCOT_POSE_WAVING} alt="" width={34} height={34} /></span><b>{t("mascotChat")}</b><span className="hdr-ifto-end"><span className="ai-mark67" aria-hidden>✦</span><span className="ai-pill-menu hdr-ifto-ai">AI</span></span></Link>
           {user ? null : (<>
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
@@ -126,7 +124,7 @@ export function Footer() {
   const { t } = useLang();
   const cols: [string, [string, string][]][] = [
     [t("footMarket"), [["/creators", t("creators")], ["/campaigns", t("campaigns")], ["/categories", t("categories")], ["/pricing", t("pricing")]]],
-    [t("footBrands"), [["/work-with-bhuiyan", t("work69")], ["/campaigns", t("campaigns")], ["/calculator", t("calculator")], ["/trust", t("navTrust")]]],
+    [t("footBrands"), [["/campaigns", t("browse69")], ["/calculator", t("calculator")], ["/trust", t("navTrust")], ["/signup", t("join70")]]],
     [t("footCompany"), [["/help", t("help")], ["/blog", t("blog")], ["/terms", t("navTerms")], ["/privacy", t("navPrivacy")]]],
   ];
   const moreLinks: [string, string][] = [["/signup?role=creator", t("chipJoin")], ["/campaigns", t("browse69")], ["/about", t("about")], ["/contact", t("contact")], ["/report", t("report")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]];
