@@ -14,7 +14,7 @@ const demoNotifs: NotifDoc[] = demoNotifications.map((n, i) => ({
   id: "demo-n" + i, icon: n.icon, text: n.text, href: "/dashboard", read: i > 0, when: n.when,
 }));
 const typeIcon = (n: NotifDoc) =>
-  /payout|balance|wallet|টাকা|payment/i.test(n.text) ? "wallet"
+  /payout|balance|wallet|অর্থ|payment/i.test(n.text) ? "wallet"
   : /verif/i.test(n.text) ? "shield"
   : /shortlist|selected|apply/i.test(n.text) ? "send"
   : /proof|approved/i.test(n.text) ? "check" : "bell";

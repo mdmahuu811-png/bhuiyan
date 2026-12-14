@@ -10,7 +10,7 @@ import { useLang, type Lang } from "@/lib/i18n";
 import { MASCOT_POSE_WAVING, MASCOT_POSE_THINKING } from "@/lib/mascot";
 type QA = { keys: string[]; href?: string; a: Record<Lang, string> };
 const FAQ: QA[] = [
-  { href: "/calculator", keys: ["pay", "price", "rate", "million", "টাকা", "পেমেন্ট", "रेट", "भुक्तानी", "दर"], a: {
+  { href: "/calculator", keys: ["pay", "price", "rate", "million", "অর্থ", "পেমেন্ট", "रेट", "भुक्तानी", "दर"], a: {
     en: "Brands pay per million counted views at a rate agreed per campaign before work starts. The calculator shows the maths with your own rate — no platform rate is locked yet.",
     bn: "ব্র্যান্ডরা কাজ শুরুর আগে ঠিক করা রেটে প্রতি মিলিয়ন গণনা করা ভিউতে পেমেন্ট করে। ক্যালকুলেটরে নিজের রেট দিয়ে হিসাব দেখো — প্ল্যাটফর্ম রেট এখনো lock হয়নি।",
     hi: "ब्रांड काम शुरू होने से पहले तय दर पर प्रति मिलियन गिने व्यूज़ का भुगतान करते हैं। कैलकुलेटर में अपनी दर से हिसाब देखें — प्लेटफ़ॉर्म दर अभी तय नहीं है।",
@@ -27,7 +27,7 @@ const FAQ: QA[] = [
     ne: "स्वीकृत कमाइ वालेटमा जान्छ; Earnings बाट bKash, Nagad, Rocket, UPI, Binance वा bank account मा झिक्नुहोस्। सबै रेल देखाइएका छन्; उपलब्धता अर्डरमा तय हुन्छ।" } },
   { href: "/refund-policy", keys: ["dispute", "refund", "বিরোধ", "রিফান্ড", "विवाद", "रिफ़ंड"], a: {
     en: "Open the order room first — live link + clear message solves most issues. Still stuck? Raise a dispute with evidence; held money freezes until a decision. Escalate below if urgent.",
-    bn: "আগে অর্ডার রুম খোলো — লাইভ লিংক + স্পষ্ট মেসেজে বেশিরভাগ মিটে যায়। না মিটলে প্রমাণসহ বিরোধ খোলো; সিদ্ধান্ত না হওয়া পর্যন্ত টাকা freeze থাকে।",
+    bn: "আগে অর্ডার রুম খোলো — লাইভ লিংক + স্পষ্ট মেসেজে বেশিরভাগ মিটে যায়। না মিটলে প্রমাণসহ বিরোধ খোলো; সিদ্ধান্ত না হওয়া পর্যন্ত অর্থ freeze থাকে।",
     hi: "पहले ऑर्डर रूम खोलें — लाइव लिंक + स्पष्ट संदेश से ज़्यादातर मामले सुलझते हैं। न सुलझे तो प्रमाण सहित विवाद खोलें; निर्णय तक राशि रुकी रहती है।",
     ne: "पहिले अर्डर रुम खोल्नुहोस् — लाइभ लिङ्क + स्पष्ट सन्देशले धेरैजसो मिल्छ। नमिले प्रमाणसहित विवाद खोल्नुहोस्; निर्णय नहुँदासम्म रकम रोकिन्छ।" } },
   { href: "/campaigns", keys: ["campaign", "apply", "ক্যাম্পেইন", "आवेदन", "क्याम्पेन"], a: {
@@ -37,7 +37,7 @@ const FAQ: QA[] = [
     ne: "ब्रान्डले विजार्डमा क्याम्पेन बनाएर अग्रिम जम्मा गरे लाइभ हुन्छ। क्रिएटरले योग्यता हेरेर प्लेटफर्म लिङ्क, अपेक्षित भ्यु र मूल्यसहित आवेदन गर्छ।" } },
   { href: "/view-verification", keys: ["order", "logo", "proof", "views", "অর্ডার", "লোগো", "ভিউ", "ऑर्डर", "लोगो", "अर्डर"], a: {
     en: "Order room: brand shares the logo, creator posts with it and submits the live link + proof. Counted views are agreed per campaign; money releases after approval.",
-    bn: "অর্ডার রুম: ব্র্যান্ড লোগো দেয়, ক্রিয়েটর লোগোসহ পোস্ট করে লাইভ লিংক + প্রমাণ জমা দেয়। গণনা করা ভিউ ক্যাম্পেইন অনুযায়ী ঠিক হয়; অনুমোদনের পর টাকা ছাড়ে।",
+    bn: "অর্ডার রুম: ব্র্যান্ড লোগো দেয়, ক্রিয়েটর লোগোসহ পোস্ট করে লাইভ লিংক + প্রমাণ জমা দেয়। গণনা করা ভিউ ক্যাম্পেইন অনুযায়ী ঠিক হয়; অনুমোদনের পর অর্থ ছাড়ে।",
     hi: "ऑर्डर रूम: ब्रांड लोगो देता है, क्रिएटर लोगो सहित पोस्ट करके लाइव लिंक + प्रमाण देता है। गिने व्यूज़ कैंपेन अनुसार तय होते हैं; स्वीकृति के बाद राशि जारी होती है।",
     ne: "अर्डर रुम: ब्रान्डले लोगो दिन्छ, क्रिएटरले लोगोसहित पोस्ट गरेर लाइभ लिङ्क + प्रमाण दिन्छ। गनिएको भ्यु क्याम्पेन अनुसार तय हुन्छ; स्वीकृतिपछि रकम जारी हुन्छ।" } },
   { href: "/get-started", keys: ["signup", "join", "creator", "brand", "সাইন", "যোগ", "साइन", "जोडिन"], a: {

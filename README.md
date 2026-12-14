@@ -1762,3 +1762,7 @@ inside field (login/signup), Sign out wording, 12px button radius,
 20px accent checkboxes. Promoter-only, dollar-only, payment six,
 language order English/Bangla/Hindi/Nepali kept.
 Owner 21:56: Iftopia item in sidebar ACCOUNT above Profile (mascot + AI pill, opens overlay, floating logo kept, mobile pill included); language selector back to compact dropdown (full names English/Bangla/Hindi/Nepali, white hairline, chevron, selected lime + check), mobile menu same.
+Owner 22:04: Portfolio removed from sidebar/mobile pill (route redirects to Profile, work samples stay in Profile); Earnings moved into WORK; no GROWTH section. Final sidebar: Overview; WORK Browse/Applications/Packages/Orders/Earnings; ACCOUNT Iftopia/Profile/Settings; Sign out.
+Owner 22:04 dollar-only audit: removed taka word/symbol/BDT/rupee from all user-facing strings + i18n 4 languages (Bangla generic money word replaced), Money prop renamed usd. $ only everywhere.
+Owner 22:06 sidebar same-to-same Ajgubi sizes: 350px, profile card radius16 avatar48, group 11.5 uppercase, rows 48px icon22 label16, active violet + white chevron, nav independent scroll thin 8px scrollbar flush right, Sign out fixed below nav. General H1/card/input/button tokens enforced.
+Overview deep-size pass: Welcome/buttons same row 48px, mint banner, checklist rows68/circle48/progress6, stats label13.5/number30/tile56, recent+payout empty cards, two pastel opportunity cards, gaps22. Owner reviews Overview before next page.

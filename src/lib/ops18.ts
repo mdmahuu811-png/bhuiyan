@@ -297,8 +297,8 @@ export const PLAN_30 = [
 ] as const;
 export const SUPPORT_MACROS = [
   { id: "verify_wait", en: "Your verification is in review. We check profile, socials and portfolio; if anything is missing we will name it here.", bn: "আপনার ভেরিফিকেশন রিভিউতে আছে। প্রোফাইল, সোশ্যাল লিংক ও পোর্টফোলিও যাচাই করা হচ্ছে; কিছু বাকি থাকলে এখানেই জানানো হবে।" },
-  { id: "payout_batch", en: "Your payout is in the next manual batch. Timing is confirmed on the request; a failed payout returns to your wallet.", bn: "আপনার পেআউট পরের ম্যানুয়াল ব্যাচে আছে। সময় রিকোয়েস্টেই নিশ্চিত করা হয়; পেআউট ব্যর্থ হলে টাকা ওয়ালেটে ফেরত আসবে।" },
-  { id: "dispute_frozen", en: "A dispute is open, so held money stays frozen while both sides submit evidence. You will be notified of the decision and appeal path.", bn: "ডিসপিউট খোলা আছে, তাই দুই পক্ষের প্রমাণ যাচাই পর্যন্ত হেল্ড টাকা ফ্রিজ থাকবে। সিদ্ধান্ত ও আপিলের পথ জানানো হবে।" },
+  { id: "payout_batch", en: "Your payout is in the next manual batch. Timing is confirmed on the request; a failed payout returns to your wallet.", bn: "আপনার পেআউট পরের ম্যানুয়াল ব্যাচে আছে। সময় রিকোয়েস্টেই নিশ্চিত করা হয়; পেআউট ব্যর্থ হলে অর্থ ওয়ালেটে ফেরত আসবে।" },
+  { id: "dispute_frozen", en: "A dispute is open, so held money stays frozen while both sides submit evidence. You will be notified of the decision and appeal path.", bn: "ডিসপিউট খোলা আছে, তাই দুই পক্ষের প্রমাণ যাচাই পর্যন্ত হেল্ড অর্থ ফ্রিজ থাকবে। সিদ্ধান্ত ও আপিলের পথ জানানো হবে।" },
   { id: "never_otp", en: "We will never ask for your PIN, OTP or password. Anyone asking is not us — report it.", bn: "আমরা কখনো আপনার PIN, OTP বা পাসওয়ার্ড চাইব না। কেউ চাইলে সে আমরা নই — রিপোর্ট করুন।" },
 ] as const;
 export const REFERRAL_GUARDS =

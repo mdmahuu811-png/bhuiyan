@@ -33,7 +33,7 @@ export default function MediaKit({ params }: { params: Promise<{ username: strin
       <div style={{ margin: "18px 0" }}><CurrencyToggle cur={cur} setCur={setCur} />
         <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.65 }}>{t("metricsNote")}</p></div>
       <section className="panel" style={{ marginBottom: 22 }}><h3>{t("rateCard")} — Packages</h3>
-        {pkgs.map((p) => <div className="row" key={p.id}><div><b>{p.name}</b><p style={{ color: "var(--gray)", margin: "4px 0 0" }}>{p.desc} · {p.days}-day delivery{c.avgViews ? ` · ${t("estPerMillion")}: ` : ""}{c.avgViews ? <Money bdt={Math.round(p.price / (c.avgViews / 1000000))} cur={cur} /> : null}</p></div><b style={{ color: "var(--purple-deep)", fontSize: 19 }}><Money bdt={p.price} cur={cur} /></b></div>)}
+        {pkgs.map((p) => <div className="row" key={p.id}><div><b>{p.name}</b><p style={{ color: "var(--gray)", margin: "4px 0 0" }}>{p.desc} · {p.days}-day delivery{c.avgViews ? ` · ${t("estPerMillion")}: ` : ""}{c.avgViews ? <Money usd={Math.round(p.price / (c.avgViews / 1000000))} cur={cur} /> : null}</p></div><b style={{ color: "var(--purple-deep)", fontSize: 19 }}><Money usd={p.price} cur={cur} /></b></div>)}
         <p style={{ color: "var(--gray)", fontSize: 14 }}>Per-million-views campaigns also available — rate agreed per campaign, proven with live links.</p>
       </section>
       <section className="panel" style={{ marginBottom: 22, display: "flex", gap: 28, flexWrap: "wrap", alignItems: "center" }}>

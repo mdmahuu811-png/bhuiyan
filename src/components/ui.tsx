@@ -109,7 +109,7 @@ export function Header() {
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => { setMoreOpen(false); }, [pathname]);
   return (
-    <header className="hdr">
+    <header className={`hdr${pathname?.startsWith("/dashboard") ? " hdr-dash82" : ""}`}>
       <div className="wrap hdr-in">
         <Logo />
         <nav className="nav">

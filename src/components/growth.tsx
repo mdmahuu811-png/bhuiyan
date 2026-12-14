@@ -36,8 +36,8 @@ export function CurrencyToggle({ cur, setCur }: { cur: Currency; setCur: (c: Cur
   );
 }
 
-export function Money({ bdt, cur }: { bdt: number; cur: Currency }) {
-  return <>{formatMoney(bdt, cur)}</>;
+export function Money({ usd, cur }: { usd: number; cur: Currency }) {
+  return <>{formatMoney(usd, cur)}</>;
 }
 
 const DIGEST_KEY = "bhuiyan-digest-prefs";

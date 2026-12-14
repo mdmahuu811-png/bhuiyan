@@ -38,7 +38,7 @@ function SideIcon71({ name }: { name: string }) {
   return <svg className="side-icon71" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICON71[name] || ICON71.home}</svg>;
 }
 
-export function DashShell({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
+export function DashShell({ title, sub, actions, children }: { title: string; sub?: string; actions?: React.ReactNode; children: React.ReactNode }) {
   const path = usePathname(); const router = useRouter();
   const { user, role, loading, demo, setDemo } = useAuth();
   const { t } = useLang();
@@ -82,9 +82,6 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
       ["briefcase","myApplications","/dashboard/applications",["/dashboard/applications"]],
       ["box","myPackages","/dashboard/packages",["/dashboard/packages"]],
       ["bag","myOrders","/dashboard/orders",["/dashboard/orders","/dashboard/my-work"]],
-    ]],
-    ["growth", [
-      ["folder","portfolio77","/dashboard/portfolio",["/dashboard/portfolio"]],
       ["wallet","earnings77","/dashboard/earnings",["/dashboard/earnings"]],
     ]],
     ["account", [
@@ -118,9 +115,12 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         <nav className="dash-mnav79" aria-label={t("dashNav79")}>{groups.flatMap(([,items])=>items).map(([icon,label,href,match])=> label==="ifto82" ? (<a key={label} href="/dashboard/iftopia" className={isOn(href,match)?"on":""} onClick={(e)=>{e.preventDefault();window.dispatchEvent(new Event("bhuiyan:ifto-open"));}}><img className="side-ifto82" src={MASCOT_POSE_WAVING} alt="" width={22} height={22}/>{t(label)}<span className="ai-pill56" aria-hidden>AI</span></a>) : (<Link key={label} href={href} className={isOn(href,match)?"on":""} aria-current={isOn(href,match)?"page":undefined}><SideIcon71 name={icon}/>{t(label)}</Link>))}</nav>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
-          {title && <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>}
+          <span style={{ minWidth: 0 }}>
+            {title && <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>}
+            {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6, fontSize: 17 }}>{sub}</p>}
+          </span>
+          {actions && <span className="head74-actions">{actions}</span>}
         </div>
-        {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6 }}>{sub}</p>}
         {children}
       </div></div>
     </div>
