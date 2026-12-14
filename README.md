@@ -530,3 +530,104 @@ is allegation, not verdict, appeal with evidence); no-show edge
 state (deadline passed, no proof — display only, no auto refund).
 i18n +40 keys × bn/en/hi/ne parity (687 keys). Self-test extended;
 no new collections, no rules redeploy.
+
+## Iteration 18 (live)
+
+Money-ops / admin-ops / identity / launch depth (`src/lib/ops18.ts` +
+`src/components/ops18.tsx`; Qwen C2R5–C2R7, C3R1–C3R8, C4R1–C4R6 as
+previews). **Rails**: all rails stay displayed (bKash/Nagad/Rocket/Upay/
+Bank/Card/Binance/OKX/UPI) with display-vs-enablement fencing —
+availability confirmed at order, bank/card/Binance/OKX/UPI manual-review
+before live use; no rail removed, enablement order owner-open.
+**Fee/VAT/TDS/invoice preview** (owner/counsel-open, no invented tax),
+**payout batch/states** (requested→batch→processing→paid/failed-returned/
+on-hold/clawback/negative-balance previews, no SLA/minimum locked),
+refund-to-original-method + chargeback notes, **Pro billing/renewal
+preview** (no auto-renew charge), direct-route liability waiver copy
+(route kept, fenced). **Reserved usernames**: admin/support/system +
+every site route can never be a creator username (signup check +
+`/[username]` guard, so /admin never collides with a profile).
+**Identity**: self-dealing ban (cannot hire own profile/apply to own
+campaign), role-model options, password strength meter (guidance,
+policy owner-open), verification steps (email/phone/KYC-NID name-match
+with raw ID never stored/platform ownership/brand Trade License) and
+state machine (needs-info/rejected/appeal/expired), public visibility
+explicitly ≠ verification. **Campaign honesty**: guest match % removed
+(eligibility chip; factor breakdown labelled estimate), closed/expired
+campaigns in their own section never shown open, demo segregation note,
+eligibility confirmation + duplicate-application guard, slot-not-
+reserved copy, per-slot payout clarity without split. **Order guards**:
+role-masked price privacy, state-transition guards, asset version-lock,
+contact-leak moderation, counted-views itemised deductions. **Admin
+ops**: queue checklist (verification/campaign/dispute/payout/report/
+claim/manual-rail/ledger), RBAC roles + 2FA preview, dual-control
+payout (preparer ≠ approver), append-only audit/evidence/CSV-PII-mask
+note, feature flags/kill switch, strikes/appeal preview, SLA timers as
+internal aims only; admin/admin-setup link hidden from demo/guest nav.
+**Launch/analytics/support**: Go/No-Go checklist (owner call), funnel/
+KPI/cohort D7-D30/NPS definitions + consent preview, P1/P2 alerts,
+incident runbook/backup-DR/status-subscription honesty, 30-day plan,
+BN+EN support macros + CSAT note, referral self-referral guards (no
+amount promised), hi/ne legal preview never disabled, SEO/schema/claims
+panel (no invented ratings/authors, no noindex unasked), mobile/a11y
+CSS (44px targets, Bangla line-height, stacked rows, reduced motion).
+i18n +34 keys × bn/en/hi/ne parity (721 keys). Self-test extended
+(3k block; live probes add /admin + /dashboard/admin). No new Firestore
+collections — previews/guards only; no rules redeploy needed. No owner
+decision locked (name/rate/advance/contact/fee/tax/SLA/strikes/rails
+enablement/password/role/match/analytics/referral all open).
+
+**Iteration 18 addendum (Qwen C4R7/C5R1/C5R2 + Gemini Loop71/72):**
+Go/No-Go tiers panel (Preview GO sandbox / Real-money NO-GO until
+must-fix KYC/RBAC/ledger/legal/rail-fencing/proof proven; should-fix
+mobile/BN-font/a11y/SEO/analytics/support/DR; defer referral/growth),
+14-day hypercare (roles/war-room, thresholds owner-open, pause/freeze/
+fence/rollback triggers, feedback triage, exit criteria), finance
+preview (double-entry chart, per-rail reconciliation exception ageing
++ daily close, dual-control cooling-off/idempotency/audit fields, rail
+kill switches with display kept, dispute-freeze ledger tie, CSV
+checksum + PII masking, finance Go/No-Go tests), proof extras (logo
+visibility/aspect self-check, view-milestone pro-rata preview
+calculator, dispute evidence timeline/freeze honesty, state-machine
+illegal-transition guards campaign/proof/wallet/dispute, fixture-state
+labelling, delete guard, per-platform view definitions + disclosure
+checklist, IP takedown freeze-as-review, fraud-ring/messaging-abuse/
+retention-vs-legal-hold notes, locale overflow checks). i18n +4 keys
+(725 × bn/en/hi/ne). No locks, no new collections, no rules redeploy.
+
+**Iteration 18 addendum 2 (Qwen C5R3 + Gemini Loop73):** liquidity-seed /
+demo-to-real fixture switcher, activation Day1/3/7, retention and event
+taxonomy previews; implementation schemas/enums, permission matrix,
+i18n/content parity checklist, idempotency/audit harness and
+flag-sliced build/rollback previews in admin. i18n 726 keys ×4.
+Owner-open referral trigger/direct/hi-ne/index/cost-allocation/sample
+threshold; rails displayed; no locks, no new collections.
+
+**Iteration 18 addendum 3 (Gemini Loop74–83 + Qwen C5R4–C6R4):**
+consolidation panel in admin — 8 role journeys, AC-01..10 acceptance,
+Preview/Pilot/RealMoney gates, risk register, copy strings
+(rail-fence/disclosure/pro-rate/hold/zero/delete/fixtures), controlled
+cohort caps/invite/rail-sequence/stop-rules, dual-control evidence,
+manual-review + moderation/report triage, admin console
+queues/SLA/bulk/evidence/impersonation-banner/kill switches, ops
+cadence T1/T2/T3 + RBK-SEC-01..06 runbooks + IAM deprovision/reviewer
+QA/localization gate/QA matrix, post-hypercare RAG scorecard
+(evidence excludes demo), must/should/could flags/rollback, scaling +
+EXP01-04 guardrails + 30/60/90, do-not-build-yet
+(pay-to-win/fake badge/locked rate/referral payout) + anti-pay ranking,
+STRIDE preview (IDOR/KYC/webhook/insider, OTP, upload EXIF/SSRF,
+XSS/CSRF/CSP, offline consent, classification, pen-tests), counsel
+inventory (not advice; governing law/precedence/IP counter-notice
+owner-open), Phase-2 custom requests/counter/expiry/anti-circumvent +
+saved collections/alerts/compare + realtime messaging preview + admin
+finance VAT/TDS reconciliation, UX system (dark-on-lime tokens, locked
+card slots, deep-link IA, autosave/errors, WCAG 4-locale, fixtures,
+notification prefs), architecture options Firebase/Postgres/Hybrid
+(none locked, no migration), measurement taxonomy/dictionary/SRM/
+variance, backlog BL01-12 slices A-E + 38-decision log + RAID, Slice
+A01-10, platform OAuth ownership/counted-views fallback (no scraping),
+fraud 9-point human review/appeal, iOS-vs-PWA gate matrix. i18n 727
+keys ×4. Preview GO / Pilot conditional / RealMoney NO-GO; rails
+displayed; no locks, no new collections, no rules redeploy.
+
+**Iteration 18 addendum 4 (Gemini Loop84 Slice B):** B01–B10 auth/RBAC/IDOR/2FA/dual-control/KYC name-match/brand+IP/fraud+masking/cold-start saved+rehire/SEO+rollback preview in consolidation panel. 38 decisions open, rails displayed, no locks.

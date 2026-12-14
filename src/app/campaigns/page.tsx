@@ -63,6 +63,7 @@ function List() {
             </label>
           </div>
           <RankingNote sort={sort} kind="campaigns" />
+          <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
           <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
             {loading ? "Loading campaigns…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
             {!loading && <DemoBadge live={live} />}
@@ -71,6 +72,12 @@ function List() {
             : shown.length ? <div className="grid3">{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><div className="big">🔍</div><h3>No campaigns match</h3><p>Try a different search or category.</p>
                 {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}</div>}
+          {items.some((c) => isCampaignClosed(c)) && (
+            <section aria-label={t("closedCampaigns")} style={{ marginTop: 48 }}>
+              <h2>⌛ {t("closedCampaigns")}</h2>
+              <p style={{ color: "var(--gray)" }}>Past-deadline campaigns are never shown as open and accept no applications.</p>
+              <div className="grid3">{items.filter((c) => isCampaignClosed(c)).slice(0, 6).map((c) => <CampaignCard key={c.id} c={c} />)}</div>
+            </section>)}
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth" }); }} />
           <div className="cta" style={{ marginTop: 56 }}>
             <div><h2>Are you a brand?</h2><p>Post a campaign and reach verified creators in every district.</p></div>

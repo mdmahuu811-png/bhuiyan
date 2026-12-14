@@ -9,6 +9,7 @@ import { ConfirmButton, EscrowPipeline, toast } from "@/components/widgets";
 import { useLang } from "@/lib/i18n";
 import { ItemisedSummary, PaymentRoutes, ReceiptPreview } from "@/components/money";
 import { DirectRouteWarning } from "@/components/delivery";
+import { RailNoteFor, DirectWaiverNote, FeeTaxPanel } from "@/components/ops18";
 import { ADVANCE_OPTIONS } from "@/lib/routes";
 import { RightsMatrix } from "@/components/proof";
 import { DEFAULT_RIGHTS } from "@/lib/proof";
@@ -41,9 +42,10 @@ function Inner() {
         <section className="panel"><h3>2 · {t("checkoutStep2")}</h3>
           <div className="paygrid">{paymentMethods.map((m) => (
             <button key={m} className={`pay ${pay === m ? "on" : ""}`} onClick={() => setPay(m)} aria-pressed={pay === m}>{m}</button>))}</div>
-          <p style={{ fontSize: 13, color: "var(--gray)" }}>Display preview only — no money moves in this demo checkout.</p></section>
+          <RailNoteFor method={pay} />
+          <p style={{ fontSize: 13, color: "var(--gray)" }}>All rails are displayed; availability is confirmed at order time and manual-review rails are checked by a human before money moves. Display preview only — no money moves in this demo checkout.</p></section>
         <div style={{ marginTop: 22 }}><EscrowPipeline /></div>
-        <div style={{ marginTop: 22 }}><DirectRouteWarning /><PaymentRoutes compact /></div>
+        <div style={{ marginTop: 22 }}><DirectWaiverNote /><DirectRouteWarning /><FeeTaxPanel /><PaymentRoutes compact /></div>
         <RightsMatrix value={DEFAULT_RIGHTS}/>
         <ReceiptPreview title={`${sel.name} — ${c.name}`} price={sel.price} advancePct={advancePct} method={pay} />
       </div>

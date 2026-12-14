@@ -11,6 +11,7 @@ import { CampaignLifecycle } from "@/components/lifecycle";
 import { CloneCampaignButton } from "@/components/account";
 import { AssetPackView } from "@/components/control";
 import { briefVersion, campaignStage, stageAcceptsApplications } from "@/lib/lifecycle";
+import { MatchHonestyPanel } from "@/components/ops18";
 
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -25,9 +26,12 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
   const slotsLeft = Math.max(0, c.creatorsNeeded - c.applied);
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
-  const match = Math.min(98, 62 + Math.round(perCreator / 120) + (c.funded ? 12 : 0));
+  const [eligOk, setEligOk] = useState(false);
   async function apply(e: React.FormEvent) {
     e.preventDefault(); setErr("");
+    if (!eligOk) { setErr("Confirm the eligibility checklist first — it protects your application from instant rejection."); return; }
+    try { const doneIds = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[];
+      if (doneIds.includes(id)) { setErr("You already applied to this campaign on this device — one application per creator per campaign."); return; } } catch {}
     if (!user && !demo) { router.push(`/signup?role=creator&next=${encodeURIComponent(`/campaigns/${id}`)}`); return; }
     setBusy(true);
     try {
@@ -38,6 +42,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         });
         setDone(`✅ Application submitted (ref ${appId.slice(0, 8)}). Track it in My Applications.`);
       } else setDone("✅ Application saved in demo preview. Log in to submit for real.");
+      try { const d = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; localStorage.setItem("bhuiyan-applied", JSON.stringify([...new Set([...d, id])])); } catch {}
       toast("Application submitted");
     } catch { setErr("Could not save to the server (Firestore permissions may block it). Your draft stays here — please retry after login."); }
     finally { setBusy(false); }
@@ -56,7 +61,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       <div>
         <span className="chip">{c.category}</span>{" "}
         {c.funded ? <span className="badge green">✔ Advance held by platform</span> : <span className="badge amber">Funding in progress</span>}{" "}
-        <span className="badge">🎯 {match}% match for active creators</span>{" "}<DemoBadge live={live} />
+        <span className="badge">🎯 Check eligibility below — no fake match %</span>{" "}<DemoBadge live={live} />
         <h1 style={{ fontSize: 40, margin: "16px 0 10px" }}>{c.title}</h1>
         {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ This campaign is closed — applications are no longer accepted. <Link href="/campaigns" style={{fontWeight:800}}>Browse open campaigns →</Link> or save a search to be alerted about similar ones.</div>}
         <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>
@@ -78,6 +83,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <li>Able to post within the campaign window and submit the live link</li>
             <li>No competitor logo in the same video</li>
           </ul></section>
+        <MatchHonestyPanel signedIn={!!user}/>
         <CampaignLifecycle c={c}/>
         <div style={{margin:"0 0 22px"}}><CloneCampaignButton campaign={c}/></div>
         <AssetPackView pack={c.assetPack}/>
@@ -104,6 +110,9 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <div className="field"><label className="lbl" htmlFor="ddate">Delivery date</label>
               <input id="ddate" className="input" type="date" required value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
             {f.price && +f.price > perCreator * 2 && <div className="err">⚠ Well above the average per-creator budget (৳{perCreator.toLocaleString("en-IN")}) — brands may skip it.</div>}
+            <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
+              <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
+              <span>I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.</span></label>
             <button className="btn btn-lime" style={{ width: "100%" }} disabled={busy||expired}>{expired ? "Campaign closed" : busy ? "Submitting…" : user || demo ? "Submit application" : "Sign up free & apply"}</button>
           </form>)}
         <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>Free to apply · No fee on your first job</p>

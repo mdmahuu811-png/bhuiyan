@@ -11,6 +11,7 @@ import { MetricProvenancePanel, MaskedContactPanel } from "@/components/ops";
 import { OfferPanel } from "@/components/deals";
 import { PortfolioPanel } from "@/components/showcase";
 import { useLang } from "@/lib/i18n";
+import { isReservedUsername } from "@/lib/ops18";
 
 export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params); const { t } = useLang();
@@ -22,6 +23,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   const [liveReviews, setLiveReviews] = useState<ReviewDoc[]>([]);
   useEffect(() => { fetchReviewsForCreator(username).then(setLiveReviews); try{const cur=JSON.parse(localStorage.getItem("bhuiyan-recent")||"[]") as string[];localStorage.setItem("bhuiyan-recent",JSON.stringify([username,...cur.filter(x=>x!==username)].slice(0,8)))}catch{} }, [username]);
   useEffect(() => { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(username)); }, [username]);
+  if (isReservedUsername(username)) return <div className="wrap empty"><div className="big">🛡</div><h1>Reserved name</h1><p>This name belongs to the platform (admin/support/system routes) and is never a creator profile.</p><Link className="btn btn-purple" href="/creators">Browse creators</Link></div>;
   if (!c && !checked) return <div className="wrap" style={{ padding: 60 }}><div className="skel" style={{ minHeight: 280 }} /></div>;
   if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Creator not found</h1><p>This profile may have moved.</p><Link className="btn btn-purple" href="/creators">Browse creators</Link></div>;
   const livePkgs = live && c.packages?.length ? c.packages.map((p, i) => ({ id: "live" + i, name: p.name, price: p.price, days: p.days, desc: p.desc, rights: p.rights, revisions: p.revisions, features: ["Live link proof", "Views report", "Held payment"] })) : null;

@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { createTicketDoc, fetchMyTickets, replyTicket, type TicketDoc } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets";
+import { SupportMacrosPanel } from "@/components/ops18";
 
 const demoTickets: TicketDoc[] = [
   { id: "demo-t1", subject: "Verification review status", category: "Verification", status: "open", body: "How long does verification take? (demo)", ownerUid: "", replies: [{ from: "Support", text: "Usually 1–2 working days after a complete profile. (demo)" }] },
@@ -48,6 +49,7 @@ export default function P() {
   return (
     <DashShell title={`🎧 ${t("supportTickets")}`} sub="Orders, payments, verification or safety — one thread per problem, answered here. Typical reply within 24 hours on working days.">
       <div style={{ marginBottom: 14 }}><DemoBadge live={live} /></div>
+      <SupportMacrosPanel />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 22, alignItems: "start" }}>
         <form className="panel" onSubmit={submit}>
           <h3>✉️ {t("newTicket")}</h3>

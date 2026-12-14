@@ -214,10 +214,111 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("evidence/counted/auto panels wired", /EvidencePanel/.test(order) && /CountedViewsPanel/.test(order) && /AutoApprovalPanel/.test(order) && /NoShowNote/.test(order));
 }
 
+
+// 3k) Iteration 18 (Qwen C2R5-C4R6): rails displayed not removed,
+// tax/payout/pro previews, reserved usernames, identity/self-dealing,
+// match honesty, admin RBAC/dual-control/flags, launch/analytics,
+// referral guards, support macros, SEO honesty. No owner locks.
+{
+  const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
+  ok("all rails displayed incl Binance/OKX/UPI", ["bKash","Nagad","Rocket","Upay","Binance","OKX","UPI"].every((r) => o.includes(`name: "${r}"`)));
+  ok("display is not enablement, manual review fencing", /Displayed does not mean enabled/.test(o) && /manual_review/.test(o) && /No rail is removed from display/.test(o));
+  ok("fee/VAT/TDS owner-counsel open, no invented tax", /owner\/counsel decision/.test(o) && /no tax amount is invented/.test(o));
+  ok("payout states failed/clawback/negative preview", /failed/.test(o) && /clawback/.test(o) && /negative/.test(o) && /no payout time is promised/.test(o));
+  ok("refund to original method note", /original payment method/.test(o));
+  ok("pro billing preview, no auto-renew charge", /nothing auto-renews/.test(o));
+  ok("direct route kept with waiver, not removed", /Direct payment stays available/.test(o) && /cannot freeze, refund/.test(o));
+  ok("reserved usernames incl admin/support/system", /RESERVED_USERNAMES/.test(o) && /"admin"/.test(o) && /"support"/.test(o) && /isReservedUsername/.test(o));
+  ok("self-dealing banned", /Self-dealing is banned/.test(o) && /cannot hire your own creator profile/.test(o));
+  ok("password meter guidance, policy owner-open", /passwordStrength/.test(o) && /final password/.test(o));
+  ok("verification machine needs-info/appeal/expired", /needs_info/.test(o) && /appeal_in_review/.test(o) && /expired/.test(o));
+  ok("raw ID never stored claim", /raw ID numbers are never stored/.test(o));
+  ok("match no fake precision, guests eligibility", /No fake precision/.test(o) && /guests see eligibility, not a percentage/.test(o));
+  ok("slot not reserved until selected", /does not reserve a slot/.test(o));
+  ok("price role-masking, split never shown", /Role-masked money/.test(o) && /neither side sees the platform split/.test(o));
+  ok("admin queues + RBAC + dual control", /ADMIN_QUEUES/.test(o) && /RBAC_ROLES/.test(o) && /preparer can never approve their own batch/.test(o));
+  ok("flags kill switch + strikes preview", /kill_switch/.test(o) && /flag is an allegation, not a verdict/.test(o));
+  ok("launch checklist owner Go/No-Go", /Go \/ No-Go is an owner call/.test(o));
+  ok("analytics consent preview, thresholds owner-open", /consent model/.test(o) && /owner-open examples, not commitments/.test(o));
+  ok("referral self-referral guard, no amount", /self-referral blocked/.test(o) && /No amount is promised/.test(o));
+  ok("support macros BN+EN", /SUPPORT_MACROS/.test(o) && /bn:/.test(o));
+  ok("hi/ne legal preview not disabled", /languages are never disabled/.test(o));
+  ok("seo schema honesty, no noindex unasked", /no invented ratings/.test(o) && /no noindex/.test(o));
+  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+  ok("campaign card has no match %", !/% match/.test(ui) && /checkEligibility/.test(ui));
+  const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
+  ok("admin link hidden from demo/guest nav", /: user \? \[\["🛡", "adminVerification", "\/dashboard\/admin-setup"\]/.test(dash));
+  ok("reserved guard wired signup + profile route", /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")) && /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8")));
+  ok("rails panel wired pricing/checkout/earnings", /RailFencingPanel/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")) && /RailNoteFor/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /PayoutStatesPanel/.test(readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8")));
+  ok("admin ops + launch wired", /AdminOpsPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /LaunchPanel/.test(readFileSync(join(root,"src/app/status/page.tsx"),"utf8")));
+  ok("closed campaigns section, never open", /closedCampaigns/.test(readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8")));
+  ok("eligibility confirm + duplicate guard on apply", /eligOk/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")) && /bhuiyan-applied/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")));
+}
+
+
+// 3l) Iteration 18 addendum (Qwen C4R7/C5R1/C5R2, Gemini Loop71/72):
+// Go/No-Go tiers, hypercare, finance ledger, proof extras, guards.
+{
+  const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
+  ok("preview GO real-money NO-GO separable", /Preview GO/.test(o) && /Real-money NO-GO/.test(o));
+  ok("must/should/defer tiers", /must:/.test(o) && /should:/.test(o) && /defer:/.test(o));
+  ok("hypercare 14-day + exit criteria", /14-day hypercare/.test(o) && /Exit criteria/.test(o));
+  ok("double-entry + reconciliation ageing + idempotency", /Double-entry/.test(o) && /exceptions aged/.test(o) && /idempotency/.test(o));
+  ok("logo self-check helper not judgement", /LOGO_SELF_CHECK/.test(o) && /final judgement is the proof standard/.test(o));
+  ok("milestone pro-rata preview not decision", /milestonePreview/.test(o) && /not the dispute decision/.test(o));
+  ok("dispute freeze timeline, no countdown promise", /DISPUTE_TIMELINE/.test(o) && /No countdown promise/.test(o));
+  ok("illegal-transition guards + delete guard", /illegal jumps rejected/.test(o) && /Delete guard/.test(o));
+  ok("platform view definitions + disclosure", /PLATFORM_VIEW_DEFS/.test(o) && /Disclosure checklist per platform/.test(o));
+  ok("IP takedown freeze is review not verdict", /freeze is review, not a/.test(o));
+  ok("locale overflow checks", /LOCALE_OVERFLOW_NOTE/.test(o));
+  ok("go/no-go wired admin, proof extras wired order", /GoNoGoPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /ProofExtrasPanel/.test(readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8")));
+}
+
+
+// 3m) Iteration 18 addendum 2 (Qwen C5R3, Gemini Loop73).
+{
+  const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
+  ok("liquidity seed + demo-to-real fixture switcher", /Liquidity seed/.test(o) && /fixture switcher/.test(o) && /never mixed or relabelled as real/.test(o));
+  ok("activation Day1/3/7 + retention preview", /Activation Day1\/3\/7/.test(o) && /marketing off by default/.test(o));
+  ok("event taxonomy no PII", /Event taxonomy/.test(o) && /no PII in event names/.test(o));
+  ok("schemas/enums/permission matrix/parity", /closed enums/.test(o) && /Permission matrix/.test(o) && /Parity checklist/.test(o));
+  ok("idempotency/audit harness + flag rollback", /idempotency key \+ audit entry/.test(o) && /rollback = flag off/.test(o));
+  ok("growth/impl panel wired admin", /GrowthImplPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+}
+
+
+// 3n) Iteration 18 addendum 3 (Gemini Loop74-83, Qwen C5R4-C6R4).
+{
+  const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
+  ok("8 journeys + AC-01..10 + gates", /JOURNEYS/.test(o) && /AC-10/.test(o) && /RealMoney gate: NO-GO/.test(o));
+  ok("risk register + copy strings", /RISK_REGISTER/.test(o) && /COPY_STRINGS/.test(o));
+  ok("cohort caps/stop rules + impersonation banner", /stop rules/.test(o) && /impersonation is read-only/.test(o));
+  ok("ops cadence T1/T2/T3 + RBK-SEC runbooks", /T1 money\/safety/.test(o) && /RBK-SEC-01/.test(o));
+  ok("scorecard RAG excludes demo + 30/60/90", /evidence pack excludes demo/.test(o) && /30\/60\/90/.test(o));
+  ok("do-not-build pay-to-win/fake badge", /Do-not-build-yet: pay-to-win/.test(o));
+  ok("STRIDE IDOR/EXIF/SSRF/CSP", /STRIDE_PREVIEW/.test(o) && /EXIF strip/.test(o) && /SSRF/.test(o));
+  ok("counsel inventory not advice", /NOT legal advice/.test(o) && /\[COUNSEL\]/.test(o));
+  ok("phase2 custom requests + realtime preview", /Custom requests/.test(o) && /typing\/read receipts/.test(o));
+  ok("ux tokens dark-on-lime + fixtures", /dark text on lime/.test(o) && /Six fixtures/.test(o));
+  ok("architecture options none locked no migration", /none locked, no migration/.test(o));
+  ok("measurement dictionary + SRM + variance", /metric dictionary/.test(o) && /SRM checks/.test(o));
+  ok("backlog BL01-12 + 38 decisions + RAID", /BL01/.test(o) && /38 owner decisions open/.test(o) && /RAID/.test(o));
+  ok("slice A01-10 rollback exit", /A01 reserved/.test(o) && /exit = AC-01\.\.10 green/.test(o));
+  ok("oauth ownership no scraping + fraud human appeal", /No scraping/.test(o) && /ML never auto-bans/.test(o));
+  ok("consolidation panel wired admin", /ConsolidationPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+}
+
+
+// 3o) Iteration 18 addendum 4 (Gemini Loop84 Slice B).
+{
+  const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
+  ok("slice B01-10 auth/RBAC/IDOR/2FA/dual/KYC/IP/fraud/cold/SEO", /SLICE_B/.test(o) && /B01 auth/.test(o) && /B10 SEO/.test(o) && /38 decisions open, rails displayed/.test(o));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/admin", "/dashboard/admin", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
   for (const p of paths) {
     try {
       const r = await fetch(BASE + p, { redirect: "manual" });

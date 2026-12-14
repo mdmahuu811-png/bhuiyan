@@ -7,6 +7,8 @@ import { safeNext } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
 import { usernameTaken } from "@/lib/store";
+import { isReservedUsername } from "@/lib/ops18";
+import { PasswordMeter } from "@/components/ops18";
 
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
@@ -26,6 +28,7 @@ function Inner() {
   useEffect(() => { if (name && !username) setUsername(slugify(name).replace(/-/g, "")); }, [name]); // eslint-disable-line
   useEffect(() => {
     if (!username || username.length < 3) { setUnameState(""); return; }
+    if (isReservedUsername(username)) { setUnameState("❌ " + t("reservedName")); return; }
     const id = setTimeout(async () => {
       const taken = await usernameTaken(username);
       setUnameState(taken === null ? "Availability check unavailable — you can still continue" : taken ? "❌ Username taken, try another" : "✅ Username available");
@@ -59,6 +62,7 @@ function Inner() {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
     if (step === 1) { if (!consent) { setErr(bn ? "শর্তাবলীতে সম্মতি দিন।" : "Please accept the Terms and Privacy Policy."); return; } if (!ageOk) { setErr(t("ageErr")); return; } setStep(2); return; }
+    if (role === "creator" && isReservedUsername(username)) { setErr(t("reservedName")); return; }
     setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
@@ -114,8 +118,9 @@ function Inner() {
             <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
           <div className="field"><label className="lbl" htmlFor="password">Password</label>
             <div style={{ display: "flex", gap: 8 }}>
-              <input id="password" className="input" type={show ? "text" : "password"} required minLength={6} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
+              <input id="password" className="input" type={show ? "text" : "password"} required minLength={6} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters — longer passphrase is stronger" />
               <button type="button" className="btn btn-ghost" aria-pressed={show} aria-label={show ? t("hidePassword") : t("showPassword")} onClick={() => setShow(!show)}>{show ? "🙈" : "👁"}</button>
+              <PasswordMeter pw={password} />
             </div></div>
           <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.6, marginBottom: 18 }}>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 4 }} />

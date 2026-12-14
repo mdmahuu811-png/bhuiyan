@@ -166,7 +166,6 @@ export function CampaignCard({ c }: { c: Campaign }) {
   const { t } = useLang();
   const pct = Math.min(100, Math.round((c.applied / Math.max(1, c.creatorsNeeded)) * 100));
   const closed = isCampaignClosed(c);
-  const match = Math.min(98, 62 + Math.round((c.budget / Math.max(1, c.creatorsNeeded)) / 120) + (c.funded ? 12 : 0));
   return (
     <article className="card camp" style={{ position: "relative" }}>
       <Link href={`/campaigns/${c.id}`} className="card-stretch" aria-label={`View campaign ${c.title}`} />
@@ -176,7 +175,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
           ? <span className="chip" style={{ background: "#f0fdf4", color: "#15803d" }}>✔ Fully Funded</span>
           : <span className="chip" style={{ background: "#fffbeb", color: "#b45309" }}>Funding</span>}
         <span className="chip" style={{ background: "#f1f5f9", color: "#475569" }}>⏳ {c.deadline}</span>{closed && <span className="badge gray">⌛ {t("campaignClosed")}</span>}
-        <span className="chip" style={{ background: "#fdf4ff", color: "#a21caf" }}>🎯 {match}% match</span>
+        <span className="chip" style={{ background: "#fdf4ff", color: "#a21caf" }}>🎯 {t("checkEligibility")}</span>
         {campaignStage(c)==="closing" && <span className="badge amber">⏰ {t("stage_closing")}</span>}
       </div>
       <h3>{c.title}</h3>

@@ -283,3 +283,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 img{max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .footer-cookie{background:none;border:0;color:#c4b5fd;font-weight:800;cursor:pointer;padding:0;text-decoration:underline}
+
+/* Iteration 18: mobile/a11y — touch targets, Bangla line-height, stacked rows */
+button,.btn,.pay,input,select,textarea{min-height:44px}
+body{line-height:1.65}
+:lang(bn),:lang(hi),:lang(ne){line-height:1.8}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+@media (max-width:640px){
+  .row{flex-wrap:wrap;gap:6px}
+  .row>span{max-width:100%!important;text-align:left!important}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  h1{font-size:30px!important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
