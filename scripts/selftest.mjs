@@ -1101,6 +1101,11 @@ if (live) {
   ok("simple61 blueprint", /SIMPLE61/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /teal\/amber = proposal only/.test(o) && /purple\/lime stays/.test(o) && /UIUX-224/.test(o) && /Round 243/.test(o) && /Copilot permanently dropped/.test(o));
   const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
   ok("iftopia61 clean chat chip", /chip61/.test(mas) && /ask58/.test(mas) && !/mascotDailyTip|mascot-more51/.test(mas));
+  const css61 = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("ai pill61 menu small blue, chat unchanged", /\.ai-pill-menu\{[^}]*background:#dbeafe[^}]*color:#1d4ed8/.test(css61) && /\.ai-pill56\{[^}]*linear-gradient/.test(css61));
+  const ui61 = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+  const dash61 = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
+  ok("ai pill61 menu only", (dash61.match(/ai-pill-menu/g)||[]).length === 1 && !/ai-pill/.test(ui61));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -57,7 +57,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         {side.map(([g, items]) => (
           <div key={g || "main"}>{g && <h5>{g}</h5>}
             {items.map(([icon, label, href]) => (
-              <Link key={label} href={href} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}><span aria-hidden>{icon}</span>{t(label)}</Link>
+              <Link key={label} href={href} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}><span aria-hidden>{icon}</span>{t(label)}{label === "mascotChat" && <span className="ai-pill-menu">AI</span>}</Link>
             ))}</div>
         ))}
         <h5>{t("session")}</h5>

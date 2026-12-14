@@ -1642,3 +1642,7 @@ chameleon exact). Language order English, Bangla, Hindi, Nepali.
 Web first, then Expo Android (not WebView), same Firebase/auth.
 Rails displayed fencing only; owner-open rates/advance/contact/
 domain/legal; RealMoney STRICT NO-GO; Copilot permanently dropped.
+Owner 16:54/16:56 addendum: ONLY the dashboard menu label
+"Iftopia" (beside Escalate to admin / Profile / Settings) carries
+a small blue AI pill on its right (Mino-style) so people understand
+it is AI. The Iftopia chat page itself is unchanged.
