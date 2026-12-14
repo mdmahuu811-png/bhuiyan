@@ -492,7 +492,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("campaign27 sample-funded fencing + duck carry", /CAMPAIGN27/.test(o) && /never says Advance held/.test(o) && /sample-funded-preview-no-money-held/.test(o) && /Pro buys no search/.test(o));
   ok("header27 helpers", /headerMode27/.test(o) && /hamburger-all-10-items/.test(o) && /fundedLabel27/.test(o));
   const layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
-  ok("pre-paint lang script + safety timeout", /bhuiyan-lang/.test(layout) && /lang-pending/.test(layout) && /1200/.test(layout));
+  ok("pre-paint lang script + safety timeout", /bhuiyan-lang/.test(layout) && /lang-pending/.test(layout) && /600/.test(layout));
   ok("provider reveals after saved lang", /classList\.remove\("lang-pending"\)/.test(readFileSync(join(root, "src/lib/i18n.tsx"), "utf8")));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("lang-pending visibility + zoom compact + burger 44", /\.lang-pending \.hdr/.test(css) && /min-width:1241px/.test(css) && /\.burger\{min-width:44px/.test(css));
@@ -570,6 +570,24 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops31 wired in admin", /Camp31Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
   const icon = readFileSync(join(root, "public/icon.svg"), "utf8");
   ok("favicon v4 play circle", /#a3e635/.test(icon) && />B</.test(icon));
+}
+
+
+// 3ah) Iteration 32 (Duck campaign audits + wordmark boundaries + readability + Mistral v1.4 + guard).
+{
+  const o = readFileSync(join(root, "src/lib/ops32.ts"), "utf8");
+  ok("camp32 dual/apply/selection/sample", /CAMP32/.test(o) && /aggregate equals sum of suborders/.test(o) && /state before any tap/.test(o) && /never paid placement/.test(o) && /labelled sample/.test(o));
+  ok("word32 identity-not-seal", /WORD32/.test(o) && /never as a trust badge/.test(o) && /never stands alone as a fake video-player/.test(o) && /chameleon beside the wordmark stays exact/.test(o));
+  ok("read32 readability/guard-600", /READ32/.test(o) && /one fact per line/.test(o) && /1200ms to 600ms/.test(o) && /no English flash/.test(o));
+  ok("mist32 fairness/trace/no-pro", /MIST32/.test(o) && /append-only timeline/.test(o) && /Pro never buys selection/.test(o) && /zero variance/.test(o));
+  ok("ops32 helpers", /dualBudget32/.test(o) && /remainder-/.test(o) && /applyState32/.test(o) && /selection32/.test(o) && /wordmark32/.test(o) && /not-a-trust-seal-blocked/.test(o));
+  const layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
+  ok("blank guard 600ms", /\},600\)/.test(layout) && !/\},1200\)/.test(layout));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public apply guide", /ApplyGuide32/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops32 keys 4-lang", (i18n.match(/camp32Title/g)||[]).length >= 4 && (i18n.match(/applyHowDef/g)||[]).length >= 4);
+  ok("ops32 wired in admin", /Camp32Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 4) Live routes + Firestore guest probes (opt-in: --live).

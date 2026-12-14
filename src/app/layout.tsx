@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             is saved, hide the English SSR chrome until LangProvider applies it
             — no English flash, no clipped header swapping width. Safety
             timeout reveals regardless; space stays reserved (no CLS). */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var s=localStorage.getItem("bhuiyan-lang");if(s&&s!=="en"){document.documentElement.lang=s==="bn"?"bn-BD":s==="hi"?"hi-IN":s==="ne"?"ne-NP":"en";document.documentElement.classList.add("lang-pending");setTimeout(function(){document.documentElement.classList.remove("lang-pending")},1200)}}catch(e){}})();` }} />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var s=localStorage.getItem("bhuiyan-lang");if(s&&s!=="en"){document.documentElement.lang=s==="bn"?"bn-BD":s==="hi"?"hi-IN":s==="ne"?"ne-NP":"en";document.documentElement.classList.add("lang-pending");setTimeout(function(){document.documentElement.classList.remove("lang-pending")},600)}}catch(e){}})();` }} />
         <JsonLd data={organizationLd} />
         <JsonLd data={websiteLd} />
         <LangProvider><AuthProvider>

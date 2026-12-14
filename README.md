@@ -1063,3 +1063,24 @@ no rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL
 / RealMoney STRICT NO-GO; all rails displayed fencing only,
 displayed ≠ enabled; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 32 (live)
+
+Duck campaign dual-budget/apply-eligibility/selection audits +
+ChatGPT UIUX-180 wordmark boundaries + Qwen readability + Mistral
+v1.4 selection fairness (`src/lib/ops32.ts` +
+`src/components/ops32.tsx`, admin-wired, apply/selection explainer
+public at `/campaigns`): total + per-creator + creators-needed
+together with remainder stated, apply state known before tap with
+one plain next step, selection never first-come or paid placement,
+sample fencing through apply/selection; wordmark v4 (provisional)
+identity only — never trust/verification/payment seal, play circle
+never a fake player control; short money sentences, glossary terms
+reused, hi/ne proofreading owner-open; blank-render guard safety
+timeout shortened 1200ms to 600ms with next-frame reveal kept (no
+English flash, no header clip). i18n parity 882 keys × bn/en/hi/ne.
+Self-test 3ah block. No new Firestore collections, no rules
+redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; all rails displayed fencing only,
+displayed ≠ enabled; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.
