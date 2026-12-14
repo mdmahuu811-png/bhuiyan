@@ -1156,3 +1156,23 @@ never verifies. i18n parity 912 keys x bn/en/hi/ne. Self-test
 Preview GO / Bounded Sandbox Pilot CONDITIONAL / RealMoney
 STRICT NO-GO; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 36 (live)
+
+Duck verification audit + ChatGPT UIUX-184 brand-asset governance /
+UIUX-185 mascot pose-state + Mistral v1.7 trust/legal
+(`src/lib/ops36.ts` + `src/components/ops36.tsx`, admin-wired,
+verification explainer public at `/campaigns`): badge states checked
+vs not checked, scope, method, issue/expiry/recheck, never
+endorsement or genuine-audience guarantee, distinct identity/age/
+ownership/metric checks, demo no documents/no badge, Pro never buys
+verification, correction/appeal plain; provisional v4 assets
+versioned identity only with plain fallback, 12-pose mascot one pose
+one state absent money/legal/dispute surfaces; every trust claim
+cites Trust Centre/registry, legal draft-labelled not binding,
+untranslated legal never current, Mascot AI cites or escalates.
+i18n parity 921 keys x bn/en/hi/ne. Self-test 3al block. No new
+Firestore collections, no rules redeploy. Preview GO / Bounded
+Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
+fencing only; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.

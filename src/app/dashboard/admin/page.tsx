@@ -21,6 +21,7 @@ import { Camp32Panel, Word32Panel, Read32Panel, Mist32Panel } from "@/components
 import { Fund33Panel, Order33Panel, Icon33Panel, Qwen33Panel, Mist33Panel } from "@/components/ops33";
 import { Pay34Panel, Proof34Panel, Splash34Panel, Mist34Panel } from "@/components/ops34";
 import { Disp35Panel, Share35Panel, Mist35Panel } from "@/components/ops35";
+import { Ver36Panel, Brand36Panel, Mist36Panel } from "@/components/ops36";
 export default function P(){const{user,role}=useAuth();const isAdmin=role==="admin";
 const[state,setState]=useState<Record<string,string>>({});const[pending,setPending]=useState<PendingUser[]|null>(null);
 const[camps,setCamps]=useState<AdminCampaign[]>([]);const[campState,setCampState]=useState<Record<string,string>>({});
@@ -61,7 +62,7 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 ...camps.filter(c=>!/live/i.test(campState[c.id]||c.status)).map(c=>triageItem("campaign",c.id,c.title,campState[c.id]||c.status)),
 ...claims.map(cl=>triageItem("admin-claim",cl.uid,cl.name||cl.email,claimState[cl.uid]||cl.status)),
 ]}/>
-<Disp35Panel/><Share35Panel/><Mist35Panel/><Pay34Panel/><Proof34Panel/><Splash34Panel/><Mist34Panel/><Fund33Panel/><Order33Panel/><Icon33Panel/><Qwen33Panel/><Mist33Panel/><Camp32Panel/><Word32Panel/><Read32Panel/><Mist32Panel/><Wordmark31Panel/><Camp31Panel/><Entry31Panel/><Duck31Panel/><Dash30Panel/><Trust30Panel/><Seo30Panel/><Onboard30Panel/><Checkout29Panel/><Glossary29Panel/><Lang28Panel/><Order28Panel/><Header27Panel/><Campaign27Panel/><Search26Panel/><Asset26Panel/><Mino25Panel/><Trust25Panel/><Fork24Panel/><Simple24Panel/><GateE23Panel/><Trust23Panel/><Seo23Panel/><SliceD22Panel/><At24Panel/><Mobile22Panel/><SliceC21Panel/><I18nCoverage21Panel/><Vendor21Panel/><Remediation20Panel/><SliceAB20Panel/><Grok20Panel/><StatesDispute20Panel/><GoNoGoPanel/><SliceCPanel/><SliceDEPanel/><EnterprisePanel/><RegionalPanel/><Year2Panel/><GrowthImplPanel/><ConsolidationPanel/><AdminOpsPanel/><LaunchPanel/><SupportMacrosPanel/>
+<Ver36Panel/><Brand36Panel/><Mist36Panel/><Disp35Panel/><Share35Panel/><Mist35Panel/><Pay34Panel/><Proof34Panel/><Splash34Panel/><Mist34Panel/><Fund33Panel/><Order33Panel/><Icon33Panel/><Qwen33Panel/><Mist33Panel/><Camp32Panel/><Word32Panel/><Read32Panel/><Mist32Panel/><Wordmark31Panel/><Camp31Panel/><Entry31Panel/><Duck31Panel/><Dash30Panel/><Trust30Panel/><Seo30Panel/><Onboard30Panel/><Checkout29Panel/><Glossary29Panel/><Lang28Panel/><Order28Panel/><Header27Panel/><Campaign27Panel/><Search26Panel/><Asset26Panel/><Mino25Panel/><Trust25Panel/><Fork24Panel/><Simple24Panel/><GateE23Panel/><Trust23Panel/><Seo23Panel/><SliceD22Panel/><At24Panel/><Mobile22Panel/><SliceC21Panel/><I18nCoverage21Panel/><Vendor21Panel/><Remediation20Panel/><SliceAB20Panel/><Grok20Panel/><StatesDispute20Panel/><GoNoGoPanel/><SliceCPanel/><SliceDEPanel/><EnterprisePanel/><RegionalPanel/><Year2Panel/><GrowthImplPanel/><ConsolidationPanel/><AdminOpsPanel/><LaunchPanel/><SupportMacrosPanel/>
 <div className="panel" style={{marginBottom:18}}><h3>Verification queue</h3>
 {live?(pending!.length?pending!.map(u=>{const s=state[u.uid]||u.status;return(
 <div className="row" key={u.uid}><div><b>{u.name}</b><div style={{color:"var(--gray)",fontSize:14}}>@{u.username} · {u.category} · {u.location}</div></div>

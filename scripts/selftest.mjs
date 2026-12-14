@@ -639,6 +639,20 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops35 wired in admin", /Disp35Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3al) Iteration 36 (Duck verification + UIUX-184/185 + Mistral v1.7).
+{
+  const o = readFileSync(join(root, "src/lib/ops36.ts"), "utf8");
+  ok("ver36 checked-scope/no-endorsement", /VER36/.test(o) && /what was checked and what was not checked/.test(o) && /never an endorsement/.test(o) && /Pro never buys verification/.test(o));
+  ok("brand36 provisional/pose/absent", /BRAND36/.test(o) && /never registered or final/.test(o) && /one pose to one state/.test(o) && /absent from checkout, payout, dispute/.test(o));
+  ok("mist36 cited/draft/no-locale-promise", /MIST36/.test(o) && /claim-registry row/.test(o) && /not yet binding/.test(o) && /no locale promises more than another/.test(o));
+  ok("ops36 helpers", /verify36/.test(o) && /endorsement-claim-blocked/.test(o) && /brand36/.test(o) && /identity-only-ok/.test(o) && /trust36/.test(o) && /uncited-claim-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public verification guide", /VerifyGuide36/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops36 keys 4-lang", (i18n.match(/ver36Title/g)||[]).length >= 4 && (i18n.match(/verHowDef/g)||[]).length >= 4);
+  ok("ops36 wired in admin", /Ver36Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
