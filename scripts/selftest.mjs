@@ -667,6 +667,21 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops37 wired in admin", /Notif37Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+
+// 3an) Iteration 38 (Duck admin/security + UIUX-187 + Perplexity 207).
+{
+  const o = readFileSync(join(root, "src/lib/ops38.ts"), "utf8");
+  ok("adm38 least-privilege/maker-checker", /ADM38/.test(o) && /Least-privilege task roles/.test(o) && /never self-approval/.test(o) && /never invented overdue/.test(o));
+  ok("sec38 mfa/session/no-secret-logs", /SEC38/.test(o) && /session expiry and revocation/.test(o) && /no secrets in logs or analytics/.test(o) && /incident owner come before launch/.test(o));
+  ok("dash38 dashboard/uiux187/perplexity207", /DASH38/.test(o) && /Round 207 creator and brand dashboard home/.test(o) && /UIUX-187/.test(o) && /Mistral v1.8 still waits/.test(o));
+  ok("ops38 helpers", /adm38/.test(o) && /self-approval-blocked/.test(o) && /sec38/.test(o) && /secret-log-blocked/.test(o) && /dash38/.test(o) && /guarantee-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public security guide", /SecGuide38/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops38 keys 4-lang", (i18n.match(/sec38Title/g)||[]).length >= 4 && (i18n.match(/secHowDef/g)||[]).length >= 4);
+  ok("ops38 wired in admin", /Adm38Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

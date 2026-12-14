@@ -1198,3 +1198,25 @@ Firestore collections, no rules redeploy. Preview GO / Bounded
 Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
 fencing only; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 38 (live)
+
+Duck admin + security audits + ChatGPT UIUX-187 provisional identity
+boundary + Perplexity Round 207 creator/brand dashboard home
+(`src/lib/ops38.ts` + `src/components/ops38.tsx`, admin-wired,
+security explainer public at `/campaigns`): synthetic segregated
+demo records, least-privilege task roles, sensitive queues
+restricted, maker-checker with distinct reviewer and never
+self-approval, full audit actor/action/time/reference/before-after,
+unconfirmed priority/owner/SLA marked unset; secure sign-in,
+privileged MFA, session expiry/revocation, non-enumerating recovery,
+minimised restricted contact/identity/attachments/secrets/logs,
+uploads constrained/scanned, no secrets in logs/analytics, incident
+owner before launch; dashboard one plain next step, sample/demo
+never real balances, numbers keep provenance. Perplexity Round 208
+running, Mistral v1.8 still on message limit — nothing fabricated.
+i18n parity 939 keys x bn/en/hi/ne. Self-test 3an block. No new
+Firestore collections, no rules redeploy. Preview GO / Bounded
+Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
+fencing only; hi/ne enabled; owner-open
+rates/advance/contact/mascot name/domain/legal.
