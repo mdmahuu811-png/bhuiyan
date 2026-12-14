@@ -309,6 +309,13 @@ const extra21: Record<Lang, Record<string,string>> = {
  ne:{"sliceC21Title": "स्लाइस C प्रमाण: अवस्था, प्रमाण, लेजर, मिलान", "i18n21Title": "भाषा दृश्य-स्ट्रिङ कभरेज (bn/en/hi/ne)", "vendor21Title": "भेन्डर छनोट: बिल्ड / बाइ / पार्टनर"},
 };
 for (const l of Object.keys(extra21) as Lang[]) Object.assign(dict[l], extra21[l]);
+const extra22: Record<Lang, Record<string,string>> = {
+ en:{"sliceD22Title": "Slice D bounded adversarial sandbox pilot", "at24Title": "AT24 adversarial hardening + Day-0 gate", "mobile22Title": "Mobile audit + data saver", "mascotAlt": "Our chameleon mascot announcing logo promotion"},
+ bn:{"sliceD22Title": "স্লাইস D সীমাবদ্ধ অ্যাডভারসারিয়াল স্যান্ডবক্স পাইলট", "at24Title": "AT24 অ্যাডভারসারিয়াল হার্ডেনিং + Day-0 গেট", "mobile22Title": "মোবাইল অডিট + ডেটা সেভার", "mascotAlt": "আমাদের গিরগিটি মাসকট লোগো প্রমোশনের ঘোষণা দিচ্ছে"},
+ hi:{"sliceD22Title": "स्लाइस D सीमित प्रतिकूल सैंडबॉक्स पायलट", "at24Title": "AT24 प्रतिकूल सुदृढ़ीकरण + Day-0 गेट", "mobile22Title": "मोबाइल ऑडिट + डेटा सेवर", "mascotAlt": "हमारा गिरगिट मैस्कॉट लोगो प्रमोशन की घोषणा करता हुआ"},
+ ne:{"sliceD22Title": "स्लाइस D सीमित प्रतिकूल स्यान्डबक्स पाइलट", "at24Title": "AT24 प्रतिकूल सुदृढीकरण + Day-0 गेट", "mobile22Title": "मोबाइल अडिट + डेटा सेभर", "mascotAlt": "हाम्रो छेपारो मास्कट लोगो प्रमोशन घोषणा गर्दै"},
+};
+for (const l of Object.keys(extra22) as Lang[]) Object.assign(dict[l], extra22[l]);
 
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({

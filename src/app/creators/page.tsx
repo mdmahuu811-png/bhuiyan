@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { MASCOT_BOARD } from "@/lib/mascot";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { categories, districts as allDistricts, type Creator } from "@/lib/data";
 import { CreatorCard, PageHero } from "@/components/ui";
@@ -167,7 +168,7 @@ function Directory() {
                 {shown.map((c) => <CreatorCard key={c.id} c={c} />)}
               </div>) : (
               <div className="panel" style={{ textAlign: "center", padding: 56 }}>
-                <div style={{ fontSize: 44 }}>🔍</div><h3>No creators match those filters</h3>
+                <img className="empty-mascot" src={MASCOT_BOARD} alt="" width={560} height={373} loading="lazy" /><h3>No creators match those filters</h3>
                 <p style={{ color: "var(--gray)" }}>Try removing a filter, or save this search and we will alert you when matching creators join.</p>
                 <button className="btn btn-purple" onClick={saveAlert}>🔔 {t("saveSearch")}</button>
               </div>)}

@@ -9,6 +9,7 @@ import { EscrowPipeline, LogoMockPreview } from "@/components/widgets";
 import { slugify } from "@/lib/data";
 import { JsonLd } from "@/components/seo";
 import { faqLd } from "@/lib/seo";
+import { MASCOT_HERO } from "@/lib/mascot";
 
 const brandSteps = [
   ["Post your campaign", "Tell us your brand, budget and the kind of creators you want. Your money is held by the platform under the order terms."],
@@ -34,6 +35,7 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-in">
           <span className="hero-badge">✦ {t("heroBadge")}</span>
+          <img className="hero-mascot" src={MASCOT_HERO} alt={t("mascotAlt")} width={640} height={427} fetchPriority="high" />
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
           <form className="searchbar" action="/creators">

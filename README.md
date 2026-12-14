@@ -792,3 +792,39 @@ emptiness top failure, honest empty + waitlist. i18n +3 keys × bn/en/hi/ne
 parity (739 keys). Self-test 3w block. No new Firestore collections, no
 rules redeploy. Preview GO / Pilot conditional / RealMoney NO-GO; all
 rails displayed with fencing only; 38 owner decisions open, none locked.
+
+## Iteration 22 (live)
+
+Slice D sandbox + adversarial hardening + mobile/data-saver + mascot
+(`src/lib/ops22.ts` + `src/components/ops22.tsx`, wired into admin).
+**Gemini I22 Slice D**: bounded adversarial sandbox pilot preview —
+allowlist, owner-open cohort/funding/duration caps (enforced, never
+guessed), pilot terms + rail fencing (every rail displayed, 0 hidden,
+displayed ≠ enabled), seeded randomised bad actors (never
+friendly-only), multi-layer kill switch (jobs/webhooks/cache/retries/
+offline queue; kill never kills held-money/dispute rights), subtle
+corrupt-state restore vs reconciliation 0 variance, hard environment
+isolation (leak = stop), bn/en/hi/ne 100%/130%, SRM + cohort-floor
+suppression, chargeback-lag window owner-open, written exit criteria.
+**AT24 adversarial**: I22 not pilot-safe as written — entry requires
+signed Slice A–C behavioral/negative/replay/concurrency/reconciliation
+logs (0 Blockers) + isolation, anti-unblinding QA, flag precedence
+fails closed, cap/allowlist loophole tests; screenshots/friendly
+pilot/machine translation ≠ proof. **Duck mobile**: authenticated +
+guest mobile audit scope, 44px targets, no horizontal scroll, sized
+images/no CLS, persistence guest→auth, sample labelling at point of
+use. **Perplexity data saver**: Off/Auto/On (default owner-open),
+manual toggle primary (Save-Data header limited), content/accessibility
+parity — saver never removes trust/legal/dispute/fee text. **Qwen
+Day-0 gate**: 8 evidence items before Day 1 (signed decisions,
+dual-control logs, rail-fencing recording, CA sign-off, 100% Bangla
+legal/signup, Firestore emulator + restore log, macros, recorded Go
+call); Day 1–3 tabletop only, nothing invented. **Mascot**: chameleon
+chosen by Toufiq — megaphone version in the
+homepage hero, board version in creator/ (embedded data URIs in
+`src/lib/mascot.ts` — push path is UTF-8 only)
+campaign empty states + 404; brand name still owner-open. i18n +4 keys
+× bn/en/hi/ne parity (743 keys). Self-test 3x block. No new Firestore
+collections, no rules redeploy. Preview GO / Bounded Sandbox Pilot
+CONDITIONAL / RealMoney STRICT NO-GO; all rails displayed with
+fencing only; hi/ne enabled; 38 owner decisions open, none locked.

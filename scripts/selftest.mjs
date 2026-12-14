@@ -406,6 +406,18 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops21 wired in admin", /SliceC21Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
+
+// 3x) Iteration 22 (Gemini Slice D sandbox + AT24 + Duck mobile + Perplexity data-saver + Qwen Day-0 + mascot).
+{
+  const o = readFileSync(join(root, "src/lib/ops22.ts"), "utf8");
+  ok("slice D22 allowlist/caps/kill/restore/isolation", /SLICE_D22/.test(o) && /PILOT_COHORT_CAP/.test(o) && /kill never kills held-money/.test(o) && /isolation leak = stop/.test(o) && /Real-Money STRICT NO-GO/.test(o));
+  ok("at24 entry downgrade + randomised + multi-layer kill", /AT24_22/.test(o) && /cannot start merely because Slice C/.test(o) && /Randomised bad actors/.test(o) && /Multi-layer kill/.test(o) && /fails closed/.test(o));
+  ok("duck mobile + perplexity data-saver parity", /DUCK_MOBILE22/.test(o) && /44px/.test(o) && /PERPLEXITY22/.test(o) && /never removes or shortens trust/.test(o) && /explicit setting always wins/.test(o));
+  ok("qwen day-0 gate 8 items + mascot chosen", /QWEN22/.test(o) && /requester_id !== approver_id/.test(o) && /pending_manual_review/.test(o) && /chameleon chosen by Toufiq/.test(o));
+  ok("mascot hero + empty states + 404", /MASCOT_HERO/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /MASCOT_BOARD/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /MASCOT_BOARD/.test(readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8")) && /MASCOT_BOARD/.test(readFileSync(join(root,"src/app/not-found.tsx"),"utf8")) && /data:image\/webp;base64/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")));
+  ok("ops22 wired in admin", /SliceD22Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
