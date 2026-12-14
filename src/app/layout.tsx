@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
@@ -12,7 +12,8 @@ import { organizationLd, websiteLd, langAlternates } from "@/lib/seo";
 
 // Self-hosted, subsetted font (iteration 10 perf): replaces the render-blocking
 // Google Fonts CSS @import; display=swap avoids invisible text.
-const jakarta = Plus_Jakarta_Sans({
+// Owner 17:03: Ajgubi-style natural font (Inter), not artificial geometric.
+const jakarta = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   display: "swap",

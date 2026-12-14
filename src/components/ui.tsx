@@ -92,7 +92,7 @@ export function Header() {
             onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
-          {(user || demo) && <Link href="/dashboard/notifications" className="hdr-bell" aria-label={t("notifications")} title={t("notifications")}><span aria-hidden>🔔</span></Link>}
+          {(user || demo) && <Link href="/dashboard/notifications" className={`hdr-bell${pathname === "/dashboard/notifications" ? " on" : ""}`} aria-current={pathname === "/dashboard/notifications" ? "page" : undefined} aria-label={t("notifications")} title={t("notifications")}><span aria-hidden>🔔</span></Link>}
           {user ? (<>
             <Link href="/dashboard" className="hdr-user" aria-label={t("dashboard")}>
               <span className="avatar-chip">{user.name.split(" ").map((x) => x[0]).slice(0, 2).join("")}</span>

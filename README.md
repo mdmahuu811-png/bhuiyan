@@ -1649,3 +1649,7 @@ it is AI. The Iftopia chat page itself is unchanged.
 Owner 17:01: notification bell moved to the top corner of the
 header (Ajgubi-style, logged-in/demo); notifications item removed
 from the dashboard side menu. No downside notification bar.
+Owner 17:03: font switched Plus Jakarta Sans -> Inter (Ajgubi-style
+natural, less artificial). Instant click states: sidebar/nav clicked
+item turns blue immediately (:active + active route), notification
+bell in top corner turns black/dark on click and on its page.

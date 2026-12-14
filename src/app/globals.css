@@ -693,3 +693,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 /* Owner 17:01: notification bell in top corner (Ajgubi-style). */
 .hdr-bell{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #ede9fe;font-size:19px;text-decoration:none;flex:none}
 .hdr-bell:hover{background:#f5f3ff}.hdr-bell:focus-visible{outline:3px solid var(--purple,#7c3aed);outline-offset:2px}
+
+/* Owner 17:03: instant click states. Sidebar/nav clicked item = blue
+   immediately (:active + .on); notification bell click/active = dark. */
+.side a{transition:none}
+.side a:active,.side a.on{background:#2563eb!important;color:#fff!important}
+.nav a:active,.nav a.on{color:#2563eb!important}
+.bottomnav a:active,.bottomnav a.on,.app-bottomnav a:active,.app-bottomnav a.on{color:#2563eb!important}
+.hdr-bell:active,.hdr-bell.on{background:#111827!important;border-color:#111827}
