@@ -1105,6 +1105,7 @@ if (live) {
   ok("ai pill61 menu small blue, chat unchanged", /\.ai-pill-menu\{[^}]*background:#dbeafe[^}]*color:#1d4ed8/.test(css61) && /\.ai-pill56\{[^}]*linear-gradient/.test(css61));
   const ui61 = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
   const dash61 = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
+  ok("floating61 not clipped", /\.mascot-coach\{right:max\(28px/.test(css61) && /\.mascot-coach-btn\{padding:10px;overflow:visible\}/.test(css61));
   ok("ai pill61 menu only", (dash61.match(/ai-pill-menu/g)||[]).length === 1 && !/ai-pill/.test(ui61));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");

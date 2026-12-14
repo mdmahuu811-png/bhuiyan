@@ -685,3 +685,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 @media(prefers-reduced-motion:reduce){.strip61 a{transition:none}}
 
 .ai-pill-menu{display:inline-block;background:#dbeafe;color:#1d4ed8;font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px;line-height:1.5}
+/* Iteration 61 audit: floating mascot glow/shadow not clipped at edge. */
+.mascot-coach{right:max(28px,env(safe-area-inset-right))}
+.mascot-coach-btn{padding:10px;overflow:visible}
+.mascot-coach-btn img{display:block}
