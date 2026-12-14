@@ -1690,3 +1690,6 @@ name middle, blue AI far end). Chat unchanged, web first Expo
 later, rails displayed, no pay.
 Panel header balanced: small purple/lime chameleon logo left,
 name middle, blue AI far end; duplicate greeting name+AI removed.
+/dashboard/iftopia registered (Duck QA 404 fix), localized
+subtitle English/Bangla/Hindi/Nepali; header/sidebar Iftopia
+links point there, /dashboard/messages kept working.

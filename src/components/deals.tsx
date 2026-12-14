@@ -65,7 +65,7 @@ export function OfferPanel({ c, pkgPrice }: { c: Creator; pkgPrice: number }) {
           <div className="row"><span style={gray}>{sent.id} · {fmt(sent.amount)} · {sent.videos} × 🎬 · {sent.days}d</span>
             <span className="badge amber">{t("offerExpires")} {fmtDate(sent.expiresAt, lang)}</span></div>
           <p style={{ ...gray, fontSize: 14 }}>{t("offerStateNote")}</p>
-          <Link href="/dashboard/messages" className="btn btn-ghost">{t("message")}</Link>
+          <Link href="/dashboard/iftopia" className="btn btn-ghost">{t("message")}</Link>
         </div>
       ) : (
         <div>

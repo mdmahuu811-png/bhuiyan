@@ -9,6 +9,8 @@
 // with items below eye-catching, account top-left Creator, Inter.
 // Chat clean; panel header small chameleon logo left, name,
 // blue AI far end, duplicate greeting name+AI removed (Duck).
+// /dashboard/iftopia registered (was 404), localized subtitle,
+// header/sidebar links point there; messages route kept.
 // Language order English, Bangla, Hindi, Nepali. Web first, then Expo Android (not WebView), same
 // Firebase/auth/accounts. Inputs Duck/ChatGPT/Perplexity/
 // NotebookLM/v0/Gemini/Prooflytics. Purple/lime chameleon exact,

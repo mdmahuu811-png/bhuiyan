@@ -704,10 +704,10 @@ const extra63: Record<Lang, Record<string, string>> = {
 for (const l of Object.keys(extra63) as Lang[]) Object.assign(dict[l], extra63[l]);
 // Iteration 64 one calm hero strip.
 const extra64: Record<Lang, Record<string, string>> = {
- en:{"start64":"Start a campaign","start64Sub":"Logo, budget and creators — three calm steps","note64":"One calm start · English · Bangla · Hindi · Nepali","simple64Note":"Start here"},
- bn:{"start64":"Campaign শুরু করো","start64Sub":"Logo, budget আর creator — তিনটা সহজ step","note64":"একটা সহজ শুরু · English · Bangla · Hindi · Nepali","simple64Note":"এখান থেকে শুরু"},
- hi:{"start64":"Campaign शुरू करें","start64Sub":"Logo, budget और creator — तीन आसान step","note64":"एक सरल शुरुआत · English · Bangla · Hindi · Nepali","simple64Note":"यहाँ से शुरू करें"},
- ne:{"start64":"Campaign सुरु गर्नुहोस्","start64Sub":"Logo, budget र creator — तीन सजिला step","note64":"एउटा सरल सुरुवात · English · Bangla · Hindi · Nepali","simple64Note":"यहाँबाट सुरु गर्नुहोस्"},
+ en:{"start64":"Start a campaign","start64Sub":"Logo, budget and creators — three calm steps","note64":"One calm start · English · Bangla · Hindi · Nepali","simple64Note":"Start here","iftoPage64":"Ask Iftopia — help in your language"},
+ bn:{"start64":"Campaign শুরু করো","start64Sub":"Logo, budget আর creator — তিনটা সহজ step","note64":"একটা সহজ শুরু · English · Bangla · Hindi · Nepali","simple64Note":"এখান থেকে শুরু","iftoPage64":"Iftopia-কে জিজ্ঞেস করো — তোমার ভাষায় সাহায্য"},
+ hi:{"start64":"Campaign शुरू करें","start64Sub":"Logo, budget और creator — तीन आसान step","note64":"एक सरल शुरुआत · English · Bangla · Hindi · Nepali","simple64Note":"यहाँ से शुरू करें","iftoPage64":"Iftopia से पूछें — आपकी भाषा में मदद"},
+ ne:{"start64":"Campaign सुरु गर्नुहोस्","start64Sub":"Logo, budget र creator — तीन सजिला step","note64":"एउटा सरल सुरुवात · English · Bangla · Hindi · Nepali","simple64Note":"यहाँबाट सुरु गर्नुहोस्","iftoPage64":"Iftopia लाई सोध्नुहोस् — तपाईंको भाषामा मद्दत"},
 };
 for (const l of Object.keys(extra64) as Lang[]) Object.assign(dict[l], extra64[l]);
 
