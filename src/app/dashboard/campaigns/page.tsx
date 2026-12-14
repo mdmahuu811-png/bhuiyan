@@ -52,7 +52,7 @@ export default function P() {
     </div>
   );
   return (
-    <DashShell title={t("campaigns")} sub={t("campaignsSub74")}>
+    <DashShell title={t("browseCampaigns")} sub={t("campaignsSub74")}>
       <div className="tabs74">
         <SegTabs74 label={t("campaigns")} value={tab} onChange={(id) => setTab(id as Tab)} tabs={[
           { id: "browse", label: t("browse74"), icon: "search" },

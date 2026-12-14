@@ -28,6 +28,9 @@ const ICON71: Record<string, React.ReactNode> = {
   shield: <><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.8 4-2.1 7-5.2 7-9.8V5.8Z"/><path d="m9 11.8 2.2 2.2L15.5 9.7"/></>,
   megaphone: <><path d="m3 11 14-5v12L3 13Z"/><path d="M7 13.5V19a1.5 1.5 0 0 0 3 0v-4.2"/></>,
   briefcase: <><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5"/><path d="M3 13h18"/></>,
+  grid: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></>,
+  bag: <><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.8H8a1.8 1.8 0 0 1-1.8-1.8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></>,
+  folder: <><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></>,
   logout: <><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/><path d="m10 8-4 4 4 4M6 12h11"/></>,
 };
 function SideIcon71({ name }: { name: string }) {
@@ -68,18 +71,27 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         <Link className="btn btn-ghost" href={`/signup?next=${encodeURIComponent(path)}`}>{t("getStarted")}</Link>
       </div></div>
   );
-  // Iteration 74 (owner-approved AI final list): 6 promoter items only.
-  // Campaigns holds Browse/Saved/My Applications tabs; Profile holds
-  // Portfolio. No My Orders / My Packages / Custom Requests / Iftopia
-  // item (floating bottom-right Iftopia is the only AI entry).
-  const side: [string, string, string, string[]][] = [
-    ["home", "overview", "/dashboard", ["/dashboard"]],
-    ["megaphone", "campaigns", "/dashboard/campaigns", ["/dashboard/campaigns", "/campaigns", "/dashboard/applications", "/dashboard/saved"]],
-    ["briefcase", "myWork74", "/dashboard/my-work", ["/dashboard/my-work", "/dashboard/orders"]],
-    ["wallet", "earningsPayouts74", "/dashboard/earnings", ["/dashboard/earnings"]],
-    ["user", "profile", "/dashboard/profile", ["/dashboard/profile", "/dashboard/packages"]],
-    ["gear", "settings", "/dashboard/settings", ["/dashboard/settings"]],
-    ...(role === "admin" ? [["shield", "adminVerification", "/dashboard/admin", ["/dashboard/admin"]] as [string, string, string, string[]]] : []),
+  // Iteration 77 (owner final): Ajgubi separate sections/items.
+  // Overview top; WORK / GROWTH / ACCOUNT groups. No HIRE, no
+  // Messages, no Custom Requests (owner removed both 20:37).
+  type SideItem=[string,string,string,string[]];
+  const groups: [string|null, SideItem[]][] = [
+    [null, [["grid","overview","/dashboard",["/dashboard"]]]],
+    ["work", [
+      ["search","browseCampaigns","/dashboard/campaigns",["/dashboard/campaigns","/campaigns","/dashboard/saved"]],
+      ["briefcase","myApplications","/dashboard/applications",["/dashboard/applications"]],
+      ["box","myPackages","/dashboard/packages",["/dashboard/packages"]],
+      ["bag","myOrders","/dashboard/orders",["/dashboard/orders","/dashboard/my-work"]],
+    ]],
+    ["growth", [
+      ["folder","portfolio77","/dashboard/portfolio",["/dashboard/portfolio"]],
+      ["wallet","earnings77","/dashboard/earnings",["/dashboard/earnings"]],
+    ]],
+    ["account", [
+      ["user","profile","/dashboard/profile",["/dashboard/profile"]],
+      ["gear","settings","/dashboard/settings",["/dashboard/settings"]],
+      ...(role==="admin" ? [["shield","adminVerification","/dashboard/admin",["/dashboard/admin"]] as SideItem] : []),
+    ]],
   ];
   const isOn = (href: string, match: string[]) =>
     href === "/dashboard" ? path === "/dashboard" : match.some((m) => path === m || path.startsWith(m + "/"));
@@ -87,12 +99,19 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
     <div className="dash">
       <aside className="side" aria-label="Dashboard">
         <div className="side-user"><span className="side-avatar">{(user?.name || "D").split(" ").map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small></span></div>
-        {side.map(([icon, label, href, match]) => (
-          <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}</Link>
+        <nav className="side-nav77">
+        {groups.map(([g, items]) => (
+          <div key={g || "top"} className="side-group77">
+            {g && <h5>{t(g)}</h5>}
+            {items.map(([icon, label, href, match]) => (
+              <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}</Link>
+            ))}
+          </div>
         ))}
+        </nav>
         <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{t("logout")}</a></div>
       </aside>
-      <div className="dash-main">
+      <div className="dash-main"><div className={/\/dashboard\/(profile|settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>
@@ -102,7 +121,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         <HelpModal76 open={helpOpen} onClose={() => setHelpOpen(false)} />
         {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6 }}>{sub}</p>}
         {children}
-      </div>
+      </div></div>
     </div>
   );
 }

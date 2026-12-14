@@ -1155,3 +1155,33 @@ input:focus,textarea:focus,select:focus{border-color:#6d28d9;box-shadow:0 0 0 2p
 .stat76-green b{color:#16a34a!important}.stat76-amber b{color:#d97706!important}
 .help76-btn{display:inline-flex;gap:8px;align-items:center}
 @media(max-width:640px){.modal76{padding:22px}.grid3-76{grid-template-columns:1fr}.camp76-card{padding:22px}}
+
+/* Iteration 77: Ajgubi sizes everywhere — 350px sidebar with sections,
+   centered content columns (list 1450 / profile+settings 1120),
+   nothing spread full-bleed. */
+.dash{grid-template-columns:350px minmax(0,1fr)}
+.side{background:#fff;border-right:1px solid #eef2f7;padding:22px 18px 18px}
+.side-user{background:#f3f6fb;border:1px solid #eef2f7;border-radius:16px;padding:14px 16px;margin:0 0 18px;min-height:76px;box-sizing:border-box}
+.side-avatar{width:48px;height:48px;background:#6d28d9}
+.side-nav77{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8A8D91 #f7f7f7;padding-right:2px}
+.side-nav77::-webkit-scrollbar{width:6px}.side-nav77::-webkit-scrollbar-thumb{background:#8A8D91;border-radius:999px}
+.side-group77 h5{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9AA3B2;margin:22px 0 8px 24px}
+.side-group77 a{display:flex;align-items:center;gap:16px;min-height:46px;padding:0 14px 0 24px;border-radius:12px;font-size:16px;font-weight:400;color:#55657A}
+.side-group77 a:hover{background:#f3f4f6;color:#111827}
+.side-group77 a:hover .side-icon71{color:#111827}
+.side-group77 a.on{background:#6C00FF!important;color:#fff!important;font-weight:600}
+.side-group77 a.on .side-icon71{color:#fff}
+.side-signout{margin-top:22px;padding-top:14px;border-top:1px solid #eef2f7}
+.side-signout a{display:flex;align-items:center;gap:16px;min-height:46px;padding:0 14px 0 24px;border-radius:12px;background:#fff;border:0;color:#111827!important;font-weight:500}
+.side-signout a .side-icon71{color:#55657A}
+.side-signout a:hover{background:#84CC16!important;color:#111827!important}
+.side-signout a:hover .side-icon71{color:#111827}
+.dash-main{background:#f7f9fc;padding:40px}
+.dash-in77{max-width:1450px;margin:0 auto;width:100%}
+.dash-narrow77{max-width:1120px}
+.dash-main h1{font-size:34px!important}
+.card74{border-radius:16px;padding:28px}
+.pack77-price{font-size:28px;font-weight:800;color:#6d28d9;margin:0 0 12px}
+.pack77-price small{font-size:14px;color:#64748b;font-weight:600}
+@media(max-width:1240px){.dash{grid-template-columns:300px minmax(0,1fr)}.dash-main{padding:32px 28px}}
+@media(max-width:900px){.dash{grid-template-columns:1fr}.side{display:none}.dash-main{padding:24px 18px}}

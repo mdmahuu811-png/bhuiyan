@@ -247,7 +247,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
   ok("campaign card has no match %", !/% match/.test(ui) && /checkEligibility/.test(ui));
   const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
-  ok("admin link hidden from demo/guest nav (i74 admin only)", /role === "admin" \? \[\["shield", "adminVerification", "\/dashboard\/admin"/.test(dash));
+  ok("admin link hidden from demo/guest nav (i77 admin only)", /role==="admin" \? \[\["shield","adminVerification","\/dashboard\/admin"/.test(dash));
   ok("reserved guard wired signup + profile route", /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")) && /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8")));
   ok("rails panel wired pricing/checkout/earnings (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
   ok("admin ops + launch wired", /AdminOpsPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /LaunchPanel/.test(readFileSync(join(root,"src/app/status/page.tsx"),"utf8")));
@@ -1046,7 +1046,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("iftopia58 chip app (now chip61)", /chip61/.test(mas) && /slice\(0, 4\)/.test(mas));
   ok("iftopia58 clean chat", /IftopiaChat/.test(mas) && /ask58/.test(mas) && /hello58/.test(mas) && /human58/.test(mas) && !/mascotDailyTip|mascot-more51|mascotMemory/.test(mas));
   const msg58 = readFileSync(join(root, "src/app/dashboard/messages/page.tsx"), "utf8");
-  ok("messages58 clean iftopia only", /IftopiaChat full/.test(msg58) && !/demoThreads|MESSAGE_TEMPLATES|thread/.test(msg58));
+  ok("messages77 removed redirect overview", /redirect\("\/dashboard"\)/.test(msg58));
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("simple58 css", /Iteration 58/.test(css) && /\.strip58/.test(css) && /prefers-reduced-motion/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -1177,13 +1177,13 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
   const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("sidebar74 final 6 promoter items", /"overview", "\/dashboard"/.test(dash) && /"campaigns", "\/dashboard\/campaigns"/.test(dash) && /myWork74/.test(dash) && /earningsPayouts74/.test(dash) && /"profile", "\/dashboard\/profile"/.test(dash) && /"settings", "\/dashboard\/settings"/.test(dash) && !/myPackages|myOrders|mascotChat|findCreators|viewsCalc/.test(dash) && /side-signout/.test(dash));
-  ok("redirects74 old routes", /redirect\("\/dashboard\/my-work"\)/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile#portfolio"\)/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")) && /tab=applications/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")));
+  ok("sidebar77 ajgubi sections separate items", /"overview","\/dashboard"/.test(dash) && /"work"/.test(dash) && /browseCampaigns/.test(dash) && /myApplications/.test(dash) && /myPackages/.test(dash) && /myOrders/.test(dash) && /"growth"/.test(dash) && /portfolio77/.test(dash) && /earnings77/.test(dash) && /"account"/.test(dash) && !/findCreators|viewsCalc|customRequests|\"messages\"/.test(dash) && /side-signout/.test(dash));
+  ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
   ok("campaigns74 tabs browse saved applications", /SegTabs74/.test(camp) && /saved74/.test(camp) && /myApplications/.test(camp) && /Empty74/.test(camp) && /briefcase/.test(camp));
-  ok("mywork74 proof tabs own status", /proofPending74/.test(work) && /submitProof74/.test(work) && /IconHead74/.test(work) && /Empty74/.test(work));
+  ok("orders77 proof tabs own status", /pendingPayment77/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
   ok("earnings74 export withdraw chart tabs rails", /export74|StatementExport/.test(earn) && /withdraw74/.test(earn) && /chart74/.test(earn) && /payouts74/.test(earn) && /paymentMethods/.test(earn));
   ok("settings74 icon tabs prefs here", /account74/.test(sett) && /notifications74/.test(sett) && /payoutTab74/.test(sett) && /security74/.test(sett) && /LANGS\.map/.test(sett));
-  ok("messages74 two pane iftopia only", /msg74-list/.test(msg) && /msg74-pane/.test(msg) && /IftopiaChat full/.test(msg) && /searchConv74/.test(msg));
+  ok("pages77 applications packages portfolio separate", /pendingReview76/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /completeProfileFirst77/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /planBar74/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
   ok("overview74 welcome steps stats empties", /viewPublic74/.test(ov) && /completeSteps74/.test(ov) && /Stat74/.test(ov) && /recentApps74/.test(ov) && /payoutHistory74/.test(ov) && !/👋/.test(ov));
   ok("portfolio74 inside profile planbar notice", /id="portfolio"/.test(pf) && /planBar74/.test(pf) && /portfolioNotice74/.test(pf));
   ok("tokens74 seg empty stat head css", /\.seg74\{/.test(css) && /\.empty74\{[^}]*dashed/.test(css) && /\.stat74-tile\.lav/.test(css) && /\.head74-tile\{[^}]*linear-gradient/.test(css) && /\.btn74\{border-radius:12px/.test(css));
