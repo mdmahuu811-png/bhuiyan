@@ -1008,6 +1008,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple56 css", /Iteration 56/.test(css) && /\.steps56/.test(css) && /\.create56/.test(css) && /\.trust56/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("simple56 keys 4-lang", (i18n.match(/step56a/g)||[]).length >= 4 && (i18n.match(/chipHow56/g)||[]).length >= 4 && (i18n.match(/trust56/g)||[]).length >= 4);
+  ok("iftopia56 name + 3d feel", /Iftopia/.test(o) && /"mascotChat": "Iftopia"/.test(i18n) && /ইপটোপিয়া/.test(i18n) && /ai-pill56/.test(mas) && /float56/.test(css) && /drop-shadow/.test(css));
   ok("lang order56 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 

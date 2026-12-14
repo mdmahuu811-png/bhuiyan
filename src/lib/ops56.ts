@@ -8,13 +8,13 @@
 // exact, small; Mascot AI replaces Messages (no Message button);
 // rails displayed named (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/
 // OKX/UPI), displayed != enabled; owner-open rates/advance/contact/
-// mascot name/domain/legal; no pay/Blaze, RealMoney STRICT NO-GO,
+// domain/legal; AI/mascot name LOCKED Iftopia (owner 2026-12-14 16:15), no pay/Blaze, RealMoney STRICT NO-GO,
 // Copilot permanently dropped, never counted.
 export const SIMPLE56 = [
   "Home shows the whole job in 3 calm steps: find, agree terms, proof and counted views",
   "Create campaign opens with one calm line: 3 steps, draft auto-saves, nothing charged in preview",
   "Profile order card adds one trust line: terms agreed before work, proof before release",
-  "Mascot AI chips follow home and create screens — 4 chips, rest folded",
+  "Iftopia chips follow home and create screens — 4 chips, rest folded; 3D-feel depth: soft glow, contact shadow, gentle float, AI pill, hover lift (no Three.js)",
 ] as const;
 export const LANG_ORDER56 = ["en", "bn", "hi", "ne"] as const;
 export function simple56(copy: string): string {

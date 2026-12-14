@@ -1567,3 +1567,10 @@ redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; rails displayed fencing only; en/bn/hi/ne
 enabled; owner-open rates/advance/contact/mascot name/domain/legal.
 Copilot permanently dropped, never counted.
+
+Owner update 2026-12-14 16:15 (same iteration): AI/mascot name
+LOCKED **Iftopia** (ইপটোপিয়া) — visible naming renamed in nav/
+menu/chat header/Ask pill, concept unchanged (replaces Messages).
+3D-feel depth added (Mino lesson, no Three.js): soft glow +
+contact shadow + gentle float on the mascot, AI pill beside the
+name, hover lift on home cards.
