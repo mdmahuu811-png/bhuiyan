@@ -1216,7 +1216,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("css76 inner states", /\.modal76\{/.test(css) && /\.drop76-opt\.sel\{background:#84cc16/.test(css) && /:focus-visible\{outline:2px solid #6d28d9/.test(css) && /\.btn:disabled/.test(css) && /\.toast-check/.test(css) && /\.skel76-card/.test(css) && /notif73-row:hover\{background:#84cc16/.test(css));
   ok("campaign76 detail payment confirm applied", /camp76-back/.test(camp) && /pay76-amt/.test(camp) && /confirmApply76/.test(camp) && /applied76/.test(camp) && /requirements76/.test(camp) && /heldHelper76/.test(camp));
   ok("applications76 tabs stats rows", /pendingReview76/.test(dashc) && /activeJobs76/.test(dashc) && /pendingPayouts76/.test(dashc) && /app76-tile/.test(dashc) && /Drop76/.test(dashc));
-  ok("payout76 modal help76 dash", /requestPayout76/.test(earn) && /payout76-bal/.test(earn) && /insufficient76/.test(earn) && /HelpModal76/.test(dash) && /Skeleton76/.test(dash) && /addWork76/.test(pf));
+  const ui78=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+  ok("payout76 modal help78 topbar", /requestPayout76/.test(earn) && /payout76-bal/.test(earn) && /insufficient76/.test(earn) && /HelpModal76/.test(ui78) && /lang-pill78/.test(ui78) && /gethelp78/.test(ui78) && !/HelpModal76/.test(dash) && /Skeleton76/.test(dash) && /addWork76/.test(pf));
   ok("i18n76 keys 4-lang", (i18n.match(/confirmApply76/g)||[]).length>=4 && (i18n.match(/requestPayout76/g)||[]).length>=4 && (i18n.match(/passwordTips76/g)||[]).length>=4);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");

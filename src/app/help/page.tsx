@@ -6,14 +6,15 @@ import { helpArticles } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 import { Faq, PageHero } from "@/components/ui";
 import { PaymentRoutes } from "@/components/money";
+import { LineIcon } from "@/components/line-icon";
 
 const cats = [
-  ["🚀", "Getting Started", "Accounts, profiles and verification"],
-  ["🎬", "For Creators", "Packages, applications and earnings"],
-  ["🏢", "For Brands", "Campaigns, hiring and approvals"],
-  ["💸", "Payments & Payouts", "Held money, wallet and withdrawals"],
-  ["🛡", "Trust & Safety", "Reporting, disputes and rules"],
-  ["⚙️", "Account Settings", "Password, notifications and privacy"],
+  ["sparkles", "Getting Started", "Accounts, profiles and verification"],
+  ["clapper", "For Creators", "Packages, applications and earnings"],
+  ["megaphone", "Campaigns", "Browse, apply and proof"],
+  ["wallet", "Payments & Payouts", "Held money, wallet and withdrawals"],
+  ["shield", "Trust & Safety", "Reporting, disputes and rules"],
+  ["gear", "Account Settings", "Password, notifications and privacy"],
 ];
 
 export default function HelpPage() {
@@ -22,19 +23,19 @@ export default function HelpPage() {
   const shown = faqs.filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <PageHero title="Help Centre" sub="Answers for brands and creators — in English and Bangla." />
+      <PageHero title="Help Centre" sub="Answers for promoters — in English and Bangla." />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <div style={{ maxWidth: 680, margin: "0 auto 48px" }}>
             <input className="input" style={{ padding: "16px 20px", fontSize: 16, borderRadius: 14 }}
-              placeholder="🔍 Search help articles…" value={q} onChange={(e) => setQ(e.target.value)}
+              placeholder="Search help articles…" value={q} onChange={(e) => setQ(e.target.value)}
               aria-label="Search help" />
           </div>
           <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")}</p>
           <div className="chip-row" style={{ justifyContent: "center", marginBottom: 40 }}>
             <button type="button" className={!q ? "on" : ""} onClick={() => setQ("")}>{t("all49")}</button>
             {cats.map(([icon, title]) => (
-              <button key={title} type="button" className={q === title ? "on" : ""} onClick={() => setQ(title)}>{icon} {title}</button>
+              <button key={title} type="button" className={q === title ? "on" : ""} onClick={() => setQ(title)}><LineIcon name={icon} size={16} /> {title}</button>
             ))}
           </div>
           <div className="sec-head"><h2>Help articles</h2></div>

@@ -25,7 +25,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
   useEffect(() => { fetchCampaign(id).then(({ item, live }) => { setC(item); setLive(live); }).finally(() => setLoading(false)); }, [id]);
   if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /></div>;
-  if (!c) return <div className="wrap empty"><div className="big">🔍</div><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
+  if (!c) return <div className="wrap empty"><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
   const perCreator = Math.round(c.budget / Math.max(1, c.creatorsNeeded));
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
   const slotsLeft = Math.max(0, c.creatorsNeeded - c.applied);
@@ -104,7 +104,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Slots filled"><i style={{ width: `${pct}%` }} /></div>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{c.applied} of {c.creatorsNeeded} slots applied for ({pct}%)</p>
         {(c.id.startsWith("demo") || !live) && <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6 }}>◐ {t("sampleValues")}</p>}
-        <section className="panel" style={{ marginBottom: 22 }}><h3>📋 Structured brief</h3>
+        <section className="panel" style={{ marginBottom: 22 }}><h3>Structured brief</h3>
           {brief.map(([k, v]) => <div className="row" key={k}><b style={{ minWidth: 170 }}>{k}</b><span style={{ color: "var(--gray)", flex: 1, lineHeight: 1.6 }}>{v}</span></div>)}
         </section>
         <section className="panel" style={{ marginBottom: 22 }}><h3>✅ Eligibility checklist</h3>

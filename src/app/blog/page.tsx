@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PageHero } from "@/components/ui";
 import { posts } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
+import { LineIcon } from "@/components/line-icon";
 
 export default function BlogPage() {
   const { lang } = useLang(); const bn = lang === "bn";
@@ -13,11 +14,11 @@ export default function BlogPage() {
     (!q || `${p.titleEn} ${p.titleBn}`.toLowerCase().includes(q.toLowerCase())));
   return (
     <>
-      <PageHero title="Blog" sub="Guides for brands and creators growing with logo promotion in Bangladesh. English ও বাংলা." />
+      <PageHero title="Blog" sub="Guides for promoters growing with logo promotion in Bangladesh. English ও বাংলা." />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <div className="toolbar">
-            <input className="input" placeholder="🔍 Search articles…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search articles" />
+            <input className="input" placeholder="Search articles…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search articles" />
             {tags.map((x) => <button key={x} className={`btn ${tag === x ? "btn-purple" : "btn-ghost"}`} aria-pressed={tag === x} onClick={() => setTag(x)}>{x}</button>)}
           </div>
           <p style={{ color: "var(--gray)" }} aria-live="polite">{shown.length} articles</p>
@@ -26,8 +27,8 @@ export default function BlogPage() {
               {shown.map((p) => (
                 <article key={p.slug} className="card" style={{ overflow: "hidden", position: "relative" }}>
                   <Link href={`/blog/${p.slug}`} className="card-stretch" aria-label={bn ? p.titleBn : p.titleEn} />
-                  <div style={{ height: 180, background: `linear-gradient(135deg,hsl(${p.hue},80%,42%),hsl(${(p.hue + 50) % 360},85%,58%))`, display: "flex", alignItems: "flex-end", padding: 18, gap: 8 }}>
-                    <span className="chip" style={{ background: "var(--lime)", color: "#1a2e05" }}>{p.tag}</span>
+                  <div style={{ height: 180, background: "#f5f3ff", display: "flex", alignItems: "flex-end", padding: 18, gap: 8 }}>
+                    <span className="chip" style={{ background: "#ede9fe", color: "#6d28d9" }}>{p.tag}</span>
                     <span className="chip">English + বাংলা</span>
                   </div>
                   <div style={{ padding: 24 }}>
@@ -37,7 +38,7 @@ export default function BlogPage() {
                     <span style={{ color: "var(--purple)", fontWeight: 700 }}>Read article →</span>
                   </div>
                 </article>))}
-            </div>) : <div className="panel empty"><div className="big">🔍</div><h3>No articles match</h3></div>}
+            </div>) : <div className="panel empty"><div className="big big72"><LineIcon name="search" size={34} /></div><h3>No articles match</h3></div>}
         </div>
       </section>
     </>

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { LineIcon } from "@/components/line-icon";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext, useAuth } from "@/lib/auth";
@@ -61,7 +62,7 @@ function Inner() {
         <div className="field"><label className="lbl" htmlFor="password">Password</label>
           <div style={{ display: "flex", gap: 8 }}>
             <input id="password" className="input" type={show ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
-            <button type="button" className="btn btn-ghost" aria-pressed={show} onClick={() => setShow(!show)}>{show ? "🙈" : "👁"}</button>
+            <button type="button" className="btn btn-ghost" aria-pressed={show} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
           </div>
           <button type="button" onClick={forgot} disabled={busy} style={{ background: "none", border: 0, color: "var(--purple)", fontWeight: 700, padding: "8px 0", cursor: "pointer" }}>{t("forgot")}</button>
         </div>

@@ -49,7 +49,7 @@ function Inner() {
     try { await createReportDoc(ref, user?.uid || "guest", payload); setSynced(true); }
     catch { setSynced(false); }
     setReceipt(ref); setBusy(false);
-    toast("Report received 🚩");
+    toast("Report received");
   }
 
   async function doLookup(ref: string) {
@@ -71,7 +71,7 @@ function Inner() {
 
   return (
     <div className="wrap" style={{ maxWidth: 760, padding: "48px 20px" }}>
-      <h1 style={{ marginTop: 0 }}>🚩 {t("reportTitle")}</h1>
+      <h1 style={{ marginTop: 0 }}>{t("reportTitle")}</h1>
       <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>{t("reportNote")}</p>
       {receipt ? (
         <div className="panel">
@@ -135,7 +135,7 @@ function Inner() {
             <input type="checkbox" checked={f.freeze} onChange={(e) => setF({ ...f, freeze: e.target.checked })} style={{ marginTop: 4 }} />
             <span>{t("repFreeze")}</span></label>
           <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6, marginTop: 0 }}>{t("repFreezeNote")}</p>
-          <button className="btn btn-purple" disabled={busy}>{busy ? "Submitting…" : "🚩 " + t("reportSubmit")}</button>
+          <button className="btn btn-purple" disabled={busy}>{busy ? "Submitting…" : "" + t("reportSubmit")}</button>
           <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6 }}>
             Urgent safety issue? Also use the platform&apos;s own report tools (Facebook/TikTok/YouTube) — we cannot remove posts from other platforms.
           </p>
@@ -143,7 +143,7 @@ function Inner() {
       )}
 
       <section className="panel" style={{ marginTop: 22 }} aria-label={t("reportStatus")}>
-        <h3>🔎 {t("reportStatus")}</h3>
+        <h3>{t("reportStatus")}</h3>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <input className="input" style={{ flex: 1, minWidth: 220 }} placeholder="RPT-XXXXXXXXXX"
             aria-label="Report receipt reference" value={lookup} onChange={(e) => setLookup(e.target.value)} />

@@ -7,7 +7,7 @@ import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
 import { isDemoBlockedAction } from "@/lib/control";
 import { LineIcon } from "@/components/line-icon";
-import { HelpModal76, Skeleton76 } from "@/components/inner76";
+import { Skeleton76 } from "@/components/inner76";
 
 type Item = [string, string, string];
 // Iteration 71: Ajgubi-style monochrome outline icons (no emoji, no box).
@@ -41,8 +41,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
   const path = usePathname(); const router = useRouter();
   const { user, role, loading, demo, setDemo } = useAuth();
   const { t } = useLang();
-  const [helpOpen, setHelpOpen] = useState(false);
-  useEffect(() => {
+    useEffect(() => {
     if (!loading && !user && !demo) router.replace(`/login?next=${encodeURIComponent(path)}`);
   }, [loading, user, demo, path, router]);
   // Sandbox gate: in demo preview, block write actions that imply a
@@ -115,10 +114,7 @@ export function DashShell({ title, sub, children }: { title: string; sub?: strin
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <h1 style={{ margin: "0 0 6px", fontSize: 30 }}>{title}</h1>
-          <button type="button" className="btn btn-ghost btn74 help76-btn" onClick={() => setHelpOpen(true)}>
-            <LineIcon name="help" size={18} />{t("getHelp76")}</button>
         </div>
-        <HelpModal76 open={helpOpen} onClose={() => setHelpOpen(false)} />
         {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6 }}>{sub}</p>}
         {children}
       </div></div>

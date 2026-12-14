@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { LineIcon } from "@/components/line-icon";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { categories, districts, thanas, slugify } from "@/lib/data";
@@ -113,7 +114,7 @@ function Inner() {
           <div className="field"><label className="lbl" htmlFor="password">Password</label>
             <div style={{ display: "flex", gap: 8 }}>
               <input id="password" className="input" type={show ? "text" : "password"} required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters (preview policy) — longer passphrase is stronger" />
-              <button type="button" className="btn btn-ghost" aria-pressed={show} aria-label={show ? t("hidePassword") : t("showPassword")} onClick={() => setShow(!show)}>{show ? "🙈" : "👁"}</button>
+              <button type="button" className="btn btn-ghost" aria-pressed={show} aria-label={show ? t("hidePassword") : t("showPassword")} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
               <PasswordMeter pw={password} />
             </div></div>
           <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.6, marginBottom: 18 }}>

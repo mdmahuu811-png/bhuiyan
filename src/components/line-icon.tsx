@@ -51,6 +51,7 @@ const P: Record<string, React.ReactNode> = {
   monitor: <><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 16.5v4"/></>,
   volume: <><path d="M4 10v4h3.5L12 18V6l-4.5 4Z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></>,
   gear: <><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></>,
+  scale78: <><path d="M12 3v18M6 21h12M12 6H5m7 0h7"/><path d="m5 6-2.5 6a3.5 3.5 0 0 0 5 0Z"/><path d="m19 6-2.5 6a3.5 3.5 0 0 0 5 0Z"/></>,
   back: <path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>,
 };
 export function LineIcon({ name, size = 20, filled = false }: { name: string; size?: number; filled?: boolean }) {

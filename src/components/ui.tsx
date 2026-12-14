@@ -12,6 +12,7 @@ import { MASCOT_POSE_THUMBS, MASCOT_POSE_WAVING } from "@/lib/mascot";
 import { campaignStage } from "@/lib/lifecycle";
 import { LineIcon } from "@/components/line-icon";
 import { Bell73 } from "@/components/notif73";
+import { HelpModal76 } from "@/components/inner76";
 
 const catKey63ui: Record<string,string> = {"Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63"};
 export function Logo() {
@@ -40,7 +41,7 @@ export function Header() {
   const { lang, setLang, t } = useLang();
   const { user, demo } = useAuth();
   const router = useRouter(); const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); const [helpOpen,setHelpOpen]=useState(false);
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => {
     if (!open) return;
@@ -90,10 +91,11 @@ export function Header() {
           </span>
         </nav>
         <div className="hdr-actions">
-          <select className="lang" aria-label={t("langLabel")} value={lang}
-            onChange={(e) => setLang(e.target.value as Lang)}>
-            {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-          </select>
+          <span className="lang-pill78" role="group" aria-label={t("langLabel")}>
+            {LANGS.map((l) => <button key={l.code} type="button" title={l.label} aria-label={l.label} aria-pressed={lang===l.code} className={lang===l.code?"on":""} onClick={() => setLang(l.code)}>{{en:"EN",bn:"বাং",hi:"हि",ne:"ने"}[l.code]}</button>)}
+          </span>
+          <button type="button" className="btn btn-ghost gethelp78" onClick={() => setHelpOpen(true)}><LineIcon name="help" size={18} />{t("getHelp76")}</button>
+          <HelpModal76 open={helpOpen} onClose={() => setHelpOpen(false)} />
           {user ? null : (<>
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
@@ -178,8 +180,8 @@ export function CreatorCard({ c }: { c: Creator }) {
       <Link href={`/${c.username ?? c.id}`} className="card-stretch" aria-label={`View ${c.name}`} />
       <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")}><LineIcon name="heart" size={20} filled={saved} /></button>
       <div className="creator-cover"
-        style={{ background: `linear-gradient(135deg,hsl(${c.hue},80%,42%),hsl(${(c.hue + 50) % 360},85%,58%))` }}>
-        <div className="avatar" style={{ background: `hsl(${c.hue},70%,32%)` }}>{initials}</div>
+        style={{ background: "#f5f3ff" }}>
+        <div className="avatar" style={{ background: "#6d28d9" }}>{initials}</div>
       </div>
       <div className="creator-body">
         {c.id.startsWith("demo") && <span className="badge gray">{t("sample")} {t("profile63")}</span>}
