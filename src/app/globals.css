@@ -743,7 +743,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .side{position:sticky;top:72px;height:calc(100vh - 72px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c4b5fd transparent}
 .side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:#c4b5fd;border-radius:999px}.side::-webkit-scrollbar-track{background:transparent}
 .side-signout{position:sticky;bottom:0;background:#fff;padding-bottom:6px}
-.mascot-coach{display:none!important}
+.mascot-coach{display:flex!important}
 
 /* Owner 17:17 signout closer below items, eye-catching, gray scrollbar. */
 .side{scrollbar-color:#9ca3af #f3f4f6}.side::-webkit-scrollbar-thumb{background:#9ca3af}.side::-webkit-scrollbar-track{background:#f3f4f6}
@@ -801,3 +801,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 
 .sec67{padding-bottom:72px}.calm67{text-align:center;font-weight:600;color:#475569;margin:0 auto 28px;max-width:720px;line-height:1.6}.close67{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:32px}
 @media(max-width:560px){.calm67{font-size:13px}.close67{gap:10px}}
+
+.hdr-ifto-end{margin-left:auto;display:inline-flex;align-items:center;gap:5px}.ai-mark67{width:16px;height:16px;border-radius:50%;background:#164BCE;color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:none}.mascot-coach{z-index:80}
+@media(max-width:640px){.mascot-coach{right:8px;left:8px;align-items:stretch}.mascot-chat{width:auto}}

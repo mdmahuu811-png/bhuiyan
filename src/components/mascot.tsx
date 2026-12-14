@@ -114,7 +114,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   return (
     <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59${full ? " ifto58-full" : ""}`} aria-label={t("mascotChat")}>
       <header className="ifto64-head"><span className="ifto64-logo"><img src={MASCOT_POSE_WAVING} alt="" width={34} height={34} /></span>
-        <b>{t("mascotChat")}</b><span className="ai-pill-menu ifto64-ai">AI</span>
+        <b>{t("mascotChat")}</b><span className="hdr-ifto-end"><span className="ai-mark67" aria-hidden>✦</span><span className="ai-pill-menu ifto64-ai">AI</span></span>
         {onClose && <button type="button" aria-label="Close" onClick={onClose}>✕</button>}</header>
       {msgs.length === 0 && <div className="ifto59-empty">
         <span className="ifto59-stage"><img className="mascot-bob" src={MASCOT_POSE_WAVING} alt="" width={150} height={98} /></span>
@@ -140,17 +140,14 @@ export function MascotCoach() {
   const [open, setOpen] = useState(false);
   const [bounce, setBounce] = useState(0);
   const pathname = usePathname();
+  useEffect(() => { const f = () => setOpen(true); window.addEventListener("bhuiyan:ifto-open", f); return () => window.removeEventListener("bhuiyan:ifto-open", f); }, []);
   const dense = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin|dashboard\/messages)/.test(pathname);
   const checkout = pathname?.startsWith("/checkout");
   if (dense) return null;
   return (
     <div className="mascot-coach">
       {open && <IftopiaChat onClose={() => setOpen(false)} />}
-      {checkout && !open ? <button type="button" className="mascot-ask-pill" onClick={() => setOpen(true)}>🦎 {t("mascotChat")} <span className="ai-pill56">AI</span></button> :
-      <button type="button" className="mascot-coach-btn" aria-label={t("mascotChat")} aria-expanded={open}
-        onClick={() => { setOpen(!open); setBounce(bounce + 1); }}>
-        <img key={bounce} className={bounce ? "mascot-bounce" : "mascot-bob"} src={open ? MASCOT_POSE_THINKING : MASCOT_POSE_WAVING} alt="" width={84} height={64} />
-      </button>}
+      {checkout && !open && <button type="button" className="mascot-ask-pill" onClick={() => setOpen(true)}>🦎 {t("mascotChat")} <span className="ai-pill56">AI</span></button>}
     </div>
   );
 }

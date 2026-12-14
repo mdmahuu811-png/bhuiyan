@@ -93,7 +93,7 @@ export function Header() {
             onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
-          <Link href="/dashboard/iftopia" className="hdr-ifto" aria-label={`${t("mascotChat")}, AI`}><span className="hdr-ifto-logo"><img src={MASCOT_POSE_WAVING} alt="" width={34} height={34} /></span><b>{t("mascotChat")}</b><span className="ai-pill-menu hdr-ifto-ai">AI</span></Link>
+          <Link href="/dashboard/iftopia" className="hdr-ifto" aria-label={`${t("mascotChat")}, AI`} onClick={(e)=>{e.preventDefault();window.dispatchEvent(new Event("bhuiyan:ifto-open"));}}><span className="hdr-ifto-logo"><img src={MASCOT_POSE_WAVING} alt="" width={34} height={34} /></span><b>{t("mascotChat")}</b><span className="hdr-ifto-end"><span className="ai-mark67" aria-hidden>✦</span><span className="ai-pill-menu hdr-ifto-ai">AI</span></span></Link>
           {user ? null : (<>
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>

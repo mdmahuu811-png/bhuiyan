@@ -680,8 +680,8 @@ const extra61: Record<Lang, Record<string, string>> = {
 for (const l of Object.keys(extra61) as Lang[]) Object.assign(dict[l], extra61[l]);
 
 const extra61b: Record<Lang, Record<string, string>> = {
- en:{"customReq61":"Custom Request"}, bn:{"customReq61":"Custom Request"},
- hi:{"customReq61":"Custom Request"}, ne:{"customReq61":"Custom Request"},
+ en:{"customReq61":"Custom Request"}, bn:{"customReq61":"কাস্টম অনুরোধ"},
+ hi:{"customReq61":"कस्टम अनुरोध"}, ne:{"customReq61":"अनुकूलित अनुरोध"},
 };
 for (const l of Object.keys(extra61b) as Lang[]) Object.assign(dict[l], extra61b[l]);
 

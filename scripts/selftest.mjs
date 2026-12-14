@@ -1105,7 +1105,7 @@ if (live) {
   ok("ai pill61 menu small blue, chat unchanged", /\.ai-pill-menu\{background:#164BCE;color:#fff/.test(css61) && /\.ai-pill56\{[^}]*linear-gradient/.test(css61));
   const ui61 = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
   const dash61 = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
-  ok("floating duplicate removed i62", /\.mascot-coach\{display:none/.test(css61));
+  ok("floating duplicate removed i62 overlay67", /\.mascot-coach\{display:flex/.test(css61));
   const layout61 = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
   ok("font61 Inter natural", /Inter/.test(layout61) && !/Plus_Jakarta/.test(layout61));
   ok("active62 violet + bell lime no black", /\.side a:active,\.side a\.on\{background:#6C00FF/.test(css61) && /\.hdr-bell:hover\{background:#ADFF00/.test(css61) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#fff/.test(css61));
@@ -1132,7 +1132,7 @@ if (live) {
   ok("iftopia62 name visible mobile", /\.hdr-ifto b\{display:inline/.test(css) && (ui.match(/ai-pill-menu/g)||[]).length === 1);
 }
 { const css62b=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("halka62 sidebar + dense main + clean ifto pill", /\.side a\{font-weight:400;color:#55657A/.test(css62b) && /\.dash-main h1\{font-size:36px/.test(css62b) && /\.hdr-ifto\{height:44px;background:#fff/.test(css62b)); }
-{ const css62c=readFileSync(join(root,"src/app/globals.css"),"utf8"); const lay62=readFileSync(join(root,"src/app/layout.tsx"),"utf8"); ok("sidebar62 scrollbar+signout below, no floating", /scrollbar-width:thin/.test(css62c) && /\.side-signout\{position:static;margin-top:14px\}/.test(css62c) && !/<MascotCoach \/>/.test(lay62)); }
+{ const css62c=readFileSync(join(root,"src/app/globals.css"),"utf8"); const lay62=readFileSync(join(root,"src/app/layout.tsx"),"utf8"); ok("sidebar62 scrollbar+signout below, no floating", /scrollbar-width:thin/.test(css62c) && /\.side-signout\{position:static;margin-top:14px\}/.test(css62c) && /<MascotCoach \/>/.test(lay62)); }
 // Iteration 63 Ajgubi polish.
 {
   const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
@@ -1155,6 +1155,7 @@ if (live) {
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops65.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple65 calmer hero categories folded", /strip65/.test(home) && /calm65/.test(home) && /ifto65/.test(home) && !/cat-row/.test(home) && !/hero-note/.test(home) && (i18n.match(/calm65/g)||[]).length>=4 && /SIMPLE65/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.ifto65\{max-width:340px/.test(css)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops66.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple66 one calm money section", /sec66/.test(home) && /calm66/.test(home) && /calc66/.test(home) && !/trustCentre63|fullPricing63/.test(home) && (i18n.match(/calm66/g)||[]).length>=4 && /SIMPLE66/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm66\{text-align:center/.test(css)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops67.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple67 one calm closing section", /sec67/.test(home) && /calm67/.test(home) && /close67/.test(home) && !/homeCtaTitle|ctaSub63/.test(home) && (i18n.match(/calm67/g)||[]).length>=4 && /SIMPLE67/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm67\{text-align:center/.test(css)); }
+{ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const lay=readFileSync(join(root,"src/app/layout.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); ok("duck67 overlay localize small mark", /bhuiyan:ifto-open/.test(ui) && /bhuiyan:ifto-open/.test(mas) && /ai-mark67/.test(ui) && /ai-mark67/.test(mas) && /<MascotCoach \/>/.test(lay) && /কাস্টম অনুরোধ/.test(i18n) && !/mascot-coach-btn/.test(mas)); }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
 
