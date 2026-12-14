@@ -1181,7 +1181,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
   ok("campaigns74 tabs browse saved applications", /SegTabs74/.test(camp) && /saved74/.test(camp) && /myApplications/.test(camp) && /Empty74/.test(camp) && /apps85-summary/.test(camp));
   ok("orders77 proof tabs own status", /pendingPayment77/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
-  ok("earnings74 export withdraw chart tabs rails", /export74|StatementExport/.test(earn) && /withdraw74/.test(earn) && /chart74/.test(earn) && /payouts74/.test(earn) && /paymentMethods/.test(earn));
+  ok("earnings74 export withdraw chart tabs rails", /StatementExport/.test(earn) && /requestPayout76/.test(earn) && /earn88-chart/.test(earn) && /payouts74/.test(earn) && /paymentMethods/.test(earn));
   ok("settings74 icon tabs prefs here", /account74/.test(sett) && /notifications74/.test(sett) && /payoutTab74/.test(sett) && /security74/.test(sett) && /LANGS\.map/.test(sett));
   ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /completeProfileFirst77/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
   ok("overview74 welcome steps stats empties", /viewPublic74/.test(ov) && /completeSteps74/.test(ov) && /Stat74/.test(ov) && /recentApps74/.test(ov) && /payoutHistory74/.test(ov) && !/👋/.test(ov));
@@ -1358,6 +1358,20 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("orders87 timeline revision dispute", /timeline87/.test(ol) && /#dispute/.test(ol) && /id="dispute"/.test(od) && !/Brand advance/.test(od));
   ok("orders87 no brand approve anywhere", !/approveRelease|Approve & release/.test(i18n) && !/Brand actions/.test(od+ol));
   ok("orders87 i18n four langs", (i18n.match(/searchOrders87:/g)||[]).length===4 && /extra87/.test(i18n));
+}
+{ // Iteration 88 Earnings PX+functional
+  const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+  const wd=readFileSync(join(root,"src/components/widgets.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  const store=readFileSync(join(root,"src/lib/store.ts"),"utf8");
+  ok("earn88 px h1 stats chart tabs cta", /\.earn88-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.earn88-stats\{display:grid;grid-template-columns:repeat\(4/.test(css) && /min-height:132px;padding:24px/.test(css) && /\.earn88-chart\{display:flex;gap:14px;height:210px/.test(css) && /\.earn88-tabs \.seg74\{width:430px/.test(css) && /\.earn88-cta\{width:210px;min-height:52px/.test(css) && /\.earn88-export \.btn\{width:170px;min-height:52px/.test(css));
+  ok("earn88 one payout cta no duplicate withdraw card", (ea.match(/setPayoutOpen\(true\)/g)||[]).length===1 && !/withdraw74/.test(ea) && /earn88-rails/.test(ea));
+  ok("earn88 red error toast", /toast-error88/.test(wd) && /toast-x88/.test(wd) && /role=\{i\.kind === "error" \? "alert"/.test(wd) && /toast\(t\("needMin88"\), "error"\)/.test(ea));
+  ok("earn88 chart values axis tooltip sum113", /earn88-axis/.test(ea) && /data-tip/.test(ea) && /\["Dec", 24\]/.test(ea) && /12 \+ 18|demo truth: \$113/.test(ea));
+  ok("earn88 history date ref order rate counted masked", /fmtDate88\(p\.createdAt\)/.test(ea) && /p\.reference/.test(ea) && /\/dashboard\/orders\/\$\{r\.id\}/.test(ea) && /\$\{r\.rate\}\/1M/.test(ea) && /counted\.toLocaleString/.test(ea) && /mask88\(p\.account\)/.test(ea) && /createdAt\?: string; reference\?: string/.test(store));
+  ok("earn88 terms preview no invented lock exact six", /terms88/.test(ea) && /owner confirm/.test(i18n) && /bKash\/Nagad\/Rocket\/UPI\/Binance\/Bank account/.test(ea) && !/Upay|OKX/.test(ea));
+  ok("earn88 i18n four langs", (i18n.match(/searchEarn88:/g)||[]).length===4 && /extra88/.test(i18n));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

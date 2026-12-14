@@ -136,20 +136,26 @@ export function AvailabilityCalendar({ seed = 1 }: { seed?: number }) {
    <small style={{display:"block",fontWeight:800,color:busy?"#b45309":"#15803d"}}>{busy?"Booked":"Open"}</small></div>))}</div>
   <p style={{color:"var(--gray)",fontSize:13}}>Preview calendar — creator confirms the exact slot in the order room before deposit.</p></section>;
 }
-// Toast system (event-based, no provider plumbing)
-export function toast(msg: string) { window.dispatchEvent(new CustomEvent("bhuiyan-toast", { detail: msg })); }
+// Toast system (event-based, no provider plumbing). Iteration 88:
+// error kind = red icon/role alert — validation never looks like success.
+export function toast(msg: string, kind: "ok" | "error" = "ok") { window.dispatchEvent(new CustomEvent("bhuiyan-toast", { detail: { msg, kind } })); }
 export function ToastHost() {
-  const [items, setItems] = useState<{ id: number; msg: string }[]>([]);
+  const [items, setItems] = useState<{ id: number; msg: string; kind: string }[]>([]);
   useEffect(() => {
     const h = (e: Event) => {
       const id = Date.now() + Math.random();
-      setItems((x) => [...x, { id, msg: (e as CustomEvent<string>).detail }]);
+      const d = (e as CustomEvent).detail;
+      const msg = typeof d === "string" ? d : d?.msg || "";
+      const kind = typeof d === "string" ? "ok" : d?.kind || "ok";
+      setItems((x) => [...x, { id, msg, kind }]);
       setTimeout(() => setItems((x) => x.filter((i) => i.id !== id)), 4200);
     };
     window.addEventListener("bhuiyan-toast", h);
     return () => window.removeEventListener("bhuiyan-toast", h);
   }, []);
-  return <div className="toasts" aria-live="polite">{items.map((i) => <div key={i.id} className="toast"><span className="toast-check" aria-hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg></span>{i.msg}</div>)}</div>;
+  return <div className="toasts" aria-live="polite">{items.map((i) => <div key={i.id} className={"toast" + (i.kind === "error" ? " toast-error88" : "")} role={i.kind === "error" ? "alert" : undefined}><span className={"toast-check" + (i.kind === "error" ? " toast-x88" : "")} aria-hidden>{i.kind === "error"
+    ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v9M12 18.5h.01"/></svg>
+    : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg>}</span>{i.msg}</div>)}</div>;
 }
 export function ConfirmButton({ label, confirmText, onConfirm, className = "btn btn-lime", style }: {
   label: string; confirmText: string; onConfirm: () => void; className?: string; style?: React.CSSProperties;

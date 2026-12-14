@@ -1815,3 +1815,53 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .ord87-empty .empty74 b{font-size:20px;color:#111827}
 .ord87-empty .empty74 p{font-size:16px}
 @media(max-width:640px){.ord87-head{margin-top:16px}.ord87-headtxt h1{font-size:30px;line-height:36px}.ord87-empty .empty74{padding:36px 18px;min-height:280px}.ord87-sums a{margin-left:0}}
+
+/* Iteration 88 Earnings PX (Ajgubi H1 36 stats4x132 chart210 tabs430) */
+.earn88-head{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;margin:28px 0 22px}
+.earn88-headtxt{flex:1;min-width:220px}
+.earn88-headtxt h1{margin:0;font-size:36px;line-height:42px;color:#111827;letter-spacing:-.02em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.earn88-headtxt p{margin:4px 0 0;color:#64748b;font-size:17px;line-height:1.6}
+.earn88-actions{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
+.earn88-cta{width:210px;min-height:52px;justify-content:center;border-radius:12px;font-size:15px}
+.earn88-export .btn{width:170px;min-height:52px;justify-content:center;border-radius:12px;font-size:15px}
+.earn88-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:22px}
+.earn88-stat{background:#fff;border:1px solid #e8edf3;border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.05);min-height:132px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.earn88-statlbl{display:flex;align-items:center;gap:8px;color:#64748b;font-size:15px;font-weight:600}
+.earn88-stat b{font-size:30px;line-height:36px;color:#111827;letter-spacing:-.02em}
+.earn88-stat small{color:#94a3b8;font-size:13px;line-height:1.45}
+.earn88-chartcard{padding:28px}
+.earn88-chart{display:flex;gap:14px;height:210px;margin-top:18px}
+.earn88-axis{display:flex;flex-direction:column;justify-content:space-between;padding:22px 0 26px;color:#94a3b8;font-size:12.5px;font-style:normal;text-align:right}
+.earn88-axis i{font-style:normal}
+.earn88-bars{flex:1;display:flex;align-items:stretch;gap:12px;border-bottom:1px solid #e5e7eb;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#eef2f7 calc(25% - 1px),#eef2f7 25%)}
+.earn88-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.earn88-col b{font-size:13px;color:#475569}
+.earn88-bar{width:100%;max-width:90px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#8b5cf6,#6d28d9);position:relative;transition:filter .15s}
+.earn88-bar:hover{filter:brightness(1.12)}
+.earn88-bar:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#111827;color:#fff;font-size:12.5px;font-weight:650;padding:6px 10px;border-radius:8px;white-space:nowrap;z-index:5}
+.earn88-col small{color:#94a3b8;font-size:12.5px;padding-bottom:2px}
+.earn88-note{color:#94a3b8;font-size:13.5px;margin:12px 0 0}
+.earn88-rails{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#475569;font-size:15px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 20px;margin:0 0 20px}
+.earn88-rails a{margin-left:auto;color:#6d28d9;font-weight:700;text-decoration:none}
+.earn88-tabs .seg74{width:430px;max-width:100%;min-height:52px;padding:6px;box-sizing:border-box}
+.earn88-tabs .seg74 button{flex:1;justify-content:center;min-height:40px;padding:8px 10px;border-radius:10px;font-size:15px;white-space:nowrap}
+.earn88-history{padding:28px;margin-top:16px}
+.earn88-filter{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.earn88-filter .search74{flex:1 1 280px;min-height:48px}
+.earn88-status{width:200px;max-width:100%}
+.earn88-status .drop76-btn{min-height:48px;width:100%}
+.earn88-row{align-items:center;gap:14px;flex-wrap:wrap}
+.earn88-main{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}
+.earn88-main small{color:#94a3b8;font-size:13.5px}
+.earn88-title{font-size:16px;font-weight:650;color:#111827;text-decoration:none}
+.earn88-title:hover{color:#6d28d9;text-decoration:underline}
+.earn88-amt{font-size:17px;color:#111827}
+.earn88-empty{display:block}
+.earn88-empty .empty74{min-height:260px;justify-content:center;box-sizing:border-box}
+.earn88-empty .empty74 b{font-size:18px;color:#111827}
+.earn88-empty .empty74 p{font-size:15px}
+.earn88-terms{color:#64748b;font-size:13.5px;line-height:1.6;margin:4px 0 0}
+.toast-error88{border-color:#fecaca}
+.toast-x88{background:#ef4444}
+@media(max-width:900px){.earn88-stats{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.earn88-head{margin-top:16px}.earn88-headtxt h1{font-size:30px;line-height:36px}.earn88-actions{width:100%}.earn88-cta,.earn88-export,.earn88-export .btn{flex:1;width:auto}.earn88-chartcard,.earn88-history{padding:20px 16px}.earn88-chart{height:180px}.earn88-rails a{margin-left:0}.earn88-status{width:100%}}

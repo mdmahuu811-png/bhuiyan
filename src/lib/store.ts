@@ -391,7 +391,7 @@ export async function setDisputeStatus(id: string, status: string) {
   await timeout(updateDoc(doc(db, "disputes", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
-export type PayoutDoc = { id: string; amount: number; method: string; account: string; status: string };
+export type PayoutDoc = { id: string; amount: number; method: string; account: string; status: string; createdAt?: string; reference?: string; fee?: number };
 export const createPayoutDoc = (uid: string, f: Record<string, unknown>) =>
   addDocTo("payoutRequests", { ...f, ownerUid: uid, status: "requested" });
 export async function fetchMyPayouts(uid: string): Promise<PayoutDoc[]> {
@@ -399,9 +399,12 @@ export async function fetchMyPayouts(uid: string): Promise<PayoutDoc[]> {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), where("ownerUid", "==", uid), limit(50))));
-    return snap.docs.map((x) => { const d = x.data(); return {
+    return snap.docs.map((x) => { const d = x.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined; return {
       id: x.id, amount: typeof d.amount === "number" ? d.amount : 0,
-      method: String(d.method || ""), account: String(d.account || ""), status: String(d.status || "requested") }; });
+      method: String(d.method || ""), account: String(d.account || ""), status: String(d.status || "requested"),
+      createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
+      reference: typeof d.reference === "string" ? d.reference : undefined,
+      fee: typeof d.fee === "number" ? d.fee : undefined }; });
   } catch { return []; }
 }
 // Earnings from real orders: approved/completed = available, in-flight = held.
