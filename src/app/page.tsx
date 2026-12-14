@@ -62,6 +62,12 @@ export default function Home() {
             <Link href="/pricing"><span aria-hidden>💜</span><b>{t("price58")}</b><small>{t("price58Sub")}</small></Link>
           </nav>
           <p className="views58">👀 {t("views58")}</p>
+          <nav className="strip58 strip60" aria-label={t("simple60Note")}>
+            <Link href="/status"><span aria-hidden>🟢</span><b>{t("status60")}</b><small>{t("status60Sub")}</small></Link>
+            <Link href="/accessibility"><span aria-hidden>♿</span><b>{t("access60")}</b><small>{t("access60Sub")}</small></Link>
+            <Link href="/privacy"><span aria-hidden>🍪</span><b>{t("cookie60")}</b><small>{t("cookie60Sub")}</small></Link>
+          </nav>
+          <p className="views58 verify60">✓ {t("verify60")}</p>
           <p className="hero-quiet"><Link href="/signup">{t("earnBtn")} →</Link></p>
           <figure className="ifto57"><img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" /><figcaption><b>{t("ifto57")}</b> <span className="ai-pill56">AI</span><small>{t("ifto57Sub")}</small></figcaption></figure>
           <p className="hero-note">◐ {SITE_STATS.demoCreators} demo creators · {t("simple48Note")}</p>

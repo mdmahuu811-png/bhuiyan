@@ -661,6 +661,15 @@ const extra59: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra59) as Lang[]) Object.assign(dict[l], extra59[l]);
 
+// Iteration 60 status/accessibility/cookie/verification calm strip.
+const extra60: Record<Lang, Record<string, string>> = {
+ en:{"status60":"Live status","status60Sub":"See what is working — plain words, no jargon","access60":"Accessibility","access60Sub":"Keyboard, zoom and clear language on every screen","cookie60":"Your cookie choice","cookie60Sub":"Essential only, or accept — change it any time","verify60":"Identity checked means identity only — not views, not quality, not a guarantee","simple60Note":"Trust, in plain words"},
+ bn:{"status60":"Live status","status60Sub":"কী চলতেছে দেখো — সহজ ভাষায়, জটিল কথা নয়","access60":"Accessibility","access60Sub":"প্রতিটা screen-এ keyboard, zoom আর পরিষ্কার ভাষা","cookie60":"তোমার cookie choice","cookie60Sub":"শুধু essential, বা accept — যেকোনো সময় বদলাও","verify60":"Identity checked মানে শুধু identity — views নয়, quality নয়, guarantee নয়","simple60Note":"বিশ্বাস, সহজ ভাষায়"},
+ hi:{"status60":"Live status","status60Sub":"देखें क्या चल रहा है — आसान भाषा में, जटिल शब्द नहीं","access60":"Accessibility","access60Sub":"हर screen पर keyboard, zoom और साफ भाषा","cookie60":"आपकी cookie choice","cookie60Sub":"सिर्फ essential, या accept — कभी भी बदलें","verify60":"Identity checked का मतलब सिर्फ identity — views नहीं, quality नहीं, guarantee नहीं","simple60Note":"भरोसा, आसान भाषा में"},
+ ne:{"status60":"Live status","status60Sub":"के चलिरहेको छ हेर्नुहोस् — सजिलो भाषामा, जटिल शब्द होइन","access60":"Accessibility","access60Sub":"हरेक screen मा keyboard, zoom र स्पष्ट भाषा","cookie60":"तपाईंको cookie choice","cookie60Sub":"Essential मात्र, वा accept — जुनसुकै बेला बदल्नुहोस्","verify60":"Identity checked भनेको identity मात्र — views होइन, quality होइन, guarantee होइन","simple60Note":"विश्वास, सजिलो भाषामा"},
+};
+for (const l of Object.keys(extra60) as Lang[]) Object.assign(dict[l], extra60[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

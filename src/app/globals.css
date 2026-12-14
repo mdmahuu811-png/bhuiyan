@@ -676,3 +676,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .ifto59-suggest button{text-align:left;min-height:48px;padding:12px 16px;border:1px solid var(--border54,#ede9fe);border-radius:16px;background:#fff;color:var(--ink);font-size:15px;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .ifto59-suggest button:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(80,40,160,.12)}
 @media(prefers-reduced-motion:reduce){.ifto59-suggest button{transition:none}}
+
+/* I60 calm trust strip: status/accessibility/cookie, verification plain words */
+.strip60{margin-top:12px}.verify60{font-weight:600}
