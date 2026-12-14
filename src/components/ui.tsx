@@ -13,9 +13,9 @@ import { campaignStage } from "@/lib/lifecycle";
 
 export function Logo() {
   return (
-    <Link href="/" className="logo" aria-label="bhuiyan home">
+    <Link href="/" className="logo" aria-label="Bhuiyan home">
       <img className="logo-mascot" src={MASCOT_POSE_THUMBS} alt="" width={44} height={34} />
-      bhui<span>yan</span>
+      Bhui<span>yan</span>
     </Link>
   );
 }
@@ -117,7 +117,7 @@ export function Footer() {
           ))}
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} bhuiyan. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Bhuiyan. All rights reserved.</span>
           <span>Made in Bangladesh 🇧🇩</span>
         </div>
       </div>

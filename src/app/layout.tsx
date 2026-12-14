@@ -22,12 +22,12 @@ const jakarta = Plus_Jakarta_Sans({
 export const viewport: Viewport = { themeColor: "#6d28d9", width: "device-width", initialScale: 1 };
 export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "bhuiyan" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Bhuiyan" },
   metadataBase: new URL("https://bhuiyan-peach.vercel.app"),
   alternates: langAlternates("/"),
-  openGraph: { title: "bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views.", type: "website", url: "/", siteName: "bhuiyan", locale: "en_US" },
-  twitter: { card: "summary_large_image", title: "bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views." },
-  title: "bhuiyan — Logo Promotion Marketplace Bangladesh",
+  openGraph: { title: "Bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views.", type: "website", url: "/", siteName: "Bhuiyan", locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "Bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views." },
+  title: "Bhuiyan — Logo Promotion Marketplace Bangladesh",
   description:
     "Hire Facebook, TikTok and YouTube creators in Bangladesh to promote your brand logo. Pay per million counted views agreed per campaign (launch preview, sample profiles labelled). Creators earn from their audience.",
 };

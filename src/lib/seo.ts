@@ -3,7 +3,7 @@
 // No aggregateRating / review schema is emitted (no verified review corpus),
 // and no offer prices are invented here.
 export const SITE = "https://bhuiyan-peach.vercel.app";
-export const SITE_NAME = "bhuiyan";
+export const SITE_NAME = "Bhuiyan";
 
 // The UI language is a client preference (bn/en/hi/ne); hreflang points at the
 // same URL with a lang hint so search engines can map the four variants.

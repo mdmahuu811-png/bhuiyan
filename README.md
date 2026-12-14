@@ -875,7 +875,9 @@ escalation. **Mascot**: purple/lime chameleon STAYS exactly (owner correction, n
 recolor); Mino-system restraint/coach/states, Duck P0 hero search-first +
 Mascot AI trust/privacy/policy + localized chips + safe-area, P1 coach
 hint + chameleon favicon. Name owner-open. i18n +14 keys × bn/en/hi/ne
-parity (764 keys). Self-test 3z
+parity (766 keys) + Mino tiers/voice/memory/Ask-pill. Self-test 3z
 block. No new Firestore collections, no rules redeploy. Preview GO /
 Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; all rails
 displayed with fencing only; hi/ne enabled; 38 owner decisions open.
+
+Name locked: **Bhuiyan** (owner 2026-12-14) across wordmark/title/manifest/OG; mascot name open.

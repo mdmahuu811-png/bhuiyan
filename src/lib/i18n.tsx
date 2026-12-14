@@ -355,6 +355,14 @@ const extra24b: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra24b) as Lang[]) Object.assign(dict[l], extra24b[l]);
 
+const extra24c: Record<Lang, Record<string,string>> = {
+ en:{"mascotDailyTip":"Today's tip: a clear logo + live link proof gets approved faster. No pressure — one step at a time.","mascotMemory":"What I remember: only this chat on your device. I do not know your brand, orders or payments unless you tell me here."},
+ bn:{"mascotDailyTip":"আজকের টিপ: পরিষ্কার লোগো + লাইভ লিংক প্রমাণ দ্রুত অনুমোদন পায়। চাপ নেই — এক ধাপ করে এগোও।","mascotMemory":"আমি যা মনে রাখি: শুধু তোমার ডিভাইসে এই চ্যাট। তুমি এখানে না বললে তোমার ব্র্যান্ড, অর্ডার বা পেমেন্ট আমি জানি না।"},
+ hi:{"mascotDailyTip":"आज की टिप: साफ़ लोगो + लाइव लिंक प्रमाण जल्दी स्वीकृत होता है। कोई दबाव नहीं — एक कदम करके आगे बढ़ें।","mascotMemory":"मुझे जो याद है: केवल आपके डिवाइस पर यह चैट। आप यहाँ न बताएँ तो आपका ब्रांड, ऑर्डर या भुगतान मैं नहीं जानता।"},
+ ne:{"mascotDailyTip":"आजको टिप: स्पष्ट लोगो + लाइभ लिङ्क प्रमाण छिटो स्वीकृत हुन्छ। दबाब छैन — एक कदम गरेर अगाडि बढ्नुहोस्।","mascotMemory":"मलाई याद भएको: तपाईंको डिभाइसमा यो च्याट मात्र। तपाईंले यहाँ नभनेसम्म तपाईंको ब्रान्ड, अर्डर वा भुक्तानी म जान्दिनँ।"},
+};
+for (const l of Object.keys(extra24c) as Lang[]) Object.assign(dict[l], extra24c[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });
