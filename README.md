@@ -1580,3 +1580,23 @@ Google/demo with generic next ("/", empty, /login, /signup,
 /get-started) now land on /dashboard (Work); only meaningful
 deep links are preserved. Logged-in home shows a personalized
 Your Work continue card first, before the guest hero.
+
+## Iteration 57 (live)
+
+AI name LOCKED **Iftopia** (ইপটোপিয়া, owner 2026-12-14 16:15).
+Language order English, Bangla, Hindi, Nepali locked everywhere.
+Visible simplification (`src/lib/ops57.ts`; inputs Duck
+Iftopia/trust/cold, Arena round 12, Teamily rounds 15-16, ChatGPT
+UIUX-216/217, Perplexity Rounds 235/236, recorded provisional spec
+only, owner options blank): logged-in home is a Work home (Your
+Work card plus Needs action / Active / Find tiles first, guest hero
+below), Iftopia 3D-feel stage (glow, contact shadow, name plate
+with AI pill, gentle hover tilt, no Three.js), home trust line
+(demo labelled, identity checked = identity only, average views an
+estimate), Iftopia home chip asks demo vs real. Nothing removed.
+i18n parity 1109 keys x en/bn/hi/ne. Self-test iteration-57 block.
+No new Firestore collections, no rules redeploy. Preview GO /
+Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails
+displayed fencing only; en/bn/hi/ne enabled; owner-open
+rates/advance/contact/domain/legal. Copilot permanently dropped,
+never counted.

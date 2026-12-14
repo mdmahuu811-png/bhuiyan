@@ -35,6 +35,7 @@ export default function Home() {
       <section className="hero home51 home54">
         <div className="wrap hero-in">
           {(user || demo) && <Link href="/dashboard" className="work56"><span aria-hidden>🧭</span><span><b>{t("hi56")}{user?.name ? `, ${user.name.split(" ")[0]}` : ""} · {t("work56")}</b><small>{t("work56Sub")}</small></span><b className="work56-cta">{t("work56Cta")}</b></Link>}
+          {(user || demo) && <nav className="work57" aria-label={t("work56")}><Link href="/dashboard"><span aria-hidden>🔔</span><b>{t("work57a")}</b></Link><Link href="/dashboard/orders"><span aria-hidden>🧾</span><b>{t("work57b")}</b></Link><Link href="/campaigns"><span aria-hidden>🔎</span><b>{t("work57c")}</b></Link></nav>}
           <span className="hero-badge">✦ {t("heroBadge")}</span>
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
@@ -54,8 +55,9 @@ export default function Home() {
             <div><b>{t("step56b")}</b><small>{t("step56bSub")}</small></div>
             <div><b>{t("step56c")}</b><small>{t("step56cSub")}</small></div>
           </div>
+          <p className="trust57">🛡️ {t("trust57")}</p>
           <p className="hero-quiet"><Link href="/signup">{t("earnBtn")} →</Link></p>
-          <img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" />
+          <figure className="ifto57"><img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" /><figcaption><b>{t("ifto57")}</b> <span className="ai-pill56">AI</span><small>{t("ifto57Sub")}</small></figcaption></figure>
           <p className="hero-note">◐ {SITE_STATS.demoCreators} demo creators · {t("simple48Note")}</p>
         </div>
       </section>

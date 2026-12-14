@@ -626,6 +626,15 @@ const extra56b: Record<Lang, Record<string, string>> = {
 };
 for (const l of Object.keys(extra56b) as Lang[]) Object.assign(dict[l], extra56b[l]);
 
+// Iteration 57 logged-in Work home / Iftopia 3D / trust keys.
+const extra57: Record<Lang, Record<string, string>> = {
+ en:{"work57a":"Needs action","work57b":"Active work","work57c":"Find creators & campaigns","ifto57":"Iftopia","ifto57Sub":"Your AI helper — ask anything","trust57":"Demo data is labelled · identity checked means identity only · average views are an estimate","chipTrust57":"What is demo and what is real?","simple57Note":"Logged in? Your Work comes first"},
+ bn:{"work57a":"Needs action","work57b":"Active কাজ","work57c":"Creator ও campaign খুঁজো","ifto57":"Iftopia · ইপটোপিয়া","ifto57Sub":"তোমার AI helper — যেকোনো কিছু জিজ্ঞেস করো","trust57":"Demo data labelled · identity checked মানে শুধু identity · average views আনুমানিক","chipTrust57":"কোনটা demo আর কোনটা real?","simple57Note":"Login থাকলে তোমার Work আগে"},
+ hi:{"work57a":"Needs action","work57b":"Active काम","work57c":"Creators और campaigns खोजें","ifto57":"Iftopia","ifto57Sub":"आपका AI helper — कुछ भी पूछें","trust57":"Demo data labelled है · identity checked का मतलब सिर्फ identity · average views अनुमानित हैं","chipTrust57":"क्या demo है और क्या real?","simple57Note":"Login हैं? आपका Work पहले"},
+ ne:{"work57a":"Needs action","work57b":"Active काम","work57c":"Creators र campaigns खोज्नुहोस्","ifto57":"Iftopia","ifto57Sub":"तपाईंको AI helper — जे पनि सोध्नुहोस्","trust57":"Demo data labelled छ · identity checked भनेको identity मात्र · average views अनुमानित हो","chipTrust57":"के demo हो र के real?","simple57Note":"Login हुनुहुन्छ? तपाईंको Work पहिले"},
+};
+for (const l of Object.keys(extra57) as Lang[]) Object.assign(dict[l], extra57[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

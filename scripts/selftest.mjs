@@ -1015,6 +1015,23 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("lang order56 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 
+// Iteration 57: Iftopia name, logged-in Work home, 3D stage, trust.
+{
+  const o = readFileSync(join(root, "src/lib/ops57.ts"), "utf8");
+  ok("simple57 blueprint", /SIMPLE57/.test(o) && /Iftopia/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-216\/217/.test(o) && /Rounds 235\/236/.test(o) && /Arena round 12/.test(o) && /Teamily rounds/.test(o) && /15-16/.test(o));
+  ok("simple57 helper", /simple57/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER57 = \["en", "bn", "hi", "ne"\]/.test(o));
+  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+  ok("work57 logged-in tiles first", /work57/.test(home) && home.indexOf("work56") < home.indexOf("work57") && home.indexOf("work57") < home.indexOf("hero-badge"));
+  ok("ifto57 stage + trust57", /ifto57/.test(home) && /trust57/.test(home) && home.indexOf("steps56") < home.indexOf("trust57"));
+  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+  ok("iftopia57 chips trust", /chips57/.test(mas) && /chipTrust57/.test(mas) && /slice\(0,4\)/.test(mas));
+  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+  ok("simple57 css 3d", /Iteration 57/.test(css) && /\.work57/.test(css) && /\.ifto57/.test(css) && /perspective/.test(css));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("simple57 keys 4-lang", (i18n.match(/work57a/g)||[]).length >= 4 && (i18n.match(/chipTrust57/g)||[]).length >= 4 && (i18n.match(/trust57/g)||[]).length >= 4);
+  ok("lang order57 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
