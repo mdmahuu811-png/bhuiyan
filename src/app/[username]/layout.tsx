@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   const c = creators.find((x) => x.username === username);
   const title = c ? `${c.name} — ${c.category} creator | bhuiyan` : `@${username} | bhuiyan`;
   const description = c ? `${c.tagline} ${c.followers} followers from ${c.location}. Hire with held-payment process.` : "Creator profile on bhuiyan logo-promotion marketplace.";
-  return { title, description, alternates: langAlternates(`/${username}`),
+  return { title, description, alternates: langAlternates(`/${username}`), robots: c ? { index: false, follow: true } : { index: false, follow: false }, // I23: demo/sample profile noindex until real consented supply
     openGraph: { title, description, type: "profile", url: `/${username}` },
     twitter: { card: "summary_large_image", title, description } };
 }

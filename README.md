@@ -828,3 +828,31 @@ campaign empty states + 404; brand name still owner-open. i18n +4 keys
 collections, no rules redeploy. Preview GO / Bounded Sandbox Pilot
 CONDITIONAL / RealMoney STRICT NO-GO; all rails displayed with
 fencing only; hi/ne enabled; 38 owner decisions open, none locked.
+
+## Iteration 23 (live)
+
+Slice E gate-readiness + trust/SEO fixes + confirmed mascot poses
+(`src/lib/ops23.ts` + `src/components/ops23.tsx`, wired into admin).
+**Gemini I23 gate**: gate-readiness/pre-launch audit only — counsel
+legal evidence, per-rail/country/currency/user enablement matrix
+(every rail displayed, 0 hidden, displayed ≠ enabled), bn/en/hi/ne
+native proofreading 100%/130%, financial/security simulation,
+corrupt restore + flag rollback, phased Pilot→Limited→General
+design, hypercare dry-run, Qwen Go/No-Go scorecard, owner decision
+closure sprint; interactive gate-evidence checker (complete evidence
+only reaches the owner call). **Duck trust**: Pro contradiction
+closed on copy, hero qualified for demo supply, sample labels at
+point of use, held ≠ escrow/trust/guarantee, metric provenance.
+**Duck SEO P0 fixed**: demo profiles/media-kits/campaigns out of
+sitemap + noindex metadata, login noindex. **Blog/help slug P0
+fixed**: unknown slug = real 404 (was soft-404 200) + noindex,
+known slugs canonical/hreflang + static params. **Mascot**: Toufiq
+confirmed the 12-pose chameleon pack — cropped poses on site
+(megaphone hero, sleeping empty states, thinking 404, waving +
+jumping/thumbs-up get-started) with light CSS movement
+(bob/bounce/sway/wave, reduced-motion honoured). i18n +3 keys ×
+bn/en/hi/ne parity (746 keys). Self-test 3y block + live 404 probes.
+No new Firestore collections, no rules redeploy. Preview GO /
+Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; all
+rails displayed with fencing only; hi/ne enabled; 38 owner
+decisions open, none locked.

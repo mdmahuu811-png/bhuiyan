@@ -3,12 +3,13 @@ import Link from "next/link";
 import { use } from "react";
 import { helpArticles, type HelpArticleFull } from "@/lib/content";
 import { useLang, type Lang } from "@/lib/i18n";
+import { notFound } from "next/navigation";
 
 export default function HelpArticle({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { lang, setLang, t } = useLang();
   const a = (helpArticles as HelpArticleFull[]).find((x) => x.slug === slug);
-  if (!a) return <div className="wrap empty"><div className="big">🔍</div><h1>Article not found</h1><Link className="btn btn-purple" href="/help">Help Centre</Link></div>;
+  if (!a) notFound(); // I23: unknown slug = real 404
   const title = lang === "bn" ? a.titleBn : lang === "hi" && a.titleHi ? a.titleHi : lang === "ne" && a.titleNe ? a.titleNe : a.titleEn;
   const body = lang === "bn" ? a.bodyBn : lang === "hi" && a.bodyHi ? a.bodyHi : lang === "ne" && a.bodyNe ? a.bodyNe : a.bodyEn;
   const titleOf = (x: HelpArticleFull) => lang === "bn" ? x.titleBn : lang === "hi" && x.titleHi ? x.titleHi : lang === "ne" && x.titleNe ? x.titleNe : x.titleEn;

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { creators, campaigns, categories, slugify } from "@/lib/data";
+import { categories, slugify } from "@/lib/data";
 import { posts, helpArticles } from "@/lib/content";
 import { SITE } from "@/lib/seo";
 
@@ -22,12 +22,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/calculator", 0.7], ["/blog", 0.7], ["/help", 0.7], ["/trust", 0.6],
     ["/view-verification", 0.6], ["/about", 0.5], ["/contact", 0.5], ["/terms", 0.4],
     ["/privacy", 0.4], ["/refund-policy", 0.4], ["/creator-rules", 0.4],
-    ["/status", 0.3], ["/accessibility", 0.3], ["/report", 0.3], ["/claims", 0.4], ["/referral", 0.4], ["/login", 0.3], ["/signup", 0.5]];
+    ["/status", 0.3], ["/accessibility", 0.3], ["/report", 0.3], ["/claims", 0.4], ["/referral", 0.4], ["/signup", 0.5]]; // login noindex (I23)
   return [
     ...core.map(([r, p]) => entry(r, p, r === "" || r === "/creators" || r === "/campaigns" ? "daily" : "weekly")),
-    ...creators.map((c) => entry(`/${c.username}`, 0.7, "weekly")),
-    ...creators.map((c) => entry(`/${c.username}/media-kit`, 0.5, "weekly")),
-    ...campaigns.map((c) => entry(`/campaigns/${c.id}`, 0.7, "daily")),
+    // Iteration 23 (Duck SEO P0): demo profiles/media-kits/campaigns are
+    // sample supply — excluded from sitemap + noindex until real consented
+    // supply exists, so they never index as real/current.
     ...categories.map((c) => entry(`/categories/${slugify(c.name)}`, 0.7, "weekly")),
     ...posts.map((p) => entry(`/blog/${p.slug}`, 0.6, "monthly")),
     ...helpArticles.map((a) => entry(`/help/${a.slug}`, 0.6, "monthly")),

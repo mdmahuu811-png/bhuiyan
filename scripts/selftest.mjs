@@ -414,8 +414,22 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("at24 entry downgrade + randomised + multi-layer kill", /AT24_22/.test(o) && /cannot start merely because Slice C/.test(o) && /Randomised bad actors/.test(o) && /Multi-layer kill/.test(o) && /fails closed/.test(o));
   ok("duck mobile + perplexity data-saver parity", /DUCK_MOBILE22/.test(o) && /44px/.test(o) && /PERPLEXITY22/.test(o) && /never removes or shortens trust/.test(o) && /explicit setting always wins/.test(o));
   ok("qwen day-0 gate 8 items + mascot chosen", /QWEN22/.test(o) && /requester_id !== approver_id/.test(o) && /pending_manual_review/.test(o) && /chameleon chosen by Toufiq/.test(o));
-  ok("mascot hero + empty states + 404", /MASCOT_HERO/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /MASCOT_BOARD/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /MASCOT_BOARD/.test(readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8")) && /MASCOT_BOARD/.test(readFileSync(join(root,"src/app/not-found.tsx"),"utf8")) && /data:image\/webp;base64/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")));
+  ok("mascot hero + empty states + 404", /MASCOT_POSE_MEGAPHONE/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /MASCOT_POSE_SLEEPING/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /MASCOT_POSE_THINKING/.test(readFileSync(join(root,"src/app/not-found.tsx"),"utf8")) && /data:image\/webp;base64/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")));
   ok("ops22 wired in admin", /SliceD22Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+}
+
+// 3y) Iteration 23 (Gemini I23 gate + Duck trust/SEO + blog slug P0).
+{
+  const o = readFileSync(join(root, "src/lib/ops23.ts"), "utf8");
+  ok("gate E23 readiness-only + counsel/rail/proofread/sim/restore", /GATE_E23/.test(o) && /gate-readiness \+ pre-launch audit ONLY/.test(o) && /machine translation is not proof/.test(o) && /0 unexplained variance/.test(o) && /RealMoney STRICT NO-GO/.test(o));
+  ok("gate checker owner-call only", /gateCheck23/.test(o) && /evidence-complete-owner-call/.test(o) && /no-go-evidence-missing/.test(o));
+  ok("trust23 pro closed + hero qualified + non-escrow + sample point-of-use", /TRUST23/.test(o) && /Pro priority-search contradiction CLOSED/.test(o) && /not escrow, not a trust account, not a guarantee/.test(o) && /at point of use/.test(o));
+  const sm = readFileSync(join(root, "src/app/sitemap.ts"), "utf8");
+  ok("seo23 demo out of sitemap + login out", /SEO23/.test(o) && !/creators\.map/.test(sm) && !/campaigns\.map/.test(sm) && !/"\/login"/.test(sm) && /marked noindex/.test(o));
+  ok("demo profile/campaign noindex metadata", /demo\/sample profile noindex/.test(readFileSync(join(root,"src/app/[username]/layout.tsx"),"utf8")) && /demo campaign noindex/.test(readFileSync(join(root,"src/app/campaigns/[id]/layout.tsx"),"utf8")) && /robots: \{ index: false/.test(readFileSync(join(root,"src/app/login/layout.tsx"),"utf8")));
+  ok("blog/help slug real 404 + static params + noindex unknown", /notFound\(\)/.test(readFileSync(join(root,"src/app/blog/[slug]/page.tsx"),"utf8")) && /notFound\(\)/.test(readFileSync(join(root,"src/app/help/[slug]/page.tsx"),"utf8")) && /generateStaticParams/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")) && /index: false, follow: false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
+  ok("mascot 12-pose confirmed + crops + animation", /12-pose pack confirmed by Toufiq/.test(o) && /MASCOT_POSE_MEGAPHONE/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /mascot-bob/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MASCOT_POSE_SLEEPING/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")));
+  ok("ops23 wired in admin", /GateE23Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 // 4) Live routes + Firestore guest probes (opt-in: --live).
@@ -427,6 +441,10 @@ if (live) {
       const r = await fetch(BASE + p, { redirect: "manual" });
       ok(`live ${p}`, r.status === 200, `HTTP ${r.status}`);
     } catch (e) { ok(`live ${p}`, false, String(e.message || e)); }
+  }
+  for (const p of ["/blog/no-such-article-xyz", "/help/no-such-article-xyz"]) {
+    try { const r = await fetch(BASE + p, { redirect: "manual" }); ok(`live 404 ${p}`, r.status === 404, `HTTP ${r.status}`); }
+    catch (e) { ok(`live 404 ${p}`, false, String(e.message || e)); }
   }
   const fsBase = "https://firestore.googleapis.com/v1/projects/bhuiyan-96435/databases/(default)/documents";
   const probes = [["campaigns", 200], ["reviews", 200], ["users", 403], ["orders", 403]];

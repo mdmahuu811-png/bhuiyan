@@ -316,6 +316,13 @@ const extra22: Record<Lang, Record<string,string>> = {
  ne:{"sliceD22Title": "स्लाइस D सीमित प्रतिकूल स्यान्डबक्स पाइलट", "at24Title": "AT24 प्रतिकूल सुदृढीकरण + Day-0 गेट", "mobile22Title": "मोबाइल अडिट + डेटा सेभर", "mascotAlt": "हाम्रो छेपारो मास्कट लोगो प्रमोशन घोषणा गर्दै"},
 };
 for (const l of Object.keys(extra22) as Lang[]) Object.assign(dict[l], extra22[l]);
+const extra23: Record<Lang, Record<string,string>> = {
+ en:{"gateE23Title": "Slice E gate-readiness (no enablement)", "trust23Title": "Trust audit: claims, sample labels, held funds", "seo23Title": "SEO: demo noindex + slug 404 fix"},
+ bn:{"gateE23Title": "স্লাইস E গেট-প্রস্তুতি (চালু নয়)", "trust23Title": "আস্থা অডিট: দাবি, নমুনা লেবেল, হেল্ড টাকা", "seo23Title": "SEO: ডেমো noindex + slug 404 ঠিক"},
+ hi:{"gateE23Title": "स्लाइस E गेट-तैयारी (सक्रियण नहीं)", "trust23Title": "भरोसा ऑडिट: दावे, नमूना लेबल, रखी राशि", "seo23Title": "SEO: डेमो noindex + slug 404 सुधार"},
+ ne:{"gateE23Title": "स्लाइस E गेट-तयारी (सक्रिय होइन)", "trust23Title": "विश्वास अडिट: दाबी, नमुना लेबल, राखिएको रकम", "seo23Title": "SEO: डेमो noindex + slug 404 सुधार"},
+};
+for (const l of Object.keys(extra23) as Lang[]) Object.assign(dict[l], extra23[l]);
 
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({

@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const c = campaigns.find((x) => x.id === id);
   const title = c ? `${c.title} | bhuiyan Campaigns` : "Campaign | bhuiyan";
   const description = c ? c.desc : "Logo-promotion campaign on bhuiyan. Apply free as a creator.";
-  return { title, description, alternates: langAlternates(`/campaigns/${id}`),
+  return { title, description, alternates: langAlternates(`/campaigns/${id}`), robots: c ? { index: false, follow: true } : { index: false, follow: false }, // I23: demo campaign noindex
     openGraph: { title, description, type: "website", url: `/campaigns/${id}` },
     twitter: { card: "summary_large_image", title, description } };
 }

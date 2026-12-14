@@ -3,12 +3,13 @@ import Link from "next/link";
 import { use } from "react";
 import { posts } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
+import { notFound } from "next/navigation";
 
 export default function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { lang, setLang } = useLang(); const bn = lang === "bn"; const hi = lang === "hi"; const ne = lang === "ne";
   const p = posts.find((x) => x.slug === slug);
-  if (!p) return <div className="wrap empty"><div className="big">🔍</div><h1>Article not found</h1><Link className="btn btn-purple" href="/blog">All articles</Link></div>;
+  if (!p) notFound(); // I23 P0: unknown slug = real 404, never soft-404 200
   const related = posts.filter((x) => x.slug !== slug).slice(0, 3);
   return (
     <article>
