@@ -68,7 +68,7 @@ function List() {
             {loading ? "Loading campaigns…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
             {!loading && <DemoBadge live={live} />}
           </p>
-          {loading ? <div className="grid3">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
+          {loading ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
             : shown.length ? <div className="grid3">{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><div className="big">🔍</div><h3>No campaigns match</h3><p>Try a different search or category.</p>
                 {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}</div>}

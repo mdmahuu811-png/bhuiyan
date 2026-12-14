@@ -171,13 +171,13 @@ export default function Home() {
               <Link href="/signup" className="btn btn-ghost" style={{ width: "100%" }}>Join Free</Link>
             </div>
             <div className="card plan hot">
-              <span className="chip" style={{ background: "var(--lime)", color: "#1a2e05" }}>Most Popular</span>
+              <span className="chip" style={{ background: "var(--lime)", color: "#1a2e05" }}>Preview plan</span>
               <h3 style={{ marginTop: 14 }}>Creator Pro</h3>
               <div className="amt">৳999<span style={{ fontSize: 16, fontWeight: 600 }}> / year</span></div>
               <ul>
                 <li>Unlimited portfolio</li>
                 <li>More campaign applications</li>
-                <li>Priority in search results</li>
+                <li>Pro never buys search position or match score</li>
                 <li>Platform held-payment process</li>
               </ul>
               <Link href="/signup" className="btn btn-lime" style={{ width: "100%" }}>Go Pro</Link>
@@ -186,7 +186,7 @@ export default function Home() {
               <h3>For Brands</h3>
               <div className="amt">Per 1M views</div>
               <ul>
-                <li>Pay per million verified views</li>
+                <li>Pay per million counted views (terms agreed per campaign)</li>
                 <li>Held payment until approval</li>
                 <li>Filter by district &amp; category</li>
                 <li>Dedicated campaign support</li>

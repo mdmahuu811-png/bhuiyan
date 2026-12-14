@@ -12,7 +12,7 @@ export default function OgImage() {
           <div style={{ width: 72, height: 72, borderRadius: 18, background: "hsl(78,86%,51%)", color: "#1a2e05", display: "flex", alignItems: "center", justifyContent: "center" }}>b</div>
           bhuiyan
         </div>
-        <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.15, marginTop: 36 }}>Your logo in videos millions already watch</div>
+        <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.15, marginTop: 36 }}>Your logo in videos your audience already watches</div>
         <div style={{ fontSize: 30, color: "#e9d5ff", marginTop: 24 }}>Hire verified creators · Pay per million verified views · Held-payment process</div>
       </div>
     ), size);

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views." },
   title: "bhuiyan — Logo Promotion Marketplace Bangladesh",
   description:
-    "Hire verified Facebook, TikTok and YouTube creators in Bangladesh to promote your brand logo. Pay per million verified views. Creators earn from their audience.",
+    "Hire Facebook, TikTok and YouTube creators in Bangladesh to promote your brand logo. Pay per million counted views agreed per campaign (launch preview, sample profiles labelled). Creators earn from their audience.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

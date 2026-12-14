@@ -393,6 +393,19 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops20 wired in admin", /Remediation20Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
+
+// 3w) Iteration 21 (Gemini Slice C + Perplexity i18n coverage + Duck vendor + Qwen/Grok).
+{
+  const o = readFileSync(join(root, "src/lib/ops21.ts"), "utf8");
+  ok("slice C21 states/proof/dispute/ledger/recon", /SLICE_C21/.test(o) && /final_closed never reopens/.test(o) && /idempotencyKey replay = no-op/.test(o) && /0 unexplained variance/.test(o));
+  ok("transition + ledger replay helpers", /canTransition21/.test(o) && /ledgerReplay21/.test(o) && /dispute_hold freezes/.test(o));
+  ok("i18n visible coverage 3 measures + mixed defects", /I18N_COVERAGE21/.test(o) && /visible-string coverage per screen/.test(o) && /partly translated/.test(o) && /hi\/ne stay enabled/.test(o));
+  ok("duck vendor build/buy/partner + rubric + red flags", /VENDOR21/.test(o) && /mandatory fail overrides score/.test(o) && /never assumed approved/.test(o));
+  ok("qwen/grok verdicts + owner open + NO-GO", /QWEN_GROK21/.test(o) && /cold-start emptiness/.test(o) && /RealMoney STRICT NO-GO/.test(o) && /AI consensus locks nothing/.test(o));
+  ok("duck P0 pro/hero/lang/skeleton/metrics/sample", /DUCK_P0_21/.test(o) && /Pro never buys search position/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && !/Priority in search results/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && !/millions already watch/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /bhuiyan-lang/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /aria-busy/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /Counted-views formula/.test(o));
+  ok("ops21 wired in admin", /SliceC21Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",

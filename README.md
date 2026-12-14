@@ -766,3 +766,29 @@ funded-order unmask + break-glass (reason + second approver + audit),
 ownership expiry/recheck, evidence hash freeze (match = hold, never
 auto-verdict), brand verification states. hi/ne enabled, rails
 displayed fencing only, no locks.
+
+## Iteration 21 (live)
+
+Slice C proof + language coverage + vendor previews (`src/lib/ops21.ts` +
+`src/components/ops21.tsx`, wired into admin). **Gemini I21 Slice C**:
+campaign/proof/dispute state machines with interactive illegal-transition
+checker (final_closed never reopens), proofHash dedup hold-not-verdict,
+append-only synthetic test ledger with idempotency replay = no-op demo,
+webhook signature/nonce guard, dispute_hold, chargeback/refund/FX
+contra-entries, daily reconciliation 0 unexplained variance, retry/DLQ,
+ops queues/SLA/macros/QA, consent-gated analytics + cohort floor,
+preferred-locale notifications + messaging guards; AT21 behavioral/
+negative/concurrency/replay evidence standard (screenshots/pilot/machine
+translation ≠ proof). **Perplexity i18n**: three coverage measures (key
+parity ≠ translated-key ≠ visible-string per screen), live mixed-language
+finding inventoried (body areas English in bn/hi/ne, mixed-string/plural/
+digit defects), targets owner-open, below-target locales labelled
+"Preview — partly translated", hi/ne stay enabled. **Duck vendor**:
+build/buy/partner split, RFP rubric (mandatory fail overrides score),
+per-rail/country/currency/user mandatory evidence, capability register,
+red flags — no vendor selected, Binance/OKX/UPI/card never assumed
+approved. **Qwen/Grok**: scorecard + CONDITIONAL GO preview, cold-start
+emptiness top failure, honest empty + waitlist. i18n +3 keys × bn/en/hi/ne
+parity (739 keys). Self-test 3w block. No new Firestore collections, no
+rules redeploy. Preview GO / Pilot conditional / RealMoney NO-GO; all
+rails displayed with fencing only; 38 owner decisions open, none locked.
