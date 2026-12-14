@@ -1308,3 +1308,22 @@ Firestore collections, no rules redeploy. Preview GO / Bounded
 Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; rails displayed
 fencing only; hi/ne enabled; owner-open
 rates/advance/contact/mascot name/domain/legal.
+
+## Iteration 44 (live)
+
+Duck payout / dispute / verification audits + ChatGPT UIUX-197 +
+Perplexity Round 216 + Arena round 3 (`src/lib/ops44.ts` +
+`src/components/ops44.tsx`, admin-wired, payout explainer public at
+`/campaigns`): payout states separate, estimates never guaranteed
+or withdrawable, destinations masked, rails displayed only;
+dispute freezes that order only, evidence preserved, proof live
+link + checkpoint views, Mascot AI never decides, human appeal;
+identity/ownership/payout claims separate, badge states exactly
+what was checked, verification never sold, Pro never buys it.
+UIUX-197, Round 216 and Arena round 3 recorded provisional spec
+only, no fabricated titles/findings, counsel pending. Copilot
+permanently dropped, never counted. i18n parity 998 keys x
+bn/en/hi/ne. Self-test 3at block. No new Firestore collections, no
+rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; rails displayed fencing only; hi/ne enabled;
+owner-open rates/advance/contact/mascot name/domain/legal.

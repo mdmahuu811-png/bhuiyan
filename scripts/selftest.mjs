@@ -764,6 +764,22 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops43 wired in admin", /Checkout43Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3at) Iteration 44 (Duck payout/dispute/verification + UIUX-197
+// + Perplexity 216 + Arena round 3; Copilot permanently dropped).
+{
+  const o = readFileSync(join(root, "src/lib/ops44.ts"), "utf8");
+  ok("payout44 honest preview", /PAYOUT44/.test(o) && /never called guaranteed/.test(o) && /moves no real money/.test(o) && /displayed only/.test(o));
+  ok("dispute44 evidence/human", /DISPUTE44/.test(o) && /freezes release for that order only/.test(o) && /never decides the dispute/.test(o));
+  ok("verify44 claims separated", /VERIFY44/.test(o) && /three separate claims/.test(o) && /never sold/.test(o) && /unconfirmed is never shown as verified/.test(o));
+  ok("chat44 uiux197/perp216/arena3", /CHAT44/.test(o) && /UIUX-197/.test(o) && /Round 216/.test(o) && /Arena round 3/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
+  ok("ops44 helpers", /payout44/.test(o) && /real-payout-blocked/.test(o) && /dispute44/.test(o) && /outcome-claim-blocked/.test(o) && /verify44/.test(o) && /sold-badge-blocked/.test(o) && /chat44/.test(o) && /clearance-or-money-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public payout guide", /PayoutGuide44/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops44 keys 4-lang", (i18n.match(/payout44Title/g)||[]).length >= 4 && (i18n.match(/payoutHowDef/g)||[]).length >= 4);
+  ok("ops44 wired in admin", /Payout44Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
