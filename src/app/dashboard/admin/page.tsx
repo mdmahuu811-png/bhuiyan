@@ -9,6 +9,7 @@ import { SliceAB20Panel, Grok20Panel, StatesDispute20Panel, Remediation20Panel }
 import { SliceC21Panel, I18nCoverage21Panel, Vendor21Panel } from "@/components/ops21";
 import { SliceD22Panel, At24Panel, Mobile22Panel } from "@/components/ops22";
 import { GateE23Panel, Trust23Panel, Seo23Panel } from "@/components/ops23";
+import { Fork24Panel, Simple24Panel } from "@/components/ops24";
 export default function P(){const{user,role}=useAuth();const isAdmin=role==="admin";
 const[state,setState]=useState<Record<string,string>>({});const[pending,setPending]=useState<PendingUser[]|null>(null);
 const[camps,setCamps]=useState<AdminCampaign[]>([]);const[campState,setCampState]=useState<Record<string,string>>({});
@@ -49,7 +50,7 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 ...camps.filter(c=>!/live/i.test(campState[c.id]||c.status)).map(c=>triageItem("campaign",c.id,c.title,campState[c.id]||c.status)),
 ...claims.map(cl=>triageItem("admin-claim",cl.uid,cl.name||cl.email,claimState[cl.uid]||cl.status)),
 ]}/>
-<GateE23Panel/><Trust23Panel/><Seo23Panel/><SliceD22Panel/><At24Panel/><Mobile22Panel/><SliceC21Panel/><I18nCoverage21Panel/><Vendor21Panel/><Remediation20Panel/><SliceAB20Panel/><Grok20Panel/><StatesDispute20Panel/><GoNoGoPanel/><SliceCPanel/><SliceDEPanel/><EnterprisePanel/><RegionalPanel/><Year2Panel/><GrowthImplPanel/><ConsolidationPanel/><AdminOpsPanel/><LaunchPanel/><SupportMacrosPanel/>
+<Fork24Panel/><Simple24Panel/><GateE23Panel/><Trust23Panel/><Seo23Panel/><SliceD22Panel/><At24Panel/><Mobile22Panel/><SliceC21Panel/><I18nCoverage21Panel/><Vendor21Panel/><Remediation20Panel/><SliceAB20Panel/><Grok20Panel/><StatesDispute20Panel/><GoNoGoPanel/><SliceCPanel/><SliceDEPanel/><EnterprisePanel/><RegionalPanel/><Year2Panel/><GrowthImplPanel/><ConsolidationPanel/><AdminOpsPanel/><LaunchPanel/><SupportMacrosPanel/>
 <div className="panel" style={{marginBottom:18}}><h3>Verification queue</h3>
 {live?(pending!.length?pending!.map(u=>{const s=state[u.uid]||u.status;return(
 <div className="row" key={u.uid}><div><b>{u.name}</b><div style={{color:"var(--gray)",fontSize:14}}>@{u.username} · {u.category} · {u.location}</div></div>

@@ -339,6 +339,14 @@ const extra23c: Record<Lang, Record<string,string>> = {
 for (const l of Object.keys(extra23c) as Lang[]) Object.assign(dict[l], extra23c[l]);
 
 
+const extra24: Record<Lang, Record<string,string>> = {
+ en:{"navHire":"Hire","navSponsor":"Get Sponsor","navTrust":"Trust","fork24Title":"Iteration 24 decision fork","simple24Title":"Simplicity + Mascot AI + attractive colour"},
+ bn:{"navHire":"হায়ার","navSponsor":"স্পন্সর পাও","navTrust":"ট্রাস্ট","fork24Title":"Iteration 24 সিদ্ধান্ত ফোর্ক","simple24Title":"সিমপ্লিসিটি + Mascot AI + আকর্ষণীয় রঙ"},
+ hi:{"navHire":"हायर","navSponsor":"स्पॉन्सर पाएँ","navTrust":"ट्रस्ट","fork24Title":"Iteration 24 निर्णय फोर्क","simple24Title":"सरलता + Mascot AI + आकर्षक रंग"},
+ ne:{"navHire":"हायर","navSponsor":"स्पोन्सर पाउनुहोस्","navTrust":"ट्रस्ट","fork24Title":"Iteration 24 निर्णय फोर्क","simple24Title":"सरलता + Mascot AI + आकर्षक रङ"},
+};
+for (const l of Object.keys(extra24) as Lang[]) Object.assign(dict[l], extra24[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

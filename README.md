@@ -856,3 +856,24 @@ No new Firestore collections, no rules redeploy. Preview GO /
 Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; all
 rails displayed with fencing only; hi/ne enabled; 38 owner
 decisions open, none locked.
+
+## Iteration 24 (live)
+
+Decision fork + white simplicity + Mascot AI depth + attractive colour
+(`src/lib/ops24.ts` + `src/components/ops24.tsx`, wired into admin).
+**Gemini I24 fork**: Path A (all blockers/evidence/counsel/proofreading/
+rail sign-offs pass) prepares Limited Stage 2 guardrails ONLY, enables
+nothing; Path B evidence-gated remediation; anti-gaming fails closed.
+**Simplicity (Toufiq-corrected)**: white clean nav NOT limited to 4–5 —
+10 useful options (Creators, Campaigns, Categories, Hire, Get Sponsor,
+Pricing, Calculator, Trust, Blog, Help) with active state; only useless
+footer clutter removed (Status/Accessibility/Claim/Referral links; pages
+remain). Dashboard sidebar, mobile bottom nav, page heroes and footer go
+white/clean. **Mascot AI**: FAQ bn/en/hi/ne extended (order/logo-proof/
+views, join creator/brand), 6 chips, bottom-nav Mascot AI label, admin
+escalation. **Mascot colour**: attractive teal + gold chameleon hero
+(different colour per Toufiq), purple/lime poses kept elsewhere; name
+owner-open. i18n +5 keys × bn/en/hi/ne parity (755 keys). Self-test 3z
+block. No new Firestore collections, no rules redeploy. Preview GO /
+Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT NO-GO; all rails
+displayed with fencing only; hi/ne enabled; 38 owner decisions open.

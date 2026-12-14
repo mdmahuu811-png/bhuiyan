@@ -34,7 +34,10 @@ export function Header() {
     ["/creators", t("creators")],
     ["/campaigns", t("campaigns")],
     ["/categories", t("categories")],
+    ["/hire-creator", t("navHire")],
+    ["/get-sponsor", t("navSponsor")],
     ["/pricing", t("pricing")],
+    ["/trust", t("navTrust")],
     ["/calculator", t("calculator") ?? "Calculator"],
     ["/blog", t("blog")],
     ["/help", t("help")],
@@ -45,7 +48,7 @@ export function Header() {
         <Logo />
         <nav className="nav">
           {links.map(([href, label]) => (
-            <Link key={href} href={href}>{label}</Link>
+            <Link key={href} href={href} className={pathname === href ? "on" : ""} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
           ))}
         </nav>
         <div className="hdr-actions">
@@ -90,7 +93,7 @@ export function Footer() {
   const cols: [string, [string, string][]][] = [
     ["Marketplace", [["/creators", "Find Creators"], ["/campaigns", "Campaigns"], ["/categories", "Categories"], ["/signup?role=creator", "Become a Creator"]]],
     ["For Brands", [["/hire-creator", "Hire Creators"], ["/dashboard/create-campaign", "Create a Campaign"], ["/calculator", "Views Calculator"], ["/pricing", "Pricing"], ["/trust", "Trust Centre"]]],
-    ["Company", [["/blog", "Blog"], ["/help", "Help Centre"], ["/about", "About Us"], ["/contact", "Contact"], ["/status", "Status"], ["/accessibility", "Accessibility"], ["/report", "Report a problem"], ["/claims", "Claim registry"], ["/referral", "Referral (preview)"]]],
+    ["Company", [["/blog", "Blog"], ["/help", "Help Centre"], ["/about", "About Us"], ["/contact", "Contact"], ["/report", "Report a problem"]]],
     ["Legal", [["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"], ["/refund-policy", "Refund Policy"], ["/creator-rules", "Creator Rules"]]],
   ];
   return (

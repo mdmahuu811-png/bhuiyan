@@ -357,3 +357,19 @@ body{line-height:1.65}
 @media(max-width:640px){.hero h1{font-size:38px}.hero-in{padding:44px 0 40px}}
 
 .stats{color:var(--ink)}.stat span{color:#64748b}
+
+/* Iteration 24 white simplicity: clean nav/sidebar/bottomnav, beauty, necessary only */
+.nav{gap:22px;flex-wrap:wrap}.nav a{padding:8px 4px;border-radius:8px}.nav a.on{color:var(--purple);font-weight:800}
+.side{background:#fff;border-right:1px solid #f1f5f9;color:#334155}
+.side h5{color:#94a3b8}.side a{color:#475569}.side a:hover{background:#faf7ff;color:var(--purple-deep)}
+.side a.on{background:var(--purple);color:#fff}
+.dash-main{background:#fff}
+.bottomnav{background:#fff!important;border-top:1px solid #f1f5f9;box-shadow:0 -8px 30px rgba(15,23,42,.06)}
+.bottomnav a{color:#64748b!important}.bottomnav a[aria-current="page"]{color:var(--purple)!important}
+.page-hero{background:linear-gradient(180deg,#fff,#faf7ff);color:var(--ink);padding:56px 0 48px}
+.page-hero h1{color:#1c1033}.page-hero p{color:#475569}
+.footer{background:#fff;color:#475569;border-top:1px solid #f1f5f9}
+.footer h4{color:#1c1033}.footer a{color:#64748b}.footer a:hover{color:var(--purple)}
+.footer-bottom{border-top-color:#f1f5f9}
+.hero-mascot{border-radius:28px;filter:drop-shadow(0 24px 38px rgba(13,148,136,.35)) saturate(1.12)}
+.mascot-chat header{background:linear-gradient(120deg,#0d9488,#7c3aed)}

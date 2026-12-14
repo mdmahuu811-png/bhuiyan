@@ -34,6 +34,16 @@ const FAQ: QA[] = [
     bn: "ব্র্যান্ডরা উইজার্ডে ক্যাম্পেইন বানিয়ে অগ্রিম জমা দিলে লাইভ হয়। ক্রিয়েটররা যোগ্যতা দেখে প্ল্যাটফর্ম লিংক, প্রত্যাশিত ভিউ ও দাম দিয়ে আবেদন করে।",
     hi: "ब्रांड विज़ार्ड में कैंपेन बनाकर अग्रिम जमा करें तो लाइव होता है। क्रिएटर पात्रता देखकर प्लेटफ़ॉर्म लिंक, अपेक्षित व्यूज़ और दाम के साथ आवेदन करें।",
     ne: "ब्रान्डले विजार्डमा क्याम्पेन बनाएर अग्रिम जम्मा गरे लाइभ हुन्छ। क्रिएटरले योग्यता हेरेर प्लेटफर्म लिङ्क, अपेक्षित भ्यु र मूल्यसहित आवेदन गर्छ।" } },
+  { keys: ["order", "logo", "proof", "views", "অর্ডার", "লোগো", "ভিউ", "ऑर्डर", "लोगो", "अर्डर"], a: {
+    en: "Order room: brand shares the logo, creator posts with it and submits the live link + proof. Counted views are agreed per campaign; money releases after approval.",
+    bn: "অর্ডার রুম: ব্র্যান্ড লোগো দেয়, ক্রিয়েটর লোগোসহ পোস্ট করে লাইভ লিংক + প্রমাণ জমা দেয়। গণনা করা ভিউ ক্যাম্পেইন অনুযায়ী ঠিক হয়; অনুমোদনের পর টাকা ছাড়ে।",
+    hi: "ऑर्डर रूम: ब्रांड लोगो देता है, क्रिएटर लोगो सहित पोस्ट करके लाइव लिंक + प्रमाण देता है। गिने व्यूज़ कैंपेन अनुसार तय होते हैं; स्वीकृति के बाद राशि जारी होती है।",
+    ne: "अर्डर रुम: ब्रान्डले लोगो दिन्छ, क्रिएटरले लोगोसहित पोस्ट गरेर लाइभ लिङ्क + प्रमाण दिन्छ। गनिएको भ्यु क्याम्पेन अनुसार तय हुन्छ; स्वीकृतिपछि रकम जारी हुन्छ।" } },
+  { keys: ["signup", "join", "creator", "brand", "সাইন", "যোগ", "साइन", "जोडिन"], a: {
+    en: "Tap Get Started, choose Creator or Brand, and finish your profile. Creators add platform links; brands create their first campaign in the wizard.",
+    bn: "Get Started চাপো, Creator বা Brand বেছে প্রোফাইল শেষ করো। ক্রিয়েটররা প্ল্যাটফর্ম লিংক দাও; ব্র্যান্ডরা উইজার্ডে প্রথম ক্যাম্পেইন বানাও।",
+    hi: "Get Started दबाएँ, Creator या Brand चुनकर प्रोफ़ाइल पूरी करें। क्रिएटर प्लेटफ़ॉर्म लिंक दें; ब्रांड विज़ार्ड में पहला कैंपेन बनाएँ।",
+    ne: "Get Started थिच्नुहोस्, Creator वा Brand छानेर प्रोफाइल पूरा गर्नुहोस्। क्रिएटरले प्लेटफर्म लिङ्क दिनुहोस्; ब्रान्डले विजार्डमा पहिलो क्याम्पेन बनाउनुहोस्।" } },
 ];
 const FALLBACK: Record<Lang, string> = {
   en: "I do not have that answer yet — escalate to admin below and a human will reply.",
@@ -64,7 +74,7 @@ export function MascotCoach() {
             {msgs.map((m, i) => <div key={i} className={`mascot-msg ${m.from}`}>{m.text}</div>)}
           </div>
           <div className="mascot-chips">
-            {["Payment?", "Verification?", "Payout?", "Dispute?"].map((c) => (
+            {["Payment?", "Verification?", "Payout?", "Dispute?", "Order & logo?", "Join as creator?"].map((c) => (
               <button key={c} type="button" onClick={() => ask(c)}>{c}</button>))}
           </div>
           <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>

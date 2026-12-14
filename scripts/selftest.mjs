@@ -435,6 +435,18 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops23 wired in admin", /GateE23Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
+// 3z) Iteration 24 (I24 fork + white simplicity + Mascot AI + teal-gold mascot).
+{
+  const o = readFileSync(join(root, "src/lib/ops24.ts"), "utf8");
+  ok("fork24 path A guardrails only + anti-gaming + NO-GO", /FORK24/.test(o) && /prepares Limited Stage 2 guardrails ONLY/.test(o) && /fail closed/.test(o) && /Real-Money STRICT NO-GO/.test(o));
+  ok("fork24 helper", /fork24/.test(o) && /path-a-prepare-guardrails-only/.test(o) && /path-b-remediate/.test(o));
+  ok("simple24 nav not limited 10 useful + useless removed", /NOT limited to 4-5/.test(o) && /10 useful options/.test(o) && !/Claim registry/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && /navHire/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+  ok("white simplicity sidebar/bottomnav/page-hero/footer", /Iteration 24 white simplicity/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /\.side\{background:#fff/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
+  ok("mascot AI order/join FAQ + chips + bottomnav label", /Order & logo/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascotChat", "\/dashboard\/messages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
+  ok("teal-gold attractive mascot hero", /teal \+ gold/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /MASCOT_POSE_MEGAPHONE/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
+  ok("ops24 wired in admin", /Fork24Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
