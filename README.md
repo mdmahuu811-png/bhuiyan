@@ -1712,3 +1712,10 @@ together with calm67 questions-first line
 (English/Bangla/Hindi/Nepali), separate big CTA section
 folded. Strip64 Find/Start/Proof kept. Chat unchanged, web
 first Expo later, rails displayed, no pay.
+
+Iteration 68: one calm browse section — featured creators +
+campaigns together with calm68 creators-first line
+(English/Bangla/Hindi/Nepali), separate campaigns section
+and duplicate view-all buttons folded into one link row.
+Strip64 Find/Start/Proof kept. Chat unchanged, web first Expo
+later, rails displayed, no pay.

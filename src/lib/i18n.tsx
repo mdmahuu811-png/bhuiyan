@@ -734,6 +734,14 @@ const extra67: Record<Lang, Record<string, string>> = {
  ne:{"calm67":"पहिले प्रश्न, ready भए सुरु — help र signup सँगै · English · Bangla · Hindi · Nepali","simple67Note":"एउटा सरल closing section"},
 };
 for (const l of Object.keys(extra67) as Lang[]) Object.assign(dict[l], extra67[l]);
+// Iteration 68 one calm browse section.
+const extra68: Record<Lang, Record<string, string>> = {
+ en:{"calm68":"Creators first, campaigns next — one calm browse · English · Bangla · Hindi · Nepali","simple68Note":"One calm browse section"},
+ bn:{"calm68":"আগে creator, পরে campaign — একটা সহজ browse · English · Bangla · Hindi · Nepali","simple68Note":"একটা সহজ browse section"},
+ hi:{"calm68":"पहले creator, फिर campaign — एक सरल browse · English · Bangla · Hindi · Nepali","simple68Note":"एक सरल browse section"},
+ ne:{"calm68":"पहिले creator, पछि campaign — एउटा सरल browse · English · Bangla · Hindi · Nepali","simple68Note":"एउटा सरल browse section"},
+};
+for (const l of Object.keys(extra68) as Lang[]) Object.assign(dict[l], extra68[l]);
 
 // Iteration 63b localize entire home lower sections, all 4 languages.
 const extra63b: Record<Lang, Record<string, string>> = {

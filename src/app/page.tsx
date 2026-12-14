@@ -45,19 +45,24 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURED CREATORS */}
-      <section className="sec" style={{ background: "var(--lav)", paddingTop: 72 }}>
+      {/* CREATORS + CAMPAIGNS — one calm browse section (Iteration 68) */}
+      <section className="sec sec68" style={{ background: "var(--lav)", paddingTop: 72 }}>
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">{t("featEyebrow63")}</span>
             <h2>{t("homeFeatTitle")}</h2>
-            
           </div>
+          <p className="calm68">🧭 {t("calm68")}</p>
           <div className="grid3">
             {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
           </div>
-          <div style={{ textAlign: "center", marginTop: 44 }}>
+          <h3 className="sub68">{t("homeLiveTitle")}</h3>
+          <div className="grid3">
+            {campaigns.slice(0, 3).map((c) => <CampaignCard key={c.id} c={c} />)}
+          </div>
+          <div className="browse68">
             <Link href="/creators" className="btn btn-purple">{t("viewAllCreators63")}</Link>
+            <Link href="/campaigns" className="btn btn-ghost">{t("seeAllCamp63")}</Link>
           </div>
         </div>
       </section>
@@ -83,23 +88,6 @@ export default function Home() {
                 <h3>{t(title)}</h3><p>{t(desc)}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CAMPAIGNS */}
-      <section className="sec" style={{ background: "#fffbf5" }}>
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">{t("campEyebrow63")}</span>
-            <h2>{t("homeLiveTitle")}</h2>
-            
-          </div>
-          <div className="grid3">
-            {campaigns.slice(0, 3).map((c) => <CampaignCard key={c.id} c={c} />)}
-          </div>
-          <div style={{ textAlign: "center", marginTop: 44 }}>
-            <Link href="/campaigns" className="btn btn-ghost">{t("seeAllCamp63")}</Link>
           </div>
         </div>
       </section>

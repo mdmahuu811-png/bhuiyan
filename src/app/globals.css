@@ -804,3 +804,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 
 .hdr-ifto-end{margin-left:auto;display:inline-flex;align-items:center;gap:5px}.ai-mark67{width:16px;height:16px;border-radius:50%;background:#164BCE;color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:none}.mascot-coach{z-index:80}
 @media(max-width:640px){.mascot-coach{right:8px;left:8px;align-items:stretch}.mascot-chat{width:auto}}
+
+/* Iteration 68 one calm browse section */
+.sec68{padding-bottom:64px}.calm68{text-align:center;font-weight:600;color:#475569;margin:0 auto 28px;max-width:720px;line-height:1.6}.sub68{text-align:center;font-size:24px;margin:44px 0 24px}.browse68{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:40px}
+@media(max-width:560px){.calm68{font-size:13px}.sub68{font-size:20px;margin:32px 0 18px}.browse68{gap:10px}}
