@@ -66,10 +66,10 @@ export function Header() {
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
-          <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
+          <button className="burger" aria-label="Menu" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
         </div>
       </div>
-      <nav className={`mobile-nav ${open ? "open" : ""}`}>
+      <nav id="site-menu" aria-label="Menu" className={`mobile-nav ${open ? "open" : ""}`}>
         {links.map(([href, label]) => (
           <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
         ))}
@@ -147,7 +147,7 @@ export function CreatorCard({ c }: { c: Creator }) {
       </div>
       <div className="creator-body">
         {c.id.startsWith("demo") && <span className="badge amber">◐ {t("sample")} profile</span>}
-        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && <span className="verified" title={c.id.startsWith("demo") ? "Sample verified badge (demo profile — not a real verification)" : "Verified creator"}>✔</span>}</h3>
+        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && (c.id.startsWith("demo") ? <span className="badge gray" title="Sample profile — badge shown as preview only, not a real verification">◐ {t("sampleVerified")}</span> : <span className="verified" title="Verified creator">✔</span>)}</h3>
         <div className="meta"><span>🏷 {c.category}</span><span>📍 {c.location}</span></div>
         <p style={{ margin: 0, color: "var(--gray)", fontSize: 14, lineHeight: 1.55 }}>{c.tagline}</p>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>

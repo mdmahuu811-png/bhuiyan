@@ -40,12 +40,12 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
         <div className="wrap" style={{ display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
           <div className="avatar" style={{ width: 104, height: 104, fontSize: 38, background: `hsl(${c.hue},70%,26%)` }}>{initials}</div>
           <div style={{ flex: 1, minWidth: 260 }}>
-            <h1 style={{ margin: "0 0 8px", fontSize: 40 }}>{c.name} {c.verified && <span title="Verified creator">✔</span>}</h1>
+            <h1 style={{ margin: "0 0 8px", fontSize: 40 }}>{c.name} {c.verified && (c.id.startsWith("demo") ? <span className="badge gray">◐ Sample-verified preview</span> : <span title="Verified creator">✔</span>)}</h1>
             <p style={{ margin: 0, opacity: .92, lineHeight: 1.6 }}>{c.tagline}</p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
               <span className="badge">{c.category}</span><span className="badge">📍 {c.location}</span>
               {c.platforms.map((p) => <span key={p} className="badge">{p}</span>)}
-              {c.verified ? <span className="badge green">✔ Verified</span> : <span className="badge amber">Verification pending</span>}
+              {c.verified ? (c.id.startsWith("demo") ? <span className="badge gray">◐ Sample profile — not a real verification</span> : <span className="badge green">✔ Verified</span>) : <span className="badge amber">Verification pending</span>}
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end" }}>

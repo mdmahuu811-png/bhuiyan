@@ -31,9 +31,18 @@ const ALIASES: Record<string, string[]> = {
   yt: ["youtube"], youtube: ["youtube"], "ইউটিউব": ["youtube"],
   tiktok: ["tiktok"], "টিকটক": ["tiktok"], insta: ["instagram"], instagram: ["instagram"],
   creator: [""], influencer: [""], promotor: [""], promoter: [""],
+  logo: [""], promo: [""], promotion: [""], brand: [""], hire: [""], sponsor: [""],
+  "লোগো": [""], "প্রমোশন": [""], "ব্র্যান্ড": [""], "ক্রিয়েটর": [""],
+  "लोगो": [""], "प्रमोशन": [""], "ब्रांड": [""], "क्रिएटर": [""],
+  "লোগো প্রমোশন": [""], "logo promotion": [""],
+  ranna2: ["food"], khabar2: ["food"], hashi: ["comedy"], moja2: ["comedy"],
+"হাসির": ["comedy"], "मज़ा": ["comedy"], "रमाइलो": ["comedy"],
+  "ভিলেজ": ["village"], "ग्राम": ["village"], "शिक्षा2": ["education"],
 };
 
-const norm = (s: string) => s.toLowerCase().trim();
+// Iteration 26: fold case, zero-width joiners and Latin diacritics so
+// mixed-script / transliterated queries behave identically in 4 languages.
+const norm = (s: string) => s.toLowerCase().replace(/[\u200c\u200d]/g, "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim();
 
 // Expand a typed query into the set of terms that may match our data.
 // The raw query is always included; aliases add English equivalents.

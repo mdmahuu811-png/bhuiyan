@@ -168,9 +168,11 @@ function Directory() {
                 {shown.map((c) => <CreatorCard key={c.id} c={c} />)}
               </div>) : (
               <div className="panel" style={{ textAlign: "center", padding: 56 }}>
-                <img className="empty-mascot mascot-sway" src={MASCOT_POSE_SLEEPING} alt="" width={560} height={373} loading="lazy" /><h3>No creators match those filters</h3>
-                <p style={{ color: "var(--gray)" }}>Try removing a filter, or save this search and we will alert you when matching creators join.</p>
-                <button className="btn btn-purple" onClick={saveAlert}>🔔 {t("saveSearch")}</button>
+                <img className="empty-mascot mascot-sway" src={MASCOT_POSE_SLEEPING} alt="" width={560} height={373} loading="lazy" /><h3>{t("noMatchTitle")}</h3>
+                <p style={{ color: "var(--gray)" }}>{t("noMatchBody")}</p>
+                <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+                <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setLocs([]); setVerifiedOnly(false); setMaxBudget(0); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button>
+                <button className="btn btn-purple" onClick={saveAlert}>🔔 {t("saveSearch")}</button></div>
               </div>)}
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
         </div>

@@ -372,7 +372,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("get-started route exists + reserved", /Get started/.test(readFileSync(join(root,"src/app/get-started/page.tsx"),"utf8")) && /"get-started"/.test(readFileSync(join(root,"src/lib/ops18.ts"),"utf8")));
   ok("single-source SITE_STATS", /SITE_STATS/.test(readFileSync(join(root,"src/lib/data.ts"),"utf8")) && /SITE_STATS\.demoCreators/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
   const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("sample tick/rating/funded fencing + per-creator budget + plural", /Sample verified badge/.test(ui) && /Sample: Fully Funded/.test(ui) && /Budget per creator/.test(ui) && /c\.jobs === 1/.test(ui));
+  ok("sample tick/rating/funded fencing + per-creator budget + plural", /sampleVerified/.test(ui) && /Sample: Fully Funded/.test(ui) && /Budget per creator/.test(ui) && /c\.jobs === 1/.test(ui));
   ok("pwa dismissal persists (localStorage)", /localStorage/.test(readFileSync(join(root,"src/components/pwa.tsx"),"utf8")));
   ok("calculator illustrative + contact aim not guarantee", /illustrative example, not the platform rate/.test(readFileSync(join(root,"src/components/calc.tsx"),"utf8")) && /an aim, not a guarantee/.test(readFileSync(join(root,"src/app/contact/page.tsx"),"utf8")));
   ok("demo governance + no #1 claim register", /DEMO_GOVERNANCE/.test(readFileSync(join(root,"src/lib/ops19.ts"),"utf8")));
@@ -466,6 +466,23 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const m = readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
   ok("mascot AI context chips + advance/fee/views/privacy FAQ + related links", /chipAdvance/.test(m) && /chipPrivacy/.test(m) && /mascotRelated/.test(m) && /lastTopic/.test(m) && /mascotClearMemory/.test(m));
   ok("ops25 wired in admin", /Mino25Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+}
+
+// 3ab) Iteration 26 (search/discovery + referral consent + mascot asset).
+{
+  const o = readFileSync(join(root, "src/lib/ops26.ts"), "utf8");
+  ok("search26 4-lang/transliteration/empty/pro", /SEARCH26/.test(o) && /mixed-script/.test(o) && /never invented results/.test(o) && /Pro buys no search position/.test(o));
+  ok("referral26 consent/disclosure/no-reward", /REFERRAL26/.test(o) && /never imports address books/.test(o) && /material connection/.test(o) && /No reward promised/.test(o) && /unverified/.test(o));
+  ok("asset26 locked mascot + identity + mistral carry", /ASSET26/.test(o) && /no species\/colour change/.test(o) && /name still owner-open/.test(o) && /never guarantor/.test(o) && /v1.3 campaign spec aborted/.test(o));
+  ok("search26 helpers", /searchNorm26/.test(o) && /blocked-no-recipient-consent/.test(o) && /invite-link-only-no-reward-promised/.test(o));
+  const sr = readFileSync(join(root, "src/lib/search.ts"), "utf8");
+  ok("search normalisation + logo aliases 4-lang", /zero-width/.test(sr) && /"লোগো"/.test(sr) && /"लोगो"/.test(sr) && /normalize\("NFKD"\)/.test(sr));
+  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
+  ok("creators empty localised + clear filters", /noMatchTitle/.test(cr) && /clearFilters/.test(cr) && !/No creators match those filters<\/h3>/.test(cr));
+  ok("referral consent panel public", /ReferralConsent26/.test(readFileSync(join(root, "src/app/referral/page.tsx"), "utf8")) && /refConsentBody/.test(readFileSync(join(root, "src/lib/i18n.tsx"), "utf8")));
+  ok("header P0 full-width + hamburger 1240 + no scroll strip", /Iteration 26 header P0/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /max-width:1240px/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /aria-expanded/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+  ok("sample tick fenced visible + pro no priority", /sampleVerified/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && !/Priority in search results(?!' removed)/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
+  ok("ops26 wired in admin", /Search26Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 4) Live routes + Firestore guest probes (opt-in: --live).

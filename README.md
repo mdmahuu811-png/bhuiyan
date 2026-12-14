@@ -913,3 +913,30 @@ rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
 RealMoney STRICT NO-GO; all rails displayed with fencing only,
 displayed ≠ enabled; hi/ne enabled; owner-open rates/advance/
 contact/mascot name/domain/legal.
+
+## Iteration 26 (live)
+
+Search/discovery + referral consent + mascot asset depth
+(`src/lib/ops26.ts` + `src/components/ops26.tsx`, admin-wired).
+**Duck search**: one behaviour bn/en/hi/ne — spelling/transliteration/
+mixed-script expansion, normalisation folds case, zero-width joiners
+and Latin diacritics (`src/lib/search.ts`, logo/promo/brand aliases in
+4 languages); filters/sort/save accessible with selected states and
+aria-live counts; empty/no-result localised with did-you-mean +
+clear-all-filters + save-search next steps, never invented results,
+demo supply labelled (journey parity, not Ajgubi count parity); Pro
+buys no search/match advantage. **Perplexity R203 referral**: consent
++ disclosure panel on `/referral` in 4 languages — sender sends the
+invite (e.g. own WhatsApp share link), no address-book import, no
+platform messaging to contacts, perk = material connection disclosed,
+rewards not live/no amount promised, Ajgubi referral unverified.
+**Qwen/ChatGPT mascot**: locked purple/lime chameleon asset-production
+spec (12 poses, cutouts, T0–T3 tiers, image budget, no CLS) + identity
+voice registers, name owner-open. **Mistral carry**: never guarantor,
+absent money/legal/dispute surfaces, append-only ledger 0 variance;
+v1.3 aborted/no output, nothing claimed from it. i18n parity 803 keys
+× bn/en/hi/ne. Self-test 3ab block. No new Firestore collections, no
+rules redeploy. Preview GO / Bounded Sandbox Pilot CONDITIONAL /
+RealMoney STRICT NO-GO; all rails displayed fencing only,
+displayed ≠ enabled; hi/ne enabled; owner-open rates/advance/contact/
+mascot name/domain/legal/referral reward.
