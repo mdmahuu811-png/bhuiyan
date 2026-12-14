@@ -13,7 +13,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashShell, badgeCls } from "@/components/dash";
-import { campaigns, demoOrders, campaignMaxCap, campaignRate, accruedFor } from "@/lib/data";
+import { campaigns, demoOrders, campaignMaxCap, campaignRate, accruedFor, deadlineLabel95 } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchMyOrders, updateOrder, type OrderDoc } from "@/lib/store";
@@ -37,7 +37,6 @@ const bucket = (c: Canon) =>
   c === "paid" ? "completed" : c === "pendingPay" ? "pendingpay"
   : c === "cancelled" ? "cancelled" : "active";
 const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 export default function P() {
   const { user } = useAuth(); const { t } = useLang();
@@ -129,14 +128,15 @@ export default function P() {
                 {x.rate !== null && <span>{t("rate85")}: ${x.rate} {t("perMillion")}</span>}
                 {x.counted !== null && <span>{t("counted87")}: {x.counted.toLocaleString("en-US")}</span>}
                 {x.accrued !== null && <span>{t("accrued87")}: <b>{money(x.accrued)}</b></span>}
-                {x.deadline && <span>{t("deadline85")}: {fmtDate(x.deadline)}{x.days !== null && x.canon !== "paid" && x.canon !== "cancelled"
+                {x.deadline && <span>{t("deadline85")}: {deadlineLabel95(x.deadline)}{x.days !== null && x.canon !== "paid" && x.canon !== "cancelled"
                   ? ` (${x.days >= 0 ? `${x.days} ${t("daysLeft87")}` : t("overdue87")})` : ""}</span>}
               </span>
               <small className="apps85-next">{t("nextStep85")}: {t(`next87_${x.canon}`)}</small>
               {x.canon === "proofSubmitted" && <small className="ord87-wait"><LineIcon name="clock" size={15} />{t("proofWaiting87")}
                 {x.proof && <> · <a href={x.proof} target="_blank" rel="noreferrer">{t("viewProof87")} ↗</a></>}</small>}
               {x.canon === "revision" && <small className="ord87-rev">{t("revision87")}</small>}
-              {canProof && (
+              {canProof && (<>
+                <small className="proof95-hint">{t("proofStep1_95")} · {t("proofStep2_95")} · {t("proofStep3_95")}</small>
                 <span className="filter74 ord87-proof">
                   <span className="search74"><LineIcon name="send" size={17} />
                     <input value={links[x.id] || ""} onChange={(e) => setLinks({ ...links, [x.id]: e.target.value })}
@@ -154,7 +154,7 @@ export default function P() {
                     }
                     toast(t("proofSent74"));
                   }}><LineIcon name="upload" size={17} />{x.canon === "revision" ? t("resubmit87") : t("submitProof74")}</button>
-                </span>)}
+                </span></>)}
               {open === x.id && <span className="apps85-detail">
                 <small><b>{t("timeline87")}</b></small>
                 {steps.map((s, i) => <small key={s} className={stageIdx >= i ? "ord87-done" : ""}>

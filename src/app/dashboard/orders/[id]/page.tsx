@@ -1,5 +1,5 @@
 "use client"; import { use,useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash";
-import { demoOrders } from "@/lib/data"; import { fetchOrder, updateOrder, createReviewDoc, createDisputeDoc, type OrderDoc } from "@/lib/store";
+import { demoOrders, deadlineLabel95 } from "@/lib/data"; import { fetchOrder, updateOrder, createReviewDoc, createDisputeDoc, type OrderDoc } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets"; import { useAuth } from "@/lib/auth"; import { useLang } from "@/lib/i18n"; import { DisclosureHelper, HeldFundsPanel } from "@/components/money";
 import { RightsMatrix, LogoProofLedger, ReportBlock } from "@/components/proof";
 import { TopUpPanel } from "@/components/ops";
@@ -53,7 +53,7 @@ const timeline:[string,string,boolean][]=[
 return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — with "+withName}>
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
 <div className="tiles"><div className="tile"><b>${amount.toLocaleString("en-US")}</b><span>Held by platform (order terms)</span></div>
-<div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile"><b>{dl87?dl87.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—"}</b><span>Deadline (absolute)</span></div>
+<div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile tile95"><b>{dl87?deadlineLabel95(dl87):"—"}</b><span>Deadline</span></div>
 {rate87!==null&&<div className="tile"><b>${rate87} per 1M counted views</b><span>Rate</span></div>}
 {counted87!==null&&<div className="tile"><b>{counted87.toLocaleString("en-US")}</b><span>Counted views</span></div>}
 {accrued87!==null&&<div className="tile"><b>${accrued87.toFixed(2)}</b><span>Accrued so far (capped at ${amount})</span></div>}</div>
@@ -64,6 +64,15 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <span className={`dot ${done?"done":""}`}>{done?"✓":""}</span><span><b>{h}</b><br/><small style={{color:"var(--gray)"}}>{sub}</small></span></div>))}
 </div></details>
 <OrderNextAction stage={stage}/>
+<div className="panel proof95" id="proof"><h3>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</h3>
+{proofState87==="waiting"?<><p style={{color:"var(--gray)",lineHeight:1.7}}>{t("proofWaiting87")}</p>
+{link&&<p><a href={link} target="_blank" rel="noreferrer" style={{fontWeight:700}}>{t("viewProof87")} ↗</a></p>}</>
+:proofState87==="closed"?<p style={{color:"var(--gray)",lineHeight:1.7}}>{t(`next87_${/paid|complete/i.test(stage)?"paid":/cancel/i.test(stage)?"cancelled":"disputed"}`)}</p>
+:<>{proofState87==="revision"&&<p className="ord87-rev">{t("revision87")}</p>}
+<div className="proof95-check" aria-label={t("proofCheck95")}><span>{t("proofStep1_95")}</span><span>{t("proofStep2_95")}</span><span>{t("proofStep3_95")}</span></div>{dl87&&<p className="proof95-by">⏰ {t("proofBy95")} <b>{deadlineLabel95(dl87)}</b></p>}<p style={{color:"var(--gray)",lineHeight:1.7}}>Paste the live post link. Views are verified from the link itself — screenshots alone are never enough. <Link href="/view-verification" style={{fontWeight:700}}>How view verification works →</Link></p>
+<div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:240}} placeholder="https://facebook.com/…/videos/…" value={link} onChange={e=>setLink(e.target.value)} aria-label={t("livePostLink")}/>
+<button className="btn btn-purple" onClick={()=>/^https?:\/\/\S+\.\S+/.test(link.trim())?transition("Proof submitted",{proofLink:link.trim()}):toast("Paste a valid live post link first (https://…).")}>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</button></div></>}
+</div>
 <details className="fold49"><summary>{t("details50")}</summary>
 <NoShowNote status={stage} dueDate={real?.deliveryDate} hasProof={!!link}/><DeliveryPanel dueDate={real?.deliveryDate} status={stage} extensions={extensions} demo={!real} onExtend={real?async(e)=>{const next=[...extensions,e];await updateOrder(real.id,{extensionRequests:next});setExtensions(next)}:async(e)=>{setExtensions([...extensions,e])}}/>
 <RevisionPanel status={stage} revisions={revisions} demo={!real} onRequest={async(r)=>{const next=[...revisions,r];if(real)await updateOrder(real.id,{revisionRequests:next,status:"Revision requested"});setRevisions(next);setStage("Revision requested")}}/><RevisionEscalationNote used={revisions.length} included={real?.revisionsIncluded ?? 0}/>
@@ -76,15 +85,6 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <DirectWaiverNote/><ProofExtrasPanel/><OrderGuardsPanel/><DirectRouteWarning/><ProofStandardChecklist/><EvidencePanel/><CountedViewsPanel amount={amount}/><AutoApprovalPanel/><LogoProofLedger orderId={id} initialLink={link} onSave={real?async(p)=>{await updateOrder(real.id,{proof:p,proofLink:p.liveLink||link})}:undefined}/>
 <DisclosureHelper defaultBrand={withName}/>
 </details>
-<div className="panel" style={{marginBottom:18}} id="proof"><h3>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</h3>
-{proofState87==="waiting"?<><p style={{color:"var(--gray)",lineHeight:1.7}}>{t("proofWaiting87")}</p>
-{link&&<p><a href={link} target="_blank" rel="noreferrer" style={{fontWeight:700}}>{t("viewProof87")} ↗</a></p>}</>
-:proofState87==="closed"?<p style={{color:"var(--gray)",lineHeight:1.7}}>{t(`next87_${/paid|complete/i.test(stage)?"paid":/cancel/i.test(stage)?"cancelled":"disputed"}`)}</p>
-:<>{proofState87==="revision"&&<p className="ord87-rev">{t("revision87")}</p>}
-<p style={{color:"var(--gray)",lineHeight:1.7}}>Paste the live post link. Views are verified from the link itself — screenshots alone are never enough. <Link href="/view-verification" style={{fontWeight:700}}>How view verification works →</Link></p>
-<div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:240}} placeholder="https://facebook.com/…/videos/…" value={link} onChange={e=>setLink(e.target.value)} aria-label={t("livePostLink")}/>
-<button className="btn btn-purple" onClick={()=>/^https?:\/\/\S+\.\S+/.test(link.trim())?transition("Proof submitted",{proofLink:link.trim()}):toast("Paste a valid live post link first (https://…).")}>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</button></div></>}
-</div>
 <div className="panel" style={{marginBottom:18}} id="dispute"><h3>Order actions</h3>
 <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
 <p style={{color:"var(--gray)",lineHeight:1.7,margin:"0 0 12px"}}>Bhuiyan checks your proof and views, then releases payment in dollars. You only submit proof here.</p><Link href="/help" className="btn btn-ghost">🛟 Help</Link>

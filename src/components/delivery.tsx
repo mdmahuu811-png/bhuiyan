@@ -8,6 +8,7 @@ import {
   REVISION_REASONS, canRequestRevision, validateRevision, deliveryState,
   validateExtension, type RevisionRequest, type ExtensionRequest,
 } from "@/lib/delivery";
+import { deadlineLabel95 } from "@/lib/data";
 
 export function RevisionPanel({ status, revisions, onRequest, demo }: {
   status: string;
@@ -80,14 +81,14 @@ export function DeliveryPanel({ dueDate, status, extensions, onExtend, demo }: {
     <div className="panel" style={{ marginBottom: 18 }}>
       <h3>🗓 {t("delTitle")} <span className={badge}>{t("delState_" + state)}</span></h3>
       <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>
-        {dueDate ? <>{t("delDue")}: <b>{dueDate}</b>
+        {dueDate ? <>{t("delDue")}: <b>{deadlineLabel95(dueDate)}</b>
           {daysLeft !== null && state !== "done" && <> · {daysLeft >= 0
             ? `${daysLeft} ${t("delDaysLeft")}` : `${-daysLeft} ${t("delDaysOver")}`}</>}<br /></> : null}
         {t("delNote")}
       </p>
       {extensions.map((e, i) => (
         <div className="row" key={i}>
-          <div><b>{t("extNewDate")}: {e.newDate}</b>
+          <div><b>{t("extNewDate")}: {deadlineLabel95(e.newDate)}</b>
             <p style={{ color: "var(--gray)", margin: "4px 0 0", fontSize: 14 }}>{e.reason}</p></div>
           <span className="badge gray">{e.at} · {t("extStatus_" + e.status)}</span>
         </div>

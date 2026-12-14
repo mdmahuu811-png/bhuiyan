@@ -63,11 +63,18 @@ export const slotsRemaining = (c: Pick<Campaign, "creatorsNeeded" | "selected">)
   Math.max(0, c.creatorsNeeded - (c.selected ?? 0));
 export const campaignDeadlineDays = (c: Pick<Campaign, "deadline" | "deadlineDays">) =>
   c.deadlineDays ?? (parseInt(c.deadline) || 999);
+// Iteration 95: ONE deadline format everywhere (campaigns, applications,
+// orders list, order room, delivery panel) — date + time + timezone.
+export const deadlineLabel95 = (d: Date | string) => {
+  const base = typeof d === "string" ? new Date(d) : d;
+  if (isNaN(base.getTime())) return String(d);
+  const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" }).format(base);
+  return `${date}, 11:59 PM Asia/Dhaka`;
+};
 export const campaignDeadlineLabel = (c: Pick<Campaign, "deadline" | "deadlineDays" | "deadlineDate">) => {
   const days = campaignDeadlineDays(c);
   const base = c.deadlineDate ? new Date(c.deadlineDate) : new Date(Date.now() + days * 86400000);
-  const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" }).format(base);
-  return `${date}, 11:59 PM Asia/Dhaka`;
+  return deadlineLabel95(base);
 };
 
 export const faqs = [

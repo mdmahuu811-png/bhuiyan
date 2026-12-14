@@ -930,6 +930,15 @@ const extra94: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra94) as Lang[]) Object.assign(dict[l], extra94[l]);
 
+// Iteration 95 proof one-screen labels (English > Bangla > Hindi > Nepali).
+const extra95: Record<Lang, Record<string,string>> = {
+ en:{proofStep1_95:"1 · Paste the live post link",proofStep2_95:"2 · Logo clearly visible in the post",proofStep3_95:"3 · Keep the post live — views counted from the link",proofBy95:"Submit proof by",proofCheck95:"Before you submit"},
+ bn:{proofStep1_95:"1 · Live post-এর link দিন",proofStep2_95:"2 · Post-এ logo স্পষ্ট দেখা যাচ্ছে",proofStep3_95:"3 · Post live রাখুন — view link থেকেই গোনা হবে",proofBy95:"Proof জমা দিন",proofCheck95:"জমা দেওয়ার আগে"},
+ hi:{proofStep1_95:"1 · Live post का link दें",proofStep2_95:"2 · Post में logo साफ़ दिख रहा है",proofStep3_95:"3 · Post live रखें — views link से गिने जाएँगे",proofBy95:"Proof जमा करें",proofCheck95:"जमा करने से पहले"},
+ ne:{proofStep1_95:"1 · Live post को link दिनुहोस्",proofStep2_95:"2 · Post मा logo स्पष्ट देखिन्छ",proofStep3_95:"3 · Post live राख्नुहोस् — views link बाटै गनिन्छ",proofBy95:"Proof बुझाउनुहोस्",proofCheck95:"बुझाउनु अघि"},
+};
+for (const l of Object.keys(extra95) as Lang[]) Object.assign(dict[l], extra95[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

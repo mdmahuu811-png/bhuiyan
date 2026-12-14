@@ -1342,7 +1342,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("orders87 px tile64 h1 tabs620 empty320", /\.ord87-tile\{width:64px;height:64px/.test(css) && /\.ord87-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.ord87-tabs \.seg74\{width:620px/.test(css) && /\.ord87-empty \.empty74\{min-height:320px/.test(css));
   ok("orders87 proof state no resubmit waiting", /canProof = x\.canon === "inProgress" \|\| x\.canon === "revision"/.test(ol) && /proofWaiting87/.test(ol) && /proofState87/.test(od));
   ok("orders87 search sort counts sync", /searchOrders87/.test(ol) && /sortAccrued87/.test(ol) && /count\("active"\)/.test(ol) && /sum\("completed"\)/.test(ol));
-  ok("orders87 row detail rate counted accrued deadline", /\/dashboard\/orders\/\$\{x\.id\}/.test(ol) && /accruedFor\(x\.counted/.test(ol) && /fmtDate\(x\.deadline\)/.test(ol) && /ratePerMillion:20,countedViews:1250000/.test(data));
+  ok("orders87 row detail rate counted accrued deadline", /\/dashboard\/orders\/\$\{x\.id\}/.test(ol) && /accruedFor\(x\.counted/.test(ol) && /deadlineLabel95\(x\.deadline\)/.test(ol) && /ratePerMillion:20,countedViews:1250000/.test(data));
   ok("orders87 timeline revision dispute", /timeline87/.test(ol) && /#dispute/.test(ol) && /id="dispute"/.test(od) && !/Brand advance/.test(od));
   ok("orders87 no brand approve anywhere", !/approveRelease|Approve & release/.test(i18n) && !/Brand actions/.test(od+ol));
   ok("orders87 i18n four langs", (i18n.match(/searchOrders87:/g)||[]).length===4 && /extra87/.test(i18n));
@@ -1437,6 +1437,19 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i94 copy applications received vs slots remaining", /applicationsReceived94/.test(ui) && /slotsRemaining94/.test(ui) && /applicationsReceived94/.test(det) && (i18n.match(/applicationsReceived94:/g)||[]).length===4);
   ok("i94 absolute deadline dhaka everywhere", /11:59 PM Asia\/Dhaka/.test(data) && /campaignDeadlineLabel\(c\)/.test(ui) && /campaignDeadlineLabel\(c\)/.test(det) && /campaignDeadlineLabel\(c\)/.test(ap) && /ends94/.test(ap));
   ok("i94 px meta wrap no overflow", /camp84-meta span\{flex-wrap:wrap;min-width:0\}/.test(css));
+}
+{ // Iteration 95 Orders deadline tz everywhere + proof one-screen
+  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+  const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+  const room=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
+  const del=readFileSync(join(root,"src/components/delivery.tsx"),"utf8");
+  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+  ok("i95 one deadline format orders room delivery", /deadlineLabel95/.test(data) && /11:59 PM Asia\/Dhaka/.test(data) && /deadlineLabel95\(x\.deadline\)/.test(ol) && /deadlineLabel95\(dl87\)/.test(room) && /deadlineLabel95\(dueDate\)/.test(del) && !/toLocaleDateString/.test(ol));
+  ok("i95 proof one-screen above details checklist deadline", room.indexOf('proof95') > -1 && room.indexOf('proof95') < room.indexOf('details50') && /proof95-check/.test(room) && /proofBy95/.test(room) && /proof95-hint/.test(ol));
+  ok("i95 proof px pad28 r16 input52 checklist15", /\.proof95\{padding:28px;border-radius:16px/.test(css) && /\.proof95 \.input\{min-height:52px/.test(css) && /\.proof95-check span\{[^}]*font-size:15px/.test(css));
+  ok("i95 i18n four langs order exact six sidebar", (i18n.match(/proofStep1_95:/g)||[]).length===4 && /extra95/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ol+room));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
