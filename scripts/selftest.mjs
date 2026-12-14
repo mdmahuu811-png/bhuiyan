@@ -682,6 +682,21 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops38 wired in admin", /Adm38Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
+// 3ao) Iteration 39 (Duck Pro/pricing/calculator/search + UIUX-188-190 +
+// Perplexity 209/210 + Z.ai v17; Copilot permanently dropped).
+{
+  const o = readFileSync(join(root, "src/lib/ops39.ts"), "utf8");
+  ok("pro39 never-buys-rank/preview", /PRO39/.test(o) && /Pro never buys search rank, match, selection or verification/.test(o) && /nothing purchasable yet/.test(o) && /UIUX-188\/189\/190/.test(o));
+  ok("price39 fee/calculator/perplexity209-210", /PRICE39/.test(o) && /fee is 5 percent illustrative/.test(o) && /never a guarantee, quote or amount due/.test(o) && /Rounds 209\/210/.test(o));
+  ok("search39 fair/zai-v17", /SEARCH39/.test(o) && /relevance is never paid placement/.test(o) && /Spec v17 \(698 pages\)/.test(o) && /Copilot permanently dropped/.test(o));
+  ok("ops39 helpers", /pro39/.test(o) && /rank-buying-blocked/.test(o) && /price39/.test(o) && /guarantee-blocked/.test(o) && /search39/.test(o) && /paid-relevance-blocked/.test(o));
+  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+  ok("public pricing guide", /PricingGuide39/.test(camp));
+  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+  ok("ops39 keys 4-lang", (i18n.match(/price39Title/g)||[]).length >= 4 && (i18n.match(/priceHowDef/g)||[]).length >= 4);
+  ok("ops39 wired in admin", /Pro39Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+}
+
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
   const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
