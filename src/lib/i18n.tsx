@@ -1190,3 +1190,11 @@ const extra131: Record<string, Record<string,string>> = {
  ne:{home131:"मेरो वालेट",extra131:"पैसा",money131:"पैसा",myWallet131:"मेरो वालेट",walletSub131:"भुक्तानी कहाँ जान्छ। bKash, Nagad वा Binance एकपटक सेट गर्नुहोस्।",default131:"पूर्वनिर्धारित",ready131:"तयार",notSet131:"सेट गरिएको छैन",saveWallet131:"वालेट बचत गर्नुहोस्",viewProfile131:"प्रोफाइल हेर्नुहोस्",walletNote131:"Earnings मा आम्दानीको हिसाब। My Wallet भुक्तानी पाउने ठेगाना मात्र हो।"},
 };
 for (const l of Object.keys(extra131) as Lang[]) Object.assign(dict[l], extra131[l]);
+
+const extra132: Record<string, Record<string,string>> = {
+ en:{home132:"Desktop",extra132:"Wallet: bKash, Nagad, Binance"},
+ bn:{home132:"ডেস্কটপ",extra132:"ওয়ালেট: bKash, Nagad, Binance"},
+ hi:{home132:"डेस्कटॉप",extra132:"वॉलेट: bKash, Nagad, Binance"},
+ ne:{home132:"डेस्कटप",extra132:"वालेट: bKash, Nagad, Binance"},
+};
+for (const l of Object.keys(extra132) as Lang[]) Object.assign(dict[l], extra132[l]);

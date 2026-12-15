@@ -1963,5 +1963,16 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i131 desktop titles tabs earnings profile auth", /apps117-headtxt\{text-align:left!important\}/.test(css) && /st75-tabs \.seg74[^}]*width:680px!important/.test(css) && /earn128-cards>\*\{min-height:148px!important/.test(css) && /pf73-savebar[^}]*position:static!important/.test(css) && /auth-form h1[^}]*font-size:32px!important/.test(css));
   ok("i131 header controls hero sidebar fit locks", /hdr128-dash\{width:160px!important;height:44px!important/.test(css) && /hero-badge\{width:455px!important/.test(css) && /side-nav77 a\{min-height:54px!important/.test(css) && (i18n.match(/home131:/g)||[]).length===4 && (i18n.match(/extra131:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n));
 }
+{ // Iteration 132 desktop human-view 0.8x compensation
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css"), wallet=rd("src/app/dashboard/wallet/page.tsx"), pay=rd("src/components/pay75.tsx"), i18n=rd("src/lib/i18n.tsx"), dash=rd("src/components/dash.tsx");
+  const i132=css.slice(css.lastIndexOf("Iteration 132"));
+  ok("i132 code280 sidebar header67 content896 auth448", /grid-template-columns:280px/.test(i132) && /\.side\{width:280px!important/.test(i132) && /hdr-dash82 \.hdr-in\{height:67px!important/.test(i132) && /dash-narrow77,\.st90\{max-width:896px!important\}/.test(i132) && /\.auth-form\{max-width:448px!important/.test(i132));
+  ok("i132 tabs512 settings544 homeHdr58 controls prop", /\.tabs74\{width:512px!important/.test(i132) && /st75-tabs \.seg74[^}]*width:544px!important/.test(i132) && /\.hdr-in\{height:58px!important/.test(i132) && /lang82-btn[^}]*width:80px!important;height:32px!important/.test(i132) && /gethelp78[^}]*width:108px!important;height:38px!important/.test(i132));
+  ok("i132 ACCOUNT visible fold rows43 signout auto", /side-group77 a[^}]*height:43px!important;min-height:43px!important/.test(i132) && /\.side-signout\{margin:auto 0 0!important/.test(i132) && /money131/.test(dash) && /ifto82/.test(dash));
+  ok("i132 wallet Binance not Bank exact three", /"bKash", "Nagad", "Binance"/.test(pay) && /Binance UID/.test(wallet) && !/Bank account|Bank transfer|"Bank"/.test(wallet+pay));
+  ok("i132 home hero nav cards profile1col save earnings csv", /\.hero h1\{font-size:58px!important/.test(i132) && /hero-badge\{width:364px!important/.test(i132) && /pf73-grid[^}]*grid-template-columns:minmax\(0,1fr\)!important/.test(i132) && /pf73-savebar[^}]*position:static!important/.test(i132) && /earn88-export \.btn\{width:144px!important;min-width:144px!important/.test(i132));
+  ok("i132 locks i18n four chart removed", (i18n.match(/home132:/g)||[]).length===4 && (i18n.match(/extra132:"/g)||[]).length===4 && /bKash, Nagad, Binance/.test(i18n) && !/earn128-chart/.test(rd("src/app/dashboard/earnings/page.tsx")));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

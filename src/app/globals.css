@@ -2894,3 +2894,83 @@ body{zoom:1!important;transform:none!important}
 .wallet131-def{display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer}
 .wallet131-save{margin-top:20px;min-width:220px;height:54px}
 @media(max-width:900px){.wallet131-grid{grid-template-columns:1fr}}
+
+/* Iteration 132 desktop human-view 0.8x compensation (owner lock).
+   Screen renders 1.25x code px, so desktop code sizes are Ajgubi
+   target x0.8: sidebar280->350 header67->84 content896->1120
+   auth448->560 tabs512->640 settings544->680 homeHdr58->72.
+   Final cascade, min-width:901 only, mobile untouched. */
+@media(min-width:901px){
+ .dash{grid-template-columns:280px minmax(0,1fr)!important;width:100%!important}
+ .side{width:280px!important;max-width:280px!important;flex:0 0 280px!important;box-sizing:border-box!important;padding:13px 18px!important;top:67px!important;height:calc(100vh - 67px)!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+ .side-user{width:244px!important;height:66px!important;min-height:66px!important;box-sizing:border-box!important;padding:11px 13px!important;margin:0 0 11px!important;gap:10px!important;font-size:13px!important}
+ .side-avatar{width:43px!important;height:43px!important;flex:none!important;font-size:14px!important}
+ .side-nav77{overflow:visible!important;padding-right:0!important}
+ .side-group77 h5{margin:10px 0 4px 6px!important;font-size:10px!important}
+ .side-group77 a,.side-signout a,.side-nav77 a{width:244px!important;height:43px!important;min-height:43px!important;box-sizing:border-box!important;margin:0 0 3px!important;padding:0 13px!important;gap:11px!important;font-size:13px!important;border-radius:10px!important}
+ .side-icon71{width:17px!important;height:17px!important}
+ .side-ifto82{width:21px!important;height:21px!important}
+ .side-badge131{font-size:10px!important;padding:1px 7px!important}
+ .side-signout{margin:auto 0 0!important;padding-top:8px!important}
+ .dash-main{padding:26px 32px!important;min-width:0!important}
+ .dash-in77{max-width:1176px!important;margin:0 auto!important;width:100%!important;box-sizing:border-box!important}
+ .dash-in77.dash-narrow77,.st90{max-width:896px!important}
+ .dash-in77 h1{font-size:27px!important}
+ .hdr-in{height:58px!important;min-height:58px!important;max-height:58px!important;max-width:none!important;width:100%!important;padding:0 51px!important;box-sizing:border-box!important;gap:19px!important}
+ .hdr-dash82 .hdr-in{height:67px!important;min-height:67px!important;max-height:67px!important;padding:0 32px!important}
+ .hdr .nav{margin:0 auto!important;gap:26px!important;font-size:13px!important}
+ .hdr-actions{gap:10px!important;flex:none!important}
+ .lang82-btn,.hdr-in .lang82-btn{width:80px!important;height:32px!important;min-height:32px!important;padding:0 8px!important;box-sizing:border-box!important;font-size:11px!important;justify-content:center!important}
+ .gethelp78,.hdr-in .gethelp78{width:108px!important;height:38px!important;min-height:38px!important;padding:0!important;box-sizing:border-box!important;justify-content:center!important;font-size:13px!important}
+ .hdr128-dash{width:128px!important;height:35px!important;min-height:35px!important;padding:0!important;box-sizing:border-box!important;font-size:13px!important}
+ .hdr128-avatar{width:35px!important;height:35px!important;font-size:13px!important}
+ .logo-mascot{width:32px!important;height:25px!important}
+ .logo-word{width:83px!important;height:28px!important}
+ .tabs74{width:512px!important;max-width:512px!important}
+ .tabs74 .seg74,.apps128-tabs .seg74,.ord87-tabs .seg74{width:512px!important;max-width:512px!important;height:42px!important;min-height:42px!important;padding:5px!important;box-sizing:border-box!important;display:flex!important;flex-wrap:nowrap!important;overflow:visible!important;gap:3px!important}
+ .tabs74 .seg74 button,.seg74 button{flex:1 1 0!important;min-width:0!important;height:32px!important;min-height:32px!important;padding:0 5px!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;justify-content:center!important}
+ .st75-tabs .seg74,.st90 .tabs74 .seg74{width:544px!important;max-width:544px!important;height:42px!important;min-height:42px!important}
+ .apps128-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;width:100%!important}
+ .apps128-stats .stat74{min-height:98px!important;height:98px!important;box-sizing:border-box!important}
+ .apps117-headtxt h1,.ord87-headtxt h1{font-size:30px!important;line-height:35px!important}
+ .ord87-tile{width:51px!important;height:51px!important;flex:0 0 51px!important}
+ .ord118-record{width:180px!important;height:40px!important;min-height:40px!important;box-sizing:border-box!important;font-size:13px!important}
+ .earn128-cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;width:100%!important}
+ .earn128-cards>*{min-height:118px!important;height:118px!important;box-sizing:border-box!important;overflow:hidden!important}
+ .earn88-head{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;gap:13px!important;overflow:visible!important;flex-wrap:nowrap!important}
+ .earn88-headtxt{min-width:0!important;flex:1 1 auto!important}
+ .earn128-actions,.earn88-actions{display:flex!important;gap:10px!important;align-items:center!important;flex:none!important;overflow:visible!important;margin-left:auto!important}
+ .earn128-request{width:176px!important;height:43px!important;min-height:43px!important;padding:0!important;box-sizing:border-box!important;font-size:13px!important;white-space:nowrap!important}
+ .earn88-export{flex:none!important;overflow:visible!important}
+ .earn88-export .btn{width:144px!important;min-width:144px!important;height:43px!important;min-height:43px!important;padding:0!important;box-sizing:border-box!important;font-size:13px!important;white-space:nowrap!important;overflow:visible!important}
+ .pf73-grid,.pf75-grid3,.st90 .pf73-grid{grid-template-columns:minmax(0,1fr)!important}
+ .pf73-card,.st75-card{padding:26px!important;box-sizing:border-box!important}
+ .pf73-input,.st90 .pf73-input{height:42px!important;min-height:42px!important;box-sizing:border-box!important;width:100%!important;font-size:13px!important}
+ .pf73-avatar{width:136px!important;height:136px!important}
+ .pf127-stats>*{min-height:74px!important;box-sizing:border-box!important}
+ .pf73-savebar,.pf89 .pf73-savebar,.pf118-savebar{position:static!important}
+ .wallet131-grid{gap:13px!important}
+ .wallet131-card{padding:18px!important}
+ .auth-form{max-width:448px!important;width:100%!important;margin:0 auto!important;padding:38px 19px!important;box-sizing:border-box!important}
+ .auth-form .input{height:42px!important;min-height:42px!important;box-sizing:border-box!important;font-size:13px!important}
+ .auth-form .btn{height:43px!important;min-height:43px!important;font-size:13px!important}
+ .auth-form .seg74,.auth-form .tabs74{height:40px!important;min-height:40px!important;width:100%!important;max-width:100%!important}
+ .auth-form h1,.auth-form h2{font-size:26px!important}
+ .hero-in{padding:58px 0 51px!important}
+ .hero h1{font-size:58px!important;line-height:1.08!important;max-width:920px!important}
+ .hero-sub{font-size:15px!important}
+ .hero-badge{width:364px!important;max-width:364px!important;height:35px!important;min-height:35px!important;font-size:13px!important;margin-left:auto!important;margin-right:auto!important}
+ .home120-cta.home121-cta{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center!important;gap:13px!important;max-width:480px!important;margin:18px auto 10px!important}
+ .home120-cta .btn{flex:0 0 220px!important;width:220px!important;height:51px!important;min-height:51px!important;font-size:14px!important;white-space:nowrap!important;box-sizing:border-box!important}
+ .sec{padding:58px 0!important}
+ .wrap{max-width:1152px!important}
+ .hdr-in.wrap{max-width:none!important}
+ .grid4{gap:16px!important}
+ .card.step{padding:20px!important}
+ .home127-rows{max-width:608px!important}
+ .camp-filter,.filters74,.card74.browse124-filter{padding:19px!important}
+ .browse124-filter .search74 input,.browse124-filter .drop76-btn{height:34px!important;min-height:34px!important;max-height:34px!important;font-size:12px!important}
+ .camp-card .btn,.campaign-card .btn{min-height:38px!important;height:38px!important;font-size:13px!important}
+ .ifto-float68{width:54px!important;height:54px!important}
+ .ifto-float68 img{width:43px!important;height:43px!important}
+}
