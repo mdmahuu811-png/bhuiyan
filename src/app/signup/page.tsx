@@ -99,7 +99,7 @@ function Inner() {
         <div className="auth119-tabs" role="tablist" aria-label="Account"><Link role="tab" aria-selected="false" href={`/login?next=${encodeURIComponent(next)}`}>{t("login")}</Link><span role="tab" aria-selected="true" className="on">{t("signup119")}</span></div>{/* i119 no promoter/company role toggle, promoter-only */}
         <h2>Create your account</h2>
         <p className="sub">Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>{t("login")}</Link></p>
-        <div className="stepsbar"><span className={step >= 1 ? "on" : ""}>1. Account</span><span className={step >= 2 ? "on" : ""}>2. Profile</span></div>
+        {/* i120 step indicator removed, Ajgubi simple; no role toggle anywhere */}
         {params.get("next") && <div className="ok" role="status">↩ {t("loginToContinue")} <b>{next}</b></div>}
         {err && <div className="err" role="alert">{err}</div>}
         {step === 1 ? (<>

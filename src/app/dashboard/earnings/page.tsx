@@ -129,7 +129,7 @@ export default function P() {
       </div>
       {user && !loaded98 && <p className="load98-line" role="status">{t("loading98")}</p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <div className="earn118-cards earn119-cards">
+      <div className="earn118-cards earn119-cards earn120-cards">
         {stats118.map(([icon, value, label, cap]) => (
           <div className="earn118-card" key={label}>
             <span className="earn118-ico"><LineIcon name={icon} size={20} /></span>

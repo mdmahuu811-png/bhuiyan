@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { LineIcon } from "@/components/line-icon";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { safeNext, useAuth } from "@/lib/auth";
+import { safeNext } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { MASCOT_POSE_WAVING } from "@/lib/mascot";
 import { toast } from "@/components/widgets";
@@ -11,16 +11,18 @@ import { toast } from "@/components/widgets";
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
   const next = safeNext(params.get("next"));
-  const { setDemo } = useAuth(); const { t, lang } = useLang();
+  const { t, lang } = useLang(); // i120 demo-account button removed
   const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState(""); const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false); const [remember120, setRemember120] = useState(true); const [err, setErr] = useState(""); const [ok, setOk] = useState(""); const [busy, setBusy] = useState(false);
   const bn = lang === "bn";
+  useEffect(() => { try { const v = localStorage.getItem("bhuiyan-remember120"); if (v) { setEmail(v); setRemember120(true); } } catch {} }, []); // i120 remember-me restores email only, never password
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr(""); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
       const { signInWithEmailAndPassword } = await import("firebase/auth");
       await signInWithEmailAndPassword(auth, email, password);
+      try { remember120 ? localStorage.setItem("bhuiyan-remember120", email.trim()) : localStorage.removeItem("bhuiyan-remember120"); } catch {}
       toast(bn ? "স্বাগতম!" : "Welcome back!");
       router.push(next);
     } catch { setErr(bn ? "লগইন হয়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন, নতুন হলে সাইন আপ করুন।" : "Could not log in. Check your email and password, or sign up if you are new."); }
@@ -67,11 +69,10 @@ function Inner() {
           </div>
           <button type="button" onClick={forgot} disabled={busy} style={{ background: "none", border: 0, color: "var(--purple)", fontWeight: 700, padding: "8px 0", cursor: "pointer" }}>{t("forgot")}</button>
         </div>
+        <label className="login120-remember"><input type="checkbox" checked={remember120} onChange={(e) => setRemember120(e.target.checked)} /> {t("remember120")}</label>
         <button className="btn btn-purple" style={{ width: "100%" }} disabled={busy}>{busy ? "Please wait…" : t("login")}</button>
         <div className="divider">OR</div>
         <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>
-        <button type="button" className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}
-          onClick={() => { setDemo(true); router.push(next); }}>◐ {t("viewDemo")}</button>
       </form>
     </div>
   );

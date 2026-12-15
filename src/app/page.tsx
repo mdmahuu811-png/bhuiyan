@@ -1,18 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { creators, categories, campaigns, faqs, SITE_STATS } from "@/lib/data";
+import { creators, campaigns, faqs, SITE_STATS } from "@/lib/data";
 import { CreatorCard, CampaignCard, Faq } from "@/components/ui";
 import { slugify } from "@/lib/data";
 import { JsonLd } from "@/components/seo";
 import { faqLd } from "@/lib/seo";
-import { MASCOT_POSE_MEGAPHONE } from "@/lib/mascot";
 import { useAuth } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
 
 const creatorSteps = [["cs1t63","cs1d63"],["cs2t63","cs2d63"],["cs3t63","cs3d63"],["cs4t63","cs4d63"]];
 
-const catKey63: Record<string,string> = {"Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63"};
 export default function Home() {
   const { t } = useLang(); const { user, demo } = useAuth();
   const steps = creatorSteps; // i119 promoter-only
@@ -27,19 +25,9 @@ export default function Home() {
           <span className="hero-badge">{t("heroBadge")}</span>
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
-          <form className="searchbar searchbar-simple" action="/campaigns" role="search">
-            <span className="search-icon72"><LineIcon name="search" size={19} /></span><input name="q" placeholder={t("searchPh")} aria-label={t("search")} autoComplete="off" />
-            <button className="btn btn-purple" type="submit">{t("search")}</button>
-          </form>
-          <div className="popular51"><span>{t("popular51")}</span>{categories.slice(0,5).map((c)=><Link key={c.name} href={`/campaigns?q=${encodeURIComponent(c.name)}`}>{t(catKey63[c.name] ?? c.name)}</Link>)}</div>
-          <nav className="strip58 strip64 strip65 strip70" aria-label={t("simple64Note")}>
-            <Link href="/campaigns"><LineIcon name="megaphone" size={20} /><b>{t("browse69")}</b><small>{t("browse69Sub")}</small></Link>
-            <Link href="/view-verification"><LineIcon name="check" size={20} /><b>{t("proof63")}</b><small>{t("proof63Sub")}</small></Link>
-            <Link href="/signup"><LineIcon name="clapper" size={20} /><b>{t("join70")}</b><small>{t("join70Sub")}</small></Link>
-          </nav>
-          <p className="calm70">{t("calm70")}</p>
+          <div className="home120-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
+          <p className="home120-trust">{t("trust120")}</p>
           <p className="views58 note64 calm65">{t("calm65")} · {SITE_STATS.demoCreators} {t("demoCreators63")}</p>
-          <figure className="ifto57 ifto65"><img className="hero-mascot mascot-bob" src={MASCOT_POSE_MEGAPHONE} alt={t("mascotAlt")} width={640} height={427} loading="lazy" /><figcaption><b>{t("ifto57")}</b> <span className="ai-pill56">AI</span><small>{t("ifto57Sub")}</small></figcaption></figure>
         </div>
       </section>
 
@@ -50,7 +38,7 @@ export default function Home() {
             <span className="eyebrow">{t("featEyebrow63")}</span>
             <h2>{t("homeFeatTitle")}</h2>
           </div>
-          <p className="calm68">{t("calm68")}</p>{/* i119 extra calm line trimmed */}
+          {/* i120 extra calm/escrow/AI sections trimmed */}
           <div className="grid3 home119-creators">
             {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
           </div>

@@ -93,10 +93,10 @@ export default function P() {
       </div>
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {/* i119 search/platform/sort clutter removed, Ajgubi simple */}
-      <div className="tabs74 apps85-tabs apps117-tabs apps118-tabs apps119-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
+      <div className="tabs74 apps85-tabs apps117-tabs apps118-tabs apps119-tabs apps120-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
         { id: "all", label: t("all74"), icon: "upload", count: apps.length },
-        { id: "active", label: t("active74"), icon: "upload", count: activeCount },
         { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
+        { id: "active", label: t("active74"), icon: "upload", count: activeCount },
         { id: "paid", label: t("paid74"), icon: "check", count: apps.filter((a) => bucket(a.canon) === "paid").length },
         { id: "rejected", label: t("rejected74"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "rejected").length },
         { id: "withdrawn", label: t("withdrawn97"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "withdrawn").length },
