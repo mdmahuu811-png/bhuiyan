@@ -3217,3 +3217,21 @@ body{zoom:1!important;transform:none!important}
  html body .home144-cards .home133-card{width:324px!important;height:364px!important;overflow:hidden!important;box-sizing:border-box!important}
  .wallet144-actions{margin:10px 0!important}
 }
+
+/* Iteration 146 owner BIG simple: one-page settings, simple profile,
+   Iftopia AI same small size. Purpose campaign earn. */
+.st146-onepage .st75-card{scroll-margin-top:96px}
+.pf146-simple .pf146-savebar{justify-content:flex-end}
+.wallet146-actions{justify-content:flex-start}
+html body .side-ifto82-ai,html body .ifto-float68-ai,html body .ifto64-ai{font-size:9px!important;font-weight:800!important;padding:1px 5px!important;letter-spacing:.04em!important;line-height:1.4!important}
+@media(min-width:901px){html body .st146-onepage{max-width:896px!important;margin:0 auto!important}html body .pf146-simple{max-width:896px!important;margin:0 auto!important}}
+
+/* i146 owner: dashboard header Get Help/English/bell smaller lighter balanced like sidebar light text */
+html body .hdr-dash82 .hdr146-light{width:auto!important;height:32px!important;min-height:32px!important;padding:0 12px!important;font-size:12px!important;font-weight:500!important;color:#475569!important;border-radius:999px!important;gap:6px!important}
+html body .hdr-dash82 .hdr146-light svg{width:14px!important;height:14px!important}
+html body .hdr-dash82 .lang82,html body .hdr-dash82 .lang-pill78,html body .hdr-dash82 select{height:32px!important;min-height:32px!important;font-size:12px!important;font-weight:500!important;color:#475569!important;padding:0 10px!important}
+html body .hdr-dash82 .hdr-bell{width:32px!important;height:32px!important}
+html body .hdr-dash82 .hdr-bell svg{width:16px!important;height:16px!important}
+html body .hdr-dash82 .hdr-actions{gap:8px!important;align-items:center!important}
+html body .hdr-dash82 .lang82-btn{height:32px!important;min-height:32px!important;font-size:12px!important;font-weight:500!important;color:#475569!important;padding:0 10px!important;gap:5px!important}
+html body .hdr-dash82 .lang82-btn svg{width:14px!important;height:14px!important}

@@ -57,7 +57,7 @@ export default function WalletPage() {
         <span><small>{t("ready131")}</small><b>{PAY75.filter((m) => valid131(m, nums[m] || "")).length}/3</b></span>
         <span><small>bKash · Nagad · Binance</small><b>{def}</b></span>
       </div>
-      <div className="wallet144-actions"><Link className="btn btn-purple btn74" href="/dashboard/earnings">Request payout</Link><Link className="btn btn-ghost btn74" href="/dashboard/earnings">Payout history</Link><span>{t("extra144")}: <b>$113 · $25 · $88</b></span></div>
+      <div className="wallet144-actions wallet146-actions"><Link className="btn btn-purple btn74" href="/dashboard/earnings">Request payout</Link><Link className="btn btn-ghost btn74" href="/dashboard/earnings">Payout history</Link><span>{t("extra144")}: <b>$113 · $25 · $88</b></span></div>
       <div className="wallet131-grid">
         {PAY75.map((m) => {
           const v = nums[m] || ""; const ready = valid131(m, v); const isDef = def === m;
@@ -80,7 +80,6 @@ export default function WalletPage() {
         })}
       </div>
       <section className="deep140-card wallet141-history"><h3>Payout history</h3><div className="wallet141-row"><span><b>$25.00</b><small>{def} {nums[def]?mask131(nums[def]):"•••—"} · Paid</small></span><span className="badge green">Paid</span></div><div className="wallet141-row"><span><b>$88.00</b><small>{def} {nums[def]?mask131(nums[def]):"•••—"} · Pending</small></span><span className="badge amber">Pending</span></div><p>{def} {nums[def]?mask131(nums[def]):"—"} · {confirm140?"✓ Destination confirmed":"Confirm destination before payout"}</p><div className="deep140-row"><Link className="btn btn-ghost btn74" href="/dashboard/earnings">History ›</Link><button type="button" className="btn btn-ghost btn74" onClick={()=>{if(valid131(def,nums[def]||""))setConfirm140(true);else toast(def+": "+t("payoutBad90"),"error");}}>Confirm {def}</button></div></section>
-      <section className="deep140-card wallet144-status"><h3>Payout status</h3><p>Requested → Processing → Paid · {def} {nums[def]?mask131(nums[def]):"•••—"} · Security: destination masked, confirm before payout</p></section>
       <button type="button" className="btn btn-purple wallet131-save" onClick={save}>{t("saveWallet131")}</button>
     </DashShell>
   );

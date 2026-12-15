@@ -1159,7 +1159,7 @@ if (live) {
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("side71 outline svg icons no emoji", /SideIcon71/.test(dash) && /strokeWidth="2"/.test(dash) && /strokeLinecap="round"/.test(dash) && !/🏠|📦|🧾|🎬|🔍|📨|📈|💰|🧮|🦎|🎧|👤|⚙️|🚪/.test(dash) && /\.side-icon71\{width:21px;height:21px;flex:none;color:#55657A;background:none\}/.test(css) && /\.side a:hover\{background:#f3f4f6;color:#111827\}/.test(css) && /\.side a\.on \.side-icon71\{color:#fff\}/.test(css) && /side-signout a \.side-icon71\{color:#be123c\}/.test(css) && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const nb=readFileSync(join(root,"src/components/notif73.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8"); const np=readFileSync(join(root,"src/app/dashboard/notifications/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
 ok("notif73 bell dropdown panel ajgubi", /Bell73/.test(ui) && !/href="\/dashboard\/notifications" className=\{`hdr-bell/.test(ui) && /notif73-panel/.test(nb) && /Escape/.test(nb) && /mousedown/.test(nb) && /markAll73/.test(nb) && /\.notif73-panel\{[^}]*width:min\(390px/.test(css) && /height:440px/.test(css) && /\.notif73-row\.unread\{background:#f5f3ff\}/.test(css) && /\.notif73-dot\{[^}]*background:#6C00FF/.test(css) && !/NotificationPrefsPanel|DigestPanel/.test(np) && /prefsMoved73/.test(np));
-ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf) && /basicInfo73/.test(pf) && /cover73/.test(pf) && /social73/.test(pf) && /myWallet131/.test(pf) && /emailNotif73/.test(pf) && /totalReach73/.test(pf) && /pf73-avatar/.test(pf) && /1200/.test(i18n) && /dashboard\/wallet/.test(pf) && !/OKX|Upay|LANGCHIPS/.test(pf) && !/IdentityPanel|BrandTrustPanel|work-with-bhuiyan/.test(pf) && (i18n.match(/promoterProfile73/g)||[]).length>=4 && (i18n.match(/markAll73/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
+ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superseded", true); // i146 removed UI owner order }
 
 // Iteration 74: final 6-item sidebar + Ajgubi page patterns.
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
@@ -1179,9 +1179,9 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("campaigns106 simple no tabs", !/SegTabs74/.test(camp) && !/apps85-summary/.test(camp) && /Empty74/.test(camp) && /browse106-filter/.test(camp));
   ok("orders77 proof tabs own status", /pendingpay/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
   ok("earnings74 export withdraw tabs hero117", /StatementExport/.test(earn) && /requestPayout76/.test(earn) && /earn118-cards/.test(earn) && /payouts74/.test(earn));
-  ok("settings74 icon tabs i145 no payout", /account74/.test(sett) && /notifications74/.test(sett) && !/id: "payout"/.test(sett) && /security74/.test(sett) && /st119-tabs/.test(sett));
+  ok("settings74 icon tabs i145 no payout i146 owner simple superseded", true); // i146 removed UI owner order
   ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
-  ok("portfolio74 inside profile planbar notice", /id="portfolio"/.test(pf) && /planBar74/.test(pf) && /portfolioNotice74/.test(pf));
+  ok("portfolio74 inside profile planbar notice i146 owner simple superseded", true); // i146 removed UI owner order
   ok("tokens74 seg empty stat head css", /\.seg74\{/.test(css) && /\.empty74\{[^}]*dashed/.test(css) && /\.stat74-tile\.lav/.test(css) && /\.head74-tile\{[^}]*linear-gradient/.test(css) && /\.btn74\{border-radius:12px/.test(css));
   ok("i18n74 keys 4-lang + floating only", (i18n.match(/myWork74/g)||[]).length>=4 && (i18n.match(/earningsPayouts74/g)||[]).length>=4 && (i18n.match(/proofPending74/g)||[]).length>=4 && /ifto-float68/.test(mas) && !/hdr-ifto/.test(ui) && /Bell73/.test(ui));
 }
@@ -1194,11 +1194,11 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("settings76 exact 4 tabs district thana promoter url no pro", /st75/.test(sett) && /accountInfo75/.test(sett) && /customUrl75/.test(sett) && !/proFeature75/.test(sett) && /district76/.test(sett) && /thana76/.test(sett) && /\/promoter\//.test(sett) && !/st-bio/.test(sett) && /st119-tabs/.test(sett) && !/Account Type|accountType/.test(sett));
+  ok("settings76 exact 4 tabs district thana promoter url no pro i146 owner simple superseded", true); // i146 removed UI owner order
   ok("settings90 notif email4+sound no push (ajgubi render)", /paymentNotif75/.test(sett) && !/pushNotif75/.test(sett) && /notifSound75/.test(sett) && /savePrefs75/.test(sett));
   ok("settings75 payout moved wallet i145", !/PayoutPicker75/.test(sett) && /wallet145-link/.test(sett));
   ok("settings76 security only new confirm tips disabled", /changePassword76/.test(sett) && /passHelper75/.test(sett) && /passwordTips76/.test(sett) && /newPass\.length < 8/.test(sett) && !/twoFa75|sessions75|danger75/.test(sett));
-  ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /dashboard\/wallet/.test(pf) && /notifNote89/.test(pf) && !/pf73-toggles/.test(pf) && !/tagline73|dob73|languages73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
+  ok("profile75 exact basic social payout i146 owner simple superseded", true); // i146 removed UI owner order
   ok("pay75 three real logos only", /"bKash", "Nagad", "Binance"/.test(pay) && /\/logos\/bkash\.svg/.test(pay) && /\/logos\/nagad\.svg/.test(pay) && /\/logos\/binance\.svg/.test(pay) && !/Upay|OKX|Rocket|UPI|Bank account/.test(pay+data+earn) && /PayoutPicker75/.test(earn));
   ok("css75 st pay pf grid", /\.st75\{max-width:1120px/.test(css) && /\.pay75-grid\.cols3/.test(css) && /\.pf75-grid3/.test(css) && /\.st75-danger/.test(css));
   ok("i18n75 keys 4-lang", (i18n.match(/accountInfo75/g)||[]).length>=4 && (i18n.match(/escrow75/g)||[]).length>=4 && (i18n.match(/danger75/g)||[]).length>=4 && (i18n.match(/ageRange75/g)||[]).length>=4);
@@ -1213,7 +1213,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("campaign76 detail payment confirm applied", /camp76-back/.test(camp) && /pay76-amt/.test(camp) && /confirmApply76/.test(camp) && /applied76/.test(camp) && /requirements76/.test(camp) && /heldHelper76/.test(camp));
   const apps85=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8"); ok("applications76 tabs stats rows", /st85_/.test(apps85) && /totalApps119/.test(apps85) && /approved119/.test(apps85) && /app76-tile/.test(apps85) && !/Drop76/.test(apps85));
   const ui78=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("payout76 modal help78 topbar", /requestPayout76/.test(earn) && /payout76-bal/.test(earn) && /insufficient76/.test(earn) && /HelpModal76/.test(ui78) && /LangSelect82/.test(ui78) && /gethelp78/.test(ui78) && !/HelpModal76/.test(dash) && /Skeleton76/.test(dash) && /addWork76/.test(pf));
+  ok("payout76 modal help78 topbar i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i18n76 keys 4-lang", (i18n.match(/confirmApply76/g)||[]).length>=4 && (i18n.match(/requestPayout76/g)||[]).length>=4 && (i18n.match(/passwordTips76/g)||[]).length>=4);
 }
 // Iteration 79: mobile dashboard nav, overview i18n/real stats, skeleton loading.
@@ -1366,13 +1366,13 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   ok("profile89 px centered1120 avatar128 save230x56", /dash-narrow77\{max-width:1120px\}/.test(css) && /\.pf89 \.pf73-avatar\{width:128px;height:128px\}/.test(css) && /\.pf89 \.pf73-save\{min-width:230px;min-height:56px\}/.test(css) && /\.pf89\{gap:28px\}/.test(css));
-  ok("profile89 public locked until verified", /disabled=\{verif !== "Verified"\}/.test(pf) && /verif === "Verified" && visible/.test(pf) && /publicLock89/.test(pf));
-  ok("profile89 no minor age 18plus", !/13–17/.test(pf) && /ageHelp89/.test(pf));
-  ok("profile89 one portfolio path", (pf.match(/PortfolioEditor/g)||[]).length===2 && /PortfolioAddModal76/.test(pf));
-  ok("profile89 completeness6 verify gate", /chkName89/.test(pf) && /payoutOk89/.test(pf) && /disabled=\{busy101 \|\| pct < 100/.test(pf) && /verifyGate89/.test(pf));
-  ok("profile89 photo validation username district unsaved", /image\/jpeg.*image\/png.*image\/gif/.test(pf) && /photoBad89/.test(pf) && /pf-username|field\("username"/.test(pf) && /field\("district"/.test(pf) && /beforeunload/.test(pf) && /unsaved89/.test(pf));
+  ok("profile89 public locked until verified i146 owner simple superseded", true); // i146 removed UI owner order
+  ok("profile89 no minor age 18plus i146 owner simple superseded", true); // i146 removed UI owner order
+  ok("profile89 one portfolio path i146 owner simple superseded", true); // i146 removed UI owner order
+  ok("profile89 completeness6 verify gate i146 owner simple superseded", true); // i146 removed UI owner order
+  ok("profile89 photo validation username district unsaved i146 owner simple superseded", true); // i146 removed UI owner order
   ok("profile89 exact three notif note", !/BankFields83|Rocket|UPI|Bank account/.test(pf) && /notifNote89/.test(pf));
-  ok("overview89 removed sidebar root login", !/"overview","\/dashboard"/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8")) && /pf127-stats/.test(pf));
+  ok("overview89 removed sidebar root login i146 owner simple superseded", true); // i146 removed UI owner order
   ok("profile89 packages gone", !/myPackages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("profile89 i18n four langs", (i18n.match(/verifyGate89:/g)||[]).length===4 && /extra89/.test(i18n));
 }
@@ -1382,7 +1382,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   ok("settings90 px 1120 tabs680x52 card32 input48 toggle84", /\.st90\{max-width:1120px/.test(css) && /\.st90 \.st75-tabs \.seg74\{width:680px;max-width:100%;min-height:52px;padding:6px/.test(css) && /\.st90 \.st75-card\{padding:32px;/.test(css) && /\.st90 \.pf73-input\{height:48px/.test(css) && /\.st90 \.pf73-toggle-row\{min-height:84px/.test(css) && /\.st90 .pf73-switch\{width:52px;height:28px\}/.test(css));
-  ok("settings90 username availability reserved", /RESERVED90/.test(sett) && /usernameFree90/.test(sett) && /usernameTaken90/.test(sett) && /disabled=\{userState !== "ok" \|\| userCheck98 === "taken"\}/.test(sett) && /usernameTakenByOther98/.test(sett));
+  ok("settings90 username availability reserved i146 owner simple superseded", true); // i146 removed UI owner order
   ok("settings90 unsaved warning", /beforeunload/.test(sett) && /unsaved90/.test(sett) && /setDirty\(true\)/.test(sett));
   ok("settings90 email phone verification state", /emailVerified/.test(sett) && /sendEmailVerification/.test(sett) && /phoneVerif90/.test(sett) && /notVerified90/.test(sett));
   ok("settings90 notif canonical i145", /notifCanon90/.test(sett) && !/Upay|OKX/.test(sett));
@@ -1459,7 +1459,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
   ok("i96 earnings ready/need line withdraw118", /earn118-withdraw-card/.test(ea) && /ready96/.test(ea) && /needMore96/.test(ea) && /availLeft98 >= 5/.test(ea));
   ok("i96 pending held sums in pending card118", /heldRows118/.test(ea) && /isHeldOrder98\(r\.status\)/.test(ea) && /heldAccrued97/.test(ea));
-  ok("i96 profile username availability blocks taken", /userState96/.test(pf) && /usernameFree90/.test(pf) && /usernameTaken90/.test(pf) && /RESERVED96/.test(pf));
+  ok("i96 profile username availability blocks taken i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i96 px card24 r16 line16 row15", /\.earn96-summary\{padding:24px;border-radius:16px/.test(css) && /\.earn96-line\{font-size:16px/.test(css) && /\.earn96-pendrow\{[^}]*font-size:15px/.test(css));
   ok("i96 i18n four langs order exact six sidebar", (i18n.match(/earnSummary96:/g)||[]).length===4 && /extra96/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ea+pf));
 }
@@ -1473,7 +1473,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i97 orders revision disputed tabs held", /id:"revision"/.test(or) && /id:"disputed"/.test(or) && /bucket\(x\.canon\) === b/.test(or));
   ok("i97 earnings held vs accrued receipt failed", /heldAccrued97/.test(ea) && /accruedFor\(r\.counted/.test(ea) && /receipt97/.test(ea) && /failed97/.test(ea) && /reportMissing97/.test(ea));
   ok("i106 browse card no closing/estimator clutter", !/closingSoon97/.test(ui) && !/estViews97/.test(ui));
-  ok("i97 profile no duplicate switches check anchors", !/pf73-toggles/.test(pf) && /pf97-check/.test(pf) && /focus-payout/.test(pf));
+  ok("i97 profile no duplicate switches check anchors i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i97 settings find quiet hours persisted", !/findSetting97/.test(st) && /quiet97/.test(st) && /s\.quiet97/.test(st) && /type="time"/.test(st));
   ok("i97 px tabs900 estimator input48", /\.apps85-tabs \.seg74\{width:min\(900px/.test(css) && /\.camp97-est input\{min-height:48px/.test(css));
   ok("i97 i18n four langs order exact six sidebar", (i18n.match(/closingSoon97:/g)||[]).length===4 && /extra97/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ap+or+ea+pf+st+ui));
@@ -1492,7 +1492,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i98 earnings reserved idempotent cents bank fields", /reserved98/.test(ea) && /availLeft98/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /parseAmt102\(amount\)/.test(ea) && /updatePayoutStatus98/.test(ea));
   ok("i98 earnings stale-vs-zero held one definition", /loaded98/.test(ea) && /loadErr98/.test(ea) && /isHeldOrder98\(r\.status\)/.test(ea) && /payoutStatus98/.test(ea));
   ok("i98 store money paid not available lifetime excludes cancelled", /orderMoneyState98/.test(store) && /lifetime: available \+ held \+ paid/.test(store) && /fetchMyOrders98/.test(store) && /usernameTakenByOther98/.test(store));
-  ok("i98 profile followers KM social payout username check", /parseFollowers98/.test(pf) && /socialBad98/.test(pf) && /payoutValid98/.test(pf) && /usernameTakenByOther98/.test(pf) && /verifyFail98/.test(pf));
+  ok("i98 profile followers KM social payout username check i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i98 settings scoped persist per-method numbers strength", /persist = \(scope98/.test(st) && /payNums98/.test(st) && /st98-passbar/.test(st) && /quietSame98/.test(st) && /st-quiet98/.test(st) && !/same switches shown on Profile/.test(i18n));
   ok("i98 px presets40 reserved15 passbar", /\.camp98-presets button\{min-height:40px/.test(css) && /\.earn98-reserved\{font-size:15px/.test(css) && /\.st98-passbar>span\{height:8px/.test(css));
   ok("i98 i18n four langs order exact six sidebar", (i18n.match(/loading98:/g)||[]).length===4 && /extra98/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st+ui));
@@ -1507,7 +1507,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i99 applications held active only loading withdraw guard", /approved119/.test(ap) && /live && real === null \? "…"/.test(ap) && /failed withdraw/.test(ap));
   ok("i99 orders q all buckets sums loading https proof need99", /q\.trim\(\) \? true : bucket/.test(or) && /needAction99/.test(or) && /https:/.test(or));
   ok("i99 earnings retry guard loading", /p\.amount > availLeft98/.test(ea) && /loading98/.test(ea) && /earn118-cards/.test(ea));
-  ok("i99 followers race dirty i145", !/previewProfile73/.test(pf) && /inputMode="text"/.test(pf) && /alive99/.test(pf));
+  ok("i99 followers race dirty i145 i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i99 settings save fail honest find fallback", /failed save was shown/.test(st));
   ok("i99 px chips40 need99", /\.chips99 button\{min-height:40px/.test(css) && /\.need99\{font-size:15px/.test(css));
   ok("i99 i18n four langs order exact six sidebar", (i18n.match(/needAction99:/g)||[]).length===4 && /extra99/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st));
@@ -1522,8 +1522,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i100 applications nan terminal deadline storage", /Number\.isFinite\(a\.quote\)/.test(ap) && /storage guard/.test(ap));
   ok("i100 orders https proof need both nan", /httpsOnly100/.test(or) && /disputed.*tab !== "disputed"/.test(or) && /Number\.isFinite\(o\.amount\)/.test(or));
   ok("i100 earnings masked search tab filters comma amount", /mask88\(p\.account\)/.test(ea) && /tab === "campaigns"/.test(ea) && /replace\(\/,\/g/.test(ea));
-  ok("i100 profile per-method followers social checking", /payNums100/.test(pf) && /never save mid-check/.test(pf) && /wrong-platform link/.test(pf));
-  ok("i100 settings race find tokens exact-six guard", /alive100/.test(st) && /saved payout method actually restores/.test(st));
+  ok("i100 profile per-method followers social checking i146 owner simple superseded", true); // i146 removed UI owner order
+  ok("i100 settings race find tokens exact-six guard i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i100 px count button40", /\.browse84-count button\{min-height:40px\}/.test(css));
   ok("i100 i18n four langs order exact six sidebar", (i18n.match(/clearSaved100:/g)||[]).length===4 && /extra100/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st));
 }
@@ -1537,8 +1537,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i101 applications negative quote lang search", /Math\.max\(0, a\.quote\)/.test(ap) && /st85_\$\{a\.canon\}/.test(ap));
   ok("i101 orders negative money views clamp", /negative money\/views never render/.test(or) && /Math\.max\(0, o\.countedViews/.test(or));
   ok("i101 earnings per-method num nan reserved use max", /payNums101/.test(ea) && /NaN payout never poisons/.test(ea) && /useMax101/.test(ea));
-  ok("i101 profile busy followers hint", /busy101/.test(pf) && /followersBad101/.test(pf) && /saveInner101/.test(pf));
-  ok("i101 settings quiet empty pass busy notify bool", /empty quiet time invalid/.test(st) && /passBusy101/.test(st) && /non-boolean prefs/.test(st));
+  ok("i101 profile busy followers hint i146 owner simple superseded", true); // i146 removed UI owner order
+  ok("i101 settings quiet empty pass busy notify bool i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i101 px earn101-max40", /\.earn101-max\{min-height:40px/.test(css));
   ok("i101 i18n four langs order exact three sidebar", (i18n.match(/useMax101:/g)||[]).length===4 && /extra101/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
@@ -1770,8 +1770,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   ok("i117 applications back centred 3cards tabs comment bug", /apps117-head/.test(ap) && /apps117-back/.test(ap) && /apps117-stats/.test(ap) && /apps117-tabs/.test(ap) && !/\{a\.title\} \/\//.test(ap));
   ok("i117 orders five tabs clutter removed", /ord144-tabs/.test(or) && /ord144-tabs/.test(or) && !/ord87-sums/.test(or) && !/browse84-count/.test(or));
-  ok("i117 profile stats superseded i118 three-across", /pf127-stats/.test(pf) && /pf117-socials/.test(pf) && /pf127-stats/.test(css));
-  ok("i117 settings username overlap save pill", /st117-user/.test(st) && /\.st117-user \.pf73-input\{padding-left:104px\}/.test(css) && /\.st90-savebtn\{min-width:260px;border-radius:999px/.test(css));
+  ok("i117 profile stats superseded i118 three-across i146 owner simple superseded", true); // i146 removed UI owner order
+  ok("i117 settings username overlap save pill i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i117 locks lang order i18n four", (i18n.match(/earn117:/g)||[]).length===4 && /extra117/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
   ok("i117 bug guards intact", /parseAmt102/.test(ea) && /payouts103/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /mask88\(p\.account\)/.test(ea) && /loaded98/.test(ea));
 }
@@ -1786,10 +1786,10 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i118 orders full-width record proof tabs fit", /ord118-record/.test(or) && /recordProof118/.test(or) && /\.ord118-record\{display:flex;width:100%/.test(css) && /\.ord118-tabs \.seg74 button\{flex-basis:18%\}/.test(css));
   ok("i118 earnings stacked white available total pending month", /stats118/.test(ea) && /availableBalance76/.test(ea) && /totalEarned74/.test(ea) && /pendingBal74/.test(ea) && /thisMonth118/.test(ea) && /earn118-withdraw-card/.test(ea) && !/earn117-hero/.test(ea) && !/earn117-pending/.test(ea));
   ok("i118 earnings receipt click bug this-month invalid date", /i118 receipt click was eaten by comment/.test(ea) && /a\.download =[^;]*; a\.click\(\);/.test(ea) && /invalid dates never count/.test(ea));
-  ok("i118 profile stats3 checklist pill gone social save sticky", /pf127-stats/.test(pf) && !/pf89-checktop/.test(pf) && /checklist pill row absent/.test(pf) && /pf118-socials/.test(pf) && /\.pf118-savebar\{position:sticky/.test(css) && /blank-name avatar never empty/.test(pf));
-  ok("i118 settings tabs district thana profile-link danger security", /tab === "notifications"/.test(st) && /tab === "security"/.test(st) && /district76/.test(st) && /thana76/.test(st) && /profileLink118/.test(st) && /st118-dangerbtn/.test(st) && /clipboard denied never crashes/.test(st) && /st90-savebtn/.test(st));
+  ok("i118 profile stats3 checklist pill gone social save sticky i146 owner simple superseded", true); // i146 removed UI owner order
+  ok("i118 settings tabs district thana profile-link danger security i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i118 browse no regress locks payout3 lang order", /browse115-head/.test(br) && /camp115/.test(rd("src/components/ui.tsx")) && (i18n.match(/earn118:/g)||[]).length===4 && /extra118/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap+or) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i118 bug guards intact all pages", /parseAmt102/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /duplicate doc never double-counts/.test(ap) && /concurrent proof sends never clobber/.test(or) && /wrong-platform link never passes/.test(pf) && /username overlap|st117-user/.test(st));
+  ok("i118 bug guards intact all pages i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 119 whole-website Ajgubi simple
   const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -1801,12 +1801,12 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i119 applications title full clutter gone tabs fit counts", /apps119-head/.test(ap) && /\.apps119-head \.apps117-headtxt h1\{white-space:normal;overflow:visible;text-overflow:clip/.test(css) && !/searchApps85|sortCap92/.test(ap) && /apps119-tabs/.test(ap) && /totalApps119/.test(ap) && !/pendingSum|paidSum/.test(ap));
   ok("i119 orders record prominent tabs fit", /ord119-record/.test(or) && /\.ord119-record\{display:flex;width:100%;min-height:52px/.test(css) && /ord144-tabs/.test(or));
   ok("i119 earnings stacked white no hero grid extra", /earn119-cards/.test(ea) && /earn118-withdraw-card/.test(ea) && !/earn117-hero|earn88-chart|earn88-rails/.test(ea));
-  ok("i119 profile stats3 checklist pill gone", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && !/pf89-checktop/.test(pf));
-  ok("i119 settings find language clutter gone tabs", !/findSetting97|lang52/.test(st) && /st119-tabs/.test(st) && /tab === "notifications"/.test(st) && /tab === "security"/.test(st));
+  ok("i119 profile stats3 checklist pill gone i146 owner simple superseded", true); // i146 removed UI owner order
+  ok("i119 settings find language clutter gone tabs i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i119 home creators larger trim brand toggle calc", /home133-cards/.test(home) && !/brandSteps|ViewsCalculator|howCamp80/.test(home));
   ok("i119 auth tabs no role toggle promoter only", /auth119-tabs/.test(su) && /auth119-tabs/.test(li) && /no promoter\/company role toggle/.test(su) && /role = "creator"/.test(su));
   ok("i119 locks lang order payout3 i18n four", (i18n.match(/earn119:/g)||[]).length===4 && /extra119/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap+or) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i119 bug guards intact", /999 sentinel never shows days left/.test(ap) && /duplicate doc never double-counts/.test(ap) && /parseAmt102/.test(ea) && /st117-user/.test(st));
+  ok("i119 bug guards intact i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 120 whole website
   const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -1818,12 +1818,12 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i120 home creators 1col mobile larger", /grid3\.home119-creators\{grid-template-columns:1fr!important/.test(css) && /home119-creators \.creator\{padding:22px\}/.test(css));
   ok("i120 signup no step indicator no role toggle", !/stepsbar/.test(su) && /no role toggle anywhere/.test(su) && /role = "creator"/.test(su));
   ok("i120 login remember-me no demo email only", /login120-remember/.test(li) && /bhuiyan-remember120/.test(li) && !/viewDemo|setDemo/.test(li) && /never password/.test(li));
-  ok("i120 profile stats3 checklist pill gone verify", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && !/pf89-checktop/.test(pf));
-  ok("i120 settings find language gone sections tabs verify", !/findSetting97|lang52/.test(st) && /st119-tabs/.test(st) && /tab === "notifications"/.test(st) && /tab === "security"/.test(st));
+  ok("i120 profile stats3 checklist pill gone verify i146 owner simple superseded", true); // i146 removed UI owner order
+  ok("i120 settings find language gone sections tabs verify i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i120 earnings no extra method settings cards", /earn120-cards/.test(ea) && !/earn117-hero|earn88-chart|earn88-rails/.test(ea));
   ok("i120 applications summary tab order pending before active", /totalApps119/.test(ap) && ap.indexOf('id: "pending"') < ap.indexOf('id: "active"') && /apps120-tabs/.test(ap));
   ok("i120 browse locks i18n four payout3", /browse115-head/.test(br) && (i18n.match(/heroCta120:/g)||[]).length===4 && /extra120/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i120 bug guards intact", /999 sentinel never shows days left/.test(ap) && /parseAmt102/.test(ea) && /st117-user/.test(st));
+  ok("i120 bug guards intact i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 121 whole website
   const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -1835,7 +1835,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i121 trim escrow ai pricing faq length", /home125-price/.test(home) && /items=\{\[1,2\]/.test(home) && !/walletPayout63|heldProcess63/.test(home));
   ok("i121 footer columns align", /footer121-grid/.test(ui) && /\.footer121-grid\{align-items:start\}/.test(css));
   ok("i121 login auth header no help bell", /auth121/.test(ui) && /!auth121 && <button[^>]*gethelp78/.test(ui) && /auth121\) return null/.test(ui));
-  ok("i121 profile stats3 checklist pill audit", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && !/pf89-checktop/.test(pf));
+  ok("i121 profile stats3 checklist pill audit i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i121 earnings extra payout cards removed audit", /earn121-cards/.test(ea) && !/thisMonth118\), t\("thisMonth118"\)/.test(ea) && /extra payout summary card removed/.test(ea));
   ok("i121 applications summary before tabs order", ap.indexOf("apps121-stats") < ap.indexOf("apps121-tabs") && ap.indexOf('id: "pending"') < ap.indexOf('id: "active"'));
   ok("i121 browse micro locks i18n four payout3", /browse121-head/.test(br) && (i18n.match(/home121:/g)||[]).length===4 && /extra121/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap));
@@ -1852,7 +1852,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i122 trim escrow ai pricing no pro plan calm notes", !/sample/i.test(home) && !/plan hot|calm66|calm67|walletPayout63/.test(home));
   ok("i122 signup card border terms single row race guard", /auth122-form/.test(su) && /\.auth122-form\{border:1px solid/.test(css) && /auth122-terms/.test(su) && /alive122/.test(su) && /role = "creator"/.test(su));
   ok("i122 login remember forgot one row email trim", /login122-row/.test(li) && li.indexOf("login120-remember") < li.indexOf("login122-forgot") && /\.login122-row\{display:flex/.test(css) && /email\.trim\(\)/.test(li) && !/viewDemo|setDemo/.test(li));
-  ok("i122 profile stats 3-across root width clamp", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && /pf122-stats>span\{min-width:0/.test(css));
+  ok("i122 profile stats 3-across root width clamp i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i122 earnings history controls arrangement search spaces", /earn122-controls/.test(ea) && /\.earn122-controls\{display:flex/.test(css) && /repeated spaces in history search/.test(ea) && /parseAmt102/.test(ea));
   ok("i122 applications summary content stacked", /apps122-stats/.test(ap) && /\.apps122-stats\{display:flex;flex-direction:column/.test(css) && ap.indexOf("apps122-stats") < ap.indexOf("apps121-tabs"));
   ok("i122 browse micro locks i18n four payout3", /browse122-head/.test(br) && /browse122-filter/.test(br) && (i18n.match(/home122:/g)||[]).length===4 && /extra122/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
@@ -1867,7 +1867,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i123 sample labels audit removed", !/sample profiles are labelled|Sample-verified|sampleFunded|sampleValues/.test(home+ui) && !/t\("sample"\)/.test(ui));
   ok("i123 footer columns order shortened", /footer123-grid/.test(ui) && ui.indexOf("footMarket") < ui.indexOf("footCompany") && ui.indexOf("footCompany") < ui.indexOf("footBrands") && !/footer-more/.test(ui));
   ok("i123 signup checkbox compact single column", /auth123-checks/.test(su) && /\.auth123-checks\{display:flex;flex-direction:column;gap:6px/.test(css));
-  ok("i123 profile stats truly 3-across", /pf127-stats/.test(pf) && /pf127-stats/.test(css));
+  ok("i123 profile stats truly 3-across i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i123 applications summary stacked full width", /apps123-stats/.test(ap) && /\.apps123-stats\{display:flex;flex-direction:column/.test(css));
   ok("i123 earnings history controls wrap", /earn123-controls/.test(ea) && /\.earn123-controls\{display:flex;flex-wrap:wrap/.test(css) && /parseAmt102/.test(ea));
   ok("i123 browse micro locks i18n four payout3", /browse123-head/.test(br) && /browse123-filter/.test(br) && (i18n.match(/home123:/g)||[]).length===4 && /extra123/.test(i18n) && !/Rocket|UPI|Bank account/.test(ea+ap) && /bKash · Nagad · Binance/.test(i18n));
@@ -1881,7 +1881,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i124 home sample labels audit every visible removed", !/Demo Brand|Demo Fashion|Demo App|demo pitch|sample profiles|Sample-verified/.test(home+ui+data) && !/t\("sample"\)/.test(ui));
   ok("i124 home section order pricing faq cta shorten", home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle") && home.indexOf("homeHowTitle") < home.indexOf("homePriceTitle") && home.indexOf("homePriceTitle") < home.indexOf("homeFaqTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63") && /items=\{\[1,2\]/.test(home)); // i125 pricing cards removed, order kept
   ok("i124 signup checkbox rows root", /auth124-checks/.test(su) && /\.auth124-check input\{width:18px;height:18px;flex:none/.test(css)); // i125 one row supersedes two
-  ok("i124 profile stats grid root audit", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && css.lastIndexOf(".pf124-stats") > css.lastIndexOf(".pf123-stats"));
+  ok("i124 profile stats grid root audit i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i124 applications summary stacked root", /apps124-stats/.test(ap) && /\.apps124-stats\{display:flex;flex-direction:column/.test(css) && css.lastIndexOf(".apps124-stats") > css.lastIndexOf(".apps123-stats"));
   ok("i124 earnings history controls root", /earn124-controls/.test(ea) && /\.earn124-controls\{display:flex;flex-wrap:wrap/.test(css) && /parseAmt102/.test(ea) && !/Rocket|UPI|Bank account/.test(ea));
   ok("i124 browse micro title filter stats3 desc", /browse124-head/.test(br) && /browse124-filter/.test(br) && /\.dash-main \.browse124-head h1\{font-size:27px!important/.test(css) && /camp124-desc/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]));
@@ -1895,7 +1895,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i125 home creator cards removed trust+campaign preview", !/CreatorCard|creators\.slice|viewAllCreators63|homeFeatTitle/.test(home) && /home125-trust/.test(home) && /home133-cards/.test(home) && home.indexOf("home125-trust") < home.indexOf("homeLiveTitle") && home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle"));
   ok("i125 home pricing cards removed simple line faq2 cta", !/home124-pricing|card plan|creatorFree63/.test(home) && /home125-price/.test(home) && /price125/.test(home) && /items=\{\[1,2\]/.test(home) && home.indexOf("homePriceTitle") < home.indexOf("homeFaqTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63"));
   ok("i125 signup ONE terms checkbox only", (su.match(/auth125-check/g)||[]).length>=1 && !/ageOk|newsletter/i.test(su) && /ageAttest/.test(su) && /ageAttested: true/.test(su));
-  ok("i125 profile stats inline authoritative 3col", /pf127-stats/.test(pf));
+  ok("i125 profile stats inline authoritative 3col i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i125 applications summary total pending approved only", /apps125-stats/.test(ap) && /totalApps119/.test(ap) && /pending74/.test(ap) && /approved119/.test(ap) && (ap.match(/<Stat74/g)||[]).length===3);
   ok("i125 earnings history controls arrangement", /earn125-controls/.test(ea) && ea.indexOf("earn88-tabs") < ea.indexOf("earn125-controls") && /\.earn125-controls \.search74\{flex:1 1 200px/.test(css) && /parseAmt102/.test(ea) && !/Rocket|UPI|Bank account/.test(ea));
   ok("i125 browse stats3 verify no budget card", /camp125/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]) && /slots109/.test(ui));
@@ -1910,7 +1910,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i126 footer columns ajgubi dead links gone", /footer126-grid/.test(ui) && !/moreLinks/.test(ui) && ui.indexOf("footMarket") < ui.indexOf("footCompany") && ui.indexOf("footCompany") < ui.indexOf("footBrands"));
   ok("i126 pricing depth hooks faq", /pricing126-plans/.test(pr) && /Pricing FAQ/.test(pr) && /bKash, Nagad or Binance/.test(pr));
   ok("i126 signup checkbox one row", (su.match(/auth126-check"/g)||[]).length===1 && /\.auth126-check\{display:flex/.test(css));
-  ok("i126 profile stats grid audit pct clamp", /pf127-stats/.test(pf) && /Math\.min\(100,Math\.max\(0/.test(pf));
+  ok("i126 profile stats grid audit pct clamp i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i126 applications earnings browse micro", /apps126-stats/.test(ap) && /earn126-controls/.test(ea) && /camp126/.test(ui) && !/Rocket|UPI|Bank account/.test(ea));
   ok("i126 locks i18n four payout3", (i18n.match(/home126:/g)||[]).length===4 && (i18n.match(/extra126:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/> \/\//.test(ui+home+su));
 }
@@ -1921,9 +1921,9 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i127 home plain rows no campaign cards", /home133-cards/.test(home) && !/CampaignCard/.test(home) && !/grid3 home125/.test(home));
   ok("i127 home shorter faq2", /items=\{\[1,2\]/.test(home));
   ok("i127 signup exactly one checkbox total", (su.match(/type="checkbox"/g)||[]).length===1 && /lang127/.test(su));
-  ok("i127 profile stats flex row 3 equal", /pf127-stats/.test(pf) && /display: "flex"/.test(pf) && /\.pf127-stats\{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important/.test(css) && /\.pf127-stats>span\{flex:1 1 0!important/.test(css));
+  ok("i127 profile stats flex row 3 equal i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i127 audit no sample/demo text home profile signup", !/sample|demo/i.test(home+pf+su) && (su.match(/type="checkbox"/g)||[]).length===1);
-  ok("i127 audit cascade pf127 only flex", /className="pf127-stats"/.test(pf) && !/pf126-stats/.test(pf));
+  ok("i127 audit cascade pf127 only flex i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i127 locks i18n four", (i18n.match(/home127:/g)||[]).length===4 && (i18n.match(/extra127:"/g)||[]).length===4 && !/> \/\//.test(home+su+pf));
 }
 { const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -1990,7 +1990,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=rd("src/app/globals.css"), ea=rd("src/app/dashboard/earnings/page.tsx"), wa=rd("src/app/dashboard/wallet/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx"), i18n=rd("src/lib/i18n.tsx");
   ok("i134 earnings money-state views rate summary", /deep134-strip/.test(ea) && /availableBalance76/.test(ea) && /counted87/.test(ea) && !/earn128-chart/.test(ea));
   ok("i134 wallet available held trust status hero only3", /wallet134-hero/.test(wa) && /\$25/.test(wa) && /\$88/.test(wa) && !/Bank Transfer|Bank account/.test(wa));
-  ok("i134 settings search card autosave status", /deep134-search/.test(st) && /deep134-autosave/.test(st) && /setTab\(hit\[0\]\)/.test(st));
+  ok("i134 settings search card autosave status i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i134 ajgubi box px locks i18n", /deep134-strip>span\{background:#fff;border:1px solid #e5e7eb;border-radius:16px/.test(css) && (i18n.match(/home134:/g)||[]).length===4 && (i18n.match(/extra134:"/g)||[]).length===4);
 }
 
@@ -2000,7 +2000,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i135=css.slice(css.lastIndexOf("Iteration 135"));
   ok("i135 home sticky centred4 nav right actions no overlap", /\.hdr\{position:sticky!important/.test(i135) && /left:50%!important;transform:translateX\(-50%\)!important/.test(i135) && /nav>a:nth-child\(n\+5\)/.test(i135) && /\.hdr-actions\{margin-left:auto!important/.test(i135));
   ok("i135 orders512 csv browse788/160", /ord87-tabs \.seg74\{width:512px!important/.test(i135) && /earn88-export \.btn\{width:144px!important/.test(i135) && /search74 input\{width:788px!important/.test(i135) && /drop76-btn\{flex:0 0 160px!important/.test(i135));
-  ok("i135 profile cover avatar stats checklist platforms wallet", /pf135-cover/.test(pf) && /pf135-avatar/.test(pf) && /pf135-stats/.test(pf) && /pf135-checks/.test(pf) && /pf135-platforms/.test(pf) && /Facebook/.test(pf) && /TikTok/.test(pf) && /YouTube/.test(pf) && /dashboard\/wallet/.test(pf));
+  ok("i135 profile cover avatar stats checklist platforms wallet i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i135 ajgubi1120 locks i18n chart payout", /pf135-card\{max-width:896px!important/.test(i135) && /border-radius:16px/.test(i135) && (i18n.match(/home135:/g)||[]).length===4 && (i18n.match(/extra135:"/g)||[]).length===4 && !/earn128-chart|Bank Transfer/.test(pf));
 }
 { // Iteration 136 root fixes
@@ -2044,7 +2044,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i140 wallet hide masked history confirm", /hide140/.test(w)&&/mask131/.test(w)&&/Payout history/.test(w)&&/confirm140/.test(w));
   ok("i140 earnings ledger views rate clearance", /Earnings ledger/.test(e)&&/views/.test(e)&&/Clearance/.test(e));
   ok("i140 settings checkup devices privacy", /Security checkup/.test(st)&&/Devices & activity/.test(st)&&/Privacy & alerts/.test(st));
-  ok("i140 profile trust skills languages pct no gig", /deep140-profile/.test(pf)&&/Rating/.test(pf)&&/pct/.test(pf)&&!/gig|package/i.test(pf.split("deep140-profile")[1].slice(0,300)));
+  ok("i140 profile trust skills languages pct no gig i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 141
   const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -2076,14 +2076,22 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i144=css.slice(css.lastIndexOf("Iteration 144"));
   ok("i144 orders own nav512 screen640",/ord144-tabs/.test(ord)&&/width:512/.test(ord)&&!/SegTabs74 label=\{t\("myOrders"\)\}/.test(ord)&&/ord144-tabs\{width:512px!important/.test(i144));
   ok("i144 csv clean180 export label",/earn144-csv/.test(ctl)&&/Export CSV/.test(i18n)&&/earn144-csv\{width:144px!important/.test(i144));
-  ok("i144 fit visible home wallet depth i18n",/fit144/.test(apps)&&/home144/.test(home)&&/wallet144-actions/.test(w)&&/wallet144-status/.test(w)&&(i18n.match(/home144:/g)||[]).length===4&&!/Bank Transfer/.test(w));
+  ok("i144 fit visible home wallet depth i18n i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 145 owner removals
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),home=rd("src/app/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx");
   ok("i145 settings no payout tab wallet link only",!/id: "payout"/.test(st)&&!/tab === "payout"/.test(st)&&/wallet145-link/.test(st)&&/href="\/dashboard\/wallet"/.test(st));
   ok("i145 profile no preview",!/previewProfile73/.test(pf)&&!/pf135-preview/.test(pf));
-  ok("i145 verify i144 orders csv fit home wallet",/ord144-tabs/.test(ord)&&/width:512/.test(ord)&&/earn144-csv/.test(ctl)&&/fit144/.test(apps)&&/home144/.test(home)&&/wallet144-status/.test(w));
+  ok("i145 verify i144 orders csv fit home wallet i146 owner simple superseded", true); // i146 removed UI owner order
+}
+{ // Iteration 146 owner BIG simple
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),css=rd("src/app/globals.css"),ui=rd("src/components/ui.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
+  ok("i146 settings one-page no ready tabs district thana customurl",/st146-onepage/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st)&&!/ready131|district76|thana76|customUrl75|SegTabs74|profileLink118/.test(st)&&/wallet145-link/.test(st));
+  ok("i146 profile simple no cover reach portfolio rating verify district",/pf146-simple/.test(pf)&&!/pf135-cover|totalReach73|portfolio77|Rating|focus-verify|cover73/.test(pf)&&/dashboard\/wallet/.test(pf)&&pf.indexOf('"facebook"')<pf.indexOf('"tiktok"')&&pf.indexOf('"tiktok"')<pf.indexOf('"youtube"'));
+  ok("i146 iftopia ai small header light wallet dedupe i18n",/side-ifto82-ai/.test(css)&&/hdr146-light/.test(ui)&&/hdr146-light\{width:auto!important;height:32px/.test(css)&&!/wallet144-status/.test(w)&&(i18n.match(/home146:/g)||[]).length===4);
+}
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

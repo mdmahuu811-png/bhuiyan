@@ -1,5 +1,5 @@
 "use client";
-// Iteration 145 owner: Payout tab removed, My Wallet link only.
+// Iteration 146 owner BIG: one-page Settings (Account+Notifications+Security combined, Google pattern useful only), Ready bar + tabs + District/Thana + Custom Profile URL removed. Payout in My Wallet (i145).
 // Iteration 90 Settings PX+functional (75 pattern kept).
 // Iteration 75 Settings — exact Ajgubi pattern: narrower centered column,
 // segmented 4 equal icon tabs Account/Notifications/Payout/Security.
@@ -11,10 +11,6 @@ import { DashShell } from "@/components/dash";
 import { LANGS, useLang, Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
-import { SegTabs74 } from "@/components/ajgubi74";
-import { Drop76 } from "@/components/inner76";
-import { districts, thanas } from "@/lib/data";
-import { usernameTakenByOther98 } from "@/lib/store";
 
 const PREFS = ["campaign", "application", "payment", "digest", "work", "message", "promo", "sound"] as const;
 type Pref = (typeof PREFS)[number];
@@ -22,11 +18,10 @@ type Pref = (typeof PREFS)[number];
 export default function P() {
   const { lang, setLang, t } = useLang();
   const { user } = useAuth();
-  const [tab, setTabRaw145] = useState("account"); const setTab = (v: string) => setTabRaw145(v === "payout" ? "account" : v); // i145 stale payout tab never renders
+  const go146 = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); // i146 one-page sections, search scrolls
   const [msg, setMsg] = useState("");
   const [name, setName] = useState(""); const [email, setEmail] = useState("");
   const [phone, setPhone] = useState(""); const [loc, setLoc] = useState(""); const [bio, setBio] = useState("");
-  const [username, setUsername] = useState("");
   const [notify, setNotify] = useState<Record<Pref, boolean>>(
     { campaign: true, application: true, payment: true, digest: true, work: true, message: true, promo: true, sound: true });
   const [payMode, setPayMode] = useState("escrow");
@@ -36,7 +31,6 @@ export default function P() {
   const setPayNum = (v: string) => setPayNums98((m) => ({ ...m, [method]: v }));
   const [bank, setBank] = useState({ bankName: "", bankBranch: "", bankHolder: "" });
   const [show, setShow] = useState([false, false, false]);
-  const [district, setDistrict] = useState("Dhaka"); const [thana, setThana] = useState("Mirpur");
   const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
   const [curPass, setCurPass] = useState(""); const [dirty, setDirty] = useState(false);
   const [err, setErr] = useState(""); const [emailVer, setEmailVer] = useState<boolean | null>(null);
@@ -51,26 +45,14 @@ export default function P() {
       const s = JSON.parse(localStorage.getItem("bhuiyan-settings75") || "{}");
       const str102 = (v: unknown) => typeof v === "string" ? v : ""; // i102 non-string stored value never crashes .replace
       if (str102(s.phone)) setPhone(s.phone); if (str102(s.loc)) setLoc(s.loc); if (str102(s.bio)) setBio(s.bio);
-      if (str102(s.username)) setUsername(s.username.toLowerCase()); if (s.notify && typeof s.notify === "object") setNotify((n) => { const o = { ...n }; for (const k of PREFS) if (typeof s.notify[k] === "boolean") o[k] = s.notify[k]; return o; }); // i101 non-boolean prefs never stick
       if (["escrow","direct"].includes(s.payMode)) setPayMode(s.payMode); // i104 stored payMode outside the two choices never sticks
       if (["bKash","Nagad","Binance"].includes(s.method)) setMethod(s.method); // i106 saved payout method actually restores (was swallowed by comment)
       const time103 = (v: unknown, fb: string) => { const m = typeof v === "string" && v.match(/^(\d{2}):(\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? v as string : fb; }; // i103 99:99 quiet time never sticks
       if (s.quiet97 && typeof s.quiet97 === "object") setQuiet97({ on: s.quiet97.on === true, from: time103(s.quiet97.from, "22:00"), to: time103(s.quiet97.to, "07:00") });
       if (s.payNums98 && typeof s.payNums98 === "object") setPayNums98(Object.fromEntries(Object.entries(s.payNums98).filter(([k, v]) => ["bKash","Nagad","Binance"].includes(k) && typeof v === "string")) as Record<string, string>); else if (str102(s.payNum) && ["bKash","Nagad","Binance"].includes(s.method)) setPayNums98({ [s.method]: s.payNum }); // i102 exact-three stored numbers only
-      if (str102(s.name)) setName(s.name); if (str102(s.district)) setDistrict(s.district); if (str102(s.thana)) setThana(s.thana);
+      if (str102(s.name)) setName(s.name); // i146 district/thana/username legacy ignored, never re-saved
     } catch {}
   }, [user]);
-  const RESERVED90 = ["admin","bhuiyan","settings","profile","dashboard","login","signup","campaigns","earnings","orders","applications","iftopia","support","help","api","rahimuddin","fatemaakter","tanvirhasan","sharminsultana","arifulislam","nusratjahan","kamalhossain","priyadas","mehedirabbi"];
-  const userState = !username ? "empty" : !/^[a-z0-9_]{3,30}$/.test(username) ? "bad" : RESERVED90.includes(username) ? "taken" : "ok";
-  const [userCheck98, setUserCheck98] = useState<"idle" | "checking" | "free" | "taken" | "unknown">("idle");
-  useEffect(() => {
-    if (userState !== "ok") { setUserCheck98("idle"); return; }
-    if (!user) { setUserCheck98("unknown"); return; }
-    setUserCheck98("checking");
-    let alive100 = true; const id = setTimeout(() => { usernameTakenByOther98(username, user.uid)
-      .then((taken) => { if (alive100) setUserCheck98(taken === null ? "unknown" : taken ? "taken" : "free"); }); }, 400); // i100 race guard
-    return () => { alive100 = false; clearTimeout(id); };
-  }, [username, userState, user]);
   const mask90 = (v: string) => v.length > 3 ? "••• •••" + v.slice(-3) : "•••";
   const nameMismatch90 = false; // i101 bank removed
   useEffect(() => {
@@ -86,11 +68,9 @@ export default function P() {
   // Iteration 98: save validates only its own tab (an invalid payout
   // no longer blocks saving notifications), and name/district/thana
   // + per-method payout numbers actually persist.
-  const persist = (scope98: string = tab) => {
+  const persist = (scope98: string = "account") => {
     if (scope98 === "account") {
       if (phone && !/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) { setErr(t("phoneBad90")); return; }
-      if (username && userCheck98 === "checking") { setErr(t("checking98")); return; } // i100 never save mid-check
-      if (username && (userState !== "ok" || userCheck98 === "taken")) { setErr(t("usernameBad90")); return; }
     }
     if (scope98 === "notifications" && quiet97.on && (!quiet97.from || !quiet97.to || quiet97.from === quiet97.to)) { setErr(t("quietSame98")); return; } // i101 empty quiet time invalid
     if (scope98 === "payout" && payNum) {
@@ -98,7 +78,7 @@ export default function P() {
       if (bad) { setErr(t("payoutBad90")); return; }
     }
     try { localStorage.setItem("bhuiyan-settings75", JSON.stringify(
-      { phone, loc, bio, username, notify, payMode, method, payNum, payNums98, quiet97, name, district, thana })); } // i102 bank legacy never re-saved
+      { phone, loc, bio, notify, payMode, method, payNum, payNums98, quiet97, name })); } // i102 bank legacy never re-saved
     catch { setErr(t("saveFail98")); return; } // i99 BUG: failed save was shown as saved
     setErr(""); setDirty(false); setMsg(t("savedAccount73"));
   };
@@ -114,8 +94,8 @@ export default function P() {
         <input id={id} className="pf73-input" type={type} value={val} placeholder={ph} disabled={disabled} style={disabled ? { background: "#f1f5f9", color: "#94a3b8" } : undefined}
           onChange={(e) => { setDirty(true); set(e.target.value); }} /></span></div>
   );
-  const card = (title: string, sub: string, body: React.ReactNode, badge?: React.ReactNode) => (
-    <section className="card74 st75-card">
+  const card = (title: string, sub: string, body: React.ReactNode, badge?: React.ReactNode, id146?: string) => (
+    <section className="card74 st75-card" id={id146}>
       <div className="st75-cardhead"><span><h3>{title}</h3><p className="sub74">{sub}</p></span>{badge}</div>
       {body}
     </section>
@@ -138,25 +118,17 @@ export default function P() {
   );
   return (
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
-      <div className="st75 st90 st118">
+      <div className="st75 st90 st118 st146-onepage">
         {/* i119 find-a-setting clutter removed; sections behind tabs */}
         <div className="deep134-settingsbar">
           <input className="pf73-input deep134-search" type="text" inputMode="search" name="bhuiyan-settings-search141" id="bhuiyan-settings-search141" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} data-lpignore="true" aria-label={t("settings")} placeholder={t("settings") + "…"}
-            onChange={(e) => { const q = e.target.value.toLowerCase(); if (q && ("payout wallet " + t("myWallet131")).toLowerCase().includes(q)) { window.location.href = "/dashboard/wallet"; return; } const hit = [["account", t("account74")], ["notifications", t("notifications74")], ["security", t("security74")]].find(([, l]) => q && l.toLowerCase().includes(q)); if (hit) setTab(hit[0]); }} />
-          <span className="deep134-autosave" role="status">{dirty ? "● " + t("unsaved90") : "✓ " + t("ready131")}</span>
-        </div>
-        <div className="tabs74 st75-tabs st119-tabs">
-          <SegTabs74 label={t("settings")} value={tab} onChange={setTab} tabs={[
-            { id: "account", label: t("account74"), icon: "user" },
-            { id: "notifications", label: t("notifications74"), icon: "bell" },
-            { id: "security", label: t("security74"), icon: "shield" },
-          ]} />
+            onChange={(e) => { const q = e.target.value.toLowerCase().trim(); if (!q) return; if (("payout wallet " + t("myWallet131")).toLowerCase().includes(q)) { window.location.href = "/dashboard/wallet"; return; } const hit = [["st146-account", t("account74") + " name email phone"], ["st146-notifications", t("notifications74") + " alerts quiet"], ["st146-security", t("security74") + " password privacy"]].find(([, l]) => l.toLowerCase().includes(q)); if (hit) go146(hit[0]); }} />
         </div>
         <section className="card74 st75-card wallet145-link"><div className="st75-cardhead"><span><h3>{t("myWallet131")}</h3><p className="sub74">{t("walletNote131")}</p></span><Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("myWallet131")} →</Link></div></section>
         {dirty && <div className="st90-unsaved" role="status">● {t("unsaved90")}</div>}
         {err && <div className="st90-errbox" role="alert">{err}</div>}
         {msg && <div className="ok" role="status" style={{ marginBottom: 18 }}>{msg}</div>}
-        {tab === "account" && <>
+        <>
           {card(t("accountInfo75"), t("accountInfoSub75"), <>
             <div className="pf73-grid">
               {field("st-name", t("fullName75"), "user", name, setName)}
@@ -170,33 +142,12 @@ export default function P() {
                   catch { setErr(t("verifFail90")); } }}>{t("resendVerif90")}</button>}
                 <span className="st90-badge">{t("phoneNum75")}: {phone ? t("phoneVerif90") : t("phoneAdd90")}</span>
               </div>
-              <div className="pf73-field"><label className="pf73-lbl">{t("district76")}</label>
-                <Drop76 label={t("district76")} value={district} onChange={(v) => { setDirty(true); setDistrict(v); setThana((thanas[v] || [""])[0]); }}
-                  options={districts.map((d) => ({ value: d, label: d }))} /></div>
-              <div className="pf73-field"><label className="pf73-lbl">{t("thana76")}</label>
-                <Drop76 label={t("thana76")} value={thana} onChange={(v) => { setDirty(true); setThana(v); }}
-                  options={(thanas[district] || [thana]).map((d) => ({ value: d, label: d }))} /></div>
             </div>
             {saveBtn(t("saveChanges75"))}
-          </>)}
-          {card(t("customUrl75"), t("customUrlSub75"), <>
-            <div className="pf73-field" style={{ maxWidth: 520 }}>
-              <label className="pf73-lbl" htmlFor="st-username">{t("username73")}</label>
-              <span className="pf73-inwrap st117-user"><span className="pf73-at">/promoter/</span>
-                <input id="st-username" className="pf73-input" value={username} placeholder="yourusername"
-                  onChange={(e) => { setDirty(true); setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "")); }} /></span>
-              <small className="pf73-help" style={{ display: "block", background: "#f5f3ff", borderRadius: 10, padding: "10px 12px", marginTop: 8 }}>bhuiyan-peach.vercel.app/promoter/{username || "yourusername"}</small>
-              {username && <small className={userState === "ok" && userCheck98 !== "taken" ? "st90-ok" : "st90-err"} role="status">{
-                userState !== "ok" ? t(userState === "taken" ? "usernameTaken90" : "usernameBad90")
-                : userCheck98 === "checking" ? t("checking98") : userCheck98 === "taken" ? t("usernameTaken90")
-                : userCheck98 === "unknown" ? t("userUnknown98") : t("usernameFree90")}</small>}
-            </div>
-            <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" disabled={userState !== "ok" || userCheck98 === "taken"} onClick={() => persist("account")}>
-              <LineIcon name="save" size={17} />{t("saveUsername75")}</button></p>
-          </>)}
+          </>, undefined, "st146-account")}
           {/* i119 4-language card clutter removed */}
-        </>}
-        {tab === "notifications" && card(t("notifPrefs75"), t("notifPrefsSub75"), <>
+        </>
+        {card(t("notifPrefs75"), t("notifPrefsSub75"), <>
           <p className="pf73-help" style={{ margin: "0 0 14px" }}>{t("notifCanon90")}</p>
           <h4 className="st75-subhead">{t("emailNotif73")}</h4>
           <div className="pf73-toggles">
@@ -220,8 +171,8 @@ export default function P() {
           <h4 className="st75-subhead">{t("sound75")}</h4>
           <div className="pf73-toggles">{toggle("sound", t("notifSound75"), t("notifSoundSub75"))}</div>
           {saveBtn(t("savePrefs75"), "save", "notifications")}
-        </>)}
-        {tab === "security" && card(t("changePassword76"), t("changePassSub75"), <>
+        </>, undefined, "st146-notifications")}
+        {card(t("changePassword76"), t("changePassSub75"), <>
             {passField(0, t("currentPass90"))}
             {passField(1, t("newPass75"), t("passHelper75"))}
             {passField(2, t("confirmPass75"))}
@@ -248,20 +199,12 @@ export default function P() {
             <ul style={{ color: "#64748b", lineHeight: 1.9, paddingLeft: 20, margin: 0 }}>
               <li>{t("passTip1_76")}</li><li>{t("passTip2_76")}</li><li>{t("passTip3_76")}</li>
             </ul>
-            <div className="deep140-card"><h4>Security checkup</h4><p>{emailVer?"✓ Email verified":"○ Email"} · {phone?"✓ Phone added":"○ Phone"} · This device · Recent activity</p><div className="deep140-row"><button type="button" className="btn btn-ghost btn74" onClick={()=>setTab("account")}>Devices & activity</button><button type="button" className="btn btn-ghost btn74" onClick={()=>setTab("notifications")}>Privacy & alerts</button></div></div>
+            <div className="deep140-card"><h4>Security checkup</h4><p>{emailVer?"✓ Email verified":"○ Email"} · {phone?"✓ Phone added":"○ Phone"} · This device · Recent activity</p><div className="deep140-row"><button type="button" className="btn btn-ghost btn74" onClick={()=>go146("st146-account")}>Devices & activity</button><button type="button" className="btn btn-ghost btn74" onClick={()=>go146("st146-notifications")}>Privacy & alerts</button></div></div>
             <h4 className="st75-subhead st118-dangerhead">{t("danger118")}</h4>
             <p className="pf73-help">{t("dangerSub118")}</p>
             <p className="st75-save"><button type="button" className="btn btn-ghost st118-dangerbtn"
               onClick={() => setErr(t("dangerSub118"))}>{t("deleteAcct118")}</button></p>
-          </>)}
-        {card(t("profileLink118"), t("profileLinkSub118"), <>
-          <p className="pf73-help st118-linktxt">bhuiyan-peach.vercel.app/promoter/{username || "yourusername"}</p>
-          <p className="st75-save"><button type="button" className="btn btn-purple btn74 st90-savebtn" onClick={async () => {
-            const url118 = "https://bhuiyan-peach.vercel.app/promoter/" + (username || "yourusername");
-            try { await navigator.clipboard.writeText(url118); setMsg(t("copied118")); }
-            catch { setErr(url118); } /* i118 clipboard denied never crashes, link shown instead */
-          }}><LineIcon name="share" size={17} />{t("copy118")}</button></p>
-        </>)}
+          </>, undefined, "st146-security")}
       </div>
     </DashShell>
   );

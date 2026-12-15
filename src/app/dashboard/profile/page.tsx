@@ -1,5 +1,5 @@
 "use client";
-// Iteration 145 owner: Preview Profile removed.
+// Iteration 146 owner BIG simple profile: only name, photo, bio, category, platform links, Wallet link.
 // i102 bank legacy never blocks save
 // i102 non-string stored field never crashes .trim; non-boolean pref never sticks; exact-three stored numbers only
 // Iteration 73: Ajgubi profile pattern, promoter-only — header tile,
@@ -9,13 +9,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { DashShell } from "@/components/dash";
 import { useAuth } from "@/lib/auth";
-import { fetchMyCreator, saveCreatorProfile, requestVerification, usernameTakenByOther98 } from "@/lib/store";
-import { PortfolioEditor } from "@/components/showcase";
+import { fetchMyCreator, saveCreatorProfile } from "@/lib/store";
 import { normalisePortfolio } from "@/lib/showcase";
 import { LineIcon } from "@/components/line-icon";
-import { PortfolioAddModal76 } from "@/components/inner76";
 import { useLang } from "@/lib/i18n";
-import { PayoutPicker75, PAY75_TINT } from "@/components/pay75";
 
 const blank = {
   name: "", username: "", category: "Comedy & Entertainment", district: "Dhaka", bio: "",
@@ -25,19 +22,17 @@ const blank = {
 };
 const CATS = ["Comedy & Entertainment", "Beauty & Fashion", "Food & Cooking", "Tech & Gadgets", "Sports & Fitness", "Education", "Village & Lifestyle", "Business & Finance", "Music & Dance"];
 const SOCIALS: [string, string, string, string][] = [
-  ["facebook", "Facebook", "f", "#1877F2"], ["youtube", "YouTube", "▶", "#DC2626"],
-  ["instagram", "Instagram", "◎", "linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)"], ["tiktok", "TikTok", "♪", "#111827"],
-];
+  ["facebook", "Facebook", "f", "#1877F2"], ["tiktok", "TikTok", "♪", "#111827"], ["youtube", "YouTube", "▶", "#DC2626"],
+]; // i146 purpose platforms only
 
 export default function P() {
   const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [visible, setVisible] = useState(false); const [dirty, setDirty] = useState(false); const dirty105 = useRef(false); useEffect(() => { dirty105.current = dirty; }, [dirty]);
   const [portfolio, setPortfolio] = useState<ReturnType<typeof normalisePortfolio>>([]);
-  const [addWorkOpen, setAddWorkOpen] = useState(false);
   const [verif, setVerif] = useState("Not submitted"); const [live, setLive] = useState(false);
   const [langs, setLangs] = useState<string[]>(["Bangla"]);
   const [cats, setCats] = useState<string[]>([blank.category]);
   const [prefs, setPrefs] = useState({ campaign: true, application: true, payment: true, digest: true });
-  const [coverName, setCoverName] = useState(""); const [busy101, setBusy101] = useState(false); // i101 double-submit guard
+const [busy101, setBusy101] = useState(false); // i101 double-submit guard
   const [payNums100, setPayNums100] = useState<Record<string, string>>({}); // i100: number belongs to its method
   const [avatarUrl, setAvatarUrl] = useState(""); const [coverUrl, setCoverUrl] = useState("");
   // Change Photo / cover: read from device, shrink, preview now, save
@@ -108,31 +103,14 @@ export default function P() {
   const socialValid98 = social104.some(([v, re]) => re.test(v.trim())); // i104 wrong-platform link never passes checklist
   // One completeness definition (6 checks) — same fields Overview reads.
   const checks: [string, boolean][] = [
-    [t("chkName89"), !!(f.name.trim() && /^[a-z0-9_]{3,30}$/.test(f.username.trim().toLowerCase()))],
-    [t("chkCat73"), !!(f.category && f.district.trim())], [t("chkBio73"), f.bio.trim().length >= 40],
-    [t("chkPortfolio73"), portfolio.length > 0],
-    [t("chkPlatform73"), socialValid98],
-    [t("chkPayout73"), payoutOk89],
-  ];
-  const RESERVED96 = ["admin","bhuiyan","settings","profile","dashboard","login","signup","campaigns","earnings","orders","applications","iftopia","support","help","api","rahimuddin","fatemaakter","tanvirhasan","sharminsultana","arifulislam","nusratjahan","kamalhossain","priyadas","mehedirabbi"];
-  const uname96 = f.username.trim().toLowerCase();
-  const userState96 = !uname96 ? "empty" : !/^[a-z0-9_]{3,30}$/.test(uname96) ? "bad" : RESERVED96.includes(uname96) ? "taken" : "ok";
-  const [userCheck98, setUserCheck98] = useState<"idle" | "checking" | "free" | "taken" | "unknown">("idle");
-  useEffect(() => {
-    if (userState96 !== "ok") { setUserCheck98("idle"); return; }
-    if (!user) { setUserCheck98("unknown"); return; }
-    setUserCheck98("checking");
-    let alive99 = true; const id = setTimeout(() => { usernameTakenByOther98(uname96, user.uid)
-      .then((taken) => { if (alive99) setUserCheck98(taken === null ? "unknown" : taken ? "taken" : "free"); }); }, 400); // i99 race guard
-    return () => { alive99 = false; clearTimeout(id); };
-  }, [uname96, userState96, user]);
+    [t("chkName89"), !!f.name.trim()], [t("chkCat73"), !!f.category],
+    [t("chkBio73"), f.bio.trim().length >= 40], [t("chkPlatform73"), socialValid98],
+  ]; // i146 simple completeness: name/category/bio/platform
   const pct = Math.round(checks.filter(([, ok]) => ok).length / checks.length * 100);
   useEffect(()=>{try{localStorage.setItem("bhuiyan-profile-pct",String(pct));window.dispatchEvent(new Event("bhuiyan:profile-pct"));}catch{}},[pct]); // i141 unify sidebar %
   async function save(e: React.FormEvent) {
     e.preventDefault(); if (busy101) return; setBusy101(true); try { await saveInner101(); } finally { setBusy101(false); } }
   async function saveInner101() {
-    if (userCheck98 === "checking") { setMsg(t("checking98")); return; } // i100: never save mid-check
-    if (userState96 === "bad" || userState96 === "taken" || userCheck98 === "taken") { setMsg(t(userState96 === "bad" ? "usernameBad90" : "usernameTaken90")); document.getElementById("pf-username")?.focus(); return; }
     const badSocial98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => v.trim() && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(v.trim()));
     if (badSocial98) { setMsg(t("socialBad98")); document.getElementById("focus-social")?.scrollIntoView({ behavior: "smooth" }); return; }
     if (f.payoutNumber.trim() && !payoutValid98) { setMsg(t("payoutBad90")); document.getElementById("focus-payout")?.scrollIntoView({ behavior: "smooth" }); return; }
@@ -142,13 +120,6 @@ export default function P() {
     if (!user) { setDirty(false); setMsg(t("savedDevice73")); return; }
     try { await saveCreatorProfile(user.uid, data, verif === "Verified" && visible, pct); setLive(true); setDirty(false); setMsg(t("savedAccount73")); } // i99 dirty clears only after real save
     catch { setMsg(t("savedDevice73")); }
-  }
-  async function verify() { if (busy101) return; setBusy101(true); try { await verifyInner101(); } finally { setBusy101(false); } }
-  async function verifyInner101() {
-    if (pct < 100) { setMsg(t("verifyGate89").replace("{pct}", String(pct))); document.getElementById("focus-verify")?.scrollIntoView({ behavior: "smooth" }); return; }
-    if (!user) { setMsg(t("loginFirst73")); return; }
-    try { await requestVerification(user.uid); setVerif("pending"); setMsg(t("verifySent73")); }
-    catch { setMsg(t("verifyFail98")); } // i98: failure never shown as sent
   }
   const field = (k: string, label: string, opts: { ph?: string; icon?: string; req?: boolean; type?: string; helper?: string } = {}) => (
     <div className="pf73-field">
@@ -169,7 +140,7 @@ export default function P() {
   // Iteration 97: duplicate notification switches removed — Settings is the one source.
   return (
     <DashShell title="">
-      <form onSubmit={save} className="pf73 pf89" onChange={() => setDirty(true)}>
+      <form onSubmit={save} className="pf73 pf89 pf146-simple" onChange={() => setDirty(true)}>
         <div className="pf73-head">
           <span className="pf73-headtile"><LineIcon name="sparkles" size={32} /></span>
           <span className="pf73-headtxt"><h2>{t("promoterProfile73")}</h2><p>{t("promoterProfileSub73")}</p>
@@ -180,34 +151,6 @@ export default function P() {
             </span></span>
         </div>
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
-        <div className="pf127-stats" style={{ display: "flex", flexDirection: "row", gap: 8, width: "100%", boxSizing: "border-box" }} aria-label={t("promoterProfile73")}>
-          <span><b>{Math.min(100,Math.max(0,Number.isFinite(pct)?pct:0))}%</b><small>{t("complete73")}</small></span>
-          <span><b>{reach.toLocaleString("en-US")}</b><small>{t("totalReach73")}</small></span>
-          <span><b>{portfolio.length}/3</b><small>{t("portfolio77")}</small></span>
-        </div>
-        {/* i121 audit: checklist pill row absent; checklist stays in Verification card */}
-        {/* i135 LinkedIn cover/avatar + Fiverr proof + Upwork success + Instagram stats, Ajgubi 1120 box */}
-        <section className="pf135-card" aria-label={t("extra135")}>
-          <div className="pf135-cover" style={coverUrl?{backgroundImage:`url(${coverUrl})`}:undefined} />
-          <div className="pf135-head">
-            <span className="pf135-avatar">{avatarUrl?<img src={avatarUrl} alt="" />:((f.name||user?.name||"P").trim().charAt(0)||"P").toUpperCase()}</span>
-            <span className="pf135-id"><b>{f.name||user?.name||t("yourName73")} {verif==="Verified"&&<i className="pf135-verified">✓</i>}</b>
-            <small>{t("promoter73")} · Facebook · TikTok · YouTube{uname96?` · @${uname96}`:""} · {f.district}</small></span>
-          </div>
-          <div className="pf135-stats">
-            <span><b>{reach.toLocaleString("en-US")}</b><small>{t("totalReach73")}</small></span>
-            <span><b>{portfolio.length}/3</b><small>{t("portfolio77")}</small></span>
-            <span><b>{pct}%</b><small>{t("complete73")}</small></span>
-            <span><b>{verif==="Verified"?"✓":"—"}</b><small>{t("verification73")}</small></span>
-          </div>
-          <div className="deep140-profile"><span>★ Rating · trust</span><span>{cats.join(" · ")||f.category}</span><span>{langs.join(" · ")||"English · Bangla · Hindi · Nepali"}</span><span>{pct}% complete</span></div>
-          <div className="pf135-checks">{checks.map(([label,ok],i)=><button type="button" key={label} className={ok?"ok135":""} onClick={()=>document.getElementById(["pf-name","pf-category","pf-bio","portfolio","focus-social","focus-payout"][i])?.scrollIntoView({behavior:"smooth"})}>{ok?"✓":"○"} {label}</button>)}</div>
-          <div className="pf135-platforms">
-            <button type="button" onClick={()=>document.getElementById("focus-social")?.scrollIntoView({behavior:"smooth"})}><b>Facebook</b><small>{f.facebookFollowers||"—"}</small></button>
-            <button type="button" onClick={()=>document.getElementById("focus-social")?.scrollIntoView({behavior:"smooth"})}><b>TikTok</b><small>{f.tiktokFollowers||"—"}</small></button>
-            <button type="button" onClick={()=>document.getElementById("focus-social")?.scrollIntoView({behavior:"smooth"})}><b>YouTube</b><small>{f.youtubeFollowers||"—"}</small></button>
-          </div>
-        </section>
         {msg && <div className="ok" role="status">{msg}</div>}
 
         {section("user", t("basicInfo73"), t("basicSub75"), <>
@@ -223,12 +166,6 @@ export default function P() {
           </div>
           <div className="pf73-grid" style={{ marginBottom: 24 }}>
             {field("name", t("displayName73"), { ph: t("yourName73") })}
-            <span className="pf96-uname">{field("username", t("username73"), { ph: "your_name", helper: t("usernameHelp89") })}
-              {uname96 && <small className={userState96 === "ok" && userCheck98 !== "taken" ? "st90-ok" : "st90-err"} role="status">{
-                userState96 !== "ok" ? t(userState96 === "taken" ? "usernameTaken90" : "usernameBad90")
-                : userCheck98 === "checking" ? t("checking98") : userCheck98 === "taken" ? t("usernameTaken90")
-                : userCheck98 === "unknown" ? t("userUnknown98") : t("usernameFree90")}</small>}</span>
-            {field("district", t("location73"), { ph: "Dhaka" })}
           </div>
           <div className="pf73-field" style={{ marginBottom: 24 }}>
             <label className="pf73-lbl" htmlFor="pf-bio">{t("bio73")}</label>
@@ -243,31 +180,6 @@ export default function P() {
                 <option value="">{t("selectCat75")}</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
                 <LineIcon name="chevron" size={16} /></span>
             </div>
-            <div className="pf73-field">
-              <label className="pf73-lbl" htmlFor="pf-age">{t("ageRange75")}</label>
-              <span className="pf73-inwrap"><select id="pf-age" className="pf73-input" value={f.ageRange} onChange={(e) => set("ageRange", e.target.value)}>
-                <option value="">—</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45+</option></select>
-                <LineIcon name="chevron" size={16} /></span>
-              <small className="pf73-help">{t("ageHelp89")}</small>
-            </div>
-            <div className="pf73-field">
-              <label className="pf73-lbl" htmlFor="pf-gender">{t("gender73")}</label>
-              <span className="pf73-inwrap"><select id="pf-gender" className="pf73-input" value={f.gender} onChange={(e) => set("gender", e.target.value)}>
-                <option value="">—</option><option>{t("male73")}</option><option>{t("female73")}</option><option>{t("other73")}</option></select>
-                <LineIcon name="chevron" size={16} /></span>
-            </div>
-          </div>
-          <div className="pf73-field" style={{ marginTop: 24 }}>
-            <span className="pf73-lbl">{t("cover73")}</span>
-            <label className="pf73-dropzone">
-              <span className="pf73-dropico"><LineIcon name="image" size={26} /></span>
-              {coverUrl
-                ? <img src={coverUrl} alt="Cover" style={{ width: "100%", maxHeight: 180, objectFit: "cover", borderRadius: 12 }} />
-                : <><b>{t("coverUpload73")}</b><small>{t("coverGuide73")}</small></>}
-              <input type="file" accept="image/jpeg,image/png,image/gif" hidden aria-label={t("cover73")} onChange={(e) => { setCoverName(e.target.files?.[0]?.name || ""); pickImage(e.target.files?.[0], 1200, setCoverUrl); }} />
-            </label>
-            {coverName && <small className="pf73-help">{coverName}</small>}
-            {coverUrl && <button type="button" className="btn btn-ghost pf98-remove" onClick={() => { setCoverUrl(""); setCoverName(""); setDirty(true); }}>{t("remove98")}</button>}
           </div>
         </>)}
 
@@ -279,8 +191,6 @@ export default function P() {
               <span className="pf73-socialfields">
                 <input className="pf73-input pf137-plat" style={{width:"100%",maxWidth:"100%",minWidth:0,boxSizing:"border-box"}} aria-label={label + " URL"} placeholder={t("profileUrl73")}
                   value={(f as any)[k]} onChange={(e) => set(k, e.target.value)} />
-                <input className="pf73-input pf137-plat" style={{width:"100%",maxWidth:"100%",minWidth:0,boxSizing:"border-box"}} aria-label={label + " followers"} placeholder={t("followers73")} inputMode="text"
-                  value={(f as any)[k + "Followers"]} onChange={(e) => set(k + "Followers", e.target.value)} />{(f as any)[k + "Followers"] && !parseFollowers98((f as any)[k + "Followers"]) && <small className="st90-err" role="alert">{t("followersBad101")}</small>}
               </span>
             </div>))}</div>)}
 
@@ -290,42 +200,8 @@ export default function P() {
         </div>
         {section("bell", t("emailNotif73"), t("emailNotifSub73"), <p className="pf73-help" style={{margin:0}}>{t("notifNote89")} <Link href="/dashboard/settings">{t("openSettings89")} →</Link></p>)}
 
-        <div id="portfolio">
-        {section("clapper", t("portfolio77"), t("portfolioSub73"), <>
-          <div className="planbar74"><LineIcon name="sparkles" size={17} />{t("planBar74")} · {portfolio.length}/3</div>
-          <div className="notice74"><LineIcon name="help" size={18} />{t("portfolioNotice74")}</div>
-          <p style={{ margin: "0 0 14px" }}>
-            <button type="button" className="btn btn-purple btn74" onClick={() => setAddWorkOpen(true)}>
-              <LineIcon name="upload" size={17} />{t("addWork76")}</button></p>
-          {portfolio.length === 0
-            ? <div className="pf73-empty"><LineIcon name="folder" size={56} /><b>{t("noPortfolio73")}</b><p>{t("noPortfolioSub73")}</p></div>
-            : <PortfolioEditor items={portfolio} onChange={(items) => { setPortfolio(items); setDirty(true); }} />}
-          <PortfolioAddModal76 open={addWorkOpen} onClose={() => setAddWorkOpen(false)}
-            onAdd={(item) => { setPortfolio((prev) => [...prev, item].slice(0, 3)); setDirty(true); }} />
-        </>)}
-        </div>
 
-        <section className="pf73-card" id="focus-verify">
-          <div className="pf73-sechead"><span className="pf73-secico"><LineIcon name="shield" size={20} /></span>
-            <span><h2>{t("verification73")}</h2><p>{t("verificationSub73")}</p></span></div>
-          <div className="pf73-checks">{checks.map(([label, ok]) => (
-            <div className="pf73-checkrow" key={label}>
-              <span className={ok ? "pf73-checkok" : "pf73-checktodo"}><LineIcon name={ok ? "check" : "clock"} size={17} /></span>
-              <span>{label}</span><span className={`badge pf97-check ${ok ? "green" : "gray"}`}>{ok ? t("done73") : t("todo73")}</span>
-            </div>))}</div>
-          <label className="pf73-visible">
-            <input type="checkbox" checked={verif === "Verified" && visible} disabled={verif !== "Verified"}
-              onChange={(e) => { setVisible(e.target.checked); setDirty(true); }} /> {t("showPublic73")}
-            {verif !== "Verified" && <small className="pf73-help">{t("publicLock89")}</small>}</label>
-          <button type="button" className="btn btn-ghost pf73-verifybtn" onClick={verify} disabled={busy101 || pct < 100 || verif === "pending" || verif === "Verified"}
-            title={pct < 100 ? t("verifyGate89").replace("{pct}", String(pct)) : undefined}>
-            <LineIcon name="shield" size={17} />{t("submitVerification")}</button>
-        </section>
-
-        <section className="pf73-reach pf118-savebar">
-          <span className="pf73-reachico"><LineIcon name="check" size={22} /></span>
-          <span className="pf73-reachtxt"><small>{t("totalReach73")}</small>
-            <b>{reach.toLocaleString("en-US")}</b><small>{t("totalReachSub73")}</small></span>
+        <section className="pf73-reach pf118-savebar pf146-savebar">
           {dirty && <span className="badge amber" role="status">{t("unsaved89")}</span>}<button className="btn btn-purple pf73-save" disabled={busy101}><LineIcon name="save" size={18} />{t("saveProfile")}</button>
         </section>
         <p className="pf73-note">{live ? t("liveNote73") : t("deviceNote73")}</p>
