@@ -1873,5 +1873,19 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i123 browse micro locks i18n four payout3", /browse123-head/.test(br) && /browse123-filter/.test(br) && (i18n.match(/home123:/g)||[]).length===4 && /extra123/.test(i18n) && !/Rocket|UPI|Bank account/.test(ea+ap) && /bKash · Nagad · Binance/.test(i18n));
   ok("i123 bug guards intact no visible comment", /999 sentinel never shows days left/.test(ap) && !/> \/\//.test(ui+home+su));
 }
+{ // Iteration 124 whole website whole92 design95
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+    ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
+    br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx"), data=rd("src/lib/data.ts");
+  ok("i124 home sample labels audit every visible removed", !/Demo Brand|Demo Fashion|Demo App|demo pitch|sample profiles|Sample-verified/.test(home+ui+data) && !/t\("sample"\)/.test(ui));
+  ok("i124 home section order pricing faq cta shorten", home.indexOf("homeFeatTitle") < home.indexOf("homeHowTitle") && home.indexOf("homeHowTitle") < home.indexOf("homePriceTitle") && home.indexOf("homePriceTitle") < home.indexOf("homeFaqTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63") && /home124-pricing/.test(home) && /\.home124-pricing\{display:grid;grid-template-columns:repeat\(2/.test(css) && /items=\{\[1,2\]/.test(home));
+  ok("i124 signup checkbox rows root", /auth124-checks/.test(su) && (su.match(/auth124-check"/g)||[]).length===2 && /\.auth124-check input\{width:18px;height:18px;flex:none/.test(css));
+  ok("i124 profile stats grid root audit", /pf124-stats/.test(pf) && /\.pf124-stats\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/.test(css) && css.lastIndexOf(".pf124-stats") > css.lastIndexOf(".pf123-stats"));
+  ok("i124 applications summary stacked root", /apps124-stats/.test(ap) && /\.apps124-stats\{display:flex;flex-direction:column/.test(css) && css.lastIndexOf(".apps124-stats") > css.lastIndexOf(".apps123-stats"));
+  ok("i124 earnings history controls root", /earn124-controls/.test(ea) && /\.earn124-controls\{display:flex;flex-wrap:wrap/.test(css) && /parseAmt102/.test(ea) && !/Rocket|UPI|Bank account/.test(ea));
+  ok("i124 browse micro title filter stats3 desc", /browse124-head/.test(br) && /browse124-filter/.test(br) && /\.dash-main \.browse124-head h1\{font-size:27px!important/.test(css) && /camp124-desc/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]));
+  ok("i124 locks i18n four payout3 bug guards", (i18n.match(/home124:/g)||[]).length===4 && (i18n.match(/extra124:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && /999 sentinel never shows days left/.test(ap) && !/> \/\//.test(ui+home+su));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

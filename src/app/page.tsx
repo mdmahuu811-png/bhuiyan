@@ -23,20 +23,20 @@ export default function Home() {
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
           <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
-          <p className="home120-trust">{t("trust120")}</p>
+          <p className="home120-trust">{t("trust120")}</p>{/* i124 hero trust kept, sections shortened below */}
         </div>
       </section>
 
 
       {/* CREATORS + CAMPAIGNS — one calm browse section (Iteration 68) */}
-      <section className="sec sec68" style={{ background: "var(--lav)", paddingTop: 72 }}>
+      <section className="sec sec68 home124-sec" style={{ background: "var(--lav)" }}>
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">{t("featEyebrow63")}</span>
             <h2>{t("homeFeatTitle")}</h2>
           </div>
           {/* i122 escrow/AI/pricing trimmed: no Pro plan, no calm notes, welcome below hero */}
-          <div className="grid3 home119-creators home121-creators home122-creators home123-creators">
+          <div className="grid3 home119-creators home121-creators home122-creators home123-creators home124-creators">
             {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
           </div>
           <h3 className="sub68">{t("homeLiveTitle")}</h3>
@@ -78,7 +78,7 @@ export default function Home() {
             <h2>{t("homePriceTitle")}</h2>
             
           </div>
-          <div className="grid3" style={{ maxWidth: 980, margin: "0 auto" }}>
+          <div className="home124-pricing">
             <div className="card plan">
               <h3>{t("creatorFree63")}</h3>
               <div className="amt">$0</div>
@@ -103,7 +103,7 @@ export default function Home() {
       </section>
 
       {/* FAQ + START — one calm closing section (Iteration 67) */}
-      <section className="sec sec67 home123-close">
+      <section className="sec sec67 home123-close home124-close">
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">FAQ</span>

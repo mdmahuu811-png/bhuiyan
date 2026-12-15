@@ -1150,3 +1150,10 @@ const extra123: Record<Lang, Record<string,string>> = {
  ne:{home123:"क्याम्पेन हेर्नुहोस्"},
 };
 for (const l of Object.keys(extra123) as Lang[]) Object.assign(dict[l], extra123[l]);
+const extra124: Record<string, Record<string,string>> = {
+ en:{home124:"Get paid per million views",extra124:"Browse campaigns"},
+ bn:{home124:"প্রতি মিলিয়ন ভিউতে পেমেন্ট পান",extra124:"ক্যাম্পেইন দেখুন"},
+ hi:{home124:"प्रति मिलियन व्यू पर भुगतान पाएं",extra124:"कैंपेन देखें"},
+ ne:{home124:"प्रति मिलियन भ्यूमा भुक्तानी पाउनुहोस्",extra124:"क्याम्पेन हेर्नुहोस्"},
+};
+for (const l of Object.keys(extra124) as Lang[]) Object.assign(dict[l], extra124[l]);
