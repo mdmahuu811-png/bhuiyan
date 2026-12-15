@@ -1192,9 +1192,9 @@ const extra131: Record<string, Record<string,string>> = {
 for (const l of Object.keys(extra131) as Lang[]) Object.assign(dict[l], extra131[l]);
 
 const extra132: Record<string, Record<string,string>> = {
- en:{home132:"Desktop",extra132:"Wallet: bKash, Nagad, Binance",home133:"Promoter",extra133:"Wallet: bKash, Nagad, Binance",home134:"Money",extra134:"Available · Held · Paid"},
- bn:{home132:"ডেস্কটপ",extra132:"ওয়ালেট: bKash, Nagad, Binance",home133:"প্রমোটার",extra133:"ওয়ালেট: bKash, Nagad, Binance",home134:"মানি",extra134:"Available · Held · Paid"},
- hi:{home132:"डेस्कटॉप",extra132:"वॉलेट: bKash, Nagad, Binance",home133:"प्रमोटर",extra133:"वॉलेट: bKash, Nagad, Binance",home134:"पैसा",extra134:"Available · Held · Paid"},
- ne:{home132:"डेस्कटप",extra132:"वालेट: bKash, Nagad, Binance",home133:"प्रमोटर",extra133:"वालेट: bKash, Nagad, Binance",home134:"पैसा",extra134:"Available · Held · Paid"},
+ en:{home132:"Desktop",extra132:"Wallet: bKash, Nagad, Binance",home133:"Promoter",extra133:"Wallet: bKash, Nagad, Binance",home134:"Money",extra134:"Available · Held · Paid",home135:"Profile",extra135:"Reach · Campaigns · Proof · Rating"},
+ bn:{home132:"ডেস্কটপ",extra132:"ওয়ালেট: bKash, Nagad, Binance",home133:"প্রমোটার",extra133:"ওয়ালেট: bKash, Nagad, Binance",home134:"মানি",extra134:"Available · Held · Paid",home135:"Profile",extra135:"Reach · Campaigns · Proof · Rating"},
+ hi:{home132:"डेस्कटॉप",extra132:"वॉलेट: bKash, Nagad, Binance",home133:"प्रमोटर",extra133:"वॉलेट: bKash, Nagad, Binance",home134:"पैसा",extra134:"Available · Held · Paid",home135:"Profile",extra135:"Reach · Campaigns · Proof · Rating"},
+ ne:{home132:"डेस्कटप",extra132:"वालेट: bKash, Nagad, Binance",home133:"प्रमोटर",extra133:"वालेट: bKash, Nagad, Binance",home134:"पैसा",extra134:"Available · Held · Paid",home135:"Profile",extra135:"Reach · Campaigns · Proof · Rating"},
 };
 for (const l of Object.keys(extra132) as Lang[]) Object.assign(dict[l], extra132[l]);

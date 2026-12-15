@@ -186,6 +186,28 @@ export default function P() {
           <span><b>{portfolio.length}/3</b><small>{t("portfolio77")}</small></span>
         </div>
         {/* i121 audit: checklist pill row absent; checklist stays in Verification card */}
+        {/* i135 LinkedIn cover/avatar + Fiverr proof + Upwork success + Instagram stats, Ajgubi 1120 box */}
+        <section className="pf135-card" aria-label={t("extra135")}>
+          <div className="pf135-cover" style={coverUrl?{backgroundImage:`url(${coverUrl})`}:undefined} />
+          <div className="pf135-head">
+            <span className="pf135-avatar">{avatarUrl?<img src={avatarUrl} alt="" />:((f.name||user?.name||"P").trim().charAt(0)||"P").toUpperCase()}</span>
+            <span className="pf135-id"><b>{f.name||user?.name||t("yourName73")} {verif==="Verified"&&<i className="pf135-verified">✓</i>}</b>
+            <small>{t("promoter73")} · Facebook · TikTok · YouTube{uname96?` · @${uname96}`:""} · {f.district}</small></span>
+            <Link className="btn btn-ghost pf135-preview" href={verif==="Verified"&&visible&&userState96==="ok"?"/"+uname96:"/creators"}>{t("previewProfile73")}</Link>
+          </div>
+          <div className="pf135-stats">
+            <span><b>{reach.toLocaleString("en-US")}</b><small>{t("totalReach73")}</small></span>
+            <span><b>{portfolio.length}/3</b><small>{t("portfolio77")}</small></span>
+            <span><b>{pct}%</b><small>{t("complete73")}</small></span>
+            <span><b>{verif==="Verified"?"✓":"—"}</b><small>{t("verification73")}</small></span>
+          </div>
+          <div className="pf135-checks">{checks.map(([label,ok])=><span key={label} className={ok?"ok135":""}>{ok?"✓":"○"} {label}</span>)}</div>
+          <div className="pf135-platforms">
+            <span><b>Facebook</b><small>{f.facebookFollowers||"—"}</small></span>
+            <span><b>TikTok</b><small>{f.tiktokFollowers||"—"}</small></span>
+            <span><b>YouTube</b><small>{f.youtubeFollowers||"—"}</small></span>
+          </div>
+        </section>
         {msg && <div className="ok" role="status">{msg}</div>}
 
         {section("user", t("basicInfo73"), t("basicSub75"), <>

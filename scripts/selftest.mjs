@@ -1993,5 +1993,15 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i134 settings search card autosave status", /deep134-search/.test(st) && /deep134-autosave/.test(st) && /setTab\(hit\[0\]\)/.test(st));
   ok("i134 ajgubi box px locks i18n", /deep134-strip>span\{background:#fff;border:1px solid #e5e7eb;border-radius:16px/.test(css) && (i18n.match(/home134:/g)||[]).length===4 && (i18n.match(/extra134:"/g)||[]).length===4);
 }
+
+{ // Iteration 135 desktop + profile deep
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), i18n=rd("src/lib/i18n.tsx");
+  const i135=css.slice(css.lastIndexOf("Iteration 135"));
+  ok("i135 home sticky centred4 nav right actions no overlap", /\.hdr\{position:sticky!important/.test(i135) && /left:50%!important;transform:translateX\(-50%\)!important/.test(i135) && /nav>a:nth-child\(n\+5\)/.test(i135) && /\.hdr-actions\{margin-left:auto!important/.test(i135));
+  ok("i135 orders512 csv browse788/160", /ord87-tabs \.seg74\{width:512px!important/.test(i135) && /earn88-export \.btn\{width:144px!important/.test(i135) && /search74 input\{width:788px!important/.test(i135) && /drop76-btn\{flex:0 0 160px!important/.test(i135));
+  ok("i135 profile cover avatar stats checklist platforms wallet", /pf135-cover/.test(pf) && /pf135-avatar/.test(pf) && /pf135-stats/.test(pf) && /pf135-checks/.test(pf) && /pf135-platforms/.test(pf) && /Facebook/.test(pf) && /TikTok/.test(pf) && /YouTube/.test(pf) && /dashboard\/wallet/.test(pf));
+  ok("i135 ajgubi1120 locks i18n chart payout", /pf135-card\{max-width:896px!important/.test(i135) && /border-radius:16px/.test(i135) && (i18n.match(/home135:/g)||[]).length===4 && (i18n.match(/extra135:"/g)||[]).length===4 && !/earn128-chart|Bank Transfer/.test(pf));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
