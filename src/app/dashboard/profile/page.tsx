@@ -180,7 +180,7 @@ export default function P() {
             <LineIcon name="eye" size={18} />{t("previewProfile73")}</Link>
         </div>
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
-        <div className="pf117-stats pf118-stats pf119-stats pf121-stats pf122-stats pf123-stats pf124-stats pf125-stats pf126-stats pf127-stats" style={{ display: "flex", flexDirection: "row", gap: 8, width: "100%", boxSizing: "border-box" }} aria-label={t("promoterProfile73")}>
+        <div className="pf127-stats" style={{ display: "flex", flexDirection: "row", gap: 8, width: "100%", boxSizing: "border-box" }} aria-label={t("promoterProfile73")}>
           <span><b>{Math.min(100,Math.max(0,Number.isFinite(pct)?pct:0))}%</b><small>{t("complete73")}</small></span>
           <span><b>{reach.toLocaleString("en-US")}</b><small>{t("totalReach73")}</small></span>
           <span><b>{portfolio.length}/3</b><small>{t("portfolio77")}</small></span>

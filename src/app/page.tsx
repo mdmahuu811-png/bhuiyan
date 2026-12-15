@@ -40,9 +40,9 @@ export default function Home() {
           </div>
           {/* i127 plain text rows only, plain rows only */}
           <div className="home127-rows">
-            {campaigns.slice(0, 3).map((c) => (
+            {campaigns.slice(0, 3).map((c, i) => (
               <p key={c.id} className="home127-row">
-                <Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : t("camp3t63")}</Link>
+                <Link href="/campaigns">{t(`camp${i + 1}t63`)}</Link>
                 <span>${c.ratePerMillion} {t("perMillion")} · {c.platform}</span>
               </p>
             ))}

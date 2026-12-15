@@ -1372,7 +1372,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("profile89 completeness6 verify gate", /chkName89/.test(pf) && /payoutOk89/.test(pf) && /disabled=\{busy101 \|\| pct < 100/.test(pf) && /verifyGate89/.test(pf));
   ok("profile89 photo validation username district unsaved", /image\/jpeg.*image\/png.*image\/gif/.test(pf) && /photoBad89/.test(pf) && /pf-username|field\("username"/.test(pf) && /field\("district"/.test(pf) && /beforeunload/.test(pf) && /unsaved89/.test(pf));
   ok("profile89 exact three notif note", !/BankFields83|Rocket|UPI|Bank account/.test(pf) && /notifNote89/.test(pf));
-  ok("overview89 removed sidebar root login", !/"overview","\/dashboard"/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8")) && /pf118-stats/.test(pf));
+  ok("overview89 removed sidebar root login", !/"overview","\/dashboard"/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8")) && /pf127-stats/.test(pf));
   ok("profile89 packages gone", !/myPackages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("profile89 i18n four langs", (i18n.match(/verifyGate89:/g)||[]).length===4 && /extra89/.test(i18n));
 }
@@ -1770,7 +1770,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   ok("i117 applications back centred 3cards tabs comment bug", /apps117-head/.test(ap) && /apps117-back/.test(ap) && /apps117-stats/.test(ap) && /apps117-tabs/.test(ap) && !/\{a\.title\} \/\//.test(ap));
   ok("i117 orders five tabs clutter removed", /ord117-tabs/.test(or) && /five tabs; cancelled appears only if any/.test(or) && !/ord87-sums/.test(or) && !/browse84-count/.test(or));
-  ok("i117 profile stats superseded i118 three-across", /pf118-stats/.test(pf) && /pf117-socials/.test(pf) && /\.pf118-stats\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/.test(css));
+  ok("i117 profile stats superseded i118 three-across", /pf127-stats/.test(pf) && /pf117-socials/.test(pf) && /pf127-stats/.test(css));
   ok("i117 settings username overlap save pill", /st117-user/.test(st) && /\.st117-user \.pf73-input\{padding-left:104px\}/.test(css) && /\.st90-savebtn\{min-width:260px;border-radius:999px/.test(css));
   ok("i117 locks lang order i18n four", (i18n.match(/earn117:/g)||[]).length===4 && /extra117/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
   ok("i117 bug guards intact", /parseAmt102/.test(ea) && /payouts103/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /mask88\(p\.account\)/.test(ea) && /loaded98/.test(ea));
@@ -1786,7 +1786,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i118 orders full-width record proof tabs fit", /ord118-record/.test(or) && /recordProof118/.test(or) && /\.ord118-record\{display:flex;width:100%/.test(css) && /\.ord118-tabs \.seg74 button\{flex-basis:18%\}/.test(css));
   ok("i118 earnings stacked white available total pending month", /stats118/.test(ea) && /availableBalance76/.test(ea) && /totalEarned74/.test(ea) && /pendingBal74/.test(ea) && /thisMonth118/.test(ea) && /earn118-withdraw-card/.test(ea) && !/earn117-hero/.test(ea) && !/earn117-pending/.test(ea));
   ok("i118 earnings receipt click bug this-month invalid date", /i118 receipt click was eaten by comment/.test(ea) && /a\.download =[^;]*; a\.click\(\);/.test(ea) && /invalid dates never count/.test(ea));
-  ok("i118 profile stats3 checklist pill gone social save sticky", /pf118-stats/.test(pf) && !/pf89-checktop/.test(pf) && /checklist pill row absent/.test(pf) && /pf118-socials/.test(pf) && /\.pf118-savebar\{position:sticky/.test(css) && /blank-name avatar never empty/.test(pf));
+  ok("i118 profile stats3 checklist pill gone social save sticky", /pf127-stats/.test(pf) && !/pf89-checktop/.test(pf) && /checklist pill row absent/.test(pf) && /pf118-socials/.test(pf) && /\.pf118-savebar\{position:sticky/.test(css) && /blank-name avatar never empty/.test(pf));
   ok("i118 settings tabs district thana profile-link danger security", /tab === "notifications"/.test(st) && /tab === "security"/.test(st) && /district76/.test(st) && /thana76/.test(st) && /profileLink118/.test(st) && /st118-dangerbtn/.test(st) && /clipboard denied never crashes/.test(st) && /st90-savebtn/.test(st));
   ok("i118 browse no regress locks payout3 lang order", /browse115-head/.test(br) && /camp115/.test(rd("src/components/ui.tsx")) && (i18n.match(/earn118:/g)||[]).length===4 && /extra118/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap+or) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
   ok("i118 bug guards intact all pages", /parseAmt102/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /duplicate doc never double-counts/.test(ap) && /concurrent proof sends never clobber/.test(or) && /wrong-platform link never passes/.test(pf) && /username overlap|st117-user/.test(st));
@@ -1801,7 +1801,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i119 applications title full clutter gone tabs fit counts", /apps119-head/.test(ap) && /\.apps119-head \.apps117-headtxt h1\{white-space:normal;overflow:visible;text-overflow:clip/.test(css) && !/searchApps85|sortCap92/.test(ap) && /apps119-tabs/.test(ap) && /totalApps119/.test(ap) && !/pendingSum|paidSum/.test(ap));
   ok("i119 orders record prominent tabs fit", /ord119-record/.test(or) && /\.ord119-record\{display:flex;width:100%;min-height:52px/.test(css) && /ord119-tabs/.test(or));
   ok("i119 earnings stacked white no hero grid extra", /earn119-cards/.test(ea) && /earn118-withdraw-card/.test(ea) && !/earn117-hero|earn88-chart|earn88-rails/.test(ea));
-  ok("i119 profile stats3 checklist pill gone", /pf119-stats/.test(pf) && /\.pf119-stats\{grid-template-columns:repeat\(3/.test(css) && !/pf89-checktop/.test(pf));
+  ok("i119 profile stats3 checklist pill gone", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && !/pf89-checktop/.test(pf));
   ok("i119 settings find language clutter gone tabs", !/findSetting97|lang52/.test(st) && /st119-tabs/.test(st) && /tab === "notifications"/.test(st) && /tab === "security"/.test(st));
   ok("i119 home creators larger trim brand toggle calc", /home127-rows/.test(home) && !/brandSteps|ViewsCalculator|howCamp80/.test(home));
   ok("i119 auth tabs no role toggle promoter only", /auth119-tabs/.test(su) && /auth119-tabs/.test(li) && /no promoter\/company role toggle/.test(su) && /role = "creator"/.test(su));
@@ -1818,7 +1818,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i120 home creators 1col mobile larger", /grid3\.home119-creators\{grid-template-columns:1fr!important/.test(css) && /home119-creators \.creator\{padding:22px\}/.test(css));
   ok("i120 signup no step indicator no role toggle", !/stepsbar/.test(su) && /no role toggle anywhere/.test(su) && /role = "creator"/.test(su));
   ok("i120 login remember-me no demo email only", /login120-remember/.test(li) && /bhuiyan-remember120/.test(li) && !/viewDemo|setDemo/.test(li) && /never password/.test(li));
-  ok("i120 profile stats3 checklist pill gone verify", /pf119-stats/.test(pf) && /\.pf119-stats\{grid-template-columns:repeat\(3/.test(css) && !/pf89-checktop/.test(pf));
+  ok("i120 profile stats3 checklist pill gone verify", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && !/pf89-checktop/.test(pf));
   ok("i120 settings find language gone sections tabs verify", !/findSetting97|lang52/.test(st) && /st119-tabs/.test(st) && /tab === "notifications"/.test(st) && /tab === "security"/.test(st));
   ok("i120 earnings no extra method settings cards", /earn120-cards/.test(ea) && !/earn117-hero|earn88-chart|earn88-rails/.test(ea));
   ok("i120 applications summary tab order pending before active", /totalApps119/.test(ap) && ap.indexOf('id: "pending"') < ap.indexOf('id: "active"') && /apps120-tabs/.test(ap));
@@ -1835,7 +1835,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i121 trim escrow ai pricing faq length", /home125-price/.test(home) && /items=\{\[1,2\]/.test(home) && !/walletPayout63|heldProcess63/.test(home));
   ok("i121 footer columns align", /footer121-grid/.test(ui) && /\.footer121-grid\{align-items:start\}/.test(css));
   ok("i121 login auth header no help bell", /auth121/.test(ui) && /!auth121 && <button[^>]*gethelp78/.test(ui) && /!auth121 && \(user \|\| demo\) && <Bell73/.test(ui));
-  ok("i121 profile stats3 checklist pill audit", /pf121-stats/.test(pf) && /\.pf121-stats\{display:grid!important;grid-template-columns:repeat\(3/.test(css) && !/pf89-checktop/.test(pf));
+  ok("i121 profile stats3 checklist pill audit", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && !/pf89-checktop/.test(pf));
   ok("i121 earnings extra payout cards removed audit", /earn121-cards/.test(ea) && !/thisMonth118\), t\("thisMonth118"\)/.test(ea) && /extra payout summary card removed/.test(ea));
   ok("i121 applications summary before tabs order", ap.indexOf("apps121-stats") < ap.indexOf("apps121-tabs") && ap.indexOf('id: "pending"') < ap.indexOf('id: "active"'));
   ok("i121 browse micro locks i18n four payout3", /browse121-head/.test(br) && (i18n.match(/home121:/g)||[]).length===4 && /extra121/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap));
@@ -1852,7 +1852,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i122 trim escrow ai pricing no pro plan calm notes", !/sample/i.test(home) && !/plan hot|calm66|calm67|walletPayout63/.test(home));
   ok("i122 signup card border terms single row race guard", /auth122-form/.test(su) && /\.auth122-form\{border:1px solid/.test(css) && /auth122-terms/.test(su) && /alive122/.test(su) && /role = "creator"/.test(su));
   ok("i122 login remember forgot one row email trim", /login122-row/.test(li) && li.indexOf("login120-remember") < li.indexOf("login122-forgot") && /\.login122-row\{display:flex/.test(css) && /email\.trim\(\)/.test(li) && !/viewDemo|setDemo/.test(li));
-  ok("i122 profile stats 3-across root width clamp", /pf122-stats/.test(pf) && /\.pf122-stats\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/.test(css) && /pf122-stats>span\{min-width:0/.test(css));
+  ok("i122 profile stats 3-across root width clamp", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && /pf122-stats>span\{min-width:0/.test(css));
   ok("i122 earnings history controls arrangement search spaces", /earn122-controls/.test(ea) && /\.earn122-controls\{display:flex/.test(css) && /repeated spaces in history search/.test(ea) && /parseAmt102/.test(ea));
   ok("i122 applications summary content stacked", /apps122-stats/.test(ap) && /\.apps122-stats\{display:flex;flex-direction:column/.test(css) && ap.indexOf("apps122-stats") < ap.indexOf("apps121-tabs"));
   ok("i122 browse micro locks i18n four payout3", /browse122-head/.test(br) && /browse122-filter/.test(br) && (i18n.match(/home122:/g)||[]).length===4 && /extra122/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
@@ -1867,7 +1867,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i123 sample labels audit removed", !/sample profiles are labelled|Sample-verified|sampleFunded|sampleValues/.test(home+ui) && !/t\("sample"\)/.test(ui));
   ok("i123 footer columns order shortened", /footer123-grid/.test(ui) && ui.indexOf("footMarket") < ui.indexOf("footCompany") && ui.indexOf("footCompany") < ui.indexOf("footBrands") && !/footer-more/.test(ui));
   ok("i123 signup checkbox compact single column", /auth123-checks/.test(su) && /\.auth123-checks\{display:flex;flex-direction:column;gap:6px/.test(css));
-  ok("i123 profile stats truly 3-across", /pf123-stats/.test(pf) && /\.pf123-stats\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/.test(css));
+  ok("i123 profile stats truly 3-across", /pf127-stats/.test(pf) && /pf127-stats/.test(css));
   ok("i123 applications summary stacked full width", /apps123-stats/.test(ap) && /\.apps123-stats\{display:flex;flex-direction:column/.test(css));
   ok("i123 earnings history controls wrap", /earn123-controls/.test(ea) && /\.earn123-controls\{display:flex;flex-wrap:wrap/.test(css) && /parseAmt102/.test(ea));
   ok("i123 browse micro locks i18n four payout3", /browse123-head/.test(br) && /browse123-filter/.test(br) && (i18n.match(/home123:/g)||[]).length===4 && /extra123/.test(i18n) && !/Rocket|UPI|Bank account/.test(ea+ap) && /bKash · Nagad · Binance/.test(i18n));
@@ -1881,7 +1881,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i124 home sample labels audit every visible removed", !/Demo Brand|Demo Fashion|Demo App|demo pitch|sample profiles|Sample-verified/.test(home+ui+data) && !/t\("sample"\)/.test(ui));
   ok("i124 home section order pricing faq cta shorten", home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle") && home.indexOf("homeHowTitle") < home.indexOf("homePriceTitle") && home.indexOf("homePriceTitle") < home.indexOf("homeFaqTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63") && /items=\{\[1,2\]/.test(home)); // i125 pricing cards removed, order kept
   ok("i124 signup checkbox rows root", /auth124-checks/.test(su) && /\.auth124-check input\{width:18px;height:18px;flex:none/.test(css)); // i125 one row supersedes two
-  ok("i124 profile stats grid root audit", /pf124-stats/.test(pf) && /\.pf124-stats\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/.test(css) && css.lastIndexOf(".pf124-stats") > css.lastIndexOf(".pf123-stats"));
+  ok("i124 profile stats grid root audit", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && css.lastIndexOf(".pf124-stats") > css.lastIndexOf(".pf123-stats"));
   ok("i124 applications summary stacked root", /apps124-stats/.test(ap) && /\.apps124-stats\{display:flex;flex-direction:column/.test(css) && css.lastIndexOf(".apps124-stats") > css.lastIndexOf(".apps123-stats"));
   ok("i124 earnings history controls root", /earn124-controls/.test(ea) && /\.earn124-controls\{display:flex;flex-wrap:wrap/.test(css) && /parseAmt102/.test(ea) && !/Rocket|UPI|Bank account/.test(ea));
   ok("i124 browse micro title filter stats3 desc", /browse124-head/.test(br) && /browse124-filter/.test(br) && /\.dash-main \.browse124-head h1\{font-size:27px!important/.test(css) && /camp124-desc/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]));
@@ -1895,7 +1895,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i125 home creator cards removed trust+campaign preview", !/CreatorCard|creators\.slice|viewAllCreators63|homeFeatTitle/.test(home) && /home125-trust/.test(home) && /home127-rows/.test(home) && home.indexOf("home125-trust") < home.indexOf("homeLiveTitle") && home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle"));
   ok("i125 home pricing cards removed simple line faq2 cta", !/home124-pricing|card plan|creatorFree63/.test(home) && /home125-price/.test(home) && /price125/.test(home) && /items=\{\[1,2\]/.test(home) && home.indexOf("homePriceTitle") < home.indexOf("homeFaqTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63"));
   ok("i125 signup ONE terms checkbox only", (su.match(/auth125-check/g)||[]).length>=1 && !/ageOk|newsletter/i.test(su) && /ageAttest/.test(su) && /ageAttested: true/.test(su));
-  ok("i125 profile stats inline authoritative 3col", /pf125-stats/.test(pf) && /pf127-stats/.test(pf));
+  ok("i125 profile stats inline authoritative 3col", /pf127-stats/.test(pf));
   ok("i125 applications summary total pending approved only", /apps125-stats/.test(ap) && /totalApps119/.test(ap) && /pending74/.test(ap) && /approved119/.test(ap) && (ap.match(/<Stat74/g)||[]).length===3);
   ok("i125 earnings history controls arrangement", /earn125-controls/.test(ea) && ea.indexOf("earn88-tabs") < ea.indexOf("earn125-controls") && /\.earn125-controls \.search74\{flex:1 1 200px/.test(css) && /parseAmt102/.test(ea) && !/Rocket|UPI|Bank account/.test(ea));
   ok("i125 browse stats3 verify no budget card", /camp125/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]) && /slots109/.test(ui));
@@ -1910,7 +1910,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i126 footer columns ajgubi dead links gone", /footer126-grid/.test(ui) && !/moreLinks/.test(ui) && ui.indexOf("footMarket") < ui.indexOf("footCompany") && ui.indexOf("footCompany") < ui.indexOf("footBrands"));
   ok("i126 pricing depth hooks faq", /pricing126-plans/.test(pr) && /Pricing FAQ/.test(pr) && /bKash, Nagad or Binance/.test(pr));
   ok("i126 signup checkbox one row", (su.match(/auth126-check"/g)||[]).length===1 && /\.auth126-check\{display:flex/.test(css));
-  ok("i126 profile stats grid audit pct clamp", /pf126-stats/.test(pf) && /Math\.min\(100,Math\.max\(0/.test(pf) && /\.pf126-stats\{display:grid!important/.test(css));
+  ok("i126 profile stats grid audit pct clamp", /pf127-stats/.test(pf) && /Math\.min\(100,Math\.max\(0/.test(pf));
   ok("i126 applications earnings browse micro", /apps126-stats/.test(ap) && /earn126-controls/.test(ea) && /camp126/.test(ui) && !/Rocket|UPI|Bank account/.test(ea));
   ok("i126 locks i18n four payout3", (i18n.match(/home126:/g)||[]).length===4 && (i18n.match(/extra126:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/> \/\//.test(ui+home+su));
 }
@@ -1922,6 +1922,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i127 home shorter faq2", /items=\{\[1,2\]/.test(home));
   ok("i127 signup exactly one checkbox total", (su.match(/type="checkbox"/g)||[]).length===1 && /lang127/.test(su));
   ok("i127 profile stats flex row 3 equal", /pf127-stats/.test(pf) && /display: "flex"/.test(pf) && /\.pf127-stats\{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important/.test(css) && /\.pf127-stats>span\{flex:1 1 0!important/.test(css));
+  ok("i127 audit no sample/demo text home profile signup", !/sample|demo/i.test(home+pf+su) && (su.match(/type="checkbox"/g)||[]).length===1);
+  ok("i127 audit cascade pf127 only flex", /className="pf127-stats"/.test(pf) && !/pf126-stats/.test(pf));
   ok("i127 locks i18n four", (i18n.match(/home127:/g)||[]).length===4 && (i18n.match(/extra127:"/g)||[]).length===4 && !/> \/\//.test(home+su+pf));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
