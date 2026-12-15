@@ -1,16 +1,17 @@
 "use client";
+// Iteration 145 owner: Payout tab removed, My Wallet link only.
 // Iteration 90 Settings PX+functional (75 pattern kept).
 // Iteration 75 Settings — exact Ajgubi pattern: narrower centered column,
 // segmented 4 equal icon tabs Account/Notifications/Payout/Security.
 // Promoter-only, no role-switch card. Payout = owner six methods with
 // real logos. Display only, no real money movement.
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { DashShell } from "@/components/dash";
 import { LANGS, useLang, Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74 } from "@/components/ajgubi74";
-import { PayoutPicker75, PAY75_TINT } from "@/components/pay75";
 import { Drop76 } from "@/components/inner76";
 import { districts, thanas } from "@/lib/data";
 import { usernameTakenByOther98 } from "@/lib/store";
@@ -21,7 +22,7 @@ type Pref = (typeof PREFS)[number];
 export default function P() {
   const { lang, setLang, t } = useLang();
   const { user } = useAuth();
-  const [tab, setTab] = useState("account");
+  const [tab, setTabRaw145] = useState("account"); const setTab = (v: string) => setTabRaw145(v === "payout" ? "account" : v); // i145 stale payout tab never renders
   const [msg, setMsg] = useState("");
   const [name, setName] = useState(""); const [email, setEmail] = useState("");
   const [phone, setPhone] = useState(""); const [loc, setLoc] = useState(""); const [bio, setBio] = useState("");
@@ -135,24 +136,23 @@ export default function P() {
       {helper && <small className="pf73-help">{helper}</small>}
     </div>
   );
-  const tint = PAY75_TINT[method] || PAY75_TINT.bKash;
   return (
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
       <div className="st75 st90 st118">
         {/* i119 find-a-setting clutter removed; sections behind tabs */}
         <div className="deep134-settingsbar">
           <input className="pf73-input deep134-search" type="text" inputMode="search" name="bhuiyan-settings-search141" id="bhuiyan-settings-search141" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} data-lpignore="true" aria-label={t("settings")} placeholder={t("settings") + "…"}
-            onChange={(e) => { const q = e.target.value.toLowerCase(); const hit = [["account", t("account74")], ["notifications", t("notifications74")], ["payout", t("payoutTab74")], ["security", t("security74")]].find(([, l]) => q && l.toLowerCase().includes(q)); if (hit) setTab(hit[0]); }} />
+            onChange={(e) => { const q = e.target.value.toLowerCase(); if (q && ("payout wallet " + t("myWallet131")).toLowerCase().includes(q)) { window.location.href = "/dashboard/wallet"; return; } const hit = [["account", t("account74")], ["notifications", t("notifications74")], ["security", t("security74")]].find(([, l]) => q && l.toLowerCase().includes(q)); if (hit) setTab(hit[0]); }} />
           <span className="deep134-autosave" role="status">{dirty ? "● " + t("unsaved90") : "✓ " + t("ready131")}</span>
         </div>
         <div className="tabs74 st75-tabs st119-tabs">
           <SegTabs74 label={t("settings")} value={tab} onChange={setTab} tabs={[
             { id: "account", label: t("account74"), icon: "user" },
             { id: "notifications", label: t("notifications74"), icon: "bell" },
-            { id: "payout", label: t("payoutTab74"), icon: "wallet" },
             { id: "security", label: t("security74"), icon: "shield" },
           ]} />
         </div>
+        <section className="card74 st75-card wallet145-link"><div className="st75-cardhead"><span><h3>{t("myWallet131")}</h3><p className="sub74">{t("walletNote131")}</p></span><Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("myWallet131")} →</Link></div></section>
         {dirty && <div className="st90-unsaved" role="status">● {t("unsaved90")}</div>}
         {err && <div className="st90-errbox" role="alert">{err}</div>}
         {msg && <div className="ok" role="status" style={{ marginBottom: 18 }}>{msg}</div>}
@@ -220,31 +220,6 @@ export default function P() {
           <h4 className="st75-subhead">{t("sound75")}</h4>
           <div className="pf73-toggles">{toggle("sound", t("notifSound75"), t("notifSoundSub75"))}</div>
           {saveBtn(t("savePrefs75"), "save", "notifications")}
-        </>)}
-        {tab === "payout" && card(t("paymentPrefs75"), t("paymentPrefsSub75"), <>
-          <div className="st75-paymodes" role="radiogroup" aria-label={t("paymentPrefs75")}>
-            {([["escrow", t("escrow75"), t("escrowSub75")], ["direct", t("direct75"), t("directSub75")]] as const).map(([id, title, sub]) => (
-              <button type="button" key={id} role="radio" aria-checked={payMode === id}
-                className={`st75-paymode${payMode === id ? " on" : ""}`} onClick={() => { setDirty(true); setPayMode(id); }}>
-                <span className="st75-check" aria-hidden>{payMode === id && <LineIcon name="check" size={14} />}</span>
-                <span><b>{title}</b><small>{sub}</small></span>
-              </button>))}
-          </div>
-          <h4 className="st75-subhead">{t("preferred75")}</h4>
-          <PayoutPicker75 value={method} onChange={(v) => { setDirty(true); setMethod(v); }} label={t("preferred75")} cols={3} />
-          <div className="pf73-paynum" style={{ background: tint.bg }}>
-            <>
-            <div className="pf73-field">
-              <label className="pf73-lbl" htmlFor="st-paynum">{method + " " + t("accountNumber73")}</label>
-              <span className="pf73-inwrap"><LineIcon name="wallet" size={17} />
-                <input id="st-paynum" className="pf73-input" value={payNum} placeholder="01XXXXXXXXX"
-                  onChange={(e) => { setDirty(true); setPayNum(e.target.value); }} /></span>
-              <small className="pf73-help">{t("payHelper75").replace("{m}", method)}</small>
-            </div></>
-          </div>
-          {payNum && <p className="pf73-help" style={{ marginTop: 12 }}>{method}: <b>{mask90(payNum)}</b> · {t("maskNote90")}</p>}
-          <p className={nameMismatch90 ? "st90-err" : "pf73-help"} role={nameMismatch90 ? "alert" : undefined} style={{ marginTop: 8 }}>{t("nameMatch90")}</p>
-          {saveBtn(t("savePayout75"), "wallet", "payout")}
         </>)}
         {tab === "security" && card(t("changePassword76"), t("changePassSub75"), <>
             {passField(0, t("currentPass90"))}

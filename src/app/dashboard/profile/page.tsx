@@ -1,4 +1,5 @@
 "use client";
+// Iteration 145 owner: Preview Profile removed.
 // i102 bank legacy never blocks save
 // i102 non-string stored field never crashes .trim; non-boolean pref never sticks; exact-three stored numbers only
 // Iteration 73: Ajgubi profile pattern, promoter-only — header tile,
@@ -177,8 +178,6 @@ export default function P() {
               <span className={`badge ${verif === "Verified" && visible ? "green" : "gray"}`}>{verif === "Verified" && visible ? t("public73") : t("hidden73")}</span>
               <span className="badge gray">{pct}% {t("complete73")}</span>
             </span></span>
-          <Link className="btn btn-ghost pf73-preview" href={userState96 === "ok" ? "/" + uname96 : "#pf-username"} title={verif === "Verified" && visible ? undefined : t("previewHint99")}>
-            <LineIcon name="eye" size={18} />{t("previewProfile73")}</Link>
         </div>
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
         <div className="pf127-stats" style={{ display: "flex", flexDirection: "row", gap: 8, width: "100%", boxSizing: "border-box" }} aria-label={t("promoterProfile73")}>
@@ -194,7 +193,6 @@ export default function P() {
             <span className="pf135-avatar">{avatarUrl?<img src={avatarUrl} alt="" />:((f.name||user?.name||"P").trim().charAt(0)||"P").toUpperCase()}</span>
             <span className="pf135-id"><b>{f.name||user?.name||t("yourName73")} {verif==="Verified"&&<i className="pf135-verified">✓</i>}</b>
             <small>{t("promoter73")} · Facebook · TikTok · YouTube{uname96?` · @${uname96}`:""} · {f.district}</small></span>
-            <Link className="btn btn-ghost pf135-preview" href={userState96==="ok"?"/"+uname96:"#pf-username"}>{t("previewProfile73")}</Link>
           </div>
           <div className="pf135-stats">
             <span><b>{reach.toLocaleString("en-US")}</b><small>{t("totalReach73")}</small></span>
