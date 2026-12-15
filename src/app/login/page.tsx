@@ -52,7 +52,8 @@ function Inner() {
       <div className="auth-side">
         <img className="login-mascot51 mascot-bob" src={MASCOT_POSE_WAVING} alt="" width={437} height={284} /><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
-      <form className="auth-form" onSubmit={submit}>
+      <form className="auth-form auth119-form" onSubmit={submit}>
+        <div className="auth119-tabs" role="tablist" aria-label="Account"><span role="tab" aria-selected="true" className="on">{t("login")}</span><Link role="tab" aria-selected="false" href={`/signup?next=${encodeURIComponent(next)}`}>{t("signup119")}</Link></div>
         <h2>{t("login")}</h2>
         <p className="sub">New here? <Link href={`/signup?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>Create an account</Link></p>
         {params.get("next") && <div className="ok">↩ {t("loginToContinue")}</div>}

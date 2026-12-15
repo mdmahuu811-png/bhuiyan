@@ -18,8 +18,8 @@ import { useLang } from "@/lib/i18n";
 import { fetchMyApplications98, updateApplicationStatus, normStatus98, type AppDoc } from "@/lib/store";
 import { WithdrawButton } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
-import { SegTabs74, Empty74, Stat74, Search74 } from "@/components/ajgubi74";
-import { Drop76, Skeleton76 } from "@/components/inner76";
+import { SegTabs74, Empty74, Stat74 } from "@/components/ajgubi74";
+import { Skeleton76 } from "@/components/inner76";
 
 type Canon = "applied" | "underReview" | "shortlisted" | "selected" | "completed" | "paid" | "rejected" | "withdrawn" | "expired" | "cancelled";
 // Iteration 98 strict enum: "not selected" ≠ selected, "unpaid" ≠ paid.
@@ -50,8 +50,7 @@ export default function P() {
   const { user } = useAuth(); const { t } = useLang();
   const [real, setReal] = useState<AppDoc[] | null>(null);
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]);
-  const [q, setQ] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
-  const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
+    const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
   // Iteration 98: demo withdraw survives reload.
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]"); setOff(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []); } catch {} }, []); // i100 storage guard
@@ -71,45 +70,30 @@ export default function P() {
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
           pitch: a.pitch, when: `${a.when} (demo)`, reason: "", orderId: "" };
       })).filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i).map((a) => ({ ...a, canon: canon(a.status) })); // i102 duplicate doc never double-counts money
-  const shown = apps
-    .filter((a) => (tab === "all" || bucket(a.canon) === tab)
-      && (!plat || a.platform.includes(plat))
-      && (!q.trim() || (a.title + " " + a.brand + " " + a.platform + " " + a.status + " " + a.canon + " " + t(`st85_${a.canon}`)).toLowerCase().includes(q.trim().replace(/\s+/g, " ").toLowerCase()))) // i118 repeated spaces never hide matches // i101 lang search // i105 spaces-only search is no search
-    .sort((a, b) => sort === "budget" ? b.budget - a.budget
-      : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
-      : sort === "deadline" ? a.deadlineDays - b.deadlineDays : 0);
+  const shown = apps.filter((a) => tab === "all" || bucket(a.canon) === tab); // i119 tab-only, search/platform/sort clutter removed
   // One truth with Overview/Earnings/Orders: pending = held (active+pending),
   // total = pending + paid. Demo: $88 + $25 = $113.
   // Iteration 94 ONE Active definition: shortlisted/selected applications.
   // Stat and Active tab read this same count — they can never disagree.
   const activeCount = apps.filter((a) => bucket(a.canon) === "active").length;
   // i99 BUG: merely-applied (pending) caps counted as held money before selection.
-  const pendingSum = apps.filter((a) => bucket(a.canon) === "active").reduce((n, a) => n + a.budget, 0);
-  const paidSum = apps.filter((a) => bucket(a.canon) === "paid").reduce((n, a) => n + a.budget, 0);
-  const clearFilters = () => { setQ(""); setPlat(""); setSort("new"); setTab("all"); };
+  // i119 summary counts only, no earnings figures
+  const clearFilters = () => { setTab("all"); }; // i119 clutter removed
   return (
     <DashShell title="" sub="">
-      <div className="apps117-head apps118-head">
+      <div className="apps117-head apps118-head apps119-head">
         <Link className="apps117-back" href="/dashboard/campaigns" aria-label={t("browseCampaigns")}>&larr;</Link>
         <span className="apps117-headtxt"><h1>{t("myApplications")}</h1><p>{t("applicationsSub77")}</p></span>
         <span className="apps117-spacer" aria-hidden="true" />
       </div>
-      <div className="stats74 apps85-stats apps117-stats apps118-stats">
-        <span className="stat76-green"><Stat74 i={2} icon="wallet" value={live && real === null ? "…" : money(pendingSum + paidSum)} label={t("totalEarned74")} /></span>
-        <span className="stat76-amber"><Stat74 i={1} icon="clock" value={live && real === null ? "…" : money(pendingSum)} label={t("pendingPayouts76")} /></span>
-        <Stat74 i={0} icon="briefcase" value={live && real === null ? "…" : String(activeCount)} label={t("activeJobs76")} />
+      <div className="stats74 apps85-stats apps117-stats apps118-stats apps119-stats">
+        <Stat74 i={2} icon="briefcase" value={live && real === null ? "…" : String(apps.length)} label={t("totalApps119")} />
+        <span className="stat76-amber"><Stat74 i={1} icon="clock" value={live && real === null ? "…" : String(apps.filter((a) => bucket(a.canon) === "pending").length)} label={t("pending74")} /></span>
+        <span className="stat76-green"><Stat74 i={0} icon="check" value={live && real === null ? "…" : String(apps.filter((a) => ["active","paid"].includes(bucket(a.canon))).length)} label={t("approved119")} /></span>
       </div>
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <section className="card74 browse84-filter apps85-filter apps117-filter">
-        <div className="filter74">
-          <Search74 value={q} onChange={setQ} placeholder={t("searchApps85")} label={t("searchApps85")} />
-          <Drop76 label={t("platform84")} value={plat} onChange={setPlat}
-            options={[{ value: "", label: `${t("all74")} · ${t("platform84")}` }, ...["Facebook", "TikTok", "YouTube"].map((x) => ({ value: x, label: x }))]} />
-          <Drop76 label={t("sort84")} value={sort} onChange={setSort}
-            options={[{ value: "new", label: t("sortNew84") }, { value: "budget", label: t("sortCap92") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }]} />
-        </div>
-      </section>
-      <div className="tabs74 apps85-tabs apps117-tabs apps118-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
+      {/* i119 search/platform/sort clutter removed, Ajgubi simple */}
+      <div className="tabs74 apps85-tabs apps117-tabs apps118-tabs apps119-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
         { id: "all", label: t("all74"), icon: "upload", count: apps.length },
         { id: "active", label: t("active74"), icon: "upload", count: activeCount },
         { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
@@ -118,7 +102,6 @@ export default function P() {
         { id: "withdrawn", label: t("withdrawn97"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "withdrawn").length },
         { id: "expired", label: t("expired97"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "expired").length },
       ]} /></div>
-      <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q.trim() || plat || sort !== "new" || tab !== "all") && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <section className="apps85-list">
         {shown.map((a) => (

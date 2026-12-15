@@ -2533,3 +2533,18 @@ html,body,.dash,.dash-main,.dash-in77{background:#faf9f7;background-image:none}
  .pf118-socials .pf73-socialfields{flex:1 1 100%;grid-template-columns:1fr;min-width:0}
  .st118-dangerbtn{min-width:0;width:100%}
 }
+
+/* i119 whole-website Ajgubi simple, no truncation/clutter */
+.apps119-head .apps117-headtxt h1{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.apps119-tabs .seg74,.ord119-tabs .seg74{display:flex;width:100%;flex-wrap:wrap;overflow:visible}
+.apps119-tabs .seg74 button,.ord119-tabs .seg74 button{flex:1 1 22%;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+.ord119-record{display:flex;width:100%;min-height:52px;font-size:16px;font-weight:700;justify-content:center;align-items:center;gap:8px;margin:0 0 16px;border-radius:12px;box-sizing:border-box}
+.earn119-cards{display:flex;flex-direction:column;gap:12px}
+.pf119-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home119-creators{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.home119-creators .creator{min-width:0}
+.home119-creators .creator h3,.home119-creators .creator .meta{overflow-wrap:anywhere;white-space:normal}
+.auth119-tabs{display:flex;gap:6px;background:#f1f5f9;border-radius:12px;padding:5px;margin-bottom:20px}
+.auth119-tabs>*{flex:1;text-align:center;padding:10px 8px;border-radius:9px;font-weight:700;color:#475569;text-decoration:none}
+.auth119-tabs .on{background:#fff;color:#6d28d9;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+@media(max-width:640px){.home119-creators{grid-template-columns:1fr}.apps119-tabs .seg74 button,.ord119-tabs .seg74 button{flex-basis:30%;font-size:12.5px;padding:8px 3px}}

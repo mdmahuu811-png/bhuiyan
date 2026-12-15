@@ -98,11 +98,11 @@ export default function P() {
         <span className="ord87-headtxt"><h1>{t("myOrders")}</h1><p>{t("ordersSub77")}</p></span>
       </div>
       {(() => { const first118 = work.find((x) => x.canon === "inProgress" || x.canon === "revision"); return (
-        <Link className="btn btn-purple ord118-record" href={first118 ? `/dashboard/orders/${encodeURIComponent(first118.id)}` : "/dashboard/campaigns"}>
+        <Link className="btn btn-purple ord118-record ord119-record" href={first118 ? `/dashboard/orders/${encodeURIComponent(first118.id)}` : "/dashboard/campaigns"}>
           <LineIcon name="upload" size={18} />{t("recordProof118")}</Link>); })()}
       {((count("revision") > 0 && tab !== "revision") || (count("disputed") > 0 && tab !== "disputed")) && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => { setQ(""); setTab(count("revision") ? "revision" : "disputed"); }}>{t("view99")} →</button></p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <div className="tabs74 ord87-tabs ord117-tabs ord118-tabs"><SegTabs74 label={t("myOrders")} value={tab} onChange={setTab} tabs={[
+      <div className="tabs74 ord87-tabs ord117-tabs ord118-tabs ord119-tabs"><SegTabs74 label={t("myOrders")} value={tab} onChange={setTab} tabs={[
         { id: "active", label: t("active74"), icon: "bag", count: count("active") },
         { id: "pendingpay", label: t("pendingPayment77"), icon: "clock", count: count("pendingpay") },
         { id: "completed", label: t("completed74"), icon: "check", count: count("completed") },

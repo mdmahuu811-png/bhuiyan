@@ -1,10 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { creators, categories, campaigns, faqs, SITE_STATS } from "@/lib/data";
 import { CreatorCard, CampaignCard, Faq } from "@/components/ui";
-import ViewsCalculator from "@/components/calc";
 import { slugify } from "@/lib/data";
 import { JsonLd } from "@/components/seo";
 import { faqLd } from "@/lib/seo";
@@ -12,14 +10,12 @@ import { MASCOT_POSE_MEGAPHONE } from "@/lib/mascot";
 import { useAuth } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
 
-const brandSteps = [["bs1t63","bs1d63"],["bs2t63","bs2d63"],["bs3t63","bs3d63"],["bs4t63","bs4d63"]];
 const creatorSteps = [["cs1t63","cs1d63"],["cs2t63","cs2d63"],["cs3t63","cs3d63"],["cs4t63","cs4d63"]];
 
 const catKey63: Record<string,string> = {"Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63"};
 export default function Home() {
   const { t } = useLang(); const { user, demo } = useAuth();
-  const [tab, setTab] = useState<"brand" | "creator">("creator");
-  const steps = tab === "brand" ? brandSteps : creatorSteps;
+  const steps = creatorSteps; // i119 promoter-only
   return (
     <>
       <JsonLd data={faqLd(faqs)} />
@@ -54,8 +50,8 @@ export default function Home() {
             <span className="eyebrow">{t("featEyebrow63")}</span>
             <h2>{t("homeFeatTitle")}</h2>
           </div>
-          <p className="calm68">{t("calm68")}</p><p className="calm69">{t("calm69")}</p>
-          <div className="grid3">
+          <p className="calm68">{t("calm68")}</p>{/* i119 extra calm line trimmed */}
+          <div className="grid3 home119-creators">
             {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
           </div>
           <h3 className="sub68">{t("homeLiveTitle")}</h3>
@@ -77,12 +73,7 @@ export default function Home() {
             <h2>{t("homeHowTitle")}</h2>
             
           </div>
-          <div style={{ textAlign: "center" }}>
-            <div className="tabs" role="tablist" aria-label={t("howEyebrow63")}>
-              <button type="button" role="tab" aria-selected={tab === "brand"} className={tab === "brand" ? "on" : ""} onClick={() => setTab("brand")}>{t("howCamp80")}</button>
-              <button type="button" role="tab" aria-selected={tab === "creator"} className={tab === "creator" ? "on" : ""} onClick={() => setTab("creator")}>{t("forCreators63")}</button>
-            </div>
-          </div>
+          {/* i119 brand/creator toggle removed, promoter-only */}
           <div className="grid4">
             {steps.map(([title, desc], i) => (
               <div key={title} className="card step">
@@ -139,7 +130,7 @@ export default function Home() {
               <Link href="/campaigns" className="btn btn-purple" style={{ width: "100%" }}>{t("startCampaign63")}</Link>
             </div>
           </div>
-          <div className="calc66"><ViewsCalculator compact /></div>
+          {/* i119 calculator trimmed, pricing simple */}
         </div>
       </section>
 

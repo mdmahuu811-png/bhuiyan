@@ -39,7 +39,7 @@ export default function P() {
   const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
   const [curPass, setCurPass] = useState(""); const [dirty, setDirty] = useState(false);
   const [err, setErr] = useState(""); const [emailVer, setEmailVer] = useState<boolean | null>(null);
-  const [find97, setFind97] = useState(""); const [passBusy101, setPassBusy101] = useState(false); // i101 double password change guard
+  const [passBusy101, setPassBusy101] = useState(false); // i101 double password change guard
   const [quiet97, setQuiet97] = useState({ on: false, from: "22:00", to: "07:00" });
   const { demo } = useAuth();
   const loaded105 = useRef(false);
@@ -139,27 +139,8 @@ export default function P() {
   return (
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
       <div className="st75 st90 st118">
-        <div className="st97-find">
-          <span className="pf73-inwrap"><LineIcon name="search" size={17} />
-            <input className="pf73-input" value={find97} onChange={(e) => setFind97(e.target.value)}
-              placeholder={t("findSetting97")} aria-label={t("findSetting97")} /></span>
-          {find97.trim() && (() => {
-            const entries: [string, string, string, string][] = [
-              ["account", t("account74"), "name username phone email district language", "st-name"],
-              ["notifications", t("notifications74"), "notification alert digest sound quiet hours", "st-quiet98"],
-              ["payout", t("payoutTab74"), "payout bkash nagad binance money", "st-paynum"],
-              ["security", t("security74"), "password security login", "st-pass0"],
-            ];
-            const q = find97.trim().toLowerCase();
-            const hits = entries.filter(([, label, keys]) => q.split(/\s+/).every((w) => label.toLowerCase().includes(w) || keys.includes(w))); // i100 multi-word find
-            return <div className="st97-hits">{hits.length
-              ? hits.map(([id, label, , focus98]) => <button type="button" key={id} className="btn btn-ghost earn97-mini"
-                  onClick={() => { setTab(id); setFind97("");
-                    setTimeout(() => (document.getElementById(focus98) || document.querySelector(".st75-card input"))?.focus(), 80); }}>{label} →</button>)
-              : <small className="pf73-help">{t("noSetting97")}</small>}</div>;
-          })()}
-        </div>
-        <div className="tabs74 st75-tabs">
+        {/* i119 find-a-setting clutter removed; sections behind tabs */}
+        <div className="tabs74 st75-tabs st119-tabs">
           <SegTabs74 label={t("settings")} value={tab} onChange={setTab} tabs={[
             { id: "account", label: t("account74"), icon: "user" },
             { id: "notifications", label: t("notifications74"), icon: "bell" },
@@ -208,10 +189,7 @@ export default function P() {
             <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" disabled={userState !== "ok" || userCheck98 === "taken"} onClick={() => persist("account")}>
               <LineIcon name="save" size={17} />{t("saveUsername75")}</button></p>
           </>)}
-          {card(t("lang52"), t("simple52Note"),
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{LANGS.map((l) => (
-              <button key={l.code} className={`pay ${lang === l.code ? "on" : ""}`} aria-pressed={lang === l.code}
-                onClick={() => { setLang(l.code as Lang); setMsg(t("langSaved52")); }}>{l.label}</button>))}</div>)}
+          {/* i119 4-language card clutter removed */}
         </>}
         {tab === "notifications" && card(t("notifPrefs75"), t("notifPrefsSub75"), <>
           <p className="pf73-help" style={{ margin: "0 0 14px" }}>{t("notifCanon90")}</p>
