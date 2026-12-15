@@ -25,7 +25,7 @@ export default function Home() {
           <span className="hero-badge">{t("heroBadge")}</span>
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
-          <div className="home120-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
+          <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
           <p className="home120-trust">{t("trust120")}</p>
           <p className="views58 note64 calm65">{t("calm65")} · {SITE_STATS.demoCreators} {t("demoCreators63")}</p>
         </div>
@@ -38,8 +38,8 @@ export default function Home() {
             <span className="eyebrow">{t("featEyebrow63")}</span>
             <h2>{t("homeFeatTitle")}</h2>
           </div>
-          {/* i120 extra calm/escrow/AI sections trimmed */}
-          <div className="grid3 home119-creators">
+          {/* i121 escrow/AI/pricing extra length trimmed further */}
+          <div className="grid3 home119-creators home121-creators">
             {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
           </div>
           <h3 className="sub68">{t("homeLiveTitle")}</h3>
@@ -90,7 +90,6 @@ export default function Home() {
                 <li>{t("publicProfile63")}</li>
                 <li>{t("applyLive63")}</li>
                 <li>{t("portfolio363")}</li>
-                <li>{t("walletPayout63")}</li>
               </ul>
               <Link href="/signup" className="btn btn-ghost" style={{ width: "100%" }}>{t("joinFree63")}</Link>
             </div>
@@ -102,7 +101,6 @@ export default function Home() {
                 <li>{t("unlimitedPortfolio63")}</li>
                 <li>{t("moreApps63")}</li>
                 <li>{t("proNever63")}</li>
-                <li>{t("heldProcess63")}</li>
               </ul>
               <Link href="/signup" className="btn btn-purple" style={{ width: "100%" }}>{t("goPro63")}</Link>
             </div>
@@ -113,7 +111,6 @@ export default function Home() {
                 <li>{t("payPer63")}</li>
                 <li>{t("heldApproval63")}</li>
                 <li>{t("filterDistrict63")}</li>
-                <li>{t("dedicatedSupport63")}</li>
               </ul>
               <Link href="/campaigns" className="btn btn-purple" style={{ width: "100%" }}>{t("startCampaign63")}</Link>
             </div>
@@ -130,7 +127,7 @@ export default function Home() {
             <h2>{t("homeFaqTitle")}</h2>
           </div>
           <p className="calm67">{t("calm67")}</p>
-          <Faq items={[1,2,3,4,5].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
+          <Faq items={[1,2,3].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
           <div className="close67">
             <Link href="/help" className="btn btn-ghost">{t("helpCentre63")}</Link>
             <Link href="/signup" className="btn btn-purple">{t("getStartedFree63")}</Link>

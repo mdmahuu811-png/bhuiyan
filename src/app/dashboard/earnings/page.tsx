@@ -114,8 +114,7 @@ export default function P() {
     ["clock", user && !loaded98 ? "—" : fmt(bal.held), t("pendingBal74"),
       t("heldAccrued97").replace("{held}", fmt(heldRows118.reduce((n, r) => n + r.amount, 0)))
         .replace("{acc}", fmt(heldRows118.reduce((n, r) => n + (r.rate && r.counted ? accruedFor(r.counted, r.rate, r.amount) : 0), 0)))],
-    ["coin", user && !loaded98 ? "—" : fmt(thisMonth118), t("thisMonth118"), t("payouts74")],
-  ]; // i118 Ajgubi today: stacked white summary cards
+  ]; // i121 extra payout summary card removed; stacked white cards only
   return (
     <DashShell title="" sub="">
       <div className="earn88-head earn117-head">
@@ -129,7 +128,7 @@ export default function P() {
       </div>
       {user && !loaded98 && <p className="load98-line" role="status">{t("loading98")}</p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <div className="earn118-cards earn119-cards earn120-cards">
+      <div className="earn118-cards earn119-cards earn120-cards earn121-cards">
         {stats118.map(([icon, value, label, cap]) => (
           <div className="earn118-card" key={label}>
             <span className="earn118-ico"><LineIcon name={icon} size={20} /></span>

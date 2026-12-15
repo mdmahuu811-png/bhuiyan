@@ -91,6 +91,7 @@ export function Header() {
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
     setDemo(false); setOpen(false); toast(t("logout")); router.push("/");
   }
+  const auth121 = pathname === "/login" || pathname === "/signup"; // i121 auth header: no help/bell icons
   const nextQ = pathname && pathname !== "/" ? `?next=${encodeURIComponent(pathname)}` : "";
   // Iteration 48 calm nav: five primary destinations up front, the rest
   // one tap away under More — nothing removed, mobile menu lists all ten.
@@ -136,13 +137,13 @@ export function Header() {
         </nav>
         <div className="hdr-actions">
           <LangSelect82 />
-          <button type="button" className="btn btn-ghost gethelp78" aria-label={t("getHelp76")} title={t("getHelp76")} onClick={() => setHelpOpen(true)}><LineIcon name="help" size={18} />{t("getHelp76")}</button>
+          {!auth121 && <button type="button" className="btn btn-ghost gethelp78" aria-label={t("getHelp76")} title={t("getHelp76")} onClick={() => setHelpOpen(true)}><LineIcon name="help" size={18} />{t("getHelp76")}</button>}
           <HelpModal76 open={helpOpen} onClose={() => setHelpOpen(false)} />
-          {(user || demo) ? null : (<>
+          {auth121 || (user || demo) ? null : (<>
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
-          {(user || demo) && <Bell73 />}
+          {!auth121 && (user || demo) && <Bell73 />}
           <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls={pathname?.startsWith("/dashboard") && (user || demo) ? "dash-drawer103" : "site-menu"} onClick={() => { if (pathname?.startsWith("/dashboard") && (user || demo)) window.dispatchEvent(new Event("bhuiyan:drawer103")); else setOpen(!open); }}><LineIcon name={open ? "x" : "menu"} size={21} /></button>
         </div>
       </div>
@@ -180,7 +181,7 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="wrap">
-        <div className="footer-grid">
+        <div className="footer-grid footer121-grid">
           <div>
             <Logo />
             <p style={{ lineHeight: 1.7, color: "#94a3b8", maxWidth: 320 }}>{t("footTagline")}</p>
@@ -229,13 +230,12 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="avatar" style={{ background: "#6d28d9" }}>{initials}</div>
       </div>
       <div className="creator-body">
-        {c.id.startsWith("demo") && <span className="badge gray">{t("sample")} {t("profile63")}</span>}
-        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && (c.id.startsWith("demo") ? <span className="badge gray" title="Sample profile — badge shown as preview only, not a real verification">{t("sampleVerified")}</span> : <span className="verified" title="Verified creator"><LineIcon name="check" size={14} /></span>)}</h3>
+        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && <span className="verified" title="Verified creator"><LineIcon name="check" size={14} /></span>}</h3>
         <div className="meta meta72"><span><LineIcon name="tag" size={16} />{t(catKey63ui[c.category] ?? c.category)}</span><span><LineIcon name="pin" size={16} />{c.location}</span></div>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta meta72" title={t("metricsNote")}>
           <span><LineIcon name="users" size={16} /><b style={{ color: "var(--ink)" }}>{c.followers}</b> {t("followersLbl")}</span>
-          <span><LineIcon name="star" size={16} />{Number.isFinite(c.rating) && c.rating ? c.rating.toFixed(1) : t("new63")}{c.id.startsWith("demo") ? ` (${t("sample63")})` : ""} ({c.jobs} {c.jobs === 1 ? t("job63") : t("jobs63")})</span>{c.avgViews ? <span><LineIcon name="play" size={16} /><b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
+          <span><LineIcon name="star" size={16} />{Number.isFinite(c.rating) && c.rating ? c.rating.toFixed(1) : t("new63")} ({c.jobs} {c.jobs === 1 ? t("job63") : t("jobs63")})</span>{c.avgViews ? <span><LineIcon name="play" size={16} /><b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
         </div>
         <div className="creator-foot">
           <div className="price rate55">{ppm ? <><b>≈ ${ppm.toLocaleString("en-US")}</b><span> {t("rate55")}</span><div style={{ fontSize: 13, color: "var(--gray)" }}>{t("from55")} ${c.fromPrice.toLocaleString("en-US")}</div></> : <><span>{t("from55")} </span><b>${c.fromPrice.toLocaleString("en-US")}</b></>}</div>

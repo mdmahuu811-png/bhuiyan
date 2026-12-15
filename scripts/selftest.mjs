@@ -372,7 +372,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("get-started route exists + reserved", /Get started/.test(readFileSync(join(root,"src/app/get-started/page.tsx"),"utf8")) && /"get-started"/.test(readFileSync(join(root,"src/lib/ops18.ts"),"utf8")));
   ok("single-source SITE_STATS", /SITE_STATS/.test(readFileSync(join(root,"src/lib/data.ts"),"utf8")) && /SITE_STATS\.demoCreators/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
   const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("sample tick/rating fencing + per-creator budget + plural", /sampleVerified/.test(ui) && /perMillion/.test(ui) && /c\.jobs === 1/.test(ui));
+  ok("sample tick/rating fencing + per-creator budget + plural", !/sampleVerified/.test(ui) && /perMillion/.test(ui) && /c\.jobs === 1/.test(ui));
   ok("pwa dismissal persists (localStorage)", /localStorage/.test(readFileSync(join(root,"src/components/pwa.tsx"),"utf8")));
   ok("calculator illustrative + contact aim not guarantee", /illustrative example, not the platform rate/.test(readFileSync(join(root,"src/components/calc.tsx"),"utf8")) && /an aim, not a guarantee/.test(readFileSync(join(root,"src/app/contact/page.tsx"),"utf8")));
   ok("demo governance + no #1 claim register", /DEMO_GOVERNANCE/.test(readFileSync(join(root,"src/lib/ops19.ts"),"utf8")));
@@ -481,7 +481,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("creators empty localised + clear filters", /noMatchTitle/.test(cr) && /clearFilters/.test(cr) && !/No creators match those filters<\/h3>/.test(cr));
   ok("referral consent panel public", /ReferralConsent26/.test(readFileSync(join(root, "src/app/referral/page.tsx"), "utf8")) && /refConsentBody/.test(readFileSync(join(root, "src/lib/i18n.tsx"), "utf8")));
   ok("header P0 full-width + hamburger 1240 + no scroll strip", /Iteration 26 header P0/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /max-width:1240px/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /aria-expanded/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("sample tick fenced visible + pro no priority", /sampleVerified/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && !/Priority in search results(?!' removed)/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
+  ok("sample tick fenced visible + pro no priority", !/sampleVerified/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && !/Priority in search results(?!' removed)/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
   ok("ops26 wired in admin", /Search26Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
@@ -1786,7 +1786,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i118 orders full-width record proof tabs fit", /ord118-record/.test(or) && /recordProof118/.test(or) && /\.ord118-record\{display:flex;width:100%/.test(css) && /\.ord118-tabs \.seg74 button\{flex-basis:18%\}/.test(css));
   ok("i118 earnings stacked white available total pending month", /stats118/.test(ea) && /availableBalance76/.test(ea) && /totalEarned74/.test(ea) && /pendingBal74/.test(ea) && /thisMonth118/.test(ea) && /earn118-withdraw-card/.test(ea) && !/earn117-hero/.test(ea) && !/earn117-pending/.test(ea));
   ok("i118 earnings receipt click bug this-month invalid date", /i118 receipt click was eaten by comment/.test(ea) && /a\.download =[^;]*; a\.click\(\);/.test(ea) && /invalid dates never count/.test(ea));
-  ok("i118 profile stats3 checklist pill gone social save sticky", /pf118-stats/.test(pf) && !/pf89-checktop/.test(pf) && /checklist pill row clutter removed/.test(pf) && /pf118-socials/.test(pf) && /\.pf118-savebar\{position:sticky/.test(css) && /blank-name avatar never empty/.test(pf));
+  ok("i118 profile stats3 checklist pill gone social save sticky", /pf118-stats/.test(pf) && !/pf89-checktop/.test(pf) && /checklist pill row absent/.test(pf) && /pf118-socials/.test(pf) && /\.pf118-savebar\{position:sticky/.test(css) && /blank-name avatar never empty/.test(pf));
   ok("i118 settings tabs district thana profile-link danger security", /tab === "notifications"/.test(st) && /tab === "security"/.test(st) && /district76/.test(st) && /thana76/.test(st) && /profileLink118/.test(st) && /st118-dangerbtn/.test(st) && /clipboard denied never crashes/.test(st) && /st90-savebtn/.test(st));
   ok("i118 browse no regress locks payout3 lang order", /browse115-head/.test(br) && /camp115/.test(rd("src/components/ui.tsx")) && (i18n.match(/earn118:/g)||[]).length===4 && /extra118/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap+or) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
   ok("i118 bug guards intact all pages", /parseAmt102/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /duplicate doc never double-counts/.test(ap) && /concurrent proof sends never clobber/.test(or) && /wrong-platform link never passes/.test(pf) && /username overlap|st117-user/.test(st));
@@ -1824,6 +1824,22 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i120 applications summary tab order pending before active", /totalApps119/.test(ap) && ap.indexOf('id: "pending"') < ap.indexOf('id: "active"') && /apps120-tabs/.test(ap));
   ok("i120 browse locks i18n four payout3", /browse115-head/.test(br) && (i18n.match(/heroCta120:/g)||[]).length===4 && /extra120/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
   ok("i120 bug guards intact", /999 sentinel never shows days left/.test(ap) && /parseAmt102/.test(ea) && /st117-user/.test(st));
+}
+{ // Iteration 121 whole website
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const home=rd("src/app/page.tsx"), ui=rd("src/components/ui.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+    ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
+    br=rd("src/app/dashboard/campaigns/page.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+  ok("i121 home cta side margin no edge bleed", /home121-cta/.test(home) && /\.home121-cta\{justify-content:center;max-width:560px;margin:22px auto 12px;padding:0 16px/.test(css));
+  ok("i121 creators truly 1col sample labels gone", /home121-creators/.test(home) && /max-width:820px\)\{\.grid3\.home121-creators\{grid-template-columns:minmax\(0,1fr\)!important/.test(css) && !/sampleVerified|t\("sample"\)/.test(ui));
+  ok("i121 trim escrow ai pricing faq length", /escrow\/AI\/pricing extra length trimmed/.test(home) && /items=\{\[1,2,3\]/.test(home) && !/walletPayout63|heldProcess63/.test(home));
+  ok("i121 footer columns align", /footer121-grid/.test(ui) && /\.footer121-grid\{align-items:start\}/.test(css));
+  ok("i121 login auth header no help bell", /auth121/.test(ui) && /!auth121 && <button[^>]*gethelp78/.test(ui) && /!auth121 && \(user \|\| demo\) && <Bell73/.test(ui));
+  ok("i121 profile stats3 checklist pill audit", /pf121-stats/.test(pf) && /\.pf121-stats\{display:grid!important;grid-template-columns:repeat\(3/.test(css) && !/pf89-checktop/.test(pf));
+  ok("i121 earnings extra payout cards removed audit", /earn121-cards/.test(ea) && !/thisMonth118\), t\("thisMonth118"\)/.test(ea) && /extra payout summary card removed/.test(ea));
+  ok("i121 applications summary before tabs order", ap.indexOf("apps121-stats") < ap.indexOf("apps121-tabs") && ap.indexOf('id: "pending"') < ap.indexOf('id: "active"'));
+  ok("i121 browse micro locks i18n four payout3", /browse121-head/.test(br) && (i18n.match(/home121:/g)||[]).length===4 && /extra121/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap));
+  ok("i121 bug guards intact no visible comment", /999 sentinel never shows days left/.test(ap) && /parseAmt102/.test(ea) && !/> \/\//.test(ui+home));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
