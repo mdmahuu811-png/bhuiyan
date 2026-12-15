@@ -20,8 +20,8 @@ import { useLang } from "@/lib/i18n";
 import { fetchMyOrders98, updateOrder, normStatus98, type OrderDoc } from "@/lib/store";
 import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
-import { SegTabs74, Empty74, Search74 } from "@/components/ajgubi74";
-import { Drop76, Skeleton76 } from "@/components/inner76";
+import { SegTabs74, Empty74 } from "@/components/ajgubi74";
+import { Skeleton76 } from "@/components/inner76";
 
 type Canon = "inProgress" | "proofSubmitted" | "revision" | "pendingPay" | "paid" | "cancelled" | "disputed";
 // Iteration 98 strict enum: "unpaid"/"incomplete" never read as paid.
@@ -89,41 +89,24 @@ export default function P() {
       : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
       : sort === "deadline" ? (a.deadline?.getTime() ?? 9e15) - (b.deadline?.getTime() ?? 9e15) : 0);
   const count = (b: string) => work.filter((x) => bucket(x.canon) === b).length;
-  const sum = (b: string) => work.filter((x) => bucket(x.canon) === b).reduce((n, x) => n + x.amount, 0);
   const clearFilters = () => { setQ(""); setSort("new"); };
   const steps: Canon[] = ["inProgress", "proofSubmitted", "pendingPay", "paid"];
   return (
     <DashShell title="" sub="">
-      <div className="ord87-head">
+      <div className="ord87-head ord117-head">
         <span className="ord87-tile"><LineIcon name="bag" size={30} /></span>
         <span className="ord87-headtxt"><h1>{t("myOrders")}</h1><p>{t("ordersSub77")}</p></span>
       </div>
-      <div className="ord87-sums" aria-label={t("myOrders")}>
-        <span>{t("sumActive87")}: <b>{live && real === null ? "…" : money(sum("active") + sum("revision") + sum("disputed"))}</b></span>
-        <span>{t("sumPending87")}: <b>{live && real === null ? "…" : money(sum("pendingpay"))}</b></span>
-        <span>{t("sumPaid87")}: <b>{live && real === null ? "…" : money(sum("completed"))}</b></span>
-        <Link href="/dashboard/earnings">{t("earnings77")} →</Link>
-      </div>
       {((count("revision") > 0 && tab !== "revision") || (count("disputed") > 0 && tab !== "disputed")) && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => { setQ(""); setTab(count("revision") ? "revision" : "disputed"); }}>{t("view99")} →</button></p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <section className="card74 browse84-filter apps85-filter">
-        <div className="filter74">
-          <Search74 value={q} onChange={setQ} placeholder={t("searchOrders87")} label={t("searchOrders87")} />
-          <Drop76 label={t("sort84")} value={sort} onChange={setSort}
-            options={[{ value: "new", label: t("sortNew84") }, { value: "deadline", label: t("sortDeadline84") },
-              { value: "amount", label: t("sortAmount87") }, { value: "accrued", label: t("sortAccrued87") },
-              { value: "rate", label: t("sortRate84") }]} />
-        </div>
-      </section>
-      <div className="tabs74 ord87-tabs"><SegTabs74 label={t("myOrders")} value={tab} onChange={setTab} tabs={[
+      <div className="tabs74 ord87-tabs ord117-tabs"><SegTabs74 label={t("myOrders")} value={tab} onChange={setTab} tabs={[
         { id: "active", label: t("active74"), icon: "bag", count: count("active") },
         { id: "pendingpay", label: t("pendingPayment77"), icon: "clock", count: count("pendingpay") },
         { id: "completed", label: t("completed74"), icon: "check", count: count("completed") },
         { id: "revision", label: t("st87_revision"), icon: "send", count: count("revision") },
         { id: "disputed", label: t("st87_disputed"), icon: "shield", count: count("disputed") },
-        { id: "cancelled", label: t("cancelled77"), icon: "x", count: count("cancelled") },
+        ...(count("cancelled") ? [{ id: "cancelled", label: t("cancelled77"), icon: "x", count: count("cancelled") }] : []), // i117 five tabs; cancelled appears only if any
       ]} /></div>
-      <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q.trim() || sort !== "new") && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <section className="apps85-list">
         {shown.map((x) => {

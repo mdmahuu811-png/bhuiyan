@@ -180,6 +180,12 @@ export default function P() {
             <LineIcon name="eye" size={18} />{t("previewProfile73")}</Link>
         </div>
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
+        <div className="pf117-stats" aria-label={t("promoterProfile73")}>
+          <span><b>{pct}%</b><small>{t("complete73")}</small></span>
+          <span><b>{reach.toLocaleString("en-US")}</b><small>{t("totalReach73")}</small></span>
+          <span><b>{portfolio.length}/3</b><small>{t("portfolio77")}</small></span>
+          <span><b>{verif === "Verified" ? "✓" : "—"}</b><small>{t("verification73")}</small></span>
+        </div>
         <div className="pf89-checktop" aria-label={t("verification73")}>{checks.map(([label, ok], i) => (
           <button type="button" key={label} className={`badge pf97-check ${ok ? "green" : "gray"}`}
             onClick={() => { const el98 = document.getElementById(["pf-name", "pf-category", "pf-bio", "portfolio", "focus-social", "focus-payout"][i]);
@@ -249,7 +255,7 @@ export default function P() {
         </>)}
 
         <div id="focus-social">{section("users", t("social73"), t("socialSub73"),
-          <div className="pf73-socials">{SOCIALS.map(([k, label, glyph, bg]) => (
+          <div className="pf73-socials pf117-socials">{SOCIALS.map(([k, label, glyph, bg]) => (
             <div className="pf73-social" key={k}>
               <span className="pf73-brandtile" style={{ background: bg }} aria-hidden>{glyph}</span>
               <span className="pf73-socialname"><b>{label}</b><small>{t("socialHint73")}</small></span>
@@ -273,7 +279,7 @@ export default function P() {
         {section("bell", t("emailNotif73"), t("emailNotifSub73"), <p className="pf73-help" style={{margin:0}}>{t("notifNote89")} <Link href="/dashboard/settings">{t("openSettings89")} →</Link></p>)}
 
         <div id="portfolio">
-        {section("clapper", t("portfolio73"), t("portfolioSub73"), <>
+        {section("clapper", t("portfolio77"), t("portfolioSub73"), <>
           <div className="planbar74"><LineIcon name="sparkles" size={17} />{t("planBar74")} · {portfolio.length}/3</div>
           <div className="notice74"><LineIcon name="help" size={18} />{t("portfolioNotice74")}</div>
           <p style={{ margin: "0 0 14px" }}>

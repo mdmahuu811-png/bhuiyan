@@ -1,5 +1,7 @@
 "use client";
-// i102 $NaN never renders; negative/NaN never sinks chart
+// Iteration 117 Earnings Ajgubi simple pattern: purple balance hero
+// + withdraw, two stat cards, minimum note, transaction history.
+// i102 $NaN never renders
 // Iteration 88 Earnings PX + functional — Ajgubi measured: H1 36,
 // Request Payout 210x52 + Export 170x52, stats 4x132 padding24,
 // chart card padding28 bars with $ values/axis/tooltip, history
@@ -11,7 +13,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashShell, badgeCls } from "@/components/dash";
-import { demoOrders, paymentMethods, accruedFor } from "@/lib/data";
+import { demoOrders, accruedFor } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchMyOrders98, earningsFromOrders, createPayoutDocIdempotent98, updatePayoutStatus98, payoutStatus98, isHeldOrder98, orderMoneyState98, normStatus98, fetchMyPayouts, type OrderDoc, type PayoutDoc } from "@/lib/store";
@@ -25,8 +27,6 @@ import { Modal76, Drop76 } from "@/components/inner76";
 const demoPayouts: PayoutDoc[] = [
   { id: "demo-p1", amount: 25, method: "bKash", account: "01712345123", status: "paid (demo)", createdAt: "2026-12-10", reference: "PAY-DEMO-1003" },
 ];
-// Demo monthly $ — sums to the one demo truth: $113 lifetime.
-const MONTHS: [string, number][] = [["Jul", 12], ["Aug", 18], ["Sep", 15], ["Oct", 24], ["Nov", 20], ["Dec", 24]];
 const mask88 = (a: string) => { const s = (a || "").replace(/\s/g, ""); return s.length <= 3 ? "•••" : "••• •••" + s.slice(-3); };
 const parseAmt102 = (v: string) => { const s = v.trim().replace(/,/g, ""); return /^\d+(\.\d{1,2})?$/.test(s) ? Math.floor(parseFloat(s) * 100) / 100 : 0; }; // i102 strict amount
 const fmtDate88 = (iso?: string) => { if (!iso) return "—"; const d = new Date(iso); return isNaN(+d) ? "—" : d.toLocaleDateString /* i105 invalid date never renders raw doc string */("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
@@ -88,7 +88,10 @@ export default function P() {
     } catch { toast(t("payoutFail88"), "error"); return false; }
     finally { setSending98(false); }
   }
-  const fmt = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString // i103 negative balance never renders -$("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // i117 root cause: a // comment here ate the toLocaleString(...)
+  // call arguments, so amounts rendered raw function text. i103:
+  // negative/NaN balance never renders -$ or $NaN.
+  const fmt = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const amtNum = parseAmt102(amount); const amtBad102 = amount.trim() !== "" && amtNum === 0;
   const payoutValid = amtNum >= 5 && amtNum <= availLeft98 && acctValid98 && !sending98;
   const payoutShown = payouts103.filter((p) =>
@@ -100,78 +103,56 @@ export default function P() {
       : statusF === "fail" ? orderMoneyState98(r.status) === "excluded"
       : normStatus98(r.status).includes(statusF))) &&
     (!q.trim() || (r.title + " " + r.status + " " + r.id).toLowerCase().includes(q.trim().toLowerCase())));
-  const months98: [string, number][] = live ? (() => {
-    const out: [string, number][] = []; const now = new Date();
-    for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      out.push([d.toLocaleDateString("en-GB", { month: "short" }), 0]); }
-    rows.forEach((r) => { if (!r.date || orderMoneyState98(r.status) === "excluded") return; const d = new Date(r.date); if (isNaN(+d)) return;
-      const idx = 5 - ((now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth());
-      if (idx >= 0 && idx < 6) out[idx][1] += Number.isFinite(r.amount) ? Math.max(0, r.amount) : 0; });
-    return out; })() : MONTHS;
-  const chartMax = Math.max(30, ...months98.map(([, v]) => Math.ceil(v / 10) * 10));
-  const stats: [string, string, string, string][] = [
-    ["wallet", fmt(bal.available), t("balance74"), t("capAvail88")],
-    ["chart", fmt(bal.lifetime), t("totalEarned74"), t("capLife88")],
+  const stats117: [string, string, string, string][] = [
     ["clock", fmt(bal.held), t("pendingBal74"), t("capHeld88")],
-    ["check", String(bal.completed), t("completed74"), t("capDone88")],
-  ];
+    ["chart", fmt(bal.lifetime), t("totalEarned74"), t("capLife88")],
+  ]; // i117 two stat cards only, Ajgubi pattern
   return (
     <DashShell title="" sub="">
-      <div className="earn88-head">
+      <div className="earn88-head earn117-head">
         <span className="earn88-headtxt">
           <h1>{t("earningsPayouts74")} <DemoBadge live={live} /></h1>
           <p>{live ? t("earnSubLive88") : t("earnSubDemo88")}</p>
         </span>
         <span className="earn88-actions">
           <span className="earn88-export"><StatementExport demo={!live} rows={[...rows.map((r) => ({ label: r.title, detail: r.status, amount: fmt(r.amount) })), ...payouts103.map((p) => ({ label: "Payout " + p.method + " " + mask88(p.account), detail: (p.reference || p.id) + " · " + p.status, amount: fmt(p.amount) }))]} /></span>
-          <button type="button" className="btn btn-purple earn88-cta" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}><LineIcon name="wallet" size={18} />{t("requestPayout76")}</button>
         </span>
       </div>
       {user && !loaded98 && <p className="load98-line" role="status">{t("loading98")}</p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <div className="earn88-stats">
-        {stats.map(([icon, value, label, cap]) => (
-          <div className="earn88-stat" key={label}>
-            <span className="earn88-statlbl"><LineIcon name={icon} size={18} />{label}</span>
+      <section className="earn117-hero" aria-label={t("balance74")}>
+        <span className="earn117-herotxt">
+          <small><LineIcon name="wallet" size={17} />{t("balance74")}</small>
+          <b>{user && !loaded98 ? "—" : fmt(availLeft98)}</b>
+          <span className="earn117-heronote">{t("minMax76")}{fmt(availLeft98)} · bKash · Nagad · Binance</span>
+          {reserved98 > 0 && <span className="earn117-heronote">{t("reserved98").replace("{amt}", fmt(reserved98)).replace("{left}", fmt(availLeft98))}</span>}
+          <span className="earn117-heronote">{user && !loaded98 ? "" : availLeft98 >= 5 ? t("ready96") : t("needMore96").replace("{need}", fmt(Math.max(0, 5 - availLeft98)))}</span>
+        </span>
+        <button type="button" className="btn earn117-withdraw" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}><LineIcon name="wallet" size={18} />{t("requestPayout76")}</button>
+      </section>
+      <div className="earn117-stats">
+        {stats117.map(([icon, value, label, cap]) => (
+          <div className="earn117-stat" key={label}>
+            <span className="earn88-statlbl"><LineIcon name={icon} size={17} />{label}</span>
             <b>{user && !loaded98 ? "—" : value}</b><small>{cap}</small>
           </div>
         ))}
       </div>
-      <section className="card74 earn96-summary" aria-label={t("pendingBreak96")}>
-        <p className="earn96-line">{user && !loaded98 ? t("loading98") : t("earnSummary96").replace("{avail}", fmt(bal.available)).replace("{held}", fmt(bal.held)).replace("{life}", fmt(bal.lifetime))}</p>
-        <p className="earn96-ready">{user && !loaded98 ? "" : availLeft98 >= 5 ? t("ready96") : t("needMore96").replace("{need}", fmt(Math.max(0, 5 - availLeft98)))}</p>
-        {reserved98 > 0 && <p className="earn98-reserved">{t("reserved98").replace("{amt}", fmt(reserved98)).replace("{left}", fmt(availLeft98))}</p>}
-        {bal.held > 0 && <>
-          <h3>{t("pendingBreak96")}</h3>
-          <p className="earn96-why">{t("pendingWhy96")}</p>
-          {rows.filter((r) => isHeldOrder98(r.status)).map((r) => (
-            <div className="earn96-pendrow" key={r.id}>
-              <Link href={`/dashboard/orders/${encodeURIComponent(r.id)}`}>{r.title}</Link>
-              <span className={badgeCls(r.status)}>{r.status}</span>
-              <span className="earn97-held">{t("held97")} <b>{fmt(r.amount)}</b>
-                {r.rate && r.counted ? <> · {t("accrued87")} <b>{fmt(accruedFor(r.counted, r.rate, r.amount))}</b></> : null}</span>
-            </div>))}
-          <p className="earn97-heldtotal">{t("heldAccrued97")
-            .replace("{held}", fmt(rows.filter((r) => isHeldOrder98(r.status)).reduce((n, r) => n + r.amount, 0)))
-            .replace("{acc}", fmt(rows.filter((r) => isHeldOrder98(r.status)).reduce((n, r) => n + (r.rate && r.counted ? accruedFor(r.counted, r.rate, r.amount) : 0), 0)))}</p>
-        </>}
-      </section>
-      <section className="card74 earn88-chartcard">
-        <h3><LineIcon name="chart" size={20} />{t("monthly74")}</h3>
-        <div className="earn88-chart" role="img" aria-label={months98.map(([m, v]) => `${m} ${fmt(v)}`).join(", ")}>
-          <span className="earn88-axis" aria-hidden="true">{[chartMax, chartMax * 2 / 3, chartMax / 3, 0].map((v) => <i key={v}>${Math.round(v)}</i>)}</span>
-          <span className="earn88-bars">
-            {months98.map(([m, v]) => { const val = v; return (
-              <span className="earn88-col" key={m}>
-                <b>{fmt(val)}</b>
-                <span className="earn88-bar" data-tip={`${m}: ${fmt(val)}`} title={`${m}: ${fmt(val)}`} style={{ height: Math.max(2, (val / chartMax) * 100) + "%" }} />
-                <small>{m}</small>
-              </span>); })}
-          </span>
-        </div>
-        <p className="earn88-note">{live ? t("chartLive98") : t("chartNote88")}</p>
-      </section>
-      <p className="earn88-rails"><LineIcon name="wallet" size={17} />{paymentMethods.join(" · ")} — {t("railsNote88")} <Link href="/dashboard/profile">{t("setupPayout88")}</Link></p>
+      {bal.held > 0 && (
+      <section className="card74 earn96-summary earn117-pending" aria-label={t("pendingBreak96")}>
+        <h3>{t("pendingBreak96")}</h3>
+        <p className="earn96-why">{t("pendingWhy96")}</p>
+        {rows.filter((r) => isHeldOrder98(r.status)).map((r) => (
+          <div className="earn96-pendrow" key={r.id}>
+            <Link href={`/dashboard/orders/${encodeURIComponent(r.id)}`}>{r.title}</Link>
+            <span className={badgeCls(r.status)}>{r.status}</span>
+            <span className="earn97-held">{t("held97")} <b>{fmt(r.amount)}</b>
+              {r.rate && r.counted ? <> · {t("accrued87")} <b>{fmt(accruedFor(r.counted, r.rate, r.amount))}</b></> : null}</span>
+          </div>))}
+        <p className="earn97-heldtotal">{t("heldAccrued97")
+          .replace("{held}", fmt(rows.filter((r) => isHeldOrder98(r.status)).reduce((n, r) => n + r.amount, 0)))
+          .replace("{acc}", fmt(rows.filter((r) => isHeldOrder98(r.status)).reduce((n, r) => n + (r.rate && r.counted ? accruedFor(r.counted, r.rate, r.amount) : 0), 0)))}</p>
+      </section>)}
       <div className="earn88-tabs">
         <SegTabs74 label={t("earningsPayouts74")} value={tab} onChange={setTab} tabs={[
           { id: "payouts", label: t("payouts74"), icon: "coin", count: payouts103.length }, /* i105 tab count deduped like list */

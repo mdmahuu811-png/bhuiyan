@@ -88,14 +88,19 @@ export default function P() {
   const paidSum = apps.filter((a) => bucket(a.canon) === "paid").reduce((n, a) => n + a.budget, 0);
   const clearFilters = () => { setQ(""); setPlat(""); setSort("new"); setTab("all"); };
   return (
-    <DashShell title={t("myApplications")} sub={t("applicationsSub77")}>
-      <div className="stats74 apps85-stats">
+    <DashShell title="" sub="">
+      <div className="apps117-head">
+        <Link className="apps117-back" href="/dashboard/campaigns" aria-label={t("browseCampaigns")}>&larr;</Link>
+        <span className="apps117-headtxt"><h1>{t("myApplications")}</h1><p>{t("applicationsSub77")}</p></span>
+        <span className="apps117-spacer" aria-hidden="true" />
+      </div>
+      <div className="stats74 apps85-stats apps117-stats">
         <span className="stat76-green"><Stat74 i={2} icon="wallet" value={live && real === null ? "…" : money(pendingSum + paidSum)} label={t("totalEarned74")} /></span>
         <span className="stat76-amber"><Stat74 i={1} icon="clock" value={live && real === null ? "…" : money(pendingSum)} label={t("pendingPayouts76")} /></span>
         <Stat74 i={0} icon="briefcase" value={live && real === null ? "…" : String(activeCount)} label={t("activeJobs76")} />
       </div>
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <section className="card74 browse84-filter apps85-filter">
+      <section className="card74 browse84-filter apps85-filter apps117-filter">
         <div className="filter74">
           <Search74 value={q} onChange={setQ} placeholder={t("searchApps85")} label={t("searchApps85")} />
           <Drop76 label={t("platform84")} value={plat} onChange={setPlat}
@@ -104,7 +109,7 @@ export default function P() {
             options={[{ value: "new", label: t("sortNew84") }, { value: "budget", label: t("sortCap92") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }]} />
         </div>
       </section>
-      <div className="tabs74 apps85-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
+      <div className="tabs74 apps85-tabs apps117-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
         { id: "all", label: t("all74"), icon: "upload", count: apps.length },
         { id: "active", label: t("active74"), icon: "upload", count: activeCount },
         { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
@@ -121,7 +126,7 @@ export default function P() {
             <span className="app76-tile"><LineIcon name="briefcase" size={26} /></span>
             <span className="apps85-main">
               {a.campaignId
-                ? <Link className="apps85-title" href={`/campaigns/${encodeURIComponent(a.campaignId)}`}>{a.title} // i104 id with slash/space never breaks link</Link>
+                ? <Link className="apps85-title" href={`/campaigns/${encodeURIComponent(a.campaignId)}`}>{a.title}{/* i117 visible // comment text removed; i104 encoded id */}</Link>
                 : <b className="apps85-title">{a.title}</b>}
               <small className="apps85-meta">{a.brand}{a.platform ? ` · ${a.platform}` : ""}{a.when ? ` · ${a.when}` : ""}</small>
               <span className="apps85-facts">

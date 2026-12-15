@@ -196,7 +196,7 @@ export default function P() {
           {card(t("customUrl75"), t("customUrlSub75"), <>
             <div className="pf73-field" style={{ maxWidth: 520 }}>
               <label className="pf73-lbl" htmlFor="st-username">{t("username73")}</label>
-              <span className="pf73-inwrap"><span className="pf73-at">/promoter/</span>
+              <span className="pf73-inwrap st117-user"><span className="pf73-at">/promoter/</span>
                 <input id="st-username" className="pf73-input" value={username} placeholder="yourusername"
                   onChange={(e) => { setDirty(true); setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "")); }} /></span>
               <small className="pf73-help" style={{ display: "block", background: "#f5f3ff", borderRadius: 10, padding: "10px 12px", marginTop: 8 }}>bhuiyan-peach.vercel.app/promoter/{username || "yourusername"}</small>
