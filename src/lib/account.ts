@@ -13,7 +13,7 @@ export type PayoutMethod = {
 };
 
 export const MAX_PAYOUT_METHODS = 5;
-export const BD_MOBILE_METHODS = ["bKash", "Nagad", "Rocket", "Upay"];
+export const BD_MOBILE_METHODS = ["bKash", "Nagad"];
 
 export const PAYOUT_REGISTRY_NOTE =
   "Only a masked copy is stored here (method, account holder name and the " +

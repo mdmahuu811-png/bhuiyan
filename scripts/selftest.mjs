@@ -2023,5 +2023,11 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i137 preview own profile", /userState96 === "ok" \? "\/" \+ uname96 : "#pf-username"/.test(pf) && /pf135-preview/.test(pf) && !/previewProfile73.*\/creators/.test(pf));
   ok("i137 platform1120 no overflow i18n purpose", /pf137-plat/.test(pf) && /pf137-plat\{width:100%!important/.test(i137) && /pf135-card\{max-width:896px!important/.test(i137) && (i18n.match(/home137:/g)||[]).length===4 && !/Bank Transfer|earn128-chart/.test(pf));
 }
+{ // Iteration 138 deploy payout-only
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const i18n=rd("src/lib/i18n.tsx"), routes=rd("src/lib/routes.ts"), acct=rd("src/lib/account.ts"), home=rd("src/app/page.tsx");
+  ok("i138 no Rocket UPI Bank in i18n routes account", !/Rocket|UPI|Bank/.test(i18n) && !/Rocket|UPI|Bank/.test(routes) && !/Rocket|Upay/.test(acct));
+  ok("i138 payout only bKash Nagad Binance home", /bKash · Nagad · Binance/.test(home) && /methods: \["bKash", "Nagad", "Binance"\]/.test(routes));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

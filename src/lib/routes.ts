@@ -22,7 +22,7 @@ export const CREATOR_FEE = {
 export const PAYOUT = {
   minWithdrawalIllustrative: 5, // $, illustrative
   window: "manual batches after approval (exact timing shown before you confirm in the live system)",
-  methods: ["bKash", "Nagad", "Rocket", "Upay", "Bank transfer", "Card", "Binance", "OKX", "UPI"],
+  methods: ["bKash", "Nagad", "Binance"],
 } as const;
 
 export type RefundStage = { stage: string; outcome: string };
