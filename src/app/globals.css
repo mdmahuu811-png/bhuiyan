@@ -3188,3 +3188,17 @@ body{zoom:1!important;transform:none!important}
  html body .earn141-csv svg{display:none!important}
  html body .earn88-head{padding-right:4px!important;box-sizing:border-box!important}
 }
+
+/* Iteration 142 first-load fix + orders640 csv180 isolation + Collabstr fit.
+   Legacy .tabs74/.ord87 640 rules no longer match orders (classes dropped);
+   CSV selector outranks .earn88-export .btn. Screen=code*1.25. Purpose campaign earn. */
+.fit142{display:block;margin-top:6px;color:#065f46;font-weight:600}
+.screen142{display:block;margin-top:4px;color:#64748b}
+@media(min-width:901px){
+ html body .dash-in77>.ord142-wrap,html body .ord142-wrap>.ord142-tabs,html body .ord142-tabs>.seg74{width:512px!important;max-width:512px!important;min-width:512px!important;flex:none!important;align-self:flex-start!important;box-sizing:border-box!important;overflow:hidden!important}
+ html body .ord142-tabs>.seg74{height:42px!important;min-height:42px!important;display:flex!important;flex-wrap:nowrap!important;padding:5px!important;gap:3px!important}
+ html body .ord142-tabs>.seg74>button{flex:1 1 0!important;min-width:0!important;height:32px!important;min-height:32px!important;font-size:10px!important;padding:0 2px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;justify-content:center!important}
+ html body .ord142-tabs>.seg74>button svg{display:none!important}
+ html body .earn88-head .earn88-export .btn.earn142-csv{width:144px!important;min-width:144px!important;max-width:144px!important;height:43px!important;min-height:43px!important;font-size:11px!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;box-sizing:border-box!important;flex:none!important}
+ html body .earn88-head .earn88-export .btn.earn142-csv svg{display:none!important}
+}

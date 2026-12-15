@@ -102,7 +102,7 @@ export default function P() {
           <LineIcon name="upload" size={18} />{t("recordProof118")}</Link>); })()}
       {((count("revision") > 0 && tab !== "revision") || (count("disputed") > 0 && tab !== "disputed")) && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => { setQ(""); setTab(count("revision") ? "revision" : "disputed"); }}>{t("view99")} →</button></p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <div className="ord139-wrap ord141-wrap"><div className="tabs74 ord87-tabs ord136-tabs ord137-tabs ord139-tabs ord141-tabs" style={{width:512,maxWidth:512}}><SegTabs74 label={t("myOrders")} value={tab} onChange={setTab} tabs={[
+      <div className="ord139-wrap ord141-wrap ord142-wrap"><div className="ord141-tabs ord142-tabs" style={{width:512,maxWidth:512,minWidth:512}}><SegTabs74 label={t("myOrders")} value={tab} onChange={setTab} tabs={[
         { id: "active", label: t("active74"), icon: "bag", count: count("active") },
         { id: "pendingpay", label: t("pendingPayment77"), icon: "clock", count: count("pendingpay") },
         { id: "completed", label: t("completed74"), icon: "check", count: count("completed") },

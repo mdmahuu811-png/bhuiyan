@@ -1,6 +1,9 @@
-// bhuiyan PWA service worker: offline shell + runtime cache (iteration 4)
-const CACHE = "bhuiyan-v4";
-const SHELL = ["/", "/offline", "/creators", "/campaigns", "/calculator", "/icon.svg"];
+// bhuiyan PWA service worker v5 (iteration 142): network-first for
+// navigations AND static chunks so a fresh deploy never mixes old
+// HTML/chunks (first-load "Something went wrong" root cause); cache
+// is only an offline fallback. Dashboard HTML is never cached.
+const CACHE = "bhuiyan-v5";
+const SHELL = ["/offline", "/icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -10,16 +13,20 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const { request } = e;
   if (request.method !== "GET" || !request.url.startsWith(self.location.origin)) return;
+  const url = new URL(request.url);
   if (request.mode === "navigate") {
+    e.respondWith(fetch(request).catch(async () => caches.match("/offline")));
+    return;
+  }
+  if (url.pathname.startsWith("/_next/static/")) {
     e.respondWith(fetch(request).then((r) => {
-      const copy = r.clone();
-      caches.open(CACHE).then((c) => c.put(request, copy));
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(request, copy)); }
       return r;
-    }).catch(async () => (await caches.match(request)) || caches.match("/offline")));
+    }).catch(() => caches.match(request)));
     return;
   }
   e.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((r) => {
-    if (r.ok && /\.(?:js|css|svg|png|woff2?)$/.test(new URL(request.url).pathname)) {
+    if (r.ok && /\.(?:svg|png|woff2?)$/.test(url.pathname)) {
       const copy = r.clone();
       caches.open(CACHE).then((c) => c.put(request, copy));
     }

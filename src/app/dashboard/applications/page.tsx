@@ -115,6 +115,8 @@ export default function P() {
               <small className="apps85-next">{t("nextStep85")}: {t(`next85_${a.canon}`)}</small>
               {open === a.id && <span className="apps85-detail">
                 {a.pitch && <small>{t("pitch85")}: {a.pitch}</small>}
+                <small className="fit142"><b>{t("home142")}:</b> {a.platform ? "✓ " + a.platform : "○ Platform"} · {a.rate !== null ? "✓ $" + a.rate + " " + t("perMillion") : "○ Rate"} · {a.deadlineDays >= 0 && a.deadlineDays < 999 ? "✓ " + t("ends94") + " " + a.deadline : "○ Deadline"} · {a.pitch ? "✓ Pitch / sample" : "○ Pitch / sample"}</small>
+                <small className="screen142">{t("extra142")}</small>
                 <small>{t("status85")}: {t(`st85_${a.canon}`)} · {t("maxCap92")}: {money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}</small>
                 <small><b>{t("termsSnap97")}:</b> {t("maxCap92")} {money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}{a.platform ? ` · ${a.platform}` : ""}{a.deadline ? ` · ${t("ends94")} ${a.deadline}` : ""}</small>
                 {a.canon === "rejected" && <small>{a.reason ? `${t("reason97")}: ${a.reason}` : t("notSelected97")}</small>}
