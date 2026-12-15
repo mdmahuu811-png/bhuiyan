@@ -118,6 +118,7 @@ export function Header() {
     document.addEventListener("mousedown", onDoc); document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("keydown", onKey); };
   }, [moreOpen]);
+  if (auth121) return null; // i128 auth no site header, Ajgubi clean card
   return (
     <header className={`hdr${pathname?.startsWith("/dashboard") ? " hdr-dash82" : ""}`}>
       <div className="wrap hdr-in">
@@ -143,7 +144,7 @@ export function Header() {
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
-          {!auth121 && (user || demo) && <Bell73 />}
+          {!auth121 && (user || demo) && <><Link href="/dashboard/campaigns" className="btn btn-purple hdr128-dash">{t("dashboard")}</Link><span className="hdr128-avatar" aria-hidden="true">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 1).join("")}</span><Bell73 /></>}
           <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls={pathname?.startsWith("/dashboard") && (user || demo) ? "dash-drawer103" : "site-menu"} onClick={() => { if (pathname?.startsWith("/dashboard") && (user || demo)) window.dispatchEvent(new Event("bhuiyan:drawer103")); else setOpen(!open); }}><LineIcon name={open ? "x" : "menu"} size={21} /></button>
         </div>
       </div>
@@ -171,7 +172,7 @@ export function Footer() {
   const { t } = useLang();
   const pathname116 = usePathname();
   // i116 whole-page: Ajgubi dashboard has no large footer; public keeps it
-  if (pathname116?.startsWith("/dashboard")) return null;
+  if (pathname116?.startsWith("/dashboard") || pathname116 === "/login" || pathname116 === "/signup") return null; // i128 auth no footer
   const cols: [string, [string, string][]][] = [
     [t("footMarket"), [["/creators", t("creators")], ["/campaigns", t("campaigns")], ["/categories", t("categories")], ["/pricing", t("pricing")]]],
     [t("footCompany"), [["/about", t("about")], ["/blog", t("blog")], ["/contact", t("contact")], ["/help", t("help")]]],

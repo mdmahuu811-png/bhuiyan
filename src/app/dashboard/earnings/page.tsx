@@ -114,21 +114,23 @@ export default function P() {
     ["clock", user && !loaded98 ? "—" : fmt(bal.held), t("pendingBal74"),
       t("heldAccrued97").replace("{held}", fmt(heldRows118.reduce((n, r) => n + r.amount, 0)))
         .replace("{acc}", fmt(heldRows118.reduce((n, r) => n + (r.rate && r.counted ? accruedFor(r.counted, r.rate, r.amount) : 0), 0)))],
-  ]; // i121 extra payout summary card removed; stacked white cards only
+    ["coin", user && !loaded98 ? "—" : fmt(thisMonth118), t("monthly74"), t("earn128")],
+  ]; // i128 desktop 4 stats 355x148 // i121 extra payout summary card removed; stacked white cards only
   return (
     <DashShell title="" sub="">
       <div className="earn88-head earn117-head">
         <span className="earn88-headtxt">
-          <h1>{t("earningsPayouts74")} <DemoBadge live={live} /></h1>
+          <h1>{t("earnings77")} <DemoBadge live={live} /></h1>
           <p>{live ? t("earnSubLive88") : t("earnSubDemo88")}</p>
         </span>
-        <span className="earn88-actions">
+        <span className="earn88-actions earn128-actions">
+          <button type="button" className="btn btn-purple earn128-request" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}>{t("requestPayout76")}</button>
           <span className="earn88-export"><StatementExport demo={!live} rows={[...rows.map((r) => ({ label: r.title, detail: r.status, amount: fmt(r.amount) })), ...payouts103.map((p) => ({ label: "Payout " + p.method + " " + mask88(p.account), detail: (p.reference || p.id) + " · " + p.status, amount: fmt(p.amount) }))]} /></span>
         </span>
       </div>
       {user && !loaded98 && <p className="load98-line" role="status">{t("loading98")}</p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <div className="earn118-cards earn119-cards earn120-cards earn121-cards">
+      <div className="earn128-cards earn118-cards earn119-cards earn120-cards earn121-cards">
         {stats118.map(([icon, value, label, cap]) => (
           <div className="earn118-card" key={label}>
             <span className="earn118-ico"><LineIcon name={icon} size={20} /></span>
@@ -142,6 +144,12 @@ export default function P() {
           {reserved98 > 0 && <small>{t("reserved98").replace("{amt}", fmt(reserved98)).replace("{left}", fmt(availLeft98))}</small>}
           <small>{user && !loaded98 ? "" : availLeft98 >= 5 ? t("ready96") : t("needMore96").replace("{need}", fmt(Math.max(0, 5 - availLeft98)))}</small></span>
         <button type="button" className="btn btn-purple earn118-withdraw" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}><LineIcon name="wallet" size={18} />{t("requestPayout76")}</button>
+      </section>
+      <section className="card74 earn128-chart" aria-label={t("monthly74")}>
+        <h3>{t("monthly74")}</h3>
+        <div className="earn128-bars">{stats118.map(([icon, value, label]) => (
+          <span key={label} className="earn128-col"><i style={{ height: Math.max(8, Math.min(150, (parseFloat(value.replace(/[^0-9.]/g, "")) || 0) * 1.2)) + "px" }} /><small>{label}</small><b>{value}</b></span>))}
+        </div>
       </section>
       <div className="earn88-tabs">
         <SegTabs74 label={t("earningsPayouts74")} value={tab} onChange={setTab} tabs={[

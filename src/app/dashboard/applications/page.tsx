@@ -38,12 +38,10 @@ const canon = (s: string): Canon => {
 };
 // Iteration 97 BUG FIX: withdrawn/expired/cancelled used to fall into
 // the Rejected bucket — each now has its own tab (cancelled with expired).
+// i128 Ajgubi 4 tabs All/Pending/Approved/Rejected
 const bucket = (c: Canon) =>
-  c === "paid" || c === "completed" ? "paid"
-  : c === "shortlisted" || c === "selected" ? "active"
-  : c === "applied" || c === "underReview" ? "pending"
-  : c === "withdrawn" ? "withdrawn"
-  : c === "expired" || c === "cancelled" ? "expired" : "rejected";
+  c === "paid" || c === "completed" || c === "shortlisted" || c === "selected" ? "active"
+  : c === "applied" || c === "underReview" ? "pending" : "rejected";
 const money = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function P() {
@@ -86,21 +84,18 @@ export default function P() {
         <span className="apps117-headtxt"><h1>{t("myApplications")}</h1><p>{t("applicationsSub77")}</p></span>
         <span className="apps117-spacer" aria-hidden="true" />
       </div>
-      <div className="stats74 apps85-stats apps117-stats apps118-stats apps119-stats apps121-stats apps122-stats apps123-stats apps124-stats apps125-stats apps126-stats">
+      <div className="stats74 apps128-stats apps85-stats apps117-stats apps118-stats apps119-stats apps121-stats apps122-stats apps123-stats apps124-stats apps125-stats apps126-stats">
         <Stat74 i={2} icon="briefcase" value={live && real === null ? "…" : String(apps.length)} label={t("totalApps119")} />
         <span className="stat76-amber"><Stat74 i={1} icon="clock" value={live && real === null ? "…" : String(apps.filter((a) => bucket(a.canon) === "pending").length)} label={t("pending74")} /></span>
         <span className="stat76-green"><Stat74 i={0} icon="check" value={live && real === null ? "…" : String(apps.filter((a) => ["active","paid"].includes(bucket(a.canon))).length)} label={t("approved119")} /></span>
       </div>
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {/* i119 search/platform/sort clutter removed, Ajgubi simple */}
-      <div className="tabs74 apps85-tabs apps117-tabs apps118-tabs apps119-tabs apps120-tabs apps121-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
+      <div className="tabs74 apps128-tabs apps85-tabs apps117-tabs apps118-tabs apps119-tabs apps120-tabs apps121-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
         { id: "all", label: t("all74"), icon: "upload", count: apps.length },
         { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
-        { id: "active", label: t("active74"), icon: "upload", count: activeCount },
-        { id: "paid", label: t("paid74"), icon: "check", count: apps.filter((a) => bucket(a.canon) === "paid").length },
+        { id: "active", label: t("approved119"), icon: "upload", count: activeCount },
         { id: "rejected", label: t("rejected74"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "rejected").length },
-        { id: "withdrawn", label: t("withdrawn97"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "withdrawn").length },
-        { id: "expired", label: t("expired97"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "expired").length },
       ]} /></div>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <section className="apps85-list">
