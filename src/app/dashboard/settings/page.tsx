@@ -273,6 +273,7 @@ export default function P() {
             <ul style={{ color: "#64748b", lineHeight: 1.9, paddingLeft: 20, margin: 0 }}>
               <li>{t("passTip1_76")}</li><li>{t("passTip2_76")}</li><li>{t("passTip3_76")}</li>
             </ul>
+            <div className="deep140-card"><h4>Security checkup</h4><p>{emailVer?"✓ Email verified":"○ Email"} · {phone?"✓ Phone added":"○ Phone"} · This device · Recent activity</p><div className="deep140-row"><button type="button" className="btn btn-ghost btn74" onClick={()=>setTab("account")}>Devices & activity</button><button type="button" className="btn btn-ghost btn74" onClick={()=>setTab("notifications")}>Privacy & alerts</button></div></div>
             <h4 className="st75-subhead st118-dangerhead">{t("danger118")}</h4>
             <p className="pf73-help">{t("dangerSub118")}</p>
             <p className="st75-save"><button type="button" className="btn btn-ghost st118-dangerbtn"

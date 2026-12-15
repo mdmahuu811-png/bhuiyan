@@ -201,6 +201,7 @@ export default function P() {
             <span><b>{pct}%</b><small>{t("complete73")}</small></span>
             <span><b>{verif==="Verified"?"✓":"—"}</b><small>{t("verification73")}</small></span>
           </div>
+          <div className="deep140-profile"><span>★ Rating · trust</span><span>{cats.join(" · ")||f.category}</span><span>{langs.join(" · ")||"English · Bangla · Hindi · Nepali"}</span><span>{pct}% complete</span></div>
           <div className="pf135-checks">{checks.map(([label,ok],i)=><button type="button" key={label} className={ok?"ok135":""} onClick={()=>document.getElementById(["pf-name","pf-category","pf-bio","portfolio","focus-social","focus-payout"][i])?.scrollIntoView({behavior:"smooth"})}>{ok?"✓":"○"} {label}</button>)}</div>
           <div className="pf135-platforms">
             <button type="button" onClick={()=>document.getElementById("focus-social")?.scrollIntoView({behavior:"smooth"})}><b>Facebook</b><small>{f.facebookFollowers||"—"}</small></button>

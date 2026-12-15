@@ -144,6 +144,7 @@ export default function P() {
         <span><small>{t("paid74")}</small><b>{fmt(Math.max(0, bal.lifetime - bal.held - availLeft98))}</b></span>
         <span><small>{t("counted87")}</small><b>{rows.reduce((n, r) => n + (r.counted || 0), 0).toLocaleString("en-US")}</b></span>
       </div>
+      <section className="deep140-card"><h3>Earnings ledger</h3>{rows.slice(0,5).map(r=><Link key={r.id} className="deep140-ledger" href={`/dashboard/orders/${encodeURIComponent(r.id)}`}><span><b>{r.title}</b><small>{(r.counted||0).toLocaleString("en-US")} views · ${r.rate||0}/1M · {r.status}</small></span><b>{fmt(r.amount)}</b></Link>)}{!rows.length&&<p>—</p>}<small>Clearance: counted views → pending → available → paid</small></section>
       <section className="earn118-withdraw-card" aria-label={t("requestPayout76")}>
         <span className="earn118-txt"><b>{t("requestPayout76")}</b>
           <small>{t("minMax76")}{fmt(availLeft98)} · bKash · Nagad · Binance</small>

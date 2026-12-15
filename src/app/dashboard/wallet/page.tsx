@@ -17,7 +17,7 @@ export default function WalletPage() {
   const { t } = useLang();
   const [nums, setNums] = useState<Record<string, string>>({});
   const [def, setDef] = useState<string>("bKash");
-  const [edit, setEdit] = useState<string>("");
+  const [edit, setEdit] = useState<string>(""); const [hide140,setHide140]=useState(false); const [confirm140,setConfirm140]=useState(false);
   useEffect(() => {
     try {
       const w = JSON.parse(localStorage.getItem("bhuiyan-wallet131") || "null");
@@ -52,8 +52,8 @@ export default function WalletPage() {
     <DashShell title={t("myWallet131")} sub={t("walletSub131")}>
       <p className="wallet131-note">{t("walletNote131")} <Link href="/dashboard/earnings">{t("earnings77")} ›</Link></p>
       <div className="deep134-strip wallet134-hero">
-        <span><small>{t("availableBalance76")}</small><b>$25</b></span>
-        <span><small>{t("pendingBal74")}</small><b>$88</b></span>
+        <span><small>{t("availableBalance76")}</small><b>{hide140?"••••":"$25"}</b><button type="button" className="deep140-mini" onClick={()=>setHide140(!hide140)}>{hide140?"Show":"Hide"}</button></span>
+        <span><small>{t("pendingBal74")}</small><b>{hide140?"••••":"$88"}</b></span>
         <span><small>{t("ready131")}</small><b>{PAY75.filter((m) => valid131(m, nums[m] || "")).length}/3</b></span>
         <span><small>bKash · Nagad · Binance</small><b>{def}</b></span>
       </div>
@@ -78,6 +78,7 @@ export default function WalletPage() {
           );
         })}
       </div>
+      <section className="deep140-card"><h3>Payout history</h3><p>{def} {nums[def]?mask131(nums[def]):"—"} · {confirm140?"✓ Destination confirmed":"Confirm destination before payout"}</p><div className="deep140-row"><Link className="btn btn-ghost btn74" href="/dashboard/earnings">History ›</Link><button type="button" className="btn btn-ghost btn74" onClick={()=>{if(valid131(def,nums[def]||""))setConfirm140(true);else toast(def+": "+t("payoutBad90"),"error");}}>Confirm {def}</button></div></section>
       <button type="button" className="btn btn-purple wallet131-save" onClick={save}>{t("saveWallet131")}</button>
     </DashShell>
   );

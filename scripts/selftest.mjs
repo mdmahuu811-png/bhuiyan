@@ -2038,5 +2038,13 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i139 home pill455 h1 cards405", /home139-badge/.test(home) && /home139-badge\{display:inline-flex!important;width:364px!important/.test(i139) && /white-space:nowrap!important/.test(i139) && /repeat\(4,324px\)!important/.test(i139));
   ok("i139 apps122/52 settings680 purpose", /apps128-stats \.stat74\{height:98px!important/.test(i139) && /st75-tabs,\.st75-tabs \.seg74\{width:544px!important/.test(i139) && !/Bank Transfer/.test(earn));
 }
+{ // Iteration 140 deep depth
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const w=rd("src/app/dashboard/wallet/page.tsx"),e=rd("src/app/dashboard/earnings/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx");
+  ok("i140 wallet hide masked history confirm", /hide140/.test(w)&&/mask131/.test(w)&&/Payout history/.test(w)&&/confirm140/.test(w));
+  ok("i140 earnings ledger views rate clearance", /Earnings ledger/.test(e)&&/views/.test(e)&&/Clearance/.test(e));
+  ok("i140 settings checkup devices privacy", /Security checkup/.test(st)&&/Devices & activity/.test(st)&&/Privacy & alerts/.test(st));
+  ok("i140 profile trust skills languages pct no gig", /deep140-profile/.test(pf)&&/Rating/.test(pf)&&/pct/.test(pf)&&!/gig|package/i.test(pf.split("deep140-profile")[1].slice(0,300)));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
