@@ -3361,3 +3361,26 @@ html body .earn148-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important
  html body .earn148-simple .earn148-cards{gap:16px!important}
  html body .st146-onepage{max-width:896px!important;margin:0 auto!important}
 }
+
+/* Iteration 155 owner 2026-12-16: dashboard header finishing.
+   Root glitch: .hdr-actions/.logo had background:#fff patches on the
+   warm #faf9f7 dashboard header, so English/Get Help/bell looked
+   separate white blocks not part of the tab/header. Fix: one shared
+   header surface, transparent controls, hairline borders, soft hover,
+   same 32px height / 12px light text, no lime/black hover glitch. */
+html body .hdr.hdr-dash82{background:#faf9f7!important;background-image:none!important;backdrop-filter:none!important;border-bottom:1px solid #eee8df!important;box-shadow:none!important}
+html body .hdr-dash82 .hdr-in{background:transparent!important;align-items:center!important}
+html body .hdr-dash82 .logo,html body .hdr-dash82 .hdr-actions{background:transparent!important;box-shadow:none!important}
+html body .hdr-dash82 .hdr-actions{gap:6px!important;align-items:center!important}
+html body .hdr-dash82 .lang82-btn,html body .hdr-dash82 .hdr146-light,html body .hdr-dash82 .hdr-bell,html body .hdr-dash82 .burger{background:transparent!important;border:1px solid #e7e0d3!important;box-shadow:none!important;color:#475569!important;height:32px!important;min-height:32px!important;border-radius:999px!important;transition:background .15s,border-color .15s,color .15s!important}
+html body .hdr-dash82 .lang82-btn{width:auto!important;padding:0 10px!important;font-size:12px!important;font-weight:500!important;gap:5px!important}
+html body .hdr-dash82 .hdr146-light{width:auto!important;padding:0 12px!important;font-size:12px!important;font-weight:500!important;gap:6px!important}
+html body .hdr-dash82 .hdr-bell{width:32px!important;padding:0!important}
+html body .hdr-dash82 .lang82-btn svg,html body .hdr-dash82 .hdr146-light svg{width:14px!important;height:14px!important;color:#64748b!important}
+html body .hdr-dash82 .hdr-bell svg{width:16px!important;height:16px!important;color:#475569!important}
+html body .hdr-dash82 .lang82-btn:hover,html body .hdr-dash82 .hdr146-light:hover,html body .hdr-dash82 .hdr-bell:hover,html body .hdr-dash82 .burger:hover{background:#f3eee5!important;border-color:#ddd3c2!important;color:#334155!important;outline:none!important}
+html body .hdr-dash82 .hdr-bell.on,html body .hdr-dash82 .lang82.open .lang82-btn{background:#ede9fe!important;border-color:#ddd6fe!important;color:#5b21b6!important}
+html body .hdr-dash82 .lang82-btn:focus-visible,html body .hdr-dash82 .hdr146-light:focus-visible,html body .hdr-dash82 .hdr-bell:focus-visible{outline:2px solid #6d28d9!important;outline-offset:2px!important}
+html body .hdr-dash82 .lang82-chev{display:inline-flex;transition:transform .15s}
+html body .hdr-dash82 .lang82.open .lang82-chev{transform:rotate(180deg)}
+@media(max-width:640px){html body .hdr-dash82 .hdr146-light{width:32px!important;padding:0!important;justify-content:center!important;font-size:0!important}}

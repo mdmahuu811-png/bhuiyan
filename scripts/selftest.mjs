@@ -2196,5 +2196,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i154 narrow only settings",dash.includes("(settings)")&&!dash.includes("profile|settings|wallet"));
   ok("i154 earn wallet profile 1176 settings 896",css.includes("pf146-simple{max-width:1176px")&&css.includes("st146-onepage{max-width:896px"));
 }
+{ // Iteration 155 dashboard header integrated finishing, no white patch
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css");
+  ok("i155 header one surface transparent controls",css.includes("hdr-dash82 .hdr-actions{background:transparent")&&css.includes("hdr155")===false&&css.includes("Iteration 155 owner"));
+  ok("i155 controls 32 light no lime hover",css.includes(".hdr-dash82 .hdr-bell:hover")&&css.includes("background:#f3eee5")&&css.includes("height:32px!important;min-height:32px"));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
