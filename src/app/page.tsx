@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { campaigns, faqs } from "@/lib/data";
-import { CampaignCard, Faq } from "@/components/ui";
+import { Faq } from "@/components/ui";
 import { JsonLd } from "@/components/seo";
 import { faqLd } from "@/lib/seo";
 
@@ -38,8 +38,14 @@ export default function Home() {
             <span className="eyebrow">{t("campEyebrow63")}</span>
             <h2>{t("homeLiveTitle")}</h2>
           </div>
-          <div className="grid3 home125-campaigns">
-            {campaigns.slice(0, 3).map((c) => <CampaignCard key={c.id} c={c} />)}
+          {/* i127 plain text rows only, plain rows only */}
+          <div className="home127-rows">
+            {campaigns.slice(0, 3).map((c) => (
+              <p key={c.id} className="home127-row">
+                <Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : t("camp3t63")}</Link>
+                <span>${c.ratePerMillion} {t("perMillion")} · {c.platform}</span>
+              </p>
+            ))}
           </div>
           <div className="browse68">
             <Link href="/campaigns" className="btn btn-ghost">{t("seeAllCamp63")}</Link>
@@ -88,7 +94,7 @@ export default function Home() {
             <span className="eyebrow">FAQ</span>
             <h2>{t("homeFaqTitle")}</h2>
           </div>
-          <Faq items={[1,2,3].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
+          <Faq items={[1,2].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
           <div className="close67">
             <Link href="/signup" className="btn btn-purple">{t("getStartedFree63")}</Link>
             <Link href="/help" className="btn btn-ghost">{t("helpCentre63")}</Link>

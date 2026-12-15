@@ -149,9 +149,7 @@ function Inner() {
           <div className="field"><span className="lbl">Languages you create in</span>
             <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
               {["English", "Bangla", "Hindi", "Nepali"].map((l) => (
-                <label key={l} style={{ display: "flex", gap: 7, alignItems: "center" }}>
-                  <input type="checkbox" checked={langs.includes(l)} onChange={(e) => setLangs(e.target.checked ? [...langs, l] : langs.filter((x) => x !== l))} /> {l}
-                </label>))}
+                <button type="button" key={l} aria-pressed={langs.includes(l)} className={langs.includes(l) ? "lang127 on" : "lang127"} onClick={() => setLangs(langs.includes(l) ? langs.filter((x) => x !== l) : [...langs, l])}>{l}</button>))}{/* i127 language pills, signup has exactly one checkbox total */}
             </div></div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>← Back</button>
