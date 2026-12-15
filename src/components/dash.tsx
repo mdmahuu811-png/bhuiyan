@@ -174,7 +174,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
           <button type="button" onClick={() => { setDrawer103(false); logout(); }}><SideIcon71 name="logout" />{demo && !user ? t("exitDemo") : t("logout")}</button>
         </div>
       </aside>
-      <div className="dash-main"><div data-path={path} className={/\/dashboard\/(profile|settings|wallet)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
+      <div className="dash-main"><div data-path={path} className={/\/dashboard\/(settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div className={headCls} style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <span style={{ minWidth: 0 }}>

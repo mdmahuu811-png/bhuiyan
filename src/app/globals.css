@@ -3348,3 +3348,16 @@ html body .earn148-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important
 .pf146-simple .pf149-chips{gap:8px}.pf146-simple .pf149-chip{padding:9px 15px}
 @media(max-width:900px){html body .earn148-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.w153-steps,.w153-links{grid-template-columns:1fr}}
 @media(max-width:640px){html body .earn148-cards{grid-template-columns:1fr!important}.pf153-pct{text-align:left;width:100%}}
+
+/* Iteration 154 owner side-space: Earnings/Wallet/Profile content width =
+   Browse/Applications/Orders (1176 code), Settings unchanged 896.
+   Binance wallet list full width, Fiverr earnings/profile full width. */
+@media(min-width:901px){
+ html body .earn148-simple,html body .wallet148-simple,html body .pf146-simple{max-width:1176px!important;margin:0 auto!important;width:100%!important;box-sizing:border-box!important}
+ html body .pf146-simple .pf73-card,html body .pf146-simple .pf73-head,html body .pf146-simple .pf153-preview,html body .pf146-simple .pf149-savebar{max-width:1176px!important;box-sizing:border-box!important}
+ html body .pf146-simple .pf149-idgrid{grid-template-columns:170px minmax(0,1fr)!important;gap:28px!important}
+ html body .pf146-simple .pf73-area{min-height:110px}
+ html body .wallet148-simple .wallet149-list{gap:14px}
+ html body .earn148-simple .earn148-cards{gap:16px!important}
+ html body .st146-onepage{max-width:896px!important;margin:0 auto!important}
+}

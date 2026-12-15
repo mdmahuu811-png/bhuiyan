@@ -2190,5 +2190,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i153 profile preview pct hints",/pf153-preview/.test(pf)&&/profileDone153/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf));
   ok("i153 i18n extra153 4lang locks clean",/extra153/.test(i18n)&&(i18n.match(/payoutHow153:/g)||[]).length===4&&(i18n.match(/profileDone153:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf));
 }
+{ // Iteration 154 side-space Earnings/Wallet/Profile = Browse width, Settings 896
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const dash=rd("src/components/dash.tsx"),css=rd("src/app/globals.css");
+  ok("i154 narrow only settings",dash.includes("(settings)")&&!dash.includes("profile|settings|wallet"));
+  ok("i154 earn wallet profile 1176 settings 896",css.includes("pf146-simple{max-width:1176px")&&css.includes("st146-onepage{max-width:896px"));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
