@@ -1615,6 +1615,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i106 drawer tab trap", /drawer Tab focus trap/.test(dash) && /els106/.test(dash));
   ok("i106 browse simple ajgubi", /browse106-filter/.test(br) && !/SegTabs74|apps85-summary|browse84-bar|chips99/.test(br));
   ok("i106 card simple details apply heart", /camp106/.test(rd("src/components/ui.tsx")) && !/camp84-eligbtn|estViews97/.test(rd("src/components/ui.tsx")));
+  ok("i106 slim browse controls44", /\.browse106-filter \.search74 input\{height:44px/.test(css) && /\.browse106-filter \.drop76-btn\{height:44px/.test(css) && /\.camp106 \.camp84-cta \.btn\{min-height:44px/.test(css));
   ok("i106 px clear106", /\.clear106\{min-height:40px\}/.test(css));
   ok("i106 i18n four langs order exact three logos", (i18n.match(/clear106:/g)||[]).length===4 && /extra106/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
