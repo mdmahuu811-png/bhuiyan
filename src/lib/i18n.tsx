@@ -974,6 +974,15 @@ const extra99: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra99) as Lang[]) Object.assign(dict[l], extra99[l]);
 
+// Iteration 100 (English > Bangla > Hindi > Nepali).
+const extra100: Record<Lang, Record<string,string>> = {
+ en:{clearSaved100:"Clear saved",httpsOnly100:"Proof link must start with https://"},
+ bn:{clearSaved100:"Saved মুছুন",httpsOnly100:"Proof link https:// দিয়ে শুরু হতে হবে"},
+ hi:{clearSaved100:"Saved हटाएँ",httpsOnly100:"Proof link https:// से शुरू होना चाहिए"},
+ ne:{clearSaved100:"Saved हटाउनुहोस्",httpsOnly100:"Proof link https:// बाट सुरु हुनुपर्छ"},
+};
+for (const l of Object.keys(extra100) as Lang[]) Object.assign(dict[l], extra100[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

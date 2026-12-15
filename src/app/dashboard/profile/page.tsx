@@ -35,6 +35,7 @@ export default function P() {
   const [cats, setCats] = useState<string[]>([blank.category]);
   const [prefs, setPrefs] = useState({ campaign: true, application: true, payment: true, digest: true });
   const [coverName, setCoverName] = useState("");
+  const [payNums100, setPayNums100] = useState<Record<string, string>>({}); // i100: number belongs to its method
   const [avatarUrl, setAvatarUrl] = useState(""); const [coverUrl, setCoverUrl] = useState("");
   // Change Photo / cover: read from device, shrink, preview now, save
   // with the profile (data URL — no storage bucket on free plan).
@@ -64,7 +65,7 @@ export default function P() {
     return () => clearTimeout(id);
   }, []);
   useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
-  useEffect(() => { try { const s = localStorage.getItem("bhuiyan-profile"); if (s) { const d = JSON.parse(s); setF({ ...blank, ...d }); setPortfolio(normalisePortfolio(d.portfolio)); if (d.langs) setLangs(d.langs); if (d.cats) setCats(d.cats); if (d.prefs) setPrefs(d.prefs); if (d.avatarUrl) setAvatarUrl(d.avatarUrl); if (d.coverUrl) setCoverUrl(d.coverUrl); } } catch {} }, []);
+  useEffect(() => { try { const s = localStorage.getItem("bhuiyan-profile"); if (s) { const d = JSON.parse(s); setF({ ...blank, ...d }); setPortfolio(normalisePortfolio(d.portfolio)); if (Array.isArray(d.langs)) setLangs(d.langs.filter((x: unknown) => typeof x === "string")); if (Array.isArray(d.cats) && d.cats.length) setCats(d.cats); if (d.prefs && typeof d.prefs === "object") setPrefs((p) => ({ ...p, ...d.prefs })); if (d.payoutNumbers100 && typeof d.payoutNumbers100 === 'object') setPayNums100(d.payoutNumbers100); if (d.avatarUrl) setAvatarUrl(d.avatarUrl); if (d.coverUrl) setCoverUrl(d.coverUrl); } } catch {} }, []);
   useEffect(() => {
     if (!user) return;
     fetchMyCreator(user.uid).then((d) => {
@@ -83,10 +84,14 @@ export default function P() {
       setVerif(d.verified === true ? "Verified" : String(d.verificationStatus || "Not submitted"));
     });
   }, [user]);
-  const set = (k: string, v: string) => setF({ ...f, [k]: v });
+  const set = (k: string, v: string) => {
+    if (k === "payoutMethod") { setPayNums100((m) => ({ ...m, [payMethod]: f.payoutNumber })); setF({ ...f, payoutMethod: v, payoutNumber: payNums100[v] || "" }); return; }
+    if (k === "payoutNumber") setPayNums100((m) => ({ ...m, [payMethod]: v }));
+    setF({ ...f, [k]: v });
+  };
   const payMethod = ["bKash","Nagad","Rocket","UPI","Binance","Bank account"].includes(f.payoutMethod) ? f.payoutMethod : "bKash";
   // Iteration 98: "1.2M" followers = 1,200,000 (was parsed as 12).
-  const parseFollowers98 = (v: string) => { const m = v.trim().replace(/,/g, "").match(/^([\d.]+)\s*([KMB])?$/i);
+  const parseFollowers98 = (v: string) => { const m = v.trim().replace(/,/g, "").match(/^(\d+(?:\.\d+)?)\s*([KMB])?$/i); // i100: "1.2.3M" no longer parses as 1.2M
     return m ? Math.round(parseFloat(m[1]) * (m[2]?.toUpperCase() === "B" ? 1e9 : m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1)) : 0; };
   const reach = [f.facebookFollowers, f.tiktokFollowers, f.youtubeFollowers, f.instagramFollowers]
     .reduce((a, v) => a + parseFollowers98(v), 0);
@@ -95,7 +100,7 @@ export default function P() {
     : ["bKash", "Nagad", "Rocket"].includes(payMethod) ? /^01[3-9]\d{8}$/.test(f.payoutNumber.replace(/[\s-]/g, ""))
     : payMethod === "UPI" ? /^[^@\s]+@[^@\s]+$/.test(f.payoutNumber.trim()) : f.payoutNumber.trim().length >= 6;
   const payoutOk89 = payoutValid98;
-  const socialValid98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => v.trim().startsWith("https://"));
+  const socialValid98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => /^https:\/\/[^\s/]+\.[^\s/]+/.test(v.trim())); // i100: bare https:// is not a profile
   // One completeness definition (6 checks) — same fields Overview reads.
   const checks: [string, boolean][] = [
     [t("chkName89"), !!(f.name.trim() && /^[a-z0-9_]{3,30}$/.test(f.username.trim().toLowerCase()))],
@@ -119,11 +124,12 @@ export default function P() {
   const pct = Math.round(checks.filter(([, ok]) => ok).length / checks.length * 100);
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    if (userCheck98 === "checking") { setMsg(t("checking98")); return; } // i100: never save mid-check
     if (userState96 === "bad" || userState96 === "taken" || userCheck98 === "taken") { setMsg(t(userState96 === "bad" ? "usernameBad90" : "usernameTaken90")); document.getElementById("pf-username")?.focus(); return; }
-    const badSocial98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => v.trim() && !v.trim().startsWith("https://"));
+    const badSocial98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => v.trim() && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(v.trim()));
     if (badSocial98) { setMsg(t("socialBad98")); document.getElementById("focus-social")?.scrollIntoView({ behavior: "smooth" }); return; }
     if ((f.payoutNumber.trim() || f.bankName.trim()) && !payoutValid98) { setMsg(t("payoutBad90")); document.getElementById("focus-payout")?.scrollIntoView({ behavior: "smooth" }); return; }
-    const data = { ...f, category: cats[0] || f.category, portfolio, langs, cats, prefs, avatarUrl, coverUrl };
+    const data = { ...f, payoutNumbers100: { ...payNums100, [payMethod]: f.payoutNumber }, category: cats[0] || f.category, portfolio, langs, cats, prefs, avatarUrl, coverUrl };
     try { localStorage.setItem("bhuiyan-profile", JSON.stringify(data)); }
     catch { setMsg(t("saveFail98")); if (!user) return; }
     if (!user) { setDirty(false); setMsg(t("savedDevice73")); return; }

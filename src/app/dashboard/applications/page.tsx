@@ -53,13 +53,13 @@ export default function P() {
   const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => { if (user) fetchMyApplications98(user.uid).then((r) => { setReal(r.items); setLoadErr98(!r.ok); }); }, [user, reload98]);
   // Iteration 98: demo withdraw survives reload.
-  useEffect(() => { try { setOff(JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]")); } catch {} }, []);
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]"); setOff(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []); } catch {} }, []); // i100 storage guard
   const live = !!user; // real account: empty stays empty, demo rows only in demo preview
   const campOf = (id?: string, title?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.title === title);
   const apps = (live
     ? (real ?? []).map((a) => {
         const c = campOf(a.campaignId, a.campaignTitle);
-        return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: c ? campaignMaxCap(c) : a.quote,
+        return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: c ? campaignMaxCap(c) : (Number.isFinite(a.quote) ? a.quote : 0), // i100: missing quote never $NaN
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
           pitch: a.pitch || (a.expectedViews ? `${t("expectedViews85")}: ${a.expectedViews}` : ""), when: "", reason: a.reason || "", orderId: a.orderId || "" };
       })
@@ -72,7 +72,7 @@ export default function P() {
   const shown = apps
     .filter((a) => (tab === "all" || bucket(a.canon) === tab)
       && (!plat || a.platform.includes(plat))
-      && (!q || (a.title + " " + a.brand + " " + a.platform + " " + a.status).toLowerCase().includes(q.trim().toLowerCase())))
+      && (!q || (a.title + " " + a.brand + " " + a.platform + " " + a.status + " " + a.canon).toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => sort === "budget" ? b.budget - a.budget
       : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
       : sort === "deadline" ? a.deadlineDays - b.deadlineDays : 0);
@@ -125,7 +125,7 @@ export default function P() {
               <span className="apps85-facts">
                 <span className="app76-budget">{t("maxCap92")}: {money(a.budget)}</span>
                 {a.rate !== null && <span>{t("rate85")}: ${a.rate} {t("perMillion")}</span>}
-                {a.deadline && <span>{t("ends94")} {a.deadline} ({a.deadlineDays >= 0 ? `${a.deadlineDays} ${t("daysLeft94")}` : t("overdue87")})</span>}
+                {a.deadline && <span>{t("ends94")} {a.deadline}{!["paid","completed","rejected","withdrawn","expired","cancelled"].includes(a.canon) ? ` (${a.deadlineDays >= 0 ? `${a.deadlineDays} ${t("daysLeft94")}` : t("overdue87")})` : ""}</span>}
               </span>
               <small className="apps85-next">{t("nextStep85")}: {t(`next85_${a.canon}`)}</small>
               {open === a.id && <span className="apps85-detail">

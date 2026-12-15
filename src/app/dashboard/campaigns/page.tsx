@@ -23,7 +23,11 @@ export default function P() {
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get("tab");
     if (p === "saved") setTab(p);
-    try { setSavedIds(JSON.parse(localStorage.getItem("bhuiyan-saved-campaigns") || "[]")); setAppliedIds(JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]")); } catch {}
+    // i100 BUG: corrupt/non-array storage crashed .includes on render.
+    const arr100 = (k: string) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } };
+    setSavedIds(arr100("bhuiyan-saved-campaigns"));
+    const withdrawn100 = new Set(arr100("bhuiyan-withdrawn98"));
+    setAppliedIds(arr100("bhuiyan-applied").filter((id) => !withdrawn100.has(id))); // i100: withdrawn demo no longer blocks Apply
   }, []);
   useEffect(() => { if (user) fetchMyApplications98(user.uid).then((r) => { setReal(r.items); setLoadErr98(!r.ok); }); }, [user, reload98]);
   function toggleSave(id: string) {
@@ -36,7 +40,7 @@ export default function P() {
     (!q || (c.title + " " + c.brand + " " + c.category + " " + (c.platform ?? "")).toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => sort === "rate" ? (b.ratePerMillion ?? 0) - (a.ratePerMillion ?? 0)
       : sort === "deadline" ? days(a) - days(b)
-      : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : 0);
+      : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : days(a) - days(b)); // i100 stable: soonest deadline first
   // i99 BUG: "not selected" matched no reject regex and still showed Applied.
   const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !["withdrawn","withdraw","rejected","declined","not selected","expired","cancelled","canceled"].includes(normStatus98(a.status))).map((a) => a.campaignId)]);
   const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); };
@@ -76,7 +80,7 @@ export default function P() {
               <p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={clearFilters}>{t("clear84")}</button></p></>}
       </>}
       {tab === "saved" && (savedList.length
-        ? <div className="grid74">{savedList.map(card)}</div>
+        ? <><p className="browse84-count">{savedList.length} {t("saved74")} · <button type="button" onClick={() => { setSavedIds([]); try { localStorage.setItem("bhuiyan-saved-campaigns", "[]"); } catch {} }}>{t("clearSaved100")}</button></p><div className="grid74">{savedList.map(card)}</div></>
         : <><Empty74 icon="heart" title={t("savedEmpty74")} sub={t("savedEmptySub74")} />
             <p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={() => setTab("browse")}>{t("browseCampaigns")}</button></p></>)}
     </DashShell>

@@ -52,7 +52,7 @@ export default function P() {
   const [open, setOpen] = useState(""); const [sending98, setSending98] = useState(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => { if (user) fetchMyOrders98(user.uid).then((r) => { setReal(r.items); setLoadErr98(!r.ok); }); }, [user, reload98]);
   useEffect(() => { const q98 = new URLSearchParams(window.location.search).get("q"); if (q98) setQ(q98); }, []);
-  useEffect(() => { try { setSent(JSON.parse(localStorage.getItem("bhuiyan-proof87") || "{}")); } catch {} }, []);
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-proof87") || "{}"); setSent(v && typeof v === "object" && !Array.isArray(v) ? v : {}); } catch {} }, []); // i100 storage guard
   const live = !!user;
   const campOf = (id?: string, brand?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.brand === brand);
   const work = (live
@@ -60,7 +60,7 @@ export default function P() {
         const c = campOf(o.campaignId, o.withName);
         const dl = o.deliveryDate ? new Date(o.deliveryDate) : null;
         return { id: o.id, title: o.title, brand: c?.brand ?? "Bhuiyan", platform: c?.platform ?? "",
-          status: o.status, amount: Math.min(o.amount, c ? campaignMaxCap(c) : o.amount), cap: c ? campaignMaxCap(c) : o.amount, campaignId: o.campaignId || "", rate: o.ratePerMillion ?? (c ? campaignRate(c) : null),
+          status: o.status, amount: Math.min(Number.isFinite(o.amount) ? o.amount : 0, c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0)), cap: c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0), campaignId: o.campaignId || "", rate: o.ratePerMillion ?? (c ? campaignRate(c) : null),
           counted: o.countedViews ?? null, proof: o.proofLink || "",
           deadline: dl && !isNaN(dl.getTime()) ? dl : null, demo: false };
       })
@@ -102,7 +102,7 @@ export default function P() {
         <span>{t("sumPaid87")}: <b>{live && real === null ? "…" : money(sum("completed"))}</b></span>
         <Link href="/dashboard/earnings">{t("earnings77")} →</Link>
       </div>
-      {(count("revision") + count("disputed")) > 0 && tab !== "revision" && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => { setQ(""); setTab(count("revision") ? "revision" : "disputed"); }}>{t("view99")} →</button></p>}
+      {((count("revision") > 0 && tab !== "revision") || (count("disputed") > 0 && tab !== "disputed")) && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => { setQ(""); setTab(count("revision") ? "revision" : "disputed"); }}>{t("view99")} →</button></p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       <section className="card74 browse84-filter apps85-filter">
         <div className="filter74">
@@ -154,7 +154,7 @@ export default function P() {
                   <button type="button" className="btn btn-purple btn74" disabled={sending98 === x.id} onClick={async () => {
                     if (sending98 === x.id) return; // i98 idempotent: one send per click burst
                     const link = (links[x.id] || "").trim();
-                    if (!/^https?:\/\/\S+\.\S+/.test(link)) { toast(t("applyNeed84")); return; }
+                    if (!/^https:\/\/\S+\.\S+/.test(link)) { toast(t("httpsOnly100"), "error"); return; } // i100: http proof was accepted but never viewable
                     setSending98(x.id);
                     if (live) {
                       try { await updateOrder(x.id, { proofLink: link, status: "proof_submitted" }); }

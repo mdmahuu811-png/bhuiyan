@@ -47,8 +47,9 @@ export default function P() {
     try {
       const s = JSON.parse(localStorage.getItem("bhuiyan-settings75") || "{}");
       if (s.phone) setPhone(s.phone); if (s.loc) setLoc(s.loc); if (s.bio) setBio(s.bio);
-      if (s.username) setUsername(s.username); if (s.notify) setNotify((n) => ({ ...n, ...s.notify }));
-      if (s.payMode) setPayMode(s.payMode); if (s.method) setMethod(s.method); if (s.bank) setBank(s.bank); if (s.quiet97) setQuiet97(s.quiet97);
+      if (s.username) setUsername(s.username); if (s.notify && typeof s.notify === "object") setNotify((n) => ({ ...n, ...s.notify }));
+      if (s.payMode) setPayMode(s.payMode); if (["bKash","Nagad","Rocket","UPI","Binance","Bank account"].includes(s.method)) setMethod(s.method); // i100 exact-six guard
+      if (s.bank && typeof s.bank === "object") setBank((b) => ({ ...b, ...s.bank })); if (s.quiet97 && typeof s.quiet97 === "object") setQuiet97((q0) => ({ ...q0, ...s.quiet97 }));
       if (s.payNums98) setPayNums98(s.payNums98); else if (s.payNum) setPayNums98({ [s.method || "bKash"]: s.payNum });
       if (s.name) setName(s.name); if (s.district) setDistrict(s.district); if (s.thana) setThana(s.thana);
     } catch {}
@@ -60,9 +61,9 @@ export default function P() {
     if (userState !== "ok") { setUserCheck98("idle"); return; }
     if (!user) { setUserCheck98("unknown"); return; }
     setUserCheck98("checking");
-    const id = setTimeout(() => { usernameTakenByOther98(username, user.uid)
-      .then((taken) => setUserCheck98(taken === null ? "unknown" : taken ? "taken" : "free")); }, 400);
-    return () => clearTimeout(id);
+    let alive100 = true; const id = setTimeout(() => { usernameTakenByOther98(username, user.uid)
+      .then((taken) => { if (alive100) setUserCheck98(taken === null ? "unknown" : taken ? "taken" : "free"); }); }, 400); // i100 race guard
+    return () => { alive100 = false; clearTimeout(id); };
   }, [username, userState, user]);
   const mask90 = (v: string) => v.length > 3 ? "••• •••" + v.slice(-3) : "•••";
   const nameMismatch90 = method === "Bank account" && bank.bankHolder && name &&
@@ -83,6 +84,7 @@ export default function P() {
   const persist = (scope98: string = tab) => {
     if (scope98 === "account") {
       if (phone && !/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) { setErr(t("phoneBad90")); return; }
+      if (username && userCheck98 === "checking") { setErr(t("checking98")); return; } // i100 never save mid-check
       if (username && (userState !== "ok" || userCheck98 === "taken")) { setErr(t("usernameBad90")); return; }
     }
     if (scope98 === "notifications" && quiet97.on && quiet97.from === quiet97.to) { setErr(t("quietSame98")); return; }
@@ -148,7 +150,7 @@ export default function P() {
               ["security", t("security74"), "password security login", "st-pass0"],
             ];
             const q = find97.trim().toLowerCase();
-            const hits = entries.filter(([, label, keys]) => label.toLowerCase().includes(q) || keys.includes(q));
+            const hits = entries.filter(([, label, keys]) => q.split(/\s+/).every((w) => label.toLowerCase().includes(w) || keys.includes(w))); // i100 multi-word find
             return <div className="st97-hits">{hits.length
               ? hits.map(([id, label, , focus98]) => <button type="button" key={id} className="btn btn-ghost earn97-mini"
                   onClick={() => { setTab(id); setFind97("");

@@ -51,7 +51,7 @@ export default function P() {
     fetchMyOrders98(user.uid).then((r) => {
       setLoaded98(true); setLive(true); setLoadErr98(!r.ok);
       if (r.ok) { setBal(earningsFromOrders(r.items));
-        setRows(r.items.map((o) => ({ id: o.id, title: o.title, status: o.status, amount: o.amount, rate: o.ratePerMillion, counted: o.countedViews, date: o.deliveryDate }))); }
+        setRows(r.items.map((o) => ({ id: o.id, title: o.title, status: o.status, amount: Number.isFinite(o.amount) ? o.amount : 0, rate: o.ratePerMillion, counted: o.countedViews, date: o.deliveryDate }))); }
     });
     fetchMyPayouts(user.uid).then((r) => setPayouts(r)).catch(() => setPayouts([]));
   }, [user, reload98]);
@@ -66,7 +66,7 @@ export default function P() {
     : method === "UPI" ? /^[^@\s]+@[^@\s]+$/.test(num.trim()) : num.trim().length >= 6;
   async function requestPayout(): Promise<boolean> {
     if (sending98) return false;
-    const amt = Math.floor((+amount || 0) * 100) / 100;
+    const amt = Math.floor((parseFloat(amount.replace(/,/g, "")) || 0) * 100) / 100; // i100: "1,000" parses
     if (!acctValid98) { toast(t("needAccount88"), "error"); return false; }
     if (!amt || amt < 5) { toast(t("needMin88"), "error"); return false; }
     if (amt > availLeft98) { toast(t("insufficient76"), "error"); return false; }
@@ -88,11 +88,11 @@ export default function P() {
     finally { setSending98(false); }
   }
   const fmt = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const amtNum = Math.floor((+amount || 0) * 100) / 100;
+  const amtNum = Math.floor((parseFloat(amount.replace(/,/g, "")) || 0) * 100) / 100;
   const payoutValid = amtNum >= 5 && amtNum <= availLeft98 && acctValid98 && !sending98;
   const payoutShown = payouts.filter((p) =>
     (!statusF || payoutStatus98(p.status) === (statusF === "requested" ? "pending" : statusF === "fail" ? "failed" : statusF)) &&
-    (!q || (p.method + " " + p.account + " " + p.status + " " + (p.reference || p.id)).toLowerCase().includes(q.toLowerCase())));
+    (!q || (p.method + " " + mask88(p.account) + " " + p.status + " " + (p.reference || p.id)).toLowerCase().includes(q.toLowerCase()))); // i100: full account never searchable
   const campShown = rows.filter((r) =>
     (!statusF || (statusF === "paid" ? orderMoneyState98(r.status) === "paid"
       : statusF === "requested" ? isHeldOrder98(r.status) || orderMoneyState98(r.status) === "available"
@@ -184,8 +184,7 @@ export default function P() {
             { value: "", label: `${t("all74")} · ${t("status74")}` },
             { value: "paid", label: t("paid74") },
             { value: "requested", label: t("pending74") },
-            { value: "progress", label: t("st87_inProgress") },
-            { value: "proof", label: t("st87_proofSubmitted") },
+            ...(tab === "campaigns" ? [{ value: "progress", label: t("st87_inProgress") }, { value: "proof", label: t("st87_proofSubmitted") }] : []), // i100: order-only filters hid every payout
             { value: "fail", label: t("failed97") },
           ]} /></span>
         </div>
