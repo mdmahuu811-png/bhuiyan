@@ -176,7 +176,7 @@ export default function P() {
               <span className={`badge ${verif === "Verified" && visible ? "green" : "gray"}`}>{verif === "Verified" && visible ? t("public73") : t("hidden73")}</span>
               <span className="badge gray">{pct}% {t("complete73")}</span>
             </span></span>
-          <Link className="btn btn-ghost pf73-preview" href={verif === "Verified" && visible && userState96 === "ok" ? "/" + uname96 : "/creators"} title={verif === "Verified" && visible ? undefined : t("previewHint99")}>
+          <Link className="btn btn-ghost pf73-preview" href={userState96 === "ok" ? "/" + uname96 : "#pf-username"} title={verif === "Verified" && visible ? undefined : t("previewHint99")}>
             <LineIcon name="eye" size={18} />{t("previewProfile73")}</Link>
         </div>
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
@@ -193,7 +193,7 @@ export default function P() {
             <span className="pf135-avatar">{avatarUrl?<img src={avatarUrl} alt="" />:((f.name||user?.name||"P").trim().charAt(0)||"P").toUpperCase()}</span>
             <span className="pf135-id"><b>{f.name||user?.name||t("yourName73")} {verif==="Verified"&&<i className="pf135-verified">✓</i>}</b>
             <small>{t("promoter73")} · Facebook · TikTok · YouTube{uname96?` · @${uname96}`:""} · {f.district}</small></span>
-            <Link className="btn btn-ghost pf135-preview" href={verif==="Verified"&&visible&&userState96==="ok"?"/"+uname96:"/creators"}>{t("previewProfile73")}</Link>
+            <Link className="btn btn-ghost pf135-preview" href={userState96==="ok"?"/"+uname96:"#pf-username"}>{t("previewProfile73")}</Link>
           </div>
           <div className="pf135-stats">
             <span><b>{reach.toLocaleString("en-US")}</b><small>{t("totalReach73")}</small></span>

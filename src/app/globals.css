@@ -3096,3 +3096,29 @@ body{zoom:1!important;transform:none!important}
 }
 
 .pf135-checks button{border:1px solid #e5e7eb;border-radius:999px;padding:6px 12px;font-size:12px;color:#64748b;background:#fff;cursor:pointer}.pf135-checks button.ok135{color:#16a34a;border-color:#bbf7d0;background:#f0fdf4}.pf135-platforms>button{border:1px solid #e5e7eb;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;background:#fff;cursor:pointer;text-align:left}
+
+/* Iteration 136 root fixes, screen=code*1.25: orders640 csv180
+   browse985/200, profile1120 no overflow, home dash/avatar. */
+@media(min-width:901px){
+ .tabs74.ord136-tabs{width:512px!important;max-width:512px!important;flex:none!important}
+ .tabs74.ord136-tabs>.seg74{width:512px!important;max-width:512px!important;height:42px!important;min-height:42px!important;display:flex!important;flex-wrap:nowrap!important;overflow:hidden!important;box-sizing:border-box!important;padding:5px!important;gap:3px!important}
+ .tabs74.ord136-tabs>.seg74>button{flex:1 1 0!important;min-width:0!important;width:auto!important;height:32px!important;min-height:32px!important;padding:0 3px!important;font-size:10px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;justify-content:center!important}
+ .tabs74.ord136-tabs>.seg74>button svg{display:none!important}
+ .earn88-head{max-width:1180px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;padding-right:0!important;overflow:visible!important}
+ .earn88-actions,.earn128-actions{flex:none!important;margin-left:auto!important;overflow:visible!important}
+ .earn88-export,.earn88-export>div{flex:none!important;overflow:visible!important}
+ .earn88-export .btn{width:144px!important;min-width:144px!important;max-width:144px!important;height:43px!important;white-space:nowrap!important;overflow:visible!important;padding:0 6px!important;box-sizing:border-box!important}
+ .earn128-request{width:176px!important;min-width:176px!important;height:43px!important;white-space:nowrap!important}
+ .pf73.pf89{max-width:896px!important;margin-left:auto!important;margin-right:auto!important;overflow-x:clip!important;box-sizing:border-box!important}
+ .pf73-card,.pf135-card,.pf73-head,.pf127-stats{max-width:896px!important;box-sizing:border-box!important;overflow-x:clip!important}
+ .pf73-social{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ .pf73-socialfields{flex:1 1 0!important;min-width:0!important;max-width:100%!important;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important}
+ .pf73-socialfields .pf73-input{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ .pf73-input{max-width:100%!important;box-sizing:border-box!important}
+ .hdr128-dash{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:128px!important;height:35px!important;min-height:35px!important}
+ .hdr128-avatar{display:inline-flex!important;width:35px!important;height:35px!important;flex:none!important;text-decoration:none!important}
+ .browse124-filter .filter74{display:flex!important;width:100%!important;gap:13px!important}
+ .browse124-filter .search74{flex:0 0 788px!important;width:788px!important;max-width:788px!important;min-width:0!important}
+ .browse124-filter .search74 input{width:788px!important;max-width:788px!important;box-sizing:border-box!important}
+ .browse124-filter .drop76,.browse124-filter .drop76-btn{flex:0 0 160px!important;width:160px!important;max-width:160px!important;box-sizing:border-box!important}
+}

@@ -1341,7 +1341,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   ok("orders87 px tile64 h1 tabs620 empty320", /\.ord87-tile\{width:64px;height:64px/.test(css) && /\.ord87-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.ord87-tabs \.seg74\{width:620px/.test(css) && /\.ord87-empty \.empty74\{min-height:320px/.test(css));
   ok("orders87 proof state no resubmit waiting", /canProof = x\.canon === "inProgress" \|\| x\.canon === "revision"/.test(ol) && /proofWaiting87/.test(ol) && /proofState87/.test(od));
-  ok("orders87 counts sync slim117 no search clutter", /ord117-tabs/.test(ol) && !/searchOrders87/.test(ol) && /count\("active"\)/.test(ol));
+  ok("orders87 counts sync slim117 no search clutter", /ord136-tabs/.test(ol) && !/searchOrders87/.test(ol) && /count\("active"\)/.test(ol));
   ok("orders87 row detail rate counted accrued deadline", /\/dashboard\/orders\/\$\{encodeURIComponent\(x\.id\)\}/.test(ol) && /accruedFor\(x\.counted/.test(ol) && /deadlineLabel95\(x\.deadline\)/.test(ol) && /ratePerMillion:20,countedViews:1250000/.test(data));
   ok("orders87 timeline revision dispute", /timeline87/.test(ol) && /#dispute/.test(ol) && /id="dispute"/.test(od) && !/Brand advance/.test(od));
   ok("orders87 no brand approve anywhere", !/approveRelease|Approve & release/.test(i18n) && !/Brand actions/.test(od+ol));
@@ -1769,7 +1769,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i117 payout flow exact three real logos", /PayoutPicker75/.test(ea) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea));
   const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   ok("i117 applications back centred 3cards tabs comment bug", /apps117-head/.test(ap) && /apps117-back/.test(ap) && /apps117-stats/.test(ap) && /apps117-tabs/.test(ap) && !/\{a\.title\} \/\//.test(ap));
-  ok("i117 orders five tabs clutter removed", /ord117-tabs/.test(or) && /five tabs; cancelled appears only if any/.test(or) && !/ord87-sums/.test(or) && !/browse84-count/.test(or));
+  ok("i117 orders five tabs clutter removed", /ord136-tabs/.test(or) && /five tabs; cancelled appears only if any/.test(or) && !/ord87-sums/.test(or) && !/browse84-count/.test(or));
   ok("i117 profile stats superseded i118 three-across", /pf127-stats/.test(pf) && /pf117-socials/.test(pf) && /pf127-stats/.test(css));
   ok("i117 settings username overlap save pill", /st117-user/.test(st) && /\.st117-user \.pf73-input\{padding-left:104px\}/.test(css) && /\.st90-savebtn\{min-width:260px;border-radius:999px/.test(css));
   ok("i117 locks lang order i18n four", (i18n.match(/earn117:/g)||[]).length===4 && /extra117/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
@@ -1799,7 +1799,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
     su=rd("src/app/signup/page.tsx"), li=rd("src/app/login/page.tsx");
   const css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
   ok("i119 applications title full clutter gone tabs fit counts", /apps119-head/.test(ap) && /\.apps119-head \.apps117-headtxt h1\{white-space:normal;overflow:visible;text-overflow:clip/.test(css) && !/searchApps85|sortCap92/.test(ap) && /apps119-tabs/.test(ap) && /totalApps119/.test(ap) && !/pendingSum|paidSum/.test(ap));
-  ok("i119 orders record prominent tabs fit", /ord119-record/.test(or) && /\.ord119-record\{display:flex;width:100%;min-height:52px/.test(css) && /ord119-tabs/.test(or));
+  ok("i119 orders record prominent tabs fit", /ord119-record/.test(or) && /\.ord119-record\{display:flex;width:100%;min-height:52px/.test(css) && /ord136-tabs/.test(or));
   ok("i119 earnings stacked white no hero grid extra", /earn119-cards/.test(ea) && /earn118-withdraw-card/.test(ea) && !/earn117-hero|earn88-chart|earn88-rails/.test(ea));
   ok("i119 profile stats3 checklist pill gone", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && !/pf89-checktop/.test(pf));
   ok("i119 settings find language clutter gone tabs", !/findSetting97|lang52/.test(st) && /st119-tabs/.test(st) && /tab === "notifications"/.test(st) && /tab === "security"/.test(st));
@@ -2002,6 +2002,16 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i135 orders512 csv browse788/160", /ord87-tabs \.seg74\{width:512px!important/.test(i135) && /earn88-export \.btn\{width:144px!important/.test(i135) && /search74 input\{width:788px!important/.test(i135) && /drop76-btn\{flex:0 0 160px!important/.test(i135));
   ok("i135 profile cover avatar stats checklist platforms wallet", /pf135-cover/.test(pf) && /pf135-avatar/.test(pf) && /pf135-stats/.test(pf) && /pf135-checks/.test(pf) && /pf135-platforms/.test(pf) && /Facebook/.test(pf) && /TikTok/.test(pf) && /YouTube/.test(pf) && /dashboard\/wallet/.test(pf));
   ok("i135 ajgubi1120 locks i18n chart payout", /pf135-card\{max-width:896px!important/.test(i135) && /border-radius:16px/.test(i135) && (i18n.match(/home135:/g)||[]).length===4 && (i18n.match(/extra135:"/g)||[]).length===4 && !/earn128-chart|Bank Transfer/.test(pf));
+}
+{ // Iteration 136 root fixes
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), i18n=rd("src/lib/i18n.tsx");
+  const i136=css.slice(css.lastIndexOf("Iteration 136"));
+  ok("i136 orders unique512 screen640", /ord136-tabs/.test(ord) && /ord136-tabs>\.seg74\{width:512px!important/.test(i136) && !/ord118-tabs/.test(ord));
+  ok("i136 csv144 screen180 visible", /earn88-export \.btn\{width:144px!important/.test(i136) && /earn88-head\{max-width:1180px!important/.test(i136));
+  ok("i136 preview own not creators", /userState96 === "ok" \? "\/" \+ uname96 : "#pf-username"/.test(pf) && !/previewProfile73.*\/creators/.test(pf));
+  ok("i136 profile1120 social overflow", /pf73\.pf89\{max-width:896px!important/.test(i136) && /pf73-socialfields \.pf73-input\{width:100%!important/.test(i136));
+  ok("i136 home dash avatar browse985/200 i18n", /hdr128-dash/.test(ui) && /dashboard\/profile/.test(ui) && /search74\{flex:0 0 788px!important/.test(i136) && /drop76-btn\{flex:0 0 160px!important/.test(i136) && (i18n.match(/home136:/g)||[]).length===4);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
