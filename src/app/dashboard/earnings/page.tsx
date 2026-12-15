@@ -103,10 +103,19 @@ export default function P() {
       : statusF === "fail" ? orderMoneyState98(r.status) === "excluded"
       : normStatus98(r.status).includes(statusF))) &&
     (!q.trim() || (r.title + " " + r.status + " " + r.id).toLowerCase().includes(q.trim().toLowerCase())));
-  const stats117: [string, string, string, string][] = [
-    ["clock", fmt(bal.held), t("pendingBal74"), t("capHeld88")],
-    ["chart", fmt(bal.lifetime), t("totalEarned74"), t("capLife88")],
-  ]; // i117 two stat cards only, Ajgubi pattern
+  const now118 = new Date(); // i118 this-month = payouts in current month, invalid dates never count
+  const thisMonth118 = payouts103.reduce((n, p) => { const d = p.createdAt ? new Date(p.createdAt) : null;
+    return d && !isNaN(+d) && d.getMonth() === now118.getMonth() && d.getFullYear() === now118.getFullYear()
+      ? n + (Number.isFinite(p.amount) ? Math.max(0, p.amount) : 0) : n; }, 0);
+  const heldRows118 = rows.filter((r) => isHeldOrder98(r.status));
+  const stats118: [string, string, string, string][] = [
+    ["wallet", user && !loaded98 ? "—" : fmt(availLeft98), t("availableBalance76"), t("ready96")],
+    ["chart", user && !loaded98 ? "—" : fmt(bal.lifetime), t("totalEarned74"), t("capLife88")],
+    ["clock", user && !loaded98 ? "—" : fmt(bal.held), t("pendingBal74"),
+      t("heldAccrued97").replace("{held}", fmt(heldRows118.reduce((n, r) => n + r.amount, 0)))
+        .replace("{acc}", fmt(heldRows118.reduce((n, r) => n + (r.rate && r.counted ? accruedFor(r.counted, r.rate, r.amount) : 0), 0)))],
+    ["coin", user && !loaded98 ? "—" : fmt(thisMonth118), t("thisMonth118"), t("payouts74")],
+  ]; // i118 Ajgubi today: stacked white summary cards
   return (
     <DashShell title="" sub="">
       <div className="earn88-head earn117-head">
@@ -120,39 +129,21 @@ export default function P() {
       </div>
       {user && !loaded98 && <p className="load98-line" role="status">{t("loading98")}</p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <section className="earn117-hero" aria-label={t("balance74")}>
-        <span className="earn117-herotxt">
-          <small><LineIcon name="wallet" size={17} />{t("balance74")}</small>
-          <b>{user && !loaded98 ? "—" : fmt(availLeft98)}</b>
-          <span className="earn117-heronote">{t("minMax76")}{fmt(availLeft98)} · bKash · Nagad · Binance</span>
-          {reserved98 > 0 && <span className="earn117-heronote">{t("reserved98").replace("{amt}", fmt(reserved98)).replace("{left}", fmt(availLeft98))}</span>}
-          <span className="earn117-heronote">{user && !loaded98 ? "" : availLeft98 >= 5 ? t("ready96") : t("needMore96").replace("{need}", fmt(Math.max(0, 5 - availLeft98)))}</span>
-        </span>
-        <button type="button" className="btn earn117-withdraw" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}><LineIcon name="wallet" size={18} />{t("requestPayout76")}</button>
-      </section>
-      <div className="earn117-stats">
-        {stats117.map(([icon, value, label, cap]) => (
-          <div className="earn117-stat" key={label}>
-            <span className="earn88-statlbl"><LineIcon name={icon} size={17} />{label}</span>
-            <b>{user && !loaded98 ? "—" : value}</b><small>{cap}</small>
+      <div className="earn118-cards">
+        {stats118.map(([icon, value, label, cap]) => (
+          <div className="earn118-card" key={label}>
+            <span className="earn118-ico"><LineIcon name={icon} size={20} /></span>
+            <span className="earn118-txt"><small>{label}</small><b>{value}</b><small>{cap}</small></span>
           </div>
         ))}
       </div>
-      {bal.held > 0 && (
-      <section className="card74 earn96-summary earn117-pending" aria-label={t("pendingBreak96")}>
-        <h3>{t("pendingBreak96")}</h3>
-        <p className="earn96-why">{t("pendingWhy96")}</p>
-        {rows.filter((r) => isHeldOrder98(r.status)).map((r) => (
-          <div className="earn96-pendrow" key={r.id}>
-            <Link href={`/dashboard/orders/${encodeURIComponent(r.id)}`}>{r.title}</Link>
-            <span className={badgeCls(r.status)}>{r.status}</span>
-            <span className="earn97-held">{t("held97")} <b>{fmt(r.amount)}</b>
-              {r.rate && r.counted ? <> · {t("accrued87")} <b>{fmt(accruedFor(r.counted, r.rate, r.amount))}</b></> : null}</span>
-          </div>))}
-        <p className="earn97-heldtotal">{t("heldAccrued97")
-          .replace("{held}", fmt(rows.filter((r) => isHeldOrder98(r.status)).reduce((n, r) => n + r.amount, 0)))
-          .replace("{acc}", fmt(rows.filter((r) => isHeldOrder98(r.status)).reduce((n, r) => n + (r.rate && r.counted ? accruedFor(r.counted, r.rate, r.amount) : 0), 0)))}</p>
-      </section>)}
+      <section className="earn118-withdraw-card" aria-label={t("requestPayout76")}>
+        <span className="earn118-txt"><b>{t("requestPayout76")}</b>
+          <small>{t("minMax76")}{fmt(availLeft98)} · bKash · Nagad · Binance</small>
+          {reserved98 > 0 && <small>{t("reserved98").replace("{amt}", fmt(reserved98)).replace("{left}", fmt(availLeft98))}</small>}
+          <small>{user && !loaded98 ? "" : availLeft98 >= 5 ? t("ready96") : t("needMore96").replace("{need}", fmt(Math.max(0, 5 - availLeft98)))}</small></span>
+        <button type="button" className="btn btn-purple earn118-withdraw" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}><LineIcon name="wallet" size={18} />{t("requestPayout76")}</button>
+      </section>
       <div className="earn88-tabs">
         <SegTabs74 label={t("earningsPayouts74")} value={tab} onChange={setTab} tabs={[
           { id: "payouts", label: t("payouts74"), icon: "coin", count: payouts103.length }, /* i105 tab count deduped like list */
@@ -189,7 +180,7 @@ export default function P() {
                   const txt = `Bhuiyan payout receipt\nReference: ${p.reference || p.id}\nAmount: ${fmt(p.amount)}\nMethod: ${p.method} ${mask88(p.account)}\nDate: ${fmtDate88(p.createdAt)}\nStatus: ${p.status}`;
                   const a = document.createElement("a");
                   a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
-                  a.download = `bhuiyan-receipt-${String(p.reference || p.id).replace(/[^a-z0-9_-]+/gi, "-")}.txt` // i104 receipt filename never carries slash/path; a.click();
+                  a.download = `bhuiyan-receipt-${String(p.reference || p.id).replace(/[^a-z0-9_-]+/gi, "-")}.txt`; a.click(); // i118 receipt click was eaten by comment, download never fired
                   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
                 }}>{t("receipt97")}</button>
               </div>))

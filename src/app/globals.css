@@ -2496,3 +2496,40 @@ html,body,.dash,.dash-main,.dash-in77{background:#faf9f7;background-image:none}
 .st117-user .pf73-at{white-space:nowrap;pointer-events:none}
 .st90-savebtn{min-width:260px;border-radius:999px;min-height:50px;justify-content:center}
 @media(max-width:640px){.apps117-headtxt h1{font-size:26px}.apps117-stats{gap:10px}.pf117-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.st90-savebtn{min-width:0;width:100%}}
+
+/* i118 all-dashboard Ajgubi-today pattern, slim no-overflow */
+.apps118-head .apps117-headtxt h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apps118-stats>*{min-width:0;max-width:100%}
+.apps118-tabs .seg74,.ord118-tabs .seg74{display:flex;width:100%;flex-wrap:wrap;overflow:visible;box-sizing:border-box}
+.apps118-tabs .seg74 button,.ord118-tabs .seg74 button{flex:1 1 30%;min-width:0;justify-content:center;padding:9px 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ord118-tabs .seg74 button{flex-basis:18%}
+.ord118-record{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;min-height:48px;margin:0 0 16px;border-radius:12px;box-sizing:border-box}
+.earn118-cards{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;max-width:100%}
+.earn118-card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e8edf3;border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.05);padding:18px 20px;box-sizing:border-box;min-width:0}
+.earn118-ico{flex:none;width:44px;height:44px;border-radius:12px;background:#ede9fe;color:#6d28d9;display:grid;place-items:center}
+.earn118-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.earn118-txt small{color:#64748b;font-size:13.5px;overflow-wrap:anywhere}
+.earn118-txt b{font-size:24px;line-height:1.2;color:#111827;overflow-wrap:anywhere}
+.earn118-withdraw-card{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #e8edf3;border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.05);padding:20px;margin-bottom:16px;box-sizing:border-box;max-width:100%}
+.earn118-withdraw-card .earn118-txt{flex:1 1 220px}
+.earn118-withdraw-card .earn118-txt>b{font-size:18px}
+.earn118-withdraw{flex:none;min-height:48px;padding:0 22px;border-radius:12px;justify-content:center;white-space:nowrap}
+.pf118-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf118-socials .pf73-socialfields{min-width:0}
+.pf118-savebar{position:sticky;bottom:12px;z-index:5}
+.st118-linktxt{overflow-wrap:anywhere}
+.st118-dangerhead{color:#dc2626}
+.st118-dangerbtn{color:#dc2626;border-color:#fecaca;min-width:260px;border-radius:999px;justify-content:center}
+@media(max-width:640px){
+ .apps118-head .apps117-headtxt h1{font-size:23px}
+ .apps118-stats{display:flex;flex-direction:column;gap:12px}
+ .apps118-stats>*{width:100%;box-sizing:border-box}
+ .apps118-tabs .seg74 button svg,.ord118-tabs .seg74 button svg{display:none}
+ .earn118-card{padding:16px}.earn118-txt b{font-size:22px}
+ .earn118-withdraw{flex:1 1 100%;width:100%}
+ .pf118-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .pf118-stats span{padding:12px 6px}.pf118-stats b{font-size:17px}.pf118-stats small{font-size:11.5px}
+ .pf118-socials .pf73-social{gap:10px;padding:14px}
+ .pf118-socials .pf73-socialfields{flex:1 1 100%;grid-template-columns:1fr;min-width:0}
+ .st118-dangerbtn{min-width:0;width:100%}
+}

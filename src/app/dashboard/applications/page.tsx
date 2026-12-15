@@ -74,7 +74,7 @@ export default function P() {
   const shown = apps
     .filter((a) => (tab === "all" || bucket(a.canon) === tab)
       && (!plat || a.platform.includes(plat))
-      && (!q.trim() || (a.title + " " + a.brand + " " + a.platform + " " + a.status + " " + a.canon + " " + t(`st85_${a.canon}`)).toLowerCase().includes(q.trim().toLowerCase()))) // i101 lang search // i105 spaces-only search is no search
+      && (!q.trim() || (a.title + " " + a.brand + " " + a.platform + " " + a.status + " " + a.canon + " " + t(`st85_${a.canon}`)).toLowerCase().includes(q.trim().replace(/\s+/g, " ").toLowerCase()))) // i118 repeated spaces never hide matches // i101 lang search // i105 spaces-only search is no search
     .sort((a, b) => sort === "budget" ? b.budget - a.budget
       : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
       : sort === "deadline" ? a.deadlineDays - b.deadlineDays : 0);
@@ -89,12 +89,12 @@ export default function P() {
   const clearFilters = () => { setQ(""); setPlat(""); setSort("new"); setTab("all"); };
   return (
     <DashShell title="" sub="">
-      <div className="apps117-head">
+      <div className="apps117-head apps118-head">
         <Link className="apps117-back" href="/dashboard/campaigns" aria-label={t("browseCampaigns")}>&larr;</Link>
         <span className="apps117-headtxt"><h1>{t("myApplications")}</h1><p>{t("applicationsSub77")}</p></span>
         <span className="apps117-spacer" aria-hidden="true" />
       </div>
-      <div className="stats74 apps85-stats apps117-stats">
+      <div className="stats74 apps85-stats apps117-stats apps118-stats">
         <span className="stat76-green"><Stat74 i={2} icon="wallet" value={live && real === null ? "…" : money(pendingSum + paidSum)} label={t("totalEarned74")} /></span>
         <span className="stat76-amber"><Stat74 i={1} icon="clock" value={live && real === null ? "…" : money(pendingSum)} label={t("pendingPayouts76")} /></span>
         <Stat74 i={0} icon="briefcase" value={live && real === null ? "…" : String(activeCount)} label={t("activeJobs76")} />
@@ -109,7 +109,7 @@ export default function P() {
             options={[{ value: "new", label: t("sortNew84") }, { value: "budget", label: t("sortCap92") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }]} />
         </div>
       </section>
-      <div className="tabs74 apps85-tabs apps117-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
+      <div className="tabs74 apps85-tabs apps117-tabs apps118-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
         { id: "all", label: t("all74"), icon: "upload", count: apps.length },
         { id: "active", label: t("active74"), icon: "upload", count: activeCount },
         { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
@@ -132,7 +132,7 @@ export default function P() {
               <span className="apps85-facts">
                 <span className="app76-budget">{t("maxCap92")}: {money(a.budget)}</span>
                 {a.rate !== null && <span>{t("rate85")}: ${a.rate} {t("perMillion")}</span>}
-                {a.deadline && <span>{t("ends94")} {a.deadline}{!["paid","completed","rejected","withdrawn","expired","cancelled"].includes(a.canon) ? ` (${a.deadlineDays >= 0 ? `${a.deadlineDays} ${t("daysLeft94")}` : t("overdue87")})` : ""}</span>}
+                {a.deadline && <span>{t("ends94")} {a.deadline}{!["paid","completed","rejected","withdrawn","expired","cancelled"].includes(a.canon) ? ` (${a.deadlineDays >= 0 && a.deadlineDays < 999 ? `${a.deadlineDays} ${t("daysLeft94")}` : a.deadlineDays < 0 ? t("overdue87") : "" /* i118 999 sentinel never shows days left */})` : ""}</span>}
               </span>
               <small className="apps85-next">{t("nextStep85")}: {t(`next85_${a.canon}`)}</small>
               {open === a.id && <span className="apps85-detail">

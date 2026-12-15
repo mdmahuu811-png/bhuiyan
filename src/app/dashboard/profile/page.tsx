@@ -180,24 +180,19 @@ export default function P() {
             <LineIcon name="eye" size={18} />{t("previewProfile73")}</Link>
         </div>
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
-        <div className="pf117-stats" aria-label={t("promoterProfile73")}>
+        <div className="pf117-stats pf118-stats" aria-label={t("promoterProfile73")}>
           <span><b>{pct}%</b><small>{t("complete73")}</small></span>
           <span><b>{reach.toLocaleString("en-US")}</b><small>{t("totalReach73")}</small></span>
           <span><b>{portfolio.length}/3</b><small>{t("portfolio77")}</small></span>
-          <span><b>{verif === "Verified" ? "✓" : "—"}</b><small>{t("verification73")}</small></span>
         </div>
-        <div className="pf89-checktop" aria-label={t("verification73")}>{checks.map(([label, ok], i) => (
-          <button type="button" key={label} className={`badge pf97-check ${ok ? "green" : "gray"}`}
-            onClick={() => { const el98 = document.getElementById(["pf-name", "pf-category", "pf-bio", "portfolio", "focus-social", "focus-payout"][i]);
-              el98?.scrollIntoView({ behavior: "smooth", block: "center" });
-              if (el98 && /INPUT|TEXTAREA|SELECT/.test(el98.tagName)) setTimeout(() => el98.focus(), 350); }}>{ok ? "✓ " : ""}{label}</button>))}</div>
+        {/* i118 checklist pill row clutter removed; checklist stays in Verification card */}
         {msg && <div className="ok" role="status">{msg}</div>}
 
         {section("user", t("basicInfo73"), t("basicSub75"), <>
           <div className="pf73-avatarblock">
             <span className="pf73-avatar">{avatarUrl
               ? <img src={avatarUrl} alt={f.name || user?.name || "Profile photo"} style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} />
-              : (f.name || user?.name || "P").trim().charAt(0).toUpperCase()}</span>
+              : ((f.name || user?.name || "").trim().charAt(0) || "P").toUpperCase()}{/* i118 blank-name avatar never empty */}</span>
             <b>{f.name || user?.name || t("yourName73")}</b><small>{t("promoter73")}</small>
             <label className="btn btn-ghost pf73-changephoto"><LineIcon name="camera" size={17} />{t("changePhoto73")}
               <input type="file" accept="image/jpeg,image/png,image/gif" hidden aria-label={t("changePhoto73")} onChange={(e) => pickImage(e.target.files?.[0], 256, setAvatarUrl)} /></label>
@@ -255,7 +250,7 @@ export default function P() {
         </>)}
 
         <div id="focus-social">{section("users", t("social73"), t("socialSub73"),
-          <div className="pf73-socials pf117-socials">{SOCIALS.map(([k, label, glyph, bg]) => (
+          <div className="pf73-socials pf117-socials pf118-socials">{SOCIALS.map(([k, label, glyph, bg]) => (
             <div className="pf73-social" key={k}>
               <span className="pf73-brandtile" style={{ background: bg }} aria-hidden>{glyph}</span>
               <span className="pf73-socialname"><b>{label}</b><small>{t("socialHint73")}</small></span>
@@ -299,7 +294,7 @@ export default function P() {
           <div className="pf73-checks">{checks.map(([label, ok]) => (
             <div className="pf73-checkrow" key={label}>
               <span className={ok ? "pf73-checkok" : "pf73-checktodo"}><LineIcon name={ok ? "check" : "clock"} size={17} /></span>
-              <span>{label}</span><span className={`badge ${ok ? "green" : "gray"}`}>{ok ? t("done73") : t("todo73")}</span>
+              <span>{label}</span><span className={`badge pf97-check ${ok ? "green" : "gray"}`}>{ok ? t("done73") : t("todo73")}</span>
             </div>))}</div>
           <label className="pf73-visible">
             <input type="checkbox" checked={verif === "Verified" && visible} disabled={verif !== "Verified"}
@@ -310,7 +305,7 @@ export default function P() {
             <LineIcon name="shield" size={17} />{t("submitVerification")}</button>
         </section>
 
-        <section className="pf73-reach">
+        <section className="pf73-reach pf118-savebar">
           <span className="pf73-reachico"><LineIcon name="check" size={22} /></span>
           <span className="pf73-reachtxt"><small>{t("totalReach73")}</small>
             <b>{reach.toLocaleString("en-US")}</b><small>{t("totalReachSub73")}</small></span>

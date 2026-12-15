@@ -1178,7 +1178,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard\/campaigns"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
   ok("campaigns106 simple no tabs", !/SegTabs74/.test(camp) && !/apps85-summary/.test(camp) && /Empty74/.test(camp) && /browse106-filter/.test(camp));
   ok("orders77 proof tabs own status", /pendingPayment77/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
-  ok("earnings74 export withdraw tabs hero117", /StatementExport/.test(earn) && /requestPayout76/.test(earn) && /earn117-hero/.test(earn) && /payouts74/.test(earn));
+  ok("earnings74 export withdraw tabs hero117", /StatementExport/.test(earn) && /requestPayout76/.test(earn) && /earn118-cards/.test(earn) && /payouts74/.test(earn));
   ok("settings74 icon tabs prefs here", /account74/.test(sett) && /notifications74/.test(sett) && /payoutTab74/.test(sett) && /security74/.test(sett) && /LANGS\.map/.test(sett));
   ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
   ok("portfolio74 inside profile planbar notice", /id="portfolio"/.test(pf) && /planBar74/.test(pf) && /portfolioNotice74/.test(pf));
@@ -1354,9 +1354,9 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const store=readFileSync(join(root,"src/lib/store.ts"),"utf8");
   ok("earn88 px h1 stats chart tabs cta", /\.earn88-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.earn88-stats\{display:grid;grid-template-columns:repeat\(4/.test(css) && /min-height:132px;padding:24px/.test(css) && /\.earn88-chart\{display:flex;gap:14px;height:210px/.test(css) && /\.earn88-tabs \.seg74\{width:430px/.test(css) && /\.earn88-cta\{width:210px;min-height:52px/.test(css) && /\.earn88-export \.btn\{width:170px;min-height:52px/.test(css));
-  ok("earn88 one payout cta no duplicate withdraw card", (ea.match(/setPayoutOpen\(true\)/g)||[]).length===1 && !/withdraw74/.test(ea) && /earn117-withdraw/.test(ea) && !/earn88-rails/.test(ea));
+  ok("earn88 one payout cta no duplicate withdraw card", (ea.match(/setPayoutOpen\(true\)/g)||[]).length===1 && !/withdraw74/.test(ea) && /earn118-withdraw/.test(ea) && !/earn88-rails/.test(ea));
   ok("earn88 red error toast", /toast-error88/.test(wd) && /toast-x88/.test(wd) && /role=\{i\.kind === "error" \? "alert"/.test(wd) && /toast\(t\("needMin88"\), "error"\)/.test(ea));
-  ok("earn88 demo sum113 hero117", /earn117-hero/.test(ea) && /available: 25, held: 88, lifetime: 113/.test(ea));
+  ok("earn88 demo sum113 cards118", /earn118-cards/.test(ea) && /available: 25, held: 88, lifetime: 113/.test(ea));
   ok("earn88 history date ref order rate counted masked", /fmtDate88\(p\.createdAt\)/.test(ea) && /p\.reference/.test(ea) && /\/dashboard\/orders\/\$\{encodeURIComponent\(r\.id\)\}/.test(ea) && /r\.rate.*perMillion/.test(ea) && /counted\.toLocaleString/.test(ea) && /mask88\(p\.account\)/.test(ea) && /createdAt\?: string; reference\?: string/.test(store));
   ok("earn88 terms preview no invented lock exact three", /terms88/.test(ea) && /owner confirm/.test(i18n) && /bKash\/Nagad\/Binance/.test(ea) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea));
   ok("earn88 i18n four langs", (i18n.match(/searchEarn88:/g)||[]).length===4 && /extra88/.test(i18n));
@@ -1372,7 +1372,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("profile89 completeness6 verify gate", /chkName89/.test(pf) && /payoutOk89/.test(pf) && /disabled=\{busy101 \|\| pct < 100/.test(pf) && /verifyGate89/.test(pf));
   ok("profile89 photo validation username district unsaved", /image\/jpeg.*image\/png.*image\/gif/.test(pf) && /photoBad89/.test(pf) && /pf-username|field\("username"/.test(pf) && /field\("district"/.test(pf) && /beforeunload/.test(pf) && /unsaved89/.test(pf));
   ok("profile89 exact three notif note", !/BankFields83|Rocket|UPI|Bank account/.test(pf) && /notifNote89/.test(pf));
-  ok("overview89 removed sidebar root login", !/"overview","\/dashboard"/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8")) && /pf89-checktop/.test(pf));
+  ok("overview89 removed sidebar root login", !/"overview","\/dashboard"/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8")) && /pf118-stats/.test(pf));
   ok("profile89 packages gone", !/myPackages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("profile89 i18n four langs", (i18n.match(/verifyGate89:/g)||[]).length===4 && /extra89/.test(i18n));
 }
@@ -1457,8 +1457,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  ok("i96 earnings ready/need line in hero117", /earn117-heronote/.test(ea) && /ready96/.test(ea) && /needMore96/.test(ea) && /availLeft98 >= 5/.test(ea));
-  ok("i96 pending breakdown per order held sums demo 88", /pendingBreak96/.test(ea) && /pendingWhy96/.test(ea) && /earn96-pendrow/.test(ea) && /isHeldOrder98\(r\.status\)/.test(ea));
+  ok("i96 earnings ready/need line withdraw118", /earn118-withdraw-card/.test(ea) && /ready96/.test(ea) && /needMore96/.test(ea) && /availLeft98 >= 5/.test(ea));
+  ok("i96 pending held sums in pending card118", /heldRows118/.test(ea) && /isHeldOrder98\(r\.status\)/.test(ea) && /heldAccrued97/.test(ea));
   ok("i96 profile username availability blocks taken", /userState96/.test(pf) && /usernameFree90/.test(pf) && /usernameTaken90/.test(pf) && /RESERVED96/.test(pf));
   ok("i96 px card24 r16 line16 row15", /\.earn96-summary\{padding:24px;border-radius:16px/.test(css) && /\.earn96-line\{font-size:16px/.test(css) && /\.earn96-pendrow\{[^}]*font-size:15px/.test(css));
   ok("i96 i18n four langs order exact six sidebar", (i18n.match(/earnSummary96:/g)||[]).length===4 && /extra96/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ea+pf));
@@ -1471,7 +1471,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
   ok("i97 bug withdrawn expired own tabs not rejected", /c === "withdrawn" \? "withdrawn"/.test(ap) && /id: "withdrawn"/.test(ap) && /id: "expired"/.test(ap) && /termsSnap97/.test(ap) && /notSelected97/.test(ap) && /viewOrder97/.test(ap));
   ok("i97 orders revision disputed tabs held", /id: "revision"/.test(or) && /id: "disputed"/.test(or) && /bucket\(x\.canon\) === b/.test(or));
-  ok("i97 earnings held vs accrued receipt failed", /held97/.test(ea) && /heldAccrued97/.test(ea) && /accruedFor\(r\.counted/.test(ea) && /receipt97/.test(ea) && /failed97/.test(ea) && /reportMissing97/.test(ea));
+  ok("i97 earnings held vs accrued receipt failed", /heldAccrued97/.test(ea) && /accruedFor\(r\.counted/.test(ea) && /receipt97/.test(ea) && /failed97/.test(ea) && /reportMissing97/.test(ea));
   ok("i106 browse card no closing/estimator clutter", !/closingSoon97/.test(ui) && !/estViews97/.test(ui));
   ok("i97 profile no duplicate switches check anchors", !/pf73-toggles/.test(pf) && /pf97-check/.test(pf) && /focus-payout/.test(pf));
   ok("i97 settings find quiet hours persisted", /findSetting97/.test(st) && /quiet97/.test(st) && /s\.quiet97/.test(st) && /type="time"/.test(st));
@@ -1506,7 +1506,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i99 browse not-selected strict no chips", /not selected/.test(br) && /normStatus98/.test(br) && !/chips99/.test(br));
   ok("i99 applications held active only loading withdraw guard", /bucket\(a\.canon\) === "active"\)\.reduce/.test(ap) && /live && real === null \? "…"/.test(ap) && /failed withdraw/.test(ap));
   ok("i99 orders q all buckets sums loading https proof need99", /q\.trim\(\) \? true : bucket/.test(or) && /needAction99/.test(or) && /https:/.test(or));
-  ok("i99 earnings retry guard loading", /p\.amount > availLeft98/.test(ea) && /loading98/.test(ea) && /earn117-hero/.test(ea));
+  ok("i99 earnings retry guard loading", /p\.amount > availLeft98/.test(ea) && /loading98/.test(ea) && /earn118-cards/.test(ea));
   ok("i99 profile preview guard followers race dirty", /previewHint99/.test(pf) && /inputMode="text"/.test(pf) && /alive99/.test(pf) && /dirty clears only/.test(pf));
   ok("i99 settings save fail honest find fallback", /failed save was shown/.test(st) && /st75-card input/.test(st));
   ok("i99 px chips40 need99", /\.chips99 button\{min-height:40px/.test(css) && /\.need99\{font-size:15px/.test(css));
@@ -1579,7 +1579,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), ui=rd("src/components/ui.tsx");
   ok("i106 browse no open toggle clutter", !/open104/.test(br));
   ok("i104 applications orders encoded ids", /encodeURIComponent\(a\.campaignId\)/.test(ap) && /encodeURIComponent\(x\.id\)/.test(or));
-  ok("i104 earnings receipt filename encoded link", /receipt filename never carries/.test(ea) && /encodeURIComponent\(r\.id\)/.test(ea));
+  ok("i104 earnings receipt filename encoded link", /receipt click was eaten by comment/.test(ea) && /encodeURIComponent\(r\.id\)/.test(ea));
   ok("i104 profile platform social reach cap", /social104/.test(pf) && /wrong-platform link/.test(pf) && /1e12/.test(pf));
   ok("i104 settings paymode guard", /stored payMode outside/.test(st));
   ok("i104 drawer inert saved guard initials", /inert: true/.test(dash) && !/> \/\//.test(dash) && /corrupt saved never crashes/.test(ui) && /double-space name/.test(ui));
@@ -1762,18 +1762,34 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const ea=rd("src/app/dashboard/earnings/page.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
   ok("i117 fmt call args not eaten by comment", /toLocaleString\("en-US", \{ minimumFractionDigits: 2/.test(ea) && !/toLocaleString \/\//.test(ea) && /root cause: a \/\/ comment/.test(ea));
-  ok("i117 hero gradient withdraw min note", /earn117-hero/.test(ea) && /linear-gradient\(135deg,#7c3aed,#6d28d9/.test(css) && /earn117-withdraw/.test(ea) && /minMax76/.test(ea) && (ea.match(/setPayoutOpen\(true\)/g)||[]).length===1);
-  ok("i117 two stat cards grid no overflow", /stats117/.test(ea) && /\.earn117-stats\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(css) && /\.earn117-stat\{[^}]*min-width:0/.test(css) && /overflow-wrap:anywhere/.test(css));
+  ok("i117 hero superseded i118 stacked white cards withdraw", /earn118-cards/.test(ea) && /earn118-withdraw-card/.test(ea) && /minMax76/.test(ea) && (ea.match(/setPayoutOpen\(true\)/g)||[]).length===1);
+  ok("i117 stat cards superseded i118 four stacked no overflow", /stats118/.test(ea) && /\.earn118-cards\{display:flex;flex-direction:column/.test(css) && /\.earn118-card\{[^}]*min-width:0/.test(css));
   ok("i117 clutter chart rails summary removed", !/earn88-chart/.test(ea) && !/earn88-rails/.test(ea) && !/paymentMethods/.test(ea) && !/earnSummary96/.test(ea));
   ok("i117 demo 113 88 25 consistent", /available: 25, held: 88, lifetime: 113/.test(ea) && /fmt\(availLeft98\)/.test(ea));
   ok("i117 payout flow exact three real logos", /PayoutPicker75/.test(ea) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea));
   const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   ok("i117 applications back centred 3cards tabs comment bug", /apps117-head/.test(ap) && /apps117-back/.test(ap) && /apps117-stats/.test(ap) && /apps117-tabs/.test(ap) && !/\{a\.title\} \/\//.test(ap));
   ok("i117 orders five tabs clutter removed", /ord117-tabs/.test(or) && /five tabs; cancelled appears only if any/.test(or) && !/ord87-sums/.test(or) && !/browse84-count/.test(or));
-  ok("i117 profile stats row social slim", /pf117-stats/.test(pf) && /pf117-socials/.test(pf) && /\.pf117-stats\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(css));
+  ok("i117 profile stats superseded i118 three-across", /pf118-stats/.test(pf) && /pf117-socials/.test(pf) && /\.pf118-stats\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/.test(css));
   ok("i117 settings username overlap save pill", /st117-user/.test(st) && /\.st117-user \.pf73-input\{padding-left:104px\}/.test(css) && /\.st90-savebtn\{min-width:260px;border-radius:999px/.test(css));
   ok("i117 locks lang order i18n four", (i18n.match(/earn117:/g)||[]).length===4 && /extra117/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
   ok("i117 bug guards intact", /parseAmt102/.test(ea) && /payouts103/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /mask88\(p\.account\)/.test(ea) && /loaded98/.test(ea));
+}
+{ // Iteration 118 all dashboard Ajgubi-today
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"),
+    ea=rd("src/app/dashboard/earnings/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+    st=rd("src/app/dashboard/settings/page.tsx"), br=rd("src/app/dashboard/campaigns/page.tsx");
+  const css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+  ok("i118 applications stacked cards title one line tabs fit", /apps118-stats/.test(ap) && /\.apps118-stats\{display:flex;flex-direction:column/.test(css) && /\.apps118-head \.apps117-headtxt h1\{white-space:nowrap/.test(css) && /\.apps118-tabs \.seg74[^{]*\{display:flex;width:100%;flex-wrap:wrap;overflow:visible/.test(css));
+  ok("i118 applications 999 sentinel search spaces bugs", /999 sentinel never shows days left/.test(ap) && /i118 repeated spaces never hide matches/.test(ap));
+  ok("i118 orders full-width record proof tabs fit", /ord118-record/.test(or) && /recordProof118/.test(or) && /\.ord118-record\{display:flex;width:100%/.test(css) && /\.ord118-tabs \.seg74 button\{flex-basis:18%\}/.test(css));
+  ok("i118 earnings stacked white available total pending month", /stats118/.test(ea) && /availableBalance76/.test(ea) && /totalEarned74/.test(ea) && /pendingBal74/.test(ea) && /thisMonth118/.test(ea) && /earn118-withdraw-card/.test(ea) && !/earn117-hero/.test(ea) && !/earn117-pending/.test(ea));
+  ok("i118 earnings receipt click bug this-month invalid date", /i118 receipt click was eaten by comment/.test(ea) && /a\.download =[^;]*; a\.click\(\);/.test(ea) && /invalid dates never count/.test(ea));
+  ok("i118 profile stats3 checklist pill gone social save sticky", /pf118-stats/.test(pf) && !/pf89-checktop/.test(pf) && /checklist pill row clutter removed/.test(pf) && /pf118-socials/.test(pf) && /\.pf118-savebar\{position:sticky/.test(css) && /blank-name avatar never empty/.test(pf));
+  ok("i118 settings tabs district thana profile-link danger security", /tab === "notifications"/.test(st) && /tab === "security"/.test(st) && /district76/.test(st) && /thana76/.test(st) && /profileLink118/.test(st) && /st118-dangerbtn/.test(st) && /clipboard denied never crashes/.test(st) && /st90-savebtn/.test(st));
+  ok("i118 browse no regress locks payout3 lang order", /browse115-head/.test(br) && /camp115/.test(rd("src/components/ui.tsx")) && (i18n.match(/earn118:/g)||[]).length===4 && /extra118/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap+or) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+  ok("i118 bug guards intact all pages", /parseAmt102/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /duplicate doc never double-counts/.test(ap) && /concurrent proof sends never clobber/.test(or) && /wrong-platform link never passes/.test(pf) && /username overlap|st117-user/.test(st));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

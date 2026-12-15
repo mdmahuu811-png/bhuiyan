@@ -1077,6 +1077,13 @@ const extra117: Record<Lang, Record<string,string>> = {
  en:{earn117:"Earnings"}, bn:{earn117:"আয়"}, hi:{earn117:"कमाई"}, ne:{earn117:"आम्दानी"},
 };
 for (const l of Object.keys(extra117) as Lang[]) Object.assign(dict[l], extra117[l]);
+const extra118: Record<Lang, Record<string,string>> = {
+ en:{earn118:"Earnings",thisMonth118:"This month",recordProof118:"Record proof",profileLink118:"Your profile link",profileLinkSub118:"Share this link so companies can find you.",copy118:"Copy link",copied118:"Profile link copied",danger118:"Danger zone",dangerSub118:"Account deletion is handled by support so earnings and orders are never lost by mistake.",deleteAcct118:"Delete account"},
+ bn:{earn118:"আয়",thisMonth118:"এই মাসে",recordProof118:"প্রমাণ জমা দিন",profileLink118:"আপনার প্রোফাইল লিংক",profileLinkSub118:"কোম্পানি যাতে আপনাকে খুঁজে পায়, এই লিংক শেয়ার করুন।",copy118:"লিংক কপি করুন",copied118:"প্রোফাইল লিংক কপি হয়েছে",danger118:"বিপদ এলাকা",dangerSub118:"আয় ও অর্ডার ভুলে হারানো ঠেকাতে অ্যাকাউন্ট মুছা সাপোর্টের মাধ্যমে হয়।",deleteAcct118:"অ্যাকাউন্ট মুছুন"},
+ hi:{earn118:"कमाई",thisMonth118:"इस महीने",recordProof118:"प्रमाण जमा करें",profileLink118:"आपकी प्रोफ़ाइल लिंक",profileLinkSub118:"कंपनियाँ आपको खोज सकें, यह लिंक साझा करें।",copy118:"लिंक कॉपी करें",copied118:"प्रोफ़ाइल लिंक कॉपी हुआ",danger118:"खतरा क्षेत्र",dangerSub118:"कमाई और ऑर्डर गलती से न खोएँ, इसलिए खाता हटाना सपोर्ट से होता है।",deleteAcct118:"खाता हटाएँ"},
+ ne:{earn118:"आम्दानी",thisMonth118:"यो महिना",recordProof118:"प्रमाण पेश गर्नुहोस्",profileLink118:"तपाईंको प्रोफाइल लिङ्क",profileLinkSub118:"कम्पनीहरूले तपाईंलाई भेट्न सकून्, यो लिङ्क साझा गर्नुहोस्।",copy118:"लिङ्क कपी गर्नुहोस्",copied118:"प्रोफाइल लिङ्क कपी भयो",danger118:"खतरा क्षेत्र",dangerSub118:"आम्दानी र अर्डर गल्तीले नहराओस् भनेर खाता मेट्ने काम सपोर्टबाट हुन्छ।",deleteAcct118:"खाता मेटाउनुहोस्"},
+};
+for (const l of Object.keys(extra118) as Lang[]) Object.assign(dict[l], extra118[l]);
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,

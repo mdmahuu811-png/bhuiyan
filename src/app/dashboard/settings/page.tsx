@@ -138,7 +138,7 @@ export default function P() {
   const tint = PAY75_TINT[method] || PAY75_TINT.bKash;
   return (
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
-      <div className="st75 st90">
+      <div className="st75 st90 st118">
         <div className="st97-find">
           <span className="pf73-inwrap"><LineIcon name="search" size={17} />
             <input className="pf73-input" value={find97} onChange={(e) => setFind97(e.target.value)}
@@ -290,7 +290,19 @@ export default function P() {
             <ul style={{ color: "#64748b", lineHeight: 1.9, paddingLeft: 20, margin: 0 }}>
               <li>{t("passTip1_76")}</li><li>{t("passTip2_76")}</li><li>{t("passTip3_76")}</li>
             </ul>
+            <h4 className="st75-subhead st118-dangerhead">{t("danger118")}</h4>
+            <p className="pf73-help">{t("dangerSub118")}</p>
+            <p className="st75-save"><button type="button" className="btn btn-ghost st118-dangerbtn"
+              onClick={() => setErr(t("dangerSub118"))}>{t("deleteAcct118")}</button></p>
           </>)}
+        {card(t("profileLink118"), t("profileLinkSub118"), <>
+          <p className="pf73-help st118-linktxt">bhuiyan-peach.vercel.app/promoter/{username || "yourusername"}</p>
+          <p className="st75-save"><button type="button" className="btn btn-purple btn74 st90-savebtn" onClick={async () => {
+            const url118 = "https://bhuiyan-peach.vercel.app/promoter/" + (username || "yourusername");
+            try { await navigator.clipboard.writeText(url118); setMsg(t("copied118")); }
+            catch { setErr(url118); } /* i118 clipboard denied never crashes, link shown instead */
+          }}><LineIcon name="share" size={17} />{t("copy118")}</button></p>
+        </>)}
       </div>
     </DashShell>
   );
