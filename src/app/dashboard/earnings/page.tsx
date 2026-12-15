@@ -49,12 +49,15 @@ export default function P() {
     if (!user) return;
     // Iteration 98 stale-vs-zero: demo numbers never flash to a real
     // account; a failed load shows an error + retry, not $0.00.
+    let alive106 = true; // i106 stale fetch never overwrites newer account/reload
     fetchMyOrders98(user.uid).then((r) => {
+      if (!alive106) return;
       setLoaded98(true); setLive(true); setLoadErr98(!r.ok);
       if (r.ok) { setBal(earningsFromOrders(r.items));
         setRows(r.items.map((o) => ({ id: String(o.id || ""), title: typeof o.title === "string" ? o.title : "Bhuiyan", status: typeof o.status === "string" ? o.status : "", amount: Number.isFinite(o.amount) ? Math.max(0, o.amount) : 0, rate: Number.isFinite(o.ratePerMillion) ? Math.max(0, o.ratePerMillion as number) : undefined, counted: Number.isFinite(o.countedViews) ? Math.max(0, o.countedViews as number) : undefined, date: typeof o.deliveryDate === "string" ? o.deliveryDate : undefined }))); } /* i105 non-string live row never crashes search */
     });
-    fetchMyPayouts(user.uid).then((r) => setPayouts(r)).catch(() => setPayouts([]));
+    fetchMyPayouts(user.uid).then((r) => { if (alive106) setPayouts(r); }).catch(() => { if (alive106) setPayouts([]); });
+    return () => { alive106 = false; };
   }, [user, reload98]);
   // Iteration 98: cents-exact amount (never rounded up), reserved
   // pending requests reduce what can be requested again, one

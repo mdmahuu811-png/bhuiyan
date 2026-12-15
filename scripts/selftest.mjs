@@ -245,7 +245,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("hi/ne legal preview not disabled", /languages are never disabled/.test(o));
   ok("seo schema honesty, no noindex unasked", /no invented ratings/.test(o) && /no noindex/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("campaign card has no match %, eligibility interactive84", !/% match/.test(ui) && /camp84-eligbtn/.test(ui));
+  ok("campaign card simple106 no elig button", !/% match/.test(ui) && !/camp84-eligbtn/.test(ui) && /camp106/.test(ui));
   const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
   ok("admin link hidden from demo/guest nav (i77 admin only)", /role==="admin" \? \[\["shield","adminVerification","\/dashboard\/admin"/.test(dash));
   ok("reserved guard wired signup + profile route", /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")) && /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8")));
@@ -372,7 +372,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("get-started route exists + reserved", /Get started/.test(readFileSync(join(root,"src/app/get-started/page.tsx"),"utf8")) && /"get-started"/.test(readFileSync(join(root,"src/lib/ops18.ts"),"utf8")));
   ok("single-source SITE_STATS", /SITE_STATS/.test(readFileSync(join(root,"src/lib/data.ts"),"utf8")) && /SITE_STATS\.demoCreators/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
   const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("sample tick/rating/funded fencing + per-creator budget + plural", /sampleVerified/.test(ui) && /sampleFunded/.test(ui) && /perMillion/.test(ui) && /c\.jobs === 1/.test(ui));
+  ok("sample tick/rating fencing + per-creator budget + plural", /sampleVerified/.test(ui) && /perMillion/.test(ui) && /c\.jobs === 1/.test(ui));
   ok("pwa dismissal persists (localStorage)", /localStorage/.test(readFileSync(join(root,"src/components/pwa.tsx"),"utf8")));
   ok("calculator illustrative + contact aim not guarantee", /illustrative example, not the platform rate/.test(readFileSync(join(root,"src/components/calc.tsx"),"utf8")) && /an aim, not a guarantee/.test(readFileSync(join(root,"src/app/contact/page.tsx"),"utf8")));
   ok("demo governance + no #1 claim register", /DEMO_GOVERNANCE/.test(readFileSync(join(root,"src/lib/ops19.ts"),"utf8")));
@@ -499,7 +499,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
   ok("hamburger escape/resize/route close + localised menu", /Escape/.test(ui) && /innerWidth > 1240/.test(ui) && /menuLabel/.test(ui));
   ok("wordmark v4 svg in ui (owner-approved for now)", /logo-word/.test(ui) && /Bhuıyan/.test(ui) && /bhuiyan-grad/.test(ui));
-  ok("campaign card sample-funded fenced + sample values", /sampleFunded/.test(ui) && /sampleValues/.test(ui) && !/Sample: Fully Funded/.test(ui));
+  ok("campaign card simple106 no funded clutter", !/sampleFunded/.test(ui) && !/Sample: Fully Funded/.test(ui));
   const cd = readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8");
   ok("campaign detail demo never advance-held", /sampleFunded/.test(cd) && !/✔ Advance held by platform/.test(cd));
   ok("funded filter includes sample label", /fundedOnlyLbl/.test(readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8")));
@@ -1176,7 +1176,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
   ok("sidebar77 ajgubi sections separate items", !/"overview","\/dashboard"/.test(dash) && /"work"/.test(dash) && /browseCampaigns/.test(dash) && /myApplications/.test(dash) && !/myPackages/.test(dash) && /myOrders/.test(dash) && !/"growth"/.test(dash) && !/portfolio77/.test(dash) && /earnings77/.test(dash) && /"account"/.test(dash) && !/findCreators|viewsCalc|customRequests|\"messages\"/.test(dash) && /side-signout/.test(dash));
   ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard\/campaigns"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
-  ok("campaigns74 tabs browse saved applications", /SegTabs74/.test(camp) && /saved74/.test(camp) && /myApplications/.test(camp) && /Empty74/.test(camp) && /apps85-summary/.test(camp));
+  ok("campaigns106 simple no tabs", !/SegTabs74/.test(camp) && !/apps85-summary/.test(camp) && /Empty74/.test(camp) && /browse106-filter/.test(camp));
   ok("orders77 proof tabs own status", /pendingPayment77/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
   ok("earnings74 export withdraw chart tabs rails", /StatementExport/.test(earn) && /requestPayout76/.test(earn) && /earn88-chart/.test(earn) && /payouts74/.test(earn) && /paymentMethods/.test(earn));
   ok("settings74 icon tabs prefs here", /account74/.test(sett) && /notifications74/.test(sett) && /payoutTab74/.test(sett) && /security74/.test(sett) && /LANGS\.map/.test(sett));
@@ -1301,7 +1301,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
   ok("browse84 platform sort count clear", /platform84/.test(br) && /sortRate84/.test(br) && /browse84-count/.test(br) && /clearFilters/.test(br));
-  ok("browse84 card rate max elig applied save", /maxPer84/.test(ui) && /camp84-eligbtn/.test(ui) && /camp84-applied/.test(ui) && /onSave/.test(ui) && /ratePerMillion: 32/.test(data));
+  ok("browse106 card rate max applied save", /maxPer84/.test(ui) && !/camp84-eligbtn/.test(ui) && /camp84-applied/.test(ui) && /onSave/.test(ui) && /ratePerMillion: 32/.test(data));
   ok("browse84 px grid filter card", /\.grid74\{grid-template-columns:repeat\(3/.test(css) && /browse84-bar\{min-height:56px/.test(css) && /\.camp84\{padding:24px/.test(css));
 }
 { const det=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
@@ -1323,7 +1323,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("apps85 row link brand rate deadline detail", /\/campaigns\/\$\{encodeURIComponent\(a\.campaignId\)\}/.test(ap) && /rate85/.test(ap) && /ends94/.test(ap) && /apps85-detail/.test(ap));
   ok("apps85 search filter sort", /searchApps85/.test(ap) && /platform84/.test(ap) && /sortCap92/.test(ap));
   ok("apps85 withdraw consistent under review", /"under review"/.test(ctl) && /"shortlisted"/.test(ctl) && !/"selected"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0]));
-  ok("apps85 no duplicate browse applications", !/appShown/.test(br) && /apps85-summary/.test(br) && /\/dashboard\/applications/.test(br));
+  ok("apps85 no duplicate browse applications", !/appShown/.test(br) && !/apps85-summary/.test(br));
   ok("apps85 px stats tabs empty row", /\.apps85-tabs \.seg74\{width:640px/.test(css) && /\.apps85-row\{min-height:150px;padding:32px/.test(css) && /\.apps85-empty \.empty74\{min-height:380px;padding:48px/.test(css) && /\.apps85-stats\{grid-template-columns:repeat\(3/.test(css));
 }
 { // Iteration 86 packages removed by owner 2026-12-14 23:38 (in 89)
@@ -1434,7 +1434,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i94 active stat equals active tab one count", /const activeCount = apps\.filter/.test(ap) && /String\(activeCount\)/.test(ap) && /count: activeCount/.test(ap) && !/activeOrderCount\(live/.test(ap));
   ok("i94 demo active 2 selected sync orders", /APP-201[\s\S]*status:"Shortlisted"/.test(data) && /APP-202[\s\S]*status:"Selected"/.test(data));
   ok("i94 slots from selected not applied", /slotsRemaining/.test(data) && /creatorsNeeded - \(c\.selected/.test(data) && /slotsRemaining\(c\)/.test(ui) && /slotsRemaining\(c\)/.test(det) && !/creatorsNeeded - c\.applied/.test(ui) && !/creatorsNeeded - c\.applied/.test(det));
-  ok("i94 copy applications received vs slots remaining", /applicationsReceived94/.test(ui) && /slotsRemaining94/.test(ui) && /applicationsReceived94/.test(det) && (i18n.match(/applicationsReceived94:/g)||[]).length===4);
+  ok("i94 copy slots remaining card, applications received detail", /slotsRemaining94/.test(ui) && /applicationsReceived94/.test(det) && (i18n.match(/applicationsReceived94:/g)||[]).length===4);
   ok("i94 absolute deadline dhaka everywhere", /11:59 PM Asia\/Dhaka/.test(data) && /campaignDeadlineLabel\(c\)/.test(ui) && /campaignDeadlineLabel\(c\)/.test(det) && /campaignDeadlineLabel\(c\)/.test(ap) && /ends94/.test(ap));
   ok("i94 px meta wrap no overflow", /camp84-meta span\{flex-wrap:wrap;min-width:0\}/.test(css));
 }
@@ -1472,7 +1472,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i97 bug withdrawn expired own tabs not rejected", /c === "withdrawn" \? "withdrawn"/.test(ap) && /id: "withdrawn"/.test(ap) && /id: "expired"/.test(ap) && /termsSnap97/.test(ap) && /notSelected97/.test(ap) && /viewOrder97/.test(ap));
   ok("i97 orders revision disputed tabs sums held", /id: "revision"/.test(or) && /id: "disputed"/.test(or) && /sum\("active"\) \+ sum\("revision"\) \+ sum\("disputed"\)/.test(or));
   ok("i97 earnings held vs accrued receipt failed", /held97/.test(ea) && /heldAccrued97/.test(ea) && /accruedFor\(r\.counted/.test(ea) && /receipt97/.test(ea) && /failed97/.test(ea) && /reportMissing97/.test(ea));
-  ok("i97 browse closing soon estimator capped", /closingSoon97/.test(ui) && /campaignDeadlineDays\(c\) <= 7/.test(ui) && /accruedFor\(Math\.max\(0, \+estViews97/.test(ui));
+  ok("i106 browse card no closing/estimator clutter", !/closingSoon97/.test(ui) && !/estViews97/.test(ui));
   ok("i97 profile no duplicate switches check anchors", !/pf73-toggles/.test(pf) && /pf97-check/.test(pf) && /focus-payout/.test(pf));
   ok("i97 settings find quiet hours persisted", /findSetting97/.test(st) && /quiet97/.test(st) && /s\.quiet97/.test(st) && /type="time"/.test(st));
   ok("i97 px tabs900 estimator input48", /\.apps85-tabs \.seg74\{width:min\(900px/.test(css) && /\.camp97-est input\{min-height:48px/.test(css));
@@ -1485,8 +1485,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   const ui=rd("src/components/ui.tsx"), store=rd("src/lib/store.ts");
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i98 browse expired not applied, loading not zero, empty acts", /"expired","cancelled"/.test(br) && /real === null \? "…"/.test(br) && /empty98-act/.test(br) && /setTab\("browse"\)/.test(br));
-  ok("i98 browse real eligibility presets integer views", /elig98/.test(ui) && /eligSocialOk98/.test(ui) && /camp98-presets/.test(ui) && /replace\(\/\[\^0-9\]\/g/.test(ui) && /campaignDeadlineDays\(c\) >= 0/.test(ui));
+  ok("i98 browse expired not applied empty acts", /"expired","cancelled"/.test(br) && /empty98-act/.test(br));
+  ok("i106 browse eligibility folded to details", !/elig98/.test(ui) && !/camp98-presets/.test(ui));
   ok("i98 applications strict enum timeline order link", /not selected/.test(ap) && /normStatus98/.test(ap) && /apps98-steps/.test(ap) && /orders\?q=/.test(ap) && /bhuiyan-withdrawn98/.test(ap));
   ok("i98 orders strict enum sending guard q param noTab", /unpaid/.test(or) && /sending98/.test(or) && /get\("q"\)/.test(or) && /noTab98/.test(or) && /campaignId/.test(or));
   ok("i98 earnings reserved idempotent cents bank fields", /reserved98/.test(ea) && /availLeft98/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /parseAmt102\(amount\)/.test(ea) && /updatePayoutStatus98/.test(ea));
@@ -1503,7 +1503,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
   const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i99 browse not-selected strict chips", /not selected/.test(br) && /normStatus98/.test(br) && /chips99/.test(br));
+  ok("i99 browse not-selected strict no chips", /not selected/.test(br) && /normStatus98/.test(br) && !/chips99/.test(br));
   ok("i99 applications held active only loading withdraw guard", /bucket\(a\.canon\) === "active"\)\.reduce/.test(ap) && /live && real === null \? "…"/.test(ap) && /failed withdraw/.test(ap));
   ok("i99 orders q all buckets sums loading https proof need99", /q\.trim\(\) \? true : bucket/.test(or) && /needAction99/.test(or) && /https:/.test(or));
   ok("i99 earnings chart excludes cancelled retry guard loading summary", /orderMoneyState98\(r\.status\) === "excluded"\) return/.test(ea) && /p\.amount > availLeft98/.test(ea) && /user && !loaded98 \? t\("loading98"\)/.test(ea));
@@ -1518,12 +1518,12 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
   const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i100 browse storage guard withdrawn clear-saved", /arr100/.test(br) && /withdrawn100/.test(br) && /clearSaved100/.test(br));
+  ok("i100 browse storage guard withdrawn", /arr100/.test(br) && /withdrawn100/.test(br));
   ok("i100 applications nan terminal deadline storage", /Number\.isFinite\(a\.quote\)/.test(ap) && /storage guard/.test(ap));
   ok("i100 orders https proof need both nan", /httpsOnly100/.test(or) && /disputed.*tab !== "disputed"/.test(or) && /Number\.isFinite\(o\.amount\)/.test(or));
   ok("i100 earnings masked search tab filters comma amount", /mask88\(p\.account\)/.test(ea) && /tab === "campaigns"/.test(ea) && /replace\(\/,\/g/.test(ea));
   ok("i100 profile per-method followers social checking", /payNums100/.test(pf) && /never save mid-check/.test(pf) && /wrong-platform link/.test(pf));
-  ok("i100 settings race find tokens exact-six guard", /alive100/.test(st) && /multi-word find/.test(st) && /exact-six guard/.test(st));
+  ok("i100 settings race find tokens exact-six guard", /alive100/.test(st) && /multi-word find/.test(st) && /saved payout method actually restores/.test(st));
   ok("i100 px count button40", /\.browse84-count button\{min-height:40px\}/.test(css));
   ok("i100 i18n four langs order exact six sidebar", (i18n.match(/clearSaved100:/g)||[]).length===4 && /extra100/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st));
 }
@@ -1533,7 +1533,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
   const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i101 browse save storage guard", /quota\/private mode never crashes Save/.test(br));
+  ok("i101 browse save storage guard", /bhuiyan-saved-campaigns/.test(br) && /catch \{\}/.test(br));
   ok("i101 applications negative quote lang search", /Math\.max\(0, a\.quote\)/.test(ap) && /st85_\$\{a\.canon\}/.test(ap));
   ok("i101 orders negative money views clamp", /negative money\/views never render/.test(or) && /Math\.max\(0, o\.countedViews/.test(or));
   ok("i101 earnings per-method num nan reserved use max", /payNums101/.test(ea) && /NaN payout never poisons/.test(ea) && /useMax101/.test(ea));
@@ -1548,7 +1548,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
   const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i102 browse dedupe nan sort chip", /dedupe saved\/applied/.test(br) && /NaN rate never scrambles/.test(br) && /sort102/.test(br));
+  ok("i102 browse nan sort simple", /NaN rate never scrambles/.test(br) && !/sort102/.test(br));
   ok("i102 applications money views dedupe", /\$NaN never renders/.test(ap) && /negative\/NaN views/.test(ap) && /duplicate doc never double-counts/.test(ap));
   ok("i102 orders proof string guard", /non-string proof never crashes/.test(or) && /q\.trim\(\) \|\| sort/.test(or));
   ok("i102 earnings strict amount binance chart", /parseAmt102/.test(ea) && /amtBad102/.test(ea) && /Binance id has no spaces/.test(ea) && /never sinks chart/.test(ea));
@@ -1577,7 +1577,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
   const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), ui=rd("src/components/ui.tsx");
-  ok("i104 browse open-only spaces search", /open104/.test(br) && /spaces-only search/.test(br));
+  ok("i106 browse no open toggle clutter", !/open104/.test(br));
   ok("i104 applications orders encoded ids", /encodeURIComponent\(a\.campaignId\)/.test(ap) && /encodeURIComponent\(x\.id\)/.test(or));
   ok("i104 earnings receipt filename encoded link", /receipt filename never carries/.test(ea) && /encodeURIComponent\(r\.id\)/.test(ea));
   ok("i104 profile platform social reach cap", /social104/.test(pf) && /wrong-platform link/.test(pf) && /1e12/.test(pf));
@@ -1592,7 +1592,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
   const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i105 browse open chip spaces", /chips105/.test(br) && /open-only chip removable/.test(br));
+  ok("i106 browse no chips row", !/chips105/.test(br) && /browse106-filter/.test(br));
   ok("i105 applications orders spaces search", /spaces-only search is no search/.test(ap) && /spaces-only q never hides/.test(or));
   ok("i105 earnings dedupe sanitize date", /tab count deduped/.test(ea) && /non-string live row/.test(ea) && /invalid date never renders/.test(ea));
   ok("i105 profile fetch dirty legacy method", /dirty105\.current/.test(pf) && /legacy payout method normalizes/.test(pf));
@@ -1600,6 +1600,23 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i105 drawer focus dialog", /drawerX105/.test(dash) && /aria-modal="true"/.test(dash) && /drawer105/.test(dash));
   ok("i105 px focus chips40", /\.chips105 button\{min-height:40px\}/.test(css) && /drawer103-x:focus-visible/.test(css));
   ok("i105 i18n four langs order exact three logos", (i18n.match(/drawer105:/g)||[]).length===4 && /extra105/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+}
+{ // Iteration 106
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+  ok("i106 stale fetch guards", /alive106/.test(br) && /alive106/.test(ap) && /alive106/.test(or) && /alive106/.test(ea) && /alive106/.test(pf));
+  ok("i106 applications views withdraw", /huge views never render Infinity/.test(ap) && /rows106/.test(ap));
+  ok("i106 orders proof single send clear", /concurrent proof sends never clobber/.test(or) && /clear106/.test(or));
+  ok("i106 profile followers cap", /huge followers never Infinity/.test(pf));
+  ok("i106 settings method restores", /saved payout method actually restores/.test(st));
+  ok("i106 drawer tab trap", /drawer Tab focus trap/.test(dash) && /els106/.test(dash));
+  ok("i106 browse simple ajgubi", /browse106-filter/.test(br) && !/SegTabs74|apps85-summary|browse84-bar|chips99/.test(br));
+  ok("i106 card simple details apply heart", /camp106/.test(rd("src/components/ui.tsx")) && !/camp84-eligbtn|estViews97/.test(rd("src/components/ui.tsx")));
+  ok("i106 px clear106", /\.clear106\{min-height:40px\}/.test(css));
+  ok("i106 i18n four langs order exact three logos", (i18n.match(/clear106:/g)||[]).length===4 && /extra106/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineLabel, campaignDeadlineDays, accruedFor } from "@/lib/data";
+import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineLabel, campaignDeadlineDays } from "@/lib/data";
 import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
@@ -245,31 +245,20 @@ export function CreatorCard({ c }: { c: Creator }) {
 
 export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved?: boolean; onSave?: () => void; applied?: boolean }) {
   const { t } = useLang();
-  const [elig, setElig] = useState(false);
-  // Iteration 98: eligibility reads the real saved profile, not a generic note.
-  const [elig98, setElig98] = useState<{ social: boolean; payout: boolean } | null>(null);
-  const openElig98 = () => {
-    if (!elig) { try { const d = JSON.parse(localStorage.getItem("bhuiyan-profile") || "{}");
-      const social = [d.facebook, d.tiktok, d.youtube, d.instagram].some((v) => typeof v === "string" && v.trim().startsWith("https://"));
-      const payout = ["bKash","Nagad","Binance"].includes(d.payoutMethod) && !!String(d.payoutNumber || "").trim(); // i101 exact-three
-      setElig98({ social, payout }); } catch { setElig98({ social: false, payout: false }); } }
-    setElig(!elig);
-  };
-  const [est97, setEst97] = useState(false); const [estViews97, setEstViews97] = useState("");
-  const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
+  // i106 simple Ajgubi card: tile+category+status, title, brand,
+  // desc, rate/max/budget/slots, deadline, Details + Apply + heart.
+  // Eligibility/estimator live on the Details page, not on the card.
   const closed = isCampaignClosed(c);
   const maxPer = campaignMaxCap(c);
   const slots = slotsRemaining(c);
   return (
-    <article className="card camp camp55 camp84" style={{ position: "relative" }}>
+    <article className="card camp camp55 camp84 camp106" style={{ position: "relative" }}>
       <div className="camp84-top">
         <span className="camp84-tile" aria-hidden="true"><LineIcon name="megaphone" size={20} /></span>
         <span className="chip">{t(catKey63ui[c.category] ?? c.category)}</span>
-        {c.id.startsWith("demo") && <span className="badge gray">{t("sample")} {t("campaign63")}</span>}
-        {!closed && slots > 0 && campaignDeadlineDays(c) >= 0 && campaignDeadlineDays(c) <= 7 && <span className="badge amber camp84-badge">{t("closingSoon97")}</span>}
         <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
       </div>
-      <h3><Link href={`/campaigns/${c.id}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
+      <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       <p className="brand72"><LineIcon name="building" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>
       <p className="camp84-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
       <div className="camp-stats camp84-stats">
@@ -280,45 +269,14 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       </div>
       <div className="camp84-meta">
         <span><LineIcon name="clock" size={18} />{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c) >= 0 ? `${campaignDeadlineDays(c)} ${t("daysLeft94")}` : t("overdue87")})</span>
-        <span><LineIcon name="users" size={18} />{c.applied} {t("applicationsReceived94")} · {c.selected ?? 0} {t("selected94")} · {slots} {t("slotsRemaining94")}</span>
-        <span>{c.funded ? (c.id.startsWith("demo") ? t("sampleFunded") : t("advanceHeld")) : (c.id.startsWith("demo") ? t("sampleFunding") : t("fundingProgress"))}</span>
       </div>
-      <div className="progress"><i style={{ width: `${pct}%` }} /></div>
-      <button type="button" className="camp84-eligbtn" aria-expanded={elig} onClick={openElig98}>
-        <LineIcon name="shield" size={17} />{t("checkEligibility")}<span aria-hidden="true">{elig ? "−" : "+"}</span>
-      </button>
-      <button type="button" className="camp84-eligbtn" aria-expanded={est97} onClick={() => setEst97(!est97)}>
-        <LineIcon name="wallet" size={17} />{t("estimate97")}<span aria-hidden="true">{est97 ? "−" : "+"}</span>
-      </button>
-      {est97 && <div className="camp84-elig camp97-est">
-        <span className="camp98-presets">{[500000, 1000000, 2000000].map((v) => (
-          <button type="button" key={v} className={+estViews97 === v ? "on" : ""} onClick={() => setEstViews97(String(v))}>{v / 1000000}M</button>))}</span>
-        <label>{t("estViews97")}
-          <input type="number" min={0} step={1} inputMode="numeric" value={estViews97} placeholder="1000000"
-            onChange={(e) => setEstViews97(e.target.value.replace(/[^0-9]/g, ""))} aria-label={t("estViews97")} /></label>
-        <p>{t("estResult97")
-          .replace("{amt}", "$" + accruedFor(Math.max(0, +estViews97 || 0), campaignRate(c), maxPer).toFixed(2))
-          .replace("{views}", Math.max(0, +estViews97 || 0).toLocaleString("en-US"))
-          .replace("{cap}", "$" + maxPer.toLocaleString("en-US"))}</p>
-      </div>}
-      {elig && <div className="camp84-elig">
-        <p>{t("elig84")}</p>
-        {elig98 && <>
-          <p className={elig98.social ? "elig98-ok" : "elig98-no"}>{elig98.social ? "✓" : "○"} {t(elig98.social ? "eligSocialOk98" : "eligSocialNo98")}</p>
-          <p className={elig98.payout ? "elig98-ok" : "elig98-no"}>{elig98.payout ? "✓" : "○"} {t(elig98.payout ? "eligPayOk98" : "eligPayNo98")}</p>
-        </>}
-        {!elig98?.social && <Link href="/dashboard/profile?focus=social">{t("eligSocial84")} →</Link>}
-        {!elig98?.payout && <Link href="/dashboard/profile?focus=payout">{t("eligPayout84")} →</Link>}
-        <small>{t("slotNote")}</small>
-      </div>}
-      {c.id.startsWith("demo") && <p style={{ fontSize: 12, color: "var(--gray)", margin: "8px 0 0", lineHeight: 1.55 }}>{t("sampleValues")}</p>}
       <div className="camp-cta72 camp84-cta">
-        <Link href={`/campaigns/${c.id}`} className="btn btn-details72"><LineIcon name="eye" size={18} />{t("details50")}</Link>
+        <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={18} />{t("details50")}</Link>
         {applied
           ? <button type="button" className="btn camp84-applied" disabled><LineIcon name="check" size={18} />{t("applied84")}</button>
           : closed || slots === 0
             ? <button type="button" className="btn camp84-applied" disabled>{closed ? t("campaignClosed") : t("full84")}</button>
-            : <Link href={`/campaigns/${c.id}`} className="btn btn-apply72"><LineIcon name="send" size={18} />{t("apply")}</Link>}
+            : <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-apply72"><LineIcon name="send" size={18} />{t("apply")}</Link>}
         {onSave && <button type="button" className="btn btn-ghost camp84-save" aria-pressed={!!saved} aria-label={saved ? t("savedCamp74") : t("saveCamp74")} onClick={onSave}><LineIcon name="heart" size={18} filled={!!saved} /></button>}
       </div>
     </article>

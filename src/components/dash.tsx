@@ -83,7 +83,10 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
     if (!drawer103) return;
     const prev103 = document.body.style.overflow;
     document.body.style.overflow = "hidden"; // drawer103 scroll lock, no page drift behind
-    const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(false); };
+const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(false);
+      if (e.key === "Tab") { const els106 = Array.from(document.querySelectorAll<HTMLElement>("#dash-drawer103 a[href], #dash-drawer103 button:not([disabled])")); if (!els106.length) return; const first106 = els106[0], last106 = els106[els106.length - 1]; // i106 drawer Tab focus trap
+        if (e.shiftKey && document.activeElement === first106) { e.preventDefault(); last106.focus(); }
+        else if (!e.shiftKey && document.activeElement === last106) { e.preventDefault(); first106.focus(); } } };
     window.addEventListener("keydown", key103);
     return () => { document.body.style.overflow = prev103; window.removeEventListener("keydown", key103); };
   }, [drawer103]);

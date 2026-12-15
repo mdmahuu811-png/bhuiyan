@@ -52,7 +52,7 @@ export default function P() {
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]);
   const [q, setQ] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
   const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
-  useEffect(() => { if (user) fetchMyApplications98(user.uid).then((r) => { setReal(r.items); setLoadErr98(!r.ok); }); }, [user, reload98]);
+  useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
   // Iteration 98: demo withdraw survives reload.
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]"); setOff(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []); } catch {} }, []); // i100 storage guard
   const live = !!user; // real account: empty stays empty, demo rows only in demo preview
@@ -63,7 +63,7 @@ export default function P() {
         // i103 non-string doc fields never crash search/render
         return { id: a.id, campaignId: typeof a.campaignId === "string" ? a.campaignId : (c?.id || ""), title: typeof a.campaignTitle === "string" ? a.campaignTitle : "Bhuiyan", status: typeof a.status === "string" ? a.status : "", budget: c ? campaignMaxCap(c) : (Number.isFinite(a.quote) ? Math.max(0, a.quote) : 0), // i101 negative quote clamped
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
-          pitch: (typeof a.pitch === "string" && a.pitch) || (/^\d+$/.test(String(a.expectedViews ?? "").trim()) && Number(a.expectedViews) > 0 ? `${t("expectedViews85")}: ${Number(a.expectedViews).toLocaleString("en-US")}` : ""), when: "", reason: typeof a.reason === "string" ? a.reason : "", orderId: typeof a.orderId === "string" ? a.orderId : "" };
+          pitch: (typeof a.pitch === "string" && a.pitch) || (/^\d+$/.test(String(a.expectedViews ?? "").trim()) && Number(a.expectedViews) > 0 ? `${t("expectedViews85")}: ${Math.min(1e12, Number(a.expectedViews)).toLocaleString("en-US")}` /* i106 huge views never render Infinity */ : ""), when: "", reason: typeof a.reason === "string" ? a.reason : "", orderId: typeof a.orderId === "string" ? a.orderId : "" };
       })
     : demoApplications.map((a) => {
         const c = campOf(a.campaignId, a.campaign);
@@ -149,7 +149,7 @@ export default function P() {
               <button type="button" className="btn btn-ghost apps85-detailbtn" aria-expanded={open === a.id}
                 onClick={() => setOpen(open === a.id ? "" : a.id)}>{t("details85")}</button>
               <WithdrawButton status={a.status} onWithdraw={async () => {
-                if (live) { try { await updateApplicationStatus(a.id, "withdrawn"); } catch { setLoadErr98(true); return; } setReal((real ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); } // i99: failed withdraw never shown withdrawn
+                if (live) { try { await updateApplicationStatus(a.id, "withdrawn"); } catch { setLoadErr98(true); return; } setReal((rows106) => (rows106 ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); } // i106 withdraw uses latest rows, not stale closure; i99 failed withdraw never shown withdrawn
                 else { const next98 = [...off, a.id]; setOff(next98); try { localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify(next98)); } catch {} }
               }} />
             </span>

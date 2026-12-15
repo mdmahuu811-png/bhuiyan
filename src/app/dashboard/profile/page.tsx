@@ -72,8 +72,9 @@ export default function P() {
       setAvatarUrl(img103(d.avatarUrl)); setCoverUrl(img103(d.coverUrl)); } } catch {} }, []);
   useEffect(() => {
     if (!user) return;
+    let alive106 = true; // i106 stale profile fetch never overwrites newer account
     fetchMyCreator(user.uid).then((d) => {
-      if (!d) return; setLive(true); if (dirty105.current) return; // i105 slow fetch never overwrites edits already typed
+      if (!alive106 || !d) return; setLive(true); if (dirty105.current) return; // i105 slow fetch never overwrites edits already typed
       const prof = (d.profile as Record<string, string>) || d; const soc = (d.socials as Record<string, string>) || {};
       setF((cur) => ({ ...cur, name: String(prof.name || user.name || ""), username: String(prof.username || ""),
         category: String(prof.category || blank.category), district: String(prof.district || prof.location || "Dhaka"),
@@ -87,6 +88,7 @@ export default function P() {
       const img103b = (v: unknown) => typeof v === "string" && /^(data:image\/|https:\/\/)/.test(v) ? v : ""; if (img103b(d.avatarUrl)) setAvatarUrl(img103b(d.avatarUrl)); if (img103b(d.coverUrl)) setCoverUrl(img103b(d.coverUrl));
       setVerif(d.verified === true ? "Verified" : String(d.verificationStatus || "Not submitted"));
     });
+    return () => { alive106 = false; };
   }, [user]);
   const set = (k: string, v: string) => {
     if (k === "payoutMethod") { setPayNums100((m) => ({ ...m, [payMethod]: f.payoutNumber })); setF({ ...f, payoutMethod: v, payoutNumber: payNums100[v] || "" }); return; }
@@ -96,7 +98,7 @@ export default function P() {
   const payMethod = ["bKash","Nagad","Binance"].includes(f.payoutMethod) ? f.payoutMethod : "bKash";
   // Iteration 98: "1.2M" followers = 1,200,000 (was parsed as 12).
   const parseFollowers98 = (v: string) => { const m = v.trim().replace(/,/g, "").match(/^(\d+(?:\.\d+)?)\s*([KMB])?$/i); // i100: "1.2.3M" no longer parses as 1.2M
-    return m ? Math.round(parseFloat(m[1]) * (m[2]?.toUpperCase() === "B" ? 1e9 : m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1)) : 0; };
+    return m ? Math.min(1e12, Math.round(parseFloat(m[1]) * (m[2]?.toUpperCase() === "B" ? 1e9 : m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1))) : 0; }; // i106 huge followers never Infinity
   const reach = [f.facebookFollowers, f.tiktokFollowers, f.youtubeFollowers, f.instagramFollowers]
     .reduce((a, v) => Math.min(1e12, a + parseFollowers98(v)), 0); // i104 reach never overflows display
   const payoutValid98 = ["bKash", "Nagad"].includes(payMethod) ? /^01[3-9]\d{8}$/.test(f.payoutNumber.replace(/[\s-]/g, "")) : /^\S{6,}$/.test(f.payoutNumber.trim()); // i102 Binance id has no spaces // i101 exact-three

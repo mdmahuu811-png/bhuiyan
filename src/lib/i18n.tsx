@@ -1019,6 +1019,13 @@ const extra105: Record<Lang, Record<string,string>> = {
  ne:{drawer105:"ड्यासबोर्ड मेनु"},
 };
 for (const l of Object.keys(extra105) as Lang[]) Object.assign(dict[l], extra105[l]);
+const extra106: Record<Lang, Record<string,string>> = {
+ en:{clear106:"Clear search"},
+ bn:{clear106:"সার্চ মুছুন"},
+ hi:{clear106:"खोज साफ़ करें"},
+ ne:{clear106:"खोज खाली गर्नुहोस्"},
+};
+for (const l of Object.keys(extra106) as Lang[]) Object.assign(dict[l], extra106[l]);
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,

@@ -51,7 +51,7 @@ export default function P() {
   const [links, setLinks] = useState<Record<string, string>>({});
   const [sent, setSent] = useState<Record<string, string>>({});
   const [open, setOpen] = useState(""); const [sending98, setSending98] = useState(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
-  useEffect(() => { if (user) fetchMyOrders98(user.uid).then((r) => { setReal(r.items); setLoadErr98(!r.ok); }); }, [user, reload98]);
+  useEffect(() => { if (!user) return; let alive106 = true; fetchMyOrders98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
   useEffect(() => { const q98 = new URLSearchParams(window.location.search).get("q"); if (q98) setQ(q98); }, []);
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-proof87") || "{}"); setSent(v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === "string")) as Record<string, string> : {}); } catch {} }, []); // i100 storage guard
   const live = !!user;
@@ -151,10 +151,10 @@ export default function P() {
                 <small className="proof95-hint">{t("proofStep1_95")} · {t("proofStep2_95")} · {t("proofStep3_95")}</small>
                 <span className="filter74 ord87-proof">
                   <span className="search74"><LineIcon name="send" size={17} />
-                    <input value={links[x.id] || ""} disabled={sending98 === x.id} onChange={(e) => setLinks({ ...links, [x.id]: e.target.value })}
+                    <input value={links[x.id] || ""} disabled={!!sending98} /* i106 one proof send at a time, state never overwritten */ onChange={(e) => setLinks({ ...links, [x.id]: e.target.value })}
                       placeholder={t("proofLink74")} aria-label={t("proofLink74")} /></span>
-                  <button type="button" className="btn btn-purple btn74" disabled={sending98 === x.id} onClick={async () => {
-                    if (sending98 === x.id) return; // i98 idempotent: one send per click burst
+                  <button type="button" className="btn btn-purple btn74" disabled={!!sending98} onClick={async () => {
+                    if (sending98) return; // i106 concurrent proof sends never clobber Sending state // i98 idempotent: one send per click burst
                     const link = (links[x.id] || "").trim();
                     if (!/^https:\/\/\S+\.\S+/.test(link)) { toast(t("httpsOnly100"), "error"); return; } // i100: http proof was accepted but never viewable
                     setSending98(x.id);
@@ -191,7 +191,7 @@ export default function P() {
           </article>); })}
       </section>
       : work.length
-        ? <div className="ord87-empty"><Empty74 icon="search" title={q.trim() ? t("noRows74") : t("noTab98")} sub={q.trim() ? t("noRowsSub84") : undefined} /></div>
+        ? <><div className="ord87-empty"><Empty74 icon="search" title={q.trim() ? t("noRows74") : t("noTab98")} sub={q.trim() ? t("noRowsSub84") : undefined} /></div>{q.trim() && <p className="empty98-act"><button type="button" className="btn btn-purple btn74 clear106" onClick={clearFilters}>{t("clear106")}</button></p>}</>
         : <div className="ord87-empty"><Empty74 icon="bag" title={t("noOrders77")} sub={t("noOrdersSub77")} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
     </DashShell>
   );
