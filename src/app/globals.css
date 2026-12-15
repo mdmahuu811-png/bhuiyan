@@ -3122,3 +3122,20 @@ body{zoom:1!important;transform:none!important}
  .browse124-filter .search74 input{width:788px!important;max-width:788px!important;box-sizing:border-box!important}
  .browse124-filter .drop76,.browse124-filter .drop76-btn{flex:0 0 160px!important;width:160px!important;max-width:160px!important;box-sizing:border-box!important}
 }
+
+/* Iteration 137 authoritative final, screen=code*1.25: dashboard no public nav,
+   orders tabs640, csv180 visible, profile1120 platform no overflow. Purpose: campaign earn. */
+@media(min-width:901px){
+ html body .hdr-dash82 .nav{display:none!important}
+ html body .tabs74.ord137-tabs{width:512px!important;max-width:512px!important;min-width:512px!important;flex:none!important;box-sizing:border-box!important}
+ html body .tabs74.ord137-tabs>.seg74{width:512px!important;max-width:512px!important;min-width:512px!important;height:42px!important;min-height:42px!important;display:flex!important;flex-wrap:nowrap!important;overflow:hidden!important;box-sizing:border-box!important;padding:5px!important;gap:3px!important}
+ html body .tabs74.ord137-tabs>.seg74>button{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;height:32px!important;min-height:32px!important;padding:0 3px!important;font-size:10px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;justify-content:center!important}
+ html body .tabs74.ord137-tabs>.seg74>button svg{display:none!important}
+ html body .earn88-head{max-width:1180px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;overflow:visible!important}
+ html body .earn88-actions{flex:none!important;margin-left:auto!important;overflow:visible!important;max-width:100%!important}
+ html body .earn137-csv{width:144px!important;min-width:144px!important;max-width:144px!important;height:43px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;box-sizing:border-box!important}
+ html body .pf73.pf89,html body .pf135-card{max-width:896px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;overflow-x:clip!important}
+ html body .pf73-social,html body .pf73-socialfields{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ html body .pf73-socialfields{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important;gap:8px!important;flex:1 1 0!important}
+ html body .pf137-plat{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+}

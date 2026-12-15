@@ -277,9 +277,9 @@ export default function P() {
               <span className="pf73-brandtile" style={{ background: bg }} aria-hidden>{glyph}</span>
               <span className="pf73-socialname"><b>{label}</b><small>{t("socialHint73")}</small></span>
               <span className="pf73-socialfields">
-                <input className="pf73-input" aria-label={label + " URL"} placeholder={t("profileUrl73")}
+                <input className="pf73-input pf137-plat" style={{width:"100%",maxWidth:"100%",minWidth:0,boxSizing:"border-box"}} aria-label={label + " URL"} placeholder={t("profileUrl73")}
                   value={(f as any)[k]} onChange={(e) => set(k, e.target.value)} />
-                <input className="pf73-input" aria-label={label + " followers"} placeholder={t("followers73")} inputMode="text"
+                <input className="pf73-input pf137-plat" style={{width:"100%",maxWidth:"100%",minWidth:0,boxSizing:"border-box"}} aria-label={label + " followers"} placeholder={t("followers73")} inputMode="text"
                   value={(f as any)[k + "Followers"]} onChange={(e) => set(k + "Followers", e.target.value)} />{(f as any)[k + "Followers"] && !parseFollowers98((f as any)[k + "Followers"]) && <small className="st90-err" role="alert">{t("followersBad101")}</small>}
               </span>
             </div>))}</div>)}

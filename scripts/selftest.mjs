@@ -2013,5 +2013,15 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i136 profile1120 social overflow", /pf73\.pf89\{max-width:896px!important/.test(i136) && /pf73-socialfields \.pf73-input\{width:100%!important/.test(i136));
   ok("i136 home dash avatar browse985/200 i18n", /hdr128-dash/.test(ui) && /dashboard\/profile/.test(ui) && /search74\{flex:0 0 788px!important/.test(i136) && /drop76-btn\{flex:0 0 160px!important/.test(i136) && (i18n.match(/home136:/g)||[]).length===4);
 }
+{ // Iteration 137 authoritative
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), ctl=rd("src/components/control.tsx"), i18n=rd("src/lib/i18n.tsx");
+  const i137=css.slice(css.lastIndexOf("Iteration 137"));
+  ok("i137 dashboard no public nav", /!pathname\?\.startsWith\("\/dashboard"\) && <nav className="nav">/.test(ui) && /hdr-dash82 \.nav\{display:none!important\}/.test(i137));
+  ok("i137 orders inline512 final640", /ord137-tabs" style=\{\{width:512/.test(ord) && /ord137-tabs>\.seg74\{width:512px!important/.test(i137));
+  ok("i137 csv inline144 screen180", /earn137-csv" style=\{\{width:144/.test(ctl) && /\.earn137-csv\{width:144px!important/.test(i137));
+  ok("i137 preview own profile", /userState96 === "ok" \? "\/" \+ uname96 : "#pf-username"/.test(pf) && /pf135-preview/.test(pf) && !/previewProfile73.*\/creators/.test(pf));
+  ok("i137 platform1120 no overflow i18n purpose", /pf137-plat/.test(pf) && /pf137-plat\{width:100%!important/.test(i137) && /pf135-card\{max-width:896px!important/.test(i137) && (i18n.match(/home137:/g)||[]).length===4 && !/Bank Transfer|earn128-chart/.test(pf));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

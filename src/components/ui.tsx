@@ -123,7 +123,7 @@ export function Header() {
     <header className={`hdr${pathname?.startsWith("/dashboard") ? " hdr-dash82" : ""}`}>
       <div className="wrap hdr-in">
         <Logo />
-        <nav className="nav">
+        {!pathname?.startsWith("/dashboard") && <nav className="nav">
           {primary.map(([href, label]) => (
             <Link key={href} href={href} className={pathname === href ? "on" : ""} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
           ))}
@@ -135,7 +135,7 @@ export function Header() {
               ))}
             </span>}
           </span>
-        </nav>
+        </nav>} {/* i137 dashboard header: no public nav */}
         <div className="hdr-actions">
           <LangSelect82 />
           {!auth121 && <button type="button" className="btn btn-ghost gethelp78" aria-label={t("getHelp76")} title={t("getHelp76")} onClick={() => setHelpOpen(true)}><LineIcon name="help" size={18} />{t("getHelp76")}</button>}
