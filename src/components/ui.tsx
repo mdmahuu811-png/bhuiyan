@@ -277,7 +277,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const endDate109 = c.deadlineDate ? new Date(c.deadlineDate) : new Date(Date.now() + Math.max(0, dLeft109) * 86400000);
   const endShort109 = dLeft109 >= 0 && !isNaN(endDate109.getTime()) ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" }).format(endDate109) : ""; // i109 invalid date never renders
   return (
-    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114" style={{ position: "relative" }}>
+    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115" style={{ position: "relative" }}>
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
         {/* i108 category pill dropped, tile+status only */}
@@ -289,7 +289,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       {/* i110 stats rows wrap safely inside card padding, never clipped at right edge; fmt107 guard never $NaN */}
       <div className="camp109-stats">
         <p className="camp109-row"><span><LineIcon name="coin" size={14} /><b className="camp109-rate">${fmt107(campaignRate(c))}</b> {t("perMillion")}</span><span>{t("max109")} <b>${fmt107(maxPer)}</b></span></p>
-        <p className="camp109-row camp112-row2 camp113-row2 camp114-row2"><span title={t("budget63")}><LineIcon name="wallet" size={14} /><b>${fmt107(c.budget)}</b></span><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>
+        {/* i115 stats 3 items: budget63 total budget lives on Details only, card row2 = slots + deadline */}<p className="camp109-row camp112-row2 camp113-row2 camp114-row2 camp115-row2"><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>
       </div>
       <div className="camp-cta72 camp84-cta">
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>

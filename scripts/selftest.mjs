@@ -1733,5 +1733,19 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i114 locks identity lang order payout three", (i18n.match(/browse114:/g)||[]).length===4 && /extra114/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
   ok("i114 browse bug guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
 }
+{ // Iteration 115 Browse only round10 owner 100%
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), det=rd("src/app/campaigns/[id]/page.tsx");
+  const card=ui.split("CampaignCard")[1]||"";
+  ok("i115 mobile title23 w600", /\.dash-main \.browse115-head h1\{font-size:23px!important;line-height:1\.18;font-weight:600!important\}/.test(css) && /browse115-head/.test(br));
+  ok("i115 filter pad20 gap11 controls42", /\.card74\.browse115-filter\{padding:20px;margin-bottom:10px\}/.test(css) && /\.card74\.browse115-filter \.filter74\{gap:11px\}/.test(css) && /\.card74\.browse115-filter \.search74 input,\.card74\.browse115-filter \.filter74 \.drop76-btn\{height:42px;min-height:42px;max-height:42px\}/.test(css) && /browse115-filter/.test(br));
+  ok("i115 stats 3 items budget details-only", (card.match(/camp109-row/g)||[]).length===2 && /camp115-row2/.test(card) && !/fmt107\(c\.budget\)/.test(card) && /totalBudget76/.test(det) && /name="users"/.test(card.split("camp115-row2")[1]||"") && /name="clock"/.test(card.split("camp115-row2")[1]||""));
+  ok("i115 stats font12.5 gap4 before buttons card shorter", /\.camp115 \.camp109-stats\{margin:4px 0 4px;gap:2px;font-size:12\.5px\}/.test(css) && /\.camp115 \.camp84-cta\{margin-top:0\}/.test(css) && /\.camp115 h3\{margin:9px 0 6px\}/.test(css));
+  ok("i115 purple softer 7f6da8 contrast4.51 white", /\.camp115 \.btn-apply72\{background:#7f6da8;border-color:#7f6da8;color:#fff\}/.test(css) && /#8577b0 on white = 3\.99:1 fails 4\.5/.test(css));
+  ok("i115 search repeated spaces never hide matches", /i115 repeated spaces in search never hide matches/.test(br) && /replace\(\/\\s\+\/g, " "\)/.test(br));
+  ok("i115 locks identity lang order payout three", (i18n.match(/browse115:/g)||[]).length===4 && /extra115/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+  ok("i115 browse bug guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -33,7 +33,7 @@ export default function P() {
   const shown = campaigns.filter((c) =>
     (!cat || c.category === cat) && (!plat || (c.platform ?? "").includes(plat)) &&
     (!savedOnly107 || savedIds.includes(c.id)) && // i107 saved-only view
-    (!q.trim() || (c.title + " " + c.brand + " " + c.category + " " + c.desc + " " + (c.platform ?? "")).toLowerCase().includes(q.trim().toLowerCase()))) // i107 search also matches description
+    (!q.trim() || (c.title + " " + c.brand + " " + c.category + " " + c.desc + " " + (c.platform ?? "")).toLowerCase().replace(/\s+/g, " ").includes(q.trim().toLowerCase().replace(/\s+/g, " ")))) // i115 repeated spaces in search never hide matches; i107 search also matches description
     .sort((a, b) => sort === "rate" ? (Number.isFinite(b.ratePerMillion) ? b.ratePerMillion! : 0) - (Number.isFinite(a.ratePerMillion) ? a.ratePerMillion! : 0) // i102 NaN rate never scrambles sort
       : sort === "deadline" ? days(a) - days(b)
       : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : days(a) - days(b));
@@ -41,8 +41,8 @@ export default function P() {
   const savedCount107 = campaigns.filter((c) => savedIds.includes(c.id)).length; // i107 stale saved ids never inflate count
   const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); setSavedOnly107(false); };
   return (
-    <DashShell title={t("browseCampaigns")} sub={t("sub108")} headCls="browse107-head browse112-head browse113-head browse114-head">
-      <section className="card74 browse84-filter browse106-filter browse111-filter browse112-filter browse113-filter browse114-filter">
+    <DashShell title={t("browseCampaigns")} sub={t("sub108")} headCls="browse107-head browse112-head browse113-head browse114-head browse115-head">
+      <section className="card74 browse84-filter browse106-filter browse111-filter browse112-filter browse113-filter browse114-filter browse115-filter">
         <div className="filter74">
           <Search74 value={q} onChange={setQ} placeholder={t("searchCamp74")} label={t("searchCamp74")} />
           <Drop76 label={t("platform84")} value={plat} onChange={setPlat}
