@@ -1,210 +1,349 @@
 "use client";
-// Iteration 146 owner BIG: one-page Settings (Account+Notifications+Security combined, Google pattern useful only), Ready bar + tabs + District/Thana + Custom Profile URL removed. Payout in My Wallet (i145).
-// Iteration 90 Settings PX+functional (75 pattern kept).
-// Iteration 75 Settings — exact Ajgubi pattern: narrower centered column,
-// segmented 4 equal icon tabs Account/Notifications/Payout/Security.
-// Promoter-only, no role-switch card. Payout = owner six methods with
-// real logos. Display only, no real money movement.
+// Iteration 150 Round-2 adversarial settings: auth-loading gate (no demo
+// flash / wrong-scope saves), uid-scoped avatar+wallet reads, phone cache
+// only after server success, serialized toggle writes with dirty guard,
+// verified refresh on focus, one verified chip + one Resend.
+// i149 kept: st149-identity st149-rec LANGS.map signInGoogle149
+// saveNotifPrefs passOpen wallet145-link st146-account
+// st146-notifications st146-security, beforeunload unsaved90 guard.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { DashShell } from "@/components/dash";
-import { LANGS, useLang, Lang } from "@/lib/i18n";
+import { LANGS, useLang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
+import { PayLogo75, PAY75 } from "@/components/pay75";
+import { fetchNotifPrefs, saveNotifPrefs, fetchContactPhone149, saveContactPhone149, fetchMyCreator150 } from "@/lib/store";
+import { defaultNotifPrefs, type NotifPrefs } from "@/lib/ops";
+import { loadWallet150, ready150, validDest150, holderOk150, mask150, profileKey150, normDigits150 } from "@/lib/wallet150";
 
-const PREFS = ["campaign", "application", "payment", "digest", "work", "message", "promo", "sound"] as const;
-type Pref = (typeof PREFS)[number];
+type Pref149 = "campaign" | "application" | "payment";
+type Status150 = "" | "saving" | "account" | "device" | "fail";
+const normPhone149 = (raw: string) => {
+  let s = normDigits150(raw || "").replace(/[\s\-()]/g, "");
+  if (s.startsWith("+880")) s = "0" + s.slice(4);
+  else if (s.startsWith("00880")) s = "0" + s.slice(5);
+  else if (s.startsWith("880")) s = "0" + s.slice(3);
+  else if (s.startsWith("00")) s = "+" + s.slice(2);
+  return s;
+};
+const validPhone149 = (s: string) => /^01[3-9]\d{8}$/.test(s) || /^\+\d{7,15}$/.test(s);
 
 export default function P() {
   const { lang, setLang, t } = useLang();
-  const { user } = useAuth();
-  const go146 = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); // i146 one-page sections, search scrolls
-  const [msg, setMsg] = useState("");
-  const [name, setName] = useState(""); const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState(""); const [loc, setLoc] = useState(""); const [bio, setBio] = useState("");
-  const [notify, setNotify] = useState<Record<Pref, boolean>>(
-    { campaign: true, application: true, payment: true, digest: true, work: true, message: true, promo: true, sound: true });
-  const [payMode, setPayMode] = useState("escrow");
-  const [method, setMethod] = useState("bKash");
-  const [payNums98, setPayNums98] = useState<Record<string, string>>({});
-  const payNum = payNums98[method] || "";
-  const setPayNum = (v: string) => setPayNums98((m) => ({ ...m, [method]: v }));
-  const [bank, setBank] = useState({ bankName: "", bankBranch: "", bankHolder: "" });
+  const { user, demo, loading } = useAuth();
+  const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+  const [phone, setPhone] = useState(""); const [phoneSaved, setPhoneSaved] = useState<string | null>(null);
+  const [phoneBusy150, setPhoneBusy150] = useState(false);
+  const [notify, setNotify] = useState<Record<Pref149, boolean>>({ campaign: true, application: true, payment: true });
+  const [prefs149, setPrefs149] = useState<NotifPrefs>(defaultNotifPrefs);
+  const [prefsLoaded150, setPrefsLoaded150] = useState(false);
+  const [prefsErr150, setPrefsErr150] = useState(false);
+  const [prefsReload150, setPrefsReload150] = useState(0);
+  const [saveState, setSaveState] = useState<Status150>("");
+  const [wallet149, setWallet149] = useState<{ def: string; masked: string; needsHolder: boolean } | null>(null);
+  const [avatar149, setAvatar149] = useState("");
+  const [profileName150, setProfileName150] = useState("");
+  const [passOpen, setPassOpen] = useState(false);
   const [show, setShow] = useState([false, false, false]);
-  const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
-  const [curPass, setCurPass] = useState(""); const [dirty, setDirty] = useState(false);
-  const [err, setErr] = useState(""); const [emailVer, setEmailVer] = useState<boolean | null>(null);
-  const [passBusy101, setPassBusy101] = useState(false); // i101 double password change guard
-  const [quiet97, setQuiet97] = useState({ on: false, from: "22:00", to: "07:00" });
-  const { demo } = useAuth();
-  const loaded105 = useRef(false);
+  const [curPass, setCurPass] = useState(""); const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
+  const [passBusy101, setPassBusy101] = useState(false);
+  const [resendIn, setResendIn] = useState(0);
+  const [resendBusy150, setResendBusy150] = useState(false);
+  const [emailVer150, setEmailVer150] = useState<boolean | null>(null);
+  const [phoneErr152, setPhoneErr152] = useState(false);
+  const [avatarErr152, setAvatarErr152] = useState(false);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const toggleQueue150 = useRef<Promise<void>>(Promise.resolve());
+  const notifyTouched150 = useRef(false);
+  const phoneTouched150 = useRef(false);
+  const uid = user?.uid || null;
+  const uidKey = uid || "demo";
+  const providers = user?.providers || [];
+  const hasGoogle = providers.includes("google.com");
+  const hasPassword = providers.includes("password");
+  const emailVer = user ? (emailVer150 ?? !!user.emailVerified) : null;
+
+  // Scoped local reads only after auth resolves — no wrong-scope flash.
   useEffect(() => {
-    if (loaded105.current) return; loaded105.current = true; // i105 stored settings load once, auth arrival never overwrites edits
-    if (user) { setName((v) => v || user.name || ""); setEmail((v) => v || user.email || ""); }
+    if (loading) return;
+    notifyTouched150.current = false; phoneTouched150.current = false;
+    setPrefsLoaded150(false); setPrefsErr150(false); setSaveState("");
+    setEmailVer150(null); setWallet149(null);
     try {
-      const s = JSON.parse(localStorage.getItem("bhuiyan-settings75") || "{}");
-      const str102 = (v: unknown) => typeof v === "string" ? v : ""; // i102 non-string stored value never crashes .replace
-      if (str102(s.phone)) setPhone(s.phone); if (str102(s.loc)) setLoc(s.loc); if (str102(s.bio)) setBio(s.bio);
-      if (["escrow","direct"].includes(s.payMode)) setPayMode(s.payMode); // i104 stored payMode outside the two choices never sticks
-      if (["bKash","Nagad","Binance"].includes(s.method)) setMethod(s.method); // i106 saved payout method actually restores (was swallowed by comment)
-      const time103 = (v: unknown, fb: string) => { const m = typeof v === "string" && v.match(/^(\d{2}):(\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? v as string : fb; }; // i103 99:99 quiet time never sticks
-      if (s.quiet97 && typeof s.quiet97 === "object") setQuiet97({ on: s.quiet97.on === true, from: time103(s.quiet97.from, "22:00"), to: time103(s.quiet97.to, "07:00") });
-      if (s.payNums98 && typeof s.payNums98 === "object") setPayNums98(Object.fromEntries(Object.entries(s.payNums98).filter(([k, v]) => ["bKash","Nagad","Binance"].includes(k) && typeof v === "string")) as Record<string, string>); else if (str102(s.payNum) && ["bKash","Nagad","Binance"].includes(s.method)) setPayNums98({ [s.method]: s.payNum }); // i102 exact-three stored numbers only
-      if (str102(s.name)) setName(s.name); // i146 district/thana/username legacy ignored, never re-saved
-    } catch {}
-  }, [user]);
-  const mask90 = (v: string) => v.length > 3 ? "••• •••" + v.slice(-3) : "•••";
-  const nameMismatch90 = false; // i101 bank removed
+      const p = JSON.parse(localStorage.getItem(profileKey150(uid)) || "null");
+      setAvatar149(typeof p?.avatarUrl === "string" && /^(data:image\/|https:\/\/)/.test(p.avatarUrl) ? p.avatarUrl : "");
+      setProfileName150(typeof p?.name === "string" ? p.name : "");
+      const w = loadWallet150(uid);
+      const def = w.def && ready150(w.def, w) ? w.def : (PAY75.find((m) => ready150(m, w)) || ""); // i152 agrees with Wallet hero
+      const needsHolder = !def && PAY75.some((m) => m !== "Binance" && validDest150(m, w.nums[m] || "") && !holderOk150(w.holders[m]));
+      setWallet149({ def, masked: def ? mask150(def, w.nums[def]) : "", needsHolder });
+      const local = JSON.parse(localStorage.getItem(`bhuiyan-settings149:${uidKey}`) || "null");
+      if (local?.notify) setNotify((n) => ({ ...n, ...local.notify }));
+      if (typeof local?.phone === "string") { setPhone(local.phone); setPhoneSaved(local.phone); }
+      else { setPhone(""); setPhoneSaved(user ? null : ""); }
+      if (!user) setPrefsLoaded150(true);
+    } catch { setWallet149({ def: "", masked: "", needsHolder: false }); if (!user) setPrefsLoaded150(true); }
+  }, [uid, uidKey, loading]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!dirty) return;
-    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };
-    window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
-  }, [dirty]);
-  useEffect(() => { (async () => { try {
-    const { auth } = await import("@/lib/firebase");
-    setEmailVer(auth.currentUser ? auth.currentUser.emailVerified : null);
-  } catch {} })(); }, [user]);
-  // Iteration 98: save validates only its own tab (an invalid payout
-  // no longer blocks saving notifications), and name/district/thana
-  // + per-method payout numbers actually persist.
-  const persist = (scope98: string = "account") => {
-    if (scope98 === "account") {
-      if (phone && !/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) { setErr(t("phoneBad90")); return; }
-    }
-    if (scope98 === "notifications" && quiet97.on && (!quiet97.from || !quiet97.to || quiet97.from === quiet97.to)) { setErr(t("quietSame98")); return; } // i101 empty quiet time invalid
-    if (scope98 === "payout" && payNum) {
-      const bad = ["bKash", "Nagad"].includes(method) ? !/^01[3-9]\d{8}$/.test(payNum.replace(/[\s-]/g, "")) : !/^\S{6,}$/.test(payNum.trim()); // i102 Binance id has no spaces // i101 exact-three
-      if (bad) { setErr(t("payoutBad90")); return; }
-    }
-    try { localStorage.setItem("bhuiyan-settings75", JSON.stringify(
-      { phone, loc, bio, notify, payMode, method, payNum, payNums98, quiet97, name })); } // i102 bank legacy never re-saved
-    catch { setErr(t("saveFail98")); return; } // i99 BUG: failed save was shown as saved
-    setErr(""); setDirty(false); setMsg(t("savedAccount73"));
+    if (loading || !user) return;
+    let alive = true;
+    fetchNotifPrefs(user.uid).then((p) => { if (!alive) return; setPrefs149(p); setPrefsLoaded150(true); setPrefsErr150(false);
+      if (!notifyTouched150.current) setNotify({ campaign: p.campaign, application: p.application, payment: p.payment }); })
+      .catch(() => { if (alive) { setPrefsErr150(true); setPrefsLoaded150(true); } });
+    // i151 identity agrees with Profile: server name/photo fill local gaps.
+    fetchMyCreator150(user.uid).then(({ data: d, ok }) => { if (!alive || !ok || !d) return;
+      const prof = (d.profile as Record<string, unknown>) || {};
+      const nm = String(d.name || prof.name || "");
+      if (nm) setProfileName150((cur) => cur || nm);
+      if (typeof d.avatarUrl === "string" && /^(data:image\/|https:\/\/)/.test(d.avatarUrl))
+        setAvatar149((cur) => cur || (d.avatarUrl as string)); }).catch(() => {});
+    fetchContactPhone149(user.uid).then((ph) => { if (!alive) return; setPhoneErr152(false);
+      if (!phoneTouched150.current) { if (ph) { setPhone(ph); setPhoneSaved(ph); } else setPhoneSaved((v) => v ?? ""); } })
+      .catch(() => { if (alive) setPhoneErr152(true); }); // i152 load failure is not "no phone"
+    return () => { alive = false; };
+  }, [user, loading, prefsReload150]);
+  useEffect(() => { if (phoneSaved === null || normPhone149(phone) === phoneSaved) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [phone, phoneSaved]); // unsaved90 phone guard
+  useEffect(() => { if (!resendIn) return; const id = setTimeout(() => setResendIn(resendIn - 1), 1000); return () => clearTimeout(id); }, [resendIn]);
+  // Auto-clear success status.
+  useEffect(() => { if (saveState !== "account" && saveState !== "device") return;
+    const id = setTimeout(() => setSaveState(""), 4000); return () => clearTimeout(id); }, [saveState]);
+  // Email-verified refresh when returning to the tab.
+  useEffect(() => {
+    if (!user) return;
+    const refresh = async () => {
+      try {
+        const { auth } = await import("@/lib/firebase");
+        if (auth.currentUser) { await auth.currentUser.reload(); setEmailVer150(!!auth.currentUser.emailVerified); }
+      } catch { /* keep last known */ }
+    };
+    const onVis = () => { if (document.visibilityState === "visible") refresh(); };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", onVis);
+    return () => { window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", onVis); };
+  }, [user]);
+
+  useEffect(() => { // i152 returning from My Wallet/Profile tab refreshes identity + wallet row
+    const refresh = () => { if (loading) return;
+      try { const p = JSON.parse(localStorage.getItem(profileKey150(uid)) || "null");
+        if (typeof p?.name === "string" && p.name) setProfileName150(p.name);
+        if (typeof p?.avatarUrl === "string") { setAvatar149(/^(data:image\/|https:\/\/)/.test(p.avatarUrl) ? p.avatarUrl : ""); setAvatarErr152(false); }
+        const w = loadWallet150(uid);
+        const def = w.def && ready150(w.def, w) ? w.def : (PAY75.find((m) => ready150(m, w)) || "");
+        setWallet149({ def, masked: def ? mask150(def, w.nums[def]) : "",
+          needsHolder: !def && PAY75.some((m) => m !== "Binance" && validDest150(m, w.nums[m] || "") && !holderOk150(w.holders[m])) });
+      } catch { /* keep last known */ } };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [uid, loading]);
+  const cacheLocal = (patch: Record<string, unknown>) => {
+    try {
+      const cur = JSON.parse(localStorage.getItem(`bhuiyan-settings149:${uidKey}`) || "{}");
+      localStorage.setItem(`bhuiyan-settings149:${uidKey}`, JSON.stringify({ ...cur, ...patch }));
+    } catch { /* device cache only */ }
   };
-  const toggle = (k: Pref, label: string, sub: string) => (
+  function toggle(k: Pref149) {
+    if (!prefsLoaded150) return;
+    notifyTouched150.current = true;
+    const prev = notify; const next = { ...notify, [k]: !notify[k] };
+    setNotify(next); setSaveState("saving");
+    // Serialized writes: rapid toggles queue, never race each other.
+    toggleQueue150.current = toggleQueue150.current.then(async () => {
+      if (!user) { cacheLocal({ notify: next }); setSaveState("device"); return; }
+      const full: NotifPrefs = { ...prefs149, ...next };
+      try { await saveNotifPrefs(user.uid, full); setPrefs149(full); cacheLocal({ notify: next }); setSaveState("account"); }
+      catch { setNotify((cur) => JSON.stringify(cur) === JSON.stringify(next) ? prev : cur); setSaveState("fail"); } // i152 newer toggle survives
+    });
+  }
+  async function savePhone(raw?: string) {
+    if (phoneBusy150) return;
+    const v = normPhone149(raw ?? phone);
+    if (v && !validPhone149(v)) { setErr(t("phoneBad149")); return; }
+    setErr(""); setPhoneBusy150(true);
+    try {
+      if (user) await saveContactPhone149(user.uid, v); // cache ONLY after server success
+      cacheLocal({ phone: v });
+      setPhone(v); setPhoneSaved(v); phoneTouched150.current = false;
+      setMsg(v ? (user ? t("statusSavedAccount150") : t("statusSavedDevice150")) : t("phoneRemoved150"));
+    } catch { setErr(t("saveFail149")); }
+    finally { setPhoneBusy150(false); }
+  }
+  async function resend() {
+    if (resendIn || resendBusy150) return;
+    setResendBusy150(true);
+    try {
+      const { auth } = await import("@/lib/firebase");
+      const { sendEmailVerification } = await import("firebase/auth");
+      if (!auth.currentUser) { setErr(t("verifFail90")); return; }
+      await sendEmailVerification(auth.currentUser); setMsg(t("verifSent90")); setErr(""); setResendIn(60);
+    } catch { setErr(t("verifFail90")); }
+    finally { setResendBusy150(false); }
+  }
+  const passValid151 = !passBusy101 && !!curPass && newPass.length >= 8 && /\p{L}/u.test(newPass)
+    && /\d/.test(newPass) && newPass === confirmPass && newPass !== curPass;
+  async function changePass151() {
+    if (!passValid151) return; setPassBusy101(true); setErr("");
+    try {
+      const { auth } = await import("@/lib/firebase");
+      const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } = await import("firebase/auth");
+      const u = auth.currentUser; if (!u || !u.email) { setErr(t("passNoUser150")); return; }
+      await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, curPass));
+      await updatePassword(u, newPass);
+      setMsg(t("passChanged90")); closePass150();
+    } catch (e) {
+      const code = (e as { code?: string })?.code || "";
+      setErr(t(code.includes("weak-password") ? "passWeak150"
+        : code.includes("requires-recent-login") ? "passNoUser150"
+        : /wrong-password|invalid-credential/.test(code) ? "passWrong150" : "passFail152")); // i152 network/limit is not "wrong password"
+    } finally { setPassBusy101(false); }
+  }
+  const closePass150 = () => { setPassOpen(false); setCurPass(""); setNewPass(""); setConfirmPass(""); setShow([false, false, false]); };
+  const toggleRow = (k: Pref149, label: string, sub: string) => (
     <div className="pf73-toggle-row" key={k}><span><b>{label}</b><small>{sub}</small></span>
-      <button type="button" role="switch" aria-checked={notify[k]} aria-label={label}
-        className={`pf73-switch${notify[k] ? " on" : ""}`}
-        onClick={() => { setDirty(true); setNotify({ ...notify, [k]: !notify[k] }); }}><i /></button></div>
+      <button type="button" role="switch" aria-checked={notify[k]} aria-label={label} disabled={!prefsLoaded150}
+        className={`pf73-switch${notify[k] ? " on" : ""}`} onClick={() => toggle(k)}><i /></button></div>
   );
-  const field = (id: string, label: string, icon: string, val: string, set: (v: string) => void, ph = "", type = "text", disabled = false) => (
-    <div className="pf73-field"><label className="pf73-lbl" htmlFor={id}>{label}</label>
-      <span className="pf73-inwrap"><LineIcon name={icon} size={17} />
-        <input id={id} className="pf73-input" type={type} value={val} placeholder={ph} disabled={disabled} style={disabled ? { background: "#f1f5f9", color: "#94a3b8" } : undefined}
-          onChange={(e) => { setDirty(true); set(e.target.value); }} /></span></div>
-  );
-  const card = (title: string, sub: string, body: React.ReactNode, badge?: React.ReactNode, id146?: string) => (
-    <section className="card74 st75-card" id={id146}>
-      <div className="st75-cardhead"><span><h3>{title}</h3><p className="sub74">{sub}</p></span>{badge}</div>
-      {body}
-    </section>
-  );
-  const saveBtn = (label: string, icon = "save", scope98?: string) => (
-    <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" onClick={() => persist(scope98)}>
-      <LineIcon name={icon} size={17} />{label}</button></p>
-  );
-  const passField = (i: number, label: string, helper?: string) => (
+  const passField = (i: number, label: string) => (
     <div className="pf73-field st75-pass">
       <label className="pf73-lbl" htmlFor={"st-pass" + i}>{label}</label>
       <span className="pf73-inwrap"><LineIcon name="lock" size={17} />
         <input id={"st-pass" + i} className="pf73-input" type={show[i] ? "text" : "password"}
-          value={i === 0 ? curPass : i === 1 ? newPass : confirmPass} autoComplete={i === 0 ? "current-password" : "new-password"} onChange={(e) => (i === 0 ? setCurPass : i === 1 ? setNewPass : setConfirmPass)(e.target.value)} />
-        <button type="button" className="st75-eye" aria-label={show[i] ? t("hide75") : t("show75")}
-          onClick={() => setShow(show.map((v, j) => (j === i ? !v : v)))}>
-          <LineIcon name="eye" size={18} /></button></span>
-      {helper && <small className="pf73-help">{helper}</small>}
+          value={i === 0 ? curPass : i === 1 ? newPass : confirmPass}
+          autoComplete={i === 0 ? "current-password" : "new-password"}
+          onChange={(e) => (i === 0 ? setCurPass : i === 1 ? setNewPass : setConfirmPass)(e.target.value)} />
+        <button type="button" className="st75-eye" aria-label={show[i] ? t("hide149") : t("show149")}
+          onClick={() => setShow(show.map((v, j) => (j === i ? !v : v)))}><LineIcon name="eye" size={18} /></button></span>
     </div>
   );
+  const card = (title: string, sub: string, body: React.ReactNode, id146?: string, badge?: React.ReactNode) => (
+    <section className="card74 st75-card" id={id146}>
+      <div className="st75-cardhead"><span><h3>{title}</h3><p className="sub74">{sub}</p></span>{badge}</div>{body}
+    </section>
+  );
+  const resendBtn151 = (
+    <button type="button" className="st90-link" disabled={!!resendIn || resendBusy150} onClick={resend}>
+      {t("resend149")}{resendIn ? ` (${resendIn}s)` : ""}</button>);
+  const authName152 = user?.name && user.name !== user.email && user.name !== "Member" ? user.name : "";
+  const name = profileName150 || authName152 || (demo ? "Demo" : "");
+  const photo = avatarErr152 ? "" : avatar149 || user?.photoURL || "";
+  const rec = user && emailVer === false ? "email"
+    : wallet149 && !wallet149.def ? "wallet"
+    : !phoneErr152 && phoneSaved !== null && !phoneSaved ? "phone" : "";
+  const statusText150 = saveState === "saving" ? t("saving149")
+    : saveState === "account" ? t("statusSavedAccount150")
+    : saveState === "device" ? t("statusSavedDevice150")
+    : saveState === "fail" ? t("statusFail150") : "";
+  if (loading) return (
+    <DashShell title={t("settings")} sub={t("settingsSub75")}>
+      <div className="st75 st90 st118 st146-onepage" aria-busy="true">
+        <div className="wallet149-skel" /><div className="wallet149-skel" /><div className="wallet149-skel" />
+        <p role="status">{t("loading150")}</p>
+      </div>
+    </DashShell>);
   return (
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
       <div className="st75 st90 st118 st146-onepage">
-        {/* i119 find-a-setting clutter removed; sections behind tabs */}
-        <div className="deep134-settingsbar">
-          <input className="pf73-input deep134-search" type="text" inputMode="search" name="bhuiyan-settings-search141" id="bhuiyan-settings-search141" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} data-lpignore="true" aria-label={t("settings")} placeholder={t("settings") + "…"}
-            onChange={(e) => { const q = e.target.value.toLowerCase().trim(); if (!q) return; if (("payout wallet " + t("myWallet131")).toLowerCase().includes(q)) { window.location.href = "/dashboard/wallet"; return; } const hit = [["st146-account", t("account74") + " name email phone"], ["st146-notifications", t("notifications74") + " alerts quiet"], ["st146-security", t("security74") + " password privacy"]].find(([, l]) => l.toLowerCase().includes(q)); if (hit) go146(hit[0]); }} />
-        </div>
-        <section className="card74 st75-card wallet145-link"><div className="st75-cardhead"><span><h3>{t("myWallet131")}</h3><p className="sub74">{t("walletNote131")}</p></span><Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("myWallet131")} →</Link></div></section>
-        {dirty && <div className="st90-unsaved" role="status">● {t("unsaved90")}</div>}
+        <Link className="st149-identity" href="/dashboard/profile" aria-label={t("viewProfile149")}>
+          <span className="st149-avatar">{photo ? <img src={photo} alt="" onError={() => setAvatarErr152(true)} /> : (name.trim().charAt(0) || "P").toUpperCase()}</span>
+          <span style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 20 }}>{name || t("account149")}</b>
+            <small style={{ display: "block", color: "#64748b" }}>{user?.email || t("demoAcct149")}</small></span>
+          <LineIcon name="chevron" size={18} />
+        </Link>
+        {rec && wallet149 && phoneSaved !== null && (
+          <div className="st149-rec" role="status">
+            <span>{rec === "email" ? t("recEmail149") : rec === "wallet" ? t("recWallet149") : t("recPhone149")}</span>
+            {rec === "wallet" ? <Link className="btn btn-ghost btn74" href="/dashboard/wallet">{t("myWallet131")} →</Link>
+              : rec === "phone" ? <button type="button" className="btn btn-ghost btn74" onClick={() => phoneRef.current?.focus()}>{t("addPhone149")}</button>
+              : resendBtn151}
+          </div>)}
         {err && <div className="st90-errbox" role="alert">{err}</div>}
         {msg && <div className="ok" role="status" style={{ marginBottom: 18 }}>{msg}</div>}
-        <>
-          {card(t("accountInfo75"), t("accountInfoSub75"), <>
-            <div className="pf73-grid">
-              {field("st-name", t("fullName75"), "user", name, setName)}
-              {field("st-email", t("emailAddr75"), "mail", email, setEmail, "", "email", true)}
-              {field("st-phone", t("phoneNum75"), "phone", phone, setPhone, "01XXXXXXXXX", "tel")}
-              <div className="pf73-field st90-verif">
-                <span className={emailVer ? "st90-badge ok" : "st90-badge"}>{t("emailAddr75")}: {demo ? t("demoAcct90") : emailVer ? t("verified90") : t("notVerified90")}</span>
-                {!demo && user && emailVer === false && <button type="button" className="st90-link" onClick={async () => {
-                  try { const { auth } = await import("@/lib/firebase"); const { sendEmailVerification } = await import("firebase/auth");
-                    if (auth.currentUser) { await sendEmailVerification(auth.currentUser); setMsg(t("verifSent90")); } }
-                  catch { setErr(t("verifFail90")); } }}>{t("resendVerif90")}</button>}
-                <span className="st90-badge">{t("phoneNum75")}: {phone ? t("phoneVerif90") : t("phoneAdd90")}</span>
-              </div>
-            </div>
-            {saveBtn(t("saveChanges75"))}
-          </>, undefined, "st146-account")}
-          {/* i119 4-language card clutter removed */}
-        </>
-        {card(t("notifPrefs75"), t("notifPrefsSub75"), <>
-          <p className="pf73-help" style={{ margin: "0 0 14px" }}>{t("notifCanon90")}</p>
-          <h4 className="st75-subhead">{t("emailNotif73")}</h4>
-          <div className="pf73-toggles">
-            {toggle("campaign", t("newCampaignAlerts73"), t("newCampaignAlertsSub73"))}
-            {toggle("application", t("applicationUpdates73"), t("applicationUpdatesSub73"))}
-            {toggle("payment", t("paymentNotif75"), t("paymentNotifSub75"))}
-            {toggle("digest", t("weeklyDigest73"), t("weeklyDigestSub73"))}
+
+        {card(t("account149"), t("accountInfoSub75"), <>
+          <div className="st149-row">
+            <span><b>{t("email149")}</b><small>{user?.email || t("demoAcct149")}</small></span>
+            <span>{user && (emailVer
+              ? <span className="st90-badge ok">{t("emailVerified149")}</span>
+              : <><span className="st90-badge">{t("notVerified90")}</span>{rec !== "email" && <>{" "}{resendBtn151}</>}</>)}</span>
           </div>
-          <h4 className="st75-subhead">{t("quiet97")}</h4>
-          <div className="pf73-toggle-row"><span><b>{t("quiet97")}</b><small>{t("quietSub97")}</small></span>
-            <button type="button" id="st-quiet98" role="switch" aria-checked={quiet97.on} aria-label={t("quiet97")}
-              className={`pf73-switch${quiet97.on ? " on" : ""}`}
-              onClick={() => { setDirty(true); setQuiet97({ ...quiet97, on: !quiet97.on }); }}><i /></button></div>
-          {quiet97.on && <p className="pf73-help" style={{ margin: "0 0 8px" }}>{t("quietSummary98").replace("{from}", quiet97.from).replace("{to}", quiet97.to)}</p>}
-          {quiet97.on && <div className="st97-quiet">
-            <label>{t("quietFrom97")} <input type="time" className="pf73-input" value={quiet97.from}
-              onChange={(e) => { setDirty(true); setQuiet97({ ...quiet97, from: e.target.value }); }} /></label>
-            <label>{t("quietTo97")} <input type="time" className="pf73-input" value={quiet97.to}
-              onChange={(e) => { setDirty(true); setQuiet97({ ...quiet97, to: e.target.value }); }} /></label>
-          </div>}
-          <h4 className="st75-subhead">{t("sound75")}</h4>
-          <div className="pf73-toggles">{toggle("sound", t("notifSound75"), t("notifSoundSub75"))}</div>
-          {saveBtn(t("savePrefs75"), "save", "notifications")}
-        </>, undefined, "st146-notifications")}
-        {card(t("changePassword76"), t("changePassSub75"), <>
-            {passField(0, t("currentPass90"))}
-            {passField(1, t("newPass75"), t("passHelper75"))}
-            {passField(2, t("confirmPass75"))}
-            {newPass && newPass === curPass && <p className="st90-err" role="alert">{t("passSame90")}</p>}
-            {newPass && (() => { const score98 = (newPass.length >= 8 ? 1 : 0) + (/[a-zA-Z]/.test(newPass) ? 1 : 0)
-              + (/\d/.test(newPass) ? 1 : 0) + (newPass.length >= 12 || /[^a-zA-Z0-9]/.test(newPass) ? 1 : 0);
-              return <div className="st98-passbar" role="status" aria-label={t("passStrength98")}>
-                <span><i style={{ width: (score98 * 25) + "%" }} /></span>
-                <small>{t("passStrength98")}: {t(score98 <= 1 ? "weak98" : score98 === 2 ? "fair98" : "strong98")}</small></div>; })()}
-            <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" disabled={passBusy101 || !curPass || newPass.length < 8 || !/[a-zA-Z]/.test(newPass) || !/\d/.test(newPass) || newPass !== confirmPass || newPass === curPass} onClick={async () => { if (passBusy101) return; setPassBusy101(true);
-              setErr("");
-              if (demo || !user) { setMsg(t("passDemo90")); setCurPass(""); setNewPass(""); setConfirmPass(""); setPassBusy101(false); return; }
-              try {
-                const { auth } = await import("@/lib/firebase");
-                const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } = await import("firebase/auth");
-                const u = auth.currentUser; if (!u || !u.email) throw new Error("no-user");
-                await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, curPass));
-                await updatePassword(u, newPass);
-                setMsg(t("passChanged90")); setCurPass(""); setNewPass(""); setConfirmPass("");
-              } catch { setErr(t("passWrong90")); } finally { setPassBusy101(false); }
-            }}>
-              <LineIcon name="shield" size={17} />{t("changePassword76")}</button></p>
-            <h4 className="st75-subhead">{t("passwordTips76")}</h4>
-            <ul style={{ color: "#64748b", lineHeight: 1.9, paddingLeft: 20, margin: 0 }}>
-              <li>{t("passTip1_76")}</li><li>{t("passTip2_76")}</li><li>{t("passTip3_76")}</li>
-            </ul>
-            <div className="deep140-card"><h4>Security checkup</h4><p>{emailVer?"✓ Email verified":"○ Email"} · {phone?"✓ Phone added":"○ Phone"} · This device · Recent activity</p><div className="deep140-row"><button type="button" className="btn btn-ghost btn74" onClick={()=>go146("st146-account")}>Devices & activity</button><button type="button" className="btn btn-ghost btn74" onClick={()=>go146("st146-notifications")}>Privacy & alerts</button></div></div>
-            <h4 className="st75-subhead st118-dangerhead">{t("danger118")}</h4>
-            <p className="pf73-help">{t("dangerSub118")}</p>
-            <p className="st75-save"><button type="button" className="btn btn-ghost st118-dangerbtn"
-              onClick={() => setErr(t("dangerSub118"))}>{t("deleteAcct118")}</button></p>
-          </>, undefined, "st146-security")}
+          <form className="st149-row" onSubmit={(e) => { e.preventDefault(); savePhone(); }}>
+            <span><b>{t("phone149")}</b><small>{phoneErr152 ? t("phoneLoadFail152") : t("phoneHelper149")}</small>
+                {phoneErr152 && <button type="button" className="st90-link" onClick={() => setPrefsReload150(prefsReload150 + 1)}>{t("retryLoad150")}</button>}</span>
+            <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <input ref={phoneRef} className="pf73-input" style={{ maxWidth: 240 }} type="tel" inputMode="tel"
+                aria-label={t("phone149")} placeholder="01XXXXXXXXX" value={phone}
+                onChange={(e) => { phoneTouched150.current = true; setPhone(e.target.value); }} />
+              {normPhone149(phone) !== (phoneSaved || "") &&
+                <button type="submit" className="btn btn-purple btn74" disabled={phoneBusy150}>
+                  {phoneBusy150 ? t("saving149") : t("saveChanges75")}</button>}
+              {phoneSaved && normPhone149(phone) === phoneSaved &&
+                <button type="button" className="st90-link" disabled={phoneBusy150} onClick={() => savePhone("")}>{t("removePhone150")}</button>}
+            </span>
+          </form>
+          <div className="st149-row">
+            <span><b>{t("language149")}</b><small>{t("langHelper149")}</small></span>
+            <span className="st149-pills">{LANGS.map((l) => (
+              <button type="button" key={l.code} aria-pressed={lang === l.code}
+                className={`st149-pill${lang === l.code ? " on" : ""}`} onClick={() => setLang(l.code)}>{l.label}</button>))}
+            </span>
+          </div>
+        </>, "st146-account")}
+
+        <Link className="st149-walletrow wallet145-link" href="/dashboard/wallet" aria-busy={wallet149 === null}>
+          {wallet149?.def ? <PayLogo75 method={wallet149.def} size={36} /> : <LineIcon name="wallet" size={30} />}
+          <span style={{ flex: 1 }}><b>{t("myWallet131")}</b>
+            <small>{wallet149 === null ? t("loading150")
+              : wallet149.def ? t("walletDefault149").replace("{m}", wallet149.def).replace("{masked}", wallet149.masked)
+              : wallet149.needsHolder ? t("addHolder150")
+              : t("walletNotSet149")}</small></span>
+          <LineIcon name="chevron" size={18} />
+        </Link>
+
+        {card(t("notifPrefs75"), t("notifPrefsSub75"), <>
+          {prefsErr150
+            ? <p className="pf73-help" role="alert">{t("prefsFail150")}{" "}
+                <button type="button" className="st90-link" onClick={() => { setPrefsErr150(false); setPrefsLoaded150(false); setPrefsReload150(prefsReload150 + 1); }}>{t("retryLoad150")}</button></p>
+            : !prefsLoaded150 ? <p className="pf73-help" role="status">{t("loading150")}</p>
+            : <div className="pf73-toggles">
+                {toggleRow("campaign", t("newCampaignAlerts73"), t("newCampaignAlertsSub73"))}
+                {toggleRow("application", t("applicationUpdates73"), t("applicationUpdatesSub73"))}
+                {toggleRow("payment", t("paymentNotif75"), t("paymentNotifSub75"))}
+              </div>}
+          <p className="pf73-help">{t("notifNote149")}</p>
+        </>, "st146-notifications", statusText150
+          ? <span className="st149-status" role="status" style={saveState === "fail" ? { color: "#dc2626" } : undefined}>{statusText150}</span>
+          : undefined)}
+
+        {card(t("security149"), t("changePassSub75"), <>
+          <div className="st149-row">
+            <span><b>{hasGoogle && hasPassword ? t("signInBoth150")
+              : hasGoogle ? t("signInGoogle149") : hasPassword ? t("signInEmail149")
+              : demo || !user ? t("demoAcct149") : t("security149")}</b>
+              <small>{hasGoogle && !hasPassword ? t("noPass149") : user && !hasGoogle && !hasPassword ? t("signInUnknown152") : ""}</small></span>
+            <LineIcon name={hasGoogle ? "globe" : "mail"} size={20} />
+          </div>
+          {(demo || !user) && <p className="pf73-help">{t("demoPassNote150")}</p>}
+          {hasPassword && <>
+            <button type="button" className="st149-row" style={{ width: "100%", background: "none", border: 0, cursor: "pointer", textAlign: "left" }}
+              aria-expanded={passOpen} onClick={() => (passOpen ? closePass150() : setPassOpen(true))}>
+              <span><b>{t("changePassword76")}</b><small>{t("passRule149")}</small></span>
+              <span className={`st149-chev${passOpen ? " open" : ""}`}><LineIcon name="chevron" size={18} /></span>
+            </button>
+            {passOpen && <form style={{ display: "grid", gap: 12, maxWidth: 420 }}
+              onSubmit={(e) => { e.preventDefault(); changePass151(); }}>
+              {passField(0, t("currentPass90"))}
+              {passField(1, t("newPass75"))}
+              {passField(2, t("confirmPass75"))}
+              {newPass && newPass === curPass && <p className="st90-err" role="alert">{t("passSame90")}</p>}
+              {confirmPass && newPass !== confirmPass && <p className="st90-err" role="alert">{t("passMismatch149")}</p>}
+              <span style={{ display: "flex", gap: 10 }}>
+                <button type="button" className="btn btn-ghost btn74" onClick={closePass150}>{t("cancel149")}</button>
+                <button type="submit" className="btn btn-purple btn74" disabled={!passValid151}>
+                  <LineIcon name="shield" size={17} />{t("changePassword76")}</button>
+              </span>
+            </form>}
+          </>}
+        </>, "st146-security")}
       </div>
     </DashShell>
   );

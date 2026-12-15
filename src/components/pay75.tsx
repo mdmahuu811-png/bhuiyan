@@ -15,19 +15,22 @@ export function PayLogo75({ method, size = 44 }: { method: string; size?: number
   return <img src={src} alt={method + " logo"} width={size} height={size} style={{ width: size, height: size, objectFit: "contain" }} />;
 }
 
-export function PayoutPicker75({ value, onChange, label, cols = 3 }: {
+export function PayoutPicker75({ value, onChange, label, cols = 3, disabled151 = [], disabledLabel151 = "" }: {
   value: string; onChange: (m: string) => void; label: string; cols?: number;
+  disabled151?: string[]; disabledLabel151?: string; // i151 non-ready methods are not dead clicks
 }) {
   return (
     <div className={`pay75-grid cols${cols}`} role="radiogroup" aria-label={label}>
       {PAY75.map((m) => {
         const on = value === m; const tint = PAY75_TINT[m];
         return (
-          <button type="button" key={m} role="radio" aria-checked={on}
+          <button type="button" key={m} role="radio" aria-checked={on} disabled={disabled151.includes(m)}
+            aria-disabled={disabled151.includes(m)} title={disabled151.includes(m) ? disabledLabel151 : undefined}
             className={`pay75-card${on ? " on" : ""}`} onClick={() => onChange(m)}
-            style={on ? { borderColor: tint.border, background: tint.bg } : undefined}>
+            style={{ ...(on ? { borderColor: tint.border, background: tint.bg } : {}),
+              ...(disabled151.includes(m) ? { opacity: 0.45, cursor: "not-allowed" } : {}) }}>
             <PayLogo75 method={m} size={44} />
-            <b>{m}</b><span className="pf73-radio" aria-hidden />
+            <b>{m}</b>{disabled151.includes(m) && disabledLabel151 && <small>{disabledLabel151}</small>}<span className="pf73-radio" aria-hidden />
           </button>
         );
       })}

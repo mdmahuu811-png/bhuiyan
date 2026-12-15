@@ -1,210 +1,437 @@
 "use client";
-// Iteration 146 owner BIG simple profile: only name, photo, bio, category, platform links, Wallet link.
-// i102 bank legacy never blocks save
-// i102 non-string stored field never crashes .trim; non-boolean pref never sticks; exact-three stored numbers only
-// Iteration 73: Ajgubi profile pattern, promoter-only — header tile,
-// section cards (Basic / Cover / Social / Payout / Notifications),
-// Total Reach footer. Own name/code; no brand side.
-import { useEffect, useRef, useState } from "react";
+// Iteration 150 Round-2 adversarial profile: uid-scoped local profile,
+// no-wipe save, loading guard, next-step strip, stricter link validation
+// (blur/save), followers 10K/1.5M, square white-bg photo, real
+// verification states + request. i149 kept: pf149-chip primary149
+// linkState149 bioGuard149 followers149 pf149-savebar pf148-head.
+// only shown fields can block save. Owner-removed stays removed.
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { DashShell } from "@/components/dash";
 import { useAuth } from "@/lib/auth";
-import { fetchMyCreator, saveCreatorProfile } from "@/lib/store";
-import { normalisePortfolio } from "@/lib/showcase";
+import { fetchMyCreator150, saveCreatorProfile, requestVerification } from "@/lib/store";
+import { profileKey150, pctKey150, loadWallet150, ready150, normDigits150, parseFollowers150 } from "@/lib/wallet150";
+import { PAY75 } from "@/components/pay75";
 import { LineIcon } from "@/components/line-icon";
 import { useLang } from "@/lib/i18n";
 
-const blank = {
-  name: "", username: "", category: "Comedy & Entertainment", district: "Dhaka", bio: "",
-  tagline: "", dob: "", gender: "", ageRange: "", facebook: "", tiktok: "", youtube: "", instagram: "", x: "",
-  facebookFollowers: "", tiktokFollowers: "", youtubeFollowers: "", instagramFollowers: "", xFollowers: "",
-  payoutMethod: "bKash", payoutNumber: "", bankName: "", bankBranch: "", bankHolder: "",
-};
 const CATS = ["Comedy & Entertainment", "Beauty & Fashion", "Food & Cooking", "Tech & Gadgets", "Sports & Fitness", "Education", "Village & Lifestyle", "Business & Finance", "Music & Dance"];
+const LANGCHIPS: [string, string][] = [["en", "English"], ["bn", "বাংলা"], ["hi", "हिन्दी"], ["ne", "नेपाली"]]; // locked order, native script
 const SOCIALS: [string, string, string, string][] = [
   ["facebook", "Facebook", "f", "#1877F2"], ["tiktok", "TikTok", "♪", "#111827"], ["youtube", "YouTube", "▶", "#DC2626"],
-]; // i146 purpose platforms only
+];
+type Chan = { url: string; followers: string; followersUpdatedAt?: string };
+type Form149 = { name: string; bio: string; cats: string[]; langs: string[]; primary: string; avatarUrl: string;
+  channels: Record<string, Chan> };
+const blank149 = (): Form149 => ({ name: "", bio: "", cats: [], langs: [], primary: "", avatarUrl: "",
+  channels: { facebook: { url: "", followers: "" }, tiktok: { url: "", followers: "" }, youtube: { url: "", followers: "" } } });
+
+function normLink149(raw: string): string {
+  let s = (raw || "").trim().replace(/\s/g, "");
+  if (!s) return "";
+  if (/^http:\/\//i.test(s)) s = "https://" + s.slice(7);
+  else if (!/^https:\/\//i.test(s)) s = "https://" + s.replace(/^\/+/, "");
+  try {
+    const u = new URL(s); u.hostname = u.hostname.toLowerCase();
+    ["utm_source", "utm_medium", "utm_campaign", "fbclid", "si", "feature"].forEach((k) => u.searchParams.delete(k));
+    return u.toString().replace(/\/$/, "");
+  } catch { return s; }
+}
+function linkState149(platform: string, raw: string): "empty" | "ok" | "wrong" | "post" | "bad" {
+  const s = normLink149(raw); if (!s) return "empty";
+  let u: URL; try { u = new URL(s); } catch { return "bad"; }
+  const host = u.hostname.replace(/^(www\.|m\.|web\.)/, "");
+  const owner = host === "facebook.com" || host === "fb.com" ? "facebook"
+    : host === "tiktok.com" || host === "vm.tiktok.com" || host === "vt.tiktok.com" ? "tiktok"
+    : host === "youtube.com" || host === "youtu.be" ? "youtube" : "";
+  if (!owner) return "bad";
+  if (owner !== platform) return "wrong";
+  const path = decodeURIComponent(u.pathname);
+  if (platform === "facebook") {
+    if (/^\/(watch|reels|reel|share|stories|story|login|help|groups|events|marketplace|gaming|photo|videos|video)(\/|$)/.test(path)) return "post";
+    if (path === "/profile.php") return u.searchParams.get("id") ? "ok" : "bad";
+    return path.length > 1 ? "ok" : "bad";
+  }
+  if (platform === "tiktok") {
+    if (host === "vm.tiktok.com" || host === "vt.tiktok.com") return "post"; // short post links
+    if (/^\/@[^/]+\/video\//.test(path) || /^\/t\//.test(path)) return "post";
+    return /^\/@[^/]+$/.test(path.replace(/\/$/, "")) ? "ok" : "post";
+  }
+  if (host === "youtu.be" || /^\/(watch|shorts|live)(\/|$)/.test(path)) return "post";
+  return /^\/(@[^/]+|channel\/[^/]+|c\/[^/]+|user\/[^/]+)/.test(path) ? "ok" : "bad";
+}
+function handle150(platform: string, raw: string): string {
+  try {
+    const u = new URL(normLink149(raw));
+    const seg = decodeURIComponent(u.pathname).split("/").filter(Boolean);
+    if (platform === "facebook" && u.pathname === "/profile.php") return "id " + (u.searchParams.get("id") || "");
+    if (!seg.length) return "";
+    return seg[0].startsWith("@") ? seg[0] : "@" + seg[seg[0] === "channel" || seg[0] === "c" || seg[0] === "user" ? 1 : 0];
+  } catch { return ""; }
+}
+const bioGuard149 = (bio: string) => {
+  let s = normDigits150(bio).replace(/[\u200b-\u200d\ufeff]/g, "");
+  const digitsOnly = s.replace(/[^\d+]/g, "");
+  const squashed = s.toLowerCase().replace(/[^a-z]/g, ""); // b k a s h / b.k.a.s.h evasions
+  return /[\w.+-]+@[\w-]+\.[\w.]+/.test(s)
+    || /(?:\+?880|0)1[3-9][\s.\-]?\d{4}[\s.\-]?\d{4}/.test(s)
+    || /(?:\+?880|0)1[3-9]\d{8}/.test(digitsOnly)
+    || /https?:\/\/|www\.|\b\w+\s*(?:\.|dot)\s*(com|net|org|io|me|link)\b/i.test(s)
+    || /(bkash|nagad|binance|whatsapp|telegram|imo)/.test(squashed) && /\d|@/.test(s);
+};
+const nameGuard150 = (name: string) => bioGuard149(name) || /\d{5,}/.test(normDigits150(name));
 
 export default function P() {
-  const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [visible, setVisible] = useState(false); const [dirty, setDirty] = useState(false); const dirty105 = useRef(false); useEffect(() => { dirty105.current = dirty; }, [dirty]);
-  const [portfolio, setPortfolio] = useState<ReturnType<typeof normalisePortfolio>>([]);
-  const [verif, setVerif] = useState("Not submitted"); const [live, setLive] = useState(false);
-  const [langs, setLangs] = useState<string[]>(["Bangla"]);
-  const [cats, setCats] = useState<string[]>([blank.category]);
-  const [prefs, setPrefs] = useState({ campaign: true, application: true, payment: true, digest: true });
-const [busy101, setBusy101] = useState(false); // i101 double-submit guard
-  const [payNums100, setPayNums100] = useState<Record<string, string>>({}); // i100: number belongs to its method
-  const [avatarUrl, setAvatarUrl] = useState(""); const [coverUrl, setCoverUrl] = useState("");
-  // Change Photo / cover: read from device, shrink, preview now, save
-  // with the profile (data URL — no storage bucket on free plan).
-  function pickImage(file: File | undefined, max: number, apply: (url: string) => void) {
-    if (!file) return;
-    if (!["image/jpeg","image/png","image/gif"].includes(file.type)) { setMsg(t("photoType89")); return; }
-    if (file.size > 5 * 1024 * 1024) { setMsg(t("photoSize89")); return; }
-    const img = new Image(); const url = URL.createObjectURL(file);
-    img.onload = () => {
-      if (!img.width || !img.height) { URL.revokeObjectURL(url); setMsg(t("photoBad89")); return; } // i103 zero-size image never makes 0px canvas
-      const scale = Math.min(1, max / Math.max(img.width, img.height));
-      const cv = document.createElement("canvas");
-      cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
-      cv.getContext("2d")?.drawImage(img, 0, 0, cv.width, cv.height);
-      URL.revokeObjectURL(url); apply(cv.toDataURL("image/jpeg", 0.82)); setDirty(true);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); setMsg(t("photoBad89")); };
-    img.src = url;
-  }
-  const { user } = useAuth(); const { t } = useLang();
-  // Overview checklist deep links: ?focus=basic|bio|social|payout|verify
+  const { user, loading } = useAuth(); const { t, lang } = useLang(); // i152
+  const uid = user?.uid || null;
+  const [f, setF] = useState<Form149>(blank149);
+  const [snap, setSnap] = useState<string>(JSON.stringify(blank149()));
+  const [verif, setVerif] = useState("Not submitted"); const [visible, setVisible] = useState<boolean | null>(null);
+  const [loaded150, setLoaded150] = useState(false); const [loadFail150, setLoadFail150] = useState(false);
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+  const [savedAt, setSavedAt] = useState(""); const [chipHint, setChipHint] = useState<{ g: string; m: string }>({ g: "", m: "" });
+  const [touched150, setTouched150] = useState<Record<string, boolean>>({});
+  const [imgErr150, setImgErr150] = useState(false);
+  const [verifBusy150, setVerifBusy150] = useState(false);
+  const [walletReady150, setWalletReady150] = useState<boolean | null>(null);
+  const [everSaved151, setEverSaved151] = useState(false); const [loadRetry151, setLoadRetry151] = useState(0);
+  useEffect(() => { // i151 wallet row never stale after My Wallet in another tab
+    const refresh = () => { const w = loadWallet150(uid); setWalletReady150(PAY75.some((m) => ready150(m, w))); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [uid]);
+  const dirty = useMemo(() => JSON.stringify(f) !== snap, [f, snap]);
+  const dirty105 = useRef(false); useEffect(() => { dirty105.current = dirty; }, [dirty]);
+  useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
+
+  function applyLoaded(next: Form149) { setF(next); setSnap(JSON.stringify(next)); }
+  // Local profile: uid-scoped; legacy unscoped only ever when signed out.
   useEffect(() => {
-    const f83 = new URLSearchParams(window.location.search).get("focus");
-    if (!f83) return;
-    const target = f83 === "bio" ? document.getElementById("pf-bio")
-      : document.getElementById("focus-" + f83) || document.querySelector(".pf73-card");
-    const id = setTimeout(() => { target?.scrollIntoView({ behavior: "smooth", block: "start" }); if (f83 === "bio") (target as HTMLElement)?.focus?.(); }, 350);
-    return () => clearTimeout(id);
-  }, []);
-  useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
-  useEffect(() => { try { const s = localStorage.getItem("bhuiyan-profile"); if (s) { const d = JSON.parse(s); const clean102 = Object.fromEntries(Object.entries(d && typeof d === "object" ? d : {}).filter(([k, v]) => k in blank && typeof v === "string")); setF({ ...blank, ...clean102 }); setPortfolio(normalisePortfolio(d.portfolio)); if (Array.isArray(d.langs)) setLangs(d.langs.filter((x: unknown) => typeof x === "string")); if (Array.isArray(d.cats) && d.cats.some((x: unknown) => typeof x === "string")) setCats(d.cats.filter((x: unknown) => typeof x === "string")); if (d.prefs && typeof d.prefs === "object") setPrefs((p) => { const o = { ...p }; for (const k of Object.keys(o) as (keyof typeof o)[]) if (typeof d.prefs[k] === "boolean") o[k] = d.prefs[k]; return o; }); if (d.payoutNumbers100 && typeof d.payoutNumbers100 === 'object') setPayNums100(Object.fromEntries(Object.entries(d.payoutNumbers100).filter(([k, v]) => ["bKash","Nagad","Binance"].includes(k) && typeof v === "string")) as Record<string, string>); const img103 = (v: unknown) => typeof v === "string" && /^(data:image\/|https:\/\/)/.test(v) ? v : ""; // i103 stored javascript:/blob: image never renders
-      setAvatarUrl(img103(d.avatarUrl)); setCoverUrl(img103(d.coverUrl)); } } catch {} }, []);
-  useEffect(() => {
-    if (!user) return;
-    let alive106 = true; // i106 stale profile fetch never overwrites newer account
-    fetchMyCreator(user.uid).then((d) => {
-      if (!alive106 || !d) return; setLive(true); if (dirty105.current) return; // i105 slow fetch never overwrites edits already typed
-      const prof = (d.profile as Record<string, string>) || d; const soc = (d.socials as Record<string, string>) || {};
-      setF((cur) => ({ ...cur, name: String(prof.name || user.name || ""), username: String(prof.username || ""),
-        category: String(prof.category || blank.category), district: String(prof.district || prof.location || "Dhaka"),
-        bio: String(prof.bio || ""), tagline: String(prof.tagline || ""), dob: String(prof.dob || ""), gender: String(prof.gender || ""),
-        facebook: String(prof.facebook || soc.facebook || ""), tiktok: String(prof.tiktok || soc.tiktok || ""),
-        youtube: String(prof.youtube || soc.youtube || ""), instagram: String(prof.instagram || soc.instagram || ""),
-        x: String(prof.x || soc.x || ""), payoutMethod: ["bKash","Nagad","Binance"].includes(String(prof.payoutMethod)) ? String(prof.payoutMethod) : "bKash", payoutNumber: /* i105 legacy payout method normalizes to exact-three */ String(prof.payoutNumber || ""),
-        bankName: String(prof.bankName || ""), bankBranch: String(prof.bankBranch || ""), bankHolder: String(prof.bankHolder || "") }));
-      setPortfolio(normalisePortfolio(d.portfolio));
-      if (typeof d.publicVisible === "boolean") setVisible(d.publicVisible);
-      const img103b = (v: unknown) => typeof v === "string" && /^(data:image\/|https:\/\/)/.test(v) ? v : ""; if (img103b(d.avatarUrl)) setAvatarUrl(img103b(d.avatarUrl)); if (img103b(d.coverUrl)) setCoverUrl(img103b(d.coverUrl));
+    if (loading) return;
+    setLoaded150(false); setLoadFail150(false); setTouched150({}); setImgErr150(false);
+    const w = loadWallet150(uid);
+    setWalletReady150(PAY75.some((m) => ready150(m, w)));
+    let local: Form149 | null = null;
+    try {
+      let raw = localStorage.getItem(profileKey150(uid));
+      if (raw === null && !uid) raw = localStorage.getItem("bhuiyan-profile"); // signed-out migration only
+      const d = JSON.parse(raw || "null");
+      if (d && typeof d === "object") {
+        const next = blank149();
+        next.name = typeof d.name === "string" ? d.name : ""; next.bio = typeof d.bio === "string" ? d.bio.slice(0, 300) : "";
+        if (Array.isArray(d.categories)) next.cats = d.categories.filter((c: unknown) => CATS.includes(c as string)).slice(0, 3);
+        else if (Array.isArray(d.cats)) next.cats = d.cats.filter((c: unknown) => CATS.includes(c as string)).slice(0, 3);
+        else if (typeof d.category === "string" && CATS.includes(d.category) && d.categoryChosen149) next.cats = [d.category];
+        if (Array.isArray(d.contentLanguages)) next.langs = d.contentLanguages.filter((c: unknown) => ["en", "bn", "hi", "ne"].includes(c as string)).slice(0, 4);
+        for (const [k] of SOCIALS) {
+          const ch = d.channels?.[k];
+          next.channels[k] = { url: typeof ch?.url === "string" ? ch.url : (typeof d[k] === "string" ? d[k] : ""),
+            followers: ch?.followers != null ? String(ch.followers) : "", followersUpdatedAt: ch?.followersUpdatedAt };
+        }
+        next.primary = typeof d.primaryPlatform === "string" ? d.primaryPlatform : "";
+        if (typeof d.avatarUrl === "string" && /^(data:image\/|https:\/\/)/.test(d.avatarUrl)) next.avatarUrl = d.avatarUrl;
+        local = next;
+      }
+    } catch { /* blank profile */ }
+    setEverSaved151(!!local); // i151 new user is not told "all saved"
+    const base = local || blank149();
+    let avatarRemoved152 = false;
+    try { const rawD = JSON.parse(localStorage.getItem(profileKey150(uid)) || "null");
+      avatarRemoved152 = !!rawD && rawD.avatarUrl === ""; } catch { /* unknown */ }
+    if (!base.name && user?.name && user.name !== user.email && user.name !== "Member") base.name = user.name; // i152 email/"Member" is not a display name
+    if (!base.avatarUrl && !avatarRemoved152 && user?.photoURL) base.avatarUrl = user.photoURL; // i152 removed photo stays removed
+    applyLoaded(base);
+    if (!user) { setLoaded150(true); return; }
+    let alive106 = true;
+    fetchMyCreator150(user.uid).then(({ data: d, ok }) => {
+      if (!alive106) return;
+      setLoaded150(true);
+      if (!ok) { setLoadFail150(true); return; } // visible stays unknown, never default-written
+      if (!d) { setVisible(false); return; }
+      setEverSaved151(true);
       setVerif(d.verified === true ? "Verified" : String(d.verificationStatus || "Not submitted"));
+      setVisible(typeof d.publicVisible === "boolean" ? d.publicVisible : false);
+      if (dirty105.current) return;
+      setF((cur) => {
+        const next: Form149 = { ...cur, channels: { ...cur.channels } };
+        const prof = (d.profile as Record<string, unknown>) || {};
+        if (!next.name) next.name = String(d.name || prof.name || (user.name !== user.email && user.name !== "Member" ? user.name : "") || "");
+        if (!next.bio && typeof (d.bio || prof.bio) === "string") next.bio = String(d.bio || prof.bio).slice(0, 300);
+        const cats = (d.categories as string[]) || (prof.categories as string[]);
+        if (!next.cats.length && Array.isArray(cats)) next.cats = cats.filter((c) => CATS.includes(c)).slice(0, 3);
+        const langs = (d.contentLanguages as string[]) || (prof.contentLanguages as string[]);
+        if (!next.langs.length && Array.isArray(langs)) next.langs = langs.filter((c) => ["en", "bn", "hi", "ne"].includes(c)).slice(0, 4);
+        const chans = (d.channels as Record<string, { url?: string; followers?: number; followersUpdatedAt?: string }>) || {};
+        const soc = (d.socials as Record<string, string>) || {};
+        for (const [k] of SOCIALS) if (!next.channels[k].url)
+          next.channels[k] = { url: chans[k]?.url || soc[k] || "",
+            followers: chans[k]?.followers != null ? String(chans[k].followers) : next.channels[k].followers,
+            followersUpdatedAt: chans[k]?.followersUpdatedAt || next.channels[k].followersUpdatedAt };
+        if (!next.primary && typeof d.primaryPlatform === "string") next.primary = d.primaryPlatform;
+        if (!next.avatarUrl && d.avatarUrl === "") next.avatarUrl = ""; // i152 server removal is intentional
+        else if (!next.avatarUrl && typeof d.avatarUrl === "string" && /^(data:image\/|https:\/\/)/.test(d.avatarUrl)) next.avatarUrl = d.avatarUrl;
+        setSnap(JSON.stringify(next));
+        return next;
+      });
     });
     return () => { alive106 = false; };
-  }, [user]);
-  const set = (k: string, v: string) => {
-    if (k === "payoutMethod") { setPayNums100((m) => ({ ...m, [payMethod]: f.payoutNumber })); setF({ ...f, payoutMethod: v, payoutNumber: payNums100[v] || "" }); return; }
-    if (k === "payoutNumber") setPayNums100((m) => ({ ...m, [payMethod]: v }));
-    setF({ ...f, [k]: v });
-  };
-  const payMethod = ["bKash","Nagad","Binance"].includes(f.payoutMethod) ? f.payoutMethod : "bKash";
-  // Iteration 98: "1.2M" followers = 1,200,000 (was parsed as 12).
-  const parseFollowers98 = (v: string) => { const m = v.trim().replace(/,/g, "").match(/^(\d+(?:\.\d+)?)\s*([KMB])?$/i); // i100: "1.2.3M" no longer parses as 1.2M
-    return m ? Math.min(1e12, Math.round(parseFloat(m[1]) * (m[2]?.toUpperCase() === "B" ? 1e9 : m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1))) : 0; }; // i106 huge followers never Infinity
-  const reach = [f.facebookFollowers, f.tiktokFollowers, f.youtubeFollowers, f.instagramFollowers]
-    .reduce((a, v) => Math.min(1e12, a + parseFollowers98(v)), 0); // i104 reach never overflows display
-  const payoutValid98 = ["bKash", "Nagad"].includes(payMethod) ? /^01[3-9]\d{8}$/.test(f.payoutNumber.replace(/[\s-]/g, "")) : /^\S{6,}$/.test(f.payoutNumber.trim()); // i102 Binance id has no spaces // i101 exact-three
-  const payoutOk89 = payoutValid98;
-  const social104: [string, RegExp][] = [[f.facebook, /^https:\/\/(www\.|m\.)?(facebook\.com|fb\.com)\//i], [f.tiktok, /^https:\/\/(www\.)?tiktok\.com\//i], [f.youtube, /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i], [f.instagram, /^https:\/\/(www\.)?instagram\.com\//i]];
-  const socialValid98 = social104.some(([v, re]) => re.test(v.trim())); // i104 wrong-platform link never passes checklist
-  // One completeness definition (6 checks) — same fields Overview reads.
-  const checks: [string, boolean][] = [
-    [t("chkName89"), !!f.name.trim()], [t("chkCat73"), !!f.category],
-    [t("chkBio73"), f.bio.trim().length >= 40], [t("chkPlatform73"), socialValid98],
-  ]; // i146 simple completeness: name/category/bio/platform
-  const pct = Math.round(checks.filter(([, ok]) => ok).length / checks.length * 100);
-  useEffect(()=>{try{localStorage.setItem("bhuiyan-profile-pct",String(pct));window.dispatchEvent(new Event("bhuiyan:profile-pct"));}catch{}},[pct]); // i141 unify sidebar %
-  async function save(e: React.FormEvent) {
-    e.preventDefault(); if (busy101) return; setBusy101(true); try { await saveInner101(); } finally { setBusy101(false); } }
-  async function saveInner101() {
-    const badSocial98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => v.trim() && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(v.trim()));
-    if (badSocial98) { setMsg(t("socialBad98")); document.getElementById("focus-social")?.scrollIntoView({ behavior: "smooth" }); return; }
-    if (f.payoutNumber.trim() && !payoutValid98) { setMsg(t("payoutBad90")); document.getElementById("focus-payout")?.scrollIntoView({ behavior: "smooth" }); return; }
-    const data = { ...f, payoutNumbers100: { ...payNums100, [payMethod]: f.payoutNumber }, category: cats[0] || f.category, portfolio, langs, cats, prefs, avatarUrl, coverUrl };
-    try { localStorage.setItem("bhuiyan-profile", JSON.stringify(data)); }
-    catch { setMsg(t("saveFail98")); if (!user) return; }
-    if (!user) { setDirty(false); setMsg(t("savedDevice73")); return; }
-    try { await saveCreatorProfile(user.uid, data, verif === "Verified" && visible, pct); setLive(true); setDirty(false); setMsg(t("savedAccount73")); } // i99 dirty clears only after real save
-    catch { setMsg(t("savedDevice73")); }
+  }, [uid, loading, loadRetry151]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const validChans = SOCIALS.map(([k]) => k).filter((k) => linkState149(k, f.channels[k].url) === "ok");
+  const primary = validChans.includes(f.primary) ? f.primary : (validChans[0] || "");
+  // Primary auto-choice persists into the form (and so into save).
+  useEffect(() => {
+    if (primary && f.primary !== primary) setF((c) => ({ ...c, primary }));
+  }, [primary, f.primary]);
+  const checksOf = (x: Form149) => [!!x.name.trim(), x.cats.length > 0, x.bio.trim().length >= 40,
+    SOCIALS.some(([k]) => linkState149(k, x.channels[k].url) === "ok"), x.langs.length > 0];
+  const checks = checksOf(f);
+  const pct = Math.round(checks.filter(Boolean).length / checks.length * 100);
+  // Sidebar % from SAVED state only, uid-scoped key bhuiyan-profile-pct:{uid}.
+  const savedPct150 = useMemo(() => {
+    try { const c = checksOf(JSON.parse(snap) as Form149); return Math.round(c.filter(Boolean).length / c.length * 100); }
+    catch { return 0; }
+  }, [snap]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (loading) return; try { localStorage.setItem(pctKey150(uid), String(savedPct150));
+    window.dispatchEvent(new Event("bhuiyan:profile-pct")); } catch {} }, [savedPct150, uid, loading]);
+  const nextStep150 = !checks[0] ? "nextName150" : !checks[1] ? "nextCat150" : !checks[2] ? "nextBio150"
+    : !checks[3] ? "nextChan150" : !checks[4] ? "nextLang150" : "";
+
+  function pickImage(file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) { setErr(t("photoType89")); return; }
+    // No 5MB pre-reject: resize first, whatever the original size.
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      if (!img.width || !img.height) { URL.revokeObjectURL(url); setErr(t("photoBad89")); return; }
+      const side = Math.min(img.width, img.height); // square centre-crop
+      const cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+      const ctx = cv.getContext("2d");
+      if (ctx) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 256, 256); // white bg for transparency
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256); }
+      URL.revokeObjectURL(url); setImgErr150(false);
+      setF((cur) => ({ ...cur, avatarUrl: cv.toDataURL("image/jpeg", 0.85) }));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); setErr(t("photoBad89")); };
+    img.src = url;
   }
-  const field = (k: string, label: string, opts: { ph?: string; icon?: string; req?: boolean; type?: string; helper?: string } = {}) => (
-    <div className="pf73-field">
-      <label className="pf73-lbl" htmlFor={"pf-" + k}>{label}{opts.req && <span className="pf73-req"> *</span>}</label>
-      <span className="pf73-inwrap">{opts.icon && <LineIcon name={opts.icon} size={18} />}
-        <input id={"pf-" + k} className="pf73-input" type={opts.type || "text"} value={(f as any)[k]} placeholder={opts.ph || ""}
-          onChange={(e) => set(k, e.target.value)} /></span>
-      {opts.helper && <small className="pf73-help">{opts.helper}</small>}
-    </div>
-  );
-  const section = (icon: string, title: string, sub: string, body: React.ReactNode, id?: string) => (
-    <section className="pf73-card" id={id}>
+  const toggleChip = (g: string, list: string[], v: string, apply: (next: string[]) => void) => {
+    const cap152 = g === "langs" ? 4 : 3; // i152 all 4 locked languages selectable
+    if (list.includes(v)) { apply(list.filter((x) => x !== v)); setChipHint({ g: "", m: "" }); }
+    else if (list.length >= cap152) setChipHint({ g, m: t("upTo3_149") });
+    else { apply([...list, v]); setChipHint({ g: "", m: "" }); }
+  };
+  async function save(e: React.FormEvent) {
+    e.preventDefault(); if (busy || !loaded150 || loadFail150) return; // i151 no save before load / after load failure
+    setErr(""); setMsg("");
+    if (nameGuard150(f.name)) { setErr(t("nameBad150")); document.getElementById("pf-name")?.focus(); return; }
+    const seen = new Set<string>();
+    for (const [k] of SOCIALS) {
+      const st = linkState149(k, f.channels[k].url);
+      if (st === "wrong" || st === "post" || st === "bad") {
+        setTouched150((s) => ({ ...s, [k]: true }));
+        setErr(t(st === "wrong" ? "wrongPlatform149" : st === "post" ? "postNotChannel149" : "badLink149"));
+        document.getElementById("pf-chan-" + k)?.focus(); return;
+      }
+      const n = normLink149(f.channels[k].url);
+      if (n && seen.has(n)) { setErr(t("duplicateLink149")); return; }
+      if (n) seen.add(n);
+      if (st === "ok" && f.channels[k].followers.trim()) {
+        const fol = parseFollowers150(f.channels[k].followers);
+        if (fol === null || Number.isNaN(fol)) { setErr(t("followersBad150")); document.getElementById("pf-fol-" + k)?.focus(); return; }
+      }
+    }
+    if (bioGuard149(f.bio)) { setErr(t("bioGuard149")); document.getElementById("pf-bio")?.focus(); return; }
+    setBusy(true);
+    const snapForm = JSON.parse(snap) as Form149;
+    const channels: Record<string, { url: string; followers: number | null; followersUpdatedAt?: string }> = {};
+    for (const [k] of SOCIALS) {
+      const ok = linkState149(k, f.channels[k].url) === "ok";
+      const fol = ok ? parseFollowers150(f.channels[k].followers) : null; // orphan followers cleared
+      const prevFol = parseFollowers150(snapForm.channels[k]?.followers || "");
+      channels[k] = { url: ok ? normLink149(f.channels[k].url) : "",
+        followers: fol != null && !Number.isNaN(fol) ? fol : null,
+        followersUpdatedAt: fol != null && !Number.isNaN(fol)
+          ? (fol === prevFol && f.channels[k].followersUpdatedAt ? f.channels[k].followersUpdatedAt : new Date().toISOString())
+          : undefined };
+    }
+    const clean: Form149 = { ...f, name: f.name.trim(), primary,
+      channels: Object.fromEntries(SOCIALS.map(([k]) => [k, { url: channels[k].url,
+        followers: channels[k].followers != null ? String(channels[k].followers) : "", followersUpdatedAt: channels[k].followersUpdatedAt }])) };
+    const data = { name: clean.name, bio: clean.bio, category: clean.cats[0] || "", categoryChosen149: clean.cats.length > 0,
+      categories: clean.cats, cats: clean.cats, contentLanguages: clean.langs,
+      langs: clean.langs.map((c) => LANGCHIPS.find(([x]) => x === c)?.[1] || c),
+      primaryPlatform: primary, channels, facebook: channels.facebook.url, tiktok: channels.tiktok.url,
+      youtube: channels.youtube.url, avatarUrl: clean.avatarUrl };
+    const cacheLocal152 = () => { try {
+      const prev = JSON.parse(localStorage.getItem(profileKey150(uid)) || "{}");
+      localStorage.setItem(profileKey150(uid), JSON.stringify({ ...prev, ...data }));
+    } catch { /* server copy is the truth for signed-in users */ } };
+    const time152 = () => new Date().toLocaleTimeString(lang === "bn" ? "bn-BD" : lang === "hi" ? "hi-IN" : lang === "ne" ? "ne-NP" : "en-GB", { hour: "numeric", minute: "2-digit" });
+    if (!user) { cacheLocal152(); setEverSaved151(true); setF(clean); setSnap(JSON.stringify(clean)); setSavedAt(time152()); setMsg(t("savedDevice73")); setBusy(false); return; }
+    try {
+      // No-wipe: username/district/instagram/tagline/portfolio NOT passed.
+      await saveCreatorProfile(user.uid, { name: clean.name, category: clean.cats[0] || "",
+        bio: clean.bio, facebook: channels.facebook.url, tiktok: channels.tiktok.url, youtube: channels.youtube.url,
+        categories: clean.cats, contentLanguages: clean.langs,
+        primaryPlatform: primary, channels, avatarUrl: clean.avatarUrl } as never,
+        visible, pct); // i152 profile save never silently flips public visibility
+      cacheLocal152(); // i152 cache only after server success — failed save never looks saved
+      setEverSaved151(true); setF(clean); setSnap(JSON.stringify(clean));
+      setSavedAt(time152()); setMsg(t("savedAccount73"));
+    } catch { setErr(t("saveFail98")); }
+    finally { setBusy(false); }
+  }
+  const section = (icon: string, title: string, sub: string, body: React.ReactNode) => (
+    <section className="pf73-card">
       <div className="pf73-sechead"><span className="pf73-secico"><LineIcon name={icon} size={20} /></span>
-        <span><h2>{title}</h2><p>{sub}</p></span></div>
-      {body}
+        <span><h2>{title}</h2>{sub && <p>{sub}</p>}</span></div>{body}
     </section>
   );
-  // Iteration 97: duplicate notification switches removed — Settings is the one source.
+  const verifState150 = verif === "Verified" ? "verified" : /reject|declin/i.test(verif) ? "rejected"
+    : /pending|review/i.test(verif) ? "pending" : "none";
+  const verifLabel = loadFail150 ? t("verifUnknown152") : verifState150 === "verified" ? t("verified73") : verifState150 === "pending" ? t("inReview149")
+    : verifState150 === "rejected" ? t("verifRejected150") : t("notVerified73"); // i152 unknown is not "not verified"
+  if (loading || !loaded150) return (
+    <DashShell title=""><div className="pf73 pf89 pf146-simple" aria-busy="true">
+      <div className="wallet149-skel" /><div className="wallet149-skel" /><div className="wallet149-skel" />
+      <p role="status">{t("loading150")}</p></div></DashShell>);
   return (
     <DashShell title="">
-      <form onSubmit={save} className="pf73 pf89 pf146-simple" onChange={() => setDirty(true)}>
-        <div className="pf73-head">
-          <span className="pf73-headtile"><LineIcon name="sparkles" size={32} /></span>
-          <span className="pf73-headtxt"><h2>{t("promoterProfile73")}</h2><p>{t("promoterProfileSub73")}</p>
-            <span className="pf73-badges">
-              <span className={`badge ${verif === "Verified" ? "green" : "amber"}`}>{verif === "Verified" ? t("verified73") : t("notVerified73")}</span>
-              <span className={`badge ${verif === "Verified" && visible ? "green" : "gray"}`}>{verif === "Verified" && visible ? t("public73") : t("hidden73")}</span>
-              <span className="badge gray">{pct}% {t("complete73")}</span>
-            </span></span>
+      <form onSubmit={save} className="pf73 pf89 pf146-simple">
+        <div className="pf73-head pf148-head">
+          <span className="pf73-headtxt"><h2>{t("promoterProfile73")}</h2><p>{t("profileSub149")}</p></span>
+          <span className={`badge ${verifState150 === "verified" ? "green" : verifState150 === "rejected" ? "gray" : "amber"}`}>{verifLabel}</span>
         </div>
-        <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
+        {loadFail150 && <div className="st90-errbox" role="alert">{t("loadFail150")}{" "}
+          <button type="button" className="st90-link" onClick={() => setLoadRetry151(loadRetry151 + 1)}>{t("retryLoad150")}</button></div>}
         {msg && <div className="ok" role="status">{msg}</div>}
+        {err && <div className="st90-errbox" role="alert">{err}</div>}
+        {nextStep150
+          ? <p className="pf150-next" role="status">{t(nextStep150)}</p>
+          : dirty ? <p className="pf150-next" role="status">{t("unsaved149")} — {t("saveProfile")}</p>
+          : <p className="pf150-next" role="status">{t("readyBrowse150")} <Link href="/dashboard/campaigns">{t("browse149")} →</Link></p>}
 
-        {section("user", t("basicInfo73"), t("basicSub75"), <>
-          <div className="pf73-avatarblock">
-            <span className="pf73-avatar">{avatarUrl
-              ? <img src={avatarUrl} alt={f.name || user?.name || "Profile photo"} style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} />
-              : ((f.name || user?.name || "").trim().charAt(0) || "P").toUpperCase()}{/* i118 blank-name avatar never empty */}</span>
-            <b>{f.name || user?.name || t("yourName73")}</b><small>{t("promoter73")}</small>
-            <label className="btn btn-ghost pf73-changephoto"><LineIcon name="camera" size={17} />{t("changePhoto73")}
-              <input type="file" accept="image/jpeg,image/png,image/gif" hidden aria-label={t("changePhoto73")} onChange={(e) => pickImage(e.target.files?.[0], 256, setAvatarUrl)} /></label>
-            <small className="pf73-help">JPG, PNG or GIF. Max 5MB</small>
-            {avatarUrl && <button type="button" className="btn btn-ghost pf98-remove" onClick={() => { setAvatarUrl(""); setDirty(true); }}>{t("remove98")}</button>}
-          </div>
-          <div className="pf73-grid" style={{ marginBottom: 24 }}>
-            {field("name", t("displayName73"), { ph: t("yourName73") })}
-          </div>
-          <div className="pf73-field" style={{ marginBottom: 24 }}>
-            <label className="pf73-lbl" htmlFor="pf-bio">{t("bio73")}</label>
-            <textarea id="pf-bio" className="pf73-input pf73-area" rows={4} maxLength={500} value={f.bio}
-              placeholder={t("bioPh75")} onChange={(e) => set("bio", e.target.value)} /><small className="pf73-help">{f.bio.length}/500</small>
-          </div>
-          <div className="pf75-grid3">
-            <div className="pf73-field">
-              <label className="pf73-lbl" htmlFor="pf-category">{t("contentCat75")}</label>
-              <span className="pf73-inwrap"><select id="pf-category" className="pf73-input" value={f.category}
-                onChange={(e) => { set("category", e.target.value); setCats([e.target.value]); }}>
-                <option value="">{t("selectCat75")}</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
-                <LineIcon name="chevron" size={16} /></span>
+        {section("user", t("basic149"), "", <>
+          <div className="pf149-idgrid">
+            <div>
+              <span className="pf73-avatar">{f.avatarUrl && !imgErr150
+                ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} onError={() => setImgErr150(true)}
+                    style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} />
+                : ((f.name || user?.name || "").trim().charAt(0) || "P").toUpperCase()}</span>
+              <label className="btn btn-ghost pf73-changephoto"><LineIcon name="camera" size={17} />{t("changePhoto73")}
+                <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}
+                  onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} /></label>
+              <small className="pf73-help" style={{ display: "block" }}>{t("photoHint150")}</small>
+              {f.avatarUrl && <button type="button" className="btn btn-ghost pf98-remove"
+                onClick={() => setF((c) => ({ ...c, avatarUrl: "" }))}>{t("remove149")}</button>}
+            </div>
+            <div>
+              <div className="pf73-field">
+                <label className="pf73-lbl" htmlFor="pf-name">{t("displayName149")}</label>
+                <input id="pf-name" className="pf73-input" maxLength={60} value={f.name} placeholder={t("yourName73")}
+                  onChange={(e) => setF((c) => ({ ...c, name: e.target.value }))} />
+              </div>
+              <div className="pf73-field" style={{ marginTop: 18 }}>
+                <span className="pf73-lbl">{t("categories149")}</span>
+                <div className="pf149-chips">{CATS.map((c, i) => (
+                  <button type="button" key={c} aria-pressed={f.cats.includes(c)}
+                    className={`pf149-chip${f.cats.includes(c) ? " on" : ""}`}
+                    onClick={() => toggleChip("cats", f.cats, c, (next) => setF((cur) => ({ ...cur, cats: next })))}>{t("cat149_" + i)}</button>))}
+                </div>
+                {chipHint.g === "cats" && <small className="pf73-help" role="status">{chipHint.m}</small>}
+              </div>
             </div>
           </div>
         </>)}
 
-        <div id="focus-social">{section("users", t("social73"), t("socialSub73"),
-          <div className="pf73-socials pf117-socials pf118-socials">{SOCIALS.map(([k, label, glyph, bg]) => (
-            <div className="pf73-social" key={k}>
-              <span className="pf73-brandtile" style={{ background: bg }} aria-hidden>{glyph}</span>
-              <span className="pf73-socialname"><b>{label}</b><small>{t("socialHint73")}</small></span>
-              <span className="pf73-socialfields">
-                <input className="pf73-input pf137-plat" style={{width:"100%",maxWidth:"100%",minWidth:0,boxSizing:"border-box"}} aria-label={label + " URL"} placeholder={t("profileUrl73")}
-                  value={(f as any)[k]} onChange={(e) => set(k, e.target.value)} />
-              </span>
-            </div>))}</div>)}
+        {section("chat", t("about149"), "", <>
+          <div className="pf73-field">
+            <label className="pf73-lbl" htmlFor="pf-bio">{t("bio149")}</label>
+            <textarea id="pf-bio" className="pf73-input pf73-area" rows={4} maxLength={300} value={f.bio}
+              placeholder={t("bioPh75")} onChange={(e) => setF((c) => ({ ...c, bio: e.target.value }))} />
+            <small className="pf73-help">{f.bio.length}/300 · {t("bioHint150")}</small>
+          </div>
+          <div className="pf73-field" style={{ marginTop: 14 }}>
+            <span className="pf73-lbl">{t("contentLang149")}</span>
+            <div className="pf149-chips">{LANGCHIPS.map(([code, label]) => (
+              <button type="button" key={code} aria-pressed={f.langs.includes(code)}
+                className={`pf149-chip${f.langs.includes(code) ? " on" : ""}`}
+                onClick={() => toggleChip("langs", f.langs, code, (next) => setF((cur) => ({ ...cur, langs: next })))}>{label}</button>))}
+            </div>
+            {chipHint.g === "langs" && <small className="pf73-help" role="status">{chipHint.m}</small>}
+          </div>
+        </>)}
 
-        </div>
-        <div id="focus-payout">{section("wallet", t("myWallet131"), t("walletSub131"), <p className="pf73-help" style={{margin:0}}>{t("walletNote131")} <Link href="/dashboard/wallet">{t("myWallet131")} →</Link></p>)}
+        {section("users", t("channels149"), t("channelsSub149"),
+          <div>{SOCIALS.map(([k, label, glyph, bg]) => {
+            const st = linkState149(k, f.channels[k].url);
+            const fol = parseFollowers150(f.channels[k].followers);
+            return (
+            <div className="pf149-chan" key={k}>
+              <div className="pf149-chanrow">
+                <span className="pf73-brandtile" style={{ background: bg }} aria-hidden>{glyph}</span>
+                <span style={{ minWidth: 110 }}><b>{label}</b><br />
+                  <span className={`badge ${st === "ok" ? "pf150-added" : "gray"}`}>{st === "ok" ? t("added149") : t("notAdded149")}</span></span>
+                <input id={"pf-chan-" + k} className="pf73-input pf137-plat" aria-label={label + " " + t("profileUrl73")} placeholder={t("profileUrl73")}
+                  value={f.channels[k].url} aria-invalid={touched150[k] && st !== "empty" && st !== "ok"}
+                  onChange={(e) => setF((c) => ({ ...c, channels: { ...c.channels, [k]: { ...c.channels[k], url: e.target.value } } }))}
+                  onBlur={(e) => { setTouched150((s) => ({ ...s, [k]: true }));
+                    setF((c) => ({ ...c, channels: { ...c.channels, [k]: { ...c.channels[k], url: normLink149(e.target.value) } } })); }} />
+                {st === "ok" && <a className="pf149-open" href={normLink149(f.channels[k].url)} target="_blank" rel="noopener noreferrer"
+                  aria-label={t("openLink149")} title={t("openLink149")}><LineIcon name="share" size={17} /></a>}
+                {st === "ok" && <button type="button" aria-pressed={primary === k}
+                  className={`pf149-primary${primary === k ? " on" : ""}`}
+                  onClick={() => setF((c) => ({ ...c, primary: k }))}>{t("primary149")}</button>}
+              </div>
+              {touched150[k] && st !== "empty" && st !== "ok" && <small className="wallet149-err" role="alert">
+                {t(st === "wrong" ? "wrongPlatform149" : st === "post" ? "postNotChannel149" : "badLink149")}</small>}
+              {st === "ok" && handle150(k, f.channels[k].url) &&
+                <small className="pf73-help" role="status">✓ {t("handleOk150").replace("{h}", handle150(k, f.channels[k].url))}</small>}
+              {st === "ok" && <div className="pf149-follow">
+                <label className="pf73-lbl" htmlFor={"pf-fol-" + k}>{t("followers149")}</label>
+                <input id={"pf-fol-" + k} className="pf73-input" inputMode="text" placeholder="10000 / 10K / 1.5M"
+                  value={f.channels[k].followers}
+                  onChange={(e) => setF((c) => ({ ...c, channels: { ...c.channels, [k]: { ...c.channels[k], followers: e.target.value } } }))} />
+                <small className="pf73-help">{t("followersHint149")}</small>
+                {fol != null && !Number.isNaN(fol) && fol > 100_000_000 &&
+                  <small className="wallet149-err" style={{ color: "#b45309" }} role="status">{t("followersHuge150")}</small>}
+                {f.channels[k].followers.trim() && (fol === null || Number.isNaN(fol)) &&
+                  <small className="wallet149-err" role="alert">{t("followersBad150")}</small>}
+              </div>}
+            </div>); })}</div>)}
 
-        </div>
-        {section("bell", t("emailNotif73"), t("emailNotifSub73"), <p className="pf73-help" style={{margin:0}}>{t("notifNote89")} <Link href="/dashboard/settings">{t("openSettings89")} →</Link></p>)}
-
-
-        <section className="pf73-reach pf118-savebar pf146-savebar">
-          {dirty && <span className="badge amber" role="status">{t("unsaved89")}</span>}<button className="btn btn-purple pf73-save" disabled={busy101}><LineIcon name="save" size={18} />{t("saveProfile")}</button>
+        <section className="pf73-card">
+          <div className="pf149-quietrow">
+            <LineIcon name="shield" size={20} />
+            <span style={{ flex: 1 }}><b>{t("creatorVerif152")}: {verifLabel}</b>
+              <Link href="/dashboard/settings" style={{ display: "block" }}><small>{t("emailRow149")} →</small></Link></span>
+            {user && (verifState150 === "none" || verifState150 === "rejected") && (!f.name.trim() || !validChans.length) &&
+              <small role="status">{t("verifNeed152")}</small>}
+            {user && (verifState150 === "none" || verifState150 === "rejected") && f.name.trim() && validChans.length > 0 &&
+              <button type="button" className="btn btn-ghost btn74" disabled={verifBusy150}
+                onClick={async () => { if (verifBusy150) return; setVerifBusy150(true); setErr("");
+                  try { await requestVerification(user.uid); setVerif("pending"); setMsg(t("verifSent150")); }
+                  catch { setErr(t("verifFail150")); } finally { setVerifBusy150(false); } }}>
+                {verifState150 === "rejected" ? t("reRequestVerif150") : t("requestVerif150")}</button>}
+          </div>
+          <Link className="pf149-quietrow" href="/dashboard/wallet">
+            <LineIcon name="wallet" size={20} />
+            <span style={{ flex: 1 }}><b>{t("myWallet131")}</b>
+              <small>{walletReady150 === null ? t("loading150") : walletReady150 ? t("walletReady150") : t("walletNotReady150")}</small></span>
+            <LineIcon name="chevron" size={18} /></Link>
         </section>
-        <p className="pf73-note">{live ? t("liveNote73") : t("deviceNote73")}</p>
+
+        <section className="pf149-savebar">
+          <span role="status">{busy ? t("saving149") : dirty ? `● ${t("unsaved149")}` : savedAt ? `✓ ${t("savedAt149")} ${savedAt}` : everSaved151 ? `✓ ${t("allSaved149")}` : t("notSavedYet151")}</span>
+          <span style={{ display: "flex", gap: 10 }}>
+            {dirty && <button type="button" className="btn btn-ghost btn74"
+              onClick={() => { setF(JSON.parse(snap)); setErr(""); setTouched150({}); setChipHint({ g: "", m: "" }); setImgErr150(false); }}>{t("discard149")}</button>}
+            <button className="btn btn-purple pf73-save" disabled={busy || !dirty || !loaded150 || loadFail150}>
+              <LineIcon name="save" size={18} />{busy ? t("saving149") : t("saveProfile")}</button>
+          </span>
+        </section>
       </form>
     </DashShell>
   );

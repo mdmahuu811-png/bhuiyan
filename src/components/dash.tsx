@@ -71,7 +71,7 @@ export function DashShell({ title, sub, actions, headCls, children }: { title: s
   // hooks after a conditional return crash every dashboard page when
   // auth loading flips (Rendered more hooks than previous render).
   const [pct141,setPct141]=useState(0);
-  useEffect(()=>{const read141=()=>{try{const v=Number(localStorage.getItem("bhuiyan-profile-pct"));if(Number.isFinite(v))setPct141(Math.min(100,Math.max(0,v)));}catch{}};read141();window.addEventListener("bhuiyan:profile-pct",read141);return()=>window.removeEventListener("bhuiyan:profile-pct",read141);},[]);
+  useEffect(()=>{const read141=()=>{try{const raw=localStorage.getItem(`bhuiyan-profile-pct:${user?.uid||"demo"}`);const v=raw===null?0:Number(raw);if(Number.isFinite(v))setPct141(Math.min(100,Math.max(0,v)));}catch{}};read141();window.addEventListener("bhuiyan:profile-pct",read141);return()=>window.removeEventListener("bhuiyan:profile-pct",read141);},[user?.uid]);
   useEffect(() => { setDrawer103(false); }, [path]);
   useEffect(() => {
     const open103 = () => setDrawer103(true);
@@ -136,7 +136,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
   return (
     <div className="dash">
       <aside className="side" aria-label="Dashboard">
-        <Link href="/dashboard/profile" className="side-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span className="side-user133-txt"><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"} <span className="side-verified131" aria-hidden>✓</span></small><span className="side-prog133" role="progressbar" aria-valuenow={pct141} aria-valuemin={0} aria-valuemax={100} aria-label={`Profile ${pct141}%`}><i style={{ width: pct141 + "%" }} /></span></span><span className="side-pct133">{pct141}%</span><span className="side-chev131" aria-hidden>›</span></Link>
+        <Link href="/dashboard/profile" className="side-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span className="side-user133-txt"><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small><span className="side-prog133" role="progressbar" aria-valuenow={pct141} aria-valuemin={0} aria-valuemax={100} aria-label={`Profile ${pct141}%`}><i style={{ width: pct141 + "%" }} /></span></span><span className="side-pct133">{pct141}%</span><span className="side-chev131" aria-hidden>›</span></Link>
         <nav className="side-nav77">
         {groups.map(([g, items]) => (
           <div key={g || "top"} className="side-group77">
@@ -154,7 +154,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
       {drawer103 && <div className="drawer103-back" onClick={() => setDrawer103(false)} aria-hidden="true" />}
       <aside id="dash-drawer103" role="dialog" aria-modal="true" className={`drawer103 drawer116${drawer103 ? " open" : ""}`} aria-label={t("drawer105")} aria-hidden={!drawer103} {...(!drawer103 ? { inert: true } : {})}>{/* i116: stray // text removed, was visible in drawer; i104 inert kept */}
         <div className="drawer103-top">
-          <Link href="/dashboard/profile" onClick={()=>setDrawer103(false)} className="side-user drawer103-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span className="side-user133-txt"><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"} <span className="side-verified131" aria-hidden>✓</span></small><span className="side-prog133" role="progressbar" aria-valuenow={pct141} aria-valuemin={0} aria-valuemax={100} aria-label={`Profile ${pct141}%`}><i style={{ width: pct141 + "%" }} /></span></span><span className="side-pct133">{pct141}%</span><span className="side-chev131" aria-hidden>›</span></Link>
+          <Link href="/dashboard/profile" onClick={()=>setDrawer103(false)} className="side-user drawer103-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span className="side-user133-txt"><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small><span className="side-prog133" role="progressbar" aria-valuenow={pct141} aria-valuemin={0} aria-valuemax={100} aria-label={`Profile ${pct141}%`}><i style={{ width: pct141 + "%" }} /></span></span><span className="side-pct133">{pct141}%</span><span className="side-chev131" aria-hidden>›</span></Link>
           <button ref={drawerX105} type="button" className="drawer103-x" aria-label={t("close103")} onClick={() => setDrawer103(false)}>✕</button>
         </div>
         <nav className="side-nav77 drawer103-nav">

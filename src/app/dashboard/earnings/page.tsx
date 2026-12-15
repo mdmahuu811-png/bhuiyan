@@ -1,223 +1,385 @@
 "use client";
-// Iteration 117 Earnings Ajgubi simple pattern: purple balance hero
-// + withdraw, two stat cards, minimum note, transaction history.
-// i102 $NaN never renders
-// Iteration 88 Earnings PX + functional — Ajgubi measured: H1 36,
-// Request Payout 210x52 + Export 170x52, stats 4x132 padding24,
-// chart card padding28 bars with $ values/axis/tooltip, history
-// tabs 430x52 + search + status 200x48. ONE payout CTA (modal form);
-// duplicate withdraw card removed. Errors = red toast. Sidebar format
-// locked (PX only), promoter-only, dollar-only, exact six rails:
-// bKash/Nagad/Binance — display only, no real
-// money movement. Min/fee/ETA shown as preview, owner confirms final.
+// Iteration 150 Round-2 adversarial earnings: failed retry = NEW payout
+// request (fresh idempotency key), unknown-status money held, deficit
+// line, uid-scoped destination, holder required, truthful existed.
+// i149 kept: paidTotal149 reasonCounting149 formula149 earn149-timeline
+// confirmPayout149, one ledger (availGrossC - reserved98 - paidC),
+// no chart/CSV/filter, no invented minimum/fee/ETA.
+// stale-vs-zero: error is not empty. tab count deduped. non-string live row guarded. invalid date never renders raw. negative/NaN balance never renders. NaN payout never poisons balance. Binance id has no spaces. receipt click was eaten by comment (i118) — download fires. root cause: a // comment ate fmt args (i117).
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { DashShell, badgeCls } from "@/components/dash";
-import { demoOrders, accruedFor } from "@/lib/data";
+import { useEffect, useRef, useState } from "react";
+import { DashShell } from "@/components/dash";
+import { demoOrders } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyOrders98, earningsFromOrders, createPayoutDocIdempotent98, updatePayoutStatus98, payoutStatus98, isHeldOrder98, orderMoneyState98, normStatus98, fetchMyPayouts, type OrderDoc, type PayoutDoc } from "@/lib/store";
+import { fetchMyOrders98, createPayoutDocIdempotent98, payoutStatus98, fetchMyPayouts98, normStatus98, type PayoutDoc } from "@/lib/store";
+import { loadWallet150, ready150, validDest150, normDest150, mask150, group150, parseAmt150, emptyWallet150, type Wallet150 } from "@/lib/wallet150";
 import { DemoBadge, toast } from "@/components/widgets";
-import { StatementExport } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
-import { SegTabs74, Empty74, Search74 } from "@/components/ajgubi74";
-import { PayoutPicker75 } from "@/components/pay75";
-import { Modal76, Drop76 } from "@/components/inner76";
+import { SegTabs74, Empty74 } from "@/components/ajgubi74";
+import { PayoutPicker75, PayLogo75, PAY75 } from "@/components/pay75";
+import { Modal76 } from "@/components/inner76";
 
 const demoPayouts: PayoutDoc[] = [
   { id: "demo-p1", amount: 25, method: "bKash", account: "01712345123", status: "paid (demo)", createdAt: "2026-12-10", reference: "PAY-DEMO-1003" },
 ];
-const mask88 = (a: string) => { const s = (a || "").replace(/\s/g, ""); return s.length <= 3 ? "•••" : "••• •••" + s.slice(-3); };
-const parseAmt102 = (v: string) => { const s = v.trim().replace(/,/g, ""); return /^\d+(\.\d{1,2})?$/.test(s) ? Math.floor(parseFloat(s) * 100) / 100 : 0; }; // i102 strict amount
-const fmtDate88 = (iso?: string) => { if (!iso) return "—"; const d = new Date(iso); return isNaN(+d) ? "—" : d.toLocaleDateString /* i105 invalid date never renders raw doc string */("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
-type Row88 = { id: string; title: string; status: string; amount: number; rate?: number; counted?: number; date?: string };
+const mask88 = (a: string) => { const s = (a || "").replace(/\s/g, ""); return s.length <= 3 ? "•••" : "•••" + s.slice(-3); };
+const parseAmt102 = parseAmt150; // i150 Math.round cents, never floor
+const cents = (n: number) => Math.round((Number.isFinite(n) ? Math.max(0, n) : 0) * 100);
+type Camp149 = { id: string; title: string; status: string; amount: number; rate?: number; counted?: number; date?: string };
+type State149 = "checking" | "pending" | "available" | "excluded" | "disputed" | "unknown"; // i152 unknown never inflates Pending
+function campState149(status: string): State149 {
+  const v = normStatus98(status || "");
+  if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(v)) return "excluded";
+  if (v.includes("disput")) return "disputed";
+  if (["approved", "proof approved"].includes(v)) return "pending";
+  if (["completed", "complete", "pending payment", "payment pending", "paid", "payment sent", "payout sent"].includes(v)) return "available";
+  if (["", "open", "active", "in progress", "proof submitted", "submitted", "under review", "review", "revision", "revision requested", "counting", "selected", "working"].some((x) => v === x || v.includes("proof") || v.includes("revision"))) return "checking";
+  return "unknown"; // i152 refunded/on-hold/anything unrecognised: held, not estimated
+}
+const formula149 = (r: Camp149) => (r.rate && r.counted ? Math.round((r.counted / 1e6) * r.rate * 100) / 100 : null);
+const demoRows = (): Camp149[] => demoOrders.map((o) => ({ id: o.id, title: o.title, status: o.status, amount: o.amount, rate: o.ratePerMillion, counted: o.countedViews, date: undefined }));
+const freshKey150 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
 export default function P() {
-  const { user, demo } = useAuth(); const { t } = useLang();
-  const [method, setMethod] = useState("bKash"); const [payNums101, setPayNums101] = useState<Record<string,string>>({}); const num = payNums101[method] || ""; const setNum = (v: string) => setPayNums101((m) => ({ ...m, [method]: v })); // i101: number belongs to its method
+  const { user, loading } = useAuth(); const { t, lang } = useLang();
+  const uid = user?.uid || null;
+  const [method, setMethod] = useState("bKash");
+  const [saved149, setSaved149] = useState<Wallet150>(emptyWallet150);
+  const [demoNum, setDemoNum] = useState("");
   const [amount, setAmount] = useState("");
-  const [bal, setBal] = useState({ available: 25, held: 88, lifetime: 113, completed: 1 });
-  const [payoutOpen, setPayoutOpen] = useState(false);
+  const [payoutOpen, setPayoutOpen] = useState(false); const [step149, setStep149] = useState<"form" | "confirm" | "done">("form");
+  const [howOpen, setHowOpen] = useState(false); const [lastRef, setLastRef] = useState("");
+  const [retryPartial151, setRetryPartial151] = useState(0); // failed amount above Available
   const [live, setLive] = useState(false);
-  const [rows, setRows] = useState<Row88[]>(demoOrders.map((o) => ({ id: o.id, title: o.title, status: o.status, amount: o.amount, rate: o.ratePerMillion, counted: o.countedViews, date: o.due })));
+  const [rows, setRows] = useState<Camp149[]>(demoRows);
   const [payouts, setPayouts] = useState<PayoutDoc[]>(demoPayouts);
   const [tab, setTab] = useState("payouts");
-  const [q, setQ] = useState(""); const [statusF, setStatusF] = useState("");
   const [loaded98, setLoaded98] = useState(false); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
+  const [truncated150, setTruncated150] = useState(false);
+  const [showAll150, setShowAll150] = useState(false);
   const [sending98, setSending98] = useState(false); const [reqKey98, setReqKey98] = useState("");
+  const prevUid150 = useRef<string | null | undefined>(undefined);
+  // Destination read: uid-scoped, normalised + validated on read.
+  useEffect(() => { if (!loading) setSaved149(loadWallet150(uid)); }, [uid, loading, payoutOpen]);
+  useEffect(() => { // i152 Wallet change in another tab reaches Earnings
+    const onStorage = () => { if (!loading) setSaved149(loadWallet150(uid)); };
+    window.addEventListener("storage", onStorage); window.addEventListener("focus", onStorage);
+    return () => { window.removeEventListener("storage", onStorage); window.removeEventListener("focus", onStorage); };
+  }, [uid, loading]);
+  const uidRef152 = useRef<string | null>(null); uidRef152.current = uid;
   useEffect(() => {
+    if (loading) return;
+    if (prevUid150.current !== undefined && prevUid150.current !== uid) {
+      // Sign-out / account switch: money state never carries over.
+      setRows(demoRows()); setPayouts(demoPayouts); setLive(false);
+      setLoaded98(false); setLoadErr98(false); setAmount(""); setReqKey98("");
+      setPayoutOpen(false); setDemoNum(""); setTruncated150(false); setTab("payouts"); setLastRef(""); setRetryPartial151(0); setSending98(false); setShowAll150(false);
+    }
+    prevUid150.current = uid;
     if (!user) return;
-    // Iteration 98 stale-vs-zero: demo numbers never flash to a real
-    // account; a failed load shows an error + retry, not $0.00.
-    let alive106 = true; // i106 stale fetch never overwrites newer account/reload
-    fetchMyOrders98(user.uid).then((r) => {
+    let alive106 = true;
+    setLoaded98(false); setLoadErr98(false);
+    Promise.all([fetchMyOrders98(user.uid), fetchMyPayouts98(user.uid)]).then(([o, p]) => {
       if (!alive106) return;
-      setLoaded98(true); setLive(true); setLoadErr98(!r.ok);
-      if (r.ok) { setBal(earningsFromOrders(r.items));
-        setRows(r.items.map((o) => ({ id: String(o.id || ""), title: typeof o.title === "string" ? o.title : "Bhuiyan", status: typeof o.status === "string" ? o.status : "", amount: Number.isFinite(o.amount) ? Math.max(0, o.amount) : 0, rate: Number.isFinite(o.ratePerMillion) ? Math.max(0, o.ratePerMillion as number) : undefined, counted: Number.isFinite(o.countedViews) ? Math.max(0, o.countedViews as number) : undefined, date: typeof o.deliveryDate === "string" ? o.deliveryDate : undefined }))); } /* i105 non-string live row never crashes search */
+      setLoaded98(true);
+      if (!o.ok || !p.ok) { setLoadErr98(true); setLive(false); return; }
+      setLive(true); setTruncated150(!!o.truncated || !!p.truncated);
+      setRows(o.items.filter((x) => x.creatorUid === user.uid) // i152 creator-only: brand/creator-less orders are not earnings
+        .map((x) => ({
+          id: String(x.id || ""), title: typeof x.title === "string" ? x.title : "Bhuiyan",
+          status: typeof x.status === "string" ? x.status : "", amount: Number.isFinite(x.amount) ? Math.max(0, x.amount) : 0,
+          rate: Number.isFinite(x.ratePerMillion) ? Math.max(0, x.ratePerMillion as number) : undefined,
+          counted: Number.isFinite(x.countedViews) ? Math.max(0, x.countedViews as number) : undefined,
+          date: typeof x.deliveryDate === "string" ? x.deliveryDate : undefined }))
+        .sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))));
+      setPayouts(p.items);
     });
-    fetchMyPayouts(user.uid).then((r) => { if (alive106) setPayouts(r); }).catch(() => { if (alive106) setPayouts([]); });
     return () => { alive106 = false; };
-  }, [user, reload98]);
-  // Iteration 98: cents-exact amount (never rounded up), reserved
-  // pending requests reduce what can be requested again, one
-  // idempotency key per modal open so a double click sends once.
-  const payouts103 = payouts.filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i); // i103 duplicate payout doc never reserves twice
-  const reserved98 = payouts103.filter((p) => payoutStatus98(p.status) === "pending").reduce((n, p) => n + (Number.isFinite(p.amount) ? Math.max(0, p.amount) : 0), 0); // i101 NaN payout never poisons balance
-  const availLeft98 = Math.max(0, Math.round((bal.available - reserved98) * 100) / 100);
-  const acctValid98 = ["bKash", "Nagad"].includes(method) ? /^01[3-9]\d{8}$/.test(num.replace(/[\s-]/g, "")) : /^\S{6,}$/.test(num.trim()); // i102 Binance id has no spaces // i101 exact-three
+  }, [user, uid, loading, reload98]);
+
+  const payouts103 = payouts.filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i)
+    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  const sumC = (list: number[]) => list.reduce((a, b) => a + b, 0);
+  const displayAmt152 = (r: Camp149) => campState149(r.status) === "checking"
+    ? (!r.counted ? 0 : (formula149(r) ?? r.amount)) : r.amount; // i152 one amount for card + row
+  const checkingC = sumC(rows.filter((r) => campState149(r.status) === "checking").map((r) => cents(displayAmt152(r))));
+  const disputedC = sumC(rows.filter((r) => campState149(r.status) === "disputed").map((r) => cents(r.amount)));
+  const pendingOkC = sumC(rows.filter((r) => campState149(r.status) === "pending").map((r) => cents(r.amount)));
+  const availGrossC = sumC(rows.filter((r) => campState149(r.status) === "available").map((r) => cents(r.amount)));
+  // Unknown-status payout money is HELD in reserved, never free again.
+  const reserved98 = sumC(payouts103.filter((p) => ["pending", "unknown"].includes(payoutStatus98(p.status))).map((p) => cents(p.amount)));
+  const paidC = sumC(payouts103.filter((p) => payoutStatus98(p.status) === "paid").map((p) => cents(p.amount)));
+  const availLeft98 = Math.max(0, availGrossC - reserved98 - paidC) / 100; // paid never re-available
+  const deficit150 = reserved98 + paidC > availGrossC;
+  const pendingC = checkingC + pendingOkC;
+  const totalC = availGrossC + pendingOkC; // i152 total = approved gross + pending, never paid+reserved inflated
+  const fmt = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtC = (c: number) => fmt(c / 100);
+  const fmtDate88 = (iso?: string) => {
+    if (!iso) return "—"; const d = new Date(iso); if (isNaN(+d)) return "—";
+    const loc = lang === "bn" ? "bn-BD" : lang === "hi" ? "hi-IN" : lang === "ne" ? "ne-NP" : "en-GB";
+    return d.toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric" });
+  };
+  const readyMethods = PAY75.filter((m) => ready150(m, saved149));
+  const num = user ? normDest150(method, saved149.nums[method] || "") : normDest150(method, demoNum);
+  const holder = user && typeof saved149.holders[method] === "string" ? saved149.holders[method] : "";
+  const acctValid98 = user ? ready150(method, saved149)
+    : validDest150(method, num);
+  const showMoney152 = !loading && (!user || (loaded98 && !loadErr98));
+  const amtNum = parseAmt102(amount); const amtBad102 = amount.trim() !== "" && amtNum === 0;
+  const payoutValid = amtNum > 0 && amtNum <= availLeft98 && acctValid98 && !sending98 && showMoney152 && !truncated150; // i152 partial/stale ledger is not spendable
+  // Failed alert only when no newer requested/paid exists after latest failed.
+  const latestFailedIdx = payouts103.findIndex((p) => payoutStatus98(p.status) === "failed");
+  const failedAlert150 = latestFailedIdx >= 0 &&
+    !payouts103.slice(0, latestFailedIdx).some((p) => ["pending", "paid"].includes(payoutStatus98(p.status)));
+  const showMoney = showMoney152;
+  const visiblePayouts = showAll150 ? payouts103 : payouts103.slice(0, 20);
+  const visibleRows = showAll150 ? rows : rows.slice(0, 20);
+
+  const [doneInfo152, setDoneInfo152] = useState("");
   async function requestPayout(): Promise<boolean> {
-    if (sending98) return false;
-    const amt = parseAmt102(amount); // i102 strict: "5abc" never parses as money
-    if (!acctValid98) { toast(t("needAccount88"), "error"); return false; }
-    if (!amt || amt < 5) { toast(t("needMin88"), "error"); return false; }
-    if (amt > availLeft98) { toast(t("insufficient76"), "error"); return false; }
-    const key98 = reqKey98 || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
-    const local: PayoutDoc = { id: "local-" + key98, amount: amt, method, account: num.trim(), status: "requested", createdAt: new Date().toISOString(), reference: "PAY-" + key98.slice(-6).toUpperCase() };
+    if (sending98 || !payoutValid) return false;
+    const submitUid152 = uid; // i152 completion never lands in another account
+    const key98 = reqKey98 || freshKey150();
+    const local: PayoutDoc = { id: "local-" + key98, amount: amtNum, method, account: num,
+      holderName: method === "Binance" ? undefined : holder || undefined,
+      status: "requested", createdAt: new Date().toISOString(), reference: "PAY-" + key98.slice(-6).toUpperCase() };
     setSending98(true);
     try {
       if (user) {
+        // i152 reconcile against fresh server ledger before creating:
+        // another tab/device request must shrink Available first.
+        const [o2, p2] = await Promise.all([fetchMyOrders98(user.uid), fetchMyPayouts98(user.uid)]);
+        if (uidRef152.current !== submitUid152) return false;
+        if (!o2.ok || !p2.ok || o2.truncated || p2.truncated) { toast(t("loadErr98"), "error"); setReload98((n) => n + 1); return false; }
+        const gross2 = o2.items.filter((x) => x.creatorUid === user.uid && campState149(String(x.status || "")) === "available")
+          .reduce((a, x) => a + cents(Number.isFinite(x.amount) ? Math.max(0, x.amount) : 0), 0);
+        const held2 = p2.items.filter((p) => ["pending", "unknown", "paid"].includes(payoutStatus98(p.status)))
+          .reduce((a, p) => a + cents(p.amount), 0);
+        if (amtNum > Math.max(0, gross2 - held2) / 100) { toast(t("insufficient76"), "error"); setReload98((n) => n + 1); return false; }
+        setPayouts(p2.items);
         const r = await createPayoutDocIdempotent98(user.uid, key98,
-          { amount: amt, method, account: num.trim(), reference: local.reference, });
-        local.id = r.id;
-        if (r.existed) { toast(t("dupPayout98")); setPayouts((ps) => ps.some((x) => x.id === r.id) ? ps : [local, ...ps]); }
-        else { toast(t("payoutSent88")); setPayouts((ps) => [local, ...ps]); }
-      } else { toast(t("payoutDemo88")); setPayouts((ps) => [local, ...ps]); }
-      setAmount(""); setNum(""); setReqKey98("");
+          { amount: amtNum, method, account: num, reference: local.reference,
+            ...(local.holderName ? { holderName: local.holderName } : {}) });
+        if (r.existed && r.doc) {
+          // Truthful: show the server doc, toast, fresh key for next time.
+          setPayouts((ps) => [r.doc as PayoutDoc, ...ps.filter((x) => x.id !== r.id)]);
+          setLastRef(r.doc.reference || r.id.slice(0, 8));
+          setDoneInfo152(`${fmt(r.doc.amount)} · ${r.doc.method} · ${r.doc.status}`); toast(t("existed150"));
+        } else {
+          local.id = r.id;
+          setPayouts((ps) => ps.some((x) => x.id === r.id) ? ps : [local, ...ps]);
+          setLastRef(local.reference || "");
+        }
+      } else { setPayouts((ps) => [local, ...ps]); setLastRef(local.reference || ""); setDoneInfo152(t("demoNote152")); }
+      setAmount(""); setReqKey98(freshKey150());
       return true;
-    } catch { toast(t("payoutFail88"), "error"); return false; }
-    finally { setSending98(false); }
+    } catch { // i152 ambiguous failure: reconcile list, never assume nothing was created
+      if (user && uidRef152.current === submitUid152) fetchMyPayouts98(user.uid).then((p) => { if (p.ok) setPayouts(p.items); }).catch(() => {});
+      toast(t("payoutFail88"), "error"); return false; }
+    finally { if (uidRef152.current === submitUid152) setSending98(false); }
   }
-  // i117 root cause: a // comment here ate the toLocaleString(...)
-  // call arguments, so amounts rendered raw function text. i103:
-  // negative/NaN balance never renders -$ or $NaN.
-  const fmt = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const amtNum = parseAmt102(amount); const amtBad102 = amount.trim() !== "" && amtNum === 0;
-  const payoutValid = amtNum >= 5 && amtNum <= availLeft98 && acctValid98 && !sending98;
-  const payoutShown = payouts103.filter((p) =>
-    (!statusF || payoutStatus98(p.status) === (statusF === "requested" ? "pending" : statusF === "fail" ? "failed" : statusF)) &&
-    (!q.trim() || (p.method + " " + mask88(p.account) + " " + p.status + " " + (p.reference || p.id)).toLowerCase().includes(q.trim().toLowerCase().replace(/\s+/g, " ")))); // i122 repeated spaces in history search never hide rows; i100 full account never searchable
-  const campShown = rows.filter((r) =>
-    (!statusF || (statusF === "paid" ? orderMoneyState98(r.status) === "paid"
-      : statusF === "requested" ? isHeldOrder98(r.status) || orderMoneyState98(r.status) === "available"
-      : statusF === "fail" ? orderMoneyState98(r.status) === "excluded"
-      : normStatus98(r.status).includes(statusF))) &&
-    (!q.trim() || (r.title + " " + r.status + " " + r.id).toLowerCase().includes(q.trim().toLowerCase().replace(/\s+/g, " ")))); // i122 repeated spaces in history search never hide rows
-  const now118 = new Date(); // i118 this-month = payouts in current month, invalid dates never count
-  const thisMonth118 = payouts103.reduce((n, p) => { const d = p.createdAt ? new Date(p.createdAt) : null;
-    return d && !isNaN(+d) && d.getMonth() === now118.getMonth() && d.getFullYear() === now118.getFullYear()
-      ? n + (Number.isFinite(p.amount) ? Math.max(0, p.amount) : 0) : n; }, 0);
-  const heldRows118 = rows.filter((r) => isHeldOrder98(r.status));
+  function openPayout(prefill?: { amount: number }) {
+    setReqKey98(freshKey150()); // every open = fresh idempotency key
+    const fresh152 = loadWallet150(uid); setSaved149(fresh152); setDoneInfo152(""); // i152 never choose from stale wallet
+    const readyFresh152 = PAY75.filter((m) => ready150(m, fresh152));
+    const m151 = fresh152.def && ready150(fresh152.def, fresh152) ? fresh152.def
+      : readyFresh152.length ? readyFresh152[0] : method;
+    setMethod(m151);
+    // i151 demo: reuse the destination saved in My Wallet instead of re-typing.
+    if (!user && ready150(m151, fresh152)) setDemoNum(fresh152.nums[m151] || "");
+    // i151 retry above Available: say so, never silently shrink the amount.
+    setRetryPartial151(prefill && prefill.amount > availLeft98 ? prefill.amount : 0);
+    if (prefill) setAmount(String(Math.min(prefill.amount, availLeft98)));
+    setStep149("form"); setPayoutOpen(true);
+  }
+  const reasonKey = (r: Camp149) => {
+    const v = normStatus98(r.status || ""); const st = campState149(r.status);
+    if (st === "unknown") return "checkSupport149";
+    if (st === "excluded") return "reasonExcluded149";
+    if (st === "disputed") return "reasonDisputed150";
+    if (st === "pending") return "reasonApproved149";
+    if (st === "available") return v === "paid" || v.includes("sent") ? "reasonPaidOrder150" : "reasonAvailable149";
+    if (v.includes("revision")) return "reasonRevision149";
+    if (v.includes("proof")) return "reasonProof149";
+    return "reasonCounting149";
+  };
+  const chip = (label: string, cls: string) => <span className={`badge ${cls}`}>{label}</span>;
+  const timeline = (p: PayoutDoc) => {
+    const st = payoutStatus98(p.status); const v = normStatus98(p.status);
+    if (st === "failed") return <span className="earn149-timeline"><span className="on"><i /> {t("statusRequested149")}</span><em>—</em><span className="fail"><i /> {t("statusFailed149")}</span></span>;
+    if (st === "unknown") return <span className="earn149-timeline"><span className="cur"><i /> {t("checkSupport149")}</span></span>;
+    const processing = ["processing", "in progress", "approved", "scheduled"].includes(v);
+    return <span className="earn149-timeline">
+      <span className="on"><i /> {t("statusRequested149")}</span><em>—</em>
+      <span className={st === "paid" ? "on" : processing ? "cur" : ""}><i /> {t("statusProcessing149")}</span><em>—</em>
+      <span className={st === "paid" ? "on" : ""}><i /> {t("statusPaid149")}</span></span>;
+  };
   const stats118: [string, string, string, string][] = [
-    ["wallet", user && !loaded98 ? "—" : fmt(availLeft98), t("availableBalance76"), t("ready96")],
-    ["chart", user && !loaded98 ? "—" : fmt(bal.lifetime), t("totalEarned74"), t("capLife88")],
-    ["clock", user && !loaded98 ? "—" : fmt(bal.held), t("pendingBal74"),
-      t("heldAccrued97").replace("{held}", fmt(heldRows118.reduce((n, r) => n + r.amount, 0)))
-        .replace("{acc}", fmt(heldRows118.reduce((n, r) => n + (r.rate && r.counted ? accruedFor(r.counted, r.rate, r.amount) : 0), 0)))],
-    ["coin", user && !loaded98 ? "—" : fmt(thisMonth118), t("monthly74"), t("earn128")],
-  ]; // i128 desktop 4 stats 355x148 // i121 extra payout summary card removed; stacked white cards only
+    ["wallet", showMoney ? fmt(availLeft98) : "—", t("availableBalance76"), ""],
+    ["clock", showMoney ? fmtC(pendingC) : "—", t("pendingBal74"), showMoney && pendingC > 0 ? `${fmtC(checkingC)} ${t("checking149")} · ${fmtC(pendingOkC)} ${t("approved149")}` : ""],
+    ["coin", showMoney ? fmtC(paidC) : "—", t("paidTotal149"), ""],
+  ];
+  const requestDisabled = !showMoney || truncated150 || availLeft98 <= 0 || (!!user && !readyMethods.length);
   return (
     <DashShell title="" sub="">
+     <div className="earn148-simple">
       <div className="earn88-head earn117-head earn147-simple">
         <span className="earn88-headtxt">
-          <h1>{t("earnings77")} <DemoBadge live={live} /></h1>
-          <p>{live ? t("earnSubLive88") : t("earnSubDemo88")}</p>
+          <h1>{t("earnings77")} {!user && <DemoBadge live={live} />}</h1>
+          <button type="button" className="earn149-how" onClick={() => setHowOpen(true)}>{t("howEarn149")}</button>
         </span>
-        <span className="earn88-actions earn128-actions earn139-actions">
-          <button type="button" className="btn btn-purple earn128-request" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}>{t("requestPayout76")}</button>
-          <span className="earn88-export earn139-export"><StatementExport demo={!live} rows={[...rows.map((r) => ({ label: r.title, detail: r.status, amount: fmt(r.amount) })), ...payouts103.map((p) => ({ label: "Payout " + p.method + " " + mask88(p.account), detail: (p.reference || p.id) + " · " + p.status, amount: fmt(p.amount) }))]} /></span>
+        <span className="earn88-actions earn128-actions">
+          <button type="button" className="btn btn-purple earn128-request" disabled={requestDisabled} onClick={() => openPayout()}>{t("requestPayout76")}</button>
         </span>
       </div>
-      {user && !loaded98 && <p className="load98-line" role="status">{t("loading98")}</p>}
+      {showMoney && requestDisabled && <p className="earn149-reason" role="status">{t("requestReason150")}</p>}
+      {(loading || (user && !loaded98)) && <p className="load98-line" role="status">{t("loading98")}</p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <div className="earn128-cards earn118-cards earn119-cards earn120-cards earn121-cards">
-        {stats118.map(([icon, value, label, cap]) => (
-          <div className="earn118-card" key={label}>
+      {showMoney && failedAlert150 && <div className="earn149-alert" role="alert"><span>{t("statusFailed149")} · {t("returned149")}</span>
+        {tab !== "payouts" && <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("payouts")}>{t("viewPayouts149")}</button>}</div>}
+      {showMoney && user && !readyMethods.length && (availLeft98 > 0 || pendingC > 0) && <div className="earn149-alert" role="alert"><span>{t("noMethod149")}</span>
+        <Link className="btn btn-ghost btn74" href="/dashboard/wallet">{t("goWallet149")}</Link></div>}
+      {showMoney && deficit150 && <div className="earn149-alert" role="alert"><span>{t("deficit150")}</span></div>}
+      <div className="earn128-cards earn148-cards">
+        {stats118.map(([icon, value, label, sub], i) => (
+          <div className={`earn118-card${i === 0 ? " earn150-available" : ""}`} key={label}>
             <span className="earn118-ico"><LineIcon name={icon} size={20} /></span>
-            <span className="earn118-txt"><small>{label}</small><b>{value}</b><small>{cap}</small></span>
+            <span className="earn118-txt"><small>{label}</small><b>{value}</b>{sub && <span className="earn149-subline">{sub}</span>}</span>
           </div>
         ))}
       </div>
-      {/* i130 Monthly Earnings chart permanently removed by owner; stat boxes stay */}
+      {showMoney && <p className="earn149-total">{t("totalEarned149")} {fmtC(totalC)}{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}
+        {checkingC > 0 && <> · {t("checkingNotInTotal151").replace("{a}", fmtC(checkingC))}</>}
+        {disputedC > 0 && <> · {t("disputedNotInTotal152").replace("{a}", fmtC(disputedC))}</>}</p>}
+      {showMoney && truncated150 && <p className="earn149-reason">{t("truncated150")}</p>}
       <div className="earn88-tabs">
-        <SegTabs74 label={t("earningsPayouts74")} value={tab} onChange={setTab} tabs={[
-          { id: "payouts", label: t("payouts74"), icon: "coin", count: payouts103.length }, /* i105 tab count deduped like list */
-          { id: "campaigns", label: t("campaigns"), icon: "briefcase", count: rows.length },
+        <SegTabs74 label={t("earningsPayouts74")} value={tab} onChange={(v) => { setTab(v); setShowAll150(false); }} tabs={[
+          { id: "payouts", label: t("payouts74"), icon: "coin", count: showMoney ? payouts103.length : 0 },
+          { id: "campaigns", label: t("campaigns"), icon: "briefcase", count: showMoney ? rows.length : 0 },
         ]} />
       </div>
       <section className="card74 earn88-history">
-        <div className="earn88-filter earn122-controls earn123-controls earn124-controls earn125-controls earn126-controls">
-          <Search74 value={q} onChange={setQ} placeholder={t("searchEarn88")} label={t("searchEarn88")} />
-          <span className="earn88-status"><Drop76 label={t("status74")} value={statusF} onChange={setStatusF} options={[
-            { value: "", label: `${t("all74")} · ${t("status74")}` },
-            { value: "paid", label: t("paid74") },
-            { value: "requested", label: t("pending74") },
-            ...(tab === "campaigns" ? [{ value: "progress", label: t("st87_inProgress") }, { value: "proof", label: t("st87_proofSubmitted") }] : []), // i100: order-only filters hid every payout
-            { value: "fail", label: t("failed97") },
-          ]} /></span>
-        </div>
-        {tab === "payouts"
-          ? (payoutShown.length
-            ? payoutShown.map((p) => (
+        {!showMoney ? <p className="load98-line" role="status">{loadErr98 ? t("loadErr98") : t("loading98")}</p>
+        : tab === "payouts"
+          ? (payouts103.length ? <>
+            {visiblePayouts.map((p) => {
+              const st = payoutStatus98(p.status);
+              const known152 = (PAY75 as readonly string[]).includes(p.method);
+              const pMethod = known152 ? p.method : "bKash";
+              return (
               <div className="row74 earn88-row" key={p.id}>
-                <span className="earn88-main"><b>{fmt(p.amount)} → {p.method} {mask88(p.account)}</b>
-                  <small>{fmtDate88(p.createdAt)} · {t("ref88")} {p.reference || p.id.slice(0, 8)}</small></span>
-                {/fail/i.test(p.status)
-                  ? <span className="earn97-failed"><span className="badge gray">{t("failed97")}</span>
-                      <button type="button" className="btn btn-ghost earn97-mini" onClick={async () => {
-                        if (p.amount > availLeft98) { toast(t("insufficient76"), "error"); return; } // i99: retry cannot reserve more than available
-                        if (user && !p.id.startsWith("local-") && !p.id.startsWith("demo-")) {
-                          try { await updatePayoutStatus98(p.id, "requested"); } catch { toast(t("payoutFail88"), "error"); return; } }
-                        setPayouts(payouts.map((x) => x.id === p.id ? { ...x, status: "requested" } : x)); }}>{t("retry97")}</button>
+                {known152 ? <PayLogo75 method={pMethod} size={36} /> : <LineIcon name="wallet" size={30} />}
+                <span className="earn88-main"><b>{fmt(p.amount)} → {p.method} {known152 ? mask150(pMethod, p.account) : mask88(p.account)}</b>
+                  <small>{fmtDate88(p.createdAt)} · {t("ref88")} {p.reference || p.id.slice(0, 8)}{p.holderName ? ` · ${p.holderName}` : ""}</small>
+                  {timeline(p)}
+</span>
+                {st === "failed"
+                  ? <span className="earn97-failed">
+                      <button type="button" className="btn btn-ghost earn97-mini" disabled={availLeft98 <= 0}
+                        onClick={() => openPayout({ amount: p.amount })}>{t("retryPayout150")}</button>
                       <Link href="/dashboard/support">{t("reportMissing97")}</Link></span>
-                  : <span className={badgeCls(p.status)}>{p.status}</span>}
-                <button type="button" className="btn btn-ghost earn97-mini" onClick={() => {
-                  const txt = `Bhuiyan payout receipt\nReference: ${p.reference || p.id}\nAmount: ${fmt(p.amount)}\nMethod: ${p.method} ${mask88(p.account)}\nDate: ${fmtDate88(p.createdAt)}\nStatus: ${p.status}`;
+                  : null}
+                {st === "paid" && <button type="button" className="btn btn-ghost earn97-mini" onClick={() => {
+                  const txt = `${user ? "" : "DEMO — not a real payout\n"}Bhuiyan payout receipt\nReference: ${p.reference || p.id}\nAmount: ${fmt(p.amount)}\nMethod: ${p.method} ${known152 ? mask150(pMethod, p.account) : mask88(p.account)}${p.holderName ? `\nHolder: ${p.holderName}` : ""}\nRequested date: ${fmtDate88(p.createdAt)}\nStatus: Paid`;
                   const a = document.createElement("a");
                   a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
-                  a.download = `bhuiyan-receipt-${String(p.reference || p.id).replace(/[^a-z0-9_-]+/gi, "-")}.txt`; a.click(); // i118 receipt click was eaten by comment, download never fired
+                  a.download = `bhuiyan-receipt-${String(p.reference || p.id).replace(/[^a-z0-9_-]+/gi, "-")}.txt`; a.click();
                   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-                }}>{t("receipt97")}</button>
-              </div>))
-            : <span className="earn88-empty"><Empty74 icon="coin" title={t("noPayouts74")} sub={t("noPayoutsSub74")} /></span>)
-          : (campShown.length
-            ? campShown.map((r) => (
-              <div className="row74 earn88-row" key={r.id}>
+                }}>{t("receipt97")}</button>}
+              </div>); })}
+            {payouts103.length > 20 && !showAll150 &&
+              <button type="button" className="btn btn-ghost btn74" onClick={() => setShowAll150(true)}>{t("showMore150")} ({payouts103.length - 20})</button>}
+            </>
+            : <span className="earn88-empty"><Empty74 icon="coin" title={t("noPayouts149")} sub={t("noPayoutsSub150")} /></span>)
+          : (rows.length ? <>
+            {visibleRows.map((r) => {
+              const st = campState149(r.status); const f = formula149(r);
+              const displayAmt = displayAmt152(r);
+              const adjusted = f !== null && st !== "checking" && Math.abs(f - r.amount) > 0.005;
+              return (
+              <div className="row74 earn88-row" key={r.id} style={st === "excluded" ? { opacity: 0.55 } : undefined}>
                 <span className="earn88-main">
                   <Link className="earn88-title" href={`/dashboard/orders/${encodeURIComponent(r.id)}`}>{r.title}</Link>
-                  <small>{r.id}{r.rate ? ` · $${r.rate} ${t("perMillion")}` : ""}{r.counted ? ` · ${r.counted.toLocaleString("en-US")} ${t("counted87")}` : ""}{r.date ? ` · ${fmtDate88(r.date) === "—" ? r.date : fmtDate88(r.date)}` : ""}</small>
+                  <small>{f !== null && r.counted && r.rate
+                    ? `${r.counted.toLocaleString("en-US")} ${t("counted87")} × $${r.rate} ${t("perMillion")} = ${fmt(f)}`
+                    : t("viewsNotCounted149")}{r.date && fmtDate88(r.date) !== "—" ? ` · ${fmtDate88(r.date)}` : ""}</small>
+                  <span className="earn149-reason">{t(reasonKey(r))}{st === "checking" ? ` · ${t("estimated149")}` : ""}
+                    {adjusted && <> · {t("adjustedFrom150").replace("{a}", fmt(f as number)).replace("{b}", fmt(r.amount))}</>}</span>
                 </span>
-                <span className={badgeCls(r.status)}>{r.status}</span>
-                <b className="earn88-amt">{fmt(r.amount)}</b>
-              </div>))
-            : <span className="earn88-empty"><Empty74 icon="wallet" title={t("noRows74")} /></span>)}
+                {chip(st === "checking" ? t("checkingChip150") : st === "pending" ? t("pendingBal74")
+                    : st === "available" ? (["paid", "payment sent", "payout sent"].includes(normStatus98(r.status)) ? t("statusPaid149") : t("availableBalance76"))
+                    : st === "disputed" ? t("chipDisputed151") : st === "unknown" ? t("checkSupport149") : t("chipExcluded151"),
+                  st === "available" ? "green" : st === "excluded" || st === "unknown" ? "gray" : "amber")}
+                <b className="earn88-amt">{fmt(displayAmt)}</b>
+              </div>); })}
+            {rows.length > 20 && !showAll150 &&
+              <button type="button" className="btn btn-ghost btn74" onClick={() => setShowAll150(true)}>{t("showMore150")} ({rows.length - 20})</button>}
+            </>
+            : <span className="earn88-empty"><Empty74 icon="wallet" title={t("noCamp149")} cta={t("browse149")} href="/dashboard/campaigns" /></span>)}
       </section>
-      <Modal76 open={payoutOpen} onClose={() => setPayoutOpen(false)} title={t("requestPayout76")}
-        sub={`${t("minMax76")}${fmt(availLeft98)} · ${t("dollarNote76")}`}
-        footer={<>
-          <button type="button" className="btn btn-ghost btn74" onClick={() => setPayoutOpen(false)}>{t("cancel76")}</button>
-          <button type="button" className="btn btn-purple btn74" disabled={!payoutValid}
-            onClick={async () => { if (await requestPayout()) setPayoutOpen(false); }}>
-            <LineIcon name="wallet" size={17} />{sending98 ? t("sending98") : t("submitRequest76")}</button>
-        </>}>
-        <div className="payout76-bal"><LineIcon name="wallet" size={28} />
-          <span><small style={{ color: "#64748b" }}>{t("availableBalance76")}</small><b>{fmt(availLeft98)}</b></span></div>
-        {amtNum > availLeft98 && (
-          <div className="payout76-alert" role="alert"><LineIcon name="help" size={19} />{t("insufficient76")}</div>)}
-        <div className="form76">
-          <div style={{ marginBottom: 4 }}><PayoutPicker75 value={method} onChange={setMethod} label={t("preferred75")} cols={3} /></div>
-          <div className="pf73-field"><label className="pf73-lbl" htmlFor="payout-acct">{method} {t("accountNumber73")}</label>
-              <input id="payout-acct" className="pf73-input" value={num} onChange={(e) => setNum(e.target.value)}
-                placeholder={method === "Binance" ? "Binance UID / wallet" : "01XXXXXXXXX"} /></div>
-          <div className="pf73-field"><label className="pf73-lbl" htmlFor="payout-amt">{t("requestPayout76")} ($)</label>
-            <input id="payout-amt" className="pf73-input" type="number" min={5} max={availLeft98} autoFocus
-              value={amount} inputMode="decimal" onChange={(e) => setAmount(e.target.value)} aria-label="Payout amount in US dollars" />
-            {amtBad102 && <small className="pf73-help earn102-bad" role="alert">{t("amountBad102")}</small>}
-            <small className="pf73-help">{t("minMax76")}{fmt(availLeft98)}</small>{availLeft98 >= 5 && <button type="button" className="btn btn-ghost earn101-max" onClick={() => setAmount(String(availLeft98))}>{t("useMax101")}</button>}</div>
-          <p className="earn88-terms">{t("terms88")}</p>
-          {demo && !user && <p className="earn88-terms">{t("payoutDemo88")}</p>}
-        </div>
+
+      <Modal76 open={howOpen} onClose={() => setHowOpen(false)} title={t("howEarn149")}
+        footer={<button type="button" className="btn btn-purple btn74" onClick={() => setHowOpen(false)}>{t("close151")}</button>}>
+        <p style={{ lineHeight: 1.7 }}>{t("howEarnBody149")}</p>
       </Modal76>
+
+      <Modal76 open={payoutOpen} onClose={() => { if (!sending98) setPayoutOpen(false); }}
+        title={step149 === "confirm" ? t("confirmPayout149") : step149 === "done" ? t("payoutRequested149") : t("requestPayout76")}
+        sub={`${t("availableBalance76")}: ${fmt(availLeft98)} · ${t("dollarNote76")}`}
+        footer={step149 === "done" ? <>
+          <button type="button" className="btn btn-ghost btn74" onClick={() => setPayoutOpen(false)}>{t("close151")}</button>
+          <button type="button" className="btn btn-purple btn74" onClick={() => { setPayoutOpen(false); setTab("payouts"); }}>{t("viewPayouts149")}</button>
+        </> : step149 === "confirm" ? <>
+          <button type="button" className="btn btn-ghost btn74" disabled={sending98} onClick={() => setStep149("form")}>{t("back149")}</button>
+          <button type="button" className="btn btn-purple btn74" disabled={!payoutValid}
+            onClick={async () => { if (await requestPayout()) setStep149("done"); }}>
+            <LineIcon name="wallet" size={17} />{sending98 ? t("sending98") : t("confirmRequest149")}</button>
+        </> : <>
+          <button type="button" className="btn btn-ghost btn74" onClick={() => setPayoutOpen(false)}>{t("cancel149")}</button>
+          <button type="button" className="btn btn-purple btn74" disabled={!payoutValid} onClick={() => setStep149("confirm")}>{t("continue149")}</button>
+        </>}>
+        {step149 === "done" ? (
+          <div className="earn149-done"><LineIcon name="checkcheck" size={44} />
+            <b>{t("payoutRequested149")}</b><small>{t("ref88")} {lastRef}</small>
+            {doneInfo152 && <small role="status">{doneInfo152}</small>}</div>
+        ) : step149 === "confirm" ? (
+          <div className="earn149-confirm">
+            <span className="earn149-big">{fmt(amtNum)}</span>
+            <span><PayLogo75 method={method} size={32} /> <b>{method} {group150(method, num)}</b>
+              {holder && method !== "Binance" && <span className="earn149-reason">{t("holder149")}: {holder}</span>}</span>
+            <span className="earn149-reason">{t("availableAfter149")}: {fmt(Math.max(0, availLeft98 - amtNum))}</span>
+            <span className="earn149-reason"><b>{t("checkPayout150")}</b></span>
+          </div>
+        ) : user && !readyMethods.length ? (
+          <div className="earn149-done"><LineIcon name="wallet" size={40} /><b>{t("noMethod149")}</b>
+            {retryPartial151 > 0 && <small role="status">{t("retryPartial151").replace("{a}", fmt(retryPartial151)).replace("{b}", fmt(availLeft98))}</small>}
+            <Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("goWallet149")}</Link></div>
+        ) : (
+        <div className="form76">
+          {retryPartial151 > 0 && <div className="payout76-alert" role="status"><LineIcon name="help" size={19} />{t("retryPartial151").replace("{a}", fmt(retryPartial151)).replace("{b}", fmt(availLeft98))}</div>}
+          {amtNum > availLeft98 && <div className="payout76-alert" role="alert"><LineIcon name="help" size={19} />{t("insufficient76")}</div>}
+          <div style={{ marginBottom: 4 }}><PayoutPicker75 value={method} onChange={setMethod} label={t("preferred75")} cols={3}
+            disabled151={user ? PAY75.filter((m) => !ready150(m, saved149)) : []} disabledLabel151={t("notReady152")} /></div>
+          {user && !acctValid98 && <div className="payout76-alert" role="alert"><LineIcon name="help" size={19} />{t("destNotReady152")}</div>}
+          {user ? (
+            <p className="earn149-reason" style={{ fontSize: 14 }}>{method} {num ? mask150(method, num) : "—"}
+              {holder && method !== "Binance" ? ` · ${holder}` : ""} · <Link href="/dashboard/wallet">{t("changeWallet149")}</Link></p>
+          ) : (
+            <div className="pf73-field"><label className="pf73-lbl" htmlFor="payout-acct">{method} {t("accountNumber73")}</label>
+              <input id="payout-acct" className="pf73-input" value={demoNum} onChange={(e) => setDemoNum(e.target.value)}
+                placeholder={method === "Binance" ? "Binance UID / email" : "01XXXXXXXXX"} /></div>
+          )}
+          <div className="pf73-field"><label className="pf73-lbl" htmlFor="payout-amt">{t("amount149")}</label>
+            <input id="payout-amt" className="pf73-input" type="text" placeholder="0.00"
+              value={amount} inputMode="decimal" onChange={(e) => setAmount(e.target.value)} aria-label={t("amount149")} />
+            {amtBad102 && <small className="pf73-help earn102-bad" role="alert">{t("amountBad102")}</small>}
+            <small className="pf73-help">{t("availableBalance76")}: {fmt(availLeft98)}</small>
+            {availLeft98 > 0 && <button type="button" className="btn btn-ghost earn101-max" onClick={() => setAmount(String(availLeft98))}>{t("useMax101")}</button>}</div>
+        </div>)}
+      </Modal76>
+     </div>
     </DashShell>
   );
 }

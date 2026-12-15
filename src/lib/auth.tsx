@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 export type Role = "creator" | "brand" | "admin";
-type AuthState = { user: { uid: string; email: string | null; name: string } | null; role: Role; loading: boolean; demo: boolean; setDemo: (v: boolean) => void };
+type AuthState = { user: { uid: string; email: string | null; name: string; photoURL?: string | null; emailVerified?: boolean; providers?: string[] } | null; role: Role; loading: boolean; demo: boolean; setDemo: (v: boolean) => void };
 const Ctx = createContext<AuthState>({ user: null, role: "creator", loading: true, demo: false, setDemo: () => {} });
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthState["user"]>(null);
@@ -19,7 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { doc, getDoc } = await import("firebase/firestore");
         unsub = onAuthStateChanged(auth, async (u) => {
           if (!u) { setUser(null); setLoading(false); return; }
-          setUser({ uid: u.uid, email: u.email, name: u.displayName || u.email || "Member" });
+          setUser({ uid: u.uid, email: u.email, name: u.displayName || u.email || "Member", photoURL: u.photoURL, emailVerified: u.emailVerified, providers: u.providerData.map((x) => x.providerId) }); // i149 real sign-in method
           try {
             const snap = await Promise.race([getDoc(doc(db, "users", u.uid)), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))]);
             const r = (snap as { data: () => Record<string, unknown> | undefined }).data()?.role;

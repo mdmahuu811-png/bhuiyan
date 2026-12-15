@@ -143,24 +143,38 @@ export async function usernameTakenByOther98(username: string, uid?: string): Pr
 }
 
 // ---- Iteration 4: profile/packages persistence, pipeline, orders, admin ----
-export type ProfileForm = { name: string; username: string; category: string; district: string; bio: string; facebook: string; tiktok: string; youtube: string; instagram: string; portfolio?: PortfolioItem[]; tagline?: string; dob?: string; gender?: string; x?: string; payoutMethod?: string; payoutNumber?: string; [k: string]: unknown };
+export type ProfileForm = { name: string; username?: string; category: string; district?: string; bio: string; facebook: string; tiktok: string; youtube: string; instagram?: string; portfolio?: PortfolioItem[]; tagline?: string; dob?: string; gender?: string; x?: string; payoutMethod?: string; payoutNumber?: string; [k: string]: unknown };
 export type PkgForm = { name: string; price: number; days: number; desc: string; rights?: RightsMap; revisions?: number };
 
-export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: boolean, pct: number) {
+export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: boolean | null, pct: number) {
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  const platforms = [["Facebook", f.facebook], ["TikTok", f.tiktok], ["YouTube", f.youtube], ["Instagram", f.instagram]]
+  // i150 no-wipe: keys the caller did not pass are OMITTED, never written
+  // as "" — username/district/instagram/tagline/portfolio survive a save.
+  const platforms = [["Facebook", f.facebook], ["TikTok", f.tiktok], ["YouTube", f.youtube], ["Instagram", f.instagram || ""]]
     .filter(([, v]) => v.trim()).map(([k]) => k);
-  await timeout(setDoc(doc(db, "creators", uid), {
-    name: f.name, username: f.username.toLowerCase().replace(/[^a-z0-9_]/g, ""), category: f.category,
-    location: f.district, bio: f.bio, tagline: f.tagline || f.bio.slice(0, 140), platforms: platforms.length ? platforms : ["Facebook"],
-    socials: { facebook: f.facebook, tiktok: f.tiktok, youtube: f.youtube, instagram: f.instagram, x: f.x || "" },
-    portfolio: normalisePortfolio(f.portfolio ?? []),
-    publicVisible: visible, profileComplete: pct, ownerUid: uid, updatedAt: serverTimestamp(),
-    ...((f as Record<string, unknown>).avatarUrl ? { avatarUrl: (f as Record<string, unknown>).avatarUrl } : {}),
-    ...((f as Record<string, unknown>).coverUrl ? { coverUrl: (f as Record<string, unknown>).coverUrl } : {}),
-  }, { merge: true }), 8000);
-  await timeout(setDoc(doc(db, "users", uid), { profile: f, profileComplete: pct, publicVisible: visible }, { merge: true }), 8000);
+  const socials: Record<string, string> = { facebook: f.facebook, tiktok: f.tiktok, youtube: f.youtube };
+  if (f.instagram !== undefined) socials.instagram = f.instagram;
+  if (f.x !== undefined) socials.x = f.x;
+  const creatorDoc: Record<string, unknown> = {
+    name: f.name, category: f.category, bio: f.bio,
+    platforms, // i152 no fake Facebook claim when no channel added
+    socials, profileComplete: pct, ownerUid: uid, updatedAt: serverTimestamp(), // i150 publicVisible omitted when unknown (fetch failure)
+    avatarUrl: typeof (f as Record<string, unknown>).avatarUrl === "string" ? (f as Record<string, unknown>).avatarUrl : "", // i149 removal persists
+    categories: Array.isArray((f as Record<string, unknown>).categories) ? (f as Record<string, unknown>).categories : [],
+    contentLanguages: Array.isArray((f as Record<string, unknown>).contentLanguages) ? (f as Record<string, unknown>).contentLanguages : [],
+    primaryPlatform: typeof (f as Record<string, unknown>).primaryPlatform === "string" ? (f as Record<string, unknown>).primaryPlatform : "",
+    channels: (f as Record<string, unknown>).channels && typeof (f as Record<string, unknown>).channels === "object" ? (f as Record<string, unknown>).channels : {},
+  };
+  if (f.username !== undefined) creatorDoc.username = f.username.toLowerCase().replace(/[^a-z0-9_]/g, "");
+  if (f.district !== undefined) creatorDoc.location = f.district;
+  if (f.tagline !== undefined) creatorDoc.tagline = f.tagline;
+  if (f.portfolio !== undefined) creatorDoc.portfolio = normalisePortfolio(f.portfolio);
+  if (visible !== null) creatorDoc.publicVisible = visible;
+  await timeout(setDoc(doc(db, "creators", uid), creatorDoc, { merge: true }), 8000);
+  const userDoc: Record<string, unknown> = { profile: f, profileComplete: pct };
+  if (visible !== null) userDoc.publicVisible = visible;
+  await timeout(setDoc(doc(db, "users", uid), userDoc, { merge: true }), 8000);
 }
 export async function fetchMyCreator(uid: string): Promise<Record<string, unknown> | null> {
   try {
@@ -402,22 +416,7 @@ export async function setDisputeStatus(id: string, status: string) {
   await timeout(updateDoc(doc(db, "disputes", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
-export type PayoutDoc = { id: string; amount: number; method: string; account: string; status: string; createdAt?: string; reference?: string; fee?: number };
-export const createPayoutDoc = (uid: string, f: Record<string, unknown>) =>
-  addDocTo("payoutRequests", { ...f, ownerUid: uid, status: "requested" });
-export async function fetchMyPayouts(uid: string): Promise<PayoutDoc[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), where("ownerUid", "==", uid), limit(50))));
-    return snap.docs.map((x) => { const d = x.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined; return {
-      id: x.id, amount: typeof d.amount === "number" ? d.amount : 0,
-      method: String(d.method || ""), account: String(d.account || ""), status: String(d.status || "requested"),
-      createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
-      reference: typeof d.reference === "string" ? d.reference : undefined,
-      fee: typeof d.fee === "number" ? d.fee : undefined }; });
-  } catch { return []; }
-}
+export type PayoutDoc = { id: string; amount: number; method: string; account: string; status: string; createdAt?: string; reference?: string; holderName?: string }; // i152 no fee field: no invented fee, gross is the amount
 // Iteration 98 strict status enums (AI Studio/Duck brainstorm): exact
 // normalised tokens only — "unpaid" is not paid, "incomplete" is not
 // completed, "not selected" is not selected. One money definition:
@@ -442,15 +441,6 @@ export function payoutStatus98(status: string): PayoutState98 {
   if (["failed", "failure", "returned", "rejected", "declined", "cancelled", "canceled"].includes(v)) return "failed";
   return "unknown";
 }
-export function earningsFromOrders(orders: OrderDoc[]) {
-  const sum = (st: OrderMoney98) => orders.filter((o) => orderMoneyState98(o.status) === st).reduce((a, o) => a + o.amount, 0);
-  const available = sum("available"), held = sum("held"), paid = sum("paid");
-  return {
-    available, held,
-    lifetime: available + held + paid,
-    completed: orders.filter((o) => orderMoneyState98(o.status) === "paid" || normStatus98(o.status) === "completed").length,
-  };
-}
 // Iteration 98 stale-vs-zero: a failed load is NOT an empty account.
 export async function fetchMyApplications98(uid: string): Promise<{ items: AppDoc[]; ok: boolean }> {
   try {
@@ -460,28 +450,34 @@ export async function fetchMyApplications98(uid: string): Promise<{ items: AppDo
     return { items: snap.docs.map((x) => mapApp(x.id, x.data())), ok: true };
   } catch { return { items: [], ok: false }; }
 }
-export async function fetchMyOrders98(uid: string): Promise<{ items: OrderDoc[]; ok: boolean }> {
-  const out = new Map<string, OrderDoc>(); let ok = false;
+export async function fetchMyOrders98(uid: string): Promise<{ items: OrderDoc[]; ok: boolean; truncated?: boolean }> {
+  const out = new Map<string, OrderDoc>(); let ok = false; let truncated = false;
   for (const field of ["creatorUid", "brandUid"]) {
     try {
       const { db } = await import("@/lib/firebase");
       const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-      const snap = await timeout(getDocs(query(collection(db, "orders"), where(field, "==", uid), limit(100))));
-      snap.docs.forEach((x) => out.set(x.id, mapOrder(x.id, x.data()))); ok = true;
-    } catch { /* one field may be rules-denied; other may still load */ }
+      const snap = await timeout(getDocs(query(collection(db, "orders"), where(field, "==", uid), limit(500))));
+      snap.docs.forEach((x) => out.set(x.id, mapOrder(x.id, x.data())));
+      if (field === "creatorUid") { ok = true; truncated = snap.size >= 500; } // i150 ok only if creator query succeeds
+    } catch { /* brand query may be rules-denied; creator failure = not ok */ }
   }
-  return { items: [...out.values()], ok };
+  return { items: [...out.values()], ok, truncated };
 }
 // Iteration 98 atomic/idempotent payout reservation: deterministic doc
 // id from a per-open request key — double click / retry creates ONE doc.
 export async function createPayoutDocIdempotent98(uid: string, key: string, f: Record<string, unknown>):
-  Promise<{ id: string; existed: boolean }> {
+  Promise<{ id: string; existed: boolean; doc?: PayoutDoc }> {
   const { db } = await import("@/lib/firebase");
   const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
   const id = `pay-${uid}-${key}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 120);
   const ref = doc(db, "payoutRequests", id);
   const snap = await timeout(getDoc(ref), 8000);
-  if (snap.exists()) return { id, existed: true };
+  if (snap.exists()) { const d = snap.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
+    return { id, existed: true, doc: { id, amount: typeof d.amount === "number" ? d.amount : 0,
+      method: String(d.method || ""), account: String(d.account || ""), status: String(d.status || "requested"),
+      createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
+      reference: typeof d.reference === "string" ? d.reference : undefined,
+      holderName: typeof d.holderName === "string" ? d.holderName : undefined } }; } // i150 existed truthful
   await timeout(setDoc(ref, { ...f, ownerUid: uid, status: "requested", idempotencyKey: key, createdAt: serverTimestamp() }), 8000);
   return { id, existed: false };
 }
@@ -734,4 +730,43 @@ export async function requestBrandVerification(uid: string) {
     brandVerification: { status: "pending", requestedAt: new Date().toISOString() },
     brandVerificationStatus: "pending",
   });
+}
+
+// Iteration 149: contact phone + payout load honesty (error != empty).
+export async function fetchContactPhone149(uid: string): Promise<string> {
+  const d = await myUserDoc(uid); return typeof d.contactPhone === "string" ? d.contactPhone : "";
+}
+export async function saveContactPhone149(uid: string, phone: string) {
+  await patchMyUserDoc(uid, { contactPhone: phone });
+}
+export async function fetchMyPayouts98(uid: string): Promise<{ items: PayoutDoc[]; ok: boolean; truncated?: boolean }> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), where("ownerUid", "==", uid), limit(200))));
+    return { ok: true, truncated: snap.size >= 200, items: snap.docs.map((x) => { const d = x.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined; return {
+      id: x.id, amount: typeof d.amount === "number" ? d.amount : 0,
+      method: String(d.method || ""), account: String(d.account || ""), status: String(d.status || "requested"),
+      createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
+      reference: typeof d.reference === "string" ? d.reference : undefined,
+      holderName: typeof d.holderName === "string" ? d.holderName : undefined }; }) };
+  } catch { return { items: [], ok: false }; }
+}
+
+// Iteration 150: fetch honesty — error is not "no profile".
+export async function fetchMyCreator150(uid: string): Promise<{ data: Record<string, unknown> | null; ok: boolean }> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { doc, getDoc } = await import("firebase/firestore");
+    const snap = await timeout(getDoc(doc(db, "creators", uid)));
+    const u = await timeout(getDoc(doc(db, "users", uid)));
+    if (!snap.exists()) return { data: u.exists() ? u.data() : null, ok: true };
+    const data = { ...snap.data() };
+    // i152 verification may live on users/{uid} (partial write / appeal):
+    // surface the most advanced status, never re-offer a pending request.
+    const rank = (v: unknown) => v === "verified" || v === true ? 3 : /pending|review|appeal/i.test(String(v || "")) ? 2 : /reject|declin/i.test(String(v || "")) ? 1 : 0;
+    const uStatus = u.exists() ? u.data().verificationStatus : undefined;
+    if (rank(uStatus) > rank(data.verificationStatus) && data.verified !== true) data.verificationStatus = uStatus;
+    return { data, ok: true };
+  } catch { return { data: null, ok: false }; }
 }

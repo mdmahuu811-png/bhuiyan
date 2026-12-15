@@ -84,11 +84,11 @@ export function topUpMath(currentHeld: number, topUp: number) {
 }
 export const TOPUP_MIN = 100;
 
-export type NotifPrefs = { orders: boolean; verification: boolean; payouts: boolean; marketing: boolean; criticalAlways: true };
-export const defaultNotifPrefs: NotifPrefs = { orders: true, verification: true, payouts: true, marketing: false, criticalAlways: true };
+export type NotifPrefs = { orders: boolean; verification: boolean; payouts: boolean; marketing: boolean; criticalAlways: true; campaign: boolean; application: boolean; payment: boolean }; // i149 settings keys
+export const defaultNotifPrefs: NotifPrefs = { orders: true, verification: true, payouts: true, marketing: false, criticalAlways: true, campaign: true, application: true, payment: true };
 export function normaliseNotifPrefs(raw: unknown): NotifPrefs {
   const r = (raw && typeof raw === "object" ? raw : {}) as Partial<NotifPrefs>;
-  return { orders: r.orders !== false, verification: r.verification !== false, payouts: r.payouts !== false, marketing: r.marketing === true, criticalAlways: true };
+  return { orders: r.orders !== false, verification: r.verification !== false, payouts: r.payouts !== false, marketing: r.marketing === true, criticalAlways: true, campaign: r.campaign !== false, application: r.application !== false, payment: r.payment !== false };
 }
 /** mailQueue design: what WOULD be queued when email sending is enabled.
  *  Nothing is written or sent today — preview only, labelled as such. */

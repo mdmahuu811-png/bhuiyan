@@ -3235,3 +3235,85 @@ html body .hdr-dash82 .hdr-bell svg{width:16px!important;height:16px!important}
 html body .hdr-dash82 .hdr-actions{gap:8px!important;align-items:center!important}
 html body .hdr-dash82 .lang82-btn{height:32px!important;min-height:32px!important;font-size:12px!important;font-weight:500!important;color:#475569!important;padding:0 10px!important;gap:5px!important}
 html body .hdr-dash82 .lang82-btn svg{width:14px!important;height:14px!important}
+
+/* Iteration 148 owner SIMPLIFY: Earnings/Wallet/Profile/Settings reference-simple.
+   Centered 896 like Wallet side-space feel; Earnings 3 stats. Ajgubi slim shapes kept. */
+html body .earn148-simple,html body .wallet148-simple{max-width:896px;margin:0 auto;box-sizing:border-box}
+html body .earn148-cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+html body .earn148-cards>*{min-height:118px!important;height:auto!important}
+.pf148-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.wallet148-simple .wallet144-actions{justify-content:flex-end}
+@media(max-width:640px){html body .earn148-cards{grid-template-columns:1fr!important}}
+
+/* Iteration 149 deep trust pack: Wallet rows/strip, Earnings timeline/confirm,
+   Profile chips/channels/savebar, Settings identity/rows. Ajgubi slim, centered 896. */
+.wallet149-strip{display:flex;align-items:center;gap:12px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:16px;padding:14px 18px;margin:14px 0}
+.wallet149-strip small{display:block;color:#64748b}
+.wallet149-count{color:#64748b;font-size:13px;font-weight:600;margin:16px 2px 8px}
+.wallet149-list{display:grid;gap:12px}
+.wallet149-row{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px 20px}
+.wallet149-rowmain{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wallet149-mask{font-size:18px;font-weight:800;overflow-wrap:anywhere}
+.wallet149-meta{color:#64748b;font-size:13px;display:block;margin-top:2px}
+.wallet149-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.wallet149-actions .btn{min-height:40px}
+.wallet149-editor{margin-top:14px;border-top:1px solid #eef2f7;padding-top:14px;display:grid;gap:12px}
+.wallet149-review{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px}
+.wallet149-err{color:#dc2626;font-size:13px;font-weight:600}
+.wallet149-note{display:flex;gap:8px;align-items:flex-start;color:#64748b;font-size:13px;margin:16px 2px}
+.wallet149-skel{height:92px;border-radius:16px;background:linear-gradient(90deg,#f1f5f9,#e2e8f0,#f1f5f9);background-size:200% 100%;animation:w149sk 1.2s infinite}
+@keyframes w149sk{to{background-position:-200% 0}}
+.earn149-how{background:none;border:0;color:#6d28d9;font-weight:700;cursor:pointer;padding:4px 0;font-size:14px}
+.earn149-alert{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:14px;flex-wrap:wrap}
+.earn149-subline{display:block;color:#64748b;font-size:12.5px;font-weight:500;margin-top:2px}
+.earn149-total{color:#64748b;font-size:13.5px;text-align:right;margin:10px 2px 0}
+.earn149-reason{display:block;color:#64748b;font-size:12.5px;margin-top:2px}
+.earn149-timeline{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#94a3b8;flex-wrap:wrap}
+.earn149-timeline i{width:9px;height:9px;border-radius:50%;background:#e2e8f0;display:inline-block}
+.earn149-timeline .on{color:#065f46;font-weight:700}.earn149-timeline .on i{background:#10b981}
+.earn149-timeline .cur{color:#6d28d9;font-weight:700}.earn149-timeline .cur i{background:#6d28d9}
+.earn149-timeline .fail{color:#dc2626;font-weight:700}.earn149-timeline .fail i{background:#dc2626}
+.earn149-timeline em{font-style:normal;color:#cbd5e1}
+.earn149-confirm{display:grid;gap:10px;text-align:left}
+.earn149-big{font-size:32px;font-weight:800}
+.earn149-done{display:grid;gap:10px;justify-items:center;text-align:center;padding:10px 0}
+.earn149-footer{color:#94a3b8;font-size:13px;text-align:center;margin:16px 0}
+.pf149-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pf149-chip{border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:38px;color:#334155}
+.pf149-chip.on{background:#6d28d9;border-color:#6d28d9;color:#fff}
+.pf149-chan{display:grid;gap:8px;padding:14px 0;border-top:1px solid #eef2f7}
+.pf149-chan:first-child{border-top:0}
+.pf149-chanrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pf149-chanrow input.pf73-input{flex:1;min-width:200px}
+.pf149-primary{border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px}
+.pf149-primary.on{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
+.pf149-open{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #e5e7eb;border-radius:10px;color:#6d28d9;background:#fff}
+.pf149-follow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pf149-follow input{width:150px}
+.pf149-quietrow{display:flex;align-items:center;gap:12px;padding:16px 4px;color:#111827;text-decoration:none}
+.pf149-quietrow+.pf149-quietrow{border-top:1px solid #eef2f7}
+.pf149-quietrow small{display:block;color:#64748b}
+.pf149-savebar{position:sticky;bottom:16px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,.10);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;z-index:5}
+.pf149-idgrid{display:grid;grid-template-columns:112px 1fr;gap:20px}
+@media(max-width:640px){.pf149-idgrid{grid-template-columns:1fr}}
+.st149-identity{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:20px 26px;text-decoration:none;color:#111827;margin-bottom:18px}
+.st149-avatar{width:56px;height:56px;border-radius:50%;background:#ede9fe;color:#5b21b6;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;overflow:hidden;flex:none}
+.st149-avatar img{width:100%;height:100%;object-fit:cover}
+.st149-rec{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:14px;flex-wrap:wrap}
+.st149-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #eef2f7;flex-wrap:wrap}
+.st149-row:first-of-type{border-top:0}
+.st149-row small{display:block;color:#64748b;margin-top:2px}
+.st149-pills{display:flex;gap:8px;flex-wrap:wrap}
+.st149-pill{border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:38px}
+.st149-pill.on{background:#6d28d9;border-color:#6d28d9;color:#fff}
+.st149-walletrow{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px 26px;text-decoration:none;color:#111827;margin-bottom:18px}
+.st149-walletrow small{display:block;color:#64748b}
+.st149-status{color:#065f46;font-size:13px;font-weight:700}
+.st149-chev{transition:transform .2s}.st149-chev.open{transform:rotate(180deg)}
+
+/* Iteration 150 Round-2: vault hero, available tint, next-step, added badge */
+.wallet150-vault{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:16px;padding:18px 20px;margin:14px 0}
+.wallet150-logos{display:flex;gap:8px;align-items:center}
+.earn150-available{background:#f5f3ff!important;border-color:#ddd6fe!important}
+.pf150-next{display:flex;align-items:center;gap:10px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:14px;padding:12px 16px;margin:14px 0;font-weight:600;color:#4c1d95}
+.badge.pf150-added{background:#ede9fe;color:#6d28d9}
