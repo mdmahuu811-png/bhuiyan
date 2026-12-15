@@ -37,12 +37,12 @@ export default function P() {
     .sort((a, b) => sort === "rate" ? (Number.isFinite(b.ratePerMillion) ? b.ratePerMillion! : 0) - (Number.isFinite(a.ratePerMillion) ? a.ratePerMillion! : 0) // i102 NaN rate never scrambles sort
       : sort === "deadline" ? days(a) - days(b)
       : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : days(a) - days(b));
-  const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !["withdrawn","withdraw","rejected","declined","not selected","expired","cancelled","canceled"].includes(normStatus98(a.status))).map((a) => a.campaignId)]);
+  const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !["withdrawn","withdraw","rejected","declined","not selected","expired","cancelled","canceled"].includes(normStatus98(a.status))).map((a) => a.campaignId).filter((id) => typeof id === "string" && id)]); // i108 empty campaignId never marks applied
   const savedCount107 = campaigns.filter((c) => savedIds.includes(c.id)).length; // i107 stale saved ids never inflate count
   const filtered = !!(q.trim() || cat || plat || sort !== "new" || savedOnly107);
   const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); setSavedOnly107(false); };
   return (
-    <DashShell title={t("browseCampaigns")} sub={t("campaignsSub74")} headCls="browse107-head">
+    <DashShell title={t("browseCampaigns")} sub={t("sub108")} headCls="browse107-head">
       <section className="card74 browse84-filter browse106-filter">
         <div className="filter74">
           <Search74 value={q} onChange={setQ} placeholder={t("searchCamp74")} label={t("searchCamp74")} />
@@ -50,11 +50,10 @@ export default function P() {
             options={[{ value: "", label: `${t("all74")} · ${t("platform84")}` }, ...["Facebook", "TikTok", "YouTube"].map((x) => ({ value: x, label: x }))]} />
           <Drop76 label={t("categories")} value={cat} onChange={setCat}
             options={[{ value: "", label: `${t("all74")} · ${t("categories")}` }, ...categories.map((c) => ({ value: c.name, label: c.name }))]} />
-          <Drop76 label={t("sort84")} value={sort} onChange={setSort}
-            options={[{ value: "new", label: t("sortNew84") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }, { value: "slots", label: t("sortSlots84") }]} />
         </div>
       </section>
-      <p className="browse84-count browse107-count" aria-live="polite">{shown.length} {t("results")}
+      <p className="browse84-count browse107-count browse108-count" aria-live="polite">{shown.length} {t("results")}
+        <label className="sort108"><span>{t("sort84")}</span><select aria-label={t("sort84")} value={sort} onChange={(e) => setSort(["new","rate","deadline","slots"].includes(e.target.value) ? e.target.value : "new")}><option value="new">{t("sortNew84")}</option><option value="rate">{t("sortRate84")}</option><option value="deadline">{t("sortDeadline84")}</option><option value="slots">{t("sortSlots84")}</option></select></label>
         <button type="button" className="saved107" aria-pressed={savedOnly107} onClick={() => setSavedOnly107(!savedOnly107)}>♥ {t("saved107")} ({savedCount107})</button>{filtered && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}
         {loadErr98 && <span className="load98-err" role="alert"> {t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></span>}</p>
       {shown.length

@@ -1625,12 +1625,26 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const det=rd("src/app/campaigns/[id]/page.tsx"), i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
   ok("i107 browse head36 sub17", /browse107-head/.test(br) && /headCls/.test(dash) && /\.browse107-head h1\{font-size:36px/.test(css) && /\.browse107-head p\{font-size:17px/.test(css));
   ok("i107 saved toggle slim count", /savedOnly107/.test(br) && /savedCount107/.test(br) && /stale saved ids never inflate/.test(br) && /\.saved107\{min-height:36px/.test(css));
-  ok("i107 card meta-line money fmt guard", /camp107-rate/.test(ui) && /camp107-meta/.test(ui) && /fmt107/.test(ui) && !/camp84-stats/.test(ui.split("CampaignCard")[1]||""));
+  ok("i107 card meta-line money fmt guard", /camp108-meta/.test(ui) && /camp108-meta/.test(ui) && /fmt107/.test(ui) && !/camp84-stats/.test(ui.split("CampaignCard")[1]||""));
   ok("i107 estimator details capped", /est107/.test(det) && /Math\.min\(perCreator/.test(det));
   ok("i107 browse bugs search desc rapid save", /search also matches description/.test(br) && /rapid heart taps never lose/.test(br));
   ok("i107 human-eye P1-P7 mobile", /drop76:last-child/.test(css) && /-webkit-line-clamp:2/.test(css) && /camp107 \.camp84-cta\{flex-direction:row/.test(css) && /browse107-head h1\{font-size:29px/.test(css) && /lang82-btn\{height:35px/.test(css));
   ok("i107 slim controls44 kept", /\.browse106-filter \.search74 input\{height:44px/.test(css) && /\.camp106 \.camp84-cta \.btn\{min-height:44px/.test(css));
   ok("i107 i18n four langs order exact three logos", (i18n.match(/saved107:/g)||[]).length===4 && (i18n.match(/est107:/g)||[]).length===4 && /extra107/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")));
+}
+{ // Iteration 108 Browse only round 3 human-eye compress
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+  const card=ui.split("CampaignCard")[1]||"";
+  ok("i108 filter slim42 sort out of panel", /\.browse106-filter \.search74 input,\.browse106-filter \.drop76-btn\{height:42px/.test(css) && /sort108/.test(br) && !/Drop76 label=\{t\("sort84"\)\}/.test(br) && /drop76:last-child\{width:100%\}/.test(css));
+  ok("i108 count row slim28 saved tiny", /browse108-count\{min-height:28px/.test(css) && /\.sort108 select\{height:32px/.test(css));
+  ok("i108 card no category pill no brand line", /camp108/.test(card) && !/className="chip"/.test(card) && !/brand72/.test(card));
+  ok("i108 one compact meta row deadline inline", /camp108-meta/.test(card) && /camp108-deadline/.test(card) && !/camp107-rate/.test(card) && /\.camp108-deadline\{display:flex/.test(css));
+  ok("i108 buttons45 single-line heart44", /\.camp108 \.camp84-cta \.btn\{height:45px/.test(css) && /white-space:nowrap/.test(css) && /details108/.test(card) && /\.camp108 \.camp84-save\{width:44px/.test(css));
+  ok("i108 short subtitle no ellipsis", /sub108/.test(br) && (i18n.match(/sub108:/g)||[]).length===4 && /-webkit-line-clamp:none/.test(css));
+  ok("i108 browse bug empty campaignId sort guard", /empty campaignId never marks applied/.test(br) && /includes\(e\.target\.value\)/.test(br));
+  ok("i108 i18n four langs order payout three", (i18n.match(/details108:/g)||[]).length===4 && /extra108/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

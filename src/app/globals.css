@@ -2220,3 +2220,37 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
  .hdr-dash82 .lang82-btn{height:35px}
  .hdr .burger{border:0;background:transparent;box-shadow:none}
 }
+
+/* i108 Browse round3 human-eye: filter ~170, card compress */
+.browse106-filter{padding:14px}
+.browse106-filter .filter74{gap:8px}
+.browse106-filter .search74 input,.browse106-filter .drop76-btn{height:42px;min-height:42px}
+.browse108-count{min-height:28px;margin:0 0 12px;gap:8px;font-size:13px}
+.sort108{display:inline-flex;align-items:center;gap:4px;color:#64748b;font-size:13px;margin-left:auto}
+.sort108 select{height:32px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;font:inherit;font-size:13px;color:#334155;padding:0 6px;max-width:150px}
+.browse108-count .saved107{min-height:32px;padding:0 10px;font-size:12.5px}
+.camp108{padding:16px}
+.camp108 h3{font-size:19px;line-height:1.3;margin:10px 0 4px}
+.camp108 .camp84-desc{margin:0;font-size:14px;line-height:1.5}
+.camp108-meta{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:10px 0 8px;padding:8px 0;border-top:1px solid #eef2f7;border-bottom:1px solid #eef2f7;font-size:13.5px;color:#64748b;line-height:1.45}
+.camp108-meta span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.camp108-meta b{color:#111827;font-weight:650}
+.camp108-meta span:first-child b{color:#6d28d9;font-size:16px}
+.camp108-deadline{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:13px;color:#64748b;white-space:nowrap;overflow:hidden}
+.camp108-deadline svg{flex:none}
+.camp108-deadline span{overflow:hidden;text-overflow:ellipsis}
+.camp108 .camp84-cta{gap:8px}
+.camp108 .camp84-cta .btn{height:45px;min-height:45px;border-radius:11px;font-size:14px;white-space:nowrap;padding:0 12px}
+.camp108 .camp84-save{width:44px;min-width:44px;flex:none;padding:0}
+@media(max-width:760px){
+ .browse106-filter{padding:14px}
+ .browse106-filter .filter74{gap:8px}
+ .browse106-filter .search74 input,.browse106-filter .drop76-btn{height:42px;min-height:42px}
+ .browse106-filter .drop76:last-child{width:100%}
+ .browse106-filter .drop76:last-child .drop76-btn{height:42px;min-height:42px;font-size:14px}
+ .browse107-head p{display:block;-webkit-line-clamp:none;overflow:visible;margin-bottom:14px}
+ .camp108{padding:16px}
+ .camp108 .camp84-cta .btn{height:45px;min-height:45px}
+ .sort108 select{max-width:132px}
+}
+@media(max-width:760px){.sort108>span{display:none}.browse108-count{gap:6px}}
