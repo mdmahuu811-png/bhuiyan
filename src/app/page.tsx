@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { creators, campaigns, faqs } from "@/lib/data";
-import { CreatorCard, CampaignCard, Faq } from "@/components/ui";
-import { slugify } from "@/lib/data";
+import { campaigns, faqs } from "@/lib/data";
+import { CampaignCard, Faq } from "@/components/ui";
 import { JsonLd } from "@/components/seo";
 import { faqLd } from "@/lib/seo";
 
@@ -28,23 +27,21 @@ export default function Home() {
       </section>
 
 
-      {/* CREATORS + CAMPAIGNS — one calm browse section (Iteration 68) */}
-      <section className="sec sec68 home124-sec" style={{ background: "var(--lav)" }}>
+      {/* i125 creator sample cards removed: slim platform/trust row + campaign preview, Ajgubi order */}
+      <section className="sec sec68 home124-sec home125-sec" style={{ background: "var(--lav)" }}>
         <div className="wrap">
+          <div className="home125-trust" aria-label={t("trust125")}>
+            <span>Facebook</span><span>TikTok</span><span>YouTube</span><span>Instagram</span>
+            <b>{t("trust125")}</b>
+          </div>
           <div className="sec-head">
-            <span className="eyebrow">{t("featEyebrow63")}</span>
-            <h2>{t("homeFeatTitle")}</h2>
+            <span className="eyebrow">{t("campEyebrow63")}</span>
+            <h2>{t("homeLiveTitle")}</h2>
           </div>
-          {/* i122 escrow/AI/pricing trimmed: no Pro plan, no calm notes, welcome below hero */}
-          <div className="grid3 home119-creators home121-creators home122-creators home123-creators home124-creators">
-            {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
-          </div>
-          <h3 className="sub68">{t("homeLiveTitle")}</h3>
-          <div className="grid3">
+          <div className="grid3 home125-campaigns">
             {campaigns.slice(0, 3).map((c) => <CampaignCard key={c.id} c={c} />)}
           </div>
           <div className="browse68">
-            <Link href="/creators" className="btn btn-purple">{t("viewAllCreators63")}</Link>
             <Link href="/campaigns" className="btn btn-ghost">{t("seeAllCamp63")}</Link>
           </div>
         </div>
@@ -78,26 +75,7 @@ export default function Home() {
             <h2>{t("homePriceTitle")}</h2>
             
           </div>
-          <div className="home124-pricing">
-            <div className="card plan">
-              <h3>{t("creatorFree63")}</h3>
-              <div className="amt">$0</div>
-              <ul>
-                <li>{t("publicProfile63")}</li>
-                <li>{t("applyLive63")}</li>
-                              </ul>
-              <Link href="/signup" className="btn btn-ghost" style={{ width: "100%" }}>{t("joinFree63")}</Link>
-            </div>
-            <div className="card plan">
-              <h3>{t("promoterEarn80")}</h3>
-              <div className="amt">{t("per1m63")}</div>
-              <ul>
-                <li>{t("payPer63")}</li>
-                <li>{t("heldApproval63")}</li>
-                              </ul>
-              <Link href="/campaigns" className="btn btn-purple" style={{ width: "100%" }}>{t("startCampaign63")}</Link>
-            </div>
-          </div>
+          <p className="home125-price">{t("price125")} <Link href="/campaigns">{t("extra125")}</Link></p>
           {/* i119 calculator trimmed, pricing simple */}
         </div>
       </section>

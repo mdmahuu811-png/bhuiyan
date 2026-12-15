@@ -278,7 +278,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const endDate109 = c.deadlineDate ? new Date(c.deadlineDate) : new Date(Date.now() + Math.max(0, dLeft109) * 86400000);
   const endShort109 = dLeft109 >= 0 && !isNaN(endDate109.getTime()) ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" }).format(endDate109) : ""; // i109 invalid date never renders
   return (
-    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124" style={{ position: "relative" }}>
+    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125" style={{ position: "relative" }}>
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
         {/* i108 category pill dropped, tile+status only */}

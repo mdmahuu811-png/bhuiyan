@@ -1157,3 +1157,11 @@ const extra124: Record<string, Record<string,string>> = {
  ne:{home124:"प्रति मिलियन भ्यूमा भुक्तानी पाउनुहोस्",extra124:"क्याम्पेन हेर्नुहोस्"},
 };
 for (const l of Object.keys(extra124) as Lang[]) Object.assign(dict[l], extra124[l]);
+
+const extra125: Record<string, Record<string,string>> = {
+ en:{home125:"Get paid per million views",extra125:"Browse campaigns",trust125:"Logo promotion on the platforms you already post on",price125:"Free to join. Earn per million counted views, paid in dollars via bKash, Nagad or Binance."},
+ bn:{home125:"প্রতি মিলিয়ন ভিউতে পেমেন্ট পান",extra125:"ক্যাম্পেইন দেখুন",trust125:"যে প্ল্যাটফর্মে পোস্ট করেন, সেখানেই লোগো প্রমোশন",price125:"ফ্রি যোগ দিন। প্রতি মিলিয়ন গণনা করা ভিউতে আয়, ডলারে bKash, Nagad বা Binance-এ পেমেন্ট।"},
+ hi:{home125:"प्रति मिलियन व्यू पर भुगतान पाएं",extra125:"कैंपेन देखें",trust125:"जिन प्लेटफ़ॉर्म पर आप पोस्ट करते हैं, वहीं लोगो प्रमोशन",price125:"मुफ़्त जुड़ें। प्रति मिलियन गिने व्यू पर कमाई, डॉलर में bKash, Nagad या Binance से भुगतान।"},
+ ne:{home125:"प्रति मिलियन भ्यूमा भुक्तानी पाउनुहोस्",extra125:"क्याम्पेन हेर्नुहोस्",trust125:"तपाईंले पोस्ट गर्ने प्लेटफर्ममै लोगो प्रमोसन",price125:"निःशुल्क जोडिनुहोस्। प्रति मिलियन गनिएको भ्युमा आम्दानी, डलरमा bKash, Nagad वा Binance भुक्तानी।"},
+};
+for (const l of Object.keys(extra125) as Lang[]) Object.assign(dict[l], extra125[l]);

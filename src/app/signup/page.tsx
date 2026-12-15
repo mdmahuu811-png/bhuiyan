@@ -18,7 +18,7 @@ function Inner() {
   const [step, setStep] = useState(1);
   const role = "creator" as const; // promoter-only (owner lock)
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false); const [consent, setConsent] = useState(false); const [ageOk, setAgeOk] = useState(false);
+  const [show, setShow] = useState(false); const [consent, setConsent] = useState(false); // i125 ONE terms checkbox only, age attestation inside its text
   const [username, setUsername] = useState(""); const [unameState, setUnameState] = useState("");
   const [category, setCategory] = useState(categories[0].name);
   const [district, setDistrict] = useState("Dhaka"); const [thana, setThana] = useState(thanas.Dhaka[0]);
@@ -59,7 +59,7 @@ function Inner() {
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
-    if (step === 1) { if (!consent) { setErr(bn ? "শর্তাবলীতে সম্মতি দিন।" : "Please accept the Terms and Privacy Policy."); return; } if (!ageOk) { setErr(t("ageErr")); return; } setStep(2); return; }
+    if (step === 1) { if (!consent) { setErr(bn ? "শর্তাবলীতে সম্মতি দিন।" : "Please accept the Terms and Privacy Policy."); return; } setStep(2); return; }
     if (isReservedUsername(username)) { setErr(t("reservedName")); return; }
     setBusy(true);
     try {
@@ -79,7 +79,7 @@ function Inner() {
   }
   async function google() {
     if (!consent) { setErr(bn ? "শর্তাবলীতে সম্মতি দিন।" : "Please accept the Terms and Privacy Policy first."); return; }
-    if (!ageOk) { setErr(t("ageErr")); return; }
+   
     setErr(""); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
@@ -115,16 +115,12 @@ function Inner() {
               <button type="button" className="pw82-eye" aria-pressed={show} aria-label={show ? t("hidePassword") : t("showPassword")} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
               <PasswordMeter pw={password} />
             </div></div>
-          <div className="auth122-terms auth123-checks auth124-checks">
-          <label className="auth122-check auth124-check">
+          <div className="auth122-terms auth123-checks auth124-checks auth125-checks">
+          <label className="auth122-check auth124-check auth125-check">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 4 }} />
-            <span>I agree to the <Link href="/terms" style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link>, <Link href="/privacy" style={{ color: "var(--purple)", fontWeight: 700 }}>Privacy Policy</Link>, <Link href="/refund-policy" style={{ color: "var(--purple)", fontWeight: 700 }}>Refund Policy</Link> and <Link href="/creator-rules" style={{ color: "var(--purple)", fontWeight: 700 }}>Creator Rules</Link>.</span>
+            <span>I agree to the <Link href="/terms" style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link>, <Link href="/privacy" style={{ color: "var(--purple)", fontWeight: 700 }}>Privacy Policy</Link>, <Link href="/refund-policy" style={{ color: "var(--purple)", fontWeight: 700 }}>Refund Policy</Link> and <Link href="/creator-rules" style={{ color: "var(--purple)", fontWeight: 700 }}>Creator Rules</Link>. {t("ageAttest")}</span>
           </label>
-          <label className="auth122-check auth124-check">
-            <input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} style={{ marginTop: 4 }} />
-            <span>{t("ageAttest")} <small style={{ color: "var(--gray)" }}>{t("ageNote")}</small></span>
-          </label>
-          </div>{/* i122 terms + age in one compact row, no newsletter clutter */}
+          </div>{/* i125 one terms row only, no separate rows */}
           <button className="btn btn-lime" style={{ width: "100%" }}>Continue →</button>
           <div className="divider">OR</div>
           <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>
