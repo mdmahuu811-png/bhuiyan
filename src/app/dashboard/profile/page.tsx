@@ -201,11 +201,11 @@ export default function P() {
             <span><b>{pct}%</b><small>{t("complete73")}</small></span>
             <span><b>{verif==="Verified"?"✓":"—"}</b><small>{t("verification73")}</small></span>
           </div>
-          <div className="pf135-checks">{checks.map(([label,ok])=><span key={label} className={ok?"ok135":""}>{ok?"✓":"○"} {label}</span>)}</div>
+          <div className="pf135-checks">{checks.map(([label,ok],i)=><button type="button" key={label} className={ok?"ok135":""} onClick={()=>document.getElementById(["pf-name","pf-category","pf-bio","portfolio","focus-social","focus-payout"][i])?.scrollIntoView({behavior:"smooth"})}>{ok?"✓":"○"} {label}</button>)}</div>
           <div className="pf135-platforms">
-            <span><b>Facebook</b><small>{f.facebookFollowers||"—"}</small></span>
-            <span><b>TikTok</b><small>{f.tiktokFollowers||"—"}</small></span>
-            <span><b>YouTube</b><small>{f.youtubeFollowers||"—"}</small></span>
+            <button type="button" onClick={()=>document.getElementById("focus-social")?.scrollIntoView({behavior:"smooth"})}><b>Facebook</b><small>{f.facebookFollowers||"—"}</small></button>
+            <button type="button" onClick={()=>document.getElementById("focus-social")?.scrollIntoView({behavior:"smooth"})}><b>TikTok</b><small>{f.tiktokFollowers||"—"}</small></button>
+            <button type="button" onClick={()=>document.getElementById("focus-social")?.scrollIntoView({behavior:"smooth"})}><b>YouTube</b><small>{f.youtubeFollowers||"—"}</small></button>
           </div>
         </section>
         {msg && <div className="ok" role="status">{msg}</div>}

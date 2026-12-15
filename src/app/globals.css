@@ -3094,3 +3094,5 @@ body{zoom:1!important;transform:none!important}
  .pf135-cover{height:112px!important}.pf135-avatar{width:90px!important;height:90px!important;flex-basis:90px!important;font-size:32px!important}
  .pf135-head{margin-top:-42px!important;padding:0 19px 14px!important}.pf135-id b{font-size:19px!important}
 }
+
+.pf135-checks button{border:1px solid #e5e7eb;border-radius:999px;padding:6px 12px;font-size:12px;color:#64748b;background:#fff;cursor:pointer}.pf135-checks button.ok135{color:#16a34a;border-color:#bbf7d0;background:#f0fdf4}.pf135-platforms>button{border:1px solid #e5e7eb;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;background:#fff;cursor:pointer;text-align:left}
