@@ -115,8 +115,8 @@ function Inner() {
               <button type="button" className="pw82-eye" aria-pressed={show} aria-label={show ? t("hidePassword") : t("showPassword")} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
               <PasswordMeter pw={password} />
             </div></div>
-          <div className="auth122-terms auth123-checks auth124-checks auth125-checks">
-          <label className="auth122-check auth124-check auth125-check">
+          <div className="auth122-terms auth123-checks auth124-checks auth125-checks auth126-checks">
+          <label className="auth122-check auth124-check auth125-check auth126-check">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 4 }} />
             <span>I agree to the <Link href="/terms" style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link>, <Link href="/privacy" style={{ color: "var(--purple)", fontWeight: 700 }}>Privacy Policy</Link>, <Link href="/refund-policy" style={{ color: "var(--purple)", fontWeight: 700 }}>Refund Policy</Link> and <Link href="/creator-rules" style={{ color: "var(--purple)", fontWeight: 700 }}>Creator Rules</Link>. {t("ageAttest")}</span>
           </label>

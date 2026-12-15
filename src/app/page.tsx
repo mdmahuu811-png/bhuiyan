@@ -27,8 +27,8 @@ export default function Home() {
       </section>
 
 
-      {/* i125 creator sample cards removed: slim platform/trust row + campaign preview, Ajgubi order */}
-      <section className="sec sec68 home124-sec home125-sec" style={{ background: "var(--lav)" }}>
+      {/* i126 slim platform/trust row + campaign preview, Ajgubi order; no such label anywhere on home */}
+      <section className="sec sec68 home124-sec home125-sec home126-sec" style={{ background: "var(--lav)" }}>
         <div className="wrap">
           <div className="home125-trust" aria-label={t("trust125")}>
             <span>Facebook</span><span>TikTok</span><span>YouTube</span><span>Instagram</span>
@@ -75,7 +75,8 @@ export default function Home() {
             <h2>{t("homePriceTitle")}</h2>
             
           </div>
-          <p className="home125-price">{t("price125")} <Link href="/campaigns">{t("extra125")}</Link></p>
+          <p className="home125-price home126-price">{t("price125")} <Link href="/campaigns">{t("extra126")}</Link></p>
+          <div className="home126-price-rows"><span>{t("home126")}</span><span>bKash · Nagad · Binance</span><span>$</span></div>
           {/* i119 calculator trimmed, pricing simple */}
         </div>
       </section>
@@ -87,7 +88,7 @@ export default function Home() {
             <span className="eyebrow">FAQ</span>
             <h2>{t("homeFaqTitle")}</h2>
           </div>
-          <Faq items={[1,2].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
+          <Faq items={[1,2,3].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
           <div className="close67">
             <Link href="/signup" className="btn btn-purple">{t("getStartedFree63")}</Link>
             <Link href="/help" className="btn btn-ghost">{t("helpCentre63")}</Link>

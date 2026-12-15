@@ -177,11 +177,10 @@ export function Footer() {
     [t("footCompany"), [["/about", t("about")], ["/blog", t("blog")], ["/contact", t("contact")], ["/help", t("help")]]],
     [t("footBrands"), [["/terms", t("navTerms")], ["/privacy", t("navPrivacy")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]]],
   ];
-  const moreLinks: [string, string][] = [["/signup?role=creator", t("chipJoin")], ["/campaigns", t("browse69")], ["/about", t("about")], ["/contact", t("contact")], ["/report", t("report")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]];
   return (
     <footer className="footer">
       <div className="wrap">
-        <div className="footer-grid footer121-grid footer123-grid">
+        <div className="footer-grid footer121-grid footer123-grid footer126-grid">
           <div>
             <Logo />
             <p style={{ lineHeight: 1.7, color: "#94a3b8", maxWidth: 320 }}>{t("footTagline")}</p>
@@ -195,7 +194,7 @@ export function Footer() {
             </div>
           ))}
         </div>
-        {/* i123 footer shortened, Ajgubi column order */}
+        {/* i126 footer columns Ajgubi order: Marketplace / Company / Legal, brand first */}
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Bhuiyan. All rights reserved.</span>
           <span>Made in Bangladesh</span>
@@ -278,7 +277,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const endDate109 = c.deadlineDate ? new Date(c.deadlineDate) : new Date(Date.now() + Math.max(0, dLeft109) * 86400000);
   const endShort109 = dLeft109 >= 0 && !isNaN(endDate109.getTime()) ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" }).format(endDate109) : ""; // i109 invalid date never renders
   return (
-    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125" style={{ position: "relative" }}>
+    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126" style={{ position: "relative" }}>
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
         {/* i108 category pill dropped, tile+status only */}

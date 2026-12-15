@@ -150,7 +150,7 @@ export default function P() {
         ]} />
       </div>
       <section className="card74 earn88-history">
-        <div className="earn88-filter earn122-controls earn123-controls earn124-controls earn125-controls">
+        <div className="earn88-filter earn122-controls earn123-controls earn124-controls earn125-controls earn126-controls">
           <Search74 value={q} onChange={setQ} placeholder={t("searchEarn88")} label={t("searchEarn88")} />
           <span className="earn88-status"><Drop76 label={t("status74")} value={statusF} onChange={setStatusF} options={[
             { value: "", label: `${t("all74")} · ${t("status74")}` },

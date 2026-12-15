@@ -21,9 +21,9 @@ export default function PricingPage() {
   return (
     <>
       <PageHero title="Pricing" sub="Free to join. Bhuiyan posts every campaign; promoters earn per million counted views from the live post. The per-million rate is shown on each campaign before you apply." />
-      <section className="sec" style={{ paddingTop: 56 }}>
+      <section className="sec pricing126" style={{ paddingTop: 56 }}>
         <div className="wrap">
-          <div className="grid3">
+          <div className="grid3 pricing126-plans">
             {plans.map((p) => (
               <article key={p.name} className={`card plan ${p.hot ? "hot" : ""}`}>
                 <h3>{p.name}</h3>
