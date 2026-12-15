@@ -1,4 +1,5 @@
 "use client";
+// i102 $NaN never renders; non-string proof never crashes render
 // Iteration 87 My Orders PX + functional (Ajgubi measured, master
 // system): header tile64 r16 gradient, H1 36 sub17, tabs620x52 pad6
 // tab40 with synced counts, empty320 dashed icon56 heading20.
@@ -40,7 +41,7 @@ const bucket = (c: Canon) =>
   c === "paid" ? "completed" : c === "pendingPay" ? "pendingpay"
   : c === "cancelled" ? "cancelled" : c === "revision" ? "revision"
   : c === "disputed" ? "disputed" : "active";
-const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function P() {
   const { user } = useAuth(); const { t } = useLang();
@@ -52,7 +53,7 @@ export default function P() {
   const [open, setOpen] = useState(""); const [sending98, setSending98] = useState(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => { if (user) fetchMyOrders98(user.uid).then((r) => { setReal(r.items); setLoadErr98(!r.ok); }); }, [user, reload98]);
   useEffect(() => { const q98 = new URLSearchParams(window.location.search).get("q"); if (q98) setQ(q98); }, []);
-  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-proof87") || "{}"); setSent(v && typeof v === "object" && !Array.isArray(v) ? v : {}); } catch {} }, []); // i100 storage guard
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-proof87") || "{}"); setSent(v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === "string")) as Record<string, string> : {}); } catch {} }, []); // i100 storage guard
   const live = !!user;
   const campOf = (id?: string, brand?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.brand === brand);
   const work = (live
@@ -121,7 +122,7 @@ export default function P() {
         { id: "disputed", label: t("st87_disputed"), icon: "shield", count: count("disputed") },
         { id: "cancelled", label: t("cancelled77"), icon: "x", count: count("cancelled") },
       ]} /></div>
-      <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{q && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
+      <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q.trim() || sort !== "new") && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <section className="apps85-list">
         {shown.map((x) => {

@@ -1,4 +1,6 @@
 "use client";
+// i102 bank legacy never blocks save
+// i102 non-string stored field never crashes .trim; non-boolean pref never sticks; exact-three stored numbers only
 // Iteration 73: Ajgubi profile pattern, promoter-only — header tile,
 // section cards (Basic / Cover / Social / Payout / Notifications),
 // Total Reach footer. Own name/code; no brand side.
@@ -65,7 +67,7 @@ export default function P() {
     return () => clearTimeout(id);
   }, []);
   useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
-  useEffect(() => { try { const s = localStorage.getItem("bhuiyan-profile"); if (s) { const d = JSON.parse(s); setF({ ...blank, ...d }); setPortfolio(normalisePortfolio(d.portfolio)); if (Array.isArray(d.langs)) setLangs(d.langs.filter((x: unknown) => typeof x === "string")); if (Array.isArray(d.cats) && d.cats.length) setCats(d.cats); if (d.prefs && typeof d.prefs === "object") setPrefs((p) => ({ ...p, ...d.prefs })); if (d.payoutNumbers100 && typeof d.payoutNumbers100 === 'object') setPayNums100(d.payoutNumbers100); if (d.avatarUrl) setAvatarUrl(d.avatarUrl); if (d.coverUrl) setCoverUrl(d.coverUrl); } } catch {} }, []);
+  useEffect(() => { try { const s = localStorage.getItem("bhuiyan-profile"); if (s) { const d = JSON.parse(s); const clean102 = Object.fromEntries(Object.entries(d && typeof d === "object" ? d : {}).filter(([k, v]) => k in blank && typeof v === "string")); setF({ ...blank, ...clean102 }); setPortfolio(normalisePortfolio(d.portfolio)); if (Array.isArray(d.langs)) setLangs(d.langs.filter((x: unknown) => typeof x === "string")); if (Array.isArray(d.cats) && d.cats.some((x: unknown) => typeof x === "string")) setCats(d.cats.filter((x: unknown) => typeof x === "string")); if (d.prefs && typeof d.prefs === "object") setPrefs((p) => { const o = { ...p }; for (const k of Object.keys(o) as (keyof typeof o)[]) if (typeof d.prefs[k] === "boolean") o[k] = d.prefs[k]; return o; }); if (d.payoutNumbers100 && typeof d.payoutNumbers100 === 'object') setPayNums100(Object.fromEntries(Object.entries(d.payoutNumbers100).filter(([k, v]) => ["bKash","Nagad","Binance"].includes(k) && typeof v === "string")) as Record<string, string>); if (typeof d.avatarUrl === "string") setAvatarUrl(d.avatarUrl); if (typeof d.coverUrl === "string") setCoverUrl(d.coverUrl); } } catch {} }, []);
   useEffect(() => {
     if (!user) return;
     fetchMyCreator(user.uid).then((d) => {
@@ -95,7 +97,7 @@ export default function P() {
     return m ? Math.round(parseFloat(m[1]) * (m[2]?.toUpperCase() === "B" ? 1e9 : m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1)) : 0; };
   const reach = [f.facebookFollowers, f.tiktokFollowers, f.youtubeFollowers, f.instagramFollowers]
     .reduce((a, v) => a + parseFollowers98(v), 0);
-  const payoutValid98 = ["bKash", "Nagad"].includes(payMethod) ? /^01[3-9]\d{8}$/.test(f.payoutNumber.replace(/[\s-]/g, "")) : f.payoutNumber.trim().length >= 6; // i101 exact-three
+  const payoutValid98 = ["bKash", "Nagad"].includes(payMethod) ? /^01[3-9]\d{8}$/.test(f.payoutNumber.replace(/[\s-]/g, "")) : /^\S{6,}$/.test(f.payoutNumber.trim()); // i102 Binance id has no spaces // i101 exact-three
   const payoutOk89 = payoutValid98;
   const socialValid98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => /^https:\/\/[^\s/]+\.[^\s/]+/.test(v.trim())); // i100: bare https:// is not a profile
   // One completeness definition (6 checks) — same fields Overview reads.
@@ -126,7 +128,7 @@ export default function P() {
     if (userState96 === "bad" || userState96 === "taken" || userCheck98 === "taken") { setMsg(t(userState96 === "bad" ? "usernameBad90" : "usernameTaken90")); document.getElementById("pf-username")?.focus(); return; }
     const badSocial98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => v.trim() && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(v.trim()));
     if (badSocial98) { setMsg(t("socialBad98")); document.getElementById("focus-social")?.scrollIntoView({ behavior: "smooth" }); return; }
-    if ((f.payoutNumber.trim() || f.bankName.trim()) && !payoutValid98) { setMsg(t("payoutBad90")); document.getElementById("focus-payout")?.scrollIntoView({ behavior: "smooth" }); return; }
+    if (f.payoutNumber.trim() && !payoutValid98) { setMsg(t("payoutBad90")); document.getElementById("focus-payout")?.scrollIntoView({ behavior: "smooth" }); return; }
     const data = { ...f, payoutNumbers100: { ...payNums100, [payMethod]: f.payoutNumber }, category: cats[0] || f.category, portfolio, langs, cats, prefs, avatarUrl, coverUrl };
     try { localStorage.setItem("bhuiyan-profile", JSON.stringify(data)); }
     catch { setMsg(t("saveFail98")); if (!user) return; }

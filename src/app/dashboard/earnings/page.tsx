@@ -1,4 +1,5 @@
 "use client";
+// i102 $NaN never renders; negative/NaN never sinks chart
 // Iteration 88 Earnings PX + functional — Ajgubi measured: H1 36,
 // Request Payout 210x52 + Export 170x52, stats 4x132 padding24,
 // chart card padding28 bars with $ values/axis/tooltip, history
@@ -27,6 +28,7 @@ const demoPayouts: PayoutDoc[] = [
 // Demo monthly $ — sums to the one demo truth: $113 lifetime.
 const MONTHS: [string, number][] = [["Jul", 12], ["Aug", 18], ["Sep", 15], ["Oct", 24], ["Nov", 20], ["Dec", 24]];
 const mask88 = (a: string) => { const s = (a || "").replace(/\s/g, ""); return s.length <= 3 ? "•••" : "••• •••" + s.slice(-3); };
+const parseAmt102 = (v: string) => { const s = v.trim().replace(/,/g, ""); return /^\d+(\.\d{1,2})?$/.test(s) ? Math.floor(parseFloat(s) * 100) / 100 : 0; }; // i102 strict amount
 const fmtDate88 = (iso?: string) => { if (!iso) return "—"; const d = new Date(iso); return isNaN(+d) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 type Row88 = { id: string; title: string; status: string; amount: number; rate?: number; counted?: number; date?: string };
 
@@ -59,10 +61,10 @@ export default function P() {
   // idempotency key per modal open so a double click sends once.
   const reserved98 = payouts.filter((p) => payoutStatus98(p.status) === "pending").reduce((n, p) => n + (Number.isFinite(p.amount) ? Math.max(0, p.amount) : 0), 0); // i101 NaN payout never poisons balance
   const availLeft98 = Math.max(0, Math.round((bal.available - reserved98) * 100) / 100);
-  const acctValid98 = ["bKash", "Nagad"].includes(method) ? /^01[3-9]\d{8}$/.test(num.replace(/[\s-]/g, "")) : num.trim().length >= 6; // i101 exact-three
+  const acctValid98 = ["bKash", "Nagad"].includes(method) ? /^01[3-9]\d{8}$/.test(num.replace(/[\s-]/g, "")) : /^\S{6,}$/.test(num.trim()); // i102 Binance id has no spaces // i101 exact-three
   async function requestPayout(): Promise<boolean> {
     if (sending98) return false;
-    const amt = Math.floor((parseFloat(amount.replace(/,/g, "")) || 0) * 100) / 100; // i100: "1,000" parses
+    const amt = parseAmt102(amount); // i102 strict: "5abc" never parses as money
     if (!acctValid98) { toast(t("needAccount88"), "error"); return false; }
     if (!amt || amt < 5) { toast(t("needMin88"), "error"); return false; }
     if (amt > availLeft98) { toast(t("insufficient76"), "error"); return false; }
@@ -82,25 +84,25 @@ export default function P() {
     } catch { toast(t("payoutFail88"), "error"); return false; }
     finally { setSending98(false); }
   }
-  const fmt = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const amtNum = Math.floor((parseFloat(amount.replace(/,/g, "")) || 0) * 100) / 100;
+  const fmt = (n: number) => "$" + (Number.isFinite(n) ? n : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const amtNum = parseAmt102(amount); const amtBad102 = amount.trim() !== "" && amtNum === 0;
   const payoutValid = amtNum >= 5 && amtNum <= availLeft98 && acctValid98 && !sending98;
   const payoutShown = payouts.filter((p) =>
     (!statusF || payoutStatus98(p.status) === (statusF === "requested" ? "pending" : statusF === "fail" ? "failed" : statusF)) &&
-    (!q || (p.method + " " + mask88(p.account) + " " + p.status + " " + (p.reference || p.id)).toLowerCase().includes(q.toLowerCase()))); // i100: full account never searchable
+    (!q || (p.method + " " + mask88(p.account) + " " + p.status + " " + (p.reference || p.id)).toLowerCase().includes(q.trim().toLowerCase()))); // i100: full account never searchable
   const campShown = rows.filter((r) =>
     (!statusF || (statusF === "paid" ? orderMoneyState98(r.status) === "paid"
       : statusF === "requested" ? isHeldOrder98(r.status) || orderMoneyState98(r.status) === "available"
       : statusF === "fail" ? orderMoneyState98(r.status) === "excluded"
       : normStatus98(r.status).includes(statusF))) &&
-    (!q || (r.title + " " + r.status + " " + r.id).toLowerCase().includes(q.toLowerCase())));
+    (!q || (r.title + " " + r.status + " " + r.id).toLowerCase().includes(q.trim().toLowerCase())));
   const months98: [string, number][] = live ? (() => {
     const out: [string, number][] = []; const now = new Date();
     for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       out.push([d.toLocaleDateString("en-GB", { month: "short" }), 0]); }
     rows.forEach((r) => { if (!r.date || orderMoneyState98(r.status) === "excluded") return; const d = new Date(r.date); if (isNaN(+d)) return;
       const idx = 5 - ((now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth());
-      if (idx >= 0 && idx < 6) out[idx][1] += r.amount; });
+      if (idx >= 0 && idx < 6) out[idx][1] += Number.isFinite(r.amount) ? Math.max(0, r.amount) : 0; });
     return out; })() : MONTHS;
   const chartMax = Math.max(30, ...months98.map(([, v]) => Math.ceil(v / 10) * 10));
   const stats: [string, string, string, string][] = [
@@ -238,7 +240,8 @@ export default function P() {
                 placeholder={method === "Binance" ? "Binance UID / wallet" : "01XXXXXXXXX"} /></div>
           <div className="pf73-field"><label className="pf73-lbl" htmlFor="payout-amt">{t("requestPayout76")} ($)</label>
             <input id="payout-amt" className="pf73-input" type="number" min={5} max={availLeft98} autoFocus
-              value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Payout amount in US dollars" />
+              value={amount} inputMode="decimal" onChange={(e) => setAmount(e.target.value)} aria-label="Payout amount in US dollars" />
+            {amtBad102 && <small className="pf73-help earn102-bad" role="alert">{t("amountBad102")}</small>}
             <small className="pf73-help">{t("minMax76")}{fmt(availLeft98)}</small>{availLeft98 >= 5 && <button type="button" className="btn btn-ghost earn101-max" onClick={() => setAmount(String(availLeft98))}>{t("useMax101")}</button>}</div>
           <p className="earn88-terms">{t("terms88")}</p>
           {demo && !user && <p className="earn88-terms">{t("payoutDemo88")}</p>}

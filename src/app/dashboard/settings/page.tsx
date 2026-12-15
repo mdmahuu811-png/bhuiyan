@@ -46,12 +46,13 @@ export default function P() {
     if (user) { setName((v) => v || user.name || ""); setEmail((v) => v || user.email || ""); }
     try {
       const s = JSON.parse(localStorage.getItem("bhuiyan-settings75") || "{}");
-      if (s.phone) setPhone(s.phone); if (s.loc) setLoc(s.loc); if (s.bio) setBio(s.bio);
-      if (s.username) setUsername(s.username); if (s.notify && typeof s.notify === "object") setNotify((n) => { const o = { ...n }; for (const k of PREFS) if (typeof s.notify[k] === "boolean") o[k] = s.notify[k]; return o; }); // i101 non-boolean prefs never stick
-      if (s.payMode) setPayMode(s.payMode); if (["bKash","Nagad","Binance"].includes(s.method)) setMethod(s.method); // i100 exact-six guard
-      if (s.bank && typeof s.bank === "object") setBank((b) => ({ ...b, ...s.bank })); if (s.quiet97 && typeof s.quiet97 === "object") setQuiet97((q0) => ({ ...q0, ...s.quiet97 }));
-      if (s.payNums98) setPayNums98(s.payNums98); else if (s.payNum) setPayNums98({ [s.method || "bKash"]: s.payNum });
-      if (s.name) setName(s.name); if (s.district) setDistrict(s.district); if (s.thana) setThana(s.thana);
+      const str102 = (v: unknown) => typeof v === "string" ? v : ""; // i102 non-string stored value never crashes .replace
+      if (str102(s.phone)) setPhone(s.phone); if (str102(s.loc)) setLoc(s.loc); if (str102(s.bio)) setBio(s.bio);
+      if (str102(s.username)) setUsername(s.username.toLowerCase()); if (s.notify && typeof s.notify === "object") setNotify((n) => { const o = { ...n }; for (const k of PREFS) if (typeof s.notify[k] === "boolean") o[k] = s.notify[k]; return o; }); // i101 non-boolean prefs never stick
+      if (str102(s.payMode)) setPayMode(s.payMode); if (["bKash","Nagad","Binance"].includes(s.method)) setMethod(s.method); // i100 exact-six guard
+      if (s.quiet97 && typeof s.quiet97 === "object") setQuiet97({ on: s.quiet97.on === true, from: /^\d{2}:\d{2}$/.test(s.quiet97.from || "") ? s.quiet97.from : "22:00", to: /^\d{2}:\d{2}$/.test(s.quiet97.to || "") ? s.quiet97.to : "07:00" }); // i102 invalid quiet time never sticks
+      if (s.payNums98 && typeof s.payNums98 === "object") setPayNums98(Object.fromEntries(Object.entries(s.payNums98).filter(([k, v]) => ["bKash","Nagad","Binance"].includes(k) && typeof v === "string")) as Record<string, string>); else if (str102(s.payNum) && ["bKash","Nagad","Binance"].includes(s.method)) setPayNums98({ [s.method]: s.payNum }); // i102 exact-three stored numbers only
+      if (str102(s.name)) setName(s.name); if (str102(s.district)) setDistrict(s.district); if (str102(s.thana)) setThana(s.thana);
     } catch {}
   }, [user]);
   const RESERVED90 = ["admin","bhuiyan","settings","profile","dashboard","login","signup","campaigns","earnings","orders","applications","iftopia","support","help","api","rahimuddin","fatemaakter","tanvirhasan","sharminsultana","arifulislam","nusratjahan","kamalhossain","priyadas","mehedirabbi"];
@@ -88,11 +89,11 @@ export default function P() {
     }
     if (scope98 === "notifications" && quiet97.on && (!quiet97.from || !quiet97.to || quiet97.from === quiet97.to)) { setErr(t("quietSame98")); return; } // i101 empty quiet time invalid
     if (scope98 === "payout" && payNum) {
-      const bad = ["bKash", "Nagad"].includes(method) ? !/^01[3-9]\d{8}$/.test(payNum.replace(/[\s-]/g, "")) : payNum.trim().length < 6; // i101 exact-three
+      const bad = ["bKash", "Nagad"].includes(method) ? !/^01[3-9]\d{8}$/.test(payNum.replace(/[\s-]/g, "")) : !/^\S{6,}$/.test(payNum.trim()); // i102 Binance id has no spaces // i101 exact-three
       if (bad) { setErr(t("payoutBad90")); return; }
     }
     try { localStorage.setItem("bhuiyan-settings75", JSON.stringify(
-      { phone, loc, bio, username, notify, payMode, method, payNum, payNums98, bank, quiet97, name, district, thana })); }
+      { phone, loc, bio, username, notify, payMode, method, payNum, payNums98, quiet97, name, district, thana })); } // i102 bank legacy never re-saved
     catch { setErr(t("saveFail98")); return; } // i99 BUG: failed save was shown as saved
     setErr(""); setDirty(false); setMsg(t("savedAccount73"));
   };

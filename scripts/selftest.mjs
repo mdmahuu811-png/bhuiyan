@@ -1489,7 +1489,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i98 browse real eligibility presets integer views", /elig98/.test(ui) && /eligSocialOk98/.test(ui) && /camp98-presets/.test(ui) && /replace\(\/\[\^0-9\]\/g/.test(ui) && /campaignDeadlineDays\(c\) >= 0/.test(ui));
   ok("i98 applications strict enum timeline order link", /not selected/.test(ap) && /normStatus98/.test(ap) && /apps98-steps/.test(ap) && /orders\?q=/.test(ap) && /bhuiyan-withdrawn98/.test(ap));
   ok("i98 orders strict enum sending guard q param noTab", /unpaid/.test(or) && /sending98/.test(or) && /get\("q"\)/.test(or) && /noTab98/.test(or) && /campaignId/.test(or));
-  ok("i98 earnings reserved idempotent cents bank fields", /reserved98/.test(ea) && /availLeft98/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /Math\.floor\(\(parseFloat\(amount/.test(ea) && /updatePayoutStatus98/.test(ea));
+  ok("i98 earnings reserved idempotent cents bank fields", /reserved98/.test(ea) && /availLeft98/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /parseAmt102\(amount\)/.test(ea) && /updatePayoutStatus98/.test(ea));
   ok("i98 earnings stale-vs-zero held one definition chart live", /loaded98/.test(ea) && /loadErr98/.test(ea) && /isHeldOrder98\(r\.status\)/.test(ea) && /months98/.test(ea) && /payoutStatus98/.test(ea));
   ok("i98 store money paid not available lifetime excludes cancelled", /orderMoneyState98/.test(store) && /lifetime: available \+ held \+ paid/.test(store) && /fetchMyOrders98/.test(store) && /usernameTakenByOther98/.test(store));
   ok("i98 profile followers KM social payout username check", /parseFollowers98/.test(pf) && /socialBad98/.test(pf) && /payoutValid98/.test(pf) && /usernameTakenByOther98/.test(pf) && /verifyFail98/.test(pf));
@@ -1541,6 +1541,21 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i101 settings quiet empty pass busy notify bool", /empty quiet time invalid/.test(st) && /passBusy101/.test(st) && /non-boolean prefs/.test(st));
   ok("i101 px earn101-max40", /\.earn101-max\{min-height:40px/.test(css));
   ok("i101 i18n four langs order exact three sidebar", (i18n.match(/useMax101:/g)||[]).length===4 && /extra101/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+}
+{ // Iteration 102
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+  ok("i102 browse dedupe nan sort chip", /dedupe saved\/applied/.test(br) && /NaN rate never scrambles/.test(br) && /sort102/.test(br));
+  ok("i102 applications money views dedupe", /\$NaN never renders/.test(ap) && /negative\/NaN views/.test(ap) && /duplicate doc never double-counts/.test(ap));
+  ok("i102 orders proof string guard", /non-string proof never crashes/.test(or) && /q\.trim\(\) \|\| sort/.test(or));
+  ok("i102 earnings strict amount binance chart", /parseAmt102/.test(ea) && /amtBad102/.test(ea) && /Binance id has no spaces/.test(ea) && /never sinks chart/.test(ea));
+  ok("i102 profile storage sanitize exact-three", /clean102/.test(pf) && /exact-three stored numbers/.test(pf) && /bank legacy never blocks/.test(pf));
+  ok("i102 settings type guards quiet bank", /str102/.test(st) && /invalid quiet time/.test(st) && /bank legacy never re-saved/.test(st));
+  ok("i102 px earn102 chips40", /\.earn102-bad\{/.test(css) && /\.chips99 button\{min-height:40px\}/.test(css));
+  ok("i102 i18n four langs order exact three logos sidebar", (i18n.match(/amountBad102:/g)||[]).length===4 && /extra102/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

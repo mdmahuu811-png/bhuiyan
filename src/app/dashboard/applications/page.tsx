@@ -1,4 +1,5 @@
 "use client";
+// i102 $NaN never renders; negative/NaN views never shown
 // Iteration 85 My Applications PX + functional (Ajgubi measured):
 // stats 3col 478x118 pad24, tabs 640x52 pad6 tab152x40, empty 380 pad48,
 // row150 pad32 tile56. One money truth: total = active+pending+paid
@@ -43,7 +44,7 @@ const bucket = (c: Canon) =>
   : c === "applied" || c === "underReview" ? "pending"
   : c === "withdrawn" ? "withdrawn"
   : c === "expired" || c === "cancelled" ? "expired" : "rejected";
-const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function P() {
   const { user } = useAuth(); const { t } = useLang();
@@ -61,14 +62,14 @@ export default function P() {
         const c = campOf(a.campaignId, a.campaignTitle);
         return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: c ? campaignMaxCap(c) : (Number.isFinite(a.quote) ? Math.max(0, a.quote) : 0), // i101 negative quote clamped
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
-          pitch: a.pitch || (a.expectedViews ? `${t("expectedViews85")}: ${a.expectedViews}` : ""), when: "", reason: a.reason || "", orderId: a.orderId || "" };
+          pitch: a.pitch || (/^\d+$/.test(a.expectedViews.trim()) && Number(a.expectedViews) > 0 ? `${t("expectedViews85")}: ${Number(a.expectedViews).toLocaleString("en-US")}` : ""), when: "", reason: a.reason || "", orderId: a.orderId || "" };
       })
     : demoApplications.map((a) => {
         const c = campOf(a.campaignId, a.campaign);
         return { id: a.id, campaignId: a.campaignId, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: c ? campaignMaxCap(c) : a.price,
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
           pitch: a.pitch, when: `${a.when} (demo)`, reason: "", orderId: "" };
-      })).map((a) => ({ ...a, canon: canon(a.status) }));
+      })).filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i).map((a) => ({ ...a, canon: canon(a.status) })); // i102 duplicate doc never double-counts money
   const shown = apps
     .filter((a) => (tab === "all" || bucket(a.canon) === tab)
       && (!plat || a.platform.includes(plat))

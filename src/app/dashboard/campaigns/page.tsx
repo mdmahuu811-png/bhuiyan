@@ -1,4 +1,5 @@
 "use client";
+// i102 dedupe saved/applied ids
 // Iteration 85: Browse / Saved only — applications live on their own
 // sidebar page (/dashboard/applications), no duplicate list here.
 import Link from "next/link";
@@ -24,7 +25,7 @@ export default function P() {
     const p = new URLSearchParams(window.location.search).get("tab");
     if (p === "saved") setTab(p);
     // i100 BUG: corrupt/non-array storage crashed .includes on render.
-    const arr100 = (k: string) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } };
+    const arr100 = (k: string) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x))] : []; } catch { return []; } };
     setSavedIds(arr100("bhuiyan-saved-campaigns"));
     const withdrawn100 = new Set(arr100("bhuiyan-withdrawn98"));
     setAppliedIds(arr100("bhuiyan-applied").filter((id) => !withdrawn100.has(id))); // i100: withdrawn demo no longer blocks Apply
@@ -38,7 +39,7 @@ export default function P() {
   const shown = campaigns.filter((c) =>
     (!cat || c.category === cat) && (!plat || (c.platform ?? "").includes(plat)) &&
     (!q || (c.title + " " + c.brand + " " + c.category + " " + (c.platform ?? "")).toLowerCase().includes(q.trim().toLowerCase())))
-    .sort((a, b) => sort === "rate" ? (b.ratePerMillion ?? 0) - (a.ratePerMillion ?? 0)
+    .sort((a, b) => sort === "rate" ? (Number.isFinite(b.ratePerMillion) ? b.ratePerMillion! : 0) - (Number.isFinite(a.ratePerMillion) ? a.ratePerMillion! : 0) // i102 NaN rate never scrambles sort
       : sort === "deadline" ? days(a) - days(b)
       : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : days(a) - days(b)); // i100 stable: soonest deadline first
   // i99 BUG: "not selected" matched no reject regex and still showed Applied.
@@ -72,8 +73,8 @@ export default function P() {
               options={[{ value: "new", label: t("sortNew84") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }, { value: "slots", label: t("sortSlots84") }]} />
           </div>
         </section>
-        <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q || cat || plat) && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
-        {(q || cat || plat) && <p className="chips99">{q && <button type="button" onClick={() => setQ("")}>“{q}” ✕</button>}{plat && <button type="button" onClick={() => setPlat("")}>{plat} ✕</button>}{cat && <button type="button" onClick={() => setCat("")}>{cat} ✕</button>}</p>}
+        <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q || cat || plat || sort !== "new") && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
+        {(q || cat || plat || sort !== "new") && <p className="chips99">{q.trim() && <button type="button" onClick={() => setQ("")}>“{q.trim()}” ✕</button>}{sort !== "new" && <button type="button" onClick={() => setSort("new")}>{t("sort102")} ✕</button>}{plat && <button type="button" onClick={() => setPlat("")}>{plat} ✕</button>}{cat && <button type="button" onClick={() => setCat("")}>{cat} ✕</button>}</p>}
         {shown.length
           ? <div className="grid74">{shown.map(card)}</div>
           : <><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} />
