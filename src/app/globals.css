@@ -2708,3 +2708,32 @@ html,body,.dash,.dash-main,.dash-in77{background:#faf9f7;background-image:none}
 .lang127{padding:8px 14px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;font:inherit;font-size:14px;cursor:pointer}
 .lang127.on{background:#ede9fe;border-color:#6d28d9;color:#4c1d95;font-weight:650}
 @media(max-width:760px){.pf127-stats{gap:6px}.home127-row{padding:11px 2px}}
+
+/* Iteration 127 desktop exact px (checker audit, final cascade) */
+@media(min-width:901px){
+ .dash{grid-template-columns:350px minmax(0,1fr)!important}
+ .side{width:350px;box-sizing:border-box;padding:22px!important;top:84px;height:calc(100vh - 84px)}
+ .side-user{width:306px;height:82px;min-height:82px;box-sizing:border-box;padding:14px 16px}
+ .side-avatar{width:54px;height:54px;flex:none}
+ .side-group77 a,.side-signout a{min-height:62px;height:62px;box-sizing:border-box}
+ .hdr-in{height:72px!important;min-height:72px;padding-top:0;padding-bottom:0}
+ .hdr-dash82 .hdr-in{height:84px!important;min-height:84px}
+ .lang{width:100px;height:40px;box-sizing:border-box}
+ .gethelp78{width:135px;height:48px;box-sizing:border-box;justify-content:center;padding:0!important}
+ .apps126-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;flex-direction:row}
+ .apps85-tabs,.ord87-tabs{flex-wrap:nowrap!important;overflow:visible!important;max-width:640px}
+ .apps117-head{text-align:left!important;justify-content:flex-start!important}
+ .ord87-tile{width:64px!important;height:64px!important;flex:none}
+ .ord118-record{width:225px;box-sizing:border-box}
+ .dash-narrow77{max-width:1120px;margin:0 auto}
+ .pf73-grid,.pf75-grid3{grid-template-columns:1fr!important}
+}
+@media(min-width:1241px){.nav{margin:0 auto}}
+.auth119-wrap,.auth-wrap{max-width:560px;margin:0 auto}
+@media(min-width:901px){
+ .earn121-cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px}
+ .earn88-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+ .earn88-actions{display:flex;gap:10px;align-items:center}
+ .tabs74{max-width:680px}
+ .auth-form{max-width:560px;margin:0 auto;width:100%;box-sizing:border-box}
+}

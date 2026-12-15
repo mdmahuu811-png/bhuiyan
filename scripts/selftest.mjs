@@ -1926,5 +1926,9 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i127 audit cascade pf127 only flex", /className="pf127-stats"/.test(pf) && !/pf126-stats/.test(pf));
   ok("i127 locks i18n four", (i18n.match(/home127:/g)||[]).length===4 && (i18n.match(/extra127:"/g)||[]).length===4 && !/> \/\//.test(home+su+pf));
 }
+{ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+  ok("i127 desktop px sidebar header user nav", /grid-template-columns:350px/.test(css) && /\.side-user\{width:306px;height:82px/.test(css) && /\.side-avatar\{width:54px;height:54px/.test(css) && /min-height:62px;height:62px/.test(css) && /\.hdr-dash82 \.hdr-in\{height:84px/.test(css) && /\.lang\{width:100px;height:40px/.test(css) && /\.gethelp78\{width:135px;height:48px/.test(css));
+  ok("i127 desktop pages apps orders earnings profile settings", /\.apps126-stats\{display:grid!important;grid-template-columns:repeat\(3/.test(css) && /\.ord87-tile\{width:64px/.test(css) && /\.ord118-record\{width:225px/.test(css) && /\.earn121-cards\{display:grid!important;grid-template-columns:repeat\(4/.test(css) && /\.dash-narrow77\{max-width:1120px/.test(css) && /\.tabs74\{max-width:680px/.test(css));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
