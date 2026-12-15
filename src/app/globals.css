@@ -2336,3 +2336,37 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
  .browse111-count .sort108 select{max-width:none;min-width:118px}
  .browse111-count .saved107{padding:0 8px}
 }
+
+/* i112 Browse round7 owner 100%: human-eye design diffs */
+.dash,.dash-main{background:#faf9f7}
+.hdr-dash82{background:#faf9f7;backdrop-filter:none;border-bottom:1px solid #f0ece6}
+.browse112-head h1{font-weight:700}
+.card74.browse112-filter .search74 input,.card74.browse112-filter .filter74 .drop76-btn{color:#64748b;font-weight:400;font-size:14px}
+.card74.browse112-filter .search74 input::placeholder{color:#94a3b8;font-weight:400}
+.card74.browse112-filter .line-icon72{color:#94a3b8;stroke-width:1.6}
+.camp112 .camp84-top{align-items:center}
+.camp112-plats{display:inline-flex;gap:6px;align-items:center}
+.plat112{width:35px;height:35px;min-width:35px;border-radius:10px;display:grid;place-items:center}
+.camp112 .camp84-desc{color:#475569}
+.camp112 .camp109-stats{margin:7px 0 9px;gap:2px}
+.camp112 .camp109-row{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;max-width:100%}
+.camp112 .camp109-row span{flex:none;min-width:0}
+.camp112 .camp109-row span:last-child{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.camp112 .camp84-cta{gap:8px;margin-top:0}
+.camp109.camp110.camp111.camp112 .camp84-cta .btn{height:41px;min-height:41px;max-height:41px;font-weight:600}
+.camp112 .btn-details72{border-color:#e2e8f0;color:#334155;background:#fff}
+.camp112 .btn-apply72{background:#6d28d9;border-color:#6d28d9}
+.camp112 .btn-apply72:hover{background:#5b21b6;border-color:#5b21b6}
+.hdr-bell{overflow:visible}
+.bell-badge72{top:2px;right:2px;background:#ef4444;border:2px solid #faf9f7;z-index:2;box-sizing:content-box}
+@media(max-width:760px){
+ .browse112-head h1{font-size:28px!important;line-height:1.18;font-weight:700;margin:0 0 4px!important;letter-spacing:-.01em}
+ .browse112-head p{font-size:14.5px!important;line-height:1.45;margin:0 0 12px!important;color:#64748b}
+ .hdr-dash82 .logo{gap:6px}
+ .hdr-dash82 .logo-mascot{width:34px;height:26px}
+ .hdr-dash82 .logo-word{height:24px}
+ .camp112 .camp109-stats{font-size:11.5px}
+ .camp112 .camp109-row{gap:3px 8px}
+ .camp112 .camp109-row span{gap:4px}
+ .camp112 .camp109-rate{font-size:14px}
+}

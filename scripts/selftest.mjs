@@ -1689,5 +1689,20 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i111 browse bugs guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br) && /rapid heart taps never lose/.test(br));
   ok("i111 langs order payout three dollar", (i18n.match(/browse111:/g)||[]).length===4 && /extra111/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
+{ // Iteration 112 Browse only round7 owner 100% human-eye design diffs
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), notif=rd("src/components/notif73.tsx");
+  const card=ui.split("CampaignCard")[1]||"";
+  ok("i112 mobile title28 w700 subtitle gap12", /\.browse112-head h1\{font-size:28px!important;line-height:1\.18;font-weight:700/.test(css) && /\.browse112-head p\{font-size:14\.5px!important[^}]*margin:0 0 12px!important/.test(css) && /browse112-head/.test(br));
+  ok("i112 filter text grey regular14 icons lighter", /\.card74\.browse112-filter \.search74 input,\.card74\.browse112-filter \.filter74 \.drop76-btn\{color:#64748b;font-weight:400;font-size:14px\}/.test(css) && /\.card74\.browse112-filter \.line-icon72\{color:#94a3b8;stroke-width:1\.6\}/.test(css) && /browse112-filter/.test(br));
+  ok("i112 platform tiles35 brand glyphs dedupe unknown guard", /PlatTiles112/.test(ui) && /\.plat112\{width:35px;height:35px/.test(css) && /Facebook:/.test(ui) && /TikTok:/.test(ui) && /YouTube:/.test(ui) && /dedupe \+ unknown platforms never render broken tiles/.test(ui) && !/camp84-tile.*megaphone/.test(card));
+  ok("i112 desc darker grey475569", /\.camp112 \.camp84-desc\{color:#475569\}/.test(css));
+  ok("i112 stats two rows nowrap tight before buttons", (card.match(/camp109-row/g)||[]).length===2 && /camp112-row2/.test(card) && /\.camp112 \.camp109-row\{flex-wrap:nowrap;white-space:nowrap;overflow:hidden/.test(css) && /\.camp112 \.camp109-stats\{margin:7px 0 9px;gap:2px\}/.test(css));
+  ok("i112 buttons41 text-only softer purple", /\.camp109\.camp110\.camp111\.camp112 \.camp84-cta \.btn\{height:41px;min-height:41px;max-height:41px/.test(css) && !/name="eye"|name="send"/.test(card) && /\.camp112 \.btn-apply72\{background:#6d28d9/.test(css));
+  ok("i112 flat warm off-white page header no gradient", /\.dash,\.dash-main\{background:#faf9f7\}/.test(css) && /\.hdr-dash82\{background:#faf9f7;backdrop-filter:none/.test(css));
+  ok("i112 logo smaller mobile bell red badge unread", /\.hdr-dash82 \.logo-word\{height:24px\}/.test(css) && /\.hdr-dash82 \.logo-mascot\{width:34px;height:26px\}/.test(css) && /unread > 0 && <span className="bell-badge72"/.test(notif) && /\.bell-badge72\{top:2px;right:2px;background:#ef4444/.test(css));
+  ok("i112 locks lang dropdown order iftopia payout three", (i18n.match(/browse112:/g)||[]).length===4 && /extra112/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

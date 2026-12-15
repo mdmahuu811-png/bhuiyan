@@ -245,6 +245,24 @@ export function CreatorCard({ c }: { c: Creator }) {
 
 const fmt107 = (n: number) => (Number.isFinite(n) && n > 0 ? Math.round(n) : 0).toLocaleString("en-US"); // i107
 
+
+// i112 Ajgubi card top row: platform icon squares (35px) per campaign
+// platforms instead of one megaphone; simple brand glyphs/colors, own code.
+const PLAT112: Record<string, { bg: string; fg: string; d: string }> = {
+  Facebook: { bg: "#e8f1fe", fg: "#1877f2", d: "M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.6-.1-1.4-.2-2.2-.2-2.2 0-3.7 1.3-3.7 3.8V11H8v3h2.5v7Z" },
+  TikTok: { bg: "#f1f1f4", fg: "#111111", d: "M16.6 3c.4 2 1.7 3.4 3.9 3.6v3c-1.5 0-2.9-.5-3.9-1.3v6.2c0 3.4-2.4 5.5-5.4 5.5A5.2 5.2 0 0 1 6 14.8c0-3 2.4-5.2 5.6-5.1v3.1c-1.3-.3-2.6.5-2.6 2 0 1.2 1 2.1 2.2 2.1 1.4 0 2.3-1 2.3-2.7V3Z" },
+  YouTube: { bg: "#fdecec", fg: "#e62117", d: "M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12Z" },
+  Instagram: { bg: "#fdeef6", fg: "#c13584", d: "M12 8.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 0 0 12 8.8Zm0-2.1a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Zm6.9-.3a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0ZM12 4.2c2.5 0 2.8 0 3.8.1a5 5 0 0 1 1.7.3 2.9 2.9 0 0 1 1.7 1.7c.2.5.3 1 .3 1.7.1 1 .1 1.3.1 3.8s0 2.8-.1 3.8a5 5 0 0 1-.3 1.7 2.9 2.9 0 0 1-1.7 1.7 5 5 0 0 1-1.7.3c-1 .1-1.3.1-3.8.1s-2.8 0-3.8-.1a5 5 0 0 1-1.7-.3 2.9 2.9 0 0 1-1.7-1.7 5 5 0 0 1-.3-1.7c-.1-1-.1-1.3-.1-3.8s0-2.8.1-3.8a5 5 0 0 1 .3-1.7 2.9 2.9 0 0 1 1.7-1.7 5 5 0 0 1 1.7-.3c1-.1 1.3-.1 3.8-.1Z" },
+};
+function PlatTiles112({ platform }: { platform?: string }) {
+  const names = [...new Set(String(platform || "").split(/[·,/|]/).map((x) => x.trim()).filter((x) => PLAT112[x]))]; // i112 dedupe + unknown platforms never render broken tiles
+  if (!names.length) return <span className="camp84-tile" aria-hidden="true"><LineIcon name="megaphone" size={20} /></span>;
+  return <span className="camp112-plats" role="img" aria-label={names.join(", ")}>{names.map((n) => (
+    <span key={n} className="plat112" style={{ background: PLAT112[n].bg }} title={n} aria-hidden="true">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill={PLAT112[n].fg} focusable="false"><path d={PLAT112[n].d} /></svg>
+    </span>))}</span>;
+}
+
 export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved?: boolean; onSave?: () => void; applied?: boolean }) {
   const { t } = useLang();
   // i106 simple Ajgubi card: tile+category+status, title, brand,
@@ -259,9 +277,9 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const endDate109 = c.deadlineDate ? new Date(c.deadlineDate) : new Date(Date.now() + Math.max(0, dLeft109) * 86400000);
   const endShort109 = dLeft109 >= 0 && !isNaN(endDate109.getTime()) ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" }).format(endDate109) : ""; // i109 invalid date never renders
   return (
-    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111" style={{ position: "relative" }}>
+    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112" style={{ position: "relative" }}>
       <div className="camp84-top">
-        <span className="camp84-tile" aria-hidden="true"><LineIcon name="megaphone" size={20} /></span>
+        <PlatTiles112 platform={c.platform} />
         {/* i108 category pill dropped, tile+status only */}
         <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
       </div>
@@ -271,16 +289,16 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       {/* i110 stats rows wrap safely inside card padding, never clipped at right edge; fmt107 guard never $NaN */}
       <div className="camp109-stats">
         <p className="camp109-row"><span><LineIcon name="coin" size={14} /><b className="camp109-rate">${fmt107(campaignRate(c))}</b> {t("perMillion")}</span><span>{t("max109")} <b>${fmt107(maxPer)}</b></span></p>
-        <p className="camp109-row"><span>{t("budget63")} <b>${fmt107(c.budget)}</b></span><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>
+        <p className="camp109-row camp112-row2"><span title={t("budget63")}><LineIcon name="wallet" size={14} /><b>${fmt107(c.budget)}</b></span><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>
       </div>
       <div className="camp-cta72 camp84-cta">
-        <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={18} />{t("details108")}</Link>
+        <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72">{t("details108")}</Link>
         {applied
-          ? <button type="button" className="btn camp84-applied" disabled><LineIcon name="check" size={18} />{t("applied84")}</button>
+          ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>
           : closed || slots === 0
             ? <button type="button" className="btn camp84-applied" disabled>{closed ? t("campaignClosed") : t("full84")}</button>
-            : <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-apply72"><LineIcon name="send" size={18} />{t("apply")}</Link>}
-        {/* i111 owner 100pct match: no save heart, Ajgubi card has none */}
+            : <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-apply72">{t("apply")}</Link>}
+        {/* i111/i112 owner 100pct: no save heart, text-only buttons, Ajgubi card has neither */}
       </div>
     </article>
   );
