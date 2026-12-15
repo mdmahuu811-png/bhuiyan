@@ -33,9 +33,12 @@ const canon = (s: string): Canon => {
   if (/proof/.test(v)) return "proofSubmitted";
   return "inProgress";
 };
+// Iteration 97: revision/disputed get their own tabs instead of
+// hiding inside Active; money sums below still count them as held.
 const bucket = (c: Canon) =>
   c === "paid" ? "completed" : c === "pendingPay" ? "pendingpay"
-  : c === "cancelled" ? "cancelled" : "active";
+  : c === "cancelled" ? "cancelled" : c === "revision" ? "revision"
+  : c === "disputed" ? "disputed" : "active";
 const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function P() {
@@ -91,7 +94,7 @@ export default function P() {
         <span className="ord87-headtxt"><h1>{t("myOrders")}</h1><p>{t("ordersSub77")}</p></span>
       </div>
       <div className="ord87-sums" aria-label={t("myOrders")}>
-        <span>{t("sumActive87")}: <b>{money(sum("active"))}</b></span>
+        <span>{t("sumActive87")}: <b>{money(sum("active") + sum("revision") + sum("disputed"))}</b></span>
         <span>{t("sumPending87")}: <b>{money(sum("pendingpay"))}</b></span>
         <span>{t("sumPaid87")}: <b>{money(sum("completed"))}</b></span>
         <Link href="/dashboard/earnings">{t("earnings77")} →</Link>
@@ -109,6 +112,8 @@ export default function P() {
         { id: "active", label: t("active74"), icon: "bag", count: count("active") },
         { id: "pendingpay", label: t("pendingPayment77"), icon: "clock", count: count("pendingpay") },
         { id: "completed", label: t("completed74"), icon: "check", count: count("completed") },
+        { id: "revision", label: t("st87_revision"), icon: "send", count: count("revision") },
+        { id: "disputed", label: t("st87_disputed"), icon: "shield", count: count("disputed") },
         { id: "cancelled", label: t("cancelled77"), icon: "x", count: count("cancelled") },
       ]} /></div>
       <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{q && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>

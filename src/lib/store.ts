@@ -176,10 +176,10 @@ export async function savePackages(uid: string, rawPkgs: PkgForm[]) {
   await timeout(setDoc(doc(db, "users", uid), { packages: pkgs }, { merge: true }), 8000);
 }
 
-export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; brandUid: string; creatorName: string; status: string; quote: number; expectedViews: string };
+export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; brandUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string };
 function mapApp(id: string, d: Record<string, unknown>): AppDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), brandUid: s("brandUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? "") };
+  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), brandUid: s("brandUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason") };
 }
 async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
   try {

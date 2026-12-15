@@ -1198,7 +1198,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("settings90 notif email4+sound no push (ajgubi render)", /paymentNotif75/.test(sett) && !/pushNotif75/.test(sett) && /notifSound75/.test(sett) && /savePrefs75/.test(sett));
   ok("settings75 payout escrow direct six logos", /escrow75/.test(sett) && /direct75/.test(sett) && /PayoutPicker75/.test(sett) && /payHelper75/.test(sett) && /savePayout75/.test(sett));
   ok("settings76 security only new confirm tips disabled", /changePassword76/.test(sett) && /passHelper75/.test(sett) && /passwordTips76/.test(sett) && /newPass\.length < 8/.test(sett) && !/twoFa75|sessions75|danger75/.test(sett));
-  ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /PayoutPicker75/.test(pf) && /paymentNotif75/.test(pf) && !/tagline73|dob73|languages73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
+  ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /PayoutPicker75/.test(pf) && /notifNote89/.test(pf) && !/pf73-toggles/.test(pf) && !/tagline73|dob73|languages73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
   ok("pay75 six real logos only", /"bKash", "Nagad", "Rocket", "UPI", "Binance", "Bank account"/.test(pay) && /bKash logo/.test(pay) && /Nagad logo/.test(pay) && /Rocket logo/.test(pay) && /UPI logo/.test(pay) && /Binance logo/.test(pay) && !/Upay|OKX/.test(pay+data+earn) && /PayoutPicker75/.test(earn));
   ok("css75 st pay pf grid", /\.st75\{max-width:1120px/.test(css) && /\.pay75-grid\.cols3/.test(css) && /\.pf75-grid3/.test(css) && /\.st75-danger/.test(css));
   ok("i18n75 keys 4-lang", (i18n.match(/accountInfo75/g)||[]).length>=4 && (i18n.match(/escrow75/g)||[]).length>=4 && (i18n.match(/danger75/g)||[]).length>=4 && (i18n.match(/ageRange75/g)||[]).length>=4);
@@ -1462,6 +1462,21 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i96 profile username availability blocks taken", /userState96/.test(pf) && /usernameFree90/.test(pf) && /usernameTaken90/.test(pf) && /RESERVED96/.test(pf));
   ok("i96 px card24 r16 line16 row15", /\.earn96-summary\{padding:24px;border-radius:16px/.test(css) && /\.earn96-line\{font-size:16px/.test(css) && /\.earn96-pendrow\{[^}]*font-size:15px/.test(css));
   ok("i96 i18n four langs order exact six sidebar", (i18n.match(/earnSummary96:/g)||[]).length===4 && /extra96/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ea+pf));
+}
+{ // Iteration 97 six-page brainstorm + bug fixes
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx");
+  const ea=rd("src/app/dashboard/earnings/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx");
+  const st=rd("src/app/dashboard/settings/page.tsx"), ui=rd("src/components/ui.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+  ok("i97 bug withdrawn expired own tabs not rejected", /c === "withdrawn" \? "withdrawn"/.test(ap) && /id: "withdrawn"/.test(ap) && /id: "expired"/.test(ap) && /termsSnap97/.test(ap) && /notSelected97/.test(ap) && /viewOrder97/.test(ap));
+  ok("i97 orders revision disputed tabs sums held", /id: "revision"/.test(or) && /id: "disputed"/.test(or) && /sum\("active"\) \+ sum\("revision"\) \+ sum\("disputed"\)/.test(or));
+  ok("i97 earnings held vs accrued receipt failed", /held97/.test(ea) && /heldAccrued97/.test(ea) && /accruedFor\(r\.counted/.test(ea) && /receipt97/.test(ea) && /failed97/.test(ea) && /reportMissing97/.test(ea));
+  ok("i97 browse closing soon estimator capped", /closingSoon97/.test(ui) && /campaignDeadlineDays\(c\) <= 7/.test(ui) && /accruedFor\(Math\.max\(0, \+estViews97/.test(ui));
+  ok("i97 profile no duplicate switches check anchors", !/pf73-toggles/.test(pf) && /pf97-check/.test(pf) && /focus-payout/.test(pf));
+  ok("i97 settings find quiet hours persisted", /findSetting97/.test(st) && /quiet97/.test(st) && /s\.quiet97/.test(st) && /type="time"/.test(st));
+  ok("i97 px tabs900 estimator input48", /\.apps85-tabs \.seg74\{width:min\(900px/.test(css) && /\.camp97-est input\{min-height:48px/.test(css));
+  ok("i97 i18n four langs order exact six sidebar", (i18n.match(/closingSoon97:/g)||[]).length===4 && /extra97/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ap+or+ea+pf+st+ui));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

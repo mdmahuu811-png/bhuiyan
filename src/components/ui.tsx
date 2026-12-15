@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineLabel, campaignDeadlineDays } from "@/lib/data";
+import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineLabel, campaignDeadlineDays, accruedFor } from "@/lib/data";
 import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
@@ -245,6 +245,7 @@ export function CreatorCard({ c }: { c: Creator }) {
 export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved?: boolean; onSave?: () => void; applied?: boolean }) {
   const { t } = useLang();
   const [elig, setElig] = useState(false);
+  const [est97, setEst97] = useState(false); const [estViews97, setEstViews97] = useState("");
   const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
   const closed = isCampaignClosed(c);
   const maxPer = campaignMaxCap(c);
@@ -255,6 +256,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
         <span className="camp84-tile" aria-hidden="true"><LineIcon name="megaphone" size={20} /></span>
         <span className="chip">{t(catKey63ui[c.category] ?? c.category)}</span>
         {c.id.startsWith("demo") && <span className="badge gray">{t("sample")} {t("campaign63")}</span>}
+        {!closed && slots > 0 && campaignDeadlineDays(c) <= 7 && <span className="badge amber camp84-badge">{t("closingSoon97")}</span>}
         <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
       </div>
       <h3><Link href={`/campaigns/${c.id}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
@@ -275,6 +277,18 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <button type="button" className="camp84-eligbtn" aria-expanded={elig} onClick={() => setElig(!elig)}>
         <LineIcon name="shield" size={17} />{t("checkEligibility")}<span aria-hidden="true">{elig ? "−" : "+"}</span>
       </button>
+      <button type="button" className="camp84-eligbtn" aria-expanded={est97} onClick={() => setEst97(!est97)}>
+        <LineIcon name="wallet" size={17} />{t("estimate97")}<span aria-hidden="true">{est97 ? "−" : "+"}</span>
+      </button>
+      {est97 && <div className="camp84-elig camp97-est">
+        <label>{t("estViews97")}
+          <input type="number" min={0} inputMode="numeric" value={estViews97} placeholder="1000000"
+            onChange={(e) => setEstViews97(e.target.value)} aria-label={t("estViews97")} /></label>
+        <p>{t("estResult97")
+          .replace("{amt}", "$" + accruedFor(Math.max(0, +estViews97 || 0), campaignRate(c), maxPer).toFixed(2))
+          .replace("{views}", Math.max(0, +estViews97 || 0).toLocaleString("en-US"))
+          .replace("{cap}", "$" + maxPer.toLocaleString("en-US"))}</p>
+      </div>}
       {elig && <div className="camp84-elig">
         <p>{t("elig84")}</p>
         <Link href="/dashboard/profile?focus=social">{t("eligSocial84")} →</Link>

@@ -2031,3 +2031,24 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .earn96-pendrow b{white-space:nowrap}
 .pf96-uname{display:flex;flex-direction:column;gap:4px;min-width:0}
 @media(max-width:640px){.earn96-summary{padding:20px 18px}.earn96-pendrow{flex-wrap:wrap;gap:8px}}
+
+/* Iteration 97: closing-soon/estimator, wider app/order tabs,
+   held-vs-accrued, receipt/failed, profile check anchors,
+   settings find + quiet hours. Ajgubi card r16 pad14-24, rows15. */
+.camp97-est label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#334155}
+.camp97-est input{min-height:48px;border:1px solid #e5e7eb;border-radius:10px;padding:0 14px;font-size:15px;width:100%;box-sizing:border-box}
+.apps85-tabs .seg74{width:min(900px,100%);overflow-x:auto;justify-content:flex-start}
+.apps85-tabs .seg74 button{flex:0 0 auto;padding:8px 14px}
+.ord87-tabs .seg74{width:min(980px,100%)}
+.earn97-held{white-space:nowrap;font-size:15px;color:#475569}
+.earn97-heldtotal{font-size:15px;color:#334155;margin:12px 0 0}
+.earn97-mini{min-height:40px;padding:0 14px;font-size:14px}
+.earn97-failed{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.earn97-failed a{color:#6d28d9;font-weight:700;font-size:14px}
+.pf97-check{cursor:pointer;border:0;font:inherit}
+.st97-find{margin-bottom:16px;display:grid;gap:10px}
+.st97-hits{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.st97-quiet{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}
+.st97-quiet label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#334155}
+.st97-quiet input{min-height:48px}
+@media(max-width:640px){.earn97-held{white-space:normal}.st97-quiet{flex-direction:column}}

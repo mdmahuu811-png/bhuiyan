@@ -133,11 +133,7 @@ export default function P() {
       {body}
     </section>
   );
-  const toggle = (k: keyof typeof prefs, label: string, sub: string) => (
-    <div className="pf73-toggle-row"><span><b>{label}</b><small>{sub}</small></span>
-      <button type="button" role="switch" aria-checked={prefs[k]} aria-label={label}
-        className={`pf73-switch${prefs[k] ? " on" : ""}`} onClick={() => setPrefs({ ...prefs, [k]: !prefs[k] })}><i /></button></div>
-  );
+  // Iteration 97: duplicate notification switches removed — Settings is the one source.
   return (
     <DashShell title="">
       <form onSubmit={save} className="pf73 pf89" onChange={() => setDirty(true)}>
@@ -153,8 +149,9 @@ export default function P() {
             <LineIcon name="eye" size={18} />{t("previewProfile73")}</Link>
         </div>
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
-        <div className="pf89-checktop" aria-label={t("verification73")}>{checks.map(([label, ok]) => (
-          <span key={label} className={`badge ${ok ? "green" : "gray"}`}>{ok ? "✓ " : ""}{label}</span>))}</div>
+        <div className="pf89-checktop" aria-label={t("verification73")}>{checks.map(([label, ok], i) => (
+          <button type="button" key={label} className={`badge pf97-check ${ok ? "green" : "gray"}`}
+            onClick={() => document.getElementById(["pf-name", "pf-category", "pf-bio", "portfolio", "focus-social", "focus-payout"][i])?.scrollIntoView({ behavior: "smooth", block: "center" })}>{ok ? "✓ " : ""}{label}</button>))}</div>
         {msg && <div className="ok" role="status">{msg}</div>}
 
         {section("user", t("basicInfo73"), t("basicSub75"), <>
@@ -237,12 +234,7 @@ export default function P() {
         </>)}
 
         </div>
-        {section("bell", t("emailNotif73"), t("emailNotifSub73"), <><p className="pf73-help" style={{margin:"0 0 14px"}}>{t("notifNote89")} <Link href="/dashboard/settings">{t("openSettings89")}</Link></p><div className="pf73-toggles">
-          {toggle("campaign", t("newCampaignAlerts73"), t("newCampaignAlertsSub73"))}
-          {toggle("application", t("applicationUpdates73"), t("applicationUpdatesSub73"))}
-          {toggle("payment", t("paymentNotif75"), t("paymentNotifSub75"))}
-          {toggle("digest", t("weeklyDigest73"), t("weeklyDigestSub73"))}
-        </div></>)}
+        {section("bell", t("emailNotif73"), t("emailNotifSub73"), <p className="pf73-help" style={{margin:0}}>{t("notifNote89")} <Link href="/dashboard/settings">{t("openSettings89")} →</Link></p>)}
 
         <div id="portfolio">
         {section("clapper", t("portfolio73"), t("portfolioSub73"), <>

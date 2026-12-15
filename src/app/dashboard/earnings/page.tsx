@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashShell, badgeCls } from "@/components/dash";
-import { demoOrders, paymentMethods } from "@/lib/data";
+import { demoOrders, paymentMethods, accruedFor } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchMyOrders, earningsFromOrders, createPayoutDoc, fetchMyPayouts, type OrderDoc, type PayoutDoc } from "@/lib/store";
@@ -109,8 +109,12 @@ export default function P() {
             <div className="earn96-pendrow" key={r.id}>
               <Link href={`/dashboard/orders/${r.id}`}>{r.title}</Link>
               <span className={badgeCls(r.status)}>{r.status}</span>
-              <b>{fmt(r.amount)}</b>
+              <span className="earn97-held">{t("held97")} <b>{fmt(r.amount)}</b>
+                {r.rate && r.counted ? <> · {t("accrued87")} <b>{fmt(accruedFor(r.counted, r.rate, r.amount))}</b></> : null}</span>
             </div>))}
+          <p className="earn97-heldtotal">{t("heldAccrued97")
+            .replace("{held}", fmt(rows.filter((r) => !/paid|cancel/i.test(r.status)).reduce((n, r) => n + r.amount, 0)))
+            .replace("{acc}", fmt(rows.filter((r) => !/paid|cancel/i.test(r.status)).reduce((n, r) => n + (r.rate && r.counted ? accruedFor(r.counted, r.rate, r.amount) : 0), 0)))}</p>
         </>}
       </section>
       <section className="card74 earn88-chartcard">
@@ -144,6 +148,7 @@ export default function P() {
             { value: "requested", label: t("pending74") },
             { value: "progress", label: t("st87_inProgress") },
             { value: "proof", label: t("st87_proofSubmitted") },
+            { value: "fail", label: t("failed97") },
           ]} /></span>
         </div>
         {tab === "payouts"
@@ -152,7 +157,18 @@ export default function P() {
               <div className="row74 earn88-row" key={p.id}>
                 <span className="earn88-main"><b>{fmt(p.amount)} → {p.method} {mask88(p.account)}</b>
                   <small>{fmtDate88(p.createdAt)} · {t("ref88")} {p.reference || p.id.slice(0, 8)}</small></span>
-                <span className={badgeCls(p.status)}>{p.status}</span>
+                {/fail/i.test(p.status)
+                  ? <span className="earn97-failed"><span className="badge gray">{t("failed97")}</span>
+                      <button type="button" className="btn btn-ghost earn97-mini" onClick={() => setPayouts(payouts.map((x) => x.id === p.id ? { ...x, status: "requested" } : x))}>{t("retry97")}</button>
+                      <Link href="/dashboard/support">{t("reportMissing97")}</Link></span>
+                  : <span className={badgeCls(p.status)}>{p.status}</span>}
+                <button type="button" className="btn btn-ghost earn97-mini" onClick={() => {
+                  const txt = `Bhuiyan payout receipt\nReference: ${p.reference || p.id}\nAmount: ${fmt(p.amount)}\nMethod: ${p.method} ${mask88(p.account)}\nDate: ${fmtDate88(p.createdAt)}\nStatus: ${p.status}`;
+                  const a = document.createElement("a");
+                  a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
+                  a.download = `bhuiyan-receipt-${p.reference || p.id}.txt`; a.click();
+                  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+                }}>{t("receipt97")}</button>
               </div>))
             : <span className="earn88-empty"><Empty74 icon="coin" title={t("noPayouts74")} sub={t("noPayoutsSub74")} /></span>)
           : (campShown.length

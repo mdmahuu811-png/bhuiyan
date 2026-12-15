@@ -34,10 +34,14 @@ const canon = (s: string): Canon => {
   if (/cancel/.test(v)) return "cancelled";
   return "applied";
 };
+// Iteration 97 BUG FIX: withdrawn/expired/cancelled used to fall into
+// the Rejected bucket — each now has its own tab (cancelled with expired).
 const bucket = (c: Canon) =>
   c === "paid" || c === "completed" ? "paid"
   : c === "shortlisted" || c === "selected" ? "active"
-  : c === "applied" || c === "underReview" ? "pending" : "rejected";
+  : c === "applied" || c === "underReview" ? "pending"
+  : c === "withdrawn" ? "withdrawn"
+  : c === "expired" || c === "cancelled" ? "expired" : "rejected";
 const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function P() {
@@ -54,13 +58,13 @@ export default function P() {
         const c = campOf(a.campaignId, a.campaignTitle);
         return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: c ? campaignMaxCap(c) : a.quote,
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
-          pitch: a.expectedViews ? `${t("expectedViews85")}: ${a.expectedViews}` : "", when: "" };
+          pitch: a.expectedViews ? `${t("expectedViews85")}: ${a.expectedViews}` : "", when: "", reason: a.reason || "" };
       })
     : demoApplications.map((a) => {
         const c = campOf(a.campaignId, a.campaign);
         return { id: a.id, campaignId: a.campaignId, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: c ? campaignMaxCap(c) : a.price,
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
-          pitch: a.pitch, when: `${a.when} (demo)` };
+          pitch: a.pitch, when: `${a.when} (demo)`, reason: "" };
       })).map((a) => ({ ...a, canon: canon(a.status) }));
   const shown = apps
     .filter((a) => (tab === "all" || bucket(a.canon) === tab)
@@ -99,6 +103,8 @@ export default function P() {
         { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
         { id: "paid", label: t("paid74"), icon: "check", count: apps.filter((a) => bucket(a.canon) === "paid").length },
         { id: "rejected", label: t("rejected74"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "rejected").length },
+        { id: "withdrawn", label: t("withdrawn97"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "withdrawn").length },
+        { id: "expired", label: t("expired97"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "expired").length },
       ]} /></div>
       <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q || plat || tab !== "all") && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
       {live && real === null ? <Skeleton76 rows={3} />
@@ -120,7 +126,10 @@ export default function P() {
               {open === a.id && <span className="apps85-detail">
                 {a.pitch && <small>{t("pitch85")}: {a.pitch}</small>}
                 <small>{t("status85")}: {t(`st85_${a.canon}`)} · {t("maxCap92")}: {money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}</small>
-                {a.campaignId && <Link href={`/campaigns/${a.campaignId}`}>{t("viewCampaign85")} →</Link>}
+                <small><b>{t("termsSnap97")}:</b> {t("maxCap92")} {money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}{a.platform ? ` · ${a.platform}` : ""}{a.deadline ? ` · ${t("ends94")} ${a.deadline}` : ""}</small>
+                {a.canon === "rejected" && <small>{a.reason ? `${t("reason97")}: ${a.reason}` : t("notSelected97")}</small>}
+                <small>{a.campaignId && <Link href={`/campaigns/${a.campaignId}`}>{t("viewCampaign85")} →</Link>}
+                {["selected", "completed", "paid"].includes(a.canon) && <>{" · "}<Link href="/dashboard/orders">{t("viewOrder97")} →</Link></>}</small>
               </span>}
             </span>
             <span className="apps85-side">

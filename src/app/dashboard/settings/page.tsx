@@ -35,6 +35,8 @@ export default function P() {
   const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
   const [curPass, setCurPass] = useState(""); const [dirty, setDirty] = useState(false);
   const [err, setErr] = useState(""); const [emailVer, setEmailVer] = useState<boolean | null>(null);
+  const [find97, setFind97] = useState("");
+  const [quiet97, setQuiet97] = useState({ on: false, from: "22:00", to: "07:00" });
   const { demo } = useAuth();
   useEffect(() => {
     if (user) { setName((v) => v || user.name || ""); setEmail((v) => v || user.email || ""); }
@@ -42,7 +44,7 @@ export default function P() {
       const s = JSON.parse(localStorage.getItem("bhuiyan-settings75") || "{}");
       if (s.phone) setPhone(s.phone); if (s.loc) setLoc(s.loc); if (s.bio) setBio(s.bio);
       if (s.username) setUsername(s.username); if (s.notify) setNotify((n) => ({ ...n, ...s.notify }));
-      if (s.payMode) setPayMode(s.payMode); if (s.method) setMethod(s.method); if (s.payNum) setPayNum(s.payNum); if (s.bank) setBank(s.bank);
+      if (s.payMode) setPayMode(s.payMode); if (s.method) setMethod(s.method); if (s.payNum) setPayNum(s.payNum); if (s.bank) setBank(s.bank); if (s.quiet97) setQuiet97(s.quiet97);
     } catch {}
   }, [user]);
   const RESERVED90 = ["admin","bhuiyan","settings","profile","dashboard","login","signup","campaigns","earnings","orders","applications","iftopia","support","help","api","rahimuddin","fatemaakter","tanvirhasan","sharminsultana","arifulislam","nusratjahan","kamalhossain","priyadas","mehedirabbi"];
@@ -72,7 +74,7 @@ export default function P() {
     }
     setErr(""); setDirty(false);
     try { localStorage.setItem("bhuiyan-settings75", JSON.stringify(
-      { phone, loc, bio, username, notify, payMode, method, payNum, bank })); } catch {}
+      { phone, loc, bio, username, notify, payMode, method, payNum, bank, quiet97 })); } catch {}
     setMsg(t("savedAccount73"));
   };
   const toggle = (k: Pref, label: string, sub: string) => (
@@ -113,6 +115,25 @@ export default function P() {
   return (
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
       <div className="st75 st90">
+        <div className="st97-find">
+          <span className="pf73-inwrap"><LineIcon name="search" size={17} />
+            <input className="pf73-input" value={find97} onChange={(e) => setFind97(e.target.value)}
+              placeholder={t("findSetting97")} aria-label={t("findSetting97")} /></span>
+          {find97.trim() && (() => {
+            const entries: [string, string, string][] = [
+              ["account", t("account74"), "name username phone email district language"],
+              ["notifications", t("notifications74"), "notification alert digest sound quiet hours"],
+              ["payout", t("payoutTab74"), "payout bkash nagad rocket upi binance bank account money"],
+              ["security", t("security74"), "password security login"],
+            ];
+            const q = find97.trim().toLowerCase();
+            const hits = entries.filter(([, label, keys]) => label.toLowerCase().includes(q) || keys.includes(q));
+            return <div className="st97-hits">{hits.length
+              ? hits.map(([id, label]) => <button type="button" key={id} className="btn btn-ghost earn97-mini"
+                  onClick={() => { setTab(id); setFind97(""); }}>{label} →</button>)
+              : <small className="pf73-help">{t("noSetting97")}</small>}</div>;
+          })()}
+        </div>
         <div className="tabs74 st75-tabs">
           <SegTabs74 label={t("settings")} value={tab} onChange={setTab} tabs={[
             { id: "account", label: t("account74"), icon: "user" },
@@ -173,6 +194,17 @@ export default function P() {
             {toggle("payment", t("paymentNotif75"), t("paymentNotifSub75"))}
             {toggle("digest", t("weeklyDigest73"), t("weeklyDigestSub73"))}
           </div>
+          <h4 className="st75-subhead">{t("quiet97")}</h4>
+          <div className="pf73-toggle-row"><span><b>{t("quiet97")}</b><small>{t("quietSub97")}</small></span>
+            <button type="button" role="switch" aria-checked={quiet97.on} aria-label={t("quiet97")}
+              className={`pf73-switch${quiet97.on ? " on" : ""}`}
+              onClick={() => { setDirty(true); setQuiet97({ ...quiet97, on: !quiet97.on }); }}><i /></button></div>
+          {quiet97.on && <div className="st97-quiet">
+            <label>{t("quietFrom97")} <input type="time" className="pf73-input" value={quiet97.from}
+              onChange={(e) => { setDirty(true); setQuiet97({ ...quiet97, from: e.target.value }); }} /></label>
+            <label>{t("quietTo97")} <input type="time" className="pf73-input" value={quiet97.to}
+              onChange={(e) => { setDirty(true); setQuiet97({ ...quiet97, to: e.target.value }); }} /></label>
+          </div>}
           <h4 className="st75-subhead">{t("sound75")}</h4>
           <div className="pf73-toggles">{toggle("sound", t("notifSound75"), t("notifSoundSub75"))}</div>
           {saveBtn(t("savePrefs75"))}
