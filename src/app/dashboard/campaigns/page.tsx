@@ -43,7 +43,7 @@ export default function P() {
   const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); setSavedOnly107(false); };
   return (
     <DashShell title={t("browseCampaigns")} sub={t("sub108")} headCls="browse107-head">
-      <section className="card74 browse84-filter browse106-filter">
+      <section className="card74 browse84-filter browse106-filter browse111-filter">
         <div className="filter74">
           <Search74 value={q} onChange={setQ} placeholder={t("searchCamp74")} label={t("searchCamp74")} />
           <Drop76 label={t("platform84")} value={plat} onChange={setPlat}
@@ -52,7 +52,7 @@ export default function P() {
             options={[{ value: "", label: `${t("all74")} · ${t("categories")}` }, ...categories.map((c) => ({ value: c.name, label: c.name }))]} />
         </div>
       </section>
-      <p className="browse84-count browse107-count browse108-count browse109-count browse110-count" aria-live="polite"><span className="browse109-n">{shown.length} {t("results")}</span>
+      <p className="browse84-count browse107-count browse108-count browse109-count browse110-count browse111-count" aria-live="polite"><span className="browse111-sr">{shown.length} {t("results")}</span>
         <span className="browse109-tools"><button type="button" className="saved107" aria-pressed={savedOnly107} aria-label={t("saved107")} onClick={() => setSavedOnly107(!savedOnly107)}>♥ {t("saved109")} ({savedCount107})</button>
         <label className="sort108"><span>{t("sort84")}</span><select aria-label={t("sort84")} value={sort} onChange={(e) => setSort(["new","rate","deadline","slots"].includes(e.target.value) ? e.target.value : "new")}><option value="new">{t("sortNew84")}</option><option value="rate">{t("sortRate84")}</option><option value="deadline">{t("sortDeadline84")}</option><option value="slots">{t("sortSlots84")}</option></select></label>
         {filtered && <button type="button" className="clear109" aria-label={t("clear84")} onClick={clearFilters}>{t("clear109")}</button>}</span></p>

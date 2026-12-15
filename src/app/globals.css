@@ -2312,3 +2312,27 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
  .camp110 .camp109-row span{gap:4px}
  .browse110-count .sort108 select{max-width:96px}
 }
+
+/* i111 Browse round6 human-eye 92%: aggressive slim — filter controls
+   explicit 36 (global button/input min-height:44 and .btn 48 audited,
+   beaten by specificity+max-height), count row 28, buttons 40 */
+.card74.browse106-filter.browse111-filter{padding:10px;margin-bottom:4px;border-radius:14px;box-sizing:border-box}
+.card74.browse111-filter .filter74{gap:5px}
+.card74.browse111-filter .search74,.card74.browse111-filter .drop76{height:36px;min-height:36px;max-height:36px}
+.card74.browse111-filter .search74 input,.card74.browse111-filter .filter74 .drop76-btn{height:36px;min-height:36px;max-height:36px;padding-top:0;padding-bottom:0;line-height:1;font-size:14px;box-sizing:border-box}
+.card74.browse111-filter .search74 input{padding-left:34px}
+.card74.browse111-filter .search74>.line-icon72{left:11px}
+.card74.browse111-filter .drop76-btn{padding-left:11px;padding-right:10px}
+.card74.browse111-filter .drop76-btn>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.browse110-count.browse111-count{height:28px;min-height:28px;max-height:28px;margin:0 0 6px;gap:6px;box-sizing:border-box}
+.browse111-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.browse111-count .browse109-tools{margin-left:0;width:100%;justify-content:flex-end}
+.browse111-count .saved107,.browse111-count .clear109{height:28px;min-height:28px;max-height:28px;padding-top:0;padding-bottom:0;line-height:1;box-sizing:border-box}
+.browse111-count .sort108 select{height:28px;min-height:28px;max-height:28px;min-width:118px;max-width:none;width:auto;padding:0 28px 0 8px;line-height:1;box-sizing:border-box}
+.camp109.camp110.camp111 .camp84-cta .btn{height:40px;min-height:40px;max-height:40px;padding-top:0;padding-bottom:0;line-height:1;box-sizing:border-box}
+.camp109.camp110.camp111 .camp84-save{width:40px;min-width:40px;height:40px;min-height:40px;max-height:40px;box-sizing:border-box}
+@media(max-width:760px){
+ .card74.browse106-filter.browse111-filter{padding:10px;margin-bottom:4px}
+ .browse111-count .sort108 select{max-width:none;min-width:118px}
+ .browse111-count .saved107{padding:0 8px}
+}

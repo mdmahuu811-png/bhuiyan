@@ -1675,5 +1675,19 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i110 browse bugs guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
   ok("i110 langs order payout three dollar", /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
+{ // Iteration 111 Browse only round 6 aggressive slim
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+  const card=ui.split("CampaignCard")[1]||"";
+  ok("i111 filter controls explicit36 pad10 gap5 margin4", /\.card74\.browse106-filter\.browse111-filter\{padding:10px;margin-bottom:4px/.test(css) && /\.card74\.browse111-filter \.filter74\{gap:5px\}/.test(css) && /\.card74\.browse111-filter \.search74 input,\.card74\.browse111-filter \.filter74 \.drop76-btn\{height:36px;min-height:36px;max-height:36px;padding-top:0;padding-bottom:0;line-height:1;/.test(css) && /browse111-filter/.test(br));
+  ok("i111 wrappers36 no global min-height inflation", /\.card74\.browse111-filter \.search74,\.card74\.browse111-filter \.drop76\{height:36px;min-height:36px;max-height:36px\}/.test(css));
+  ok("i111 count row28 results sr-only saved sort clear tiny", /\.browse110-count\.browse111-count\{height:28px;min-height:28px;max-height:28px;margin:0 0 6px/.test(css) && /browse111-sr/.test(br) && !/browse109-n/.test(br) && /\.browse111-count \.saved107,\.browse111-count \.clear109\{height:28px;min-height:28px;max-height:28px/.test(css));
+  ok("i111 sort wider no truncation chevron room", /\.browse111-count \.sort108 select\{height:28px;min-height:28px;max-height:28px;min-width:118px;max-width:none;width:auto;padding:0 28px 0 8px/.test(css));
+  ok("i111 buttons40 heart40 beats btn48", /\.camp109\.camp110\.camp111 \.camp84-cta \.btn\{height:40px;min-height:40px;max-height:40px/.test(css) && /\.camp109\.camp110\.camp111 \.camp84-save\{width:40px;min-width:40px;height:40px;min-height:40px;max-height:40px/.test(css) && /camp111/.test(card));
+  ok("i111 owner features kept heart saved sort clear", /camp84-save/.test(card) && /saved109/.test(br) && /sort108/.test(br) && /clear109/.test(br) && /savedOnly107/.test(br));
+  ok("i111 browse bugs guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br) && /rapid heart taps never lose/.test(br));
+  ok("i111 langs order payout three dollar", (i18n.match(/browse111:/g)||[]).length===4 && /extra111/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
