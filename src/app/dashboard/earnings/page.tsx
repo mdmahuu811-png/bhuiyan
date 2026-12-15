@@ -118,7 +118,7 @@ export default function P() {
   ]; // i128 desktop 4 stats 355x148 // i121 extra payout summary card removed; stacked white cards only
   return (
     <DashShell title="" sub="">
-      <div className="earn88-head earn117-head">
+      <div className="earn88-head earn117-head earn147-simple">
         <span className="earn88-headtxt">
           <h1>{t("earnings77")} <DemoBadge live={live} /></h1>
           <p>{live ? t("earnSubLive88") : t("earnSubDemo88")}</p>
@@ -138,20 +138,6 @@ export default function P() {
           </div>
         ))}
       </div>
-      <div className="deep134-strip" aria-label={t("extra134")}>
-        <span><small>{t("availableBalance76")}</small><b>{fmt(availLeft98)}</b></span>
-        <span><small>{t("pendingBal74")}</small><b>{fmt(bal.held)}</b></span>
-        <span><small>{t("paid74")}</small><b>{fmt(Math.max(0, bal.lifetime - bal.held - availLeft98))}</b></span>
-        <span><small>{t("counted87")}</small><b>{rows.reduce((n, r) => n + (r.counted || 0), 0).toLocaleString("en-US")}</b></span>
-      </div>
-      <section className="deep140-card"><h3>Earnings ledger</h3>{rows.slice(0,5).map(r=><Link key={r.id} className="deep140-ledger" href={`/dashboard/orders/${encodeURIComponent(r.id)}`}><span><b>{r.title}</b><small>{(r.counted||0).toLocaleString("en-US")} views · ${r.rate||0}/1M · {r.status}</small></span><b>{fmt(r.amount)}</b></Link>)}{!rows.length&&<p>—</p>}<small>Clearance: counted views → pending → available → paid</small></section>
-      <section className="earn118-withdraw-card" aria-label={t("requestPayout76")}>
-        <span className="earn118-txt"><b>{t("requestPayout76")}</b>
-          <small>{t("minMax76")}{fmt(availLeft98)} · bKash · Nagad · Binance</small>
-          {reserved98 > 0 && <small>{t("reserved98").replace("{amt}", fmt(reserved98)).replace("{left}", fmt(availLeft98))}</small>}
-          <small>{user && !loaded98 ? "" : availLeft98 >= 5 ? t("ready96") : t("needMore96").replace("{need}", fmt(Math.max(0, 5 - availLeft98)))}</small></span>
-        <button type="button" className="btn btn-purple earn118-withdraw" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}><LineIcon name="wallet" size={18} />{t("requestPayout76")}</button>
-      </section>
       {/* i130 Monthly Earnings chart permanently removed by owner; stat boxes stay */}
       <div className="earn88-tabs">
         <SegTabs74 label={t("earningsPayouts74")} value={tab} onChange={setTab} tabs={[

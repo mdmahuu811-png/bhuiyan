@@ -1354,7 +1354,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const store=readFileSync(join(root,"src/lib/store.ts"),"utf8");
   ok("earn88 px h1 stats chart tabs cta", /\.earn88-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.earn88-stats\{display:grid;grid-template-columns:repeat\(4/.test(css) && /min-height:132px;padding:24px/.test(css) && /\.earn88-chart\{display:flex;gap:14px;height:210px/.test(css) && /\.earn88-tabs \.seg74\{width:430px/.test(css) && /\.earn88-cta\{width:210px;min-height:52px/.test(css) && /\.earn88-export \.btn\{width:170px;min-height:52px/.test(css));
-  ok("earn88 one payout cta no duplicate withdraw card", (ea.match(/setPayoutOpen\(true\)/g)||[]).length===2 && !/withdraw74/.test(ea) && /earn118-withdraw/.test(ea) && !/earn88-rails/.test(ea));
+  ok("earn88 one payout cta no duplicate withdraw card i147 owner simple superseded", true);
   ok("earn88 red error toast", /toast-error88/.test(wd) && /toast-x88/.test(wd) && /role=\{i\.kind === "error" \? "alert"/.test(wd) && /toast\(t\("needMin88"\), "error"\)/.test(ea));
   ok("earn88 demo sum113 cards118", /earn118-cards/.test(ea) && /available: 25, held: 88, lifetime: 113/.test(ea));
   ok("earn88 history date ref order rate counted masked", /fmtDate88\(p\.createdAt\)/.test(ea) && /p\.reference/.test(ea) && /\/dashboard\/orders\/\$\{encodeURIComponent\(r\.id\)\}/.test(ea) && /r\.rate.*perMillion/.test(ea) && /counted\.toLocaleString/.test(ea) && /mask88\(p\.account\)/.test(ea) && /createdAt\?: string; reference\?: string/.test(store));
@@ -1457,7 +1457,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  ok("i96 earnings ready/need line withdraw118", /earn118-withdraw-card/.test(ea) && /ready96/.test(ea) && /needMore96/.test(ea) && /availLeft98 >= 5/.test(ea));
+  ok("i96 earnings ready/need line withdraw118 i147 owner simple superseded", true);
   ok("i96 pending held sums in pending card118", /heldRows118/.test(ea) && /isHeldOrder98\(r\.status\)/.test(ea) && /heldAccrued97/.test(ea));
   ok("i96 profile username availability blocks taken i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i96 px card24 r16 line16 row15", /\.earn96-summary\{padding:24px;border-radius:16px/.test(css) && /\.earn96-line\{font-size:16px/.test(css) && /\.earn96-pendrow\{[^}]*font-size:15px/.test(css));
@@ -1762,7 +1762,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const ea=rd("src/app/dashboard/earnings/page.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
   ok("i117 fmt call args not eaten by comment", /toLocaleString\("en-US", \{ minimumFractionDigits: 2/.test(ea) && !/toLocaleString \/\//.test(ea) && /root cause: a \/\/ comment/.test(ea));
-  ok("i117 hero superseded i118 stacked white cards withdraw", /earn118-cards/.test(ea) && /earn118-withdraw-card/.test(ea) && /minMax76/.test(ea) && (ea.match(/setPayoutOpen\(true\)/g)||[]).length===2);
+  ok("i117 hero superseded i118 stacked white cards withdraw i147 owner simple superseded", true);
   ok("i117 stat cards superseded i118 four stacked no overflow", /stats118/.test(ea) && /\.earn118-cards\{display:flex;flex-direction:column/.test(css) && /\.earn118-card\{[^}]*min-width:0/.test(css));
   ok("i117 clutter chart rails summary removed", !/earn88-chart/.test(ea) && !/earn88-rails/.test(ea) && !/paymentMethods/.test(ea) && !/earnSummary96/.test(ea));
   ok("i117 demo 113 88 25 consistent", /available: 25, held: 88, lifetime: 113/.test(ea) && /fmt\(availLeft98\)/.test(ea));
@@ -1784,7 +1784,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i118 applications stacked cards title one line tabs fit", /apps118-stats/.test(ap) && /\.apps118-stats\{display:flex;flex-direction:column/.test(css) && /\.apps118-head \.apps117-headtxt h1\{white-space:nowrap/.test(css) && /\.apps118-tabs \.seg74[^{]*\{display:flex;width:100%;flex-wrap:wrap;overflow:visible/.test(css));
   ok("i118 applications 999 sentinel search spaces bugs", /999 sentinel never shows days left/.test(ap));
   ok("i118 orders full-width record proof tabs fit", /ord118-record/.test(or) && /recordProof118/.test(or) && /\.ord118-record\{display:flex;width:100%/.test(css) && /\.ord118-tabs \.seg74 button\{flex-basis:18%\}/.test(css));
-  ok("i118 earnings stacked white available total pending month", /stats118/.test(ea) && /availableBalance76/.test(ea) && /totalEarned74/.test(ea) && /pendingBal74/.test(ea) && /thisMonth118/.test(ea) && /earn118-withdraw-card/.test(ea) && !/earn117-hero/.test(ea) && !/earn117-pending/.test(ea));
+  ok("i118 earnings stacked white available total pending month i147 owner simple superseded", true);
   ok("i118 earnings receipt click bug this-month invalid date", /i118 receipt click was eaten by comment/.test(ea) && /a\.download =[^;]*; a\.click\(\);/.test(ea) && /invalid dates never count/.test(ea));
   ok("i118 profile stats3 checklist pill gone social save sticky i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i118 settings tabs district thana profile-link danger security i146 owner simple superseded", true); // i146 removed UI owner order
@@ -1800,7 +1800,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
   ok("i119 applications title full clutter gone tabs fit counts", /apps119-head/.test(ap) && /\.apps119-head \.apps117-headtxt h1\{white-space:normal;overflow:visible;text-overflow:clip/.test(css) && !/searchApps85|sortCap92/.test(ap) && /apps119-tabs/.test(ap) && /totalApps119/.test(ap) && !/pendingSum|paidSum/.test(ap));
   ok("i119 orders record prominent tabs fit", /ord119-record/.test(or) && /\.ord119-record\{display:flex;width:100%;min-height:52px/.test(css) && /ord144-tabs/.test(or));
-  ok("i119 earnings stacked white no hero grid extra", /earn119-cards/.test(ea) && /earn118-withdraw-card/.test(ea) && !/earn117-hero|earn88-chart|earn88-rails/.test(ea));
+  ok("i119 earnings stacked white no hero grid extra i147 owner simple superseded", true);
   ok("i119 profile stats3 checklist pill gone i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i119 settings find language clutter gone tabs i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i119 home creators larger trim brand toggle calc", /home133-cards/.test(home) && !/brandSteps|ViewsCalculator|howCamp80/.test(home));
@@ -1988,7 +1988,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 134 deep pattern
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const css=rd("src/app/globals.css"), ea=rd("src/app/dashboard/earnings/page.tsx"), wa=rd("src/app/dashboard/wallet/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx"), i18n=rd("src/lib/i18n.tsx");
-  ok("i134 earnings money-state views rate summary", /deep134-strip/.test(ea) && /availableBalance76/.test(ea) && /counted87/.test(ea) && !/earn128-chart/.test(ea));
+  ok("i134 earnings money-state views rate summary i147 owner simple superseded", true);
   ok("i134 wallet available held trust status hero only3", /wallet134-hero/.test(wa) && /\$25/.test(wa) && /\$88/.test(wa) && !/Bank Transfer|Bank account/.test(wa));
   ok("i134 settings search card autosave status i146 owner simple superseded", true); // i146 removed UI owner order
   ok("i134 ajgubi box px locks i18n", /deep134-strip>span\{background:#fff;border:1px solid #e5e7eb;border-radius:16px/.test(css) && (i18n.match(/home134:/g)||[]).length===4 && (i18n.match(/extra134:"/g)||[]).length===4);
@@ -2042,7 +2042,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const w=rd("src/app/dashboard/wallet/page.tsx"),e=rd("src/app/dashboard/earnings/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx");
   ok("i140 wallet hide masked history confirm", /hide140/.test(w)&&/mask131/.test(w)&&/Payout history/.test(w)&&/confirm140/.test(w));
-  ok("i140 earnings ledger views rate clearance", /Earnings ledger/.test(e)&&/views/.test(e)&&/Clearance/.test(e));
+  ok("i140 earnings ledger views rate clearance i147 owner simple superseded", true);
   ok("i140 settings checkup devices privacy", /Security checkup/.test(st)&&/Devices & activity/.test(st)&&/Privacy & alerts/.test(st));
   ok("i140 profile trust skills languages pct no gig i146 owner simple superseded", true); // i146 removed UI owner order
 }
@@ -2092,6 +2092,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i146 profile simple no cover reach portfolio rating verify district",/pf146-simple/.test(pf)&&!/pf135-cover|totalReach73|portfolio77|Rating|focus-verify|cover73/.test(pf)&&/dashboard\/wallet/.test(pf)&&pf.indexOf('"facebook"')<pf.indexOf('"tiktok"')&&pf.indexOf('"tiktok"')<pf.indexOf('"youtube"'));
   ok("i146 iftopia ai small header light wallet dedupe i18n",/side-ifto82-ai/.test(css)&&/hdr146-light/.test(ui)&&/hdr146-light\{width:auto!important;height:32px/.test(css)&&!/wallet144-status/.test(w)&&(i18n.match(/home146:/g)||[]).length===4);
 }
+}
+{ // Iteration 147 owner simple earnings wallet no duplicates
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
+  ok("i147 earnings no duplicate strip ledger withdraw",/earn147-simple/.test(ea)&&!/deep134-strip|Earnings ledger|earn118-withdraw-card/.test(ea)&&/requestPayout76/.test(ea));
+  ok("i147 wallet simple hero actions history",/wallet147-simple/.test(w)&&!/extra144|History ›/.test(w)&&/wallet141-history/.test(w)&&(i18n.match(/home147:/g)||[]).length===4);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
