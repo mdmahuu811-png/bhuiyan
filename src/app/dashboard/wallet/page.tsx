@@ -78,7 +78,7 @@ export default function WalletPage() {
           );
         })}
       </div>
-      <section className="deep140-card"><h3>Payout history</h3><p>{def} {nums[def]?mask131(nums[def]):"—"} · {confirm140?"✓ Destination confirmed":"Confirm destination before payout"}</p><div className="deep140-row"><Link className="btn btn-ghost btn74" href="/dashboard/earnings">History ›</Link><button type="button" className="btn btn-ghost btn74" onClick={()=>{if(valid131(def,nums[def]||""))setConfirm140(true);else toast(def+": "+t("payoutBad90"),"error");}}>Confirm {def}</button></div></section>
+      <section className="deep140-card wallet141-history"><h3>Payout history</h3><div className="wallet141-row"><span><b>$25.00</b><small>{def} {nums[def]?mask131(nums[def]):"•••—"} · Paid</small></span><span className="badge green">Paid</span></div><div className="wallet141-row"><span><b>$88.00</b><small>{def} {nums[def]?mask131(nums[def]):"•••—"} · Pending</small></span><span className="badge amber">Pending</span></div><p>{def} {nums[def]?mask131(nums[def]):"—"} · {confirm140?"✓ Destination confirmed":"Confirm destination before payout"}</p><div className="deep140-row"><Link className="btn btn-ghost btn74" href="/dashboard/earnings">History ›</Link><button type="button" className="btn btn-ghost btn74" onClick={()=>{if(valid131(def,nums[def]||""))setConfirm140(true);else toast(def+": "+t("payoutBad90"),"error");}}>Confirm {def}</button></div></section>
       <button type="button" className="btn btn-purple wallet131-save" onClick={save}>{t("saveWallet131")}</button>
     </DashShell>
   );

@@ -126,6 +126,7 @@ export default function P() {
     return () => { alive99 = false; clearTimeout(id); };
   }, [uname96, userState96, user]);
   const pct = Math.round(checks.filter(([, ok]) => ok).length / checks.length * 100);
+  useEffect(()=>{try{localStorage.setItem("bhuiyan-profile-pct",String(pct));window.dispatchEvent(new Event("bhuiyan:profile-pct"));}catch{}},[pct]); // i141 unify sidebar %
   async function save(e: React.FormEvent) {
     e.preventDefault(); if (busy101) return; setBusy101(true); try { await saveInner101(); } finally { setBusy101(false); } }
   async function saveInner101() {

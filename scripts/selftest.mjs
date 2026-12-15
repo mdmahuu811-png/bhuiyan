@@ -2018,8 +2018,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), ctl=rd("src/components/control.tsx"), i18n=rd("src/lib/i18n.tsx");
   const i137=css.slice(css.lastIndexOf("Iteration 137"));
   ok("i137 dashboard no public nav", /!pathname\?\.startsWith\("\/dashboard"\) && <nav className="nav">/.test(ui) && /hdr-dash82 \.nav\{display:none!important\}/.test(i137));
-  ok("i137 orders inline512 final640", /ord137-tabs ord139-tabs" style=\{\{width:512/.test(ord) && /ord137-tabs>\.seg74\{width:512px!important/.test(i137));
-  ok("i137 csv inline144 screen180", /earn137-csv" style=\{\{width:144/.test(ctl) && /\.earn137-csv\{width:144px!important/.test(i137));
+  ok("i137 orders inline512 final640", /ord137-tabs ord139-tabs ord141-tabs" style=\{\{width:512/.test(ord) && /ord137-tabs>\.seg74\{width:512px!important/.test(i137));
+  ok("i137 csv inline144 screen180", /earn137-csv earn141-csv" style=\{\{width:144/.test(ctl) && /\.earn137-csv\{width:144px!important/.test(i137));
   ok("i137 preview own profile", /userState96 === "ok" \? "\/" \+ uname96 : "#pf-username"/.test(pf) && /pf135-preview/.test(pf) && !/previewProfile73.*\/creators/.test(pf));
   ok("i137 platform1120 no overflow i18n purpose", /pf137-plat/.test(pf) && /pf137-plat\{width:100%!important/.test(i137) && /pf135-card\{max-width:896px!important/.test(i137) && (i18n.match(/home137:/g)||[]).length===4 && !/Bank Transfer|earn128-chart/.test(pf));
 }
@@ -2045,6 +2045,15 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i140 earnings ledger views rate clearance", /Earnings ledger/.test(e)&&/views/.test(e)&&/Clearance/.test(e));
   ok("i140 settings checkup devices privacy", /Security checkup/.test(st)&&/Devices & activity/.test(st)&&/Privacy & alerts/.test(st));
   ok("i140 profile trust skills languages pct no gig", /deep140-profile/.test(pf)&&/Rating/.test(pf)&&/pct/.test(pf)&&!/gig|package/i.test(pf.split("deep140-profile")[1].slice(0,300)));
+}
+{ // Iteration 141
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),stg=rd("src/app/dashboard/settings/page.tsx"),dash=rd("src/components/dash.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
+  const i141=css.slice(css.lastIndexOf("Iteration 141"));
+  ok("i141 orders640 table csv180",/ord141-tabs/.test(ord)&&/ord141-tablehead/.test(ord)&&/ord141-tabs>\.seg74\{width:512px!important/.test(i141)&&/earn141-csv/.test(ctl)&&/earn141-csv\{width:144px!important/.test(i141));
+  ok("i141 settings search no autofill",/bhuiyan-settings-search141/.test(stg)&&/autoComplete="off"/.test(stg));
+  ok("i141 profile pct unify badge real",/bhuiyan-profile-pct/.test(pf)&&/pct141/.test(dash)&&!/side-pct133\">25%/.test(dash)&&/demo && !user \? \{/.test(dash));
+  ok("i141 wallet history masked i18n purpose",/wallet141-history/.test(w)&&/mask131/.test(w)&&(i18n.match(/home141:/g)||[]).length===4&&!/Bank Transfer/.test(w));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
