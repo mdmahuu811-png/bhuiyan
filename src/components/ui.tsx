@@ -174,14 +174,14 @@ export function Footer() {
   if (pathname116?.startsWith("/dashboard")) return null;
   const cols: [string, [string, string][]][] = [
     [t("footMarket"), [["/creators", t("creators")], ["/campaigns", t("campaigns")], ["/categories", t("categories")], ["/pricing", t("pricing")]]],
-    [t("footBrands"), [["/campaigns", t("browse69")], ["/calculator", t("calculator")], ["/trust", t("navTrust")], ["/signup", t("join70")]]],
-    [t("footCompany"), [["/help", t("help")], ["/blog", t("blog")], ["/terms", t("navTerms")], ["/privacy", t("navPrivacy")]]],
+    [t("footCompany"), [["/about", t("about")], ["/blog", t("blog")], ["/contact", t("contact")], ["/help", t("help")]]],
+    [t("footBrands"), [["/terms", t("navTerms")], ["/privacy", t("navPrivacy")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]]],
   ];
   const moreLinks: [string, string][] = [["/signup?role=creator", t("chipJoin")], ["/campaigns", t("browse69")], ["/about", t("about")], ["/contact", t("contact")], ["/report", t("report")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]];
   return (
     <footer className="footer">
       <div className="wrap">
-        <div className="footer-grid footer121-grid">
+        <div className="footer-grid footer121-grid footer123-grid">
           <div>
             <Logo />
             <p style={{ lineHeight: 1.7, color: "#94a3b8", maxWidth: 320 }}>{t("footTagline")}</p>
@@ -195,9 +195,7 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <details className="footer-more"><summary>{t("footerMore50")}</summary>
-          <p style={{ color: "#94a3b8", fontSize: 13, lineHeight: 1.65 }}>{t("footDomain")}</p><div>{moreLinks.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</div>
-        </details>
+        {/* i123 footer shortened, Ajgubi column order */}
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Bhuiyan. All rights reserved.</span>
           <span>Made in Bangladesh</span>

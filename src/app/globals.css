@@ -2600,3 +2600,18 @@ html,body,.dash,.dash-main,.dash-in77{background:#faf9f7;background-image:none}
 .apps122-stats .stat74-txt{flex-direction:column}
 .browse122-head h1{letter-spacing:-.01em}
 .browse122-filter{margin-bottom:14px}
+
+/* i123 whole website */
+.home123-close{padding-bottom:56px}
+.footer123-grid{align-items:start}
+.auth123-checks{display:flex;flex-direction:column;gap:6px}
+.auth123-checks .auth122-check{flex:none;font-size:13px;line-height:1.45}
+.pf123-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;width:100%}
+.pf123-stats>span{min-width:0;overflow-wrap:anywhere}
+.apps123-stats{display:flex;flex-direction:column;gap:10px}
+.apps123-stats>*{width:100%;box-sizing:border-box;min-width:0}
+.earn123-controls{display:flex;flex-wrap:wrap;gap:8px}
+.earn123-controls>*{min-width:0}
+.browse123-head h1{letter-spacing:-.01em}
+.browse123-filter{box-sizing:border-box}
+@media(max-width:560px){.footer123-grid{grid-template-columns:1fr 1fr;gap:22px 16px}.earn123-controls>*{flex:1 1 100%}}

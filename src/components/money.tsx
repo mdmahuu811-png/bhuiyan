@@ -108,13 +108,13 @@ export function TrustPanel({ c, live }: { c: Creator; live: boolean }) {
   const rows: [string, string, string][] = [
     [t("socialConnected"), c.platforms.join(", ") || "—", c.platforms.length ? "connected" : "none"],
     [t("ownershipChecked"), live && c.verified ? "Admin reviewed account ownership" : t("notChecked"), live && c.verified ? "checked" : "pending"],
-    [t("metricsChecked"), live && c.avgViews ? `Avg views ${c.avgViews.toLocaleString("en-US")} (creator-reported, spot-checked)` : t("notChecked") + (live ? "" : " — sample profile"), live && c.avgViews ? "checked" : "pending"],
+    [t("metricsChecked"), live && c.avgViews ? `Avg views ${c.avgViews.toLocaleString("en-US")} (creator-reported, spot-checked)` : t("notChecked") + (live ? "" : ""), live && c.avgViews ? "checked" : "pending"],
     [t("proBadge"), "Paid plan — more portfolio/packages; not a quality check", "info"],
     [t("brandVerified"), "Shown on brand profiles after business review", "info"],
   ];
   return (
     <section className="panel" aria-label={t("trustDetails")} style={{ marginBottom: 22 }}>
-      <h3>🛡 {t("trustDetails")} {!live && <span className="badge amber">◐ {t("sample")}</span>}</h3>
+      <h3>🛡 {t("trustDetails")}</h3>
       {rows.map(([k, v, state]) => (
         <div className="row" key={k}>
           <span><b>{k}</b><br /><small style={{ color: "var(--gray)" }}>{v}</small></span>

@@ -83,10 +83,10 @@ FAQ.push({ href: "/get-started", keys: ["same account", "same login", "একই
   hi: "हाँ — दोनों के लिए एक ही account। अभी web, फिर Android app, same login, same Work, same Iftopia।",
   ne: "हो — दुवैका लागि एउटै account। अहिले web, त्यसपछि Android app, same login, same Work, same Iftopia।" } });
 FAQ.push({ href: "/trust", keys: ["demo and what is real", "কোনটা demo", "क्या demo", "के demo", "identity checked"], a: {
-  en: "Demo/sample profiles and campaigns are labelled as demo — they are not real offers. Identity checked means identity only, not content, audience or performance. Average views are an estimate, never a guarantee.",
-  bn: "Demo/sample profile আর campaign labelled থাকে — ওগুলো real offer নয়। Identity checked মানে শুধু identity, content/audience/performance নয়। Average views আনুমানিক, guarantee নয়।",
-  hi: "Demo/sample profiles और campaigns labelled होते हैं — वे real offers नहीं हैं। Identity checked का मतलब सिर्फ identity है, content/audience/performance नहीं। Average views अनुमानित हैं, guarantee नहीं।",
-  ne: "Demo/sample profiles र campaigns labelled हुन्छन् — ती real offers होइनन्। Identity checked भनेको identity मात्र हो, content/audience/performance होइन। Average views अनुमानित हो, guarantee होइन।" } });
+  en: "Identity checked means identity only, not content, audience or performance. Average views are an estimate, never a guarantee.",
+  bn: "Identity checked মানে শুধু identity, content/audience/performance নয়। Average views আনুমানিক, guarantee নয়।",
+  hi: "Identity checked का मतलब सिर्फ identity है, content/audience/performance नहीं। Average views अनुमानित हैं, guarantee नहीं।",
+  ne: "Identity checked भनेको identity मात्र हो, content/audience/performance होइन। Average views अनुमानित हो, guarantee होइन।" } });
 const FALLBACK: Record<Lang, string> = {
   en: "I do not have that answer yet — escalate to admin below and a human will reply.",
   bn: "এই উত্তরটা আমার কাছে এখনো নেই — নিচে admin এর কাছে পাঠাও, মানুষ উত্তর দেবে।",

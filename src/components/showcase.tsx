@@ -20,7 +20,7 @@ export function PortfolioPanel({ items, live, hue }: { items?: PortfolioItem[]; 
     <section className="panel" style={{ marginBottom: 22 }}>
       <h3>{t("portfolio")} {real.length > 0
         ? <span className="badge green">● {t("portfolioLive")}</span>
-        : <span className="badge amber">◐ {t("portfolioSample")}</span>}</h3>
+        : null}</h3>
       {real.length > 0 ? (
         <div className="grid3">{real.map((p) => (
           <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer nofollow"

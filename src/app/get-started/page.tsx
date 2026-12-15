@@ -5,7 +5,7 @@ import { Onboard53 } from "@/components/onboard53";
 import { MASCOT_POSE_WAVING, MASCOT_POSE_THUMBS, MASCOT_POSE_JUMPING } from "@/lib/mascot";
 export const metadata = { title: "Get started — bhuiyan", description: "Join as a brand or creator, log in, or preview the demo. Logo promotion paid per million verified views." };
 export default function P() {
-  return (<><PageHero title="Get started" sub="Choose your path — brand, creator, or just look around first. Launch preview: sample profiles are labelled, no real money moves yet." />
+  return (<><PageHero title="Get started" sub="Choose your path — brand, creator, or just look around first." />
     <div className="wrap" style={{ padding: "10px 20px 60px" }}>
       <img className="pose-mascot mascot-wave" src={MASCOT_POSE_WAVING} alt="Our chameleon mascot waving hello" width={437} height={284} />
       <Onboard53 />

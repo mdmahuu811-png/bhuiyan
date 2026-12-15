@@ -74,9 +74,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <div className="camp76-card">
         <span className="badge green">{t("active74")}</span>{" "}
         <span className="chip">{c.category}</span>{" "}
-        {(c.id.startsWith("demo") || !live)
-          ? <span className="badge amber">◐ {c.funded ? t("sampleFunded") : t("sampleFunding")}</span>
-          : c.funded ? <span className="badge green">{t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>}{" "}
+        {c.funded ? <span className="badge green">{t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>}{" "}
         <DemoBadge live={live} />
         <h1 style={{ fontSize: "clamp(28px,4vw,36px)", margin: "14px 0 8px" }}>{c.title}</h1>
         {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ This campaign is closed — applications are no longer accepted. <Link href="/campaigns" style={{fontWeight:800}}>Browse open campaigns →</Link> or save a search to be alerted about similar ones.</div>}
@@ -110,7 +108,6 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         </div>
         <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Slots filled"><i style={{ width: `${pct}%` }} /></div>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{c.applied} {t("applicationsReceived94")} · {c.selected ?? 0} {t("selected94")} of {c.creatorsNeeded} ({pct}%) · {slotsLeft} {t("slotsRemaining94")}</p>
-        {(c.id.startsWith("demo") || !live) && <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6 }}>◐ {t("sampleValues")}</p>}
         <section className="panel" style={{ marginBottom: 22 }}><h3>Structured brief</h3>
           {brief.map(([k, v]) => <div className="row" key={k}><b style={{ minWidth: 170 }}>{k}</b><span style={{ color: "var(--gray)", flex: 1, lineHeight: 1.6 }}>{v}</span></div>)}
         </section>

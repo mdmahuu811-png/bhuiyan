@@ -6,13 +6,11 @@ import { CreatorCard, CampaignCard, Faq } from "@/components/ui";
 import { slugify } from "@/lib/data";
 import { JsonLd } from "@/components/seo";
 import { faqLd } from "@/lib/seo";
-import { useAuth } from "@/lib/auth";
-import { LineIcon } from "@/components/line-icon";
 
 const creatorSteps = [["cs1t63","cs1d63"],["cs2t63","cs2d63"],["cs3t63","cs3d63"],["cs4t63","cs4d63"]];
 
 export default function Home() {
-  const { t } = useLang(); const { user, demo } = useAuth();
+  const { t } = useLang(); // i123 signed-in welcome cards removed from home, dashboard is the place
   const steps = creatorSteps; // i119 promoter-only
   return (
     <>
@@ -29,10 +27,6 @@ export default function Home() {
         </div>
       </section>
 
-      {(user || demo) && <section className="home122-welcome"><div className="wrap">
-        {(user || demo) && <Link href="/dashboard/campaigns" className="work56"><LineIcon name="compass" size={22} /><span><b>{t("hi56")}{user?.name ? `, ${user.name.split(" ")[0]}` : ""} · {t("work56")}</b><small>{t("work56Sub")}</small></span><b className="work56-cta">{t("work56Cta")}</b></Link>}
-        {(user || demo) && <nav className="work57" aria-label={t("work56")}><Link href="/dashboard/campaigns"><LineIcon name="bell" size={20} /><b>{t("work57a")}</b></Link><Link href="/dashboard/orders"><LineIcon name="receipt" size={20} /><b>{t("work57b")}</b></Link><Link href="/campaigns"><LineIcon name="search" size={20} /><b>{t("work57c")}</b></Link></nav>}
-      </div></section>}
 
       {/* CREATORS + CAMPAIGNS — one calm browse section (Iteration 68) */}
       <section className="sec sec68" style={{ background: "var(--lav)", paddingTop: 72 }}>
@@ -42,7 +36,7 @@ export default function Home() {
             <h2>{t("homeFeatTitle")}</h2>
           </div>
           {/* i122 escrow/AI/pricing trimmed: no Pro plan, no calm notes, welcome below hero */}
-          <div className="grid3 home119-creators home121-creators home122-creators">
+          <div className="grid3 home119-creators home121-creators home122-creators home123-creators">
             {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
           </div>
           <h3 className="sub68">{t("homeLiveTitle")}</h3>
@@ -91,8 +85,7 @@ export default function Home() {
               <ul>
                 <li>{t("publicProfile63")}</li>
                 <li>{t("applyLive63")}</li>
-                <li>{t("portfolio363")}</li>
-              </ul>
+                              </ul>
               <Link href="/signup" className="btn btn-ghost" style={{ width: "100%" }}>{t("joinFree63")}</Link>
             </div>
             <div className="card plan">
@@ -101,8 +94,7 @@ export default function Home() {
               <ul>
                 <li>{t("payPer63")}</li>
                 <li>{t("heldApproval63")}</li>
-                <li>{t("filterDistrict63")}</li>
-              </ul>
+                              </ul>
               <Link href="/campaigns" className="btn btn-purple" style={{ width: "100%" }}>{t("startCampaign63")}</Link>
             </div>
           </div>
@@ -111,16 +103,16 @@ export default function Home() {
       </section>
 
       {/* FAQ + START — one calm closing section (Iteration 67) */}
-      <section className="sec sec67">
+      <section className="sec sec67 home123-close">
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">FAQ</span>
             <h2>{t("homeFaqTitle")}</h2>
           </div>
-          <Faq items={[1,2,3].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
+          <Faq items={[1,2].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
           <div className="close67">
-            <Link href="/help" className="btn btn-ghost">{t("helpCentre63")}</Link>
             <Link href="/signup" className="btn btn-purple">{t("getStartedFree63")}</Link>
+            <Link href="/help" className="btn btn-ghost">{t("helpCentre63")}</Link>
           </div>
         </div>
       </section>
