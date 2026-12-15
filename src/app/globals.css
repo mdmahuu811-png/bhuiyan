@@ -3202,3 +3202,18 @@ body{zoom:1!important;transform:none!important}
  html body .earn88-head .earn88-export .btn.earn142-csv{width:144px!important;min-width:144px!important;max-width:144px!important;height:43px!important;min-height:43px!important;font-size:11px!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;box-sizing:border-box!important;flex:none!important}
  html body .earn88-head .earn88-export .btn.earn142-csv svg{display:none!important}
 }
+
+/* Iteration 144 root live DOM: orders own nav512 screen640, CSV clean180,
+   Fit visible, homepage hero/cards, wallet depth. Purpose campaign earn. */
+.fit144{display:block;margin-top:6px;color:#065f46;font-weight:600}
+.wallet144-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+@media(min-width:901px){
+ html body .ord144-tabs{width:512px!important;max-width:512px!important;height:42px!important;flex:none!important;align-self:flex-start!important}
+ html body .earn144-csv{width:144px!important;min-width:144px!important;max-width:144px!important;height:43px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ html body .earn144-csv svg{display:none!important}
+ html body .home144 .hero-in{padding-top:110px!important}
+ html body .home144-badge,html body .home144 .home139-badge{width:364px!important;height:35px!important}
+ html body .home144-cards{display:grid!important;grid-template-columns:repeat(4,324px)!important;gap:16px!important;justify-content:center!important}
+ html body .home144-cards .home133-card{width:324px!important;height:364px!important;overflow:hidden!important;box-sizing:border-box!important}
+ .wallet144-actions{margin:10px 0!important}
+}

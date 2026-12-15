@@ -102,14 +102,10 @@ export default function P() {
           <LineIcon name="upload" size={18} />{t("recordProof118")}</Link>); })()}
       {((count("revision") > 0 && tab !== "revision") || (count("disputed") > 0 && tab !== "disputed")) && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => { setQ(""); setTab(count("revision") ? "revision" : "disputed"); }}>{t("view99")} →</button></p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
-      <div className="ord139-wrap ord141-wrap ord142-wrap"><div className="ord141-tabs ord142-tabs" style={{width:512,maxWidth:512,minWidth:512}}><SegTabs74 label={t("myOrders")} value={tab} onChange={setTab} tabs={[
-        { id: "active", label: t("active74"), icon: "bag", count: count("active") },
-        { id: "pendingpay", label: t("pendingPayment77"), icon: "clock", count: count("pendingpay") },
-        { id: "completed", label: t("completed74"), icon: "check", count: count("completed") },
-        { id: "revision", label: t("st87_revision"), icon: "send", count: count("revision") },
-        { id: "disputed", label: t("st87_disputed"), icon: "shield", count: count("disputed") },
-        ...(count("cancelled") ? [{ id: "cancelled", label: t("cancelled77"), icon: "x", count: count("cancelled") }] : []), // i117 five tabs; cancelled appears only if any
-      ]} /></div></div>
+      <nav className="ord144-tabs" role="tablist" aria-label={t("myOrders")} style={{display:"flex",width:512,maxWidth:"100%",height:42,padding:5,gap:3,background:"#f1f5f9",border:"1px solid #e8edf3",borderRadius:12,boxSizing:"border-box",overflow:"hidden"}}>
+        {[{id:"active",label:"Active"},{id:"pendingpay",label:"Pending"},{id:"completed",label:"Completed"},{id:"revision",label:"Revision"},{id:"disputed",label:"Dispute"},...(count("cancelled")?[{id:"cancelled",label:"Cancelled"}]:[])].map(x=>(
+          <button key={x.id} type="button" role="tab" aria-selected={tab===x.id} onClick={()=>setTab(x.id)} style={{flex:"1 1 0",minWidth:0,height:32,minHeight:32,border:0,borderRadius:8,background:tab===x.id?"#6d28d9":"transparent",color:tab===x.id?"#fff":"#475569",fontSize:11,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",padding:"0 2px",cursor:"pointer"}}>{x.label} ({count(x.id)})</button>))}
+      </nav>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <><div className="ord141-tablehead" aria-hidden="true"><span>Campaign</span><span>Due</span><span>Earned</span><span>Status</span></div><section className="apps85-list ord141-list">
         {shown.map((x) => {

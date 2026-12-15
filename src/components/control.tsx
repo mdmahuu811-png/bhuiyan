@@ -77,7 +77,7 @@ export function StatementExport({ rows, demo }: { rows: StatementRow[]; demo: bo
   const { t } = useLang();
   return (
     <div>
-      <button className="btn btn-ghost earn137-csv earn141-csv earn142-csv" style={{width:144,minWidth:144,maxWidth:144,whiteSpace:"nowrap",overflow:"visible"}} title={t("statementNote")} onClick={() => {
+      <button className="btn btn-ghost earn137-csv earn141-csv earn142-csv earn144-csv" style={{width:144,minWidth:144,maxWidth:144,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",height:43,padding:"0 6px",fontSize:12}} title={t("statementNote")} onClick={() => {
         const blob = new Blob([statementCsv(rows, demo)], { type: "text/csv" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);

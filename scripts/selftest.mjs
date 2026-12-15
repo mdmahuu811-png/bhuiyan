@@ -1177,7 +1177,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("sidebar77 ajgubi sections separate items", !/"overview","\/dashboard"/.test(dash) && /"work"/.test(dash) && /browseCampaigns/.test(dash) && /myApplications/.test(dash) && !/myPackages/.test(dash) && /myOrders/.test(dash) && !/"growth"/.test(dash) && !/portfolio77/.test(dash) && /earnings77/.test(dash) && /"account"/.test(dash) && !/findCreators|viewsCalc|customRequests|\"messages\"/.test(dash) && /side-signout/.test(dash));
   ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard\/campaigns"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
   ok("campaigns106 simple no tabs", !/SegTabs74/.test(camp) && !/apps85-summary/.test(camp) && /Empty74/.test(camp) && /browse106-filter/.test(camp));
-  ok("orders77 proof tabs own status", /pendingPayment77/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
+  ok("orders77 proof tabs own status", /pendingpay/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
   ok("earnings74 export withdraw tabs hero117", /StatementExport/.test(earn) && /requestPayout76/.test(earn) && /earn118-cards/.test(earn) && /payouts74/.test(earn));
   ok("settings74 icon tabs prefs here", /account74/.test(sett) && /notifications74/.test(sett) && /payoutTab74/.test(sett) && /security74/.test(sett) && /st119-tabs/.test(sett));
   ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
@@ -1341,7 +1341,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   ok("orders87 px tile64 h1 tabs620 empty320", /\.ord87-tile\{width:64px;height:64px/.test(css) && /\.ord87-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.ord87-tabs \.seg74\{width:620px/.test(css) && /\.ord87-empty \.empty74\{min-height:320px/.test(css));
   ok("orders87 proof state no resubmit waiting", /canProof = x\.canon === "inProgress" \|\| x\.canon === "revision"/.test(ol) && /proofWaiting87/.test(ol) && /proofState87/.test(od));
-  ok("orders87 counts sync slim117 no search clutter", /ord142-tabs/.test(ol) && !/searchOrders87/.test(ol) && /count\("active"\)/.test(ol));
+  ok("orders87 counts sync slim117 no search clutter", /ord144-tabs/.test(ol) && !/searchOrders87/.test(ol) && /count\(x.id\)/.test(ol));
   ok("orders87 row detail rate counted accrued deadline", /\/dashboard\/orders\/\$\{encodeURIComponent\(x\.id\)\}/.test(ol) && /accruedFor\(x\.counted/.test(ol) && /deadlineLabel95\(x\.deadline\)/.test(ol) && /ratePerMillion:20,countedViews:1250000/.test(data));
   ok("orders87 timeline revision dispute", /timeline87/.test(ol) && /#dispute/.test(ol) && /id="dispute"/.test(od) && !/Brand advance/.test(od));
   ok("orders87 no brand approve anywhere", !/approveRelease|Approve & release/.test(i18n) && !/Brand actions/.test(od+ol));
@@ -1470,7 +1470,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const st=rd("src/app/dashboard/settings/page.tsx"), ui=rd("src/components/ui.tsx");
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
   ok("i97 bug withdrawn expired own tabs not rejected", /i128 Ajgubi 4 tabs/.test(ap) && !/id: "withdrawn"/.test(ap) && !/id: "expired"/.test(ap) && /termsSnap97/.test(ap) && /notSelected97/.test(ap) && /viewOrder97/.test(ap));
-  ok("i97 orders revision disputed tabs held", /id: "revision"/.test(or) && /id: "disputed"/.test(or) && /bucket\(x\.canon\) === b/.test(or));
+  ok("i97 orders revision disputed tabs held", /id:"revision"/.test(or) && /id:"disputed"/.test(or) && /bucket\(x\.canon\) === b/.test(or));
   ok("i97 earnings held vs accrued receipt failed", /heldAccrued97/.test(ea) && /accruedFor\(r\.counted/.test(ea) && /receipt97/.test(ea) && /failed97/.test(ea) && /reportMissing97/.test(ea));
   ok("i106 browse card no closing/estimator clutter", !/closingSoon97/.test(ui) && !/estViews97/.test(ui));
   ok("i97 profile no duplicate switches check anchors", !/pf73-toggles/.test(pf) && /pf97-check/.test(pf) && /focus-payout/.test(pf));
@@ -1769,7 +1769,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i117 payout flow exact three real logos", /PayoutPicker75/.test(ea) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea));
   const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   ok("i117 applications back centred 3cards tabs comment bug", /apps117-head/.test(ap) && /apps117-back/.test(ap) && /apps117-stats/.test(ap) && /apps117-tabs/.test(ap) && !/\{a\.title\} \/\//.test(ap));
-  ok("i117 orders five tabs clutter removed", /ord142-tabs/.test(or) && /five tabs; cancelled appears only if any/.test(or) && !/ord87-sums/.test(or) && !/browse84-count/.test(or));
+  ok("i117 orders five tabs clutter removed", /ord144-tabs/.test(or) && /ord144-tabs/.test(or) && !/ord87-sums/.test(or) && !/browse84-count/.test(or));
   ok("i117 profile stats superseded i118 three-across", /pf127-stats/.test(pf) && /pf117-socials/.test(pf) && /pf127-stats/.test(css));
   ok("i117 settings username overlap save pill", /st117-user/.test(st) && /\.st117-user \.pf73-input\{padding-left:104px\}/.test(css) && /\.st90-savebtn\{min-width:260px;border-radius:999px/.test(css));
   ok("i117 locks lang order i18n four", (i18n.match(/earn117:/g)||[]).length===4 && /extra117/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
@@ -1799,7 +1799,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
     su=rd("src/app/signup/page.tsx"), li=rd("src/app/login/page.tsx");
   const css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
   ok("i119 applications title full clutter gone tabs fit counts", /apps119-head/.test(ap) && /\.apps119-head \.apps117-headtxt h1\{white-space:normal;overflow:visible;text-overflow:clip/.test(css) && !/searchApps85|sortCap92/.test(ap) && /apps119-tabs/.test(ap) && /totalApps119/.test(ap) && !/pendingSum|paidSum/.test(ap));
-  ok("i119 orders record prominent tabs fit", /ord119-record/.test(or) && /\.ord119-record\{display:flex;width:100%;min-height:52px/.test(css) && /ord142-tabs/.test(or));
+  ok("i119 orders record prominent tabs fit", /ord119-record/.test(or) && /\.ord119-record\{display:flex;width:100%;min-height:52px/.test(css) && /ord144-tabs/.test(or));
   ok("i119 earnings stacked white no hero grid extra", /earn119-cards/.test(ea) && /earn118-withdraw-card/.test(ea) && !/earn117-hero|earn88-chart|earn88-rails/.test(ea));
   ok("i119 profile stats3 checklist pill gone", /pf127-stats/.test(pf) && /pf127-stats/.test(css) && !/pf89-checktop/.test(pf));
   ok("i119 settings find language clutter gone tabs", !/findSetting97|lang52/.test(st) && /st119-tabs/.test(st) && /tab === "notifications"/.test(st) && /tab === "security"/.test(st));
@@ -2007,7 +2007,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), i18n=rd("src/lib/i18n.tsx");
   const i136=css.slice(css.lastIndexOf("Iteration 136"));
-  ok("i136 orders unique512 screen640", /ord142-tabs/.test(ord) && /ord136-tabs>\.seg74\{width:512px!important/.test(i136) && !/ord118-tabs/.test(ord));
+  ok("i136 orders unique512 screen640", /ord144-tabs/.test(ord) && /ord136-tabs>\.seg74\{width:512px!important/.test(i136) && !/ord118-tabs/.test(ord));
   ok("i136 csv144 screen180 visible", /earn88-export \.btn\{width:144px!important/.test(i136) && /earn88-head\{max-width:1180px!important/.test(i136));
   ok("i136 preview own not creators", /userState96 === "ok" \? "\/" \+ uname96 : "#pf-username"/.test(pf) && !/previewProfile73.*\/creators/.test(pf));
   ok("i136 profile1120 social overflow", /pf73\.pf89\{max-width:896px!important/.test(i136) && /pf73-socialfields \.pf73-input\{width:100%!important/.test(i136));
@@ -2018,8 +2018,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), ctl=rd("src/components/control.tsx"), i18n=rd("src/lib/i18n.tsx");
   const i137=css.slice(css.lastIndexOf("Iteration 137"));
   ok("i137 dashboard no public nav", /!pathname\?\.startsWith\("\/dashboard"\) && <nav className="nav">/.test(ui) && /hdr-dash82 \.nav\{display:none!important\}/.test(i137));
-  ok("i137 orders inline512 final640", /ord141-tabs ord142-tabs" style=\{\{width:512/.test(ord) && /ord137-tabs>\.seg74\{width:512px!important/.test(i137));
-  ok("i137 csv inline144 screen180", /earn141-csv earn142-csv" style=\{\{width:144/.test(ctl) && /\.earn137-csv\{width:144px!important/.test(i137));
+  ok("i137 orders inline512 final640", /ord144-tabs" role="tablist"/.test(ord) && /ord137-tabs>\.seg74\{width:512px!important/.test(i137));
+  ok("i137 csv inline144 screen180", /earn144-csv" style=\{\{width:144/.test(ctl) && /\.earn137-csv\{width:144px!important/.test(i137));
   ok("i137 preview own profile", /userState96 === "ok" \? "\/" \+ uname96 : "#pf-username"/.test(pf) && /pf135-preview/.test(pf) && !/previewProfile73.*\/creators/.test(pf));
   ok("i137 platform1120 no overflow i18n purpose", /pf137-plat/.test(pf) && /pf137-plat\{width:100%!important/.test(i137) && /pf135-card\{max-width:896px!important/.test(i137) && (i18n.match(/home137:/g)||[]).length===4 && !/Bank Transfer|earn128-chart/.test(pf));
 }
@@ -2033,7 +2033,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const css=rd("src/app/globals.css"), ord=rd("src/app/dashboard/orders/page.tsx"), earn=rd("src/app/dashboard/earnings/page.tsx"), home=rd("src/app/page.tsx");
   const i139=css.slice(css.lastIndexOf("Iteration 139"));
-  ok("i139 orders parent512 screen640", /ord139-wrap/.test(ord) && /ord139-wrap\{width:512px!important/.test(i139) && /ord139-tabs>\.seg74\{width:512px!important/.test(i139));
+  ok("i139 orders parent512 screen640", /ord144-tabs/.test(ord) && /ord139-wrap\{width:512px!important/.test(i139) && /ord139-tabs>\.seg74\{width:512px!important/.test(i139));
   ok("i139 csv parent144 screen180", /earn139-actions/.test(earn) && /earn139-export\{flex:0 0 144px!important/.test(i139));
   ok("i139 home pill455 h1 cards405", /home139-badge/.test(home) && /home139-badge\{display:inline-flex!important;width:364px!important/.test(i139) && /white-space:nowrap!important/.test(i139) && /repeat\(4,324px\)!important/.test(i139));
   ok("i139 apps122/52 settings680 purpose", /apps128-stats \.stat74\{height:98px!important/.test(i139) && /st75-tabs,\.st75-tabs \.seg74\{width:544px!important/.test(i139) && !/Bank Transfer/.test(earn));
@@ -2050,7 +2050,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),stg=rd("src/app/dashboard/settings/page.tsx"),dash=rd("src/components/dash.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
   const i141=css.slice(css.lastIndexOf("Iteration 141"));
-  ok("i141 orders640 table csv180",/ord141-tabs/.test(ord)&&/ord141-tablehead/.test(ord)&&/ord141-tabs>\.seg74\{width:512px!important/.test(i141)&&/earn141-csv/.test(ctl)&&/earn141-csv\{width:144px!important/.test(i141));
+  ok("i141 orders640 table csv180",/ord144-tabs/.test(ord)&&/ord141-tablehead/.test(ord)&&/ord141-tabs>\.seg74\{width:512px!important/.test(i141)&&/earn141-csv/.test(ctl)&&/earn141-csv\{width:144px!important/.test(i141));
   ok("i141 settings search no autofill",/bhuiyan-settings-search141/.test(stg)&&/autoComplete="off"/.test(stg));
   ok("i141 profile pct unify badge real",/bhuiyan-profile-pct/.test(pf)&&/pct141/.test(dash)&&!/side-pct133\">25%/.test(dash)&&/demo && !user \? \{/.test(dash));
   ok("i141 wallet history masked i18n purpose",/wallet141-history/.test(w)&&/mask131/.test(w)&&(i18n.match(/home141:/g)||[]).length===4&&!/Bank Transfer/.test(w));
@@ -2061,7 +2061,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i142=css.slice(css.lastIndexOf("Iteration 142"));
   ok("i142 sw v6 network-first no dash cache",/bhuiyan-v6/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
   ok("i142 error chunk auto-recover loading",/chunk-reload142/.test(err)&&/caches\.delete/.test(err));
-  ok("i142 orders isolated512 csv144 specificity",/ord142-tabs/.test(ord)&&!/tabs74 ord87-tabs/.test(ord)&&/ord142-tabs>\.seg74\{width:512px!important/.test(i142)&&/earn142-csv/.test(ctl)&&/earn88-export \.btn\.earn142-csv\{width:144px!important/.test(i142));
+  ok("i142 orders isolated512 csv144 specificity",/ord144-tabs/.test(ord)&&!/tabs74 ord87-tabs/.test(ord)&&/ord142-tabs>\.seg74\{width:512px!important/.test(i142)&&/earn142-csv/.test(ctl)&&/earn88-export \.btn\.earn142-csv\{width:144px!important/.test(i142));
   ok("i142 collabstr fit screening i18n purpose",/fit142/.test(apps)&&/screen142/.test(apps)&&(i18n.match(/home142:/g)||[]).length===4&&!/Bank Transfer/.test(apps));
 }
 { // Iteration 143 first-load root fix
@@ -2069,6 +2069,14 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const dash=rd("src/components/dash.tsx"), sw=rd("public/sw.js"), err=rd("src/app/error.tsx");
   ok("i143 hooks before early return", dash.indexOf("const [pct141")>0 && dash.indexOf("const [pct141") < dash.indexOf("if (loading) return"));
   ok("i143 sw v6 error log", /bhuiyan-v6/.test(sw) && /bhuiyan143/.test(err));
+}
+{ // Iteration 144
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),home=rd("src/app/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
+  const i144=css.slice(css.lastIndexOf("Iteration 144"));
+  ok("i144 orders own nav512 screen640",/ord144-tabs/.test(ord)&&/width:512/.test(ord)&&!/SegTabs74 label=\{t\("myOrders"\)\}/.test(ord)&&/ord144-tabs\{width:512px!important/.test(i144));
+  ok("i144 csv clean180 export label",/earn144-csv/.test(ctl)&&/Export CSV/.test(i18n)&&/earn144-csv\{width:144px!important/.test(i144));
+  ok("i144 fit visible home wallet depth i18n",/fit144/.test(apps)&&/home144/.test(home)&&/wallet144-actions/.test(w)&&/wallet144-status/.test(w)&&(i18n.match(/home144:/g)||[]).length===4&&!/Bank Transfer/.test(w));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

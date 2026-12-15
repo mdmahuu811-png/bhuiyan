@@ -15,7 +15,7 @@ export default function Home() {
     <>
       <JsonLd data={faqLd(faqs)} />
       {/* HERO */}
-      <section className="hero home51 home54 home139">
+      <section className="hero home51 home54 home139 home144">
         <div className="wrap hero-in">
           {/* i122 signed-in welcome moved below hero, hero stays clean */}
           <span className="hero-badge home139-badge">{t("heroBadge")}</span>
@@ -40,8 +40,8 @@ export default function Home() {
             <h2>{t("homeLiveTitle")}</h2>
           </div>
           {/* i127 plain text rows only, plain rows only */}
-          <div className="home133-cards home139-cards">
-            {[...campaigns, campaigns[0]].slice(0, 4).map((c, i) => (
+          <div className="home133-cards home139-cards home144-cards">
+            {campaigns.slice(0, 4).map((c, i) => (
               <Link key={i} href="/campaigns" className="home133-card">
                 <span className={`home133-photo p${i + 1}`} aria-hidden>{(c.platform || "Bhuiyan").split(" ")[0]}</span>
                 <b>{t(`camp${(i % 3) + 1}t63`)}</b>

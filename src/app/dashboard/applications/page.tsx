@@ -112,6 +112,7 @@ export default function P() {
                 {a.rate !== null && <span>{t("rate85")}: ${a.rate} {t("perMillion")}</span>}
                 {a.deadline && <span>{t("ends94")} {a.deadline}{!["paid","completed","rejected","withdrawn","expired","cancelled"].includes(a.canon) ? ` (${a.deadlineDays >= 0 && a.deadlineDays < 999 ? `${a.deadlineDays} ${t("daysLeft94")}` : a.deadlineDays < 0 ? t("overdue87") : "" /* i118 999 sentinel never shows days left */})` : ""}</span>}
               </span>
+              <small className="fit144"><b>{t("home144")}:</b> {a.platform?"✓ "+a.platform:"○ Platform"} · {a.rate!==null?"✓ $"+a.rate+" "+t("perMillion"):"○ Rate"} · {a.pitch?"✓ Pitch / sample":"○ Pitch / sample"}</small>
               <small className="apps85-next">{t("nextStep85")}: {t(`next85_${a.canon}`)}</small>
               {open === a.id && <span className="apps85-detail">
                 {a.pitch && <small>{t("pitch85")}: {a.pitch}</small>}
