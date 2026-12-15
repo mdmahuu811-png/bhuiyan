@@ -983,6 +983,15 @@ const extra100: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra100) as Lang[]) Object.assign(dict[l], extra100[l]);
 
+// Iteration 101 (English > Bangla > Hindi > Nepali).
+const extra101: Record<Lang, Record<string,string>> = {
+ en:{useMax101:"Use max",followersBad101:"Use a number like 5000, 12K or 1.2M"},
+ bn:{useMax101:"সর্বোচ্চটা নিন",followersBad101:"5000, 12K বা 1.2M-এর মতো সংখ্যা দিন"},
+ hi:{useMax101:"अधिकतम लें",followersBad101:"5000, 12K या 1.2M जैसा नंबर दें"},
+ ne:{useMax101:"अधिकतम लिनुहोस्",followersBad101:"5000, 12K वा 1.2M जस्तो संख्या दिनुहोस्"},
+};
+for (const l of Object.keys(extra101) as Lang[]) Object.assign(dict[l], extra101[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

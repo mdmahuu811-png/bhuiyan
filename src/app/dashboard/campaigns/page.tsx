@@ -32,7 +32,7 @@ export default function P() {
   useEffect(() => { if (user) fetchMyApplications98(user.uid).then((r) => { setReal(r.items); setLoadErr98(!r.ok); }); }, [user, reload98]);
   function toggleSave(id: string) {
     const next = savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id];
-    setSavedIds(next); localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next));
+    setSavedIds(next); try { localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next)); } catch {} // i101: quota/private mode never crashes Save
   }
   const days = (c: (typeof campaigns)[number]) => campaignDeadlineDays(c);
   const shown = campaigns.filter((c) =>

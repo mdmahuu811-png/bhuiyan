@@ -1199,7 +1199,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("settings75 payout escrow direct six logos", /escrow75/.test(sett) && /direct75/.test(sett) && /PayoutPicker75/.test(sett) && /payHelper75/.test(sett) && /savePayout75/.test(sett));
   ok("settings76 security only new confirm tips disabled", /changePassword76/.test(sett) && /passHelper75/.test(sett) && /passwordTips76/.test(sett) && /newPass\.length < 8/.test(sett) && !/twoFa75|sessions75|danger75/.test(sett));
   ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /PayoutPicker75/.test(pf) && /notifNote89/.test(pf) && !/pf73-toggles/.test(pf) && !/tagline73|dob73|languages73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
-  ok("pay75 six real logos only", /"bKash", "Nagad", "Rocket", "UPI", "Binance", "Bank account"/.test(pay) && /bKash logo/.test(pay) && /Nagad logo/.test(pay) && /Rocket logo/.test(pay) && /UPI logo/.test(pay) && /Binance logo/.test(pay) && !/Upay|OKX/.test(pay+data+earn) && /PayoutPicker75/.test(earn));
+  ok("pay75 three real logos only", /"bKash", "Nagad", "Binance"/.test(pay) && /\/logos\/bkash\.svg/.test(pay) && /\/logos\/nagad\.svg/.test(pay) && /\/logos\/binance\.svg/.test(pay) && !/Upay|OKX|Rocket|UPI|Bank account/.test(pay+data+earn) && /PayoutPicker75/.test(earn));
   ok("css75 st pay pf grid", /\.st75\{max-width:1120px/.test(css) && /\.pay75-grid\.cols3/.test(css) && /\.pf75-grid3/.test(css) && /\.st75-danger/.test(css));
   ok("i18n75 keys 4-lang", (i18n.match(/accountInfo75/g)||[]).length>=4 && (i18n.match(/escrow75/g)||[]).length>=4 && (i18n.match(/danger75/g)||[]).length>=4 && (i18n.match(/ageRange75/g)||[]).length>=4);
   const inner=readFileSync(join(root,"src/components/inner76.tsx"),"utf8");
@@ -1236,7 +1236,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("home80 promoter steps pricing search", /howCamp80/.test(home) && /promoterEarn80/.test(home) && /action="\/campaigns"/.test(home) && !/forBrands63/.test(home));
   ok("signup80 no brand role", !/brand/i.test(signup) && /Join as a promoter/.test(signup));
   ok("campaigns80 no brand CTA", !/Are you a brand|Create a campaign/.test(camps) && /posted by Bhuiyan/.test(camps));
-  ok("about80 promoter payment6", /posted by Bhuiyan|posts each campaign/.test(about) && /UPI, Binance and Bank account/.test(about) && !/Upay|OKX/.test(about));
+  ok("about80 promoter payment3", /posted by Bhuiyan|posts each campaign/.test(about) && /bKash, Nagad and Binance/.test(about) && !/Upay|OKX|Rocket|UPI|Bank account/.test(about));
   ok("profile80 line icons no emoji", /big80/.test(prof) && !/[\u{1F300}-\u{1FAFF}]/u.test(prof));
   ok("i18n80 keys 4-lang", (i18n.match(/howCamp80/g)||[]).length>=4 && (i18n.match(/promoterEarn80/g)||[]).length>=4);
 }
@@ -1358,7 +1358,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("earn88 red error toast", /toast-error88/.test(wd) && /toast-x88/.test(wd) && /role=\{i\.kind === "error" \? "alert"/.test(wd) && /toast\(t\("needMin88"\), "error"\)/.test(ea));
   ok("earn88 chart values axis tooltip sum113", /earn88-axis/.test(ea) && /data-tip/.test(ea) && /\["Dec", 24\]/.test(ea) && /12 \+ 18|demo truth: \$113/.test(ea));
   ok("earn88 history date ref order rate counted masked", /fmtDate88\(p\.createdAt\)/.test(ea) && /p\.reference/.test(ea) && /\/dashboard\/orders\/\$\{r\.id\}/.test(ea) && /r\.rate.*perMillion/.test(ea) && /counted\.toLocaleString/.test(ea) && /mask88\(p\.account\)/.test(ea) && /createdAt\?: string; reference\?: string/.test(store));
-  ok("earn88 terms preview no invented lock exact six", /terms88/.test(ea) && /owner confirm/.test(i18n) && /bKash\/Nagad\/Rocket\/UPI\/Binance\/Bank account/.test(ea) && !/Upay|OKX/.test(ea));
+  ok("earn88 terms preview no invented lock exact three", /terms88/.test(ea) && /owner confirm/.test(i18n) && /bKash\/Nagad\/Binance/.test(ea) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea));
   ok("earn88 i18n four langs", (i18n.match(/searchEarn88:/g)||[]).length===4 && /extra88/.test(i18n));
 }
 { // Iteration 89 Profile PX+functional
@@ -1369,9 +1369,9 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("profile89 public locked until verified", /disabled=\{verif !== "Verified"\}/.test(pf) && /verif === "Verified" && visible/.test(pf) && /publicLock89/.test(pf));
   ok("profile89 no minor age 18plus", !/13–17/.test(pf) && /ageHelp89/.test(pf));
   ok("profile89 one portfolio path", (pf.match(/PortfolioEditor/g)||[]).length===2 && /PortfolioAddModal76/.test(pf));
-  ok("profile89 completeness6 verify gate", /chkName89/.test(pf) && /payoutOk89/.test(pf) && /disabled=\{pct < 100/.test(pf) && /verifyGate89/.test(pf));
+  ok("profile89 completeness6 verify gate", /chkName89/.test(pf) && /payoutOk89/.test(pf) && /disabled=\{busy101 \|\| pct < 100/.test(pf) && /verifyGate89/.test(pf));
   ok("profile89 photo validation username district unsaved", /image\/jpeg.*image\/png.*image\/gif/.test(pf) && /photoBad89/.test(pf) && /pf-username|field\("username"/.test(pf) && /field\("district"/.test(pf) && /beforeunload/.test(pf) && /unsaved89/.test(pf));
-  ok("profile89 bank full exact six notif note", /BankFields83/.test(pf) && /bankBranch/.test(pf) && !/Upay|OKX/.test(pf) && /notifNote89/.test(pf));
+  ok("profile89 exact three notif note", !/BankFields83|Rocket|UPI|Bank account/.test(pf) && /notifNote89/.test(pf));
   ok("overview89 removed sidebar root login", !/"overview","\/dashboard"/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8")) && /pf89-checktop/.test(pf));
   ok("profile89 packages gone", !/myPackages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("profile89 i18n four langs", (i18n.match(/verifyGate89:/g)||[]).length===4 && /extra89/.test(i18n));
@@ -1489,7 +1489,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i98 browse real eligibility presets integer views", /elig98/.test(ui) && /eligSocialOk98/.test(ui) && /camp98-presets/.test(ui) && /replace\(\/\[\^0-9\]\/g/.test(ui) && /campaignDeadlineDays\(c\) >= 0/.test(ui));
   ok("i98 applications strict enum timeline order link", /not selected/.test(ap) && /normStatus98/.test(ap) && /apps98-steps/.test(ap) && /orders\?q=/.test(ap) && /bhuiyan-withdrawn98/.test(ap));
   ok("i98 orders strict enum sending guard q param noTab", /unpaid/.test(or) && /sending98/.test(or) && /get\("q"\)/.test(or) && /noTab98/.test(or) && /campaignId/.test(or));
-  ok("i98 earnings reserved idempotent cents bank fields", /reserved98/.test(ea) && /availLeft98/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /Math\.floor\(\(parseFloat\(amount/.test(ea) && /BankFields83/.test(ea) && /updatePayoutStatus98/.test(ea));
+  ok("i98 earnings reserved idempotent cents bank fields", /reserved98/.test(ea) && /availLeft98/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /Math\.floor\(\(parseFloat\(amount/.test(ea) && /updatePayoutStatus98/.test(ea));
   ok("i98 earnings stale-vs-zero held one definition chart live", /loaded98/.test(ea) && /loadErr98/.test(ea) && /isHeldOrder98\(r\.status\)/.test(ea) && /months98/.test(ea) && /payoutStatus98/.test(ea));
   ok("i98 store money paid not available lifetime excludes cancelled", /orderMoneyState98/.test(store) && /lifetime: available \+ held \+ paid/.test(store) && /fetchMyOrders98/.test(store) && /usernameTakenByOther98/.test(store));
   ok("i98 profile followers KM social payout username check", /parseFollowers98/.test(pf) && /socialBad98/.test(pf) && /payoutValid98/.test(pf) && /usernameTakenByOther98/.test(pf) && /verifyFail98/.test(pf));
@@ -1526,6 +1526,21 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i100 settings race find tokens exact-six guard", /alive100/.test(st) && /multi-word find/.test(st) && /exact-six guard/.test(st));
   ok("i100 px count button40", /\.browse84-count button\{min-height:40px\}/.test(css));
   ok("i100 i18n four langs order exact six sidebar", (i18n.match(/clearSaved100:/g)||[]).length===4 && /extra100/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st));
+}
+{ // Iteration 101
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+  ok("i101 browse save storage guard", /quota\/private mode never crashes Save/.test(br));
+  ok("i101 applications negative quote lang search", /Math\.max\(0, a\.quote\)/.test(ap) && /st85_\$\{a\.canon\}/.test(ap));
+  ok("i101 orders negative money views clamp", /negative money\/views never render/.test(or) && /Math\.max\(0, o\.countedViews/.test(or));
+  ok("i101 earnings per-method num nan reserved use max", /payNums101/.test(ea) && /NaN payout never poisons/.test(ea) && /useMax101/.test(ea));
+  ok("i101 profile busy followers hint", /busy101/.test(pf) && /followersBad101/.test(pf) && /saveInner101/.test(pf));
+  ok("i101 settings quiet empty pass busy notify bool", /empty quiet time invalid/.test(st) && /passBusy101/.test(st) && /non-boolean prefs/.test(st));
+  ok("i101 px earn101-max40", /\.earn101-max\{min-height:40px/.test(css));
+  ok("i101 i18n four langs order exact three sidebar", (i18n.match(/useMax101:/g)||[]).length===4 && /extra101/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

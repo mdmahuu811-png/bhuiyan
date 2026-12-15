@@ -10,7 +10,7 @@ import { LANGS, useLang, Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74 } from "@/components/ajgubi74";
-import { PayoutPicker75, PAY75_TINT, BankFields83, type Bank83 } from "@/components/pay75";
+import { PayoutPicker75, PAY75_TINT } from "@/components/pay75";
 import { Drop76 } from "@/components/inner76";
 import { districts, thanas } from "@/lib/data";
 import { usernameTakenByOther98 } from "@/lib/store";
@@ -33,13 +33,13 @@ export default function P() {
   const [payNums98, setPayNums98] = useState<Record<string, string>>({});
   const payNum = payNums98[method] || "";
   const setPayNum = (v: string) => setPayNums98((m) => ({ ...m, [method]: v }));
-  const [bank, setBank] = useState<Bank83>({ bankName: "", bankBranch: "", bankHolder: "" });
+  const [bank, setBank] = useState({ bankName: "", bankBranch: "", bankHolder: "" });
   const [show, setShow] = useState([false, false, false]);
   const [district, setDistrict] = useState("Dhaka"); const [thana, setThana] = useState("Mirpur");
   const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
   const [curPass, setCurPass] = useState(""); const [dirty, setDirty] = useState(false);
   const [err, setErr] = useState(""); const [emailVer, setEmailVer] = useState<boolean | null>(null);
-  const [find97, setFind97] = useState("");
+  const [find97, setFind97] = useState(""); const [passBusy101, setPassBusy101] = useState(false); // i101 double password change guard
   const [quiet97, setQuiet97] = useState({ on: false, from: "22:00", to: "07:00" });
   const { demo } = useAuth();
   useEffect(() => {
@@ -47,8 +47,8 @@ export default function P() {
     try {
       const s = JSON.parse(localStorage.getItem("bhuiyan-settings75") || "{}");
       if (s.phone) setPhone(s.phone); if (s.loc) setLoc(s.loc); if (s.bio) setBio(s.bio);
-      if (s.username) setUsername(s.username); if (s.notify && typeof s.notify === "object") setNotify((n) => ({ ...n, ...s.notify }));
-      if (s.payMode) setPayMode(s.payMode); if (["bKash","Nagad","Rocket","UPI","Binance","Bank account"].includes(s.method)) setMethod(s.method); // i100 exact-six guard
+      if (s.username) setUsername(s.username); if (s.notify && typeof s.notify === "object") setNotify((n) => { const o = { ...n }; for (const k of PREFS) if (typeof s.notify[k] === "boolean") o[k] = s.notify[k]; return o; }); // i101 non-boolean prefs never stick
+      if (s.payMode) setPayMode(s.payMode); if (["bKash","Nagad","Binance"].includes(s.method)) setMethod(s.method); // i100 exact-six guard
       if (s.bank && typeof s.bank === "object") setBank((b) => ({ ...b, ...s.bank })); if (s.quiet97 && typeof s.quiet97 === "object") setQuiet97((q0) => ({ ...q0, ...s.quiet97 }));
       if (s.payNums98) setPayNums98(s.payNums98); else if (s.payNum) setPayNums98({ [s.method || "bKash"]: s.payNum });
       if (s.name) setName(s.name); if (s.district) setDistrict(s.district); if (s.thana) setThana(s.thana);
@@ -66,8 +66,7 @@ export default function P() {
     return () => { alive100 = false; clearTimeout(id); };
   }, [username, userState, user]);
   const mask90 = (v: string) => v.length > 3 ? "••• •••" + v.slice(-3) : "•••";
-  const nameMismatch90 = method === "Bank account" && bank.bankHolder && name &&
-    bank.bankHolder.trim().toLowerCase() !== name.trim().toLowerCase();
+  const nameMismatch90 = false; // i101 bank removed
   useEffect(() => {
     if (!dirty) return;
     const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };
@@ -87,12 +86,9 @@ export default function P() {
       if (username && userCheck98 === "checking") { setErr(t("checking98")); return; } // i100 never save mid-check
       if (username && (userState !== "ok" || userCheck98 === "taken")) { setErr(t("usernameBad90")); return; }
     }
-    if (scope98 === "notifications" && quiet97.on && quiet97.from === quiet97.to) { setErr(t("quietSame98")); return; }
-    if (scope98 === "payout" && (payNum || method === "Bank account")) {
-      const bad = method === "Bank account"
-        ? !(bank.bankName && bank.bankBranch && bank.bankHolder && payNum.replace(/\D/g, "").length >= 6)
-        : ["bKash", "Nagad", "Rocket"].includes(method) ? !/^01[3-9]\d{8}$/.test(payNum.replace(/[\s-]/g, ""))
-        : method === "UPI" ? !/^[^@\s]+@[^@\s]+$/.test(payNum.trim()) : payNum.trim().length < 6;
+    if (scope98 === "notifications" && quiet97.on && (!quiet97.from || !quiet97.to || quiet97.from === quiet97.to)) { setErr(t("quietSame98")); return; } // i101 empty quiet time invalid
+    if (scope98 === "payout" && payNum) {
+      const bad = ["bKash", "Nagad"].includes(method) ? !/^01[3-9]\d{8}$/.test(payNum.replace(/[\s-]/g, "")) : payNum.trim().length < 6; // i101 exact-three
       if (bad) { setErr(t("payoutBad90")); return; }
     }
     try { localStorage.setItem("bhuiyan-settings75", JSON.stringify(
@@ -146,7 +142,7 @@ export default function P() {
             const entries: [string, string, string, string][] = [
               ["account", t("account74"), "name username phone email district language", "st-name"],
               ["notifications", t("notifications74"), "notification alert digest sound quiet hours", "st-quiet98"],
-              ["payout", t("payoutTab74"), "payout bkash nagad rocket upi binance bank account money", "st-paynum"],
+              ["payout", t("payoutTab74"), "payout bkash nagad binance money", "st-paynum"],
               ["security", t("security74"), "password security login", "st-pass0"],
             ];
             const q = find97.trim().toLowerCase();
@@ -249,17 +245,14 @@ export default function P() {
           <h4 className="st75-subhead">{t("preferred75")}</h4>
           <PayoutPicker75 value={method} onChange={(v) => { setDirty(true); setMethod(v); }} label={t("preferred75")} cols={3} />
           <div className="pf73-paynum" style={{ background: tint.bg }}>
-            {method === "Bank account" ? (
-              <BankFields83 idPrefix="st" value={bank} onChange={(k, v) => { setDirty(true); setBank({ ...bank, [k]: v }); }}
-                number={payNum} onNumber={(v) => { setDirty(true); setPayNum(v); }} />
-            ) : (<>
+            <>
             <div className="pf73-field">
-              <label className="pf73-lbl" htmlFor="st-paynum">{method === "Bank account" ? t("bankNumber83") : method + " " + t("accountNumber73")}</label>
+              <label className="pf73-lbl" htmlFor="st-paynum">{method + " " + t("accountNumber73")}</label>
               <span className="pf73-inwrap"><LineIcon name="wallet" size={17} />
                 <input id="st-paynum" className="pf73-input" value={payNum} placeholder="01XXXXXXXXX"
                   onChange={(e) => { setDirty(true); setPayNum(e.target.value); }} /></span>
               <small className="pf73-help">{t("payHelper75").replace("{m}", method)}</small>
-            </div></>)}
+            </div></>
           </div>
           {payNum && <p className="pf73-help" style={{ marginTop: 12 }}>{method}: <b>{mask90(payNum)}</b> · {t("maskNote90")}</p>}
           <p className={nameMismatch90 ? "st90-err" : "pf73-help"} role={nameMismatch90 ? "alert" : undefined} style={{ marginTop: 8 }}>{t("nameMatch90")}</p>
@@ -275,9 +268,9 @@ export default function P() {
               return <div className="st98-passbar" role="status" aria-label={t("passStrength98")}>
                 <span><i style={{ width: (score98 * 25) + "%" }} /></span>
                 <small>{t("passStrength98")}: {t(score98 <= 1 ? "weak98" : score98 === 2 ? "fair98" : "strong98")}</small></div>; })()}
-            <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" disabled={!curPass || newPass.length < 8 || !/[a-zA-Z]/.test(newPass) || !/\d/.test(newPass) || newPass !== confirmPass || newPass === curPass} onClick={async () => {
+            <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" disabled={passBusy101 || !curPass || newPass.length < 8 || !/[a-zA-Z]/.test(newPass) || !/\d/.test(newPass) || newPass !== confirmPass || newPass === curPass} onClick={async () => { if (passBusy101) return; setPassBusy101(true);
               setErr("");
-              if (demo || !user) { setMsg(t("passDemo90")); setCurPass(""); setNewPass(""); setConfirmPass(""); return; }
+              if (demo || !user) { setMsg(t("passDemo90")); setCurPass(""); setNewPass(""); setConfirmPass(""); setPassBusy101(false); return; }
               try {
                 const { auth } = await import("@/lib/firebase");
                 const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } = await import("firebase/auth");
@@ -285,7 +278,7 @@ export default function P() {
                 await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, curPass));
                 await updatePassword(u, newPass);
                 setMsg(t("passChanged90")); setCurPass(""); setNewPass(""); setConfirmPass("");
-              } catch { setErr(t("passWrong90")); }
+              } catch { setErr(t("passWrong90")); } finally { setPassBusy101(false); }
             }}>
               <LineIcon name="shield" size={17} />{t("changePassword76")}</button></p>
             <h4 className="st75-subhead">{t("passwordTips76")}</h4>

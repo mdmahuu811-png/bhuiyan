@@ -59,7 +59,7 @@ export default function P() {
   const apps = (live
     ? (real ?? []).map((a) => {
         const c = campOf(a.campaignId, a.campaignTitle);
-        return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: c ? campaignMaxCap(c) : (Number.isFinite(a.quote) ? a.quote : 0), // i100: missing quote never $NaN
+        return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: c ? campaignMaxCap(c) : (Number.isFinite(a.quote) ? Math.max(0, a.quote) : 0), // i101 negative quote clamped
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
           pitch: a.pitch || (a.expectedViews ? `${t("expectedViews85")}: ${a.expectedViews}` : ""), when: "", reason: a.reason || "", orderId: a.orderId || "" };
       })
@@ -72,7 +72,7 @@ export default function P() {
   const shown = apps
     .filter((a) => (tab === "all" || bucket(a.canon) === tab)
       && (!plat || a.platform.includes(plat))
-      && (!q || (a.title + " " + a.brand + " " + a.platform + " " + a.status + " " + a.canon).toLowerCase().includes(q.trim().toLowerCase())))
+      && (!q || (a.title + " " + a.brand + " " + a.platform + " " + a.status + " " + a.canon + " " + t(`st85_${a.canon}`)).toLowerCase().includes(q.trim().toLowerCase()))) // i101 lang search
     .sort((a, b) => sort === "budget" ? b.budget - a.budget
       : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
       : sort === "deadline" ? a.deadlineDays - b.deadlineDays : 0);

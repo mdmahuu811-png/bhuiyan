@@ -79,7 +79,7 @@ export const campaignDeadlineLabel = (c: Pick<Campaign, "deadline" | "deadlineDa
 
 export const faqs = [
   { q: "How does logo promotion work?", a: "A brand creates a campaign, creators apply, and approved creators place the brand logo in their videos. Views are counted from the live post link, and release follows approval or a dispute decision." },
-  { q: "How do creators get paid?", a: "Earnings collect in your wallet on the platform. You can withdraw in US dollars ($) to bKash, Nagad, Rocket, UPI, Binance or bank account once you reach the minimum withdrawal amount." },
+  { q: "How do creators get paid?", a: "Earnings collect in your wallet on the platform. You can withdraw in US dollars ($) to bKash, Nagad or Binance once you reach the minimum withdrawal amount." },
   { q: "Is my payment safe as a brand?", a: "Campaign money is held by the platform first. Release follows approval or a dispute decision under the Terms and evidence review." },
   { q: "How do I become a verified creator?", a: "Complete your profile, add your social accounts and portfolio, then submit for verification. Our team reviews and approves verified profiles with a badge." },
   { q: "Which platforms are supported?", a: "Facebook, TikTok, YouTube and Instagram creators can all join. Brands can filter creators by platform, category, location and followers." },
@@ -97,7 +97,7 @@ export const reviews=[
  {name:"Demo Shop Owner",stars:5,text:"Delivered on time, proof link shared the same day. Will hire again.",when:"1 month ago"},
  {name:"Demo App Team",stars:4,text:"Good reach for the price. Communication through the order room was easy.",when:"2 months ago"},
 ];
-export const paymentMethods=["bKash","Nagad","Rocket","UPI","Binance","Bank account"];
+export const paymentMethods=["bKash","Nagad","Binance"];
 export const demoOrders=[
  {id:"ORD-1001",campaignId:"demo-c1",title:"Logo placement — tea brand campaign",with:"Demo Brand",status:"In progress",amount:50,due:"2 days",dueDays:2,ratePerMillion:20,countedViews:1250000,proofLink:""},
  {id:"ORD-1002",campaignId:"demo-c2",title:"Standard promotion — fashion Eid post",with:"Demo Fashion",status:"Proof submitted",amount:38,due:"Awaiting approval",dueDays:5,ratePerMillion:20,countedViews:1900000,proofLink:"https://facebook.com/demo/videos/1002"},

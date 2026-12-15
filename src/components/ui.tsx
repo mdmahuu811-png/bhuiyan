@@ -250,8 +250,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const openElig98 = () => {
     if (!elig) { try { const d = JSON.parse(localStorage.getItem("bhuiyan-profile") || "{}");
       const social = [d.facebook, d.tiktok, d.youtube, d.instagram].some((v) => typeof v === "string" && v.trim().startsWith("https://"));
-      const payout = d.payoutMethod === "Bank account"
-        ? !!(d.bankName && d.bankBranch && d.bankHolder && d.payoutNumber) : !!String(d.payoutNumber || "").trim();
+      const payout = ["bKash","Nagad","Binance"].includes(d.payoutMethod) && !!String(d.payoutNumber || "").trim(); // i101 exact-three
       setElig98({ social, payout }); } catch { setElig98({ social: false, payout: false }); } }
     setElig(!elig);
   };

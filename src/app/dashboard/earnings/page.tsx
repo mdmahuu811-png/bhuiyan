@@ -5,7 +5,7 @@
 // tabs 430x52 + search + status 200x48. ONE payout CTA (modal form);
 // duplicate withdraw card removed. Errors = red toast. Sidebar format
 // locked (PX only), promoter-only, dollar-only, exact six rails:
-// bKash/Nagad/Rocket/UPI/Binance/Bank account — display only, no real
+// bKash/Nagad/Binance — display only, no real
 // money movement. Min/fee/ETA shown as preview, owner confirms final.
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -18,7 +18,7 @@ import { DemoBadge, toast } from "@/components/widgets";
 import { StatementExport } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Search74 } from "@/components/ajgubi74";
-import { PayoutPicker75, BankFields83, type Bank83 } from "@/components/pay75";
+import { PayoutPicker75 } from "@/components/pay75";
 import { Modal76, Drop76 } from "@/components/inner76";
 
 const demoPayouts: PayoutDoc[] = [
@@ -32,7 +32,7 @@ type Row88 = { id: string; title: string; status: string; amount: number; rate?:
 
 export default function P() {
   const { user, demo } = useAuth(); const { t } = useLang();
-  const [method, setMethod] = useState("bKash"); const [num, setNum] = useState("");
+  const [method, setMethod] = useState("bKash"); const [payNums101, setPayNums101] = useState<Record<string,string>>({}); const num = payNums101[method] || ""; const setNum = (v: string) => setPayNums101((m) => ({ ...m, [method]: v })); // i101: number belongs to its method
   const [amount, setAmount] = useState("");
   const [bal, setBal] = useState({ available: 25, held: 88, lifetime: 113, completed: 1 });
   const [payoutOpen, setPayoutOpen] = useState(false);
@@ -42,7 +42,6 @@ export default function P() {
   const [tab, setTab] = useState("payouts");
   const [q, setQ] = useState(""); const [statusF, setStatusF] = useState("");
   const [loaded98, setLoaded98] = useState(false); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
-  const [bank98, setBank98] = useState<Bank83>({ bankName: "", bankBranch: "", bankHolder: "" });
   const [sending98, setSending98] = useState(false); const [reqKey98, setReqKey98] = useState("");
   useEffect(() => {
     if (!user) return;
@@ -58,12 +57,9 @@ export default function P() {
   // Iteration 98: cents-exact amount (never rounded up), reserved
   // pending requests reduce what can be requested again, one
   // idempotency key per modal open so a double click sends once.
-  const reserved98 = payouts.filter((p) => payoutStatus98(p.status) === "pending").reduce((n, p) => n + p.amount, 0);
+  const reserved98 = payouts.filter((p) => payoutStatus98(p.status) === "pending").reduce((n, p) => n + (Number.isFinite(p.amount) ? Math.max(0, p.amount) : 0), 0); // i101 NaN payout never poisons balance
   const availLeft98 = Math.max(0, Math.round((bal.available - reserved98) * 100) / 100);
-  const acctValid98 = method === "Bank account"
-    ? !!(bank98.bankName.trim() && bank98.bankBranch.trim() && bank98.bankHolder.trim() && num.replace(/\D/g, "").length >= 6)
-    : ["bKash", "Nagad", "Rocket"].includes(method) ? /^01[3-9]\d{8}$/.test(num.replace(/[\s-]/g, ""))
-    : method === "UPI" ? /^[^@\s]+@[^@\s]+$/.test(num.trim()) : num.trim().length >= 6;
+  const acctValid98 = ["bKash", "Nagad"].includes(method) ? /^01[3-9]\d{8}$/.test(num.replace(/[\s-]/g, "")) : num.trim().length >= 6; // i101 exact-three
   async function requestPayout(): Promise<boolean> {
     if (sending98) return false;
     const amt = Math.floor((parseFloat(amount.replace(/,/g, "")) || 0) * 100) / 100; // i100: "1,000" parses
@@ -76,8 +72,7 @@ export default function P() {
     try {
       if (user) {
         const r = await createPayoutDocIdempotent98(user.uid, key98,
-          { amount: amt, method, account: num.trim(), reference: local.reference,
-            ...(method === "Bank account" ? { bankName: bank98.bankName.trim(), bankBranch: bank98.bankBranch.trim(), bankHolder: bank98.bankHolder.trim() } : {}) });
+          { amount: amt, method, account: num.trim(), reference: local.reference, });
         local.id = r.id;
         if (r.existed) { toast(t("dupPayout98")); setPayouts((ps) => ps.some((x) => x.id === r.id) ? ps : [local, ...ps]); }
         else { toast(t("payoutSent88")); setPayouts((ps) => [local, ...ps]); }
@@ -238,15 +233,13 @@ export default function P() {
           <div className="payout76-alert" role="alert"><LineIcon name="help" size={19} />{t("insufficient76")}</div>)}
         <div className="form76">
           <div style={{ marginBottom: 4 }}><PayoutPicker75 value={method} onChange={setMethod} label={t("preferred75")} cols={3} /></div>
-          {method === "Bank account"
-            ? <BankFields83 idPrefix="earn98" value={bank98} onChange={(k, v) => setBank98({ ...bank98, [k]: v })} number={num} onNumber={setNum} />
-            : <div className="pf73-field"><label className="pf73-lbl" htmlFor="payout-acct">{method} {t("accountNumber73")}</label>
+          <div className="pf73-field"><label className="pf73-lbl" htmlFor="payout-acct">{method} {t("accountNumber73")}</label>
               <input id="payout-acct" className="pf73-input" value={num} onChange={(e) => setNum(e.target.value)}
-                placeholder={method === "UPI" ? "name@bank" : method === "Binance" ? "Binance UID / wallet" : "01XXXXXXXXX"} /></div>}
+                placeholder={method === "Binance" ? "Binance UID / wallet" : "01XXXXXXXXX"} /></div>
           <div className="pf73-field"><label className="pf73-lbl" htmlFor="payout-amt">{t("requestPayout76")} ($)</label>
             <input id="payout-amt" className="pf73-input" type="number" min={5} max={availLeft98} autoFocus
               value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Payout amount in US dollars" />
-            <small className="pf73-help">{t("minMax76")}{fmt(availLeft98)}</small></div>
+            <small className="pf73-help">{t("minMax76")}{fmt(availLeft98)}</small>{availLeft98 >= 5 && <button type="button" className="btn btn-ghost earn101-max" onClick={() => setAmount(String(availLeft98))}>{t("useMax101")}</button>}</div>
           <p className="earn88-terms">{t("terms88")}</p>
           {demo && !user && <p className="earn88-terms">{t("payoutDemo88")}</p>}
         </div>

@@ -60,8 +60,8 @@ export default function P() {
         const c = campOf(o.campaignId, o.withName);
         const dl = o.deliveryDate ? new Date(o.deliveryDate) : null;
         return { id: o.id, title: o.title, brand: c?.brand ?? "Bhuiyan", platform: c?.platform ?? "",
-          status: o.status, amount: Math.min(Number.isFinite(o.amount) ? o.amount : 0, c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0)), cap: c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0), campaignId: o.campaignId || "", rate: o.ratePerMillion ?? (c ? campaignRate(c) : null),
-          counted: o.countedViews ?? null, proof: o.proofLink || "",
+          status: o.status, amount: Math.max(0, Math.min(Number.isFinite(o.amount) ? o.amount : 0, c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0))), cap: Math.max(0, c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0)), campaignId: o.campaignId || "", rate: Number.isFinite(o.ratePerMillion) ? Math.max(0, o.ratePerMillion as number) : (c ? campaignRate(c) : null), // i101: negative money/views never render
+          counted: Number.isFinite(o.countedViews) ? Math.max(0, o.countedViews as number) : null, proof: o.proofLink || "",
           deadline: dl && !isNaN(dl.getTime()) ? dl : null, demo: false };
       })
     : demoOrders.map((o) => {

@@ -21,10 +21,10 @@ const FAQ: QA[] = [
     hi: "प्रोफ़ाइल पूरी करें, असली प्लेटफ़ॉर्म + पोर्टफ़ोलियो लिंक दें, फिर समीक्षा के लिए भेजें। सत्यापन, पूर्णता और दृश्यता तीन अलग स्थितियाँ हैं।",
     ne: "प्रोफाइल पूरा गर्नुहोस्, वास्तविक प्लेटफर्म + पोर्टफोलियो लिङ्क दिनुहोस्, त्यसपछि समीक्षाका लागि पठाउनुहोस्। प्रमाणीकरण, पूर्णता र दृश्यता तीन फरक अवस्था हुन्।" } },
   { href: "/dashboard/earnings", keys: ["payout", "withdraw", "bkash", "nagad", "পেআউট", "তুল", "निकासी", "झिक"], a: {
-    en: "Approved earnings move to your wallet; withdraw to bKash, Nagad, Rocket, UPI, Binance or bank account from Earnings. All rails are displayed; availability is confirmed at order time.",
-    bn: "অনুমোদিত আয় ওয়ালেটে যায়; Earnings থেকে bKash, Nagad, Rocket, UPI, Binance বা bank account-এ তোলো। সব rail দেখানো আছে; প্রাপ্যতা অর্ডারের সময় নিশ্চিত হয়।",
-    hi: "स्वीकृत कमाई वॉलेट में जाती है; Earnings से bKash, Nagad, Rocket, UPI, Binance या bank account में निकालें। सभी रेल दिखाए गए हैं; उपलब्धता ऑर्डर पर तय होती है।",
-    ne: "स्वीकृत कमाइ वालेटमा जान्छ; Earnings बाट bKash, Nagad, Rocket, UPI, Binance वा bank account मा झिक्नुहोस्। सबै रेल देखाइएका छन्; उपलब्धता अर्डरमा तय हुन्छ।" } },
+    en: "Approved earnings move to your wallet; withdraw to bKash, Nagad or Binance from Earnings. All rails are displayed; availability is confirmed at order time.",
+    bn: "অনুমোদিত আয় ওয়ালেটে যায়; Earnings থেকে bKash, Nagad বা Binance-এ তোলো। সব rail দেখানো আছে; প্রাপ্যতা অর্ডারের সময় নিশ্চিত হয়।",
+    hi: "स्वीकृत कमाई वॉलेट में जाती है; Earnings से bKash, Nagad या Binance में निकालें। सभी रेल दिखाए गए हैं; उपलब्धता ऑर्डर पर तय होती है।",
+    ne: "स्वीकृत कमाइ वालेटमा जान्छ; Earnings बाट bKash, Nagad वा Binance मा झिक्नुहोस्। सबै रेल देखाइएका छन्; उपलब्धता अर्डरमा तय हुन्छ।" } },
   { href: "/refund-policy", keys: ["dispute", "refund", "বিরোধ", "রিফান্ড", "विवाद", "रिफ़ंड"], a: {
     en: "Open the order room first — live link + clear message solves most issues. Still stuck? Raise a dispute with evidence; held money freezes until a decision. Escalate below if urgent.",
     bn: "আগে অর্ডার রুম খোলো — লাইভ লিংক + স্পষ্ট মেসেজে বেশিরভাগ মিটে যায়। না মিটলে প্রমাণসহ বিরোধ খোলো; সিদ্ধান্ত না হওয়া পর্যন্ত অর্থ freeze থাকে।",

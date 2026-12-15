@@ -63,8 +63,8 @@ export const helpArticles: HelpArticle[] = [
     bodyEn:["Use the campaign wizard: basics, budget, brief, review. Your draft auto-saves. Deposit the advance to go live; it stays held until you approve work.","Write a structured brief: logo file, placement, seconds on screen, do/don't list and how views will be verified."],
     bodyBn:["উইজার্ডে বেসিক, বাজেট, ব্রিফ, রিভিউ — ড্রাফট অটো-সেভ হয়। অগ্রিম জমা দিলে লাইভ হয়, অনুমোদন পর্যন্ত অর্থ হেল্ড থাকে।","স্ট্রাকচার্ড ব্রিফ লিখুন: লোগো ফাইল, প্লেসমেন্ট, স্ক্রিনে সেকেন্ড, করণীয়/বর্জনীয় ও ভিউ যাচাই পদ্ধতি।"] },
   { slug:"payouts", cat:"Payments & Payouts", titleEn:"Wallet, earnings and withdrawals", titleBn:"ওয়ালেট, আয় ও উত্তোলন",
-    bodyEn:["Approved earnings move to your wallet. Withdraw to bKash, Nagad, Rocket, Upay or bank once you reach the minimum amount shown in Earnings.","First job is fee-free; after that the platform fee shown at checkout applies to creator earnings."],
-    bodyBn:["অনুমোদিত আয় ওয়ালেটে যায়। সর্বনিম্ন পরিমাণ হলে bKash, Nagad, Rocket, Upay বা ব্যাংকে তুলুন।","প্রথম কাজে ফি নেই; পরে চেকআউটে দেখানো প্ল্যাটফর্ম ফি প্রযোজ্য।"] },
+    bodyEn:["Approved earnings move to your wallet. Withdraw to bKash, Nagad or Binance once you reach the minimum amount shown in Earnings.","First job is fee-free; after that the platform fee shown at checkout applies to creator earnings."],
+    bodyBn:["অনুমোদিত আয় ওয়ালেটে যায়। সর্বনিম্ন পরিমাণ হলে bKash, Nagad বা Binance-এ তুলুন।","প্রথম কাজে ফি নেই; পরে চেকআউটে দেখানো প্ল্যাটফর্ম ফি প্রযোজ্য।"] },
   { slug:"disputes", cat:"Trust & Safety", titleEn:"Report a problem or open a dispute", titleBn:"সমস্যা জানানো বা বিরোধ",
     bodyEn:["Use the order room first — most issues resolve with the live link and a clear message. If not, open a support ticket from your dashboard with the order reference.","Paying outside the platform is outside the held-payment process and its dispute review."],
     bodyBn:["আগে অর্ডার রুমে কথা বলুন। না মিটলে ড্যাশবোর্ড থেকে অর্ডার রেফারেন্সসহ সাপোর্ট টিকিট খুলুন।","প্ল্যাটফর্মের বাইরে পেমেন্ট করলে সুরক্ষা থাকে না।"] },
@@ -95,8 +95,8 @@ const helpHiNe: Record<string, { titleHi: string; titleNe: string; bodyHi: strin
     bodyNe: ["क्याम्पेन विजार्ड प्रयोग गर्नुहोस्: आधारभूत जानकारी, बजेट, ब्रिफ, समीक्षा। ड्राफ्ट आफैं सेभ हुन्छ। लाइभ हुन अग्रिम जम्मा गर्नुहोस्; त्यो तपाईंको स्वीकृतिसम्म राखिन्छ।", "संरचित ब्रिफ लेख्नुहोस्: लोगो फाइल, प्लेसमेन्ट, स्क्रिनमा सेकेन्ड, के गर्ने/नगर्ने र भ्यु कसरी प्रमाणित हुन्छ।"] },
   "payouts": {
     titleHi: "वॉलेट, कमाई और निकासी", titleNe: "वालेट, कमाइ र झिकाइ",
-    bodyHi: ["स्वीकृत कमाई आपके वॉलेट में जाती है। Earnings में दिखी न्यूनतम राशि होने पर bKash, Nagad, Rocket, Upay या बैंक में निकालें।", "पहला काम फ़ीस-मुक्त है; उसके बाद चेकआउट पर दिखी प्लेटफ़ॉर्म फ़ीस क्रिएटर कमाई पर लागू होती है।"],
-    bodyNe: ["स्वीकृत कमाइ तपाईंको वालेटमा जान्छ। Earnings मा देखिएको न्यूनतम रकम पुगेपछि bKash, Nagad, Rocket, Upay वा बैङ्कमा झिक्नुहोस्।", "पहिलो काम शुल्क-मुक्त छ; त्यसपछि चेकआउटमा देखिएको प्लेटफर्म शुल्क क्रिएटर कमाइमा लाग्छ।"] },
+    bodyHi: ["स्वीकृत कमाई आपके वॉलेट में जाती है। Earnings में दिखी न्यूनतम राशि होने पर bKash, Nagad या Binance में निकालें।", "पहला काम फ़ीस-मुक्त है; उसके बाद चेकआउट पर दिखी प्लेटफ़ॉर्म फ़ीस क्रिएटर कमाई पर लागू होती है।"],
+    bodyNe: ["स्वीकृत कमाइ तपाईंको वालेटमा जान्छ। Earnings मा देखिएको न्यूनतम रकम पुगेपछि bKash, Nagad वा Binance मा झिक्नुहोस्।", "पहिलो काम शुल्क-मुक्त छ; त्यसपछि चेकआउटमा देखिएको प्लेटफर्म शुल्क क्रिएटर कमाइमा लाग्छ।"] },
   "disputes": {
     titleHi: "समस्या बताएँ या विवाद खोलें", titleNe: "समस्या बताउनुहोस् वा विवाद खोल्नुहोस्",
     bodyHi: ["पहले ऑर्डर रूम इस्तेमाल करें — ज़्यादातर मामले लाइव लिंक और स्पष्ट संदेश से सुलझते हैं। न सुलझे तो डैशबोर्ड से ऑर्डर संदर्भ सहित सहायता टिकट खोलें।", "प्लेटफ़ॉर्म के बाहर भुगतान रखी-राशि प्रक्रिया और उसकी विवाद समीक्षा से बाहर है।"],

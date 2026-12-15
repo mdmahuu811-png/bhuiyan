@@ -12,7 +12,7 @@ import { normalisePortfolio } from "@/lib/showcase";
 import { LineIcon } from "@/components/line-icon";
 import { PortfolioAddModal76 } from "@/components/inner76";
 import { useLang } from "@/lib/i18n";
-import { PayoutPicker75, PAY75_TINT, BankFields83 } from "@/components/pay75";
+import { PayoutPicker75, PAY75_TINT } from "@/components/pay75";
 
 const blank = {
   name: "", username: "", category: "Comedy & Entertainment", district: "Dhaka", bio: "",
@@ -34,7 +34,7 @@ export default function P() {
   const [langs, setLangs] = useState<string[]>(["Bangla"]);
   const [cats, setCats] = useState<string[]>([blank.category]);
   const [prefs, setPrefs] = useState({ campaign: true, application: true, payment: true, digest: true });
-  const [coverName, setCoverName] = useState("");
+  const [coverName, setCoverName] = useState(""); const [busy101, setBusy101] = useState(false); // i101 double-submit guard
   const [payNums100, setPayNums100] = useState<Record<string, string>>({}); // i100: number belongs to its method
   const [avatarUrl, setAvatarUrl] = useState(""); const [coverUrl, setCoverUrl] = useState("");
   // Change Photo / cover: read from device, shrink, preview now, save
@@ -89,16 +89,13 @@ export default function P() {
     if (k === "payoutNumber") setPayNums100((m) => ({ ...m, [payMethod]: v }));
     setF({ ...f, [k]: v });
   };
-  const payMethod = ["bKash","Nagad","Rocket","UPI","Binance","Bank account"].includes(f.payoutMethod) ? f.payoutMethod : "bKash";
+  const payMethod = ["bKash","Nagad","Binance"].includes(f.payoutMethod) ? f.payoutMethod : "bKash";
   // Iteration 98: "1.2M" followers = 1,200,000 (was parsed as 12).
   const parseFollowers98 = (v: string) => { const m = v.trim().replace(/,/g, "").match(/^(\d+(?:\.\d+)?)\s*([KMB])?$/i); // i100: "1.2.3M" no longer parses as 1.2M
     return m ? Math.round(parseFloat(m[1]) * (m[2]?.toUpperCase() === "B" ? 1e9 : m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1)) : 0; };
   const reach = [f.facebookFollowers, f.tiktokFollowers, f.youtubeFollowers, f.instagramFollowers]
     .reduce((a, v) => a + parseFollowers98(v), 0);
-  const payoutValid98 = payMethod === "Bank account"
-    ? !!(f.bankName.trim() && f.bankBranch.trim() && f.bankHolder.trim() && f.payoutNumber.replace(/\D/g, "").length >= 6)
-    : ["bKash", "Nagad", "Rocket"].includes(payMethod) ? /^01[3-9]\d{8}$/.test(f.payoutNumber.replace(/[\s-]/g, ""))
-    : payMethod === "UPI" ? /^[^@\s]+@[^@\s]+$/.test(f.payoutNumber.trim()) : f.payoutNumber.trim().length >= 6;
+  const payoutValid98 = ["bKash", "Nagad"].includes(payMethod) ? /^01[3-9]\d{8}$/.test(f.payoutNumber.replace(/[\s-]/g, "")) : f.payoutNumber.trim().length >= 6; // i101 exact-three
   const payoutOk89 = payoutValid98;
   const socialValid98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => /^https:\/\/[^\s/]+\.[^\s/]+/.test(v.trim())); // i100: bare https:// is not a profile
   // One completeness definition (6 checks) — same fields Overview reads.
@@ -123,7 +120,8 @@ export default function P() {
   }, [uname96, userState96, user]);
   const pct = Math.round(checks.filter(([, ok]) => ok).length / checks.length * 100);
   async function save(e: React.FormEvent) {
-    e.preventDefault();
+    e.preventDefault(); if (busy101) return; setBusy101(true); try { await saveInner101(); } finally { setBusy101(false); } }
+  async function saveInner101() {
     if (userCheck98 === "checking") { setMsg(t("checking98")); return; } // i100: never save mid-check
     if (userState96 === "bad" || userState96 === "taken" || userCheck98 === "taken") { setMsg(t(userState96 === "bad" ? "usernameBad90" : "usernameTaken90")); document.getElementById("pf-username")?.focus(); return; }
     const badSocial98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => v.trim() && !/^https:\/\/[^\s/]+\.[^\s/]+/.test(v.trim()));
@@ -136,7 +134,8 @@ export default function P() {
     try { await saveCreatorProfile(user.uid, data, verif === "Verified" && visible, pct); setLive(true); setDirty(false); setMsg(t("savedAccount73")); } // i99 dirty clears only after real save
     catch { setMsg(t("savedDevice73")); }
   }
-  async function verify() {
+  async function verify() { if (busy101) return; setBusy101(true); try { await verifyInner101(); } finally { setBusy101(false); } }
+  async function verifyInner101() {
     if (pct < 100) { setMsg(t("verifyGate89").replace("{pct}", String(pct))); document.getElementById("focus-verify")?.scrollIntoView({ behavior: "smooth" }); return; }
     if (!user) { setMsg(t("loginFirst73")); return; }
     try { await requestVerification(user.uid); setVerif("pending"); setMsg(t("verifySent73")); }
@@ -251,7 +250,7 @@ export default function P() {
                 <input className="pf73-input" aria-label={label + " URL"} placeholder={t("profileUrl73")}
                   value={(f as any)[k]} onChange={(e) => set(k, e.target.value)} />
                 <input className="pf73-input" aria-label={label + " followers"} placeholder={t("followers73")} inputMode="text"
-                  value={(f as any)[k + "Followers"]} onChange={(e) => set(k + "Followers", e.target.value)} />
+                  value={(f as any)[k + "Followers"]} onChange={(e) => set(k + "Followers", e.target.value)} />{(f as any)[k + "Followers"] && !parseFollowers98((f as any)[k + "Followers"]) && <small className="st90-err" role="alert">{t("followersBad101")}</small>}
               </span>
             </div>))}</div>)}
 
@@ -259,10 +258,7 @@ export default function P() {
         <div id="focus-payout">{section("wallet", t("payout73"), t("payoutSub73"), <>
           <PayoutPicker75 value={payMethod} onChange={(m) => set("payoutMethod", m)} label={t("payout73")} cols={2} />
           <div className="pf73-paynum" style={{ background: (PAY75_TINT[payMethod] || PAY75_TINT.bKash).bg }}>
-            {payMethod === "Bank account"
-              ? <BankFields83 idPrefix="pf" value={{ bankName: f.bankName, bankBranch: f.bankBranch, bankHolder: f.bankHolder }}
-                  onChange={(k, v) => set(k, v)} number={f.payoutNumber} onNumber={(v) => set("payoutNumber", v)} />
-              : field("payoutNumber", payMethod + " " + t("accountNumber73"), { helper: t("payHelper75").replace("{m}", payMethod) })}
+            {field("payoutNumber", payMethod + " " + t("accountNumber73"), { helper: t("payHelper75").replace("{m}", payMethod) })}
           </div>
         </>)}
 
@@ -296,7 +292,7 @@ export default function P() {
             <input type="checkbox" checked={verif === "Verified" && visible} disabled={verif !== "Verified"}
               onChange={(e) => { setVisible(e.target.checked); setDirty(true); }} /> {t("showPublic73")}
             {verif !== "Verified" && <small className="pf73-help">{t("publicLock89")}</small>}</label>
-          <button type="button" className="btn btn-ghost pf73-verifybtn" onClick={verify} disabled={pct < 100 || verif === "pending" || verif === "Verified"}
+          <button type="button" className="btn btn-ghost pf73-verifybtn" onClick={verify} disabled={busy101 || pct < 100 || verif === "pending" || verif === "Verified"}
             title={pct < 100 ? t("verifyGate89").replace("{pct}", String(pct)) : undefined}>
             <LineIcon name="shield" size={17} />{t("submitVerification")}</button>
         </section>
@@ -305,7 +301,7 @@ export default function P() {
           <span className="pf73-reachico"><LineIcon name="check" size={22} /></span>
           <span className="pf73-reachtxt"><small>{t("totalReach73")}</small>
             <b>{reach.toLocaleString("en-US")}</b><small>{t("totalReachSub73")}</small></span>
-          {dirty && <span className="badge amber" role="status">{t("unsaved89")}</span>}<button className="btn btn-purple pf73-save"><LineIcon name="save" size={18} />{t("saveProfile")}</button>
+          {dirty && <span className="badge amber" role="status">{t("unsaved89")}</span>}<button className="btn btn-purple pf73-save" disabled={busy101}><LineIcon name="save" size={18} />{t("saveProfile")}</button>
         </section>
         <p className="pf73-note">{live ? t("liveNote73") : t("deviceNote73")}</p>
       </form>

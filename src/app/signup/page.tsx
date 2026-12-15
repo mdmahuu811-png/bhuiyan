@@ -93,7 +93,7 @@ function Inner() {
       <div className="auth-side">
         <h1>Join <em>bhuiyan</em> today</h1>
         <p>Bhuiyan posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.</p>
-        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Rocket, UPI, Binance, Bank account shown — display only in preview</li><li>English, Bangla, Hindi and Nepali</li></ul>
+        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Binance shown — display only in preview</li><li>English, Bangla, Hindi and Nepali</li></ul>
       </div>
       <form className="auth-form" onSubmit={submit}>
         <h2>Create your account</h2>
