@@ -2844,3 +2844,53 @@ body{zoom:1!important;transform:none!important}
 }
 
 /* i130 chart removed */ .earn128-chart,.earn128-bars{display:none!important}
+
+/* Iteration 131 desktop human-view similarity (Ajgubi px), sidebar unchanged */
+@media(min-width:901px){
+ /* applications/orders title left, inline back, icon 64 title 36-38 */
+ .apps117-head,.ord87-head{justify-content:flex-start!important;text-align:left!important}
+ .apps117-headtxt{text-align:left!important}
+ .apps117-headtxt h1,.ord87-headtxt h1{font-size:38px!important;line-height:44px!important}
+ .ord87-tile{width:64px!important;height:64px!important;flex:0 0 64px!important}
+ /* settings tabs 680x52 (i129 forced 640), apps/orders 640x52 */
+ .st75-tabs .seg74,.st90 .tabs74 .seg74{width:680px!important;max-width:680px!important;height:52px!important}
+ .apps128-tabs .seg74,.ord87-tabs .seg74{height:52px!important;min-height:52px!important}
+ .seg74 button{min-height:44px!important;height:44px!important}
+ /* earnings stat cards 148 high, request panel slim */
+ .earn128-cards>*{min-height:148px!important;height:148px!important;box-sizing:border-box!important;overflow:hidden!important}
+ /* profile: fields 1col everywhere, save bar never overlaps */
+ .pf73-grid,.pf75-grid3{grid-template-columns:minmax(0,1fr)!important}
+ .pf73-savebar,.pf89 .pf73-savebar{position:static!important}
+ .pf127-stats>*{min-height:92px!important;box-sizing:border-box!important}
+ /* auth tabs 50 fields 52 title 32 logo centred */
+ .auth-form .seg74,.auth-form .tabs74{height:50px!important;min-height:50px!important}
+ .auth-form .input{height:52px!important;min-height:52px!important}
+ .auth-form h1,.auth-form h2{font-size:32px!important}
+ .auth-logo,.auth-form .logo{margin:0 auto!important;text-align:center!important}
+ /* homepage header controls 44, nav centred, hero pill */
+ .hdr-in .lang82-btn{width:100px!important;height:40px!important;min-height:40px!important}
+ .hdr-in .gethelp78{width:135px!important;height:48px!important;min-height:48px!important}
+ .hdr128-dash{width:160px!important;height:44px!important;min-height:44px!important}
+ .hero-badge{width:455px!important;max-width:455px!important;height:44px!important;margin-left:auto!important;margin-right:auto!important}
+ /* browse filter/search/buttons Ajgubi px */
+ .camp-filter,.filters74{padding:24px!important}
+ .camp-card .btn,.campaign-card .btn{min-height:48px!important;height:48px!important}
+ /* sidebar rows fit viewport: Profile/Settings visible */
+ .side-nav77 a{min-height:54px!important;height:54px!important;padding-top:0!important;padding-bottom:0!important}
+ .side-group77 h5{margin:14px 0 6px!important}
+}
+/* i131 wallet + sidebar badges */
+.side-user131{text-decoration:none;color:inherit;cursor:pointer}
+.side-chev131{margin-left:auto;font-size:22px;color:#94a3b8}
+.side-verified131{color:#16a34a;font-weight:900}
+.side-badge131{margin-left:auto;background:#ede9fe;color:#6d28d9;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.wallet131-note{color:#64748b;margin:0 0 18px}
+.wallet131-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wallet131-card{border:1px solid var(--border);border-radius:16px;padding:22px;background:#fff}
+.wallet131-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.wallet131-head .badge{margin-left:auto}
+.wallet131-mask{font-size:20px;font-weight:800;margin:8px 0 16px}
+.wallet131-actions{display:flex;align-items:center;gap:14px}
+.wallet131-def{display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer}
+.wallet131-save{margin-top:20px;min-width:220px;height:54px}
+@media(max-width:900px){.wallet131-grid{grid-template-columns:1fr}}

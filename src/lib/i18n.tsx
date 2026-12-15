@@ -1180,3 +1180,13 @@ const extra127: Record<string, Record<string,string>> = {
  ne:{home127:"लाइभ क्याम्पेन",earn128:"यो महिना",home128:"डेस्कटप",extra128:"थप",home129:"सुरु गर्नुहोस्",extra129:"हेर्नुहोस्",extra127:"सबै क्याम्पेन हेर्नुहोस्"},
 };
 for (const l of Object.keys(extra127) as Lang[]) Object.assign(dict[l], extra127[l]);
+
+
+
+const extra131: Record<string, Record<string,string>> = {
+ en:{home131:"My Wallet",extra131:"Money",money131:"Money",myWallet131:"My Wallet",walletSub131:"Where your payout goes. Set up bKash, Nagad or Binance once.",default131:"Default",ready131:"Ready",notSet131:"Not set up",saveWallet131:"Save wallet",viewProfile131:"View profile",walletNote131:"Earnings shows what you earned. My Wallet is only the payout destination."},
+ bn:{home131:"আমার ওয়ালেট",extra131:"অর্থ",money131:"অর্থ",myWallet131:"আমার ওয়ালেট",walletSub131:"পেমেন্ট কোথায় যাবে। bKash, Nagad বা Binance একবার সেট করুন।",default131:"ডিফল্ট",ready131:"প্রস্তুত",notSet131:"সেট করা হয়নি",saveWallet131:"ওয়ালেট সেভ করুন",viewProfile131:"প্রোফাইল দেখুন",walletNote131:"Earnings-এ আয়ের হিসাব। My Wallet শুধু পেমেন্ট পাওয়ার ঠিকানা।"},
+ hi:{home131:"मेरा वॉलेट",extra131:"पैसा",money131:"पैसा",myWallet131:"मेरा वॉलेट",walletSub131:"भुगतान कहाँ जाएगा। bKash, Nagad या Binance एक बार सेट करें।",default131:"डिफ़ॉल्ट",ready131:"तैयार",notSet131:"सेट नहीं है",saveWallet131:"वॉलेट सेव करें",viewProfile131:"प्रोफ़ाइल देखें",walletNote131:"Earnings में कमाई का हिसाब। My Wallet सिर्फ़ भुगतान का पता है।"},
+ ne:{home131:"मेरो वालेट",extra131:"पैसा",money131:"पैसा",myWallet131:"मेरो वालेट",walletSub131:"भुक्तानी कहाँ जान्छ। bKash, Nagad वा Binance एकपटक सेट गर्नुहोस्।",default131:"पूर्वनिर्धारित",ready131:"तयार",notSet131:"सेट गरिएको छैन",saveWallet131:"वालेट बचत गर्नुहोस्",viewProfile131:"प्रोफाइल हेर्नुहोस्",walletNote131:"Earnings मा आम्दानीको हिसाब। My Wallet भुक्तानी पाउने ठेगाना मात्र हो।"},
+};
+for (const l of Object.keys(extra131) as Lang[]) Object.assign(dict[l], extra131[l]);

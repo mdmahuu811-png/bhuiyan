@@ -263,12 +263,7 @@ export default function P() {
             </div>))}</div>)}
 
         </div>
-        <div id="focus-payout">{section("wallet", t("payout73"), t("payoutSub73"), <>
-          <PayoutPicker75 value={payMethod} onChange={(m) => set("payoutMethod", m)} label={t("payout73")} cols={2} />
-          <div className="pf73-paynum" style={{ background: (PAY75_TINT[payMethod] || PAY75_TINT.bKash).bg }}>
-            {field("payoutNumber", payMethod + " " + t("accountNumber73"), { helper: t("payHelper75").replace("{m}", payMethod) })}
-          </div>
-        </>)}
+        <div id="focus-payout">{section("wallet", t("myWallet131"), t("walletSub131"), <p className="pf73-help" style={{margin:0}}>{t("walletNote131")} <Link href="/dashboard/wallet">{t("myWallet131")} →</Link></p>)}
 
         </div>
         {section("bell", t("emailNotif73"), t("emailNotifSub73"), <p className="pf73-help" style={{margin:0}}>{t("notifNote89")} <Link href="/dashboard/settings">{t("openSettings89")} →</Link></p>)}

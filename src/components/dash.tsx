@@ -9,6 +9,7 @@ import { isDemoBlockedAction } from "@/lib/control";
 import { LineIcon } from "@/components/line-icon";
 import { Skeleton76 } from "@/components/inner76";
 import { MASCOT_POSE_WAVING } from "@/lib/mascot";
+import { demoApplications, demoOrders } from "@/lib/data"; // i131 badge counts
 
 type Item = [string, string, string];
 // Iteration 71: Ajgubi-style monochrome outline icons (no emoji, no box).
@@ -103,16 +104,24 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
   // Overview top; WORK / GROWTH / ACCOUNT groups. No HIRE, no
   // Messages, no Custom Requests (owner removed both 20:37).
   type SideItem=[string,string,string,string[]];
+  // i131 owner lock: WORK / MONEY / ACCOUNT; Profile via user card.
+  const badge131: Record<string,string> = {
+    myApplications: String(demoApplications.filter((a)=>["Shortlisted","Applied","Under review"].includes(a.status)).length),
+    myOrders: String(demoOrders.filter((o)=>["In progress","Revision requested"].includes(o.status)).length),
+    myWallet131: demo && !user ? "$88" : "",
+  };
   const groups: [string|null, SideItem[]][] = [
     ["work", [
       ["search","browseCampaigns","/dashboard/campaigns",["/dashboard/campaigns","/campaigns","/dashboard/saved"]],
       ["briefcase","myApplications","/dashboard/applications",["/dashboard/applications"]],
       ["bag","myOrders","/dashboard/orders",["/dashboard/orders","/dashboard/my-work"]],
-      ["wallet","earnings77","/dashboard/earnings",["/dashboard/earnings"]],
+    ]],
+    ["money131", [
+      ["chart","earnings77","/dashboard/earnings",["/dashboard/earnings"]],
+      ["wallet","myWallet131","/dashboard/wallet",["/dashboard/wallet"]],
     ]],
     ["account", [
       ["sparkles","ifto82","/dashboard/iftopia",["/dashboard/iftopia"]],
-      ["user","profile","/dashboard/profile",["/dashboard/profile"]],
       ["gear","settings","/dashboard/settings",["/dashboard/settings"]],
       ...(role==="admin" ? [["shield","adminVerification","/dashboard/admin",["/dashboard/admin"]] as SideItem] : []),
     ]],
@@ -122,7 +131,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
   return (
     <div className="dash">
       <aside className="side" aria-label="Dashboard">
-        <div className="side-user"><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small></span></div>
+        <Link href="/dashboard/profile" className="side-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"} <span className="side-verified131" aria-hidden>✓</span></small></span><span className="side-chev131" aria-hidden>›</span></Link>
         <nav className="side-nav77">
         {groups.map(([g, items]) => (
           <div key={g || "top"} className="side-group77">
@@ -130,7 +139,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
             {items.map(([icon, label, href, match]) => (
               label === "ifto82"
                 ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event("bhuiyan:ifto-open")); }}><img className="side-ifto82" src={MASCOT_POSE_WAVING} alt="" width={26} height={26} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
-                : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}</Link>
+                : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}{badge131[label] && badge131[label]!=="0" ? <span className="side-badge131">{badge131[label]}</span> : null}</Link>
             ))}
           </div>
         ))}
@@ -140,7 +149,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
       {drawer103 && <div className="drawer103-back" onClick={() => setDrawer103(false)} aria-hidden="true" />}
       <aside id="dash-drawer103" role="dialog" aria-modal="true" className={`drawer103 drawer116${drawer103 ? " open" : ""}`} aria-label={t("drawer105")} aria-hidden={!drawer103} {...(!drawer103 ? { inert: true } : {})}>{/* i116: stray // text removed, was visible in drawer; i104 inert kept */}
         <div className="drawer103-top">
-          <div className="side-user drawer103-user"><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small></span></div>
+          <Link href="/dashboard/profile" onClick={()=>setDrawer103(false)} className="side-user drawer103-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"} <span className="side-verified131" aria-hidden>✓</span></small></span><span className="side-chev131" aria-hidden>›</span></Link>
           <button ref={drawerX105} type="button" className="drawer103-x" aria-label={t("close103")} onClick={() => setDrawer103(false)}>✕</button>
         </div>
         <nav className="side-nav77 drawer103-nav">
@@ -150,7 +159,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
             {items.map(([icon, label, href, match]) => (
               label === "ifto82"
                 ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={(e) => { e.preventDefault(); setDrawer103(false); window.dispatchEvent(new Event("bhuiyan:ifto-open")); }}><img className="side-ifto82" src={MASCOT_POSE_WAVING} alt="" width={26} height={26} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
-                : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined} onClick={() => setDrawer103(false)}><SideIcon71 name={icon} />{t(label)}</Link>
+                : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined} onClick={() => setDrawer103(false)}><SideIcon71 name={icon} />{t(label)}{badge131[label] && badge131[label]!=="0" ? <span className="side-badge131">{badge131[label]}</span> : null}</Link>
             ))}
           </div>
         ))}
@@ -160,7 +169,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
           <button type="button" onClick={() => { setDrawer103(false); logout(); }}><SideIcon71 name="logout" />{demo && !user ? t("exitDemo") : t("logout")}</button>
         </div>
       </aside>
-      <div className="dash-main"><div data-path={path} className={/\/dashboard\/(profile|settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
+      <div className="dash-main"><div data-path={path} className={/\/dashboard\/(profile|settings|wallet)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div className={headCls} style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <span style={{ minWidth: 0 }}>

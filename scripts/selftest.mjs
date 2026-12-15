@@ -1159,7 +1159,7 @@ if (live) {
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("side71 outline svg icons no emoji", /SideIcon71/.test(dash) && /strokeWidth="2"/.test(dash) && /strokeLinecap="round"/.test(dash) && !/🏠|📦|🧾|🎬|🔍|📨|📈|💰|🧮|🦎|🎧|👤|⚙️|🚪/.test(dash) && /\.side-icon71\{width:21px;height:21px;flex:none;color:#55657A;background:none\}/.test(css) && /\.side a:hover\{background:#f3f4f6;color:#111827\}/.test(css) && /\.side a\.on \.side-icon71\{color:#fff\}/.test(css) && /side-signout a \.side-icon71\{color:#be123c\}/.test(css) && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const nb=readFileSync(join(root,"src/components/notif73.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8"); const np=readFileSync(join(root,"src/app/dashboard/notifications/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
 ok("notif73 bell dropdown panel ajgubi", /Bell73/.test(ui) && !/href="\/dashboard\/notifications" className=\{`hdr-bell/.test(ui) && /notif73-panel/.test(nb) && /Escape/.test(nb) && /mousedown/.test(nb) && /markAll73/.test(nb) && /\.notif73-panel\{[^}]*width:min\(390px/.test(css) && /height:440px/.test(css) && /\.notif73-row\.unread\{background:#f5f3ff\}/.test(css) && /\.notif73-dot\{[^}]*background:#6C00FF/.test(css) && !/NotificationPrefsPanel|DigestPanel/.test(np) && /prefsMoved73/.test(np));
-ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf) && /basicInfo73/.test(pf) && /cover73/.test(pf) && /social73/.test(pf) && /payout73/.test(pf) && /emailNotif73/.test(pf) && /totalReach73/.test(pf) && /pf73-avatar/.test(pf) && /1200/.test(i18n) && /PayoutPicker75/.test(pf) && !/OKX|Upay|LANGCHIPS/.test(pf) && !/IdentityPanel|BrandTrustPanel|work-with-bhuiyan/.test(pf) && (i18n.match(/promoterProfile73/g)||[]).length>=4 && (i18n.match(/markAll73/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
+ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf) && /basicInfo73/.test(pf) && /cover73/.test(pf) && /social73/.test(pf) && /myWallet131/.test(pf) && /emailNotif73/.test(pf) && /totalReach73/.test(pf) && /pf73-avatar/.test(pf) && /1200/.test(i18n) && /dashboard\/wallet/.test(pf) && !/OKX|Upay|LANGCHIPS/.test(pf) && !/IdentityPanel|BrandTrustPanel|work-with-bhuiyan/.test(pf) && (i18n.match(/promoterProfile73/g)||[]).length>=4 && (i18n.match(/markAll73/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 
 // Iteration 74: final 6-item sidebar + Ajgubi page patterns.
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
@@ -1198,7 +1198,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("settings90 notif email4+sound no push (ajgubi render)", /paymentNotif75/.test(sett) && !/pushNotif75/.test(sett) && /notifSound75/.test(sett) && /savePrefs75/.test(sett));
   ok("settings75 payout escrow direct six logos", /escrow75/.test(sett) && /direct75/.test(sett) && /PayoutPicker75/.test(sett) && /payHelper75/.test(sett) && /savePayout75/.test(sett));
   ok("settings76 security only new confirm tips disabled", /changePassword76/.test(sett) && /passHelper75/.test(sett) && /passwordTips76/.test(sett) && /newPass\.length < 8/.test(sett) && !/twoFa75|sessions75|danger75/.test(sett));
-  ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /PayoutPicker75/.test(pf) && /notifNote89/.test(pf) && !/pf73-toggles/.test(pf) && !/tagline73|dob73|languages73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
+  ok("profile75 exact basic social payout", /basicSub75/.test(pf) && /contentCat75/.test(pf) && /ageRange75/.test(pf) && /cover73/.test(pf) && /dashboard\/wallet/.test(pf) && /notifNote89/.test(pf) && !/pf73-toggles/.test(pf) && !/tagline73|dob73|languages73/.test(pf) && pf.indexOf('"facebook"') < pf.indexOf('"youtube"') && pf.indexOf('"youtube"') < pf.indexOf('"instagram"') && pf.indexOf('"instagram"') < pf.indexOf('"tiktok"'));
   ok("pay75 three real logos only", /"bKash", "Nagad", "Binance"/.test(pay) && /\/logos\/bkash\.svg/.test(pay) && /\/logos\/nagad\.svg/.test(pay) && /\/logos\/binance\.svg/.test(pay) && !/Upay|OKX|Rocket|UPI|Bank account/.test(pay+data+earn) && /PayoutPicker75/.test(earn));
   ok("css75 st pay pf grid", /\.st75\{max-width:1120px/.test(css) && /\.pay75-grid\.cols3/.test(css) && /\.pf75-grid3/.test(css) && /\.st75-danger/.test(css));
   ok("i18n75 keys 4-lang", (i18n.match(/accountInfo75/g)||[]).length>=4 && (i18n.match(/escrow75/g)||[]).length>=4 && (i18n.match(/danger75/g)||[]).length>=4 && (i18n.match(/ageRange75/g)||[]).length>=4);
@@ -1260,11 +1260,11 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
 }
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
   const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("owner82 iftopia account above profile", dash.indexOf('"ifto82"')>-1 && dash.indexOf('"ifto82"')<dash.indexOf('"profile","/dashboard/profile"') && /bhuiyan:ifto-open/.test(dash));
+  ok("owner82 iftopia account above profile", dash.indexOf('"ifto82"')>-1 && dash.indexOf('"ifto82"')<dash.indexOf('"settings","/dashboard/settings"') && /bhuiyan:ifto-open/.test(dash));
   ok("owner82 lang dropdown not pill", /LangSelect82/.test(ui) && !/lang-pill78/.test(ui));
 }
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  ok("owner82 sidebar final no growth/portfolio", !/portfolio77/.test(dash) && !/"growth"/.test(dash) && dash.indexOf('"earnings77"')<dash.indexOf('"account"') && dash.indexOf('"ifto82"')<dash.indexOf('"profile","/dashboard/profile"'));
+  ok("owner82 sidebar final no growth/portfolio", !/portfolio77/.test(dash) && !/"growth"/.test(dash) && dash.indexOf('"earnings77"')<dash.indexOf('"account"') && dash.indexOf('"money131"')>-1 && dash.indexOf('"ifto82"')<dash.indexOf('"settings","/dashboard/settings"'));
 }
 { const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
@@ -1956,5 +1956,12 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
 }
 { const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
   ok("i130 monthly chart permanently removed stat boxes stay", !/earn128-chart|earn128-bars|earn128-col/.test(ea) && /earn128-cards/.test(ea) && /availableBalance76/.test(ea) && /totalEarned74/.test(ea) && /pendingBal74/.test(ea)); }
+{ // Iteration 131 desktop similarity, sidebar unchanged (no wallet)
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), i18n=rd("src/lib/i18n.tsx");
+  ok("i131 sidebar WORK MONEY ACCOUNT profile card wallet", /money131/.test(dash) && /myWallet131","\/dashboard\/wallet"/.test(dash) && !/"user","profile"/.test(dash) && /side-user131/.test(dash) && /side-badge131/.test(dash) && /\$88/.test(dash));
+  ok("i131 desktop titles tabs earnings profile auth", /apps117-headtxt\{text-align:left!important\}/.test(css) && /st75-tabs \.seg74[^}]*width:680px!important/.test(css) && /earn128-cards>\*\{min-height:148px!important/.test(css) && /pf73-savebar[^}]*position:static!important/.test(css) && /auth-form h1[^}]*font-size:32px!important/.test(css));
+  ok("i131 header controls hero sidebar fit locks", /hdr128-dash\{width:160px!important;height:44px!important/.test(css) && /hero-badge\{width:455px!important/.test(css) && /side-nav77 a\{min-height:54px!important/.test(css) && (i18n.match(/home131:/g)||[]).length===4 && (i18n.match(/extra131:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
