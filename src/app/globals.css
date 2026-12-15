@@ -2254,3 +2254,39 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
  .sort108 select{max-width:132px}
 }
 @media(max-width:760px){.sort108>span{display:none}.browse108-count{gap:6px}}
+
+/* i109 Browse round4 human-eye 86%: card/filter/button compress */
+.browse106-filter{padding:12px;border-radius:14px}
+.browse106-filter .filter74{gap:6px}
+.browse106-filter .search74 input,.browse106-filter .drop76-btn{height:40px;min-height:40px;border-radius:10px}
+.browse109-count{height:36px;min-height:36px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;margin:8px 0 10px;font-size:13px}
+.browse109-n{flex:none;color:#475569}
+.browse109-tools{margin-left:auto;display:flex;align-items:center;gap:6px;min-width:0}
+.browse109-count .saved107{min-height:30px;height:30px;padding:0 9px;font-size:12.5px;white-space:nowrap}
+.browse109-count .sort108{margin-left:0}
+.browse109-count .sort108 select{height:30px;max-width:118px;font-size:12.5px;padding:0 4px}
+.clear109{height:30px;padding:0 9px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}
+.camp109{padding:14px 16px}
+.camp109 h3{font-size:19px;line-height:1.3;margin:8px 0 3px}
+.camp109 .camp84-desc{margin:0;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.camp109-stats{margin:8px 0 10px;display:grid;gap:3px;font-size:13px;color:#64748b;line-height:1.35}
+.camp109-row{display:flex;align-items:center;gap:4px 14px;flex-wrap:nowrap;white-space:nowrap;margin:0;overflow:visible}
+.camp109-row span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.camp109-row b{color:#111827;font-weight:650}
+.camp109-rate{color:#6d28d9!important;font-size:15px}
+.camp109 .camp84-cta{gap:8px}
+.camp109 .camp84-cta .btn{height:44px;min-height:44px;border-radius:11px;font-size:14px;font-weight:600;white-space:nowrap;padding:0 12px}
+.camp109 .btn-apply72{background:#7c3aed;border-color:#7c3aed}
+.camp109 .btn-apply72:hover{background:#6d28d9}
+.camp109 .camp84-save{width:44px;min-width:44px;height:44px;flex:none;padding:0}
+@media(max-width:760px){
+ .browse106-filter{padding:12px;border-radius:14px}
+ .browse106-filter .filter74{gap:6px}
+ .browse106-filter .search74 input,.browse106-filter .drop76-btn{height:40px;min-height:40px}
+ .browse109-count{gap:6px}
+ .browse109-count .sort108 select{max-width:104px}
+ .camp109{padding:14px}
+ .camp109-stats{font-size:12.5px}
+ .camp109-row{gap:4px 10px}
+ .camp109 .camp84-cta .btn{height:44px;min-height:44px}
+}

@@ -52,10 +52,11 @@ export default function P() {
             options={[{ value: "", label: `${t("all74")} · ${t("categories")}` }, ...categories.map((c) => ({ value: c.name, label: c.name }))]} />
         </div>
       </section>
-      <p className="browse84-count browse107-count browse108-count" aria-live="polite">{shown.length} {t("results")}
+      <p className="browse84-count browse107-count browse108-count browse109-count" aria-live="polite"><span className="browse109-n">{shown.length} {t("results")}</span>
+        <span className="browse109-tools"><button type="button" className="saved107" aria-pressed={savedOnly107} aria-label={t("saved107")} onClick={() => setSavedOnly107(!savedOnly107)}>♥ {t("saved109")} ({savedCount107})</button>
         <label className="sort108"><span>{t("sort84")}</span><select aria-label={t("sort84")} value={sort} onChange={(e) => setSort(["new","rate","deadline","slots"].includes(e.target.value) ? e.target.value : "new")}><option value="new">{t("sortNew84")}</option><option value="rate">{t("sortRate84")}</option><option value="deadline">{t("sortDeadline84")}</option><option value="slots">{t("sortSlots84")}</option></select></label>
-        <button type="button" className="saved107" aria-pressed={savedOnly107} onClick={() => setSavedOnly107(!savedOnly107)}>♥ {t("saved107")} ({savedCount107})</button>{filtered && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}
-        {loadErr98 && <span className="load98-err" role="alert"> {t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></span>}</p>
+        {filtered && <button type="button" className="clear109" aria-label={t("clear84")} onClick={clearFilters}>{t("clear109")}</button>}</span></p>
+      {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {shown.length
         ? <div className="grid74">{shown.map((c) => (
             <CampaignCard key={c.id} c={c} saved={savedIds.includes(c.id)} applied={appliedSet.has(c.id)} onSave={() => toggleSave(c.id)} />

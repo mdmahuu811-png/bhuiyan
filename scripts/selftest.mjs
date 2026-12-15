@@ -972,7 +972,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple55 blueprint", /SIMPLE55/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-212\/213/.test(o) && /Round 232/.test(o) && /Arena round 11/.test(o) && /Teamily round 12/.test(o));
   ok("simple55 helper", /simple55/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER55 = \["en", "bn", "hi", "ne"\]/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("cards55 rate amount + slots", /rate55/.test(ui) && /slotsRemaining94/.test(ui) && /campaignRate/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire")); // i83 $/1M on card
+  ok("cards55 rate amount + slots", /rate55/.test(ui) && /slots109/.test(ui) && /campaignRate/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire")); // i83 $/1M on card
   const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
   const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
   ok("search55 rate note both", /rate-note55/.test(cr) && /avg55/.test(cr) && /rate-note55/.test(ca));
@@ -1301,7 +1301,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
   ok("browse84 platform sort count clear", /platform84/.test(br) && /sortRate84/.test(br) && /browse84-count/.test(br) && /clearFilters/.test(br));
-  ok("browse106 card rate max applied save", /maxPer84/.test(ui) && !/camp84-eligbtn/.test(ui) && /camp84-applied/.test(ui) && /onSave/.test(ui) && /ratePerMillion: 32/.test(data));
+  ok("browse106 card rate max applied save", /max109/.test(ui) && !/camp84-eligbtn/.test(ui) && /camp84-applied/.test(ui) && /onSave/.test(ui) && /ratePerMillion: 32/.test(data));
   ok("browse84 px grid filter card", /\.grid74\{grid-template-columns:repeat\(3/.test(css) && /browse84-bar\{min-height:56px/.test(css) && /\.camp84\{padding:24px/.test(css));
 }
 { const det=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
@@ -1434,8 +1434,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i94 active stat equals active tab one count", /const activeCount = apps\.filter/.test(ap) && /String\(activeCount\)/.test(ap) && /count: activeCount/.test(ap) && !/activeOrderCount\(live/.test(ap));
   ok("i94 demo active 2 selected sync orders", /APP-201[\s\S]*status:"Shortlisted"/.test(data) && /APP-202[\s\S]*status:"Selected"/.test(data));
   ok("i94 slots from selected not applied", /slotsRemaining/.test(data) && /creatorsNeeded - \(c\.selected/.test(data) && /slotsRemaining\(c\)/.test(ui) && /slotsRemaining\(c\)/.test(det) && !/creatorsNeeded - c\.applied/.test(ui) && !/creatorsNeeded - c\.applied/.test(det));
-  ok("i94 copy slots remaining card, applications received detail", /slotsRemaining94/.test(ui) && /applicationsReceived94/.test(det) && (i18n.match(/applicationsReceived94:/g)||[]).length===4);
-  ok("i94 absolute deadline dhaka everywhere", /11:59 PM Asia\/Dhaka/.test(data) && /campaignDeadlineLabel\(c\)/.test(ui) && /campaignDeadlineLabel\(c\)/.test(det) && /campaignDeadlineLabel\(c\)/.test(ap) && /ends94/.test(ap));
+  ok("i94 copy slots remaining card, applications received detail", /slots109/.test(ui) && /applicationsReceived94/.test(det) && (i18n.match(/applicationsReceived94:/g)||[]).length===4);
+  ok("i94 absolute deadline dhaka everywhere", /11:59 PM Asia\/Dhaka/.test(data) && /endShort109/.test(ui) && /campaignDeadlineLabel\(c\)/.test(det) && /campaignDeadlineLabel\(c\)/.test(ap) && /ends94/.test(ap));
   ok("i94 px meta wrap no overflow", /camp84-meta span\{flex-wrap:wrap;min-width:0\}/.test(css));
 }
 { // Iteration 95 Orders deadline tz everywhere + proof one-screen
@@ -1625,7 +1625,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const det=rd("src/app/campaigns/[id]/page.tsx"), i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
   ok("i107 browse head36 sub17", /browse107-head/.test(br) && /headCls/.test(dash) && /\.browse107-head h1\{font-size:36px/.test(css) && /\.browse107-head p\{font-size:17px/.test(css));
   ok("i107 saved toggle slim count", /savedOnly107/.test(br) && /savedCount107/.test(br) && /stale saved ids never inflate/.test(br) && /\.saved107\{min-height:36px/.test(css));
-  ok("i107 card meta-line money fmt guard", /camp108-meta/.test(ui) && /camp108-meta/.test(ui) && /fmt107/.test(ui) && !/camp84-stats/.test(ui.split("CampaignCard")[1]||""));
+  ok("i107 card meta-line money fmt guard", /camp109-stats/.test(ui) && /camp109-row/.test(ui) && /fmt107/.test(ui) && !/camp84-stats/.test(ui.split("CampaignCard")[1]||""));
   ok("i107 estimator details capped", /est107/.test(det) && /Math\.min\(perCreator/.test(det));
   ok("i107 browse bugs search desc rapid save", /search also matches description/.test(br) && /rapid heart taps never lose/.test(br));
   ok("i107 human-eye P1-P7 mobile", /drop76:last-child/.test(css) && /-webkit-line-clamp:2/.test(css) && /camp107 \.camp84-cta\{flex-direction:row/.test(css) && /browse107-head h1\{font-size:29px/.test(css) && /lang82-btn\{height:35px/.test(css));
@@ -1640,11 +1640,25 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i108 filter slim42 sort out of panel", /\.browse106-filter \.search74 input,\.browse106-filter \.drop76-btn\{height:42px/.test(css) && /sort108/.test(br) && !/Drop76 label=\{t\("sort84"\)\}/.test(br) && /drop76:last-child\{width:100%\}/.test(css));
   ok("i108 count row slim28 saved tiny", /browse108-count\{min-height:28px/.test(css) && /\.sort108 select\{height:32px/.test(css));
   ok("i108 card no category pill no brand line", /camp108/.test(card) && !/className="chip"/.test(card) && !/brand72/.test(card));
-  ok("i108 one compact meta row deadline inline", /camp108-meta/.test(card) && /camp108-deadline/.test(card) && !/camp107-rate/.test(card) && /\.camp108-deadline\{display:flex/.test(css));
+  ok("i108 one compact meta row deadline inline", /camp109-stats/.test(card) && /endShort109/.test(card) && !/camp107-rate/.test(card) && /\.camp109-row\{display:flex/.test(css));
   ok("i108 buttons45 single-line heart44", /\.camp108 \.camp84-cta \.btn\{height:45px/.test(css) && /white-space:nowrap/.test(css) && /details108/.test(card) && /\.camp108 \.camp84-save\{width:44px/.test(css));
   ok("i108 short subtitle no ellipsis", /sub108/.test(br) && (i18n.match(/sub108:/g)||[]).length===4 && /-webkit-line-clamp:none/.test(css));
   ok("i108 browse bug empty campaignId sort guard", /empty campaignId never marks applied/.test(br) && /includes\(e\.target\.value\)/.test(br));
   ok("i108 i18n four langs order payout three", (i18n.match(/details108:/g)||[]).length===4 && /extra108/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+}
+{ // Iteration 109 Browse only round 4 human-eye compress
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+  const card=ui.split("CampaignCard")[1]||"";
+  ok("i109 filter controls40 gap6 pad12 radius14", /\.browse106-filter\{padding:12px;border-radius:14px\}/.test(css) && /\.browse106-filter \.filter74\{gap:6px\}/.test(css) && /\.browse106-filter \.search74 input,\.browse106-filter \.drop76-btn\{height:40px;min-height:40px/.test(css));
+  ok("i109 count row slim36 nowrap tools right", /browse109-count\{height:36px;min-height:36px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap/.test(css) && /browse109-tools/.test(br) && /saved109/.test(br) && /clear109/.test(br));
+  ok("i109 card stats two rows no divider no ellipsis", (card.match(/camp109-row/g)||[]).length===2 && !/camp108-meta|camp108-deadline/.test(card) && /\.camp109-stats\{margin:8px 0 10px;display:grid;gap:3px/.test(css) && !/\.camp109-stats\{[^}]*border/.test(css));
+  ok("i109 short deadline ends date d-left", /endShort109/.test(card) && /dLeft109/.test(card) && /ends94/.test(card) && /dLeft109\}/.test(card) || /t\("dLeft109"\)/.test(card));
+  ok("i109 buttons44 heart44 softer purple", /\.camp109 \.camp84-cta \.btn\{height:44px;min-height:44px/.test(css) && /\.camp109 \.camp84-save\{width:44px;min-width:44px;height:44px/.test(css) && /\.camp109 \.btn-apply72\{background:#7c3aed/.test(css));
+  ok("i109 card pad14-16 desc clamp2 title19", /\.camp109\{padding:14px 16px\}/.test(css) && /\.camp109 h3\{font-size:19px/.test(css) && /\.camp109 \.camp84-desc\{[^}]*-webkit-line-clamp:2/.test(css));
+  ok("i109 browse bugs nan slots sentinel deadline invalid date", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /invalid date never renders/.test(card));
+  ok("i109 i18n four langs order payout three", (i18n.match(/max109:/g)||[]).length===4 && (i18n.match(/saved109:/g)||[]).length===4 && /extra109/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

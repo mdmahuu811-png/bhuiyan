@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineLabel, campaignDeadlineDays } from "@/lib/data";
+import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineDays } from "@/lib/data";
 import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
@@ -252,9 +252,14 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   // Eligibility/estimator live on the Details page, not on the card.
   const closed = isCampaignClosed(c);
   const maxPer = campaignMaxCap(c);
-  const slots = slotsRemaining(c);
+  const slotsRaw109 = slotsRemaining(c);
+  const slots = Number.isFinite(slotsRaw109) ? Math.max(0, Math.trunc(slotsRaw109)) : 0; // i109 NaN slots never renders / never looks open
+  const dRaw109 = campaignDeadlineDays(c);
+  const dLeft109 = Number.isFinite(dRaw109) && dRaw109 < 999 ? Math.trunc(dRaw109) : -1; // i109 999 sentinel = unknown, never "999d left"
+  const endDate109 = c.deadlineDate ? new Date(c.deadlineDate) : new Date(Date.now() + Math.max(0, dLeft109) * 86400000);
+  const endShort109 = dLeft109 >= 0 && !isNaN(endDate109.getTime()) ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" }).format(endDate109) : ""; // i109 invalid date never renders
   return (
-    <article className="card camp camp55 camp84 camp106 camp107 camp108" style={{ position: "relative" }}>
+    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109" style={{ position: "relative" }}>
       <div className="camp84-top">
         <span className="camp84-tile" aria-hidden="true"><LineIcon name="megaphone" size={20} /></span>
         {/* i108 category pill dropped, tile+status only */}
@@ -263,9 +268,11 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       {/* i108 brand meta line dropped */}
       <p className="camp84-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
-      {/* i107 Ajgubi meta-line money, not heavy 2x2 grid; fmt107 finite guard never $NaN */}
-      <p className="camp108-meta"><span><LineIcon name="coin" size={15} /><b>${fmt107(campaignRate(c))}</b> {t("perMillion")}</span><span>{t("maxPer84")} <b>${fmt107(maxPer)}</b></span><span>{t("budget63")} <b>${fmt107(c.budget)}</b></span><span><LineIcon name="users" size={15} /><b>{slots}</b> {t("slotsRemaining94")}</span></p>
-      <p className="camp108-deadline"><LineIcon name="clock" size={15} /><span>{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c) >= 0 ? `${campaignDeadlineDays(c)} ${t("daysLeft94")}` : t("overdue87")})</span></p>
+      {/* i109 stats TWO rows max, icon+value, no divider, no ellipsis; fmt107 guard never $NaN */}
+      <div className="camp109-stats">
+        <p className="camp109-row"><span><LineIcon name="coin" size={14} /><b className="camp109-rate">${fmt107(campaignRate(c))}</b> {t("perMillion")}</span><span>{t("max109")} <b>${fmt107(maxPer)}</b></span></p>
+        <p className="camp109-row"><span>{t("budget63")} <b>${fmt107(c.budget)}</b></span><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>
+      </div>
       <div className="camp-cta72 camp84-cta">
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={18} />{t("details108")}</Link>
         {applied
