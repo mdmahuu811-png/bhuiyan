@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
@@ -72,6 +72,13 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
     window.addEventListener("bhuiyan:drawer103", open103);
     return () => window.removeEventListener("bhuiyan:drawer103", open103);
   }, []);
+  const drawerX105 = useRef<HTMLButtonElement>(null); const lastFocus105 = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!drawer103) return;
+    lastFocus105.current = document.activeElement as HTMLElement | null;
+    const ft105 = setTimeout(() => drawerX105.current?.focus(), 60); // i105 drawer focus lands on close, returns on close
+    return () => { clearTimeout(ft105); lastFocus105.current?.focus?.(); };
+  }, [drawer103]);
   useEffect(() => {
     if (!drawer103) return;
     const prev103 = document.body.style.overflow;
@@ -128,10 +135,10 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
         <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{demo && !user ? t("exitDemo") : t("logout")}</a></div>
       </aside>
       {drawer103 && <div className="drawer103-back" onClick={() => setDrawer103(false)} aria-hidden="true" />}
-      <aside id="dash-drawer103" className={`drawer103${drawer103 ? " open" : ""}`} aria-label={t("menuLabel")} aria-hidden={!drawer103} {...(!drawer103 ? { inert: true } : {})}> // i104 closed drawer never takes keyboard focus
+      <aside id="dash-drawer103" role="dialog" aria-modal="true" className={`drawer103${drawer103 ? " open" : ""}`} aria-label={t("drawer105")} aria-hidden={!drawer103} {...(!drawer103 ? { inert: true } : {})}> // i104 closed drawer never takes keyboard focus
         <div className="drawer103-top">
           <div className="side-user drawer103-user"><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small></span></div>
-          <button type="button" className="drawer103-x" aria-label={t("close103")} onClick={() => setDrawer103(false)}>✕</button>
+          <button ref={drawerX105} type="button" className="drawer103-x" aria-label={t("close103")} onClick={() => setDrawer103(false)}>✕</button>
         </div>
         <nav className="side-nav77 drawer103-nav">
         {groups.map(([g, items]) => (

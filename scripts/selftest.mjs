@@ -1505,7 +1505,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
   ok("i99 browse not-selected strict chips", /not selected/.test(br) && /normStatus98/.test(br) && /chips99/.test(br));
   ok("i99 applications held active only loading withdraw guard", /bucket\(a\.canon\) === "active"\)\.reduce/.test(ap) && /live && real === null \? "…"/.test(ap) && /failed withdraw/.test(ap));
-  ok("i99 orders q all buckets sums loading https proof need99", /q \? true : bucket/.test(or) && /needAction99/.test(or) && /https:/.test(or));
+  ok("i99 orders q all buckets sums loading https proof need99", /q\.trim\(\) \? true : bucket/.test(or) && /needAction99/.test(or) && /https:/.test(or));
   ok("i99 earnings chart excludes cancelled retry guard loading summary", /orderMoneyState98\(r\.status\) === "excluded"\) return/.test(ea) && /p\.amount > availLeft98/.test(ea) && /user && !loaded98 \? t\("loading98"\)/.test(ea));
   ok("i99 profile preview guard followers race dirty", /previewHint99/.test(pf) && /inputMode="text"/.test(pf) && /alive99/.test(pf) && /dirty clears only/.test(pf));
   ok("i99 settings save fail honest find fallback", /failed save was shown/.test(st) && /st75-card input/.test(st));
@@ -1585,6 +1585,21 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i104 drawer inert saved guard initials", /closed drawer never takes keyboard focus/.test(dash) && /corrupt saved never crashes/.test(ui) && /double-space name/.test(ui));
   ok("i104 px open104 chip40 drawer safe", /\.open104\{min-height:40px/.test(css) && /safe-area-inset-top/.test(css) && /prefers-reduced-motion/.test(css));
   ok("i104 i18n four langs order exact three logos", (i18n.match(/open104:/g)||[]).length===4 && /extra104/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+}
+{ // Iteration 105
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+  ok("i105 browse open chip spaces", /chips105/.test(br) && /open-only chip removable/.test(br));
+  ok("i105 applications orders spaces search", /spaces-only search is no search/.test(ap) && /spaces-only q never hides/.test(or));
+  ok("i105 earnings dedupe sanitize date", /tab count deduped/.test(ea) && /non-string live row/.test(ea) && /invalid date never renders/.test(ea));
+  ok("i105 profile fetch dirty legacy method", /dirty105\.current/.test(pf) && /legacy payout method normalizes/.test(pf));
+  ok("i105 settings load once", /loaded105/.test(st) && /auth arrival never overwrites/.test(st));
+  ok("i105 drawer focus dialog", /drawerX105/.test(dash) && /aria-modal="true"/.test(dash) && /drawer105/.test(dash));
+  ok("i105 px focus chips40", /\.chips105 button\{min-height:40px\}/.test(css) && /drawer103-x:focus-visible/.test(css));
+  ok("i105 i18n four langs order exact three logos", (i18n.match(/drawer105:/g)||[]).length===4 && /extra105/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

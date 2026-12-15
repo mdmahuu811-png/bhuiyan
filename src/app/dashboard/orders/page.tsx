@@ -82,8 +82,8 @@ export default function P() {
         return { ...x, canon: cn, accrued, days };
       });
   const shown = work
-    .filter((x) => (q ? true : bucket(x.canon) === tab) // i99 BUG: deep-link ?q= hid selected/completed orders behind Active tab
-      && (!q || (x.title + " " + x.brand + " " + x.id + " " + x.platform + " " + x.campaignId).toLowerCase().includes(q.trim().toLowerCase())))
+    .filter((x) => (q.trim() ? true : bucket(x.canon) === tab) // i105 spaces-only q never hides tab bucket // i99 BUG: deep-link ?q= hid selected/completed orders behind Active tab
+      && (!q.trim() || (x.title + " " + x.brand + " " + x.id + " " + x.platform + " " + x.campaignId).toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => sort === "amount" ? b.amount - a.amount
       : sort === "accrued" ? (b.accrued ?? 0) - (a.accrued ?? 0)
       : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
@@ -191,7 +191,7 @@ export default function P() {
           </article>); })}
       </section>
       : work.length
-        ? <div className="ord87-empty"><Empty74 icon="search" title={q ? t("noRows74") : t("noTab98")} sub={q ? t("noRowsSub84") : undefined} /></div>
+        ? <div className="ord87-empty"><Empty74 icon="search" title={q.trim() ? t("noRows74") : t("noTab98")} sub={q.trim() ? t("noRowsSub84") : undefined} /></div>
         : <div className="ord87-empty"><Empty74 icon="bag" title={t("noOrders77")} sub={t("noOrdersSub77")} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
     </DashShell>
   );

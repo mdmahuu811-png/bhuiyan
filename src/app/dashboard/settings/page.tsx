@@ -4,7 +4,7 @@
 // segmented 4 equal icon tabs Account/Notifications/Payout/Security.
 // Promoter-only, no role-switch card. Payout = owner six methods with
 // real logos. Display only, no real money movement.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DashShell } from "@/components/dash";
 import { LANGS, useLang, Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
@@ -42,7 +42,9 @@ export default function P() {
   const [find97, setFind97] = useState(""); const [passBusy101, setPassBusy101] = useState(false); // i101 double password change guard
   const [quiet97, setQuiet97] = useState({ on: false, from: "22:00", to: "07:00" });
   const { demo } = useAuth();
+  const loaded105 = useRef(false);
   useEffect(() => {
+    if (loaded105.current) return; loaded105.current = true; // i105 stored settings load once, auth arrival never overwrites edits
     if (user) { setName((v) => v || user.name || ""); setEmail((v) => v || user.email || ""); }
     try {
       const s = JSON.parse(localStorage.getItem("bhuiyan-settings75") || "{}");

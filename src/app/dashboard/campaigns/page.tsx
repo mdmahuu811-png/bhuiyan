@@ -75,7 +75,7 @@ export default function P() {
           </div>
         </section>
         <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q.trim() || cat || plat || sort !== "new" || open104) && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>} · <button type="button" className="open104" aria-pressed={open104} onClick={() => setOpen104(!open104)}>{t("open104")}</button></p>
-        {(q || cat || plat || sort !== "new") && <p className="chips99">{q.trim() && <button type="button" onClick={() => setQ("")}>“{q.trim()}” ✕</button>}{sort !== "new" && <button type="button" onClick={() => setSort("new")}>{t("sort102")} ✕</button>}{plat && <button type="button" onClick={() => setPlat("")}>{plat} ✕</button>}{cat && <button type="button" onClick={() => setCat("")}>{cat} ✕</button>}</p>}
+        {(q.trim() || cat || plat || sort !== "new" || open104) && <p className="chips99 chips105">{q.trim() && <button type="button" onClick={() => setQ("")}>“{q.trim()}” ✕</button>}{sort !== "new" && <button type="button" onClick={() => setSort("new")}>{t("sort102")} ✕</button>}{plat && <button type="button" onClick={() => setPlat("")}>{plat} ✕</button>}{cat && <button type="button" onClick={() => setCat("")}>{cat} ✕</button>}{open104 && <button type="button" onClick={() => setOpen104(false)}>{t("open104")} ✕</button>}</p>} // i105 open-only chip removable like other filters
         {shown.length
           ? <div className="grid74">{shown.map(card)}</div>
           : <><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} />

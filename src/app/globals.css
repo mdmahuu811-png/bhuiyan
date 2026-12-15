@@ -2151,3 +2151,7 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
  .burger{min-width:44px;min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.drawer103,.drawer103-back{transition:none;animation:none}}
+
+/* i105 drawer focus + chips */
+.drawer103-x:focus-visible,.drawer103-foot button:focus-visible,.chips105 button:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}
+.chips105 button{min-height:40px}

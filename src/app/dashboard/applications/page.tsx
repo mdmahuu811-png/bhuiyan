@@ -74,7 +74,7 @@ export default function P() {
   const shown = apps
     .filter((a) => (tab === "all" || bucket(a.canon) === tab)
       && (!plat || a.platform.includes(plat))
-      && (!q || (a.title + " " + a.brand + " " + a.platform + " " + a.status + " " + a.canon + " " + t(`st85_${a.canon}`)).toLowerCase().includes(q.trim().toLowerCase()))) // i101 lang search
+      && (!q.trim() || (a.title + " " + a.brand + " " + a.platform + " " + a.status + " " + a.canon + " " + t(`st85_${a.canon}`)).toLowerCase().includes(q.trim().toLowerCase()))) // i101 lang search // i105 spaces-only search is no search
     .sort((a, b) => sort === "budget" ? b.budget - a.budget
       : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
       : sort === "deadline" ? a.deadlineDays - b.deadlineDays : 0);
@@ -113,7 +113,7 @@ export default function P() {
         { id: "withdrawn", label: t("withdrawn97"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "withdrawn").length },
         { id: "expired", label: t("expired97"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "expired").length },
       ]} /></div>
-      <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q || plat || tab !== "all") && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
+      <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q.trim() || plat || sort !== "new" || tab !== "all") && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <section className="apps85-list">
         {shown.map((a) => (

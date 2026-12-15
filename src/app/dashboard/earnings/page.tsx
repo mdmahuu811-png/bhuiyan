@@ -29,7 +29,7 @@ const demoPayouts: PayoutDoc[] = [
 const MONTHS: [string, number][] = [["Jul", 12], ["Aug", 18], ["Sep", 15], ["Oct", 24], ["Nov", 20], ["Dec", 24]];
 const mask88 = (a: string) => { const s = (a || "").replace(/\s/g, ""); return s.length <= 3 ? "•••" : "••• •••" + s.slice(-3); };
 const parseAmt102 = (v: string) => { const s = v.trim().replace(/,/g, ""); return /^\d+(\.\d{1,2})?$/.test(s) ? Math.floor(parseFloat(s) * 100) / 100 : 0; }; // i102 strict amount
-const fmtDate88 = (iso?: string) => { if (!iso) return "—"; const d = new Date(iso); return isNaN(+d) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+const fmtDate88 = (iso?: string) => { if (!iso) return "—"; const d = new Date(iso); return isNaN(+d) ? "—" : d.toLocaleDateString /* i105 invalid date never renders raw doc string */("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 type Row88 = { id: string; title: string; status: string; amount: number; rate?: number; counted?: number; date?: string };
 
 export default function P() {
@@ -52,7 +52,7 @@ export default function P() {
     fetchMyOrders98(user.uid).then((r) => {
       setLoaded98(true); setLive(true); setLoadErr98(!r.ok);
       if (r.ok) { setBal(earningsFromOrders(r.items));
-        setRows(r.items.map((o) => ({ id: o.id, title: o.title, status: o.status, amount: Number.isFinite(o.amount) ? o.amount : 0, rate: o.ratePerMillion, counted: o.countedViews, date: o.deliveryDate }))); }
+        setRows(r.items.map((o) => ({ id: String(o.id || ""), title: typeof o.title === "string" ? o.title : "Bhuiyan", status: typeof o.status === "string" ? o.status : "", amount: Number.isFinite(o.amount) ? Math.max(0, o.amount) : 0, rate: Number.isFinite(o.ratePerMillion) ? Math.max(0, o.ratePerMillion as number) : undefined, counted: Number.isFinite(o.countedViews) ? Math.max(0, o.countedViews as number) : undefined, date: typeof o.deliveryDate === "string" ? o.deliveryDate : undefined }))); } /* i105 non-string live row never crashes search */
     });
     fetchMyPayouts(user.uid).then((r) => setPayouts(r)).catch(() => setPayouts([]));
   }, [user, reload98]);
@@ -90,13 +90,13 @@ export default function P() {
   const payoutValid = amtNum >= 5 && amtNum <= availLeft98 && acctValid98 && !sending98;
   const payoutShown = payouts103.filter((p) =>
     (!statusF || payoutStatus98(p.status) === (statusF === "requested" ? "pending" : statusF === "fail" ? "failed" : statusF)) &&
-    (!q || (p.method + " " + mask88(p.account) + " " + p.status + " " + (p.reference || p.id)).toLowerCase().includes(q.trim().toLowerCase()))); // i100: full account never searchable
+    (!q.trim() || (p.method + " " + mask88(p.account) + " " + p.status + " " + (p.reference || p.id)).toLowerCase().includes(q.trim().toLowerCase()))); // i100: full account never searchable
   const campShown = rows.filter((r) =>
     (!statusF || (statusF === "paid" ? orderMoneyState98(r.status) === "paid"
       : statusF === "requested" ? isHeldOrder98(r.status) || orderMoneyState98(r.status) === "available"
       : statusF === "fail" ? orderMoneyState98(r.status) === "excluded"
       : normStatus98(r.status).includes(statusF))) &&
-    (!q || (r.title + " " + r.status + " " + r.id).toLowerCase().includes(q.trim().toLowerCase())));
+    (!q.trim() || (r.title + " " + r.status + " " + r.id).toLowerCase().includes(q.trim().toLowerCase())));
   const months98: [string, number][] = live ? (() => {
     const out: [string, number][] = []; const now = new Date();
     for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -120,7 +120,7 @@ export default function P() {
           <p>{live ? t("earnSubLive88") : t("earnSubDemo88")}</p>
         </span>
         <span className="earn88-actions">
-          <span className="earn88-export"><StatementExport demo={!live} rows={[...rows.map((r) => ({ label: r.title, detail: r.status, amount: fmt(r.amount) })), ...payouts.map((p) => ({ label: "Payout " + p.method + " " + mask88(p.account), detail: (p.reference || p.id) + " · " + p.status, amount: fmt(p.amount) }))]} /></span>
+          <span className="earn88-export"><StatementExport demo={!live} rows={[...rows.map((r) => ({ label: r.title, detail: r.status, amount: fmt(r.amount) })), ...payouts103.map((p) => ({ label: "Payout " + p.method + " " + mask88(p.account), detail: (p.reference || p.id) + " · " + p.status, amount: fmt(p.amount) }))]} /></span>
           <button type="button" className="btn btn-purple earn88-cta" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}><LineIcon name="wallet" size={18} />{t("requestPayout76")}</button>
         </span>
       </div>
@@ -171,7 +171,7 @@ export default function P() {
       <p className="earn88-rails"><LineIcon name="wallet" size={17} />{paymentMethods.join(" · ")} — {t("railsNote88")} <Link href="/dashboard/profile">{t("setupPayout88")}</Link></p>
       <div className="earn88-tabs">
         <SegTabs74 label={t("earningsPayouts74")} value={tab} onChange={setTab} tabs={[
-          { id: "payouts", label: t("payouts74"), icon: "coin", count: payouts.length },
+          { id: "payouts", label: t("payouts74"), icon: "coin", count: payouts103.length }, /* i105 tab count deduped like list */
           { id: "campaigns", label: t("campaigns"), icon: "briefcase", count: rows.length },
         ]} />
       </div>

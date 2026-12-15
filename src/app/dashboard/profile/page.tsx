@@ -4,7 +4,7 @@
 // Iteration 73: Ajgubi profile pattern, promoter-only — header tile,
 // section cards (Basic / Cover / Social / Payout / Notifications),
 // Total Reach footer. Own name/code; no brand side.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { DashShell } from "@/components/dash";
 import { useAuth } from "@/lib/auth";
@@ -29,7 +29,7 @@ const SOCIALS: [string, string, string, string][] = [
 ];
 
 export default function P() {
-  const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [visible, setVisible] = useState(false); const [dirty, setDirty] = useState(false);
+  const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [visible, setVisible] = useState(false); const [dirty, setDirty] = useState(false); const dirty105 = useRef(false); useEffect(() => { dirty105.current = dirty; }, [dirty]);
   const [portfolio, setPortfolio] = useState<ReturnType<typeof normalisePortfolio>>([]);
   const [addWorkOpen, setAddWorkOpen] = useState(false);
   const [verif, setVerif] = useState("Not submitted"); const [live, setLive] = useState(false);
@@ -73,14 +73,14 @@ export default function P() {
   useEffect(() => {
     if (!user) return;
     fetchMyCreator(user.uid).then((d) => {
-      if (!d) return; setLive(true);
+      if (!d) return; setLive(true); if (dirty105.current) return; // i105 slow fetch never overwrites edits already typed
       const prof = (d.profile as Record<string, string>) || d; const soc = (d.socials as Record<string, string>) || {};
       setF((cur) => ({ ...cur, name: String(prof.name || user.name || ""), username: String(prof.username || ""),
         category: String(prof.category || blank.category), district: String(prof.district || prof.location || "Dhaka"),
         bio: String(prof.bio || ""), tagline: String(prof.tagline || ""), dob: String(prof.dob || ""), gender: String(prof.gender || ""),
         facebook: String(prof.facebook || soc.facebook || ""), tiktok: String(prof.tiktok || soc.tiktok || ""),
         youtube: String(prof.youtube || soc.youtube || ""), instagram: String(prof.instagram || soc.instagram || ""),
-        x: String(prof.x || soc.x || ""), payoutMethod: String(prof.payoutMethod || "bKash"), payoutNumber: String(prof.payoutNumber || ""),
+        x: String(prof.x || soc.x || ""), payoutMethod: ["bKash","Nagad","Binance"].includes(String(prof.payoutMethod)) ? String(prof.payoutMethod) : "bKash", payoutNumber: /* i105 legacy payout method normalizes to exact-three */ String(prof.payoutNumber || ""),
         bankName: String(prof.bankName || ""), bankBranch: String(prof.bankBranch || ""), bankHolder: String(prof.bankHolder || "") }));
       setPortfolio(normalisePortfolio(d.portfolio));
       if (typeof d.publicVisible === "boolean") setVisible(d.publicVisible);
