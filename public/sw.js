@@ -1,8 +1,8 @@
-// bhuiyan PWA service worker v5 (iteration 142): network-first for
+// bhuiyan PWA service worker v6 (iteration 143): network-first for
 // navigations AND static chunks so a fresh deploy never mixes old
 // HTML/chunks (first-load "Something went wrong" root cause); cache
 // is only an offline fallback. Dashboard HTML is never cached.
-const CACHE = "bhuiyan-v5";
+const CACHE = "bhuiyan-v6";
 const SHELL = ["/offline", "/icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

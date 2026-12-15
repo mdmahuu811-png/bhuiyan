@@ -67,6 +67,11 @@ export function DashShell({ title, sub, actions, headCls, children }: { title: s
   // i103 owner video: mobile left drawer (Ajgubi pattern), burger in
   // the top bar opens it; backdrop tap / X / Escape / route closes.
   const [drawer103, setDrawer103] = useState(false);
+  // i143 ROOT FIX: pct hooks must run before loading/login early returns;
+  // hooks after a conditional return crash every dashboard page when
+  // auth loading flips (Rendered more hooks than previous render).
+  const [pct141,setPct141]=useState(0);
+  useEffect(()=>{const read141=()=>{try{const v=Number(localStorage.getItem("bhuiyan-profile-pct"));if(Number.isFinite(v))setPct141(Math.min(100,Math.max(0,v)));}catch{}};read141();window.addEventListener("bhuiyan:profile-pct",read141);return()=>window.removeEventListener("bhuiyan:profile-pct",read141);},[]);
   useEffect(() => { setDrawer103(false); }, [path]);
   useEffect(() => {
     const open103 = () => setDrawer103(true);
@@ -110,8 +115,6 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
     myOrders: String(demoOrders.filter((o)=>["In progress","Revision requested"].includes(o.status)).length),
     myWallet131: "$88",
   } : {}; // i141 badge never demo counts for real user
-  const [pct141,setPct141]=useState(0);
-  useEffect(()=>{const read141=()=>{try{const v=Number(localStorage.getItem("bhuiyan-profile-pct"));if(Number.isFinite(v))setPct141(Math.min(100,Math.max(0,v)));}catch{}};read141();window.addEventListener("bhuiyan:profile-pct",read141);return()=>window.removeEventListener("bhuiyan:profile-pct",read141);},[]);
   const groups: [string|null, SideItem[]][] = [
     ["work", [
       ["search","browseCampaigns","/dashboard/campaigns",["/dashboard/campaigns","/campaigns","/dashboard/saved"]],
