@@ -140,6 +140,11 @@ export default function P() {
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
       <div className="st75 st90 st118">
         {/* i119 find-a-setting clutter removed; sections behind tabs */}
+        <div className="deep134-settingsbar">
+          <input className="pf73-input deep134-search" type="search" aria-label={t("settings")} placeholder={t("settings") + "…"}
+            onChange={(e) => { const q = e.target.value.toLowerCase(); const hit = [["account", t("account74")], ["notifications", t("notifications74")], ["payout", t("payoutTab74")], ["security", t("security74")]].find(([, l]) => q && l.toLowerCase().includes(q)); if (hit) setTab(hit[0]); }} />
+          <span className="deep134-autosave" role="status">{dirty ? "● " + t("unsaved90") : "✓ " + t("ready131")}</span>
+        </div>
         <div className="tabs74 st75-tabs st119-tabs">
           <SegTabs74 label={t("settings")} value={tab} onChange={setTab} tabs={[
             { id: "account", label: t("account74"), icon: "user" },

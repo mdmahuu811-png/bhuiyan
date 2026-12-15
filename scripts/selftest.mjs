@@ -1985,5 +1985,13 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i133 profile avatar136 fields848 settings544 title32 apps98 tabs42 csv", /pf73-avatar\{width:136px!important/.test(i133) && /pf73-input\{width:848px!important/.test(i133) && /st75-tabs \.seg74\{width:544px!important/.test(i133) && /st90 h1[^}]*font-size:32px!important/.test(i133) && /apps128-stats \.stat74\{height:98px!important/.test(i133) && /earn88-export \.btn\{width:160px!important/.test(i133));
   ok("i133 promoter box244x66 avatar43 verified progress chevron hover locks", /side-user\{width:244px!important;height:66px!important/.test(i133) && /side-avatar\{width:43px!important/.test(i133) && /side-prog133/.test(dash) && /side-pct133/.test(dash) && /side-verified131/.test(dash) && /side-user131:hover \.side-chev131/.test(css) && (i18n.match(/home133:/g)||[]).length===4 && (i18n.match(/extra133:"/g)||[]).length===4 && /bKash, Nagad, Binance/.test(i18n) && !/earn128-chart/.test(rd("src/app/dashboard/earnings/page.tsx")));
 }
+{ // Iteration 134 deep pattern
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css"), ea=rd("src/app/dashboard/earnings/page.tsx"), wa=rd("src/app/dashboard/wallet/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx"), i18n=rd("src/lib/i18n.tsx");
+  ok("i134 earnings money-state views rate summary", /deep134-strip/.test(ea) && /availableBalance76/.test(ea) && /counted87/.test(ea) && !/earn128-chart/.test(ea));
+  ok("i134 wallet available held trust status hero only3", /wallet134-hero/.test(wa) && /\$25/.test(wa) && /\$88/.test(wa) && !/Bank Transfer|Bank account/.test(wa));
+  ok("i134 settings search card autosave status", /deep134-search/.test(st) && /deep134-autosave/.test(st) && /setTab\(hit\[0\]\)/.test(st));
+  ok("i134 ajgubi box px locks i18n", /deep134-strip>span\{background:#fff;border:1px solid #e5e7eb;border-radius:16px/.test(css) && (i18n.match(/home134:/g)||[]).length===4 && (i18n.match(/extra134:"/g)||[]).length===4);
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

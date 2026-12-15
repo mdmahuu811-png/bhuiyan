@@ -3034,3 +3034,24 @@ body{zoom:1!important;transform:none!important}
  .side-avatar{width:43px!important;height:43px!important;flex:0 0 43px!important}
  .wallet131-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+
+/* Iteration 134 deep pattern inside arrangement, Ajgubi box/PX only:
+   Earnings money-state+views, Wallet available/held/status hero,
+   Settings search card + autosave status. */
+.deep134-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}
+.deep134-strip>span{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
+.deep134-strip small{color:#64748b;font-size:12px}
+.deep134-strip b{font-size:20px;color:#111827}
+.wallet134-hero>span:first-child{background:linear-gradient(135deg,#6d28d9,#7c3aed);border-color:#6d28d9}
+.wallet134-hero>span:first-child small,.wallet134-hero>span:first-child b{color:#fff}
+.deep134-settingsbar{display:flex;gap:12px;align-items:center;margin:0 0 14px}
+.deep134-search{flex:1}
+.deep134-autosave{font-size:12px;font-weight:600;color:#16a34a;white-space:nowrap}
+@media(max-width:900px){.deep134-strip{grid-template-columns:1fr 1fr}}
+@media(min-width:901px){
+ .deep134-strip{gap:11px!important;margin:11px 0!important}
+ .deep134-strip>span{padding:13px 14px!important;border-radius:13px!important;min-height:74px!important}
+ .deep134-strip b{font-size:16px!important}
+ .deep134-strip small{font-size:10px!important}
+ .deep134-search{height:42px!important;min-height:42px!important;width:auto!important;max-width:none!important}
+}

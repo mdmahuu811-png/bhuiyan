@@ -51,6 +51,12 @@ export default function WalletPage() {
   return (
     <DashShell title={t("myWallet131")} sub={t("walletSub131")}>
       <p className="wallet131-note">{t("walletNote131")} <Link href="/dashboard/earnings">{t("earnings77")} ›</Link></p>
+      <div className="deep134-strip wallet134-hero">
+        <span><small>{t("availableBalance76")}</small><b>$25</b></span>
+        <span><small>{t("pendingBal74")}</small><b>$88</b></span>
+        <span><small>{t("ready131")}</small><b>{PAY75.filter((m) => valid131(m, nums[m] || "")).length}/3</b></span>
+        <span><small>bKash · Nagad · Binance</small><b>{def}</b></span>
+      </div>
       <div className="wallet131-grid">
         {PAY75.map((m) => {
           const v = nums[m] || ""; const ready = valid131(m, v); const isDef = def === m;

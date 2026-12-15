@@ -138,6 +138,12 @@ export default function P() {
           </div>
         ))}
       </div>
+      <div className="deep134-strip" aria-label={t("extra134")}>
+        <span><small>{t("availableBalance76")}</small><b>{fmt(availLeft98)}</b></span>
+        <span><small>{t("pendingBal74")}</small><b>{fmt(bal.held)}</b></span>
+        <span><small>{t("paid74")}</small><b>{fmt(Math.max(0, bal.lifetime - bal.held - availLeft98))}</b></span>
+        <span><small>{t("counted87")}</small><b>{rows.reduce((n, r) => n + (r.counted || 0), 0).toLocaleString("en-US")}</b></span>
+      </div>
       <section className="earn118-withdraw-card" aria-label={t("requestPayout76")}>
         <span className="earn118-txt"><b>{t("requestPayout76")}</b>
           <small>{t("minMax76")}{fmt(availLeft98)} · bKash · Nagad · Binance</small>
