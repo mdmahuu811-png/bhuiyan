@@ -2018,7 +2018,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), ctl=rd("src/components/control.tsx"), i18n=rd("src/lib/i18n.tsx");
   const i137=css.slice(css.lastIndexOf("Iteration 137"));
   ok("i137 dashboard no public nav", /!pathname\?\.startsWith\("\/dashboard"\) && <nav className="nav">/.test(ui) && /hdr-dash82 \.nav\{display:none!important\}/.test(i137));
-  ok("i137 orders inline512 final640", /ord137-tabs" style=\{\{width:512/.test(ord) && /ord137-tabs>\.seg74\{width:512px!important/.test(i137));
+  ok("i137 orders inline512 final640", /ord137-tabs ord139-tabs" style=\{\{width:512/.test(ord) && /ord137-tabs>\.seg74\{width:512px!important/.test(i137));
   ok("i137 csv inline144 screen180", /earn137-csv" style=\{\{width:144/.test(ctl) && /\.earn137-csv\{width:144px!important/.test(i137));
   ok("i137 preview own profile", /userState96 === "ok" \? "\/" \+ uname96 : "#pf-username"/.test(pf) && /pf135-preview/.test(pf) && !/previewProfile73.*\/creators/.test(pf));
   ok("i137 platform1120 no overflow i18n purpose", /pf137-plat/.test(pf) && /pf137-plat\{width:100%!important/.test(i137) && /pf135-card\{max-width:896px!important/.test(i137) && (i18n.match(/home137:/g)||[]).length===4 && !/Bank Transfer|earn128-chart/.test(pf));
@@ -2028,6 +2028,15 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=rd("src/lib/i18n.tsx"), routes=rd("src/lib/routes.ts"), acct=rd("src/lib/account.ts"), home=rd("src/app/page.tsx");
   ok("i138 no Rocket UPI Bank in i18n routes account", !/Rocket|UPI|Bank/.test(i18n) && !/Rocket|UPI|Bank/.test(routes) && !/Rocket|Upay/.test(acct));
   ok("i138 payout only bKash Nagad Binance home", /bKash · Nagad · Binance/.test(home) && /methods: \["bKash", "Nagad", "Binance"\]/.test(routes));
+}
+{ // Iteration 139 parent fix
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css"), ord=rd("src/app/dashboard/orders/page.tsx"), earn=rd("src/app/dashboard/earnings/page.tsx"), home=rd("src/app/page.tsx");
+  const i139=css.slice(css.lastIndexOf("Iteration 139"));
+  ok("i139 orders parent512 screen640", /ord139-wrap/.test(ord) && /ord139-wrap\{width:512px!important/.test(i139) && /ord139-tabs>\.seg74\{width:512px!important/.test(i139));
+  ok("i139 csv parent144 screen180", /earn139-actions/.test(earn) && /earn139-export\{flex:0 0 144px!important/.test(i139));
+  ok("i139 home pill455 h1 cards405", /home139-badge/.test(home) && /home139-badge\{display:inline-flex!important;width:364px!important/.test(i139) && /white-space:nowrap!important/.test(i139) && /repeat\(4,324px\)!important/.test(i139));
+  ok("i139 apps122/52 settings680 purpose", /apps128-stats \.stat74\{height:98px!important/.test(i139) && /st75-tabs,\.st75-tabs \.seg74\{width:544px!important/.test(i139) && !/Bank Transfer/.test(earn));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

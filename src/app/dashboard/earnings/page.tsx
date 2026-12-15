@@ -123,9 +123,9 @@ export default function P() {
           <h1>{t("earnings77")} <DemoBadge live={live} /></h1>
           <p>{live ? t("earnSubLive88") : t("earnSubDemo88")}</p>
         </span>
-        <span className="earn88-actions earn128-actions">
+        <span className="earn88-actions earn128-actions earn139-actions">
           <button type="button" className="btn btn-purple earn128-request" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}>{t("requestPayout76")}</button>
-          <span className="earn88-export"><StatementExport demo={!live} rows={[...rows.map((r) => ({ label: r.title, detail: r.status, amount: fmt(r.amount) })), ...payouts103.map((p) => ({ label: "Payout " + p.method + " " + mask88(p.account), detail: (p.reference || p.id) + " · " + p.status, amount: fmt(p.amount) }))]} /></span>
+          <span className="earn88-export earn139-export"><StatementExport demo={!live} rows={[...rows.map((r) => ({ label: r.title, detail: r.status, amount: fmt(r.amount) })), ...payouts103.map((p) => ({ label: "Payout " + p.method + " " + mask88(p.account), detail: (p.reference || p.id) + " · " + p.status, amount: fmt(p.amount) }))]} /></span>
         </span>
       </div>
       {user && !loaded98 && <p className="load98-line" role="status">{t("loading98")}</p>}

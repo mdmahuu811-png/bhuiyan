@@ -3139,3 +3139,26 @@ body{zoom:1!important;transform:none!important}
  html body .pf73-socialfields{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important;gap:8px!important;flex:1 1 0!important}
  html body .pf137-plat{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
 }
+
+/* Iteration 139 parent-container fix: orders/CSV parents cannot stretch.
+   Screen=code*1.25. Purpose: creator campaign earn. */
+@media(min-width:901px){
+ html body .dash-in77>.ord139-wrap{width:512px!important;max-width:512px!important;min-width:512px!important;flex:none!important;align-self:flex-start!important;box-sizing:border-box!important;overflow:hidden!important}
+ html body .ord139-wrap>.ord139-tabs{width:512px!important;max-width:512px!important;min-width:512px!important;flex:none!important;box-sizing:border-box!important}
+ html body .ord139-tabs>.seg74{width:512px!important;max-width:512px!important;min-width:512px!important;height:42px!important;min-height:42px!important;display:flex!important;flex-wrap:nowrap!important;overflow:hidden!important;box-sizing:border-box!important;padding:5px!important;gap:3px!important}
+ html body .ord139-tabs>.seg74>button{flex:1 1 0!important;min-width:0!important;height:32px!important;min-height:32px!important;padding:0 3px!important;font-size:10px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body .ord139-tabs>.seg74>button svg{display:none!important}
+ html body .earn139-actions{display:flex!important;flex:none!important;width:328px!important;max-width:328px!important;margin-left:auto!important;gap:8px!important;overflow:visible!important;box-sizing:border-box!important}
+ html body .earn139-export{flex:0 0 144px!important;width:144px!important;max-width:144px!important;overflow:visible!important}
+ html body .earn139-export>div{width:144px!important;max-width:144px!important}
+ html body .earn139-export .earn137-csv{width:144px!important;min-width:144px!important;max-width:144px!important;height:43px!important;flex:none!important;white-space:nowrap!important;overflow:visible!important;padding:0 6px!important;box-sizing:border-box!important}
+ html body .earn128-request{flex:0 0 176px!important;width:176px!important;max-width:176px!important}
+ html body .home139 .hero-in{padding-top:101px!important}
+ html body .home139-badge{display:inline-flex!important;width:364px!important;max-width:364px!important;height:35px!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+ html body .home139 h1{font-size:58px!important;line-height:1.08!important;white-space:nowrap!important;max-width:920px!important;margin-left:auto!important;margin-right:auto!important}
+ html body .home139-cards{display:grid!important;grid-template-columns:repeat(4,324px)!important;gap:16px!important;justify-content:center!important}
+ html body .home139-cards .home133-card{width:324px!important;max-width:324px!important;height:364px!important;min-height:364px!important;box-sizing:border-box!important;overflow:hidden!important}
+ html body .apps128-stats .stat74{height:98px!important;min-height:98px!important}
+ html body .apps128-tabs,.apps128-tabs .seg74{width:512px!important;max-width:512px!important;height:42px!important;min-height:42px!important}
+ html body .st75-tabs,.st75-tabs .seg74{width:544px!important;max-width:544px!important;height:42px!important;min-height:42px!important}
+}
