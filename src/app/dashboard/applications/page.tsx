@@ -60,9 +60,10 @@ export default function P() {
   const apps = (live
     ? (real ?? []).map((a) => {
         const c = campOf(a.campaignId, a.campaignTitle);
-        return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: c ? campaignMaxCap(c) : (Number.isFinite(a.quote) ? Math.max(0, a.quote) : 0), // i101 negative quote clamped
+        // i103 non-string doc fields never crash search/render
+        return { id: a.id, campaignId: typeof a.campaignId === "string" ? a.campaignId : (c?.id || ""), title: typeof a.campaignTitle === "string" ? a.campaignTitle : "Bhuiyan", status: typeof a.status === "string" ? a.status : "", budget: c ? campaignMaxCap(c) : (Number.isFinite(a.quote) ? Math.max(0, a.quote) : 0), // i101 negative quote clamped
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
-          pitch: a.pitch || (/^\d+$/.test(a.expectedViews.trim()) && Number(a.expectedViews) > 0 ? `${t("expectedViews85")}: ${Number(a.expectedViews).toLocaleString("en-US")}` : ""), when: "", reason: a.reason || "", orderId: a.orderId || "" };
+          pitch: (typeof a.pitch === "string" && a.pitch) || (/^\d+$/.test(String(a.expectedViews ?? "").trim()) && Number(a.expectedViews) > 0 ? `${t("expectedViews85")}: ${Number(a.expectedViews).toLocaleString("en-US")}` : ""), when: "", reason: typeof a.reason === "string" ? a.reason : "", orderId: typeof a.orderId === "string" ? a.orderId : "" };
       })
     : demoApplications.map((a) => {
         const c = campOf(a.campaignId, a.campaign);

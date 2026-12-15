@@ -63,10 +63,23 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
     setDemo(false); toast(t("logout")); router.push("/");
   }
-  // Mobile pill nav: keep the active item visible (Ajgubi scroll cue).
+  // i103 owner video: mobile left drawer (Ajgubi pattern), burger in
+  // the top bar opens it; backdrop tap / X / Escape / route closes.
+  const [drawer103, setDrawer103] = useState(false);
+  useEffect(() => { setDrawer103(false); }, [path]);
   useEffect(() => {
-    document.querySelector(".dash-mnav79 a.on")?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [path]);
+    const open103 = () => setDrawer103(true);
+    window.addEventListener("bhuiyan:drawer103", open103);
+    return () => window.removeEventListener("bhuiyan:drawer103", open103);
+  }, []);
+  useEffect(() => {
+    if (!drawer103) return;
+    const prev103 = document.body.style.overflow;
+    document.body.style.overflow = "hidden"; // drawer103 scroll lock, no page drift behind
+    const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(false); };
+    window.addEventListener("keydown", key103);
+    return () => { document.body.style.overflow = prev103; window.removeEventListener("keydown", key103); };
+  }, [drawer103]);
   if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /><p style={{ color: "var(--gray)" }}>{t("loading79")}</p></div>;
   if (!user && !demo) return (
     <div className="wrap empty"><div className="big big72"><LineIcon name="shield" size={34} /></div><h1>{t("loginToContinue")}</h1>
@@ -114,8 +127,30 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
         </nav>
         <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{demo && !user ? t("exitDemo") : t("logout")}</a></div>
       </aside>
+      {drawer103 && <div className="drawer103-back" onClick={() => setDrawer103(false)} aria-hidden="true" />}
+      <aside id="dash-drawer103" className={`drawer103${drawer103 ? " open" : ""}`} aria-label={t("menuLabel")} aria-hidden={!drawer103}>
+        <div className="drawer103-top">
+          <div className="side-user drawer103-user"><span className="side-avatar">{(user?.name || "D").split(" ").map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small></span></div>
+          <button type="button" className="drawer103-x" aria-label={t("close103")} onClick={() => setDrawer103(false)}>✕</button>
+        </div>
+        <nav className="side-nav77 drawer103-nav">
+        {groups.map(([g, items]) => (
+          <div key={g || "top"} className="side-group77">
+            {g && <h5>{t(g)}</h5>}
+            {items.map(([icon, label, href, match]) => (
+              label === "ifto82"
+                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={(e) => { e.preventDefault(); setDrawer103(false); window.dispatchEvent(new Event("bhuiyan:ifto-open")); }}><img className="side-ifto82" src={MASCOT_POSE_WAVING} alt="" width={26} height={26} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
+                : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined} onClick={() => setDrawer103(false)}><SideIcon71 name={icon} />{t(label)}</Link>
+            ))}
+          </div>
+        ))}
+        </nav>
+        <div className="drawer103-foot">
+          <button type="button" onClick={() => { setDrawer103(false); window.dispatchEvent(new Event("bhuiyan:help103")); }}><SideIcon71 name="headset" />{t("getHelp76")}</button>
+          <button type="button" onClick={() => { setDrawer103(false); logout(); }}><SideIcon71 name="logout" />{demo && !user ? t("exitDemo") : t("logout")}</button>
+        </div>
+      </aside>
       <div className="dash-main"><div data-path={path} className={/\/dashboard\/(profile|settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
-        <nav className="dash-mnav79" aria-label={t("dashNav79")}>{groups.flatMap(([,items])=>items).map(([icon,label,href,match])=> label==="ifto82" ? (<a key={label} href="/dashboard/iftopia" className={isOn(href,match)?"on":""} onClick={(e)=>{e.preventDefault();window.dispatchEvent(new Event("bhuiyan:ifto-open"));}}><img className="side-ifto82" src={MASCOT_POSE_WAVING} alt="" width={22} height={22}/>{t(label)}<span className="ai-pill56" aria-hidden>AI</span></a>) : (<Link key={label} href={href} className={isOn(href,match)?"on":""} aria-current={isOn(href,match)?"page":undefined}><SideIcon71 name={icon}/>{t(label)}</Link>))}</nav>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <span style={{ minWidth: 0 }}>
@@ -129,5 +164,8 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
     </div>
   );
 }
-export const badgeCls = (s: string) =>
-  /complete|paid|approved|shortlist|funded/i.test(s) ? "badge green" : /progress|review|pending|funding|applied/i.test(s) ? "badge amber" : "badge gray";
+export const badgeCls = (s: string) => { // i103 strict: unpaid/incomplete/not selected never green
+  const v = String(s || "").toLowerCase().replace(/[_-]+/g, " ").trim();
+  return ["completed","complete","paid","approved","shortlisted","shortlist","funded","selected","accepted"].includes(v) ? "badge green"
+    : ["in progress","under review","in review","pending","pending payment","funding","applied","proof submitted","revision requested"].includes(v) ? "badge amber" : "badge gray";
+};

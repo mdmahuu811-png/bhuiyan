@@ -59,7 +59,8 @@ export default function P() {
   // Iteration 98: cents-exact amount (never rounded up), reserved
   // pending requests reduce what can be requested again, one
   // idempotency key per modal open so a double click sends once.
-  const reserved98 = payouts.filter((p) => payoutStatus98(p.status) === "pending").reduce((n, p) => n + (Number.isFinite(p.amount) ? Math.max(0, p.amount) : 0), 0); // i101 NaN payout never poisons balance
+  const payouts103 = payouts.filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i); // i103 duplicate payout doc never reserves twice
+  const reserved98 = payouts103.filter((p) => payoutStatus98(p.status) === "pending").reduce((n, p) => n + (Number.isFinite(p.amount) ? Math.max(0, p.amount) : 0), 0); // i101 NaN payout never poisons balance
   const availLeft98 = Math.max(0, Math.round((bal.available - reserved98) * 100) / 100);
   const acctValid98 = ["bKash", "Nagad"].includes(method) ? /^01[3-9]\d{8}$/.test(num.replace(/[\s-]/g, "")) : /^\S{6,}$/.test(num.trim()); // i102 Binance id has no spaces // i101 exact-three
   async function requestPayout(): Promise<boolean> {
@@ -84,10 +85,10 @@ export default function P() {
     } catch { toast(t("payoutFail88"), "error"); return false; }
     finally { setSending98(false); }
   }
-  const fmt = (n: number) => "$" + (Number.isFinite(n) ? n : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString // i103 negative balance never renders -$("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const amtNum = parseAmt102(amount); const amtBad102 = amount.trim() !== "" && amtNum === 0;
   const payoutValid = amtNum >= 5 && amtNum <= availLeft98 && acctValid98 && !sending98;
-  const payoutShown = payouts.filter((p) =>
+  const payoutShown = payouts103.filter((p) =>
     (!statusF || payoutStatus98(p.status) === (statusF === "requested" ? "pending" : statusF === "fail" ? "failed" : statusF)) &&
     (!q || (p.method + " " + mask88(p.account) + " " + p.status + " " + (p.reference || p.id)).toLowerCase().includes(q.trim().toLowerCase()))); // i100: full account never searchable
   const campShown = rows.filter((r) =>

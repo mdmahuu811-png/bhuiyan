@@ -35,7 +35,7 @@ export default function P() {
     const next = savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id];
     setSavedIds(next); try { localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next)); } catch {} // i101: quota/private mode never crashes Save
   }
-  const days = (c: (typeof campaigns)[number]) => campaignDeadlineDays(c);
+  const days = (c: (typeof campaigns)[number]) => { const d = campaignDeadlineDays(c); return Number.isFinite(d) ? d : 9999; }; // i103 invalid deadline never scrambles sort
   const shown = campaigns.filter((c) =>
     (!cat || c.category === cat) && (!plat || (c.platform ?? "").includes(plat)) &&
     (!q || (c.title + " " + c.brand + " " + c.category + " " + (c.platform ?? "")).toLowerCase().includes(q.trim().toLowerCase())))

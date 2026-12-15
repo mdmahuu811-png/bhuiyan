@@ -47,6 +47,7 @@ export default function P() {
     if (file.size > 5 * 1024 * 1024) { setMsg(t("photoSize89")); return; }
     const img = new Image(); const url = URL.createObjectURL(file);
     img.onload = () => {
+      if (!img.width || !img.height) { URL.revokeObjectURL(url); setMsg(t("photoBad89")); return; } // i103 zero-size image never makes 0px canvas
       const scale = Math.min(1, max / Math.max(img.width, img.height));
       const cv = document.createElement("canvas");
       cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
@@ -67,7 +68,8 @@ export default function P() {
     return () => clearTimeout(id);
   }, []);
   useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
-  useEffect(() => { try { const s = localStorage.getItem("bhuiyan-profile"); if (s) { const d = JSON.parse(s); const clean102 = Object.fromEntries(Object.entries(d && typeof d === "object" ? d : {}).filter(([k, v]) => k in blank && typeof v === "string")); setF({ ...blank, ...clean102 }); setPortfolio(normalisePortfolio(d.portfolio)); if (Array.isArray(d.langs)) setLangs(d.langs.filter((x: unknown) => typeof x === "string")); if (Array.isArray(d.cats) && d.cats.some((x: unknown) => typeof x === "string")) setCats(d.cats.filter((x: unknown) => typeof x === "string")); if (d.prefs && typeof d.prefs === "object") setPrefs((p) => { const o = { ...p }; for (const k of Object.keys(o) as (keyof typeof o)[]) if (typeof d.prefs[k] === "boolean") o[k] = d.prefs[k]; return o; }); if (d.payoutNumbers100 && typeof d.payoutNumbers100 === 'object') setPayNums100(Object.fromEntries(Object.entries(d.payoutNumbers100).filter(([k, v]) => ["bKash","Nagad","Binance"].includes(k) && typeof v === "string")) as Record<string, string>); if (typeof d.avatarUrl === "string") setAvatarUrl(d.avatarUrl); if (typeof d.coverUrl === "string") setCoverUrl(d.coverUrl); } } catch {} }, []);
+  useEffect(() => { try { const s = localStorage.getItem("bhuiyan-profile"); if (s) { const d = JSON.parse(s); const clean102 = Object.fromEntries(Object.entries(d && typeof d === "object" ? d : {}).filter(([k, v]) => k in blank && typeof v === "string")); setF({ ...blank, ...clean102 }); setPortfolio(normalisePortfolio(d.portfolio)); if (Array.isArray(d.langs)) setLangs(d.langs.filter((x: unknown) => typeof x === "string")); if (Array.isArray(d.cats) && d.cats.some((x: unknown) => typeof x === "string")) setCats(d.cats.filter((x: unknown) => typeof x === "string")); if (d.prefs && typeof d.prefs === "object") setPrefs((p) => { const o = { ...p }; for (const k of Object.keys(o) as (keyof typeof o)[]) if (typeof d.prefs[k] === "boolean") o[k] = d.prefs[k]; return o; }); if (d.payoutNumbers100 && typeof d.payoutNumbers100 === 'object') setPayNums100(Object.fromEntries(Object.entries(d.payoutNumbers100).filter(([k, v]) => ["bKash","Nagad","Binance"].includes(k) && typeof v === "string")) as Record<string, string>); const img103 = (v: unknown) => typeof v === "string" && /^(data:image\/|https:\/\/)/.test(v) ? v : ""; // i103 stored javascript:/blob: image never renders
+      setAvatarUrl(img103(d.avatarUrl)); setCoverUrl(img103(d.coverUrl)); } } catch {} }, []);
   useEffect(() => {
     if (!user) return;
     fetchMyCreator(user.uid).then((d) => {
@@ -82,7 +84,7 @@ export default function P() {
         bankName: String(prof.bankName || ""), bankBranch: String(prof.bankBranch || ""), bankHolder: String(prof.bankHolder || "") }));
       setPortfolio(normalisePortfolio(d.portfolio));
       if (typeof d.publicVisible === "boolean") setVisible(d.publicVisible);
-      if (typeof d.avatarUrl === "string" && d.avatarUrl) setAvatarUrl(d.avatarUrl); if (typeof d.coverUrl === "string" && d.coverUrl) setCoverUrl(d.coverUrl);
+      const img103b = (v: unknown) => typeof v === "string" && /^(data:image\/|https:\/\/)/.test(v) ? v : ""; if (img103b(d.avatarUrl)) setAvatarUrl(img103b(d.avatarUrl)); if (img103b(d.coverUrl)) setCoverUrl(img103b(d.coverUrl));
       setVerif(d.verified === true ? "Verified" : String(d.verificationStatus || "Not submitted"));
     });
   }, [user]);

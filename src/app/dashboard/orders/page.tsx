@@ -60,9 +60,10 @@ export default function P() {
     ? (real ?? []).map((o) => {
         const c = campOf(o.campaignId, o.withName);
         const dl = o.deliveryDate ? new Date(o.deliveryDate) : null;
-        return { id: o.id, title: o.title, brand: c?.brand ?? "Bhuiyan", platform: c?.platform ?? "",
-          status: o.status, amount: Math.max(0, Math.min(Number.isFinite(o.amount) ? o.amount : 0, c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0))), cap: Math.max(0, c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0)), campaignId: o.campaignId || "", rate: Number.isFinite(o.ratePerMillion) ? Math.max(0, o.ratePerMillion as number) : (c ? campaignRate(c) : null), // i101: negative money/views never render
-          counted: Number.isFinite(o.countedViews) ? Math.max(0, o.countedViews as number) : null, proof: o.proofLink || "",
+        // i103 non-string doc fields never crash
+        return { id: o.id, title: typeof o.title === "string" ? o.title : "Bhuiyan", brand: c?.brand ?? "Bhuiyan", platform: c?.platform ?? "",
+          status: typeof o.status === "string" ? o.status : "", amount: Math.max(0, Math.min(Number.isFinite(o.amount) ? o.amount : 0, c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0))), cap: Math.max(0, c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0)), campaignId: o.campaignId || "", rate: Number.isFinite(o.ratePerMillion) ? Math.max(0, o.ratePerMillion as number) : (c ? campaignRate(c) : null), // i101: negative money/views never render
+          counted: Number.isFinite(o.countedViews) ? Math.max(0, o.countedViews as number) : null, proof: typeof o.proofLink === "string" ? o.proofLink : "",
           deadline: dl && !isNaN(dl.getTime()) ? dl : null, demo: false };
       })
     : demoOrders.map((o) => {
@@ -73,7 +74,7 @@ export default function P() {
           amount: Math.min(o.amount, c ? campaignMaxCap(c) : o.amount), cap: c ? campaignMaxCap(c) : o.amount, campaignId: o.campaignId,
           rate: o.ratePerMillion, counted: o.countedViews,
           proof: sent[o.id] || o.proofLink, deadline: dl, demo: true };
-      })).map((x) => {
+      })).filter((x, i, arr) => arr.findIndex((y) => y.id === x.id) === i).map((x) => { // i103 duplicate doc never double-counts held/paid
         const cn = canon(x.status);
         const accrued = x.rate !== null && x.counted !== null
           ? accruedFor(x.counted, x.rate, x.cap) : null;

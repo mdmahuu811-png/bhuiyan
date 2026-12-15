@@ -78,6 +78,7 @@ export function Header() {
   const router = useRouter(); const pathname = usePathname();
   const [open, setOpen] = useState(false); const [helpOpen,setHelpOpen]=useState(false);
   useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => { const h103 = () => setHelpOpen(true); window.addEventListener("bhuiyan:help103", h103); return () => window.removeEventListener("bhuiyan:help103", h103); }, []); // i103 drawer Help fixed at bottom
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
@@ -141,8 +142,8 @@ export function Header() {
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
-          <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}><LineIcon name={open ? "x" : "menu"} size={21} /></button>
           {(user || demo) && <Bell73 />}
+          <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls={pathname?.startsWith("/dashboard") && (user || demo) ? "dash-drawer103" : "site-menu"} onClick={() => { if (pathname?.startsWith("/dashboard") && (user || demo)) window.dispatchEvent(new Event("bhuiyan:drawer103")); else setOpen(!open); }}><LineIcon name={open ? "x" : "menu"} size={21} /></button>
         </div>
       </div>
       <nav id="site-menu" aria-label={t("menuLabel")} className={`mobile-nav ${open ? "open" : ""}`}>

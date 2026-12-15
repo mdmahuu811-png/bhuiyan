@@ -1125,7 +1125,7 @@ if (live) {
   const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
   const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
   ok("no downside bar62", !/className="bottomnav"/.test(dash) && /AppBottomNav\(\) \{ return null/.test(ui) && /\.bottomnav,\.app-bottomnav\{display:none/.test(css));
-  ok("bell62 extreme corner after burger (73)", ui.indexOf('className="burger"') < ui.indexOf('<Bell73'));
+  ok("bell103 before burger owner video (73)", ui.indexOf('<Bell73') < ui.indexOf('className="burger"'));
   ok("iftopia62 name visible mobile (70 pill removed)", !/hdr-ifto/.test(ui));
 }
 { const css62b=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("halka62 sidebar + dense main + clean ifto pill", /\.side a\{font-weight:400;color:#55657A/.test(css62b) && /\.dash-main h1\{font-size:36px/.test(css62b)); }
@@ -1222,7 +1222,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const loading=readFileSync(join(root,"src/app/loading.tsx"),"utf8");
-  ok("mobile79 dash nav active violet", /dash-mnav79/.test(dash) && /\.dash-mnav79 a\.on\{background:#6C00FF/.test(css) && /prefers-reduced-motion/.test(css));
+  ok("mobile103 drawer active violet", /drawer103/.test(dash) && /side-group77 a\.on\{background:#6C00FF/.test(css) && /prefers-reduced-motion/.test(css));
   ok("loading79 skeleton", /skel76-card/.test(loading) && /aria-busy/.test(loading));
   ok("i18n79 keys 4-lang", (i18n.match(/welcome79/g)||[]).length>=4 && (i18n.match(/stepApply79/g)||[]).length>=4);
 }
@@ -1553,9 +1553,23 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i102 orders proof string guard", /non-string proof never crashes/.test(or) && /q\.trim\(\) \|\| sort/.test(or));
   ok("i102 earnings strict amount binance chart", /parseAmt102/.test(ea) && /amtBad102/.test(ea) && /Binance id has no spaces/.test(ea) && /never sinks chart/.test(ea));
   ok("i102 profile storage sanitize exact-three", /clean102/.test(pf) && /exact-three stored numbers/.test(pf) && /bank legacy never blocks/.test(pf));
-  ok("i102 settings type guards quiet bank", /str102/.test(st) && /invalid quiet time/.test(st) && /bank legacy never re-saved/.test(st));
+  ok("i102 settings type guards quiet bank", /str102/.test(st) && /time103/.test(st) && /bank legacy never re-saved/.test(st));
   ok("i102 px earn102 chips40", /\.earn102-bad\{/.test(css) && /\.chips99 button\{min-height:40px\}/.test(css));
   ok("i102 i18n four langs order exact three logos sidebar", (i18n.match(/amountBad102:/g)||[]).length===4 && /extra102/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+}
+{ // Iteration 103 owner video mobile drawer + sticky top bar
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), ui=rd("src/components/ui.tsx");
+  ok("i103 drawer103 profile groups foot", /drawer103/.test(dash) && /drawer103-back/.test(dash) && /drawer103-foot/.test(dash) && /bhuiyan:help103/.test(dash) && !/dash-mnav79/.test(dash));
+  ok("i103 topbar lang bell burger sticky", ui.indexOf("<Bell73 />") < ui.indexOf('className="burger"') && /bhuiyan:drawer103/.test(ui) && /\.hdr\{position:sticky;top:0;z-index:60\}/.test(css) && /width:min\(75vw,320px\)/.test(css) && /z-index:200/.test(css));
+  ok("i103 badge strict browse deadline", /unpaid\/incomplete\/not selected never green/.test(dash) && /invalid deadline never scrambles/.test(br));
+  ok("i103 applications orders non-string dedupe", /non-string doc fields never crash search/.test(ap) && /duplicate doc never double-counts held/.test(or));
+  ok("i103 earnings dedupe fmt clamp", /payouts103/.test(ea) && /negative balance never renders/.test(ea));
+  ok("i103 profile image guard settings time", /img103/.test(pf) && /zero-size image/.test(pf) && /time103/.test(st) && /99:99 quiet/.test(st));
+  ok("i103 i18n four langs order exact three logos", (i18n.match(/close103:/g)||[]).length===4 && /extra103/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
