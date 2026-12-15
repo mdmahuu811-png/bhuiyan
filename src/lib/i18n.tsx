@@ -1069,6 +1069,10 @@ const extra115: Record<Lang, Record<string,string>> = {
  en:{browse115:"Browse"}, bn:{browse115:"ব্রাউজ"}, hi:{browse115:"ब्राउज़"}, ne:{browse115:"ब्राउज"},
 };
 for (const l of Object.keys(extra115) as Lang[]) Object.assign(dict[l], extra115[l]);
+const extra116: Record<Lang, Record<string,string>> = {
+ en:{browse116:"Browse"}, bn:{browse116:"ব্রাউজ"}, hi:{browse116:"ब्राउज़"}, ne:{browse116:"ब्राउज"},
+};
+for (const l of Object.keys(extra116) as Lang[]) Object.assign(dict[l], extra116[l]);
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,

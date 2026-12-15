@@ -2442,3 +2442,13 @@ html,body,.dash,.dash-main,.dash-in77{background:#faf9f7;background-image:none}
  .camp115 .camp109-rate{font-size:14px}
 }
 @media(max-width:400px){.camp115 .camp109-stats{font-size:12px}.camp115 .camp109-row{gap:2px 7px}}
+
+/* i116 whole-page: dashboard no large footer (Footer returns null on
+   /dashboard), drawer active single line, stray comment removed */
+@media(max-width:900px){
+ .drawer116 .side-group77 a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;gap:12px;padding:0 12px 0 18px}
+ .drawer116 .side-group77 a.on{white-space:nowrap;font-size:15px}
+ .drawer116 .side-group77 a .side-icon71{flex:none}
+ .drawer116-foot button{white-space:nowrap}
+}
+.drawer116 .side-group77 a{white-space:nowrap}

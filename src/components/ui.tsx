@@ -168,6 +168,9 @@ export function Header() {
 
 export function Footer() {
   const { t } = useLang();
+  const pathname116 = usePathname();
+  // i116 whole-page: Ajgubi dashboard has no large footer; public keeps it
+  if (pathname116?.startsWith("/dashboard")) return null;
   const cols: [string, [string, string][]][] = [
     [t("footMarket"), [["/creators", t("creators")], ["/campaigns", t("campaigns")], ["/categories", t("categories")], ["/pricing", t("pricing")]]],
     [t("footBrands"), [["/campaigns", t("browse69")], ["/calculator", t("calculator")], ["/trust", t("navTrust")], ["/signup", t("join70")]]],

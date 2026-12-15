@@ -1582,7 +1582,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i104 earnings receipt filename encoded link", /receipt filename never carries/.test(ea) && /encodeURIComponent\(r\.id\)/.test(ea));
   ok("i104 profile platform social reach cap", /social104/.test(pf) && /wrong-platform link/.test(pf) && /1e12/.test(pf));
   ok("i104 settings paymode guard", /stored payMode outside/.test(st));
-  ok("i104 drawer inert saved guard initials", /closed drawer never takes keyboard focus/.test(dash) && /corrupt saved never crashes/.test(ui) && /double-space name/.test(ui));
+  ok("i104 drawer inert saved guard initials", /inert: true/.test(dash) && !/> \/\//.test(dash) && /corrupt saved never crashes/.test(ui) && /double-space name/.test(ui));
   ok("i104 px open104 chip40 drawer safe", /\.open104\{min-height:40px/.test(css) && /safe-area-inset-top/.test(css) && /prefers-reduced-motion/.test(css));
   ok("i104 i18n four langs order exact three logos", (i18n.match(/open104:/g)||[]).length===4 && /extra104/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
@@ -1746,6 +1746,17 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i115 search repeated spaces never hide matches", /i115 repeated spaces in search never hide matches/.test(br) && /replace\(\/\\s\+\/g, " "\)/.test(br));
   ok("i115 locks identity lang order payout three", (i18n.match(/browse115:/g)||[]).length===4 && /extra115/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
   ok("i115 browse bug guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
+}
+{ // Iteration 116 Browse whole-page footer drawer comment
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx"), dash=rd("src/components/dash.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+  ok("i116 footer hidden dashboard public kept", /pathname116\?\.startsWith\("\/dashboard"\)\) return null/.test(ui) && /<footer className="footer">/.test(ui) && /Ajgubi dashboard has no large footer/.test(ui));
+  ok("i116 drawer stray comment text removed inert kept", !/> \/\//.test(dash) && /stray \/\/ text removed/.test(dash) && /inert: true/.test(dash));
+  ok("i116 drawer active single line nowrap smaller", /drawer116/.test(dash) && /\.drawer116 \.side-group77 a\.on\{white-space:nowrap;font-size:15px\}/.test(css) && /\.drawer116 \.side-group77 a\{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px/.test(css));
+  ok("i116 title filter stats nudges kept", /browse115-head/.test(br) && /browse115-filter/.test(br) && /camp115/.test(ui));
+  ok("i116 locks identity lang order payout three", (i18n.match(/browse116:/g)||[]).length===4 && /extra116/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+  ok("i116 browse bug guards intact", /NaN slots never renders/.test(ui) && /999 sentinel = unknown/.test(ui) && /empty campaignId never marks applied/.test(br));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
