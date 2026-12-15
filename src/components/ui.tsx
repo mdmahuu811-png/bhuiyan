@@ -144,7 +144,7 @@ export function Header() {
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
-          {!auth121 && (user || demo) && <><Link href="/dashboard/campaigns" className="btn btn-purple hdr128-dash">{t("dashboard")}</Link><span className="hdr128-avatar" aria-hidden="true">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 1).join("")}</span><Bell73 /></>}
+          {!auth121 && (user || demo) && <>{!pathname?.startsWith("/dashboard") && <><Link href="/dashboard/campaigns" className="btn btn-purple hdr128-dash">{t("dashboard")}</Link><span className="hdr128-avatar" aria-hidden="true">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 1).join("")}</span></>}<Bell73 /></>} {/* i129 dashboard header no Dashboard/avatar extra */}
           <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls={pathname?.startsWith("/dashboard") && (user || demo) ? "dash-drawer103" : "site-menu"} onClick={() => { if (pathname?.startsWith("/dashboard") && (user || demo)) window.dispatchEvent(new Event("bhuiyan:drawer103")); else setOpen(!open); }}><LineIcon name={open ? "x" : "menu"} size={21} /></button>
         </div>
       </div>

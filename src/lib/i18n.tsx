@@ -1174,9 +1174,9 @@ const extra126: Record<string, Record<string,string>> = {
 };
 for (const l of Object.keys(extra126) as Lang[]) Object.assign(dict[l], extra126[l]);
 const extra127: Record<string, Record<string,string>> = {
- en:{home127:"Live campaigns",earn128:"This month",home128:"Desktop",extra128:"More",extra127:"See all campaigns"},
- bn:{home127:"চলমান ক্যাম্পেইন",earn128:"এই মাস",home128:"ডেস্কটপ",extra128:"আরো",extra127:"সব ক্যাম্পেইন দেখুন"},
- hi:{home127:"लाइव कैंपेन",earn128:"इस माह",home128:"डेस्कटॉप",extra128:"और",extra127:"सभी कैंपेन देखें"},
- ne:{home127:"लाइभ क्याम्पेन",earn128:"यो महिना",home128:"डेस्कटप",extra128:"थप",extra127:"सबै क्याम्पेन हेर्नुहोस्"},
+ en:{home127:"Live campaigns",earn128:"This month",home128:"Desktop",extra128:"More",home129:"Get started",extra129:"Browse",extra127:"See all campaigns"},
+ bn:{home127:"চলমান ক্যাম্পেইন",earn128:"এই মাস",home128:"ডেস্কটপ",extra128:"আরো",home129:"শুরু করুন",extra129:"দেখুন",extra127:"সব ক্যাম্পেইন দেখুন"},
+ hi:{home127:"लाइव कैंपेन",earn128:"इस माह",home128:"डेस्कटॉप",extra128:"और",home129:"शुरू करें",extra129:"देखें",extra127:"सभी कैंपेन देखें"},
+ ne:{home127:"लाइभ क्याम्पेन",earn128:"यो महिना",home128:"डेस्कटप",extra128:"थप",home129:"सुरु गर्नुहोस्",extra129:"हेर्नुहोस्",extra127:"सबै क्याम्पेन हेर्नुहोस्"},
 };
 for (const l of Object.keys(extra127) as Lang[]) Object.assign(dict[l], extra127[l]);

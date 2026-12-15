@@ -2813,3 +2813,37 @@ html,body,.dash,.dash-main,.dash-in77{background:#faf9f7;background-image:none}
  .auth-form .input{height:54px!important;min-height:54px!important;box-sizing:border-box!important}
  .auth-form .btn{height:54px!important;min-height:54px!important}
 }
+
+/* Iteration 129 DESKTOP SCALING ROOT final cascade.
+   Audit: viewport device-width initialScale1 (layout.tsx), no CSS zoom,
+   no transform scale on layout, Tailwind spacing unused for shell,
+   rem only 8 incidental uses. All critical sizes already px; lock them
+   authoritative so rendered CSS px are true px (350 not 430 etc).
+   Note: per-site browser zoom 125% would still scale screenshot px;
+   code cannot override user zoom. */
+html{font-size:16px!important;zoom:1!important}
+body{zoom:1!important;transform:none!important}
+:root{--spacing:4px}
+@media(min-width:901px){
+ .dash{grid-template-columns:350px minmax(0,1fr)!important}
+ .side{width:350px!important;max-width:350px!important;flex:0 0 350px!important}
+ .hdr-in{height:72px!important;min-height:72px!important;max-height:72px!important}
+ .hdr-dash82 .hdr-in{height:84px!important;min-height:84px!important;max-height:84px!important}
+ .tabs74,.tabs74 .seg74,.apps128-tabs .seg74,.ord87-tabs .seg74{width:640px!important;max-width:640px!important}
+ .dash-in77.dash-narrow77,.st90{max-width:1120px!important}
+ .auth-form{max-width:560px!important}
+ .wrap{max-width:1440px!important}
+ /* homepage CTA side-by-side, never stacked desktop */
+ .home120-cta.home121-cta{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:center!important;gap:16px!important;max-width:600px!important;margin:22px auto 12px!important;padding:0!important}
+ .home120-cta .btn{flex:0 0 275px!important;width:275px!important;height:64px!important;min-height:64px!important;white-space:nowrap!important}
+ /* dashboard header extra removed in ui.tsx; bell bare */
+ .hdr-dash82 .hdr128-dash,.hdr-dash82 .hdr128-avatar{display:none!important}
+ /* earnings CSV no clip */
+ .earn88-head{overflow:visible!important}
+ .earn88-actions{flex:none!important;overflow:visible!important}
+ .earn88-export{flex:none!important;overflow:visible!important}
+ .earn88-export .btn{width:180px!important;min-width:180px!important;white-space:nowrap!important;overflow:visible!important}
+ /* orders tabs no overlap */
+ .ord87-tabs .seg74{gap:4px!important}
+ .ord87-tabs .seg74 button{flex:1 1 0!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;padding:0 4px!important;font-size:13px!important}
+}

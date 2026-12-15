@@ -1944,5 +1944,15 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i128 auth560 no header footer purple right", /auth121\) return null/.test(ui) && /pathname116 === "\/login"/.test(ui) && /\.auth-form\{order:1!important;max-width:560px!important/.test(css) && /\.auth-side\{order:2!important/.test(css));
   ok("i128 locks i18n four payout3 bug guards", (i18n.match(/home128:/g)||[]).length===4 && (i18n.match(/extra128:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/Rocket|UPI|Bank account/.test(ea) && /parseAmt102/.test(ea) && !/> \/\//.test(ui+ap+ea));
 }
+{ // Iteration 129 desktop scaling root
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const css=rd("src/app/globals.css"), ui=rd("src/components/ui.tsx"), lay=rd("src/app/layout.tsx"), i18n=rd("src/lib/i18n.tsx");
+  ok("i129 root html16 zoom1 viewport no scale", /html\{font-size:16px!important;zoom:1!important\}/.test(css) && /body\{zoom:1!important;transform:none!important\}/.test(css) && /initialScale: 1/.test(lay) && css.lastIndexOf("Iteration 129") > css.lastIndexOf("Iteration 128"));
+  ok("i129 true px 350 640 1120 560 72 84", /\.side\{width:350px!important;max-width:350px!important;flex:0 0 350px!important\}/.test(css) && /width:640px!important;max-width:640px!important/.test(css) && /max-width:1120px!important/.test(css) && /\.auth-form\{max-width:560px!important\}/.test(css) && /\.hdr-in\{height:72px!important/.test(css) && /hdr-dash82 \.hdr-in\{height:84px!important/.test(css));
+  ok("i129 homepage CTA side by side", /home120-cta\.home121-cta\{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important/.test(css) && /flex:0 0 275px!important/.test(css));
+  ok("i129 dashboard header no dash avatar extra", /i129 dashboard header no Dashboard\/avatar extra/.test(ui) && /hdr-dash82 \.hdr128-dash/.test(css));
+  ok("i129 earnings CSV clip orders tab overlap", /earn88-export \.btn\{width:180px!important;min-width:180px!important;white-space:nowrap!important;overflow:visible!important\}/.test(css) && /ord87-tabs \.seg74 button\{flex:1 1 0!important;min-width:0!important;overflow:hidden!important/.test(css));
+  ok("i129 locks i18n payout3", (i18n.match(/home129:/g)||[]).length===4 && (i18n.match(/extra129:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
