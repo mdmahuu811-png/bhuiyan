@@ -280,7 +280,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
           : closed || slots === 0
             ? <button type="button" className="btn camp84-applied" disabled>{closed ? t("campaignClosed") : t("full84")}</button>
             : <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-apply72"><LineIcon name="send" size={18} />{t("apply")}</Link>}
-        {onSave && <button type="button" className="btn btn-ghost camp84-save" aria-pressed={!!saved} aria-label={saved ? t("savedCamp74") : t("saveCamp74")} onClick={onSave}><LineIcon name="heart" size={18} filled={!!saved} /></button>}
+        {/* i111 owner 100pct match: no save heart, Ajgubi card has none */}
       </div>
     </article>
   );
