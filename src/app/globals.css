@@ -2974,3 +2974,63 @@ body{zoom:1!important;transform:none!important}
  .ifto-float68{width:54px!important;height:54px!important}
  .ifto-float68 img{width:43px!important;height:43px!important}
 }
+
+/* Iteration 133 desktop human-view: screen=code x1.25, code=target x0.8.
+   Wallet ONLY bKash/Nagad/Binance (Bank card removed/guard), orders
+   tabs512 no crowd, home nav4 centred pill364 cats trust cards4,
+   browse search788 selects160 filter80, profile avatar136 fields848,
+   settings tabs544 title32, apps stats98 tabs42, promoter box244x66. */
+.home133-cats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px auto 6px}
+.home133-cats a{border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:9px 18px;font-size:14px;color:#111827;text-decoration:none}
+.home133-cats a:hover{border-color:#c4b5fd;color:#6d28d9}
+.home133-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.home133-card{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;text-decoration:none;color:#111827}
+.home133-photo{height:180px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#6d28d9,#84cc16)}
+.home133-photo.p2{background:linear-gradient(135deg,#db2777,#f59e0b)}
+.home133-photo.p3{background:linear-gradient(135deg,#0284c7,#22c55e)}
+.home133-photo.p4{background:linear-gradient(135deg,#7c3aed,#06b6d4)}
+.side-user133-txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.side-prog133{display:block;height:5px;border-radius:99px;background:#e5e7eb;margin-top:5px;overflow:hidden}
+.side-prog133 i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6d28d9,#84cc16)}
+.side-pct133{font-size:11px;font-weight:700;color:#6d28d9}
+.side-user131{transition:border-color .15s,box-shadow .15s,transform .15s}
+.side-user131:hover{border-color:#c4b5fd;box-shadow:0 6px 18px rgba(109,40,217,.14)}
+.side-user131:hover .side-chev131{transform:translateX(3px);color:#6d28d9}
+.side-chev131{transition:transform .15s,color .15s}
+@media(max-width:900px){.home133-cards{grid-template-columns:1fr 1fr}.home133-photo{height:120px}}
+@media(min-width:901px){
+ .hdr .nav{position:absolute!important;left:50%!important;transform:translateX(-50%)!important;margin:0!important}
+ .hdr .nav>a:nth-child(n+5),.hdr .nav-more{display:none!important}
+ .hero-in{padding-top:92px!important}
+ .hero-badge{width:364px!important;height:35px!important}
+ .home133-cats{margin:14px auto 4px!important;gap:8px!important}
+ .home133-cats a{padding:7px 14px!important;font-size:12px!important}
+ .home133-trust{margin-top:8px!important;font-size:12px!important}
+ .home133-cards{gap:14px!important}
+ .home133-card{padding:13px!important;min-height:364px!important;box-sizing:border-box!important}
+ .home133-photo{height:200px!important;font-size:15px!important}
+ .home133-card b{font-size:15px!important;line-height:1.35!important}
+ .home133-card span,.home133-card small{font-size:12px!important}
+ .ord87-tabs .seg74{width:512px!important;max-width:512px!important;height:42px!important;overflow:hidden!important}
+ .ord87-tabs .seg74 button{font-size:10px!important;padding:0 2px!important;gap:3px!important}
+ .ord87-tabs .seg74 button svg{display:none!important}
+ .browse124-filter{height:80px!important;min-height:80px!important;box-sizing:border-box!important;padding:16px!important;display:flex!important;align-items:center!important}
+ .browse124-filter .filter74{display:flex!important;gap:13px!important;width:100%!important;align-items:center!important}
+ .browse124-filter .search74{flex:0 0 788px!important;max-width:788px!important}
+ .browse124-filter .search74 input{width:788px!important;height:43px!important;min-height:43px!important;box-sizing:border-box!important}
+ .browse124-filter .drop76,.browse124-filter .drop76-btn{flex:0 0 160px!important;width:160px!important;max-width:160px!important;height:43px!important;min-height:43px!important;box-sizing:border-box!important;font-size:12px!important}
+ .lang82-btn{width:80px!important;height:32px!important}
+ .hdr-bell{position:relative!important;width:35px!important;height:35px!important;border:none!important;background:transparent!important;box-shadow:none!important}
+ .bell-badge72{position:absolute!important;top:-4px!important;right:-4px!important;min-width:16px!important;height:16px!important;font-size:9px!important}
+ .pf73-avatar{width:136px!important;height:136px!important}
+ .pf73-grid{grid-template-columns:minmax(0,848px)!important;justify-content:center!important}
+ .pf73-input{width:848px!important;max-width:848px!important;height:42px!important}
+ .st75-tabs .seg74{width:544px!important;max-width:544px!important;height:42px!important}
+ .st90 h1,.dash-in77.st90 h1{font-size:32px!important}
+ .apps128-stats .stat74{height:98px!important;min-height:98px!important}
+ .apps128-tabs .seg74{height:42px!important;min-height:42px!important}
+ .earn88-export .btn{width:160px!important;min-width:160px!important;font-size:12px!important;overflow:visible!important;text-overflow:clip!important}
+ .side-user{width:244px!important;height:66px!important;min-height:66px!important}
+ .side-avatar{width:43px!important;height:43px!important;flex:0 0 43px!important}
+ .wallet131-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}

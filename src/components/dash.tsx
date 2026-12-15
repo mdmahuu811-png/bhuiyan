@@ -131,7 +131,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
   return (
     <div className="dash">
       <aside className="side" aria-label="Dashboard">
-        <Link href="/dashboard/profile" className="side-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"} <span className="side-verified131" aria-hidden>✓</span></small></span><span className="side-chev131" aria-hidden>›</span></Link>
+        <Link href="/dashboard/profile" className="side-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span className="side-user133-txt"><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"} <span className="side-verified131" aria-hidden>✓</span></small><span className="side-prog133" role="progressbar" aria-valuenow={25} aria-valuemin={0} aria-valuemax={100} aria-label="Profile 25%"><i style={{ width: "25%" }} /></span></span><span className="side-pct133">25%</span><span className="side-chev131" aria-hidden>›</span></Link>
         <nav className="side-nav77">
         {groups.map(([g, items]) => (
           <div key={g || "top"} className="side-group77">
@@ -149,7 +149,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
       {drawer103 && <div className="drawer103-back" onClick={() => setDrawer103(false)} aria-hidden="true" />}
       <aside id="dash-drawer103" role="dialog" aria-modal="true" className={`drawer103 drawer116${drawer103 ? " open" : ""}`} aria-label={t("drawer105")} aria-hidden={!drawer103} {...(!drawer103 ? { inert: true } : {})}>{/* i116: stray // text removed, was visible in drawer; i104 inert kept */}
         <div className="drawer103-top">
-          <Link href="/dashboard/profile" onClick={()=>setDrawer103(false)} className="side-user drawer103-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"} <span className="side-verified131" aria-hidden>✓</span></small></span><span className="side-chev131" aria-hidden>›</span></Link>
+          <Link href="/dashboard/profile" onClick={()=>setDrawer103(false)} className="side-user drawer103-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span className="side-user133-txt"><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"} <span className="side-verified131" aria-hidden>✓</span></small><span className="side-prog133" role="progressbar" aria-valuenow={25} aria-valuemin={0} aria-valuemax={100} aria-label="Profile 25%"><i style={{ width: "25%" }} /></span></span><span className="side-pct133">25%</span><span className="side-chev131" aria-hidden>›</span></Link>
           <button ref={drawerX105} type="button" className="drawer103-x" aria-label={t("close103")} onClick={() => setDrawer103(false)}>✕</button>
         </div>
         <nav className="side-nav77 drawer103-nav">

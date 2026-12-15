@@ -22,7 +22,8 @@ export default function Home() {
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
           <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
-          <p className="home120-trust">{t("trust120")}</p>{/* i124 hero trust kept, sections shortened below */}
+          <div className="home133-cats"><Link href="/categories">Food &amp; Cooking</Link><Link href="/categories">Beauty &amp; Fashion</Link><Link href="/categories">Tech &amp; Gadgets</Link><Link href="/categories">Comedy</Link></div>
+          <p className="home120-trust home133-trust">{t("trust120")}</p>
         </div>
       </section>
 
@@ -39,12 +40,14 @@ export default function Home() {
             <h2>{t("homeLiveTitle")}</h2>
           </div>
           {/* i127 plain text rows only, plain rows only */}
-          <div className="home127-rows">
-            {campaigns.slice(0, 3).map((c, i) => (
-              <p key={c.id} className="home127-row">
-                <Link href="/campaigns">{t(`camp${i + 1}t63`)}</Link>
-                <span>${c.ratePerMillion} {t("perMillion")} · {c.platform}</span>
-              </p>
+          <div className="home133-cards">
+            {[...campaigns, campaigns[0]].slice(0, 4).map((c, i) => (
+              <Link key={i} href="/campaigns" className="home133-card">
+                <span className={`home133-photo p${i + 1}`} aria-hidden>{(c.platform || "Bhuiyan").split(" ")[0]}</span>
+                <b>{t(`camp${(i % 3) + 1}t63`)}</b>
+                <span>${c.ratePerMillion} {t("perMillion")}</span>
+                <small>{c.platform}</small>
+              </Link>
             ))}
           </div>
           <div className="browse68">
