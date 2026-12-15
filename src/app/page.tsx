@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { creators, campaigns, faqs, SITE_STATS } from "@/lib/data";
+import { creators, campaigns, faqs } from "@/lib/data";
 import { CreatorCard, CampaignCard, Faq } from "@/components/ui";
 import { slugify } from "@/lib/data";
 import { JsonLd } from "@/components/seo";
@@ -20,16 +20,19 @@ export default function Home() {
       {/* HERO */}
       <section className="hero home51 home54">
         <div className="wrap hero-in">
-          {(user || demo) && <Link href="/dashboard/campaigns" className="work56"><LineIcon name="compass" size={22} /><span><b>{t("hi56")}{user?.name ? `, ${user.name.split(" ")[0]}` : ""} · {t("work56")}</b><small>{t("work56Sub")}</small></span><b className="work56-cta">{t("work56Cta")}</b></Link>}
-          {(user || demo) && <nav className="work57" aria-label={t("work56")}><Link href="/dashboard/campaigns"><LineIcon name="bell" size={20} /><b>{t("work57a")}</b></Link><Link href="/dashboard/orders"><LineIcon name="receipt" size={20} /><b>{t("work57b")}</b></Link><Link href="/campaigns"><LineIcon name="search" size={20} /><b>{t("work57c")}</b></Link></nav>}
+          {/* i122 signed-in welcome moved below hero, hero stays clean */}
           <span className="hero-badge">{t("heroBadge")}</span>
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
           <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
           <p className="home120-trust">{t("trust120")}</p>
-          <p className="views58 note64 calm65">{t("calm65")} · {SITE_STATS.demoCreators} {t("demoCreators63")}</p>
         </div>
       </section>
+
+      {(user || demo) && <section className="home122-welcome"><div className="wrap">
+        {(user || demo) && <Link href="/dashboard/campaigns" className="work56"><LineIcon name="compass" size={22} /><span><b>{t("hi56")}{user?.name ? `, ${user.name.split(" ")[0]}` : ""} · {t("work56")}</b><small>{t("work56Sub")}</small></span><b className="work56-cta">{t("work56Cta")}</b></Link>}
+        {(user || demo) && <nav className="work57" aria-label={t("work56")}><Link href="/dashboard/campaigns"><LineIcon name="bell" size={20} /><b>{t("work57a")}</b></Link><Link href="/dashboard/orders"><LineIcon name="receipt" size={20} /><b>{t("work57b")}</b></Link><Link href="/campaigns"><LineIcon name="search" size={20} /><b>{t("work57c")}</b></Link></nav>}
+      </div></section>}
 
       {/* CREATORS + CAMPAIGNS — one calm browse section (Iteration 68) */}
       <section className="sec sec68" style={{ background: "var(--lav)", paddingTop: 72 }}>
@@ -38,8 +41,8 @@ export default function Home() {
             <span className="eyebrow">{t("featEyebrow63")}</span>
             <h2>{t("homeFeatTitle")}</h2>
           </div>
-          {/* i121 escrow/AI/pricing extra length trimmed further */}
-          <div className="grid3 home119-creators home121-creators">
+          {/* i122 escrow/AI/pricing trimmed: no Pro plan, no calm notes, welcome below hero */}
+          <div className="grid3 home119-creators home121-creators home122-creators">
             {creators.slice(0, 3).map((c) => <CreatorCard key={c.id} c={c} />)}
           </div>
           <h3 className="sub68">{t("homeLiveTitle")}</h3>
@@ -81,7 +84,6 @@ export default function Home() {
             <h2>{t("homePriceTitle")}</h2>
             
           </div>
-          <p className="calm66">{t("calm66")}</p>
           <div className="grid3" style={{ maxWidth: 980, margin: "0 auto" }}>
             <div className="card plan">
               <h3>{t("creatorFree63")}</h3>
@@ -92,17 +94,6 @@ export default function Home() {
                 <li>{t("portfolio363")}</li>
               </ul>
               <Link href="/signup" className="btn btn-ghost" style={{ width: "100%" }}>{t("joinFree63")}</Link>
-            </div>
-            <div className="card plan hot">
-              <span className="chip chip72">{t("previewPlan63")}</span>
-              <h3 style={{ marginTop: 14 }}>{t("creatorPro63")}</h3>
-              <div className="amt">$8<span style={{ fontSize: 16, fontWeight: 600 }}>{t("perYear63")}</span></div>
-              <ul>
-                <li>{t("unlimitedPortfolio63")}</li>
-                <li>{t("moreApps63")}</li>
-                <li>{t("proNever63")}</li>
-              </ul>
-              <Link href="/signup" className="btn btn-purple" style={{ width: "100%" }}>{t("goPro63")}</Link>
             </div>
             <div className="card plan">
               <h3>{t("promoterEarn80")}</h3>
@@ -126,7 +117,6 @@ export default function Home() {
             <span className="eyebrow">FAQ</span>
             <h2>{t("homeFaqTitle")}</h2>
           </div>
-          <p className="calm67">{t("calm67")}</p>
           <Faq items={[1,2,3].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
           <div className="close67">
             <Link href="/help" className="btn btn-ghost">{t("helpCentre63")}</Link>

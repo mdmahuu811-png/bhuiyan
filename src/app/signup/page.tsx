@@ -30,11 +30,13 @@ function Inner() {
   useEffect(() => {
     if (!username || username.length < 3) { setUnameState(""); return; }
     if (isReservedUsername(username)) { setUnameState(t("reservedName")); return; }
+    let alive122 = true; // i122 stale username check never overwrites newer input
     const id = setTimeout(async () => {
       const taken = await usernameTaken(username);
+      if (!alive122) return;
       setUnameState(taken === null ? "Availability check unavailable — you can still continue" : taken ? "Username taken, try another" : "Username available");
     }, 600);
-    return () => clearTimeout(id);
+    return () => { alive122 = false; clearTimeout(id); };
   }, [username]);
 
   async function saveProfile(uid: string, displayName: string, mail: string) {
@@ -95,7 +97,7 @@ function Inner() {
         <p>Bhuiyan posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.</p>
         <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Binance shown — display only in preview</li><li>English, Bangla, Hindi and Nepali</li></ul>
       </div>
-      <form className="auth-form auth119-form" onSubmit={submit}>
+      <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
         <div className="auth119-tabs" role="tablist" aria-label="Account"><Link role="tab" aria-selected="false" href={`/login?next=${encodeURIComponent(next)}`}>{t("login")}</Link><span role="tab" aria-selected="true" className="on">{t("signup119")}</span></div>{/* i119 no promoter/company role toggle, promoter-only */}
         <h2>Create your account</h2>
         <p className="sub">Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>{t("login")}</Link></p>
@@ -113,14 +115,16 @@ function Inner() {
               <button type="button" className="pw82-eye" aria-pressed={show} aria-label={show ? t("hidePassword") : t("showPassword")} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
               <PasswordMeter pw={password} />
             </div></div>
-          <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.6, marginBottom: 18 }}>
+          <div className="auth122-terms">
+          <label className="auth122-check">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 4 }} />
             <span>I agree to the <Link href="/terms" style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link>, <Link href="/privacy" style={{ color: "var(--purple)", fontWeight: 700 }}>Privacy Policy</Link>, <Link href="/refund-policy" style={{ color: "var(--purple)", fontWeight: 700 }}>Refund Policy</Link> and <Link href="/creator-rules" style={{ color: "var(--purple)", fontWeight: 700 }}>Creator Rules</Link>.</span>
           </label>
-          <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.6, marginBottom: 18 }}>
+          <label className="auth122-check">
             <input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} style={{ marginTop: 4 }} />
             <span>{t("ageAttest")} <small style={{ color: "var(--gray)" }}>{t("ageNote")}</small></span>
           </label>
+          </div>{/* i122 terms + age in one compact row, no newsletter clutter */}
           <button className="btn btn-lime" style={{ width: "100%" }}>Continue →</button>
           <div className="divider">OR</div>
           <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>

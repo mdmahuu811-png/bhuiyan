@@ -2572,3 +2572,31 @@ html,body,.dash,.dash-main,.dash-in77{background:#faf9f7;background-image:none}
 .apps121-stats{margin-bottom:12px}
 .apps121-tabs{margin-top:0}
 .browse121-head h1{letter-spacing:-.01em}
+
+/* i122 whole website: welcome below hero, creator 1col root, auth card/rows, profile stats3 root, earnings controls, apps summary, browse micro */
+.home122-welcome{padding:22px 0 4px;background:#faf9f7}
+.home122-welcome .work56{margin-bottom:12px}
+.home122-welcome .work57{margin-bottom:8px}
+@media(max-width:900px){.grid3.home122-creators{grid-template-columns:minmax(0,1fr)!important;gap:18px}.home122-creators .creator{width:100%;max-width:100%;box-sizing:border-box;padding:0!important}.home122-creators .creator-body{padding:16px 18px 18px}.home122-creators .meta,.home122-creators .plats{flex-wrap:wrap;overflow-wrap:anywhere}.home122-creators .creator-foot{flex-direction:row;flex-wrap:wrap;align-items:center}.home122-creators .creator-foot .btn{width:auto}}
+.auth122-form{border:1px solid #e5e7eb;border-radius:20px;box-shadow:0 12px 32px rgba(15,23,42,.07);background:#fff;box-sizing:border-box}
+.auth122-terms{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-start;margin:0 0 16px}
+.auth122-check{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.5;flex:1 1 220px;min-width:0}
+.auth122-check input{margin-top:3px;flex:none}
+.login122-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:2px 0 14px}
+.login122-row .login120-remember{margin:0}
+.login122-forgot{background:none;border:0;color:var(--purple);font-weight:700;padding:6px 0;cursor:pointer;font-size:14px;white-space:nowrap}
+.pf122-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px;width:100%;box-sizing:border-box}
+.pf122-stats>span{min-width:0;box-sizing:border-box;padding:12px 6px}
+.pf122-stats b{font-size:clamp(15px,4.5vw,20px)}
+.pf122-stats small{overflow-wrap:anywhere}
+.earn122-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.earn122-controls>*{min-width:0}
+.earn122-controls .search74{flex:1 1 200px}
+.earn122-controls .earn88-status{flex:0 1 220px;margin-left:auto}
+@media(max-width:560px){.earn122-controls .search74,.earn122-controls .earn88-status{flex:1 1 100%;margin-left:0}}
+.apps122-stats{display:flex;flex-direction:column;gap:12px}
+.apps122-stats>*{width:100%;box-sizing:border-box;min-width:0}
+.apps122-stats .stat74{width:100%;box-sizing:border-box;min-height:0;padding:16px 18px}
+.apps122-stats .stat74-txt{flex-direction:column}
+.browse122-head h1{letter-spacing:-.01em}
+.browse122-filter{margin-bottom:14px}

@@ -1109,6 +1109,14 @@ const extra121: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra121) as Lang[]) Object.assign(dict[l], extra121[l]);
 
+const extra122: Record<Lang, Record<string,string>> = {
+ en:{home122:"Welcome back — your campaigns are waiting"},
+ bn:{home122:"আবার স্বাগতম — আপনার ক্যাম্পেইন অপেক্ষা করছে"},
+ hi:{home122:"फिर से स्वागत है — आपके कैंपेन इंतज़ार कर रहे हैं"},
+ ne:{home122:"फेरि स्वागत छ — तपाईंका क्याम्पेन पर्खिरहेका छन्"},
+};
+for (const l of Object.keys(extra122) as Lang[]) Object.assign(dict[l], extra122[l]);
+
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,
 });

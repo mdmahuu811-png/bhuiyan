@@ -96,13 +96,13 @@ export default function P() {
   const payoutValid = amtNum >= 5 && amtNum <= availLeft98 && acctValid98 && !sending98;
   const payoutShown = payouts103.filter((p) =>
     (!statusF || payoutStatus98(p.status) === (statusF === "requested" ? "pending" : statusF === "fail" ? "failed" : statusF)) &&
-    (!q.trim() || (p.method + " " + mask88(p.account) + " " + p.status + " " + (p.reference || p.id)).toLowerCase().includes(q.trim().toLowerCase()))); // i100: full account never searchable
+    (!q.trim() || (p.method + " " + mask88(p.account) + " " + p.status + " " + (p.reference || p.id)).toLowerCase().includes(q.trim().toLowerCase().replace(/\s+/g, " ")))); // i122 repeated spaces in history search never hide rows; i100 full account never searchable
   const campShown = rows.filter((r) =>
     (!statusF || (statusF === "paid" ? orderMoneyState98(r.status) === "paid"
       : statusF === "requested" ? isHeldOrder98(r.status) || orderMoneyState98(r.status) === "available"
       : statusF === "fail" ? orderMoneyState98(r.status) === "excluded"
       : normStatus98(r.status).includes(statusF))) &&
-    (!q.trim() || (r.title + " " + r.status + " " + r.id).toLowerCase().includes(q.trim().toLowerCase())));
+    (!q.trim() || (r.title + " " + r.status + " " + r.id).toLowerCase().includes(q.trim().toLowerCase().replace(/\s+/g, " ")))); // i122 repeated spaces in history search never hide rows
   const now118 = new Date(); // i118 this-month = payouts in current month, invalid dates never count
   const thisMonth118 = payouts103.reduce((n, p) => { const d = p.createdAt ? new Date(p.createdAt) : null;
     return d && !isNaN(+d) && d.getMonth() === now118.getMonth() && d.getFullYear() === now118.getFullYear()
@@ -150,7 +150,7 @@ export default function P() {
         ]} />
       </div>
       <section className="card74 earn88-history">
-        <div className="earn88-filter">
+        <div className="earn88-filter earn122-controls">
           <Search74 value={q} onChange={setQ} placeholder={t("searchEarn88")} label={t("searchEarn88")} />
           <span className="earn88-status"><Drop76 label={t("status74")} value={statusF} onChange={setStatusF} options={[
             { value: "", label: `${t("all74")} · ${t("status74")}` },

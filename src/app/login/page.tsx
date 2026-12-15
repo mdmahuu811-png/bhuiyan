@@ -21,7 +21,7 @@ function Inner() {
     try {
       const { auth } = await import("@/lib/firebase");
       const { signInWithEmailAndPassword } = await import("firebase/auth");
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(auth, email.trim(), password); // i122 spaces around email never fail login
       try { remember120 ? localStorage.setItem("bhuiyan-remember120", email.trim()) : localStorage.removeItem("bhuiyan-remember120"); } catch {}
       toast(bn ? "স্বাগতম!" : "Welcome back!");
       router.push(next);
@@ -44,7 +44,7 @@ function Inner() {
     try {
       const { auth } = await import("@/lib/firebase");
       const { sendPasswordResetEmail } = await import("firebase/auth");
-      await sendPasswordResetEmail(auth, email);
+      await sendPasswordResetEmail(auth, email.trim());
       setOk(bn ? "পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে — ইনবক্স দেখুন।" : "Password reset email sent — check your inbox.");
     } catch { setErr(bn ? "রিসেট ইমেইল পাঠানো যায়নি। ইমেইল যাচাই করুন।" : "Could not send reset email. Check the address."); }
     finally { setBusy(false); }
@@ -54,7 +54,7 @@ function Inner() {
       <div className="auth-side">
         <img className="login-mascot51 mascot-bob" src={MASCOT_POSE_WAVING} alt="" width={437} height={284} /><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
-      <form className="auth-form auth119-form" onSubmit={submit}>
+      <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
         <div className="auth119-tabs" role="tablist" aria-label="Account"><span role="tab" aria-selected="true" className="on">{t("login")}</span><Link role="tab" aria-selected="false" href={`/signup?next=${encodeURIComponent(next)}`}>{t("signup119")}</Link></div>
         <h2>{t("login")}</h2>
         <p className="sub">New here? <Link href={`/signup?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>Create an account</Link></p>
@@ -67,9 +67,11 @@ function Inner() {
             <input id="password" className="input" type={show ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
             <button type="button" className="pw82-eye" aria-pressed={show} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
           </div>
-          <button type="button" onClick={forgot} disabled={busy} style={{ background: "none", border: 0, color: "var(--purple)", fontWeight: 700, padding: "8px 0", cursor: "pointer" }}>{t("forgot")}</button>
         </div>
-        <label className="login120-remember"><input type="checkbox" checked={remember120} onChange={(e) => setRemember120(e.target.checked)} /> {t("remember120")}</label>
+        <div className="login122-row">
+          <label className="login120-remember"><input type="checkbox" checked={remember120} onChange={(e) => setRemember120(e.target.checked)} /> {t("remember120")}</label>
+          <button type="button" className="login122-forgot" onClick={forgot} disabled={busy}>{t("forgot")}</button>
+        </div>{/* i122 remember + forgot in one row */}
         <button className="btn btn-purple" style={{ width: "100%" }} disabled={busy}>{busy ? "Please wait…" : t("login")}</button>
         <div className="divider">OR</div>
         <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>
