@@ -308,6 +308,15 @@ export default function P() {
           <button type="button" className="st90-link" onClick={() => setLoadRetry151(loadRetry151 + 1)}>{t("retryLoad150")}</button></div>}
         {msg && <div className="ok" role="status">{msg}</div>}
         {err && <div className="st90-errbox" role="alert">{err}</div>}
+        <section className="pf153-preview" aria-label={t("profilePreview153")}>
+          <span className="pf153-avatar">{f.avatarUrl && !imgErr150 ? <img src={f.avatarUrl} alt="" onError={() => setImgErr150(true)} /> : ((f.name || user?.name || "").trim().charAt(0) || "P").toUpperCase()}</span>
+          <span className="pf153-id"><small>{t("profilePreview153")}</small>
+            <b>{f.name.trim() || t("yourName73")} {verifState150 === "verified" && <span className="badge green">{t("verified73")}</span>}</b>
+            <span className="pf153-cats">{f.cats.length ? f.cats.map((c) => <em key={c}>{t("cat149_" + CATS.indexOf(c))}</em>) : <em>{t("categories149")}</em>}</span>
+            {f.bio.trim() && <small className="pf153-bio">{f.bio.trim().slice(0, 110)}{f.bio.trim().length > 110 ? "…" : ""}</small>}</span>
+          <span className="pf153-pct"><b>{pct}%</b><small>{t("profileDone153").replace("{n}", String(pct))}</small>
+            <span className="pf153-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: pct + "%" }} /></span></span>
+        </section>
         {nextStep150
           ? <p className="pf150-next" role="status">{t(nextStep150)}</p>
           : dirty ? <p className="pf150-next" role="status">{t("unsaved149")} — {t("saveProfile")}</p>
@@ -331,10 +340,10 @@ export default function P() {
               <div className="pf73-field">
                 <label className="pf73-lbl" htmlFor="pf-name">{t("displayName149")}</label>
                 <input id="pf-name" className="pf73-input" maxLength={60} value={f.name} placeholder={t("yourName73")}
-                  onChange={(e) => setF((c) => ({ ...c, name: e.target.value }))} />
+                  onChange={(e) => setF((c) => ({ ...c, name: e.target.value }))} /><small className="pf73-help">{t("nameHint153")}</small>
               </div>
               <div className="pf73-field" style={{ marginTop: 18 }}>
-                <span className="pf73-lbl">{t("categories149")}</span>
+                <span className="pf73-lbl">{t("categories149")}</span><small className="pf73-help" style={{display:"block"}}>{t("catHint153")}</small>
                 <div className="pf149-chips">{CATS.map((c, i) => (
                   <button type="button" key={c} aria-pressed={f.cats.includes(c)}
                     className={`pf149-chip${f.cats.includes(c) ? " on" : ""}`}

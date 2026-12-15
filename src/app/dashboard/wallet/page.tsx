@@ -95,6 +95,15 @@ export default function WalletPage() {
             <small style={{ display: "block", color: "#64748b" }}>{t("methodsReady149").replace("{n}", String(readyCount))}</small></span>
         </>}
       </div>
+      <section className="w153-how" aria-label={t("payoutHow153")}>
+        <div className="w153-howhead"><b>{t("payoutHow153")}</b><span>{t("readyOf153").replace("{n}", String(readyCount))}</span></div>
+        <div className="w153-bar" role="progressbar" aria-valuenow={readyCount} aria-valuemin={0} aria-valuemax={3}><i style={{ width: (readyCount / 3 * 100) + "%" }} /></div>
+        <div className="w153-steps">
+          {[["wallet","stepAdd153","stepAddSub153",readyCount>0],["megaphone","stepEarn153","stepEarnSub153",false],["coin","stepReq153","stepReqSub153",defReady]].map(([icon,title,sub,done]) => (
+            <div key={title as string} className={`w153-step${done ? " done" : ""}`}><span className="w153-stepico"><LineIcon name={icon as string} size={20} /></span>
+              <span><b>{t(title as string)}</b><small>{t(sub as string)}</small></span></div>))}
+        </div>
+      </section>
       <div className="wallet149-list" style={{ marginTop: 14 }}>
         {PAY75.map((m) => {
           const v = w.nums[m] || ""; const ready = ready150(m, w); const valid = validDest150(m, v);
@@ -104,7 +113,7 @@ export default function WalletPage() {
             <section key={m} id={"wallet-row-" + m} className="wallet149-row" style={isDef ? { borderColor: PAY75_TINT[m].border } : undefined}>
               <div className="wallet149-rowmain">
                 <PayLogo75 method={m} size={44} />
-                <span style={{ flex: 1, minWidth: 160 }}><b>{m}</b>{isDef && <> <span className="badge green">{t("default131")}</span></>}
+                <span style={{ flex: 1, minWidth: 160 }}><b>{m}</b><span className="wallet149-meta">{t(m === "bKash" ? "bkashDesc153" : m === "Nagad" ? "nagadDesc153" : "binanceDesc153")}</span>{isDef && <> <span className="badge green">{t("default131")}</span></>}
                   <span className="wallet149-mask" style={{ display: "block" }}>{v ? (shown[m] ? group150(m, v) : mask131(m, v)) : "—"}</span>
                   <span className="wallet149-meta">{valid ? (w.holders[m] || (m === "Binance" ? t(binanceClass150(v) === "email" ? "binanceEmail151" : "binanceUid149") : t("addName149"))) : v ? t("checkId149") : t("notSet131")}
                     {w.updatedAt[m] && <> · {t("lastChanged149")} {fmtDate(w.updatedAt[m])}</>}</span></span>
@@ -170,6 +179,10 @@ export default function WalletPage() {
         })}
       </div>
       {!user && <p className="wallet149-note" role="status">{t("demoNote152")}</p>}
+      <div className="w153-links">
+        <Link href="/dashboard/earnings"><LineIcon name="coin" size={20} /><span><b>{t("seeEarnings153")}</b><small>{t("availableBalance76")} · {t("pendingBal74")} · {t("paidTotal149")}</small></span><LineIcon name="chevron" size={18} /></Link>
+        <Link href="/dashboard/campaigns"><LineIcon name="megaphone" size={20} /><span><b>{t("browseCamp153")}</b><small>{t("stepEarnSub153")}</small></span><LineIcon name="chevron" size={18} /></Link>
+      </div>
       <p className="wallet149-note"><LineIcon name="lock" size={18} />{t("securityNote149")}</p>
       </>}
      </div>

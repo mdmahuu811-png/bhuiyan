@@ -2181,5 +2181,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i152 settings phone-err toggle-rollback focus-refresh",/phoneErr152/.test(st)&&/JSON\.stringify\(cur\) === JSON\.stringify\(next\)/.test(st)&&/avatarErr152/.test(st)&&/passFail152/.test(st));
   ok("i152 i18n extra152 4lang locks clean",/extra152/.test(i18n)&&(i18n.match(/notReady152:/g)||[]).length===4&&(i18n.match(/demoNote152:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf+st));
 }
+{ // Iteration 153 owner Wallet/Earnings/Profile filled+clean, Settings untouched
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
+    pf=rd("src/app/dashboard/profile/page.tsx"),i18n=rd("src/lib/i18n.tsx"),css=rd("src/app/globals.css");
+  ok("i153 wallet steps progress desc links",/w153-how/.test(w)&&/readyOf153/.test(w)&&/bkashDesc153/.test(w)&&/w153-links/.test(w)&&/payoutHow153/.test(w));
+  ok("i153 earnings 4stats flow next",/totalEarned149/.test(ea)&&/e153-flow/.test(ea)&&/e153-next/.test(ea)&&/nextAvail153/.test(ea)&&/repeat\(4/.test(css));
+  ok("i153 profile preview pct hints",/pf153-preview/.test(pf)&&/profileDone153/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf));
+  ok("i153 i18n extra153 4lang locks clean",/extra153/.test(i18n)&&(i18n.match(/payoutHow153:/g)||[]).length===4&&(i18n.match(/profileDone153:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

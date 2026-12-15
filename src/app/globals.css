@@ -3317,3 +3317,34 @@ html body .earn148-cards>*{min-height:118px!important;height:auto!important}
 .earn150-available{background:#f5f3ff!important;border-color:#ddd6fe!important}
 .pf150-next{display:flex;align-items:center;gap:10px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:14px;padding:12px 16px;margin:14px 0;font-weight:600;color:#4c1d95}
 .badge.pf150-added{background:#ede9fe;color:#6d28d9}
+
+/* Iteration 153 owner 2026-12-16: Wallet filled (Binance steps/links), Earnings filled (Fiverr 4 stats/flow/next), Profile clean identity preview. Settings untouched. Centered 896 side space kept. */
+.w153-how{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px 20px;margin:14px 0}
+.w153-howhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.w153-howhead span{color:#64748b;font-size:13px;font-weight:600}
+.w153-bar,.pf153-bar{height:8px;background:#ede9fe;border-radius:999px;overflow:hidden;margin:12px 0 16px}.w153-bar i,.pf153-bar i{display:block;height:100%;background:linear-gradient(90deg,#6d28d9,#84cc16);border-radius:999px;transition:width .3s}
+.w153-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.w153-step{display:flex;gap:10px;align-items:flex-start;background:#faf9f7;border:1px solid #eef2f7;border-radius:14px;padding:14px}
+.w153-step.done{border-color:#bbf7d0;background:#f0fdf4}.w153-step b{display:block;font-size:14px}.w153-step small{color:#64748b;display:block;margin-top:2px;line-height:1.45}
+.w153-stepico{width:38px;height:38px;flex:none;border-radius:12px;background:#ede9fe;color:#6d28d9;display:flex;align-items:center;justify-content:center}
+.w153-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.w153-links a{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px 18px;color:#111827;text-decoration:none}
+.w153-links a:hover{border-color:#c4b5fd}.w153-links span{flex:1}.w153-links small{display:block;color:#64748b;margin-top:2px}
+html body .earn148-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.e153-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:14px 16px;margin-top:14px}
+.e153-flowitem{display:inline-flex;align-items:center;gap:8px}.e153-flowitem em{font-style:normal;color:#cbd5e1}
+.e153-flowstep{display:inline-flex;align-items:center;gap:7px;border:1px solid #e5e7eb;background:#faf9f7;color:#64748b;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+.e153-flowstep.on{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
+.e153-next{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:16px;padding:16px 18px;margin-top:12px}
+.e153-next small{display:block;color:#475569;margin-top:2px}
+.pf153-preview{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(135deg,#f5f3ff,#f0fdf4);border:1px solid #ddd6fe;border-radius:18px;padding:20px 22px;margin:14px 0}
+.pf153-avatar{width:72px;height:72px;flex:none;border-radius:50%;background:#6d28d9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;overflow:hidden}
+.pf153-avatar img{width:100%;height:100%;object-fit:cover}
+.pf153-id{flex:1;min-width:200px}.pf153-id>small{color:#6d28d9;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.pf153-id>b{display:block;font-size:22px;margin:2px 0 6px}
+.pf153-cats{display:flex;gap:6px;flex-wrap:wrap}.pf153-cats em{font-style:normal;background:#fff;border:1px solid #ddd6fe;color:#5b21b6;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.pf153-bio{display:block;color:#475569;margin-top:8px;line-height:1.5}
+.pf153-pct{min-width:150px;text-align:right}.pf153-pct>b{font-size:26px;color:#6d28d9}.pf153-pct small{display:block;color:#64748b}
+.pf153-bar{margin:8px 0 0}
+.pf146-simple .pf149-chips{gap:8px}.pf146-simple .pf149-chip{padding:9px 15px}
+@media(max-width:900px){html body .earn148-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.w153-steps,.w153-links{grid-template-columns:1fr}}
+@media(max-width:640px){html body .earn148-cards{grid-template-columns:1fr!important}.pf153-pct{text-align:left;width:100%}}

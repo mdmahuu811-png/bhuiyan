@@ -220,6 +220,7 @@ export default function P() {
     ["wallet", showMoney ? fmt(availLeft98) : "—", t("availableBalance76"), ""],
     ["clock", showMoney ? fmtC(pendingC) : "—", t("pendingBal74"), showMoney && pendingC > 0 ? `${fmtC(checkingC)} ${t("checking149")} · ${fmtC(pendingOkC)} ${t("approved149")}` : ""],
     ["coin", showMoney ? fmtC(paidC) : "—", t("paidTotal149"), ""],
+    ["chart", showMoney ? fmtC(totalC) : "—", t("totalEarned149"), ""],
   ];
   const requestDisabled = !showMoney || truncated150 || availLeft98 <= 0 || (!!user && !readyMethods.length);
   return (
@@ -250,7 +251,16 @@ export default function P() {
           </div>
         ))}
       </div>
-      {showMoney && <p className="earn149-total">{t("totalEarned149")} {fmtC(totalC)}{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}
+      {showMoney && <section className="e153-flow" aria-label={t("howEarn149")}>
+        {[["eye","flowViews153",checkingC>0],["clock","flowPending153",pendingC>0],["wallet","flowAvail153",availLeft98>0],["checkcheck","flowPaid153",paidC>0]].map(([icon,label,on],i) => (
+          <span key={label as string} className="e153-flowitem"><span className={`e153-flowstep${on ? " on" : ""}`}><LineIcon name={icon as string} size={18} />{t(label as string)}</span>{i<3 && <em>→</em>}</span>))}
+      </section>}
+      {showMoney && <div className="e153-next"><span><b>{t("nextStep153")}</b><small>{availLeft98>0 && user && !readyMethods.length ? t("nextMethod153") : availLeft98>0 ? t("nextAvail153") : pendingC>0 ? t("nextPending153") : t("nextEmpty153")}</small></span>
+        {availLeft98>0 && user && !readyMethods.length ? <Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("goWallet149")}</Link>
+        : availLeft98>0 ? <button type="button" className="btn btn-purple btn74" disabled={requestDisabled} onClick={() => openPayout()}>{t("requestPayout76")}</button>
+        : pendingC>0 ? <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("campaigns")}>{t("campaigns")}</button>
+        : <Link className="btn btn-purple btn74" href="/dashboard/campaigns">{t("browseCamp153")}</Link>}</div>}
+      {showMoney && <p className="earn149-total">{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}
         {checkingC > 0 && <> · {t("checkingNotInTotal151").replace("{a}", fmtC(checkingC))}</>}
         {disputedC > 0 && <> · {t("disputedNotInTotal152").replace("{a}", fmtC(disputedC))}</>}</p>}
       {showMoney && truncated150 && <p className="earn149-reason">{t("truncated150")}</p>}
