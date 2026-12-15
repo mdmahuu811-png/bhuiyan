@@ -38,7 +38,7 @@ function SideIcon71({ name }: { name: string }) {
   return <svg className="side-icon71" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICON71[name] || ICON71.home}</svg>;
 }
 
-export function DashShell({ title, sub, actions, children }: { title: string; sub?: string; actions?: React.ReactNode; children: React.ReactNode }) {
+export function DashShell({ title, sub, actions, headCls, children }: { title: string; sub?: string; actions?: React.ReactNode; headCls?: string; children: React.ReactNode }) {
   const path = usePathname(); const router = useRouter();
   const { user, role, loading, demo, setDemo } = useAuth();
   const { t } = useLang();
@@ -162,7 +162,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
       </aside>
       <div className="dash-main"><div data-path={path} className={/\/dashboard\/(profile|settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
+        <div className={headCls} style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <span style={{ minWidth: 0 }}>
             {title && <h1 style={{ margin: "0 0 6px", fontSize: 34 }}>{title}</h1>}
             {sub && <p style={{ color: "var(--gray)", margin: "0 0 26px", lineHeight: 1.6, fontSize: 17 }}>{sub}</p>}

@@ -153,6 +153,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               <div className="field"><label className="lbl" htmlFor="price">{t("quoteUsd76")}</label>
                 <input id="price" className="input" type="number" min={1} required value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder={String(perCreator)} /></div>
             </div>
+            {+f.expectedViews > 0 && <p className="est107" aria-live="polite">{t("est107")}: <b>${Math.min(perCreator, (+f.expectedViews / 1000000) * campaignRate(c)).toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · {t("maxPer84")} ${perCreator.toLocaleString("en-US")}</p>}
             <div className="field"><label className="lbl" htmlFor="ddate">Delivery date</label>
               <input id="ddate" className="input" type="date" required value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
             {f.price && +f.price > perCreator * 2 && <div className="err">Well above the average per-creator budget (${perCreator.toLocaleString("en-US")}) — it may not be selected.</div>}

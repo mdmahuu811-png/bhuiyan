@@ -1619,5 +1619,18 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i106 px clear106", /\.clear106\{min-height:40px\}/.test(css));
   ok("i106 i18n four langs order exact three logos", (i18n.match(/clear106:/g)||[]).length===4 && /extra106/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
+{ // Iteration 107 Browse only round 2
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+  const det=rd("src/app/campaigns/[id]/page.tsx"), i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+  ok("i107 browse head36 sub17", /browse107-head/.test(br) && /headCls/.test(dash) && /\.browse107-head h1\{font-size:36px/.test(css) && /\.browse107-head p\{font-size:17px/.test(css));
+  ok("i107 saved toggle slim count", /savedOnly107/.test(br) && /savedCount107/.test(br) && /stale saved ids never inflate/.test(br) && /\.saved107\{min-height:36px/.test(css));
+  ok("i107 card meta-line money fmt guard", /camp107-rate/.test(ui) && /camp107-meta/.test(ui) && /fmt107/.test(ui) && !/camp84-stats/.test(ui.split("CampaignCard")[1]||""));
+  ok("i107 estimator details capped", /est107/.test(det) && /Math\.min\(perCreator/.test(det));
+  ok("i107 browse bugs search desc rapid save", /search also matches description/.test(br) && /rapid heart taps never lose/.test(br));
+  ok("i107 human-eye P1-P7 mobile", /drop76:last-child/.test(css) && /-webkit-line-clamp:2/.test(css) && /camp107 \.camp84-cta\{flex-direction:row/.test(css) && /browse107-head h1\{font-size:29px/.test(css) && /lang82-btn\{height:35px/.test(css));
+  ok("i107 slim controls44 kept", /\.browse106-filter \.search74 input\{height:44px/.test(css) && /\.camp106 \.camp84-cta \.btn\{min-height:44px/.test(css));
+  ok("i107 i18n four langs order exact three logos", (i18n.match(/saved107:/g)||[]).length===4 && (i18n.match(/est107:/g)||[]).length===4 && /extra107/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -243,6 +243,8 @@ export function CreatorCard({ c }: { c: Creator }) {
   );
 }
 
+const fmt107 = (n: number) => (Number.isFinite(n) && n > 0 ? Math.round(n) : 0).toLocaleString("en-US"); // i107
+
 export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved?: boolean; onSave?: () => void; applied?: boolean }) {
   const { t } = useLang();
   // i106 simple Ajgubi card: tile+category+status, title, brand,
@@ -252,7 +254,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const maxPer = campaignMaxCap(c);
   const slots = slotsRemaining(c);
   return (
-    <article className="card camp camp55 camp84 camp106" style={{ position: "relative" }}>
+    <article className="card camp camp55 camp84 camp106 camp107" style={{ position: "relative" }}>
       <div className="camp84-top">
         <span className="camp84-tile" aria-hidden="true"><LineIcon name="megaphone" size={20} /></span>
         <span className="chip">{t(catKey63ui[c.category] ?? c.category)}</span>
@@ -261,12 +263,9 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       <p className="brand72"><LineIcon name="building" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</p>
       <p className="camp84-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
-      <div className="camp-stats camp84-stats">
-        <div><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b><span>{t("rate85")}</span></div>
-        <div><b>${maxPer.toLocaleString("en-US")}</b><span>{t("maxPer84")}</span></div>
-        <div><b>${c.budget.toLocaleString("en-US")}</b><span>{t("budget63")}</span></div>
-        <div><b>{slots}</b><span>{t("slotsRemaining94")}</span></div>
-      </div>
+      {/* i107 Ajgubi meta-line money, not heavy 2x2 grid; fmt107 finite guard never $NaN */}
+      <p className="camp107-rate"><b>${fmt107(campaignRate(c))}</b> {t("perMillion")}</p>
+      <p className="camp107-meta">{t("maxPer84")} <b>${fmt107(maxPer)}</b> · {t("budget63")} <b>${fmt107(c.budget)}</b> · <b>{slots}</b> {t("slotsRemaining94")}</p>
       <div className="camp84-meta">
         <span><LineIcon name="clock" size={18} />{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c) >= 0 ? `${campaignDeadlineDays(c)} ${t("daysLeft94")}` : t("overdue87")})</span>
       </div>

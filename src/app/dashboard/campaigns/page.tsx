@@ -16,7 +16,7 @@ export default function P() {
   const { user } = useAuth(); const { t } = useLang();
   const [q, setQ] = useState(""); const [cat, setCat] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
   const [appliedIds, setAppliedIds] = useState<string[]>([]);
-  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [savedIds, setSavedIds] = useState<string[]>([]); const [savedOnly107, setSavedOnly107] = useState(false); // i107 slim saved toggle, no tab clutter
   const [real, setReal] = useState<AppDoc[] | null>(null); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => {
     const arr100 = (k: string) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x))] : []; } catch { return []; } };
@@ -25,22 +25,24 @@ export default function P() {
     setAppliedIds(arr100("bhuiyan-applied").filter((id) => !withdrawn100.has(id)));
   }, []);
   useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites newer account/reload
-  function toggleSave(id: string) {
-    const next = savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id];
-    setSavedIds(next); try { localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next)); } catch {}
+  function toggleSave(id: string) { // i107 functional update: rapid heart taps never lose a save
+    setSavedIds((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try { localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next)); } catch {} return next; });
   }
   const days = (c: (typeof campaigns)[number]) => { const d = campaignDeadlineDays(c); return Number.isFinite(d) ? d : 9999; }; // i103 invalid deadline never scrambles sort
   const shown = campaigns.filter((c) =>
     (!cat || c.category === cat) && (!plat || (c.platform ?? "").includes(plat)) &&
-    (!q.trim() || (c.title + " " + c.brand + " " + c.category + " " + (c.platform ?? "")).toLowerCase().includes(q.trim().toLowerCase())))
+    (!savedOnly107 || savedIds.includes(c.id)) && // i107 saved-only view
+    (!q.trim() || (c.title + " " + c.brand + " " + c.category + " " + c.desc + " " + (c.platform ?? "")).toLowerCase().includes(q.trim().toLowerCase()))) // i107 search also matches description
     .sort((a, b) => sort === "rate" ? (Number.isFinite(b.ratePerMillion) ? b.ratePerMillion! : 0) - (Number.isFinite(a.ratePerMillion) ? a.ratePerMillion! : 0) // i102 NaN rate never scrambles sort
       : sort === "deadline" ? days(a) - days(b)
       : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : days(a) - days(b));
   const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !["withdrawn","withdraw","rejected","declined","not selected","expired","cancelled","canceled"].includes(normStatus98(a.status))).map((a) => a.campaignId)]);
-  const filtered = !!(q.trim() || cat || plat || sort !== "new");
-  const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); };
+  const savedCount107 = campaigns.filter((c) => savedIds.includes(c.id)).length; // i107 stale saved ids never inflate count
+  const filtered = !!(q.trim() || cat || plat || sort !== "new" || savedOnly107);
+  const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); setSavedOnly107(false); };
   return (
-    <DashShell title={t("browseCampaigns")} sub={t("campaignsSub74")}>
+    <DashShell title={t("browseCampaigns")} sub={t("campaignsSub74")} headCls="browse107-head">
       <section className="card74 browse84-filter browse106-filter">
         <div className="filter74">
           <Search74 value={q} onChange={setQ} placeholder={t("searchCamp74")} label={t("searchCamp74")} />
@@ -52,13 +54,14 @@ export default function P() {
             options={[{ value: "new", label: t("sortNew84") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }, { value: "slots", label: t("sortSlots84") }]} />
         </div>
       </section>
-      <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{filtered && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}
+      <p className="browse84-count browse107-count" aria-live="polite">{shown.length} {t("results")}
+        <button type="button" className="saved107" aria-pressed={savedOnly107} onClick={() => setSavedOnly107(!savedOnly107)}>♥ {t("saved107")} ({savedCount107})</button>{filtered && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}
         {loadErr98 && <span className="load98-err" role="alert"> {t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></span>}</p>
       {shown.length
         ? <div className="grid74">{shown.map((c) => (
             <CampaignCard key={c.id} c={c} saved={savedIds.includes(c.id)} applied={appliedSet.has(c.id)} onSave={() => toggleSave(c.id)} />
           ))}</div>
-        : <><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} />
+        : <><Empty74 icon="search" title={savedOnly107 && !savedCount107 ? t("savedEmpty74") : t("noRows74")} sub={savedOnly107 && !savedCount107 ? t("savedEmptySub74") : t("noRowsSub84")} />
             <p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={clearFilters}>{t("clear84")}</button></p></>}
     </DashShell>
   );
