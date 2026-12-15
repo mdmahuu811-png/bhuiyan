@@ -121,7 +121,7 @@ export default function P() {
             <span className="app76-tile"><LineIcon name="briefcase" size={26} /></span>
             <span className="apps85-main">
               {a.campaignId
-                ? <Link className="apps85-title" href={`/campaigns/${a.campaignId}`}>{a.title}</Link>
+                ? <Link className="apps85-title" href={`/campaigns/${encodeURIComponent(a.campaignId)}`}>{a.title} // i104 id with slash/space never breaks link</Link>
                 : <b className="apps85-title">{a.title}</b>}
               <small className="apps85-meta">{a.brand}{a.platform ? ` · ${a.platform}` : ""}{a.when ? ` · ${a.when}` : ""}</small>
               <span className="apps85-facts">
@@ -140,8 +140,8 @@ export default function P() {
                     const cur = arr.indexOf(a.canon);
                     return <span key={st} className={i <= cur ? "apps98-done" : ""}>{i <= cur ? "✓" : "○"} {t(`st85_${st}`)}{i < arr.length - 1 ? " → " : ""}</span>;
                   })}</small>}
-                <small>{a.campaignId && <Link href={`/campaigns/${a.campaignId}`}>{t("viewCampaign85")} →</Link>}
-                {["selected", "completed", "paid"].includes(a.canon) && <>{" · "}<Link href={a.orderId ? `/dashboard/orders/${a.orderId}` : `/dashboard/orders?q=${encodeURIComponent(a.campaignId || a.title)}`}>{t("viewOrder97")} →</Link></>}</small>
+                <small>{a.campaignId && <Link href={`/campaigns/${encodeURIComponent(a.campaignId)}`}>{t("viewCampaign85")} →</Link>}
+                {["selected", "completed", "paid"].includes(a.canon) && <>{" · "}<Link href={a.orderId ? `/dashboard/orders/${encodeURIComponent(a.orderId)}` : `/dashboard/orders?q=${encodeURIComponent(a.campaignId || a.title)}`}>{t("viewOrder97")} →</Link></>}</small>
               </span>}
             </span>
             <span className="apps85-side">

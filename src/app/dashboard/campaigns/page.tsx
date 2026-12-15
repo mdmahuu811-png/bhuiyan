@@ -19,7 +19,7 @@ export default function P() {
   const { user, demo } = useAuth(); const { t } = useLang();
   const [tab, setTab] = useState<Tab>("browse");
   const [q, setQ] = useState(""); const [cat, setCat] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new"); const [appliedIds, setAppliedIds] = useState<string[]>([]);
-  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [savedIds, setSavedIds] = useState<string[]>([]); const [open104, setOpen104] = useState(false); // i104 open-only toggle; spaces-only search is no search
   const [real, setReal] = useState<AppDoc[] | null>(null); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get("tab");
@@ -38,13 +38,14 @@ export default function P() {
   const days = (c: (typeof campaigns)[number]) => { const d = campaignDeadlineDays(c); return Number.isFinite(d) ? d : 9999; }; // i103 invalid deadline never scrambles sort
   const shown = campaigns.filter((c) =>
     (!cat || c.category === cat) && (!plat || (c.platform ?? "").includes(plat)) &&
-    (!q || (c.title + " " + c.brand + " " + c.category + " " + (c.platform ?? "")).toLowerCase().includes(q.trim().toLowerCase())))
+    (!q.trim() || (c.title + " " + c.brand + " " + c.category + " " + (c.platform ?? "")).toLowerCase().includes(q.trim().toLowerCase())))
+    .filter((c) => !open104 || (campaignDeadlineDays(c) >= 0 && slotsRemaining(c) > 0)) // i104 open-only hides closed/full
     .sort((a, b) => sort === "rate" ? (Number.isFinite(b.ratePerMillion) ? b.ratePerMillion! : 0) - (Number.isFinite(a.ratePerMillion) ? a.ratePerMillion! : 0) // i102 NaN rate never scrambles sort
       : sort === "deadline" ? days(a) - days(b)
       : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : days(a) - days(b)); // i100 stable: soonest deadline first
   // i99 BUG: "not selected" matched no reject regex and still showed Applied.
   const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !["withdrawn","withdraw","rejected","declined","not selected","expired","cancelled","canceled"].includes(normStatus98(a.status))).map((a) => a.campaignId)]);
-  const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); };
+  const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); setOpen104(false); };
   const savedList = campaigns.filter((c) => savedIds.includes(c.id));
   const appCount = user ? (real === null ? "…" : real.length) : demoApplications.length; // i98 stale-vs-zero: loading is not 0
   const card = (c: (typeof campaigns)[number]) => (
@@ -73,7 +74,7 @@ export default function P() {
               options={[{ value: "new", label: t("sortNew84") }, { value: "rate", label: t("sortRate84") }, { value: "deadline", label: t("sortDeadline84") }, { value: "slots", label: t("sortSlots84") }]} />
           </div>
         </section>
-        <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q || cat || plat || sort !== "new") && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
+        <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q.trim() || cat || plat || sort !== "new" || open104) && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>} · <button type="button" className="open104" aria-pressed={open104} onClick={() => setOpen104(!open104)}>{t("open104")}</button></p>
         {(q || cat || plat || sort !== "new") && <p className="chips99">{q.trim() && <button type="button" onClick={() => setQ("")}>“{q.trim()}” ✕</button>}{sort !== "new" && <button type="button" onClick={() => setSort("new")}>{t("sort102")} ✕</button>}{plat && <button type="button" onClick={() => setPlat("")}>{plat} ✕</button>}{cat && <button type="button" onClick={() => setCat("")}>{cat} ✕</button>}</p>}
         {shown.length
           ? <div className="grid74">{shown.map(card)}</div>

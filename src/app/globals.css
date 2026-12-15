@@ -2139,3 +2139,15 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
  .footer{padding-bottom:96px}
  img,svg,video{max-width:100%}
 }
+
+/* i104 mobile polish: open-only chip 40px, drawer safe-area,
+   sticky bar shadow on scroll, tap targets, reduced motion. */
+.open104{min-height:40px;padding:0 14px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#475569;cursor:pointer}
+.open104[aria-pressed="true"]{background:#6d28d9;border-color:#6d28d9;color:#fff}
+@media(max-width:900px){
+ .hdr{box-shadow:0 6px 18px rgba(15,10,30,.07)}
+ .drawer103{padding-top:calc(16px + env(safe-area-inset-top))}
+ .drawer103-nav{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .burger{min-width:44px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.drawer103,.drawer103-back{transition:none;animation:none}}

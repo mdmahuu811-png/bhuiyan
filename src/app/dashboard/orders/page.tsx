@@ -133,7 +133,7 @@ export default function P() {
           <article className="app76-row apps85-row ord87-row" key={x.id}>
             <span className="app76-tile"><LineIcon name="bag" size={26} /></span>
             <span className="apps85-main">
-              <Link className="apps85-title" href={`/dashboard/orders/${x.id}`}>{x.title}</Link>
+              <Link className="apps85-title" href={`/dashboard/orders/${encodeURIComponent(x.id)}`}>{x.title}</Link>
               <small className="apps85-meta">{x.id}{x.demo ? " (demo)" : ""} · {x.brand}{x.platform ? ` · ${x.platform}` : ""}</small>
               <span className="apps85-facts">
                 <span className="app76-budget">{t("maxCap92")}: {money(x.cap)}</span>
@@ -175,9 +175,9 @@ export default function P() {
                   {stageIdx >= i ? "✓" : "○"} {t(`st87_${s}`)}</small>)}
                 {x.canon === "disputed" && <small className="ord87-rev">⚠ {t("st87_disputed")}</small>}
                 <small>
-                  <Link href={`/dashboard/orders/${x.id}`}>{t("openOrder87")} →</Link>{" · "}
-                  <Link href={`/dashboard/orders/${x.id}/invoice`}>{t("invoice87")}</Link>{" · "}
-                  <Link href={`/dashboard/orders/${x.id}#dispute`}>{t("dispute87")}</Link>
+                  <Link href={`/dashboard/orders/${encodeURIComponent(x.id)}`}>{t("openOrder87")} →</Link>{" · "}
+                  <Link href={`/dashboard/orders/${encodeURIComponent(x.id)}/invoice`}>{t("invoice87")}</Link>{" · "}
+                  <Link href={`/dashboard/orders/${encodeURIComponent(x.id)}#dispute`}>{t("dispute87")}</Link>
                 </small>
               </span>}
             </span>
@@ -186,7 +186,7 @@ export default function P() {
               <b className="ord87-amt">{money(x.amount)}</b>
               <button type="button" className="btn btn-ghost apps85-detailbtn" aria-expanded={open === x.id}
                 onClick={() => setOpen(open === x.id ? "" : x.id)}>{t("details85")}</button>
-              <Link className="btn btn-ghost apps85-detailbtn" href={`/dashboard/orders/${x.id}`}>{t("openOrder87")}</Link>
+              <Link className="btn btn-ghost apps85-detailbtn" href={`/dashboard/orders/${encodeURIComponent(x.id)}`}>{t("openOrder87")}</Link>
             </span>
           </article>); })}
       </section>

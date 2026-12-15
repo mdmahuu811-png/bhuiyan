@@ -49,7 +49,7 @@ export default function P() {
       const str102 = (v: unknown) => typeof v === "string" ? v : ""; // i102 non-string stored value never crashes .replace
       if (str102(s.phone)) setPhone(s.phone); if (str102(s.loc)) setLoc(s.loc); if (str102(s.bio)) setBio(s.bio);
       if (str102(s.username)) setUsername(s.username.toLowerCase()); if (s.notify && typeof s.notify === "object") setNotify((n) => { const o = { ...n }; for (const k of PREFS) if (typeof s.notify[k] === "boolean") o[k] = s.notify[k]; return o; }); // i101 non-boolean prefs never stick
-      if (str102(s.payMode)) setPayMode(s.payMode); if (["bKash","Nagad","Binance"].includes(s.method)) setMethod(s.method); // i100 exact-six guard
+      if (["escrow","direct"].includes(s.payMode)) setPayMode(s.payMode); // i104 stored payMode outside the two choices never sticks if (["bKash","Nagad","Binance"].includes(s.method)) setMethod(s.method); // i100 exact-six guard
       const time103 = (v: unknown, fb: string) => { const m = typeof v === "string" && v.match(/^(\d{2}):(\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? v as string : fb; }; // i103 99:99 quiet time never sticks
       if (s.quiet97 && typeof s.quiet97 === "object") setQuiet97({ on: s.quiet97.on === true, from: time103(s.quiet97.from, "22:00"), to: time103(s.quiet97.to, "07:00") });
       if (s.payNums98 && typeof s.payNums98 === "object") setPayNums98(Object.fromEntries(Object.entries(s.payNums98).filter(([k, v]) => ["bKash","Nagad","Binance"].includes(k) && typeof v === "string")) as Record<string, string>); else if (str102(s.payNum) && ["bKash","Nagad","Binance"].includes(s.method)) setPayNums98({ [s.method]: s.payNum }); // i102 exact-three stored numbers only

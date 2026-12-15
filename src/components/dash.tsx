@@ -112,7 +112,7 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
   return (
     <div className="dash">
       <aside className="side" aria-label="Dashboard">
-        <div className="side-user"><span className="side-avatar">{(user?.name || "D").split(" ").map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small></span></div>
+        <div className="side-user"><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small></span></div>
         <nav className="side-nav77">
         {groups.map(([g, items]) => (
           <div key={g || "top"} className="side-group77">
@@ -128,9 +128,9 @@ export function DashShell({ title, sub, actions, children }: { title: string; su
         <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{demo && !user ? t("exitDemo") : t("logout")}</a></div>
       </aside>
       {drawer103 && <div className="drawer103-back" onClick={() => setDrawer103(false)} aria-hidden="true" />}
-      <aside id="dash-drawer103" className={`drawer103${drawer103 ? " open" : ""}`} aria-label={t("menuLabel")} aria-hidden={!drawer103}>
+      <aside id="dash-drawer103" className={`drawer103${drawer103 ? " open" : ""}`} aria-label={t("menuLabel")} aria-hidden={!drawer103} {...(!drawer103 ? { inert: true } : {})}> // i104 closed drawer never takes keyboard focus
         <div className="drawer103-top">
-          <div className="side-user drawer103-user"><span className="side-avatar">{(user?.name || "D").split(" ").map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small></span></div>
+          <div className="side-user drawer103-user"><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small></span></div>
           <button type="button" className="drawer103-x" aria-label={t("close103")} onClick={() => setDrawer103(false)}>✕</button>
         </div>
         <nav className="side-nav77 drawer103-nav">

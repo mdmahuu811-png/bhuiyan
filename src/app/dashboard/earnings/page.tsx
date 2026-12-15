@@ -143,7 +143,7 @@ export default function P() {
           <p className="earn96-why">{t("pendingWhy96")}</p>
           {rows.filter((r) => isHeldOrder98(r.status)).map((r) => (
             <div className="earn96-pendrow" key={r.id}>
-              <Link href={`/dashboard/orders/${r.id}`}>{r.title}</Link>
+              <Link href={`/dashboard/orders/${encodeURIComponent(r.id)}`}>{r.title}</Link>
               <span className={badgeCls(r.status)}>{r.status}</span>
               <span className="earn97-held">{t("held97")} <b>{fmt(r.amount)}</b>
                 {r.rate && r.counted ? <> · {t("accrued87")} <b>{fmt(accruedFor(r.counted, r.rate, r.amount))}</b></> : null}</span>
@@ -205,7 +205,7 @@ export default function P() {
                   const txt = `Bhuiyan payout receipt\nReference: ${p.reference || p.id}\nAmount: ${fmt(p.amount)}\nMethod: ${p.method} ${mask88(p.account)}\nDate: ${fmtDate88(p.createdAt)}\nStatus: ${p.status}`;
                   const a = document.createElement("a");
                   a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
-                  a.download = `bhuiyan-receipt-${p.reference || p.id}.txt`; a.click();
+                  a.download = `bhuiyan-receipt-${String(p.reference || p.id).replace(/[^a-z0-9_-]+/gi, "-")}.txt` // i104 receipt filename never carries slash/path; a.click();
                   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
                 }}>{t("receipt97")}</button>
               </div>))
@@ -214,7 +214,7 @@ export default function P() {
             ? campShown.map((r) => (
               <div className="row74 earn88-row" key={r.id}>
                 <span className="earn88-main">
-                  <Link className="earn88-title" href={`/dashboard/orders/${r.id}`}>{r.title}</Link>
+                  <Link className="earn88-title" href={`/dashboard/orders/${encodeURIComponent(r.id)}`}>{r.title}</Link>
                   <small>{r.id}{r.rate ? ` · $${r.rate} ${t("perMillion")}` : ""}{r.counted ? ` · ${r.counted.toLocaleString("en-US")} ${t("counted87")}` : ""}{r.date ? ` · ${fmtDate88(r.date) === "—" ? r.date : fmtDate88(r.date)}` : ""}</small>
                 </span>
                 <span className={badgeCls(r.status)}>{r.status}</span>

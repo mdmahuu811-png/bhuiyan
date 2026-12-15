@@ -205,16 +205,16 @@ export function Footer() {
 
 export function CreatorCard({ c }: { c: Creator }) {
   const { t } = useLang();
-  const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
+  const initials = c.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("") || "?"; // i104 double-space name never blanks avatar
   const ppm = pricePerMillion(c);
   const [saved, setSaved] = useState(false);
-  useEffect(() => { try { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(c.username ?? c.id)); } catch {} }, [c.id, c.username]);
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); setSaved(Array.isArray(v) && v.includes(c.username ?? c.id)); } catch {} }, [c.id, c.username]); // i104 non-array saved never substring-matches
   function toggleSave(e: React.MouseEvent) {
     e.preventDefault(); e.stopPropagation();
     const key = c.username ?? c.id;
-    const cur = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[];
-    const next = saved ? cur.filter((x) => x !== key) : [...cur, key];
-    localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved);
+    let cur: string[] = []; try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); if (Array.isArray(v)) cur = v.filter((x) => typeof x === "string"); } catch {} // i104 corrupt saved never crashes toggle
+    const next = saved ? cur.filter((x) => x !== key) : [...new Set([...cur, key])];
+    try { localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); } catch {} setSaved(!saved);
     toast(saved ? "Removed from saved creators" : "Saved creator");
   }
   return (
@@ -232,7 +232,7 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta meta72" title={t("metricsNote")}>
           <span><LineIcon name="users" size={16} /><b style={{ color: "var(--ink)" }}>{c.followers}</b> {t("followersLbl")}</span>
-          <span><LineIcon name="star" size={16} />{c.rating ? c.rating.toFixed(1) : t("new63")}{c.id.startsWith("demo") ? ` (${t("sample63")})` : ""} ({c.jobs} {c.jobs === 1 ? t("job63") : t("jobs63")})</span>{c.avgViews ? <span><LineIcon name="play" size={16} /><b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
+          <span><LineIcon name="star" size={16} />{Number.isFinite(c.rating) && c.rating ? c.rating.toFixed(1) : t("new63")}{c.id.startsWith("demo") ? ` (${t("sample63")})` : ""} ({c.jobs} {c.jobs === 1 ? t("job63") : t("jobs63")})</span>{c.avgViews ? <span><LineIcon name="play" size={16} /><b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
         </div>
         <div className="creator-foot">
           <div className="price rate55">{ppm ? <><b>≈ ${ppm.toLocaleString("en-US")}</b><span> {t("rate55")}</span><div style={{ fontSize: 13, color: "var(--gray)" }}>{t("from55")} ${c.fromPrice.toLocaleString("en-US")}</div></> : <><span>{t("from55")} </span><b>${c.fromPrice.toLocaleString("en-US")}</b></>}</div>

@@ -98,10 +98,11 @@ export default function P() {
   const parseFollowers98 = (v: string) => { const m = v.trim().replace(/,/g, "").match(/^(\d+(?:\.\d+)?)\s*([KMB])?$/i); // i100: "1.2.3M" no longer parses as 1.2M
     return m ? Math.round(parseFloat(m[1]) * (m[2]?.toUpperCase() === "B" ? 1e9 : m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1)) : 0; };
   const reach = [f.facebookFollowers, f.tiktokFollowers, f.youtubeFollowers, f.instagramFollowers]
-    .reduce((a, v) => a + parseFollowers98(v), 0);
+    .reduce((a, v) => Math.min(1e12, a + parseFollowers98(v)), 0); // i104 reach never overflows display
   const payoutValid98 = ["bKash", "Nagad"].includes(payMethod) ? /^01[3-9]\d{8}$/.test(f.payoutNumber.replace(/[\s-]/g, "")) : /^\S{6,}$/.test(f.payoutNumber.trim()); // i102 Binance id has no spaces // i101 exact-three
   const payoutOk89 = payoutValid98;
-  const socialValid98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => /^https:\/\/[^\s/]+\.[^\s/]+/.test(v.trim())); // i100: bare https:// is not a profile
+  const social104: [string, RegExp][] = [[f.facebook, /^https:\/\/(www\.|m\.)?(facebook\.com|fb\.com)\//i], [f.tiktok, /^https:\/\/(www\.)?tiktok\.com\//i], [f.youtube, /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i], [f.instagram, /^https:\/\/(www\.)?instagram\.com\//i]];
+  const socialValid98 = social104.some(([v, re]) => re.test(v.trim())); // i104 wrong-platform link never passes checklist
   // One completeness definition (6 checks) — same fields Overview reads.
   const checks: [string, boolean][] = [
     [t("chkName89"), !!(f.name.trim() && /^[a-z0-9_]{3,30}$/.test(f.username.trim().toLowerCase()))],
