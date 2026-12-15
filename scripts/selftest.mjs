@@ -1293,7 +1293,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("ifto83 promoter-only answers", !/Creator or Brand|Brands create a campaign/.test(mascot) && /no brand account/.test(mascot));
   ok("flow83 apply duplicate server check", /fetchMyApplications\(user\.uid\)/.test(camp) && /already applied/.test(camp));
   ok("flow83 proof saved real empty", /updateOrder\(x\.id/.test(orders) && /proof_submitted/.test(orders) && /const live = !!user/.test(orders) && /const live = !!user/.test(apps));
-  ok("flow83 earnings real zero photo upload", /true zero stays/.test(earn) && /pickImage/.test(prof) && /avatarUrl/.test(prof));
+  ok("flow83 earnings real zero photo upload", /stale-vs-zero/.test(earn) && /loaded98/.test(earn) && /pickImage/.test(prof) && /avatarUrl/.test(prof));
 }
 { // Iteration 84 Browse PX+functional
   const br=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
@@ -1382,7 +1382,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   ok("settings90 px 1120 tabs680x52 card32 input48 toggle84", /\.st90\{max-width:1120px/.test(css) && /\.st90 \.st75-tabs \.seg74\{width:680px;max-width:100%;min-height:52px;padding:6px/.test(css) && /\.st90 \.st75-card\{padding:32px;/.test(css) && /\.st90 \.pf73-input\{height:48px/.test(css) && /\.st90 \.pf73-toggle-row\{min-height:84px/.test(css) && /\.st90 .pf73-switch\{width:52px;height:28px\}/.test(css));
-  ok("settings90 username availability reserved", /RESERVED90/.test(sett) && /usernameFree90/.test(sett) && /usernameTaken90/.test(sett) && /disabled=\{userState !== "ok"\}/.test(sett));
+  ok("settings90 username availability reserved", /RESERVED90/.test(sett) && /usernameFree90/.test(sett) && /usernameTaken90/.test(sett) && /disabled=\{userState !== "ok" \|\| userCheck98 === "taken"\}/.test(sett) && /usernameTakenByOther98/.test(sett));
   ok("settings90 unsaved warning", /beforeunload/.test(sett) && /unsaved90/.test(sett) && /setDirty\(true\)/.test(sett));
   ok("settings90 email phone verification state", /emailVerified/.test(sett) && /sendEmailVerification/.test(sett) && /phoneVerif90/.test(sett) && /notVerified90/.test(sett));
   ok("settings90 notif canonical payout mask name-match", /notifCanon90/.test(sett) && /mask90/.test(sett) && /nameMatch90/.test(sett) && /nameMismatch90/.test(sett) && !/Upay|OKX/.test(sett));
@@ -1457,8 +1457,8 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
   const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  ok("i96 earnings one-sentence summary ready/need line", /earnSummary96/.test(ea) && /ready96/.test(ea) && /needMore96/.test(ea) && /bal\.available >= 5/.test(ea));
-  ok("i96 pending breakdown per order held sums demo 88", /pendingBreak96/.test(ea) && /pendingWhy96/.test(ea) && /earn96-pendrow/.test(ea) && /!\/paid\|cancel\/i\.test\(r\.status\)/.test(ea));
+  ok("i96 earnings one-sentence summary ready/need line", /earnSummary96/.test(ea) && /ready96/.test(ea) && /needMore96/.test(ea) && /availLeft98 >= 5/.test(ea));
+  ok("i96 pending breakdown per order held sums demo 88", /pendingBreak96/.test(ea) && /pendingWhy96/.test(ea) && /earn96-pendrow/.test(ea) && /isHeldOrder98\(r\.status\)/.test(ea));
   ok("i96 profile username availability blocks taken", /userState96/.test(pf) && /usernameFree90/.test(pf) && /usernameTaken90/.test(pf) && /RESERVED96/.test(pf));
   ok("i96 px card24 r16 line16 row15", /\.earn96-summary\{padding:24px;border-radius:16px/.test(css) && /\.earn96-line\{font-size:16px/.test(css) && /\.earn96-pendrow\{[^}]*font-size:15px/.test(css));
   ok("i96 i18n four langs order exact six sidebar", (i18n.match(/earnSummary96:/g)||[]).length===4 && /extra96/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ea+pf));
@@ -1477,6 +1477,25 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i97 settings find quiet hours persisted", /findSetting97/.test(st) && /quiet97/.test(st) && /s\.quiet97/.test(st) && /type="time"/.test(st));
   ok("i97 px tabs900 estimator input48", /\.apps85-tabs \.seg74\{width:min\(900px/.test(css) && /\.camp97-est input\{min-height:48px/.test(css));
   ok("i97 i18n four langs order exact six sidebar", (i18n.match(/closingSoon97:/g)||[]).length===4 && /extra97/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ap+or+ea+pf+st+ui));
+}
+{ // Iteration 98 six-page brainstorm + bug fixes
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+  const ui=rd("src/components/ui.tsx"), store=rd("src/lib/store.ts");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+  ok("i98 browse expired not applied, loading not zero, empty acts", /expir\|cancel/.test(br) && /real === null \? "…"/.test(br) && /empty98-act/.test(br) && /setTab\("browse"\)/.test(br));
+  ok("i98 browse real eligibility presets integer views", /elig98/.test(ui) && /eligSocialOk98/.test(ui) && /camp98-presets/.test(ui) && /replace\(\/\[\^0-9\]\/g/.test(ui) && /campaignDeadlineDays\(c\) >= 0/.test(ui));
+  ok("i98 applications strict enum timeline order link", /not selected/.test(ap) && /normStatus98/.test(ap) && /apps98-steps/.test(ap) && /orders\?q=/.test(ap) && /bhuiyan-withdrawn98/.test(ap));
+  ok("i98 orders strict enum sending guard q param noTab", /unpaid/.test(or) && /sending98/.test(or) && /get\("q"\)/.test(or) && /noTab98/.test(or) && /campaignId/.test(or));
+  ok("i98 earnings reserved idempotent cents bank fields", /reserved98/.test(ea) && /availLeft98/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /Math\.floor\(\(\+amount/.test(ea) && /BankFields83/.test(ea) && /updatePayoutStatus98/.test(ea));
+  ok("i98 earnings stale-vs-zero held one definition chart live", /loaded98/.test(ea) && /loadErr98/.test(ea) && /isHeldOrder98\(r\.status\)/.test(ea) && /months98/.test(ea) && /payoutStatus98/.test(ea));
+  ok("i98 store money paid not available lifetime excludes cancelled", /orderMoneyState98/.test(store) && /lifetime: available \+ held \+ paid/.test(store) && /fetchMyOrders98/.test(store) && /usernameTakenByOther98/.test(store));
+  ok("i98 profile followers KM social payout username check", /parseFollowers98/.test(pf) && /socialBad98/.test(pf) && /payoutValid98/.test(pf) && /usernameTakenByOther98/.test(pf) && /verifyFail98/.test(pf));
+  ok("i98 settings scoped persist per-method numbers strength", /persist = \(scope98/.test(st) && /payNums98/.test(st) && /st98-passbar/.test(st) && /quietSame98/.test(st) && /st-quiet98/.test(st) && !/same switches shown on Profile/.test(i18n));
+  ok("i98 px presets40 reserved15 passbar", /\.camp98-presets button\{min-height:40px/.test(css) && /\.earn98-reserved\{font-size:15px/.test(css) && /\.st98-passbar>span\{height:8px/.test(css));
+  ok("i98 i18n four langs order exact six sidebar", (i18n.match(/loading98:/g)||[]).length===4 && /extra98/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st+ui));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

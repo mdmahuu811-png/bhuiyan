@@ -8,7 +8,7 @@ import { CampaignCard } from "@/components/ui";
 import { campaigns, categories, demoApplications, slotsRemaining, campaignDeadlineDays } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyApplications, type AppDoc } from "@/lib/store";
+import { fetchMyApplications98, type AppDoc } from "@/lib/store";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Search74 } from "@/components/ajgubi74";
 import { Drop76 } from "@/components/inner76";
@@ -19,13 +19,13 @@ export default function P() {
   const [tab, setTab] = useState<Tab>("browse");
   const [q, setQ] = useState(""); const [cat, setCat] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new"); const [appliedIds, setAppliedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [real, setReal] = useState<AppDoc[] | null>(null);
+  const [real, setReal] = useState<AppDoc[] | null>(null); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get("tab");
     if (p === "saved") setTab(p);
     try { setSavedIds(JSON.parse(localStorage.getItem("bhuiyan-saved-campaigns") || "[]")); setAppliedIds(JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]")); } catch {}
   }, []);
-  useEffect(() => { if (user) fetchMyApplications(user.uid).then(setReal); }, [user]);
+  useEffect(() => { if (user) fetchMyApplications98(user.uid).then((r) => { setReal(r.items); setLoadErr98(!r.ok); }); }, [user, reload98]);
   function toggleSave(id: string) {
     const next = savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id];
     setSavedIds(next); localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next));
@@ -37,10 +37,10 @@ export default function P() {
     .sort((a, b) => sort === "rate" ? (b.ratePerMillion ?? 0) - (a.ratePerMillion ?? 0)
       : sort === "deadline" ? days(a) - days(b)
       : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : 0);
-  const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !/withdraw|reject|declin/i.test(a.status)).map((a) => a.campaignId)]);
+  const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !/withdraw|reject|declin|expir|cancel/i.test(a.status)).map((a) => a.campaignId)]);
   const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); };
   const savedList = campaigns.filter((c) => savedIds.includes(c.id));
-  const appCount = user ? (real ?? []).length : demoApplications.length;
+  const appCount = user ? (real === null ? "…" : real.length) : demoApplications.length; // i98 stale-vs-zero: loading is not 0
   const card = (c: (typeof campaigns)[number]) => (
     <CampaignCard key={c.id} c={c} saved={savedIds.includes(c.id)} applied={appliedSet.has(c.id)} onSave={() => toggleSave(c.id)} />
   );
@@ -52,7 +52,8 @@ export default function P() {
           { id: "saved", label: t("saved74"), icon: "heart", count: savedList.length },
         ]} />
       </div>
-      <p className="apps85-summary"><LineIcon name="send" size={18} /><span>{appCount} {t("myApplications")} — </span><Link href="/dashboard/applications">{t("viewApps85")} →</Link></p>
+      <p className="apps85-summary"><LineIcon name="send" size={18} /><span>{appCount} {t("myApplications")} — </span><Link href="/dashboard/applications">{t("viewApps85")} →</Link>
+        {loadErr98 && <span className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></span>}</p>
       {tab === "browse" && <>
         <div className="browse84-bar"><LineIcon name="sparkles" size={18} /><span>{t("browseBar84")}</span></div>
         <section className="card74 browse84-filter">
@@ -69,11 +70,13 @@ export default function P() {
         <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q || cat || plat) && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
         {shown.length
           ? <div className="grid74">{shown.map(card)}</div>
-          : <Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} />}
+          : <><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} />
+              <p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={clearFilters}>{t("clear84")}</button></p></>}
       </>}
       {tab === "saved" && (savedList.length
         ? <div className="grid74">{savedList.map(card)}</div>
-        : <Empty74 icon="heart" title={t("savedEmpty74")} sub={t("savedEmptySub74")} cta={t("browseCampaigns")} href="/dashboard/campaigns" />)}
+        : <><Empty74 icon="heart" title={t("savedEmpty74")} sub={t("savedEmptySub74")} />
+            <p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={() => setTab("browse")}>{t("browseCampaigns")}</button></p></>)}
     </DashShell>
   );
 }

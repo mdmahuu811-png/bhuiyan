@@ -131,6 +131,17 @@ export async function usernameTaken(username: string): Promise<boolean | null> {
   } catch { return null; }
 }
 
+// Iteration 98: username availability must not claim "free" from the
+// reserved list alone — check Firestore, ignoring the owner's own doc.
+export async function usernameTakenByOther98(username: string, uid?: string): Promise<boolean | null> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "creators"), where("username", "==", username), limit(5))), 4000);
+    return snap.docs.some((x) => x.id !== uid);
+  } catch { return null; }
+}
+
 // ---- Iteration 4: profile/packages persistence, pipeline, orders, admin ----
 export type ProfileForm = { name: string; username: string; category: string; district: string; bio: string; facebook: string; tiktok: string; youtube: string; instagram: string; portfolio?: PortfolioItem[]; tagline?: string; dob?: string; gender?: string; x?: string; payoutMethod?: string; payoutNumber?: string; [k: string]: unknown };
 export type PkgForm = { name: string; price: number; days: number; desc: string; rights?: RightsMap; revisions?: number };
@@ -176,10 +187,10 @@ export async function savePackages(uid: string, rawPkgs: PkgForm[]) {
   await timeout(setDoc(doc(db, "users", uid), { packages: pkgs }, { merge: true }), 8000);
 }
 
-export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; brandUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string };
+export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; brandUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string };
 function mapApp(id: string, d: Record<string, unknown>): AppDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), brandUid: s("brandUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason") };
+  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), brandUid: s("brandUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId") };
 }
 async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
   try {
@@ -407,16 +418,77 @@ export async function fetchMyPayouts(uid: string): Promise<PayoutDoc[]> {
       fee: typeof d.fee === "number" ? d.fee : undefined }; });
   } catch { return []; }
 }
-// Earnings from real orders: approved/completed = available, in-flight = held.
+// Iteration 98 strict status enums (AI Studio/Duck brainstorm): exact
+// normalised tokens only — "unpaid" is not paid, "incomplete" is not
+// completed, "not selected" is not selected. One money definition:
+// approved/pending-payment/completed = available, in-flight = held,
+// paid = already paid out (NOT available again), cancelled/rejected
+// excluded from lifetime. Unknown stays held so money is never lost.
+export const normStatus98 = (s: string) => s.trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+export type OrderMoney98 = "available" | "held" | "paid" | "excluded";
+export function orderMoneyState98(status: string): OrderMoney98 {
+  const v = normStatus98(status);
+  if (["paid", "payment sent", "payout sent"].includes(v)) return "paid";
+  if (["approved", "pending payment", "payment pending", "completed", "complete", "proof approved"].includes(v)) return "available";
+  if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(v)) return "excluded";
+  return "held";
+}
+export const isHeldOrder98 = (status: string) => orderMoneyState98(status) === "held";
+export type PayoutState98 = "paid" | "pending" | "failed" | "unknown";
+export function payoutStatus98(status: string): PayoutState98 {
+  const v = normStatus98(status).replace(/\(demo\)/g, "").trim();
+  if (["paid", "completed", "complete", "success", "successful", "sent"].includes(v)) return "paid";
+  if (["requested", "pending", "processing", "scheduled", "in progress", "approved"].includes(v)) return "pending";
+  if (["failed", "failure", "returned", "rejected", "declined", "cancelled", "canceled"].includes(v)) return "failed";
+  return "unknown";
+}
 export function earningsFromOrders(orders: OrderDoc[]) {
-  const done = orders.filter((o) => /approved|completed|paid/i.test(o.status));
-  const held = orders.filter((o) => !/approved|completed|paid|cancel|reject/i.test(o.status));
+  const sum = (st: OrderMoney98) => orders.filter((o) => orderMoneyState98(o.status) === st).reduce((a, o) => a + o.amount, 0);
+  const available = sum("available"), held = sum("held"), paid = sum("paid");
   return {
-    available: done.reduce((a, o) => a + o.amount, 0),
-    held: held.reduce((a, o) => a + o.amount, 0),
-    lifetime: orders.reduce((a, o) => a + o.amount, 0),
-    completed: done.length,
+    available, held,
+    lifetime: available + held + paid,
+    completed: orders.filter((o) => orderMoneyState98(o.status) === "paid" || normStatus98(o.status) === "completed").length,
   };
+}
+// Iteration 98 stale-vs-zero: a failed load is NOT an empty account.
+export async function fetchMyApplications98(uid: string): Promise<{ items: AppDoc[]; ok: boolean }> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "applications"), where("creatorUid", "==", uid), limit(100))));
+    return { items: snap.docs.map((x) => mapApp(x.id, x.data())), ok: true };
+  } catch { return { items: [], ok: false }; }
+}
+export async function fetchMyOrders98(uid: string): Promise<{ items: OrderDoc[]; ok: boolean }> {
+  const out = new Map<string, OrderDoc>(); let ok = false;
+  for (const field of ["creatorUid", "brandUid"]) {
+    try {
+      const { db } = await import("@/lib/firebase");
+      const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+      const snap = await timeout(getDocs(query(collection(db, "orders"), where(field, "==", uid), limit(100))));
+      snap.docs.forEach((x) => out.set(x.id, mapOrder(x.id, x.data()))); ok = true;
+    } catch { /* one field may be rules-denied; other may still load */ }
+  }
+  return { items: [...out.values()], ok };
+}
+// Iteration 98 atomic/idempotent payout reservation: deterministic doc
+// id from a per-open request key — double click / retry creates ONE doc.
+export async function createPayoutDocIdempotent98(uid: string, key: string, f: Record<string, unknown>):
+  Promise<{ id: string; existed: boolean }> {
+  const { db } = await import("@/lib/firebase");
+  const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const id = `pay-${uid}-${key}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 120);
+  const ref = doc(db, "payoutRequests", id);
+  const snap = await timeout(getDoc(ref), 8000);
+  if (snap.exists()) return { id, existed: true };
+  await timeout(setDoc(ref, { ...f, ownerUid: uid, status: "requested", idempotencyKey: key, createdAt: serverTimestamp() }), 8000);
+  return { id, existed: false };
+}
+export async function updatePayoutStatus98(id: string, status: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "payoutRequests", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
 // ---- Iteration 7: site config, admin bootstrap claims, public health ----

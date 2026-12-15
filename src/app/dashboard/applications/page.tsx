@@ -14,24 +14,25 @@ import { DashShell, badgeCls } from "@/components/dash";
 import { campaigns, demoApplications, campaignMaxCap, campaignRate, campaignDeadlineLabel, campaignDeadlineDays } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyApplications, updateApplicationStatus, type AppDoc } from "@/lib/store";
+import { fetchMyApplications98, updateApplicationStatus, normStatus98, type AppDoc } from "@/lib/store";
 import { WithdrawButton } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Stat74, Search74 } from "@/components/ajgubi74";
 import { Drop76, Skeleton76 } from "@/components/inner76";
 
 type Canon = "applied" | "underReview" | "shortlisted" | "selected" | "completed" | "paid" | "rejected" | "withdrawn" | "expired" | "cancelled";
+// Iteration 98 strict enum: "not selected" ≠ selected, "unpaid" ≠ paid.
 const canon = (s: string): Canon => {
-  const v = s.trim().toLowerCase();
-  if (/paid/.test(v)) return "paid";
-  if (/complete/.test(v)) return "completed";
-  if (/select|approved|accept/.test(v)) return "selected";
-  if (/shortlist/.test(v)) return "shortlisted";
-  if (/under review|in review|review/.test(v)) return "underReview";
-  if (/reject|declin/.test(v)) return "rejected";
-  if (/withdraw/.test(v)) return "withdrawn";
-  if (/expir/.test(v)) return "expired";
-  if (/cancel/.test(v)) return "cancelled";
+  const v = normStatus98(s);
+  if (["not selected", "rejected", "declined", "reject"].includes(v)) return "rejected";
+  if (["withdrawn", "withdraw"].includes(v)) return "withdrawn";
+  if (["expired", "expire"].includes(v)) return "expired";
+  if (["cancelled", "canceled", "cancel"].includes(v)) return "cancelled";
+  if (["paid", "payment sent", "payout sent"].includes(v)) return "paid";
+  if (["completed", "complete", "proof approved"].includes(v)) return "completed";
+  if (["selected", "approved", "accepted", "accept", "in progress", "proof submitted", "revision requested", "pending payment"].includes(v)) return "selected";
+  if (["shortlisted", "shortlist"].includes(v)) return "shortlisted";
+  if (["under review", "in review", "reviewing"].includes(v)) return "underReview";
   return "applied";
 };
 // Iteration 97 BUG FIX: withdrawn/expired/cancelled used to fall into
@@ -49,8 +50,10 @@ export default function P() {
   const [real, setReal] = useState<AppDoc[] | null>(null);
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]);
   const [q, setQ] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
-  const [open, setOpen] = useState<string>("");
-  useEffect(() => { if (user) fetchMyApplications(user.uid).then(setReal); }, [user]);
+  const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
+  useEffect(() => { if (user) fetchMyApplications98(user.uid).then((r) => { setReal(r.items); setLoadErr98(!r.ok); }); }, [user, reload98]);
+  // Iteration 98: demo withdraw survives reload.
+  useEffect(() => { try { setOff(JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]")); } catch {} }, []);
   const live = !!user; // real account: empty stays empty, demo rows only in demo preview
   const campOf = (id?: string, title?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.title === title);
   const apps = (live
@@ -58,18 +61,18 @@ export default function P() {
         const c = campOf(a.campaignId, a.campaignTitle);
         return { id: a.id, campaignId: a.campaignId || c?.id || "", title: a.campaignTitle, status: a.status, budget: c ? campaignMaxCap(c) : a.quote,
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
-          pitch: a.expectedViews ? `${t("expectedViews85")}: ${a.expectedViews}` : "", when: "", reason: a.reason || "" };
+          pitch: a.pitch || (a.expectedViews ? `${t("expectedViews85")}: ${a.expectedViews}` : ""), when: "", reason: a.reason || "", orderId: a.orderId || "" };
       })
     : demoApplications.map((a) => {
         const c = campOf(a.campaignId, a.campaign);
         return { id: a.id, campaignId: a.campaignId, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: c ? campaignMaxCap(c) : a.price,
           brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
-          pitch: a.pitch, when: `${a.when} (demo)`, reason: "" };
+          pitch: a.pitch, when: `${a.when} (demo)`, reason: "", orderId: "" };
       })).map((a) => ({ ...a, canon: canon(a.status) }));
   const shown = apps
     .filter((a) => (tab === "all" || bucket(a.canon) === tab)
       && (!plat || a.platform.includes(plat))
-      && (!q || (a.title + " " + a.brand + " " + a.platform).toLowerCase().includes(q.trim().toLowerCase())))
+      && (!q || (a.title + " " + a.brand + " " + a.platform + " " + a.status).toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => sort === "budget" ? b.budget - a.budget
       : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
       : sort === "deadline" ? a.deadlineDays - b.deadlineDays : 0);
@@ -88,6 +91,7 @@ export default function P() {
         <span className="stat76-amber"><Stat74 i={1} icon="clock" value={money(pendingSum)} label={t("pendingPayouts76")} /></span>
         <Stat74 i={0} icon="briefcase" value={String(activeCount)} label={t("activeJobs76")} />
       </div>
+      {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       <section className="card74 browse84-filter apps85-filter">
         <div className="filter74">
           <Search74 value={q} onChange={setQ} placeholder={t("searchApps85")} label={t("searchApps85")} />
@@ -120,7 +124,7 @@ export default function P() {
               <span className="apps85-facts">
                 <span className="app76-budget">{t("maxCap92")}: {money(a.budget)}</span>
                 {a.rate !== null && <span>{t("rate85")}: ${a.rate} {t("perMillion")}</span>}
-                {a.deadline && <span>{t("ends94")} {a.deadline} ({a.deadlineDays} {t("daysLeft94")})</span>}
+                {a.deadline && <span>{t("ends94")} {a.deadline} ({a.deadlineDays >= 0 ? `${a.deadlineDays} ${t("daysLeft94")}` : t("overdue87")})</span>}
               </span>
               <small className="apps85-next">{t("nextStep85")}: {t(`next85_${a.canon}`)}</small>
               {open === a.id && <span className="apps85-detail">
@@ -128,8 +132,13 @@ export default function P() {
                 <small>{t("status85")}: {t(`st85_${a.canon}`)} · {t("maxCap92")}: {money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}</small>
                 <small><b>{t("termsSnap97")}:</b> {t("maxCap92")} {money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}{a.platform ? ` · ${a.platform}` : ""}{a.deadline ? ` · ${t("ends94")} ${a.deadline}` : ""}</small>
                 {a.canon === "rejected" && <small>{a.reason ? `${t("reason97")}: ${a.reason}` : t("notSelected97")}</small>}
+                {!["rejected", "withdrawn", "expired", "cancelled"].includes(a.canon) && <small className="apps98-steps"><b>{t("progress98")}:</b>{" "}
+                  {(["applied", "underReview", "shortlisted", "selected", "completed", "paid"] as Canon[]).map((st, i, arr) => {
+                    const cur = arr.indexOf(a.canon);
+                    return <span key={st} className={i <= cur ? "apps98-done" : ""}>{i <= cur ? "✓" : "○"} {t(`st85_${st}`)}{i < arr.length - 1 ? " → " : ""}</span>;
+                  })}</small>}
                 <small>{a.campaignId && <Link href={`/campaigns/${a.campaignId}`}>{t("viewCampaign85")} →</Link>}
-                {["selected", "completed", "paid"].includes(a.canon) && <>{" · "}<Link href="/dashboard/orders">{t("viewOrder97")} →</Link></>}</small>
+                {["selected", "completed", "paid"].includes(a.canon) && <>{" · "}<Link href={a.orderId ? `/dashboard/orders/${a.orderId}` : `/dashboard/orders?q=${encodeURIComponent(a.campaignId || a.title)}`}>{t("viewOrder97")} →</Link></>}</small>
               </span>}
             </span>
             <span className="apps85-side">
@@ -138,7 +147,7 @@ export default function P() {
                 onClick={() => setOpen(open === a.id ? "" : a.id)}>{t("details85")}</button>
               <WithdrawButton status={a.status} onWithdraw={async () => {
                 if (live) { await updateApplicationStatus(a.id, "withdrawn"); setReal((real ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); }
-                else setOff([...off, a.id]);
+                else { const next98 = [...off, a.id]; setOff(next98); try { localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify(next98)); } catch {} }
               }} />
             </span>
           </article>))}

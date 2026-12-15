@@ -13,6 +13,7 @@ import { SegTabs74 } from "@/components/ajgubi74";
 import { PayoutPicker75, PAY75_TINT, BankFields83, type Bank83 } from "@/components/pay75";
 import { Drop76 } from "@/components/inner76";
 import { districts, thanas } from "@/lib/data";
+import { usernameTakenByOther98 } from "@/lib/store";
 
 const PREFS = ["campaign", "application", "payment", "digest", "work", "message", "promo", "sound"] as const;
 type Pref = (typeof PREFS)[number];
@@ -28,7 +29,10 @@ export default function P() {
   const [notify, setNotify] = useState<Record<Pref, boolean>>(
     { campaign: true, application: true, payment: true, digest: true, work: true, message: true, promo: true, sound: true });
   const [payMode, setPayMode] = useState("escrow");
-  const [method, setMethod] = useState("bKash"); const [payNum, setPayNum] = useState("");
+  const [method, setMethod] = useState("bKash");
+  const [payNums98, setPayNums98] = useState<Record<string, string>>({});
+  const payNum = payNums98[method] || "";
+  const setPayNum = (v: string) => setPayNums98((m) => ({ ...m, [method]: v }));
   const [bank, setBank] = useState<Bank83>({ bankName: "", bankBranch: "", bankHolder: "" });
   const [show, setShow] = useState([false, false, false]);
   const [district, setDistrict] = useState("Dhaka"); const [thana, setThana] = useState("Mirpur");
@@ -44,12 +48,23 @@ export default function P() {
       const s = JSON.parse(localStorage.getItem("bhuiyan-settings75") || "{}");
       if (s.phone) setPhone(s.phone); if (s.loc) setLoc(s.loc); if (s.bio) setBio(s.bio);
       if (s.username) setUsername(s.username); if (s.notify) setNotify((n) => ({ ...n, ...s.notify }));
-      if (s.payMode) setPayMode(s.payMode); if (s.method) setMethod(s.method); if (s.payNum) setPayNum(s.payNum); if (s.bank) setBank(s.bank); if (s.quiet97) setQuiet97(s.quiet97);
+      if (s.payMode) setPayMode(s.payMode); if (s.method) setMethod(s.method); if (s.bank) setBank(s.bank); if (s.quiet97) setQuiet97(s.quiet97);
+      if (s.payNums98) setPayNums98(s.payNums98); else if (s.payNum) setPayNums98({ [s.method || "bKash"]: s.payNum });
+      if (s.name) setName(s.name); if (s.district) setDistrict(s.district); if (s.thana) setThana(s.thana);
     } catch {}
   }, [user]);
   const RESERVED90 = ["admin","bhuiyan","settings","profile","dashboard","login","signup","campaigns","earnings","orders","applications","iftopia","support","help","api","rahimuddin","fatemaakter","tanvirhasan","sharminsultana","arifulislam","nusratjahan","kamalhossain","priyadas","mehedirabbi"];
   const userState = !username ? "empty" : !/^[a-z0-9_]{3,30}$/.test(username) ? "bad" : RESERVED90.includes(username) ? "taken" : "ok";
-  const mask90 = (v: string) => v.length > 3 ? "••• •••" + v.slice(-3) : v;
+  const [userCheck98, setUserCheck98] = useState<"idle" | "checking" | "free" | "taken" | "unknown">("idle");
+  useEffect(() => {
+    if (userState !== "ok") { setUserCheck98("idle"); return; }
+    if (!user) { setUserCheck98("unknown"); return; }
+    setUserCheck98("checking");
+    const id = setTimeout(() => { usernameTakenByOther98(username, user.uid)
+      .then((taken) => setUserCheck98(taken === null ? "unknown" : taken ? "taken" : "free")); }, 400);
+    return () => clearTimeout(id);
+  }, [username, userState, user]);
+  const mask90 = (v: string) => v.length > 3 ? "••• •••" + v.slice(-3) : "•••";
   const nameMismatch90 = method === "Bank account" && bank.bankHolder && name &&
     bank.bankHolder.trim().toLowerCase() !== name.trim().toLowerCase();
   useEffect(() => {
@@ -62,19 +77,25 @@ export default function P() {
     const { auth } = await import("@/lib/firebase");
     setEmailVer(auth.currentUser ? auth.currentUser.emailVerified : null);
   } catch {} })(); }, [user]);
-  const persist = () => {
-    if (phone && !/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) { setErr(t("phoneBad90")); return; }
-    if (username && userState !== "ok") { setErr(t("usernameBad90")); return; }
-    if (payNum || method === "Bank account") {
+  // Iteration 98: save validates only its own tab (an invalid payout
+  // no longer blocks saving notifications), and name/district/thana
+  // + per-method payout numbers actually persist.
+  const persist = (scope98: string = tab) => {
+    if (scope98 === "account") {
+      if (phone && !/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) { setErr(t("phoneBad90")); return; }
+      if (username && (userState !== "ok" || userCheck98 === "taken")) { setErr(t("usernameBad90")); return; }
+    }
+    if (scope98 === "notifications" && quiet97.on && quiet97.from === quiet97.to) { setErr(t("quietSame98")); return; }
+    if (scope98 === "payout" && (payNum || method === "Bank account")) {
       const bad = method === "Bank account"
         ? !(bank.bankName && bank.bankBranch && bank.bankHolder && payNum.replace(/\D/g, "").length >= 6)
         : ["bKash", "Nagad", "Rocket"].includes(method) ? !/^01[3-9]\d{8}$/.test(payNum.replace(/[\s-]/g, ""))
-        : method === "UPI" ? !payNum.includes("@") : payNum.trim().length < 6;
+        : method === "UPI" ? !/^[^@\s]+@[^@\s]+$/.test(payNum.trim()) : payNum.trim().length < 6;
       if (bad) { setErr(t("payoutBad90")); return; }
     }
     setErr(""); setDirty(false);
     try { localStorage.setItem("bhuiyan-settings75", JSON.stringify(
-      { phone, loc, bio, username, notify, payMode, method, payNum, bank, quiet97 })); } catch {}
+      { phone, loc, bio, username, notify, payMode, method, payNum, payNums98, bank, quiet97, name, district, thana })); } catch {}
     setMsg(t("savedAccount73"));
   };
   const toggle = (k: Pref, label: string, sub: string) => (
@@ -95,8 +116,8 @@ export default function P() {
       {body}
     </section>
   );
-  const saveBtn = (label: string, icon = "save") => (
-    <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" onClick={persist}>
+  const saveBtn = (label: string, icon = "save", scope98?: string) => (
+    <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" onClick={() => persist(scope98)}>
       <LineIcon name={icon} size={17} />{label}</button></p>
   );
   const passField = (i: number, label: string, helper?: string) => (
@@ -120,17 +141,18 @@ export default function P() {
             <input className="pf73-input" value={find97} onChange={(e) => setFind97(e.target.value)}
               placeholder={t("findSetting97")} aria-label={t("findSetting97")} /></span>
           {find97.trim() && (() => {
-            const entries: [string, string, string][] = [
-              ["account", t("account74"), "name username phone email district language"],
-              ["notifications", t("notifications74"), "notification alert digest sound quiet hours"],
-              ["payout", t("payoutTab74"), "payout bkash nagad rocket upi binance bank account money"],
-              ["security", t("security74"), "password security login"],
+            const entries: [string, string, string, string][] = [
+              ["account", t("account74"), "name username phone email district language", "st-name"],
+              ["notifications", t("notifications74"), "notification alert digest sound quiet hours", "st-quiet98"],
+              ["payout", t("payoutTab74"), "payout bkash nagad rocket upi binance bank account money", "st-paynum"],
+              ["security", t("security74"), "password security login", "st-pass0"],
             ];
             const q = find97.trim().toLowerCase();
             const hits = entries.filter(([, label, keys]) => label.toLowerCase().includes(q) || keys.includes(q));
             return <div className="st97-hits">{hits.length
-              ? hits.map(([id, label]) => <button type="button" key={id} className="btn btn-ghost earn97-mini"
-                  onClick={() => { setTab(id); setFind97(""); }}>{label} →</button>)
+              ? hits.map(([id, label, , focus98]) => <button type="button" key={id} className="btn btn-ghost earn97-mini"
+                  onClick={() => { setTab(id); setFind97("");
+                    setTimeout(() => document.getElementById(focus98)?.focus(), 80); }}>{label} →</button>)
               : <small className="pf73-help">{t("noSetting97")}</small>}</div>;
           })()}
         </div>
@@ -175,9 +197,12 @@ export default function P() {
                 <input id="st-username" className="pf73-input" value={username} placeholder="yourusername"
                   onChange={(e) => { setDirty(true); setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "")); }} /></span>
               <small className="pf73-help" style={{ display: "block", background: "#f5f3ff", borderRadius: 10, padding: "10px 12px", marginTop: 8 }}>bhuiyan-peach.vercel.app/promoter/{username || "yourusername"}</small>
-              {username && <small className={userState === "ok" ? "st90-ok" : "st90-err"} role="status">{userState === "ok" ? t("usernameFree90") : userState === "taken" ? t("usernameTaken90") : t("usernameBad90")}</small>}
+              {username && <small className={userState === "ok" && userCheck98 !== "taken" ? "st90-ok" : "st90-err"} role="status">{
+                userState !== "ok" ? t(userState === "taken" ? "usernameTaken90" : "usernameBad90")
+                : userCheck98 === "checking" ? t("checking98") : userCheck98 === "taken" ? t("usernameTaken90")
+                : userCheck98 === "unknown" ? t("userUnknown98") : t("usernameFree90")}</small>}
             </div>
-            <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" disabled={userState !== "ok"} onClick={persist}>
+            <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" disabled={userState !== "ok" || userCheck98 === "taken"} onClick={() => persist("account")}>
               <LineIcon name="save" size={17} />{t("saveUsername75")}</button></p>
           </>)}
           {card(t("lang52"), t("simple52Note"),
@@ -196,9 +221,10 @@ export default function P() {
           </div>
           <h4 className="st75-subhead">{t("quiet97")}</h4>
           <div className="pf73-toggle-row"><span><b>{t("quiet97")}</b><small>{t("quietSub97")}</small></span>
-            <button type="button" role="switch" aria-checked={quiet97.on} aria-label={t("quiet97")}
+            <button type="button" id="st-quiet98" role="switch" aria-checked={quiet97.on} aria-label={t("quiet97")}
               className={`pf73-switch${quiet97.on ? " on" : ""}`}
               onClick={() => { setDirty(true); setQuiet97({ ...quiet97, on: !quiet97.on }); }}><i /></button></div>
+          {quiet97.on && <p className="pf73-help" style={{ margin: "0 0 8px" }}>{t("quietSummary98").replace("{from}", quiet97.from).replace("{to}", quiet97.to)}</p>}
           {quiet97.on && <div className="st97-quiet">
             <label>{t("quietFrom97")} <input type="time" className="pf73-input" value={quiet97.from}
               onChange={(e) => { setDirty(true); setQuiet97({ ...quiet97, from: e.target.value }); }} /></label>
@@ -207,7 +233,7 @@ export default function P() {
           </div>}
           <h4 className="st75-subhead">{t("sound75")}</h4>
           <div className="pf73-toggles">{toggle("sound", t("notifSound75"), t("notifSoundSub75"))}</div>
-          {saveBtn(t("savePrefs75"))}
+          {saveBtn(t("savePrefs75"), "save", "notifications")}
         </>)}
         {tab === "payout" && card(t("paymentPrefs75"), t("paymentPrefsSub75"), <>
           <div className="st75-paymodes" role="radiogroup" aria-label={t("paymentPrefs75")}>
@@ -235,13 +261,18 @@ export default function P() {
           </div>
           {payNum && <p className="pf73-help" style={{ marginTop: 12 }}>{method}: <b>{mask90(payNum)}</b> · {t("maskNote90")}</p>}
           <p className={nameMismatch90 ? "st90-err" : "pf73-help"} role={nameMismatch90 ? "alert" : undefined} style={{ marginTop: 8 }}>{t("nameMatch90")}</p>
-          {saveBtn(t("savePayout75"), "wallet")}
+          {saveBtn(t("savePayout75"), "wallet", "payout")}
         </>)}
         {tab === "security" && card(t("changePassword76"), t("changePassSub75"), <>
             {passField(0, t("currentPass90"))}
             {passField(1, t("newPass75"), t("passHelper75"))}
             {passField(2, t("confirmPass75"))}
             {newPass && newPass === curPass && <p className="st90-err" role="alert">{t("passSame90")}</p>}
+            {newPass && (() => { const score98 = (newPass.length >= 8 ? 1 : 0) + (/[a-zA-Z]/.test(newPass) ? 1 : 0)
+              + (/\d/.test(newPass) ? 1 : 0) + (newPass.length >= 12 || /[^a-zA-Z0-9]/.test(newPass) ? 1 : 0);
+              return <div className="st98-passbar" role="status" aria-label={t("passStrength98")}>
+                <span><i style={{ width: (score98 * 25) + "%" }} /></span>
+                <small>{t("passStrength98")}: {t(score98 <= 1 ? "weak98" : score98 === 2 ? "fair98" : "strong98")}</small></div>; })()}
             <p className="st75-save"><button className="btn btn-purple btn74 st90-savebtn" disabled={!curPass || newPass.length < 8 || !/[a-zA-Z]/.test(newPass) || !/\d/.test(newPass) || newPass !== confirmPass || newPass === curPass} onClick={async () => {
               setErr("");
               if (demo || !user) { setMsg(t("passDemo90")); setCurPass(""); setNewPass(""); setConfirmPass(""); return; }

@@ -16,21 +16,22 @@ import { DashShell, badgeCls } from "@/components/dash";
 import { campaigns, demoOrders, campaignMaxCap, campaignRate, accruedFor, deadlineLabel95 } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyOrders, updateOrder, type OrderDoc } from "@/lib/store";
+import { fetchMyOrders98, updateOrder, normStatus98, type OrderDoc } from "@/lib/store";
 import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Search74 } from "@/components/ajgubi74";
 import { Drop76, Skeleton76 } from "@/components/inner76";
 
 type Canon = "inProgress" | "proofSubmitted" | "revision" | "pendingPay" | "paid" | "cancelled" | "disputed";
+// Iteration 98 strict enum: "unpaid"/"incomplete" never read as paid.
 const canon = (s: string): Canon => {
-  const v = s.trim().toLowerCase();
-  if (/disput/.test(v)) return "disputed";
-  if (/cancel|reject/.test(v)) return "cancelled";
-  if (/paid|complete/.test(v)) return "paid";
-  if (/approved|pending payment|pendingpay/.test(v)) return "pendingPay";
-  if (/revision/.test(v)) return "revision";
-  if (/proof/.test(v)) return "proofSubmitted";
+  const v = normStatus98(s);
+  if (["disputed", "dispute", "dispute open"].includes(v)) return "disputed";
+  if (["cancelled", "canceled", "rejected", "declined"].includes(v)) return "cancelled";
+  if (["paid", "payment sent", "payout sent"].includes(v)) return "paid";
+  if (["approved", "pending payment", "payment pending", "proof approved", "completed"].includes(v)) return "pendingPay";
+  if (["revision", "revision requested"].includes(v)) return "revision";
+  if (["proof submitted", "proof received", "proof"].includes(v)) return "proofSubmitted";
   return "inProgress";
 };
 // Iteration 97: revision/disputed get their own tabs instead of
@@ -48,8 +49,9 @@ export default function P() {
   const [q, setQ] = useState(""); const [sort, setSort] = useState("new");
   const [links, setLinks] = useState<Record<string, string>>({});
   const [sent, setSent] = useState<Record<string, string>>({});
-  const [open, setOpen] = useState("");
-  useEffect(() => { if (user) fetchMyOrders(user.uid).then(setReal); }, [user]);
+  const [open, setOpen] = useState(""); const [sending98, setSending98] = useState(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
+  useEffect(() => { if (user) fetchMyOrders98(user.uid).then((r) => { setReal(r.items); setLoadErr98(!r.ok); }); }, [user, reload98]);
+  useEffect(() => { const q98 = new URLSearchParams(window.location.search).get("q"); if (q98) setQ(q98); }, []);
   useEffect(() => { try { setSent(JSON.parse(localStorage.getItem("bhuiyan-proof87") || "{}")); } catch {} }, []);
   const live = !!user;
   const campOf = (id?: string, brand?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.brand === brand);
@@ -58,7 +60,7 @@ export default function P() {
         const c = campOf(o.campaignId, o.withName);
         const dl = o.deliveryDate ? new Date(o.deliveryDate) : null;
         return { id: o.id, title: o.title, brand: c?.brand ?? "Bhuiyan", platform: c?.platform ?? "",
-          status: o.status, amount: o.amount, cap: c ? campaignMaxCap(c) : o.amount, rate: o.ratePerMillion ?? (c ? campaignRate(c) : null),
+          status: o.status, amount: Math.min(o.amount, c ? campaignMaxCap(c) : o.amount), cap: c ? campaignMaxCap(c) : o.amount, campaignId: o.campaignId || "", rate: o.ratePerMillion ?? (c ? campaignRate(c) : null),
           counted: o.countedViews ?? null, proof: o.proofLink || "",
           deadline: dl && !isNaN(dl.getTime()) ? dl : null, demo: false };
       })
@@ -66,7 +68,8 @@ export default function P() {
         const c = campOf(o.campaignId, o.with);
         const dl = new Date(); dl.setDate(dl.getDate() + o.dueDays);
         return { id: o.id, title: o.title, brand: o.with, platform: c?.platform ?? "",
-          status: sent[o.id] ? "proof_submitted" : o.status, amount: o.amount, cap: c ? campaignMaxCap(c) : o.amount,
+          status: sent[o.id] && ["inProgress", "revision"].includes(canon(o.status)) ? "proof_submitted" : o.status,
+          amount: Math.min(o.amount, c ? campaignMaxCap(c) : o.amount), cap: c ? campaignMaxCap(c) : o.amount, campaignId: o.campaignId,
           rate: o.ratePerMillion, counted: o.countedViews,
           proof: sent[o.id] || o.proofLink, deadline: dl, demo: true };
       })).map((x) => {
@@ -78,7 +81,7 @@ export default function P() {
       });
   const shown = work
     .filter((x) => bucket(x.canon) === tab
-      && (!q || (x.title + " " + x.brand + " " + x.id + " " + x.platform).toLowerCase().includes(q.trim().toLowerCase())))
+      && (!q || (x.title + " " + x.brand + " " + x.id + " " + x.platform + " " + x.campaignId).toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => sort === "amount" ? b.amount - a.amount
       : sort === "accrued" ? (b.accrued ?? 0) - (a.accrued ?? 0)
       : sort === "rate" ? (b.rate ?? 0) - (a.rate ?? 0)
@@ -99,6 +102,7 @@ export default function P() {
         <span>{t("sumPaid87")}: <b>{money(sum("completed"))}</b></span>
         <Link href="/dashboard/earnings">{t("earnings77")} →</Link>
       </div>
+      {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       <section className="card74 browse84-filter apps85-filter">
         <div className="filter74">
           <Search74 value={q} onChange={setQ} placeholder={t("searchOrders87")} label={t("searchOrders87")} />
@@ -121,7 +125,7 @@ export default function P() {
       : shown.length ? <section className="apps85-list">
         {shown.map((x) => {
           const canProof = x.canon === "inProgress" || x.canon === "revision";
-          const stageIdx = x.canon === "revision" ? 1 : steps.indexOf(x.canon);
+          const stageIdx = x.canon === "revision" || x.canon === "disputed" ? 1 : steps.indexOf(x.canon);
           return (
           <article className="app76-row apps85-row ord87-row" key={x.id}>
             <span className="app76-tile"><LineIcon name="bag" size={26} /></span>
@@ -144,21 +148,23 @@ export default function P() {
                 <small className="proof95-hint">{t("proofStep1_95")} · {t("proofStep2_95")} · {t("proofStep3_95")}</small>
                 <span className="filter74 ord87-proof">
                   <span className="search74"><LineIcon name="send" size={17} />
-                    <input value={links[x.id] || ""} onChange={(e) => setLinks({ ...links, [x.id]: e.target.value })}
+                    <input value={links[x.id] || ""} disabled={sending98 === x.id} onChange={(e) => setLinks({ ...links, [x.id]: e.target.value })}
                       placeholder={t("proofLink74")} aria-label={t("proofLink74")} /></span>
-                  <button type="button" className="btn btn-purple btn74" onClick={async () => {
+                  <button type="button" className="btn btn-purple btn74" disabled={sending98 === x.id} onClick={async () => {
+                    if (sending98 === x.id) return; // i98 idempotent: one send per click burst
                     const link = (links[x.id] || "").trim();
                     if (!/^https?:\/\/\S+\.\S+/.test(link)) { toast(t("applyNeed84")); return; }
+                    setSending98(x.id);
                     if (live) {
                       try { await updateOrder(x.id, { proofLink: link, status: "proof_submitted" }); }
-                      catch { toast(t("loadErr83")); return; }
+                      catch { setSending98(""); toast(t("loadErr83")); return; }
                       setReal((rows) => (rows ?? []).map((o) => o.id === x.id ? { ...o, proofLink: link, status: "proof_submitted" } : o));
                     } else {
                       const next = { ...sent, [x.id]: link }; setSent(next);
                       try { localStorage.setItem("bhuiyan-proof87", JSON.stringify(next)); } catch {}
                     }
-                    toast(t("proofSent74"));
-                  }}><LineIcon name="upload" size={17} />{x.canon === "revision" ? t("resubmit87") : t("submitProof74")}</button>
+                    setSending98(""); toast(t("proofSent74"));
+                  }}><LineIcon name="upload" size={17} />{sending98 === x.id ? t("sending98") : x.canon === "revision" ? t("resubmit87") : t("submitProof74")}</button>
                 </span></>)}
               {open === x.id && <span className="apps85-detail">
                 <small><b>{t("timeline87")}</b></small>
@@ -182,7 +188,7 @@ export default function P() {
           </article>); })}
       </section>
       : work.length
-        ? <div className="ord87-empty"><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} /></div>
+        ? <div className="ord87-empty"><Empty74 icon="search" title={q ? t("noRows74") : t("noTab98")} sub={q ? t("noRowsSub84") : undefined} /></div>
         : <div className="ord87-empty"><Empty74 icon="bag" title={t("noOrders77")} sub={t("noOrdersSub77")} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
     </DashShell>
   );

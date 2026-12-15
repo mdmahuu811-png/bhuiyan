@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DashShell } from "@/components/dash";
 import { useAuth } from "@/lib/auth";
-import { fetchMyCreator, saveCreatorProfile, requestVerification } from "@/lib/store";
+import { fetchMyCreator, saveCreatorProfile, requestVerification, usernameTakenByOther98 } from "@/lib/store";
 import { PortfolioEditor } from "@/components/showcase";
 import { normalisePortfolio } from "@/lib/showcase";
 import { LineIcon } from "@/components/line-icon";
@@ -48,7 +48,7 @@ export default function P() {
       const cv = document.createElement("canvas");
       cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
       cv.getContext("2d")?.drawImage(img, 0, 0, cv.width, cv.height);
-      URL.revokeObjectURL(url); apply(cv.toDataURL("image/jpeg", 0.82));
+      URL.revokeObjectURL(url); apply(cv.toDataURL("image/jpeg", 0.82)); setDirty(true);
     };
     img.onerror = () => { URL.revokeObjectURL(url); setMsg(t("photoBad89")); };
     img.src = url;
@@ -85,28 +85,48 @@ export default function P() {
   }, [user]);
   const set = (k: string, v: string) => setF({ ...f, [k]: v });
   const payMethod = ["bKash","Nagad","Rocket","UPI","Binance","Bank account"].includes(f.payoutMethod) ? f.payoutMethod : "bKash";
+  // Iteration 98: "1.2M" followers = 1,200,000 (was parsed as 12).
+  const parseFollowers98 = (v: string) => { const m = v.trim().replace(/,/g, "").match(/^([\d.]+)\s*([KMB])?$/i);
+    return m ? Math.round(parseFloat(m[1]) * (m[2]?.toUpperCase() === "B" ? 1e9 : m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1)) : 0; };
   const reach = [f.facebookFollowers, f.tiktokFollowers, f.youtubeFollowers, f.instagramFollowers]
-    .reduce((a, v) => a + (parseInt(v.replace(/[^0-9]/g, ""), 10) || 0), 0);
-  const payoutOk89 = payMethod === "Bank account"
-    ? !!(f.bankName.trim() && f.bankBranch.trim() && f.bankHolder.trim() && f.payoutNumber.trim())
-    : !!f.payoutNumber.trim();
+    .reduce((a, v) => a + parseFollowers98(v), 0);
+  const payoutValid98 = payMethod === "Bank account"
+    ? !!(f.bankName.trim() && f.bankBranch.trim() && f.bankHolder.trim() && f.payoutNumber.replace(/\D/g, "").length >= 6)
+    : ["bKash", "Nagad", "Rocket"].includes(payMethod) ? /^01[3-9]\d{8}$/.test(f.payoutNumber.replace(/[\s-]/g, ""))
+    : payMethod === "UPI" ? /^[^@\s]+@[^@\s]+$/.test(f.payoutNumber.trim()) : f.payoutNumber.trim().length >= 6;
+  const payoutOk89 = payoutValid98;
+  const socialValid98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => v.trim().startsWith("https://"));
   // One completeness definition (6 checks) — same fields Overview reads.
   const checks: [string, boolean][] = [
     [t("chkName89"), !!(f.name.trim() && /^[a-z0-9_]{3,30}$/.test(f.username.trim().toLowerCase()))],
     [t("chkCat73"), !!(f.category && f.district.trim())], [t("chkBio73"), f.bio.trim().length >= 40],
     [t("chkPortfolio73"), portfolio.length > 0],
-    [t("chkPlatform73"), !!(f.facebook || f.tiktok || f.youtube || f.instagram).trim()],
+    [t("chkPlatform73"), socialValid98],
     [t("chkPayout73"), payoutOk89],
   ];
   const RESERVED96 = ["admin","bhuiyan","settings","profile","dashboard","login","signup","campaigns","earnings","orders","applications","iftopia","support","help","api","rahimuddin","fatemaakter","tanvirhasan","sharminsultana","arifulislam","nusratjahan","kamalhossain","priyadas","mehedirabbi"];
   const uname96 = f.username.trim().toLowerCase();
   const userState96 = !uname96 ? "empty" : !/^[a-z0-9_]{3,30}$/.test(uname96) ? "bad" : RESERVED96.includes(uname96) ? "taken" : "ok";
+  const [userCheck98, setUserCheck98] = useState<"idle" | "checking" | "free" | "taken" | "unknown">("idle");
+  useEffect(() => {
+    if (userState96 !== "ok") { setUserCheck98("idle"); return; }
+    if (!user) { setUserCheck98("unknown"); return; }
+    setUserCheck98("checking");
+    const id = setTimeout(() => { usernameTakenByOther98(uname96, user.uid)
+      .then((taken) => setUserCheck98(taken === null ? "unknown" : taken ? "taken" : "free")); }, 400);
+    return () => clearTimeout(id);
+  }, [uname96, userState96, user]);
   const pct = Math.round(checks.filter(([, ok]) => ok).length / checks.length * 100);
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (userState96 === "bad" || userState96 === "taken") { setMsg(t(userState96 === "taken" ? "usernameTaken90" : "usernameBad90")); document.getElementById("pf-username")?.focus(); return; }
+    if (userState96 === "bad" || userState96 === "taken" || userCheck98 === "taken") { setMsg(t(userState96 === "bad" ? "usernameBad90" : "usernameTaken90")); document.getElementById("pf-username")?.focus(); return; }
+    const badSocial98 = [f.facebook, f.tiktok, f.youtube, f.instagram].some((v) => v.trim() && !v.trim().startsWith("https://"));
+    if (badSocial98) { setMsg(t("socialBad98")); document.getElementById("focus-social")?.scrollIntoView({ behavior: "smooth" }); return; }
+    if ((f.payoutNumber.trim() || f.bankName.trim()) && !payoutValid98) { setMsg(t("payoutBad90")); document.getElementById("focus-payout")?.scrollIntoView({ behavior: "smooth" }); return; }
     const data = { ...f, category: cats[0] || f.category, portfolio, langs, cats, prefs, avatarUrl, coverUrl };
-    localStorage.setItem("bhuiyan-profile", JSON.stringify(data)); setDirty(false);
+    try { localStorage.setItem("bhuiyan-profile", JSON.stringify(data)); }
+    catch { setMsg(t("saveFail98")); if (!user) return; }
+    setDirty(false);
     if (!user) { setMsg(t("savedDevice73")); return; }
     try { await saveCreatorProfile(user.uid, data, verif === "Verified" && visible, pct); setLive(true); setMsg(t("savedAccount73")); }
     catch { setMsg(t("savedDevice73")); }
@@ -115,7 +135,7 @@ export default function P() {
     if (pct < 100) { setMsg(t("verifyGate89").replace("{pct}", String(pct))); document.getElementById("focus-verify")?.scrollIntoView({ behavior: "smooth" }); return; }
     if (!user) { setMsg(t("loginFirst73")); return; }
     try { await requestVerification(user.uid); setVerif("pending"); setMsg(t("verifySent73")); }
-    catch { setVerif("pending"); setMsg(t("verifySent73")); }
+    catch { setMsg(t("verifyFail98")); } // i98: failure never shown as sent
   }
   const field = (k: string, label: string, opts: { ph?: string; icon?: string; req?: boolean; type?: string; helper?: string } = {}) => (
     <div className="pf73-field">
@@ -151,7 +171,9 @@ export default function P() {
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
         <div className="pf89-checktop" aria-label={t("verification73")}>{checks.map(([label, ok], i) => (
           <button type="button" key={label} className={`badge pf97-check ${ok ? "green" : "gray"}`}
-            onClick={() => document.getElementById(["pf-name", "pf-category", "pf-bio", "portfolio", "focus-social", "focus-payout"][i])?.scrollIntoView({ behavior: "smooth", block: "center" })}>{ok ? "✓ " : ""}{label}</button>))}</div>
+            onClick={() => { const el98 = document.getElementById(["pf-name", "pf-category", "pf-bio", "portfolio", "focus-social", "focus-payout"][i]);
+              el98?.scrollIntoView({ behavior: "smooth", block: "center" });
+              if (el98 && /INPUT|TEXTAREA|SELECT/.test(el98.tagName)) setTimeout(() => el98.focus(), 350); }}>{ok ? "✓ " : ""}{label}</button>))}</div>
         {msg && <div className="ok" role="status">{msg}</div>}
 
         {section("user", t("basicInfo73"), t("basicSub75"), <>
@@ -163,11 +185,15 @@ export default function P() {
             <label className="btn btn-ghost pf73-changephoto"><LineIcon name="camera" size={17} />{t("changePhoto73")}
               <input type="file" accept="image/jpeg,image/png,image/gif" hidden aria-label={t("changePhoto73")} onChange={(e) => pickImage(e.target.files?.[0], 256, setAvatarUrl)} /></label>
             <small className="pf73-help">JPG, PNG or GIF. Max 5MB</small>
+            {avatarUrl && <button type="button" className="btn btn-ghost pf98-remove" onClick={() => { setAvatarUrl(""); setDirty(true); }}>{t("remove98")}</button>}
           </div>
           <div className="pf73-grid" style={{ marginBottom: 24 }}>
             {field("name", t("displayName73"), { ph: t("yourName73") })}
             <span className="pf96-uname">{field("username", t("username73"), { ph: "your_name", helper: t("usernameHelp89") })}
-              {uname96 && <small className={userState96 === "ok" ? "st90-ok" : "st90-err"} role="status">{userState96 === "ok" ? t("usernameFree90") : userState96 === "taken" ? t("usernameTaken90") : t("usernameBad90")}</small>}</span>
+              {uname96 && <small className={userState96 === "ok" && userCheck98 !== "taken" ? "st90-ok" : "st90-err"} role="status">{
+                userState96 !== "ok" ? t(userState96 === "taken" ? "usernameTaken90" : "usernameBad90")
+                : userCheck98 === "checking" ? t("checking98") : userCheck98 === "taken" ? t("usernameTaken90")
+                : userCheck98 === "unknown" ? t("userUnknown98") : t("usernameFree90")}</small>}</span>
             {field("district", t("location73"), { ph: "Dhaka" })}
           </div>
           <div className="pf73-field" style={{ marginBottom: 24 }}>
@@ -206,6 +232,8 @@ export default function P() {
                 : <><b>{t("coverUpload73")}</b><small>{t("coverGuide73")}</small></>}
               <input type="file" accept="image/jpeg,image/png,image/gif" hidden aria-label={t("cover73")} onChange={(e) => { setCoverName(e.target.files?.[0]?.name || ""); pickImage(e.target.files?.[0], 1200, setCoverUrl); }} />
             </label>
+            {coverName && <small className="pf73-help">{coverName}</small>}
+            {coverUrl && <button type="button" className="btn btn-ghost pf98-remove" onClick={() => { setCoverUrl(""); setCoverName(""); setDirty(true); }}>{t("remove98")}</button>}
           </div>
         </>)}
 
@@ -245,9 +273,9 @@ export default function P() {
               <LineIcon name="upload" size={17} />{t("addWork76")}</button></p>
           {portfolio.length === 0
             ? <div className="pf73-empty"><LineIcon name="folder" size={56} /><b>{t("noPortfolio73")}</b><p>{t("noPortfolioSub73")}</p></div>
-            : <PortfolioEditor items={portfolio} onChange={setPortfolio} />}
+            : <PortfolioEditor items={portfolio} onChange={(items) => { setPortfolio(items); setDirty(true); }} />}
           <PortfolioAddModal76 open={addWorkOpen} onClose={() => setAddWorkOpen(false)}
-            onAdd={(item) => setPortfolio((prev) => [...prev, item].slice(0, 3))} />
+            onAdd={(item) => { setPortfolio((prev) => [...prev, item].slice(0, 3)); setDirty(true); }} />
         </>)}
         </div>
 
