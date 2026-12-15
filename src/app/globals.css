@@ -2787,11 +2787,6 @@ html,body,.dash,.dash-main,.dash-in77{background:#faf9f7;background-image:none}
  .earn128-actions{display:flex!important;gap:12px!important;align-items:center!important}
  .earn128-request{width:220px!important;height:54px!important;min-height:54px!important;padding:0!important;box-sizing:border-box!important}
  .earn88-export .btn{width:180px!important;height:54px!important;min-height:54px!important;padding:0!important;box-sizing:border-box!important}
- .earn128-chart{padding:28px!important;margin:20px 0!important}
- .earn128-bars{display:flex;align-items:flex-end;gap:24px;height:190px;border-bottom:1px solid #e5e7eb;padding-top:16px}
- .earn128-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
- .earn128-col i{display:block;width:min(90px,70%);background:linear-gradient(180deg,#8b5cf6,#6d28d9);border-radius:6px 6px 0 0}
- .earn128-col small{color:#64748b;font-size:13px;text-align:center}
  /* profile/settings 1120 fields 1col */
  .pf73-grid,.pf75-grid3,.st90 .pf73-grid{grid-template-columns:minmax(0,1fr)!important}
  .pf73-card,.st75-card{padding:32px!important;box-sizing:border-box!important}
@@ -2847,3 +2842,5 @@ body{zoom:1!important;transform:none!important}
  .ord87-tabs .seg74{gap:4px!important}
  .ord87-tabs .seg74 button{flex:1 1 0!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;padding:0 4px!important;font-size:13px!important}
 }
+
+/* i130 chart removed */ .earn128-chart,.earn128-bars{display:none!important}

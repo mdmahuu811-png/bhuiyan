@@ -1939,7 +1939,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i128 content1120 tabs680 fields52", /dash-narrow77\{max-width:1120px!important/.test(css) && /st75-tabs \.seg74\{width:680px!important/.test(css) && /pf73-input[^}]*height:52px!important/.test(css));
   ok("i128 applications 4 tabs640 stats3", (ap.match(/\{ id: "/g)||[]).length===4 && /apps128-tabs/.test(ap) && /\.apps128-stats\{display:grid!important;grid-template-columns:repeat\(3/.test(css) && /width:640px!important;max-width:640px!important;height:52px!important/.test(css));
   ok("i128 orders record225 tabs640", /ord118-record\{width:225px!important;height:50px!important/.test(css));
-  ok("i128 earnings title request220 csv180 stats4 chart", /t\("earnings77"\)/.test(ea) && /earn128-request/.test(ea) && /earn128-chart/.test(ea) && /\.earn128-cards\{display:grid!important;grid-template-columns:repeat\(4/.test(css) && /earn128-request\{width:220px!important;height:54px!important/.test(css) && /earn88-export \.btn\{width:180px!important/.test(css));
+  ok("i128 earnings title request220 csv180 stats4 chart", /t\("earnings77"\)/.test(ea) && /earn128-request/.test(ea) && !/earn128-chart/.test(ea) && /\.earn128-cards\{display:grid!important;grid-template-columns:repeat\(4/.test(css) && /earn128-request\{width:220px!important;height:54px!important/.test(css) && /earn88-export \.btn\{width:180px!important/.test(css));
   ok("i128 homepage header72 dashboard hero cards", /\.hdr-in\{height:72px!important/.test(css) && /hdr128-dash/.test(ui) && /\.hero h1\{font-size:72px!important/.test(css));
   ok("i128 auth560 no header footer purple right", /auth121\) return null/.test(ui) && /pathname116 === "\/login"/.test(ui) && /\.auth-form\{order:1!important;max-width:560px!important/.test(css) && /\.auth-side\{order:2!important/.test(css));
   ok("i128 locks i18n four payout3 bug guards", (i18n.match(/home128:/g)||[]).length===4 && (i18n.match(/extra128:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/Rocket|UPI|Bank account/.test(ea) && /parseAmt102/.test(ea) && !/> \/\//.test(ui+ap+ea));
@@ -1954,5 +1954,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i129 earnings CSV clip orders tab overlap", /earn88-export \.btn\{width:180px!important;min-width:180px!important;white-space:nowrap!important;overflow:visible!important\}/.test(css) && /ord87-tabs \.seg74 button\{flex:1 1 0!important;min-width:0!important;overflow:hidden!important/.test(css));
   ok("i129 locks i18n payout3", (i18n.match(/home129:/g)||[]).length===4 && (i18n.match(/extra129:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n));
 }
+{ const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+  ok("i130 monthly chart permanently removed stat boxes stay", !/earn128-chart|earn128-bars|earn128-col/.test(ea) && /earn128-cards/.test(ea) && /availableBalance76/.test(ea) && /totalEarned74/.test(ea) && /pendingBal74/.test(ea)); }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

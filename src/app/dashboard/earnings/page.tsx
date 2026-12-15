@@ -145,12 +145,7 @@ export default function P() {
           <small>{user && !loaded98 ? "" : availLeft98 >= 5 ? t("ready96") : t("needMore96").replace("{need}", fmt(Math.max(0, 5 - availLeft98)))}</small></span>
         <button type="button" className="btn btn-purple earn118-withdraw" onClick={() => { setReqKey98(Date.now().toString(36) + Math.random().toString(36).slice(2, 8)); setPayoutOpen(true); }}><LineIcon name="wallet" size={18} />{t("requestPayout76")}</button>
       </section>
-      <section className="card74 earn128-chart" aria-label={t("monthly74")}>
-        <h3>{t("monthly74")}</h3>
-        <div className="earn128-bars">{stats118.map(([icon, value, label]) => (
-          <span key={label} className="earn128-col"><i style={{ height: Math.max(8, Math.min(150, (parseFloat(value.replace(/[^0-9.]/g, "")) || 0) * 1.2)) + "px" }} /><small>{label}</small><b>{value}</b></span>))}
-        </div>
-      </section>
+      {/* i130 Monthly Earnings chart permanently removed by owner; stat boxes stay */}
       <div className="earn88-tabs">
         <SegTabs74 label={t("earningsPayouts74")} value={tab} onChange={setTab} tabs={[
           { id: "payouts", label: t("payouts74"), icon: "coin", count: payouts103.length }, /* i105 tab count deduped like list */
