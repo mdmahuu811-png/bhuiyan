@@ -8,7 +8,7 @@ import { CampaignCard } from "@/components/ui";
 import { campaigns, categories, demoApplications, slotsRemaining, campaignDeadlineDays } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyApplications98, type AppDoc } from "@/lib/store";
+import { fetchMyApplications98, normStatus98, type AppDoc } from "@/lib/store";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Search74 } from "@/components/ajgubi74";
 import { Drop76 } from "@/components/inner76";
@@ -37,7 +37,8 @@ export default function P() {
     .sort((a, b) => sort === "rate" ? (b.ratePerMillion ?? 0) - (a.ratePerMillion ?? 0)
       : sort === "deadline" ? days(a) - days(b)
       : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : 0);
-  const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !/withdraw|reject|declin|expir|cancel/i.test(a.status)).map((a) => a.campaignId)]);
+  // i99 BUG: "not selected" matched no reject regex and still showed Applied.
+  const appliedSet = new Set([...appliedIds, ...(real ?? []).filter((a) => !["withdrawn","withdraw","rejected","declined","not selected","expired","cancelled","canceled"].includes(normStatus98(a.status))).map((a) => a.campaignId)]);
   const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); };
   const savedList = campaigns.filter((c) => savedIds.includes(c.id));
   const appCount = user ? (real === null ? "…" : real.length) : demoApplications.length; // i98 stale-vs-zero: loading is not 0
@@ -68,6 +69,7 @@ export default function P() {
           </div>
         </section>
         <p className="browse84-count" aria-live="polite">{shown.length} {t("results")}{(q || cat || plat) && <> · <button type="button" onClick={clearFilters}>{t("clear84")}</button></>}</p>
+        {(q || cat || plat) && <p className="chips99">{q && <button type="button" onClick={() => setQ("")}>“{q}” ✕</button>}{plat && <button type="button" onClick={() => setPlat("")}>{plat} ✕</button>}{cat && <button type="button" onClick={() => setCat("")}>{cat} ✕</button>}</p>}
         {shown.length
           ? <div className="grid74">{shown.map(card)}</div>
           : <><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} />

@@ -103,7 +103,7 @@ export default function P() {
     const out: [string, number][] = []; const now = new Date();
     for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       out.push([d.toLocaleDateString("en-GB", { month: "short" }), 0]); }
-    rows.forEach((r) => { if (!r.date) return; const d = new Date(r.date); if (isNaN(+d)) return;
+    rows.forEach((r) => { if (!r.date || orderMoneyState98(r.status) === "excluded") return; const d = new Date(r.date); if (isNaN(+d)) return;
       const idx = 5 - ((now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth());
       if (idx >= 0 && idx < 6) out[idx][1] += r.amount; });
     return out; })() : MONTHS;
@@ -137,8 +137,8 @@ export default function P() {
         ))}
       </div>
       <section className="card74 earn96-summary" aria-label={t("pendingBreak96")}>
-        <p className="earn96-line">{t("earnSummary96").replace("{avail}", fmt(bal.available)).replace("{held}", fmt(bal.held)).replace("{life}", fmt(bal.lifetime))}</p>
-        <p className="earn96-ready">{availLeft98 >= 5 ? t("ready96") : t("needMore96").replace("{need}", fmt(Math.max(0, 5 - availLeft98)))}</p>
+        <p className="earn96-line">{user && !loaded98 ? t("loading98") : t("earnSummary96").replace("{avail}", fmt(bal.available)).replace("{held}", fmt(bal.held)).replace("{life}", fmt(bal.lifetime))}</p>
+        <p className="earn96-ready">{user && !loaded98 ? "" : availLeft98 >= 5 ? t("ready96") : t("needMore96").replace("{need}", fmt(Math.max(0, 5 - availLeft98)))}</p>
         {reserved98 > 0 && <p className="earn98-reserved">{t("reserved98").replace("{amt}", fmt(reserved98)).replace("{left}", fmt(availLeft98))}</p>}
         {bal.held > 0 && <>
           <h3>{t("pendingBreak96")}</h3>
@@ -198,6 +198,7 @@ export default function P() {
                 {/fail/i.test(p.status)
                   ? <span className="earn97-failed"><span className="badge gray">{t("failed97")}</span>
                       <button type="button" className="btn btn-ghost earn97-mini" onClick={async () => {
+                        if (p.amount > availLeft98) { toast(t("insufficient76"), "error"); return; } // i99: retry cannot reserve more than available
                         if (user && !p.id.startsWith("local-") && !p.id.startsWith("demo-")) {
                           try { await updatePayoutStatus98(p.id, "requested"); } catch { toast(t("payoutFail88"), "error"); return; } }
                         setPayouts(payouts.map((x) => x.id === p.id ? { ...x, status: "requested" } : x)); }}>{t("retry97")}</button>

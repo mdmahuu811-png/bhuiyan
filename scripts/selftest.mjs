@@ -1431,7 +1431,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const det=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  ok("i94 active stat equals active tab one count", /const activeCount = apps\.filter/.test(ap) && /value=\{String\(activeCount\)\}/.test(ap) && /count: activeCount/.test(ap) && !/activeOrderCount\(live/.test(ap));
+  ok("i94 active stat equals active tab one count", /const activeCount = apps\.filter/.test(ap) && /String\(activeCount\)/.test(ap) && /count: activeCount/.test(ap) && !/activeOrderCount\(live/.test(ap));
   ok("i94 demo active 2 selected sync orders", /APP-201[\s\S]*status:"Shortlisted"/.test(data) && /APP-202[\s\S]*status:"Selected"/.test(data));
   ok("i94 slots from selected not applied", /slotsRemaining/.test(data) && /creatorsNeeded - \(c\.selected/.test(data) && /slotsRemaining\(c\)/.test(ui) && /slotsRemaining\(c\)/.test(det) && !/creatorsNeeded - c\.applied/.test(ui) && !/creatorsNeeded - c\.applied/.test(det));
   ok("i94 copy applications received vs slots remaining", /applicationsReceived94/.test(ui) && /slotsRemaining94/.test(ui) && /applicationsReceived94/.test(det) && (i18n.match(/applicationsReceived94:/g)||[]).length===4);
@@ -1485,7 +1485,7 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
   const ui=rd("src/components/ui.tsx"), store=rd("src/lib/store.ts");
   const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i98 browse expired not applied, loading not zero, empty acts", /expir\|cancel/.test(br) && /real === null \? "…"/.test(br) && /empty98-act/.test(br) && /setTab\("browse"\)/.test(br));
+  ok("i98 browse expired not applied, loading not zero, empty acts", /"expired","cancelled"/.test(br) && /real === null \? "…"/.test(br) && /empty98-act/.test(br) && /setTab\("browse"\)/.test(br));
   ok("i98 browse real eligibility presets integer views", /elig98/.test(ui) && /eligSocialOk98/.test(ui) && /camp98-presets/.test(ui) && /replace\(\/\[\^0-9\]\/g/.test(ui) && /campaignDeadlineDays\(c\) >= 0/.test(ui));
   ok("i98 applications strict enum timeline order link", /not selected/.test(ap) && /normStatus98/.test(ap) && /apps98-steps/.test(ap) && /orders\?q=/.test(ap) && /bhuiyan-withdrawn98/.test(ap));
   ok("i98 orders strict enum sending guard q param noTab", /unpaid/.test(or) && /sending98/.test(or) && /get\("q"\)/.test(or) && /noTab98/.test(or) && /campaignId/.test(or));
@@ -1496,6 +1496,21 @@ ok("profile73 ajgubi sections promoter only (75 exact)", /pf73-headtile/.test(pf
   ok("i98 settings scoped persist per-method numbers strength", /persist = \(scope98/.test(st) && /payNums98/.test(st) && /st98-passbar/.test(st) && /quietSame98/.test(st) && /st-quiet98/.test(st) && !/same switches shown on Profile/.test(i18n));
   ok("i98 px presets40 reserved15 passbar", /\.camp98-presets button\{min-height:40px/.test(css) && /\.earn98-reserved\{font-size:15px/.test(css) && /\.st98-passbar>span\{height:8px/.test(css));
   ok("i98 i18n four langs order exact six sidebar", (i18n.match(/loading98:/g)||[]).length===4 && /extra98/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st+ui));
+}
+{ // Iteration 99
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+  ok("i99 browse not-selected strict chips", /not selected/.test(br) && /normStatus98/.test(br) && /chips99/.test(br));
+  ok("i99 applications held active only loading withdraw guard", /bucket\(a\.canon\) === "active"\)\.reduce/.test(ap) && /live && real === null \? "…"/.test(ap) && /failed withdraw/.test(ap));
+  ok("i99 orders q all buckets sums loading https proof need99", /q \? true : bucket/.test(or) && /needAction99/.test(or) && /https:/.test(or));
+  ok("i99 earnings chart excludes cancelled retry guard loading summary", /orderMoneyState98\(r\.status\) === "excluded"\) return/.test(ea) && /p\.amount > availLeft98/.test(ea) && /user && !loaded98 \? t\("loading98"\)/.test(ea));
+  ok("i99 profile preview guard followers race dirty", /previewHint99/.test(pf) && /inputMode="text"/.test(pf) && /alive99/.test(pf) && /dirty clears only/.test(pf));
+  ok("i99 settings save fail honest find fallback", /failed save was shown/.test(st) && /st75-card input/.test(st));
+  ok("i99 px chips40 need99", /\.chips99 button\{min-height:40px/.test(css) && /\.need99\{font-size:15px/.test(css));
+  ok("i99 i18n four langs order exact six sidebar", (i18n.match(/needAction99:/g)||[]).length===4 && /extra99/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

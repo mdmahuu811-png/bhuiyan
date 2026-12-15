@@ -965,6 +965,14 @@ const extra98: Record<Lang, Record<string,string>> = {
 };
 for (const l of Object.keys(extra98) as Lang[]) Object.assign(dict[l], extra98[l]);
 
+// Iteration 99 (English > Bangla > Hindi > Nepali).
+const extra99: Record<Lang, Record<string,string>> = {
+ en:{needAction99:"{n} order(s) need your action.",view99:"View",previewHint99:"Public preview opens after verification and Show publicly."},
+ bn:{needAction99:"{n}টা order-এ আপনার action দরকার।",view99:"দেখুন",previewHint99:"Verification আর Show publicly-র পর public preview খুলবে।"},
+ hi:{needAction99:"{n} order में आपका action चाहिए।",view99:"देखें",previewHint99:"Verification और Show publicly के बाद public preview खुलेगा।"},
+ ne:{needAction99:"{n} order मा तपाईंको action चाहिन्छ।",view99:"हेर्नुहोस्",previewHint99:"Verification र Show publicly पछि public preview खुल्छ।"},
+};
+for (const l of Object.keys(extra99) as Lang[]) Object.assign(dict[l], extra99[l]);
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string }>({
   lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k,

@@ -80,7 +80,7 @@ export default function P() {
         return { ...x, canon: cn, accrued, days };
       });
   const shown = work
-    .filter((x) => bucket(x.canon) === tab
+    .filter((x) => (q ? true : bucket(x.canon) === tab) // i99 BUG: deep-link ?q= hid selected/completed orders behind Active tab
       && (!q || (x.title + " " + x.brand + " " + x.id + " " + x.platform + " " + x.campaignId).toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => sort === "amount" ? b.amount - a.amount
       : sort === "accrued" ? (b.accrued ?? 0) - (a.accrued ?? 0)
@@ -97,11 +97,12 @@ export default function P() {
         <span className="ord87-headtxt"><h1>{t("myOrders")}</h1><p>{t("ordersSub77")}</p></span>
       </div>
       <div className="ord87-sums" aria-label={t("myOrders")}>
-        <span>{t("sumActive87")}: <b>{money(sum("active") + sum("revision") + sum("disputed"))}</b></span>
-        <span>{t("sumPending87")}: <b>{money(sum("pendingpay"))}</b></span>
-        <span>{t("sumPaid87")}: <b>{money(sum("completed"))}</b></span>
+        <span>{t("sumActive87")}: <b>{live && real === null ? "…" : money(sum("active") + sum("revision") + sum("disputed"))}</b></span>
+        <span>{t("sumPending87")}: <b>{live && real === null ? "…" : money(sum("pendingpay"))}</b></span>
+        <span>{t("sumPaid87")}: <b>{live && real === null ? "…" : money(sum("completed"))}</b></span>
         <Link href="/dashboard/earnings">{t("earnings77")} →</Link>
       </div>
+      {(count("revision") + count("disputed")) > 0 && tab !== "revision" && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => { setQ(""); setTab(count("revision") ? "revision" : "disputed"); }}>{t("view99")} →</button></p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       <section className="card74 browse84-filter apps85-filter">
         <div className="filter74">
@@ -142,7 +143,7 @@ export default function P() {
               </span>
               <small className="apps85-next">{t("nextStep85")}: {t(`next87_${x.canon}`)}</small>
               {x.canon === "proofSubmitted" && <small className="ord87-wait"><LineIcon name="clock" size={15} />{t("proofWaiting87")}
-                {x.proof && <> · <a href={x.proof} target="_blank" rel="noreferrer">{t("viewProof87")} ↗</a></>}</small>}
+                {/^https:\/\//.test(x.proof) && <> · <a href={x.proof} target="_blank" rel="noreferrer">{t("viewProof87")} ↗</a></>}</small>}
               {x.canon === "revision" && <small className="ord87-rev">{t("revision87")}</small>}
               {canProof && (<>
                 <small className="proof95-hint">{t("proofStep1_95")} · {t("proofStep2_95")} · {t("proofStep3_95")}</small>

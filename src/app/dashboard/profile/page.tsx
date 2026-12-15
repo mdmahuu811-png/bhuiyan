@@ -112,9 +112,9 @@ export default function P() {
     if (userState96 !== "ok") { setUserCheck98("idle"); return; }
     if (!user) { setUserCheck98("unknown"); return; }
     setUserCheck98("checking");
-    const id = setTimeout(() => { usernameTakenByOther98(uname96, user.uid)
-      .then((taken) => setUserCheck98(taken === null ? "unknown" : taken ? "taken" : "free")); }, 400);
-    return () => clearTimeout(id);
+    let alive99 = true; const id = setTimeout(() => { usernameTakenByOther98(uname96, user.uid)
+      .then((taken) => { if (alive99) setUserCheck98(taken === null ? "unknown" : taken ? "taken" : "free"); }); }, 400); // i99 race guard
+    return () => { alive99 = false; clearTimeout(id); };
   }, [uname96, userState96, user]);
   const pct = Math.round(checks.filter(([, ok]) => ok).length / checks.length * 100);
   async function save(e: React.FormEvent) {
@@ -126,9 +126,8 @@ export default function P() {
     const data = { ...f, category: cats[0] || f.category, portfolio, langs, cats, prefs, avatarUrl, coverUrl };
     try { localStorage.setItem("bhuiyan-profile", JSON.stringify(data)); }
     catch { setMsg(t("saveFail98")); if (!user) return; }
-    setDirty(false);
-    if (!user) { setMsg(t("savedDevice73")); return; }
-    try { await saveCreatorProfile(user.uid, data, verif === "Verified" && visible, pct); setLive(true); setMsg(t("savedAccount73")); }
+    if (!user) { setDirty(false); setMsg(t("savedDevice73")); return; }
+    try { await saveCreatorProfile(user.uid, data, verif === "Verified" && visible, pct); setLive(true); setDirty(false); setMsg(t("savedAccount73")); } // i99 dirty clears only after real save
     catch { setMsg(t("savedDevice73")); }
   }
   async function verify() {
@@ -165,7 +164,7 @@ export default function P() {
               <span className={`badge ${verif === "Verified" && visible ? "green" : "gray"}`}>{verif === "Verified" && visible ? t("public73") : t("hidden73")}</span>
               <span className="badge gray">{pct}% {t("complete73")}</span>
             </span></span>
-          <Link className="btn btn-ghost pf73-preview" href={f.username ? "/" + f.username.toLowerCase().replace(/[^a-z0-9_]/g, "") : "/creators"}>
+          <Link className="btn btn-ghost pf73-preview" href={verif === "Verified" && visible && userState96 === "ok" ? "/" + uname96 : "/creators"} title={verif === "Verified" && visible ? undefined : t("previewHint99")}>
             <LineIcon name="eye" size={18} />{t("previewProfile73")}</Link>
         </div>
         <div className="progress pf73-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("complete73")}><i style={{ width: pct + "%" }} /></div>
@@ -245,7 +244,7 @@ export default function P() {
               <span className="pf73-socialfields">
                 <input className="pf73-input" aria-label={label + " URL"} placeholder={t("profileUrl73")}
                   value={(f as any)[k]} onChange={(e) => set(k, e.target.value)} />
-                <input className="pf73-input" aria-label={label + " followers"} placeholder={t("followers73")} inputMode="numeric"
+                <input className="pf73-input" aria-label={label + " followers"} placeholder={t("followers73")} inputMode="text"
                   value={(f as any)[k + "Followers"]} onChange={(e) => set(k + "Followers", e.target.value)} />
               </span>
             </div>))}</div>)}

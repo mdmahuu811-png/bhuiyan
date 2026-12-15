@@ -93,10 +93,10 @@ export default function P() {
         : method === "UPI" ? !/^[^@\s]+@[^@\s]+$/.test(payNum.trim()) : payNum.trim().length < 6;
       if (bad) { setErr(t("payoutBad90")); return; }
     }
-    setErr(""); setDirty(false);
     try { localStorage.setItem("bhuiyan-settings75", JSON.stringify(
-      { phone, loc, bio, username, notify, payMode, method, payNum, payNums98, bank, quiet97, name, district, thana })); } catch {}
-    setMsg(t("savedAccount73"));
+      { phone, loc, bio, username, notify, payMode, method, payNum, payNums98, bank, quiet97, name, district, thana })); }
+    catch { setErr(t("saveFail98")); return; } // i99 BUG: failed save was shown as saved
+    setErr(""); setDirty(false); setMsg(t("savedAccount73"));
   };
   const toggle = (k: Pref, label: string, sub: string) => (
     <div className="pf73-toggle-row" key={k}><span><b>{label}</b><small>{sub}</small></span>
@@ -152,7 +152,7 @@ export default function P() {
             return <div className="st97-hits">{hits.length
               ? hits.map(([id, label, , focus98]) => <button type="button" key={id} className="btn btn-ghost earn97-mini"
                   onClick={() => { setTab(id); setFind97("");
-                    setTimeout(() => document.getElementById(focus98)?.focus(), 80); }}>{label} →</button>)
+                    setTimeout(() => (document.getElementById(focus98) || document.querySelector(".st75-card input"))?.focus(), 80); }}>{label} →</button>)
               : <small className="pf73-help">{t("noSetting97")}</small>}</div>;
           })()}
         </div>
@@ -164,7 +164,7 @@ export default function P() {
             { id: "security", label: t("security74"), icon: "shield" },
           ]} />
         </div>
-        {dirty && <div className="st90-unsaved" role="status">{t("unsaved90")}</div>}
+        {dirty && <div className="st90-unsaved" role="status">● {t("unsaved90")}</div>}
         {err && <div className="st90-errbox" role="alert">{err}</div>}
         {msg && <div className="ok" role="status" style={{ marginBottom: 18 }}>{msg}</div>}
         {tab === "account" && <>

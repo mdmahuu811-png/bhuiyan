@@ -81,15 +81,16 @@ export default function P() {
   // Iteration 94 ONE Active definition: shortlisted/selected applications.
   // Stat and Active tab read this same count — they can never disagree.
   const activeCount = apps.filter((a) => bucket(a.canon) === "active").length;
-  const pendingSum = apps.filter((a) => ["active", "pending"].includes(bucket(a.canon))).reduce((n, a) => n + a.budget, 0);
+  // i99 BUG: merely-applied (pending) caps counted as held money before selection.
+  const pendingSum = apps.filter((a) => bucket(a.canon) === "active").reduce((n, a) => n + a.budget, 0);
   const paidSum = apps.filter((a) => bucket(a.canon) === "paid").reduce((n, a) => n + a.budget, 0);
   const clearFilters = () => { setQ(""); setPlat(""); setSort("new"); setTab("all"); };
   return (
     <DashShell title={t("myApplications")} sub={t("applicationsSub77")}>
       <div className="stats74 apps85-stats">
-        <span className="stat76-green"><Stat74 i={2} icon="wallet" value={money(pendingSum + paidSum)} label={t("totalEarned74")} /></span>
-        <span className="stat76-amber"><Stat74 i={1} icon="clock" value={money(pendingSum)} label={t("pendingPayouts76")} /></span>
-        <Stat74 i={0} icon="briefcase" value={String(activeCount)} label={t("activeJobs76")} />
+        <span className="stat76-green"><Stat74 i={2} icon="wallet" value={live && real === null ? "…" : money(pendingSum + paidSum)} label={t("totalEarned74")} /></span>
+        <span className="stat76-amber"><Stat74 i={1} icon="clock" value={live && real === null ? "…" : money(pendingSum)} label={t("pendingPayouts76")} /></span>
+        <Stat74 i={0} icon="briefcase" value={live && real === null ? "…" : String(activeCount)} label={t("activeJobs76")} />
       </div>
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       <section className="card74 browse84-filter apps85-filter">
@@ -146,7 +147,7 @@ export default function P() {
               <button type="button" className="btn btn-ghost apps85-detailbtn" aria-expanded={open === a.id}
                 onClick={() => setOpen(open === a.id ? "" : a.id)}>{t("details85")}</button>
               <WithdrawButton status={a.status} onWithdraw={async () => {
-                if (live) { await updateApplicationStatus(a.id, "withdrawn"); setReal((real ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); }
+                if (live) { try { await updateApplicationStatus(a.id, "withdrawn"); } catch { setLoadErr98(true); return; } setReal((real ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); } // i99: failed withdraw never shown withdrawn
                 else { const next98 = [...off, a.id]; setOff(next98); try { localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify(next98)); } catch {} }
               }} />
             </span>
@@ -154,7 +155,7 @@ export default function P() {
         <p style={{ margin: "16px 0 0" }}><Link href="/dashboard/campaigns" style={{ color: "var(--purple)", fontWeight: 700 }}>{t("browseCampaigns")} →</Link></p>
       </section>
       : apps.length
-        ? <div className="apps85-empty"><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} /></div>
+        ? <><div className="apps85-empty"><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} /></div><p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={clearFilters}>{t("clear84")}</button></p></>
         : <div className="apps85-empty"><Empty74 icon="briefcase" title={t("noApps74")} sub={t("noAppsSub74")} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
     </DashShell>
   );

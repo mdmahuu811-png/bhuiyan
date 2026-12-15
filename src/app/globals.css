@@ -2072,3 +2072,10 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .st98-passbar i{display:block;height:100%;background:#6d28d9;border-radius:999px;transition:width .2s}
 .st98-passbar small{font-size:14px;color:#475569}
 @media(max-width:640px){.camp98-presets button{flex:1}.load98-err{font-size:14px}}
+
+/* Iteration 99 chips + needs-action */
+.chips99{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.chips99 button{min-height:40px;padding:0 14px;border:1px solid #ddd6fe;border-radius:999px;background:#f5f3ff;color:#5b21b6;font-size:14px;font-weight:650;cursor:pointer}
+.need99{font-size:15px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 16px;margin:0 0 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.need99 button{min-height:40px;padding:0 14px;border:1px solid #f59e0b;border-radius:10px;background:#fff;color:#92400e;font-weight:700;cursor:pointer}
+@media(max-width:640px){.chips99 button{flex:1}.need99{font-size:14px}}
