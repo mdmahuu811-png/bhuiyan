@@ -1,17 +1,14 @@
-import { MASCOT_POSE_WAVING } from "@/lib/mascot";
+import { IFTO176_POSTER } from "@/lib/mascot-video176";
 
-// Iteration 168: Iftopia mascot loading splash (Mino pattern, Toufiq
-// 2026-12-16): refresh/route load shows the locked purple/lime
-// chameleon big in the centre with a soft 3D-feel shadow, Bhuiyan
-// name and loading dots — never a blank or skeleton-only flash.
+// Iteration 176: route loading shows the same Iftopia mascot
+// (poster still of Toufiq's approved video) with the small
+// designed Iftopia wordmark below — same identity as the splash
+// gate, no second video autoplay fighting the gate.
 export default function Loading() {
   return (
-    <div className="ifto168-splash" aria-busy="true" role="status" aria-label="Loading Bhuiyan">
-      <span className="ifto168-halo" aria-hidden />
-      <img className="ifto168-mascot" src={MASCOT_POSE_WAVING} alt="" width={220} height={144} />
-      <span className="ifto168-shadow" aria-hidden />
-      <b className="ifto168-name">Bhuiyan</b>
-      <span className="ifto168-dots" aria-hidden><i /><i /><i /></span>
+    <div className="ifto168-splash ifto176-gate" aria-busy="true" role="status" aria-label="Loading Bhuiyan">
+      <img className="ifto176-video" src={IFTO176_POSTER} alt="" width={540} height={624} />
+      <b className="ifto176-name">Iftopia</b>
     </div>
   );
 }

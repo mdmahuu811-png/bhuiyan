@@ -30,6 +30,9 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   if (!c) return <div className="wrap empty"><div className="big80"><LineIcon name="search" size={44} /></div><h1>Creator not found</h1><p>This profile may have moved.</p><Link className="btn btn-purple" href="/creators">Browse creators</Link></div>;
   const livePkgs = live && c.packages?.length ? c.packages.map((p, i) => ({ id: "live" + i, name: p.name, price: p.price, days: p.days, desc: p.desc, rights: p.rights, revisions: p.revisions, features: ["Live link proof", "Views report", "Held payment"] })) : null;
   const pkgs = livePkgs ?? packagesFor(c); const sel = pkgs.find((p) => p.id === pkg) ?? pkgs[0];
+  // i175: "From" must equal the cheapest package (card price), never the
+  // default-selected standard package — $35 card vs $63 profile broke trust.
+  const fromPrice175 = pkgs.reduce((m, p) => Math.min(m, p.price), c.fromPrice);
   const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   function toggleSave() {
     const cur = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[];
@@ -42,7 +45,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
         <div className="wrap" style={{ display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
           <div className="avatar" style={{ width: 104, height: 104, fontSize: 38, background: `hsl(${c.hue},70%,26%)` }}>{initials}</div>
           <div style={{ flex: 1, minWidth: 260 }}>
-            <h1 style={{ margin: "0 0 8px", fontSize: 40 }}>{c.name} {c.verified && (<span className="badge green">Verified</span>)}</h1>
+            <h1 style={{ margin: "0 0 8px", fontSize: 40 }}>{c.name}</h1>
             <p style={{ margin: 0, opacity: .92, lineHeight: 1.6 }}>{c.tagline}</p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
               <span className="badge">{c.category}</span><span className="badge">{c.location}</span>
@@ -84,8 +87,8 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
         <aside className="panel sticky-card" aria-label="Order">
           <h3 style={{ marginBottom: 6 }}>Hire {c.name.split(" ")[0]}</h3>
           <p style={{ color: "var(--gray)", fontSize: 14, marginTop: 0 }}>Rate is in US dollars ($) per million counted views. Campaigns are posted by Bhuiyan; payout follows proof review.</p>
-          <div className="rate-box55"><span>{t("from55")}</span><b>${sel.price.toLocaleString("en-US")}</b>{pricePerMillion(c) ? <small>≈ ${pricePerMillion(c)!.toLocaleString("en-US")} {t("rate55")} · {fmtViews(c.avgViews)} avg views</small> : null}<small>{t("avg55")}</small></div><p className="trust56"> {t("trust56")}</p>
-          <Link href={`/campaigns`} className="btn btn-lime" style={{ width: "100%" }}>Browse campaigns — ${sel.price.toLocaleString("en-US")}</Link>
+          <div className="rate-box55"><span>{t("from55")}</span><b>${fromPrice175.toLocaleString("en-US")}</b>{pricePerMillion(c) ? <small>≈ ${pricePerMillion(c)!.toLocaleString("en-US")} {t("rate55")} · {fmtViews(c.avgViews)} avg views</small> : null}<small>{t("avg55")}</small></div><p className="trust56"> {t("trust56")}</p>
+          <Link href={`/campaigns`} className="btn btn-lime" style={{ width: "100%" }}>Browse campaigns — from ${fromPrice175.toLocaleString("en-US")}</Link>
           <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center", margin: "10px 0 0" }}>{t("simple49Note")}</p>
           <Link href={`/${c.username}/media-kit`} className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}>Media kit (printable)</Link>
           <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center" }}>Payout methods · bKash · Nagad · Binance</p>

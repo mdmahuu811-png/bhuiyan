@@ -3834,3 +3834,16 @@ html body .dash-main{padding-bottom:96px}
 html body .tabs74,html body .ord144-tabs,html body .e156-tabs{min-height:48px;align-items:center}
 html body .tabs74 button,html body .ord144-tabs button,html body .e156-tabs button{min-height:40px}
 html body .footer126-grid{width:100%}
+
+/* Iteration 176 (Toufiq 2026-12-16): approved mascot VIDEO splash
+   (phone scroll -> look up -> wave hi) + small designed Iftopia
+   wordmark below, Mino pattern. Gate bg = video bg #fbf8ef so the
+   video rectangle is invisible; no halo/shadow/dots (video has its
+   own ground shadow). Wordmark small: 15px spaced caps, purple to
+   lime gradient like the Bhuiyan letters. Auto-hide after the wave
+   so it can never trap the user even if hydration fails. */
+.ifto176-gate{background:#fbf8ef;gap:6px}
+.ifto170-gate.ifto176-gate{animation:ifto170-autohide .4s ease 3.7s forwards}
+.ifto176-video{width:min(320px,72vw);height:auto;aspect-ratio:540/624;object-fit:contain;display:block}
+.ifto176-name{font-size:15px;font-weight:800;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;background:linear-gradient(92deg,#6d28d9 20%,#84cc16 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:640px){.ifto176-video{width:min(280px,74vw)}}

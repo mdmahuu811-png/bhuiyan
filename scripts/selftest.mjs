@@ -2272,7 +2272,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 164 restore brighter homepage, hero text fix only
   const css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8');
-  const i164=css.slice(css.lastIndexOf('Iteration 164'));
+  const i164=css.slice(css.lastIndexOf('Iteration 164'),css.lastIndexOf('Iteration 165')); // scoped: later iterations legitimately use display:block (i176 video)
   ok('i164 homepage brighter restored inline title',i164.includes('linear-gradient(180deg,#ffffff')&&i164.includes('h1 em,html body .home144 h1 em{display:inline}')&&i164.includes('padding-top:58px')&&!/display:block/.test(i164));
   ok('i164 hero text fix kept no clip',i164.includes('white-space:normal!important')&&i164.includes('text-wrap:balance')&&/heroTitleA/.test(home)&&/heroTitleB/.test(home)&&/home133-cats/.test(home)&&/home133-cards/.test(home));
 }
@@ -2298,7 +2298,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 168 Iftopia mascot loading splash both routes
   const root=readFileSync('src/app/loading.tsx','utf8'),dashL=readFileSync('src/app/dashboard/loading.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
   const i168=css.slice(css.lastIndexOf('Iteration 168'));
-  ok('i168 mascot splash root+dashboard',/MASCOT_POSE_WAVING/.test(root)&&/MASCOT_POSE_WAVING/.test(dashL)&&/ifto168-splash/.test(root)&&/ifto168-dash/.test(dashL)&&/role="status"/.test(root+dashL));
+  ok('i168 mascot splash root+dashboard (i176 video poster)',/IFTO176_POSTER/.test(root)&&/IFTO176_POSTER/.test(dashL)&&/ifto168-splash/.test(root)&&/ifto168-dash/.test(dashL)&&/role="status"/.test(root+dashL));
   ok('i168 splash 3d feel reduced motion',i168.includes('drop-shadow(0 18px 22px')&&i168.includes('ifto168-bob')&&i168.includes('prefers-reduced-motion'));
 }
 { // Iteration 169 Mino splash decode full-screen gate
@@ -2309,7 +2309,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 170 splash gate visible on refresh + wallet/earnings balance
   const lay=readFileSync('src/app/layout.tsx','utf8'),gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),wal=readFileSync('src/app/dashboard/wallet/page.tsx','utf8');
   const i170=css.slice(css.lastIndexOf('Iteration 170'));
-  ok('i170 splash gate in root layout SSR first paint',/SplashGate170/.test(lay)&&/useState\(false\)/.test(gate)&&/1500/.test(gate)&&/ifto170-gate/.test(gate)&&/noscript/.test(gate));
+  ok('i170 splash gate in root layout SSR first paint (i176 hold 2800)',/SplashGate170/.test(lay)&&/useState\(false\)/.test(gate)&&/2800/.test(gate)&&/ifto170-gate/.test(gate)&&/noscript/.test(gate));
   ok('i170 splash fade + autohide safety',i170.includes('.ifto170-fade{opacity:0')&&i170.includes('ifto170-autohide'));
   ok('i170 wallet hide masks + balanced actions',/hideBal159 \? "\$••••"/.test(wal)&&/w170-balact/.test(wal)&&i170.includes('.w170-hidebtn{min-width:84px}'));
   ok('i170 earnings equal boxes request pinned, payout empty normal',i170.includes('min-height:138px')&&i170.includes('.e156-request{margin-top:auto')&&!/payoutsEmpty156/.test(earn)&&/e170-reqreason/.test(earn));
@@ -2317,7 +2317,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 171 animated full-body mascot splash (pose cycle movement)
   const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
   const i171=css.slice(css.lastIndexOf('Iteration 171'));
-  ok('i171 four full-body poses cycle',/MASCOT_POSE_WAVING/.test(gate)&&/MASCOT_POSE_JUMPING/.test(gate)&&/MASCOT_POSE_THUMBS/.test(gate)&&/MASCOT_POSE_MEGAPHONE/.test(gate)&&/ifto171-stage/.test(gate));
+  ok('i171 pose cycle superseded by i176 real video',/IFTO176_VIDEO/.test(gate)&&/autoPlay muted loop playsInline/.test(gate));
   ok('i171 movement bob tilt crossfade contain no crop',i171.includes('object-fit:contain')&&i171.includes('@keyframes ifto171-cycle')&&i171.includes('@keyframes ifto171-bob')&&i171.includes('prefers-reduced-motion'));
 }
 { // Iteration 172 settings legal rows + light-red sign out
@@ -2343,6 +2343,29 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i174 auth waits session restore before null',/authStateReady/.test(auth));
   ok('i174 home category pills translated',/catFood63/.test(home)&&!/Food &amp; Cooking/.test(home));
   ok('i174 floating clearance + tab rhythm',i174.includes('.dash-main{padding-bottom:96px}')&&i174.includes('.e156-tabs{min-height:48px'));
+}
+{ // Iteration 175 human-eye price-trust fix (batch accumulate, no upload)
+  const prof=readFileSync('src/app/[username]/page.tsx','utf8');
+  ok('i175 profile From = cheapest package',/fromPrice175 = pkgs\.reduce/.test(prof)&&prof.includes('${fromPrice175.toLocaleString("en-US")}'));
+  ok('i175 no duplicate Verified badge', (prof.match(/badge green">Verified/g)||[]).length===1);
+}
+{ // Iteration 176 approved mascot video splash + small Iftopia wordmark
+  const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),vid=readFileSync('src/lib/mascot-video176.ts','utf8');
+  const i176=css.slice(css.lastIndexOf('Iteration 176'));
+  ok('i176 video embedded + poster',vid.includes('data:video/mp4;base64,')&&vid.includes('data:image/webp;base64,')&&vid.length<400000);
+  ok('i176 splash video autoplay muted loop reduced still',/IFTO176_VIDEO/.test(gate)&&/poster=\{IFTO176_POSTER\}/.test(gate)&&/prefers-reduced-motion/.test(gate)&&/2800/.test(gate));
+  ok('i176 small designed Iftopia below',/ifto176-name\">Iftopia</.test(gate)&&i176.includes('font-size:15px')&&i176.includes('letter-spacing:.42em')&&i176.includes('linear-gradient(92deg,#6d28d9'));
+  ok('i176 gate bg matches video bg no edge',i176.includes('.ifto176-gate{background:#fbf8ef')&&i176.includes('3.7s forwards'));
+}
+{ // Iteration 177 payout wallet account sync (batch accumulate, no upload)
+  const w150=readFileSync('src/lib/wallet150.ts','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+    wal=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
+    i18n=readFileSync('src/lib/i18n.tsx','utf8');
+  ok('i177 tombstone merge exported',/mergeWallet177/.test(w150)&&/removedAt/.test(w150)&&/defAt/.test(w150));
+  ok('i177 private users doc only',/payoutWallet177/.test(store)&&!/creators.*payoutWallet177/.test(store)&&/syncPayoutWallet177/.test(store)&&/savePayoutWallet177/.test(store));
+  ok('i177 wallet syncs load+mutations',(wal.match(/push177\(next\)/g)||[]).length===3&&/syncPayoutWallet177\(uid, local\)/.test(wal)&&/securityNote177/.test(wal));
+  ok('i177 earnings new-device sync',/syncPayoutWallet177\(uid, loadWallet150\(uid\)\)/.test(earn));
+  ok('i177 i18n four languages',(i18n.match(/securityNote177:/g)||[]).length===4&&(i18n.match(/syncFail177:/g)||[]).length===4);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
