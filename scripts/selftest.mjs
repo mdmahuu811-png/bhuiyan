@@ -2726,6 +2726,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i227 hreflang no trailing slash redirect home lang kept',seo.includes('${SITE}${p}?lang=en')&&!seo.includes('${p}/?lang='));
  ok('i227 reserved username real 404 generic title',ul.includes('isReservedUsername(username)) notFound()')&&ul.includes('Creator not found | Iftopia'));
  ok('i227 auth navigation not fake tabs',li.includes('aria-current="page"')&&su.includes('aria-current="page"')&&!li.includes('role="tab"')&&!su.includes('role="tab"'));
+ ok('i227 reserved middleware real 404 real routes untouched',readFileSync('src/middleware.ts','utf8').includes('status: 404')&&readFileSync('src/middleware.ts','utf8').includes('REAL227'));
  ok('i227 search composer focus ring visible',css.includes('.searchbar:focus-within,.ifto58-composer:focus-within,.ifto206-composer:focus-within'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
