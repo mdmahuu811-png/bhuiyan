@@ -2251,5 +2251,10 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i160 profile 1176 settings 896',i160.includes('.pf146-simple{max-width:1176px')&&i160.includes('.st146-onepage{max-width:896px'));
   ok('i160 i18n 4lang order',["editProfile160","channels160","addChannel160"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{editProfile160")<i18n.indexOf("bn:{editProfile160")&&i18n.indexOf("bn:{editProfile160")<i18n.indexOf("hi:{editProfile160")&&i18n.indexOf("hi:{editProfile160")<i18n.indexOf("ne:{editProfile160"));
 }
+{ // Iteration 161 hero title never clips
+  const css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+  const i161=css.slice(css.lastIndexOf('Iteration 161'));
+  ok('i161 hero title wraps visible',/white-space:normal!important/.test(i161)&&/text-wrap:balance/.test(i161)&&/heroTitleA/.test(home)&&/heroTitleB/.test(home));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

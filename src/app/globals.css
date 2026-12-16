@@ -3576,3 +3576,10 @@ html body .st146-onepage{max-width:896px!important;margin:0 auto!important}
 .pf160-anchor{scroll-margin-top:96px}
 @media(max-width:900px){.pf160-chans{grid-template-columns:1fr}.pf160-actions{margin-left:0}}
 @media(max-width:640px){.pf160-top{padding:0 16px 16px}.pf160-avatar{width:84px;height:84px;flex-basis:84px}.pf160-stats b{font-size:18px}}
+
+/* Iteration 161: homepage hero title must never disappear/clip.
+   Root cause: i139 set white-space:nowrap at 58px inside overflow:hidden hero,
+   so "Your logo in videos your audience already watches" overflowed and was cut. */
+html body .home139 h1,html body .home144 h1{white-space:normal!important;overflow:visible!important;text-wrap:balance;overflow-wrap:break-word;max-width:920px!important}
+html body .home139 h1 em,html body .home144 h1 em{display:block}
+@media(max-width:900px){html body .hero h1{white-space:normal!important;overflow:visible!important;text-wrap:balance}}
