@@ -20,7 +20,7 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
           <h1 style={{ fontSize: 40, lineHeight: 1.25, margin: "18px 0 12px" }}>{bn ? p.titleBn : hi && p.titleHi ? p.titleHi : ne && p.titleNe ? p.titleNe : p.titleEn}</h1>
           <p style={{ opacity: .92 }}>{p.author} · {p.date} · {p.read}</p>
           <div style={{ display: "flex", gap: 10 }}>
-            <button className="btn btn-white" aria-pressed={!bn} onClick={() => setLang("en")}>English</button>
+            <button className="btn btn-white" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
             <button className="btn btn-white" aria-pressed={bn} onClick={() => setLang("bn")}>বাংলা</button>
             <button className="btn btn-white" aria-pressed={hi} onClick={() => setLang("hi")}>हिन्दी</button>
             <button className="btn btn-white" aria-pressed={ne} onClick={() => setLang("ne")}>नेपाली</button>
@@ -31,8 +31,12 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
         {((hi||ne) && !(hi?p.bodyHi:p.bodyNe)) && <p className="ok">{hi?"इस लेख का हिन्दी संस्करण जल्द आ रहा है — नीचे English संस्करण है।":"यस लेखको नेपाली संस्करण चाँडै आउँदैछ — तल English संस्करण छ।"}</p>}
         {(bn ? p.bodyBn : hi && p.bodyHi ? p.bodyHi : ne && p.bodyNe ? p.bodyNe : p.bodyEn).map((para, i) => <p key={i} style={{ fontSize: 17 }}>{para}</p>)}
         <div className="cta" style={{ marginTop: 44 }}>
-          <div><h2>{bn ? "আজই শুরু করুন" : "Start today"}</h2><p>{bn ? "ভেরিফায়েড ক্রিয়েটর হায়ার করুন বা ক্রিয়েটর হয়ে আয় করুন।" : "Hire verified creators or earn as one."}</p></div>
-          <Link href="/signup" className="btn btn-lime">Get Started →</Link>
+          <div><h2>{bn ? "আজই শুরু করুন" : "Start today"}</h2><p>{bn ? "Promoter হয়ে campaign-এ apply করুন, logo বসান, প্রতি মিলিয়ন counted view-তে dollar আয় করুন।" : "Join as a promoter, apply to campaigns and earn dollars per million counted views."}</p></div>
+          <span style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <Link href="/signup" className="btn btn-lime">Get Started →</Link>
+            <button type="button" className="btn btn-white" onClick={async () => { const url = window.location.href;
+              try { if (navigator.share) await navigator.share({ title: document.title, url }); else await navigator.clipboard.writeText(url); } catch {} }}>Share article</button>
+          </span>
         </div>
         <h2>Related articles</h2>
         <div className="grid3">

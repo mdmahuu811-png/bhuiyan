@@ -56,6 +56,7 @@ function List() {
     if (sort === "budget") r = [...r].sort((a, b) => b.budget - a.budget);
     if (sort === "per-creator") r = [...r].sort((a, b) => b.budget / Math.max(1, b.creatorsNeeded) - a.budget / Math.max(1, a.creatorsNeeded));
     if (sort === "slots") r = [...r].sort((a, b) => slotsRemaining(b) - slotsRemaining(a));
+    if (sort === "rate") r = [...r].sort((a, b) => (b.ratePerMillion ?? 0) - (a.ratePerMillion ?? 0)); // i233 rate sort reorders visibly
     return r;
   }, [items, q, cat, sort, fundedOnly]);
   const pages = Math.max(1, Math.ceil(results.length / PAGE));
@@ -76,16 +77,18 @@ function List() {
             </select>
             <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sort campaigns">
               <option value="newest">Newest</option><option value="budget">Highest budget</option>
-              <option value="per-creator">Highest pay per creator</option><option value="slots">Most slots open</option>
+              <option value="per-creator">Highest pay per creator</option><option value="rate">Highest rate per 1M views</option><option value="slots">Most slots open</option>
             </select>
             <label style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 700 }}>
-              <input type="checkbox" checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
+              <input type="checkbox" style={{ width: 20, height: 20, flex: "none" }} checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
             </label>
           </div>
           <div className="chipwrap224"><div className="chip-row chip216 chip220" data-avoid-mascot220 role="group" aria-label="Category, scroll for more" onScroll={(e) => { const el = e.currentTarget; setPillCue224(el.scrollLeft + el.clientWidth < el.scrollWidth - 8); }}>
             <button type="button" className={!cat ? "on" : ""} aria-pressed={!cat} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{c.name}</button>)}
           </div>{pillCue224 && <span className="chipcue224" aria-hidden>›</span>}</div>
+          {(q || cat || fundedOnly || sort !== "newest") && <p><button type="button" className="btn btn-ghost" style={{ padding: "8px 16px", minHeight: 44 }}
+            onClick={() => { setQ(""); setCat(""); setFundedOnly(false); setSort("newest"); setPage(1); }}>Clear search &amp; filters</button></p>}
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
           <p className="rate-note55">{t("simple55Note")}</p>
           <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">

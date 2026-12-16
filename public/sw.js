@@ -2,7 +2,7 @@
 // navigations AND static chunks so a fresh deploy never mixes old
 // HTML/chunks (first-load "Something went wrong" root cause); cache
 // is only an offline fallback. Dashboard HTML is never cached.
-const CACHE = "bhuiyan-v6";
+const CACHE = "bhuiyan-v7"; // i233 bump: old caches deleted on activate, no stale shell
 const SHELL = ["/offline", "/icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

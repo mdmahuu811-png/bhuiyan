@@ -44,7 +44,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
         <div><label className="lbl" style={{ color: "#fff" }}>Your rate per 1M views ($) — illustrative example, not the platform rate</label>
           <input className="input" type="number" min={0} value={rate} onChange={(e) => setRate(+e.target.value || 0)} aria-label="Rate per million views" /></div>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 16 }}>
+      <div aria-live="polite" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 16 }}>
         <div><span style={{ color: "#d8b4fe", fontSize: 13, fontWeight: 700 }}>{t("calcTotalLabel")}</span><b style={{ display: "block", fontSize: 32 }}>{fmt(total)}</b></div>
         <div><span style={{ color: "var(--lime)", fontSize: 13, fontWeight: 700 }}>{t("ratePerMillion")}</span><b style={{ display: "block", fontSize: 32 }}>{fmt(rate)}</b></div>
       </div>

@@ -65,7 +65,7 @@ function Inner() {
         <div className="field"><label className="lbl" htmlFor="password">Password</label>
           <div className="pw82">
             <input id="password" className="input" type={show ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
-            <button type="button" className="pw82-eye" aria-pressed={show} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
+            <button type="button" className="pw82-eye" aria-pressed={show} aria-label={show ? t("hidePassword") : t("showPassword")} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
           </div>
         </div>
         <div className="login122-row">

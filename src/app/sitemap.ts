@@ -22,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/calculator", 0.7], ["/blog", 0.7], ["/help", 0.7], ["/faq", 0.7], // i212 ["/trust", 0.6],
     ["/view-verification", 0.6], ["/about", 0.5], ["/contact", 0.5], ["/terms", 0.4],
     ["/privacy", 0.4], ["/refund-policy", 0.4], ["/creator-rules", 0.4],
-    ["/status", 0.3], ["/accessibility", 0.3], ["/report", 0.3], ["/claims", 0.4], ["/referral", 0.4], ["/signup", 0.5]]; // login noindex (I23)
+    ["/status", 0.3], ["/accessibility", 0.3], ["/referral", 0.4], ["/signup", 0.5]]; // i233 report/claims utility out // login noindex (I23)
   return [
     ...core.map(([r, p]) => entry(r, p, r === "" || r === "/creators" || r === "/campaigns" ? "daily" : "weekly")),
     // Iteration 23 (Duck SEO P0): demo profiles/media-kits/campaigns are

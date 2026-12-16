@@ -106,6 +106,8 @@ export function CookieConsent() {
     window.addEventListener("bhuiyan-cookie-settings", open);
     return () => window.removeEventListener("bhuiyan-cookie-settings", open);
   }, []);
+  useEffect(() => { if (!show) return; const prev = document.body.style.paddingBottom; // i233 cookie never permanently covers CTA
+    document.body.style.paddingBottom = "150px"; return () => { document.body.style.paddingBottom = prev; }; }, [show]);
   if (!show) return null;
   const choose = (v: string) => { localStorage.setItem("bhuiyan-cookie-choice", v); localStorage.setItem("bhuiyan-cookie-ok", "1"); setShow(false); };
   return (
@@ -113,7 +115,8 @@ export function CookieConsent() {
       <span>{t("cookieText")} {t("cookieNote")} <Link href="/privacy" style={{ fontWeight: 800, textDecoration: "underline" }}>Privacy</Link></span>
       <span style={{display:"flex",gap:8,flexWrap:"wrap"}}>
       <button className="btn btn-ghost"  onClick={() => choose("necessary")}>{t("cookieReject")}</button>
-      <button className="btn btn-lime"  onClick={() => choose("accepted")}>{t("cookieOk")}</button></span>
+      <button className="btn btn-lime"  onClick={() => choose("accepted")}>{t("cookieOk")}</button>
+      <button className="btn btn-ghost" aria-label="Close cookie choices (necessary only)" style={{ minWidth: 44, minHeight: 44 }} onClick={() => choose("necessary")}>✕</button></span>
     </div>
   );
 }

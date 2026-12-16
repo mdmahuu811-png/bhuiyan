@@ -13,7 +13,7 @@ import { matchesQuery, didYouMean } from "@/lib/search";
 import { RankingNote } from "@/components/deals";
 import { SearchToggle53 } from "@/components/onboard53";
 
-const platforms = ["Facebook", "TikTok", "YouTube", "Instagram"];
+const platforms = ["Facebook", "TikTok", "YouTube"]; // i233 promoter platforms only
 const PAGE = 12;
 const parseN = (s: string) => { const m = s.match(/([\d.]+)\s*([KM])?/i); if (!m) return 0; return parseFloat(m[1]) * (m[2]?.toUpperCase() === "M" ? 1e6 : m[2] ? 1e3 : 1); };
 

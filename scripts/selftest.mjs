@@ -2059,7 +2059,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),sw=rd("public/sw.js"),err=rd("src/app/error.tsx"),i18n=rd("src/lib/i18n.tsx");
  const i142=css.slice(css.lastIndexOf("Iteration 142"));
- ok("i142 sw v6 network-first no dash cache",/bhuiyan-v6/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
+ ok("i142 sw v7 network-first no dash cache",/bhuiyan-v7/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
  ok("i142 error chunk auto-recover loading",/chunk-reload142/.test(err)&&/caches\.delete/.test(err));
  ok("i142 orders isolated512 csv144 specificity",/ord144-tabs/.test(ord)&&!/tabs74 ord87-tabs/.test(ord)&&/ord142-tabs>\.seg74\{width:512px!important/.test(i142)&&/earn142-csv/.test(ctl)&&/earn88-export \.btn\.earn142-csv\{width:144px!important/.test(i142));
  ok("i142 collabstr fit screening i18n purpose",/fit142/.test(apps)&&/screen142/.test(apps)&&(i18n.match(/home142:/g)||[]).length===4&&!/Bank Transfer/.test(apps));
@@ -2068,7 +2068,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const dash=rd("src/components/dash.tsx"), sw=rd("public/sw.js"), err=rd("src/app/error.tsx");
  ok("i143 hooks before early return", dash.indexOf("const [pct141")>0 && dash.indexOf("const [pct141") < dash.indexOf("if (loading) return"));
- ok("i143 sw v6 error log", /bhuiyan-v6/.test(sw) && /bhuiyan143/.test(err));
+ ok("i143 sw v7 error log", /bhuiyan-v7/.test(sw) && /bhuiyan143/.test(err));
 }
 { // Iteration 144
  const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -2786,6 +2786,17 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i232 sample form readonly no quote fixed rate',detail.includes('fieldset disabled={sample221}')&&!detail.includes('quoteUsd76')&&detail.includes('price: perCreator'));
  ok('i232 forgot password real route reserved',readFileSync('src/app/forgot-password/page.tsx','utf8').includes('sendPasswordResetEmail')&&readFileSync('src/lib/ops18.ts','utf8').includes('"forgot-password"'));
  ok('i232 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 233 consolidated live findings verified fixes
+ const blog=readFileSync('src/app/blog/[slug]/page.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),
+ contact=readFileSync('src/app/contact/page.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),
+ camp=readFileSync('src/app/campaigns/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i233 blog promoter cta share lang pressed',!blog.includes('Hire verified creators')&&blog.includes('Share article')&&blog.includes('aria-pressed={lang === "en"}'));
+ ok('i233 help topic separate count clear',help.includes('topic233')&&help.includes('articles233.length')&&help.includes('No help articles match'));
+ ok('i233 contact inline localized required',contact.includes('noValidate')&&contact.includes('contact-email-err')&&contact.includes('Required'));
+ ok('i233 manifest promoter maskable sitemap utility out',man.includes('maskable')&&!man.includes('Hire verified')&&!readFileSync('src/app/sitemap.ts','utf8').includes('"/claims"'));
+ ok('i233 campaigns clear rate sort',camp.includes('Clear search')&&camp.includes('sort === "rate"'));
+ ok('i233 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
