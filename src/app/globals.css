@@ -3601,3 +3601,46 @@ html body .st146-onepage .pf73-switch:focus-visible{outline:2px solid #65a30d;ou
 .st162-menu small{display:block;color:#64748b;font-size:13px;margin-top:2px}
 .st162-back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;color:#475569;font:inherit;font-weight:700;font-size:14px;padding:4px 0 12px}
 .st162-back:hover{color:#111827}
+
+/* Iteration 163: Ajgubi natural header + notification dropdown.
+   Analysis: Ajgubi measured Get Help 124x44 r12, bell icon22 in 44,
+   badge18 (PX-SYSTEM); its dropdown is small and content-sized.
+   Bhuiyan was artificial: panel fixed 390x440 even when empty
+   (screen ~487x550 at the 1.25x human view), lime row hover, and
+   32px/12px pill controls. Fix: panel 320 wide, height auto with a
+   calm cap, compact head/rows, mark-all-read only when unread;
+   header controls 36px code (~45 screen = Ajgubi 44), 13px text,
+   r10 not pill, soft white on the warm header, no lime glitch. */
+html body .hdr-dash82 .lang82-btn,html body .hdr-dash82 .hdr146-light,html body .hdr-dash82 .hdr-bell,html body .hdr-dash82 .burger{background:#fffdf9!important;border:1px solid #e8e2d6!important;box-shadow:0 1px 2px rgba(17,24,39,.04)!important;color:#334155!important;height:36px!important;min-height:36px!important;border-radius:10px!important}
+html body .hdr-dash82 .lang82-btn{padding:0 11px!important;font-size:13px!important;font-weight:550!important;gap:5px!important}
+html body .hdr-dash82 .hdr146-light{padding:0 14px!important;font-size:13px!important;font-weight:550!important;gap:7px!important}
+html body .hdr-dash82 .hdr-bell{width:36px!important}
+html body .hdr-dash82 .lang82-btn svg,html body .hdr-dash82 .hdr146-light svg{width:15px!important;height:15px!important;color:#64748b!important}
+html body .hdr-dash82 .hdr-bell svg{width:18px!important;height:18px!important;color:#334155!important}
+html body .hdr-dash82 .lang82-btn:hover,html body .hdr-dash82 .hdr146-light:hover,html body .hdr-dash82 .hdr-bell:hover,html body .hdr-dash82 .burger:hover{background:#fff!important;border-color:#ddd3c2!important;color:#111827!important}
+html body .hdr-dash82 .hdr-bell.on,html body .hdr-dash82 .lang82.open .lang82-btn{background:#f5f3ff!important;border-color:#ddd6fe!important;color:#5b21b6!important}
+html body .hdr-dash82 .bell-badge72{top:-5px!important;right:-5px!important;min-width:16px!important;height:16px!important;font-size:9.5px!important;line-height:13px!important}
+@keyframes notif163-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+html body .notif73-panel{top:calc(100% + 8px);width:min(320px,calc(100vw - 24px));height:auto;max-height:min(400px,calc(100dvh - 96px));border:1px solid #e8e2d6;border-radius:14px;box-shadow:0 12px 32px rgba(17,24,39,.13),0 2px 8px rgba(17,24,39,.06);animation:notif163-in .14s ease-out}
+html body .notif73-head{padding:12px 14px;gap:10px;border-bottom:1px solid #f1ece2}
+html body .notif73-head b{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;font-weight:650;color:#111827}
+.notif163-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ede9fe;color:#6d28d9;font-size:11px;font-weight:700;line-height:1}
+html body .notif73-markall{gap:5px;font-size:12.5px;font-weight:600;color:#6d28d9;padding:5px 7px;border-radius:8px;white-space:nowrap}
+html body .notif73-markall:hover{background:#f5f3ff;color:#5b21b6}
+html body .notif73-markall:focus-visible{outline:2px solid #6d28d9;outline-offset:1px}
+html body .notif73-list{padding:6px;gap:2px}
+html body .notif73-row{gap:10px;padding:10px 24px 10px 10px;border-radius:10px}
+html body .notif73-row.unread{background:#f7f5ff}
+html body .notif73-row:hover{background:#f6f1e8!important}
+html body .notif73-ico{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:#f1f5f9;color:#475569;margin-top:0}
+html body .notif73-row.unread .notif73-ico{background:#ede9fe;color:#6d28d9}
+html body .notif73-txt{gap:2px}
+html body .notif73-txt b{font-size:13.5px;font-weight:600;line-height:1.4;color:#1f2937}
+html body .notif73-row:not(.unread) .notif73-txt b{font-weight:500;color:#475569}
+html body .notif73-txt small{font-size:12px;color:#94a3b8}
+html body .notif73-dot{top:15px;right:11px;width:7px;height:7px;background:#84cc16}
+html body .notif73-empty{display:grid;justify-items:center;gap:8px;text-align:center;padding:26px 16px 28px;font-size:13.5px;color:#94a3b8}
+.notif163-emptyico{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#f6f1e8;color:#a8a29e}
+@media(max-width:760px){html body .notif73-panel{position:fixed;top:66px;left:auto;right:12px;width:min(320px,calc(100vw - 24px));height:auto;max-height:min(400px,calc(100dvh - 84px))}}
+@media(max-width:640px){html body .hdr-dash82 .hdr146-light{width:36px!important;padding:0!important;justify-content:center!important;font-size:0!important}}
+@media(prefers-reduced-motion:reduce){html body .notif73-panel{animation:none}}

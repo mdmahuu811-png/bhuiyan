@@ -1288,7 +1288,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const apps=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
   const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
   const prof=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
-  ok("bell83 real empty no demo", /setNotifs\(rows\); setLive\(true\)/.test(notif) && /disabled=\{unread === 0\}/.test(notif));
+  ok("bell83 real empty no demo", /setNotifs\(rows\); setLive\(true\)/.test(notif) && /unread > 0 && <button[^>]*notif73-markall/.test(notif)); // i163 mark-all hidden at 0 unread
   ok("help83 ticket saved validated", /createTicketDoc/.test(inner) && /ticketNeed83/.test(inner) && /bhuiyan-tickets83/.test(inner));
   ok("ifto83 promoter-only answers", !/Creator or Brand|Brands create a campaign/.test(mascot) && /no brand account/.test(mascot));
   ok("flow83 apply duplicate server check", /fetchMyApplications\(user\.uid\)/.test(camp) && /already applied/.test(camp));
@@ -2262,6 +2262,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i162 profile no gradient cover band',!/pf160-band/.test(pf)&&/pf160-hero/.test(pf));
   ok('i162 toggle natural app lime not purple',i162.includes('.pf73-switch.on{background:#65a30d}')&&!/pf73-switch\.on\{background:#6d28d9\}/.test(i162));
   ok('i162 settings nested drill-down depth3',/view162/.test(st)&&/st162-menu/.test(st)&&/st162-back/.test(st)&&/setView162\("password"\)/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st));
+}
+{ // Iteration 163 Ajgubi natural header + small notification dropdown
+  const css=readFileSync('src/app/globals.css','utf8'),nt=readFileSync('src/components/notif73.tsx','utf8');
+  const i163=css.slice(css.lastIndexOf('Iteration 163'));
+  ok('i163 notif panel small content-sized',i163.includes('width:min(320px,calc(100vw - 24px))')&&i163.includes('height:auto;max-height:min(400px')&&!/height:440px/.test(i163));
+  ok('i163 mark all read only when unread + count',/unread > 0 && <button[^>]*notif73-markall/.test(nt)&&/notif163-count/.test(nt)&&/markAll73/.test(nt));
+  ok('i163 header controls natural 36 r10',i163.includes('height:36px!important')&&i163.includes('border-radius:10px!important')&&i163.includes('.hdr146-light{padding:0 14px')&&!/background:#84cc16!important/.test(i163));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
