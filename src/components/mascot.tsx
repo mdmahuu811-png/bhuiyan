@@ -232,7 +232,14 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     try {
       const raw = localStorage.getItem(CHATS206);
       const parsed = raw ? JSON.parse(raw) as Thread206[] : [];
-      if (Array.isArray(parsed) && parsed.length) { setThreads(parsed.slice(0, 30)); setActiveId(parsed[0].id); }
+      // i212: corrupt/old saved chats must never crash the page
+      // (th.title.toLowerCase on a malformed thread = client error).
+      const clean212 = (Array.isArray(parsed) ? parsed : []).filter((th) =>
+        th && typeof th.id === "string" && typeof th.title === "string" && Array.isArray(th.msgs))
+        .map((th) => ({ ...th, updated: Number(th.updated) || 0,
+          msgs: th.msgs.filter((m) => m && typeof m.id === "string" && typeof m.text === "string" && (m.from === "me" || m.from === "mascot")) }))
+        .slice(0, 30);
+      if (clean212.length) { setThreads(clean212); setActiveId(clean212[0].id); }
     } catch { /* private mode: chat still works, just not saved */ }
     hydrated206.current = true;
   }, []);

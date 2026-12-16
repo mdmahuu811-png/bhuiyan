@@ -12,6 +12,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setDemo = (v: boolean) => { setDemoState(v); v ? sessionStorage.setItem("bhuiyan-demo", "1") : sessionStorage.removeItem("bhuiyan-demo"); };
   useEffect(() => {
     let unsub = () => {};
+    // i212: auth must never hang forever (logged-out dashboard sat
+    // on loading / crashed instead of reaching the login gate).
+    // If Firebase restore has not settled in 9s, release loading so
+    // DashShell shows Log in / Get started; a late session still
+    // arrives via onAuthStateChanged and replaces the gate.
+    const release212 = setTimeout(() => setLoading(false), 9000);
     (async () => {
       try {
         const { auth, db } = await import("@/lib/firebase");
@@ -33,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       } catch { setLoading(false); }
     })();
-    return () => unsub();
+    return () => { clearTimeout(release212); unsub(); };
   }, []);
   return <Ctx.Provider value={{ user, role, loading, demo, setDemo }}>{children}</Ctx.Provider>;
 }

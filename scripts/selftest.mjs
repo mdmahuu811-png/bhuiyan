@@ -2611,5 +2611,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i211 nav dedupe outside close menu roles',ui.includes('all.findIndex')&&ui.includes('onDoc211')&&ui.includes('role="menu"')&&ui.includes('role="menuitem"'));
  ok('i211 training orders rejection channels bell payout safety',masc.includes('i211 training')&&masc.includes('My Orders tabs are Active')&&masc.includes('never asks for your password, PIN or OTP'));
 }
+{ // Iteration 212 faq reserved route + dashboard crash hardening
+ const ops=readFileSync('src/lib/ops18.ts','utf8'),faq=readFileSync('src/app/faq/page.tsx','utf8'),faql=readFileSync('src/app/faq/layout.tsx','utf8');
+ const ge=readFileSync('src/app/global-error.tsx','utf8'),auth=readFileSync('src/lib/auth.tsx','utf8'),masc=readFileSync('src/components/mascot.tsx','utf8'),sm=readFileSync('src/app/sitemap.ts','utf8');
+ ok('i212 faq real route not username collision',faq.includes('ifto212-faq')&&faq.includes('faq${n}q63')&&faql.includes('FAQ — Iftopia')&&sm.includes('"/faq"'));
+ ok('i212 reserved usernames cover faq and every route',ops.includes('"faq"')&&ops.includes('"work-with-bhuiyan"')&&ops.includes('"apple-icon"')&&ops.includes('"opengraph-image"'));
+ ok('i212 global error recovery never default dead page',ge.includes('GlobalError212')&&ge.includes('/login?next=%2Fdashboard%2Fiftopia')&&ge.includes('bhuiyan-chunk-reload142'));
+ ok('i212 auth loading release and chat storage sanitised',auth.includes('release212')&&auth.includes('9000')&&masc.includes('clean212')&&masc.includes('typeof th.title === "string"'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

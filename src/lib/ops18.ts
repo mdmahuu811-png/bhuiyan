@@ -91,10 +91,11 @@ export const DIRECT_WAIVER =
 export const RESERVED_USERNAMES = new Set([
   // live top-level routes (a creator profile must never collide)
   "about", "accessibility", "blog", "calculator", "campaigns", "categories",
-  "checkout", "claims", "contact", "creator-rules", "creators", "dashboard",
+  "checkout", "claims", "contact", "creator-rules", "creators", "dashboard", "faq",
   "get-sponsor", "get-started", "help", "hire-creator", "login", "offline", "pricing",
   "privacy", "referral", "refund-policy", "report", "signup", "status",
-  "terms", "trust", "view-verification",
+  "terms", "trust", "view-verification", "work-with-bhuiyan", "icon",
+  "apple-icon", "opengraph-image", // i212 every top-level route reserved, faq collision fixed
   // admin / support / system names
   "admin", "admin-setup", "administrator", "support", "system", "api", "www",
   "root", "official", "team", "staff", "moderator", "mod", "helpdesk",
