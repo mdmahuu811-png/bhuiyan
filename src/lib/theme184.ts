@@ -7,16 +7,7 @@ export const THEME_KEY184 = "bhuiyan-theme";
 export const THEME_PREFS184: ThemePref184[] = ["light", "dark"];
 
 export function readTheme184(): ThemePref184 {
-  try {
-    const v = localStorage.getItem(THEME_KEY184);
-    if (v === "light" || v === "dark") return v;
-    if (v === "system") { // i185 migrate once to what device showed, no flip
-      const r = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      try { localStorage.setItem(THEME_KEY184, r); } catch { /* device only */ }
-      return r;
-    }
-  } catch { /* private mode: fall through to white */ }
-  return "light";
+  return "light"; // i188 Toufiq: Black disabled until properly developed
 }
 export function resolvedTheme184(pref: ThemePref184): "light" | "dark" { return pref; }
 export function applyTheme184(pref: ThemePref184) {

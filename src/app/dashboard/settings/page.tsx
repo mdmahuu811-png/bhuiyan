@@ -387,9 +387,9 @@ export default function P() {
         {view162 === "theme184" && <>{back162("root", t("settings"))}{card(t("theme184"), t("themeSub184"), <>
           <div className="th184-list" role="radiogroup" aria-label={t("theme184")}>
             {THEME_PREFS184.map((pref) => (
-              <button type="button" key={pref} role="radio" aria-checked={theme184 === pref}
-                className={`th184-row${theme184 === pref ? " on" : ""}`}
-                onClick={() => { setTheme184(pref); applyTheme184(pref); }}>
+              <button type="button" key={pref} role="radio" aria-checked={theme184 === pref} disabled={pref === "dark"} aria-disabled={pref === "dark"}
+                className={`th184-row${theme184 === pref ? " on" : ""}${pref === "dark" ? " th188-disabled" : ""}`}
+                onClick={() => { if (pref === "dark") return; setTheme184(pref); applyTheme184(pref); }}>
                 <span className="st156-chip"><LineIcon name={pref === "dark" ? "moon184" : "sun184"} size={18} /></span>
                 <span style={{ flex: 1 }}><b>{t(pref === "dark" ? "themeDark184" : "themeLight184")}</b>
                   <small>{t(pref === "dark" ? "themeDarkSub184" : "themeLightSub184")}</small></span>

@@ -2442,5 +2442,15 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i187 header English removed language in settings rounded box before theme',!/^\s*<LangSelect82/m.test(ui)&&set.indexOf('language187')<set.indexOf('onClick={() => setView162("theme184")}')&&/LANGS\.map/.test(set)&&/role="radio" aria-checked=\{lang === l\.code\}/.test(set));
   ok('i187 floating opens proper iftopia tab no popup smaller',/href="\/dashboard\/iftopia"/.test(m)&&!/setOpen\(true\)/.test(m)&&/width=\{48\}/.test(m)&&/\{!full && <header/.test(m));
 }
+{ // Iteration 188 earnings balance black disabled profile notif welcome
+  const css=readFileSync('src/app/globals.css','utf8'),set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),
+    login=readFileSync('src/app/login/page.tsx','utf8'),lib=readFileSync('src/lib/theme184.ts','utf8');
+  const i188=css.slice(css.lastIndexOf('Iteration 188'));
+  ok('i188 earnings boxes balanced 80px small',i188.includes('.earn181-card{gap:4px;min-height:80px')&&i188.includes('.stat74-tile{width:32px')&&i188.includes('justify-content:center'));
+  ok('i188 black disabled white only',/disabled=\{pref === "dark"\}/.test(set)&&/th188-disabled/.test(set)&&/return "light"; \/\/ i188/.test(lib));
+  ok('i188 profile plain camera copy natural',i188.includes('.pf160-hero{background:#fff!important}')&&i188.includes('.pf160-cam{background:#fff!important')&&i188.includes('.id159-id .st90-link{border:0!important'));
+  ok('i188 notification Ajgubi small thin',i188.includes('.notif73-panel{width:min(300px')&&i188.includes('.notif73-row{gap:8px;padding:8px 22px 8px 10px'));
+  ok('i188 no welcome back toast login',!/Welcome back!/.test(login));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

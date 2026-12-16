@@ -23,7 +23,7 @@ function Inner() {
       const { signInWithEmailAndPassword } = await import("firebase/auth");
       await signInWithEmailAndPassword(auth, email.trim(), password); // i122 spaces around email never fail login
       try { remember120 ? localStorage.setItem("bhuiyan-remember120", email.trim()) : localStorage.removeItem("bhuiyan-remember120"); } catch {}
-      toast(bn ? "স্বাগতম!" : "Welcome back!");
+      // i188 Toufiq: no Welcome back notification on login
       router.push(next);
     } catch { setErr(bn ? "লগইন হয়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন, নতুন হলে সাইন আপ করুন।" : "Could not log in. Check your email and password, or sign up if you are new."); }
     finally { setBusy(false); }
