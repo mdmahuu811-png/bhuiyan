@@ -3544,3 +3544,35 @@ html body .st146-onepage .pf73-switch:focus-visible{outline:2px solid #6d28d9;ou
 html body .wallet148-simple .w156-chip{flex:0 0 28px;width:28px;height:28px}
 html body .wallet148-simple .w156-links a{display:flex;align-items:center;gap:12px}
 @media(max-width:640px){.id159-card{padding:16px;gap:14px}.id159-avatar{width:60px;height:60px;flex-basis:60px}.id159-name{font-size:20px}.id159-pct b{font-size:20px}}
+
+/* Iteration 160: natural profile vibe; Profile 1176 side space = My Orders, Settings 896 balanced kept */
+html body .pf146-simple{max-width:1176px!important;margin:0 auto!important}
+html body .st146-onepage{max-width:896px!important;margin:0 auto!important}
+.pf160-hero{display:block;padding:0;overflow:hidden}
+.pf160-band{height:64px;background:linear-gradient(90deg,#6d28d9,#7f6da8 55%,#84cc16)}
+.pf160-top{display:flex;gap:20px;align-items:flex-start;padding:0 28px 20px;flex-wrap:wrap}
+.pf160-ava-wrap{position:relative;margin-top:-40px;flex:none}
+.pf160-avatar{width:104px;height:104px;flex-basis:104px;font-size:38px;border:4px solid #fff;box-shadow:0 4px 16px rgba(17,24,39,.14)}
+.pf160-cam{position:absolute;right:2px;bottom:2px;width:32px;height:32px;border-radius:50%;background:#6d28d9;color:#fff;display:grid;place-items:center;cursor:pointer;border:2px solid #fff}
+.pf160-top .id159-main{padding-top:16px;min-width:240px}
+.pf160-bio{margin:8px 0 0;color:#334155;font-size:15px;line-height:1.55;max-width:640px}
+.pf160-bio-empty{color:#94a3b8}
+.pf160-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pf160-tags i{font-style:normal;font-size:13px;font-weight:700;color:#6d28d9;background:#ede9fe;border-radius:999px;padding:5px 12px}
+.pf160-tags i.pf160-lang{color:#3f6212;background:#ecfccb}
+.pf160-actions{display:flex;gap:10px;padding-top:16px;margin-left:auto;flex-wrap:wrap}
+.pf160-edit{min-height:42px;padding:0 18px;display:inline-flex;align-items:center}
+.pf160-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #eef2f7}
+.pf160-stats span{display:grid;gap:2px;text-align:center;padding:16px 8px}
+.pf160-stats span+span{border-left:1px solid #eef2f7}
+.pf160-stats b{font-size:22px;color:#111827;font-variant-numeric:tabular-nums}
+.pf160-stats small{color:#64748b;font-size:13px}
+.pf160-chans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 20px 20px;border-top:1px solid #eef2f7;background:#faf9f7}
+.pf160-chan{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px;color:#111827;text-decoration:none;min-width:0}
+.pf160-chan:hover{border-color:#c4b5fd}
+.pf160-chan span{flex:1;min-width:0;display:grid}
+.pf160-chan small{color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf160-chan-empty{border-style:dashed;color:#64748b}
+.pf160-anchor{scroll-margin-top:96px}
+@media(max-width:900px){.pf160-chans{grid-template-columns:1fr}.pf160-actions{margin-left:0}}
+@media(max-width:640px){.pf160-top{padding:0 16px 16px}.pf160-avatar{width:84px;height:84px;flex-basis:84px}.pf160-stats b{font-size:18px}}

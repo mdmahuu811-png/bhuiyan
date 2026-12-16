@@ -70,6 +70,7 @@ function handle150(platform: string, raw: string): string {
     return seg[0].startsWith("@") ? seg[0] : "@" + seg[seg[0] === "channel" || seg[0] === "c" || seg[0] === "user" ? 1 : 0];
   } catch { return ""; }
 }
+const fmtFol160=(v:string)=>{const n=parseFollowers150(v);if(n==null||Number.isNaN(n))return "";return n>=1e6?(n/1e6).toFixed(n%1e6?1:0)+"M":n>=1e3?(n/1e3).toFixed(n%1e3?1:0)+"K":String(n);};
 const bioGuard149 = (bio: string) => {
   let s = normDigits150(bio).replace(/[\u200b-\u200d\ufeff]/g, "");
   const digitsOnly = s.replace(/[^\d+]/g, "");
@@ -303,18 +304,58 @@ export default function P() {
     <DashShell title="">
       <form onSubmit={save} className="pf73 pf89 pf146-simple">
         {/* i159 Binance identity: photo + username + Bhuiyan ID + verified, balanced one row. Collabstr creator: niche/channel below. */}
-        <div className="id159-card">
-          <span className="id159-avatar">{f.avatarUrl && !imgErr150
-            ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} onError={() => setImgErr150(true)} />
-            : initials156(f.name || user?.name)}</span>
-          <span className="id159-main">
-            <b className="id159-name">{f.name.trim() || user?.name || t("promoterProfile73")}
-              <span className={`badge ${verifState150 === "verified" ? "green" : verifState150 === "rejected" ? "gray" : "amber"}`}>{verifLabel}</span></b>
-            <small>@{(f.name.trim() || user?.name || "promoter").toLowerCase().replace(/[^a-z0-9]+/g, "") || "promoter"} · {t("promoter159")}{primary ? ` · ${primary[0].toUpperCase() + primary.slice(1)}` : ""}</small>
-            {uid && <small className="id159-id">{t("bhuiyanId159")}: BH-{uid.slice(0, 8).toUpperCase()}
-              <button type="button" className="st90-link" onClick={async () => { try { await navigator.clipboard.writeText("BH-" + uid.slice(0, 8).toUpperCase()); setCopied159(true); } catch {} }}>{copied159 ? t("copied159") : t("copy159")}</button></small>}
-          </span>
-          <span className="id159-pct"><b>{pct}%</b><small>{t("profileDone153").replace("{n}", String(pct)).replace(pct + "%", "").trim()}</small></span>
+        {/* i160 natural profile: own vibe, no Fiverr/Binance/Google copy. Real data only. */}
+        <div className="id159-card pf160-hero">
+          <div className="pf160-band" aria-hidden />
+          <div className="pf160-top">
+            <span className="pf160-ava-wrap">
+              <span className="id159-avatar pf160-avatar">{f.avatarUrl && !imgErr150
+                ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} onError={() => setImgErr150(true)} />
+                : initials156(f.name || user?.name)}</span>
+              <label className="pf160-cam" title={t("changePhoto73")} aria-label={t("changePhoto73")}><LineIcon name="camera" size={16} />
+                <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}
+                  onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} /></label>
+            </span>
+            <span className="id159-main">
+              <b className="id159-name">{f.name.trim() || user?.name || t("promoterProfile73")}
+                <span className={`badge ${verifState150 === "verified" ? "green" : verifState150 === "rejected" ? "gray" : "amber"}`}>{verifLabel}</span></b>
+              <small>@{(f.name.trim() || user?.name || "promoter").toLowerCase().replace(/[^a-z0-9]+/g, "") || "promoter"} · {t("promoter159")}{primary ? ` · ${primary[0].toUpperCase() + primary.slice(1)}` : ""}</small>
+              {uid && <small className="id159-id">{t("bhuiyanId159")}: BH-{uid.slice(0, 8).toUpperCase()}
+                <button type="button" className="st90-link" onClick={async () => { try { await navigator.clipboard.writeText("BH-" + uid.slice(0, 8).toUpperCase()); setCopied159(true); } catch {} }}>{copied159 ? t("copied159") : t("copy159")}</button></small>}
+              {f.bio.trim() ? <p className="pf160-bio">{f.bio.trim()}</p>
+                : <p className="pf160-bio pf160-bio-empty">{t("profileSub149")}</p>}
+              {(f.cats.length > 0 || f.langs.length > 0) && <span className="pf160-tags">
+                {f.cats.map((c) => <i key={c}>{t("cat149_" + CATS.indexOf(c))}</i>)}
+                {f.langs.map((c) => <i key={c} className="pf160-lang">{LANGCHIPS.find(([x]) => x === c)?.[1]}</i>)}
+              </span>}
+            </span>
+            <span className="pf160-actions">
+              <a className="btn btn-purple pf160-edit" href="#pf-edit160">{t("editProfile160")}</a>
+              <Link className="btn btn-ghost pf160-edit" href="/dashboard/campaigns">{t("browse149")}</Link>
+            </span>
+          </div>
+          <div className="pf160-stats">
+            <span><b>{validChans.length}/3</b><small>{t("channels160")}</small></span>
+            <span><b>{f.cats.length}</b><small>{t("categories156")}</small></span>
+            <span><b>{f.langs.length}</b><small>{t("languages160")}</small></span>
+            <span><b>{pct}%</b><small>{t("complete160")}</small></span>
+          </div>
+          <div className="pf160-chans">
+            {SOCIALS.map(([k, label, glyph]) => {
+              const ok = linkState149(k, f.channels[k].url) === "ok";
+              const fol = fmtFol160(f.channels[k].followers);
+              return ok ? (
+                <a key={k} className="pf160-chan" href={normLink149(f.channels[k].url)} target="_blank" rel="noopener noreferrer">
+                  <img src={glyph} alt="" width={24} height={24} />
+                  <span><b>{label}{primary === k ? ` · ${t("primary149")}` : ""}</b>
+                  <small>{handle150(k, f.channels[k].url)}{fol ? ` · ${fol} ${t("followers160")}` : ""}</small></span>
+                  <LineIcon name="share" size={15} /></a>
+              ) : (
+                <a key={k} className="pf160-chan pf160-chan-empty" href="#pf-channels160">
+                  <img src={glyph} alt="" width={24} height={24} />
+                  <span><b>{label}</b><small>+ {t("addChannel160")}</small></span></a>
+              ); })}
+          </div>
         </div>
         {loadFail150 && <div className="st90-errbox" role="alert">{t("loadFail150")}{" "}
           <button type="button" className="st90-link" onClick={() => setLoadRetry151(loadRetry151 + 1)}>{t("retryLoad150")}</button></div>}
@@ -333,7 +374,7 @@ export default function P() {
         {pct === 100 && !dirty &&
           <p className="pf150-next" role="status">{t("readyBrowse150")} <Link href="/dashboard/campaigns">{t("browse149")} →</Link></p>}
 
-        {section("user", t("basic149"), "", <>
+        <div id="pf-edit160" className="pf160-anchor">{section("user", t("basic149"), "", <>
           <div>
             <div className="id159-photoact">
               <label className="btn btn-ghost pf73-changephoto"><LineIcon name="camera" size={17} />{t("changePhoto73")}
@@ -362,6 +403,7 @@ export default function P() {
           </div>
         </>)}
 
+        </div>
         {section("chat", t("about149"), "", <>
           <div className="pf73-field">
             <label className="pf73-lbl" htmlFor="pf-bio">{t("bio149")}</label>
@@ -380,7 +422,7 @@ export default function P() {
           </div>
         </>)}
 
-        {section("users", t("channels149"), t("channelsSub149"),
+        <div id="pf-channels160" className="pf160-anchor">{section("users", t("channels149"), t("channelsSub149"),
           <div>{SOCIALS.map(([k, label, glyph, bg]) => {
             const st = linkState149(k, f.channels[k].url);
             const fol = parseFollowers150(f.channels[k].followers);
@@ -418,6 +460,7 @@ export default function P() {
               </div>}
             </div>); })}</div>)}
 
+        </div>
         <section className="pf73-card">
           <div className="pf149-quietrow">
             <LineIcon name="shield" size={20} />

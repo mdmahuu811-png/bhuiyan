@@ -1357,3 +1357,12 @@ const extra159: Record<string, Record<string,string>> = {
  ne:{bhuiyanId159:"Bhuiyan ID",copy159:"Copy",copied159:"Copy भयो ✓",promoter159:"Promoter",walletBalance159:"Available balance",pending159:"Pending",paid159:"Paid out",signOut159:"Sign out",username159:"Username",defaultMethod159:"Default method",noHistory159:"अहिले payout छैन — Available $0 भन्दा बढी भए Earnings बाट request गर्नुहोस्।"},
 };
 for (const l of Object.keys(extra159)) Object.assign(dict[l as Lang], extra159[l]);
+
+// Iteration 160: natural profile vibe (own pattern), Settings 896 kept.
+const extra160: Record<string, Record<string,string>> = {
+ en:{editProfile160:"Edit profile",channels160:"Channels",languages160:"Languages",complete160:"Complete",addChannel160:"Add channel",followers160:"followers"},
+ bn:{editProfile160:"প্রোফাইল এডিট",channels160:"চ্যানেল",languages160:"ভাষা",complete160:"সম্পূর্ণ",addChannel160:"চ্যানেল যোগ করুন",followers160:"ফলোয়ার"},
+ hi:{editProfile160:"प्रोफ़ाइल एडिट",channels160:"चैनल",languages160:"भाषा",complete160:"पूरा",addChannel160:"चैनल जोड़ें",followers160:"फॉलोअर"},
+ ne:{editProfile160:"प्रोफाइल एडिट",channels160:"च्यानल",languages160:"भाषा",complete160:"पूरा",addChannel160:"च्यानल थप्नुहोस्",followers160:"फलोअर"},
+};
+for (const l of Object.keys(extra160)) Object.assign(dict[l as Lang], extra160[l]);

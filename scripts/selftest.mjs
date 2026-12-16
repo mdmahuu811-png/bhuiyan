@@ -2244,5 +2244,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i159 earnings reason method settings signout neutral',/defaultMethod159/.test(ea)&&/id159-signout/.test(st)&&!/twoFactor|2FA/.test(st));
   ok('i159 i18n 4lang',["bhuiyanId159","walletBalance159","signOut159"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4));
 }
+{ // Iteration 160 guards: natural profile, widths locked
+  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+  const i160=css.slice(css.lastIndexOf('Iteration 160'));
+  ok('i160 natural profile hero real data',/pf160-hero/.test(pf)&&/pf160-stats/.test(pf)&&/pf160-chans/.test(pf)&&/fmtFol160/.test(pf)&&!/Rating|pf153-preview|pf73-reach/.test(pf));
+  ok('i160 profile 1176 settings 896',i160.includes('.pf146-simple{max-width:1176px')&&i160.includes('.st146-onepage{max-width:896px'));
+  ok('i160 i18n 4lang order',["editProfile160","channels160","addChannel160"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{editProfile160")<i18n.indexOf("bn:{editProfile160")&&i18n.indexOf("bn:{editProfile160")<i18n.indexOf("hi:{editProfile160")&&i18n.indexOf("hi:{editProfile160")<i18n.indexOf("ne:{editProfile160"));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
