@@ -464,6 +464,8 @@ export function MascotCoach() {
   // সব phone-এ), live alpha video শুধু যেখানে সত্যিই transparent চলে
   // (Chrome/Android/desktop), Safari/iOS-এ কখনো না.
   const [live205, setLive205] = useState(false);
+  const [nearFoot219, setNearFoot219] = useState(false); // i219 mascot never covers footer links
+  useEffect(() => { const f = document.querySelector("footer"); if (!f || !("IntersectionObserver" in window)) return; const io = new IntersectionObserver(([e]) => setNearFoot219(e.isIntersecting), { rootMargin: "0px 0px -40px 0px" }); io.observe(f); return () => io.disconnect(); }, []);
   useEffect(() => {
     const ua = navigator.userAgent;
     const ios205 = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -476,7 +478,7 @@ export function MascotCoach() {
   // i187  floating mascot stays, click opens proper Iftopia tab
   // (like Wallet/Earnings/Orders), never a popup.
   return (
-    <div className="mascot-coach">
+    <div className={`mascot-coach${nearFoot219 ? " mascot219-hide" : ""}`} aria-hidden={nearFoot219 || undefined}>
       <Link href="/dashboard/iftopia" className="ifto-float68 ifto180-float ifto187-float ifto194-float ifto205-float" aria-label={`${t("float68")}, AI`} title={t("float68")}>{live205
         ? <video src={IFTO196_FLOAT} autoPlay muted loop playsInline preload="auto" aria-hidden width={42} height={42} />
         : <img src={MASCOT_FINAL178} alt="" aria-hidden width={42} height={42} />}<span className="ifto180-ai" aria-hidden>AI</span></Link>

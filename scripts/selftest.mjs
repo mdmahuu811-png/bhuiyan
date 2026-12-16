@@ -2663,5 +2663,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i218 reserved future namespaces',ops.includes('"ai", "campaign", "creator"')&&ops.includes('i218 round39'));
  ok('i218 contact labels associated',contact.includes('htmlFor="contact-email218"')&&contact.includes('id="contact-msg218"'));
 }
+{ // Iteration 219 rounds41-50 verified gaps
+ const lay=readFileSync('src/app/layout.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),mas=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ ok('i219 splash entry refresh only no nav replay',lay.includes('iftopia-splash219')&&lay.includes('n!=="reload"')&&css.includes('html.splash-done219 .ifto170-gate{display:none!important}'));
+ ok('i219 honest campaign heading no hiring claim',i18n.includes('See how Iftopia campaigns work')&&!i18n.includes('Brands are hiring right now'));
+ ok('i219 rate spacing faq cta faq2 kept',home.includes('`$${c.ratePerMillion} ${t("perMillion")}`')&&home.includes('href="/faq"')&&home.includes('[1,2].map'));
+ ok('i219 mascot hides at footer',mas.includes('nearFoot219')&&mas.includes('IntersectionObserver')&&css.includes('.mascot219-hide{opacity:0!important;pointer-events:none!important'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

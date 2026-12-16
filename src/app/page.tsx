@@ -45,7 +45,7 @@ export default function Home() {
               <Link key={i} href="/campaigns" className="home133-card">
                 <span className={`home133-photo p${i + 1}`} aria-hidden>{(c.platform || "Iftopia").split(" ")[0]}</span>
                 <b>{t(`camp${(i % 3) + 1}t63`)}</b>
-                <span>${c.ratePerMillion}{" "}{t("perMillion")}</span>
+                <span>{`$${c.ratePerMillion} ${t("perMillion")}`}</span>{/* i219 rate spacing in DOM text */}
                 <small>{c.platform}</small>
               </Link>
             ))}
@@ -100,7 +100,7 @@ export default function Home() {
           <Faq items={[1,2].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }))} />
           <div className="close67">
             <Link href="/signup" className="btn btn-purple">{t("getStartedFree63")}</Link>
-            <Link href="/help" className="btn btn-ghost">{t("helpCentre63")}</Link>
+            <Link href="/faq" className="btn btn-ghost">FAQ</Link><Link href="/help" className="btn btn-ghost">{t("helpCentre63")}</Link>{/* i219 prominent /faq CTA, home FAQ2 owner lock kept */}
           </div>
         </div>
       </section>

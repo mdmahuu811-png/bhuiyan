@@ -5059,3 +5059,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .mascot-coach,.ifto176-video{animation:none!important;transition:none!important}
  html{scroll-behavior:auto!important}
 }
+
+/* Iteration 219 rounds41-50 verified-gap fixes */
+html.splash-done219 .ifto170-gate{display:none!important}
+.mascot-coach{transition:opacity .25s ease,transform .25s ease}
+.mascot219-hide{opacity:0!important;pointer-events:none!important;transform:translateY(12px)}
+@media(max-width:640px){.home133-card span{overflow-wrap:anywhere}}

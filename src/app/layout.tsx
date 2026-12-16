@@ -44,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             other tabs stay in sync. Old "system" migrates once to the
             resolved device value so nothing flips. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var k="bhuiyan-theme";function ap(){var p=localStorage.getItem(k);if(p==="system"){p=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";try{localStorage.setItem(k,p)}catch(e){}}p="light"/*i188 black disabled*/;var e=document.documentElement;e.dataset.theme=p;e.dataset.themePref=p;e.style.colorScheme=p}ap();window.addEventListener("storage",function(ev){if(ev.key===k)ap()})}catch(e){}})();` }} />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var n=(performance.getEntriesByType("navigation")[0]||{}).type;if(sessionStorage.getItem("iftopia-splash219")&&n!=="reload")document.documentElement.classList.add("splash-done219");sessionStorage.setItem("iftopia-splash219","1")}catch(e){}})();` }} />{/* i219 rounds41-45: splash entry/refresh only, never replay on later navigation */}
         <SplashGate170 />
         {/* Pre-paint language guard (Iteration 27): if a non-English language
             is saved, hide the English SSR chrome until LangProvider applies it
