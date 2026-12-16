@@ -5098,3 +5098,13 @@ html.splash-done219 .ifto170-gate{display:none!important}
    specificity than global :focus-visible, so keyboard focus was invisible.
    Ring the whole control instead. */
 .searchbar:focus-within,.ifto58-composer:focus-within,.ifto206-composer:focus-within{outline:3px solid var(--purple);outline-offset:2px}
+
+/* Iteration 229 My Applications stat boxes equal: total box was direct
+   grid child while Pending/Approved sat inside span wrappers, and the
+   i200 rule padded/min-heighted every direct child — so wrapped boxes
+   were inset 18px sides + 14px top (narrower, lower) and Total read
+   bigger + raised. Wrapper spans now display:contents (colour classes
+   still inherit), all three stat74 are equal grid items, same top. */
+.apps200-compact>*:not(.stat74){display:contents}
+.apps200-compact{align-items:stretch}
+.apps200-compact .stat74{height:98px!important;min-height:98px!important;box-sizing:border-box!important}

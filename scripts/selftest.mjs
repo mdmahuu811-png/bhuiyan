@@ -2736,5 +2736,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i228 no overlap flash async resize rescan',mas.includes('useState(true); // i228 start hidden')&&mas.includes('MutationObserver(rebuild228)')&&mas.includes('addEventListener("resize", rebuild228)'));
  ok('i228 splash faq2 locks kept',home.includes('[1,2].map')&&mas.includes('mascot219-hide'));
 }
+{ // Iteration 229 applications stat boxes equal top/height
+ const css=readFileSync('src/app/globals.css','utf8'),apps=readFileSync('src/app/dashboard/applications/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i229 stat wrapper spans display contents equal grid items',css.includes('.apps200-compact>*:not(.stat74){display:contents}'));
+ ok('i229 all stat boxes same height top aligned',css.includes('.apps200-compact .stat74{height:98px!important;min-height:98px!important')&&css.includes('.apps200-compact{align-items:stretch}'));
+ ok('i229 total pending approved all present colour kept',apps.includes('totalApps119')&&apps.includes('stat76-amber')&&apps.includes('stat76-green'));
+ ok('i229 splash faq2 locks kept',home.includes('[1,2].map'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
