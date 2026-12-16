@@ -52,7 +52,7 @@ export default function P() {
               <textarea id="contact-msg218" className="input" rows={5} value={msg}
                 aria-invalid={!!err.msg} aria-describedby={err.msg ? "contact-msg-err" : undefined}
                 onChange={(e) => setMsg(e.target.value)} maxLength={4000} />
-              <p style={{ color: "var(--gray)", fontSize: 12 }}>{msg.trim().length}/4000 · {bn ? "কমপক্ষে ১০ অক্ষর" : "at least 10 characters"}</p>
+              <p style={{ color: "var(--gray)", fontSize: 12 }}>{msg.trim().length}/4000{" · "}{bn ? "কমপক্ষে ১০ অক্ষর" : "at least 10 characters"}</p>
               {err.msg && <p id="contact-msg-err" className="err" role="alert">{err.msg}</p>}</div>
             {err.form && <p className="err" role="alert">{err.form}</p>}
             <button className="btn btn-purple" style={{ width: "100%", minHeight: 52 }} disabled={busy}>{busy ? (bn ? "পাঠানো হচ্ছে…" : "Sending…") : "Send message"}</button>

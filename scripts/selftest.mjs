@@ -2853,5 +2853,20 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i237 canonical x-default SearchAction campaigns',seo.includes('canonical: path')&&seo.includes('"x-default": `${SITE}${p}`')&&seo.includes('/campaigns?q={search_term_string}'));
  ok('i237 splash faq2 locks kept',home.includes('[1,2].map'));
 }
+{ // Iteration 238 rounds241-245 faq promoter chat support mobile
+ const i18n=readFileSync('src/lib/i18n.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),
+ store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ mascot=readFileSync('src/components/mascot.tsx','utf8'),pwa=readFileSync('src/components/pwa.tsx','utf8'),
+ notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),
+ settings=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ const keys238=["faq1q63","faq2a63","faq3q63","faq5a63","calcTitleViews","creatorRules"];
+ ok('i238 faq promoter dict parity 4 langs',keys238.every(k=>(i18n.match(new RegExp(k,'g'))||[]).length>=4)&&i18n.includes('extra238')&&!i18n.split('extra238')[1].includes('brand creates'));
+ ok('i238 help localised faq index topic count spaces',help.includes('faqItems238')&&help.includes('topicFaq238')&&!help.includes('from "@/lib/data"'));
+ ok('i238 sample application server reject kept',rules.includes("!request.resource.data.campaignId.matches('demo-.*')"));
+ ok('i238 notifications error not empty retry',store.includes('fetchNotifications238')&&notif.includes('loadErr238')&&notif.includes('retry97'));
+ ok('i238 chat attach not uploaded signout seal',mascot.includes('not uploaded')&&mascot.includes('bhuiyan-chat-sealed238')&&settings.includes('bhuiyan-iftopia-chats206-'));
+ ok('i238 update card reserve tap wrap',pwa.includes('updateReady')&&pwa.includes('pwa-open234')&&pwa.includes('overflowWrap'));
+ ok('i238 splash faq2 locks kept',home.includes('[1,2].map'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -36,6 +36,11 @@ export function PwaInstall() {
     window.addEventListener("beforeinstallprompt", on);
     return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); };
   }, []);
+  useEffect(() => { // i238 update card reserves bottom space like install,
+    // so it never covers search/cards/controls; Later frees the space.
+    if (!updateReady) return; document.body.classList.add("pwa-open234");
+    return () => document.body.classList.remove("pwa-open234");
+  }, [updateReady]);
   useEffect(() => { // i230 install prompt never permanently covers cards:
     // reserve bottom page space while shown so content scrolls clear of it.
     if (!show) return; document.body.classList.add("pwa-open234"); // i234 main reserve moves cards clear
@@ -45,9 +50,9 @@ export function PwaInstall() {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { localStorage.setItem("bhuiyan-pwa-dismissed", "1"); setShow(false); } };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [show]);
   if (updateReady) return (
-    <div role="status" style={{ position: "fixed", left: 16, right: 16, bottom: "calc(16px + env(safe-area-inset-bottom))", zIndex: 96, maxWidth: 440, margin: "0 auto", background: "#fff", border: "1px solid var(--border)", borderRadius: 16, boxShadow: "0 18px 50px rgba(15,23,42,.22)", padding: 16, display: "flex", gap: 12, alignItems: "center" }}>
+    <div role="status" style={{ position: "fixed", left: 12, right: 12, bottom: "calc(12px + env(safe-area-inset-bottom))", zIndex: 96, overflowWrap: "anywhere", maxWidth: 440, margin: "0 auto", background: "#fff", border: "1px solid var(--border)", borderRadius: 16, boxShadow: "0 18px 50px rgba(15,23,42,.22)", padding: 16, display: "flex", gap: 12, alignItems: "center" }}>
       <div style={{ flex: 1 }}><b>Update ready</b><div style={{ color: "var(--gray)", fontSize: 14 }}>Reload to get the latest Iftopia. Unsaved form text will be kept until you reload.</div></div>
-      <button className="btn btn-lime" style={{ padding: "10px 16px" }} onClick={() => { (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate?.(); updateReady.postMessage({ type: "SKIP_WAITING" }); }}>Reload</button>
+      <button className="btn btn-lime" style={{ padding: "10px 16px", minHeight: 44 }} onClick={() => { (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate?.(); updateReady.postMessage({ type: "SKIP_WAITING" }); }}>Reload</button>
       <button className="btn btn-ghost" style={{ padding: "10px 12px", minHeight: 44 }} onClick={() => setUpdateReady(null)}>Later</button>
     </div>);
   if (!show || !deferred) return null;

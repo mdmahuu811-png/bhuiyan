@@ -6,7 +6,7 @@ import { demoNotifications, creators as demoCreators, campaigns as demoCampaigns
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import {
-  fetchNotifications, markNotificationRead, markAllNotificationsRead,
+  fetchNotifications238, markNotificationRead, markAllNotificationsRead,
   fetchSavedSearches, deleteSavedSearch, matchSavedSearch, fetchCreators, fetchCampaigns,
   type NotifDoc, type SavedSearch,
 } from "@/lib/store";
@@ -19,11 +19,14 @@ export default function P() {
   const { user, demo } = useAuth(); const { t } = useLang();
   const [notifs, setNotifs] = useState<NotifDoc[]>(demoNotifs);
   const [live, setLive] = useState(false);
+  const [loadErr238, setLoadErr238] = useState(false); const [retry238, setRetry238] = useState(0);
   const [alerts, setAlerts] = useState<{ s: SavedSearch; creators: number; campaigns: number }[]>([]);
   const [alertsLive, setAlertsLive] = useState(false);
   useEffect(() => {
     if (!user) return;
-    fetchNotifications(user.uid).then((rows) => { if (rows.length) { setNotifs(rows); setLive(true); } });
+    fetchNotifications238(user.uid).then((r) => { // i238 error != empty, live empty stays empty (no demo)
+      if (!r.ok) { setLoadErr238(true); return; }
+      setLoadErr238(false); setNotifs(r.items); setLive(true); });
     (async () => {
       const [saved, cr, ca] = await Promise.all([fetchSavedSearches(user.uid), fetchCreators(), fetchCampaigns()]);
       if (saved.length) {
@@ -31,7 +34,7 @@ export default function P() {
         setAlerts(saved.map((s) => { const m = matchSavedSearch(s, cr.items, ca.items); return { s, creators: m.creators.length, campaigns: m.campaigns.length }; }));
       }
     })();
-  }, [user]);
+  }, [user, retry238]);
   // Device-saved searches (logged out / rules undeployed) still match client-side.
   useEffect(() => {
     if (user) return;
@@ -63,6 +66,7 @@ export default function P() {
     <DashShell title={t("notifications")} sub="Orders, verification, payouts and saved-search matches.">
       <div style={{ marginBottom: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <DemoBadge live={live} />{unread > 0 && <span className="badge amber">{unread} unread</span>}
+        {loadErr238 && <span className="badge gray" role="alert">{t("loadErr98")} <button type="button" style={{ minHeight: 44, fontWeight: 800 }} onClick={() => setRetry238((x) => x + 1)}>{t("retry97")}</button></span>}
       </div>
       <div className="panel notif73-page">
         <div className="notif73-head"><b>{t("notifications")}</b>

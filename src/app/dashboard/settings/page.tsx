@@ -410,7 +410,7 @@ export default function P() {
         {view162 === "root" && user && <button type="button" className="id159-signout st172-signout" onClick={async () => {
           try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); }
           catch { window.alert(t("loadErr98")); return; } // i230 signout failure stays, never false redirect
-          ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); // i230 shared device: next account never inherits applied/payout/chat device state
+          ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { Object.keys(localStorage).filter((k) => k.startsWith("bhuiyan-iftopia-chats206-")).forEach((k) => localStorage.removeItem(k)); if (user) localStorage.setItem("bhuiyan-chat-sealed238", user.uid); } catch {} // i238 UID chat keys + delayed-write seal // i230 shared device: next account never inherits applied/payout/chat device state
           window.location.href = "/login"; }}>
           <span className="st172-signout-ic"><LineIcon name="logout" size={18} /></span>{t("signOut159")}</button>}
       </div>

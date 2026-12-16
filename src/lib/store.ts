@@ -340,6 +340,21 @@ export async function fetchNotifications(uid: string): Promise<NotifDoc[]> {
     }; });
   } catch { return []; }
 }
+// i238 query failure is not empty: callers can show error + retry.
+export async function fetchNotifications238(uid: string): Promise<{ items: NotifDoc[]; ok: boolean; truncated: boolean }> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid), limit(101))));
+    const items = snap.docs.slice(0, 100).map((x) => { const d = x.data(); return {
+      id: x.id, icon: String(d.icon || "🔔"), text: String(d.text || "Update"),
+      href: typeof d.href === "string" && d.href.startsWith("/") ? d.href : "/dashboard",
+      read: d.read === true,
+      when: d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString("en-GB") : "",
+    }; });
+    return { items, ok: true, truncated: snap.docs.length > 100 };
+  } catch { return { items: [], ok: false, truncated: false }; }
+}
 export async function markNotificationRead(id: string) {
   const { db } = await import("@/lib/firebase");
   const { doc, updateDoc } = await import("firebase/firestore");

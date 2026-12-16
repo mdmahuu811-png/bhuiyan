@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { faqs } from "@/lib/data";
 import { helpArticles, type HelpArticleFull } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 import { Faq, PageHero } from "@/components/ui";
@@ -21,10 +20,13 @@ export default function HelpPage() {
   const [q, setQ] = useState(""); const [topic233, setTopic233] = useState(""); // i233 topic never writes into search
   // i234 topic is its own state with an explicit map — topic words are
   // never text-searched into FAQ (Payments topic used to empty the FAQ).
-  const topicFaq234: Record<string, string[]> = { "Getting Started": ["verified", "platforms"], "For Promoters": ["paid", "posts"],
-    "Campaigns": ["posts", "work"], "Payments & Payouts": ["paid"], "Trust & Safety": ["work"], "Account Settings": ["verified"] };
-  const shown = faqs.filter((f) => (!q || `${f.q} ${f.a}`.toLowerCase().includes(q.toLowerCase()))
-    && (!topic233 || (topicFaq234[topic233] || []).some((w) => `${f.q} ${f.a}`.toLowerCase().includes(w))));
+  // i238 FAQ items localised (faq63 promoter model, 4 languages);
+  // topic map by index so filtering never depends on English words.
+  const topicFaq238: Record<string, number[]> = { "Getting Started": [4, 5], "For Promoters": [2, 3],
+    "Campaigns": [3, 1], "Payments & Payouts": [2], "Trust & Safety": [1], "Account Settings": [4] };
+  const faqItems238 = [1, 2, 3, 4, 5].map((n) => ({ n, q: t(`faq${n}q63`), a: t(`faq${n}a63`) }));
+  const shown = faqItems238.filter((f) => (!q || `${f.q} ${f.a}`.toLowerCase().includes(q.toLowerCase()))
+    && (!topic233 || (topicFaq238[topic233] || []).includes(f.n)));
   const articles233 = helpArticles.filter((a) => (!q || `${a.titleEn} ${a.titleBn} ${(a as HelpArticleFull).titleHi ?? ""} ${(a as HelpArticleFull).titleNe ?? ""} ${a.cat}`.toLowerCase().includes(q.toLowerCase()))
     && (!topic233 || a.cat === topic233 || (topic233 === "For Promoters" && a.cat === "For Creators")));
   return (
@@ -44,7 +46,7 @@ export default function HelpPage() {
               <button key={title} type="button" className={topic233 === title ? "on" : ""} aria-pressed={topic233 === title} onClick={() => setTopic233(topic233 === title ? "" : title)}><LineIcon name={icon} size={16} /> {catLabel237[title] ?? title}</button>
             ))}
           </div>
-          <p style={{ textAlign: "center", color: "var(--gray)" }} aria-live="polite">{articles233.length} {articles233.length===1?t("helpArtOne237"):t("helpArtMany237")} · {shown.length} {shown.length===1?t("helpAnsOne237"):t("helpAnsMany237")}
+          <p style={{ textAlign: "center", color: "var(--gray)" }} aria-live="polite">{articles233.length}{" "}{articles233.length===1?t("helpArtOne237"):t("helpArtMany237")} · {shown.length}{" "}{shown.length===1?t("helpAnsOne237"):t("helpAnsMany237")}
             {(q || topic233) && <> · <button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => { setQ(""); setTopic233(""); }}>{t("helpClear237")}</button></>}</p>
           <div className="sec-head"><h2>{t("helpArticles237")}</h2></div>
           <div className="grid3" style={{ marginBottom: 64 }}>

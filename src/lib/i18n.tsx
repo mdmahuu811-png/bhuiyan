@@ -1475,4 +1475,34 @@ const extra237: Record<string, Record<string,string>> = {
  ne:{helpTitle237:"सहायता केन्द्र",helpSub237:"प्रमोटरका लागि उत्तर — English, বাংলা, हिन्दी र नेपालीमा।",helpSearch237:"सहायता article खोज्नुहोस्…",helpSearchLabel237:"सहायता खोज्नुहोस्",helpArticles237:"सहायता article",helpFaq237:"सामान्य प्रश्न",helpClear237:"हटाउनुहोस्",helpNoArt237:"कुनै article मिलेन। माथि search वा topic हटाउनुहोस्।",helpNoAns237:"कुनै उत्तर मिलेन। अर्को शब्द प्रयास गर्नुहोस्, topic हटाउनुहोस्, वा",helpContact237:"support मा सम्पर्क गर्नुहोस्",helpArtOne237:"article",helpArtMany237:"articles",helpAnsOne237:"उत्तर",helpAnsMany237:"उत्तर",helpRead237:"पढ्नुहोस् →",catStart237:"सुरु गर्ने",catProm237:"प्रमोटरका लागि",catCamp237:"क्याम्पेन",catPay237:"भुक्तानी र payout",catTrust237:"विश्वास र सुरक्षा",catAcct237:"खाता सेटिङ"},
 };
 for (const l of Object.keys(extra237)) Object.assign(dict[l as Lang], extra237[l]);
+// Iteration 238 rounds241-245: FAQ promoter model in all 4 languages
+// (faq63 was brand-model), footer/pricing promoter wording.
+const extra238: Record<string, Record<string,string>> = {
+ en:{creators:"Promoters",creatorRules:"Promoter Rules",calcTitleViews:"What does 1 million views earn?",calcTitleBudget:"How many views at this rate?",
+  faq1q63:"How does logo promotion work?",faq1a63:"Iftopia posts each campaign, promoters apply, and selected promoters place the logo in their videos. Views are counted from the live post link and paid per million counted views in US dollars.",
+  faq2q63:"How do promoters get paid?",faq2a63:"Earnings move from Pending to Available, then you request payout from My Wallet in US dollars ($) to bKash, Nagad or Binance. The exact amount is shown before you confirm.",
+  faq3q63:"Who posts campaigns?",faq3a63:"Companies contact Iftopia personally and Iftopia posts every campaign. There are no company accounts on the site.",
+  faq4q63:"How do I become a verified promoter?",faq4a63:"Complete your profile and add your Facebook, TikTok or YouTube channel links, then submit for verification.",
+  faq5q63:"Which platforms are supported?",faq5a63:"Facebook, TikTok and YouTube promoters can join and apply to campaigns."},
+ bn:{creators:"প্রমোটার",creatorRules:"প্রমোটার নিয়ম",calcTitleViews:"1 মিলিয়ন ভিউতে কত আয়?",calcTitleBudget:"এই রেটে কত ভিউ?",
+  faq1q63:"Logo promotion কীভাবে কাজ করে?",faq1a63:"Iftopia প্রতিটি campaign পোস্ট করে, promoter-রা আবেদন করে, আর নির্বাচিত promoter-রা তাদের ভিডিওতে logo বসায়। Live post link থেকে ভিউ গোনা হয় এবং প্রতি মিলিয়ন counted views-এ US dollar-এ payment হয়।",
+  faq2q63:"Promoter-রা payment কীভাবে পায়?",faq2a63:"আয় Pending থেকে Available হয়, তারপর My Wallet থেকে US dollar ($)-এ bKash, Nagad বা Binance-এ payout চাইতে পারো। Confirm করার আগে exact amount দেখানো হয়।",
+  faq3q63:"Campaign কে পোস্ট করে?",faq3a63:"Company-গুলো Iftopia-র সঙ্গে ব্যক্তিগতভাবে যোগাযোগ করে এবং Iftopia-ই প্রতিটি campaign পোস্ট করে। Site-এ কোনো company account নেই।",
+  faq4q63:"Verified promoter কীভাবে হবো?",faq4a63:"Profile complete করে Facebook, TikTok বা YouTube channel link যোগ করো, তারপর verification-এর জন্য submit করো।",
+  faq5q63:"কোন platform supported?",faq5a63:"Facebook, TikTok ও YouTube promoter-রা যোগ দিয়ে campaign-এ আবেদন করতে পারে।"},
+ hi:{creators:"प्रमोटर",creatorRules:"प्रमोटर नियम",calcTitleViews:"1 मिलियन व्यू से कितनी कमाई?",calcTitleBudget:"इस दर पर कितने व्यू?",
+  faq1q63:"Logo promotion कैसे काम करता है?",faq1a63:"Iftopia हर campaign पोस्ट करता है, promoter आवेदन करते हैं, और चुने हुए promoter अपने वीडियो में logo लगाते हैं। Live post link से व्यू गिने जाते हैं और प्रति मिलियन counted views पर US dollar में payment होता है।",
+  faq2q63:"Promoter को payment कैसे मिलता है?",faq2a63:"कमाई Pending से Available होती है, फिर My Wallet से US dollar ($) में bKash, Nagad या Binance पर payout माँग सकते हैं। Confirm करने से पहले exact amount दिखता है।",
+  faq3q63:"Campaign कौन पोस्ट करता है?",faq3a63:"Company Iftopia से personally संपर्क करती हैं और Iftopia ही हर campaign पोस्ट करता है। Site पर कोई company account नहीं है।",
+  faq4q63:"Verified promoter कैसे बनूँ?",faq4a63:"Profile पूरा करके Facebook, TikTok या YouTube channel link जोड़ें, फिर verification के लिए submit करें।",
+  faq5q63:"कौन से platform supported हैं?",faq5a63:"Facebook, TikTok और YouTube promoter जुड़कर campaign में आवेदन कर सकते हैं।"},
+ ne:{creators:"प्रमोटरहरू",creatorRules:"प्रमोटर नियमहरू",calcTitleViews:"1 मिलियन भ्यूबाट कति आम्दानी?",calcTitleBudget:"यो दरमा कति भ्यू?",
+  faq1q63:"Logo promotion कसरी काम गर्छ?",faq1a63:"Iftopia ले हरेक campaign पोस्ट गर्छ, promoter हरू आवेदन गर्छन्, र छानिएका promoter हरूले आफ्नो भिडियोमा logo राख्छन्। Live post link बाट भ्यू गनिन्छ र प्रति मिलियन counted views मा US dollar मा payment हुन्छ।",
+  faq2q63:"Promoter ले payment कसरी पाउँछन्?",faq2a63:"आम्दानी Pending बाट Available हुन्छ, त्यसपछि My Wallet बाट US dollar ($) मा bKash, Nagad वा Binance मा payout माग्न सकिन्छ। Confirm गर्नुअघि exact amount देखाइन्छ।",
+  faq3q63:"Campaign कसले पोस्ट गर्छ?",faq3a63:"Company हरू Iftopia सँग personally सम्पर्क गर्छन् र Iftopia ले नै हरेक campaign पोस्ट गर्छ। Site मा कुनै company account छैन।",
+  faq4q63:"Verified promoter कसरी बन्ने?",faq4a63:"Profile पूरा गरेर Facebook, TikTok वा YouTube channel link थप्नुहोस्, त्यसपछि verification का लागि submit गर्नुहोस्।",
+  faq5q63:"कुन platform supported छन्?",faq5a63:"Facebook, TikTok र YouTube promoter हरू जोडिएर campaign मा आवेदन गर्न सक्छन्।"},
+};
+for (const l of Object.keys(extra238)) Object.assign(dict[l as Lang], extra238[l]);
+
 
