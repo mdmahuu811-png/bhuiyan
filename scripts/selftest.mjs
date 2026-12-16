@@ -2619,5 +2619,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i212 global error recovery never default dead page',ge.includes('GlobalError212')&&ge.includes('/login?next=%2Fdashboard%2Fiftopia')&&ge.includes('bhuiyan-chunk-reload142'));
  ok('i212 auth loading release and chat storage sanitised',auth.includes('release212')&&auth.includes('9000')&&masc.includes('clean212')&&masc.includes('typeof th.title === "string"'));
 }
+{ // Iteration 213 human-eye mascot overlap splash pricing demo
+ const css=readFileSync('src/app/globals.css','utf8'),pr=readFileSync('src/app/pricing/page.tsx','utf8');
+ const i213=css.slice(css.lastIndexOf('Iteration 213'));
+ ok('i213 mascot cookie footer overlap lanes',i213.includes('.mascot-coach{z-index:90}')&&i213.includes('calc(100vw - 118px)')&&i213.includes('footer{padding-bottom:96px}'));
+ ok('i213 splash css autohide releases pointer events',i213.includes('@keyframes ifto213-autohide')&&i213.includes('visibility:hidden;pointer-events:none'));
+ ok('i213 pricing no preview or brand-negotiation wording',pr.includes('pricing213')&&!pr.includes('per year (preview)')&&!pr.includes('between brand and creator')&&pr.includes('dollars per million counted views'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

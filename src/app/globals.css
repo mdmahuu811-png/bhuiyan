@@ -4910,3 +4910,21 @@ img,video{max-width:100%}
 .ifto211-faq .faq-item>button{min-height:52px;width:100%;text-align:left}
 .ifto211-faq .faq-item>button:focus-visible,.nav-more>button:focus-visible,.mobile-nav a:focus-visible{outline:3px solid rgba(132,204,22,.65);outline-offset:2px}
 @media(max-width:640px){.cookie{max-height:calc(100dvh - 110px);overflow-y:auto}.toasts{left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom))}}
+
+/* Iteration 213 human-eye mascot overlap splash pricing demo batch
+   Floating mascot overlapped cookie banner on tablet widths and
+   footer links at page end; splash had no pointer-events release
+   in its CSS auto-hide; demo badge could wrap over controls. */
+.mascot-coach{z-index:90}
+.cookie{max-width:min(480px,calc(100vw - 118px))}
+footer{padding-bottom:96px}
+.ifto170-gate.ifto176-gate{animation:ifto213-autohide .4s ease 3.7s forwards}
+@keyframes ifto213-autohide{to{opacity:0;visibility:hidden;pointer-events:none}}
+.badge{max-width:min(100%,420px);white-space:normal;text-align:center}
+.pricing213-note{max-width:720px;margin:18px auto 0}
+@media(max-width:640px){
+ .cookie{max-width:none;right:12px}
+ footer{padding-bottom:110px}
+ .mascot-coach{bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.ifto170-gate.ifto176-gate{animation-delay:.7s}}
