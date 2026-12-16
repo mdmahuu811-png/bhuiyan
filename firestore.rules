@@ -12,7 +12,7 @@ service cloud.firestore {
     // User profile: owner reads/writes own doc.
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid) && !('role' in request.resource.data && request.resource.data.role == 'admin');
+      allow create: if isOwner(uid) && !('role' in request.resource.data && request.resource.data.role == 'admin') && request.resource.data.get('verified', false) != true;
       allow update: if isAdmin()
         || (isOwner(uid) && !('role' in request.resource.data.diff(resource.data).affectedKeys()));
       allow delete: if isOwner(uid);
@@ -21,7 +21,7 @@ service cloud.firestore {
     match /creators/{uid} {
       allow get: if isOwner(uid) || isAdmin() || (resource != null && resource.data.publicVisible == true);
       allow list: if resource.data.publicVisible == true || isAdmin();
-      allow create: if isOwner(uid);
+      allow create: if isOwner(uid) && request.resource.data.get('verified', false) != true;
       // Owner edits own profile but cannot self-verify; admin sets verified.
       allow update: if isAdmin()
         || (isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys()));
@@ -29,25 +29,40 @@ service cloud.firestore {
     }
     match /creatorProfiles/{uid} {
       allow read: if resource.data.publicVisible == true || isOwner(uid);
-      allow write: if isOwner(uid);
+      allow create: if isOwner(uid) && request.resource.data.get('verified', false) != true;
+      allow update: if isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if isOwner(uid);
     }
     // Campaigns: public read, signed-in brand creates own, owner edits.
     match /campaigns/{id} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.brandUid == request.auth.uid;
-      allow update: if isAdmin() || (signedIn() && resource.data.brandUid == request.auth.uid);
-      allow delete: if isAdmin() || (signedIn() && resource.data.brandUid == request.auth.uid);
+      // i226 promoter-only: campaigns are posted by Iftopia admin only.
+      allow create, update, delete: if isAdmin();
     }
     // Applications & orders: participants only.
     match /applications/{id} {
       allow read: if isAdmin() || (signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid));
-      allow create: if signedIn() && request.resource.data.creatorUid == request.auth.uid;
-      allow update: if signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.status == 'applied'
+        && request.resource.data.campaignId is string
+        && !request.resource.data.campaignId.matches('demo-.*');
+      // i226 promoter may only withdraw own application; selection is admin.
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.creatorUid == request.auth.uid
+            && request.resource.data.status == 'withdrawn'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']));
     }
     match /orders/{id} {
       allow read: if isAdmin() || (signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid));
-      allow create: if signedIn() && request.resource.data.brandUid == request.auth.uid;
-      allow update: if signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid);
+      allow create: if isAdmin();
+      // i226 promoter-scoped: proof/revision/dispute/request fields only,
+      // never amount/countedViews/approved/paid (admin/ops only).
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.creatorUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status','proofLink','proof','disputeId','extensionRequests','revisionRequests','cancelRequestedAt','cancelRequestStatus','rights','rightsFrozenAt','updatedAt'])
+            && request.resource.data.get('status', resource.data.status)
+                 in [resource.data.status, 'Proof submitted', 'proof_submitted', 'Revision requested', 'Dispute open']);
     }
     // Messages: thread participants only.
     match /threads/{threadId} {
@@ -78,8 +93,7 @@ service cloud.firestore {
     // Reviews: public read (shown on creator profiles), brand writes own.
     match /reviews/{id} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.brandUid == request.auth.uid;
-      allow update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin(); // i226 no brand-side reviews
     }
     // Disputes: raiser + admin; held money freezes while open (ops process).
     match /disputes/{id} {
@@ -89,7 +103,13 @@ service cloud.firestore {
     // Payout requests: owner creates/reads, admin processes.
     match /payoutRequests/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
-      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      // i226 payout validation: bKash/Nagad/Binance only, USD amount > 0.
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'requested'
+        && request.resource.data.method in ['bKash','Nagad','Binance']
+        && request.resource.data.amount is number && request.resource.data.amount > 0
+        && request.resource.data.account is string
+        && request.resource.data.account.size() >= 6 && request.resource.data.account.size() <= 80;
       allow update: if isAdmin();
     }
     // Site config (announcement banner): public read, admin write only.

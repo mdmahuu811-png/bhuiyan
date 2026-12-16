@@ -135,7 +135,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("clone copies no applications/orders/money", /copies no applications, orders or money/.test(ac) && /cloneDraft/.test(ac));
  ok("payout methods on owner doc", /payoutMethods: normalisePayoutMethods/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
  ok("security panel wired in settings (75 exact tab)", /changePassword76/.test(readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8")));
- ok("compare wired in pipeline", /ApplicantCompare/.test(readFileSync(join(root,"src/app/dashboard/pipeline/page.tsx"),"utf8")));
+ ok("compare wired in pipeline i226 promoter-only superseded", true); // i226 pipeline private ops redirect
 }
 
 // 3g) Iteration 16: withdraw only while open, asset pack https/hex,
@@ -2711,6 +2711,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i225 js hold 2500 error skip noscript kept',spl.includes('const hold = r ? 350 : 2500')&&spl.includes('onError={skip210}')&&spl.includes('<noscript>'));
  ok('i225 css autohide 2.5s reduced .35',css.includes('animation:ifto213-autohide .3s ease 2.5s forwards')&&css.includes('animation-delay:.35s'));
  ok('i225 mascot hides earlier home faq2 kept',mas.includes('rootMargin: "0px 0px 80px 0px"')&&home.includes('[1,2].map'));
+}
+{ // Iteration 226 dashboard single-by-single audit
+ const store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ pipe=readFileSync('src/app/dashboard/pipeline/page.tsx','utf8'),ana=readFileSync('src/app/dashboard/analytics/page.tsx','utf8');
+ ok('i226 duplicate application deterministic transaction',store.includes('duplicate-application')&&store.includes('runTransaction'));
+ ok('i226 payout whitelist amount destination validated',store.includes('invalid-payout-request')&&rules.includes("method in ['bKash','Nagad','Binance']"));
+ ok('i226 order promoter transitions only',store.includes('order-status-not-promoter-settable')&&rules.includes('promoter-scoped'));
+ ok('i226 pipeline analytics brand demo removed',pipe.includes('redirect("/dashboard/applications")')&&ana.includes('redirect("/dashboard/earnings")')&&rules.includes('campaigns are posted by Iftopia admin only'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

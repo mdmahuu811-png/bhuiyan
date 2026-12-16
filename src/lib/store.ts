@@ -87,8 +87,24 @@ async function addDocTo(col: string, data: Record<string, unknown>): Promise<str
 }
 export const createCampaignDoc = (uid: string, f: Record<string, unknown>) =>
   addDocTo("campaigns", { ...f, brandUid: uid, applied: 0, funded: false, status: "pending-review", demoPayment: true });
-export const submitApplicationDoc = (uid: string, f: Record<string, unknown>) =>
-  addDocTo("applications", { ...f, creatorUid: uid, status: "applied" });
+// i226 duplicate prevention: deterministic doc id + transaction, so two
+// tabs/devices cannot create two live applications for one campaign.
+export async function submitApplicationDoc(uid: string, f: Record<string, unknown>): Promise<string> {
+  const campaignId = String(f.campaignId || "");
+  if (!campaignId || campaignId.startsWith("demo-")) throw new Error("sample-or-missing-campaign");
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const id = `app-${uid}-${campaignId}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 140);
+  const ref = doc(db, "applications", id);
+  await timeout(runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists() && !/withdraw|reject|declin/i.test(String(snap.data().status || "")))
+      throw new Error("duplicate-application");
+    tx.set(ref, { ...f, campaignId, creatorUid: uid, status: "applied",
+      createdAt: snap.exists() ? snap.data().createdAt : serverTimestamp(), updatedAt: serverTimestamp() });
+  }), 8000);
+  return id;
+}
 export const createOrderDoc = (uid: string, f: Record<string, unknown>) =>
   addDocTo("orders", { ...f, brandUid: uid, status: "demo-pending-payment", demoPayment: true });
 export const saveSearchDoc = (uid: string, f: Record<string, unknown>) =>
@@ -217,6 +233,7 @@ async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
 export const fetchMyApplications = (uid: string) => queryApps("creatorUid", uid);
 export const fetchBrandApplications = (uid: string) => queryApps("brandUid", uid);
 export async function updateApplicationStatus(id: string, status: string) {
+  if (status !== "withdrawn") throw new Error("promoter-can-only-withdraw"); // i226 selection is private ops/admin
   const { db } = await import("@/lib/firebase");
   const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
   await timeout(updateDoc(doc(db, "applications", id), { status, updatedAt: serverTimestamp() }), 8000);
@@ -248,9 +265,17 @@ export async function fetchOrder(id: string): Promise<OrderDoc | null> {
   } catch { return null; }
 }
 export async function updateOrder(id: string, patch: Record<string, unknown>) {
+  // i226 promoter-scoped transitions only: proof/revision/dispute/requests.
+  // Amount, counted views, approval and paid state are admin/ops-only.
+  const allowed = new Set(["status","proofLink","proof","disputeId","extensionRequests","revisionRequests","cancelRequestedAt","cancelRequestStatus","rights","rightsFrozenAt"]);
+  const clean: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(patch)) if (allowed.has(k)) clean[k] = v;
+  if ("status" in clean && !["Proof submitted","proof_submitted","Revision requested","Dispute open"].includes(String(clean.status)))
+    throw new Error("order-status-not-promoter-settable");
+  if (!Object.keys(clean).length) throw new Error("order-patch-not-allowed");
   const { db } = await import("@/lib/firebase");
   const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "orders", id), { ...patch, updatedAt: serverTimestamp() }), 8000);
+  await timeout(updateDoc(doc(db, "orders", id), { ...clean, updatedAt: serverTimestamp() }), 8000);
 }
 
 export type PendingUser = { uid: string; name: string; username: string; category: string; location: string; status: string };
@@ -478,7 +503,16 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
       createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
       reference: typeof d.reference === "string" ? d.reference : undefined,
       holderName: typeof d.holderName === "string" ? d.holderName : undefined } }; } // i150 existed truthful
-  await timeout(setDoc(ref, { ...f, ownerUid: uid, status: "requested", idempotencyKey: key, createdAt: serverTimestamp() }), 8000);
+  // i226 payout server-shape validation: only bKash/Nagad/Binance, USD
+  // amount > 0 exact cents, valid destination, holder for BD wallets.
+  const { validDest150, holderOk150, normDest150 } = await import("@/lib/wallet150");
+  const method226 = String(f.method || ""), amount226 = Number(f.amount);
+  const account226 = normDest150(method226, String(f.account || ""));
+  if (!["bKash","Nagad","Binance"].includes(method226) || !Number.isFinite(amount226) || amount226 <= 0
+      || Math.abs(Math.round(amount226 * 100) - amount226 * 100) > 0.001 || !validDest150(method226, account226)
+      || (method226 !== "Binance" && !holderOk150(f.holderName)))
+    throw new Error("invalid-payout-request");
+  await timeout(setDoc(ref, { ...f, amount: amount226, method: method226, account: account226, ownerUid: uid, status: "requested", idempotencyKey: key, createdAt: serverTimestamp() }), 8000);
   return { id, existed: false };
 }
 export async function updatePayoutStatus98(id: string, status: string) {
