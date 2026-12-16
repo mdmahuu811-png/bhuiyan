@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { categories, slotsRemaining, type Campaign } from "@/lib/data";
+import { campaigns as seedCampaigns214, categories, slotsRemaining, type Campaign } from "@/lib/data";
 import { CampaignCard, PageHero } from "@/components/ui";
 import { DemoBadge, Pagination } from "@/components/widgets";
 import { fetchCampaigns } from "@/lib/store";
@@ -34,7 +34,7 @@ const PAGE = 12;
 function List() {
   const params = useSearchParams(); const router = useRouter(); const pathname = usePathname();
   const { t } = useLang();
-  const [items, setItems] = useState<Campaign[]>([]); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<Campaign[]>(seedCampaigns214); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true); // i214 SSR seed
   const [q, setQ] = useState(params.get("q") ?? "");
   const [cat, setCat] = useState(params.get("cat") ?? "");
   const [sort, setSort] = useState(params.get("sort") ?? "newest");
@@ -63,7 +63,7 @@ function List() {
   const shown = results.slice((safePage - 1) * PAGE, safePage * PAGE);
   return (
     <>
-      <PageHero title="Live Campaigns" sub="Campaigns posted by Iftopia. Promoters apply, work, submit proof and get paid per million counted views in US dollars ($)." />
+      <PageHero title="Campaigns" sub="Campaigns posted by Iftopia. Promoters apply, work, submit proof and get paid per million counted views in US dollars ($)." />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
@@ -89,10 +89,10 @@ function List() {
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
           <p className="rate-note55">{t("simple55Note")}</p>
           <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
-            {loading ? "Loading campaigns…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
+            {loading && !results.length ? "Loading campaigns…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
             {!loading && <DemoBadge live={live} />}
           </p>
-          {loading ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
+          {loading && !shown.length ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
             : shown.length ? <div className="grid3">{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>No campaigns match</h3><p>Try a different search or category.</p>
                 {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}</div>}
@@ -113,4 +113,12 @@ function List() {
     </>
   );
 }
-export default function CampaignsPage() { return <Suspense><List /></Suspense>; }
+function Fallback214() {
+  return (<>
+    <PageHero title="Campaigns" sub="Campaigns posted by Iftopia. Promoters apply, work, submit proof and get paid per million counted views in US dollars ($)." />
+    <section className="sec" style={{ paddingTop: 48 }}><div className="wrap">
+      <div className="grid3 camp214-ssr">{seedCampaigns214.filter((c) => !isCampaignClosed(c)).map((c) => <CampaignCard key={c.id} c={c} />)}</div>
+    </div></section>
+  </>);
+}
+export default function CampaignsPage() { return <Suspense fallback={<Fallback214 />}><List /></Suspense>; }

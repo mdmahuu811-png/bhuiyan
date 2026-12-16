@@ -4928,3 +4928,30 @@ footer{padding-bottom:96px}
  .mascot-coach{bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.ifto170-gate.ifto176-gate{animation-delay:.7s}}
+
+/* Iteration 214 campaigns canonical/SSR + mobile responsive
+   (Mino/Ajgubi mobile pattern: sticky slim top bar, 16px side
+   padding, full-width stacked controls 48-52px, chip row scrolls
+   with peek + edge fade cue, campaign cards 1-col minmax(0,1fr)
+   never overflow 320px, 16px inputs stop iOS focus zoom,
+   bottom clearance for floating mascot + safe-area). */
+.camp214-ssr{min-width:0}
+@media(max-width:640px){
+ .toolbar{gap:10px}
+ .toolbar .input,.toolbar select.input{font-size:16px;min-height:52px;border-radius:14px}
+ .toolbar label{min-height:48px}
+ .chip-row{margin:0 -16px;padding:2px 16px 12px;scroll-padding-left:16px;
+   -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+ .grid3{grid-template-columns:minmax(0,1fr)!important;gap:16px}
+ .camp{min-width:0;overflow-wrap:anywhere}
+ .camp img{max-width:100%}
+ .sec{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ input,select,textarea{font-size:16px}
+ .cta{flex-direction:column;align-items:stretch;gap:16px}
+ .cta .btn{min-height:52px;display:flex;align-items:center;justify-content:center;width:100%}
+}
+@media(max-width:360px){
+ .wrap{padding:0 14px}
+ .chip-row{margin:0 -14px;padding-left:14px;padding-right:14px}
+ .camp{padding:18px}
+}

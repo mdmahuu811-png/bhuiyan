@@ -2626,5 +2626,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i213 splash css autohide releases pointer events',i213.includes('@keyframes ifto213-autohide')&&i213.includes('visibility:hidden;pointer-events:none'));
  ok('i213 pricing no preview or brand-negotiation wording',pr.includes('pricing213')&&!pr.includes('per year (preview)')&&!pr.includes('between brand and creator')&&pr.includes('dollars per million counted views'));
 }
+{ // Iteration 214 campaigns canonical SSR mobile responsive
+ const lay=readFileSync('src/app/campaigns/layout.tsx','utf8'),pg=readFileSync('src/app/campaigns/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i214=css.slice(css.lastIndexOf('Iteration 214'));
+ ok('i214 campaigns own canonical hreflang og url',lay.includes('langAlternates("/campaigns")')&&lay.includes('url: "/campaigns"')&&!lay.includes('Live Campaigns'));
+ ok('i214 campaigns SSR seed cards server html',pg.includes('seedCampaigns214')&&pg.includes('useState<Campaign[]>(seedCampaigns214)')&&pg.includes('Fallback214')&&pg.includes('camp214-ssr')&&!pg.includes('Live Campaigns'));
+ ok('i214 mobile responsive mino ajgubi pattern',i214.includes('font-size:16px')&&i214.includes('minmax(0,1fr)!important')&&i214.includes('mask-image:linear-gradient')&&i214.includes('env(safe-area-inset-bottom)')&&i214.includes('@media(max-width:360px)'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
