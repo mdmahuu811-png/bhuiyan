@@ -116,9 +116,9 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     : [t("chipHow56"), t("chipTrust57"), t("chip61")];
   return (
     <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59${full ? " ifto58-full" : ""}`} aria-label={t("mascotChat")}>
-      <header className="ifto64-head"><span className="ifto64-logo ifto180-logo"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
+      {!full && <header className="ifto64-head"><span className="ifto64-logo ifto180-logo"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
         <b>{t("mascotChat")}</b><span className="hdr-ifto-end"><span className="ai-pill-menu ifto64-ai">AI</span></span>
-        {onClose && <button type="button" aria-label="Close" onClick={onClose}>✕</button>}</header>
+        {onClose && <button type="button" aria-label="Close" onClick={onClose}>✕</button>}</header>}
       {msgs.length === 0 && <div className="ifto59-empty">
         <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={190} height={190} /> : <video src={IFTO179_VIDEO} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={190} height={190} />}</span>
         <p>{t("hello58")}</p><small>{t("sub59")}</small>
@@ -140,23 +140,14 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
 }
 export function MascotCoach() {
   const { t } = useLang();
-  const [open, setOpen] = useState(false);
-  const [bounce, setBounce] = useState(0);
   const pathname = usePathname();
-  useEffect(() => { const f = () => setOpen(true); window.addEventListener("bhuiyan:ifto-open", f); return () => window.removeEventListener("bhuiyan:ifto-open", f); }, []);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-  const dense = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin|dashboard\/messages)/.test(pathname);
-  const checkout = pathname?.startsWith("/checkout");
+  const dense = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin|dashboard\/messages|dashboard\/iftopia)/.test(pathname);
   if (dense) return null;
+  // i187 Toufiq: floating mascot stays, click opens proper Iftopia tab
+  // (like Wallet/Earnings/Orders), never a popup.
   return (
     <div className="mascot-coach">
-      {open && <IftopiaChat onClose={() => setOpen(false)} />}
-      {!open && <button type="button" className="ifto-float68 ifto180-float" aria-label={`${t("float68")}, AI`} title={t("float68")} onClick={() => setOpen(true)}><img src={MASCOT_FINAL178} alt="" width={64} height={64} /><span className="ifto180-ai" aria-hidden>AI</span></button>}
+      <Link href="/dashboard/iftopia" className="ifto-float68 ifto180-float ifto187-float" aria-label={`${t("float68")}, AI`} title={t("float68")}><img src={MASCOT_FINAL178} alt="" width={48} height={48} /><span className="ifto180-ai" aria-hidden>AI</span></Link>
     </div>
   );
 }

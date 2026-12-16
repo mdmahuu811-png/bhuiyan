@@ -46,7 +46,7 @@ export default function P() {
   const [avatar149, setAvatar149] = useState("");
   const [profileName150, setProfileName150] = useState("");
   const [passOpen, setPassOpen] = useState(false);
-  const [view162, setView162] = useState<"root"|"account"|"notifications"|"security"|"password"|"theme184">("root");
+  const [view162, setView162] = useState<"root"|"account"|"notifications"|"security"|"password"|"theme184"|"language187">("root");
   const [theme184, setTheme184] = useState<ThemePref184>("light");
   useEffect(() => { setTheme184(readTheme184()); }, []); // i184 saved theme // i162 nested drill-down
   const [show, setShow] = useState([false, false, false]);
@@ -277,6 +277,10 @@ export default function P() {
           {menu162("account", "user", t("account149"), t("accountInfoSub75"))}
           {menu162("notifications", "bell", t("notifPrefs75"), t("notifPrefsSub75"))}
           {menu162("security", "shield", t("security149"), t("changePassSub75"))}
+          <button type="button" className="st162-menu" onClick={() => setView162("language187")}>
+            <span className="st156-chip"><LineIcon name="globe" size={18} /></span>
+            <span style={{ flex: 1 }}><b>{t("language149")}</b><small>{(LANGS.find((l) => l.code === lang) || LANGS[0]).label} · {t("langHelper149")}</small></span>
+            <LineIcon name="chevR" size={18} /></button>
           <button type="button" className="st162-menu" onClick={() => setView162("theme184")}>
             <span className="st156-chip"><LineIcon name={theme184 === "dark" ? "moon184" : "sun184"} size={18} /></span>
             <span style={{ flex: 1 }}><b>{t("theme184")}</b><small>{t(theme184 === "dark" ? "themeDark184" : "themeLight184")} · {t("themeSub184")}</small></span>
@@ -307,14 +311,6 @@ export default function P() {
                 <button type="button" className="st90-link" disabled={phoneBusy150} onClick={() => savePhone("")}>{t("removePhone150")}</button></>}
             </span>
           </form>
-          <div className="st149-row">
-            <span className="st156-chip"><LineIcon name="globe" size={18} /></span>
-            <span style={{ flex: 1 }}><b>{t("language149")}</b><small>{t("langHelper149")}</small></span>
-            <span className="st149-pills">{LANGS.map((l) => (
-              <button type="button" key={l.code} aria-pressed={lang === l.code}
-                className={`st149-pill${lang === l.code ? " on" : ""}`} onClick={() => setLang(l.code)}>{l.label}</button>))}
-            </span>
-          </div>
         </>, "st146-account")}</>}
 
         {view162 === "root" && <Link className="st149-walletrow wallet145-link" href="/dashboard/wallet" aria-busy={wallet149 === null}>
@@ -377,6 +373,17 @@ export default function P() {
               </span>
             </form>
           </>, "st162-password")}</>}
+        {view162 === "language187" && <>{back162("root", t("settings"))}{card(t("language149"), t("langHelper149"), <>
+          <div className="th184-list" role="radiogroup" aria-label={t("language149")}>
+            {LANGS.map((l) => (
+              <button type="button" key={l.code} role="radio" aria-checked={lang === l.code}
+                className={`th184-row${lang === l.code ? " on" : ""}`} onClick={() => setLang(l.code)}>
+                <span className="st156-chip"><LineIcon name="globe" size={18} /></span>
+                <span style={{ flex: 1 }}><b>{l.label}</b></span>
+                {lang === l.code && <LineIcon name="check" size={18} />}
+              </button>))}
+          </div>
+        </>, "st187-language")}</>}
         {view162 === "theme184" && <>{back162("root", t("settings"))}{card(t("theme184"), t("themeSub184"), <>
           <div className="th184-list" role="radiogroup" aria-label={t("theme184")}>
             {THEME_PREFS184.map((pref) => (

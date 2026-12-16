@@ -137,7 +137,7 @@ export function Header() {
           </span>
         </nav>} {/* i137 dashboard header: no public nav */}
         <div className="hdr-actions">
-          <LangSelect82 />
+          {/* i187 language moved to Settings rounded box, header English removed */}
           {!auth121 && <button type="button" className="btn btn-ghost gethelp78 hdr146-light" aria-label={t("getHelp76")} title={t("getHelp76")} onClick={() => setHelpOpen(true)}><LineIcon name="help" size={18} />{t("getHelp76")}</button>}
           <HelpModal76 open={helpOpen} onClose={() => setHelpOpen(false)} />
           {auth121 || (user || demo) ? null : (<>
@@ -162,7 +162,6 @@ export function Header() {
           <Link href={`/login${nextQ}`}>{t("login")}</Link>
           <Link href={`/signup${nextQ}`} style={{ color: "var(--purple)" }}>{t("getStarted")}</Link>
         </>)}
-        <LangSelect82 wide />
       </nav>
     </header>
   );

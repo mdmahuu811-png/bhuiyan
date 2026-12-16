@@ -4520,3 +4520,9 @@ html body .earn148-simple .e156-tabs .seg74 button{height:32px!important;min-hei
 html body .earn148-simple .earn88-history{padding:14px;margin-top:10px}
 html body .earn148-simple .earn88-empty .empty74{min-height:104px;padding:16px}
 @media(max-width:480px){html body .earn148-simple .earn181-stats{gap:8px!important}html body .earn148-simple .earn181-card{padding:10px;min-height:88px}html body .earn148-simple .earn181-card .stat74-tile{width:32px;height:32px}html body .earn148-simple .earn181-txt b{font-size:17px}}
+
+/* Iteration 187 login mascot bg match + language in Settings + Iftopia proper tab */
+.auth187-side{background:#fbf8ef!important;color:#1e1b2e;align-items:flex-start}
+.auth187-side h1{color:#2a1065}.auth187-side p{color:#475569}
+.login187-mascot{animation:none!important;transform:none!important;width:min(210px,52vw);height:auto;display:block;margin-bottom:8px}
+.ifto187-float img{width:48px;height:48px}
