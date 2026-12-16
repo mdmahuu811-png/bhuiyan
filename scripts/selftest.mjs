@@ -2256,5 +2256,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i161=css.slice(css.lastIndexOf('Iteration 161'));
   ok('i161 hero title wraps visible',/white-space:normal!important/.test(i161)&&/text-wrap:balance/.test(i161)&&/heroTitleA/.test(home)&&/heroTitleB/.test(home));
 }
+{ // Iteration 162 no cover band, natural lime toggle, nested drill-down settings
+  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+  const i162=css.slice(css.lastIndexOf('Iteration 162'));
+  ok('i162 profile no gradient cover band',!/pf160-band/.test(pf)&&/pf160-hero/.test(pf));
+  ok('i162 toggle natural app lime not purple',i162.includes('.pf73-switch.on{background:#65a30d}')&&!/pf73-switch\.on\{background:#6d28d9\}/.test(i162));
+  ok('i162 settings nested drill-down depth3',/view162/.test(st)&&/st162-menu/.test(st)&&/st162-back/.test(st)&&/setView162\("password"\)/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

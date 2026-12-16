@@ -45,6 +45,7 @@ export default function P() {
   const [avatar149, setAvatar149] = useState("");
   const [profileName150, setProfileName150] = useState("");
   const [passOpen, setPassOpen] = useState(false);
+  const [view162, setView162] = useState<"root"|"account"|"notifications"|"security"|"password">("root"); // i162 nested drill-down
   const [show, setShow] = useState([false, false, false]);
   const [curPass, setCurPass] = useState(""); const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
   const [passBusy101, setPassBusy101] = useState(false);
@@ -189,7 +190,7 @@ export default function P() {
       const u = auth.currentUser; if (!u || !u.email) { setErr(t("passNoUser150")); return; }
       await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, curPass));
       await updatePassword(u, newPass);
-      setMsg(t("passChanged90")); closePass150();
+      setMsg(t("passChanged90")); closePass150(); setView162("security");
     } catch (e) {
       const code = (e as { code?: string })?.code || "";
       setErr(t(code.includes("weak-password") ? "passWeak150"
@@ -231,6 +232,14 @@ export default function P() {
     : saveState === "account" ? t("statusSavedAccount150")
     : saveState === "device" ? t("statusSavedDevice150")
     : saveState === "fail" ? t("statusFail150") : "";
+  const back162 = (to: typeof view162, label: string) => (
+    <button type="button" className="st162-back" onClick={() => { if (to !== "password") closePass150(); setView162(to); }}>
+      <LineIcon name="back" size={18} />{label}</button>);
+  const menu162 = (v: typeof view162, icon: string, title: string, sub: string) => (
+    <button type="button" className="st162-menu" onClick={() => setView162(v)}>
+      <span className="st156-chip"><LineIcon name={icon} size={18} /></span>
+      <span style={{ flex: 1 }}><b>{title}</b><small>{sub}</small></span>
+      <LineIcon name="chevR" size={18} /></button>);
   if (loading) return (
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
       <div className="st75 st90 st118 st146-onepage" aria-busy="true">
@@ -251,7 +260,12 @@ export default function P() {
         {err && <div className="st90-errbox" role="alert">{err}</div>}
         {msg && <div className="ok" role="status">{msg}</div>}
 
-        {card(t("account149"), t("accountInfoSub75"), <>
+        {view162 === "root" && <nav className="st162-nav" aria-label={t("settings")}>
+          {menu162("account", "user", t("account149"), t("accountInfoSub75"))}
+          {menu162("notifications", "bell", t("notifPrefs75"), t("notifPrefsSub75"))}
+          {menu162("security", "shield", t("security149"), t("changePassSub75"))}
+        </nav>}
+        {view162 === "account" && <>{back162("root", t("settings"))}{card(t("account149"), t("accountInfoSub75"), <>
           <div className="st149-row">
             <span className="st156-chip"><LineIcon name="mail" size={18} /></span>
             <span style={{ flex: 1 }}><b>{t("email149")}</b></span>
@@ -284,9 +298,9 @@ export default function P() {
                 className={`st149-pill${lang === l.code ? " on" : ""}`} onClick={() => setLang(l.code)}>{l.label}</button>))}
             </span>
           </div>
-        </>, "st146-account")}
+        </>, "st146-account")}</>}
 
-        <Link className="st149-walletrow wallet145-link" href="/dashboard/wallet" aria-busy={wallet149 === null}>
+        {view162 === "root" && <Link className="st149-walletrow wallet145-link" href="/dashboard/wallet" aria-busy={wallet149 === null}>
           {wallet149?.def ? <PayLogo75 method={wallet149.def} w={64} h={32} /> : <LineIcon name="wallet" size={30} />}
           <span style={{ flex: 1 }}><b>{t("myWallet131")}</b>
             <small>{wallet149 === null ? t("loading150")
@@ -294,9 +308,9 @@ export default function P() {
               : wallet149.needsHolder ? t("addHolder150")
               : t("walletNotSet156")}</small></span>
           <LineIcon name="chevR" size={18} />
-        </Link>
+        </Link>}
 
-        {card(t("notifPrefs75"), t("notifPrefsSub75"), <>
+        {view162 === "notifications" && <>{back162("root", t("settings"))}{card(t("notifPrefs75"), t("notifPrefsSub75"), <>
           {prefsErr150
             ? <p className="pf73-help" role="alert">{t("prefsFail150")}{" "}
                 <button type="button" className="st90-link" onClick={() => { setPrefsErr150(false); setPrefsLoaded150(false); setPrefsReload150(prefsReload150 + 1); }}>{t("retryLoad150")}</button></p>
@@ -309,9 +323,9 @@ export default function P() {
           <p className="pf73-help">{t("notifNote149")}</p>
         </>, "st146-notifications", statusText150
           ? <span className="st149-status" role="status" style={saveState === "fail" ? { color: "#dc2626" } : undefined}>{statusText150}</span>
-          : undefined)}
+          : undefined)}</>}
 
-        {card(t("security149"), t("changePassSub75"), <>
+        {view162 === "security" && <>{back162("root", t("settings"))}{card(t("security149"), t("changePassSub75"), <>
           <div className="st149-row">
             <span className="st156-chip"><LineIcon name="shield" size={18} /></span>
             <span style={{ flex: 1 }}><b>{hasGoogle && hasPassword ? t("signInBoth150")
@@ -323,12 +337,16 @@ export default function P() {
           {(demo || !user) && <p className="pf73-help">{t("demoPassNote150")}</p>}
           {hasPassword && <>
             <button type="button" className="st149-row" style={{ width: "100%", background: "none", border: 0, cursor: "pointer", textAlign: "left" }}
-              aria-expanded={passOpen} onClick={() => (passOpen ? closePass150() : setPassOpen(true))}>
+              aria-expanded={passOpen} onClick={() => { setPassOpen(true); setView162("password"); }}>
               <span className="st156-chip"><LineIcon name="lock" size={18} /></span>
               <span style={{ flex: 1 }}><b>{t("changePassword76")}</b><small>{t("passRule149")}</small></span>
-              <span className={`st149-chev${passOpen ? " open" : ""}`}><LineIcon name="chevron" size={18} /></span>
+              <LineIcon name="chevR" size={18} />
             </button>
-            {passOpen && <form style={{ display: "grid", gap: 12, maxWidth: 420 }}
+          </>}
+        </>, "st146-security")}</>}
+        {view162 === "password" && <>{back162("security", t("security149"))}
+          {card(t("changePassword76"), t("passRule149"), <>
+            <form style={{ display: "grid", gap: 12, maxWidth: 420 }}
               onSubmit={(e) => { e.preventDefault(); changePass151(); }}>
               {passField(0, t("currentPass90"))}
               {passField(1, t("newPass75"))}
@@ -336,14 +354,13 @@ export default function P() {
               {newPass && newPass === curPass && <p className="st90-err" role="alert">{t("passSame90")}</p>}
               {confirmPass && newPass !== confirmPass && <p className="st90-err" role="alert">{t("passMismatch149")}</p>}
               <span style={{ display: "flex", gap: 10 }}>
-                <button type="button" className="btn btn-ghost btn74" onClick={closePass150}>{t("cancel149")}</button>
+                <button type="button" className="btn btn-ghost btn74" onClick={() => { closePass150(); setView162("security"); }}>{t("cancel149")}</button>
                 <button type="submit" className="btn btn-purple btn74" disabled={!passValid151}>
                   <LineIcon name="shield" size={17} />{t("changePassword76")}</button>
               </span>
-            </form>}
-          </>}
-        </>, "st146-security")}
-        {user && <button type="button" className="id159-signout" onClick={async () => {
+            </form>
+          </>, "st162-password")}</>}
+        {view162 === "root" && user && <button type="button" className="id159-signout" onClick={async () => {
           try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
           window.location.href = "/login"; }}>{t("signOut159")}</button>}
       </div>

@@ -306,7 +306,6 @@ export default function P() {
         {/* i159 Binance identity: photo + username + Bhuiyan ID + verified, balanced one row. Collabstr creator: niche/channel below. */}
         {/* i160 natural profile: own vibe, no Fiverr/Binance/Google copy. Real data only. */}
         <div className="id159-card pf160-hero">
-          <div className="pf160-band" aria-hidden />
           <div className="pf160-top">
             <span className="pf160-ava-wrap">
               <span className="id159-avatar pf160-avatar">{f.avatarUrl && !imgErr150

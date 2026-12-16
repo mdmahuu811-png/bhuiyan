@@ -3583,3 +3583,21 @@ html body .st146-onepage{max-width:896px!important;margin:0 auto!important}
 html body .home139 h1,html body .home144 h1{white-space:normal!important;overflow:visible!important;text-wrap:balance;overflow-wrap:break-word;max-width:920px!important}
 html body .home139 h1 em,html body .home144 h1 em{display:block}
 @media(max-width:900px){html body .hero h1{white-space:normal!important;overflow:visible!important;text-wrap:balance}}
+
+/* Iteration 162: no gradient cover band (Toufiq: ugly, remove); natural
+   toggle in app lime; Settings nested drill-down menu rows + back. */
+.pf160-top{padding-top:24px}
+.pf160-ava-wrap{margin-top:0}
+.pf160-avatar{border-color:#f1f5f9}
+html body .st146-onepage .pf73-switch{width:42px;height:24px;padding:2px;background:#e2e8f0;border-radius:999px}
+html body .st146-onepage .pf73-switch i{width:20px;height:20px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.22)}
+html body .st146-onepage .pf73-switch.on{background:#65a30d}
+html body .st146-onepage .pf73-switch.on i{transform:translateX(18px)}
+html body .st146-onepage .pf73-switch:focus-visible{outline:2px solid #65a30d;outline-offset:2px}
+.st162-nav{display:grid;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:4px 16px}
+.st162-menu{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 0;background:none;border:0;border-top:1px solid #eef2f7;cursor:pointer;text-align:left;color:#111827;font:inherit}
+.st162-menu:first-child{border-top:0}
+.st162-menu b{display:block;font-size:15px}
+.st162-menu small{display:block;color:#64748b;font-size:13px;margin-top:2px}
+.st162-back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;color:#475569;font:inherit;font-weight:700;font-size:14px;padding:4px 0 12px}
+.st162-back:hover{color:#111827}
