@@ -20,7 +20,7 @@ service cloud.firestore {
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']);
       // Owner may request verification (pending/appeal_pending) but can
       // never set role/verified or approve own verificationStatus.
-      allow update: if isAdmin()
+      allow update: if (isAdmin() && request.resource.data.get('role', 'creator') in ['creator','admin']) // i239 closed role enum
         || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified'])
             && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
             && request.resource.data.get('payoutReservedCents234', 0) is int
@@ -107,12 +107,17 @@ service cloud.firestore {
         && request.resource.data.get('ownerUid', '') == resource.data.get('ownerUid', '')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'lastMessage', 'updatedAt']);
       allow create: if signedIn() && request.resource.data.participants == [request.auth.uid]
-        && request.resource.data.get('ownerUid', request.auth.uid) == request.auth.uid;
+        && request.resource.data.get('ownerUid', request.auth.uid) == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ownerUid','participants','name','lastMessage','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 160
+        && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 4000; // i239
       match /messages/{msgId} {
         allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/threads/$(threadId)).data.participants;
         allow create: if signedIn() && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['senderUid','text','createdAt'])
           && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
           && request.auth.uid in get(/databases/$(database)/documents/threads/$(threadId)).data.participants;
+        allow update, delete: if false; // i239 messages append-only
       }
     }
     // Saved searches & notifications: owner only.
@@ -141,6 +146,7 @@ service cloud.firestore {
             && request.resource.data.replies.size() == resource.data.replies.size() + 1
             && request.resource.data.replies[request.resource.data.replies.size() - 1].fromUid == request.auth.uid
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text is string
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() > 0
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() <= 4000);
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.status == 'open' && request.resource.data.replies.size() == 0
@@ -164,6 +170,10 @@ service cloud.firestore {
       // Order must exist and belong to the raiser (no dispute on others' orders).
       allow create: if signedIn() && request.resource.data.raisedBy == request.auth.uid
         && request.resource.data.status == 'open'
+        && id == 'disp-' + request.auth.uid + '-' + request.resource.data.orderId // i239 deterministic
+        && request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() <= 160
+        && request.resource.data.detail is string && request.resource.data.detail.size() > 0 && request.resource.data.detail.size() <= 4000
+        && request.resource.data.evidenceLink is string && request.resource.data.evidenceLink.size() <= 500
         && request.resource.data.keys().hasOnly(['orderId', 'reason', 'detail', 'evidenceLink', 'raisedBy', 'status', 'createdAt'])
         && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderId))
         && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.creatorUid == request.auth.uid;
@@ -183,7 +193,9 @@ service cloud.firestore {
         && id == 'pay-' + request.auth.uid + '-' + request.resource.data.idempotencyKey
         && request.resource.data.keys().hasOnly(['amountCents', 'method', 'account', 'holderName', 'reference', 'ownerUid', 'status', 'idempotencyKey', 'createdAt'])
         && request.resource.data.account is string
-        && request.resource.data.account.size() >= 6 && request.resource.data.account.size() <= 80;
+        && request.resource.data.account.size() >= 6 && request.resource.data.account.size() <= 80
+        && request.resource.data.get('holderName', '') is string && request.resource.data.get('holderName', '').size() <= 80
+        && request.resource.data.get('reference', '') is string && request.resource.data.get('reference', '').size() <= 40; // i239
       allow update: if isAdmin();
     }
     // Site config (announcement banner): public read, admin write only.
@@ -224,7 +236,11 @@ service cloud.firestore {
     // are immutable from clients (no update/delete). REDEPLOY needed (above).
     match /auditLogs/{id} {
       allow read: if isAdmin();
-      allow create: if isAdmin() && request.resource.data.actorUid == request.auth.uid;
+      allow create: if isAdmin() && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['actorUid','actor','action','target','detail','createdAt'])
+        && request.resource.data.action is string && request.resource.data.action.size() <= 80
+        && request.resource.data.target is string && request.resource.data.target.size() <= 160
+        && request.resource.data.detail is string && request.resource.data.detail.size() <= 500; // i239 audit guard
       allow update, delete: if false;
     }
     // i235 contact messages: anyone may create validated own/guest message,

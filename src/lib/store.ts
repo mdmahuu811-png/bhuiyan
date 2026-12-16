@@ -117,14 +117,22 @@ export const saveSearchDoc = (uid: string, f: Record<string, unknown>) =>
   addDocTo("savedSearches", { ...f, ownerUid: uid });
 
 export async function sendMessageDoc(uid: string, threadKey: string, threadName: string, text: string) {
+  const clean239 = text.trim().slice(0, 4000);
+  if (!clean239) throw new Error("empty-message");
   const { db } = await import("@/lib/firebase");
-  const { doc, setDoc, collection, addDoc, serverTimestamp } = await import("firebase/firestore");
-  const threadId = `${uid}_${threadKey}`.replace(/[^a-zA-Z0-9_-]/g, "");
-  await timeout(setDoc(doc(db, "threads", threadId), {
-    ownerUid: uid, participants: [uid], name: threadName, lastMessage: text, updatedAt: serverTimestamp(),
-  }, { merge: true }), 8000);
-  await timeout(addDoc(collection(db, "threads", threadId, "messages"), {
-    senderUid: uid, text, createdAt: serverTimestamp(),
+  const { doc, collection, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const threadId = `${uid}_${threadKey}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 140);
+  const ref239 = doc(db, "threads", threadId);
+  const msgRef239 = doc(collection(db, "threads", threadId, "messages"));
+  await timeout(runTransaction(db, async (tx) => { // i239 participants immutable, message+metadata atomic
+    const snap = await tx.get(ref239);
+    if (!snap.exists()) tx.set(ref239, { ownerUid: uid, participants: [uid], name: threadName.slice(0,160), lastMessage: clean239, updatedAt: serverTimestamp() });
+    else {
+      const parts = snap.data().participants;
+      if (!Array.isArray(parts) || !parts.includes(uid)) throw new Error("thread-not-participant");
+      tx.update(ref239, { name: threadName.slice(0,160), lastMessage: clean239, updatedAt: serverTimestamp() });
+    }
+    tx.set(msgRef239, { senderUid: uid, text: clean239, createdAt: serverTimestamp() });
   }), 8000);
   return threadId;
 }
@@ -136,12 +144,12 @@ export async function fetchMyThreads(uid: string): Promise<{ id: string; name: s
     return snap.docs.map((x) => ({ id: x.id, name: String(x.data().name || "Thread"), last: String(x.data().lastMessage || "") }));
   } catch { return []; }
 }
-export async function fetchThreadMessages(threadId: string): Promise<{ me: boolean; text: string }[]> {
+export async function fetchThreadMessages(threadId: string, uid = ""): Promise<{ me: boolean; text: string }[]> {
   try {
     const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "threads", threadId, "messages"), limit(100))));
-    return snap.docs.map((x) => ({ me: true, text: String(x.data().text || "") })).filter((m) => m.text);
+    const { collection, getDocs, query, orderBy, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "threads", threadId, "messages"), orderBy("createdAt", "asc"), limit(100))));
+    return snap.docs.map((x) => ({ me: uid !== "" && x.data().senderUid === uid, text: String(x.data().text || "") })).filter((m) => m.text);
   } catch { return []; }
 }
 export async function usernameTaken(username: string): Promise<boolean | null> {
@@ -255,10 +263,49 @@ export async function updateApplicationStatus(id: string, status: string) {
   await timeout(updateDoc(doc(db, "applications", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[] };
+// i239 admin selection: slot reservation + selected + exactly one order +
+// two-way application/order link + audit in ONE transaction. Applying
+// never consumes a slot; concurrent selections serialize on campaign doc.
+export async function selectApplication239(adminUid: string, applicationId: string): Promise<string> {
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const appRef = doc(db, "applications", applicationId);
+  const orderId = `ord-${applicationId}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 140);
+  const orderRef = doc(db, "orders", orderId);
+  await timeout(runTransaction(db, async (tx) => {
+    const appSnap = await tx.get(appRef);
+    if (!appSnap.exists()) throw new Error("application-not-found");
+    const app = appSnap.data();
+    if (app.status === "selected" && typeof app.orderId === "string" && app.orderId) return; // idempotent retry
+    if (app.status !== "applied") throw new Error("application-not-selectable");
+    const campRef = doc(db, "campaigns", String(app.campaignId || ""));
+    const campSnap = await tx.get(campRef);
+    if (!campSnap.exists()) throw new Error("campaign-not-found");
+    const camp = campSnap.data();
+    if (["closed","expired","paused","completed","cancelled","canceled"].includes(String(camp.status || "live")))
+      throw new Error("campaign-not-open");
+    const capacity = Number.isInteger(camp.creatorsNeeded) ? Number(camp.creatorsNeeded) : 0;
+    const selected = Number.isInteger(camp.selectedCount239) ? Number(camp.selectedCount239) : 0;
+    if (capacity <= 0 || selected >= capacity) throw new Error("campaign-full");
+    const orderSnap = await tx.get(orderRef);
+    if (orderSnap.exists()) throw new Error("order-already-exists");
+    tx.update(campRef, { selectedCount239: selected + 1, updatedAt: serverTimestamp() });
+    tx.update(appRef, { status: "selected", orderId, selectedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    tx.set(orderRef, { applicationId, campaignId: String(app.campaignId), campaignTitle: String(app.campaignTitle || camp.title || "Campaign"),
+      title: String(camp.title || app.campaignTitle || "Logo promotion order"), creatorUid: String(app.creatorUid),
+      creatorName: String(app.creatorName || "Promoter"), status: "selected", amountCents: 0,
+      ratePerMillionCents239: Number.isInteger(camp.ratePerMillionCents) ? Number(camp.ratePerMillionCents) : 0,
+      countedViews: 0, proofLink: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    tx.set(doc(db, "auditLogs", `audit-select-${applicationId}`.slice(0,140)),
+      { actorUid: adminUid, actor: "admin", action: "application.select239", target: applicationId,
+        detail: `order ${orderId} slot ${selected + 1}/${capacity}`, createdAt: serverTimestamp() });
+  }), 8000);
+  return orderId;
+}
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[] };
 function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: typeof d.amount === "number" ? d.amount : 0, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" ? d.ratePerMillion : undefined, countedViews: typeof d.countedViews === "number" ? d.countedViews : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests) };
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" ? d.ratePerMillion : undefined, countedViews: typeof d.countedViews === "number" ? d.countedViews : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests) };
 }
 export async function fetchMyOrders(uid: string): Promise<OrderDoc[]> {
   try { // i236 creatorUid only; legacy brandUid never grants access
@@ -444,10 +491,15 @@ export async function replyTicket(id: string, _from: string, text: string) {
   // a promoter cannot spoof "Support"/admin, admin replies carry admin uid.
   const { auth, db } = await import("@/lib/firebase");
   const me = auth.currentUser; if (!me) throw new Error("not-signed-in");
-  const { doc, updateDoc, arrayUnion, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "tickets", id), {
-    replies: arrayUnion({ from: me.displayName || me.email || "Promoter", fromUid: me.uid,
-      text: text.slice(0, 4000), at: new Date().toISOString() }), updatedAt: serverTimestamp(),
+  const clean239 = text.trim().slice(0, 4000);
+  if (!clean239) throw new Error("empty-reply");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const ref239 = doc(db, "tickets", id);
+  await timeout(runTransaction(db, async (tx) => { // i239 append exactly one, duplicate text still appends
+    const snap = await tx.get(ref239); if (!snap.exists()) throw new Error("ticket-not-found");
+    const replies = Array.isArray(snap.data().replies) ? snap.data().replies : [];
+    tx.update(ref239, { replies: [...replies, { from: me.displayName || me.email || "Promoter", fromUid: me.uid,
+      text: clean239, at: new Date().toISOString() }], updatedAt: serverTimestamp() });
   }), 8000);
 }
 export async function setTicketStatus(id: string, status: string) {
@@ -473,11 +525,23 @@ export async function fetchReviewsForCreator(username: string): Promise<ReviewDo
 }
 
 export type DisputeDoc = { id: string; orderId: string; reason: string; detail: string; evidenceLink: string; status: string; raisedBy: string };
-export const createDisputeDoc = (uid: string, f: Record<string, unknown>) =>
-  // i234 allowlist: status/owner/order ownership enforced again in rules.
-  addDocTo("disputes", { orderId: String(f.orderId || ""), reason: String(f.reason || "").slice(0, 160),
-    detail: String(f.detail || "").slice(0, 4000), evidenceLink: String(f.evidenceLink || "").slice(0, 500),
-    raisedBy: uid, status: "open" });
+export async function createDisputeDoc(uid: string, f: Record<string, unknown>): Promise<string> {
+  const orderId = String(f.orderId || ""), reason = String(f.reason || "").trim().slice(0, 160),
+    detail = String(f.detail || "").trim().slice(0, 4000);
+  if (!orderId || !reason || !detail) throw new Error("invalid-dispute");
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const id = `disp-${uid}-${orderId}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 140); // i239 one open dispute per promoter+order
+  const ref = doc(db, "disputes", id);
+  await timeout(runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists() && String(snap.data().status || "open") === "open") return; // idempotent retry
+    if (snap.exists()) throw new Error("dispute-already-decided");
+    tx.set(ref, { orderId, reason, detail, evidenceLink: String(f.evidenceLink || "").slice(0, 500),
+      raisedBy: uid, status: "open", createdAt: serverTimestamp() });
+  }), 8000);
+  return id;
+}
 export async function fetchAdminDisputes(): Promise<DisputeDoc[]> {
   try {
     const { db } = await import("@/lib/firebase");
@@ -558,6 +622,8 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
       || (method234 !== "Binance" && !holderOk150(f.holderName)))
     throw new Error("invalid-payout-request");
   const grossCents234 = Number.isInteger(f.grossCents234) ? Number(f.grossCents234) : null;
+  if (grossCents234 === null || grossCents234 < 0 || !/^[A-Za-z0-9_-]{16,80}$/.test(key))
+    throw new Error("invalid-payout-request"); // i239 gross snapshot mandatory, never unlimited
   const heldCents234 = Number.isInteger(f.heldCents234) ? Number(f.heldCents234) : 0;
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
@@ -567,7 +633,10 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
   let existedDoc: PayoutDoc | undefined;
   await timeout(runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
-    if (snap.exists()) { const d = snap.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
+    if (snap.exists()) { const d = snap.data();
+      if (d.amountCents !== amountCents234 || d.method !== method234 || d.account !== account234 || d.ownerUid !== uid)
+        throw new Error("payout-idempotency-mismatch"); // i239 same key, different payload
+      const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
       const cents234 = Number.isInteger(d.amountCents) ? Number(d.amountCents) : Math.round(Number(d.amount || 0) * 100);
       existedDoc = { id, amount: cents234 / 100, amountCents: cents234, method: String(d.method || ""),
         account: String(d.account || ""), status: String(d.status || "requested"),
@@ -581,7 +650,7 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
     // Counter above the caller's held snapshot = a concurrent reservation
     // the caller had not seen; reserve on top of the higher figure.
     const base = Math.max(counter, heldCents234);
-    if (grossCents234 !== null && base + amountCents234 > grossCents234)
+    if (base + amountCents234 > grossCents234)
       throw new Error("insufficient-available");
     tx.set(ref, { amountCents: amountCents234, method: method234, account: account234,
       ...(typeof f.holderName === "string" && f.holderName ? { holderName: f.holderName.slice(0, 80) } : {}),
@@ -736,7 +805,7 @@ export function localAudit(): AuditEntry[] {
 export async function logAudit(actorUid: string, actor: string, action: string, target: string, detail = "") {
   const entry: AuditEntry = { id: "a" + Date.now().toString(36), actor, action, target, detail, when: new Date().toISOString() };
   try { localStorage.setItem(AUDIT_KEY, JSON.stringify([entry, ...localAudit()].slice(0, 200))); } catch { /* device full */ }
-  try { await addDocTo("auditLogs", { actorUid, actor, action, target, detail }); } catch { /* local copy kept; rules redeploy pending */ }
+  try { await addDocTo("auditLogs", { actorUid, actor: actor.slice(0,80), action: action.slice(0,80), target: target.slice(0,160), detail: detail.slice(0,500) }); } catch { /* local copy kept; rules redeploy pending */ } // i239 caps match rules
   return entry;
 }
 export async function fetchAuditLogs(): Promise<AuditEntry[]> {

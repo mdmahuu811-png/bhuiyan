@@ -2868,5 +2868,15 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i238 update card reserve tap wrap',pwa.includes('updateReady')&&pwa.includes('pwa-open234')&&pwa.includes('overflowWrap'));
  ok('i238 splash faq2 locks kept',home.includes('[1,2].map'));
 }
+{ // Iteration 239 rounds246-250 containment
+ const store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i239 payout gross mandatory mismatch cents',store.includes('gross snapshot mandatory')&&store.includes('payout-idempotency-mismatch')&&store.includes('amountCents: amountCents234'));
+ ok('i239 role closed enum',rules.includes("in ['creator','admin']")&&rules.includes('closed role enum'));
+ ok('i239 thread atomic append-only sender order',store.includes('participants immutable, message+metadata atomic')&&store.includes('senderUid === uid')&&rules.includes('messages append-only'));
+ ok('i239 ticket append exactly one dispute deterministic',store.includes('append exactly one')&&store.includes('disp-${uid}-${orderId}')&&rules.includes("'disp-' + request.auth.uid"));
+ ok('i239 selection slot order link audit transaction',store.includes('selectApplication239')&&store.includes('selectedCount239')&&store.includes('applicationId, campaignId')&&store.includes('audit-select-'));
+ ok('i239 audit guard caps',rules.includes('audit guard')&&store.includes('caps match rules'));
+ ok('i239 splash faq2 locks kept',home.includes('[1,2].map'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
