@@ -24,6 +24,7 @@ const jakarta = Inter({
 export const viewport: Viewport = { themeColor: "#6d28d9", width: "device-width", initialScale: 1 };
 export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
+  icons: { icon: [{ url: "/icon", type: "image/png", sizes: "512x512" }], apple: [{ url: "/apple-icon", type: "image/png", sizes: "180x180" }] }, // i194 mascot favicon
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Iftopia" },
   metadataBase: new URL("https://bhuiyan-peach.vercel.app"),
   alternates: langAlternates("/"),

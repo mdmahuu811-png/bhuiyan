@@ -129,7 +129,7 @@ export default function WalletPage() {
           <button type="button" className="btn btn-ghost btn74 w170-hidebtn" aria-pressed={hideBal159} onClick={() => setHideBal159(!hideBal159)}>{hideBal159 ? t("show149") : t("hide149")}</button>
           {/* i166: one Request only, never active-looking at $0 / no method (dead end) */}
           {bal159 && bal159.avail > 0 && defReady
-            ? <Link className="btn btn-purple btn74" href="/dashboard/earnings">{t("requestPayout76")}</Link>
+            ? <Link className="btn btn-purple btn74" href="/dashboard/earnings?payout=1">{t("requestPayout76")}</Link>
             : <span className="w166-reqwrap"><button type="button" className="btn btn-purple btn74 w166-reqdis" disabled aria-describedby="w166-reqwhy">{t("requestPayout76")}</button>
               <small id="w166-reqwhy" role="status">{bal159 && bal159.avail > 0 ? t("nextMethod153") : t("requestReason150")}</small></span>}
         </span>

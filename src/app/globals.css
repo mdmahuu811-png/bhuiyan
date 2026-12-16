@@ -4624,3 +4624,41 @@ html body .earn148-simple .earn181-request{align-self:flex-start;flex:none;width
    on the purple gradient; no stage, no mask halo, no white box. */
 .login189-stage{background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important;margin-bottom:10px}
 .login189-video{background:transparent!important;border-radius:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+
+/* Iteration 194 (Toufiq): login sharp + no scroll, mascot favicon,
+   Mino typing/voice/send, floating live smaller, Earnings box has
+   no Request Payout (wallet deep-link), signup mascot removed. */
+.login189-video{width:min(170px,42vw)}
+@media(min-width:901px){
+ .auth{height:100dvh!important;min-height:0!important;overflow:hidden}
+ .auth-side{padding:36px 56px!important;overflow:hidden}
+ .auth-side h1{font-size:38px;margin-bottom:12px}
+ .auth-side p{font-size:15.5px;line-height:1.55}
+ .auth-side ul{margin-top:18px;gap:9px}
+ .login189-stage{margin-bottom:8px}
+ .auth-form{padding:22px 24px!important;overflow:hidden;justify-content:center}
+ .auth119-tabs{margin-bottom:14px}
+ .auth119-tabs>*{padding:8px}
+ .auth-form h2{font-size:26px!important;margin-bottom:4px}
+ .auth-form .sub{margin-bottom:16px}
+ .auth-form .field{margin-bottom:12px}
+ .auth-form .input{height:46px!important;min-height:46px!important}
+ .auth-form .btn{height:46px!important;min-height:46px!important}
+ .auth-form .divider{margin:14px 0}
+ .login122-row{margin:0 0 12px}
+}
+.ifto194-typing{display:flex;align-items:center;gap:8px}
+.ifto194-typing img{object-fit:contain;flex:none}
+.ifto194-dots{display:inline-flex;gap:3px;margin-left:2px}
+.ifto194-dots i{width:6px;height:6px;border-radius:50%;background:var(--purple,#7c3aed);animation:ifto194bounce 1s infinite}
+.ifto194-dots i:nth-child(2){animation-delay:.15s}
+.ifto194-dots i:nth-child(3){animation-delay:.3s}
+@keyframes ifto194bounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.ifto194-dots i{animation:none}}
+.ifto58-composer .ifto194-mic{background:transparent!important;color:#64748b;width:40px;height:40px}
+.ifto58-composer .ifto194-mic.on{background:#ede9fe!important;color:var(--purple,#7c3aed)}
+.ifto58-composer .ifto194-send-off{background:#e5e7eb!important;color:#94a3b8;cursor:not-allowed}
+.ifto58-composer .ifto194-send-on{background:#2563eb!important;color:#fff}
+.ifto194-float{width:56px!important;height:56px!important}
+.ifto194-float video{width:42px;height:42px;object-fit:contain;background:transparent;display:block}
+@media(max-width:640px){.ifto194-float{width:52px!important;height:52px!important}.ifto194-float video{width:40px;height:40px}}

@@ -10,7 +10,6 @@ import { toast } from "@/components/widgets";
 import { usernameTaken } from "@/lib/store";
 import { isReservedUsername } from "@/lib/ops18";
 import { PasswordMeter } from "@/components/ops18";
-import { IFTO179_VIDEO, IFTO179_POSTER } from "@/lib/mascot-splash179"; // i190 small live mascot
 
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
@@ -94,7 +93,6 @@ function Inner() {
   return (
     <div className="auth">
       <div className="auth-side">
-        <span className="signup190-stage"><video className="signup190-video" src={IFTO179_VIDEO} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={120} height={120} /></span>
         <h1>Join <em>Iftopia</em> today</h1>
         <p>Iftopia posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.</p>
         <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Binance shown — display only in preview</li><li>English, Bangla, Hindi and Nepali</li></ul>

@@ -9,6 +9,8 @@ import Link from "next/link";
 import { useLang, type Lang } from "@/lib/i18n";
 import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
 import { IFTO179_VIDEO, IFTO179_POSTER } from "@/lib/mascot-splash179";
+import { LineIcon } from "@/components/line-icon";
+import { IFTO194_FLOAT } from "@/lib/mascot-float194"; // i194 floating live mascot
 type QA = { keys: string[]; href?: string; a: Record<Lang, string> };
 const FAQ: QA[] = [
   { href: "/calculator", keys: ["pay", "price", "rate", "million", "অর্থ", "পেমেন্ট", "रेट", "भुक्तानी", "दर"], a: {
@@ -106,8 +108,21 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     const s = text.trim(); if (!s) return;
     const hit = FAQ.find((f) => f.keys.some((k) => s.toLowerCase().includes(k)));
     setMsgs((m) => [...m, { from: "me", text: s }]); setTyping(true);
-    setTimeout(() => { setMsgs((m) => [...m, { from: "mascot", text: hit ? hit.a[lang] : FALLBACK[lang], href: hit?.href }]); setTyping(false); }, 550);
+    setTimeout(() => { setMsgs((m) => [...m, { from: "mascot", text: hit ? hit.a[lang] : FALLBACK[lang], href: hit?.href }]); setTyping(false); }, 1100); // i194 Mino pattern: typing visible before answer
     setQ("");
+  }
+  const [listening194, setListening194] = useState(false);
+  function voice194() { // i194 Mino pattern: real voice input where browser supports it
+    const SR = (window as unknown as { SpeechRecognition?: new () => { lang: string; interimResults: boolean; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void } }).SpeechRecognition
+      || (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; interimResults: boolean; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void } }).webkitSpeechRecognition;
+    if (!SR) return;
+    const rec = new SR();
+    rec.lang = lang === "bn" ? "bn-BD" : lang === "hi" ? "hi-IN" : lang === "ne" ? "ne-NP" : "en-US";
+    rec.interimResults = false;
+    rec.onresult = (e) => { const text = e.results[0][0].transcript; setQ(text); };
+    rec.onend = () => setListening194(false);
+    rec.onerror = () => setListening194(false);
+    setListening194(true); rec.start();
   }
   const chips = pathname?.startsWith("/dashboard") ? [t("chipHow56"), t("chip61"), t("chipTrust57")]
     : pathname?.startsWith("/campaigns") ? [t("chipApply55"), t("chipRate55")]
@@ -125,14 +140,15 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
       </div>}
       <div className="mascot-msgs">
         {msgs.map((m, i) => <div key={i} className={`mascot-msg ${m.from}`}>{m.text}{m.href && <> <Link href={m.href}>{t("mascotRelated")} →</Link></>}</div>)}
-        {typing && <div className="mascot-msg" role="status" aria-label="Iftopia typing">•••</div>}
+        {typing && <div className="mascot-msg ifto194-typing" role="status" aria-label="Iftopia typing"><img src={MASCOT_FINAL178} alt="" width={26} height={26} /><span>{lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : lang === "hi" ? "Iftopia उत्तर टाइप कर रहा है" : lang === "ne" ? "Iftopia उत्तर टाइप गर्दैछ" : "Iftopia is typing"}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
       </div>
       {msgs.length === 0 && <div className="mascot-chips ifto59-suggest">
         {chips.slice(0, 4).map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
       </div>}
       <form className="ifto58-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ask58")} aria-label={t("ask58")} />
-        <button type="submit" aria-label={t("mascotSend")} disabled={!q.trim()}>↑</button>
+        <button type="button" className={`ifto194-mic${listening194 ? " on" : ""}`} aria-label={lang === "bn" ? "ভয়েসে বলো" : "Voice input"} aria-pressed={listening194} onClick={voice194}><LineIcon name="mic" size={19} /></button>
+        <button type="submit" className={q.trim() ? "ifto194-send-on" : "ifto194-send-off"} aria-label={t("mascotSend")} disabled={!q.trim()}>↑</button>
       </form>
       <p className="ifto58-human"><Link href="/dashboard/support">{t("human58")}</Link></p>
     </section>
@@ -147,7 +163,7 @@ export function MascotCoach() {
   // (like Wallet/Earnings/Orders), never a popup.
   return (
     <div className="mascot-coach">
-      <Link href="/dashboard/iftopia" className="ifto-float68 ifto180-float ifto187-float" aria-label={`${t("float68")}, AI`} title={t("float68")}><img src={MASCOT_FINAL178} alt="" width={48} height={48} /><span className="ifto180-ai" aria-hidden>AI</span></Link>
+      <Link href="/dashboard/iftopia" className="ifto-float68 ifto180-float ifto187-float ifto194-float" aria-label={`${t("float68")}, AI`} title={t("float68")}><video src={IFTO194_FLOAT} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={42} height={42} /><span className="ifto180-ai" aria-hidden>AI</span></Link>
     </div>
   );
 }

@@ -204,6 +204,12 @@ export default function P() {
     if (prefill) setAmount(String(Math.min(prefill.amount, availLeft98)));
     setStep149("form"); setPayoutOpen(true);
   }
+  const payoutDeep194 = useRef(false);
+  useEffect(() => { // i194 wallet Request Payout deep-link
+    if (payoutDeep194.current || loading) return;
+    try { if (new URLSearchParams(window.location.search).get("payout") === "1") { payoutDeep194.current = true; openPayout(); } } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
   const reasonKey = (r: Camp149) => {
     const v = normStatus98(r.status || ""); const st = campState149(r.status);
     if (st === "unknown") return "checkSupport149";
@@ -232,7 +238,6 @@ export default function P() {
     ["dollar", showMoney ? fmtC(paidC) : "—", t("paidTotal149"), ""],
     ["chart", showMoney ? fmtC(totalC) : "—", t("totalEarned149"), ""],
   ];
-  const requestDisabled = !showMoney || truncated150 || availLeft98 <= 0 || (!!user && !readyMethods.length);
   return (
     <DashShell title="" sub="">
      <div className="earn148-simple">
@@ -258,11 +263,10 @@ export default function P() {
               <span className="stat74-txt earn181-txt"><b>{value}</b><small>{label}</small></span>
             </span>
             {sub && <span className="earn149-subline earn181-sub">{sub}</span>}
-            {i === 0 && <button type="button" className="btn btn-purple earn128-request earn181-request" disabled={requestDisabled} onClick={() => openPayout()}>{t("requestPayout76")}</button>}
+            {/* i194 Toufiq: no Request Payout inside the Available box; request lives in My Wallet (deep-link opens this modal) */}
           </div>
         ))}
       </div>
-      {showMoney && requestDisabled && <p className="e170-reqreason" role="status">{t("requestReason150")}</p>}
       {showMoney && ((availLeft98 > 0 && user && !readyMethods.length) || (availLeft98 <= 0 && pendingC > 0)) &&
         <div className="e153-next"><span><b>{t("nextStep153")}</b><small>{availLeft98 > 0 ? t("nextMethod153") : t("nextPending153")}</small></span>
         {availLeft98 > 0 ? <Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("goWallet149")}</Link>

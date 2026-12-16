@@ -444,7 +444,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("white simplicity sidebar/bottomnav/page-hero/footer", /Iteration 24 white simplicity/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /\.side\{background:#fff/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
   ok("mascot AI order/join FAQ + chips (owner82 sidebar item)", /chipHow56/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /ifto82/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("purple/lime mascot stays, no recolor + hero search first", /purple\/lime chameleon STAYS/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("home120-cta") < readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("home120-trust"));
-  ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /human58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /Wordmark v4 mark/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
+  ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /human58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /MASCOT_ICON194/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
   ok("mino tiers/voice/memory/ask-pill", /Mino tiers T0/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascot-ask-pill/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
   ok("i191 rename Iftopia locked + guest state (supersedes bhuiyan locked)", /Iftopia name LOCKED/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /IftopiaChat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /"Iftopia/.test(readFileSync(join(root,"src/app/manifest.ts"),"utf8")));
   ok("ops24 wired in admin", /Fork24Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
@@ -569,7 +569,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops31 keys 4-lang", (i18n.match(/camp31Title/g)||[]).length >= 4 && (i18n.match(/campNoUrgency/g)||[]).length >= 4);
   ok("ops31 wired in admin", /Camp31Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
   const icon = readFileSync(join(root, "public/icon.svg"), "utf8");
-  ok("favicon v4 play circle", /#a3e635/.test(icon) && />B</.test(icon));
+  ok("favicon mascot i194 (v4 B superseded)", /data:image\/webp/.test(icon) && !/>B</.test(icon));
 }
 
 
@@ -600,7 +600,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("mist33 ledger/append-only/no-guarantor", /MIST33/.test(o) && /zero variance/.test(o) && /append-only and idempotent/.test(o) && /never act as guarantor/.test(o));
   ok("ops33 helpers", /funding33/.test(o) && /bare-funded-blocked/.test(o) && /quote33/.test(o) && /same-numbers-both-sides/.test(o) && /order33/.test(o) && /icon33/.test(o) && /identity-safe-zone-ok/.test(o));
   const icon = readFileSync(join(root, "public/icon.svg"), "utf8");
-  ok("icon v4 safe-zone play circle", /#a3e635/.test(icon) && />B</.test(icon) && /cx="352" cy="352" r="62"/.test(icon));
+  ok("icon.svg mascot i194", /data:image\/webp/.test(icon) && !/>B</.test(icon));
   const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
   ok("public funding guide", /FundingGuide33/.test(camp));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -1939,7 +1939,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i128 content1120 tabs680 fields52", /dash-narrow77\{max-width:1120px!important/.test(css) && /st75-tabs \.seg74\{width:680px!important/.test(css) && /pf73-input[^}]*height:52px!important/.test(css));
   ok("i128 applications 4 tabs640 stats3", (ap.match(/\{ id: "/g)||[]).length===4 && /apps128-tabs/.test(ap) && /\.apps128-stats\{display:grid!important;grid-template-columns:repeat\(3/.test(css) && /width:640px!important;max-width:640px!important;height:52px!important/.test(css));
   ok("i128 orders record225 tabs640", /ord118-record\{width:225px!important;height:50px!important/.test(css));
-  ok("i128 earnings title request220 csv180 stats4 chart", /t\("earnings77"\)/.test(ea) && /earn128-request/.test(ea) && !/earn128-chart/.test(ea) && /\.earn128-cards\{display:grid!important;grid-template-columns:repeat\(4/.test(css) && /earn128-request\{width:220px!important;height:54px!important/.test(css) && /earn88-export \.btn\{width:180px!important/.test(css));
+  ok("i128 earnings title request220 csv180 stats4 chart", /t\("earnings77"\)/.test(ea) && !/earn128-request/.test(ea) && !/earn128-chart/.test(ea) /*i194 request removed from box*/ && /\.earn128-cards\{display:grid!important;grid-template-columns:repeat\(4/.test(css) && /earn128-request\{width:220px!important;height:54px!important/.test(css) && /earn88-export \.btn\{width:180px!important/.test(css));
   ok("i128 homepage header72 dashboard hero cards", /\.hdr-in\{height:72px!important/.test(css) && /hdr128-dash/.test(ui) && /\.hero h1\{font-size:72px!important/.test(css));
   ok("i128 auth560 no header footer purple right", /auth121\) return null/.test(ui) && /pathname116 === "\/login"/.test(ui) && /\.auth-form\{order:1!important;max-width:560px!important/.test(css) && /\.auth-side\{order:2!important/.test(css));
   ok("i128 locks i18n four payout3 bug guards", (i18n.match(/home128:/g)||[]).length===4 && (i18n.match(/extra128:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/Rocket|UPI|Bank account/.test(ea) && /parseAmt102/.test(ea) && !/> \/\//.test(ui+ap+ea));
@@ -2220,7 +2220,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i156 i18n extra156 4lang order en bn hi ne",/extra156/.test(i18n)&&keys156.every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{categories156")<i18n.indexOf("bn:{categories156")&&i18n.indexOf("bn:{categories156")<i18n.indexOf("hi:{categories156")&&i18n.indexOf("hi:{categories156")<i18n.indexOf("ne:{categories156")&&/code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
   ok("i156 initials helper pf st dash saved name",/initials156/.test(pf)&&/initials156/.test(st)&&/initials156/.test(dash)&&!/charAt\(0\)/.test(pf+st)&&/profileKey150\(user\?\.uid/.test(dash)&&/savedName156/.test(dash));
   ok("i156 nothing fake settings notif honest",!/twoFactor|2FA|deep134-search/.test(st)&&/notifNote149/.test(st)&&/phoneSaved156/.test(st)&&/walletNotSet156/.test(st));
-  ok("i156 earnings one request (i181 stat boxes supersede strip) 2x2 mobile",/earn181-stats/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===1&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
+  ok("i156 earnings one request (i181 stat boxes supersede strip) 2x2 mobile",/earn181-stats/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===0&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
   ok("i156 wallet status once vault cta strip",/addMethod156/.test(w)&&/w156-strip/.test(w)&&!/readyOf153|Desc153/.test(w)&&/methodsReady149/.test(w)&&/chevR/.test(w));
   ok("i156 real cog gear dash line",/19\.4 15/.test(dash)&&/19\.4 15/.test(line)&&!/M12 2\.8v3/.test(dash)&&!/M12 3v3/.test(line));
   ok("i156 browse applications orders markers intact",/camp109-rate/.test(ui)&&/apps85-next/.test(apps)&&/ord144-tabs/.test(ord));
@@ -2312,7 +2312,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i170 splash gate in root layout SSR first paint (i176 hold 2800)',/SplashGate170/.test(lay)&&/useState\(false\)/.test(gate)&&/2800/.test(gate)&&/ifto170-gate/.test(gate)&&/noscript/.test(gate));
   ok('i170 splash fade + autohide safety',i170.includes('.ifto170-fade{opacity:0')&&i170.includes('ifto170-autohide'));
   ok('i170 wallet hide masks + balanced actions',/hideBal159 \? "\$••••"/.test(wal)&&/w170-balact/.test(wal)&&i170.includes('.w170-hidebtn{min-width:84px}'));
-  ok('i170 earnings equal boxes request pinned, payout empty normal',i170.includes('min-height:138px')&&i170.includes('.e156-request{margin-top:auto')&&!/payoutsEmpty156/.test(earn)&&/e170-reqreason/.test(earn));
+  ok('i170 earnings equal boxes request pinned, payout empty normal',i170.includes('min-height:138px')&&i170.includes('.e156-request{margin-top:auto')&&!/payoutsEmpty156/.test(earn)&&!/e170-reqreason/.test(earn) /*i194*/);
 }
 { // Iteration 171 animated full-body mascot splash (pose cycle movement)
   const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
@@ -2373,7 +2373,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i178=css.slice(css.lastIndexOf('Iteration 178'));
   const places=['src/components/ui.tsx','src/components/dash.tsx','src/components/mascot.tsx','src/app/login/page.tsx','src/app/creators/page.tsx','src/app/campaigns/page.tsx','src/app/not-found.tsx','src/app/get-started/page.tsx'];
   ok('i178 final mascot transparent embedded',fin.includes('data:image/webp;base64,')&&fin.length<90000);
-  ok('i178 final mascot everywhere (login superseded i189 live video)',places.every(f=>{const x=readFileSync(join(root,f),'utf8');return x.includes('MASCOT_FINAL178')||x.includes('IFTO179_VIDEO')||x.includes('IFTO193_VIDEO')}));
+  ok('i178 final mascot everywhere (login superseded i189 live video)',places.every(f=>{const x=readFileSync(join(root,f),'utf8');return x.includes('MASCOT_FINAL178')||x.includes('IFTO179_VIDEO')||x.includes('IFTO193_VIDEO')||x.includes('IFTO194_VIDEO')}));
   ok('i178 no border box (i179 edge-only mask)',i178.includes('border:0!important')&&i178.includes('box-shadow:none!important')&&i178.includes('mask-composite:intersect'));
   ok('i178 iftopia play on I superseded i179 wordmark',readFileSync(join(root,'src/components/splash.tsx'),'utf8').includes('IFTO179_WORDMARK'));
 }
@@ -2404,7 +2404,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     ord=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),
     i18n=readFileSync('src/lib/i18n.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
   const i181=css.slice(css.lastIndexOf('Iteration 181'));
-  ok('i181 earnings separate stat boxes like applications',/stats74 earn181-stats/.test(ea)&&/stat74 earn181-card/.test(ea)&&/stat74-tile/.test(ea)&&!/e156-strip/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===1);
+  ok('i181 earnings separate stat boxes like applications',/stats74 earn181-stats/.test(ea)&&/stat74 earn181-card/.test(ea)&&/stat74-tile/.test(ea)&&!/e156-strip/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===0);
   ok('i181 earnings boxes gap equal height request pinned',i181.includes('repeat(4,minmax(0,1fr))')&&i181.includes('gap:16px')&&i181.includes('min-height:150px')&&i181.includes('.earn181-request{margin-top:auto'));
   ok('i181 orders each tab own url view',/openTab181/.test(ord)&&/searchParams\.set\("tab", id\)/.test(ord)&&/popstate/.test(ord)&&/ord181-panel/.test(ord)&&/aria-controls="ord181-panel"/.test(ord));
   ok('i181 orders tab click clears stale search',/const openTab181[\s\S]{0,200}setQ\(""\)/.test(ord)&&/searchParams\.delete\("q"\)/.test(ord));
@@ -2440,7 +2440,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     css=readFileSync('src/app/globals.css','utf8'); const i187=css.slice(css.lastIndexOf('Iteration 187'));
   ok('i187 login mascot (superseded i189 purple+live)',!/mascot-bob/.test(login));
   ok('i187 header English removed language in settings rounded box before theme',!/^\s*<LangSelect82/m.test(ui)&&set.indexOf('language187')<set.indexOf('onClick={() => setView162("theme184")}')&&/LANGS\.map/.test(set)&&/role="radio" aria-checked=\{lang === l\.code\}/.test(set));
-  ok('i187 floating opens proper iftopia tab no popup smaller',/href="\/dashboard\/iftopia"/.test(m)&&!/setOpen\(true\)/.test(m)&&/width=\{48\}/.test(m)&&/\{!full && <header/.test(m));
+  ok('i187 floating opens proper iftopia tab no popup smaller',/href="\/dashboard\/iftopia"/.test(m)&&!/setOpen\(true\)/.test(m)&&/width=\{42\}/.test(m) /*i194 floating live smaller*/&&/\{!full && <header/.test(m));
 }
 { // Iteration 188 earnings balance black disabled profile notif welcome
   const css=readFileSync('src/app/globals.css','utf8'),set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),
@@ -2456,14 +2456,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
   const i189=css.slice(css.lastIndexOf('Iteration 189'));
   ok('i189 login panel whole purple = login button colour',/auth189-side/.test(login)&&i189.includes('.auth189-side{background:var(--purple)!important')&&i189.includes('.auth189-side h1{color:#fff}'));
-  ok('i189 mascot live video loop (superseded i193 alpha)',/IFTO193_VIDEO/.test(login)&&/autoPlay muted loop playsInline/.test(login)&&i189.includes('.login189-stage{display:block;background:#fbf8ef;border-radius:24px'));
+  ok('i189 mascot live video loop (superseded i194 sharp alpha)',/IFTO194_VIDEO/.test(login)&&/autoPlay muted loop playsInline/.test(login)&&i189.includes('.login189-stage{display:block;background:#fbf8ef;border-radius:24px'));
 }
 { // Iteration 190 signup bg on login + small live mascot both
   const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
   const i190=css.slice(css.lastIndexOf('Iteration 190'));
   ok('i190 login bg = signup gradient exact',i190.includes('.auth189-side{background:linear-gradient(160deg,#2a1065,hsl(261,86%,45%) 70%,#9333ea)!important}'));
-  ok('i190 login mascot live smaller 180',/width=\{180\}/.test(login)&&i190.includes('.login189-video{width:min(180px,44vw)}'));
-  ok('i190 signup small live mascot 118 above join',/signup190-stage/.test(signup)&&/IFTO179_VIDEO/.test(signup)&&/autoPlay muted loop playsInline/.test(signup)&&signup.indexOf('signup190-stage')<signup.indexOf('Join <em>')&&i190.includes('.signup190-video{width:118px;height:118px'));
+  ok('i190 login mascot live smaller (superseded i194 170)',/width=\{170\}/.test(login)&&i190.includes('.login189-video{width:min(180px,44vw)}'));
+  ok('i190 signup mascot removed i194 Toufiq',!/signup190-stage/.test(signup)&&!/IFTO179_VIDEO/.test(signup)&&signup.includes('Join <em>'));
 }
 { // Iteration 191 rename Bhuiyan->Iftopia + login purple no white stage
   const css=readFileSync('src/app/globals.css','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),
@@ -2485,8 +2485,20 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 193 login mascot alpha keyed no white square purple blend
   const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),lib=readFileSync('src/lib/mascot-login193.ts','utf8');
   const i193=css.slice(css.lastIndexOf('Iteration 193'));
-  ok('i193 login uses alpha webm mascot not cream clip',/IFTO193_VIDEO/.test(login)&&/IFTO193_POSTER/.test(login)&&!/IFTO179_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&lib.includes('data:image/webp;base64,'));
+  ok('i193 login alpha (superseded i194 sharp)',/IFTO194_VIDEO/.test(login)&&/IFTO194_POSTER/.test(login)&&!/IFTO179_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&lib.includes('data:image/webp;base64,'));
   ok('i193 no white stage no mask halo purple blend',i193.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i193.includes('mask-image:none!important')&&i193.includes('.login189-video{background:transparent!important'));
+}
+{ // Iteration 194 login sharp no-scroll favicon typing no-request-box
+  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),
+    earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),wallet=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),
+    masc=readFileSync('src/components/mascot.tsx','utf8'),icon=readFileSync('src/app/icon.tsx','utf8'),
+    lay=readFileSync('src/app/layout.tsx','utf8'),lib=readFileSync('src/lib/mascot-login194.ts','utf8');
+  const i194=css.slice(css.lastIndexOf('Iteration 194'));
+  ok('i194 login sharp alpha 512 no-scroll fit',/IFTO194_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&i194.includes('.auth{height:100dvh!important;min-height:0!important;overflow:hidden')&&i194.includes('.login189-video{width:min(170px,42vw)}'));
+  ok('i194 favicon mascot not B/V',/MASCOT_ICON194/.test(icon)&&lay.includes('icons: { icon:')&&!/>\s*B\s*</.test(icon));
+  ok('i194 Mino typing voice send colored',/ifto194-typing/.test(masc)&&/উত্তর টাইপ করতেছে/.test(masc)&&/SpeechRecognition/.test(masc)&&/ifto194-send-on/.test(masc)&&i194.includes('.ifto194-send-on{background:#2563eb!important'));
+  ok('i194 earnings box no request wallet deep-link',!/earn181-request/.test(earn)&&earn.includes('payoutDeep194')&&wallet.includes('/dashboard/earnings?payout=1'));
+  ok('i194 floating live smaller',/IFTO194_FLOAT/.test(masc)&&/autoPlay muted loop playsInline/.test(masc)&&i194.includes('.ifto194-float video{width:42px'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
