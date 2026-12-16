@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { IFTO196_VIDEO, IFTO196_POSTER } from "@/lib/mascot-login196"; // i196 eye-white protected alpha (i194 blue spill in face)
+import { IFTO201_VIDEO, IFTO201_POSTER } from "@/lib/mascot-login201"; // i201 phone white fringe + ground strip removed
 import { toast } from "@/components/widgets";
 
 function Inner() {
@@ -52,7 +52,7 @@ function Inner() {
   return (
     <div className="auth auth51">
       <div className="auth-side auth189-side">
-        <span className="login189-stage"><video className="login189-video" src={IFTO196_VIDEO} poster={IFTO196_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={170} height={170} /></span><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
+        <span className="login189-stage"><video className="login189-video" src={IFTO201_VIDEO} poster={IFTO201_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={170} height={170} /></span><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
         <div className="auth119-tabs" role="tablist" aria-label="Account"><span role="tab" aria-selected="true" className="on">{t("login")}</span><Link role="tab" aria-selected="false" href={`/signup?next=${encodeURIComponent(next)}`}>{t("signup119")}</Link></div>

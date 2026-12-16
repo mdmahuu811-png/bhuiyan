@@ -4703,3 +4703,19 @@ html body .earn148-simple .earn181-request{align-self:flex-start;flex:none;width
 .apps200-compact .stat74,.apps200-compact>*{min-height:84px!important;padding:14px 18px!important}
 .apps200-empty{padding:26px 20px!important;min-height:0!important}
 button.pf160-chan{font:inherit;text-align:left;cursor:pointer;background:#fff;width:100%}
+
+/* Iteration 201 (Toufiq): signup same standard card as login (separate pad
+   imbalance fix) — left purple / right white as before, white form bar
+   smaller + balanced, no up-down scroll on step 1. */
+@media(min-width:901px){
+ .auth201{width:min(1080px,calc(100vw - 56px));min-height:min(680px,calc(100dvh - 56px));margin:28px auto;border-radius:28px;overflow:hidden;border:1px solid #e9e2f5;box-shadow:0 30px 80px rgba(42,16,101,.18),0 4px 18px rgba(42,16,101,.08);grid-template-columns:1.05fr .95fr;background:#fff}
+ .auth201 .auth-side{padding:40px 52px;justify-content:center}
+ .auth201 .auth-side h1{font-size:40px}
+ .auth201 .auth-form{max-width:none;padding:28px 44px;justify-content:center;border:0;box-shadow:none;border-radius:0}
+ .auth201 .input{min-height:48px}.auth201 .btn{min-height:48px}
+ .auth201 .auth-form h2{font-size:28px}.auth201 .sub{margin-bottom:18px}
+}
+@media(max-width:900px){
+ .auth201{width:calc(100vw - 24px);margin:12px auto;border-radius:24px;overflow:hidden;border:1px solid #e9e2f5;box-shadow:0 18px 48px rgba(42,16,101,.14)}
+ .auth201 .auth-form{border:0;box-shadow:none}
+}

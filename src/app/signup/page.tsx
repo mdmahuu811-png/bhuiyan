@@ -91,7 +91,7 @@ function Inner() {
     finally { setBusy(false); }
   }
   return (
-    <div className="auth">
+    <div className="auth auth201">
       <div className="auth-side">
         <h1>Join <em>Iftopia</em> today</h1>
         <p>Iftopia posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.</p>
