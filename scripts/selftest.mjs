@@ -2017,7 +2017,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), ctl=rd("src/components/control.tsx"), i18n=rd("src/lib/i18n.tsx");
  const i137=css.slice(css.lastIndexOf("Iteration 137"));
- ok("i137 dashboard no public nav", /!pathname\?\.startsWith\("\/dashboard"\) && <nav className="nav">/.test(ui) && /hdr-dash82 \.nav\{display:none!important\}/.test(i137));
+ ok("i137 dashboard no public nav", /!pathname\?\.startsWith\("\/dashboard"\) && <nav className="nav" aria-label="Primary">/.test(ui) && /hdr-dash82 \.nav\{display:none!important\}/.test(i137));
  ok("i137 orders inline512 final640", /ord144-tabs" role="tablist"/.test(ord) && /ord137-tabs>\.seg74\{width:512px!important/.test(i137));
  ok("i137 csv inline144 screen180", /earn144-csv" style=\{\{width:144/.test(ctl) && /\.earn137-csv\{width:144px!important/.test(i137));
  ok("i137 preview removed i145", !/pf135-preview/.test(pf));
@@ -2389,7 +2389,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const m=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  const i180=css.slice(css.lastIndexOf('Iteration 180'));
  ok('i180 floating just mascot no background AI text on it',/ifto180-float/.test(m)&&/ifto180-ai/.test(m)&&i180.includes('.ifto180-float{background:none!important')&&i180.includes('box-shadow:none!important'));
- ok('i180 chat live video whole repeat loop',/IFTO179_VIDEO/.test(m)&&/<video src=\{IFTO179_VIDEO\}[^>]*autoPlay muted loop playsInline/.test(m));
+ ok('i180 chat live video whole repeat loop (i216 lazy)',/mascot-video216/.test(m)&&/<video src=\{video216\}[^>]*autoPlay muted loop playsInline/.test(m));
  ok('i180 header logo mascot only no bg, star removed',/ifto180-logo/.test(m)&&i180.includes('.ifto180-logo{background:none!important')&&!m.includes('✦')&&!m.includes('ai-mark67'));
 }
 { // Iteration 182 Settings/Profile wallet rows account-synced (batch, no upload)
@@ -2640,6 +2640,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i215 phone tap targets 44 dashboard header',i215.includes('min-height:44px!important;min-width:44px!important')&&i215.includes('.cat-chip{min-height:48px}'));
  ok('i215 safearea overlay avatar ioszoom creatorgrid',readFileSync('src/app/layout.tsx','utf8').includes('viewportFit: "cover"')&&css.includes('body:has(.mobile-nav.open) .mascot-coach')&&css.includes('font-size:16px!important')&&css.includes('.grid3:has(>.creator)'));
  ok('i215 drawer modal chip snap mobile sheet',i215.includes('width:min(86vw,320px)')&&i215.includes('scroll-snap-type:x proximity')&&i215.includes('width:calc(100vw - 24px)!important'));
+}
+{ // Iteration 216 splash payload header pills pricing
+ const css=readFileSync('src/app/globals.css','utf8'),gate=readFileSync('src/components/splash.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),pr=readFileSync('src/app/pricing/page.tsx','utf8');
+ const i216=css.slice(css.lastIndexOf('Iteration 216'));
+ ok('i216 splash video lazy chunk not initial payload',gate.includes('import("@/lib/mascot-video216")')&&gate.includes('mascot-splash216')&&!gate.includes('mascot-splash179\"')&&readFileSync('src/lib/mascot-video216.ts','utf8').includes('IFTO179_VIDEO'));
+ ok('i216 header closed mobile nav out of DOM',ui.includes('{open && <nav id="site-menu"')&&ui.includes('aria-label="Primary"')&&!ui.includes('aria-hidden={!open}'));
+ ok('i216 category pills fade snap pressed',camp.includes('chip216')&&camp.includes('aria-pressed={!cat}')&&i216.includes('mask-image:linear-gradient')&&i216.includes('scroll-snap-type:x proximity'));
+ ok('i216 pricing cards equal cta pinned mobile stack',pr.includes('pricing216')&&i216.includes('.pricing216 .plan{display:flex;flex-direction:column')&&i216.includes('margin-top:auto')&&i216.includes('@media(max-width:900px)'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

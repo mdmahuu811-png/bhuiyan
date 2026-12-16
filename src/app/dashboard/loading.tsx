@@ -1,4 +1,4 @@
-import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-splash179";
+import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-splash216";
 
 // Iteration 176: dashboard load shows the same Iftopia mascot
 // poster + small designed Iftopia wordmark as the splash gate,

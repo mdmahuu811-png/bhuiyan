@@ -21,7 +21,7 @@ export default function PricingPage() {
   return (
     <>
       <PageHero title="Pricing" sub="Free to join. Iftopia posts every campaign; promoters earn per million counted views from the live post. The per-million rate is shown on each campaign before you apply." />
-      <section className="sec pricing126 pricing213" style={{ paddingTop: 56 }}>
+      <section className="sec pricing126 pricing213 pricing216" style={{ paddingTop: 56 }}>
         <div className="wrap">
           <div className="grid3 pricing126-plans">
             {plans.map((p) => (

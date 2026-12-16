@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { IFTO179_VIDEO, IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-splash179";
+import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-splash216"; // i216 video lazy, not initial payload
 
 // Iteration 179 (2026-12-16): splash exactly his reference
 // image — sharp video, exact iFTOPIA wordmark below (see
@@ -27,7 +27,7 @@ export function SplashGate170() {
   // during navigation read as the site being stuck).
   const skip210 = () => { setFading(true); setTimeout(() => setGone(true), 160); };
   useEffect(() => {
-    setSrc(IFTO179_VIDEO);
+    let live216 = true; import("@/lib/mascot-video216").then((m) => { if (live216) setSrc(m.IFTO179_VIDEO); }).catch(() => {}); // i216 693KB clip own chunk
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduce(r);
     const hold = r ? 350 : 2800;
@@ -35,7 +35,7 @@ export function SplashGate170() {
     const t2 = setTimeout(() => setGone(true), hold + 320);
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") skip210(); };
     window.addEventListener("keydown", onKey);
-    return () => { clearTimeout(t1); clearTimeout(t2); window.removeEventListener("keydown", onKey); };
+    return () => { live216 = false; clearTimeout(t1); clearTimeout(t2); window.removeEventListener("keydown", onKey); };
   }, []);
   if (gone) return null;
   return (

@@ -82,8 +82,8 @@ function List() {
               <input type="checkbox" checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
             </label>
           </div>
-          <div className="chip-row" role="group" aria-label="Category">
-            <button type="button" className={!cat ? "on" : ""} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
+          <div className="chip-row chip216" role="group" aria-label="Category">
+            <button type="button" className={!cat ? "on" : ""} aria-pressed={!cat} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{c.name}</button>)}
           </div>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>

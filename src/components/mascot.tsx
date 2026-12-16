@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang, type Lang } from "@/lib/i18n";
 import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
-import { IFTO179_VIDEO, IFTO179_POSTER } from "@/lib/mascot-splash179";
+import { IFTO179_POSTER } from "@/lib/mascot-splash216"; // i216 video lazy below
 import { LineIcon } from "@/components/line-icon";
 import { IFTO196_FLOAT } from "@/lib/mascot-float196"; // i196 floating live mascot eye fix
 type QA = { keys: string[]; href?: string; a: Record<Lang, string> };
@@ -226,6 +226,8 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const taRef206 = useRef<HTMLTextAreaElement | null>(null);
   const hydrated206 = useRef(false);
   useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  const [video216, setVideo216] = useState<string | undefined>(undefined); // i216 lazy clip
+  useEffect(() => { let live = true; import("@/lib/mascot-video216").then((m) => { if (live) setVideo216(m.IFTO179_VIDEO); }).catch(() => {}); return () => { live = false; }; }, []);
   // i206 Muse pattern: conversation history persists on this device,
   // reload resumes the last chat instead of clearing it.
   useEffect(() => {
@@ -406,7 +408,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
         </aside>}
         <div className="ifto206-main">
           {msgs.length === 0 && <div className="ifto59-empty">
-            <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={190} height={190} /> : <video src={IFTO179_VIDEO} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={190} height={190} />}</span>
+            <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={190} height={190} /> : <video src={video216} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={190} height={190} />}</span>
             <p>{t("hello58")}</p>
           </div>}
           <div className="mascot-msgs" ref={msgsRef206}>

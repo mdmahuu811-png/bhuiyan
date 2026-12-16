@@ -1,4 +1,4 @@
-import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-splash179";
+import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-splash216";
 
 // Iteration 176: route loading shows the same Iftopia mascot
 // (poster still of the approved video) with the small

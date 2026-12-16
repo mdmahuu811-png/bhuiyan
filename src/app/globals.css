@@ -5027,3 +5027,26 @@ footer{padding-bottom:96px}
  .page-hero h1{font-size:26px}
  .sec-head h2{font-size:24px}
 }
+
+/* Iteration 216 splash payload header pills pricing batch:
+   splash 693KB video lazy chunk (code split, see splash.tsx);
+   header closed mobile nav leaves DOM (no duplicate links);
+   category pills edge-fade scroll cue + snap; pricing cards
+   equal height, CTA pinned, amt never floats/clips mobile. */
+.chip216{scroll-snap-type:x proximity;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);padding-right:36px}
+.chip216::-webkit-scrollbar{display:none}
+.chip216>*{scroll-snap-align:start;flex:none}
+.chip216 button:focus-visible{outline:3px solid rgba(132,204,22,.65);outline-offset:2px}
+.pricing216 .pricing126-plans{align-items:stretch}
+.pricing216 .plan{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+.pricing216 .plan .amt{font-size:clamp(30px,4vw,38px);line-height:1.1;overflow-wrap:break-word}
+.pricing216 .plan ul{flex:1}
+.pricing216 .plan .btn{margin-top:auto;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center}
+@media(max-width:900px){
+ .pricing216 .pricing126-plans{grid-template-columns:minmax(0,1fr)!important;gap:16px}
+ .pricing216 .plan{padding:24px 20px}
+}
+@media(max-width:640px){
+ .ifto216-nav{max-height:calc(100dvh - 64px - env(safe-area-inset-top));overflow-y:auto}
+ .chip216{margin:0 -16px;padding-left:16px;padding-right:44px;scroll-padding-left:16px}
+}

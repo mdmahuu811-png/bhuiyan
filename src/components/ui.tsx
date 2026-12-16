@@ -9,7 +9,7 @@ import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
 import { isCampaignClosed } from "@/lib/routes";
 import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
-import { IFTO179_WORDMARK } from "@/lib/mascot-splash179"; // i191 rename: splash wordmark is the site name
+import { IFTO179_WORDMARK } from "@/lib/mascot-splash216"; // i191 rename: splash wordmark is the site name
 import { campaignStage } from "@/lib/lifecycle";
 import { LineIcon } from "@/components/line-icon";
 import { Bell73 } from "@/components/notif73";
@@ -115,7 +115,7 @@ export function Header() {
     <header className={`hdr${pathname?.startsWith("/dashboard") ? " hdr-dash82" : ""}`}>
       <div className="wrap hdr-in">
         <Logo />
-        {!pathname?.startsWith("/dashboard") && <nav className="nav">
+        {!pathname?.startsWith("/dashboard") && <nav className="nav" aria-label="Primary">
           {primary.map(([href, label]) => (
             <Link key={href} href={href} className={pathname === href ? "on" : ""} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
           ))}
@@ -140,7 +140,7 @@ export function Header() {
           <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls={pathname?.startsWith("/dashboard") && (user || demo) ? "dash-drawer103" : "site-menu"} onClick={() => { if (pathname?.startsWith("/dashboard") && (user || demo)) window.dispatchEvent(new Event("bhuiyan:drawer103")); else setOpen(!open); }}><LineIcon name={open ? "x" : "menu"} size={21} /></button>
         </div>
       </div>
-      <nav id="site-menu" aria-label={t("menuLabel")} aria-hidden={!open} className={`mobile-nav ifto211-nav ${open ? "open" : ""}`}>
+      {open && <nav id="site-menu" aria-label={t("menuLabel")} className="mobile-nav ifto211-nav open ifto216-nav">
         {links.map(([href, label]) => (
           <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
         ))}
@@ -154,7 +154,7 @@ export function Header() {
           <Link href={`/login${nextQ}`}>{t("login")}</Link>
           <Link href={`/signup${nextQ}`} style={{ color: "var(--purple)" }}>{t("getStarted")}</Link>
         </>)}
-      </nav>
+      </nav>}
     </header>
   );
 }
