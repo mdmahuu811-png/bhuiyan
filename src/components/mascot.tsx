@@ -3,7 +3,7 @@
 // chameleon avatar, instant FAQ answers bn/en/hi/ne by keyword match,
 // escalate to admin via support ticket / guest report. No fake AI claim:
 // answers are the platform FAQ, unknown questions escalate.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang, type Lang } from "@/lib/i18n";
@@ -64,8 +64,8 @@ const FAQ: QA[] = [
     hi: "गिने व्यूज़ = लाइव पोस्ट की सबसे ऊँची dated verified count से invalid घटाकर, कैंपेन cap/threshold के भीतर। तय समय तक पोस्ट live रखें; revision rounds package/order terms में होते हैं।",
     ne: "गनिएको भ्यु = लाइभ पोस्टको सबैभन्दा उच्च dated verified count बाट invalid घटाएर, क्याम्पेन cap/threshold भित्र। तय समयसम्म पोस्ट live राख्नुहोस्; revision rounds package/order terms मा हुन्छ।" } },
   { href: "/privacy", keys: ["privacy", "data", "delete", "ডেটা", "डेटा"], a: {
-    en: "I only remember this chat on your device — clear it below anytime. Account data export/deletion lives in Settings; held money and dispute evidence are never deleted.",
-    bn: "আমি শুধু তোমার ডিভাইসে এই চ্যাট মনে রাখি — নিচে যেকোনো সময় মুছে ফেলো। Account data export/deletion Settings এ; held money আর dispute evidence কখনো delete হয় না।",
+    en: "I only remember this chat on your device — delete a chat from history anytime. Account data export/deletion lives in Settings; held money and dispute evidence are never deleted.",
+    bn: "আমি শুধু তোমার ডিভাইসে এই চ্যাট মনে রাখি — History থেকে যেকোনো সময় chat মুছে ফেলো। Account data export/deletion Settings এ; held money আর dispute evidence কখনো delete হয় না।",
     hi: "मुझे केवल आपके डिवाइस पर यह चैट याद है — नीचे कभी भी मिटाएँ। Account data export/deletion Settings में है; held money और dispute evidence कभी delete नहीं होते।",
     ne: "मलाई तपाईंको डिभाइसमा यो च्याट मात्र याद छ — तल जुनसुकै बेला मेटाउनुहोस्। Account data export/deletion Settings मा छ; held money र dispute evidence कहिल्यै delete हुँदैन।" } },
   { href: "/dashboard", keys: ["next step", "work", "পরের step", "अगला step", "अर्को step", "compare", "finish my profile", "profile কীভাবে", "profile कैसे", "profile कसरी"], a: {
@@ -96,30 +96,142 @@ const FALLBACK: Record<Lang, string> = {
   hi: "यह जवाब मेरे पास अभी नहीं है — दूसरे शब्दों में पूछकर देखें।",
   ne: "यो जवाफ मसँग अहिले छैन — अर्को शब्दमा सोधेर हेर्नुहोस्।",
 };
+type Msg206 = { id: string; from: "me" | "mascot"; text: string; href?: string };
+type Thread206 = { id: string; title: string; updated: number; msgs: Msg206[] };
+const CHATS206 = "bhuiyan-iftopia-chats206"; // i206 history on device only
+const L206: Record<Lang, Record<string, string>> = {
+  en: { newChat: "New chat", history: "History", call: "Call", callOff: "Call — under review", copy: "Copy", copied: "Copied", retry: "Retry", edit: "Edit", del: "Delete chat", stop: "Stop", untitled: "New chat", ctx: "Following on from that — ", open: "Open" },
+  bn: { newChat: "নতুন chat", history: "History", call: "Call", callOff: "Call — under review", copy: "Copy করো", copied: "Copy হয়েছে", retry: "আবার চেষ্টা", edit: "Edit করো", del: "Chat মুছে ফেলো", stop: "থামাও", untitled: "নতুন chat", ctx: "আগের কথার সূত্রে — ", open: "খোলো" },
+  hi: { newChat: "नई chat", history: "History", call: "Call", callOff: "Call — under review", copy: "Copy करें", copied: "Copy हो गया", retry: "फिर कोशिश", edit: "Edit करें", del: "Chat मिटाएँ", stop: "रोकें", untitled: "नई chat", ctx: "पिछली बात से — ", open: "खोलें" },
+  ne: { newChat: "नयाँ chat", history: "History", call: "Call", callOff: "Call — under review", copy: "Copy गर्नुहोस्", copied: "Copy भयो", retry: "फेरि प्रयास", edit: "Edit गर्नुहोस्", del: "Chat मेटाउनुहोस्", stop: "रोक्नुहोस्", untitled: "नयाँ chat", ctx: "अघिल्लो कुराबाट — ", open: "खोल्नुहोस्" },
+};
+const ACTION206: Record<string, Record<Lang, string>> = {
+  "/calculator": { en: "Open calculator", bn: "Calculator খোলো", hi: "Calculator खोलें", ne: "Calculator खोल्नुहोस्" },
+  "/get-started": { en: "Get started", bn: "শুরু করো", hi: "शुरू करें", ne: "सुरु गर्नुहोस्" },
+  "/dashboard/earnings": { en: "Open Earnings", bn: "Earnings খোলো", hi: "Earnings खोलें", ne: "Earnings खोल्नुहोस्" },
+  "/dashboard/campaigns": { en: "Browse campaigns", bn: "Campaign দেখো", hi: "Campaign देखें", ne: "Campaign हेर्नुहोस्" },
+  "/view-verification": { en: "How proof is checked", bn: "Proof কীভাবে check হয়", hi: "Proof कैसे check होता है", ne: "Proof कसरी check हुन्छ" },
+  "/dashboard": { en: "Open dashboard", bn: "Dashboard খোলো", hi: "Dashboard खोलें", ne: "Dashboard खोल्नुहोस्" },
+  "/privacy": { en: "Privacy policy", bn: "Privacy policy", hi: "Privacy policy", ne: "Privacy policy" },
+  "/pricing": { en: "See pricing", bn: "Pricing দেখো", hi: "Pricing देखें", ne: "Pricing हेर्नुहोस्" },
+  "/refund-policy": { en: "Refund policy", bn: "Refund policy", hi: "Refund policy", ne: "Refund policy" },
+  "/trust": { en: "Trust & safety", bn: "Trust ও safety", hi: "Trust और safety", ne: "Trust र safety" },
+};
 export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose?: () => void }) {
   const { t, lang } = useLang();
+  const L = L206[lang];
   const [q, setQ] = useState("");
-  const [msgs, setMsgs] = useState<{ from: "me" | "mascot"; text: string; href?: string }[]>([]);
+  const [threads, setThreads] = useState<Thread206[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
+  const [copied206, setCopied206] = useState("");
+  const [editing206, setEditing206] = useState<string | null>(null);
   const pathname = usePathname();
   const [reduce180, setReduce180] = useState(false);
+  const timer206 = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const msgsRef206 = useRef<HTMLDivElement | null>(null);
+  const taRef206 = useRef<HTMLTextAreaElement | null>(null);
+  const hydrated206 = useRef(false);
   useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  // i206 Muse pattern: conversation history persists on this device,
+  // reload resumes the last chat instead of clearing it.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(CHATS206);
+      const parsed = raw ? JSON.parse(raw) as Thread206[] : [];
+      if (Array.isArray(parsed) && parsed.length) { setThreads(parsed.slice(0, 30)); setActiveId(parsed[0].id); }
+    } catch { /* private mode: chat still works, just not saved */ }
+    hydrated206.current = true;
+  }, []);
+  useEffect(() => {
+    if (!hydrated206.current) return;
+    try { localStorage.setItem(CHATS206, JSON.stringify(threads.slice(0, 30))); } catch { /* quota/private */ }
+  }, [threads]);
+  const active206 = threads.find((th) => th.id === activeId) || null;
+  const msgs = active206 ? active206.msgs : [];
+  useEffect(() => { const el = msgsRef206.current; if (el) el.scrollTop = el.scrollHeight; }, [msgs.length, typing, activeId]);
+  useEffect(() => { // i206 multi-line composer auto-grows like Muse
+    const ta = taRef206.current; if (!ta) return;
+    ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, 140)}px`;
+  }, [q]);
+  function patch206(id: string, fn: (th: Thread206) => Thread206) {
+    setThreads((all) => all.map((th) => th.id === id ? fn(th) : th).sort((a, b) => b.updated - a.updated));
+  }
+  function answer206(s: string, prior: Msg206[]): Msg206 {
+    const low = s.toLowerCase();
+    // Answer in the language asked in (Bangla script / "in Bangla" etc.)
+    const aLang: Lang = /[\u0980-\u09FF]/.test(s) || /\b(bangla|bengali)\b|বাংলা/.test(low) ? "bn"
+      : /[\u0900-\u097F]/.test(s) ? (lang === "ne" ? "ne" : "hi") : lang;
+    const hits = FAQ.filter((f) => f.keys.some((k) => low.includes(k))).slice(0, 2); // multi-part questions get both parts
+    if (hits.length) return { id: `a${Date.now()}`, from: "mascot", text: hits.map((h) => h.a[aLang]).join("\n\n"), href: hits[0].href };
+    const lastHref = [...prior].reverse().find((m) => m.href)?.href; // follow-up keeps prior context
+    const ctxHit = lastHref ? FAQ.find((f) => f.href === lastHref) : undefined;
+    if (ctxHit) return { id: `a${Date.now()}`, from: "mascot", text: L206[aLang].ctx + ctxHit.a[aLang], href: ctxHit.href };
+    return { id: `a${Date.now()}`, from: "mascot", text: FALLBACK[aLang] };
+  }
+  function reply206(threadId: string, s: string, prior: Msg206[]) {
+    setTyping(true);
+    timer206.current = setTimeout(() => {
+      patch206(threadId, (th) => ({ ...th, updated: Date.now(), msgs: [...th.msgs, answer206(s, prior)] }));
+      setTyping(false);
+    }, 1100); // Mino pattern: typing visible before answer
+  }
   function ask(text: string) {
-    const s = text.trim(); if (!s) return;
-    const hit = FAQ.find((f) => f.keys.some((k) => s.toLowerCase().includes(k)));
-    setMsgs((m) => [...m, { from: "me", text: s }]); setTyping(true);
-    setTimeout(() => { setMsgs((m) => [...m, { from: "mascot", text: hit ? hit.a[lang] : FALLBACK[lang], href: hit?.href }]); setTyping(false); }, 1100); // i194 Mino pattern: typing visible before answer
+    const s = text.trim(); if (!s || typing) return;
+    let threadId = activeId;
+    let prior = msgs;
+    if (editing206 && active206) { // Muse edit-and-resend: branch from edited message
+      const idx = active206.msgs.findIndex((m) => m.id === editing206);
+      prior = idx >= 0 ? active206.msgs.slice(0, idx) : msgs;
+      patch206(active206.id, (th) => ({ ...th, msgs: prior }));
+      setEditing206(null);
+    }
+    if (!threadId || !threads.some((th) => th.id === threadId)) {
+      threadId = `c${Date.now()}`;
+      const th: Thread206 = { id: threadId, title: s.slice(0, 42), updated: Date.now(), msgs: [] };
+      setThreads((all) => [th, ...all].slice(0, 30)); setActiveId(threadId); prior = [];
+    }
+    const userMsg: Msg206 = { id: `u${Date.now()}`, from: "me", text: s };
+    const tid = threadId;
+    setThreads((all) => all.map((th) => th.id === tid
+      ? { ...th, title: th.msgs.length ? th.title : s.slice(0, 42), updated: Date.now(), msgs: [...prior, userMsg] } : th)
+      .sort((a, b) => b.updated - a.updated));
     setQ("");
+    reply206(tid, s, prior);
+  }
+  function stop206() { if (timer206.current) clearTimeout(timer206.current); setTyping(false); }
+  function retry206(msgId: string) { // regenerate: replace this answer, keep the question
+    if (!active206 || typing) return;
+    const idx = active206.msgs.findIndex((m) => m.id === msgId);
+    const qMsg = [...active206.msgs.slice(0, idx)].reverse().find((m) => m.from === "me");
+    if (!qMsg) return;
+    const prior = active206.msgs.slice(0, idx);
+    patch206(active206.id, (th) => ({ ...th, msgs: prior }));
+    reply206(active206.id, qMsg.text, prior.slice(0, -1));
+  }
+  async function copy206(m: Msg206) {
+    try { await navigator.clipboard.writeText(m.text); }
+    catch {
+      const ta = document.createElement("textarea"); ta.value = m.text; document.body.appendChild(ta);
+      ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    setCopied206(m.id); setTimeout(() => setCopied206(""), 1600);
+  }
+  function newChat206() { stop206(); setActiveId(null); setQ(""); setEditing206(null); taRef206.current?.focus(); }
+  function delete206(id: string) {
+    setThreads((all) => all.filter((th) => th.id !== id));
+    if (activeId === id) setActiveId(null);
   }
   const [listening194, setListening194] = useState(false);
-  function voice194() { // i194 Mino pattern: real voice input where browser supports it
+  function voice194() { // Mino pattern: real voice input where browser supports it
     const SR = (window as unknown as { SpeechRecognition?: new () => { lang: string; interimResults: boolean; onresult: ((e: { results: { length: number; [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void } }).SpeechRecognition
       || (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; interimResults: boolean; onresult: ((e: { results: { length: number; [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void } }).webkitSpeechRecognition;
     if (!SR) return;
     const rec = new SR();
+    const base206 = q ? `${q} ` : ""; // interim replaces only the spoken segment, never duplicates
     rec.lang = lang === "bn" ? "bn-BD" : lang === "hi" ? "hi-IN" : lang === "ne" ? "ne-NP" : "en-US";
-    rec.interimResults = true; // i199 Mino pattern: words appear while speaking
-    rec.onresult = (e) => { const text = e.results[e.results.length-1][0].transcript; setQ(text); };
+    rec.interimResults = true; // words appear while speaking
+    rec.onresult = (e) => { const text = e.results[e.results.length - 1][0].transcript; setQ(base206 + text); };
     rec.onend = () => setListening194(false);
     rec.onerror = () => setListening194(false);
     setListening194(true); rec.start();
@@ -129,27 +241,63 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     : pathname?.startsWith("/creators") ? [t("chipRate55"), t("chipCompare54")]
     : pathname?.startsWith("/pricing") || pathname?.startsWith("/calculator") || pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")]
     : [t("chipHow56"), t("chipTrust57"), t("chip61")];
+  const last206 = msgs[msgs.length - 1];
+  const follow206 = last206?.from === "mascot" && !typing ? chips.slice(0, 3) : [];
   return (
-    <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59${full ? " ifto58-full" : ""}`} aria-label={t("mascotChat")}>
+    <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59 ifto206${full ? " ifto58-full ifto206-full" : ""}`} aria-label={t("mascotChat")}>
       {!full && <header className="ifto64-head"><span className="ifto64-logo ifto180-logo"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
         <b>{t("mascotChat")}</b><span className="hdr-ifto-end"><span className="ai-pill-menu ifto64-ai">AI</span></span>
-        {onClose && <button type="button" aria-label="Close" onClick={onClose}>✕</button>}</header>}
-      {msgs.length === 0 && <div className="ifto59-empty">
-        <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={190} height={190} /> : <video src={IFTO179_VIDEO} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={190} height={190} />}</span>
-        <p>{t("hello58")}</p><small>{t("sub59")}</small>
-      </div>}
-      <div className="mascot-msgs">
-        {msgs.map((m, i) => <div key={i} className={`mascot-msg ${m.from}`}>{m.text}{m.href && <> <Link href={m.href}>{t("mascotRelated")} →</Link></>}</div>)}
-        {typing && <div className="mascot-msg ifto194-typing" role="status" aria-label="Iftopia typing"><img src={MASCOT_FINAL178} alt="" width={26} height={26} /><span>{lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : lang === "hi" ? "Iftopia उत्तर टाइप कर रहा है" : lang === "ne" ? "Iftopia उत्तर टाइप गर्दैछ" : "Iftopia is typing"}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
+        {onClose && <button type="button" aria-label={lang === "bn" ? "বন্ধ করো" : lang === "hi" ? "बंद करें" : lang === "ne" ? "बन्द गर्नुहोस्" : "Close"} onClick={onClose}>✕</button>}</header>}
+      <div className="ifto206-wrap">
+        {full && <aside className="ifto206-rail" aria-label={L.history}>
+          <button type="button" className="ifto206-new" onClick={newChat206}><LineIcon name="plus206" size={16} />{L.newChat}</button>
+          <div className="ifto206-threads">
+            {threads.map((th) => <div key={th.id} className={`ifto206-thread${th.id === activeId ? " on" : ""}`}>
+              <button type="button" className="ifto206-thread-main" onClick={() => { stop206(); setActiveId(th.id); }} aria-current={th.id === activeId ? "true" : undefined}>{th.title || L.untitled}</button>
+              <button type="button" className="ifto206-thread-del" aria-label={L.del} title={L.del} onClick={() => delete206(th.id)}><LineIcon name="trash" size={14} /></button>
+            </div>)}
+          </div>
+          <span className="ifto206-callwrap" title={L.callOff}>
+            <button type="button" className="ifto206-call" disabled aria-disabled="true" aria-label={L.callOff} title={L.callOff}><LineIcon name="phone" size={16} />{L.call}<small>{L.callOff.split("— ")[1]}</small></button>
+          </span>
+        </aside>}
+        <div className="ifto206-main">
+          {msgs.length === 0 && <div className="ifto59-empty">
+            <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={190} height={190} /> : <video src={IFTO179_VIDEO} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={190} height={190} />}</span>
+            <p>{t("hello58")}</p>
+          </div>}
+          <div className="mascot-msgs" ref={msgsRef206}>
+            {msgs.map((m) => m.from === "me"
+              ? <div key={m.id} className="ifto206-row me"><div className="mascot-msg me">{m.text}</div>
+                  <span className="ifto206-actions"><button type="button" aria-label={L.edit} title={L.edit} onClick={() => { setEditing206(m.id); setQ(m.text); taRef206.current?.focus(); }}><LineIcon name="edit206" size={14} /></button></span></div>
+              : <div key={m.id} className="ifto206-row"><img className="ifto206-avatar" src={MASCOT_FINAL178} alt="" width={26} height={26} />
+                  <div className="ifto206-answer"><div className="mascot-msg">{m.text}
+                    {m.href && <Link className="ifto206-action" href={m.href}>{(ACTION206[m.href] || {})[lang] || L.open} →</Link>}</div>
+                    <span className="ifto206-actions">
+                      <button type="button" aria-label={copied206 === m.id ? L.copied : L.copy} title={copied206 === m.id ? L.copied : L.copy} onClick={() => copy206(m)}><LineIcon name={copied206 === m.id ? "check" : "copy206"} size={14} /></button>
+                      <button type="button" aria-label={L.retry} title={L.retry} onClick={() => retry206(m.id)}><LineIcon name="refresh206" size={14} /></button>
+                    </span></div></div>)}
+            {typing && <div className="mascot-msg ifto194-typing" role="status" aria-label={lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : lang === "hi" ? "Iftopia उत्तर टाइप कर रहा है" : lang === "ne" ? "Iftopia उत्तर टाइप गर्दैछ" : "Iftopia is typing"}><img src={MASCOT_FINAL178} alt="" width={26} height={26} /><span>{lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : lang === "hi" ? "Iftopia उत्तर टाइप कर रहा है" : lang === "ne" ? "Iftopia उत्तर टाइप गर्दैछ" : "Iftopia is typing"}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
+          </div>
+          {msgs.length === 0 && <div className="mascot-chips ifto59-suggest">
+            {chips.slice(0, 4).map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
+          </div>}
+          {follow206.length > 0 && <div className="mascot-chips ifto206-follow">
+            {follow206.map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
+          </div>}
+          <form className="ifto58-composer ifto199-composer ifto206-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
+            <textarea ref={taRef206} value={q} rows={1} maxLength={2000}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }}
+              placeholder={t("ask58")} aria-label={t("ask58")} />
+            {q.length > 1600 && <small className="ifto206-count">{q.length}/2000</small>}
+            <button type="button" className={`ifto194-mic${listening194 ? " on" : ""}`} aria-label={lang === "bn" ? "ভয়েসে বলো" : lang === "hi" ? "वॉइस से बोलें" : lang === "ne" ? "भ्वाइसमा बोल्नुहोस्" : "Voice input"} aria-pressed={listening194} onClick={voice194}><LineIcon name="mic" size={19} /></button>
+            {typing
+              ? <button type="button" className="ifto194-send-on ifto206-stop" aria-label={L.stop} title={L.stop} onClick={stop206}>■</button>
+              : <button type="submit" className={q.trim() ? "ifto194-send-on" : "ifto194-send-off"} aria-label={t("mascotSend")} disabled={!q.trim()}>↑</button>}
+          </form>
+        </div>
       </div>
-      {msgs.length === 0 && <div className="mascot-chips ifto59-suggest">
-        {chips.slice(0, 4).map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
-      </div>}
-      <form className="ifto58-composer ifto199-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ask58")} aria-label={t("ask58")} />
-        <button type="button" className={`ifto194-mic${listening194 ? " on" : ""}`} aria-label={lang === "bn" ? "ভয়েসে বলো" : "Voice input"} aria-pressed={listening194} onClick={voice194}><LineIcon name="mic" size={19} /></button>
-        <button type="submit" className={q.trim() ? "ifto194-send-on" : "ifto194-send-off"} aria-label={t("mascotSend")} disabled={!q.trim()}>↑</button>
-      </form>
     </section>
   );
 }

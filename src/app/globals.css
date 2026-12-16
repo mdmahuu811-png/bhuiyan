@@ -4779,3 +4779,52 @@ button.pf160-chan{font:inherit;text-align:left;cursor:pointer;background:#fff;wi
 .ifto205-float img{width:42px;height:42px;object-fit:contain;display:block;filter:none}
 @media(max-width:640px){.ifto205-float img{width:40px;height:40px}}
 html body .pf146-simple>.id159-card,html body .pf146-simple>.pf73-card,html body .pf146-simple>.pf200-edit,html body .pf146-simple>.pf149-savebar{width:100%!important;max-width:896px!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;align-self:stretch}
+
+/* Iteration 206 (Toufiq): Iftopia chat Muse pattern — history rail
+   (New chat + saved threads on device, reload resumes), multi-line
+   auto-grow composer (Enter send, Shift+Enter newline), copy/retry/edit
+   message actions, stop while typing, follow-up chips, specific action
+   link, Call option present but disabled (under review). */
+.ifto58-page:has(.ifto206-full){max-width:896px}
+.ifto206-wrap{display:grid;grid-template-columns:1fr;min-width:0}
+.ifto206-full .ifto206-wrap{grid-template-columns:208px minmax(0,1fr)}
+.ifto206-rail{display:flex;flex-direction:column;gap:10px;padding:14px 12px;border-right:1px solid var(--border54,#ede9fe);background:#faf9fc;min-width:0}
+.ifto206-new{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--border54,#ede9fe);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.ifto206-new:hover{border-color:#c4b5fd}
+.ifto206-threads{display:flex;flex-direction:column;gap:2px;overflow:auto;max-height:420px;flex:1}
+.ifto206-thread{display:flex;align-items:center;border-radius:10px}
+.ifto206-thread.on{background:#ede9fe}
+.ifto206-thread-main{flex:1;min-width:0;text-align:left;border:0;background:none;padding:9px 10px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ifto206-thread-del{border:0;background:none;color:#94a3b8;cursor:pointer;padding:6px;display:grid;place-items:center;opacity:0}
+.ifto206-thread:hover .ifto206-thread-del,.ifto206-thread.on .ifto206-thread-del{opacity:1}
+.ifto206-callwrap{display:block}
+.ifto206-call{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 14px;border:1px solid var(--border54,#ede9fe);border-radius:12px;background:#f8fafc;color:#94a3b8;font:inherit;font-weight:700;cursor:not-allowed}
+.ifto206-call small{margin-left:auto;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ifto206-main{display:flex;flex-direction:column;min-width:0}
+.ifto206 .mascot-msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.ifto206-row{display:flex;gap:8px;align-items:flex-start}
+.ifto206-row.me{flex-direction:column;align-items:flex-end;gap:2px}
+.ifto206-avatar{object-fit:contain;flex:none;margin-top:6px}
+.ifto206-answer{display:flex;flex-direction:column;gap:2px;max-width:88%}
+.ifto206-answer .mascot-msg{max-width:100%}
+.ifto206-action{display:inline-flex;margin-top:10px;padding:7px 14px;border-radius:999px;background:var(--purple,#7c3aed);color:#fff!important;font-weight:700;font-size:13px;text-decoration:none}
+.ifto206-actions{display:inline-flex;gap:2px}
+.ifto206-actions button{border:0;background:none;color:#94a3b8;cursor:pointer;padding:5px;border-radius:8px;display:grid;place-items:center}
+.ifto206-actions button:hover{color:var(--purple,#7c3aed);background:#f5f3ff}
+.ifto206-follow{justify-content:flex-start!important;padding:4px 16px 0;background:#faf9fc}
+.ifto206-composer{align-items:flex-end!important;border-radius:24px!important}
+.ifto206-composer textarea{flex:1;border:0!important;min-height:40px;max-height:140px;resize:none;padding:10px 14px;font:inherit;font-size:15px;line-height:1.45;min-width:0;outline:none;background:transparent;color:var(--ink)}
+.ifto206-count{align-self:center;color:#94a3b8;font-size:11px;flex:none}
+.ifto206-stop{font-size:12px!important}
+@media(max-width:760px){
+ .ifto206-full .ifto206-wrap{grid-template-columns:1fr}
+ .ifto206-rail{flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--border54,#ede9fe);padding:10px 12px}
+ .ifto206-threads{flex-direction:row;overflow-x:auto;max-height:none}
+ .ifto206-thread{flex:none;max-width:180px}
+ .ifto206-call{width:auto}.ifto206-call small{display:none}
+}
+html[data-theme="dark"] .ifto206-rail,html[data-theme="dark"] .ifto206-follow{background:#17122b}
+html[data-theme="dark"] .ifto206-new{background:#1e1838;color:#ede9fe}
+html[data-theme="dark"] .ifto206-thread.on{background:#2a2148}
+html[data-theme="dark"] .ifto206-thread-main{color:#ede9fe}
+html[data-theme="dark"] .ifto206-call{background:#1e1838}

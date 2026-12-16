@@ -464,7 +464,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("calculator + footer labels 4-lang", /"calculator":"ক্যালকুলেটর"/.test(i18n) && /footTagline/.test(i18n) && /metricsNote/.test(ui));
   ok("hero verified fenced launch-preview all langs", !/ভেরিফায়েড Facebook/.test(i18n) && (i18n.match(/Launch preview/g)||[]).length >= 4);
   const m = readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
-  ok("mascot AI context chips + advance/fee/views/privacy FAQ + related links", /chipAdvance/.test(m) && /privacy/.test(m) && /mascotRelated/.test(m) && /hello58/.test(m));
+  ok("mascot AI context chips + advance/fee/views/privacy FAQ + specific action i206", /chipAdvance/.test(m) && /privacy/.test(m) && /ACTION206/.test(m) && /hello58/.test(m));
   ok("ops25 wired in admin", /Mino25Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
@@ -2555,6 +2555,20 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i205 floating transparent cutout default, video only alpha-safe',mascot.includes('ifto205-float')&&mascot.includes('live205')&&mascot.includes('MASCOT_FINAL178')&&!/poster=\{IFTO179_POSTER\} autoPlay muted loop playsInline preload="auto" aria-hidden width=\{42\}/.test(mascot));
   ok('i205 floating no black box css transparent',i205.includes('.ifto205-float,.ifto205-float img,.ifto205-float video{background:transparent!important'));
   ok('i205 profile boxes equal width hero=below',i205.includes('.pf146-simple>.id159-card')&&i205.includes('.pf146-simple>.pf73-card')&&i205.includes('width:100%!important;max-width:896px!important'));
+}
+{ // batch guards: receipt localisation (17:04) + mascot aria localisation
+  const earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),masc=readFileSync('src/components/mascot.tsx','utf8');
+  ok('batch receipt localised guard',earn.includes('t("demoNoPayment")')&&earn.includes('t("receipt97")')&&earn.includes('t("paymentMethod")')&&earn.includes('t("statusPaid149")')&&!/Demo preview — no real payment|Payment method:|Requested:/.test(earn));
+  ok('batch mascot aria localised en bn hi ne',!/aria-label="Close"|aria-label="Iftopia typing"/.test(masc)&&masc.includes('বন্ধ করো')&&masc.includes('वॉइस से बोलें')&&masc.includes('भ्वाइसमा बोल्नुहोस्'));
+}
+{ // Iteration 206 Iftopia chat Muse pattern history multiline copy call disabled
+  const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
+  const i206=css.slice(css.lastIndexOf('Iteration 206'));
+  ok('i206 history persists device new chat delete resume',masc.includes('bhuiyan-iftopia-chats206')&&masc.includes('ifto206-rail')&&masc.includes('newChat206')&&masc.includes('delete206')&&masc.includes('localStorage.setItem(CHATS206'));
+  ok('i206 multiline composer enter send shift newline autogrow',masc.includes('<textarea')&&masc.includes('e.shiftKey')&&masc.includes('Math.min(ta.scrollHeight, 140)')&&i206.includes('.ifto206-composer textarea'));
+  ok('i206 copy retry edit stop actions',masc.includes('copy206')&&masc.includes('navigator.clipboard.writeText')&&masc.includes('retry206')&&masc.includes('editing206')&&masc.includes('stop206')&&/copy206:/.test(ic));
+  ok('i206 call option disabled under review',masc.includes('ifto206-call')&&/disabled aria-disabled="true"/.test(masc)&&masc.includes('Call — under review'));
+  ok('i206 context multi-part specific action follow chips',masc.includes('answer206')&&masc.includes('slice(0, 2)')&&masc.includes('ACTION206')&&masc.includes('ifto206-follow')&&!/mascotRelated/.test(masc));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

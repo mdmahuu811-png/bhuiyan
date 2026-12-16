@@ -60,6 +60,10 @@ const P: Record<string, React.ReactNode> = {
   logout: <><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
   sun184: <><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19"/></>,
+  copy206: <><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></>,
+  plus206: <path d="M12 5v14M5 12h14"/>,
+  edit206: <><path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4Z"/></>,
+  refresh206: <><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></>,
   moon184: <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>,
 };
 export function LineIcon({ name, size = 20, filled = false }: { name: string; size?: number; filled?: boolean }) {
