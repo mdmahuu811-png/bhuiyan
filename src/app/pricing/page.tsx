@@ -37,6 +37,7 @@ export default function PricingPage() {
             The exact fee for a campaign is shown before you apply — nothing is charged from this page.
             Pay & withdraw: {PAYOUT.methods.join(" · ")}.
           </p>
+          <p className="price220-pipe">Pending → Available → My Wallet payout (bKash · Nagad · Binance)</p>
           <p style={{ color: "var(--gray)", textAlign: "center", marginTop: 28 }}><T k="price50" /></p>
           <div style={{ margin: "24px 0 40px" }}><ViewsCalculator /></div>
           <details className="fold49"><summary><T k="details50" /></summary>

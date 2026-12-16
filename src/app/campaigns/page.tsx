@@ -67,7 +67,7 @@ function List() {
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
-          <div className="toolbar">
+          <div className="toolbar" data-avoid-mascot220>
             <input className="input" placeholder="Search campaigns…" value={q} aria-label="Search campaigns"
               onChange={(e) => { setQ(e.target.value); setPage(1); }} />
             <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }} aria-label="Category">
@@ -82,7 +82,7 @@ function List() {
               <input type="checkbox" checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
             </label>
           </div>
-          <div className="chip-row chip216" role="group" aria-label="Category">
+          <div className="chip-row chip216 chip220" data-avoid-mascot220 role="group" aria-label="Category">
             <button type="button" className={!cat ? "on" : ""} aria-pressed={!cat} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{c.name}</button>)}
           </div>
@@ -93,7 +93,7 @@ function List() {
             {!loading && <DemoBadge live={live} />}
           </p>
           {loading && !shown.length ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
-            : shown.length ? <div className="grid3">{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
+            : shown.length ? <div className="grid3" data-avoid-mascot220>{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>No campaigns match</h3><p>Try a different search or category.</p>
                 {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}</div>}
           {items.some((c) => isCampaignClosed(c)) && (

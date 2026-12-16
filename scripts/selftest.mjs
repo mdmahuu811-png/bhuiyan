@@ -2670,5 +2670,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i219 rate spacing faq cta faq2 kept',home.includes('`$${c.ratePerMillion} ${t("perMillion")}`')&&home.includes('href="/faq"')&&home.includes('[1,2].map'));
  ok('i219 mascot hides at footer',mas.includes('nearFoot219')&&mas.includes('IntersectionObserver')&&css.includes('.mascot219-hide{opacity:0!important;pointer-events:none!important'));
 }
+{ // Iteration 220 rounds51-65 applicable fixes
+ const home=readFileSync('src/app/page.tsx','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),mas=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),pricing=readFileSync('src/app/pricing/page.tsx','utf8');
+ ok('i220 mascot hides over campaign controls cards footer',mas.includes('data-avoid-mascot220')&&(camp.match(/data-avoid-mascot220/g)||[]).length>=3);
+ ok('i220 pills end spacer no clipped read',camp.includes('chip220')&&css.includes('.chip220::after'));
+ ok('i220 payout pipeline honest no invented terms',home.includes('price220-pipe')&&pricing.includes('Pending → Available → My Wallet'));
+ ok('i220 promoter platforms only no instagram',!home.includes('<span>Instagram</span>')&&home.includes('<span>YouTube</span>'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

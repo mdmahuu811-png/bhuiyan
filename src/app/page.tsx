@@ -32,7 +32,7 @@ export default function Home() {
       <section className="sec sec68 home124-sec home125-sec home126-sec" style={{ background: "var(--lav)" }}>
         <div className="wrap">
           <div className="home125-trust" aria-label={t("trust125")}>
-            <span>Facebook</span><span>TikTok</span><span>YouTube</span><span>Instagram</span>
+            <span>Facebook</span><span>TikTok</span><span>YouTube</span>
             <b>{t("trust125")}</b>
           </div>
           <div className="sec-head">
@@ -86,6 +86,7 @@ export default function Home() {
           </div>
           <p className="home125-price home126-price">{t("price125")} <Link href="/campaigns">{t("extra126")}</Link></p>
           <div className="home126-price-rows"><span>{t("home126")}</span><span>bKash · Nagad · Binance</span><span>USD ($)</span></div>
+          <p className="price220-pipe">Pending → Available → My Wallet payout</p>{/* i220 honest payout pipeline, no invented fee/minimum */}
           {/* i119 calculator trimmed, pricing simple */}
         </div>
       </section>

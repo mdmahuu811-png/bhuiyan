@@ -465,7 +465,8 @@ export function MascotCoach() {
   // (Chrome/Android/desktop), Safari/iOS-এ কখনো না.
   const [live205, setLive205] = useState(false);
   const [nearFoot219, setNearFoot219] = useState(false); // i219 mascot never covers footer links
-  useEffect(() => { const f = document.querySelector("footer"); if (!f || !("IntersectionObserver" in window)) return; const io = new IntersectionObserver(([e]) => setNearFoot219(e.isIntersecting), { rootMargin: "0px 0px -40px 0px" }); io.observe(f); return () => io.disconnect(); }, []);
+  // i220 rounds51-65: mascot hides over footer AND campaign controls/cards
+  useEffect(() => { if (!("IntersectionObserver" in window)) return; const els = [...document.querySelectorAll("footer,[data-avoid-mascot220]")]; if (!els.length) return; const seen = new Set<Element>(); const io = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); setNearFoot219(seen.size > 0); }, { rootMargin: "0px 0px -40px 0px" }); els.forEach((el) => io.observe(el)); return () => io.disconnect(); }, [pathname]);
   useEffect(() => {
     const ua = navigator.userAgent;
     const ios205 = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
