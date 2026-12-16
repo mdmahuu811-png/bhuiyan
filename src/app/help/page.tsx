@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { faqs } from "@/lib/data";
-import { helpArticles } from "@/lib/content";
+import { helpArticles, type HelpArticleFull } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 import { Faq, PageHero } from "@/components/ui";
 import { LineIcon } from "@/components/line-icon";
@@ -17,7 +17,7 @@ const cats = [
 ];
 
 export default function HelpPage() {
-  const { lang, t } = useLang(); const bn = lang === "bn";
+  const { lang, t } = useLang(); const catLabel237: Record<string,string> = { "Getting Started": t("catStart237"), "For Promoters": t("catProm237"), "For Creators": t("catProm237"), "Campaigns": t("catCamp237"), "Payments & Payouts": t("catPay237"), "Trust & Safety": t("catTrust237"), "Account Settings": t("catAcct237") }; const artTitle237 = (a: HelpArticleFull) => lang==="bn"?a.titleBn:lang==="hi"?(a.titleHi??a.titleEn):lang==="ne"?(a.titleNe??a.titleEn):a.titleEn;
   const [q, setQ] = useState(""); const [topic233, setTopic233] = useState(""); // i233 topic never writes into search
   // i234 topic is its own state with an explicit map — topic words are
   // never text-searched into FAQ (Payments topic used to empty the FAQ).
@@ -25,41 +25,41 @@ export default function HelpPage() {
     "Campaigns": ["posts", "work"], "Payments & Payouts": ["paid"], "Trust & Safety": ["work"], "Account Settings": ["verified"] };
   const shown = faqs.filter((f) => (!q || `${f.q} ${f.a}`.toLowerCase().includes(q.toLowerCase()))
     && (!topic233 || (topicFaq234[topic233] || []).some((w) => `${f.q} ${f.a}`.toLowerCase().includes(w))));
-  const articles233 = helpArticles.filter((a) => (!q || `${a.titleEn} ${a.titleBn} ${a.cat}`.toLowerCase().includes(q.toLowerCase()))
+  const articles233 = helpArticles.filter((a) => (!q || `${a.titleEn} ${a.titleBn} ${(a as HelpArticleFull).titleHi ?? ""} ${(a as HelpArticleFull).titleNe ?? ""} ${a.cat}`.toLowerCase().includes(q.toLowerCase()))
     && (!topic233 || a.cat === topic233 || (topic233 === "For Promoters" && a.cat === "For Creators")));
   return (
     <>
-      <PageHero title="Help Centre" sub="Answers for promoters — in English and Bangla." />
+      <PageHero title={t("helpTitle237")} sub={t("helpSub237")} />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <div style={{ maxWidth: 680, margin: "0 auto 48px" }}>
             <input className="input" style={{ padding: "16px 20px", fontSize: 16, borderRadius: 14 }}
-              placeholder="Search help articles…" value={q} onChange={(e) => setQ(e.target.value)}
-              aria-label="Search help" />
+              placeholder={t("helpSearch237")} value={q} onChange={(e) => setQ(e.target.value)}
+              aria-label={t("helpSearchLabel237")} />
           </div>
           <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")}</p>
           <div className="chip-row" style={{ justifyContent: "center", marginBottom: 40 }}>
             <button type="button" className={!topic233 ? "on" : ""} aria-pressed={!topic233} onClick={() => setTopic233("")}>{t("all49")}</button>
             {cats.map(([icon, title]) => (
-              <button key={title} type="button" className={topic233 === title ? "on" : ""} aria-pressed={topic233 === title} onClick={() => setTopic233(topic233 === title ? "" : title)}><LineIcon name={icon} size={16} /> {title}</button>
+              <button key={title} type="button" className={topic233 === title ? "on" : ""} aria-pressed={topic233 === title} onClick={() => setTopic233(topic233 === title ? "" : title)}><LineIcon name={icon} size={16} /> {catLabel237[title] ?? title}</button>
             ))}
           </div>
-          <p style={{ textAlign: "center", color: "var(--gray)" }} aria-live="polite">{articles233.length} articles · {shown.length} answers
-            {(q || topic233) && <> · <button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => { setQ(""); setTopic233(""); }}>Clear</button></>}</p>
-          <div className="sec-head"><h2>Help articles</h2></div>
+          <p style={{ textAlign: "center", color: "var(--gray)" }} aria-live="polite">{articles233.length} {articles233.length===1?t("helpArtOne237"):t("helpArtMany237")} · {shown.length} {shown.length===1?t("helpAnsOne237"):t("helpAnsMany237")}
+            {(q || topic233) && <> · <button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => { setQ(""); setTopic233(""); }}>{t("helpClear237")}</button></>}</p>
+          <div className="sec-head"><h2>{t("helpArticles237")}</h2></div>
           <div className="grid3" style={{ marginBottom: 64 }}>
             {articles233.map((a) => (
               <Link key={a.slug} href={`/help/${a.slug}`} className="card cat">
-                <span className="chip">{a.cat}</span>
-                <h3 style={{ marginTop: 14 }}>{bn ? a.titleBn : a.titleEn}</h3>
-                <p>English + বাংলা →</p>
+                <span className="chip">{catLabel237[a.cat] ?? a.cat}</span>
+                <h3 style={{ marginTop: 14 }}>{artTitle237(a as HelpArticleFull)}</h3>
+                <p>{t("helpRead237")}</p>
               </Link>))}
           </div>
-          {!articles233.length && <p style={{ textAlign: "center", color: "var(--gray)", marginBottom: 48 }}>No help articles match. Clear the search or topic above.</p>}
-          <div className="sec-head"><h2>Frequently asked questions</h2></div>
+          {!articles233.length && <p style={{ textAlign: "center", color: "var(--gray)", marginBottom: 48 }}>{t("helpNoArt237")}</p>}
+          <div className="sec-head"><h2>{t("helpFaq237")}</h2></div>
           {shown.length ? <Faq items={shown} /> : (
             <p style={{ textAlign: "center", color: "var(--gray)" }}>
-              No answers match. Try different words, clear the topic, or <Link href="/contact" style={{ fontWeight: 800 }}>contact support</Link>.
+              {t("helpNoAns237")} <Link href="/contact" style={{ fontWeight: 800 }}>{t("helpContact237")}</Link>.
             </p>
           )}
         </div>

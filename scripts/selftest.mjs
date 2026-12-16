@@ -2792,7 +2792,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  contact=readFileSync('src/app/contact/page.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),
  camp=readFileSync('src/app/campaigns/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i233 blog promoter cta share lang pressed',!blog.includes('Hire verified creators')&&blog.includes('Share article')&&blog.includes('aria-pressed={lang === "en"}'));
- ok('i233 help topic separate count clear',help.includes('topic233')&&help.includes('articles233.length')&&help.includes('No help articles match'));
+ ok('i233 help topic separate count clear',help.includes('topic233')&&help.includes('articles233.length')&&help.includes('helpNoArt237'));
  ok('i233 contact inline localized required',contact.includes('noValidate')&&contact.includes('contact-email-err')&&contact.includes('Required'));
  ok('i233 manifest promoter maskable sitemap utility out',man.includes('maskable')&&!man.includes('Hire verified')&&!readFileSync('src/app/sitemap.ts','utf8').includes('"/claims"'));
  ok('i233 campaigns clear rate sort',camp.includes('clear234')&&camp.includes('sort === "rate"')); // i234 localised
@@ -2840,6 +2840,18 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i236 contact idempotent retry topic key email',rules.includes("affectedKeys().hasOnly(['createdAt'])")&&rules.includes('[A-Za-z0-9_-]{16,80}')&&store.includes('contact-cooldown'));
  ok('i236 thread ticket dispute allowlists kept',rules.includes('participants == resource.data.participants')&&rules.includes("hasOnly(['subject','category'")&&rules.includes("hasOnly(['detail', 'evidenceLink', 'updatedAt'])"));
  ok('i236 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 237 rounds236-240 help i18n sitemap robots seo
+ const i18n=readFileSync('src/lib/i18n.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),
+ sm=readFileSync('src/app/sitemap.ts','utf8'),rb=readFileSync('src/app/robots.ts','utf8'),
+ seo=readFileSync('src/lib/seo.ts','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ const keys237=["helpTitle237","helpSub237","helpSearch237","helpArticles237","helpFaq237","helpArtOne237","catPay237"];
+ ok('i237 help dict parity en bn hi ne',keys237.every(k=>(i18n.match(new RegExp(k,'g'))||[]).length>=4));
+ ok('i237 help page localised count grammar titles',help.includes('helpArtOne237')&&help.includes('artTitle237')&&help.includes('catLabel237')&&!help.includes('articles ·'));
+ ok('i237 sitemap no signup status brand slugs hreflang',!sm.includes('"/signup"')&&!sm.includes('"/status"')&&sm.includes('choosing-creators-by-district')&&sm.includes('create-campaign')&&!sm.includes('alternates: { languages'));
+ ok('i237 robots signup status disallow',rb.includes('"/signup"')&&rb.includes('"/status"'));
+ ok('i237 canonical x-default SearchAction campaigns',seo.includes('canonical: path')&&seo.includes('"x-default": `${SITE}${p}`')&&seo.includes('/campaigns?q={search_term_string}'));
+ ok('i237 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
