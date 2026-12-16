@@ -28,11 +28,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Iftopia" },
   metadataBase: new URL("https://bhuiyan-peach.vercel.app"),
   alternates: langAlternates("/"),
-  openGraph: { title: "Iftopia — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views.", type: "website", url: "/", siteName: "Iftopia", locale: "en_US" },
-  twitter: { card: "summary_large_image", title: "Iftopia — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views." },
+  openGraph: { title: "Iftopia — Logo Promotion Marketplace", description: "Facebook, TikTok and YouTube promoters apply to logo-promotion campaigns and earn in US dollars per million counted views." /* i223 promoter-only OG, no brand-hire claim */, type: "website", url: "/", siteName: "Iftopia", locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "Iftopia — Logo Promotion Marketplace", description: "Facebook, TikTok and YouTube promoters apply to logo-promotion campaigns and earn in US dollars per million counted views." /* i223 promoter-only OG, no brand-hire claim */ },
   title: "Iftopia — Logo Promotion Marketplace Bangladesh",
   description:
-    "Hire Facebook, TikTok and YouTube creators in Bangladesh to promote your brand logo. Pay per million counted views agreed per campaign. Creators earn from their audience.",
+    "Facebook, TikTok and YouTube promoters in Bangladesh apply to logo-promotion campaigns on Iftopia and earn in US dollars per million counted views, at the rate shown on each campaign." /* i223 promoter-only description */,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

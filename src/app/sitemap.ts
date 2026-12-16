@@ -5,7 +5,7 @@ import { SITE } from "@/lib/seo";
 
 // Iteration 10: lastmod / changeFrequency / priority + hreflang alternates.
 // lastModified is the content-build date, not a fake freshness claim per URL.
-const BUILD_DATE = new Date("2026-12-14T00:00:00+06:00");
+const BUILD_DATE = new Date(); // i223 real build date, never a stale hardcoded freshness claim
 function entry(path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]) {
   const url = SITE + path;
   return {

@@ -14,6 +14,9 @@ const nextConfig = {
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }, /* i222 round78 */
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }, /* i223 Google sign-in popup still works */
+      { key: "X-Permitted-Cross-Domain-Policies", value: "none" }, /* i223 */
+      { key: "Content-Security-Policy-Report-Only", value: "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.firebaseapp.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'" }, /* i223 report-only first, enforce after clean reports */
       { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=()" },
     ]}];
   },

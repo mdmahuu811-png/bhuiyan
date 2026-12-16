@@ -2691,5 +2691,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i222 robots private api dashboard',rob.includes('"/api/"')&&rob.includes('"/dashboard"'));
  ok('i222 hsts splash no video on later nav',cfg.includes('Strict-Transport-Security')&&spl.includes('i222 later navigation'));
 }
+{ // Iteration 223 rounds86-100 applicable fixes
+ const lay=readFileSync('src/app/layout.tsx','utf8'),faq=readFileSync('src/app/faq/page.tsx','utf8'),cfg=readFileSync('next.config.mjs','utf8'),sm=readFileSync('src/app/sitemap.ts','utf8');
+ ok('i223 og promoter only no hire claim',lay.includes('promoters apply to logo-promotion campaigns')&&!lay.includes('Hire verified creators')&&!lay.includes('promote your brand'));
+ ok('i223 faq structured data visible match',faq.includes('faqLd(items)'));
+ ok('i223 coop csp report only headers',cfg.includes('same-origin-allow-popups')&&cfg.includes('Content-Security-Policy-Report-Only'));
+ ok('i223 sitemap real build date',sm.includes('const BUILD_DATE = new Date()'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

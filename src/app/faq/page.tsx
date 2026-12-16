@@ -5,12 +5,15 @@
 import Link from "next/link";
 import { Faq, PageHero } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
+import { JsonLd } from "@/components/seo";
+import { faqLd } from "@/lib/seo"; // i223 FAQPage structured data matching visible questions
 
 export default function FaqPage212() {
   const { t } = useLang();
   const items = [1, 2, 3, 4, 5].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) }));
   return (
     <>
+      <JsonLd data={faqLd(items)} />{/* i223 */}
       <PageHero title={t("homeFaqTitle")} sub="Iftopia — logo promotion, paid per million counted views." />
       <section className="sec ifto212-faq" style={{ paddingTop: 48 }}>
         <div className="wrap">
