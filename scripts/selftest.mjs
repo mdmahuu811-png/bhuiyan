@@ -414,7 +414,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("at24 entry downgrade + randomised + multi-layer kill", /AT24_22/.test(o) && /cannot start merely because Slice C/.test(o) && /Randomised bad actors/.test(o) && /Multi-layer kill/.test(o) && /fails closed/.test(o));
   ok("duck mobile + perplexity data-saver parity", /DUCK_MOBILE22/.test(o) && /44px/.test(o) && /PERPLEXITY22/.test(o) && /never removes or shortens trust/.test(o) && /explicit setting always wins/.test(o));
   ok("qwen day-0 gate 8 items + mascot chosen", /QWEN22/.test(o) && /requester_id !== approver_id/.test(o) && /pending_manual_review/.test(o) && /chameleon chosen by Toufiq/.test(o));
-  ok("mascot hero + empty states + 404", /home120-cta/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /MASCOT_POSE_SLEEPING/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /MASCOT_POSE_THINKING/.test(readFileSync(join(root,"src/app/not-found.tsx"),"utf8")) && /data:image\/webp;base64/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")));
+  ok("mascot hero + empty states + 404", /home120-cta/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/not-found.tsx"),"utf8")) && /data:image\/webp;base64/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")));
   ok("ops22 wired in admin", /SliceD22Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
@@ -428,7 +428,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("seo23 demo out of sitemap + login out", /SEO23/.test(o) && !/creators\.map/.test(sm) && !/campaigns\.map/.test(sm) && !/"\/login"/.test(sm) && /marked noindex/.test(o));
   ok("demo profile/campaign noindex metadata", /demo\/sample profile noindex/.test(readFileSync(join(root,"src/app/[username]/layout.tsx"),"utf8")) && /demo campaign noindex/.test(readFileSync(join(root,"src/app/campaigns/[id]/layout.tsx"),"utf8")) && /robots: \{ index: false/.test(readFileSync(join(root,"src/app/login/layout.tsx"),"utf8")));
   ok("blog/help slug real 404 + static params + noindex unknown", /notFound\(\)/.test(readFileSync(join(root,"src/app/blog/[slug]/page.tsx"),"utf8")) && /notFound\(\)/.test(readFileSync(join(root,"src/app/help/[slug]/page.tsx"),"utf8")) && /generateStaticParams/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")) && /index: false, follow: false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
-  ok("mascot 12-pose confirmed + crops + animation", /12-pose pack confirmed by Toufiq/.test(o) && /MASCOT_POSE_MEGAPHONE/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /mascot-bob/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MASCOT_POSE_SLEEPING/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")));
+  ok("mascot 12-pose confirmed + crops + animation", /12-pose pack confirmed by Toufiq/.test(o) && /MASCOT_POSE_MEGAPHONE/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /mascot-bob/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")));
   ok("mascot cutout system header/coach/tips/dynamicParams", /transparent cutout/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /MascotCoach/.test(readFileSync(join(root,"src/app/layout.tsx"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /logo-mascot/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && /dynamicParams = false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
   ok("mascot AI chat FAQ 4-lang + escalate + dash label", /Mascot AI chat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /FALLBACK/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /dashboard\/support/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && !/mascotChat/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
   ok("simplicity white hero, useful nav kept, useless removed", /white, clean, necessary only/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && !/hero-chips/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /categories/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
@@ -562,7 +562,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("duck31 demo/no-money/provenance", /DUCK31/.test(o) && /never imply real money/.test(o) && /Metric provenance/.test(o));
   ok("ops31 helpers", /dualBudget31/.test(o) && /aggregate-equals-sum-of-suborders/.test(o) && /eligibility31/.test(o) && /urgency31/.test(o) && /banned-copy-blocked/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("header/footer logo v4 + mascot exact", /logo-word/.test(ui) && /MASCOT_POSE_THUMBS/.test(ui) && /aria-label="Bhuiyan"/.test(ui));
+  ok("header/footer logo v4 + mascot exact", /logo-word/.test(ui) && /MASCOT_FINAL178/.test(ui) && /aria-label="Bhuiyan"/.test(ui));
   const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
   ok("public camp budget explainer", /CampBudget31/.test(camp));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -2354,7 +2354,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i176=css.slice(css.lastIndexOf('Iteration 176'));
   ok('i176 video embedded + poster',vid.includes('data:video/mp4;base64,')&&vid.includes('data:image/webp;base64,')&&vid.length<400000);
   ok('i176 splash video autoplay muted loop reduced still',/IFTO176_VIDEO/.test(gate)&&/poster=\{IFTO176_POSTER\}/.test(gate)&&/prefers-reduced-motion/.test(gate)&&/2800/.test(gate));
-  ok('i176 small designed Iftopia below',/ifto176-name\">Iftopia</.test(gate)&&i176.includes('font-size:15px')&&i176.includes('letter-spacing:.42em')&&i176.includes('linear-gradient(92deg,#6d28d9'));
+  ok('i176 small designed Iftopia below',/ifto178-name/.test(gate)&&/ftopia</.test(gate)&&i176.includes('font-size:15px')&&i176.includes('letter-spacing:.42em')&&i176.includes('linear-gradient(92deg,#6d28d9'));
   ok('i176 gate bg matches video bg no edge',i176.includes('.ifto176-gate{background:#fbf8ef')&&i176.includes('3.7s forwards'));
 }
 { // Iteration 177 payout wallet account sync (batch accumulate, no upload)
@@ -2366,6 +2366,16 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i177 wallet syncs load+mutations',(wal.match(/push177\(next\)/g)||[]).length===3&&/syncPayoutWallet177\(uid, local\)/.test(wal)&&/securityNote177/.test(wal));
   ok('i177 earnings new-device sync',/syncPayoutWallet177\(uid, loadWallet150\(uid\)\)/.test(earn));
   ok('i177 i18n four languages',(i18n.match(/securityNote177:/g)||[]).length===4&&(i18n.match(/syncFail177:/g)||[]).length===4);
+}
+{ // Iteration 178 final mascot everywhere, no border box
+  const fin=readFileSync(join(root,'src/lib/mascot-final178.ts'),'utf8');
+  const css=readFileSync(join(root,'src/app/globals.css'),'utf8');
+  const i178=css.slice(css.lastIndexOf('Iteration 178'));
+  const places=['src/components/ui.tsx','src/components/dash.tsx','src/components/mascot.tsx','src/app/login/page.tsx','src/app/creators/page.tsx','src/app/campaigns/page.tsx','src/app/not-found.tsx','src/app/get-started/page.tsx'];
+  ok('i178 final mascot transparent embedded',fin.includes('data:image/webp;base64,')&&fin.length<90000);
+  ok('i178 final mascot everywhere',places.every(f=>readFileSync(join(root,f),'utf8').includes('MASCOT_FINAL178')));
+  ok('i178 splash feather mask no border box',i178.includes('mask-image:radial-gradient')&&i178.includes('border:0!important')&&i178.includes('box-shadow:none!important'));
+  ok('i178 iftopia play on I',i178.includes('.ifto178-i i')&&readFileSync(join(root,'src/components/splash.tsx'),'utf8').includes('ifto178-i'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

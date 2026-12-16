@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { MASCOT_POSE_SLEEPING } from "@/lib/mascot";
+import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { categories, slotsRemaining, type Campaign } from "@/lib/data";
@@ -94,7 +94,7 @@ function List() {
           </p>
           {loading ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
             : shown.length ? <div className="grid3">{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
-            : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_POSE_SLEEPING} alt="" width={560} height={373} loading="lazy" /><h3>No campaigns match</h3><p>Try a different search or category.</p>
+            : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>No campaigns match</h3><p>Try a different search or category.</p>
                 {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}</div>}
           {items.some((c) => isCampaignClosed(c)) && (
             <section aria-label={t("closedCampaigns")} style={{ marginTop: 48 }}>

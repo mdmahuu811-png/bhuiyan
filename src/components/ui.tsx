@@ -8,7 +8,7 @@ import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
 import { isCampaignClosed } from "@/lib/routes";
-import { MASCOT_POSE_THUMBS, MASCOT_POSE_WAVING } from "@/lib/mascot";
+import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
 import { campaignStage } from "@/lib/lifecycle";
 import { LineIcon } from "@/components/line-icon";
 import { Bell73 } from "@/components/notif73";
@@ -19,7 +19,7 @@ export function Logo() {
   const { t } = useLang();
   return (
     <Link href="/" className="logo" aria-label={t("homeLabel")}>
-      <img className="logo-mascot" src={MASCOT_POSE_THUMBS} alt="" width={44} height={34} />
+      <img className="logo-mascot" src={MASCOT_FINAL178} alt="" width={44} height={34} />
       {/* Wordmark v4 (owner-approved for now, 2026-12-14): purple/lime
           gradient B-h-u-i-y-a-n, lime spiral i-dot, lime play circle in a. */}
       <svg className="logo-word" viewBox="0 0 112 38" role="img" aria-label="Bhuiyan" focusable="false">

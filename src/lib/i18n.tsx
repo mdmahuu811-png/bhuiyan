@@ -1375,3 +1375,12 @@ const extra172: Record<string, Record<string,string>> = {
  ne:{privacy172:"प्राइभेसी पोलिसी",privacySub172:"तपाईंको डेटा कसरी प्रयोग हुन्छ",terms172:"टर्म्स अफ सर्भिस",termsSub172:"Bhuiyan प्रयोगका नियम"},
 };
 for (const l of Object.keys(extra172)) Object.assign(dict[l as Lang], extra172[l]);
+
+// Iteration 176: payout wallet account sync strings (en/bn/hi/ne order).
+const extra177: Record<string, Record<string,string>> = {
+ en:{securityNote177:"Saved to your account — your payout methods follow you on any device. Changes apply to future payout requests. Bhuiyan will never ask for your PIN, password or OTP.",syncFail177:"Saved on this device — account sync failed, it will retry on your next visit."},
+ bn:{securityNote177:"আপনার অ্যাকাউন্টে সেভ থাকে — যেকোনো ডিভাইসে আপনার পেমেন্ট মাধ্যম পাবেন। বদল পরের পেমেন্ট রিকোয়েস্টে প্রযোজ্য হবে। Bhuiyan কখনো আপনার PIN, পাসওয়ার্ড বা OTP চাইবে না।",syncFail177:"এই ডিভাইসে সেভ হয়েছে — অ্যাকাউন্ট sync হয়নি, পরের বার আবার চেষ্টা হবে।"},
+ hi:{securityNote177:"आपके खाते में सेव है — आपके भुगतान तरीके हर डिवाइस पर मिलेंगे। बदलाव अगले भुगतान अनुरोधों पर लागू होगा। Bhuiyan कभी आपका PIN, पासवर्ड या OTP नहीं मांगेगा।",syncFail177:"इस डिवाइस पर सेव हो गया — खाता sync नहीं हुआ, अगली बार फिर कोशिश होगी।"},
+ ne:{securityNote177:"तपाईंको खातामा बचत हुन्छ — तपाईंका भुक्तानी तरिका हरेक डिभाइसमा पाउनुहुन्छ। परिवर्तन अर्को भुक्तानी अनुरोधमा लागू हुन्छ। Bhuiyan ले कहिल्यै तपाईंको PIN, पासवर्ड वा OTP माग्दैन।",syncFail177:"यो डिभाइसमा बचत भयो — खाता sync भएन, अर्को पटक फेरि प्रयास हुनेछ।"},
+};
+for (const l of Object.keys(extra177)) Object.assign(dict[l as Lang], extra177[l]);

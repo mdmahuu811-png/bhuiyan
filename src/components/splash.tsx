@@ -41,7 +41,7 @@ export function SplashGate170() {
           <video className="ifto176-video" src={src} poster={IFTO176_POSTER}
             autoPlay muted loop playsInline preload="auto" aria-hidden width={540} height={624} />
         )}
-        <b className="ifto176-name">Iftopia</b>
+        <b className="ifto176-name ifto178-name"><span className="ifto178-i">I<i aria-hidden /></span>ftopia</b>
       </div>
     </>
   );

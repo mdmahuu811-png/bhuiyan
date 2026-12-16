@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang, type Lang } from "@/lib/i18n";
-import { MASCOT_POSE_WAVING, MASCOT_POSE_THINKING } from "@/lib/mascot";
+import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
 type QA = { keys: string[]; href?: string; a: Record<Lang, string> };
 const FAQ: QA[] = [
   { href: "/calculator", keys: ["pay", "price", "rate", "million", "অর্থ", "পেমেন্ট", "रेट", "भुक्तानी", "दर"], a: {
@@ -113,11 +113,11 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     : [t("chipHow56"), t("chipTrust57"), t("chip61")];
   return (
     <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59${full ? " ifto58-full" : ""}`} aria-label={t("mascotChat")}>
-      <header className="ifto64-head"><span className="ifto64-logo"><img src={MASCOT_POSE_WAVING} alt="" width={34} height={34} /></span>
+      <header className="ifto64-head"><span className="ifto64-logo"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
         <b>{t("mascotChat")}</b><span className="hdr-ifto-end"><span className="ai-mark67" aria-hidden>✦</span><span className="ai-pill-menu ifto64-ai">AI</span></span>
         {onClose && <button type="button" aria-label="Close" onClick={onClose}>✕</button>}</header>
       {msgs.length === 0 && <div className="ifto59-empty">
-        <span className="ifto59-stage"><img className="mascot-bob" src={MASCOT_POSE_WAVING} alt="" width={150} height={98} /></span>
+        <span className="ifto59-stage"><img className="mascot-bob" src={MASCOT_FINAL178} alt="" width={150} height={158} /></span>
         <p>{t("hello58")}</p><small>{t("sub59")}</small>
       </div>}
       <div className="mascot-msgs">
@@ -153,7 +153,7 @@ export function MascotCoach() {
   return (
     <div className="mascot-coach">
       {open && <IftopiaChat onClose={() => setOpen(false)} />}
-      {!open && <button type="button" className="ifto-float68" aria-label={`${t("float68")}, AI`} title={t("float68")} onClick={() => setOpen(true)}><img src={MASCOT_POSE_WAVING} alt="" width={44} height={44} /><span className="ai-pill56 ifto-float68-ai" aria-hidden>AI</span></button>}
+      {!open && <button type="button" className="ifto-float68" aria-label={`${t("float68")}, AI`} title={t("float68")} onClick={() => setOpen(true)}><img src={MASCOT_FINAL178} alt="" width={44} height={44} /><span className="ai-pill56 ifto-float68-ai" aria-hidden>AI</span></button>}
     </div>
   );
 }
@@ -161,5 +161,5 @@ export function MascotCoach() {
 /** Coach hint (Mino system): personality at help moments only, never dense grids. */
 export function MascotHint({ textKey }: { textKey: string }) {
   const { t } = useLang();
-  return <div className="mascot-hint"><img src={MASCOT_POSE_WAVING} alt="" width={72} height={47} loading="lazy" /><p>{t(textKey)}</p></div>;
+  return <div className="mascot-hint"><img src={MASCOT_FINAL178} alt="" width={72} height={76} loading="lazy" /><p>{t(textKey)}</p></div>;
 }

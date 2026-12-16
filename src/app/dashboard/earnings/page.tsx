@@ -12,8 +12,8 @@ import { DashShell } from "@/components/dash";
 import { demoOrders } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyOrders98, createPayoutDocIdempotent98, payoutStatus98, fetchMyPayouts98, normStatus98, type PayoutDoc } from "@/lib/store";
-import { loadWallet150, ready150, validDest150, normDest150, mask150, group150, parseAmt150, emptyWallet150, type Wallet150 } from "@/lib/wallet150";
+import { fetchMyOrders98, createPayoutDocIdempotent98, payoutStatus98, fetchMyPayouts98, normStatus98, syncPayoutWallet177, type PayoutDoc } from "@/lib/store";
+import { loadWallet150, persistWallet150, ready150, validDest150, normDest150, mask150, group150, parseAmt150, emptyWallet150, type Wallet150 } from "@/lib/wallet150";
 import { DemoBadge, toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74 } from "@/components/ajgubi74";
@@ -62,6 +62,16 @@ export default function P() {
   const prevUid150 = useRef<string | null | undefined>(undefined);
   // Destination read: uid-scoped, normalised + validated on read.
   useEffect(() => { if (!loading) setSaved149(loadWallet150(uid)); }, [uid, loading, payoutOpen]);
+  // i177 new device: account payout methods arrive here too, not only
+  // after a My Wallet visit (Fiverr/Binance account-level destination).
+  useEffect(() => {
+    if (loading || !uid) return;
+    let alive = true;
+    syncPayoutWallet177(uid, loadWallet150(uid)).then((merged) => {
+      if (!alive) return; persistWallet150(uid, merged); setSaved149(merged);
+    }).catch(() => { /* device copy already shown; Wallet visit retries */ });
+    return () => { alive = false; };
+  }, [uid, loading]);
   useEffect(() => { // i152 Wallet change in another tab reaches Earnings
     const onStorage = () => { if (!loading) setSaved149(loadWallet150(uid)); };
     window.addEventListener("storage", onStorage); window.addEventListener("focus", onStorage);

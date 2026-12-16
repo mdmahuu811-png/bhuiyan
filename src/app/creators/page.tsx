@@ -1,7 +1,7 @@
 "use client";
 import { LineIcon } from "@/components/line-icon";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { MASCOT_POSE_SLEEPING } from "@/lib/mascot";
+import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { categories, districts as allDistricts, type Creator } from "@/lib/data";
 import { CreatorCard, PageHero } from "@/components/ui";
@@ -175,7 +175,7 @@ function Directory() {
                 {shown.map((c) => <CreatorCard key={c.id} c={c} />)}
               </div>) : (
               <div className="panel" style={{ textAlign: "center", padding: 56 }}>
-                <img className="empty-mascot mascot-sway" src={MASCOT_POSE_SLEEPING} alt="" width={560} height={373} loading="lazy" /><h3>{t("noMatchTitle")}</h3>
+                <img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{t("noMatchTitle")}</h3>
                 <p style={{ color: "var(--gray)" }}>{t("noMatchBody")}</p>
                 <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
                 <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setLocs([]); setVerifiedOnly(false); setMaxBudget(0); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button>

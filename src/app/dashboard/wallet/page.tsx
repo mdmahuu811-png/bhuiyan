@@ -5,7 +5,7 @@
 // review-before-save confirmSave149 removeConfirm149 normBD149
 // methodsReady149 securityNote149. Methods bKash/Nagad/Binance only,
 // dollar only, no balance/history duplicate. Binance UID / email destination.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { DashShell } from "@/components/dash";
 import { useLang } from "@/lib/i18n";
@@ -13,7 +13,7 @@ import { useAuth } from "@/lib/auth";
 import { PAY75, PayLogo75, PAY75_TINT } from "@/components/pay75";
 import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
-import { fetchMyOrders98, fetchMyPayouts98, payoutStatus98, normStatus98, type PayoutDoc } from "@/lib/store";
+import { fetchMyOrders98, fetchMyPayouts98, payoutStatus98, normStatus98, syncPayoutWallet177, savePayoutWallet177, type PayoutDoc } from "@/lib/store";
 import { loadWallet150, persistWallet150, ready150, validDest150, holderOk150,
   binanceClass150, normBD150 as normBD149, normDest150, mask150, group150,
   emptyWallet150, type Wallet150 } from "@/lib/wallet150";
@@ -30,12 +30,31 @@ export default function WalletPage() {
   const [step, setStep] = useState<"form" | "review">("form"); const [err, setErr] = useState("");
   const [bal159, setBal159] = useState<{avail:number;pending:number;paid:number}|null>(null); const [hist159, setHist159] = useState<PayoutDoc[]>([]); const [hideBal159, setHideBal159] = useState(false);
   const [shown, setShown] = useState<Record<string, boolean>>({}); const [confirmRemove, setConfirmRemove] = useState("");
+  const mut177 = useRef(0); // local mutations during account sync
   // Account change / sign-out: reset reveal + editors, reload scoped wallet.
   useEffect(() => {
     if (loading) return;
     setShown({}); setEdit(""); setConfirmRemove(""); setErr("");
-    setW(loadWallet150(uid)); setHydrated(true);
-  }, [uid, loading]);
+    const local = loadWallet150(uid);
+    setW(local); setHydrated(true);
+    if (!uid) return;
+    // i177: payout methods follow the account (merge, tombstone-safe).
+    const before = mut177.current; let alive = true;
+    syncPayoutWallet177(uid, local).then((merged) => {
+      if (!alive || mut177.current !== before) return; // a save meanwhile pushes itself
+      persistWallet150(uid, merged); setW(merged);
+    }).catch(() => { if (alive) toast(t("syncFail177"), "error"); });
+    return () => { alive = false; };
+  }, [uid, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  // i177 push a mutation to the account; failure is said plainly,
+  // the device copy stays and the next visit re-syncs it.
+  function push177(next: Wallet150) {
+    mut177.current++;
+    if (!uid) return;
+    savePayoutWallet177(uid, next).then((merged) => {
+      persistWallet150(uid, merged); setW(merged);
+    }).catch(() => toast(t("syncFail177"), "error"));
+  }
   const readyCount = PAY75.filter((m) => ready150(m, w)).length;
   // i159 real balance/history from same ledger as Earnings (no fake/demo money for signed-in)
   useEffect(() => { if (loading || !user) { setBal159(null); setHist159([]); return; }
@@ -73,20 +92,22 @@ export default function WalletPage() {
       setEdit(""); toast(t("unchanged150")); return; // unchanged re-save: no updatedAt bump
     }
     const holders = { ...w.holders }; if (holder) holders[m] = holder; else delete holders[m];
+    const removedAt = { ...(w.removedAt || {}) }; delete removedAt[m];
     const next: Wallet150 = { nums: { ...w.nums, [m]: draft148 }, holders,
-      updatedAt: { ...w.updatedAt, [m]: new Date().toISOString() }, def: w.def };
-    if (!ready150(next.def, next)) next.def = PAY75.find((x) => ready150(x, next)) || "";
+      updatedAt: { ...w.updatedAt, [m]: new Date().toISOString() }, def: w.def, removedAt, defAt: w.defAt };
+    if (!ready150(next.def, next)) { next.def = PAY75.find((x) => ready150(x, next)) || ""; next.defAt = new Date().toISOString(); }
     if (!persistWallet150(uid, next)) { setErr(t("saveFail149")); return; }
-    setW(next); setEdit(""); setShown((s) => ({ ...s, [m]: false })); toast(t("savedWallet150"));
+    setW(next); setEdit(""); setShown((s) => ({ ...s, [m]: false })); toast(t("savedWallet150")); push177(next);
   }
   function remove(m: string) {
     const nums = { ...w.nums }; delete nums[m];
     const holders = { ...w.holders }; delete holders[m];
     const updatedAt = { ...w.updatedAt }; delete updatedAt[m];
-    const next: Wallet150 = { nums, holders, updatedAt, def: w.def };
-    if (!ready150(next.def, next)) next.def = PAY75.find((x) => ready150(x, next)) || "";
+    const next: Wallet150 = { nums, holders, updatedAt, def: w.def, defAt: w.defAt,
+      removedAt: { ...(w.removedAt || {}), [m]: new Date().toISOString() } }; // i177 tombstone
+    if (!ready150(next.def, next)) { next.def = PAY75.find((x) => ready150(x, next)) || ""; next.defAt = new Date().toISOString(); }
     if (!persistWallet150(uid, next)) { toast(t("saveFail149"), "error"); return; }
-    setW(next); setConfirmRemove(""); setShown((s) => ({ ...s, [m]: false }));
+    setW(next); setConfirmRemove(""); setShown((s) => ({ ...s, [m]: false })); push177(next);
   }
   const fmtDate = (iso?: string) => {
     if (!iso) return "";
@@ -153,8 +174,8 @@ export default function WalletPage() {
                 <span className="wallet149-actions w156-rowactions">
                   <button type="button" className="btn btn-ghost btn74" onClick={() => openEdit(m)}>{v ? t("edit149") : t("add149")}</button>
                   {ready && !isDef && <button type="button" className="btn btn-ghost btn74" onClick={() => {
-                    const next = { ...w, def: m };
-                    if (persistWallet150(uid, next)) { setW(next); toast(t("defaultSet150")); }
+                    const next = { ...w, def: m, defAt: new Date().toISOString() };
+                    if (persistWallet150(uid, next)) { setW(next); toast(t("defaultSet150")); push177(next); }
                     else toast(t("saveFail149"), "error");
                   }}>{t("setDefault149")}</button>}
                   {v && <button type="button" className="btn btn-ghost btn74" aria-pressed={!!shown[m]} onClick={() => setShown((s) => ({ ...s, [m]: !s[m] }))}>{shown[m] ? t("hide149") : t("show149")}</button>}
@@ -225,7 +246,7 @@ export default function WalletPage() {
         <Link href="/dashboard/earnings"><span className="w156-chip"><LineIcon name="dollar" size={19} /></span><span><b>{t("seeEarnings153")}</b></span><LineIcon name="chevR" size={18} /></Link>
         <Link href="/dashboard/campaigns"><span className="w156-chip"><LineIcon name="megaphone" size={19} /></span><span><b>{t("browseCamp153")}</b><small>{t("stepEarnSub153")}</small></span><LineIcon name="chevR" size={18} /></Link>
       </div>
-      <p className="wallet149-note"><LineIcon name="lock" size={18} />{t("securityNote149")}</p>
+      <p className="wallet149-note"><LineIcon name="lock" size={18} />{t(user ? "securityNote177" : "securityNote149")}</p>
       </>}
      </div>
     </DashShell>

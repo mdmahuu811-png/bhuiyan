@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { MASCOT_POSE_WAVING } from "@/lib/mascot";
+import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
 import { toast } from "@/components/widgets";
 
 function Inner() {
@@ -52,7 +52,7 @@ function Inner() {
   return (
     <div className="auth auth51">
       <div className="auth-side">
-        <img className="login-mascot51 mascot-bob" src={MASCOT_POSE_WAVING} alt="" width={437} height={284} /><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
+        <img className="login-mascot51 mascot-bob" src={MASCOT_FINAL178} alt="" width={437} height={284} /><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
         <div className="auth119-tabs" role="tablist" aria-label="Account"><span role="tab" aria-selected="true" className="on">{t("login")}</span><Link role="tab" aria-selected="false" href={`/signup?next=${encodeURIComponent(next)}`}>{t("signup119")}</Link></div>

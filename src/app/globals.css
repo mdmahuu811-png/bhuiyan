@@ -3847,3 +3847,16 @@ html body .footer126-grid{width:100%}
 .ifto176-video{width:min(320px,72vw);height:auto;aspect-ratio:540/624;object-fit:contain;display:block}
 .ifto176-name{font-size:15px;font-weight:800;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;background:linear-gradient(92deg,#6d28d9 20%,#84cc16 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(max-width:640px){.ifto176-video{width:min(280px,74vw)}}
+
+/* Iteration 178: final mascot everywhere, no border box.
+   Splash video/poster edges feather-masked into gate bg so no
+   rectangle/border line can show; transparent cutout elsewhere. */
+.ifto176-video{border:0!important;outline:0!important;box-shadow:none!important;background:transparent;
+ -webkit-mask-image:radial-gradient(ellipse 72% 68% at 50% 50%,#000 62%,transparent 98%);
+ mask-image:radial-gradient(ellipse 72% 68% at 50% 50%,#000 62%,transparent 98%)}
+.ifto178-name{position:relative}
+.ifto178-i{position:relative;display:inline-block}
+.ifto178-i i{position:absolute;left:50%;top:-.62em;transform:translateX(-38%);width:0;height:0;
+ border-left:.34em solid #84cc16;border-top:.21em solid transparent;border-bottom:.21em solid transparent}
+.logo-mascot,.side-ifto82,.ifto-float68 img,.ifto64-logo img{background:transparent;border:0;box-shadow:none}
+.ifto59-stage img{width:150px;height:158px;object-fit:contain}

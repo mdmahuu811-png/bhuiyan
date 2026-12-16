@@ -8,7 +8,7 @@ import { toast } from "@/components/widgets";
 import { isDemoBlockedAction } from "@/lib/control";
 import { LineIcon } from "@/components/line-icon";
 import { Skeleton76 } from "@/components/inner76";
-import { MASCOT_POSE_WAVING } from "@/lib/mascot";
+import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
 import { demoApplications, demoOrders } from "@/lib/data"; // i131 badge counts
 import { profileKey150 } from "@/lib/wallet150"; // i156 saved profile name
 
@@ -162,7 +162,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
             {g && <h5>{t(g)}</h5>}
             {items.map(([icon, label, href, match]) => (
               label === "ifto82"
-                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event("bhuiyan:ifto-open")); }}><img className="side-ifto82" src={MASCOT_POSE_WAVING} alt="" width={26} height={26} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
+                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event("bhuiyan:ifto-open")); }}><img className="side-ifto82" src={MASCOT_FINAL178} alt="" width={26} height={26} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
                 : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}{badge131[label] && badge131[label]!=="0" ? <span className="side-badge131">{badge131[label]}</span> : null}</Link>
             ))}
           </div>
@@ -182,7 +182,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
             {g && <h5>{t(g)}</h5>}
             {items.map(([icon, label, href, match]) => (
               label === "ifto82"
-                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={(e) => { e.preventDefault(); setDrawer103(false); window.dispatchEvent(new Event("bhuiyan:ifto-open")); }}><img className="side-ifto82" src={MASCOT_POSE_WAVING} alt="" width={26} height={26} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
+                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={(e) => { e.preventDefault(); setDrawer103(false); window.dispatchEvent(new Event("bhuiyan:ifto-open")); }}><img className="side-ifto82" src={MASCOT_FINAL178} alt="" width={26} height={26} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
                 : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined} onClick={() => setDrawer103(false)}><SideIcon71 name={icon} />{t(label)}{badge131[label] && badge131[label]!=="0" ? <span className="side-badge131">{badge131[label]}</span> : null}</Link>
             ))}
           </div>

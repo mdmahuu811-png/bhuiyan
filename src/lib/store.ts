@@ -739,6 +739,26 @@ export async function fetchContactPhone149(uid: string): Promise<string> {
 export async function saveContactPhone149(uid: string, phone: string) {
   await patchMyUserDoc(uid, { contactPhone: phone });
 }
+// i177 payout wallet account sync (Binance/Fiverr bar: methods follow
+// the account, not one device). Private users/{uid} field only —
+// owner + admin read under deployed rules, never on public creators doc.
+import { mergeWallet177, sanitizeWallet177, type Wallet150 } from "@/lib/wallet150";
+export async function syncPayoutWallet177(uid: string, local: Wallet150): Promise<Wallet150> {
+  const d = await myUserDoc(uid);
+  const server = sanitizeWallet177(d.payoutWallet177);
+  const merged = mergeWallet177(local, server);
+  if (JSON.stringify(merged) !== JSON.stringify(server))
+    await patchMyUserDoc(uid, { payoutWallet177: merged });
+  return merged;
+}
+export async function savePayoutWallet177(uid: string, next: Wallet150): Promise<Wallet150> {
+  // Read-merge-write: a save from a stale tab/device cannot drop a
+  // method added elsewhere (tombstones still win by timestamp).
+  const d = await myUserDoc(uid);
+  const merged = mergeWallet177(next, sanitizeWallet177(d.payoutWallet177));
+  await patchMyUserDoc(uid, { payoutWallet177: merged });
+  return merged;
+}
 export async function fetchMyPayouts98(uid: string): Promise<{ items: PayoutDoc[]; ok: boolean; truncated?: boolean }> {
   try {
     const { db } = await import("@/lib/firebase");

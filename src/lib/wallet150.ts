@@ -4,8 +4,11 @@
 // unscoped keys (another user's numbers must not leak on a shared device).
 // Demo (no uid) may keep/migrate its own legacy data.
 export const PAY150 = ["bKash", "Nagad", "Binance"] as const;
-export type Wallet150 = { nums: Record<string, string>; holders: Record<string, string>; updatedAt: Record<string, string>; def: string };
-export const emptyWallet150 = (): Wallet150 => ({ nums: {}, holders: {}, updatedAt: {}, def: "" });
+export type Wallet150 = { nums: Record<string, string>; holders: Record<string, string>; updatedAt: Record<string, string>; def: string;
+  // i177 account sync: removal tombstones + default-change time, so a
+  // method removed on one device never resurrects from a stale copy.
+  removedAt?: Record<string, string>; defAt?: string };
+export const emptyWallet150 = (): Wallet150 => ({ nums: {}, holders: {}, updatedAt: {}, def: "", removedAt: {}, defAt: "" });
 
 export const walletKey150 = (uid?: string | null) => `bhuiyan-wallet131:${uid || "demo"}`;
 export const profileKey150 = (uid?: string | null) => `bhuiyan-profile:${uid || "demo"}`;
@@ -87,12 +90,42 @@ function cleanWallet150(src: unknown): Wallet150 {
   const nums = (w.nums && typeof w.nums === "object") ? w.nums as Record<string, unknown> : {};
   const holders = (w.holders && typeof w.holders === "object") ? w.holders as Record<string, unknown> : {};
   const upd = (w.updatedAt && typeof w.updatedAt === "object") ? w.updatedAt as Record<string, unknown> : {};
+  const rem = (w.removedAt && typeof w.removedAt === "object") ? w.removedAt as Record<string, unknown> : {};
+  out.removedAt = {};
   for (const m of PAY150) {
     if (typeof nums[m] === "string" && nums[m]) out.nums[m] = normDest150(m, nums[m] as string);
     if (typeof holders[m] === "string" && m !== "Binance") out.holders[m] = (holders[m] as string).trim();
     if (typeof upd[m] === "string") out.updatedAt[m] = upd[m] as string;
+    if (typeof rem[m] === "string") out.removedAt[m] = rem[m] as string;
+    // A tombstone at/after the last save wins inside one copy too.
+    if (out.removedAt[m] && out.removedAt[m] >= (out.updatedAt[m] || "")) {
+      delete out.nums[m]; delete out.holders[m]; delete out.updatedAt[m];
+    } else if (out.nums[m]) delete out.removedAt[m];
   }
   if ((PAY150 as readonly string[]).includes(w.def as string)) out.def = w.def as string;
+  out.defAt = typeof w.defAt === "string" ? w.defAt : "";
+  if (!ready150(out.def, out)) out.def = PAY150.find((m) => ready150(m, out)) || "";
+  return out;
+}
+export const sanitizeWallet177 = cleanWallet150;
+
+// i177 merge local + account copies: per method the latest event
+// (save vs removal tombstone) wins; default follows the newest defAt.
+export function mergeWallet177(a: Wallet150, b: Wallet150): Wallet150 {
+  const x = cleanWallet150(a), y = cleanWallet150(b);
+  const out = emptyWallet150(); out.removedAt = {};
+  for (const m of PAY150) {
+    const ev = (w: Wallet150) => w.nums[m]
+      ? { at: w.updatedAt[m] || "", num: w.nums[m], holder: w.holders[m] || "" }
+      : w.removedAt?.[m] ? { at: w.removedAt[m], num: "", holder: "" } : null;
+    const ex = ev(x), ey = ev(y);
+    const win = !ex ? ey : !ey ? ex : ey.at > ex.at ? ey : ex;
+    if (!win) continue;
+    if (win.num) { out.nums[m] = win.num; if (win.holder) out.holders[m] = win.holder; if (win.at) out.updatedAt[m] = win.at; }
+    else out.removedAt[m] = win.at;
+  }
+  const defSide = (y.defAt || "") > (x.defAt || "") ? y : x;
+  out.def = defSide.def; out.defAt = defSide.defAt || "";
   if (!ready150(out.def, out)) out.def = PAY150.find((m) => ready150(m, out)) || "";
   return out;
 }
