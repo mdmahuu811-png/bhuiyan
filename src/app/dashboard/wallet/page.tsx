@@ -239,7 +239,7 @@ export default function WalletPage() {
       {user && <section className="w159-history"><h3>{t("payoutHistory153")}</h3>
         {hist159.length ? hist159.map((x) => <div className="w159-hrow" key={x.id}>
           <span><b>{money159(x.amount)} → {x.method}</b><small>{fmtDate(x.createdAt)} · {x.reference || x.id.slice(0,8)}</small></span>
-          <span className={`badge ${payoutStatus98(x.status)==="paid" ? "green" : payoutStatus98(x.status)==="failed" ? "gray" : "amber"}`}>{x.status}</span></div>)
+          <span className={`badge ${payoutStatus98(x.status)==="paid" ? "green" : payoutStatus98(x.status)==="failed" ? "gray" : "amber"}`}>{t(payoutStatus98(x.status)==="paid" ? "statusPaid149" : payoutStatus98(x.status)==="failed" ? "statusFailed149" : payoutStatus98(x.status)==="unknown" ? "checkSupport149" : "statusProcessing149")}</span></div>)
         : <p className="pf73-help">{t("noHistory159")}</p>}
       </section>}
       <div className="w153-links w156-links">

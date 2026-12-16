@@ -10,7 +10,7 @@ import { useLang, type Lang } from "@/lib/i18n";
 import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
 import { IFTO179_VIDEO, IFTO179_POSTER } from "@/lib/mascot-splash179";
 import { LineIcon } from "@/components/line-icon";
-import { IFTO194_FLOAT } from "@/lib/mascot-float194"; // i194 floating live mascot
+import { IFTO196_FLOAT } from "@/lib/mascot-float196"; // i196 floating live mascot eye fix
 type QA = { keys: string[]; href?: string; a: Record<Lang, string> };
 const FAQ: QA[] = [
   { href: "/calculator", keys: ["pay", "price", "rate", "million", "অর্থ", "পেমেন্ট", "रेट", "भुक्तानी", "दर"], a: {
@@ -163,7 +163,7 @@ export function MascotCoach() {
   // (like Wallet/Earnings/Orders), never a popup.
   return (
     <div className="mascot-coach">
-      <Link href="/dashboard/iftopia" className="ifto-float68 ifto180-float ifto187-float ifto194-float" aria-label={`${t("float68")}, AI`} title={t("float68")}><video src={IFTO194_FLOAT} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={42} height={42} /><span className="ifto180-ai" aria-hidden>AI</span></Link>
+      <Link href="/dashboard/iftopia" className="ifto-float68 ifto180-float ifto187-float ifto194-float" aria-label={`${t("float68")}, AI`} title={t("float68")}><video src={IFTO196_FLOAT} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={42} height={42} /><span className="ifto180-ai" aria-hidden>AI</span></Link>
     </div>
   );
 }
