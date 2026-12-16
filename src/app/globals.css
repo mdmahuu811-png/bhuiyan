@@ -3766,3 +3766,42 @@ html body .w166-reqdis:disabled{background:#e2e8f0!important;color:#475569!impor
 .ifto168-dash .ifto168-mascot{width:min(300px,64vw)}
 .ifto168-shadow{width:170px;height:20px;margin-top:-6px}
 .ifto168-name{font-size:20px;font-weight:700;letter-spacing:.35em;text-transform:uppercase;text-indent:.35em}
+
+/* Iteration 170 (Toufiq 2026-12-16): splash actually visible on
+   refresh/entry (root-layout gate, SSR first paint, ~950ms hold,
+   fade out; CSS auto-hide safety if hydration never runs);
+   Wallet Hide/Request balanced one row; Earnings 4 boxes equal
+   height with Request pinned bottom of Available; payout empty
+   same normal size as campaign empty. */
+.ifto170-gate{z-index:200;transition:opacity .32s ease;animation:ifto170-autohide .4s ease 2.6s forwards}
+.ifto170-fade{opacity:0;pointer-events:none}
+@keyframes ifto170-autohide{to{opacity:0;visibility:hidden;pointer-events:none}}
+.w170-balact{align-items:flex-start;justify-content:flex-end}
+.w170-balact .btn74,.w170-balact .w166-reqwrap .btn74{height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.w170-hidebtn{min-width:84px}
+html body .earn148-simple .e156-stat{display:flex;flex-direction:column;min-height:138px}
+html body .earn148-simple .e156-stat .earn118-txt{display:flex;flex-direction:column;gap:6px;flex:1;width:100%}
+html body .earn148-simple .e156-valrow{flex-wrap:nowrap}
+html body .earn148-simple .e156-request{margin-top:auto;width:100%!important;height:38px!important;min-height:38px!important}
+.e170-reqreason{margin:8px 2px 0;font-size:13px;color:#64748b;text-align:right}
+html body .earn148-simple .earn88-empty .empty74{min-height:150px;padding:24px 20px}
+@media(max-width:640px){.w170-balact{justify-content:flex-start}html body .earn148-simple .e156-stat{min-height:126px}}
+
+/* Iteration 171 (Toufiq 2026-12-16): animated full-body mascot splash.
+   Four locked full-body poses crossfade in a 1.6s cycle (hands/arms
+   visibly change), stage bobs + tilts, shadow breathes in sync.
+   object-fit:contain = whole body, nothing cropped. */
+.ifto171-stage{position:relative;width:min(330px,68vw);aspect-ratio:330/216;animation:ifto171-bob 1.6s ease-in-out infinite;transform-origin:50% 85%}
+.ifto171-pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;filter:drop-shadow(0 18px 22px rgba(109,40,217,.28));animation:ifto171-cycle 1.6s linear infinite}
+.ifto171-p0{animation-delay:0s}.ifto171-p1{animation-delay:.4s}.ifto171-p2{animation-delay:.8s}.ifto171-p3{animation-delay:1.2s}
+@keyframes ifto171-cycle{0%{opacity:0;transform:scale(.96) rotate(-1.5deg)}6%{opacity:1}22%{opacity:1;transform:scale(1.02) rotate(1.5deg)}28%,100%{opacity:0}}
+@keyframes ifto171-bob{0%,100%{transform:translateY(0) rotate(-1deg)}25%{transform:translateY(-12px) rotate(1deg)}50%{transform:translateY(0) rotate(-1deg)}75%{transform:translateY(-8px) rotate(1deg)}}
+.ifto171-shadow{animation:ifto168-shadow 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.ifto171-stage,.ifto171-shadow{animation:none!important}.ifto171-pose{animation:none!important;opacity:0}.ifto171-p0{opacity:1}}
+
+/* Iteration 172: Settings legal rows + Mino light-red sign out (batch, not live alone) */
+.st172-legal{margin-top:12px}
+.st172-legal a.st162-menu{text-decoration:none}
+.st172-signout{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;background:#fef2f2;border:1px solid #fee2e2;color:#dc2626}
+.st172-signout:hover{background:#fee2e2}
+.st172-signout-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fee2e2;color:#dc2626}

@@ -247,14 +247,11 @@ export default function P() {
                 {i === 0 && <button type="button" className="btn btn-purple earn128-request e156-request" disabled={requestDisabled} onClick={() => openPayout()}>{t("requestPayout76")}</button>}
               </span>
               {sub && <span className="earn149-subline">{sub}</span>}
-              {i === 0 && showMoney && requestDisabled &&
-                <span className="earn149-reason" role="status">{t("requestReason150")}</span>}
-              {i === 0 && showMoney && readyMethods.length > 0 &&
-                <span className="earn149-reason">{t("defaultMethod159")}: {saved149.def && ready150(saved149.def, saved149) ? saved149.def : readyMethods[0]}</span>}
             </span>
           </div>
         ))}
       </div>
+      {showMoney && requestDisabled && <p className="e170-reqreason" role="status">{t("requestReason150")}</p>}
       {showMoney && ((availLeft98 > 0 && user && !readyMethods.length) || (availLeft98 <= 0 && pendingC > 0)) &&
         <div className="e153-next"><span><b>{t("nextStep153")}</b><small>{availLeft98 > 0 ? t("nextMethod153") : t("nextPending153")}</small></span>
         {availLeft98 > 0 ? <Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("goWallet149")}</Link>
@@ -301,7 +298,7 @@ export default function P() {
             {payouts103.length > 20 && !showAll150 &&
               <button type="button" className="btn btn-ghost btn74" onClick={() => setShowAll150(true)}>{t("showMore150")} ({payouts103.length - 20})</button>}
             </>
-            : <span className="earn88-empty"><Empty74 icon="dollar" title={t("noPayouts149")} sub={t("payoutsEmpty156")} cta={t("browseCamp153")} href="/dashboard/campaigns" /></span>)
+            : <span className="earn88-empty"><Empty74 icon="dollar" title={t("noPayouts149")} cta={t("browse149")} href="/dashboard/campaigns" /></span>)
           : (rows.length ? <>
             {visibleRows.map((r) => {
               const st = campState149(r.status); const f = formula149(r);

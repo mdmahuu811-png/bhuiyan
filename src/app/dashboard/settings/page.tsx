@@ -360,9 +360,20 @@ export default function P() {
               </span>
             </form>
           </>, "st162-password")}</>}
-        {view162 === "root" && user && <button type="button" className="id159-signout" onClick={async () => {
+        {view162 === "root" && <nav className="st162-nav st172-legal" aria-label={t("privacy172")}>
+          <Link className="st162-menu" href="/privacy">
+            <span className="st156-chip"><LineIcon name="shield" size={18} /></span>
+            <span style={{ flex: 1 }}><b>{t("privacy172")}</b><small>{t("privacySub172")}</small></span>
+            <LineIcon name="chevR" size={18} /></Link>
+          <Link className="st162-menu" href="/terms">
+            <span className="st156-chip"><LineIcon name="doc" size={18} /></span>
+            <span style={{ flex: 1 }}><b>{t("terms172")}</b><small>{t("termsSub172")}</small></span>
+            <LineIcon name="chevR" size={18} /></Link>
+        </nav>}
+        {view162 === "root" && user && <button type="button" className="id159-signout st172-signout" onClick={async () => {
           try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
-          window.location.href = "/login"; }}>{t("signOut159")}</button>}
+          window.location.href = "/login"; }}>
+          <span className="st172-signout-ic"><LineIcon name="logout" size={18} /></span>{t("signOut159")}</button>}
       </div>
     </DashShell>
   );

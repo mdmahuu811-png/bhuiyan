@@ -104,8 +104,8 @@ export default function WalletPage() {
         <span><small>{t("walletBalance159")}</small>
           <b>{bal159 ? money159(bal159.avail) : "—"}</b>
           <small>{t("pending159")} {bal159 ? money159(bal159.pending) : "—"} · {t("paid159")} {bal159 ? money159(bal159.paid) : "—"}</small></span>
-        <span className="w159-balact">
-          <button type="button" className="btn btn-ghost btn74" aria-pressed={hideBal159} onClick={() => setHideBal159(!hideBal159)}>{hideBal159 ? t("show149") : t("hide149")}</button>
+        <span className="w159-balact w170-balact">
+          <button type="button" className="btn btn-ghost btn74 w170-hidebtn" aria-pressed={hideBal159} onClick={() => setHideBal159(!hideBal159)}>{hideBal159 ? t("show149") : t("hide149")}</button>
           {/* i166: one Request only, never active-looking at $0 / no method (dead end) */}
           {bal159 && bal159.avail > 0 && defReady
             ? <Link className="btn btn-purple btn74" href="/dashboard/earnings">{t("requestPayout76")}</Link>

@@ -2220,7 +2220,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i156 i18n extra156 4lang order en bn hi ne",/extra156/.test(i18n)&&keys156.every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{categories156")<i18n.indexOf("bn:{categories156")&&i18n.indexOf("bn:{categories156")<i18n.indexOf("hi:{categories156")&&i18n.indexOf("hi:{categories156")<i18n.indexOf("ne:{categories156")&&/code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
   ok("i156 initials helper pf st dash saved name",/initials156/.test(pf)&&/initials156/.test(st)&&/initials156/.test(dash)&&!/charAt\(0\)/.test(pf+st)&&/profileKey150\(user\?\.uid/.test(dash)&&/savedName156/.test(dash));
   ok("i156 nothing fake settings notif honest",!/twoFactor|2FA|deep134-search/.test(st)&&/notifNote149/.test(st)&&/phoneSaved156/.test(st)&&/walletNotSet156/.test(st));
-  ok("i156 earnings one request strip 2x2 mobile",/e156-strip/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===1&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/payoutsEmpty156/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
+  ok("i156 earnings one request strip 2x2 mobile",/e156-strip/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===1&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
   ok("i156 wallet status once vault cta strip",/addMethod156/.test(w)&&/w156-strip/.test(w)&&!/readyOf153|Desc153/.test(w)&&/methodsReady149/.test(w)&&/chevR/.test(w));
   ok("i156 real cog gear dash line",/19\.4 15/.test(dash)&&/19\.4 15/.test(line)&&!/M12 2\.8v3/.test(dash)&&!/M12 3v3/.test(line));
   ok("i156 browse applications orders markers intact",/camp109-rate/.test(ui)&&/apps85-next/.test(apps)&&/ord144-tabs/.test(ord));
@@ -2241,7 +2241,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),w=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),ea=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
   ok('i159 binance identity username id photo',/id159-card/.test(pf)&&/bhuiyanId159/.test(pf)&&/bhuiyanId159/.test(st)&&/copied159/.test(pf)&&!/pf73-avatar/.test(pf));
   ok('i159 wallet real balance history hide',/w159-balance/.test(w)&&/fetchMyOrders98/.test(w)&&/w159-history/.test(w)&&/hideBal159/.test(w));
-  ok('i159 earnings reason method settings signout neutral',/defaultMethod159/.test(ea)&&/id159-signout/.test(st)&&!/twoFactor|2FA/.test(st));
+  ok('i159 earnings reason method settings signout neutral (i170: default line removed)',/id159-signout/.test(st)&&!/twoFactor|2FA/.test(st));
   ok('i159 i18n 4lang',["bhuiyanId159","walletBalance159","signOut159"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4));
 }
 { // Iteration 160 guards: natural profile, widths locked
@@ -2305,6 +2305,27 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const css=readFileSync('src/app/globals.css','utf8');
   const i169=css.slice(css.lastIndexOf('Iteration 169'));
   ok('i169 splash fixed full-screen 330 spaced caps',i169.includes('position:fixed;inset:0')&&i169.includes('width:min(330px,68vw)')&&i169.includes('letter-spacing:.35em')&&i169.includes('text-transform:uppercase'));
+}
+{ // Iteration 170 splash gate visible on refresh + wallet/earnings balance
+  const lay=readFileSync('src/app/layout.tsx','utf8'),gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),wal=readFileSync('src/app/dashboard/wallet/page.tsx','utf8');
+  const i170=css.slice(css.lastIndexOf('Iteration 170'));
+  ok('i170 splash gate in root layout SSR first paint',/SplashGate170/.test(lay)&&/useState\(false\)/.test(gate)&&/1500/.test(gate)&&/ifto170-gate/.test(gate)&&/noscript/.test(gate));
+  ok('i170 splash fade + autohide safety',i170.includes('.ifto170-fade{opacity:0')&&i170.includes('ifto170-autohide'));
+  ok('i170 wallet hide masks + balanced actions',/hideBal159 \? "\$••••"/.test(wal)&&/w170-balact/.test(wal)&&i170.includes('.w170-hidebtn{min-width:84px}'));
+  ok('i170 earnings equal boxes request pinned, payout empty normal',i170.includes('min-height:138px')&&i170.includes('.e156-request{margin-top:auto')&&!/payoutsEmpty156/.test(earn)&&/e170-reqreason/.test(earn));
+}
+{ // Iteration 171 animated full-body mascot splash (pose cycle movement)
+  const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+  const i171=css.slice(css.lastIndexOf('Iteration 171'));
+  ok('i171 four full-body poses cycle',/MASCOT_POSE_WAVING/.test(gate)&&/MASCOT_POSE_JUMPING/.test(gate)&&/MASCOT_POSE_THUMBS/.test(gate)&&/MASCOT_POSE_MEGAPHONE/.test(gate)&&/ifto171-stage/.test(gate));
+  ok('i171 movement bob tilt crossfade contain no crop',i171.includes('object-fit:contain')&&i171.includes('@keyframes ifto171-cycle')&&i171.includes('@keyframes ifto171-bob')&&i171.includes('prefers-reduced-motion'));
+}
+{ // Iteration 172 settings legal rows + light-red sign out
+  const st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+  const i172=css.slice(css.lastIndexOf('Iteration 172'));
+  ok('i172 privacy terms rows link real pages',/href="\/privacy"/.test(st)&&/href="\/terms"/.test(st)&&/privacy172/.test(st)&&/terms172/.test(st));
+  ok('i172 signout light red pattern',/st172-signout/.test(st)&&i172.includes('background:#fef2f2')&&i172.includes('color:#dc2626'));
+  ok('i172 i18n four languages',(i18n.match(/privacy172:/g)||[]).length===4&&(i18n.match(/terms172:/g)||[]).length===4);
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

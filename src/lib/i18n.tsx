@@ -1366,3 +1366,12 @@ const extra160: Record<string, Record<string,string>> = {
  ne:{editProfile160:"प्रोफाइल एडिट",channels160:"च्यानल",languages160:"भाषा",complete160:"पूरा",addChannel160:"च्यानल थप्नुहोस्",followers160:"फलोअर"},
 };
 for (const l of Object.keys(extra160)) Object.assign(dict[l as Lang], extra160[l]);
+
+// Iteration 172: Settings legal rows (Mino profile pattern) + light-red sign out.
+const extra172: Record<string, Record<string,string>> = {
+ en:{privacy172:"Privacy Policy",privacySub172:"How your data is used",terms172:"Terms of Service",termsSub172:"Rules for using Bhuiyan"},
+ bn:{privacy172:"প্রাইভেসি পলিসি",privacySub172:"আপনার ডেটা কীভাবে ব্যবহার হয়",terms172:"টার্মস অফ সার্ভিস",termsSub172:"Bhuiyan ব্যবহারের নিয়ম"},
+ hi:{privacy172:"प्राइवेसी पॉलिसी",privacySub172:"आपका डेटा कैसे उपयोग होता है",terms172:"टर्म्स ऑफ़ सर्विस",termsSub172:"Bhuiyan उपयोग के नियम"},
+ ne:{privacy172:"प्राइभेसी पोलिसी",privacySub172:"तपाईंको डेटा कसरी प्रयोग हुन्छ",terms172:"टर्म्स अफ सर्भिस",termsSub172:"Bhuiyan प्रयोगका नियम"},
+};
+for (const l of Object.keys(extra172)) Object.assign(dict[l as Lang], extra172[l]);

@@ -7,6 +7,7 @@ import { AnnouncementBanner, CookieConsent, ToastHost } from "@/components/widge
 import { Header, Footer, AppBottomNav } from "@/components/ui";
 import { PwaInstall } from "@/components/pwa";
 import { MascotCoach } from "@/components/mascot";
+import { SplashGate170 } from "@/components/splash";
 import { JsonLd } from "@/components/seo";
 import { organizationLd, websiteLd, langAlternates } from "@/lib/seo";
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={jakarta.variable}>
       <body>
+        <SplashGate170 />
         {/* Pre-paint language guard (Iteration 27): if a non-English language
             is saved, hide the English SSR chrome until LangProvider applies it
             — no English flash, no clipped header swapping width. Safety
