@@ -3644,3 +3644,111 @@ html body .notif73-empty{display:grid;justify-items:center;gap:8px;text-align:ce
 @media(max-width:760px){html body .notif73-panel{position:fixed;top:66px;left:auto;right:12px;width:min(320px,calc(100vw - 24px));height:auto;max-height:min(400px,calc(100dvh - 84px))}}
 @media(max-width:640px){html body .hdr-dash82 .hdr146-light{width:36px!important;padding:0!important;justify-content:center!important;font-size:0!important}}
 @media(prefers-reduced-motion:reduce){html body .notif73-panel{animation:none}}
+
+/* Iteration 164: restore previous brighter homepage format (Toufiq:
+   opening search/category/campaign looked broken after i161; only the
+   hero-text fix stays). Title flows inline again like before (no forced
+   block line), wrap kept so full text never clips; hero bright white to
+   soft lavender, compact top padding restored, category chips and
+   campaign cards bright white on lavender. Batch: do not deploy alone. */
+html body .hero.home144{background:linear-gradient(180deg,#ffffff 0%,#faf7ff 62%,#f3efff 100%)!important;color:#111827}
+html body .home144 .hero-in{padding-top:58px!important;padding-bottom:51px!important}
+html body .home139 h1,html body .home144 h1{font-size:52px!important;line-height:1.12!important;white-space:normal!important;overflow:visible!important;text-wrap:balance;max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
+html body .home139 h1 em,html body .home144 h1 em{display:inline}
+html body .home133-cats a{background:#fff!important;border-color:#e5e7eb!important;color:#111827!important}
+html body .home126-sec{background:#f5f3ff!important}
+html body .home133-card{background:#fff!important}
+@media(max-width:900px){html body .home144 .hero-in{padding-top:44px!important}html body .home139 h1,html body .home144 h1{font-size:38px!important}}
+@media(max-width:640px){html body .home139 h1,html body .home144 h1{font-size:32px!important;line-height:1.18!important}}
+
+/* Iteration 165: header balance (Toufiq 2026-12-16: notification,
+   Get Help and English must balance together, smaller, English was
+   imbalanced/off-pattern). One shared size for all three: 32px code
+   height, r9, 12.5px text, same border/surface, 8px gaps; bell is a
+   32px square with 16px icon. Batch: do not deploy alone. */
+html body .hdr-dash82 .hdr-actions{gap:8px!important;align-items:center!important}
+html body .hdr-dash82 .lang82-btn,html body .hdr-dash82 .hdr146-light,html body .hdr-dash82 .hdr-bell,html body .hdr-dash82 .burger{height:32px!important;min-height:32px!important;border-radius:9px!important;font-size:12.5px!important;font-weight:550!important;line-height:1!important}
+html body .hdr-dash82 .lang82-btn{padding:0 10px!important;gap:4px!important}
+html body .hdr-dash82 .hdr146-light{padding:0 12px!important;gap:6px!important}
+html body .hdr-dash82 .hdr-bell,html body .hdr-dash82 .burger{width:32px!important;padding:0!important}
+html body .hdr-dash82 .lang82-btn svg,html body .hdr-dash82 .hdr146-light svg{width:14px!important;height:14px!important}
+html body .hdr-dash82 .hdr-bell svg{width:16px!important;height:16px!important}
+html body .hdr-dash82 .bell-badge72{top:-4px!important;right:-4px!important;min-width:15px!important;height:15px!important;font-size:9px!important;line-height:12px!important}
+@media(max-width:640px){html body .hdr-dash82 .hdr146-light{width:32px!important;padding:0!important}}
+
+/* Iteration 166 (BATCH, do not deploy alone): natural notification
+   toggle size, Binance/Ant proportion. Brainstorm: i162 code 42x24
+   knob20 renders ~52x30 knob25 at the 1.25x desktop human view --
+   fat round iOS blob, ratio 1.75, knob fills 83% of track height.
+   Binance-style web switches are slim/long: Ant default screen
+   44x22 knob18, compact 36x20 knob16. Target screen ~42x22 knob17
+   => desktop code 34x18 knob14 (x1.25), ratio 1.89. Mobile has no
+   1.25 view, so true-px 40x22 knob18 for a real tap target.
+   Colour unchanged (Toufiq: lime is right); off-track deepened so
+   the white knob reads instead of blending into a pale blob.
+   Row/chip density slimmed to match; On/Off text quieter.
+   Also: Wallet one-Request disabled state + reason, Profile
+   ID/Copy spacing. Accumulates with i164+i165, one batch upload. */
+html body .st146-onepage .st158-row{min-height:52px;padding:8px 0}
+html body .st146-onepage .st158-chip{width:30px;height:30px;border-radius:9px}
+html body .st146-onepage .st158-chip svg{width:16px;height:16px}
+html body .st146-onepage .st158-state{font-size:12px;font-weight:600;min-width:22px;color:#94a3b8}
+html body .st146-onepage .pf73-switch{width:34px;height:18px;padding:2px;background:#cfd6e1;border-radius:999px;box-shadow:inset 0 1px 2px rgba(15,23,42,.12);transition:background .18s ease;flex:none}
+html body .st146-onepage .pf73-switch i{width:14px;height:14px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.28);transition:transform .18s ease}
+html body .st146-onepage .pf73-switch.on{background:#65a30d}
+html body .st146-onepage .pf73-switch.on i{transform:translateX(16px)}
+html body .st146-onepage .pf73-switch:focus-visible{outline:2px solid #65a30d;outline-offset:2px}
+html body .st146-onepage .pf73-switch:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:900px){
+ html body .st146-onepage .pf73-switch{width:40px;height:22px}
+ html body .st146-onepage .pf73-switch i{width:18px;height:18px}
+ html body .st146-onepage .pf73-switch.on i{transform:translateX(18px)}
+ html body .st146-onepage .st158-row{min-height:56px}
+}
+@media(prefers-reduced-motion:reduce){html body .st146-onepage .pf73-switch,html body .st146-onepage .pf73-switch i{transition:none}}
+.w166-reqwrap{display:grid;gap:5px;justify-items:end}
+.w166-reqwrap small{color:#64748b;font-size:12.5px;text-align:right;max-width:230px}
+html body .w166-reqdis:disabled{background:#e2e8f0!important;color:#475569!important;border:1px solid #cbd5e1!important;opacity:1!important;cursor:not-allowed}
+.id159-id{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.id159-id .st90-link{margin:0;padding:2px 8px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;font-size:12px;font-weight:700;color:#6d28d9;cursor:pointer}
+.id159-id .st90-link:hover{border-color:#c4b5fd;background:#f5f3ff}
+
+/* Iteration 167 same side space/margin every dashboard page (Toufiq
+   2026-12-16): Browse/Applications/Orders/Earnings/Wallet had little
+   side space, Profile/Settings had good space. One pattern now:
+   every dashboard page content 896px code (Settings width, screen
+   ~1120 at 1.25x human view), centred, same left/right margin.
+   Batch only, no single upload. */
+@media(min-width:901px){
+ html body .dash-in77,html body .dash-in77.dash-narrow77{max-width:896px!important;margin:0 auto!important;width:100%!important;box-sizing:border-box!important}
+ html body .pf146-simple,html body .st146-onepage,html body .id159-card{max-width:896px!important;margin-left:auto!important;margin-right:auto!important}
+ html body .browse124-filter{height:auto!important;min-height:80px!important}
+ html body .browse124-filter .filter74{display:flex!important;gap:13px!important;width:100%!important;align-items:center!important}
+ html body .browse124-filter .search74{flex:1 1 auto!important;width:auto!important;max-width:none!important;min-width:0!important}
+ html body .browse124-filter .search74 input{width:100%!important;max-width:none!important}
+ html body .browse124-filter .drop76,html body .browse124-filter .drop76-btn{flex:0 0 150px!important;width:150px!important;max-width:150px!important}
+ html body .grid74{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+}
+@media(max-width:900px){
+ html body .dash-in77{max-width:100%!important;margin:0 auto!important;width:100%!important;box-sizing:border-box!important}
+}
+
+/* Iteration 168 Iftopia mascot loading splash (Mino pattern decoded:
+   refresh/route load = mascot alone centre, big, name + dots; here
+   locked purple/lime chameleon, soft halo + ground shadow for 3D
+   feel, gentle bob synced with shadow, reduced-motion off). */
+.ifto168-splash{position:relative;display:grid;justify-items:center;align-content:center;gap:10px;min-height:min(72dvh,640px);padding:48px 24px;text-align:center}
+.ifto168-dash{min-height:min(60dvh,520px)}
+.ifto168-halo{position:absolute;top:50%;left:50%;width:300px;height:300px;transform:translate(-50%,-58%);border-radius:50%;background:radial-gradient(circle,#ede9fe 0%,#f5f3ff 55%,transparent 72%);pointer-events:none}
+.ifto168-mascot{position:relative;width:min(220px,58vw);height:auto;filter:drop-shadow(0 18px 22px rgba(109,40,217,.28));animation:ifto168-bob 1.6s ease-in-out infinite}
+.ifto168-dash .ifto168-mascot{width:min(180px,50vw)}
+@keyframes ifto168-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.ifto168-shadow{width:120px;height:16px;border-radius:50%;background:radial-gradient(ellipse,rgba(17,24,39,.22),transparent 70%);animation:ifto168-shadow 1.6s ease-in-out infinite}
+@keyframes ifto168-shadow{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.78);opacity:.55}}
+.ifto168-name{font-size:22px;font-weight:800;letter-spacing:.2px;color:#111827}
+.ifto168-dots{display:inline-flex;gap:6px}
+.ifto168-dots i{width:7px;height:7px;border-radius:50%;background:#84cc16;animation:ifto168-dot 1.1s ease-in-out infinite}
+.ifto168-dots i:nth-child(2){background:#6d28d9;animation-delay:.15s}
+.ifto168-dots i:nth-child(3){animation-delay:.3s}
+@keyframes ifto168-dot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-5px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.ifto168-mascot,.ifto168-shadow,.ifto168-dots i{animation:none!important}}

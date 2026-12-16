@@ -106,7 +106,11 @@ export default function WalletPage() {
           <small>{t("pending159")} {bal159 ? money159(bal159.pending) : "—"} · {t("paid159")} {bal159 ? money159(bal159.paid) : "—"}</small></span>
         <span className="w159-balact">
           <button type="button" className="btn btn-ghost btn74" aria-pressed={hideBal159} onClick={() => setHideBal159(!hideBal159)}>{hideBal159 ? t("show149") : t("hide149")}</button>
-          <Link className="btn btn-purple btn74" href="/dashboard/earnings">{t("requestPayout76")}</Link>
+          {/* i166: one Request only, never active-looking at $0 / no method (dead end) */}
+          {bal159 && bal159.avail > 0 && defReady
+            ? <Link className="btn btn-purple btn74" href="/dashboard/earnings">{t("requestPayout76")}</Link>
+            : <span className="w166-reqwrap"><button type="button" className="btn btn-purple btn74 w166-reqdis" disabled aria-describedby="w166-reqwhy">{t("requestPayout76")}</button>
+              <small id="w166-reqwhy" role="status">{bal159 && bal159.avail > 0 ? t("nextMethod153") : t("requestReason150")}</small></span>}
         </span>
       </section>}
       {/* Vault hero: strip + count + Request merged into one tinted card */}
@@ -117,7 +121,7 @@ export default function WalletPage() {
             <b>{t("defaultDest149")} · {effDef152} <span className="w156-vaultmask">{mask131(effDef152, w.nums[effDef152])}</span></b>
             <small style={{ display: "block", color: "#64748b" }}>{w.holders[effDef152] || t(binanceClass150(w.nums[effDef152]) === "email" ? "binanceEmail151" : "binanceUid149")} · {t("methodsReady149").replace("{n}", String(readyCount))}</small>
           </span>
-          <Link className="btn btn-purple btn74" href="/dashboard/earnings">{t("requestPayout76")}</Link>
+          {/* i166: duplicate Request removed — balance hero owns the one CTA */}
         </> : <>
           <span className="wallet150-logos">{PAY75.map((m) => <PayLogo75 key={m} method={m} w={64} h={32} />)}</span>
           <span style={{ flex: 1, minWidth: 180 }}><b>{t("vaultEmpty150")}</b></span>

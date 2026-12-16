@@ -1223,7 +1223,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   const loading=readFileSync(join(root,"src/app/loading.tsx"),"utf8");
   ok("mobile103 drawer active violet", /drawer103/.test(dash) && /side-group77 a\.on\{background:#6C00FF/.test(css) && /prefers-reduced-motion/.test(css));
-  ok("loading79 skeleton", /skel76-card/.test(loading) && /aria-busy/.test(loading));
+  ok("loading79 mascot splash supersedes skeleton i168", /ifto168-splash/.test(loading) && /aria-busy/.test(loading));
   ok("i18n79 keys 4-lang", (i18n.match(/welcome79/g)||[]).length>=4 && (i18n.match(/stepApply79/g)||[]).length>=4);
 }
 // Iteration 80: promoter-only public copy, no brand signup/CTA, line-icon empties.
@@ -2269,6 +2269,37 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i163 notif panel small content-sized',i163.includes('width:min(320px,calc(100vw - 24px))')&&i163.includes('height:auto;max-height:min(400px')&&!/height:440px/.test(i163));
   ok('i163 mark all read only when unread + count',/unread > 0 && <button[^>]*notif73-markall/.test(nt)&&/notif163-count/.test(nt)&&/markAll73/.test(nt));
   ok('i163 header controls natural 36 r10',i163.includes('height:36px!important')&&i163.includes('border-radius:10px!important')&&i163.includes('.hdr146-light{padding:0 14px')&&!/background:#84cc16!important/.test(i163));
+}
+{ // Iteration 164 restore brighter homepage, hero text fix only
+  const css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+  const i164=css.slice(css.lastIndexOf('Iteration 164'));
+  ok('i164 homepage brighter restored inline title',i164.includes('linear-gradient(180deg,#ffffff')&&i164.includes('h1 em,html body .home144 h1 em{display:inline}')&&i164.includes('padding-top:58px')&&!/display:block/.test(i164));
+  ok('i164 hero text fix kept no clip',i164.includes('white-space:normal!important')&&i164.includes('text-wrap:balance')&&/heroTitleA/.test(home)&&/heroTitleB/.test(home)&&/home133-cats/.test(home)&&/home133-cards/.test(home));
+}
+{ // Iteration 165 header controls balanced smaller together
+  const css=readFileSync('src/app/globals.css','utf8');
+  const i165=css.slice(css.lastIndexOf('Iteration 165'));
+  ok('i165 header balance 32 r9 gap8',i165.includes('height:32px!important')&&i165.includes('border-radius:9px!important')&&i165.includes('gap:8px!important')&&i165.includes('.lang82-btn{padding:0 10px')&&i165.includes('.hdr-bell,html body .hdr-dash82 .burger{width:32px'));
+}
+{ // Iteration 166 natural toggle (Binance/Ant proportion), wallet one-request, batch only
+  const css=readFileSync('src/app/globals.css','utf8'),w=readFileSync('src/app/dashboard/wallet/page.tsx','utf8');
+  const i166=css.slice(css.lastIndexOf('Iteration 166'));
+  ok('i166 toggle slim 34x18 knob14 lime kept',i166.includes('.pf73-switch{width:34px;height:18px')&&i166.includes('.pf73-switch i{width:14px;height:14px')&&i166.includes('translateX(16px)')&&i166.includes('.pf73-switch.on{background:#65a30d}')&&!/width:42px;height:24px/.test(i166));
+  ok('i166 toggle mobile tap 40x22',i166.includes('@media(max-width:900px)')&&i166.includes('.pf73-switch{width:40px;height:22px'));
+  ok('i166 wallet one request disabled reason',(w.match(/requestPayout76/g)||[]).length===2&&/w166-reqdis/.test(w)&&/bal159\.avail > 0 && defReady/.test(w)&&/requestReason150/.test(w));
+  ok('i166 profile id copy spacing',i166.includes('.id159-id{display:inline-flex')&&i166.includes('gap:8px'));
+}
+{ // Iteration 167 same side space all dashboard pages, batch only
+  const css=readFileSync('src/app/globals.css','utf8');
+  const i167=css.slice(css.lastIndexOf('Iteration 167'));
+  ok('i167 all dashboard 896 same side space',i167.includes('.dash-in77,html body .dash-in77.dash-narrow77{max-width:896px!important;margin:0 auto')&&i167.includes('.pf146-simple')&&i167.includes('.st146-onepage')&&!/max-width:1176px/.test(i167));
+  ok('i167 browse filter fluid inside 896',i167.includes('.browse124-filter .search74{flex:1 1 auto')&&i167.includes('flex:0 0 150px')&&!/788px/.test(i167));
+}
+{ // Iteration 168 Iftopia mascot loading splash both routes
+  const root=readFileSync('src/app/loading.tsx','utf8'),dashL=readFileSync('src/app/dashboard/loading.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+  const i168=css.slice(css.lastIndexOf('Iteration 168'));
+  ok('i168 mascot splash root+dashboard',/MASCOT_POSE_WAVING/.test(root)&&/MASCOT_POSE_WAVING/.test(dashL)&&/ifto168-splash/.test(root)&&/ifto168-dash/.test(dashL)&&/role="status"/.test(root+dashL));
+  ok('i168 splash 3d feel reduced motion',i168.includes('drop-shadow(0 18px 22px')&&i168.includes('ifto168-bob')&&i168.includes('prefers-reduced-motion'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

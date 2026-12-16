@@ -1,12 +1,16 @@
-// Iteration 142: dashboard first load shows a skeleton, never a
-// blank/error flash while auth and data settle.
+import { MASCOT_POSE_WAVING } from "@/lib/mascot";
+
+// Iteration 168: dashboard load shows the Iftopia chameleon mascot
+// splash (same Mino pattern as root), never blank/error flash while
+// auth and data settle.
 export default function Loading() {
   return (
-    <div className="wrap" style={{ padding: 60 }} aria-busy="true" aria-label="Loading dashboard">
-      {[0, 1, 2].map((i) => (
-        <div key={i} style={{ height: 72, borderRadius: 16, background: "#f1f5f9", marginBottom: 14 }} />
-      ))}
-      <p style={{ color: "#64748b" }}>Loading…</p>
+    <div className="ifto168-splash ifto168-dash" aria-busy="true" role="status" aria-label="Loading dashboard">
+      <span className="ifto168-halo" aria-hidden />
+      <img className="ifto168-mascot" src={MASCOT_POSE_WAVING} alt="" width={180} height={118} />
+      <span className="ifto168-shadow" aria-hidden />
+      <b className="ifto168-name">Bhuiyan</b>
+      <span className="ifto168-dots" aria-hidden><i /><i /><i /></span>
     </div>
   );
 }
