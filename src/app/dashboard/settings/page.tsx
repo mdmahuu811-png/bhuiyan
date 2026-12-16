@@ -199,7 +199,8 @@ export default function P() {
   }
   const closePass150 = () => { setPassOpen(false); setCurPass(""); setNewPass(""); setConfirmPass(""); setShow([false, false, false]); };
   const toggleRow = (k: Pref149, label: string, sub: string, icon: string) => (
-    <div className="pf73-toggle-row" key={k}><span className="st156-chip"><LineIcon name={icon} size={18} /></span><span style={{ flex: 1 }}><b>{label}</b><small>{sub}</small></span>
+    <div className={`pf73-toggle-row st158-row st158-${k}`} key={k}><span className="st156-chip st158-chip"><LineIcon name={icon} size={18} /></span><span style={{ flex: 1 }}><b>{label}</b><small>{sub}</small></span>
+      <span className="st158-state" aria-hidden>{notify[k] ? "On" : "Off"}</span>
       <button type="button" role="switch" aria-checked={notify[k]} aria-label={label} disabled={!prefsLoaded150}
         className={`pf73-switch${notify[k] ? " on" : ""}`} onClick={() => toggle(k)}><i /></button></div>
   );
@@ -299,7 +300,7 @@ export default function P() {
             ? <p className="pf73-help" role="alert">{t("prefsFail150")}{" "}
                 <button type="button" className="st90-link" onClick={() => { setPrefsErr150(false); setPrefsLoaded150(false); setPrefsReload150(prefsReload150 + 1); }}>{t("retryLoad150")}</button></p>
             : !prefsLoaded150 ? <p className="pf73-help" role="status">{t("loading150")}</p>
-            : <div className="pf73-toggles">
+            : <div className="pf73-toggles st158-notif">
                 {toggleRow("campaign", t("newCampaignAlerts73"), t("newCampaignAlertsSub73"), "megaphone")}
                 {toggleRow("application", t("applicationUpdates73"), t("applicationUpdatesSub73"), "receipt")}
                 {toggleRow("payment", t("paymentNotif75"), t("paymentNotifSub75"), "dollar")}

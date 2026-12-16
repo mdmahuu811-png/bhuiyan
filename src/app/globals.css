@@ -3501,3 +3501,24 @@ html body .wallet148-simple .w156-links a{min-height:48px;padding:10px 14px}
 html body .earn148-simple .e156-request:disabled{background:#e2e8f0!important;color:#475569!important;border:1px solid #cbd5e1!important;opacity:1!important;cursor:not-allowed}
 .pay75-wrap157{display:inline-flex;align-items:center;overflow:hidden;flex:none}
 .pay75-nagad157{transform:scale(1.75);transform-origin:center center}
+
+/* Iteration 158: real social logos, notification preference grouped
+   list (Google Account + Apple/Linear pattern), profile % agree. */
+html body .pf146-simple .pf73-brandtile.pf158-logo{background:#fff;border:1px solid #e5e7eb;width:44px;height:44px;border-radius:12px}
+.pf158-logo img{display:block;width:28px;height:28px;object-fit:contain}
+html body .st146-onepage .st158-notif{background:#f8fafc;border:1px solid #eef2f7;border-radius:16px;padding:4px 16px;gap:0}
+html body .st146-onepage .st158-row{min-height:60px;padding:10px 0;border-top:1px solid #e8edf3}
+html body .st146-onepage .st158-row:first-child{border-top:0}
+html body .st146-onepage .st158-chip{width:34px;height:34px;border-radius:10px}
+html body .st146-onepage .st158-chip svg{width:18px;height:18px}
+.st158-campaign .st158-chip{background:#ede9fe;color:#6d28d9}
+.st158-application .st158-chip{background:#e0f2fe;color:#0369a1}
+.st158-payment .st158-chip{background:#dcfce7;color:#15803d}
+html body .st146-onepage .st158-row b{font-size:15px;color:#111827}
+html body .st146-onepage .st158-row small{font-size:13px;line-height:1.45;color:#64748b}
+.st158-state{font-size:13px;font-weight:700;color:#64748b;min-width:26px;text-align:right}
+html body .st146-onepage .pf73-switch{width:44px;height:26px;padding:3px;background:#cbd5e1}
+html body .st146-onepage .pf73-switch i{width:20px;height:20px;box-shadow:0 1px 3px rgba(15,23,42,.25)}
+html body .st146-onepage .pf73-switch.on{background:#6d28d9}
+html body .st146-onepage .pf73-switch.on i{transform:translateX(18px)}
+html body .st146-onepage .pf73-switch:focus-visible{outline:2px solid #6d28d9;outline-offset:2px}

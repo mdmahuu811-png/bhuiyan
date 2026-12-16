@@ -2231,5 +2231,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i157 toggles small chips density',/pf73-switch\{width:36px;height:20px/.test(i157)&&/w156-chip\{width:28px/.test(i157)&&/min-height:48px/.test(i157));
   ok('i157 disabled request contrast nagad scale initials agree',/e156-request:disabled\{background:#e2e8f0!important;color:#475569/.test(i157)&&/pay75-nagad157/.test(pay157)&&/scale\(1.75\)/.test(i157)&&/same name source as sidebar/.test(st157));
 }
+{ // Iteration 158 guards
+  const pf158=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),st158=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),dash158=readFileSync('src/components/dash.tsx','utf8'),css158=readFileSync('src/app/globals.css','utf8');
+  ok('i158 real social logos',["facebook","tiktok","youtube"].every(k=>pf158.includes('/logos/'+k+'.svg')&&readFileSync('public/logos/'+k+'.svg','utf8').includes('<svg'))&&/pf158-logo/.test(pf158)&&!/pf73-brandtile" style/.test(pf158));
+  ok('i158 profile pct same source',/i158: sidebar % computed from the SAME/.test(dash158)&&!/bhuiyan-profile-pct:\$\{user/.test(dash158));
+  ok('i158 notification grouped list',/st158-notif/.test(st158)&&/st158-state/.test(st158)&&css158.includes('.st158-campaign .st158-chip'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

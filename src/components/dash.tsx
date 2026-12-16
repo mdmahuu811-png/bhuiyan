@@ -78,7 +78,16 @@ export function DashShell({ title, sub, actions, headCls, children }: { title: s
   // hooks after a conditional return crash every dashboard page when
   // auth loading flips (Rendered more hooks than previous render).
   const [pct141,setPct141]=useState(0);
-  useEffect(()=>{const read141=()=>{try{const raw=localStorage.getItem(`bhuiyan-profile-pct:${user?.uid||"demo"}`);const v=raw===null?0:Number(raw);if(Number.isFinite(v))setPct141(Math.min(100,Math.max(0,v)));}catch{}};read141();window.addEventListener("bhuiyan:profile-pct",read141);return()=>window.removeEventListener("bhuiyan:profile-pct",read141);},[user?.uid]);
+  // i158: sidebar % computed from the SAME saved profile + auth-name
+  // fallback Profile page uses, so menu and page can never disagree
+  // (was: absent pct key = 0% while page showed 20% for the name).
+  useEffect(()=>{const read141=()=>{try{const d=JSON.parse(localStorage.getItem(profileKey150(user?.uid||null))||"null")||{};
+    const nm=(typeof d.name==="string"&&d.name.trim())||(user?.name&&user.name!==user.email&&user.name!=="Member"?user.name:"");
+    const cats=Array.isArray(d.categories)?d.categories:Array.isArray(d.cats)?d.cats:[];
+    const chans=d.channels||{};const chanOk=["facebook","tiktok","youtube"].some(k=>{const u=String(chans[k]?.url||d[k]||"");return /(facebook\.com|fb\.com|tiktok\.com|youtube\.com|youtu\.be)\//.test(u);});
+    const langs=Array.isArray(d.contentLanguages)?d.contentLanguages:[];
+    const checks=[!!nm,cats.length>0,String(d.bio||"").trim().length>=40,chanOk,langs.length>0];
+    setPct141(Math.round(checks.filter(Boolean).length/checks.length*100));}catch{}};read141();window.addEventListener("bhuiyan:profile-pct",read141);window.addEventListener("focus",read141);return()=>{window.removeEventListener("bhuiyan:profile-pct",read141);window.removeEventListener("focus",read141);};},[user?.uid,user?.name,user?.email]);
   // i156: sidebar/drawer show the SAVED profile name, auth name is fallback.
   const [savedName156,setSavedName156]=useState("");
   useEffect(()=>{const read156=()=>{try{const p=JSON.parse(localStorage.getItem(profileKey150(user?.uid||null))||"null");setSavedName156(typeof p?.name==="string"?p.name.trim():"");}catch{setSavedName156("");}};read156();window.addEventListener("focus",read156);window.addEventListener("storage",read156);window.addEventListener("bhuiyan:profile-pct",read156);return()=>{window.removeEventListener("focus",read156);window.removeEventListener("storage",read156);window.removeEventListener("bhuiyan:profile-pct",read156);};},[user?.uid]);

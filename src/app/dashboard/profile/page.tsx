@@ -17,8 +17,9 @@ import { useLang } from "@/lib/i18n";
 
 const CATS = ["Comedy & Entertainment", "Beauty & Fashion", "Food & Cooking", "Tech & Gadgets", "Sports & Fitness", "Education", "Village & Lifestyle", "Business & Finance", "Music & Dance"];
 const LANGCHIPS: [string, string][] = [["en", "English"], ["bn", "বাংলা"], ["hi", "हिन्दी"], ["ne", "नेपाली"]]; // locked order, native script
+// i158 real original brand logos (public/logos/*.svg), no glyph tiles.
 const SOCIALS: [string, string, string, string][] = [
-  ["facebook", "Facebook", "f", "#1877F2"], ["tiktok", "TikTok", "♪", "#111827"], ["youtube", "YouTube", "▶", "#DC2626"],
+  ["facebook", "Facebook", "/logos/facebook.svg", "#1877F2"], ["tiktok", "TikTok", "/logos/tiktok.svg", "#111827"], ["youtube", "YouTube", "/logos/youtube.svg", "#FF0000"],
 ];
 type Chan = { url: string; followers: string; followersUpdatedAt?: string };
 type Form149 = { name: string; bio: string; cats: string[]; langs: string[]; primary: string; avatarUrl: string;
@@ -380,7 +381,7 @@ export default function P() {
             return (
             <div className="pf149-chan" key={k}>
               <div className="pf149-chanrow">
-                <span className="pf73-brandtile" style={{ background: bg }} aria-hidden>{glyph}</span>
+                <span className="pf73-brandtile pf158-logo" aria-hidden><img src={glyph} alt="" width={28} height={28} /></span>
                 <span style={{ minWidth: 96 }}><b>{label}</b><br />
                   <span className={`badge ${st === "ok" ? "pf150-added" : "gray"}`}>{st === "ok" ? t("added149") : t("notAdded149")}</span></span>
                 <input id={"pf-chan-" + k} className="pf73-input pf137-plat" aria-label={label + " " + t("profileUrl73")} placeholder={t("profileUrl73")}
