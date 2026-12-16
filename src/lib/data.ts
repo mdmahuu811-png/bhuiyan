@@ -81,11 +81,11 @@ export const campaignDeadlineLabel = (c: Pick<Campaign, "deadline" | "deadlineDa
 };
 
 export const faqs = [
-  { q: "How does logo promotion work?", a: "A brand creates a campaign, creators apply, and approved creators place the brand logo in their videos. Views are counted from the live post link, and release follows approval or a dispute decision." },
-  { q: "How do creators get paid?", a: "Earnings collect in your wallet on the platform. You can withdraw in US dollars ($) to bKash, Nagad or Binance once you reach the minimum withdrawal amount." },
-  { q: "Is my payment safe as a brand?", a: "Campaign money is held by the platform first. Release follows approval or a dispute decision under the Terms and evidence review." },
-  { q: "How do I become a verified creator?", a: "Complete your profile, add your social accounts and portfolio, then submit for verification. Our team reviews and approves verified profiles with a badge." },
-  { q: "Which platforms are supported?", a: "Facebook, TikTok, YouTube and Instagram creators can all join. Brands can filter creators by platform, category, location and followers." },
+  { q: "How does logo promotion work?", a: "Iftopia posts each campaign, promoters apply, and selected promoters place the logo in their videos. Views are counted from the live post link and paid per million counted views in US dollars." },
+  { q: "How do promoters get paid?", a: "Earnings move Pending to Available, then you request payout from My Wallet in US dollars ($) to bKash, Nagad or Binance. The exact amount is shown before you confirm." },
+  { q: "Who posts campaigns?", a: "Companies contact Iftopia personally and Iftopia posts every campaign. There are no company accounts on the site." },
+  { q: "How do I become a verified promoter?", a: "Complete your profile and add your Facebook, TikTok or YouTube channel links, then submit for verification." },
+  { q: "Which platforms are supported?", a: "Facebook, TikTok and YouTube promoters can join and apply to campaigns." },
 ];
 
 // Demo packages/reviews/orders (sample data, replaced by Firestore data later).

@@ -80,7 +80,9 @@ export function Header() {
   }, [open]);
   async function logout() {
     if (demo && !user) { setDemo(false); setOpen(false); toast(t("exitDemo")); router.push("/"); return; }
-    try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
+    try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); }
+    catch { toast(t("loadErr98"), "error"); return; } // i230 signout failure is never silent/false-success
+    ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); // i230 shared device: next account never inherits applied/payout/chat device state
     setDemo(false); setOpen(false); toast(t("logout")); router.push("/");
   }
   const auth121 = pathname === "/login" || pathname === "/signup"; // i121 auth header: no help/bell icons

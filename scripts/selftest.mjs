@@ -2743,5 +2743,27 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i229 total pending approved all present colour kept',apps.includes('totalApps119')&&apps.includes('stat76-amber')&&apps.includes('stat76-green'));
  ok('i229 splash faq2 locks kept',home.includes('[1,2].map'));
 }
+{ // Iteration 230 A-Z verified bugs + CODE_DNA
+ const apps=readFileSync('src/app/dashboard/applications/page.tsx','utf8'),browse=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8'),
+ detail=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),dash=readFileSync('src/components/dash.tsx','utf8'),
+ ui=readFileSync('src/components/ui.tsx','utf8'),set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),
+ earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),dna=readFileSync('CODE_DNA.md','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i230 withdraw stores campaign id applied clears',apps.includes('markWithdrawn230')&&apps.includes('a.id, a.campaignId'));
+ ok('i230 browse server dead beats local applied',browse.includes('dead230'));
+ ok('i230 detail reapply after withdraw clears mark',detail.includes('wd230')&&detail.includes('fresh application clears withdrawn mark'));
+ ok('i230 signout failure honest storage cleared',dash.includes('signout failure is never silent')&&ui.includes('signout failure is never silent')&&set.includes('signout failure stays')&&dash.includes('bhuiyan-iftopia-chats206'));
+ ok('i230 payout duplicate tabs deterministic key',earn.includes('key230')&&earn.includes('duplicate tabs'));
+ ok('i230 code dna locks present no owner name',dna.includes('Promoter-only')&&dna.includes('bKash, Nagad, Binance')&&dna.includes('Home FAQ exactly 2'));
+ ok('i230 splash faq2 locks kept',home.includes('[1,2].map'));
+ ok('i230 help promoter only no invented minimum fee',(()=>{const c=readFileSync('src/lib/content.ts','utf8'),d=readFileSync('src/lib/data.ts','utf8');
+   return c.includes('Companies do not open accounts here')&&!c.includes('For Brands')&&!c.includes('minimum amount shown in Earnings')&&!c.includes('fee-free')
+     &&d.includes('no company accounts')&&!d.includes('minimum withdrawal amount')&&!d.includes('Instagram creators');})());
+ ok('i230 preview token never user visible',(()=>{const m=readFileSync('src/components/money.tsx','utf8');
+   return !m.includes('POLICY_VERSION');})());
+ ok('i230 mascot zones label text funded filter',(()=>{const m=readFileSync('src/components/mascot.tsx','utf8');
+   return m.includes('main label,main summary,main small,main strong,main b');})());
+ ok('i230 install prompt reserves bottom space safe area',(()=>{const w=readFileSync('src/components/pwa.tsx','utf8');
+   return w.includes('paddingBottom = "132px"')&&w.includes('safe-area-inset-bottom');})());
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

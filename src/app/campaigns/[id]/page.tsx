@@ -24,7 +24,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
   const [eligOk, setEligOk] = useState(false);
-  useEffect(() => { try { if ((JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]).includes(id)) setApplied(true); } catch {}
+  useEffect(() => { try { const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[]; // i230 withdrawn campaign is applyable again
+      if ((JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]).includes(id) && !wd230.includes(id)) setApplied(true); } catch {}
     if (user) fetchMyApplications(user.uid).then((mine) => { if (mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status))) setApplied(true); }).catch(() => {}); }, [id, user]);
   useEffect(() => { fetchCampaign(id).then(({ item, live }) => { setC(item); setLive(live); }).finally(() => setLoading(false)); }, [id]);
   if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /></div>;
@@ -38,7 +39,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
     if (id.startsWith("demo-")) { setErr("This is a sample campaign — applications open when a real campaign is posted."); return; } // i217 demo never accepts applications
     if (!eligOk) { setErr("Confirm the eligibility checklist first — it protects your application from instant rejection."); return; }
     try { const doneIds = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[];
-      if (doneIds.includes(id)) { setErr("You already applied to this campaign on this device — one application per creator per campaign."); return; } } catch {}
+      const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[]; // i230 reapply after withdraw
+      if (doneIds.includes(id) && !wd230.includes(id)) { setErr("You already applied to this campaign on this device — one application per creator per campaign."); return; } } catch {}
     if (!user && !demo) { router.push(`/signup?role=creator&next=${encodeURIComponent(`/campaigns/${id}`)}`); return; }
     setBusy(true);
     try {
@@ -54,7 +56,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         });
         setDone(`Application submitted (ref ${appId.slice(0, 8)}). Track it in My Applications.`);
       } else setDone("Application saved in demo preview. Log in to submit for real.");
-      try { const d = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; localStorage.setItem("bhuiyan-applied", JSON.stringify([...new Set([...d, id])])); } catch {}
+      try { const d = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; localStorage.setItem("bhuiyan-applied", JSON.stringify([...new Set([...d, id])]));
+        const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[]; localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify(wd230.filter((x) => x !== id))); } catch {} // i230 fresh application clears withdrawn mark
       setApplied(true); setConfirmOpen(false); toast("Application submitted successfully!");
     } catch { setErr("Could not save to the server (Firestore permissions may block it). Your draft stays here — please retry after login."); }
     finally { setBusy(false); }

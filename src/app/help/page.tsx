@@ -10,7 +10,7 @@ import { LineIcon } from "@/components/line-icon";
 
 const cats = [
   ["sparkles", "Getting Started", "Accounts, profiles and verification"],
-  ["clapper", "For Creators", "Packages, applications and earnings"],
+  ["clapper", "For Creators", "Applications, proof and earnings"],
   ["megaphone", "Campaigns", "Browse, apply and proof"],
   ["wallet", "Payments & Payouts", "Held money, wallet and withdrawals"],
   ["shield", "Trust & Safety", "Reporting, disputes and rules"],

@@ -474,7 +474,7 @@ export function MascotCoach() {
   // something actually enters its corner, and reappears in clear space.
   useEffect(() => {
     if (!("IntersectionObserver" in window)) { setNearFoot219(false); return; }
-    const SEL228 = "footer,.page-hero,[data-avoid-mascot220],.cookie,.toasts,main h1,main h2,main h3,main p,main li,main td,main button,main a,main input,main select,main textarea,main [role='button']";
+    const SEL228 = "footer,.page-hero,[data-avoid-mascot220],.cookie,.toasts,main h1,main h2,main h3,main p,main li,main td,main th,main label,main summary,main small,main strong,main b,main button,main a,main input,main select,main textarea,main [role='button']";
     let io: IntersectionObserver | null = null; const seen = new Set<Element>(); const watched = new Set<Element>();
     const build228 = () => {
       io?.disconnect(); seen.clear(); watched.clear();

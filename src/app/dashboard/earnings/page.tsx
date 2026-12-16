@@ -169,7 +169,12 @@ export default function P() {
           .reduce((a, p) => a + cents(p.amount), 0);
         if (amtNum > Math.max(0, gross2 - held2) / 100) { toast(t("insufficient76"), "error"); setReload98((n) => n + 1); return false; }
         setPayouts(p2.items);
-        const r = await createPayoutDocIdempotent98(user.uid, key98,
+        // i230 duplicate tabs: key derives from reconciled ledger snapshot
+        // (gross/held cents + amount/method/account) — two tabs on the same
+        // state create ONE doc; after success held changes, next legit
+        // request gets a different key.
+        const key230 = `d230-${gross2}-${held2}-${cents(amtNum)}-${method}-${num}`.replace(/[^a-zA-Z0-9_-]/g, "");
+        const r = await createPayoutDocIdempotent98(user.uid, key230,
           { amount: amtNum, method, account: num, reference: local.reference,
             ...(local.holderName ? { holderName: local.holderName } : {}) });
         if (r.existed && r.doc) {

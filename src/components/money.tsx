@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { useLang, type Lang } from "@/lib/i18n";
 import {
-  PAYMENT_ROUTES, POLICY_VERSION, checkoutMath, heldBreakdown,
+  PAYMENT_ROUTES, checkoutMath, heldBreakdown,
   refundOutcomeForStage, type ConsistencyIssue,
 } from "@/lib/routes";
 import type { Creator } from "@/lib/data";
@@ -19,7 +19,7 @@ export function PaymentRoutes({ compact = false }: { compact?: boolean }) {
   const routes = compact ? PAYMENT_ROUTES.slice(0, 1) : PAYMENT_ROUTES;
   return (
     <section className="panel" aria-label={t("payRoutes")} style={{ marginBottom: 22 }}>
-      <h3>🧭 {t("payRoutes")} <span className="badge gray">{POLICY_VERSION}</span></h3>
+      <h3>🧭 {t("payRoutes")}</h3> {/* i230 internal policy token never shown */}
       {routes.map((r) => (
         <div key={r.id} style={{ borderTop: "1px solid var(--line)", paddingTop: 14, marginTop: 14 }}>
           <b>{r.id === "held" ? "🔒 " + t("routeHeld") : "⚠ " + t("routeDirect")}</b>
@@ -69,7 +69,7 @@ export function ReceiptPreview({ title, price, advancePct, method, refCode }: {
       {[
         ["Item", title], ["Package price", fmt(m.price)],
         [`${t("dueNow")} (${advancePct}%)`, fmt(m.dueNow)], [t("dueLater"), fmt(m.dueLater)],
-        [t("paymentMethod"), method], ["Route", t("routeHeld") + " · " + POLICY_VERSION],
+        [t("paymentMethod"), method], ["Route", t("routeHeld")],
         ...(refCode ? [["Order ref", refCode] as [string, string]] : []),
       ].map(([k, v]) => <div className="row" key={k}><span style={{ color: "var(--gray)", fontWeight: 700 }}>{k}</span><b>{v}</b></div>)}
       <p style={{ ...gray, fontSize: 13 }}>This preview is not a payment receipt — no money has moved. A real receipt is issued when a live deposit is confirmed.</p>
