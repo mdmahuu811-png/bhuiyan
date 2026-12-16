@@ -4750,3 +4750,17 @@ button.pf160-chan{font:inherit;text-align:left;cursor:pointer;background:#fff;wi
  .auth51,.auth201{width:100%;margin:0;border:0;border-radius:0;box-shadow:none}
  .auth51 .auth-form,.auth201 .auth-form{border:0!important;box-shadow:none!important}
 }
+
+/* Iteration 204 (Toufiq): signup SAME pattern/size as login.
+   Login perfect, signup page ছোট + লম্বা লাগতো. Root cause: i203
+   kept signup white form bar padding 28px 44px vs login 22px 24px —
+   same 560px bar, but signup content 40px narrower (472 vs 512), so
+   terms/fields wrap taller and the whole page reads smaller/longer.
+   Fix: signup form bar = login exactly (max-width 560, padding
+   22/24, same side space), controls same 46px compact (i194),
+   side panel text same size. Full-bleed 1fr/1fr split unchanged;
+   a little up-down on step 2 is fine (Toufiq). */
+@media(min-width:901px){
+ .auth201 .auth-form{max-width:560px!important;width:100%;margin:0 auto;padding:22px 24px!important;justify-content:center;overflow:hidden;border:0!important;box-shadow:none!important;border-radius:0!important}
+ .auth201 .auth-side p{font-size:15.5px;line-height:1.55;max-width:none}
+}

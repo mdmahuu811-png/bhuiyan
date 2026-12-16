@@ -2529,7 +2529,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
   const i201=css.slice(css.lastIndexOf('Iteration 201'));
   ok('i201 login mascot clean key no phone white',login.includes('mascot-login201')&&login.includes('IFTO201_VIDEO'));
-  ok('i201 signup card superseded i203 revert smaller white bar kept',signup.includes('auth auth201')&&i201.includes('Iteration 203')&&i201.includes('.auth201 .auth-form{max-width:560px;width:100%;margin:0 auto;padding:28px 44px!important'));
+  ok('i201 signup card superseded i203 revert, bar superseded i204 same as login',signup.includes('auth auth201')&&i201.includes('Iteration 203')&&i201.includes('Iteration 204'));
 }
 { // Iteration 202 transparent mascot login + favicon everywhere
   const icon=readFileSync('src/app/icon.tsx','utf8'),apple=readFileSync('src/app/apple-icon.tsx','utf8'),svg=readFileSync('public/icon.svg','utf8'),css=readFileSync('src/app/globals.css','utf8');
@@ -2541,7 +2541,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i203=css.slice(css.lastIndexOf('Iteration 203'));
   ok('i203 login signup reverted full-bleed split no card',i203.includes('.auth51,.auth201{width:100%;height:100dvh!important')&&i203.includes('grid-template-columns:1fr 1fr')&&i203.includes('border-radius:0;box-shadow:none')&&!/1080px/.test(i203));
   ok('i203 login mascot transparent only no glow shadow',i203.includes('.auth51 .login189-stage::before,.auth51 .login189-stage::after{content:none!important')&&i203.includes('filter:none!important')&&i203.includes('width:min(170px,42vw)')&&login.includes('IFTO201_VIDEO'));
-  ok('i203 signup white bar smaller balanced kept',i203.includes('.auth201 .auth-form{max-width:560px')&&i203.includes('padding:28px 44px!important'));
+  ok('i203 signup bar superseded i204 same size as login',i203.includes('Iteration 204'));
+}
+{ // Iteration 204 signup same pattern/size as login
+  const css=readFileSync('src/app/globals.css','utf8');
+  const i204=css.slice(css.lastIndexOf('Iteration 204'));
+  ok('i204 signup form bar exact login size padding',i204.includes('.auth201 .auth-form{max-width:560px!important;width:100%;margin:0 auto;padding:22px 24px!important'));
+  ok('i204 signup side text same as login',i204.includes('.auth201 .auth-side p{font-size:15.5px;line-height:1.55'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

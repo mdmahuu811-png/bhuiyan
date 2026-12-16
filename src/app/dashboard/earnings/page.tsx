@@ -303,7 +303,7 @@ export default function P() {
                       <Link href="/dashboard/support">{t("reportMissing97")}</Link></span>
                   : null}
                 {st === "paid" && <button type="button" className="btn btn-ghost earn97-mini" onClick={() => {
-                  const txt = `${user ? "" : "DEMO — not a real payout\n"}Iftopia payout receipt\nReference: ${p.reference || p.id}\nAmount: ${fmt(p.amount)}\nMethod: ${p.method} ${known152 ? mask150(pMethod, p.account) : mask88(p.account)}${p.holderName ? `\nHolder: ${p.holderName}` : ""}\nRequested date: ${fmtDate88(p.createdAt)}\nStatus: Paid`;
+                  const txt = `${user ? "" : `${t("demoNoPayment")}\n`}Iftopia ${t("receipt97")}\n${t("ref88")}: ${p.reference || p.id}\n${t("amount149")}: ${fmt(p.amount)}\n${t("paymentMethod")}: ${p.method} ${known152 ? mask150(pMethod, p.account) : mask88(p.account)}${p.holderName ? `\n${t("holder149")}: ${p.holderName}` : ""}\n${t("requestedDate150")}: ${fmtDate88(p.createdAt)}\n${t("status74")}: ${t("statusPaid149")}`; // batch: receipt body localised, existing keys only
                   const a = document.createElement("a");
                   a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
                   a.download = `iftopia-receipt-${String(p.reference || p.id).replace(/[^a-z0-9_-]+/gi, "-")}.txt`; a.click();
