@@ -3,12 +3,12 @@
 // flash / wrong-scope saves), uid-scoped avatar+wallet reads, phone cache
 // only after server success, serialized toggle writes with dirty guard,
 // verified refresh on focus, one verified chip + one Resend.
-// i149 kept: st149-identity st149-rec LANGS.map signInGoogle149
+// i149 kept: st149-identity LANGS.map signInGoogle149; i156 banner removed, Resend unguarded
 // saveNotifPrefs passOpen wallet145-link st146-account
 // st146-notifications st146-security, beforeunload unsaved90 guard.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { DashShell } from "@/components/dash";
+import { DashShell, initials156 } from "@/components/dash";
 import { LANGS, useLang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
@@ -31,7 +31,7 @@ const validPhone149 = (s: string) => /^01[3-9]\d{8}$/.test(s) || /^\+\d{7,15}$/.
 
 export default function P() {
   const { lang, setLang, t } = useLang();
-  const { user, demo, loading } = useAuth();
+  const { user, demo, loading, role } = useAuth();
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
   const [phone, setPhone] = useState(""); const [phoneSaved, setPhoneSaved] = useState<string | null>(null);
   const [phoneBusy150, setPhoneBusy150] = useState(false);
@@ -198,8 +198,8 @@ export default function P() {
     } finally { setPassBusy101(false); }
   }
   const closePass150 = () => { setPassOpen(false); setCurPass(""); setNewPass(""); setConfirmPass(""); setShow([false, false, false]); };
-  const toggleRow = (k: Pref149, label: string, sub: string) => (
-    <div className="pf73-toggle-row" key={k}><span><b>{label}</b><small>{sub}</small></span>
+  const toggleRow = (k: Pref149, label: string, sub: string, icon: string) => (
+    <div className="pf73-toggle-row" key={k}><span className="st156-chip"><LineIcon name={icon} size={18} /></span><span style={{ flex: 1 }}><b>{label}</b><small>{sub}</small></span>
       <button type="button" role="switch" aria-checked={notify[k]} aria-label={label} disabled={!prefsLoaded150}
         className={`pf73-switch${notify[k] ? " on" : ""}`} onClick={() => toggle(k)}><i /></button></div>
   );
@@ -226,9 +226,6 @@ export default function P() {
   const authName152 = user?.name && user.name !== user.email && user.name !== "Member" ? user.name : "";
   const name = profileName150 || authName152 || (demo ? "Demo" : "");
   const photo = avatarErr152 ? "" : avatar149 || user?.photoURL || "";
-  const rec = user && emailVer === false ? "email"
-    : wallet149 && !wallet149.def ? "wallet"
-    : !phoneErr152 && phoneSaved !== null && !phoneSaved ? "phone" : "";
   const statusText150 = saveState === "saving" ? t("saving149")
     : saveState === "account" ? t("statusSavedAccount150")
     : saveState === "device" ? t("statusSavedDevice150")
@@ -244,44 +241,42 @@ export default function P() {
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
       <div className="st75 st90 st118 st146-onepage">
         <Link className="st149-identity" href="/dashboard/profile" aria-label={t("viewProfile149")}>
-          <span className="st149-avatar">{photo ? <img src={photo} alt="" onError={() => setAvatarErr152(true)} /> : (name.trim().charAt(0) || "P").toUpperCase()}</span>
-          <span style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 20 }}>{name || t("account149")}</b>
-            <small style={{ display: "block", color: "#64748b" }}>{user?.email || t("demoAcct149")}</small></span>
-          <LineIcon name="chevron" size={18} />
+          <span className="st149-avatar">{photo ? <img src={photo} alt="" onError={() => setAvatarErr152(true)} /> : initials156(name)}</span>
+          <span style={{ flex: 1, minWidth: 0 }}><b className="st156-name">{name || t("account149")}</b>
+            <small style={{ display: "block", color: "#64748b" }}>{demo || !user ? t("demoAcct149") : role === "admin" ? "Admin" : "Promoter"}{user && emailVer === false ? ` · ${t("notVerified90")}` : ""}</small></span>
+          <LineIcon name="chevR" size={18} />
         </Link>
-        {rec && wallet149 && phoneSaved !== null && (
-          <div className="st149-rec" role="status">
-            <span>{rec === "email" ? t("recEmail149") : rec === "wallet" ? t("recWallet149") : t("recPhone149")}</span>
-            {rec === "wallet" ? <Link className="btn btn-ghost btn74" href="/dashboard/wallet">{t("myWallet131")} →</Link>
-              : rec === "phone" ? <button type="button" className="btn btn-ghost btn74" onClick={() => phoneRef.current?.focus()}>{t("addPhone149")}</button>
-              : resendBtn151}
-          </div>)}
         {err && <div className="st90-errbox" role="alert">{err}</div>}
-        {msg && <div className="ok" role="status" style={{ marginBottom: 18 }}>{msg}</div>}
+        {msg && <div className="ok" role="status">{msg}</div>}
 
         {card(t("account149"), t("accountInfoSub75"), <>
           <div className="st149-row">
-            <span><b>{t("email149")}</b><small>{user?.email || t("demoAcct149")}</small></span>
-            <span>{user && (emailVer
-              ? <span className="st90-badge ok">{t("emailVerified149")}</span>
-              : <><span className="st90-badge">{t("notVerified90")}</span>{rec !== "email" && <>{" "}{resendBtn151}</>}</>)}</span>
+            <span className="st156-chip"><LineIcon name="mail" size={18} /></span>
+            <span style={{ flex: 1 }}><b>{t("email149")}</b></span>
+            <span className="st156-val">{user?.email || t("demoAcct149")}
+              {user && (emailVer
+                ? <span className="st90-badge ok">{t("emailVerified149")}</span>
+                : <><span className="st90-badge">{t("notVerified90")}</span>{resendBtn151}</>)}</span>
           </div>
           <form className="st149-row" onSubmit={(e) => { e.preventDefault(); savePhone(); }}>
-            <span><b>{t("phone149")}</b><small>{phoneErr152 ? t("phoneLoadFail152") : t("phoneHelper149")}</small>
+            <span className="st156-chip"><LineIcon name="phone" size={18} /></span>
+            <span style={{ flex: 1, minWidth: 180 }}><b>{t("phone149")}</b><small>{phoneErr152 ? t("phoneLoadFail152") : t("phoneHelper156")}</small>
                 {phoneErr152 && <button type="button" className="st90-link" onClick={() => setPrefsReload150(prefsReload150 + 1)}>{t("retryLoad150")}</button>}</span>
             <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <input ref={phoneRef} className="pf73-input" style={{ maxWidth: 240 }} type="tel" inputMode="tel"
+              <input ref={phoneRef} className="pf73-input" style={{ maxWidth: 260 }} type="tel" inputMode="tel"
                 aria-label={t("phone149")} placeholder="01XXXXXXXXX" value={phone}
                 onChange={(e) => { phoneTouched150.current = true; setPhone(e.target.value); }} />
               {normPhone149(phone) !== (phoneSaved || "") &&
                 <button type="submit" className="btn btn-purple btn74" disabled={phoneBusy150}>
                   {phoneBusy150 ? t("saving149") : t("saveChanges75")}</button>}
-              {phoneSaved && normPhone149(phone) === phoneSaved &&
-                <button type="button" className="st90-link" disabled={phoneBusy150} onClick={() => savePhone("")}>{t("removePhone150")}</button>}
+              {phoneSaved && normPhone149(phone) === phoneSaved && <>
+                <span className="st156-saved" role="status">{t("phoneSaved156")}</span>
+                <button type="button" className="st90-link" disabled={phoneBusy150} onClick={() => savePhone("")}>{t("removePhone150")}</button></>}
             </span>
           </form>
           <div className="st149-row">
-            <span><b>{t("language149")}</b><small>{t("langHelper149")}</small></span>
+            <span className="st156-chip"><LineIcon name="globe" size={18} /></span>
+            <span style={{ flex: 1 }}><b>{t("language149")}</b><small>{t("langHelper149")}</small></span>
             <span className="st149-pills">{LANGS.map((l) => (
               <button type="button" key={l.code} aria-pressed={lang === l.code}
                 className={`st149-pill${lang === l.code ? " on" : ""}`} onClick={() => setLang(l.code)}>{l.label}</button>))}
@@ -290,13 +285,13 @@ export default function P() {
         </>, "st146-account")}
 
         <Link className="st149-walletrow wallet145-link" href="/dashboard/wallet" aria-busy={wallet149 === null}>
-          {wallet149?.def ? <PayLogo75 method={wallet149.def} size={36} /> : <LineIcon name="wallet" size={30} />}
+          {wallet149?.def ? <PayLogo75 method={wallet149.def} w={64} h={32} /> : <LineIcon name="wallet" size={30} />}
           <span style={{ flex: 1 }}><b>{t("myWallet131")}</b>
             <small>{wallet149 === null ? t("loading150")
               : wallet149.def ? t("walletDefault149").replace("{m}", wallet149.def).replace("{masked}", wallet149.masked)
               : wallet149.needsHolder ? t("addHolder150")
-              : t("walletNotSet149")}</small></span>
-          <LineIcon name="chevron" size={18} />
+              : t("walletNotSet156")}</small></span>
+          <LineIcon name="chevR" size={18} />
         </Link>
 
         {card(t("notifPrefs75"), t("notifPrefsSub75"), <>
@@ -305,9 +300,9 @@ export default function P() {
                 <button type="button" className="st90-link" onClick={() => { setPrefsErr150(false); setPrefsLoaded150(false); setPrefsReload150(prefsReload150 + 1); }}>{t("retryLoad150")}</button></p>
             : !prefsLoaded150 ? <p className="pf73-help" role="status">{t("loading150")}</p>
             : <div className="pf73-toggles">
-                {toggleRow("campaign", t("newCampaignAlerts73"), t("newCampaignAlertsSub73"))}
-                {toggleRow("application", t("applicationUpdates73"), t("applicationUpdatesSub73"))}
-                {toggleRow("payment", t("paymentNotif75"), t("paymentNotifSub75"))}
+                {toggleRow("campaign", t("newCampaignAlerts73"), t("newCampaignAlertsSub73"), "megaphone")}
+                {toggleRow("application", t("applicationUpdates73"), t("applicationUpdatesSub73"), "receipt")}
+                {toggleRow("payment", t("paymentNotif75"), t("paymentNotifSub75"), "dollar")}
               </div>}
           <p className="pf73-help">{t("notifNote149")}</p>
         </>, "st146-notifications", statusText150
@@ -316,7 +311,8 @@ export default function P() {
 
         {card(t("security149"), t("changePassSub75"), <>
           <div className="st149-row">
-            <span><b>{hasGoogle && hasPassword ? t("signInBoth150")
+            <span className="st156-chip"><LineIcon name="shield" size={18} /></span>
+            <span style={{ flex: 1 }}><b>{hasGoogle && hasPassword ? t("signInBoth150")
               : hasGoogle ? t("signInGoogle149") : hasPassword ? t("signInEmail149")
               : demo || !user ? t("demoAcct149") : t("security149")}</b>
               <small>{hasGoogle && !hasPassword ? t("noPass149") : user && !hasGoogle && !hasPassword ? t("signInUnknown152") : ""}</small></span>
@@ -326,7 +322,8 @@ export default function P() {
           {hasPassword && <>
             <button type="button" className="st149-row" style={{ width: "100%", background: "none", border: 0, cursor: "pointer", textAlign: "left" }}
               aria-expanded={passOpen} onClick={() => (passOpen ? closePass150() : setPassOpen(true))}>
-              <span><b>{t("changePassword76")}</b><small>{t("passRule149")}</small></span>
+              <span className="st156-chip"><LineIcon name="lock" size={18} /></span>
+              <span style={{ flex: 1 }}><b>{t("changePassword76")}</b><small>{t("passRule149")}</small></span>
               <span className={`st149-chev${passOpen ? " open" : ""}`}><LineIcon name="chevron" size={18} /></span>
             </button>
             {passOpen && <form style={{ display: "grid", gap: 12, maxWidth: 420 }}

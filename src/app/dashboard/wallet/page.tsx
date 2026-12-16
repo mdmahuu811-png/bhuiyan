@@ -83,27 +83,19 @@ export default function WalletPage() {
       {/* Vault hero: strip + count + Request merged into one tinted card */}
       <div className="wallet150-vault" style={defReady ? { borderColor: PAY75_TINT[effDef152].border, background: PAY75_TINT[effDef152].bg } : undefined}>
         {defReady ? <>
-          <PayLogo75 method={effDef152} size={44} />
+          <PayLogo75 method={effDef152} w={84} h={40} />
           <span style={{ flex: 1, minWidth: 180 }}>
-            <b>{t("defaultDest149")} · {effDef152} {mask131(effDef152, w.nums[effDef152])}</b>
-            <small style={{ display: "block", color: "#64748b" }}>{w.holders[effDef152] || t(binanceClass150(w.nums[effDef152]) === "email" ? "binanceEmail151" : "binanceUid149")} · {t("vaultReady150").replace("{n}", String(readyCount))}</small>
+            <b>{t("defaultDest149")} · {effDef152} <span className="w156-vaultmask">{mask131(effDef152, w.nums[effDef152])}</span></b>
+            <small style={{ display: "block", color: "#64748b" }}>{w.holders[effDef152] || t(binanceClass150(w.nums[effDef152]) === "email" ? "binanceEmail151" : "binanceUid149")} · {t("methodsReady149").replace("{n}", String(readyCount))}</small>
           </span>
           <Link className="btn btn-purple btn74" href="/dashboard/earnings">{t("requestPayout76")}</Link>
         </> : <>
-          <span className="wallet150-logos">{PAY75.map((m) => <PayLogo75 key={m} method={m} size={36} />)}</span>
-          <span style={{ flex: 1, minWidth: 180 }}><b>{t("vaultEmpty150")}</b>
-            <small style={{ display: "block", color: "#64748b" }}>{t("methodsReady149").replace("{n}", String(readyCount))}</small></span>
+          <span className="wallet150-logos">{PAY75.map((m) => <PayLogo75 key={m} method={m} w={64} h={32} />)}</span>
+          <span style={{ flex: 1, minWidth: 180 }}><b>{t("vaultEmpty150")}</b></span>
+          <button type="button" className="btn btn-purple btn74"
+            onClick={() => openEdit(PAY75.find((m) => !ready150(m, w)) || "bKash")}>{t("addMethod156")}</button>
         </>}
       </div>
-      <section className="w153-how" aria-label={t("payoutHow153")}>
-        <div className="w153-howhead"><b>{t("payoutHow153")}</b><span>{t("readyOf153").replace("{n}", String(readyCount))}</span></div>
-        <div className="w153-bar" role="progressbar" aria-valuenow={readyCount} aria-valuemin={0} aria-valuemax={3}><i style={{ width: (readyCount / 3 * 100) + "%" }} /></div>
-        <div className="w153-steps">
-          {[["wallet","stepAdd153","stepAddSub153",readyCount>0],["megaphone","stepEarn153","stepEarnSub153",false],["coin","stepReq153","stepReqSub153",defReady]].map(([icon,title,sub,done]) => (
-            <div key={title as string} className={`w153-step${done ? " done" : ""}`}><span className="w153-stepico"><LineIcon name={icon as string} size={20} /></span>
-              <span><b>{t(title as string)}</b><small>{t(sub as string)}</small></span></div>))}
-        </div>
-      </section>
       <div className="wallet149-list" style={{ marginTop: 14 }}>
         {PAY75.map((m) => {
           const v = w.nums[m] || ""; const ready = ready150(m, w); const valid = validDest150(m, v);
@@ -112,12 +104,29 @@ export default function WalletPage() {
           return (
             <section key={m} id={"wallet-row-" + m} className="wallet149-row" style={isDef ? { borderColor: PAY75_TINT[m].border } : undefined}>
               <div className="wallet149-rowmain">
-                <PayLogo75 method={m} size={44} />
-                <span style={{ flex: 1, minWidth: 160 }}><b>{m}</b><span className="wallet149-meta">{t(m === "bKash" ? "bkashDesc153" : m === "Nagad" ? "nagadDesc153" : "binanceDesc153")}</span>{isDef && <> <span className="badge green">{t("default131")}</span></>}
-                  <span className="wallet149-mask" style={{ display: "block" }}>{v ? (shown[m] ? group150(m, v) : mask131(m, v)) : "—"}</span>
-                  <span className="wallet149-meta">{valid ? (w.holders[m] || (m === "Binance" ? t(binanceClass150(v) === "email" ? "binanceEmail151" : "binanceUid149") : t("addName149"))) : v ? t("checkId149") : t("notSet131")}
-                    {w.updatedAt[m] && <> · {t("lastChanged149")} {fmtDate(w.updatedAt[m])}</>}</span></span>
-                <span className={`badge ${ready ? "green" : "gray"}`}>{ready ? t("ready131") : needsName ? t("addName149") : t("notSet131")}</span>
+                <PayLogo75 method={m} w={84} h={40} />
+                <span style={{ flex: 1, minWidth: 160 }}><b>{m}</b>
+                  {!v && <span className="wallet149-meta">{t(m === "bKash" ? "bkashDesc156" : m === "Nagad" ? "nagadDesc156" : "binanceDesc156")}</span>}
+                  {v && <span className="wallet149-mask" style={{ display: "block" }}>{shown[m] ? group150(m, v) : mask131(m, v)}</span>}
+                  {v && <span className="wallet149-meta">{valid && !needsName
+                    ? (w.holders[m] || t(binanceClass150(v) === "email" ? "binanceEmail151" : "binanceUid149"))
+                    : !valid ? t("checkId149") : ""}
+                    {w.updatedAt[m] && <>{valid && !needsName || !valid ? " · " : ""}{t("lastChanged149")} {fmtDate(w.updatedAt[m])}</>}</span>}
+                </span>
+                {isDef ? <span className="badge green">{t("default131")}</span>
+                  : ready ? <span className="badge green">{t("ready131")}</span>
+                  : needsName ? <span className="badge amber">{t("addName149")}</span> : null}
+                {edit !== m && confirmRemove !== m && (
+                <span className="wallet149-actions w156-rowactions">
+                  <button type="button" className="btn btn-ghost btn74" onClick={() => openEdit(m)}>{v ? t("edit149") : t("add149")}</button>
+                  {ready && !isDef && <button type="button" className="btn btn-ghost btn74" onClick={() => {
+                    const next = { ...w, def: m };
+                    if (persistWallet150(uid, next)) { setW(next); toast(t("defaultSet150")); }
+                    else toast(t("saveFail149"), "error");
+                  }}>{t("setDefault149")}</button>}
+                  {v && <button type="button" className="btn btn-ghost btn74" aria-pressed={!!shown[m]} onClick={() => setShown((s) => ({ ...s, [m]: !s[m] }))}>{shown[m] ? t("hide149") : t("show149")}</button>}
+                  {v && <button type="button" className="btn btn-ghost btn74" style={{ color: "#dc2626" }} onClick={() => setConfirmRemove(m)}>{t("remove149")}</button>}
+                </span>)}
               </div>
               {edit === m ? (
                 <div className="wallet149-editor">
@@ -138,7 +147,7 @@ export default function WalletPage() {
                   </> : <>
                     <div className="wallet149-review">
                       <b>{t("checkDigits149")}</b>
-                      <p style={{ margin: "8px 0 0" }}><PayLogo75 method={m} size={28} /> <b>{m} {group150(m, draft148)}</b>
+                      <p style={{ margin: "8px 0 0" }}><PayLogo75 method={m} w={64} h={32} /> <b>{m} {group150(m, draft148)}</b>
                         {m !== "Binance" && draftName.trim() && <span className="wallet149-meta">{draftName.trim()}</span>}</p>
                       {((m === "bKash" && draft148 === w.nums.Nagad) || (m === "Nagad" && draft148 === w.nums.bKash)) &&
                         <p className="wallet149-err" style={{ color: "#b45309" }}>{t("sameNumber149")}</p>}
@@ -162,26 +171,20 @@ export default function WalletPage() {
                     <button type="button" className="btn btn-ghost btn74" onClick={() => setConfirmRemove("")}>{t("cancel149")}</button>
                   </div>
                 </div>
-              ) : (
-                <div className="wallet149-actions">
-                  <button type="button" className="btn btn-ghost btn74" onClick={() => openEdit(m)}>{v ? t("edit149") : t("add149")}</button>
-                  {ready && !isDef && <button type="button" className="btn btn-ghost btn74" onClick={() => {
-                    const next = { ...w, def: m };
-                    if (persistWallet150(uid, next)) { setW(next); toast(t("defaultSet150")); }
-                    else toast(t("saveFail149"), "error");
-                  }}>{t("setDefault149")}</button>}
-                  {v && <button type="button" className="btn btn-ghost btn74" aria-pressed={!!shown[m]} onClick={() => setShown((s) => ({ ...s, [m]: !s[m] }))}>{shown[m] ? t("hide149") : t("show149")}</button>}
-                  {v && <button type="button" className="btn btn-ghost btn74" style={{ color: "#dc2626" }} onClick={() => setConfirmRemove(m)}>{t("remove149")}</button>}
-                </div>
-              )}
+              ) : null}
             </section>
           );
         })}
       </div>
+      <section className="w156-strip" aria-label={t("payoutHow153")}>
+        <span>{t("howStrip156")}</span>
+        <span className="w156-bar" role="progressbar" aria-valuenow={readyCount} aria-valuemin={0} aria-valuemax={3}
+          aria-label={t("methodsReady149").replace("{n}", String(readyCount))}><i style={{ width: (readyCount / 3 * 100) + "%" }} /></span>
+      </section>
       {!user && <p className="wallet149-note" role="status">{t("demoNote152")}</p>}
-      <div className="w153-links">
-        <Link href="/dashboard/earnings"><LineIcon name="coin" size={20} /><span><b>{t("seeEarnings153")}</b><small>{t("availableBalance76")} · {t("pendingBal74")} · {t("paidTotal149")}</small></span><LineIcon name="chevron" size={18} /></Link>
-        <Link href="/dashboard/campaigns"><LineIcon name="megaphone" size={20} /><span><b>{t("browseCamp153")}</b><small>{t("stepEarnSub153")}</small></span><LineIcon name="chevron" size={18} /></Link>
+      <div className="w153-links w156-links">
+        <Link href="/dashboard/earnings"><span className="w156-chip"><LineIcon name="dollar" size={19} /></span><span><b>{t("seeEarnings153")}</b></span><LineIcon name="chevR" size={18} /></Link>
+        <Link href="/dashboard/campaigns"><span className="w156-chip"><LineIcon name="megaphone" size={19} /></span><span><b>{t("browseCamp153")}</b><small>{t("stepEarnSub153")}</small></span><LineIcon name="chevR" size={18} /></Link>
       </div>
       <p className="wallet149-note"><LineIcon name="lock" size={18} />{t("securityNote149")}</p>
       </>}

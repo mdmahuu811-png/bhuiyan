@@ -2082,7 +2082,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),home=rd("src/app/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx");
   ok("i145 settings no payout tab wallet link only",!/id: "payout"/.test(st)&&!/tab === "payout"/.test(st)&&/wallet145-link/.test(st)&&/href="\/dashboard\/wallet"/.test(st));
-  ok("i145 profile no preview",!/previewProfile73/.test(pf)&&!/pf135-preview/.test(pf));
+  ok("i145 profile no preview i156 pf153 gone",!/previewProfile73/.test(pf)&&!/pf135-preview/.test(pf)&&!/pf153-preview|profilePreview153/.test(pf));
   ok("i145 verify i144 orders csv fit home wallet i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 146 owner BIG simple
@@ -2117,7 +2117,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i149 wallet holder review remove copy norm default-ready",/holder149/.test(w)&&/confirmSave149/.test(w)&&/removeConfirm149/.test(w)&&/normBD149/.test(w)&&/methodsReady149/.test(w)&&/securityNote149/.test(w)&&!/Rocket|UPI/.test(w));
   ok("i149 earnings paid pending-reason formula timeline confirm no-chart-csv",/paidTotal149/.test(ea)&&/reasonCounting149/.test(ea)&&/formula149/.test(ea)&&/earn149-timeline/.test(ea)&&/confirmPayout149/.test(ea)&&/availGrossC - reserved98 - paidC/.test(ea)&&!/monthly|Export CSV|Search74/.test(ea));
   ok("i149 profile chips primary linkguard bioguard followers savebar",/pf149-chip/.test(pf)&&/primary149/.test(pf)&&/linkState149/.test(pf)&&/bioGuard149/.test(pf)&&/followers149/.test(pf)&&/pf149-savebar/.test(pf)&&!/totalReach73|pf135-cover/.test(pf));
-  ok("i149 settings identity rec language signin autosave collapsed",/st149-identity/.test(st)&&/st149-rec/.test(st)&&/LANGS\.map/.test(st)&&/signInGoogle149/.test(st)&&/saveNotifPrefs/.test(st)&&/passOpen/.test(st)&&!/bhuiyan-settings75/.test(st));
+  ok("i149 settings identity language signin autosave i156 banner removed resend unguarded",/st149-identity/.test(st)&&!/st149-rec/.test(st)&&!/rec !== "email"/.test(st)&&/LANGS\.map/.test(st)&&/signInGoogle149/.test(st)&&/saveNotifPrefs/.test(st)&&/passOpen/.test(st)&&!/bhuiyan-settings75/.test(st));
   ok("i149 i18n extra149 4lang + store/auth honesty",/extra149/.test(i18n)&&(i18n.match(/walletSub149:/g)||[]).length===4&&/fetchMyPayouts98/.test(store)&&/avatarUrl: typeof/.test(store)&&/providers: u\.providerData/.test(auth));
 }
 { // Iteration 150 Round-2 adversarial fixes, LOCAL
@@ -2185,10 +2185,10 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
     pf=rd("src/app/dashboard/profile/page.tsx"),i18n=rd("src/lib/i18n.tsx"),css=rd("src/app/globals.css");
-  ok("i153 wallet steps progress desc links",/w153-how/.test(w)&&/readyOf153/.test(w)&&/bkashDesc153/.test(w)&&/w153-links/.test(w)&&/payoutHow153/.test(w));
-  ok("i153 earnings 4stats flow next",/totalEarned149/.test(ea)&&/e153-flow/.test(ea)&&/e153-next/.test(ea)&&/nextAvail153/.test(ea)&&/repeat\(4/.test(css));
-  ok("i153 profile preview pct hints",/pf153-preview/.test(pf)&&/profileDone153/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf));
-  ok("i153 i18n extra153 4lang locks clean",/extra153/.test(i18n)&&(i18n.match(/payoutHow153:/g)||[]).length===4&&(i18n.match(/profileDone153:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf));
+  ok("i153 wallet i156 strip below methods desc links count once",/w156-strip/.test(w)&&!/readyOf153/.test(w)&&/bkashDesc156/.test(w)&&/w153-links/.test(w)&&/payoutHow153/.test(w)&&/howStrip156/.test(w)&&w.indexOf("wallet149-list")<w.indexOf("w156-strip"));
+  ok("i153 earnings i156 strip no-flow next",/totalEarned149/.test(ea)&&!/e153-flow/.test(ea)&&/e153-next/.test(ea)&&/nextMethod153/.test(ea)&&/nextPending153/.test(ea)&&/repeat\(4/.test(css));
+  ok("i153 profile i156 no-preview progress pct hints",!/pf153-preview|profilePreview153/.test(pf)&&/pf156-progress/.test(pf)&&/profileDone153/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf));
+  ok("i153 i18n extra153 4lang locks clean i156 preview key gone",/extra153/.test(i18n)&&(i18n.match(/payoutHow153:/g)||[]).length===4&&(i18n.match(/profileDone153:/g)||[]).length===4&&(i18n.match(/profilePreview153:/g)||[]).length===0&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf));
 }
 { // Iteration 154 side-space Earnings/Wallet/Profile = Browse width, Settings 896
   const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -2201,6 +2201,30 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const css=rd("src/app/globals.css");
   ok("i155 header one surface transparent controls",css.includes("hdr-dash82 .hdr-actions{background:transparent")&&css.includes("hdr155")===false&&css.includes("Iteration 155 owner"));
   ok("i155 controls 32 light no lime hover",css.includes(".hdr-dash82 .hdr-bell:hover")&&css.includes("background:#f3eee5")&&css.includes("height:32px!important;min-height:32px"));
+}
+
+{ // Iteration 156 overnight density/dedupe batch, LOCAL (parent pushes)
+  const rd=(f)=>readFileSync(join(root,f),"utf8");
+  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
+    pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
+    i18n=rd("src/lib/i18n.tsx"),css=rd("src/app/globals.css"),dash=rd("src/components/dash.tsx"),
+    pay=rd("src/components/pay75.tsx"),line=rd("src/components/line-icon.tsx"),ui=rd("src/components/ui.tsx"),
+    apps=rd("src/app/dashboard/applications/page.tsx"),ord=rd("src/app/dashboard/orders/page.tsx");
+  const i156=css.slice(css.lastIndexOf("Iteration 156"));
+  ok("i156 no preview flow banner progress once",!/pf153-preview|e153-flow|st149-rec/.test(pf+ea+st)&&(pf.match(/pf156-progress/g)||[]).length===1&&/aria-valuenow=\{pct\}/.test(pf));
+  ok("i156 dollar only scoped icon coin browse kept",!/[\u09F3\u20B9]/.test(pf+ea+w+st)&&!/taka|BDT/i.test(pf+ea+w+st)&&/dollar:/.test(line)&&/chevR:/.test(line)&&/name="coin"/.test(ui)&&!/"coin"/.test(ea+w));
+  ok("i156 payout exactly three wide logos",pay.includes('["bKash", "Nagad", "Binance"]')&&!/Rocket|UPI|Upay|OKX|Bank account/.test(pf+ea+w+st)&&/w = 84, h = 40/.test(pay)&&/w=\{76\} h=\{36\}/.test(pay)&&/w=\{84\} h=\{40\}/.test(w)&&/w=\{64\} h=\{32\}/.test(ea)&&/w=\{64\} h=\{32\}/.test(st));
+  ok("i156 no re-adds profile",!/Rating|totalReach73|pf135-cover|cover73|district76|thana76|customUrl75|previewProfile73|pf73-reach/.test(pf));
+  ok("i156 widths 1176 settings 896",i156.includes(".pf146-simple{max-width:1176px")&&i156.includes(".earn148-simple")&&i156.includes(".wallet148-simple")&&i156.includes(".st146-onepage{max-width:896px"));
+  const keys156=["categories156","loadingEarn156","payoutsEmpty156","addMethod156","bkashDesc156","nagadDesc156","binanceDesc156","howStrip156","phoneHelper156","phoneSaved156","walletNotSet156"];
+  ok("i156 i18n extra156 4lang order en bn hi ne",/extra156/.test(i18n)&&keys156.every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{categories156")<i18n.indexOf("bn:{categories156")&&i18n.indexOf("bn:{categories156")<i18n.indexOf("hi:{categories156")&&i18n.indexOf("hi:{categories156")<i18n.indexOf("ne:{categories156")&&/code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
+  ok("i156 initials helper pf st dash saved name",/initials156/.test(pf)&&/initials156/.test(st)&&/initials156/.test(dash)&&!/charAt\(0\)/.test(pf+st)&&/profileKey150\(user\?\.uid/.test(dash)&&/savedName156/.test(dash));
+  ok("i156 nothing fake settings notif honest",!/twoFactor|2FA|deep134-search/.test(st)&&/notifNote149/.test(st)&&/phoneSaved156/.test(st)&&/walletNotSet156/.test(st));
+  ok("i156 earnings one request strip 2x2 mobile",/e156-strip/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===1&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/payoutsEmpty156/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
+  ok("i156 wallet status once vault cta strip",/addMethod156/.test(w)&&/w156-strip/.test(w)&&!/readyOf153|Desc153/.test(w)&&/methodsReady149/.test(w)&&/chevR/.test(w));
+  ok("i156 real cog gear dash line",/19\.4 15/.test(dash)&&/19\.4 15/.test(line)&&!/M12 2\.8v3/.test(dash)&&!/M12 3v3/.test(line));
+  ok("i156 browse applications orders markers intact",/camp109-rate/.test(ui)&&/apps85-next/.test(apps)&&/ord144-tabs/.test(ord));
+  ok("i156 owner decisions not invented",!/\$\d+\s*per million|advance\s*\d/i.test(ea+w+pf+st));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

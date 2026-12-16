@@ -3384,3 +3384,107 @@ html body .hdr-dash82 .lang82-btn:focus-visible,html body .hdr-dash82 .hdr146-li
 html body .hdr-dash82 .lang82-chev{display:inline-flex;transition:transform .15s}
 html body .hdr-dash82 .lang82.open .lang82-chev{transform:rotate(180deg)}
 @media(max-width:640px){html body .hdr-dash82 .hdr146-light{width:32px!important;padding:0!important;justify-content:center!important;font-size:0!important}}
+
+/* Iteration 156 overnight batch: Profile/Earnings/Wallet/Settings
+   density + dedupe (Fiverr/Binance/Google inside arrangement, Ajgubi
+   design). One scoped block, page classes only; Browse/Applications/
+   Orders selectors untouched. Widths: 1176 / Settings 896. */
+@media(min-width:901px){
+ html body .earn148-simple,html body .wallet148-simple,html body .pf146-simple{max-width:1176px!important;margin:0 auto!important;width:100%!important;box-sizing:border-box!important}
+ html body .st146-onepage{max-width:896px!important;margin:0 auto!important}
+}
+/* Profile */
+html body form.pf146-simple{gap:16px}
+html body form.pf146-simple:has(.pf156-dirty){padding-bottom:88px}
+html body .pf146-simple .pf73-card{padding:24px!important;scroll-margin-bottom:96px}
+html body .pf146-simple .pf73-headtxt h2{font-size:28px}
+html body .pf146-simple .pf73-sechead{margin-bottom:14px}
+html body .pf146-simple .pf73-sechead h2{font-size:19px}
+html body .pf146-simple .pf73-lbl{font-size:14px}
+html body .pf146-simple .pf73-avatar{width:96px!important;height:96px!important;font-size:36px}
+html body .pf146-simple .pf73-changephoto{min-width:120px;min-height:40px;padding:0 12px;justify-content:center}
+html body .pf146-simple .pf73-area{min-height:88px}
+html body .pf146-simple .pf149-chip{min-height:34px;padding:7px 12px}
+html body .pf146-simple .pf73-brandtile{width:40px;height:40px;font-size:17px;border-radius:10px}
+html body .pf146-simple .pf149-chan{padding:10px 0}
+html body .pf146-simple .pf149-open{width:36px;height:36px}
+html body .pf146-simple .pf149-quietrow{padding:12px 4px}
+html body .pf146-simple .pf150-next{margin:0}
+@media(min-width:641px){html body .pf146-simple .pf149-idgrid{grid-template-columns:120px minmax(0,1fr)!important;gap:20px!important}}
+.pf156-progress{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:14px;padding:10px 16px;min-height:44px;box-sizing:border-box}
+.pf156-bar{flex:0 1 220px;min-width:120px;height:6px;background:#e9e4fb;border-radius:999px;overflow:hidden}
+.pf156-bar i{display:block;height:100%;background:linear-gradient(90deg,#6d28d9,#84cc16);border-radius:999px;transition:width .3s}
+.pf156-progress>b{font-size:14px;color:#5b21b6;white-space:nowrap}
+.pf156-next{margin-left:auto;color:#475569;font-size:14px;text-align:right}
+@media(max-width:640px){.pf156-next{flex-basis:100%;margin-left:0;text-align:left}}
+html body .pf146-simple .pf149-savebar{position:static;padding:10px 14px;margin-top:0}
+html body .pf146-simple .pf149-savebar.pf156-dirty{position:sticky;bottom:16px}
+html body .pf146-simple .pf73-save{min-width:180px;min-height:44px;justify-content:center}
+/* Earnings */
+html body .earn148-simple .earn117-head{margin:8px 0 14px}
+html body .earn148-simple .earn88-headtxt h1{font-size:30px;line-height:36px}
+html body .earn148-simple .e156-strip{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+html body .earn148-simple .e156-stat{border:0;border-radius:0;box-shadow:none;padding:18px 20px;min-height:0!important;height:auto!important;overflow:visible!important;align-items:flex-start}
+html body .earn148-simple .e156-stat+.e156-stat{border-left:1px solid #eef2f7}
+.e156-lbl{display:flex;align-items:center;gap:6px;font-size:12.5px!important;text-transform:uppercase;letter-spacing:.04em;color:#64748b;font-weight:700}
+html body .earn148-simple .e156-stat .earn118-txt b{font-size:22px}
+html body .earn148-simple .e156-request{width:auto!important;min-width:0!important;flex:none!important;height:40px!important;min-height:40px!important;padding:0 18px!important;font-size:14px!important;justify-content:center}
+.e156-valrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+html body .earn148-simple .e153-next{padding:14px 18px}
+html body .earn148-simple .e156-tabs{margin-top:16px}
+html body .earn148-simple .e156-tabs .seg74{width:400px;max-width:100%;min-height:44px;height:44px;padding:4px;box-sizing:border-box}
+html body .earn148-simple .e156-tabs .seg74 button{height:34px!important;min-height:34px!important;font-size:14px!important;padding:0 10px!important}
+html body .earn148-simple .earn88-history{padding:20px;margin-top:12px;margin-bottom:0}
+html body .earn148-simple .earn88-row{min-height:52px;padding:12px 4px}
+html body .earn148-simple .earn88-empty .empty74{min-height:168px;border:none;padding:28px 20px}
+html body .earn148-simple .earn88-empty .empty74 b{font-size:16px}
+html body .earn148-simple .empty74-ico svg{width:40px;height:40px}
+@media(max-width:900px){
+ html body .earn148-simple .e156-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body .earn148-simple .e156-stat:nth-child(3){border-left:0}
+ html body .earn148-simple .e156-stat:nth-child(n+3){border-top:1px solid #eef2f7}
+}
+/* Wallet */
+html body .wallet148-simple .wallet150-vault{padding:14px 18px;margin:0 0 12px}
+html body .wallet148-simple .wallet150-logos{gap:12px}
+.w156-vaultmask{font-size:20px;font-variant-numeric:tabular-nums}
+html body .wallet148-simple .wallet149-list{gap:12px}
+html body .wallet148-simple .wallet149-row{padding:14px 18px}
+html body .wallet148-simple .wallet149-mask{font-size:17px;font-variant-numeric:tabular-nums}
+html body .wallet148-simple .wallet149-actions{margin-top:0}
+html body .wallet148-simple .wallet149-actions .btn{min-height:40px;padding:8px 16px}
+html body .wallet148-simple .w156-rowactions{margin-left:auto;justify-content:flex-end}
+html body .wallet148-simple .w156-rowactions .btn{min-height:36px}
+html body .wallet148-simple .wallet149-editor .wallet149-actions{margin-top:0}
+.w156-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:10px 18px;min-height:44px;box-sizing:border-box;margin-top:12px;font-size:14px;font-weight:600;color:#334155}
+.w156-bar{flex:0 1 160px;min-width:96px;height:6px;background:#ede9fe;border-radius:999px;overflow:hidden}
+.w156-bar i{display:block;height:100%;background:linear-gradient(90deg,#6d28d9,#84cc16);border-radius:999px;transition:width .3s}
+html body .wallet148-simple .w156-links{display:block;background:#fff;border:1px solid #e5e7eb;border-radius:16px;margin-top:12px;overflow:hidden}
+html body .wallet148-simple .w156-links a{border:0;border-radius:0;padding:12px 16px;min-height:56px;box-sizing:border-box}
+html body .wallet148-simple .w156-links a+a{border-top:1px solid #eef2f7}
+.w156-chip{width:36px;height:36px;flex:none;border-radius:10px;background:#ede9fe;color:#6d28d9;display:grid;place-items:center}
+html body .wallet148-simple .wallet149-note{margin:10px 2px}
+/* Payout picker wide logo slot fits the modal row */
+.pay75-card{gap:10px;padding:12px 14px}
+/* Settings */
+html body .st146-onepage{gap:16px}
+html body .st146-onepage .card74{margin-bottom:0}
+html body .st146-onepage .st75-card{padding:20px!important}
+html body .st146-onepage .st75-cardhead h3{font-size:18px}
+html body .st146-onepage .card74 .sub74{margin-bottom:10px}
+html body .st146-onepage .st149-identity{padding:16px 20px;margin-bottom:0}
+html body .st146-onepage .st149-avatar{width:48px;height:48px;font-size:19px}
+.st156-name{font-size:18px}
+html body .st146-onepage .st149-walletrow{padding:14px 20px;margin-bottom:0}
+html body .st146-onepage .st149-row{padding:12px 0;gap:12px;border-top:1px solid #eef2f7}
+html body .st146-onepage .st75-cardhead+.st149-row{border-top:0}
+.st156-chip{width:36px;height:36px;flex:none;border-radius:10px;background:#ede9fe;color:#6d28d9;display:grid;place-items:center}
+.st156-val{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;color:#475569;font-size:14.5px;text-align:right;overflow-wrap:anywhere}
+html body .st146-onepage .st149-pill{min-height:32px;padding:6px 12px;font-size:13px}
+.st156-saved{color:#15803d;font-size:13px;font-weight:700;white-space:nowrap}
+html body .st146-onepage .pf73-toggles{gap:0}
+html body .st146-onepage .pf73-toggle-row{min-height:56px;box-sizing:border-box;padding:12px 0;background:transparent;border-radius:0;border-top:1px solid #eef2f7}
+html body .st146-onepage .pf73-toggle-row:first-child{border-top:0}
+html body .st146-onepage .pf73-switch{width:46px;height:26px}
+html body .st146-onepage .pf73-switch i{width:20px;height:20px}
+html body .st146-onepage .pf73-switch.on i{transform:translateX(20px)}

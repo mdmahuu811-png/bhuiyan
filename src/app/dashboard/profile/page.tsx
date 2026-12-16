@@ -7,7 +7,7 @@
 // only shown fields can block save. Owner-removed stays removed.
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { DashShell } from "@/components/dash";
+import { DashShell, initials156 } from "@/components/dash";
 import { useAuth } from "@/lib/auth";
 import { fetchMyCreator150, saveCreatorProfile, requestVerification } from "@/lib/store";
 import { profileKey150, pctKey150, loadWallet150, ready150, normDigits150, parseFollowers150 } from "@/lib/wallet150";
@@ -267,6 +267,7 @@ export default function P() {
     const cacheLocal152 = () => { try {
       const prev = JSON.parse(localStorage.getItem(profileKey150(uid)) || "{}");
       localStorage.setItem(profileKey150(uid), JSON.stringify({ ...prev, ...data }));
+      window.dispatchEvent(new Event("bhuiyan:profile-pct")); // i156 sidebar name/pct refresh same tab
     } catch { /* server copy is the truth for signed-in users */ } };
     const time152 = () => new Date().toLocaleTimeString(lang === "bn" ? "bn-BD" : lang === "hi" ? "hi-IN" : lang === "ne" ? "ne-NP" : "en-GB", { hour: "numeric", minute: "2-digit" });
     if (!user) { cacheLocal152(); setEverSaved151(true); setF(clean); setSnap(JSON.stringify(clean)); setSavedAt(time152()); setMsg(t("savedDevice73")); setBusy(false); return; }
@@ -308,19 +309,18 @@ export default function P() {
           <button type="button" className="st90-link" onClick={() => setLoadRetry151(loadRetry151 + 1)}>{t("retryLoad150")}</button></div>}
         {msg && <div className="ok" role="status">{msg}</div>}
         {err && <div className="st90-errbox" role="alert">{err}</div>}
-        <section className="pf153-preview" aria-label={t("profilePreview153")}>
-          <span className="pf153-avatar">{f.avatarUrl && !imgErr150 ? <img src={f.avatarUrl} alt="" onError={() => setImgErr150(true)} /> : ((f.name || user?.name || "").trim().charAt(0) || "P").toUpperCase()}</span>
-          <span className="pf153-id"><small>{t("profilePreview153")}</small>
-            <b>{f.name.trim() || t("yourName73")} {verifState150 === "verified" && <span className="badge green">{t("verified73")}</span>}</b>
-            <span className="pf153-cats">{f.cats.length ? f.cats.map((c) => <em key={c}>{t("cat149_" + CATS.indexOf(c))}</em>) : <em>{t("categories149")}</em>}</span>
-            {f.bio.trim() && <small className="pf153-bio">{f.bio.trim().slice(0, 110)}{f.bio.trim().length > 110 ? "…" : ""}</small>}</span>
-          <span className="pf153-pct"><b>{pct}%</b><small>{t("profileDone153").replace("{n}", String(pct))}</small>
-            <span className="pf153-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: pct + "%" }} /></span></span>
-        </section>
-        {nextStep150
-          ? <p className="pf150-next" role="status">{t(nextStep150)}</p>
-          : dirty ? <p className="pf150-next" role="status">{t("unsaved149")} — {t("saveProfile")}</p>
-          : <p className="pf150-next" role="status">{t("readyBrowse150")} <Link href="/dashboard/campaigns">{t("browse149")} →</Link></p>}
+        {/* i156: preview card deleted (duplicate avatar/name/%); one slim
+            progress row, live pct once, next step right. Hidden at 100% clean. */}
+        {(pct < 100 || dirty) && (
+        <div className="pf156-progress" role="status">
+          <span className="pf156-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}
+            aria-label={t("profileDone153").replace("{n}", String(pct))}><i style={{ width: pct + "%" }} /></span>
+          <b>{t("profileDone153").replace("{n}", String(pct))}</b>
+          <span className="pf156-next">{nextStep150 ? t(nextStep150)
+            : <>{t("unsaved149")} — {t("saveProfile")}</>}</span>
+        </div>)}
+        {pct === 100 && !dirty &&
+          <p className="pf150-next" role="status">{t("readyBrowse150")} <Link href="/dashboard/campaigns">{t("browse149")} →</Link></p>}
 
         {section("user", t("basic149"), "", <>
           <div className="pf149-idgrid">
@@ -328,7 +328,7 @@ export default function P() {
               <span className="pf73-avatar">{f.avatarUrl && !imgErr150
                 ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} onError={() => setImgErr150(true)}
                     style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} />
-                : ((f.name || user?.name || "").trim().charAt(0) || "P").toUpperCase()}</span>
+                : initials156(f.name || user?.name)}</span>
               <label className="btn btn-ghost pf73-changephoto"><LineIcon name="camera" size={17} />{t("changePhoto73")}
                 <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}
                   onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} /></label>
@@ -343,7 +343,7 @@ export default function P() {
                   onChange={(e) => setF((c) => ({ ...c, name: e.target.value }))} /><small className="pf73-help">{t("nameHint153")}</small>
               </div>
               <div className="pf73-field" style={{ marginTop: 18 }}>
-                <span className="pf73-lbl">{t("categories149")}</span><small className="pf73-help" style={{display:"block"}}>{t("catHint153")}</small>
+                <span className="pf73-lbl">{t("categories156")}</span><small className="pf73-help" style={{display:"block"}}>{t("catHint153")}</small>
                 <div className="pf149-chips">{CATS.map((c, i) => (
                   <button type="button" key={c} aria-pressed={f.cats.includes(c)}
                     className={`pf149-chip${f.cats.includes(c) ? " on" : ""}`}
@@ -358,7 +358,7 @@ export default function P() {
         {section("chat", t("about149"), "", <>
           <div className="pf73-field">
             <label className="pf73-lbl" htmlFor="pf-bio">{t("bio149")}</label>
-            <textarea id="pf-bio" className="pf73-input pf73-area" rows={4} maxLength={300} value={f.bio}
+            <textarea id="pf-bio" className="pf73-input pf73-area" rows={3} maxLength={300} value={f.bio}
               placeholder={t("bioPh75")} onChange={(e) => setF((c) => ({ ...c, bio: e.target.value }))} />
             <small className="pf73-help">{f.bio.length}/300 · {t("bioHint150")}</small>
           </div>
@@ -381,7 +381,7 @@ export default function P() {
             <div className="pf149-chan" key={k}>
               <div className="pf149-chanrow">
                 <span className="pf73-brandtile" style={{ background: bg }} aria-hidden>{glyph}</span>
-                <span style={{ minWidth: 110 }}><b>{label}</b><br />
+                <span style={{ minWidth: 96 }}><b>{label}</b><br />
                   <span className={`badge ${st === "ok" ? "pf150-added" : "gray"}`}>{st === "ok" ? t("added149") : t("notAdded149")}</span></span>
                 <input id={"pf-chan-" + k} className="pf73-input pf137-plat" aria-label={label + " " + t("profileUrl73")} placeholder={t("profileUrl73")}
                   value={f.channels[k].url} aria-invalid={touched150[k] && st !== "empty" && st !== "ok"}
@@ -414,7 +414,7 @@ export default function P() {
         <section className="pf73-card">
           <div className="pf149-quietrow">
             <LineIcon name="shield" size={20} />
-            <span style={{ flex: 1 }}><b>{t("creatorVerif152")}: {verifLabel}</b>
+            <span style={{ flex: 1 }}><b>{t("creatorVerif152")}</b>
               <Link href="/dashboard/settings" style={{ display: "block" }}><small>{t("emailRow149")} →</small></Link></span>
             {user && (verifState150 === "none" || verifState150 === "rejected") && (!f.name.trim() || !validChans.length) &&
               <small role="status">{t("verifNeed152")}</small>}
@@ -429,10 +429,10 @@ export default function P() {
             <LineIcon name="wallet" size={20} />
             <span style={{ flex: 1 }}><b>{t("myWallet131")}</b>
               <small>{walletReady150 === null ? t("loading150") : walletReady150 ? t("walletReady150") : t("walletNotReady150")}</small></span>
-            <LineIcon name="chevron" size={18} /></Link>
+            <LineIcon name="chevR" size={18} /></Link>
         </section>
 
-        <section className="pf149-savebar">
+        <section className={`pf149-savebar${dirty || busy ? " pf156-dirty" : ""}`}>
           <span role="status">{busy ? t("saving149") : dirty ? `● ${t("unsaved149")}` : savedAt ? `✓ ${t("savedAt149")} ${savedAt}` : everSaved151 ? `✓ ${t("allSaved149")}` : t("notSavedYet151")}</span>
           <span style={{ display: "flex", gap: 10 }}>
             {dirty && <button type="button" className="btn btn-ghost btn74"

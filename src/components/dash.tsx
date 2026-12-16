@@ -10,6 +10,7 @@ import { LineIcon } from "@/components/line-icon";
 import { Skeleton76 } from "@/components/inner76";
 import { MASCOT_POSE_WAVING } from "@/lib/mascot";
 import { demoApplications, demoOrders } from "@/lib/data"; // i131 badge counts
+import { profileKey150 } from "@/lib/wallet150"; // i156 saved profile name
 
 type Item = [string, string, string];
 // Iteration 71: Ajgubi-style monochrome outline icons (no emoji, no box).
@@ -26,7 +27,7 @@ const ICON71: Record<string, React.ReactNode> = {
   sparkles: <><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8Z"/></>,
   headset: <><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/><path d="M19 20a3 3 0 0 1-3 2h-2"/></>,
   user: <><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></>,
-  gear: <><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></>,
+  gear: <><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/><circle cx="12" cy="12" r="3"/></>,
   shield: <><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.8 4-2.1 7-5.2 7-9.8V5.8Z"/><path d="m9 11.8 2.2 2.2L15.5 9.7"/></>,
   megaphone: <><path d="m3 11 14-5v12L3 13Z"/><path d="M7 13.5V19a1.5 1.5 0 0 0 3 0v-4.2"/></>,
   briefcase: <><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5"/><path d="M3 13h18"/></>,
@@ -35,6 +36,12 @@ const ICON71: Record<string, React.ReactNode> = {
   folder: <><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></>,
   logout: <><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/><path d="m10 8-4 4 4 4M6 12h11"/></>,
 };
+// i156: one initials rule everywhere (first letters of first two words).
+export function initials156(name?: string | null, fallback = "P"): string {
+  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return fallback;
+  return parts.slice(0, 2).map((w) => [...w][0]).join("").toUpperCase();
+}
 function SideIcon71({ name }: { name: string }) {
   return <svg className="side-icon71" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICON71[name] || ICON71.home}</svg>;
 }
@@ -72,6 +79,9 @@ export function DashShell({ title, sub, actions, headCls, children }: { title: s
   // auth loading flips (Rendered more hooks than previous render).
   const [pct141,setPct141]=useState(0);
   useEffect(()=>{const read141=()=>{try{const raw=localStorage.getItem(`bhuiyan-profile-pct:${user?.uid||"demo"}`);const v=raw===null?0:Number(raw);if(Number.isFinite(v))setPct141(Math.min(100,Math.max(0,v)));}catch{}};read141();window.addEventListener("bhuiyan:profile-pct",read141);return()=>window.removeEventListener("bhuiyan:profile-pct",read141);},[user?.uid]);
+  // i156: sidebar/drawer show the SAVED profile name, auth name is fallback.
+  const [savedName156,setSavedName156]=useState("");
+  useEffect(()=>{const read156=()=>{try{const p=JSON.parse(localStorage.getItem(profileKey150(user?.uid||null))||"null");setSavedName156(typeof p?.name==="string"?p.name.trim():"");}catch{setSavedName156("");}};read156();window.addEventListener("focus",read156);window.addEventListener("storage",read156);window.addEventListener("bhuiyan:profile-pct",read156);return()=>{window.removeEventListener("focus",read156);window.removeEventListener("storage",read156);window.removeEventListener("bhuiyan:profile-pct",read156);};},[user?.uid]);
   useEffect(() => { setDrawer103(false); }, [path]);
   useEffect(() => {
     const open103 = () => setDrawer103(true);
@@ -136,7 +146,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
   return (
     <div className="dash">
       <aside className="side" aria-label="Dashboard">
-        <Link href="/dashboard/profile" className="side-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span className="side-user133-txt"><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small><span className="side-prog133" role="progressbar" aria-valuenow={pct141} aria-valuemin={0} aria-valuemax={100} aria-label={`Profile ${pct141}%`}><i style={{ width: pct141 + "%" }} /></span></span><span className="side-pct133">{pct141}%</span><span className="side-chev131" aria-hidden>›</span></Link>
+        <Link href="/dashboard/profile" className="side-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{initials156(savedName156 || user?.name, "D")}<i aria-hidden /></span><span className="side-user133-txt"><b>{savedName156 || user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small><span className="side-prog133" role="progressbar" aria-valuenow={pct141} aria-valuemin={0} aria-valuemax={100} aria-label={`Profile ${pct141}%`}><i style={{ width: pct141 + "%" }} /></span></span><span className="side-pct133">{pct141}%</span><span className="side-chev131" aria-hidden>›</span></Link>
         <nav className="side-nav77">
         {groups.map(([g, items]) => (
           <div key={g || "top"} className="side-group77">
@@ -154,7 +164,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
       {drawer103 && <div className="drawer103-back" onClick={() => setDrawer103(false)} aria-hidden="true" />}
       <aside id="dash-drawer103" role="dialog" aria-modal="true" className={`drawer103 drawer116${drawer103 ? " open" : ""}`} aria-label={t("drawer105")} aria-hidden={!drawer103} {...(!drawer103 ? { inert: true } : {})}>{/* i116: stray // text removed, was visible in drawer; i104 inert kept */}
         <div className="drawer103-top">
-          <Link href="/dashboard/profile" onClick={()=>setDrawer103(false)} className="side-user drawer103-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("")}<i aria-hidden /></span><span className="side-user133-txt"><b>{user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small><span className="side-prog133" role="progressbar" aria-valuenow={pct141} aria-valuemin={0} aria-valuemax={100} aria-label={`Profile ${pct141}%`}><i style={{ width: pct141 + "%" }} /></span></span><span className="side-pct133">{pct141}%</span><span className="side-chev131" aria-hidden>›</span></Link>
+          <Link href="/dashboard/profile" onClick={()=>setDrawer103(false)} className="side-user drawer103-user side-user131" aria-label={t("viewProfile131")}><span className="side-avatar">{initials156(savedName156 || user?.name, "D")}<i aria-hidden /></span><span className="side-user133-txt"><b>{savedName156 || user?.name || "Demo"}</b><small>{role === "admin" ? "Admin" : "Promoter"}</small><span className="side-prog133" role="progressbar" aria-valuenow={pct141} aria-valuemin={0} aria-valuemax={100} aria-label={`Profile ${pct141}%`}><i style={{ width: pct141 + "%" }} /></span></span><span className="side-pct133">{pct141}%</span><span className="side-chev131" aria-hidden>›</span></Link>
           <button ref={drawerX105} type="button" className="drawer103-x" aria-label={t("close103")} onClick={() => setDrawer103(false)}>✕</button>
         </div>
         <nav className="side-nav77 drawer103-nav">

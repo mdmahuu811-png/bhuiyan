@@ -219,7 +219,7 @@ export default function P() {
   const stats118: [string, string, string, string][] = [
     ["wallet", showMoney ? fmt(availLeft98) : "—", t("availableBalance76"), ""],
     ["clock", showMoney ? fmtC(pendingC) : "—", t("pendingBal74"), showMoney && pendingC > 0 ? `${fmtC(checkingC)} ${t("checking149")} · ${fmtC(pendingOkC)} ${t("approved149")}` : ""],
-    ["coin", showMoney ? fmtC(paidC) : "—", t("paidTotal149"), ""],
+    ["dollar", showMoney ? fmtC(paidC) : "—", t("paidTotal149"), ""],
     ["chart", showMoney ? fmtC(totalC) : "—", t("totalEarned149"), ""],
   ];
   const requestDisabled = !showMoney || truncated150 || availLeft98 <= 0 || (!!user && !readyMethods.length);
@@ -231,47 +231,44 @@ export default function P() {
           <h1>{t("earnings77")} {!user && <DemoBadge live={live} />}</h1>
           <button type="button" className="earn149-how" onClick={() => setHowOpen(true)}>{t("howEarn149")}</button>
         </span>
-        <span className="earn88-actions earn128-actions">
-          <button type="button" className="btn btn-purple earn128-request" disabled={requestDisabled} onClick={() => openPayout()}>{t("requestPayout76")}</button>
-        </span>
       </div>
-      {showMoney && requestDisabled && <p className="earn149-reason" role="status">{t("requestReason150")}</p>}
-      {(loading || (user && !loaded98)) && <p className="load98-line" role="status">{t("loading98")}</p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {showMoney && failedAlert150 && <div className="earn149-alert" role="alert"><span>{t("statusFailed149")} · {t("returned149")}</span>
         {tab !== "payouts" && <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("payouts")}>{t("viewPayouts149")}</button>}</div>}
-      {showMoney && user && !readyMethods.length && (availLeft98 > 0 || pendingC > 0) && <div className="earn149-alert" role="alert"><span>{t("noMethod149")}</span>
-        <Link className="btn btn-ghost btn74" href="/dashboard/wallet">{t("goWallet149")}</Link></div>}
       {showMoney && deficit150 && <div className="earn149-alert" role="alert"><span>{t("deficit150")}</span></div>}
-      <div className="earn128-cards earn148-cards">
+      {/* i156: one summary strip, 4 metrics, Request inside Available.
+          Exactly one Request / one wallet CTA in every state. */}
+      <div className="earn128-cards earn148-cards e156-strip">
         {stats118.map(([icon, value, label, sub], i) => (
-          <div className={`earn118-card${i === 0 ? " earn150-available" : ""}`} key={label}>
-            <span className="earn118-ico"><LineIcon name={icon} size={20} /></span>
-            <span className="earn118-txt"><small>{label}</small><b>{value}</b>{sub && <span className="earn149-subline">{sub}</span>}</span>
+          <div className={`earn118-card e156-stat${i === 0 ? " earn150-available" : ""}`} key={label}>
+            <span className="earn118-txt">
+              <small className="e156-lbl"><LineIcon name={icon} size={16} />{label}</small>
+              <span className="e156-valrow"><b>{value}</b>
+                {i === 0 && <button type="button" className="btn btn-purple earn128-request e156-request" disabled={requestDisabled} onClick={() => openPayout()}>{t("requestPayout76")}</button>}
+              </span>
+              {sub && <span className="earn149-subline">{sub}</span>}
+              {i === 0 && showMoney && requestDisabled && (availLeft98 > 0 || pendingC > 0) &&
+                <span className="earn149-reason" role="status">{t("requestReason150")}</span>}
+            </span>
           </div>
         ))}
       </div>
-      {showMoney && <section className="e153-flow" aria-label={t("howEarn149")}>
-        {[["eye","flowViews153",checkingC>0],["clock","flowPending153",pendingC>0],["wallet","flowAvail153",availLeft98>0],["checkcheck","flowPaid153",paidC>0]].map(([icon,label,on],i) => (
-          <span key={label as string} className="e153-flowitem"><span className={`e153-flowstep${on ? " on" : ""}`}><LineIcon name={icon as string} size={18} />{t(label as string)}</span>{i<3 && <em>→</em>}</span>))}
-      </section>}
-      {showMoney && <div className="e153-next"><span><b>{t("nextStep153")}</b><small>{availLeft98>0 && user && !readyMethods.length ? t("nextMethod153") : availLeft98>0 ? t("nextAvail153") : pendingC>0 ? t("nextPending153") : t("nextEmpty153")}</small></span>
-        {availLeft98>0 && user && !readyMethods.length ? <Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("goWallet149")}</Link>
-        : availLeft98>0 ? <button type="button" className="btn btn-purple btn74" disabled={requestDisabled} onClick={() => openPayout()}>{t("requestPayout76")}</button>
-        : pendingC>0 ? <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("campaigns")}>{t("campaigns")}</button>
-        : <Link className="btn btn-purple btn74" href="/dashboard/campaigns">{t("browseCamp153")}</Link>}</div>}
-      {showMoney && <p className="earn149-total">{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}
+      {showMoney && ((availLeft98 > 0 && user && !readyMethods.length) || (availLeft98 <= 0 && pendingC > 0)) &&
+        <div className="e153-next"><span><b>{t("nextStep153")}</b><small>{availLeft98 > 0 ? t("nextMethod153") : t("nextPending153")}</small></span>
+        {availLeft98 > 0 ? <Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("goWallet149")}</Link>
+        : <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("campaigns")}>{t("campaigns")}</button>}</div>}
+      {showMoney && (reserved98 > 0 || checkingC > 0 || disputedC > 0) && <p className="earn149-total">{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}
         {checkingC > 0 && <> · {t("checkingNotInTotal151").replace("{a}", fmtC(checkingC))}</>}
         {disputedC > 0 && <> · {t("disputedNotInTotal152").replace("{a}", fmtC(disputedC))}</>}</p>}
       {showMoney && truncated150 && <p className="earn149-reason">{t("truncated150")}</p>}
-      <div className="earn88-tabs">
+      <div className="earn88-tabs e156-tabs">
         <SegTabs74 label={t("earningsPayouts74")} value={tab} onChange={(v) => { setTab(v); setShowAll150(false); }} tabs={[
-          { id: "payouts", label: t("payouts74"), icon: "coin", count: showMoney ? payouts103.length : 0 },
+          { id: "payouts", label: t("payouts74"), icon: "dollar", count: showMoney ? payouts103.length : 0 },
           { id: "campaigns", label: t("campaigns"), icon: "briefcase", count: showMoney ? rows.length : 0 },
         ]} />
       </div>
       <section className="card74 earn88-history">
-        {!showMoney ? <p className="load98-line" role="status">{loadErr98 ? t("loadErr98") : t("loading98")}</p>
+        {!showMoney ? <p className="load98-line" role="status">{loadErr98 ? t("loadErr98") : t("loadingEarn156")}</p>
         : tab === "payouts"
           ? (payouts103.length ? <>
             {visiblePayouts.map((p) => {
@@ -280,7 +277,7 @@ export default function P() {
               const pMethod = known152 ? p.method : "bKash";
               return (
               <div className="row74 earn88-row" key={p.id}>
-                {known152 ? <PayLogo75 method={pMethod} size={36} /> : <LineIcon name="wallet" size={30} />}
+                {known152 ? <PayLogo75 method={pMethod} w={64} h={32} /> : <LineIcon name="wallet" size={30} />}
                 <span className="earn88-main"><b>{fmt(p.amount)} → {p.method} {known152 ? mask150(pMethod, p.account) : mask88(p.account)}</b>
                   <small>{fmtDate88(p.createdAt)} · {t("ref88")} {p.reference || p.id.slice(0, 8)}{p.holderName ? ` · ${p.holderName}` : ""}</small>
                   {timeline(p)}
@@ -302,7 +299,7 @@ export default function P() {
             {payouts103.length > 20 && !showAll150 &&
               <button type="button" className="btn btn-ghost btn74" onClick={() => setShowAll150(true)}>{t("showMore150")} ({payouts103.length - 20})</button>}
             </>
-            : <span className="earn88-empty"><Empty74 icon="coin" title={t("noPayouts149")} sub={t("noPayoutsSub150")} /></span>)
+            : <span className="earn88-empty"><Empty74 icon="dollar" title={t("noPayouts149")} sub={t("payoutsEmpty156")} cta={t("browseCamp153")} href="/dashboard/campaigns" /></span>)
           : (rows.length ? <>
             {visibleRows.map((r) => {
               const st = campState149(r.status); const f = formula149(r);
@@ -357,7 +354,7 @@ export default function P() {
         ) : step149 === "confirm" ? (
           <div className="earn149-confirm">
             <span className="earn149-big">{fmt(amtNum)}</span>
-            <span><PayLogo75 method={method} size={32} /> <b>{method} {group150(method, num)}</b>
+            <span><PayLogo75 method={method} w={64} h={32} /> <b>{method} {group150(method, num)}</b>
               {holder && method !== "Binance" && <span className="earn149-reason">{t("holder149")}: {holder}</span>}</span>
             <span className="earn149-reason">{t("availableAfter149")}: {fmt(Math.max(0, availLeft98 - amtNum))}</span>
             <span className="earn149-reason"><b>{t("checkPayout150")}</b></span>

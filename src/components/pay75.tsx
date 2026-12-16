@@ -9,10 +9,14 @@ export const PAY75_TINT: Record<string, { border: string; bg: string }> = {
   Binance: { border: "#F0B90B", bg: "#FFFBEB" },
 };
 
-export function PayLogo75({ method, size = 44 }: { method: string; size?: number }) {
+export function PayLogo75({ method, w = 84, h = 40, size }: { method: string; w?: number; h?: number; size?: number }) {
   // i101: real brand logo artwork files in public/logos (Wikimedia/logotyp sources), not recreations.
+  // i156: wide wordmarks need a wide slot (84x40 default), left-aligned;
+  // size stays as square back-compat only where explicitly passed.
   const src = method === "Nagad" ? "/logos/nagad.svg" : method === "Binance" ? "/logos/binance.svg" : "/logos/bkash.svg";
-  return <img src={src} alt={method + " logo"} width={size} height={size} style={{ width: size, height: size, objectFit: "contain" }} />;
+  const width = size ?? w, height = size ?? h;
+  return <img className="pay75-logo156" src={src} alt={method + " logo"} width={width} height={height}
+    style={{ width, height, objectFit: "contain", objectPosition: "left center", flex: "0 1 auto", minWidth: 0 }} />;
 }
 
 export function PayoutPicker75({ value, onChange, label, cols = 3, disabled151 = [], disabledLabel151 = "" }: {
@@ -29,7 +33,7 @@ export function PayoutPicker75({ value, onChange, label, cols = 3, disabled151 =
             className={`pay75-card${on ? " on" : ""}`} onClick={() => onChange(m)}
             style={{ ...(on ? { borderColor: tint.border, background: tint.bg } : {}),
               ...(disabled151.includes(m) ? { opacity: 0.45, cursor: "not-allowed" } : {}) }}>
-            <PayLogo75 method={m} size={44} />
+            <PayLogo75 method={m} w={76} h={36} />
             <b>{m}</b>{disabled151.includes(m) && disabledLabel151 && <small>{disabledLabel151}</small>}<span className="pf73-radio" aria-hidden />
           </button>
         );
