@@ -2458,5 +2458,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i189 login panel whole purple = login button colour',/auth189-side/.test(login)&&i189.includes('.auth189-side{background:var(--purple)!important')&&i189.includes('.auth189-side h1{color:#fff}'));
   ok('i189 mascot live video loop cream stage no fringe',/IFTO179_VIDEO/.test(login)&&/autoPlay muted loop playsInline/.test(login)&&i189.includes('.login189-stage{display:block;background:#fbf8ef;border-radius:24px'));
 }
+{ // Iteration 190 signup bg on login + small live mascot both
+  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
+  const i190=css.slice(css.lastIndexOf('Iteration 190'));
+  ok('i190 login bg = signup gradient exact',i190.includes('.auth189-side{background:linear-gradient(160deg,#2a1065,hsl(261,86%,45%) 70%,#9333ea)!important}'));
+  ok('i190 login mascot live smaller 180',/width=\{180\}/.test(login)&&i190.includes('.login189-video{width:min(180px,44vw)}'));
+  ok('i190 signup small live mascot 118 above join',/signup190-stage/.test(signup)&&/IFTO179_VIDEO/.test(signup)&&/autoPlay muted loop playsInline/.test(signup)&&signup.indexOf('signup190-stage')<signup.indexOf('Join <em>')&&i190.includes('.signup190-video{width:118px;height:118px'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

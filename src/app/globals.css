@@ -4571,3 +4571,17 @@ html body .notif73-empty{font-size:12.5px;padding:12px 10px}
  mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(to bottom,transparent,#000 14px,#000 calc(100% - 14px),transparent);
  mask-composite:intersect}
 @media(prefers-reduced-motion:reduce){.login189-video{animation:none}}
+
+/* Iteration 190 (Toufiq): login panel uses the exact signup
+   Join-today purple gradient background; live mascot smaller on
+   login, and a small live mascot on signup too (lots of text). */
+.auth189-side{background:linear-gradient(160deg,#2a1065,hsl(261,86%,45%) 70%,#9333ea)!important}
+.login189-stage{padding:8px;border-radius:20px;margin-bottom:14px}
+.login189-video{width:min(180px,44vw)}
+.signup190-stage{display:block;width:fit-content;background:#fbf8ef;border-radius:18px;padding:6px;margin-bottom:16px;box-shadow:0 14px 32px rgba(42,16,101,.35)}
+.signup190-video{width:118px;height:118px;object-fit:contain;display:block;border-radius:13px;
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent),linear-gradient(to bottom,transparent,#000 10px,#000 calc(100% - 10px),transparent);
+ -webkit-mask-composite:source-in;
+ mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent),linear-gradient(to bottom,transparent,#000 10px,#000 calc(100% - 10px),transparent);
+ mask-composite:intersect}
+@media(prefers-reduced-motion:reduce){.signup190-video{animation:none}}
