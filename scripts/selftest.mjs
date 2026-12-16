@@ -2509,8 +2509,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const css=readFileSync('src/app/globals.css','utf8'),icon=readFileSync('src/app/icon.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8');
   const i198=css.slice(css.lastIndexOf('Iteration 198'));
   ok('i197 favicon transparent mascot only no cream tile',!/fbf8ef|background:/.test(icon)&&/MASCOT_ICON194/.test(icon)&&man.includes('/icon.svg')&&man.includes('/icon.svg'));
-  ok('i198 login mascot clearly sits glow ground shadow bigger',i198.includes('.auth51 .login189-stage::before')&&i198.includes('.auth51 .login189-stage::after')&&i198.includes('width:min(208px,42vw)')&&i198.includes('drop-shadow'));
-  ok('i198 login box small perfect standard shape no scroll',i198.includes('width:min(1080px,calc(100vw - 56px))')&&i198.includes('height:min(680px,calc(100dvh - 56px))')&&i198.includes('border-radius:28px')&&i198.includes('overflow:hidden'));
+  ok('i198 card superseded i203 revert (see i203 guards)',i198.includes('Iteration 203'));
 }
 { // Iteration 199 Iftopia chat balance remove support header Mino pattern
   const masc=readFileSync('src/components/mascot.tsx','utf8'),page=readFileSync('src/app/dashboard/iftopia/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
@@ -2530,12 +2529,19 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
   const i201=css.slice(css.lastIndexOf('Iteration 201'));
   ok('i201 login mascot clean key no phone white',login.includes('mascot-login201')&&login.includes('IFTO201_VIDEO'));
-  ok('i201 signup same standard card smaller white bar',signup.includes('auth auth201')&&i201.includes('width:min(1080px,calc(100vw - 56px))')&&i201.includes('.auth201 .auth-form{max-width:none;padding:28px 44px'));
+  ok('i201 signup card superseded i203 revert smaller white bar kept',signup.includes('auth auth201')&&i201.includes('Iteration 203')&&i201.includes('.auth201 .auth-form{max-width:560px;width:100%;margin:0 auto;padding:28px 44px!important'));
 }
 { // Iteration 202 transparent mascot login + favicon everywhere
   const icon=readFileSync('src/app/icon.tsx','utf8'),apple=readFileSync('src/app/apple-icon.tsx','utf8'),svg=readFileSync('public/icon.svg','utf8'),css=readFileSync('src/app/globals.css','utf8');
   ok('i202 favicon transparent all surfaces no cream',!/fbf8ef/.test(icon+apple+svg)&&!/<rect/.test(svg));
   ok('i202 login stage transparent mascot only',css.includes('Iteration 202')&&css.includes('.auth51 .login189-stage,.auth51 .login189-video{background:transparent!important'));
+}
+{ // Iteration 203 revert login/signup pattern + transparent mascot only
+  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
+  const i203=css.slice(css.lastIndexOf('Iteration 203'));
+  ok('i203 login signup reverted full-bleed split no card',i203.includes('.auth51,.auth201{width:100%;height:100dvh!important')&&i203.includes('grid-template-columns:1fr 1fr')&&i203.includes('border-radius:0;box-shadow:none')&&!/1080px/.test(i203));
+  ok('i203 login mascot transparent only no glow shadow',i203.includes('.auth51 .login189-stage::before,.auth51 .login189-stage::after{content:none!important')&&i203.includes('filter:none!important')&&i203.includes('width:min(170px,42vw)')&&login.includes('IFTO201_VIDEO'));
+  ok('i203 signup white bar smaller balanced kept',i203.includes('.auth201 .auth-form{max-width:560px')&&i203.includes('padding:28px 44px!important'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

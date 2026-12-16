@@ -4723,3 +4723,30 @@ button.pf160-chan{font:inherit;text-align:left;cursor:pointer;background:#fff;wi
 /* Iteration 202 (Toufiq): transparent mascot everywhere — login stage/video
    and favicon show ONLY the mascot, panel/tab colour shows through. */
 .auth51 .login189-stage,.auth51 .login189-video{background:transparent!important;box-shadow:none!important;border:0!important}
+
+/* Iteration 203 (Toufiq): REVERT login/signup pattern to before —
+   centred card (i198 login / i201 signup) gojamil, আগের full-bleed
+   split-ই ভালো. Back to pre-i198: full-height purple side + white
+   form side, 1fr/1fr, no card border/radius/shadow/margin, compact
+   form so no up-down scroll (i194 fit kept). Signup white form bar
+   stays smaller/balanced (28/44, 48px controls). Login mascot TRUE
+   transparent only: i198 glow + ground ellipse + drop-shadow removed
+   (that pale blob behind mascot read as white/not-clearly-sitting),
+   alpha video (i201 clean key, poster corners alpha 0, eyes white,
+   phone no white) sits straight on purple panel, 170px. */
+@media(min-width:901px){
+ .auth51,.auth201{width:100%;height:100dvh!important;min-height:0!important;margin:0;border:0;border-radius:0;box-shadow:none;grid-template-columns:1fr 1fr;background:transparent}
+ .auth51 .auth-side,.auth201 .auth-side{padding:36px 56px!important;justify-content:center;overflow:hidden}
+ .auth51 .auth-side h1,.auth201 .auth-side h1{font-size:38px;margin-bottom:12px}
+ .auth51 .auth-side p{font-size:15.5px;line-height:1.55;max-width:none}
+ .auth51 .auth-form{max-width:560px!important;width:100%;margin:0 auto;padding:22px 24px!important;justify-content:center;overflow:hidden;border:0!important;box-shadow:none!important;border-radius:0!important}
+ .auth201 .auth-form{max-width:560px;width:100%;margin:0 auto;padding:28px 44px!important;justify-content:center;overflow:hidden;border:0;box-shadow:none;border-radius:0}
+ .auth201 .input{min-height:48px}.auth201 .btn{min-height:48px}
+}
+.auth51 .login189-stage{position:static;display:block;width:fit-content;margin-bottom:8px;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+.auth51 .login189-stage::before,.auth51 .login189-stage::after{content:none!important;display:none!important}
+.auth51 .login189-video{width:min(170px,42vw);background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+@media(max-width:900px){
+ .auth51,.auth201{width:100%;margin:0;border:0;border-radius:0;box-shadow:none}
+ .auth51 .auth-form,.auth201 .auth-form{border:0!important;box-shadow:none!important}
+}
