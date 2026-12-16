@@ -2327,5 +2327,22 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i172 signout light red pattern',/st172-signout/.test(st)&&i172.includes('background:#fef2f2')&&i172.includes('color:#dc2626'));
   ok('i172 i18n four languages',(i18n.match(/privacy172:/g)||[]).length===4&&(i18n.match(/terms172:/g)||[]).length===4);
 }
+{ // Iteration 173 human-eye bugfix round (batch accumulate)
+  const css=readFileSync('src/app/globals.css','utf8'),notif=readFileSync('src/components/notif73.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+  const i173=css.slice(css.lastIndexOf('Iteration 173'));
+  ok('i173 earnings amount never vertical',i173.includes('.e156-valrow{flex-direction:column')&&i173.includes('white-space:nowrap;overflow-wrap:normal'));
+  ok('i173 campaign row wraps never clips',i173.includes('.camp115 .camp109-row{flex-wrap:wrap')&&i173.includes('overflow:visible'));
+  ok('i173 home cards fluid centred',i173.includes('repeat(4,minmax(0,1fr))')&&i173.includes('max-width:1100px;margin:0 auto'));
+  ok('i173 splash visible first frame',i173.includes('.ifto171-p0{animation-delay:-.16s}'));
+  ok('i173 no demo badge flash',/useState<NotifDoc\[\]>\(\[\]\)/.test(notif)&&/demo \? demoNotifs : \[\]/.test(notif));
+  ok('i173 getHelp translated',i18n.includes('"getHelp76": "সাহায্য নিন"')&&i18n.includes('"getHelp76": "मदद लें"'));
+}
+{ // Iteration 174 deep-analysis batch accumulate
+  const auth=readFileSync('src/lib/auth.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+  const i174=css.slice(css.lastIndexOf('Iteration 174'));
+  ok('i174 auth waits session restore before null',/authStateReady/.test(auth));
+  ok('i174 home category pills translated',/catFood63/.test(home)&&!/Food &amp; Cooking/.test(home));
+  ok('i174 floating clearance + tab rhythm',i174.includes('.dash-main{padding-bottom:96px}')&&i174.includes('.e156-tabs{min-height:48px'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

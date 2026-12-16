@@ -3805,3 +3805,32 @@ html body .earn148-simple .earn88-empty .empty74{min-height:150px;padding:24px 2
 .st172-signout{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;background:#fef2f2;border:1px solid #fee2e2;color:#dc2626}
 .st172-signout:hover{background:#fee2e2}
 .st172-signout-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fee2e2;color:#dc2626}
+
+
+/* Iteration 173 human-eye bugfix round (batch accumulate, no single
+   upload): Earnings Available $ rendered vertically (valrow nowrap +
+   button width:100% in same row squeezed the amount, overflow-wrap
+   anywhere broke it per character) -> value on its own line, nowrap,
+   Request pinned at box bottom. Campaign card rate/max row clipped
+   ("viewsmax $50" run together) -> wrap with gap, never clip. Home
+   campaign cards off-centre (fixed 4x324px) -> fluid centred grid.
+   Splash first frame: pose cycle started at opacity 0, so the first
+   paint could look empty -> negative delays, mascot visible at t=0. */
+html body .earn148-simple .e156-valrow{flex-direction:column;align-items:stretch;gap:8px;flex:1;width:100%}
+html body .earn148-simple .e156-valrow b{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+html body .earn148-simple .e156-request{margin-top:auto}
+html body .camp115 .camp109-row{flex-wrap:wrap;white-space:normal;overflow:visible;gap:4px 14px}
+html body .camp115 .camp109-row span{flex:0 1 auto;min-width:0;white-space:normal}
+html body .home144-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:1100px;margin:0 auto;justify-content:center!important}
+html body .home144-cards .home133-card{width:auto!important;max-width:none!important}
+@media(max-width:900px){html body .home144-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.ifto171-p0{animation-delay:-.16s}.ifto171-p1{animation-delay:.24s}.ifto171-p2{animation-delay:.64s}.ifto171-p3{animation-delay:1.04s}
+
+/* Iteration 174 deep-analysis batch (accumulate, NO single upload):
+   floating Iftopia never covers last dashboard content; tabs one
+   rhythm across Applications/Orders/Earnings; footer grid spans
+   full wrap width like header/content. */
+html body .dash-main{padding-bottom:96px}
+html body .tabs74,html body .ord144-tabs,html body .e156-tabs{min-height:48px;align-items:center}
+html body .tabs74 button,html body .ord144-tabs button,html body .e156-tabs button{min-height:40px}
+html body .footer126-grid{width:100%}

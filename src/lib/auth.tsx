@@ -17,6 +17,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { auth, db } = await import("@/lib/firebase");
         const { onAuthStateChanged } = await import("firebase/auth");
         const { doc, getDoc } = await import("firebase/firestore");
+        // i174 deep-link race: wait for persisted session restore
+        // before any null decision, else signed-in user opening
+        // /dashboard/wallet directly got bounced to /login.
+        try { await Promise.race([(auth as { authStateReady?: () => Promise<void> }).authStateReady?.() ?? Promise.resolve(), new Promise((r) => setTimeout(r, 4000))]); } catch {}
         unsub = onAuthStateChanged(auth, async (u) => {
           if (!u) { setUser(null); setLoading(false); return; }
           setUser({ uid: u.uid, email: u.email, name: u.displayName || u.email || "Member", photoURL: u.photoURL, emailVerified: u.emailVerified, providers: u.providerData.map((x) => x.providerId) }); // i149 real sign-in method

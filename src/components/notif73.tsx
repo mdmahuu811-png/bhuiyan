@@ -21,20 +21,20 @@ const typeIcon = (n: NotifDoc) =>
   : /proof|approved/i.test(n.text) ? "check" : "bell";
 
 export function Bell73() {
-  const { user } = useAuth(); const { t } = useLang();
+  const { user, demo } = useAuth(); const { t } = useLang();
   const [open, setOpen] = useState(false);
-  const [notifs, setNotifs] = useState<NotifDoc[]>(demoNotifs);
+  const [notifs, setNotifs] = useState<NotifDoc[]>([]); // i173: never flash demo badge before auth resolves
   const [live, setLive] = useState(false);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!user) { setNotifs(demoNotifs); setLive(false); return; }
+    if (!user) { setNotifs(demo ? demoNotifs : []); setLive(false); return; }
     // Real account: show only real notifications — empty stays empty,
     // never demo rows (Iteration 83 Overview functional fix).
     fetchNotifications(user.uid)
       .then((rows) => { setNotifs(rows); setLive(true); })
       .catch(() => { setNotifs([]); setLive(true); });
-  }, [user]);
+  }, [user, demo]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } };

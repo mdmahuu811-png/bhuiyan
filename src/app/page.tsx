@@ -22,7 +22,7 @@ export default function Home() {
           <h1>{t("heroTitleA")} <em>{t("heroTitleB")}</em></h1>
           <p className="hero-sub">{t("heroSub")}</p>
           <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
-          <div className="home133-cats"><Link href="/categories">Food &amp; Cooking</Link><Link href="/categories">Beauty &amp; Fashion</Link><Link href="/categories">Tech &amp; Gadgets</Link><Link href="/categories">Comedy</Link></div>
+          <div className="home133-cats"><Link href="/categories">{t("catFood63")}</Link><Link href="/categories">{t("catBeauty63")}</Link><Link href="/categories">{t("catTech63")}</Link><Link href="/categories">{t("catComedy63")}</Link></div>
           <p className="home120-trust home133-trust">{t("trust120")}</p>
         </div>
       </section>
