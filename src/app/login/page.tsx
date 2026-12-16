@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
+import { IFTO179_VIDEO, IFTO179_POSTER } from "@/lib/mascot-splash179"; // i189 live mascot
 import { toast } from "@/components/widgets";
 
 function Inner() {
@@ -51,8 +51,8 @@ function Inner() {
   }
   return (
     <div className="auth auth51">
-      <div className="auth-side auth187-side">
-        <img className="login-mascot51 login187-mascot" src={MASCOT_FINAL178} alt="" width={437} height={284} /><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
+      <div className="auth-side auth189-side">
+        <span className="login189-stage"><video className="login189-video" src={IFTO179_VIDEO} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={260} height={260} /></span><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
         <div className="auth119-tabs" role="tablist" aria-label="Account"><span role="tab" aria-selected="true" className="on">{t("login")}</span><Link role="tab" aria-selected="false" href={`/signup?next=${encodeURIComponent(next)}`}>{t("signup119")}</Link></div>

@@ -2373,7 +2373,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i178=css.slice(css.lastIndexOf('Iteration 178'));
   const places=['src/components/ui.tsx','src/components/dash.tsx','src/components/mascot.tsx','src/app/login/page.tsx','src/app/creators/page.tsx','src/app/campaigns/page.tsx','src/app/not-found.tsx','src/app/get-started/page.tsx'];
   ok('i178 final mascot transparent embedded',fin.includes('data:image/webp;base64,')&&fin.length<90000);
-  ok('i178 final mascot everywhere',places.every(f=>readFileSync(join(root,f),'utf8').includes('MASCOT_FINAL178')));
+  ok('i178 final mascot everywhere (login superseded i189 live video)',places.every(f=>{const x=readFileSync(join(root,f),'utf8');return x.includes('MASCOT_FINAL178')||x.includes('IFTO179_VIDEO')}));
   ok('i178 no border box (i179 edge-only mask)',i178.includes('border:0!important')&&i178.includes('box-shadow:none!important')&&i178.includes('mask-composite:intersect'));
   ok('i178 iftopia play on I superseded i179 wordmark',readFileSync(join(root,'src/components/splash.tsx'),'utf8').includes('IFTO179_WORDMARK'));
 }
@@ -2438,7 +2438,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const login=readFileSync('src/app/login/page.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),
     set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),m=readFileSync('src/components/mascot.tsx','utf8'),
     css=readFileSync('src/app/globals.css','utf8'); const i187=css.slice(css.lastIndexOf('Iteration 187'));
-  ok('i187 login mascot still panel bg matches mascot cream',/auth187-side/.test(login)&&!/mascot-bob/.test(login)&&i187.includes('.auth187-side{background:#fbf8ef!important')&&i187.includes('.login187-mascot{animation:none!important'));
+  ok('i187 login mascot (superseded i189 purple+live)',!/mascot-bob/.test(login));
   ok('i187 header English removed language in settings rounded box before theme',!/^\s*<LangSelect82/m.test(ui)&&set.indexOf('language187')<set.indexOf('onClick={() => setView162("theme184")}')&&/LANGS\.map/.test(set)&&/role="radio" aria-checked=\{lang === l\.code\}/.test(set));
   ok('i187 floating opens proper iftopia tab no popup smaller',/href="\/dashboard\/iftopia"/.test(m)&&!/setOpen\(true\)/.test(m)&&/width=\{48\}/.test(m)&&/\{!full && <header/.test(m));
 }
@@ -2451,6 +2451,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i188 profile plain camera copy natural',i188.includes('.pf160-hero{background:#fff!important}')&&i188.includes('.pf160-cam{background:#fff!important')&&i188.includes('.id159-id .st90-link{border:0!important'));
   ok('i188 notification Ajgubi small thin',i188.includes('.notif73-panel{width:min(300px')&&i188.includes('.notif73-row{gap:8px;padding:8px 22px 8px 10px'));
   ok('i188 no welcome back toast login',!/Welcome back!/.test(login));
+}
+{ // Iteration 189 login purple panel + live mascot video
+  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
+  const i189=css.slice(css.lastIndexOf('Iteration 189'));
+  ok('i189 login panel whole purple = login button colour',/auth189-side/.test(login)&&i189.includes('.auth189-side{background:var(--purple)!important')&&i189.includes('.auth189-side h1{color:#fff}'));
+  ok('i189 mascot live video loop cream stage no fringe',/IFTO179_VIDEO/.test(login)&&/autoPlay muted loop playsInline/.test(login)&&i189.includes('.login189-stage{display:block;background:#fbf8ef;border-radius:24px'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
