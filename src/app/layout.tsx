@@ -21,7 +21,7 @@ const jakarta = Inter({
   variable: "--font-jakarta",
 });
 
-export const viewport: Viewport = { themeColor: "#6d28d9", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#6d28d9", width: "device-width", initialScale: 1, viewportFit: "cover" } // i215 safe-area insets live on notched phones;
 export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: { icon: [{ url: "/icon", type: "image/png", sizes: "512x512" }], apple: [{ url: "/apple-icon", type: "image/png", sizes: "180x180" }] }, // i194 mascot favicon

@@ -2633,5 +2633,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i214 campaigns SSR seed cards server html',pg.includes('seedCampaigns214')&&pg.includes('useState<Campaign[]>(seedCampaigns214)')&&pg.includes('Fallback214')&&pg.includes('camp214-ssr')&&!pg.includes('Live Campaigns'));
  ok('i214 mobile responsive mino ajgubi pattern',i214.includes('font-size:16px')&&i214.includes('minmax(0,1fr)!important')&&i214.includes('mask-image:linear-gradient')&&i214.includes('env(safe-area-inset-bottom)')&&i214.includes('@media(max-width:360px)'));
 }
+{ // Iteration 215 mobile bugfix brainstorming research batch
+ const css=readFileSync('src/app/globals.css','utf8');
+ const i215=css.slice(css.lastIndexOf('Iteration 215'));
+ ok('i215 tablet header one nav system no duplicate',i215.includes('@media(min-width:901px) and (max-width:1240px)')&&i215.includes('.hdr .nav{display:none!important}'));
+ ok('i215 phone tap targets 44 dashboard header',i215.includes('min-height:44px!important;min-width:44px!important')&&i215.includes('.cat-chip{min-height:48px}'));
+ ok('i215 safearea overlay avatar ioszoom creatorgrid',readFileSync('src/app/layout.tsx','utf8').includes('viewportFit: "cover"')&&css.includes('body:has(.mobile-nav.open) .mascot-coach')&&css.includes('font-size:16px!important')&&css.includes('.grid3:has(>.creator)'));
+ ok('i215 drawer modal chip snap mobile sheet',i215.includes('width:min(86vw,320px)')&&i215.includes('scroll-snap-type:x proximity')&&i215.includes('width:calc(100vw - 24px)!important'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

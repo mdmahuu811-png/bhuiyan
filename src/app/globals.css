@@ -4955,3 +4955,75 @@ footer{padding-bottom:96px}
  .chip-row{margin:0 -14px;padding-left:14px;padding-right:14px}
  .camp{padding:18px}
 }
+
+/* Iteration 215 mobile bugfix brainstorming research batch
+   (Mino/Ajgubi mobile pattern, round-10 mobile ~51%):
+   (1) 901-1240px tablet header showed desktop nav (i135
+   display:flex!important) AND burger together = duplicate/
+   crowded nav. Now one system: logo + actions + burger.
+   (2) Dashboard header controls were 32px tap targets on
+   phone (Get Help/bell/burger) — bumped to 44px on <=640
+   while keeping slim look. (3) Chips/tabs/seg controls
+   min-height 44, chip-row scroll-snap + no-scrollbar.
+   (4) Drawer width min(86vw,320px) + safe-area left,
+   modal full-width sheet on phone, tables scroll shadow
+   cue, long words/URLs wrap, images height auto. */
+@media(min-width:901px) and (max-width:1240px){
+ .hdr .nav{display:none!important}
+ .hdr-in{position:static!important}
+}
+@media(max-width:640px){
+ html body .hdr-dash82 .hdr146-light,html body .hdr-dash82 .hdr-bell,html body .hdr-dash82 .burger{height:44px!important;min-height:44px!important;min-width:44px!important}
+ html body .hdr-dash82 .hdr146-light{width:44px!important}
+ .chip{min-height:36px}
+ .cat-chip{min-height:48px}
+ .chip-row{scroll-snap-type:x proximity;scrollbar-width:none}
+ .chip-row::-webkit-scrollbar{display:none}
+ .chip-row>*{scroll-snap-align:start;flex:none}
+ .drawer103{width:min(86vw,320px);padding-left:max(16px,env(safe-area-inset-left))}
+ .modal76{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;border-radius:20px}
+ .modal76 .btn{min-height:52px;width:100%}
+ table{max-width:100%}
+ td,th{overflow-wrap:anywhere}
+ p,li,h1,h2,h3{overflow-wrap:break-word}
+ img{height:auto}
+ .footer-grid{grid-template-columns:1fr 1fr;gap:24px 16px}
+ .mobile-nav{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+ .footer-grid{grid-template-columns:1fr}
+ .logo{font-size:19px}
+ .hdr-in{gap:8px}
+}
+
+/* mobile research round P0/P1 (parallel audit): safe-area
+   viewportFit cover in layout unlocks env() insets; overlay
+   slots cookie/toast no longer identical; public header
+   logo+bell+burger on phone, unstyled avatar hidden;
+   iOS zoom inputs 16px!important beats class rules;
+   creator grid back to 2-col phone; modal bottom sheet. */
+@media(max-width:640px){
+ .hdr{padding-top:env(safe-area-inset-top)}
+ .mobile-nav{max-height:calc(100dvh - 64px - env(safe-area-inset-top))}
+ .mascot-coach{z-index:70}
+ .cookie{z-index:80;bottom:calc(76px + env(safe-area-inset-bottom))}
+ .toasts{z-index:95;top:calc(72px + env(safe-area-inset-top));bottom:auto}
+ body:has(.mobile-nav.open) .mascot-coach,body:has(.drawer103.open) .mascot-coach{display:none}
+ .hdr:not(.hdr-dash82) .gethelp78{display:none!important}
+ html body input:not([type=checkbox]):not([type=radio]):not([type=range]),html body select,html body textarea{font-size:16px!important}
+ .sort108 select{height:44px;min-height:44px}
+ .chip-row{padding-right:36px;scroll-padding-right:36px}
+ .chip-row button{min-height:48px}
+ .grid3:has(>.creator){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
+ main{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .modal76-back{align-items:flex-end;padding:0}
+ .modal76{width:100%!important;max-width:100%!important;border-radius:20px 20px 0 0;max-height:92dvh;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+ .modal76-x{width:44px;height:44px;min-width:44px;min-height:44px}
+ input,textarea,select{scroll-margin-top:76px;scroll-margin-bottom:96px}
+}
+@media(max-width:900px){.hdr128-avatar{display:none!important}}
+@media(max-width:360px){
+ .grid3:has(>.creator){grid-template-columns:minmax(0,1fr)!important}
+ .page-hero h1{font-size:26px}
+ .sec-head h2{font-size:24px}
+}
