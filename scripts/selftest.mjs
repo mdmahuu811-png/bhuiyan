@@ -2656,5 +2656,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i217 security headers robots private routes',cfg.includes('X-Content-Type-Options')&&cfg.includes('Permissions-Policy')&&readFileSync('src/app/robots.ts','utf8').includes('"/login"'));
  ok('i217 focus visible reduced motion',css.includes('Iteration 217')&&css.includes(':focus-visible{outline:3px')&&css.includes('prefers-reduced-motion:reduce'));
 }
+{ // Iteration 218 rounds35-45 canonical leak reserved a11y
+ const faq=readFileSync('src/app/faq/layout.tsx','utf8'),ops=readFileSync('src/lib/ops18.ts','utf8'),contact=readFileSync('src/app/contact/page.tsx','utf8');
+ ok('i218 faq own canonical og',faq.includes('langAlternates("/faq")')&&faq.includes('url: "/faq"'));
+ ok('i218 public routes own canonical no root leak',["about","pricing","terms","privacy","contact","creators","blog","help"].every(r=>readFileSync(`src/app/${r}/layout.tsx`,'utf8').includes(`langAlternates("/${r}")`)));
+ ok('i218 reserved future namespaces',ops.includes('"ai", "campaign", "creator"')&&ops.includes('i218 round39'));
+ ok('i218 contact labels associated',contact.includes('htmlFor="contact-email218"')&&contact.includes('id="contact-msg218"'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

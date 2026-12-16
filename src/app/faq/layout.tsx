@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = {
+import { langAlternates } from "@/lib/seo"; // i218 own canonical, root "/" leak fixed
+export const metadata: Metadata = { alternates: langAlternates("/faq"), openGraph: { url: "/faq" },
   title: "FAQ — Iftopia",
   description: "How Iftopia logo promotion works: campaigns, proof, counted views and payout to bKash, Nagad or Binance.",
 };
