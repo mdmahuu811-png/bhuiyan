@@ -1,6 +1,6 @@
 // Iteration 34 — Duck payout/proof audits + ChatGPT UIUX-182 splash/
 // loading identity + Mistral payout/proof ledger (continuation).
-// Locked: Bhuiyan; wordmark v4 provisional (owner may change later);
+// Locked: Iftopia; wordmark v4 provisional (owner may change later);
 // purple/lime chameleon exact; Mascot AI replaces Messages; white
 // simplicity, nav NOT limited. Owner-open: rates/advance/contact/
 // mascot name/domain/legal. All rails displayed (bKash/Nagad/Rocket/

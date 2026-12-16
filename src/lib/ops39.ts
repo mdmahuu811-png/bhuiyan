@@ -1,7 +1,7 @@
 // Iteration 39 — Duck Pro/pricing/calculator/search audits + ChatGPT
 // UIUX-188/189/190 + Perplexity Rounds 209/210 + Z.ai Spec v17.
 // Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon exact;
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails
 // displayed (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI),
@@ -14,7 +14,7 @@ export const PRO39 = [
 export const PRICE39 = [
   "Duck pricing audit: fee is 5 percent illustrative with first job free preview, never an ambiguous fixed amount; per-million rate, unit, minimum, cap, proration, rounding, advance, balance, refund, VAT, TDS, invoice and FX stay owner-open and labelled",
   "Duck calculator audit: Views, Cost, Budget and Share use consistent inputs and outputs with the calculation order shown; currency and assumptions sit beside the result, illustrative only, never a guarantee, quote or amount due, and free to use",
-  "Perplexity Rounds 209/210: provisional wordmark decision pack and color tokens stay owner-open, mascot whole and uncropped, payment rails in their own neutral strip, never inside the Bhuiyan lockup",
+  "Perplexity Rounds 209/210: provisional wordmark decision pack and color tokens stay owner-open, mascot whole and uncropped, payment rails in their own neutral strip, never inside the Iftopia lockup",
 ] as const;
 export const SEARCH39 = [
   "Duck search audit: ranking is documented and consistent, Pro, subscription and add-ons never affect placement, relevance or eligibility, and relevance is never paid placement",

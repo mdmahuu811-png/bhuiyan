@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Refund Policy — bhuiyan", description: "When held campaign money is refunded: before a creator starts, disputes and timelines." };
+export const metadata: Metadata = { title: "Refund Policy — Iftopia", description: "When held campaign money is refunded: before a creator starts, disputes and timelines." };
 export default function RefundPolicy() {
   return (
     <div className="prose">

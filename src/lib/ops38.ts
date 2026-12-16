@@ -1,6 +1,6 @@
 // Iteration 38 — Duck admin + security audits + ChatGPT UIUX-187 +
 // Perplexity Round 207 dashboard home (208 running). Mistral v1.8 still
-// waits on its message limit. Locked: Bhuiyan; wordmark v4 provisional;
+// waits on its message limit. Locked: Iftopia; wordmark v4 provisional;
 // purple/lime chameleon exact; Mascot AI replaces Messages; white
 // simplicity, nav NOT limited. Owner-open: rates/advance/contact/mascot
 // name/domain/legal. Rails displayed (bKash/Nagad/Rocket/Upay/Bank/Card/
@@ -18,7 +18,7 @@ export const SEC38 = [
 ] as const;
 export const DASH38 = [
   "Perplexity Round 207 creator and brand dashboard home: one plain next step first, honest states for applications, orders, proof and earnings, sample and demo values labelled and never shown as real balances",
-  "ChatGPT UIUX-187 continues the provisional identity boundary: wordmark v4 and the locked purple/lime chameleon stay identity only, plain Bhuiyan accessible name, never a trust, verification or payment seal",
+  "ChatGPT UIUX-187 continues the provisional identity boundary: wordmark v4 and the locked purple/lime chameleon stay identity only, plain Iftopia accessible name, never a trust, verification or payment seal",
   "Round 208 is running and Mistral v1.8 still waits on its message limit; nothing is fabricated for either, dashboard numbers keep source and date provenance",
 ] as const;
 export function adm38(copy: string): string {

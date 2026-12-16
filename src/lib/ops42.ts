@@ -1,7 +1,7 @@
 // Iteration 42 — Duck dashboard / order-room audits + ChatGPT UIUX-194/195
 // + Perplexity Round 214 motion + Arena gap analysis.
 // Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon exact;
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails
 // displayed (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI),
@@ -22,7 +22,7 @@ export const BROWSE42 = [
   "Perplexity Round 214 provisional motion: mascot whole and uncropped, pose changes only as layered crossfades, payment rails static in their own neutral strip with no hover scale or colour motion beyond the focus ring, motion level owner-open",
 ] as const;
 export const ARENA42 = [
-  "Arena gap analysis, spec only: audience both sides, trademark clearance for the common Bhuiyan name, catalog unit-of-sale, dispute ladder, fraud taxonomy, governance and decision rights are P0 gaps before any real-money step",
+  "Arena gap analysis, spec only: audience both sides, trademark clearance for the common Iftopia name, catalog unit-of-sale, dispute ladder, fraud taxonomy, governance and decision rights are P0 gaps before any real-money step",
   "Improvements over the Ajgubi pattern stay proposals: structured Mascot AI deal record, objective acceptance criteria, published dispute ladder, no-funds honesty layer, and Pro rebuilt around reach rather than paywalling getting paid",
   "Arena flagged its own limits: Ajgubi messaging, dispute policy, auto-release and legal structure were unverified there and Bangladesh legal points need counsel, so nothing from Arena locks a rate, advance, contact or legal claim",
 ] as const;
@@ -42,6 +42,6 @@ export function browse42(copy: string): string {
   return "browse:gateway-restrained-ok";
 }
 export function arena42(copy: string): string {
-  if (/escrow guaranteed by Bhuiyan|funds are insured/i.test(copy)) return "arena:escrow-claim-blocked";
+  if (/escrow guaranteed by Iftopia|funds are insured/i.test(copy)) return "arena:escrow-claim-blocked";
   return "arena:gap-spec-ok";
 }

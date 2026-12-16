@@ -1,4 +1,4 @@
-// Iteration 67 — one calm closing section, own Bhuiyan/Iftopia.
+// Iteration 67 — one calm closing section, own Iftopia/Iftopia.
 // Add: calm67 questions-first line (English/Bangla/Hindi/Nepali).
 // Remove/fold: separate big CTA section folded into FAQ;
 // one Help + one Get Started button close the page.

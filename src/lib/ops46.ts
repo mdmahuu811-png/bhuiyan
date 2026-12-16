@@ -1,7 +1,7 @@
 // Iteration 46 — Duck privacy/analytics audits + ChatGPT UIUX-199
 // + Perplexity Round 218 + Arena round 4.
 // Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon exact;
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails
 // displayed named (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI),

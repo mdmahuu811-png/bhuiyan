@@ -1,4 +1,4 @@
-// Iteration 64 — one calm start, own Bhuiyan/Iftopia.
+// Iteration 64 — one calm start, own Iftopia/Iftopia.
 // Add: strip64 Find creators / Start a campaign / Proof plainly,
 // popular categories localized. Remove/fold: duplicate quick54
 // cards, steps56, trust57, lang54, strip63 and earn link from hero.

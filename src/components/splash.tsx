@@ -36,7 +36,7 @@ export function SplashGate170() {
     <>
       <noscript><style>{".ifto170-gate{display:none!important}"}</style></noscript>
       <div className={`ifto168-splash ifto170-gate ifto176-gate ifto179-gate${fading ? " ifto170-fade" : ""}`}
-        aria-busy="true" role="status" aria-label="Loading Bhuiyan">
+        aria-busy="true" role="status" aria-label="Loading Iftopia">
         {reduce ? (
           <img className="ifto176-video ifto179-video" src={IFTO179_POSTER} alt="" width={640} height={640} />
         ) : (

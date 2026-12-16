@@ -1,5 +1,5 @@
 // Iteration 70 — owner correction: companies contact Toufiq
-// personally, he adds campaigns himself, so Work with Bhuiyan
+// personally, he adds campaigns himself, so Work with Iftopia
 // page/form/nav/hero link removed completely. Hero strip:
 // Browse campaigns / Proof, plainly / Join as a promoter.
 // Old hire-creator/get-sponsor/work-with-bhuiyan redirect to

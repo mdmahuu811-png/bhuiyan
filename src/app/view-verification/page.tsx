@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageHero } from "@/components/ui";
 import { CompareDirect } from "@/components/estimators";
-export const metadata = { title: "How View Verification Works — bhuiyan", description: "Views are verified from the live post link, never screenshots alone. See the full verification pipeline before payment is released." };
+export const metadata = { title: "How View Verification Works — Iftopia", description: "Views are verified from the live post link, never screenshots alone. See the full verification pipeline before payment is released." };
 const steps = [
   ["1 · Live link proof", "The creator submits the live Facebook / TikTok / YouTube post link in the order room. No link, no release — screenshots alone are never enough."],
   ["2 · Logo visibility check", "We check the brand logo is actually visible in the video: corner placement, on-screen seconds and safe-area, matching the order brief."],

@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Bhuiyan — Logo Promotion Marketplace",
-    short_name: "Bhuiyan",
+    name: "Iftopia — Logo Promotion Marketplace",
+    short_name: "Iftopia",
     description: "Hire verified creators, pay per million verified views.",
     start_url: "/",
     scope: "/",

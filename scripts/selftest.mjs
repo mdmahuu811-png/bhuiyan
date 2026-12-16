@@ -446,7 +446,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("purple/lime mascot stays, no recolor + hero search first", /purple\/lime chameleon STAYS/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("home120-cta") < readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("home120-trust"));
   ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /human58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /Wordmark v4 mark/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
   ok("mino tiers/voice/memory/ask-pill", /Mino tiers T0/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascot-ask-pill/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
-  ok("bhuiyan locked + guest state + image budget + mistral trust", /Bhuiyan name LOCKED/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /IftopiaChat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /"Bhuiyan/.test(readFileSync(join(root,"src/app/manifest.ts"),"utf8")));
+  ok("i191 rename Iftopia locked + guest state (supersedes bhuiyan locked)", /Iftopia name LOCKED/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /IftopiaChat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /"Iftopia/.test(readFileSync(join(root,"src/app/manifest.ts"),"utf8")));
   ok("ops24 wired in admin", /Fork24Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
@@ -458,7 +458,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("placement + ledger checkers", /mascotTier25/.test(o) && /absent-or-ask-pill-only/.test(o) && /ledger25/.test(o) && /reconciled-0-variance/.test(o));
   ok("domain honesty no ownership claim", /bhuiyan\.com is used by an unrelated/.test(o) && /never implies domain\/trademark ownership/.test(o));
   const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("logo wordmark v4 one word Bhuiyan", /Bhuıyan/.test(ui) && /aria-label="Bhuiyan"/.test(ui));
+  ok("i191 logo splash wordmark Iftopia (supersedes v4 Bhuiyan)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui) && /alt="Iftopia"/.test(ui) && !/Bhuıyan/.test(ui));
   ok("nav nowrap one-line scroll-safe", /Iteration 25 Duck nav fix/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /flex-wrap:nowrap/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
   const i18n = readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   ok("calculator + footer labels 4-lang", /"calculator":"ক্যালকুলেটর"/.test(i18n) && /footTagline/.test(i18n) && /metricsNote/.test(ui));
@@ -498,7 +498,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("lang-pending visibility + zoom compact + burger 44", /\.lang-pending \.hdr/.test(css) && /min-width:1241px/.test(css) && /\.burger\{min-width:44px/.test(css));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
   ok("hamburger escape/resize/route close + localised menu", /Escape/.test(ui) && /innerWidth > 1240/.test(ui) && /menuLabel/.test(ui));
-  ok("wordmark v4 svg in ui (owner-approved for now)", /logo-word/.test(ui) && /Bhuıyan/.test(ui) && /bhuiyan-grad/.test(ui));
+  ok("i191 wordmark splash image in ui (supersedes v4 svg)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui));
   ok("campaign card simple106 no funded clutter", !/sampleFunded/.test(ui) && !/Sample: Fully Funded/.test(ui));
   const cd = readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8");
   ok("campaign detail demo never advance-held", /advanceHeld/.test(cd) && !/sampleFunded/.test(cd));
@@ -514,7 +514,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("ops28 helpers", /chromeLabel28/.test(o) && /shellMode28/.test(o) && /bottomnav-48px-safe-area/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
   ok("ui chrome localised, no english aria/footer", /langLabel/.test(ui) && /saveCreator/.test(ui) && /cookieSettings/.test(ui) && !/aria-label="Language"/.test(ui) && !/"About"/.test(ui));
-  ok("wordmark v4 svg in ui (owner-approved for now)", /logo-word/.test(ui) && /Bhuıyan/.test(ui) && /bhuiyan-grad/.test(ui));
+  ok("i191 wordmark splash image in ui (supersedes v4 svg)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui));
   const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
   ok("bottomnav removed i62", !/className="bottomnav"/.test(dash));
   const ord = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
@@ -562,7 +562,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("duck31 demo/no-money/provenance", /DUCK31/.test(o) && /never imply real money/.test(o) && /Metric provenance/.test(o));
   ok("ops31 helpers", /dualBudget31/.test(o) && /aggregate-equals-sum-of-suborders/.test(o) && /eligibility31/.test(o) && /urgency31/.test(o) && /banned-copy-blocked/.test(o));
   const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("header/footer logo v4 + mascot exact", /logo-word/.test(ui) && /MASCOT_FINAL178/.test(ui) && /aria-label="Bhuiyan"/.test(ui));
+  ok("i191 header/footer logo Iftopia + mascot exact", /logo-word191/.test(ui) && /MASCOT_FINAL178/.test(ui) && /alt="Iftopia"/.test(ui));
   const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
   ok("public camp budget explainer", /CampBudget31/.test(camp));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -617,7 +617,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("mist34 ledger/reconcile/no-guarantor", /MIST34/.test(o) && /append-only idempotent/.test(o) && /zero variance/.test(o) && /never verify proof, approve payout or act as guarantor/.test(o));
   ok("ops34 helpers", /payout34/.test(o) && /banned-promise-blocked/.test(o) && /proof34/.test(o) && /not-verified-proof-blocked/.test(o) && /splash34/.test(o) && /identity-only-non-blocking-ok/.test(o));
   const loading = readFileSync(join(root, "src/app/loading.tsx"), "utf8");
-  ok("loading labelled status", /role="status"/.test(loading) && /Loading Bhuiyan/.test(loading));
+  ok("loading labelled status", /role="status"/.test(loading) && /Loading Iftopia/.test(loading));
   const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
   ok("public payout guide", /PayoutGuide34/.test(camp));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -1235,7 +1235,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
   ok("home80 promoter steps pricing search", !/howCamp80/.test(home) && /price125/.test(home) && /href="\/campaigns"/.test(home) && !/forBrands63/.test(home));
   ok("signup80 no brand role", !/brand/i.test(signup) && /Join as a promoter/.test(signup));
-  ok("campaigns80 no brand CTA", !/Are you a brand|Create a campaign/.test(camps) && /posted by Bhuiyan/.test(camps));
+  ok("campaigns80 no brand CTA", !/Are you a brand|Create a campaign/.test(camps) && /posted by Iftopia/.test(camps));
   ok("about80 promoter payment3", /posted by Bhuiyan|posts each campaign/.test(about) && /bKash, Nagad and Binance/.test(about) && !/Upay|OKX|Rocket|UPI|Bank account/.test(about));
   ok("profile80 line icons no emoji", /big80/.test(prof) && !/[\u{1F300}-\u{1FAFF}]/u.test(prof));
   ok("i18n80 keys 4-lang", (i18n.match(/howCamp80/g)||[]).length>=4 && (i18n.match(/promoterEarn80/g)||[]).length>=4);
@@ -2464,6 +2464,16 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i190 login bg = signup gradient exact',i190.includes('.auth189-side{background:linear-gradient(160deg,#2a1065,hsl(261,86%,45%) 70%,#9333ea)!important}'));
   ok('i190 login mascot live smaller 180',/width=\{180\}/.test(login)&&i190.includes('.login189-video{width:min(180px,44vw)}'));
   ok('i190 signup small live mascot 118 above join',/signup190-stage/.test(signup)&&/IFTO179_VIDEO/.test(signup)&&/autoPlay muted loop playsInline/.test(signup)&&signup.indexOf('signup190-stage')<signup.indexOf('Join <em>')&&i190.includes('.signup190-video{width:118px;height:118px'));
+}
+{ // Iteration 191 rename Bhuiyan->Iftopia + login purple no white stage
+  const css=readFileSync('src/app/globals.css','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),
+    lay=readFileSync('src/app/layout.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),
+    i18n=readFileSync('src/lib/i18n.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
+  const i191=css.slice(css.lastIndexOf('Iteration 191'));
+  ok('i191 site name Iftopia title manifest logo splash wordmark',/title: "Iftopia/.test(lay)&&/short_name: "Iftopia"/.test(man)&&/logo-word191/.test(ui)&&/IFTO179_WORDMARK/.test(ui)&&!/Bhu\u0131yan/.test(ui));
+  ok('i191 no visible Bhuiyan brand in i18n/layout/manifest',!/Bhuiyan/.test(i18n)&&!/Bhuiyan/.test(lay)&&!/Bhuiyan/.test(man)&&/Iftopia ID/.test(i18n));
+  ok('i191 login purple no white cream stage feather mask',i191.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i191.includes('radial-gradient(ellipse 72% 72%')&&/auth189-side/.test(login)&&/autoPlay muted loop/.test(login));
+  ok('i191 internal keys preserved firebase theme lang',/bhuiyan-96435/.test(readFileSync('src/lib/firebase.ts','utf8'))&&/bhuiyan-theme/.test(lay)&&/bhuiyan-lang/.test(lay));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

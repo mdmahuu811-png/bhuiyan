@@ -158,8 +158,8 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>{["Verification approved","Proof submitted","Payout sent","Dispute opened"].map((n,i)=>(
 <button key={n} className={`pay ${tmpl===i?"on":""}`} onClick={()=>setTmpl(i)} aria-pressed={tmpl===i}>{n}</button>))}</div>
 <div style={{border:"1px solid var(--line)",borderRadius:14,padding:20,lineHeight:1.7}}>
-<b>{["Subject: You're verified ✔ — bhuiyan","Subject: Proof submitted for your order","Subject: Payout sent","Subject: Dispute opened — held money frozen"][tmpl]}</b>
-<p style={{color:"var(--gray)"}}>{["Hi {name}, your creator profile is verified. Your badge is live and you can apply to campaigns. — Team bhuiyan",
+<b>{["Subject: You're verified ✔ — Iftopia","Subject: Proof submitted for your order","Subject: Payout sent","Subject: Dispute opened — held money frozen"][tmpl]}</b>
+<p style={{color:"var(--gray)"}}>{["Hi {name}, your creator profile is verified. Your badge is live and you can apply to campaigns. — Team Iftopia",
 "Hi {brand}, {creator} submitted the live post link. Review verified views in the order room, then approve or request a revision.",
 "Hi {name}, ${amount} was sent to your {method}. Timing depends on the provider; track it in Earnings & Wallet.",
 "Hi {name}, a dispute was opened on order {ref}. Held money stays frozen while both sides submit evidence and admin reviews."][tmpl]}</p>

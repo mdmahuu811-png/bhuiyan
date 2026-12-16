@@ -2,7 +2,7 @@
 // ChatGPT UIUX-186 identity owner-review pack. Mistral v1.8 prompt is
 // submitted but the account limit is exhausted (~3h unlock), so no
 // Mistral content this round — nothing invented in its place.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon exact;
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails
 // displayed (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI),
@@ -20,7 +20,7 @@ export const SUPP37 = [
 export const MASC37 = [
   "Duck Mascot AI audit: the assistant is clearly automated, never impersonates a person, never asks for credentials, and makes no payment, payout, verification or dispute decision and no case change",
   "Answers ground in approved versioned Help and policy with source and uncertainty stated, never inventing fees, deadlines or rail availability; Payment, Verification, Payout and Dispute chips route to help or intake only",
-  "ChatGPT UIUX-186 identity owner-review pack: provisional wordmark and mascot decisions are packaged for the owner with plain fallback and accessible name Bhuiyan, never registered or final until the owner decides; Mistral v1.8 waits on its message limit, nothing is fabricated for it",
+  "ChatGPT UIUX-186 identity owner-review pack: provisional wordmark and mascot decisions are packaged for the owner with plain fallback and accessible name Iftopia, never registered or final until the owner decides; Mistral v1.8 waits on its message limit, nothing is fabricated for it",
 ] as const;
 export function notif37(copy: string): string {
   if (/money (sent|released|held)|payout sent/i.test(copy)) return "notif:money-claim-blocked";

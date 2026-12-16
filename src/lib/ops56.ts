@@ -4,7 +4,7 @@
 // Inputs: Duck blueprint/owner/inventory, Arena round 12, Teamily
 // round 14, ChatGPT UIUX-214/215, Perplexity Rounds 233/234 —
 // provisional spec only, owner options blank, no fabricated findings.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon
 // exact, small; Mascot AI replaces Messages (no Message button);
 // rails displayed named (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/
 // OKX/UPI), displayed != enabled; owner-open rates/advance/contact/

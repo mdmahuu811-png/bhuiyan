@@ -7,8 +7,8 @@ export function generateStaticParams() { return posts.map((p) => ({ slug: p.slug
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = posts.find((x) => x.slug === slug);
-  if (!p) return { title: "Article not found | bhuiyan Blog", robots: { index: false, follow: false } };
-  const title = `${p.titleEn} | bhuiyan Blog`;
+  if (!p) return { title: "Article not found | Iftopia Blog", robots: { index: false, follow: false } };
+  const title = `${p.titleEn} | Iftopia Blog`;
   return { title, description: p.descEn, alternates: langAlternates(`/blog/${p.slug}`),
     openGraph: { title, description: p.descEn, type: "article", url: `/blog/${p.slug}` },
     twitter: { card: "summary_large_image", title, description: p.descEn } };

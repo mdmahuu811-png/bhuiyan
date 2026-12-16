@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PageHero } from "@/components/ui";
-export const metadata={title:"Accessibility — bhuiyan",description:"Accessibility statement, known limitations and feedback route."};
+export const metadata={title:"Accessibility — Iftopia",description:"Accessibility statement, known limitations and feedback route."};
 export default function P(){return(<><PageHero title="Accessibility statement" sub="We aim for WCAG 2.2 AA and say plainly where we are not there yet."/>
 <section className="sec"><div className="wrap" style={{maxWidth:860}}><div className="panel" style={{lineHeight:1.8}}>
 <h3>What we do</h3><ul><li>Keyboard focus is visible; a skip-to-content link starts every page.</li>

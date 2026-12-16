@@ -5,7 +5,7 @@
 // Inputs: Duck onboarding/home/search/profile/campaign, Arena round
 // 10, Teamily rounds 9-10, ChatGPT UIUX-208/209/210, Perplexity
 // Rounds 228/229/230 — provisional spec only, owner options blank.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon
 // exact, small; Mascot AI replaces Messages (no Message button);
 // rails displayed named (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/
 // OKX/UPI), displayed != enabled; owner-open rates/advance/contact/

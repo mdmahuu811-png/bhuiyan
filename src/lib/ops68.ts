@@ -1,4 +1,4 @@
-// Iteration 68 — one calm browse section, own Bhuiyan/Iftopia.
+// Iteration 68 — one calm browse section, own Iftopia/Iftopia.
 // Add: calm68 creators-first line (English/Bangla/Hindi/Nepali).
 // Owner 18:23 restore: bottom-right floating Iftopia logo
 // button, click opens same overlay panel, no duplicate panel,

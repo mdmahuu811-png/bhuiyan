@@ -3,7 +3,7 @@ import { PageHero } from "@/components/ui";
 import { OnboardChecklist30 } from "@/components/ops30";
 import { Onboard53 } from "@/components/onboard53";
 import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
-export const metadata = { title: "Get started — bhuiyan", description: "Join as a brand or creator, log in, or preview the demo. Logo promotion paid per million verified views." };
+export const metadata = { title: "Get started — Iftopia", description: "Join as a brand or creator, log in, or preview the demo. Logo promotion paid per million verified views." };
 export default function P() {
   return (<><PageHero title="Get started" sub="Choose your path — brand, creator, or just look around first." />
     <div className="wrap" style={{ padding: "10px 20px 60px" }}>

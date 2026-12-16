@@ -1,4 +1,4 @@
-// Iteration 63 — Ajgubi shell polish, own Bhuiyan/Iftopia.
+// Iteration 63 — Ajgubi shell polish, own Iftopia/Iftopia.
 // Add: browse/find/proof calm strip63. Remove: duplicate floating
 // mascot entry (header Iftopia only). Improve: clean white Iftopia
 // pill + solid small blue AI, bell hover lime only / click white

@@ -6,7 +6,7 @@
 // saved choice unchanged. Inputs: Duck campaign flow, Arena round 9,
 // Teamily round 7, ChatGPT UIUX-207, Perplexity Round 227 — recorded
 // provisional spec only, no fabricated findings, owner options blank.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon
 // exact, small; Mascot AI replaces Messages; en/bn/hi/ne enabled;
 // rails displayed named (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/
 // OKX/UPI), displayed != enabled; owner-open rates/advance/contact/

@@ -1,4 +1,4 @@
-// Iteration 66 — one calm money section, own Bhuiyan/Iftopia.
+// Iteration 66 — one calm money section, own Iftopia/Iftopia.
 // Add: calm66 estimate-first line (English/Bangla/Hindi/Nepali).
 // Remove/fold: separate calculator section and duplicate
 // trust/full-pricing buttons folded into pricing section

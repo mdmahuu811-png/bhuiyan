@@ -7,7 +7,7 @@
 // Inputs: Duck status/accessibility/cookie/verification, Teamily 22,
 // ChatGPT UIUX-223, Perplexity 242; Phind/v0 not available to this
 // builder — recorded as unavailable, not invented. Provisional spec.
-// Locked: Bhuiyan, Iftopia, purple/lime chameleon exact, wordmark
+// Locked: Iftopia, Iftopia, purple/lime chameleon exact, wordmark
 // v4 provisional, rails displayed != enabled, owner-open
 // rates/advance/contact, no pay/Blaze, RealMoney STRICT NO-GO.
 export const SIMPLE60 = ["status in plain words","accessibility first","cookie choice changeable","identity checked = identity only"] as const;

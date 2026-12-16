@@ -3,7 +3,7 @@
 // + Teamily round 1. Duck search audit was requested, not yet returned,
 // so no search finding is recorded here.
 // Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon exact;
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails
 // displayed named (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI),

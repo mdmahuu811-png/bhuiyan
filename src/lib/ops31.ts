@@ -1,7 +1,7 @@
 // Iteration 31 — wordmark v4 applied (owner-approved for now 2026-12-14,
 // change later if disliked) + Mistral v1.3 campaign lifecycle + Qwen
 // Cycle9R1 entry/localization + Duck v26 demo/no-money/provenance P0.
-// Locked: Bhuiyan; purple/lime chameleon exact; Mascot AI replaces
+// Locked: Iftopia; purple/lime chameleon exact; Mascot AI replaces
 // Messages; white simplicity, nav NOT limited. Owner-open:
 // rates/advance/contact/mascot name/domain/legal. All rails displayed,
 // displayed != enabled, hi/ne enabled, no pay/Blaze, RealMoney NO-GO.

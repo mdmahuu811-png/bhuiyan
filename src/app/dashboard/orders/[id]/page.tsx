@@ -43,7 +43,7 @@ async function submitDispute(){
  catch{toast("Dispute shown on screen only — cloud sync failed (check connection / permissions).")}}
  else toast("Dispute noted in demo preview. Log in to open for real.")}
 const timeline:[string,string,boolean][]=[
- ["Funded","Campaign money held by Bhuiyan for this order",true],
+ ["Funded","Campaign money held by Iftopia for this order",true],
  ["In progress","Creator prepares logo placement",/progress|proof|approved|completed|paid|dispute/i.test(stage)],
  ["Proof submitted","Live post link shared in this room",/proof|approved|completed|paid/i.test(stage)],
  ["Views verified","Checked from the live link, not screenshots",/approved|completed|paid/i.test(stage)],
@@ -87,7 +87,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 </details>
 <div className="panel" style={{marginBottom:18}} id="dispute"><h3>Order actions</h3>
 <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
-<p style={{color:"var(--gray)",lineHeight:1.7,margin:"0 0 12px"}}>Bhuiyan checks your proof and views, then releases payment in dollars. You only submit proof here.</p><Link href="/help" className="btn btn-ghost">🛟 Help</Link>
+<p style={{color:"var(--gray)",lineHeight:1.7,margin:"0 0 12px"}}>Iftopia checks your proof and views, then releases payment in dollars. You only submit proof here.</p><Link href="/help" className="btn btn-ghost">🛟 Help</Link>
 <Link href={`/dashboard/orders/${id}/invoice`} className="btn btn-ghost">🧾 Invoice / receipt</Link>
 <Link href={`/dashboard/orders/${id}/roi`} className="btn btn-ghost">📈 ROI report</Link>
 <ReportBlock targetType="order" targetId={id} targetName={title}/>
@@ -105,7 +105,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 {disputeState&&<div className="ok" style={{marginTop:14}} role="status">⚖️ Dispute {disputeState}. Admin reviews evidence from both sides; held money stays frozen until decided. Track it via <Link href="/dashboard/support" style={{fontWeight:800}}>Support</Link>.</div>}
 </div>)}</div>
 <div className="panel"><h3>⭐ {t("writeReview")}</h3>
-{completed?(reviewed?<div className="ok" role="status">⭐ Thanks — your {stars}-star review helps Bhuiyan improve campaigns.</div>:<>
+{completed?(reviewed?<div className="ok" role="status">⭐ Thanks — your {stars}-star review helps Iftopia improve campaigns.</div>:<>
 <div role="radiogroup" aria-label={t("starRating")} style={{display:"flex",gap:6,marginBottom:12}}>
 {[1,2,3,4,5].map(n=>(<button key={n} role="radio" aria-checked={stars===n} onClick={()=>setStars(n)}
  style={{fontSize:30,background:"none",border:"none",cursor:"pointer",color:n<=stars?"#f59e0b":"#d1d5db",padding:2}} aria-label={n+" stars"}>★</button>))}</div>

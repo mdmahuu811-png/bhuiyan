@@ -99,7 +99,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           </div></section>
         <section className="camp76-sec"><h3>{t("aboutBrand76")}</h3>
           <p style={{ color: "var(--gray)", lineHeight: 1.7, margin: 0 }}>
-            <LineIcon name="building" size={18} /> {c.brand} — campaign posted by Bhuiyan. Promoters apply, work, submit proof and get paid in dollars.</p>
+            <LineIcon name="building" size={18} /> {c.brand} — campaign posted by Iftopia. Promoters apply, work, submit proof and get paid in dollars.</p>
         </section>
         </div>
         <div className="tiles">

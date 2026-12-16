@@ -8,7 +8,7 @@
 // (platform-defined views, proof tiers, trust lines), Teamily
 // rounds 16-17 (Iftopia rename), ChatGPT UIUX-218, Perplexity
 // Round 237 — provisional spec only, owner options blank.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon
 // exact; Iftopia replaces Messages; rails displayed named
 // (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI), displayed != enabled; owner-open rates/advance/contact/domain/legal;
 // no pay/Blaze, RealMoney STRICT NO-GO, Copilot permanently dropped.

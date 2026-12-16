@@ -1,7 +1,7 @@
 // Iteration 51 — owner focus: strong, simple, beautiful, app-like.
 // Inputs: Duck home/search/profile, Arena round 8, Teamily round 6,
 // ChatGPT UIUX-206, Perplexity Round 226 — recorded provisional spec
-// only, no fabricated findings, owner options blank. Locked: Bhuiyan;
+// only, no fabricated findings, owner options blank. Locked: Iftopia;
 // wordmark v4 provisional; purple/lime chameleon exact, small; Mascot
 // AI replaces Messages; bn/en/hi/ne enabled; rails displayed named
 // (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI), displayed !=

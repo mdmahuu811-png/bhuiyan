@@ -98,7 +98,7 @@ export const RESERVED_USERNAMES = new Set([
   // admin / support / system names
   "admin", "admin-setup", "administrator", "support", "system", "api", "www",
   "root", "official", "team", "staff", "moderator", "mod", "helpdesk",
-  "bhuiyan", "security", "billing", "payments", "payouts", "wallet",
+  "iftopia", "bhuiyan", "security", "billing", "payments", "payouts", "wallet",
   "settings", "profile", "messages", "notifications", "orders", "packages",
   "applications", "pipeline", "earnings", "analytics", "saved", "sitemap",
   "robots", "manifest", "favicon", "null", "undefined", "me", "you",

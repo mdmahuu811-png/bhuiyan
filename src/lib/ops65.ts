@@ -1,4 +1,4 @@
-// Iteration 65 — calmer hero, own Bhuiyan/Iftopia.
+// Iteration 65 — calmer hero, own Iftopia/Iftopia.
 // Add: calm65 one line Search/choose/proof, smaller mascot.
 // Remove/fold: duplicate categories section (popular chips in
 // hero remain), duplicate hero note lines merged into calm65.

@@ -63,7 +63,7 @@ function List() {
   const shown = results.slice((safePage - 1) * PAGE, safePage * PAGE);
   return (
     <>
-      <PageHero title="Live Campaigns" sub="Campaigns posted by Bhuiyan. Promoters apply, work, submit proof and get paid per million counted views in US dollars ($)." />
+      <PageHero title="Live Campaigns" sub="Campaigns posted by Iftopia. Promoters apply, work, submit proof and get paid per million counted views in US dollars ($)." />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />

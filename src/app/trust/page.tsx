@@ -1,6 +1,6 @@
 import { LineIcon } from "@/components/line-icon";
 import { PageHero } from "@/components/ui"; import Link from "next/link"; import { CompareDirect } from "@/components/estimators"; import { PolicyPanel30 } from "@/components/ops30";
-export const metadata={title:"Trust Centre — bhuiyan",description:"How held payments, verified views and anti-fraud checks explain the checks for promoters."};
+export const metadata={title:"Trust Centre — Iftopia",description:"How held payments, verified views and anti-fraud checks explain the checks for promoters."};
 const items=[["lock","Held payments","Campaign payment is held by the platform under the order terms; release follows approval or a dispute decision. Refund before a creator is selected follows the stage rules in the refund policy."],
 ["eye","Verified views","Views are checked from the live post link — never from screenshots alone. Both sides see the same numbers before money moves."],
 ["check","Verified creators","Profiles are reviewed by admin before the verified badge appears. Verification, profile completion and public visibility are separate, honest states."],

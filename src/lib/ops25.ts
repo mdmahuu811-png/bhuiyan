@@ -1,6 +1,6 @@
 // Iteration 25 — Mino code-decode system + Mistral mascot trust /
 // order-room ledger v1.2 + Duck/Qwen/Perplexity/ChatGPT mascot plans.
-// Owner-locked: app name Bhuiyan; purple/lime chameleon stays exactly;
+// Owner-locked: app name Iftopia; purple/lime chameleon stays exactly;
 // Mascot AI replaces Messages; white clean simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal.
 // All rails displayed, displayed != enabled, hi/ne enabled, no pay/Blaze,
@@ -26,8 +26,8 @@ export const PLAN25 = [
   "FAQ depth: advance %, fee base, counted-views definition, keep-live window, revision rounds, privacy/data — answers state owner-open items as open, never invent rates/advance/contact",
   "Ajgubi exact pattern kept A-to-Z (flows/fields/states, own name/logo/code) with research improvements layered; white clean nav NOT limited, only useless options removed",
   "All payment rails displayed 0 hidden (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI), fencing only, displayed != enabled; bn/en/hi/ne enabled with preview fencing",
-  "Domain honesty (Perplexity): Bhuiyan is the locked app name only — bhuiyan.com is used by an unrelated advisory firm, .com.bd/.app unchecked; site never implies domain/trademark ownership (footer note)",
-  "Duck I24 fixes: 10-item nav one line no-wrap scroll-safe (options kept, not capped), logo one word Bhuiyan (no Bhui/yan split), Calculator + footer + card labels in bn/en/hi/ne, hero verified claim fenced as launch-preview sample in all 4 languages, metrics provenance note on creator cards",
+  "Domain honesty (Perplexity): Iftopia is the locked app name only — bhuiyan.com is used by an unrelated advisory firm, .com.bd/.app unchecked; site never implies domain/trademark ownership (footer note)",
+  "Duck I24 fixes: 10-item nav one line no-wrap scroll-safe (options kept, not capped), logo one word Iftopia (no Bhui/yan split), Calculator + footer + card labels in bn/en/hi/ne, hero verified claim fenced as launch-preview sample in all 4 languages, metrics provenance note on creator cards",
   "Verdict unchanged: Preview GO synthetic / Bounded Sandbox Pilot CONDITIONAL / Limited + General Real-Money STRICT NO-GO; AI consensus locks no owner decision",
 ] as const;
 /** Mascot placement checker: surface -> tier rule (preview). */

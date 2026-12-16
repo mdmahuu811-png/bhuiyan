@@ -1,5 +1,5 @@
 import { PageHero } from "@/components/ui"; import ViewsCalculator from "@/components/calc"; import { RoiEstimator } from "@/components/estimators"; import Link from "next/link"; import { MascotHint } from "@/components/mascot";
-export const metadata={title:"Per-Million-Views Calculator — bhuiyan",description:"See how logo-promotion pricing per million verified views works."};
+export const metadata={title:"Per-Million-Views Calculator — Iftopia",description:"See how logo-promotion pricing per million verified views works."};
 export default function P(){return(<><PageHero title="Views calculator" sub="Transparent maths: enter your own rate and see exactly where every dollar goes."/>
 <section className="sec"><div className="wrap"><MascotHint textKey="mascotTip1"/><ViewsCalculator/><div style={{marginTop:28}}><RoiEstimator/></div>
 <div style={{textAlign:"center",marginTop:36}}><Link href="/campaigns" className="btn btn-purple">Browse campaigns →</Link></div></div></section></>)}

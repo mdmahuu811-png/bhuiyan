@@ -108,7 +108,7 @@ export function buildDataExport(account: Record<string, unknown> | null,
   device: Record<string, unknown>, exportedAt = new Date()) {
   return {
     exportedAt: exportedAt.toISOString(),
-    note: "Your bhuiyan data export. Account = your signed-in account document " +
+    note: "Your Iftopia data export. Account = your signed-in account document " +
       "(null when exported as a guest). Device = data stored in this browser. " +
       "Passwords and payment secrets are never stored or exported.",
     account, device,

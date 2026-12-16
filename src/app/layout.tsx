@@ -24,12 +24,12 @@ const jakarta = Inter({
 export const viewport: Viewport = { themeColor: "#6d28d9", width: "device-width", initialScale: 1 };
 export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Bhuiyan" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Iftopia" },
   metadataBase: new URL("https://bhuiyan-peach.vercel.app"),
   alternates: langAlternates("/"),
-  openGraph: { title: "Bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views.", type: "website", url: "/", siteName: "Bhuiyan", locale: "en_US" },
-  twitter: { card: "summary_large_image", title: "Bhuiyan — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views." },
-  title: "Bhuiyan — Logo Promotion Marketplace Bangladesh",
+  openGraph: { title: "Iftopia — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views.", type: "website", url: "/", siteName: "Iftopia", locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "Iftopia — Logo Promotion Marketplace", description: "Hire verified creators, pay per million verified views." },
+  title: "Iftopia — Logo Promotion Marketplace Bangladesh",
   description:
     "Hire Facebook, TikTok and YouTube creators in Bangladesh to promote your brand logo. Pay per million counted views agreed per campaign. Creators earn from their audience.",
 };

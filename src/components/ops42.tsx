@@ -23,7 +23,7 @@ export function Browse42Panel() {
 export function Arena42Panel() {
   const { t } = useLang();
   return <section className="panel" aria-label={t("arena42Title")} style={{ marginBottom: 18 }}><h3>⚖️ {t("arena42Title")} <span className="badge gray">{t("previewLbl")}</span></h3><Bullets items={ARENA42} />
-    <p style={gray}>Checker (preview): <b role="status">{arena42("Dispute ladder published, counsel review pending")}</b> · <b role="status">{arena42("escrow guaranteed by Bhuiyan")}</b></p></section>;
+    <p style={gray}>Checker (preview): <b role="status">{arena42("Dispute ladder published, counsel review pending")}</b> · <b role="status">{arena42("escrow guaranteed by Iftopia")}</b></p></section>;
 }
 /** Public dashboard explainer on /campaigns. */
 export function DashGuide42() {

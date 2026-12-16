@@ -1,4 +1,4 @@
-// Iteration 62 — Ajgubi shell, own Bhuiyan/Iftopia.
+// Iteration 62 — Ajgubi shell, own Iftopia/Iftopia.
 // Add: proof/calculator/Your Work calm strip. Remove: downside
 // bottom bars (dashboard + app). Improve: bell extreme top-right
 // corner, Iftopia logo+name+small blue AI pill visible on mobile,

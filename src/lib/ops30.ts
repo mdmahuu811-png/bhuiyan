@@ -1,7 +1,7 @@
 // Iteration 30 — Duck dashboard/trust/SEO audits + ChatGPT onboarding.
-// Locked: Bhuiyan name; purple/lime chameleon stays exactly; Mascot AI
+// Locked: Iftopia name; purple/lime chameleon stays exactly; Mascot AI
 // replaces Messages; white simplicity, nav NOT limited. Wordmark design
-// PENDING owner choice — plain Bhuiyan text stays, no logo sample locked.
+// PENDING owner choice — plain Iftopia text stays, no logo sample locked.
 // Owner-open: rates/advance/contact/mascot name/domain/legal/wordmark.
 // All rails displayed, displayed != enabled, hi/ne enabled, no pay/Blaze,
 // RealMoney STRICT NO-GO. No new Firestore collections.

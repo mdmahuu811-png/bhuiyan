@@ -413,7 +413,7 @@ body{line-height:1.65}
 @media(max-width:1600px){.nav{gap:clamp(8px,.9vw,16px)}.nav a{font-size:clamp(13px,.78vw,14.5px)}}
 
 /* Iteration 27 header: FOUC guard + zoom-safe widths + hamburger polish.
-   Wordmark stays plain Bhuiyan text pending owner sample choice (no lock). */
+   Wordmark stays plain Iftopia text pending owner sample choice (no lock). */
 .lang-pending .hdr,.lang-pending main,.lang-pending .footer{visibility:hidden}
 @media(max-width:1500px) and (min-width:1241px){.nav{gap:clamp(7px,.7vw,12px)}.nav a{font-size:13px;padding:8px 1px}.hdr-in{gap:10px;padding:0 16px}.hdr-user-name{display:none}.hdr-actions{gap:6px}.hdr-actions .btn{padding:9px 12px!important}.lang{padding:7px 4px;max-width:104px}}
 .burger{min-width:44px;min-height:44px;align-items:center;justify-content:center}
@@ -422,7 +422,7 @@ body{line-height:1.65}
 @media(max-width:1240px){.burger{display:flex}.hdr-in{gap:10px}.logo{font-size:21px}.logo-mascot{width:38px;height:30px}}
 
 /* Iteration 28: Duck a11y touch targets + ChatGPT mobile shell.
-   Wordmark plain Bhuiyan pending owner sample choice (no lock). */
+   Wordmark plain Iftopia pending owner sample choice (no lock). */
 .heart{width:44px;height:44px}
 @media(max-width:768px){.bottomnav a{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.bottomnav a.on{color:#fff}.bottomnav a.on span{filter:none}}
 .stepsbar span[aria-current="step"]{outline:3px solid var(--lime);outline-offset:2px}
@@ -3605,7 +3605,7 @@ html body .st146-onepage .pf73-switch:focus-visible{outline:2px solid #65a30d;ou
 /* Iteration 163: Ajgubi natural header + notification dropdown.
    Analysis: Ajgubi measured Get Help 124x44 r12, bell icon22 in 44,
    badge18 (PX-SYSTEM); its dropdown is small and content-sized.
-   Bhuiyan was artificial: panel fixed 390x440 even when empty
+   Iftopia was artificial: panel fixed 390x440 even when empty
    (screen ~487x550 at the 1.25x human view), lime row hover, and
    32px/12px pill controls. Fix: panel 320 wide, height auto with a
    calm cap, compact head/rows, mark-all-read only when unread;
@@ -3840,7 +3840,7 @@ html body .footer126-grid{width:100%}
    wordmark below, Mino pattern. Gate bg = video bg #fbf8ef so the
    video rectangle is invisible; no halo/shadow/dots (video has its
    own ground shadow). Wordmark small: 15px spaced caps, purple to
-   lime gradient like the Bhuiyan letters. Auto-hide after the wave
+   lime gradient like the Iftopia letters. Auto-hide after the wave
    so it can never trap the user even if hydration fails. */
 .ifto176-gate{background:#fbf8ef;gap:6px}
 .ifto170-gate.ifto176-gate{animation:ifto170-autohide .4s ease 3.7s forwards}
@@ -4585,3 +4585,16 @@ html body .notif73-empty{font-size:12.5px;padding:12px 10px}
  mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent),linear-gradient(to bottom,transparent,#000 10px,#000 calc(100% - 10px),transparent);
  mask-composite:intersect}
 @media(prefers-reduced-motion:reduce){.signup190-video{animation:none}}
+
+/* Iteration 191 (Toufiq): rename Bhuiyan -> Iftopia everywhere
+   user-visible (splash wordmark pattern in Logo); login purple
+   panel has NO white/cream stage — live mascot feathers straight
+   into the purple, whole panel one purple, balanced. */
+.logo-word191{width:auto!important;height:30px!important;object-fit:contain}
+.footer .logo-word191{height:34px!important}
+.hdr-dash82 .logo-word191{height:26px!important}
+@media(max-width:1240px){.logo-word191{height:26px!important}}
+.login189-stage{background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+.login189-video{border-radius:0!important;
+ -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 46%,#000 58%,transparent 98%)!important;
+ mask-image:radial-gradient(ellipse 72% 72% at 50% 46%,#000 58%,transparent 98%)!important}

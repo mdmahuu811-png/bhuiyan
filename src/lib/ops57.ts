@@ -5,7 +5,7 @@
 // Inputs: Duck Iftopia/trust/cold, Arena round 12, Teamily rounds
 // 15-16, ChatGPT UIUX-216/217, Perplexity Rounds 235/236 —
 // provisional spec only, owner options blank, no fabricated findings.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon
 // exact, small; Iftopia replaces Messages (no Message button);
 // rails displayed named (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/
 // OKX/UPI), displayed != enabled; owner-open rates/advance/contact/

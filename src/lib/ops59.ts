@@ -8,7 +8,7 @@
 // Inputs: Duck SEO/admin/security/analytics/referral/claim/status,
 // Arena 14, Teamily 18-21, ChatGPT UIUX-219-222, Perplexity
 // 238-241 — provisional spec, owner options blank.
-// Locked: Bhuiyan, Iftopia, purple/lime chameleon exact, wordmark
+// Locked: Iftopia, Iftopia, purple/lime chameleon exact, wordmark
 // v4 provisional, rails displayed != enabled, owner-open
 // rates/advance/contact, no pay/Blaze, RealMoney STRICT NO-GO.
 export const SIMPLE59 = ["Mino-clean Iftopia empty state","suggestion rows not chip clutter","pill composer Ask Iftopia"] as const;

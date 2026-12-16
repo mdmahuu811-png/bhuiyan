@@ -5,7 +5,7 @@ import { breadcrumbLd, langAlternates } from "@/lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const c = categories.find((x) => slugify(x.name) === slug);
-  const title = c ? `${c.name} creators | bhuiyan` : "Categories | bhuiyan";
+  const title = c ? `${c.name} creators | Iftopia` : "Categories | Iftopia";
   const description = c ? c.desc : "Browse creators by category.";
   return { title, description, alternates: langAlternates(`/categories/${slug}`),
     openGraph: { title, description, type: "website", url: `/categories/${slug}` },

@@ -1,6 +1,6 @@
 // Iteration 33 — Duck funding/order audits + ChatGPT UIUX-181 app icon
 // + Qwen money-copy QA + Mistral v1.5 funding ledger (continuation).
-// Locked: Bhuiyan; wordmark v4 provisional (owner may change later);
+// Locked: Iftopia; wordmark v4 provisional (owner may change later);
 // purple/lime chameleon exact; Mascot AI replaces Messages; white
 // simplicity, nav NOT limited. Owner-open: rates/advance/contact/
 // mascot name/domain/legal. All rails displayed (bKash/Nagad/Rocket/

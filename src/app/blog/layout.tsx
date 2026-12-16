@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 export const metadata: Metadata = {
-  title: "Blog — bhuiyan",
+  title: "Blog — Iftopia",
   description: "Guides for promoters: per-million-views pricing, verification, held payments. English + বাংলা.",
-  openGraph: { title: "Blog — bhuiyan", description: "Guides for promoters: per-million-views pricing, verification, held payments. English + বাংলা.", type: "website" },
+  openGraph: { title: "Blog — Iftopia", description: "Guides for promoters: per-million-views pricing, verification, held payments. English + বাংলা.", type: "website" },
 };
 export default function Layout({ children }: { children: React.ReactNode }) { return children; }

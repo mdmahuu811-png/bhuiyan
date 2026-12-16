@@ -267,7 +267,7 @@ export default function P() {
           <span className="st149-avatar">{photo ? <img src={photo} alt="" onError={() => setAvatarErr152(true)} /> : initials156(name, demo && !user ? "D" : "P")}</span>
           <span style={{ flex: 1, minWidth: 0 }}><b className="st156-name">{name || t("account149")}</b>
             <small style={{ display: "block", color: "#64748b" }}>@{(name || "promoter").toLowerCase().replace(/[^a-z0-9]+/g, "") || "promoter"} · {demo || !user ? t("demoAcct149") : role === "admin" ? "Admin" : t("promoter159")}{user && emailVer === false ? ` · ${t("notVerified90")}` : ""}</small>
-            {uid && <small className="id159-id" style={{ display: "block" }}>{t("bhuiyanId159")}: BH-{uid.slice(0, 8).toUpperCase()}</small>}</span>
+            {uid && <small className="id159-id" style={{ display: "block" }}>{t("bhuiyanId159")}: IF-{uid.slice(0, 8).toUpperCase()}</small>}</span>
           <LineIcon name="chevR" size={18} />
         </Link>
         {err && <div className="st90-errbox" role="alert">{err}</div>}

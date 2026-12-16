@@ -1,7 +1,7 @@
 // Iteration 32 — Duck campaign dual-budget/apply/selection audits +
 // ChatGPT UIUX-180 wordmark boundaries + Qwen readability + Mistral
 // v1.4 selection fairness (continuation spec) + blank-render guard
-// shortened. Locked: Bhuiyan; wordmark v4 provisional (owner may
+// shortened. Locked: Iftopia; wordmark v4 provisional (owner may
 // change later); purple/lime chameleon exact; Mascot AI replaces
 // Messages; white simplicity, nav NOT limited. Owner-open:
 // rates/advance/contact/mascot name/domain/legal. All rails displayed,

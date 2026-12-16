@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Creator Rules — bhuiyan", description: "Rules for creators: honest stats, proof, deadlines, no bought views, on-platform payment." };
+export const metadata: Metadata = { title: "Creator Rules — Iftopia", description: "Rules for creators: honest stats, proof, deadlines, no bought views, on-platform payment." };
 export default function CreatorRules() {
   return (
     <div className="prose">

@@ -9,7 +9,7 @@
 // Inputs: Duck verification/logo/calculator/category/hire,
 // ChatGPT UIUX-224, Perplexity Round 243, NotebookLM v0 prototype
 // (teal/amber = proposal only, NOT adopted — purple/lime stays).
-// Locked: Bhuiyan, Iftopia, purple/lime chameleon exact, wordmark
+// Locked: Iftopia, Iftopia, purple/lime chameleon exact, wordmark
 // v4 provisional, rails displayed != enabled, owner-open
 // rates/advance/contact/domain/legal, no pay/Blaze,
 // RealMoney STRICT NO-GO. Copilot permanently dropped.

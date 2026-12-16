@@ -1,7 +1,7 @@
 // Iteration 48 — NEW OWNER FOCUS (Toufiq, 2026-12-14): strong, simple,
 // beautiful, app-like. Ajgubi pattern and same work, but calm: enter and
 // feel impressed, everything easy, native phone-app quality A-to-Z.
-// Duck new-focus blueprint input. Locked: Bhuiyan; wordmark v4
+// Duck new-focus blueprint input. Locked: Iftopia; wordmark v4
 // provisional; purple/lime chameleon exact, small; Mascot AI replaces
 // Messages; bn/en/hi/ne; rails displayed named
 // (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI), displayed !=

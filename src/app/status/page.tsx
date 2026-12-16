@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/ui";
 import { HealthCheck } from "@/components/health";
 import { LaunchPanel } from "@/components/ops18";
-export const metadata={title:"Status — bhuiyan",description:"Current service status and known preview limitations."};
+export const metadata={title:"Status — Iftopia",description:"Current service status and known preview limitations."};
 const rows=[["Website","Operational","Public pages, directory, campaigns, blog and help are live."],
 ["Accounts","Preview","Email/Google sign-in is wired; please report any login error with a screenshot."],
 ["Database sync","Enabled","Firestore security rules published and redeployed 2026-12-14 04:40 Asia/Dhaka (siteConfig announcement + admin claim sync live per rules); signed-in data syncs per those rules."],

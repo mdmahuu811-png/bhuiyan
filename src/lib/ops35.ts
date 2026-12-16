@@ -1,6 +1,6 @@
 // Iteration 35 — Duck dispute audit + ChatGPT UIUX-183 favicon/social-
 // share identity + Mistral v1.5/v1.6 verification/KYC-for-payout/Pro.
-// Locked: Bhuiyan; wordmark v4 provisional (owner may change later);
+// Locked: Iftopia; wordmark v4 provisional (owner may change later);
 // purple/lime chameleon exact; Mascot AI replaces Messages; white
 // simplicity, nav NOT limited. Owner-open: rates/advance/contact/
 // mascot name/domain/legal. All rails displayed (bKash/Nagad/Rocket/
@@ -14,8 +14,8 @@ export const DISP35 = [
 ] as const;
 export const SHARE35 = [
   "ChatGPT UIUX-183 favicon/social-share identity: one provisional v4 mark family — favicon, app icon, maskable, apple icon and social-share image — white B on purple with the lime play circle inside the safe zone, identity only",
-  "A share preview is never proof: the title and description stay plain Bhuiyan copy with no sample metrics, no invented creator counts and no verified or payment claim the page itself does not make",
-  "The play circle in the mark is identity only, never a fake video-player control, and the accessible name is always plain Bhuiyan; a future wordmark swap touches the Logo, icon and share image only",
+  "A share preview is never proof: the title and description stay plain Iftopia copy with no sample metrics, no invented creator counts and no verified or payment claim the page itself does not make",
+  "The play circle in the mark is identity only, never a fake video-player control, and the accessible name is always plain Iftopia; a future wordmark swap touches the Logo, icon and share image only",
 ] as const;
 export const MIST35 = [
   "Mistral v1.5/v1.6 verification and KYC-for-payout (continuation): verification, profile completion and public visibility stay three separate states, and the Verified badge means identity plus channel ownership checked, nothing more",

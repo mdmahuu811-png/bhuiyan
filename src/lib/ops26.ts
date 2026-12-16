@@ -1,7 +1,7 @@
 // Iteration 26 — Duck search/discovery + Perplexity R203 referral consent/
 // disclosure + Qwen mascot asset production + ChatGPT mascot identity +
 // Mistral trust/order-ledger carry (v1.3 aborted, no output — not invented).
-// Locked: Bhuiyan name; purple/lime chameleon stays exactly; Mascot AI
+// Locked: Iftopia name; purple/lime chameleon stays exactly; Mascot AI
 // replaces Messages; white simplicity, nav NOT limited. Owner-open:
 // rates/advance/contact/mascot name/domain/legal/referral reward.
 // All rails displayed, displayed != enabled, hi/ne enabled, no pay/Blaze,
@@ -13,7 +13,7 @@ export const SEARCH26 = [
   "Demo rankings/metrics labelled with definitions + sources at point of use; Pro buys no search position, match score or discovery advantage unless product/pricing explicitly changes (owner decision)",
 ] as const;
 export const REFERRAL26 = [
-  "Perplexity R203 referral consent: invites only to people the sender knows, sent by the sender (e.g. WhatsApp wa.me share link the user taps) — Bhuiyan never imports address books, never messages recipients itself, recipient consent respected; Ajgubi referral pattern unverified (fetches failed), not copied as fact",
+  "Perplexity R203 referral consent: invites only to people the sender knows, sent by the sender (e.g. WhatsApp wa.me share link the user taps) — Iftopia never imports address books, never messages recipients itself, recipient consent respected; Ajgubi referral pattern unverified (fetches failed), not copied as fact",
   "Disclosure: any referral perk is a material connection — invite copy must disclose it plainly in bn/en/hi/ne (good-practice reference only, not Bangladesh legal advice; counsel-final owner-open)",
   "No reward promised: rewards not live, amount/trigger/cap owner-open; self-referral and duplicate-account guards stay; link records who invited whom only",
 ] as const;

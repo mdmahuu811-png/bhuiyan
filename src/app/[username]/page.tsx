@@ -86,7 +86,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
         </div>
         <aside className="panel sticky-card" aria-label="Order">
           <h3 style={{ marginBottom: 6 }}>Hire {c.name.split(" ")[0]}</h3>
-          <p style={{ color: "var(--gray)", fontSize: 14, marginTop: 0 }}>Rate is in US dollars ($) per million counted views. Campaigns are posted by Bhuiyan; payout follows proof review.</p>
+          <p style={{ color: "var(--gray)", fontSize: 14, marginTop: 0 }}>Rate is in US dollars ($) per million counted views. Campaigns are posted by Iftopia; payout follows proof review.</p>
           <div className="rate-box55"><span>{t("from55")}</span><b>${fromPrice175.toLocaleString("en-US")}</b>{pricePerMillion(c) ? <small>≈ ${pricePerMillion(c)!.toLocaleString("en-US")} {t("rate55")} · {fmtViews(c.avgViews)} avg views</small> : null}<small>{t("avg55")}</small></div><p className="trust56"> {t("trust56")}</p>
           <Link href={`/campaigns`} className="btn btn-lime" style={{ width: "100%" }}>Browse campaigns — from ${fromPrice175.toLocaleString("en-US")}</Link>
           <p style={{ fontSize: 13, color: "var(--gray)", textAlign: "center", margin: "10px 0 0" }}>{t("simple49Note")}</p>

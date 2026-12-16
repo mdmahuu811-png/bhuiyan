@@ -58,14 +58,14 @@ export default function P() {
     ? (real ?? []).map((a) => {
         const c = campOf(a.campaignId, a.campaignTitle);
         // i103 non-string doc fields never crash search/render
-        return { id: a.id, campaignId: typeof a.campaignId === "string" ? a.campaignId : (c?.id || ""), title: typeof a.campaignTitle === "string" ? a.campaignTitle : "Bhuiyan", status: typeof a.status === "string" ? a.status : "", budget: c ? campaignMaxCap(c) : (Number.isFinite(a.quote) ? Math.max(0, a.quote) : 0), // i101 negative quote clamped
-          brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
+        return { id: a.id, campaignId: typeof a.campaignId === "string" ? a.campaignId : (c?.id || ""), title: typeof a.campaignTitle === "string" ? a.campaignTitle : "Iftopia", status: typeof a.status === "string" ? a.status : "", budget: c ? campaignMaxCap(c) : (Number.isFinite(a.quote) ? Math.max(0, a.quote) : 0), // i101 negative quote clamped
+          brand: c?.brand ?? "Iftopia", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
           pitch: (typeof a.pitch === "string" && a.pitch) || (/^\d+$/.test(String(a.expectedViews ?? "").trim()) && Number(a.expectedViews) > 0 ? `${t("expectedViews85")}: ${Math.min(1e12, Number(a.expectedViews)).toLocaleString("en-US")}` /* i106 huge views never render Infinity */ : ""), when: "", reason: typeof a.reason === "string" ? a.reason : "", orderId: typeof a.orderId === "string" ? a.orderId : "" };
       })
     : demoApplications.map((a) => {
         const c = campOf(a.campaignId, a.campaign);
         return { id: a.id, campaignId: a.campaignId, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: c ? campaignMaxCap(c) : a.price,
-          brand: c?.brand ?? "Bhuiyan", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
+          brand: c?.brand ?? "Iftopia", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
           pitch: a.pitch, when: `${a.when} (demo)`, reason: "", orderId: "" };
       })).filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i).map((a) => ({ ...a, canon: canon(a.status) })); // i102 duplicate doc never double-counts money
   const shown = apps.filter((a) => tab === "all" || bucket(a.canon) === tab); // i119 tab-only, search/platform/sort clutter removed

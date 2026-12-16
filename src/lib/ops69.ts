@@ -2,9 +2,9 @@
 // Remove brand side completely: brand signup/role, brand
 // create-campaign, hire/invite, brand checkout/advance,
 // get-sponsor, hire-creator, brand pricing plan.
-// Owner Toufiq/Bhuiyan posts campaigns; promoters apply,
+// Owner Toufiq/Iftopia posts campaigns; promoters apply,
 // work, submit proof, paid per million counted views.
-// Add: Work with Bhuiyan no-account private lead form.
+// Add: Work with Iftopia no-account private lead form.
 // Promoter sees own status only; application/proof/payout/
 // lead lists are NOT public (private third-party later).
 // Keep floating bottom-right Iftopia logo, top balanced pill

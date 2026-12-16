@@ -1,7 +1,7 @@
 // Iteration 50 — owner focus: strong, simple, beautiful, app-like.
 // Inputs: Duck migration/prototype, Teamily round 5, ChatGPT UIUX-205,
 // Perplexity Round 225 — recorded provisional spec only, no fabricated
-// findings, owner options blank. Locked: Bhuiyan; wordmark v4
+// findings, owner options blank. Locked: Iftopia; wordmark v4
 // provisional; purple/lime chameleon exact, small; Mascot AI replaces
 // Messages; bn/en/hi/ne enabled; rails displayed named
 // (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI), displayed !=

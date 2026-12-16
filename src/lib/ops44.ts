@@ -1,7 +1,7 @@
 // Iteration 44 — Duck payout/dispute/verification audits + ChatGPT UIUX-197
 // + Perplexity Round 216 + Arena round 3.
 // Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
-// Locked: Bhuiyan; wordmark v4 provisional; purple/lime chameleon exact;
+// Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails
 // displayed (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/OKX/UPI),
@@ -18,7 +18,7 @@ export const DISPUTE44 = [
 ] as const;
 export const VERIFY44 = [
   "Duck verification audit: account identity, platform ownership and payout identity stay three separate claims, the Verified badge states exactly what was checked and what was not, and unconfirmed is never shown as verified",
-  "Verification is never sold and Pro never buys verification, search rank, match or selection, one channel belongs to one Bhuiyan account, and payout identity checks open only before payouts are enabled, nothing to submit yet",
+  "Verification is never sold and Pro never buys verification, search rank, match or selection, one channel belongs to one Iftopia account, and payout identity checks open only before payouts are enabled, nothing to submit yet",
   "Rejection and appeal use plain reason codes in Bangla, English, Hindi and Nepali, private documents are never public, and the mascot never implies security, eligibility or a verification outcome",
 ] as const;
 export const CHAT44 = [

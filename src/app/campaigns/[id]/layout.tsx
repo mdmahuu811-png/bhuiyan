@@ -5,7 +5,7 @@ import { breadcrumbLd, langAlternates } from "@/lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const c = campaigns.find((x) => x.id === id);
-  const title = c ? `${c.title} | bhuiyan Campaigns` : "Campaign | bhuiyan";
+  const title = c ? `${c.title} | Iftopia Campaigns` : "Campaign | Iftopia";
   const description = c ? c.desc : "Logo-promotion campaign on bhuiyan. Apply free as a creator.";
   return { title, description, alternates: langAlternates(`/campaigns/${id}`), robots: c ? { index: false, follow: true } : { index: false, follow: false }, // I23: demo campaign noindex
     openGraph: { title, description, type: "website", url: `/campaigns/${id}` },

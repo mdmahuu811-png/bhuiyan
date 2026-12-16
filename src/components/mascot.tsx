@@ -12,10 +12,10 @@ import { IFTO179_VIDEO, IFTO179_POSTER } from "@/lib/mascot-splash179";
 type QA = { keys: string[]; href?: string; a: Record<Lang, string> };
 const FAQ: QA[] = [
   { href: "/calculator", keys: ["pay", "price", "rate", "million", "অর্থ", "পেমেন্ট", "रेट", "भुक्तानी", "दर"], a: {
-    en: "Bhuiyan pays per million counted views at a rate agreed per campaign before work starts. The calculator shows the maths with your own rate — no platform rate is locked yet.",
-    bn: "Bhuiyan কাজ শুরুর আগে ঠিক করা রেটে প্রতি মিলিয়ন গণনা করা ভিউতে পেমেন্ট করে। ক্যালকুলেটরে নিজের রেট দিয়ে হিসাব দেখো — প্ল্যাটফর্ম রেট এখনো lock হয়নি।",
-    hi: "Bhuiyan काम शुरू होने से पहले तय दर पर प्रति मिलियन गिने व्यूज़ का भुगतान करते हैं। कैलकुलेटर में अपनी दर से हिसाब देखें — प्लेटफ़ॉर्म दर अभी तय नहीं है।",
-    ne: "Bhuiyan ले काम सुरु हुनुअघि तय दरमा प्रति मिलियन गनिएको भ्युको भुक्तानी गर्छ। क्यालकुलेटरमा आफ्नो दरले हिसाब हेर्नुहोस् — प्लेटफर्म दर अझै तय छैन।" } },
+    en: "Iftopia pays per million counted views at a rate agreed per campaign before work starts. The calculator shows the maths with your own rate — no platform rate is locked yet.",
+    bn: "Iftopia কাজ শুরুর আগে ঠিক করা রেটে প্রতি মিলিয়ন গণনা করা ভিউতে পেমেন্ট করে। ক্যালকুলেটরে নিজের রেট দিয়ে হিসাব দেখো — প্ল্যাটফর্ম রেট এখনো lock হয়নি।",
+    hi: "Iftopia काम शुरू होने से पहले तय दर पर प्रति मिलियन गिने व्यूज़ का भुगतान करते हैं। कैलकुलेटर में अपनी दर से हिसाब देखें — प्लेटफ़ॉर्म दर अभी तय नहीं है।",
+    ne: "Iftopia ले काम सुरु हुनुअघि तय दरमा प्रति मिलियन गनिएको भ्युको भुक्तानी गर्छ। क्यालकुलेटरमा आफ्नो दरले हिसाब हेर्नुहोस् — प्लेटफर्म दर अझै तय छैन।" } },
   { href: "/get-started", keys: ["verif", "badge", "ভেরিফাই", "सत्यापन", "प्रमाणीकरण"], a: {
     en: "Complete your profile, add real platform + portfolio links, then submit for review. Verification, completion % and public visibility are three separate states.",
     bn: "প্রোফাইল সম্পূর্ণ করো, আসল প্ল্যাটফর্ম + পোর্টফোলিও লিংক দাও, তারপর রিভিউতে জমা দাও। ভেরিফিকেশন, সম্পূর্ণতা আর দৃশ্যমানতা তিনটি আলাদা অবস্থা।",
@@ -32,23 +32,23 @@ const FAQ: QA[] = [
     hi: "पहले ऑर्डर रूम खोलें — लाइव लिंक + स्पष्ट संदेश से ज़्यादातर मामले सुलझते हैं। न सुलझे तो प्रमाण सहित विवाद खोलें; निर्णय तक राशि रुकी रहती है।",
     ne: "पहिले अर्डर रुम खोल्नुहोस् — लाइभ लिङ्क + स्पष्ट सन्देशले धेरैजसो मिल्छ। नमिले प्रमाणसहित विवाद खोल्नुहोस्; निर्णय नहुँदासम्म रकम रोकिन्छ।" } },
   { href: "/dashboard/campaigns", keys: ["campaign", "apply", "ক্যাম্পেইন", "आवेदन", "क्याम्पेन"], a: {
-    en: "Bhuiyan posts every campaign — companies deal with Bhuiyan personally, there is no brand account. Browse campaigns, check the dollar rate, then apply with your platform link.",
-    bn: "সব campaign Bhuiyan-ই দেয় — company সরাসরি Bhuiyan-এর সাথে কথা বলে, brand account নেই। Campaign দেখো, dollar rate দেখো, তারপর platform link দিয়ে apply করো।",
-    hi: "हर campaign Bhuiyan ही देता है — company सीधे Bhuiyan से बात करती है, brand account नहीं है। Campaign देखें, dollar rate देखें, फिर platform link से apply करें।",
-    ne: "हरेक campaign Bhuiyan ले नै दिन्छ — company सिधै Bhuiyan सँग कुरा गर्छ, brand account छैन। Campaign हेर्नुहोस्, dollar rate हेर्नुहोस्, त्यसपछि platform link ले apply गर्नुहोस्।" } },
+    en: "Iftopia posts every campaign — companies deal with Iftopia personally, there is no brand account. Browse campaigns, check the dollar rate, then apply with your platform link.",
+    bn: "সব campaign Iftopia-ই দেয় — company সরাসরি Iftopia-এর সাথে কথা বলে, brand account নেই। Campaign দেখো, dollar rate দেখো, তারপর platform link দিয়ে apply করো।",
+    hi: "हर campaign Iftopia ही देता है — company सीधे Iftopia से बात करती है, brand account नहीं है। Campaign देखें, dollar rate देखें, फिर platform link से apply करें।",
+    ne: "हरेक campaign Iftopia ले नै दिन्छ — company सिधै Iftopia सँग कुरा गर्छ, brand account छैन। Campaign हेर्नुहोस्, dollar rate हेर्नुहोस्, त्यसपछि platform link ले apply गर्नुहोस्।" } },
   { href: "/view-verification", keys: ["order", "logo", "proof", "views", "অর্ডার", "লোগো", "ভিউ", "ऑर्डर", "लोगो", "अर्डर"], a: {
-    en: "When Bhuiyan selects you, you get the logo, post with it in your video, then submit the live link as proof from My Orders. Counted views are checked per campaign; payment in US dollars ($) follows approval.",
-    bn: "Bhuiyan বেছে নিলে logo পাবা, ভিডিওতে logo রেখে post করে My Orders থেকে live link proof দিবা। Counted views campaign অনুযায়ী check হয়; approve হলে US dollar ($)-এ payment।",
-    hi: "Bhuiyan चुने तो logo मिलेगा, video में logo रखकर post करें और My Orders से live link proof दें। Counted views campaign अनुसार check होते हैं; approve होने पर US dollar ($) में payment।",
-    ne: "Bhuiyan ले छानेपछि logo पाउनुहुन्छ, video मा logo राखेर post गर्नुहोस् र My Orders बाट live link proof दिनुहोस्। Counted views campaign अनुसार check हुन्छ; approve भएपछि US dollar ($)-मा payment।" } },
+    en: "When Iftopia selects you, you get the logo, post with it in your video, then submit the live link as proof from My Orders. Counted views are checked per campaign; payment in US dollars ($) follows approval.",
+    bn: "Iftopia বেছে নিলে logo পাবা, ভিডিওতে logo রেখে post করে My Orders থেকে live link proof দিবা। Counted views campaign অনুযায়ী check হয়; approve হলে US dollar ($)-এ payment।",
+    hi: "Iftopia चुने तो logo मिलेगा, video में logo रखकर post करें और My Orders से live link proof दें। Counted views campaign अनुसार check होते हैं; approve होने पर US dollar ($) में payment।",
+    ne: "Iftopia ले छानेपछि logo पाउनुहुन्छ, video मा logo राखेर post गर्नुहोस् र My Orders बाट live link proof दिनुहोस्। Counted views campaign अनुसार check हुन्छ; approve भएपछि US dollar ($)-मा payment।" } },
   { href: "/get-started", keys: ["signup", "join", "creator", "brand", "সাইন", "যোগ", "साइन", "जोडिन"], a: {
-    en: "Tap Get Started and create your promoter account — one account type only. Finish your profile, add platform links and a work sample, then apply to Bhuiyan campaigns.",
-    bn: "Get Started চাপো আর promoter account বানাও — একটাই account type। Profile শেষ করো, platform link আর work sample দাও, তারপর Bhuiyan campaign-এ apply করো।",
-    hi: "Get Started दबाएँ और promoter account बनाएँ — एक ही account type। Profile पूरी करें, platform link और work sample दें, फिर Bhuiyan campaign में apply करें।",
-    ne: "Get Started थिच्नुहोस् र promoter account बनाउनुहोस् — एउटै account type। Profile पूरा गर्नुहोस्, platform link र work sample दिनुहोस्, त्यसपछि Bhuiyan campaign मा apply गर्नुहोस्।" } },
+    en: "Tap Get Started and create your promoter account — one account type only. Finish your profile, add platform links and a work sample, then apply to Iftopia campaigns.",
+    bn: "Get Started চাপো আর promoter account বানাও — একটাই account type। Profile শেষ করো, platform link আর work sample দাও, তারপর Iftopia campaign-এ apply করো।",
+    hi: "Get Started दबाएँ और promoter account बनाएँ — एक ही account type। Profile पूरी करें, platform link और work sample दें, फिर Iftopia campaign में apply करें।",
+    ne: "Get Started थिच्नुहोस् र promoter account बनाउनुहोस् — एउटै account type। Profile पूरा गर्नुहोस्, platform link र work sample दिनुहोस्, त्यसपछि Iftopia campaign मा apply गर्नुहोस्।" } },
   { href: "/pricing", keys: ["advance", "deposit", "অগ্রিম", "अग्रिम"], a: {
-    en: "Companies settle terms with Bhuiyan personally before a campaign opens. As a promoter you only see the campaign dollar rate and your own payout status — no checkout, no advance from you.",
-    bn: "Campaign খোলার আগে company Bhuiyan-এর সাথে ব্যক্তিগতভাবে terms ঠিক করে। Promoter হিসেবে তুমি শুধু campaign-এর dollar rate আর নিজের payout status দেখবা — কোনো checkout নেই, তোমার কোনো advance নেই।",
+    en: "Companies settle terms with Iftopia personally before a campaign opens. As a promoter you only see the campaign dollar rate and your own payout status — no checkout, no advance from you.",
+    bn: "Campaign খোলার আগে company Iftopia-এর সাথে ব্যক্তিগতভাবে terms ঠিক করে। Promoter হিসেবে তুমি শুধু campaign-এর dollar rate আর নিজের payout status দেখবা — কোনো checkout নেই, তোমার কোনো advance নেই।",
     hi: "अग्रिम % मालिक का निर्णय है, अभी open — checkout में selectable preview और due-now + due-later विभाजन confirm से पहले दिखेगा। Preview में कोई charge नहीं।",
     ne: "अग्रिम % मालिकको निर्णय हो, अझै open — checkout मा selectable preview र due-now + due-later विभाजन confirm अघि देखिन्छ। Preview मा कुनै charge छैन।" } },
   { href: "/pricing", keys: ["fee", "charge", "commission", "ফি", "शुल्क"], a: {
@@ -73,10 +73,10 @@ const FAQ: QA[] = [
     ne: "Work खोल्नुहोस्: पहिले needs action, त्यसपछि active, त्यसपछि done। Creators compare गर्न category, district, platform, average views र per-million rate सँगै हेर्नुहोस् — average views guarantee होइन। Profile एक-एक section गरेर पूरा गर्नुहोस्।" } },
 ];
 FAQ.push({ href: "/get-started", keys: ["how does", "কীভাবে কাজ", "कैसे काम", "कसरी काम", "create a campaign", "বানাতে সাহায্য", "बनाने में मदद", "बनाउन मद्दत"], a: {
-  en: "Simple: 1) Bhuiyan posts a campaign, 2) you apply and get selected, 3) you carry the logo in your video and submit the live link as proof; counted views are checked and paid per million in US dollars ($).",
-  bn: "সহজ: 1) Bhuiyan campaign দেয়, 2) তুমি apply করে selected হও, 3) ভিডিওতে logo রেখে live link proof দাও; counted views check করে প্রতি million-এ US dollar ($)-এ payment।",
-  hi: "सरल: 1) Bhuiyan campaign देता है, 2) आप apply करके selected होते हैं, 3) video में logo रखकर live link proof दें; counted views check करके प्रति million US dollar ($) में payment।",
-  ne: "सरल: 1) Bhuiyan ले campaign दिन्छ, 2) तपाईं apply गरेर selected हुनुहुन्छ, 3) video मा logo राखेर live link proof दिनुहोस्; counted views check गरेर प्रति million US dollar ($)-मा payment।" } });
+  en: "Simple: 1) Iftopia posts a campaign, 2) you apply and get selected, 3) you carry the logo in your video and submit the live link as proof; counted views are checked and paid per million in US dollars ($).",
+  bn: "সহজ: 1) Iftopia campaign দেয়, 2) তুমি apply করে selected হও, 3) ভিডিওতে logo রেখে live link proof দাও; counted views check করে প্রতি million-এ US dollar ($)-এ payment।",
+  hi: "सरल: 1) Iftopia campaign देता है, 2) आप apply करके selected होते हैं, 3) video में logo रखकर live link proof दें; counted views check करके प्रति million US dollar ($) में payment।",
+  ne: "सरल: 1) Iftopia ले campaign दिन्छ, 2) तपाईं apply गरेर selected हुनुहुन्छ, 3) video मा logo राखेर live link proof दिनुहोस्; counted views check गरेर प्रति million US dollar ($)-मा payment।" } });
 
 FAQ.push({ href: "/get-started", keys: ["same account", "same login", "একই account", "same account চলবে", "app use", "web and app"], a: {
   en: "Yes — one account for both. Web now, Android app next, same login, same Work, same Iftopia.",

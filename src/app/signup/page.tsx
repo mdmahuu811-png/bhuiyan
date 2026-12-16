@@ -95,8 +95,8 @@ function Inner() {
     <div className="auth">
       <div className="auth-side">
         <span className="signup190-stage"><video className="signup190-video" src={IFTO179_VIDEO} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={120} height={120} /></span>
-        <h1>Join <em>bhuiyan</em> today</h1>
-        <p>Bhuiyan posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.</p>
+        <h1>Join <em>Iftopia</em> today</h1>
+        <p>Iftopia posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.</p>
         <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Binance shown — display only in preview</li><li>English, Bangla, Hindi and Nepali</li></ul>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
@@ -131,7 +131,7 @@ function Inner() {
           <div className="field"><label className="lbl" htmlFor="username">Username (your public profile link)</label>
             <input id="username" className="input" required pattern="[a-z0-9_]{3,30}" value={username}
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} placeholder="yourname" />
-            <small style={{ color: unameState.includes("taken") ? "#b91c1c" : "var(--gray)" }}>bhuiyan…/{username || "yourname"} {unameState && `· ${unameState}`}</small></div>
+            <small style={{ color: unameState.includes("taken") ? "#b91c1c" : "var(--gray)" }}>Iftopia…/{username || "yourname"} {unameState && `· ${unameState}`}</small></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
             <div className="field"><label className="lbl" htmlFor="cat">Category</label>
               <select id="cat" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((c) => <option key={c.name}>{c.name}</option>)}</select></div>

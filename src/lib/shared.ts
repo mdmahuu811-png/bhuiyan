@@ -2,7 +2,7 @@
 // Android app imports/copies THIS file so web + app share one
 // backend, one account, one language order, one design system.
 // No DOM, no React, no Next imports here — pure data + logic.
-export const APP_NAME = "Bhuiyan";
+export const APP_NAME = "Iftopia";
 export const AI_NAME = "Iftopia"; // owner-locked 2026-12-14
 export const LANG_ORDER = ["en", "bn", "hi", "ne"] as const;
 export const LANG_LABELS = { en: "English", bn: "বাংলা", hi: "हिन्दी", ne: "नेपाली" } as const;

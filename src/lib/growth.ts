@@ -1,5 +1,5 @@
 // Iteration 76 owner lock: US dollar ($) is the ONLY currency shown
-// anywhere on Bhuiyan — total earn, balance, budgets, rates, payouts
+// anywhere on Iftopia — total earn, balance, budgets, rates, payouts
 // and transfers are all in dollars. Payment method names (bKash,
 // Nagad, Rocket, UPI, Binance, Bank account) stay; amounts are $.
 export type Currency = "USD";

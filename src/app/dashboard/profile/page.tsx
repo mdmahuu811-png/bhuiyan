@@ -313,7 +313,7 @@ export default function P() {
   return (
     <DashShell title="">
       <form onSubmit={save} className="pf73 pf89 pf146-simple">
-        {/* i159 Binance identity: photo + username + Bhuiyan ID + verified, balanced one row. Collabstr creator: niche/channel below. */}
+        {/* i159 Binance identity: photo + username + Iftopia ID + verified, balanced one row. Collabstr creator: niche/channel below. */}
         {/* i160 natural profile: own vibe, no Fiverr/Binance/Google copy. Real data only. */}
         <div className="id159-card pf160-hero">
           <div className="pf160-top">
@@ -329,8 +329,8 @@ export default function P() {
               <b className="id159-name">{f.name.trim() || user?.name || t("promoterProfile73")}
                 <span className={`badge ${verifState150 === "verified" ? "green" : verifState150 === "rejected" ? "gray" : "amber"}`}>{verifLabel}</span></b>
               <small>@{(f.name.trim() || user?.name || "promoter").toLowerCase().replace(/[^a-z0-9]+/g, "") || "promoter"} · {t("promoter159")}{primary ? ` · ${primary[0].toUpperCase() + primary.slice(1)}` : ""}</small>
-              {uid && <small className="id159-id">{t("bhuiyanId159")}: BH-{uid.slice(0, 8).toUpperCase()}
-                <button type="button" className="st90-link" onClick={async () => { try { await navigator.clipboard.writeText("BH-" + uid.slice(0, 8).toUpperCase()); setCopied159(true); } catch {} }}>{copied159 ? t("copied159") : t("copy159")}</button></small>}
+              {uid && <small className="id159-id">{t("bhuiyanId159")}: IF-{uid.slice(0, 8).toUpperCase()}
+                <button type="button" className="st90-link" onClick={async () => { try { await navigator.clipboard.writeText("IF-" + uid.slice(0, 8).toUpperCase()); setCopied159(true); } catch {} }}>{copied159 ? t("copied159") : t("copy159")}</button></small>}
               {f.bio.trim() ? <p className="pf160-bio">{f.bio.trim()}</p>
                 : <p className="pf160-bio pf160-bio-empty">{t("profileSub149")}</p>}
               {(f.cats.length > 0 || f.langs.length > 0) && <span className="pf160-tags">

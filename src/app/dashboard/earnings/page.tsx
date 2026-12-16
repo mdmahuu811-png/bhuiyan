@@ -97,7 +97,7 @@ export default function P() {
       setLive(true); setTruncated150(!!o.truncated || !!p.truncated);
       setRows(o.items.filter((x) => x.creatorUid === user.uid) // i152 creator-only: brand/creator-less orders are not earnings
         .map((x) => ({
-          id: String(x.id || ""), title: typeof x.title === "string" ? x.title : "Bhuiyan",
+          id: String(x.id || ""), title: typeof x.title === "string" ? x.title : "Iftopia",
           status: typeof x.status === "string" ? x.status : "", amount: Number.isFinite(x.amount) ? Math.max(0, x.amount) : 0,
           rate: Number.isFinite(x.ratePerMillion) ? Math.max(0, x.ratePerMillion as number) : undefined,
           counted: Number.isFinite(x.countedViews) ? Math.max(0, x.countedViews as number) : undefined,
@@ -299,7 +299,7 @@ export default function P() {
                       <Link href="/dashboard/support">{t("reportMissing97")}</Link></span>
                   : null}
                 {st === "paid" && <button type="button" className="btn btn-ghost earn97-mini" onClick={() => {
-                  const txt = `${user ? "" : "DEMO — not a real payout\n"}Bhuiyan payout receipt\nReference: ${p.reference || p.id}\nAmount: ${fmt(p.amount)}\nMethod: ${p.method} ${known152 ? mask150(pMethod, p.account) : mask88(p.account)}${p.holderName ? `\nHolder: ${p.holderName}` : ""}\nRequested date: ${fmtDate88(p.createdAt)}\nStatus: Paid`;
+                  const txt = `${user ? "" : "DEMO — not a real payout\n"}Iftopia payout receipt\nReference: ${p.reference || p.id}\nAmount: ${fmt(p.amount)}\nMethod: ${p.method} ${known152 ? mask150(pMethod, p.account) : mask88(p.account)}${p.holderName ? `\nHolder: ${p.holderName}` : ""}\nRequested date: ${fmtDate88(p.createdAt)}\nStatus: Paid`;
                   const a = document.createElement("a");
                   a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
                   a.download = `bhuiyan-receipt-${String(p.reference || p.id).replace(/[^a-z0-9_-]+/gi, "-")}.txt`; a.click();

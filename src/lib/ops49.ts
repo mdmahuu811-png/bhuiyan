@@ -2,7 +2,7 @@
 // app-like on every main screen. Duck screens input (search, creator
 // profile, campaign builder, onboarding, dashboard audits): Pro never
 // buys rank, metrics carry source/as-of, brief terms plain, one next
-// action first. Locked: Bhuiyan; wordmark v4 provisional; purple/lime
+// action first. Locked: Iftopia; wordmark v4 provisional; purple/lime
 // chameleon exact, small; Mascot AI replaces Messages; bn/en/hi/ne;
 // rails displayed named (bKash/Nagad/Rocket/Upay/Bank/Card/Binance/
 // OKX/UPI), displayed != enabled; owner-open rates/advance/contact/
