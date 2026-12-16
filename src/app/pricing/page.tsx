@@ -3,18 +3,15 @@ import { PageHero, Faq, T } from "@/components/ui";
 import ViewsCalculator from "@/components/calc";
 import { EscrowPipeline } from "@/components/widgets";
 import { PaymentRoutes } from "@/components/money";
-import { RailFencingPanel, FeeTaxPanel, ProBillingPanel } from "@/components/ops18";
-import { EnterprisePanel, RegionalPanel } from "@/components/ops19";
+import { FeeTaxPanel } from "@/components/ops18"; // i232 promoter-only: no Pro/brand/extra-rail panels
 import { PAYOUT } from "@/lib/routes";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Pricing — Iftopia Logo Promotion Marketplace", description: "Free and Pro promoter plans and per-million-views earnings. Campaigns posted by Iftopia." };
+export const metadata: Metadata = { title: "Pricing — Iftopia Logo Promotion Marketplace", description: "Free promoter account and per-million-views earnings in US dollars. Campaigns posted by Iftopia; payout bKash, Nagad or Binance." };
 
 const plans = [
   { name: "Creator Free", amt: "$0", per: "forever", hot: false, cta: "Join free", href: "/signup?role=creator",
-    feats: ["Public creator profile", "3 portfolio items", "Apply to live campaigns", "Held-payment process (see routes below)", "Withdraw to bKash / Nagad / Binance"] },
-  { name: "Creator Pro", amt: "$8", per: "per year", hot: true, cta: "Go Pro", href: "/signup?role=creator",
-    feats: ["Everything in Free", "Unlimited portfolio", "More packages", "Pro never buys search position or match score", "Media kit + analytics"] },
-  { name: "Promoter earnings", amt: "Per 1M views", per: "rate shown on each campaign", hot: false, cta: "Browse campaigns", href: "/campaigns",
+    feats: ["Public creator profile", "Facebook, TikTok or YouTube channel", "Apply to live campaigns", "Held-payment process (see routes below)", "Withdraw to bKash / Nagad / Binance"] },
+  { name: "Promoter earnings", amt: "Per 1M views", per: "rate shown on each campaign", hot: true, cta: "Browse campaigns", href: "/campaigns",
     feats: ["Campaigns posted by Iftopia only", "Apply, work, submit live-link proof", "Views counted from the live post", "Paid per million counted views", "Your own status only — lists stay private"] },
 ];
 export default function PricingPage() {
@@ -41,11 +38,7 @@ export default function PricingPage() {
           <p style={{ color: "var(--gray)", textAlign: "center", marginTop: 28 }}><T k="price50" /></p>
           <div style={{ margin: "24px 0 40px" }}><ViewsCalculator /></div>
           <details className="fold49"><summary><T k="details50" /></summary>
-          <RailFencingPanel />
           <FeeTaxPanel />
-          <ProBillingPanel />
-          <EnterprisePanel />
-          <RegionalPanel />
           <PaymentRoutes />
           <EscrowPipeline /></details>
           <div className="sec-head" style={{ marginTop: 64 }}><h2>Pricing FAQ</h2></div>

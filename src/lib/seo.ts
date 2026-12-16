@@ -16,7 +16,7 @@ export function langAlternates(path: string) {
       "bn-BD": `${SITE}${p}?lang=bn`,
       "hi-IN": `${SITE}${p}?lang=hi`,
       "ne-NP": `${SITE}${p}?lang=ne`,
-      "x-default": path,
+      "x-default": `${SITE}${p}`, // i232 absolute x-default
     },
   };
 }
@@ -41,7 +41,7 @@ export const websiteLd = {
   inLanguage: ["en", "bn-BD", "hi-IN", "ne-NP"],
   potentialAction: {
     "@type": "SearchAction",
-    target: { "@type": "EntryPoint", urlTemplate: `${SITE}/creators?q={search_term_string}` },
+    target: { "@type": "EntryPoint", urlTemplate: `${SITE}/campaigns?q={search_term_string}` }, // i232 promoter campaign search
     "query-input": "required name=search_term_string",
   },
 };

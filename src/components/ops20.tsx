@@ -9,7 +9,7 @@ const small = { ...gray, fontSize: 13 } as const;
 function Panel({ title, badge, children }: { title: string; badge?: string; children: React.ReactNode }) {
   return (
     <section className="panel" aria-label={title} style={{ marginBottom: 18 }}>
-      <h3>{title} {badge && <span className="badge gray">{badge}</span>}</h3>
+      <h3>{badge ? title.replace(/\s*[-—·(]?\s*(preview|প্রিভিউ|पूर्वावलोकन)\)?\s*$/i, "") : title} {badge && <span className="badge gray">{badge}</span>}</h3>
       {children}
     </section>
   );

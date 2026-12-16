@@ -5,10 +5,10 @@
 import { useEffect, useState } from "react";
 import { DashShell } from "@/components/dash";
 import { CampaignCard } from "@/components/ui";
-import { campaigns, categories, slotsRemaining, campaignDeadlineDays } from "@/lib/data";
+import { campaigns as demoCampaigns232, categories, slotsRemaining, campaignDeadlineDays, type Campaign } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyApplications98, normStatus98, type AppDoc } from "@/lib/store";
+import { fetchCampaigns, fetchMyApplications98, normStatus98, type AppDoc } from "@/lib/store";
 import { Empty74, Search74 } from "@/components/ajgubi74";
 import { Drop76 } from "@/components/inner76";
 
@@ -17,6 +17,7 @@ export default function P() {
   const [q, setQ] = useState(""); const [cat, setCat] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
   const [appliedIds, setAppliedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]); const [savedOnly107, setSavedOnly107] = useState(false); // i107 slim saved toggle, no tab clutter
+  const [campaigns, setCampaigns] = useState<Campaign[]>(demoCampaigns232); // i232 live Firestore replaces demo seed
   const [real, setReal] = useState<AppDoc[] | null>(null); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => {
     const arr100 = (k: string) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x))] : []; } catch { return []; } };
@@ -24,6 +25,7 @@ export default function P() {
     const withdrawn100 = new Set(arr100("bhuiyan-withdrawn98"));
     setAppliedIds(arr100("bhuiyan-applied").filter((id) => !withdrawn100.has(id)));
   }, []);
+  useEffect(() => { let alive232 = true; fetchCampaigns().then((r) => { if (alive232) setCampaigns(r.items); }).catch(() => {}); return () => { alive232 = false; }; }, []); // i232 browse was local demo array only
   useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites newer account/reload
   function toggleSave(id: string) { // i107 functional update: rapid heart taps never lose a save
     setSavedIds((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];

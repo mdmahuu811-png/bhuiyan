@@ -326,7 +326,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("ledger idempotency replay no-op + reconciliation", /applyLedger/.test(o) && /replay is a no-op/.test(o) && /0 unexplained variance/.test(o));
  ok("ops queues/analytics consent/notifications", /OPS_QUEUES/.test(o) && /analyticsConsent/.test(o) && /preferred locale/.test(o));
  ok("38 decisions open, realmoney NO-GO", /38 owner decisions remain open/.test(o));
- ok("ops19 wired admin+pricing", /SliceCPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /EnterprisePanel/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
+ ok("ops19 wired admin only i232 pricing promoter", /SliceCPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && !/EnterprisePanel/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
 }
 
 // 3q) Iteration 19 addendum (Slice D/E + Duck audit fix).
@@ -352,7 +352,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
 
 // 3s) Qwen C6R6 High fixes.
 {
- ok("pro never buys position", /Pro never buys search position/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
+ ok("pro plan removed i232 no invented price", !/Creator Pro/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
  const su = readFileSync(join(root,"src/app/signup/page.tsx"),"utf8");
  ok("password 8+ preview policy", /minLength=\{8\}/.test(su) && /preview policy/.test(su));
  ok("bangla legal clickable terms+privacy", /href="#bn"/.test(readFileSync(join(root,"src/app/terms/page.tsx"),"utf8")) && /id="bn"/.test(readFileSync(join(root,"src/app/privacy/page.tsx"),"utf8")));
@@ -877,7 +877,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  const help = readFileSync(join(root, "src/app/help/page.tsx"), "utf8");
  ok("help search chips fold", /help50/.test(help) && /chip-row/.test(help) && /details50/.test(help));
  const pr = readFileSync(join(root, "src/app/pricing/page.tsx"), "utf8");
- ok("pricing plans first fold", /price50/.test(pr) && pr.indexOf("ViewsCalculator") < pr.indexOf("RailFencingPanel") && /fold49/.test(pr));
+ ok("pricing plans first fold", /price50/.test(pr) && pr.indexOf("ViewsCalculator") < pr.indexOf("FeeTaxPanel") && /fold49/.test(pr));
  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
  ok("footer declutter more fold", /footer123-grid/.test(ui) && !/footer-more/.test(ui));
  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
@@ -2564,7 +2564,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 206 Iftopia chat Muse pattern history multiline copy call disabled
  const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
  const i206=css.slice(css.lastIndexOf('Iteration 206'));
- ok('i206 history persists device new chat delete resume',masc.includes('bhuiyan-iftopia-chats206')&&masc.includes('ifto206-rail')&&masc.includes('newChat206')&&masc.includes('delete206')&&masc.includes('localStorage.setItem(CHATS206'));
+ ok('i206 history persists device new chat delete resume',masc.includes('bhuiyan-iftopia-chats206')&&masc.includes('ifto206-rail')&&masc.includes('newChat206')&&masc.includes('delete206')&&masc.includes('localStorage.setItem(chatKey232'));
  ok('i206 multiline composer enter send shift newline autogrow',masc.includes('<textarea')&&masc.includes('e.shiftKey')&&masc.includes('Math.min(ta.scrollHeight, 140)')&&i206.includes('.ifto206-composer textarea'));
  ok('i206 copy retry edit stop actions',masc.includes('copy206')&&masc.includes('navigator.clipboard.writeText')&&masc.includes('retry206')&&masc.includes('editing206')&&masc.includes('stop206')&&/copy206:/.test(ic));
  ok('i206 call superseded i207 removed',!masc.includes('ifto206-call')&&!masc.includes('Call — under review'));
@@ -2707,8 +2707,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 225 refresh splash hard timeout
  const lay=readFileSync('src/app/layout.tsx','utf8'),spl=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),mas=readFileSync('src/components/mascot.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
- ok('i225 inline hard timeout fade 2.5 gone 2.8',lay.includes('i225 splash hard timeout')&&lay.includes('setTimeout(hide,2500)'));
- ok('i225 js hold 2500 error skip noscript kept',spl.includes('const hold = r ? 350 : 2500')&&spl.includes('onError={skip210}')&&spl.includes('<noscript>'));
+ ok('i225/i232 inline hard timeout owner 4s',lay.includes('i225 splash hard timeout')&&lay.includes('setTimeout(hide,3700)'));
+ ok('i225/i232 js hold 3700 error skip noscript kept',spl.includes('const hold = r ? 350 : 3700')&&spl.includes('onError={skip210}')&&spl.includes('<noscript>'));
  ok('i225 css autohide 2.5s reduced .35',css.includes('animation:ifto213-autohide .3s ease 2.5s forwards')&&css.includes('animation-delay:.35s'));
  ok('i225 mascot hides earlier home faq2 kept',mas.includes('corner box (104px)')&&home.includes('[1,2].map')); // i228 corner observer supersedes bottom-80 rootMargin
 }
@@ -2764,6 +2764,28 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
    return m.includes('main label,main summary,main small,main strong,main b');})());
  ok('i230 install prompt reserves bottom space safe area',(()=>{const w=readFileSync('src/components/pwa.tsx','utf8');
    return w.includes('paddingBottom = "132px"')&&w.includes('safe-area-inset-bottom');})());
+}
+{ // Iteration 231 pricing/help double preview cleaned once in shared Panel
+ const o18=readFileSync('src/components/ops18.tsx','utf8'),o19=readFileSync('src/components/ops19.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i231 panel strips preview suffix badge once',o18.includes('badge ? title.replace')&&o19.includes('badge ? title.replace'));
+ ok('i231 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 232 A-Z verified: pricing rails, splash 4s, rules, chat, browse live
+ const pricing=readFileSync('src/app/pricing/page.tsx','utf8'),layout=readFileSync('src/app/layout.tsx','utf8'),
+ splash=readFileSync('src/components/splash.tsx','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ store=readFileSync('src/lib/store.ts','utf8'),browse=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8'),
+ mas=readFileSync('src/components/mascot.tsx','utf8'),seo=readFileSync('src/lib/seo.ts','utf8'),
+ detail=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i232 pricing no creator pro invented price rails panels',!pricing.includes('Creator Pro')&&!pricing.includes('$8')&&!pricing.includes('RailFencingPanel')&&!pricing.includes('EnterprisePanel'));
+ ok('i232 splash owner 4s single timing skip kept',layout.includes('setTimeout(hide,3700)')&&splash.includes('3700')&&splash.includes('Escape'));
+ ok('i232 rules deterministic app id branduid cents verified',rules.includes("'app-' + request.auth.uid")&&rules.includes("get('brandUid', '') == ''")&&rules.includes('amountCents is int')&&rules.includes("hasAny(['role','verified'])"));
+ ok('i232 store live only demo excluded cents batch atomic',store.includes('demo never mixed into live')&&store.includes('amountCents: Math.round')&&store.includes('writeBatch')&&store.includes('promoter-only: campaigns are posted'));
+ ok('i232 dashboard browse live firestore',browse.includes('fetchCampaigns()')&&browse.includes('live Firestore replaces demo'));
+ ok('i232 chat account scoped hydration copy honest',mas.includes('chatKey232')&&mas.includes('mount save can never wipe')&&mas.includes('never claim Copied'));
+ ok('i232 seo x-default absolute search campaigns',seo.includes('"x-default": `${SITE}${p}`')&&seo.includes('/campaigns?q='));
+ ok('i232 sample form readonly no quote fixed rate',detail.includes('fieldset disabled={sample221}')&&!detail.includes('quoteUsd76')&&detail.includes('price: perCreator'));
+ ok('i232 forgot password real route reserved',readFileSync('src/app/forgot-password/page.tsx','utf8').includes('sendPasswordResetEmail')&&readFileSync('src/lib/ops18.ts','utf8').includes('"forgot-password"'));
+ ok('i232 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

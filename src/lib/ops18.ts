@@ -104,7 +104,7 @@ export const RESERVED_USERNAMES = new Set([
   "applications", "pipeline", "earnings", "analytics", "saved", "sitemap",
   "robots", "manifest", "favicon", "null", "undefined", "me", "you",
   "ai", "campaign", "creator", "brand", "earn", "payout", "apply", "join", // i218 round39 future-route namespaces
-  "home", "search", "explore", "discover", "verify", "verified", "premium", "pro",
+  "forgot-password", "reset-password", "home", "search", // i232 recovery routes never profiles "explore", "discover", "verify", "verified", "premium", "pro",
 ]);
 export const isReservedUsername = (u: string) =>
   RESERVED_USERNAMES.has(u.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""));

@@ -63,7 +63,7 @@ export async function fetchCampaigns(): Promise<{ items: Campaign[]; live: boole
     const { collection, getDocs, query, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(100))));
     const items = snap.docs.map((x) => mapCampaign(x.id, x.data()));
-    if (items.length) return { items: [...items, ...demoCampaigns], live: true };
+    if (items.length) return { items, live: true }; // i232 demo never mixed into live totals
   } catch { /* demo fallback */ }
   return { items: demoCampaigns, live: false };
 }
@@ -85,8 +85,9 @@ async function addDocTo(col: string, data: Record<string, unknown>): Promise<str
   const ref = await timeout(addDoc(collection(db, col), { ...data, createdAt: serverTimestamp() }), 8000);
   return ref.id;
 }
-export const createCampaignDoc = (uid: string, f: Record<string, unknown>) =>
-  addDocTo("campaigns", { ...f, brandUid: uid, applied: 0, funded: false, status: "pending-review", demoPayment: true });
+// i232 promoter-only: campaigns are posted by Iftopia admin, never clients.
+export const createCampaignDoc = (_uid: string, _f: Record<string, unknown>): Promise<string> =>
+  Promise.reject(new Error("promoter-only: campaigns are posted by Iftopia"));
 // i226 duplicate prevention: deterministic doc id + transaction, so two
 // tabs/devices cannot create two live applications for one campaign.
 export async function submitApplicationDoc(uid: string, f: Record<string, unknown>): Promise<string> {
@@ -105,8 +106,8 @@ export async function submitApplicationDoc(uid: string, f: Record<string, unknow
   }), 8000);
   return id;
 }
-export const createOrderDoc = (uid: string, f: Record<string, unknown>) =>
-  addDocTo("orders", { ...f, brandUid: uid, status: "demo-pending-payment", demoPayment: true });
+export const createOrderDoc = (_uid: string, _f: Record<string, unknown>): Promise<string> =>
+  Promise.reject(new Error("promoter-only: orders are created by Iftopia ops")); // i232
 export const saveSearchDoc = (uid: string, f: Record<string, unknown>) =>
   addDocTo("savedSearches", { ...f, ownerUid: uid });
 
@@ -205,8 +206,10 @@ export async function fetchMyCreator(uid: string): Promise<Record<string, unknow
 export async function requestVerification(uid: string) {
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(setDoc(doc(db, "users", uid), { verificationStatus: "pending", verificationRequestedAt: serverTimestamp() }, { merge: true }), 8000);
-  await timeout(setDoc(doc(db, "creators", uid), { verificationStatus: "pending" }, { merge: true }), 8000);
+  const { writeBatch } = await import("firebase/firestore"); const b232 = writeBatch(db); // i232 atomic
+  b232.set(doc(db, "users", uid), { verificationStatus: "pending", verificationRequestedAt: serverTimestamp() }, { merge: true });
+  b232.set(doc(db, "creators", uid), { verificationStatus: "pending" }, { merge: true });
+  await timeout(b232.commit(), 8000);
 }
 export async function savePackages(uid: string, rawPkgs: PkgForm[]) {
   const pkgs = rawPkgs.map((p) => ({ ...p, revisions: normaliseRevisionsIncluded(p.revisions) }));
@@ -231,7 +234,7 @@ async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
   } catch { return []; }
 }
 export const fetchMyApplications = (uid: string) => queryApps("creatorUid", uid);
-export const fetchBrandApplications = (uid: string) => queryApps("brandUid", uid);
+export const fetchBrandApplications = (_uid: string): Promise<AppDoc[]> => Promise.resolve([]); // i232 no brand side
 export async function updateApplicationStatus(id: string, status: string) {
   if (status !== "withdrawn") throw new Error("promoter-can-only-withdraw"); // i226 selection is private ops/admin
   const { db } = await import("@/lib/firebase");
@@ -291,8 +294,10 @@ export async function setVerification(uid: string, approved: boolean) {
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
   const patch = { verified: approved, verificationStatus: approved ? "approved" : "rejected", verificationReviewedAt: serverTimestamp() };
-  await timeout(setDoc(doc(db, "creators", uid), patch, { merge: true }), 8000);
-  await timeout(setDoc(doc(db, "users", uid), patch, { merge: true }), 8000);
+  const { writeBatch } = await import("firebase/firestore"); const b232 = writeBatch(db); // i232 atomic, never half-verified
+  b232.set(doc(db, "creators", uid), patch, { merge: true });
+  b232.set(doc(db, "users", uid), patch, { merge: true });
+  await timeout(b232.commit(), 8000);
 }
 export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string };
 export async function fetchAdminCampaigns(): Promise<AdminCampaign[]> {
@@ -332,7 +337,14 @@ export async function markNotificationRead(id: string) {
   await timeout(updateDoc(doc(db, "notifications", id), { read: true }), 8000);
 }
 export async function markAllNotificationsRead(ids: string[]) {
-  for (const id of ids) await markNotificationRead(id);
+  // i232 one writeBatch per 400 (Firestore cap 500), not N sequential writes
+  const { db } = await import("@/lib/firebase");
+  const { doc, writeBatch } = await import("firebase/firestore");
+  for (let i = 0; i < ids.length; i += 400) {
+    const b = writeBatch(db);
+    ids.slice(i, i + 400).forEach((id) => b.update(doc(db, "notifications", id), { read: true }));
+    await timeout(b.commit(), 8000);
+  }
 }
 
 export type SavedSearch = { id: string; kind: string; q: string; cats: string[]; plats: string[]; locs: string[]; maxBudget: number; minFollowers: number; minViews: number };
@@ -392,6 +404,14 @@ async function queryTickets(field: string | null, uid: string): Promise<TicketDo
   } catch { return []; }
 }
 export const fetchMyTickets = (uid: string) => queryTickets("ownerUid", uid);
+export async function fetchMyTickets98(uid: string): Promise<{ items: TicketDoc[]; ok: boolean }> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "tickets"), where("ownerUid", "==", uid), limit(100))));
+    return { items: snap.docs.map((x) => mapTicket(x.id, x.data())), ok: true };
+  } catch { return { items: [], ok: false }; } // i232 load error is not empty
+}
 export const fetchAdminTickets = () => queryTickets(null, "");
 export async function replyTicket(id: string, from: string, text: string) {
   const { db } = await import("@/lib/firebase");
@@ -467,12 +487,12 @@ export function payoutStatus98(status: string): PayoutState98 {
   return "unknown";
 }
 // Iteration 98 stale-vs-zero: a failed load is NOT an empty account.
-export async function fetchMyApplications98(uid: string): Promise<{ items: AppDoc[]; ok: boolean }> {
+export async function fetchMyApplications98(uid: string): Promise<{ items: AppDoc[]; ok: boolean; truncated?: boolean }> {
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "applications"), where("creatorUid", "==", uid), limit(100))));
-    return { items: snap.docs.map((x) => mapApp(x.id, x.data())), ok: true };
+    return { items: snap.docs.map((x) => mapApp(x.id, x.data())), ok: true, truncated: snap.size >= 100 }; // i232 truncation honest
   } catch { return { items: [], ok: false }; }
 }
 export async function fetchMyOrders98(uid: string): Promise<{ items: OrderDoc[]; ok: boolean; truncated?: boolean }> {
@@ -512,7 +532,7 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
       || Math.abs(Math.round(amount226 * 100) - amount226 * 100) > 0.001 || !validDest150(method226, account226)
       || (method226 !== "Binance" && !holderOk150(f.holderName)))
     throw new Error("invalid-payout-request");
-  await timeout(setDoc(ref, { ...f, amount: amount226, method: method226, account: account226, ownerUid: uid, status: "requested", idempotencyKey: key, createdAt: serverTimestamp() }), 8000);
+  await timeout(setDoc(ref, { ...f, amount: amount226, amountCents: Math.round(amount226 * 100), method: method226, account: account226, ownerUid: uid, status: "requested", idempotencyKey: key, createdAt: serverTimestamp() }), 8000); // i232 integer cents stored
   return { id, existed: false };
 }
 export async function updatePayoutStatus98(id: string, status: string) {

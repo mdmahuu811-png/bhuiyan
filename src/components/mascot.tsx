@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang, type Lang } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth"; // i232 account-scoped chat history
 import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
 import { IFTO179_POSTER } from "@/lib/mascot-url224"; // i216 video lazy below
 import { LineIcon } from "@/components/line-icon";
@@ -24,7 +25,7 @@ const FAQ: QA[] = [
     hi: "प्रोफ़ाइल पूरी करें, असली प्लेटफ़ॉर्म + पोर्टफ़ोलियो लिंक दें, फिर समीक्षा के लिए भेजें। सत्यापन, पूर्णता और दृश्यता तीन अलग स्थितियाँ हैं।",
     ne: "प्रोफाइल पूरा गर्नुहोस्, वास्तविक प्लेटफर्म + पोर्टफोलियो लिङ्क दिनुहोस्, त्यसपछि समीक्षाका लागि पठाउनुहोस्। प्रमाणीकरण, पूर्णता र दृश्यता तीन फरक अवस्था हुन्।" } },
   { href: "/dashboard/earnings", keys: ["payout", "withdraw", "bkash", "nagad", "পেআউট", "তুল", "निकासी", "झिक"], a: {
-    en: "Approved earnings move to your wallet; withdraw to bKash, Nagad or Binance from Earnings. All rails are displayed; availability is confirmed at order time.",
+    en: "Approved earnings move to your wallet; withdraw to bKash, Nagad or Binance from Earnings. Payout is only to bKash, Nagad or Binance.",
     bn: "অনুমোদিত আয় ওয়ালেটে যায়; Earnings থেকে bKash, Nagad বা Binance-এ তোলো। সব rail দেখানো আছে; প্রাপ্যতা অর্ডারের সময় নিশ্চিত হয়।",
     hi: "स्वीकृत कमाई वॉलेट में जाती है; Earnings से bKash, Nagad या Binance में निकालें। सभी रेल दिखाए गए हैं; उपलब्धता ऑर्डर पर तय होती है।",
     ne: "स्वीकृत कमाइ वालेटमा जान्छ; Earnings बाट bKash, Nagad वा Binance मा झिक्नुहोस्। सबै रेल देखाइएका छन्; उपलब्धता अर्डरमा तय हुन्छ।" } },
@@ -211,7 +212,8 @@ const ACTION206: Record<string, Record<Lang, string>> = {
   "/trust": { en: "Trust & safety", bn: "Trust ও safety", hi: "Trust और safety", ne: "Trust र safety" },
 };
 export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose?: () => void }) {
-  const { t, lang } = useLang();
+  const { t, lang } = useLang(); const { user } = useAuth();
+  const chatKey232 = `${CHATS206}-${user?.uid ?? "guest"}`; // i232 next account never sees prior chats
   const L = L206[lang];
   const [q, setQ] = useState("");
   const [threads, setThreads] = useState<Thread206[]>([]);
@@ -224,15 +226,16 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const timer206 = useRef<ReturnType<typeof setTimeout> | null>(null);
   const msgsRef206 = useRef<HTMLDivElement | null>(null);
   const taRef206 = useRef<HTMLTextAreaElement | null>(null);
-  const hydrated206 = useRef(false);
+  const hydrated206 = useRef<string | null>(null); // i232 key that finished loading
   useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   const [video216, setVideo216] = useState<string | undefined>(undefined); // i216 lazy clip
   useEffect(() => { let live = true; import("@/lib/mascot-video216").then((m) => { if (live) setVideo216(m.IFTO179_VIDEO); }).catch(() => {}); return () => { live = false; }; }, []);
   // i206 Muse pattern: conversation history persists on this device,
   // reload resumes the last chat instead of clearing it.
   useEffect(() => {
+    hydrated206.current = null;
     try {
-      const raw = localStorage.getItem(CHATS206);
+      const raw = localStorage.getItem(chatKey232);
       const parsed = raw ? JSON.parse(raw) as Thread206[] : [];
       // i212: corrupt/old saved chats must never crash the page
       // (th.title.toLowerCase on a malformed thread = client error).
@@ -241,14 +244,14 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
         .map((th) => ({ ...th, updated: Number(th.updated) || 0,
           msgs: th.msgs.filter((m) => m && typeof m.id === "string" && typeof m.text === "string" && (m.from === "me" || m.from === "mascot")) }))
         .slice(0, 30);
-      if (clean212.length) { setThreads(clean212); setActiveId(clean212[0].id); }
-    } catch { /* private mode: chat still works, just not saved */ }
-    hydrated206.current = true;
-  }, []);
+      setThreads(clean212); setActiveId(clean212.length ? clean212[0].id : null); // i232 account switch clears prior view
+    } catch { setThreads([]); setActiveId(null); /* private mode: chat still works, just not saved */ }
+    hydrated206.current = chatKey232;
+  }, [chatKey232]);
   useEffect(() => {
-    if (!hydrated206.current) return;
-    try { localStorage.setItem(CHATS206, JSON.stringify(threads.slice(0, 30))); } catch { /* quota/private */ }
-  }, [threads]);
+    if (hydrated206.current !== chatKey232) return; // i232 mount save can never wipe saved history
+    try { localStorage.setItem(chatKey232, JSON.stringify(threads.slice(0, 30))); } catch { /* quota/private */ }
+  }, [threads, chatKey232]);
   const active206 = threads.find((th) => th.id === activeId) || null;
   const msgs = active206 ? active206.msgs : [];
   useEffect(() => { const el = msgsRef206.current; if (el) el.scrollTop = el.scrollHeight; }, [msgs.length, typing, activeId]);
@@ -312,11 +315,13 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     reply206(active206.id, qMsg.text, prior.slice(0, -1));
   }
   async function copy206(m: Msg206) {
-    try { await navigator.clipboard.writeText(m.text); }
+    let ok232 = false;
+    try { await navigator.clipboard.writeText(m.text); ok232 = true; }
     catch {
       const ta = document.createElement("textarea"); ta.value = m.text; document.body.appendChild(ta);
-      ta.select(); document.execCommand("copy"); ta.remove();
+      ta.select(); ok232 = document.execCommand("copy"); ta.remove();
     }
+    if (!ok232) return; // i232 never claim Copied when copy failed
     setCopied206(m.id); setTimeout(() => setCopied206(""), 1600);
   }
   function feedback208(msgId: string, fb: "up" | "down") { if (!active206) return;

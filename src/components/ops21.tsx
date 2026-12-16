@@ -6,7 +6,7 @@ import { SLICE_C21, I18N_COVERAGE21, VENDOR21, QWEN_GROK21, DUCK_P0_21, canTrans
 const gray = { color: "var(--gray)", lineHeight: 1.7 } as const;
 const small = { ...gray, fontSize: 13 } as const;
 function Panel({ title, badge, children }: { title: string; badge?: string; children: React.ReactNode }) {
-  return <section className="panel" aria-label={title} style={{ marginBottom: 18 }}><h3>{title} {badge && <span className="badge gray">{badge}</span>}</h3>{children}</section>;
+  return <section className="panel" aria-label={title} style={{ marginBottom: 18 }}><h3>{badge ? title.replace(/\s*[-—·(]?\s*(preview|প্রিভিউ|पूर्वावलोकन)\)?\s*$/i, "") : title} {badge && <span className="badge gray">{badge}</span>}</h3>{children}</section>;
 }
 const Bullets = ({ items }: { items: readonly string[] }) => <ul style={{ ...gray, paddingLeft: 20, margin: "8px 0" }}>{items.map((i) => <li key={i}>{i}</li>)}</ul>;
 export function SliceC21Panel() {

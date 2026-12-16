@@ -26,22 +26,22 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <p style={{ display: "flex", gap: 10, alignItems: "center" }}><DemoBadge live={live} />
-            <span style={{ color: "var(--gray)" }}>{loading ? "Loading…" : `${inCat.length} creators · ${camps.length} campaigns in this category`}</span></p>
+            <span style={{ color: "var(--gray)" }}>{loading ? "Loading…" : `${inCat.length} ${live ? "" : "demo "}creators · ${camps.length} ${live ? "" : "demo "}campaigns in this category`}</span></p>
           <div className="sec-head" style={{ textAlign: "left", margin: "24px 0" }}><h2 style={{ fontSize: 30 }}>Creators</h2></div>
           {loading ? <div className="skel" style={{ minHeight: 240 }} />
             : inCat.length ? <div className="grid3">{inCat.map((c) => <CreatorCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><div className="big80"><LineIcon name="clapper" size={44} /></div><h3>No creators here yet</h3>
                 <p>Be the first {cat.name} promoter here — complete your profile and apply to live campaigns.</p>
                 <Link href="/signup?role=creator" className="btn btn-lime">Join as a creator</Link></div>}
-          <div className="sec-head" style={{ textAlign: "left", margin: "48px 0 24px" }}><h2 style={{ fontSize: 30 }}>Live campaigns</h2></div>
+          <div className="sec-head" style={{ textAlign: "left", margin: "48px 0 24px" }}><h2 style={{ fontSize: 30 }}>{live ? "Live campaigns" : "Sample campaigns"}</h2></div>
           {camps.length ? <div className="grid3">{camps.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
-            : <div className="panel empty"><div className="big80"><LineIcon name="megaphone" size={44} /></div><h3>No live campaigns in {cat.name} right now</h3>
-                <Link href="/campaigns" className="btn btn-purple">Create the first campaign</Link></div>}
+            : <div className="panel empty"><div className="big80"><LineIcon name="megaphone" size={44} /></div><h3>No campaigns in {cat.name} right now</h3>
+                <Link href="/campaigns" className="btn btn-purple">Browse campaigns</Link></div>}
           <div className="sec-head" style={{ marginTop: 64 }}><h2>{cat.name} FAQ</h2></div>
           <Faq items={[
-            { q: `How do I hire a ${cat.name} creator?`, a: "Open a profile, compare followers, average views and packages, then order. Your deposit is held under the order terms; release follows approval or a dispute decision." },
-            { q: "How is payment calculated?", a: "Packages are fixed-price, or campaigns can pay per million verified views at a rate agreed before work starts. Views are counted from the live link into a dated ledger." },
-            { q: `I create ${cat.name} content — how do I join?`, a: "Sign up as a creator, complete your profile with platform links and portfolio, add packages, and submit for verification." },
+            { q: `How do ${cat.name} promoters earn here?`, a: "Iftopia posts each campaign. Promoters apply, place the logo in their videos, submit the live post link as proof, and earn US dollars per million counted views at the rate shown on the campaign." },
+            { q: "How is payment calculated?", a: "Each campaign shows its rate in US dollars per million counted views before you apply. Views are counted from the live post link; payout is to bKash, Nagad or Binance." },
+            { q: `I create ${cat.name} content — how do I join?`, a: "Sign up as a creator, complete your profile with platform links and portfolio, then apply to campaigns." },
           ]} />
         </div>
       </section>

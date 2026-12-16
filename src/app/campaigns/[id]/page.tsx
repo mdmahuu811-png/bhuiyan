@@ -51,8 +51,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           setApplied(true); setConfirmOpen(false); return;
         }
         const appId = await submitApplicationDoc(user.uid, {
-          campaignId: id, campaignTitle: c!.title, brandUid: c!.brandUid ?? "", pitch: f.pitch,
-          price: +f.price, platformLink: f.platformLink, expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, briefVersion: briefVersion(c!),
+          campaignId: id, campaignTitle: c!.title, brandUid: "", pitch: f.pitch, // i232 promoter-only, no brand uid
+          price: perCreator, // i232 fixed campaign rate, no quote/bidding platformLink: f.platformLink, expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, briefVersion: briefVersion(c!),
         });
         setDone(`Application submitted (ref ${appId.slice(0, 8)}). Track it in My Applications.`);
       } else setDone("Application saved in demo preview. Log in to submit for real.");
@@ -142,7 +142,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <h3>Apply to this campaign</h3>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")}) · by {c.brand}{live ? "" : " (demo campaign)"}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/applications" style={{ fontWeight: 800 }}>My Applications →</Link></div> : (
-          <form onSubmit={apply}>
+          <form onSubmit={apply}><fieldset disabled={sample221} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample form read-only */}
             {err && <div className="err">{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">Your pitch</label>
               <textarea id="pitch" className="input" rows={3} required value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder="My audience, average views, how I will place the logo…" /></div>
@@ -151,13 +151,10 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div className="field"><label className="lbl" htmlFor="views">Expected views</label>
                 <input id="views" className="input" type="number" min={0} required value={f.expectedViews} onChange={(e) => setF({ ...f, expectedViews: e.target.value })} placeholder="150000" /></div>
-              <div className="field"><label className="lbl" htmlFor="price">{t("quoteUsd76")}</label>
-                <input id="price" className="input" type="number" min={1} required value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder={String(perCreator)} /></div>
             </div>
             {+f.expectedViews > 0 && <p className="est107" aria-live="polite">{t("est107")}: <b>${Math.min(perCreator, (+f.expectedViews / 1000000) * campaignRate(c)).toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · {t("maxPer84")} ${perCreator.toLocaleString("en-US")}</p>}
             <div className="field"><label className="lbl" htmlFor="ddate">Delivery date</label>
               <input id="ddate" className="input" type="date" required value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
-            {f.price && +f.price > perCreator * 2 && <div className="err">Well above the average per-creator budget (${perCreator.toLocaleString("en-US")}) — it may not be selected.</div>}
             <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.</span></label>
@@ -170,7 +167,6 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
                     if (f.pitch.trim().length < 10) { setErr(t("applyNeed84")); document.getElementById("pitch")?.focus(); return; }
                     if (!/^https?:\/\/\S+\.\S+/.test(f.platformLink.trim())) { setErr(t("applyNeed84")); document.getElementById("plink")?.focus(); return; }
                     if (!(+f.expectedViews > 0)) { setErr(t("applyNeed84")); document.getElementById("views")?.focus(); return; }
-                    if (!(+f.price > 0)) { setErr(t("applyNeed84")); document.getElementById("price")?.focus(); return; }
                     if (!f.deliveryDate) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
                     if (!eligOk) { setErr(t("applyElig84")); return; }
                     setErr(""); setConfirmOpen(true);
@@ -182,10 +178,10 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               </>}>
               <div className="payout76-bal"><LineIcon name="wallet" size={26} />
                 <span><small style={{ color: "#64748b" }}>{t("payment76")}</small>
-                  <b>${(f.price ? +f.price : perCreator).toLocaleString("en-US")}</b></span></div>
+                  <b>${perCreator.toLocaleString("en-US")}</b></span></div>
               <p style={{ color: "#64748b", lineHeight: 1.65, margin: 0 }}>{c.title} · {c.brand} · {t("dollarNote76")}</p>
             </Modal76>
-          </form>)}
+          </fieldset></form>)}
         <p className="pay76-helper"><LineIcon name="shield" size={17} />{t("heldHelper76")}</p>
       </aside>
     </div>

@@ -34,7 +34,7 @@ export function SplashGate170() {
     // i225: fade at 2.5s, gone by 2.8s max (was 2.8s hold + fade,
     // and this timer only starts after hydration, so refresh splash
     // blocked ~5s). Inline hard-timeout in layout is the backstop.
-    const hold = r ? 350 : 2500;
+    const hold = r ? 350 : 3700; // i232 owner-approved 4s splash (fade 3.7, gone 4.0)
     const t1 = setTimeout(() => setFading(true), hold);
     const t2 = setTimeout(() => setGone(true), hold + 300);
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") skip210(); };

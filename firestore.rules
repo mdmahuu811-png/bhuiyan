@@ -14,7 +14,7 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isAdmin();
       allow create: if isOwner(uid) && !('role' in request.resource.data && request.resource.data.role == 'admin') && request.resource.data.get('verified', false) != true;
       allow update: if isAdmin()
-        || (isOwner(uid) && !('role' in request.resource.data.diff(resource.data).affectedKeys()));
+        || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified'])); // i232 no self-verify on users
       allow delete: if isOwner(uid);
     }
     // Public creator profiles: anyone reads published, owner writes.
@@ -41,11 +41,13 @@ service cloud.firestore {
     }
     // Applications & orders: participants only.
     match /applications/{id} {
-      allow read: if isAdmin() || (signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid));
+      allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
       allow create: if signedIn() && request.resource.data.creatorUid == request.auth.uid
         && request.resource.data.status == 'applied'
         && request.resource.data.campaignId is string
-        && !request.resource.data.campaignId.matches('demo-.*');
+        && !request.resource.data.campaignId.matches('demo-.*')
+        && id == 'app-' + request.auth.uid + '-' + request.resource.data.campaignId // i232 deterministic id, one per promoter+campaign
+        && request.resource.data.get('brandUid', '') == ''; // i232 no brand side
       // i226 promoter may only withdraw own application; selection is admin.
       allow update: if isAdmin()
         || (signedIn() && resource.data.creatorUid == request.auth.uid
@@ -53,7 +55,7 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']));
     }
     match /orders/{id} {
-      allow read: if isAdmin() || (signedIn() && (resource.data.creatorUid == request.auth.uid || resource.data.brandUid == request.auth.uid));
+      allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
       allow create: if isAdmin();
       // i226 promoter-scoped: proof/revision/dispute/request fields only,
       // never amount/countedViews/approved/paid (admin/ops only).
@@ -87,7 +89,10 @@ service cloud.firestore {
     }
     // Support tickets: owner + admin.
     match /tickets/{id} {
-      allow read, update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      // i232 owner can reply but never re-attribute a ticket to someone else
+      allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid
+        && !('ownerUid' in request.resource.data.diff(resource.data).affectedKeys()));
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
     }
     // Reviews: public read (shown on creator profiles), brand writes own.
@@ -108,6 +113,8 @@ service cloud.firestore {
         && request.resource.data.status == 'requested'
         && request.resource.data.method in ['bKash','Nagad','Binance']
         && request.resource.data.amount is number && request.resource.data.amount > 0
+        && request.resource.data.amountCents is int && request.resource.data.amountCents > 0 // i232 integer cents
+        && request.resource.data.amountCents == int(request.resource.data.amount * 100)
         && request.resource.data.account is string
         && request.resource.data.account.size() >= 6 && request.resource.data.account.size() <= 80;
       allow update: if isAdmin();

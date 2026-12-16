@@ -47,7 +47,7 @@ function linkState149(platform: string, raw: string): "empty" | "ok" | "wrong" |
     : host === "youtube.com" || host === "youtu.be" ? "youtube" : "";
   if (!owner) return "bad";
   if (owner !== platform) return "wrong";
-  const path = decodeURIComponent(u.pathname);
+  let path = u.pathname; try { path = decodeURIComponent(u.pathname); } catch { /* i232 malformed % never crashes */ }
   if (platform === "facebook") {
     if (/^\/(watch|reels|reel|share|stories|story|login|help|groups|events|marketplace|gaming|photo|videos|video)(\/|$)/.test(path)) return "post";
     if (path === "/profile.php") return u.searchParams.get("id") ? "ok" : "bad";
@@ -64,7 +64,7 @@ function linkState149(platform: string, raw: string): "empty" | "ok" | "wrong" |
 function handle150(platform: string, raw: string): string {
   try {
     const u = new URL(normLink149(raw));
-    const seg = decodeURIComponent(u.pathname).split("/").filter(Boolean);
+    let seg: string[]; try { seg = decodeURIComponent(u.pathname).split("/").filter(Boolean); } catch { seg = u.pathname.split("/").filter(Boolean); } // i232
     if (platform === "facebook" && u.pathname === "/profile.php") return "id " + (u.searchParams.get("id") || "");
     if (!seg.length) return "";
     return seg[0].startsWith("@") ? seg[0] : "@" + seg[seg[0] === "channel" || seg[0] === "c" || seg[0] === "user" ? 1 : 0];

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { DashShell, badgeCls } from "@/components/dash";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { createTicketDoc, fetchMyTickets, replyTicket, type TicketDoc } from "@/lib/store";
+import { createTicketDoc, fetchMyTickets98, replyTicket, type TicketDoc } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets";
 import { SupportMacrosPanel } from "@/components/ops18";
 
@@ -17,13 +17,13 @@ const cats = ["General", "Payments", "Verification", "Orders", "Campaigns", "Acc
 export default function P() {
   const { user, demo } = useAuth(); const { t } = useLang();
   const [tickets, setTickets] = useState<TicketDoc[]>(demoTickets);
-  const [live, setLive] = useState(false);
+  const [live, setLive] = useState(false); const [loadErr232, setLoadErr232] = useState(false);
   const [f, setF] = useState({ subject: "", category: "General", body: "" });
   const [replyText, setReplyText] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!user) return;
-    fetchMyTickets(user.uid).then((rows) => { if (rows.length) { setTickets(rows); setLive(true); } });
+    fetchMyTickets98(user.uid).then((r) => { setTickets(r.items); setLive(r.ok); setLoadErr232(!r.ok); }); // i232 signed-in never sees demo tickets; error != empty
   }, [user]);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -67,6 +67,8 @@ export default function P() {
         </form>
         <section className="panel">
           <h3>🧵 Your tickets {demo && !user ? "(demo)" : ""}</h3>
+          {loadErr232 && <p className="err" role="alert">Tickets could not load — this is not an empty list. Check connection and refresh.</p>}
+          {!loadErr232 && user && !tickets.length && <p style={{ color: "var(--gray)" }}>No tickets yet.</p>}
           {tickets.map((tk) => (
             <article key={tk.id} style={{ borderTop: "1px solid var(--line)", padding: "16px 0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>

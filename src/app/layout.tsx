@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             2.5s (mascot wave ~2.5s still seen), fully gone by 2.8s.
             Click/Escape also skip pre-hydration. Entry/refresh splash
             itself stays (owner lock); navigation guard above unchanged. */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{if(document.documentElement.classList.contains("splash-done219"))return;var g=document.querySelector(".ifto170-gate");if(!g)return;var done=false;function hide(){if(done)return;done=true;g.style.opacity="0";g.style.pointerEvents="none";setTimeout(function(){g.style.display="none";g.style.visibility="hidden"},300)}setTimeout(hide,2500);g.addEventListener("click",hide);window.addEventListener("keydown",function(e){if(e.key==="Escape")hide()})}catch(e){}})();` }} />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{if(document.documentElement.classList.contains("splash-done219"))return;var g=document.querySelector(".ifto170-gate");if(!g)return;var done=false;function hide(){if(done)return;done=true;g.style.opacity="0";g.style.pointerEvents="none";setTimeout(function(){g.style.display="none";g.style.visibility="hidden"},300)}setTimeout(hide,3700)/*i232 owner 4s splash: fade 3.7 gone 4.0*/;g.addEventListener("click",hide);window.addEventListener("keydown",function(e){if(e.key==="Escape")hide()})}catch(e){}})();` }} />
         {/* Pre-paint language guard (Iteration 27): if a non-English language
             is saved, hide the English SSR chrome until LangProvider applies it
             — no English flash, no clipped header swapping width. Safety

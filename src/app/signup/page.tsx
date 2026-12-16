@@ -111,7 +111,7 @@ function Inner() {
             <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
           <div className="field"><label className="lbl" htmlFor="password">Password</label>
             <div className="pw82">
-              <input id="password" className="input" type={show ? "text" : "password"} required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters (preview policy) — longer passphrase is stronger" />
+              <input id="password" className="input" type={show ? "text" : "password"} required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />
               <button type="button" className="pw82-eye" aria-pressed={show} aria-label={show ? t("hidePassword") : t("showPassword")} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
               <PasswordMeter pw={password} />
             </div></div>
@@ -141,7 +141,7 @@ function Inner() {
                 {(thanas[district] ?? ["Sadar", "Other"]).map((x) => <option key={x}>{x}</option>)}</select></div>
           </div>
           <details className="fold49"><summary>{t("optionalLinks49")}</summary>
-          {(["facebook", "tiktok", "youtube", "instagram"] as const).map((k) => (
+          {(["facebook", "tiktok", "youtube"] as const).map((k) => ( // i232 FB/TikTok/YouTube only
             <div className="field" key={k}><label className="lbl" htmlFor={k}>{k[0].toUpperCase() + k.slice(1)} link</label>
               <input id={k} className="input" type="url" value={links[k]} onChange={(e) => setLinks({ ...links, [k]: e.target.value })} placeholder={`https://${k}.com/yourpage`} /></div>
           ))}

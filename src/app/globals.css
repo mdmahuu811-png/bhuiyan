@@ -4918,7 +4918,7 @@ img,video{max-width:100%}
 .mascot-coach{z-index:90}
 .cookie{max-width:min(480px,calc(100vw - 118px))}
 footer{padding-bottom:96px}
-.ifto170-gate.ifto176-gate{animation:ifto213-autohide .4s ease 3.7s forwards}
+.ifto170-gate.ifto176-gate{animation:ifto213-autohide .3s ease 3.7s forwards/*i232 gone 4.0s*/}
 @keyframes ifto213-autohide{to{opacity:0;visibility:hidden;pointer-events:none}}
 .badge{max-width:min(100%,420px);white-space:normal;text-align:center}
 .pricing213-note{max-width:720px;margin:18px auto 0}
