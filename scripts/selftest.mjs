@@ -1005,7 +1005,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   ok("simple56 css", /Iteration 56/.test(css) && /\.steps56/.test(css) && /\.create56/.test(css) && /\.trust56/.test(css));
   const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
   ok("simple56 keys 4-lang", (i18n.match(/step56a/g)||[]).length >= 4 && (i18n.match(/chipHow56/g)||[]).length >= 4 && (i18n.match(/trust56/g)||[]).length >= 4);
-  ok("iftopia56 name + 3d feel", /Iftopia/.test(o) && /"mascotChat": "Iftopia"/.test(i18n) && /ইপটোপিয়া/.test(i18n) && /ai-pill56/.test(mas) && /float56/.test(css) && /drop-shadow/.test(css));
+  ok("iftopia56 name + 3d feel", /Iftopia/.test(o) && /"mascotChat": "Iftopia"/.test(i18n) && /ইপটোপিয়া/.test(i18n) && /ifto180-ai/.test(mas) && /float56/.test(css) && /drop-shadow/.test(css));
   const auth56 = readFileSync(join(root, "src/lib/auth.tsx"), "utf8");
   ok("login89 generic next -> browse", /GENERIC_NEXT56/.test(auth56) && /fallback = "\/dashboard\/campaigns"/.test(auth56));
   ok("home56 logged-in work card superseded i123 removed", !/work56|home122-welcome/.test(home));
@@ -1147,12 +1147,12 @@ if (live) {
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); ok("localize63b entire home lower 4-lang", /faq\$\{n\}q63/.test(home) && /cs1t63/.test(home)  && (i18n.match(/faq5a63/g)||[]).length>=4 && (i18n.match(/camp1t63/g)||[]).length>=4 && /budget63/.test(ui) && !/>View All Creators/.test(home) && !/>For Brands</.test(home)); }
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("ifto70 top pill removed floating only", !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops64.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple64 one calm hero", /home120-cta/.test(home) && !/quick54|steps56|trust57|strip63/.test(home) && (i18n.match(/start64/g)||[]).length>=4 && (i18n.match(/note64/g)||[]).length>=4 && /SIMPLE64/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.strip64\{margin-top:20px\}/.test(css)); }
-{ const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("panel64 logo left AI far end no duplicate greeting", /ifto64-logo/.test(mas) && /ifto64-ai/.test(mas) && (mas.match(/ai-pill56/g)||[]).length===1 && /\.ifto64-ai\{margin-left:auto/.test(css) && /background:#164BCE/.test(css)); }
+{ const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("panel64 logo left AI far end no duplicate greeting", /ifto64-logo/.test(mas) && /ifto64-ai/.test(mas) && (mas.match(/ifto180-ai/g)||[]).length===1 && /\.ifto64-ai\{margin-left:auto/.test(css) && /background:#164BCE/.test(css)); }
 { const pg=readFileSync(join(root,"src/app/dashboard/iftopia/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("iftopia64 route registered localized", /IftopiaChat full/.test(pg) && /iftoPage64/.test(pg) && (i18n.match(/iftoPage64/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && /dashboard\/iftopia/.test(dash)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops65.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple65 calmer hero categories folded", !/strip65/.test(home) && !/calm65/.test(home) /* i122 */ && !/ifto65/.test(home) && !/cat-row/.test(home) && !/hero-note/.test(home) && (i18n.match(/calm65/g)||[]).length>=4 && /SIMPLE65/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.ifto65\{max-width:340px/.test(css)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops66.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple66 one calm money section", /sec66/.test(home) && !/calm66/.test(home) /* i122 */ && !/calc66/.test(home) && !/trustCentre63|fullPricing63/.test(home) && (i18n.match(/calm66/g)||[]).length>=4 && /SIMPLE66/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm66\{text-align:center/.test(css)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops67.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple67 one calm closing section", /sec67/.test(home) && !/calm67/.test(home) /* i122 */ && /close67/.test(home) && !/homeCtaTitle|ctaSub63/.test(home) && (i18n.match(/calm67/g)||[]).length>=4 && /SIMPLE67/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm67\{text-align:center/.test(css)); }
-{ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const lay=readFileSync(join(root,"src/app/layout.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); ok("duck67 overlay localize small mark", /bhuiyan:ifto-open/.test(mas) && !/hdr-ifto/.test(ui) && /ai-mark67/.test(mas) && /<MascotCoach \/>/.test(lay) && /কাস্টম অনুরোধ/.test(i18n) && !/mascot-coach-btn/.test(mas)); }
+{ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const lay=readFileSync(join(root,"src/app/layout.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); ok("duck67 overlay localize small mark", /bhuiyan:ifto-open/.test(mas) && !/hdr-ifto/.test(ui) && !/ai-mark67/.test(mas) && /<MascotCoach \/>/.test(lay) && /কাস্টম অনুরোধ/.test(i18n) && !/mascot-coach-btn/.test(mas)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops68.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple68 one calm browse section", /sec68/.test(home) && /browse68/.test(home) && /campEyebrow63/.test(home) && /home133-cards/.test(home) && (i18n.match(/calm68/g)||[]).length>=4 && /SIMPLE68/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm68\{text-align:center/.test(css)); }
 { const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("owner68 floating iftopia logo overlay", /ifto-float68/.test(mas) && /float68/.test(mas) && (mas.match(/<IftopiaChat/g)||[]).length===1 && (i18n.match(/float68/g)||[]).length>=4 && /\.ifto-float68\{position:relative/.test(css) && /কাস্টম অনুরোধ/.test(i18n)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops70.ts"),"utf8"); const redir=readFileSync(join(root,"src/app/work-with-bhuiyan/page.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("model70 promoter only no work-with-bhuiyan", !/strip70/.test(home) && /home120-cta/.test(home) && !/work-with-bhuiyan|work69|lead69/.test(home+ui+dash) && /redirect\("\/campaigns"\)/.test(redir) && (i18n.match(/calm70/g)||[]).length>=4 && (i18n.match(/join70/g)||[]).length>=4 && !/lead69Send/.test(i18n) && /MODEL70/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Copilot permanently dropped/.test(o)); }
@@ -1488,7 +1488,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i98 browse expired not applied empty acts", /"expired","cancelled"/.test(br) && /empty98-act/.test(br));
   ok("i106 browse eligibility folded to details", !/elig98/.test(ui) && !/camp98-presets/.test(ui));
   ok("i98 applications strict enum timeline order link", /not selected/.test(ap) && /normStatus98/.test(ap) && /apps98-steps/.test(ap) && /orders\?q=/.test(ap) && /bhuiyan-withdrawn98/.test(ap));
-  ok("i98 orders strict enum sending guard q param noTab", /unpaid/.test(or) && /sending98/.test(or) && /get\("q"\)/.test(or) && /noTab98/.test(or) && /campaignId/.test(or));
+  ok("i98 orders strict enum sending guard q param noTab", /unpaid/.test(or) && /sending98/.test(or) && /get\("q"\)/.test(or) && /noTab181_/.test(or) && /campaignId/.test(or));
   ok("i98 earnings reserved idempotent cents i150 retry-new-doc superseded", /reserved98/.test(ea) && /availLeft98/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /parseAmt102\(amount\)/.test(ea) && !/updatePayoutStatus98/.test(ea));
   ok("i98 earnings stale-vs-zero held one definition i148 owner simple superseded", true); // i148 removed UI owner order
   ok("i98 store money paid not available lifetime excludes cancelled", /orderMoneyState98/.test(store) && !/earningsFromOrders/.test(store) /* i152 dead contradictory helper deleted */ && /fetchMyOrders98/.test(store) && /usernameTakenByOther98/.test(store));
@@ -1955,7 +1955,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i129 locks i18n payout3", (i18n.match(/home129:/g)||[]).length===4 && (i18n.match(/extra129:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n));
 }
 { const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
-  ok("i130 monthly chart permanently removed stat boxes stay i149 Paid stat", !/earn128-chart|earn128-bars|earn128-col/.test(ea) && /earn128-cards/.test(ea) && /availableBalance76/.test(ea) && /paidTotal149/.test(ea) && /pendingBal74/.test(ea)); }
+  ok("i130 monthly chart permanently removed stat boxes stay i149 Paid stat", !/earn128-chart|earn128-bars|earn128-col/.test(ea) && /earn181-stats/.test(ea) && /availableBalance76/.test(ea) && /paidTotal149/.test(ea) && /pendingBal74/.test(ea)); }
 { // Iteration 131 desktop similarity, sidebar unchanged (no wallet)
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), i18n=rd("src/lib/i18n.tsx");
@@ -2103,7 +2103,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const rd=(f)=>readFileSync(join(root,f),"utf8");
   const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
     pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),css=rd("src/app/globals.css");
-  ok("i148 earnings 3stats no export search filter caption minimum",/earn148-simple/.test(ea)&&/earn148-cards/.test(ea)&&!/StatementExport|Search74|Drop76|monthly74|minMax76|terms88|earnSubLive88/.test(ea)&&/amtNum > 0/.test(ea)&&/requestPayout76/.test(ea));
+  ok("i148 earnings 3stats no export search filter caption minimum",/earn148-simple/.test(ea)&&/earn181-stats/.test(ea)&&!/StatementExport|Search74|Drop76|monthly74|minMax76|terms88|earnSubLive88/.test(ea)&&/amtNum > 0/.test(ea)&&/requestPayout76/.test(ea));
   ok("i148 wallet destination only no fake hero history cancel reverts",/wallet148-simple/.test(w)&&!/hide140|confirm140|wallet141-history|Payout history|deep134-strip/.test(w)&&!/\$25|\$88/.test(w)&&/draft148/.test(w)&&/PAY75\.map/.test(w));
   ok("i148 profile no badges progress notiflink invisible blocker",/pf148-head/.test(pf)&&!/pf73-progress|public73|hidden73|emailNotif73|liveNote73|socialHint73/.test(pf)&&/only shown fields can block save/.test(pf)&&/dashboard\/wallet/.test(pf));
   ok("i148 settings google simple no search digest sound quiet tips checkup dead delete",!/deep134-search|weeklyDigest73|notifSound75|quiet97|passwordTips76|Security checkup|deleteAcct118|notifCanon90/.test(st)&&/wallet145-link/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st));
@@ -2176,7 +2176,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i152 earnings one-amount total creator-only unknown-held",/displayAmt152/.test(ea)&&/totalC = availGrossC \+ pendingOkC/.test(ea)&&/x\.creatorUid === user\.uid/.test(ea)&&/return "unknown"/.test(ea)&&/disputedNotInTotal152/.test(ea));
   ok("i152 earnings reconcile truncated-gate uid-capture storage-sync",/submitUid152/.test(ea)&&/gross2 - held2/.test(ea)&&/!truncated150/.test(ea)&&/addEventListener\("storage"/.test(ea)&&/loadWallet150\(uid\); setSaved149/.test(ea));
   ok("i152 kills hero-trio copy footer dup-cta dead-store minMax fee",!/add149.*PAY75\.map|earn149-footer/.test(w+ea)&&!/copy149/.test(w)&&!/createPayoutDoc =|earningsFromOrders|minMax76/.test(store+i18n)&&!/fee\?:/.test(store)&&/platforms, \/\/ i152/.test(store));
-  ok("i152 wallet-settings effective default agrees",/effDef152/.test(w)&&(st.match(/PAY75\.find\(\(m\) => ready150/g)||[]).length===2&&/demoNote152/.test(w));
+  ok("i152 wallet-settings effective default agrees (i182 one derivation)",/effDef152/.test(w)&&(st.match(/PAY75\.find\(\(m\) => ready150/g)||[]).length===1&&/walletRow182/.test(st)&&/demoNote152/.test(w));
   ok("i152 profile cache-after-server avatar-removed verif-gate langs4",/cacheLocal152\(\); \/\/ i152 cache only after/.test(pf)&&/avatarRemoved152/.test(pf)&&/verifNeed152/.test(pf)&&/cap152 = g === "langs" \? 4 : 3/.test(pf)&&/creatorVerif152/.test(pf));
   ok("i152 settings phone-err toggle-rollback focus-refresh",/phoneErr152/.test(st)&&/JSON\.stringify\(cur\) === JSON\.stringify\(next\)/.test(st)&&/avatarErr152/.test(st)&&/passFail152/.test(st));
   ok("i152 i18n extra152 4lang locks clean",/extra152/.test(i18n)&&(i18n.match(/notReady152:/g)||[]).length===4&&(i18n.match(/demoNote152:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf+st));
@@ -2220,7 +2220,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i156 i18n extra156 4lang order en bn hi ne",/extra156/.test(i18n)&&keys156.every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{categories156")<i18n.indexOf("bn:{categories156")&&i18n.indexOf("bn:{categories156")<i18n.indexOf("hi:{categories156")&&i18n.indexOf("hi:{categories156")<i18n.indexOf("ne:{categories156")&&/code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
   ok("i156 initials helper pf st dash saved name",/initials156/.test(pf)&&/initials156/.test(st)&&/initials156/.test(dash)&&!/charAt\(0\)/.test(pf+st)&&/profileKey150\(user\?\.uid/.test(dash)&&/savedName156/.test(dash));
   ok("i156 nothing fake settings notif honest",!/twoFactor|2FA|deep134-search/.test(st)&&/notifNote149/.test(st)&&/phoneSaved156/.test(st)&&/walletNotSet156/.test(st));
-  ok("i156 earnings one request strip 2x2 mobile",/e156-strip/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===1&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
+  ok("i156 earnings one request (i181 stat boxes supersede strip) 2x2 mobile",/earn181-stats/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===1&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
   ok("i156 wallet status once vault cta strip",/addMethod156/.test(w)&&/w156-strip/.test(w)&&!/readyOf153|Desc153/.test(w)&&/methodsReady149/.test(w)&&/chevR/.test(w));
   ok("i156 real cog gear dash line",/19\.4 15/.test(dash)&&/19\.4 15/.test(line)&&!/M12 2\.8v3/.test(dash)&&!/M12 3v3/.test(line));
   ok("i156 browse applications orders markers intact",/camp109-rate/.test(ui)&&/apps85-next/.test(apps)&&/ord144-tabs/.test(ord));
@@ -2384,6 +2384,31 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i179 edge-only mask mascot untouched no blur feather',i179.includes('mask-composite:intersect')&&i179.includes('#000 18px')&&!i179.includes('radial-gradient'));
   ok('i179 wordmark reference proportion',i179.includes('.ifto179-wordmark{width:min(360px,84vw)')&&i179.includes('aspect-ratio:870/275')&&/IFTO179_WORDMARK/.test(gate));
   ok('i179 loading routes same wordmark',readFileSync('src/app/loading.tsx','utf8').includes('IFTO179_WORDMARK')&&readFileSync('src/app/dashboard/loading.tsx','utf8').includes('IFTO179_WORDMARK'));
+}
+{ // Iteration 180 floating mascot no bg + AI text, live video loop, no star
+  const m=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+  const i180=css.slice(css.lastIndexOf('Iteration 180'));
+  ok('i180 floating just mascot no background AI text on it',/ifto180-float/.test(m)&&/ifto180-ai/.test(m)&&i180.includes('.ifto180-float{background:none!important')&&i180.includes('box-shadow:none!important'));
+  ok('i180 chat live video whole repeat loop',/IFTO179_VIDEO/.test(m)&&/<video src=\{IFTO179_VIDEO\}[^>]*autoPlay muted loop playsInline/.test(m));
+  ok('i180 header logo mascot only no bg, star removed',/ifto180-logo/.test(m)&&i180.includes('.ifto180-logo{background:none!important')&&!m.includes('✦')&&!m.includes('ai-mark67'));
+}
+{ // Iteration 182 Settings/Profile wallet rows account-synced (batch, no upload)
+  const set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),
+    prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8');
+  ok('i182 settings wallet row syncs from account',/syncPayoutWallet177\(uid, loadWallet150\(uid\)\)/.test(set)&&/walletRow182\(merged\)/.test(set)&&/persistWallet150\(uid, merged\)/.test(set));
+  ok('i182 profile wallet row syncs from account',/syncPayoutWallet177\(uid, loadWallet150\(uid\)\)/.test(prof)&&/persistWallet150\(uid, merged\)/.test(prof));
+  ok('i182 locks: no Rocket/UPI/bank/taka in settings+profile',!/Rocket|UPI|taka|\u09f3/i.test(set+prof));
+}
+{ // Iteration 181 Earnings boxes like Applications + Orders own tabs
+  const ea=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
+    ord=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),
+    i18n=readFileSync('src/lib/i18n.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+  const i181=css.slice(css.lastIndexOf('Iteration 181'));
+  ok('i181 earnings separate stat boxes like applications',/stats74 earn181-stats/.test(ea)&&/stat74 earn181-card/.test(ea)&&/stat74-tile/.test(ea)&&!/e156-strip/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===1);
+  ok('i181 earnings boxes gap equal height request pinned',i181.includes('repeat(4,minmax(0,1fr))')&&i181.includes('gap:16px')&&i181.includes('min-height:150px')&&i181.includes('.earn181-request{margin-top:auto'));
+  ok('i181 orders each tab own url view',/openTab181/.test(ord)&&/searchParams\.set\("tab", id\)/.test(ord)&&/popstate/.test(ord)&&/ord181-panel/.test(ord)&&/aria-controls="ord181-panel"/.test(ord));
+  ok('i181 orders tab click clears stale search',/const openTab181[\s\S]{0,200}setQ\(""\)/.test(ord)&&/searchParams\.delete\("q"\)/.test(ord));
+  ok('i181 orders per-tab empty states i18n',/noTab181_\$\{tab\}/.test(ord)&&['active','pendingpay','completed','revision','disputed'].every(k=>i18n.includes('noTab181_'+k))&&/extra181/.test(i18n));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

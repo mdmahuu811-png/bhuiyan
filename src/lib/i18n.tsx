@@ -1384,3 +1384,36 @@ const extra177: Record<string, Record<string,string>> = {
  ne:{securityNote177:"तपाईंको खातामा बचत हुन्छ — तपाईंका भुक्तानी तरिका हरेक डिभाइसमा पाउनुहुन्छ। परिवर्तन अर्को भुक्तानी अनुरोधमा लागू हुन्छ। Bhuiyan ले कहिल्यै तपाईंको PIN, पासवर्ड वा OTP माग्दैन।",syncFail177:"यो डिभाइसमा बचत भयो — खाता sync भएन, अर्को पटक फेरि प्रयास हुनेछ।"},
 };
 for (const l of Object.keys(extra177)) Object.assign(dict[l as Lang], extra177[l]);
+
+// Iteration 181: My Orders each tab own view (labels + per-tab empty, en/bn/hi/ne).
+const extra181: Record<string, Record<string,string>> = {
+ en:{tabActive181:"Active",tabPending181:"Pending",tabCompleted181:"Completed",tabRevision181:"Revision",tabDispute181:"Dispute",tabCancelled181:"Cancelled",
+  noTab181_active:"No active orders yet",noTabSub181_active:"Selected campaigns you are working on will appear here.",
+  noTab181_pendingpay:"No pending-payment orders",noTabSub181_pendingpay:"Proof-approved orders waiting for payout will appear here.",
+  noTab181_completed:"No completed orders yet",noTabSub181_completed:"Paid orders will appear here.",
+  noTab181_revision:"No revision requested",noTabSub181_revision:"Orders Bhuiyan asks you to fix and resubmit will appear here.",
+  noTab181_disputed:"No disputes",noTabSub181_disputed:"Orders under dispute review will appear here.",
+  noTab181_cancelled:"No cancelled orders",noTabSub181_cancelled:"Cancelled orders will appear here."},
+ bn:{tabActive181:"Active",tabPending181:"Pending",tabCompleted181:"Completed",tabRevision181:"Revision",tabDispute181:"Dispute",tabCancelled181:"Cancelled",
+  noTab181_active:"এখনো কোনো active order নেই",noTabSub181_active:"যেসব selected campaign-এ কাজ করছেন সেগুলো এখানে আসবে।",
+  noTab181_pendingpay:"Pending payment-এর কোনো order নেই",noTabSub181_pendingpay:"Proof approved হয়ে payout-এর অপেক্ষায় থাকা order এখানে আসবে।",
+  noTab181_completed:"এখনো কোনো completed order নেই",noTabSub181_completed:"Paid order এখানে আসবে।",
+  noTab181_revision:"কোনো revision চাওয়া হয়নি",noTabSub181_revision:"Bhuiyan যেসব order ঠিক করে আবার proof দিতে বলবে সেগুলো এখানে আসবে।",
+  noTab181_disputed:"কোনো dispute নেই",noTabSub181_disputed:"Dispute review-তে থাকা order এখানে আসবে।",
+  noTab181_cancelled:"কোনো cancelled order নেই",noTabSub181_cancelled:"Cancelled order এখানে আসবে।"},
+ hi:{tabActive181:"Active",tabPending181:"Pending",tabCompleted181:"Completed",tabRevision181:"Revision",tabDispute181:"Dispute",tabCancelled181:"Cancelled",
+  noTab181_active:"अभी कोई active order नहीं",noTabSub181_active:"जिन selected campaigns पर आप काम कर रहे हैं वे यहाँ आएँगे।",
+  noTab181_pendingpay:"Pending payment का कोई order नहीं",noTabSub181_pendingpay:"Proof approved होकर payout की प्रतीक्षा वाले order यहाँ आएँगे।",
+  noTab181_completed:"अभी कोई completed order नहीं",noTabSub181_completed:"Paid order यहाँ आएँगे।",
+  noTab181_revision:"कोई revision नहीं माँगा गया",noTabSub181_revision:"Bhuiyan जिन orders को ठीक करके फिर proof देने को कहेगा वे यहाँ आएँगे।",
+  noTab181_disputed:"कोई dispute नहीं",noTabSub181_disputed:"Dispute review वाले order यहाँ आएँगे।",
+  noTab181_cancelled:"कोई cancelled order नहीं",noTabSub181_cancelled:"Cancelled order यहाँ आएँगे।"},
+ ne:{tabActive181:"Active",tabPending181:"Pending",tabCompleted181:"Completed",tabRevision181:"Revision",tabDispute181:"Dispute",tabCancelled181:"Cancelled",
+  noTab181_active:"अहिलेसम्म active order छैन",noTabSub181_active:"तपाईंले काम गरिरहेका selected campaign यहाँ आउँछन्।",
+  noTab181_pendingpay:"Pending payment को order छैन",noTabSub181_pendingpay:"Proof approved भएर payout पर्खिरहेका order यहाँ आउँछन्।",
+  noTab181_completed:"अहिलेसम्म completed order छैन",noTabSub181_completed:"Paid order यहाँ आउँछन्।",
+  noTab181_revision:"कुनै revision मागिएको छैन",noTabSub181_revision:"Bhuiyan ले सच्याएर फेरि proof दिन भनेका order यहाँ आउँछन्।",
+  noTab181_disputed:"कुनै dispute छैन",noTabSub181_disputed:"Dispute review मा रहेका order यहाँ आउँछन्।",
+  noTab181_cancelled:"कुनै cancelled order छैन",noTabSub181_cancelled:"Cancelled order यहाँ आउँछन्।"},
+};
+for (const l of Object.keys(extra181)) Object.assign(dict[l as Lang], extra181[l]);

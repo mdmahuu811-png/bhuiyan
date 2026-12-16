@@ -47,12 +47,25 @@ export default function P() {
   const { user } = useAuth(); const { t } = useLang();
   const [real, setReal] = useState<OrderDoc[] | null>(null);
   const [tab, setTab] = useState("active");
+  // i181 Toufiq: every My Orders tab opens its OWN tab — click switches
+  // the view AND the URL (?tab=pending/completed/revision/disputed),
+  // deep link + back/forward land on that same tab, and a stale ?q=
+  // search can never make every tab look like the same tab again.
+  const TABS181 = ["active", "pendingpay", "completed", "revision", "disputed", "cancelled"];
+  const openTab181 = (id: string) => {
+    if (!TABS181.includes(id)) return;
+    setQ(""); setOpen(""); setTab(id);
+    try { const u = new URL(window.location.href); u.searchParams.set("tab", id); u.searchParams.delete("q"); window.history.pushState(null, "", u); } catch {}
+  };
   const [q, setQ] = useState(""); const [sort, setSort] = useState("new");
   const [links, setLinks] = useState<Record<string, string>>({});
   const [sent, setSent] = useState<Record<string, string>>({});
   const [open, setOpen] = useState(""); const [sending98, setSending98] = useState(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => { if (!user) return; let alive106 = true; fetchMyOrders98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
-  useEffect(() => { const q98 = new URLSearchParams(window.location.search).get("q"); if (q98) setQ(q98); }, []);
+  useEffect(() => {
+    const read181 = () => { const sp = new URLSearchParams(window.location.search); const tb = sp.get("tab"); if (tb && TABS181.includes(tb)) setTab(tb); const q98 = sp.get("q"); setQ(q98 || ""); };
+    read181(); window.addEventListener("popstate", read181); return () => window.removeEventListener("popstate", read181);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-proof87") || "{}"); setSent(v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === "string")) as Record<string, string> : {}); } catch {} }, []); // i100 storage guard
   const live = !!user;
   const campOf = (id?: string, brand?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.brand === brand);
@@ -100,12 +113,13 @@ export default function P() {
       {(() => { const first118 = work.find((x) => x.canon === "inProgress" || x.canon === "revision"); return (
         <Link className="btn btn-purple ord118-record ord119-record" href={first118 ? `/dashboard/orders/${encodeURIComponent(first118.id)}` : "/dashboard/campaigns"}>
           <LineIcon name="upload" size={18} />{t("recordProof118")}</Link>); })()}
-      {((count("revision") > 0 && tab !== "revision") || (count("disputed") > 0 && tab !== "disputed")) && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => { setQ(""); setTab(count("revision") ? "revision" : "disputed"); }}>{t("view99")} →</button></p>}
+      {((count("revision") > 0 && tab !== "revision") || (count("disputed") > 0 && tab !== "disputed")) && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => openTab181(count("revision") ? "revision" : "disputed")}>{t("view99")} →</button></p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       <nav className="ord144-tabs" role="tablist" aria-label={t("myOrders")} style={{display:"flex",width:512,maxWidth:"100%",height:42,padding:5,gap:3,background:"#f1f5f9",border:"1px solid #e8edf3",borderRadius:12,boxSizing:"border-box",overflow:"hidden"}}>
-        {[{id:"active",label:"Active"},{id:"pendingpay",label:"Pending"},{id:"completed",label:"Completed"},{id:"revision",label:"Revision"},{id:"disputed",label:"Dispute"},...(count("cancelled")?[{id:"cancelled",label:"Cancelled"}]:[])].map(x=>(
-          <button key={x.id} type="button" role="tab" aria-selected={tab===x.id} onClick={()=>setTab(x.id)} style={{flex:"1 1 0",minWidth:0,height:32,minHeight:32,border:0,borderRadius:8,background:tab===x.id?"#6d28d9":"transparent",color:tab===x.id?"#fff":"#475569",fontSize:11,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",padding:"0 2px",cursor:"pointer"}}>{x.label} ({count(x.id)})</button>))}
+        {[{id:"active",label:t("tabActive181")},{id:"pendingpay",label:t("tabPending181")},{id:"completed",label:t("tabCompleted181")},{id:"revision",label:t("tabRevision181")},{id:"disputed",label:t("tabDispute181")},...(count("cancelled")?[{id:"cancelled",label:t("tabCancelled181")}]:[])].map(x=>(
+          <button key={x.id} type="button" role="tab" id={`ord181-tab-${x.id}`} aria-controls="ord181-panel" aria-selected={tab===x.id} onClick={()=>openTab181(x.id)} style={{flex:"1 1 0",minWidth:0,height:32,minHeight:32,border:0,borderRadius:8,background:tab===x.id?"#6d28d9":"transparent",color:tab===x.id?"#fff":"#475569",fontSize:11,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",padding:"0 2px",cursor:"pointer"}}>{x.label} ({count(x.id)})</button>))}
       </nav>
+      <div id="ord181-panel" role="tabpanel" aria-labelledby={`ord181-tab-${tab}`} key={tab}>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <><div className="ord141-tablehead" aria-hidden="true"><span>Campaign</span><span>Due</span><span>Earned</span><span>Status</span></div><section className="apps85-list ord141-list">
         {shown.map((x) => {
@@ -173,8 +187,9 @@ export default function P() {
           </article>); })}
       </section></>
       : work.length
-        ? <><div className="ord87-empty"><Empty74 icon="search" title={q.trim() ? t("noRows74") : t("noTab98")} sub={q.trim() ? t("noRowsSub84") : undefined} /></div>{q.trim() && <p className="empty98-act"><button type="button" className="btn btn-purple btn74 clear106" onClick={clearFilters}>{t("clear106")}</button></p>}</>
-        : <div className="ord87-empty"><Empty74 icon="bag" title={t("noOrders77")} sub={t("noOrdersSub77")} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
+        ? <><div className="ord87-empty"><Empty74 icon="search" title={q.trim() ? t("noRows74") : t(`noTab181_${tab}`)} sub={q.trim() ? t("noRowsSub84") : t(`noTabSub181_${tab}`)} /></div>{q.trim() && <p className="empty98-act"><button type="button" className="btn btn-purple btn74 clear106" onClick={clearFilters}>{t("clear106")}</button></p>}</>
+        : <div className="ord87-empty"><Empty74 icon="bag" title={tab === "active" ? t("noOrders77") : t(`noTab181_${tab}`)} sub={tab === "active" ? t("noOrdersSub77") : t(`noTabSub181_${tab}`)} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
+      </div>
     </DashShell>
   );
 }

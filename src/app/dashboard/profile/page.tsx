@@ -9,8 +9,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { DashShell, initials156 } from "@/components/dash";
 import { useAuth } from "@/lib/auth";
-import { fetchMyCreator150, saveCreatorProfile, requestVerification } from "@/lib/store";
-import { profileKey150, pctKey150, loadWallet150, ready150, normDigits150, parseFollowers150 } from "@/lib/wallet150";
+import { fetchMyCreator150, saveCreatorProfile, requestVerification, syncPayoutWallet177 } from "@/lib/store";
+import { profileKey150, pctKey150, loadWallet150, persistWallet150, ready150, normDigits150, parseFollowers150 } from "@/lib/wallet150";
 import { PAY75 } from "@/components/pay75";
 import { LineIcon } from "@/components/line-icon";
 import { useLang } from "@/lib/i18n";
@@ -102,6 +102,16 @@ export default function P() {
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, [uid]);
+  // i182 fresh device: Profile wallet row syncs from the account too.
+  useEffect(() => {
+    if (loading || !uid) return;
+    let alive = true;
+    syncPayoutWallet177(uid, loadWallet150(uid)).then((merged) => {
+      if (!alive) return; persistWallet150(uid, merged);
+      setWalletReady150(PAY75.some((m) => ready150(m, merged)));
+    }).catch(() => { /* device copy already shown; Wallet visit retries */ });
+    return () => { alive = false; };
+  }, [uid, loading]);
   const dirty = useMemo(() => JSON.stringify(f) !== snap, [f, snap]);
   const dirty105 = useRef(false); useEffect(() => { dirty105.current = dirty; }, [dirty]);
   useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };

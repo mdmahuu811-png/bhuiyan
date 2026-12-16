@@ -246,18 +246,19 @@ export default function P() {
       {showMoney && failedAlert150 && <div className="earn149-alert" role="alert"><span>{t("statusFailed149")} · {t("returned149")}</span>
         {tab !== "payouts" && <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("payouts")}>{t("viewPayouts149")}</button>}</div>}
       {showMoney && deficit150 && <div className="earn149-alert" role="alert"><span>{t("deficit150")}</span></div>}
-      {/* i156: one summary strip, 4 metrics, Request inside Available.
-          Exactly one Request / one wallet CTA in every state. */}
-      <div className="earn128-cards earn148-cards e156-strip">
+      {/* Exactly one Request / one wallet CTA in every state. */}
+      {/* i181 Toufiq: Earnings boxes like My Applications stat boxes
+          (separate white cards, icon tile, big value, label) — not one
+          joined strip. Request stays inside Available, pinned bottom. */}
+      <div className="stats74 earn181-stats">
         {stats118.map(([icon, value, label, sub], i) => (
-          <div className={`earn118-card e156-stat${i === 0 ? " earn150-available" : ""}`} key={label}>
-            <span className="earn118-txt">
-              <small className="e156-lbl"><LineIcon name={icon} size={16} />{label}</small>
-              <span className="e156-valrow"><b>{value}</b>
-                {i === 0 && <button type="button" className="btn btn-purple earn128-request e156-request" disabled={requestDisabled} onClick={() => openPayout()}>{t("requestPayout76")}</button>}
-              </span>
-              {sub && <span className="earn149-subline">{sub}</span>}
+          <div className={`stat74 earn181-card${i === 0 ? " earn150-available" : ""}`} key={label}>
+            <span className="earn181-top">
+              <span className={`stat74-tile ${["mint", "cream", "lav", "lime"][i % 4]}`}><LineIcon name={icon} size={24} /></span>
+              <span className="stat74-txt earn181-txt"><b>{value}</b><small>{label}</small></span>
             </span>
+            {sub && <span className="earn149-subline earn181-sub">{sub}</span>}
+            {i === 0 && <button type="button" className="btn btn-purple earn128-request earn181-request" disabled={requestDisabled} onClick={() => openPayout()}>{t("requestPayout76")}</button>}
           </div>
         ))}
       </div>

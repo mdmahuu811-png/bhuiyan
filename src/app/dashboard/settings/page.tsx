@@ -13,9 +13,9 @@ import { LANGS, useLang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
 import { PayLogo75, PAY75 } from "@/components/pay75";
-import { fetchNotifPrefs, saveNotifPrefs, fetchContactPhone149, saveContactPhone149, fetchMyCreator150 } from "@/lib/store";
+import { fetchNotifPrefs, saveNotifPrefs, fetchContactPhone149, saveContactPhone149, fetchMyCreator150, syncPayoutWallet177 } from "@/lib/store";
 import { defaultNotifPrefs, type NotifPrefs } from "@/lib/ops";
-import { loadWallet150, ready150, validDest150, holderOk150, mask150, profileKey150, normDigits150 } from "@/lib/wallet150";
+import { loadWallet150, persistWallet150, ready150, validDest150, holderOk150, mask150, profileKey150, normDigits150, type Wallet150 } from "@/lib/wallet150";
 
 type Pref149 = "campaign" | "application" | "payment";
 type Status150 = "" | "saving" | "account" | "device" | "fail";
@@ -64,6 +64,22 @@ export default function P() {
   const hasGoogle = providers.includes("google.com");
   const hasPassword = providers.includes("password");
   const emailVer = user ? (emailVer150 ?? !!user.emailVerified) : null;
+  // i182 one wallet-row derivation (local + account-synced copies agree).
+  const walletRow182 = (w: Wallet150) => {
+    const def = w.def && ready150(w.def, w) ? w.def : (PAY75.find((m) => ready150(m, w)) || "");
+    return { def, masked: def ? mask150(def, w.nums[def]) : "",
+      needsHolder: !def && PAY75.some((m) => m !== "Binance" && validDest150(m, w.nums[m] || "") && !holderOk150(w.holders[m])) };
+  };
+  // i182 fresh device: Settings wallet row syncs from the account too,
+  // not only after a My Wallet/Earnings visit (Binance/Fiverr bar).
+  useEffect(() => {
+    if (loading || !uid) return;
+    let alive = true;
+    syncPayoutWallet177(uid, loadWallet150(uid)).then((merged) => {
+      if (!alive) return; persistWallet150(uid, merged); setWallet149(walletRow182(merged));
+    }).catch(() => { /* device copy already shown; Wallet visit retries */ });
+    return () => { alive = false; };
+  }, [uid, loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Scoped local reads only after auth resolves — no wrong-scope flash.
   useEffect(() => {
@@ -75,10 +91,7 @@ export default function P() {
       const p = JSON.parse(localStorage.getItem(profileKey150(uid)) || "null");
       setAvatar149(typeof p?.avatarUrl === "string" && /^(data:image\/|https:\/\/)/.test(p.avatarUrl) ? p.avatarUrl : "");
       setProfileName150(typeof p?.name === "string" ? p.name : "");
-      const w = loadWallet150(uid);
-      const def = w.def && ready150(w.def, w) ? w.def : (PAY75.find((m) => ready150(m, w)) || ""); // i152 agrees with Wallet hero
-      const needsHolder = !def && PAY75.some((m) => m !== "Binance" && validDest150(m, w.nums[m] || "") && !holderOk150(w.holders[m]));
-      setWallet149({ def, masked: def ? mask150(def, w.nums[def]) : "", needsHolder });
+      setWallet149(walletRow182(loadWallet150(uid))); // i182 one derivation, i152 Wallet-hero agreement kept
       const local = JSON.parse(localStorage.getItem(`bhuiyan-settings149:${uidKey}`) || "null");
       if (local?.notify) setNotify((n) => ({ ...n, ...local.notify }));
       if (typeof local?.phone === "string") { setPhone(local.phone); setPhoneSaved(local.phone); }
@@ -129,10 +142,7 @@ export default function P() {
       try { const p = JSON.parse(localStorage.getItem(profileKey150(uid)) || "null");
         if (typeof p?.name === "string" && p.name) setProfileName150(p.name);
         if (typeof p?.avatarUrl === "string") { setAvatar149(/^(data:image\/|https:\/\/)/.test(p.avatarUrl) ? p.avatarUrl : ""); setAvatarErr152(false); }
-        const w = loadWallet150(uid);
-        const def = w.def && ready150(w.def, w) ? w.def : (PAY75.find((m) => ready150(m, w)) || "");
-        setWallet149({ def, masked: def ? mask150(def, w.nums[def]) : "",
-          needsHolder: !def && PAY75.some((m) => m !== "Binance" && validDest150(m, w.nums[m] || "") && !holderOk150(w.holders[m])) });
+        setWallet149(walletRow182(loadWallet150(uid)));
       } catch { /* keep last known */ } };
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);

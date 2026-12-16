@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang, type Lang } from "@/lib/i18n";
 import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
+import { IFTO179_VIDEO, IFTO179_POSTER } from "@/lib/mascot-splash179";
 type QA = { keys: string[]; href?: string; a: Record<Lang, string> };
 const FAQ: QA[] = [
   { href: "/calculator", keys: ["pay", "price", "rate", "million", "অর্থ", "পেমেন্ট", "रेट", "भुक्तानी", "दर"], a: {
@@ -99,6 +100,8 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const [msgs, setMsgs] = useState<{ from: "me" | "mascot"; text: string; href?: string }[]>([]);
   const [typing, setTyping] = useState(false);
   const pathname = usePathname();
+  const [reduce180, setReduce180] = useState(false);
+  useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   function ask(text: string) {
     const s = text.trim(); if (!s) return;
     const hit = FAQ.find((f) => f.keys.some((k) => s.toLowerCase().includes(k)));
@@ -113,11 +116,11 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     : [t("chipHow56"), t("chipTrust57"), t("chip61")];
   return (
     <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59${full ? " ifto58-full" : ""}`} aria-label={t("mascotChat")}>
-      <header className="ifto64-head"><span className="ifto64-logo"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
-        <b>{t("mascotChat")}</b><span className="hdr-ifto-end"><span className="ai-mark67" aria-hidden>✦</span><span className="ai-pill-menu ifto64-ai">AI</span></span>
+      <header className="ifto64-head"><span className="ifto64-logo ifto180-logo"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
+        <b>{t("mascotChat")}</b><span className="hdr-ifto-end"><span className="ai-pill-menu ifto64-ai">AI</span></span>
         {onClose && <button type="button" aria-label="Close" onClick={onClose}>✕</button>}</header>
       {msgs.length === 0 && <div className="ifto59-empty">
-        <span className="ifto59-stage"><img className="mascot-bob" src={MASCOT_FINAL178} alt="" width={150} height={158} /></span>
+        <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={190} height={190} /> : <video src={IFTO179_VIDEO} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={190} height={190} />}</span>
         <p>{t("hello58")}</p><small>{t("sub59")}</small>
       </div>}
       <div className="mascot-msgs">
@@ -153,7 +156,7 @@ export function MascotCoach() {
   return (
     <div className="mascot-coach">
       {open && <IftopiaChat onClose={() => setOpen(false)} />}
-      {!open && <button type="button" className="ifto-float68" aria-label={`${t("float68")}, AI`} title={t("float68")} onClick={() => setOpen(true)}><img src={MASCOT_FINAL178} alt="" width={44} height={44} /><span className="ai-pill56 ifto-float68-ai" aria-hidden>AI</span></button>}
+      {!open && <button type="button" className="ifto-float68 ifto180-float" aria-label={`${t("float68")}, AI`} title={t("float68")} onClick={() => setOpen(true)}><img src={MASCOT_FINAL178} alt="" width={64} height={64} /><span className="ifto180-ai" aria-hidden>AI</span></button>}
     </div>
   );
 }

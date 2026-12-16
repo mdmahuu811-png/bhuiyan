@@ -3876,3 +3876,43 @@ html body .footer126-grid{width:100%}
  mask-composite:intersect}
 .ifto179-wordmark{width:min(360px,84vw);height:auto;aspect-ratio:870/275;display:block;margin-top:-16px}
 @media(max-width:640px){.ifto176-video.ifto179-video{width:min(300px,80vw)}.ifto179-wordmark{width:min(320px,86vw)}}
+
+/* Iteration 180 (Toufiq 2026-12-16): floating Iftopia = just the
+   mascot, NO background box/gradient/shadow, only "AI" text on the
+   mascot. Click opens chat: mascot LIVE video (whole approved
+   clip) autoplays muted and repeats loop while on the site.
+   Chat header Iftopia logo = mascot only, no background; the
+   star mark beside AI removed. Reduced-motion: poster still. */
+.ifto180-float{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:68px!important;height:68px!important;overflow:visible}
+.ifto180-float img{width:64px!important;height:64px!important;object-fit:contain;background:transparent;border:0;box-shadow:none;filter:none}
+.ifto180-float:hover{transform:translateY(-2px)}
+.ifto180-ai{position:absolute;top:2px;right:0;font-size:11px;font-weight:900;letter-spacing:.06em;color:#6d28d9;text-shadow:0 1px 0 #fff,0 0 6px #fff;background:none!important;padding:0!important}
+.ifto180-logo{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
+.ifto180-logo img{width:36px;height:36px;object-fit:contain;filter:none}
+.ifto180-stage{width:210px;height:200px}
+.ifto180-stage::before,.ifto180-stage::after{display:none!important}
+.ifto180-stage video,.ifto180-stage img{position:relative;z-index:1;width:200px;height:200px;object-fit:contain;display:block;background:transparent;border:0;box-shadow:none;
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(to bottom,transparent,#000 14px,#000 calc(100% - 14px),transparent);
+ -webkit-mask-composite:source-in;
+ mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(to bottom,transparent,#000 14px,#000 calc(100% - 14px),transparent);
+ mask-composite:intersect}
+@media(max-width:640px){.ifto180-float{width:60px!important;height:60px!important}.ifto180-float img{width:56px!important;height:56px!important}}
+@media(prefers-reduced-motion:reduce){.ifto180-float:hover{transform:none}}
+
+/* Iteration 181 (Toufiq 2026-12-16): Earnings boxes like My
+   Applications stat boxes (Total/Pending/Approved) — separate white
+   cards with icon tile + big value + label, gap between, NOT one
+   joined strip. 4 boxes across the 896 shell, equal height,
+   Request pinned at Available bottom. My Orders: each tab opens
+   its own tab view/URL with its own empty state. */
+html body .earn148-simple .earn181-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;margin-bottom:22px}
+html body .earn148-simple .earn181-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-height:150px;height:100%;box-sizing:border-box;padding:20px;border:1px solid #e8edf3;border-radius:16px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+html body .earn148-simple .earn181-top{display:flex;align-items:center;gap:14px;min-width:0}
+html body .earn148-simple .earn181-card .stat74-tile{width:52px;height:52px;flex:none;border-radius:14px}
+html body .earn148-simple .earn181-txt{display:flex;flex-direction:column-reverse;gap:2px;min-width:0}
+html body .earn148-simple .earn181-txt b{font-size:26px;line-height:1.15;color:#101828;white-space:nowrap}
+html body .earn148-simple .earn181-txt small{font-size:13.5px;color:#64748b;line-height:1.3}
+html body .earn148-simple .earn181-sub{font-size:12px;color:#64748b;line-height:1.35}
+html body .earn148-simple .earn181-request{margin-top:auto;width:100%!important;height:38px!important;min-height:38px!important;white-space:nowrap}
+@media(max-width:900px){html body .earn148-simple .earn181-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:480px){html body .earn148-simple .earn181-stats{gap:12px!important}html body .earn148-simple .earn181-card{padding:16px;min-height:138px}html body .earn148-simple .earn181-card .stat74-tile{width:44px;height:44px}html body .earn148-simple .earn181-txt b{font-size:22px}}
