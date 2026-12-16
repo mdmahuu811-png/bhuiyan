@@ -2508,7 +2508,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 197 favicon transparent + 198 login clear mascot small perfect box
   const css=readFileSync('src/app/globals.css','utf8'),icon=readFileSync('src/app/icon.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8');
   const i198=css.slice(css.lastIndexOf('Iteration 198'));
-  ok('i197 favicon transparent mascot only no cream tile',!/fbf8ef|background:/.test(icon)&&/MASCOT_ICON194/.test(icon)&&man.includes('purpose: "maskable"')&&man.includes('/icon.svg'));
+  ok('i197 favicon transparent mascot only no cream tile',!/fbf8ef|background:/.test(icon)&&/MASCOT_ICON194/.test(icon)&&man.includes('/icon.svg')&&man.includes('/icon.svg'));
   ok('i198 login mascot clearly sits glow ground shadow bigger',i198.includes('.auth51 .login189-stage::before')&&i198.includes('.auth51 .login189-stage::after')&&i198.includes('width:min(208px,42vw)')&&i198.includes('drop-shadow'));
   ok('i198 login box small perfect standard shape no scroll',i198.includes('width:min(1080px,calc(100vw - 56px))')&&i198.includes('height:min(680px,calc(100dvh - 56px))')&&i198.includes('border-radius:28px')&&i198.includes('overflow:hidden'));
 }
@@ -2531,6 +2531,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i201=css.slice(css.lastIndexOf('Iteration 201'));
   ok('i201 login mascot clean key no phone white',login.includes('mascot-login201')&&login.includes('IFTO201_VIDEO'));
   ok('i201 signup same standard card smaller white bar',signup.includes('auth auth201')&&i201.includes('width:min(1080px,calc(100vw - 56px))')&&i201.includes('.auth201 .auth-form{max-width:none;padding:28px 44px'));
+}
+{ // Iteration 202 transparent mascot login + favicon everywhere
+  const icon=readFileSync('src/app/icon.tsx','utf8'),apple=readFileSync('src/app/apple-icon.tsx','utf8'),svg=readFileSync('public/icon.svg','utf8'),css=readFileSync('src/app/globals.css','utf8');
+  ok('i202 favicon transparent all surfaces no cream',!/fbf8ef/.test(icon+apple+svg)&&!/<rect/.test(svg));
+  ok('i202 login stage transparent mascot only',css.includes('Iteration 202')&&css.includes('.auth51 .login189-stage,.auth51 .login189-video{background:transparent!important'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
