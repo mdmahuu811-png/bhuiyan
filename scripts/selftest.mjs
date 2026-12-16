@@ -2705,5 +2705,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i224 splash recent guard no nav replay',lay.includes('iftopia-splash224')&&lay.includes('1800000'));
  ok('i224 campaigns mascot avoid pills cue',camp.includes('chipcue224')&&camp.includes('mascot never overlaps campaigns'));
 }
+{ // Iteration 225 refresh splash hard timeout
+ const lay=readFileSync('src/app/layout.tsx','utf8'),spl=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),mas=readFileSync('src/components/mascot.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i225 inline hard timeout fade 2.5 gone 2.8',lay.includes('i225 splash hard timeout')&&lay.includes('setTimeout(hide,2500)'));
+ ok('i225 js hold 2500 error skip noscript kept',spl.includes('const hold = r ? 350 : 2500')&&spl.includes('onError={skip210}')&&spl.includes('<noscript>'));
+ ok('i225 css autohide 2.5s reduced .35',css.includes('animation:ifto213-autohide .3s ease 2.5s forwards')&&css.includes('animation-delay:.35s'));
+ ok('i225 mascot hides earlier home faq2 kept',mas.includes('rootMargin: "0px 0px 80px 0px"')&&home.includes('[1,2].map'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

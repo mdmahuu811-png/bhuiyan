@@ -46,6 +46,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var k="bhuiyan-theme";function ap(){var p=localStorage.getItem(k);if(p==="system"){p=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";try{localStorage.setItem(k,p)}catch(e){}}p="light"/*i188 black disabled*/;var e=document.documentElement;e.dataset.theme=p;e.dataset.themePref=p;e.style.colorScheme=p}ap();window.addEventListener("storage",function(ev){if(ev.key===k)ap()})}catch(e){}})();` }} />
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var n=(performance.getEntriesByType("navigation")[0]||{}).type;var recent=Date.now()-(+localStorage.getItem("iftopia-splash224")||0)<1800000;if(n!=="reload"&&(sessionStorage.getItem("iftopia-splash219")||recent))document.documentElement.classList.add("splash-done219");sessionStorage.setItem("iftopia-splash219","1");localStorage.setItem("iftopia-splash224",String(Date.now()))}catch(e){}})();` }} />{/* i224 splash entry/refresh only; recent-splash guard stops repeat navigation replay across tabs/sessions */}
         <SplashGate170 />
+        {/* i225 splash hard timeout: plain inline script, runs at parse
+            time before React hydration, so a slow/failed hydration or
+            chunk can never trap the user behind the splash. Fade at
+            2.5s (mascot wave ~2.5s still seen), fully gone by 2.8s.
+            Click/Escape also skip pre-hydration. Entry/refresh splash
+            itself stays (owner lock); navigation guard above unchanged. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{if(document.documentElement.classList.contains("splash-done219"))return;var g=document.querySelector(".ifto170-gate");if(!g)return;var done=false;function hide(){if(done)return;done=true;g.style.opacity="0";g.style.pointerEvents="none";setTimeout(function(){g.style.display="none";g.style.visibility="hidden"},300)}setTimeout(hide,2500);g.addEventListener("click",hide);window.addEventListener("keydown",function(e){if(e.key==="Escape")hide()})}catch(e){}})();` }} />
         {/* Pre-paint language guard (Iteration 27): if a non-English language
             is saved, hide the English SSR chrome until LangProvider applies it
             — no English flash, no clipped header swapping width. Safety

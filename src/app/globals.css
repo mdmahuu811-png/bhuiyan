@@ -5085,3 +5085,11 @@ html.splash-done219 .ifto170-gate{display:none!important}
 .ifto224-route img{width:72px;height:auto;opacity:.9}
 .chipwrap224{position:relative}
 .chipcue224{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--purple,#6d28d9);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+
+/* Iteration 225 refresh splash hard timeout: CSS auto-hide was
+   3.7s delay + .4s fade (and JS hold started after hydration), so
+   refresh blocked ~5s. Now fade starts 2.5s, hidden by 2.8s even
+   with no JS hydration; inline layout script is the other backstop.
+   Entry/refresh splash + mascot wave kept (owner lock). */
+.ifto170-gate.ifto176-gate{animation:ifto213-autohide .3s ease 2.5s forwards}
+@media(prefers-reduced-motion:reduce){.ifto170-gate.ifto176-gate{animation-delay:.35s}}

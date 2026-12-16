@@ -31,9 +31,12 @@ export function SplashGate170() {
     let live216 = true; import("@/lib/mascot-video216").then((m) => { if (live216) setSrc(m.IFTO179_VIDEO); }).catch(() => {}); // i216 693KB clip own chunk
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduce(r);
-    const hold = r ? 350 : 2800;
+    // i225: fade at 2.5s, gone by 2.8s max (was 2.8s hold + fade,
+    // and this timer only starts after hydration, so refresh splash
+    // blocked ~5s). Inline hard-timeout in layout is the backstop.
+    const hold = r ? 350 : 2500;
     const t1 = setTimeout(() => setFading(true), hold);
-    const t2 = setTimeout(() => setGone(true), hold + 320);
+    const t2 = setTimeout(() => setGone(true), hold + 300);
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") skip210(); };
     window.addEventListener("keydown", onKey);
     return () => { live216 = false; clearTimeout(t1); clearTimeout(t2); window.removeEventListener("keydown", onKey); };
@@ -45,9 +48,9 @@ export function SplashGate170() {
       <div className={`ifto168-splash ifto170-gate ifto176-gate ifto179-gate${fading ? " ifto170-fade" : ""}`}
         aria-busy="true" role="status" aria-label="Loading Iftopia" onClick={skip210}>
         {reduce ? (
-          <img className="ifto176-video ifto179-video" src={IFTO179_POSTER} alt="" width={640} height={640} />
+          <img className="ifto176-video ifto179-video" src={IFTO179_POSTER} alt="" width={640} height={640} onError={skip210} />
         ) : (
-          <video className="ifto176-video ifto179-video" src={src} poster={IFTO179_POSTER}
+          <video className="ifto176-video ifto179-video" src={src} poster={IFTO179_POSTER} onError={skip210}
             autoPlay muted loop playsInline preload="auto" aria-hidden width={640} height={640} />
         )}
         <img className="ifto179-wordmark" src={IFTO179_WORDMARK} alt="Iftopia" width={870} height={275} />
