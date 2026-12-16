@@ -48,6 +48,9 @@ export const campaigns: Campaign[] = [
 // Browse max cap = budget/creatorsNeeded; Applications budget and
 // Orders max cap read the same cap, accrued never exceeds it, and
 // Active jobs = active orders (in progress/proof/revision/dispute).
+// i217 rounds20-28 demo honesty invariant: sample campaigns are
+// never Active, never accept applications, never show live urgency.
+export const isSampleCampaign217 = (c: Pick<Campaign, "id">) => c.id.startsWith("demo-");
 export const campaignMaxCap = (c: Pick<Campaign, "budget" | "creatorsNeeded">) =>
   Math.round(c.budget / Math.max(1, c.creatorsNeeded));
 export const campaignRate = (c: Campaign) => c.ratePerMillion ?? campaignMaxCap(c);

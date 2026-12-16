@@ -5050,3 +5050,12 @@ footer{padding-bottom:96px}
  .ifto216-nav{max-height:calc(100dvh - 64px - env(safe-area-inset-top));overflow-y:auto}
  .chip216{margin:0 -16px;padding-left:16px;padding-right:44px;scroll-padding-left:16px}
 }
+
+/* Iteration 217 rounds20-28: sample badge quiet gray, visible
+   focus everywhere, reduced-motion kills mascot/carousel motion. */
+.camp217-sample{text-transform:capitalize;letter-spacing:.02em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid rgba(132,204,22,.7);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+ .mascot-coach,.ifto176-video{animation:none!important;transition:none!important}
+ html{scroll-behavior:auto!important}
+}

@@ -2649,5 +2649,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i216 category pills fade snap pressed',camp.includes('chip216')&&camp.includes('aria-pressed={!cat}')&&i216.includes('mask-image:linear-gradient')&&i216.includes('scroll-snap-type:x proximity'));
  ok('i216 pricing cards equal cta pinned mobile stack',pr.includes('pricing216')&&i216.includes('.pricing216 .plan{display:flex;flex-direction:column')&&i216.includes('margin-top:auto')&&i216.includes('@media(max-width:900px)'));
 }
+{ // Iteration 217 rounds20-28 demo honesty security a11y
+ const ui=readFileSync('src/components/ui.tsx','utf8'),det=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),cfg=readFileSync('next.config.mjs','utf8'),css=readFileSync('src/app/globals.css','utf8'),data=readFileSync('src/lib/data.ts','utf8');
+ ok('i217 sample campaign never active or apply',data.includes('isSampleCampaign217')&&ui.includes('sample217 ? t("sample63")')&&ui.includes('camp217-sample')&&det.includes('sample campaign — applications open'));
+ ok('i217 home pricing no floating dollar owner faq2 kept',home.includes('USD ($)')&&!home.includes('<span>$</span>')&&home.includes('[1,2].map'));
+ ok('i217 security headers robots private routes',cfg.includes('X-Content-Type-Options')&&cfg.includes('Permissions-Policy')&&readFileSync('src/app/robots.ts','utf8').includes('"/login"'));
+ ok('i217 focus visible reduced motion',css.includes('Iteration 217')&&css.includes(':focus-visible{outline:3px')&&css.includes('prefers-reduced-motion:reduce'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -35,6 +35,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
   async function apply(e: React.FormEvent) {
     e.preventDefault(); setErr("");
+    if (id.startsWith("demo-")) { setErr("This is a sample campaign — applications open when a real campaign is posted."); return; } // i217 demo never accepts applications
     if (!eligOk) { setErr("Confirm the eligibility checklist first — it protects your application from instant rejection."); return; }
     try { const doneIds = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[];
       if (doneIds.includes(id)) { setErr("You already applied to this campaign on this device — one application per creator per campaign."); return; } } catch {}
@@ -157,7 +158,9 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.</span></label>
-            {applied
+            {id.startsWith("demo-")
+              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true">{t("sample63")}</button>
+              : applied
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled><LineIcon name="check" size={18} />{t("applied76")}</button>
               : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}
                   onClick={() => {

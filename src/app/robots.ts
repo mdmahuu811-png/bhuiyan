@@ -1,2 +1,2 @@
 import type { MetadataRoute } from "next";
-export default function robots(): MetadataRoute.Robots { return { rules:{userAgent:"*",allow:"/",disallow:["/dashboard","/checkout"]}, sitemap:"https://bhuiyan-peach.vercel.app/sitemap.xml" }; }
+export default function robots(): MetadataRoute.Robots { return { rules:{userAgent:"*",allow:"/",disallow:["/dashboard/","/checkout","/login"]}, sitemap:"https://bhuiyan-peach.vercel.app/sitemap.xml" }; }

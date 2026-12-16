@@ -261,6 +261,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   // desc, rate/max/budget/slots, deadline, Details + Apply + heart.
   // Eligibility/estimator live on the Details page, not on the card.
   const closed = isCampaignClosed(c);
+  const sample217 = c.id.startsWith("demo-"); // i217 sample never Active/Apply
   const maxPer = campaignMaxCap(c);
   const slotsRaw109 = slotsRemaining(c);
   const slots = Number.isFinite(slotsRaw109) ? Math.max(0, Math.trunc(slotsRaw109)) : 0; // i109 NaN slots never renders / never looks open
@@ -273,7 +274,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
         {/* i108 category pill dropped, tile+status only */}
-        <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
+        <span className={sample217 || closed || slots === 0 ? "badge gray camp84-badge camp217-sample" : "badge green camp84-badge"}>{sample217 ? t("sample63") : closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
       </div>
       <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       {/* i108 brand meta line dropped */}
@@ -281,11 +282,13 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       {/* i110 stats rows wrap safely inside card padding, never clipped at right edge; fmt107 guard never $NaN */}
       <div className="camp109-stats">
         <p className="camp109-row"><span><LineIcon name="coin" size={14} /><b className="camp109-rate">${fmt107(campaignRate(c))}</b> {t("perMillion")}</span><span>{t("max109")} <b>${fmt107(maxPer)}</b></span></p>
-        {/* i115 stats 3 items: budget63 total budget lives on Details only, card row2 = slots + deadline */}<p className="camp109-row camp112-row2 camp113-row2 camp114-row2 camp115-row2 camp124-row2"><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>
+        {/* i115 stats 3 items: budget63 total budget lives on Details only, card row2 = slots + deadline */}<p className="camp109-row camp112-row2 camp113-row2 camp114-row2 camp115-row2 camp124-row2"><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{sample217 ? t("sample63") : endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>
       </div>
       <div className="camp-cta72 camp84-cta">
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>
-        {applied
+        {sample217
+          ? <button type="button" className="btn camp84-applied" disabled aria-disabled="true">{t("sample63")}</button>
+          : applied
           ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>
           : closed || slots === 0
             ? <button type="button" className="btn camp84-applied" disabled>{closed ? t("campaignClosed") : t("full84")}</button>

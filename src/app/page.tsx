@@ -45,7 +45,7 @@ export default function Home() {
               <Link key={i} href="/campaigns" className="home133-card">
                 <span className={`home133-photo p${i + 1}`} aria-hidden>{(c.platform || "Iftopia").split(" ")[0]}</span>
                 <b>{t(`camp${(i % 3) + 1}t63`)}</b>
-                <span>${c.ratePerMillion} {t("perMillion")}</span>
+                <span>${c.ratePerMillion}{" "}{t("perMillion")}</span>
                 <small>{c.platform}</small>
               </Link>
             ))}
@@ -85,7 +85,7 @@ export default function Home() {
             
           </div>
           <p className="home125-price home126-price">{t("price125")} <Link href="/campaigns">{t("extra126")}</Link></p>
-          <div className="home126-price-rows"><span>{t("home126")}</span><span>bKash · Nagad · Binance</span><span>$</span></div>
+          <div className="home126-price-rows"><span>{t("home126")}</span><span>bKash · Nagad · Binance</span><span>USD ($)</span></div>
           {/* i119 calculator trimmed, pricing simple */}
         </div>
       </section>
