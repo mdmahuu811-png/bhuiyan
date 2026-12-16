@@ -8,7 +8,7 @@ import { toast } from "@/components/widgets";
 import { isDemoBlockedAction } from "@/lib/control";
 import { LineIcon } from "@/components/line-icon";
 import { Skeleton76 } from "@/components/inner76";
-import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
+import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
 import { demoApplications, demoOrders } from "@/lib/data"; // i131 badge counts
 import { profileKey150 } from "@/lib/wallet150"; // i156 saved profile name
 

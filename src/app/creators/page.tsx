@@ -1,7 +1,7 @@
 "use client";
 import { LineIcon } from "@/components/line-icon";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
+import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { categories, districts as allDistricts, type Creator } from "@/lib/data";
 import { CreatorCard, PageHero } from "@/components/ui";

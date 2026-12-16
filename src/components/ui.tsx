@@ -8,8 +8,8 @@ import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
 import { isCampaignClosed } from "@/lib/routes";
-import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
-import { IFTO179_WORDMARK } from "@/lib/mascot-splash216"; // i191 rename: splash wordmark is the site name
+import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
+import { IFTO179_WORDMARK } from "@/lib/mascot-url224"; // i191 rename: splash wordmark is the site name
 import { campaignStage } from "@/lib/lifecycle";
 import { LineIcon } from "@/components/line-icon";
 import { Bell73 } from "@/components/notif73";

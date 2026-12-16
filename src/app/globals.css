@@ -5079,3 +5079,9 @@ html.splash-done219 .ifto170-gate{display:none!important}
 .toolbar221 label{min-height:44px}
 .camp221-preview{color:var(--gray);font-weight:700}
 @media(max-width:900px){.toolbar221 .input,.toolbar221 select.input{height:52px;min-height:52px;width:100%}}
+
+/* i224 rounds101-115: compact route loading + pills scroll cue */
+.ifto224-route{display:grid;justify-items:center;padding:64px 24px}
+.ifto224-route img{width:72px;height:auto;opacity:.9}
+.chipwrap224{position:relative}
+.chipcue224{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--purple,#6d28d9);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}

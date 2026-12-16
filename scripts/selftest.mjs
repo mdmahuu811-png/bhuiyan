@@ -1223,7 +1223,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
  const loading=readFileSync(join(root,"src/app/loading.tsx"),"utf8");
  ok("mobile103 drawer active violet", /drawer103/.test(dash) && /side-group77 a\.on\{background:#6C00FF/.test(css) && /prefers-reduced-motion/.test(css));
- ok("loading79 mascot splash supersedes skeleton i168", /ifto168-splash/.test(loading) && /aria-busy/.test(loading));
+ ok("loading79 mascot splash supersedes skeleton i168", /ifto224-route/.test(loading) && /aria-busy/.test(loading)); // i224 superseded compact route mark
  ok("i18n79 keys 4-lang", (i18n.match(/welcome79/g)||[]).length>=4 && (i18n.match(/stepApply79/g)||[]).length>=4);
 }
 // Iteration 80: promoter-only public copy, no brand signup/CTA, line-icon empties.
@@ -2298,7 +2298,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 168 Iftopia mascot loading splash both routes
  const root=readFileSync('src/app/loading.tsx','utf8'),dashL=readFileSync('src/app/dashboard/loading.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  const i168=css.slice(css.lastIndexOf('Iteration 168'));
- ok('i168 mascot splash root+dashboard (i179 video poster)',/IFTO179_POSTER/.test(root)&&/IFTO179_POSTER/.test(dashL)&&/ifto168-splash/.test(root)&&/ifto168-dash/.test(dashL)&&/role="status"/.test(root+dashL));
+ ok('i168 mascot splash root+dashboard (i179 video poster)',/MASCOT_FINAL178/.test(root)&&/MASCOT_FINAL178/.test(dashL)&&/ifto224-route/.test(root+dashL)&&/role="status"/.test(root+dashL)); // i224 superseded
  ok('i168 splash 3d feel reduced motion',i168.includes('drop-shadow(0 18px 22px')&&i168.includes('ifto168-bob')&&i168.includes('prefers-reduced-motion'));
 }
 { // Iteration 169 Mino splash decode full-screen gate
@@ -2383,7 +2383,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i179 sharp video+poster+exact wordmark embedded',lib.includes('data:video/mp4;base64,')&&(lib.match(/data:image\/webp;base64,/g)||[]).length===2);
  ok('i179 edge-only mask mascot untouched no blur feather',i179.includes('mask-composite:intersect')&&i179.includes('#000 18px')&&!i179.includes('radial-gradient'));
  ok('i179 wordmark reference proportion',i179.includes('.ifto179-wordmark{width:min(360px,84vw)')&&i179.includes('aspect-ratio:870/275')&&/IFTO179_WORDMARK/.test(gate));
- ok('i179 loading routes same wordmark',readFileSync('src/app/loading.tsx','utf8').includes('IFTO179_WORDMARK')&&readFileSync('src/app/dashboard/loading.tsx','utf8').includes('IFTO179_WORDMARK'));
+ ok('i179 loading routes same wordmark',readFileSync('src/app/loading.tsx','utf8').includes('MASCOT_FINAL178')&&readFileSync('src/app/dashboard/loading.tsx','utf8').includes('MASCOT_FINAL178')); // i224 superseded compact mark, wordmark in splash gate
 }
 { // Iteration 180 floating mascot no bg + AI text, live video loop, no star
  const m=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
@@ -2597,7 +2597,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const css=readFileSync('src/app/globals.css','utf8'),sp=readFileSync('src/components/splash.tsx','utf8');
  const rl=readFileSync('src/app/loading.tsx','utf8'),dl=readFileSync('src/app/dashboard/loading.tsx','utf8');
  const i210=css.slice(css.lastIndexOf('Iteration 210'));
- ok('i210 route loading small in-flow not full splash',rl.includes('ifto210-route')&&dl.includes('ifto210-route')&&i210.includes('.ifto210-route{position:static!important')&&i210.includes('width:min(132px,38vw)'));
+ ok('i210 route loading small in-flow not full splash',rl.includes('ifto224-route')&&dl.includes('ifto224-route')); // i224 superseded
  ok('i210 entry splash spacing fits short mobile screens',i210.includes('width:min(340px,78vw,54dvh)')&&i210.includes('@media(max-height:560px)')&&i210.includes('env(safe-area-inset-top)'));
  ok('i210 splash tap escape skip never traps',sp.includes('skip210')&&sp.includes('onClick={skip210}')&&sp.includes('e.key === "Escape"'));
  ok('i210 mobile touch delete composer safe-area spacing',i210.includes('@media(hover:none)')&&i210.includes('.ifto206-count{display:none}')&&i210.includes('bottom:calc(82px + env(safe-area-inset-bottom))'));
@@ -2644,7 +2644,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 216 splash payload header pills pricing
  const css=readFileSync('src/app/globals.css','utf8'),gate=readFileSync('src/components/splash.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),pr=readFileSync('src/app/pricing/page.tsx','utf8');
  const i216=css.slice(css.lastIndexOf('Iteration 216'));
- ok('i216 splash video lazy chunk not initial payload',gate.includes('import("@/lib/mascot-video216")')&&gate.includes('mascot-splash216')&&!gate.includes('mascot-splash179\"')&&readFileSync('src/lib/mascot-video216.ts','utf8').includes('IFTO179_VIDEO'));
+ ok('i216 splash video lazy chunk not initial payload',gate.includes('import("@/lib/mascot-video216")')&&gate.includes('mascot-url224')&&readFileSync('src/lib/mascot-video216.ts','utf8').includes('IFTO179_VIDEO')); // i224 poster via cached route
  ok('i216 header closed mobile nav out of DOM',ui.includes('{open && <nav id="site-menu"')&&ui.includes('aria-label="Primary"')&&!ui.includes('aria-hidden={!open}'));
  ok('i216 category pills fade snap pressed',camp.includes('chip216')&&camp.includes('aria-pressed={!cat}')&&i216.includes('mask-image:linear-gradient')&&i216.includes('scroll-snap-type:x proximity'));
  ok('i216 pricing cards equal cta pinned mobile stack',pr.includes('pricing216')&&i216.includes('.pricing216 .plan{display:flex;flex-direction:column')&&i216.includes('margin-top:auto')&&i216.includes('@media(max-width:900px)'));
@@ -2697,6 +2697,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i223 faq structured data visible match',faq.includes('faqLd(items)'));
  ok('i223 coop csp report only headers',cfg.includes('same-origin-allow-popups')&&cfg.includes('Content-Security-Policy-Report-Only'));
  ok('i223 sitemap real build date',sm.includes('const BUILD_DATE = new Date()'));
+}
+{ // Iteration 224 rounds101-115 applicable fixes
+ const lay=readFileSync('src/app/layout.tsx','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),rootLoad=readFileSync('src/app/loading.tsx','utf8'),url=readFileSync('src/lib/mascot-url224.ts','utf8'),route=readFileSync('src/app/api/img224/[name]/route.ts','utf8'),ui=readFileSync('src/components/ui.tsx','utf8');
+ ok('i224 mascot stills cached route not base64 html',url.includes('/api/img224/poster')&&route.includes('immutable')&&ui.includes('mascot-url224')&&!ui.includes('mascot-splash216'));
+ ok('i224 root loading compact never full splash',rootLoad.includes('ifto224-route')&&!rootLoad.includes('ifto170-gate'));
+ ok('i224 splash recent guard no nav replay',lay.includes('iftopia-splash224')&&lay.includes('1800000'));
+ ok('i224 campaigns mascot avoid pills cue',camp.includes('chipcue224')&&camp.includes('mascot never overlaps campaigns'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

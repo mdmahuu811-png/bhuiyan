@@ -7,8 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang, type Lang } from "@/lib/i18n";
-import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
-import { IFTO179_POSTER } from "@/lib/mascot-splash216"; // i216 video lazy below
+import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
+import { IFTO179_POSTER } from "@/lib/mascot-url224"; // i216 video lazy below
 import { LineIcon } from "@/components/line-icon";
 import { IFTO196_FLOAT } from "@/lib/mascot-float196"; // i196 floating live mascot eye fix
 type QA = { keys: string[]; href?: string; a: Record<Lang, string> };

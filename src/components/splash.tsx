@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-splash216"; // i216 video lazy, not initial payload
+import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-url224"; // i216 video lazy, not initial payload
 
 // Iteration 179 (2026-12-16): splash exactly his reference
 // image — sharp video, exact iFTOPIA wordmark below (see

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { MASCOT_FINAL178 } from "@/lib/mascot-final178";
+import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { campaigns as seedCampaigns214, categories, slotsRemaining, type Campaign } from "@/lib/data";
@@ -40,7 +40,7 @@ function List() {
   const [sort, setSort] = useState(params.get("sort") ?? "newest");
   const [fundedOnly, setFundedOnly] = useState(params.get("funded") === "1");
   const [page, setPage] = useState(Math.max(1, +(params.get("page") ?? 1)));
-  const listRef = useRef<HTMLDivElement>(null); const first = useRef(true);
+  const listRef = useRef<HTMLDivElement>(null); const [pillCue224, setPillCue224] = useState(true); const first = useRef(true);
   useEffect(() => { fetchCampaigns().then(({ items, live }) => { setItems(items); setLive(live); }).finally(() => setLoading(false)); }, []);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
@@ -64,7 +64,7 @@ function List() {
   return (
     <>
       <PageHero title="Campaigns" sub="Campaigns posted by Iftopia. Promoters apply, work, submit proof and get paid per million counted views in US dollars ($)." />
-      <section className="sec" style={{ paddingTop: 48 }}>
+      <section className="sec" style={{ paddingTop: 48 }} data-avoid-mascot220>{/* i224 mascot never overlaps campaigns text/cards */}
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
           <div className="toolbar toolbar221" data-avoid-mascot220>
@@ -82,10 +82,10 @@ function List() {
               <input type="checkbox" checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
             </label>
           </div>
-          <div className="chip-row chip216 chip220" data-avoid-mascot220 role="group" aria-label="Category">
+          <div className="chipwrap224"><div className="chip-row chip216 chip220" data-avoid-mascot220 role="group" aria-label="Category, scroll for more" onScroll={(e) => { const el = e.currentTarget; setPillCue224(el.scrollLeft + el.clientWidth < el.scrollWidth - 8); }}>
             <button type="button" className={!cat ? "on" : ""} aria-pressed={!cat} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{c.name}</button>)}
-          </div>
+          </div>{pillCue224 && <span className="chipcue224" aria-hidden>›</span>}</div>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
           <p className="rate-note55">{t("simple55Note")}</p>
           <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
