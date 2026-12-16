@@ -2237,5 +2237,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i158 profile pct same source',/i158: sidebar % computed from the SAME/.test(dash158)&&!/bhuiyan-profile-pct:\$\{user/.test(dash158));
   ok('i158 notification grouped list',/st158-notif/.test(st158)&&/st158-state/.test(st158)&&css158.includes('.st158-campaign .st158-chip'));
 }
+{ // Iteration 159 guards
+  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),w=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),ea=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+  ok('i159 binance identity username id photo',/id159-card/.test(pf)&&/bhuiyanId159/.test(pf)&&/bhuiyanId159/.test(st)&&/copied159/.test(pf)&&!/pf73-avatar/.test(pf));
+  ok('i159 wallet real balance history hide',/w159-balance/.test(w)&&/fetchMyOrders98/.test(w)&&/w159-history/.test(w)&&/hideBal159/.test(w));
+  ok('i159 earnings reason method settings signout neutral',/defaultMethod159/.test(ea)&&/id159-signout/.test(st)&&!/twoFactor|2FA/.test(st));
+  ok('i159 i18n 4lang',["bhuiyanId159","walletBalance159","signOut159"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

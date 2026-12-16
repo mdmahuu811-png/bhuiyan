@@ -93,7 +93,7 @@ export default function P() {
   const [savedAt, setSavedAt] = useState(""); const [chipHint, setChipHint] = useState<{ g: string; m: string }>({ g: "", m: "" });
   const [touched150, setTouched150] = useState<Record<string, boolean>>({});
   const [imgErr150, setImgErr150] = useState(false);
-  const [verifBusy150, setVerifBusy150] = useState(false);
+  const [verifBusy150, setVerifBusy150] = useState(false); const [copied159, setCopied159] = useState(false);
   const [walletReady150, setWalletReady150] = useState<boolean | null>(null);
   const [everSaved151, setEverSaved151] = useState(false); const [loadRetry151, setLoadRetry151] = useState(0);
   useEffect(() => { // i151 wallet row never stale after My Wallet in another tab
@@ -302,9 +302,19 @@ export default function P() {
   return (
     <DashShell title="">
       <form onSubmit={save} className="pf73 pf89 pf146-simple">
-        <div className="pf73-head pf148-head">
-          <span className="pf73-headtxt"><h2>{t("promoterProfile73")}</h2><p>{t("profileSub149")}</p></span>
-          <span className={`badge ${verifState150 === "verified" ? "green" : verifState150 === "rejected" ? "gray" : "amber"}`}>{verifLabel}</span>
+        {/* i159 Binance identity: photo + username + Bhuiyan ID + verified, balanced one row. Collabstr creator: niche/channel below. */}
+        <div className="id159-card">
+          <span className="id159-avatar">{f.avatarUrl && !imgErr150
+            ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} onError={() => setImgErr150(true)} />
+            : initials156(f.name || user?.name)}</span>
+          <span className="id159-main">
+            <b className="id159-name">{f.name.trim() || user?.name || t("promoterProfile73")}
+              <span className={`badge ${verifState150 === "verified" ? "green" : verifState150 === "rejected" ? "gray" : "amber"}`}>{verifLabel}</span></b>
+            <small>@{(f.name.trim() || user?.name || "promoter").toLowerCase().replace(/[^a-z0-9]+/g, "") || "promoter"} · {t("promoter159")}{primary ? ` · ${primary[0].toUpperCase() + primary.slice(1)}` : ""}</small>
+            {uid && <small className="id159-id">{t("bhuiyanId159")}: BH-{uid.slice(0, 8).toUpperCase()}
+              <button type="button" className="st90-link" onClick={async () => { try { await navigator.clipboard.writeText("BH-" + uid.slice(0, 8).toUpperCase()); setCopied159(true); } catch {} }}>{copied159 ? t("copied159") : t("copy159")}</button></small>}
+          </span>
+          <span className="id159-pct"><b>{pct}%</b><small>{t("profileDone153").replace("{n}", String(pct)).replace(pct + "%", "").trim()}</small></span>
         </div>
         {loadFail150 && <div className="st90-errbox" role="alert">{t("loadFail150")}{" "}
           <button type="button" className="st90-link" onClick={() => setLoadRetry151(loadRetry151 + 1)}>{t("retryLoad150")}</button></div>}
@@ -324,16 +334,12 @@ export default function P() {
           <p className="pf150-next" role="status">{t("readyBrowse150")} <Link href="/dashboard/campaigns">{t("browse149")} →</Link></p>}
 
         {section("user", t("basic149"), "", <>
-          <div className="pf149-idgrid">
-            <div>
-              <span className="pf73-avatar">{f.avatarUrl && !imgErr150
-                ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} onError={() => setImgErr150(true)}
-                    style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} />
-                : initials156(f.name || user?.name)}</span>
+          <div>
+            <div className="id159-photoact">
               <label className="btn btn-ghost pf73-changephoto"><LineIcon name="camera" size={17} />{t("changePhoto73")}
                 <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}
                   onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} /></label>
-              <small className="pf73-help" style={{ display: "block" }}>{t("photoHint150")}</small>
+              <small className="pf73-help">{t("photoHint150")}</small>
               {f.avatarUrl && <button type="button" className="btn btn-ghost pf98-remove"
                 onClick={() => setF((c) => ({ ...c, avatarUrl: "" }))}>{t("remove149")}</button>}
             </div>

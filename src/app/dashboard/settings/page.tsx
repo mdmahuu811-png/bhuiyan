@@ -52,7 +52,7 @@ export default function P() {
   const [resendBusy150, setResendBusy150] = useState(false);
   const [emailVer150, setEmailVer150] = useState<boolean | null>(null);
   const [phoneErr152, setPhoneErr152] = useState(false);
-  const [avatarErr152, setAvatarErr152] = useState(false);
+  const [avatarErr152, setAvatarErr152] = useState(false); const [copied159, setCopied159] = useState(false);
   const phoneRef = useRef<HTMLInputElement>(null);
   const toggleQueue150 = useRef<Promise<void>>(Promise.resolve());
   const notifyTouched150 = useRef(false);
@@ -244,7 +244,8 @@ export default function P() {
         <Link className="st149-identity" href="/dashboard/profile" aria-label={t("viewProfile149")}>
           <span className="st149-avatar">{photo ? <img src={photo} alt="" onError={() => setAvatarErr152(true)} /> : initials156(name, demo && !user ? "D" : "P")}</span>
           <span style={{ flex: 1, minWidth: 0 }}><b className="st156-name">{name || t("account149")}</b>
-            <small style={{ display: "block", color: "#64748b" }}>{demo || !user ? t("demoAcct149") : role === "admin" ? "Admin" : "Promoter"}{user && emailVer === false ? ` · ${t("notVerified90")}` : ""}</small></span>
+            <small style={{ display: "block", color: "#64748b" }}>@{(name || "promoter").toLowerCase().replace(/[^a-z0-9]+/g, "") || "promoter"} · {demo || !user ? t("demoAcct149") : role === "admin" ? "Admin" : t("promoter159")}{user && emailVer === false ? ` · ${t("notVerified90")}` : ""}</small>
+            {uid && <small className="id159-id" style={{ display: "block" }}>{t("bhuiyanId159")}: BH-{uid.slice(0, 8).toUpperCase()}</small>}</span>
           <LineIcon name="chevR" size={18} />
         </Link>
         {err && <div className="st90-errbox" role="alert">{err}</div>}
@@ -342,6 +343,9 @@ export default function P() {
             </form>}
           </>}
         </>, "st146-security")}
+        {user && <button type="button" className="id159-signout" onClick={async () => {
+          try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); } catch {}
+          window.location.href = "/login"; }}>{t("signOut159")}</button>}
       </div>
     </DashShell>
   );

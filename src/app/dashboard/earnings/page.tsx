@@ -247,8 +247,10 @@ export default function P() {
                 {i === 0 && <button type="button" className="btn btn-purple earn128-request e156-request" disabled={requestDisabled} onClick={() => openPayout()}>{t("requestPayout76")}</button>}
               </span>
               {sub && <span className="earn149-subline">{sub}</span>}
-              {i === 0 && showMoney && requestDisabled && (availLeft98 > 0 || pendingC > 0) &&
+              {i === 0 && showMoney && requestDisabled &&
                 <span className="earn149-reason" role="status">{t("requestReason150")}</span>}
+              {i === 0 && showMoney && readyMethods.length > 0 &&
+                <span className="earn149-reason">{t("defaultMethod159")}: {saved149.def && ready150(saved149.def, saved149) ? saved149.def : readyMethods[0]}</span>}
             </span>
           </div>
         ))}

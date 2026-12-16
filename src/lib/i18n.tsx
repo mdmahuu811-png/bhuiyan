@@ -1348,3 +1348,12 @@ const extra156: Record<string, Record<string,string>> = {
  ne:{categories156:"कन्टेन्ट श्रेणी",loadingEarn156:"आम्दानी load हुँदैछ…",payoutsEmpty156:"क्याम्पेनमा apply गर्नुहोस् — view गनिएपछि payout यहाँ देखिनेछ।",addMethod156:"पेआउट तरिका थप्नुहोस्",bkashDesc156:"मोबाइल खाता · 11 अङ्कको नम्बर",nagadDesc156:"मोबाइल खाता · 11 अङ्कको नम्बर",binanceDesc156:"UID वा खाता email",howStrip156:"1 तरिका थप्नुहोस् → 2 प्रति मिलियन view आम्दानी → 3 पेआउट अनुरोध",phoneHelper156:"Bangladesh वा अन्तर्राष्ट्रिय नम्बर — campaign सम्पर्कका लागि मात्र, sign in मा लाग्दैन।",phoneSaved156:"✓ Save भयो",walletNotSet156:"Set गरिएको छैन — bKash, Nagad वा Binance थप्नुहोस्"},
 };
 for (const l of Object.keys(extra156) as Lang[]) Object.assign(dict[l], extra156[l]);
+
+// Iteration 159: Binance identity (username/ID/photo) + Collabstr creator profile; Fiverr/Google profile reference dropped by owner.
+const extra159: Record<string, Record<string,string>> = {
+ en:{bhuiyanId159:"Bhuiyan ID",copy159:"Copy",copied159:"Copied ✓",promoter159:"Promoter",walletBalance159:"Available balance",pending159:"Pending",paid159:"Paid out",signOut159:"Sign out",username159:"Username",defaultMethod159:"Default method",noHistory159:"No payout yet — request from Earnings when Available is above $0."},
+ bn:{bhuiyanId159:"Bhuiyan ID",copy159:"কপি",copied159:"কপি হয়েছে ✓",promoter159:"Promoter",walletBalance159:"Available balance",pending159:"Pending",paid159:"Paid out",signOut159:"Sign out",username159:"Username",defaultMethod159:"Default method",noHistory159:"এখনো payout নেই — Available $0-এর বেশি হলে Earnings থেকে request করুন।"},
+ hi:{bhuiyanId159:"Bhuiyan ID",copy159:"Copy",copied159:"Copy हो गया ✓",promoter159:"Promoter",walletBalance159:"Available balance",pending159:"Pending",paid159:"Paid out",signOut159:"Sign out",username159:"Username",defaultMethod159:"Default method",noHistory159:"अभी payout नहीं — Available $0 से ज़्यादा हो तो Earnings से request करें।"},
+ ne:{bhuiyanId159:"Bhuiyan ID",copy159:"Copy",copied159:"Copy भयो ✓",promoter159:"Promoter",walletBalance159:"Available balance",pending159:"Pending",paid159:"Paid out",signOut159:"Sign out",username159:"Username",defaultMethod159:"Default method",noHistory159:"अहिले payout छैन — Available $0 भन्दा बढी भए Earnings बाट request गर्नुहोस्।"},
+};
+for (const l of Object.keys(extra159)) Object.assign(dict[l as Lang], extra159[l]);

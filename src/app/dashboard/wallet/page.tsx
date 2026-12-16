@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth";
 import { PAY75, PayLogo75, PAY75_TINT } from "@/components/pay75";
 import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
+import { fetchMyOrders98, fetchMyPayouts98, payoutStatus98, normStatus98, type PayoutDoc } from "@/lib/store";
 import { loadWallet150, persistWallet150, ready150, validDest150, holderOk150,
   binanceClass150, normBD150 as normBD149, normDest150, mask150, group150,
   emptyWallet150, type Wallet150 } from "@/lib/wallet150";
@@ -27,6 +28,7 @@ export default function WalletPage() {
   const [hydrated, setHydrated] = useState(false);
   const [edit, setEdit] = useState(""); const [draft148, setDraft148] = useState(""); const [draftName, setDraftName] = useState("");
   const [step, setStep] = useState<"form" | "review">("form"); const [err, setErr] = useState("");
+  const [bal159, setBal159] = useState<{avail:number;pending:number;paid:number}|null>(null); const [hist159, setHist159] = useState<PayoutDoc[]>([]); const [hideBal159, setHideBal159] = useState(false);
   const [shown, setShown] = useState<Record<string, boolean>>({}); const [confirmRemove, setConfirmRemove] = useState("");
   // Account change / sign-out: reset reveal + editors, reload scoped wallet.
   useEffect(() => {
@@ -35,6 +37,24 @@ export default function WalletPage() {
     setW(loadWallet150(uid)); setHydrated(true);
   }, [uid, loading]);
   const readyCount = PAY75.filter((m) => ready150(m, w)).length;
+  // i159 real balance/history from same ledger as Earnings (no fake/demo money for signed-in)
+  useEffect(() => { if (loading || !user) { setBal159(null); setHist159([]); return; }
+    let alive = true;
+    Promise.all([fetchMyOrders98(user.uid), fetchMyPayouts98(user.uid)]).then(([o, pp]) => {
+      if (!alive || !o.ok || !pp.ok) return;
+      const availSt = ["completed","complete","pending payment","payment pending","paid","payment sent","payout sent"];
+      const gross = o.items.filter((x) => x.creatorUid === user.uid && availSt.includes(normStatus98(String(x.status||""))))
+        .reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
+      const pend = o.items.filter((x) => x.creatorUid === user.uid && ["approved","proof approved"].includes(normStatus98(String(x.status||""))))
+        .reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
+      const held = pp.items.filter((x)=>["pending","unknown","paid"].includes(payoutStatus98(x.status))).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
+      const paid = pp.items.filter((x)=>payoutStatus98(x.status)==="paid").reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
+      setBal159({ avail: Math.max(0, gross-held), pending: pend, paid });
+      setHist159([...pp.items].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).slice(0,3));
+    }).catch(()=>{});
+    return () => { alive = false; };
+  }, [user, loading]);
+  const money159 = (n?: number) => hideBal159 ? "$••••" : "$" + (n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
   function openEdit(m: string) { setDraft148(w.nums[m] || ""); setDraftName(w.holders[m] || ""); setStep("form"); setErr(""); setConfirmRemove(""); setShown((s) => ({ ...s, [m]: false })); setEdit(m);
     // i151 hero Add opens the editor in its row below — bring it into view
     // and focus it, or the click looks dead on a phone.
@@ -80,6 +100,15 @@ export default function WalletPage() {
     <DashShell title={t("myWallet131")} sub={t("walletSub149")}>
      <div className="wallet148-simple wallet147-simple">
       {!hydrated || loading ? <div className="wallet149-list" aria-busy="true">{PAY75.map((m) => <div key={m} className="wallet149-skel" />)}</div> : <>
+      {user && <section className="w159-balance">
+        <span><small>{t("walletBalance159")}</small>
+          <b>{bal159 ? money159(bal159.avail) : "—"}</b>
+          <small>{t("pending159")} {bal159 ? money159(bal159.pending) : "—"} · {t("paid159")} {bal159 ? money159(bal159.paid) : "—"}</small></span>
+        <span className="w159-balact">
+          <button type="button" className="btn btn-ghost btn74" aria-pressed={hideBal159} onClick={() => setHideBal159(!hideBal159)}>{hideBal159 ? t("show149") : t("hide149")}</button>
+          <Link className="btn btn-purple btn74" href="/dashboard/earnings">{t("requestPayout76")}</Link>
+        </span>
+      </section>}
       {/* Vault hero: strip + count + Request merged into one tinted card */}
       <div className="wallet150-vault" style={defReady ? { borderColor: PAY75_TINT[effDef152].border, background: PAY75_TINT[effDef152].bg } : undefined}>
         {defReady ? <>
@@ -182,6 +211,12 @@ export default function WalletPage() {
           aria-label={t("methodsReady149").replace("{n}", String(readyCount))}><i style={{ width: (readyCount / 3 * 100) + "%" }} /></span>
       </section>
       {!user && <p className="wallet149-note" role="status">{t("demoNote152")}</p>}
+      {user && <section className="w159-history"><h3>{t("payoutHistory153")}</h3>
+        {hist159.length ? hist159.map((x) => <div className="w159-hrow" key={x.id}>
+          <span><b>{money159(x.amount)} → {x.method}</b><small>{fmtDate(x.createdAt)} · {x.reference || x.id.slice(0,8)}</small></span>
+          <span className={`badge ${payoutStatus98(x.status)==="paid" ? "green" : payoutStatus98(x.status)==="failed" ? "gray" : "amber"}`}>{x.status}</span></div>)
+        : <p className="pf73-help">{t("noHistory159")}</p>}
+      </section>}
       <div className="w153-links w156-links">
         <Link href="/dashboard/earnings"><span className="w156-chip"><LineIcon name="dollar" size={19} /></span><span><b>{t("seeEarnings153")}</b></span><LineIcon name="chevR" size={18} /></Link>
         <Link href="/dashboard/campaigns"><span className="w156-chip"><LineIcon name="megaphone" size={19} /></span><span><b>{t("browseCamp153")}</b><small>{t("stepEarnSub153")}</small></span><LineIcon name="chevR" size={18} /></Link>

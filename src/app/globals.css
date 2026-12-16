@@ -3522,3 +3522,25 @@ html body .st146-onepage .pf73-switch i{width:20px;height:20px;box-shadow:0 1px 
 html body .st146-onepage .pf73-switch.on{background:#6d28d9}
 html body .st146-onepage .pf73-switch.on i{transform:translateX(18px)}
 html body .st146-onepage .pf73-switch:focus-visible{outline:2px solid #6d28d9;outline-offset:2px}
+
+/* Iteration 159: Binance identity + Collabstr creator, wallet balance/history */
+.id159-card{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:20px 24px;max-width:1176px;box-sizing:border-box}
+.id159-avatar{width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:grid;place-items:center;background:#ede9fe;color:#6d28d9;font-size:30px;font-weight:800;overflow:hidden}
+.id159-avatar img{width:100%;height:100%;object-fit:cover}
+.id159-main{flex:1;min-width:0;display:grid;gap:3px}
+.id159-name{font-size:24px;color:#111827;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.id159-main small{color:#64748b;font-size:14px}
+.id159-id{font-variant-numeric:tabular-nums}
+.id159-pct{text-align:right;display:grid}.id159-pct b{font-size:26px;color:#6d28d9}.id159-pct small{color:#64748b}
+.id159-photoact{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.id159-signout{width:100%;min-height:48px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;color:#334155;font-weight:700;cursor:pointer}
+.w159-balance{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px 20px;margin-bottom:12px}
+.w159-balance small{display:block;color:#64748b}.w159-balance b{font-size:34px;color:#111827;font-variant-numeric:tabular-nums}
+.w159-balact{display:flex;gap:10px;flex-wrap:wrap}
+.w159-history{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px 20px;margin-top:12px}
+.w159-history h3{margin:0 0 8px;font-size:16px}
+.w159-hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #eef2f7}
+.w159-hrow small{display:block;color:#64748b}
+html body .wallet148-simple .w156-chip{flex:0 0 28px;width:28px;height:28px}
+html body .wallet148-simple .w156-links a{display:flex;align-items:center;gap:12px}
+@media(max-width:640px){.id159-card{padding:16px;gap:14px}.id159-avatar{width:60px;height:60px;flex-basis:60px}.id159-name{font-size:20px}.id159-pct b{font-size:20px}}
