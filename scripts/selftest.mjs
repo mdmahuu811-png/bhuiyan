@@ -2379,7 +2379,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 179 splash exactly reference sharp balanced text
   const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),lib=readFileSync('src/lib/mascot-splash179.ts','utf8');
-  const i179=css.slice(css.lastIndexOf('Iteration 179'));
+  const i179=css.slice(css.lastIndexOf('Iteration 179'),css.indexOf('Iteration 180')); // i183 scoped
   ok('i179 sharp video+poster+exact wordmark embedded',lib.includes('data:video/mp4;base64,')&&(lib.match(/data:image\/webp;base64,/g)||[]).length===2);
   ok('i179 edge-only mask mascot untouched no blur feather',i179.includes('mask-composite:intersect')&&i179.includes('#000 18px')&&!i179.includes('radial-gradient'));
   ok('i179 wordmark reference proportion',i179.includes('.ifto179-wordmark{width:min(360px,84vw)')&&i179.includes('aspect-ratio:870/275')&&/IFTO179_WORDMARK/.test(gate));
@@ -2409,6 +2409,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i181 orders each tab own url view',/openTab181/.test(ord)&&/searchParams\.set\("tab", id\)/.test(ord)&&/popstate/.test(ord)&&/ord181-panel/.test(ord)&&/aria-controls="ord181-panel"/.test(ord));
   ok('i181 orders tab click clears stale search',/const openTab181[\s\S]{0,200}setQ\(""\)/.test(ord)&&/searchParams\.delete\("q"\)/.test(ord));
   ok('i181 orders per-tab empty states i18n',/noTab181_\$\{tab\}/.test(ord)&&['active','pendingpay','completed','revision','disputed'].every(k=>i18n.includes('noTab181_'+k))&&/extra181/.test(i18n));
+}
+{ // Iteration 183 Profile impressive, 4 boxes removed
+  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+  const i183=css.slice(css.lastIndexOf('Iteration 183'));
+  ok('i183 four stat boxes gone, readiness ring strip',!/pf160-stats/.test(pf)&&/pf183-ready/.test(pf)&&/pf183-ring/.test(pf)&&/aria-valuenow=\{pct\}/.test(pf));
+  ok('i183 soft tint hero gradient ring avatar big channel cards',i183.includes('radial-gradient')&&i183.includes('linear-gradient(135deg,#6d28d9,#84cc16)')&&i183.includes('.pf160-chan img{width:34px'));
+  ok('i183 no cover band no rating portfolio reach',!/pf160-band|Rating|Portfolio|pf73-reach/.test(pf));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
