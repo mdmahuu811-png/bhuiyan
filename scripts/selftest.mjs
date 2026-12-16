@@ -2724,7 +2724,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const seo=readFileSync('src/lib/seo.ts','utf8'),ul=readFileSync('src/app/[username]/layout.tsx','utf8'),
  li=readFileSync('src/app/login/page.tsx','utf8'),su=readFileSync('src/app/signup/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  ok('i227 hreflang no trailing slash redirect home lang kept',seo.includes('${SITE}${p}?lang=en')&&!seo.includes('${p}/?lang='));
- ok('i227 reserved username real 404 generic title',ul.includes('isReservedUsername(username)) notFound()')&&ul.includes('Creator not found | Iftopia'));
+ ok('i227 reserved username real 404 generic title',ul.includes('isReservedUsername(username)) notFound()')&&ul.includes('Page not found | Iftopia'));
  ok('i227 auth navigation not fake tabs',li.includes('aria-current="page"')&&su.includes('aria-current="page"')&&!li.includes('role="tab"')&&!su.includes('role="tab"'));
  ok('i227 reserved middleware real 404 real routes untouched',readFileSync('src/middleware.ts','utf8').includes('status: 404')&&readFileSync('src/middleware.ts','utf8').includes('REAL227'));
  ok('i227 search composer focus ring visible',css.includes('.searchbar:focus-within,.ifto58-composer:focus-within,.ifto206-composer:focus-within'));
@@ -2908,6 +2908,21 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const keys241=["creatorRules","calcTabViews241","sortPromoters241","promoterProfiles241"];
  ok('i241 dict parity 4 langs',keys241.every(k=>(i18n.match(new RegExp(k,'g'))||[]).length>=4)&&i18n.includes('extra241'));
  ok('i241 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 242 rounds266-270 sample/category/blog/404/pricing
+ const camp=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),cat=readFileSync('src/app/categories/[slug]/page.tsx','utf8'),
+ content=readFileSync('src/lib/content.ts','utf8'),blog=readFileSync('src/app/blog/[slug]/page.tsx','utf8'),
+ mw=readFileSync('src/middleware.ts','utf8'),nf=readFileSync('src/app/not-found.tsx','utf8'),
+ pricing=readFileSync('src/app/pricing/page.tsx','utf8'),calc=readFileSync('src/components/calc.tsx','utf8'),
+ i18n=readFileSync('src/lib/i18n.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ ok('i242 sample no deadline held wording',camp.includes('sampleNote242')&&i18n.includes('no deadline, no money held')&&i18n.includes('Pending \u2192 Available after proof'));
+ ok('i242 category promoters count concat',cat.includes('>Promoters</h2>')&&cat.includes('promoter${inCat.length===1')&&cat.includes('`No campaigns in ${cat.name} right now`')&&!cat.includes('Join as a creator'));
+ ok('i242 blog no deposit cheapest creator-tips',!content.includes('deposits an advance')&&!content.includes('cheapest reach')&&!content.includes('Creator Tips')&&content.includes('Promoter Tips')&&content.includes('Pending to Available'));
+ ok('i242 blog concat cta contrast',blog.includes('marginRight: 8')&&blog.includes('color: "#fff"')&&css.includes('.cta h2{color:#fff'));
+ ok('i242 reserved 404 header footer help promoter',mw.includes('status: 404')&&mw.includes('Help Centre')&&mw.includes('Browse promoter profiles')&&mw.includes('<footer')&&!mw.includes('Creator not found'));
+ ok('i242 not-found promoter help',nf.includes('>Promoters</Link>')&&nf.includes('Help Centre'));
+ ok('i242 pricing no cost budget held fee',!pricing.includes('Held-payment')&&!pricing.includes('exact fee')&&calc.includes('calcTabViews241')&&!calc.includes('Views \u2192 Cost'));
+ ok('i242 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -140,7 +140,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           {!sample221 && <span><LineIcon name="clock" size={16} />{t("ends94")} {campaignDeadlineLabel(c)}</span>}
         </div>
         <h3>Apply to this campaign</h3>
-        <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")}) · by {c.brand}{live ? "" : " (demo campaign)"}</p>
+        <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? t("sampleNote242") : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/applications" style={{ fontWeight: 800 }}>My Applications →</Link></div> : (
           <form onSubmit={apply}><fieldset disabled={sample221} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample form read-only */}
             {err && <div className="err">{err}</div>}
@@ -182,7 +182,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               <p style={{ color: "#64748b", lineHeight: 1.65, margin: 0 }}>{c.title} · {c.brand} · {t("dollarNote76")}</p>
             </Modal76>
           </fieldset></form>)}
-        <p className="pay76-helper"><LineIcon name="shield" size={17} />{t("heldHelper76")}</p>
+        <p className="pay76-helper"><LineIcon name="shield" size={17} />{sample221 ? t("sampleNote242") : t("heldHelper76")}</p>
       </aside>
     </div>
   );

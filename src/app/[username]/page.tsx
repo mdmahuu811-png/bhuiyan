@@ -21,7 +21,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   useEffect(() => { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(username)); }, [username]);
   if (isReservedUsername(username)) return <div className="wrap empty"><div className="big80"><LineIcon name="shield" size={44} /></div><h1>Reserved name</h1><p>This name belongs to the platform (admin/support/system routes) and is never a promoter profile.</p><Link className="btn btn-purple" href="/creators">Browse promoter profiles</Link></div>;
   if (!c && !checked) return <div className="wrap" style={{ padding: 60 }}><div className="skel" style={{ minHeight: 280 }} /></div>;
-  if (!c) return <div className="wrap empty"><div className="big80"><LineIcon name="search" size={44} /></div><h1>Promoter not found</h1><p>This profile may have moved.</p><Link className="btn btn-purple" href="/creators">Browse promoter profiles</Link></div>;
+  if (!c) return <div className="wrap empty"><div className="big80"><LineIcon name="search" size={44} /></div><h1>Promoter not found</h1><p>This profile may have moved.</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><Link className="btn btn-purple" href="/creators">Browse promoter profiles</Link><Link className="btn btn-ghost" href="/campaigns">Campaigns</Link><Link className="btn btn-ghost" href="/help">Help Centre</Link><Link className="btn btn-ghost" href="/">Home</Link></div></div>;
   const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   function toggleSave() {
     const cur = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[];

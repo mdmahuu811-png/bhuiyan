@@ -3,11 +3,11 @@ import { PageHero, Faq, T } from "@/components/ui";
 import ViewsCalculator from "@/components/calc";
 import { PAYOUT } from "@/lib/routes";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Pricing — Iftopia Logo Promotion Marketplace", description: "Free promoter account and per-million-views earnings in US dollars. Campaigns posted by Iftopia; payout bKash, Nagad or Binance." };
+export const metadata: Metadata = { title: "Pricing — Iftopia", description: "Free promoter account and per-million-views earnings in US dollars. Campaigns posted by Iftopia; payout bKash, Nagad or Binance." };
 
 const plans = [
   { name: "Promoter Free", amt: "$0", per: "forever", hot: false, cta: "Join free", href: "/signup?role=creator",
-    feats: ["Promoter profile", "Facebook, TikTok or YouTube channel", "Apply to live campaigns", "Held-payment process (see routes below)", "Withdraw to bKash / Nagad / Binance"] },
+    feats: ["Promoter profile", "Facebook, TikTok or YouTube channel", "Apply to live campaigns", "Earnings Pending → Available after counted views", "Withdraw to bKash / Nagad / Binance"] },
   { name: "Promoter earnings", amt: "Per 1M views", per: "rate shown on each campaign", hot: true, cta: "Browse campaigns", href: "/campaigns",
     feats: ["Campaigns posted by Iftopia only", "Apply, work, submit live-link proof", "Views counted from the live post", "Paid per million counted views", "Your own status only — lists stay private"] },
 ];
@@ -28,7 +28,7 @@ export default function PricingPage() {
               </article>))}
           </div>
           <p style={{ color: "var(--gray)", textAlign: "center", marginTop: 22 }}>
-            The exact fee for a campaign is shown before you apply — nothing is charged from this page.
+            The exact rate for a campaign is shown before you apply — nothing is charged from this page.
             Pay & withdraw: {PAYOUT.methods.join(" · ")}.
           </p>
           <p className="price220-pipe">Pending → Available → My Wallet payout (bKash · Nagad · Binance)</p>

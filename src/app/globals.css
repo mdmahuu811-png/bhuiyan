@@ -122,7 +122,7 @@ label.lbl{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
 
 /* CTA + footer */
 .cta{background:linear-gradient(135deg,#2a1065,hsl(261,86%,45%));border-radius:24px;padding:56px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap}
-.cta h2{font-size:38px;margin:0 0 12px;letter-spacing:-.02em}
+.cta h2{color:#fff;font-size:38px;margin:0 0 12px;letter-spacing:-.02em}
 .cta p{color:#e9d5ff;margin:0;font-size:17px}
 .footer{background:#0b0618;color:#cbd5e1;padding:72px 0 0;margin-top:0}
 .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:36px;padding-bottom:52px}
