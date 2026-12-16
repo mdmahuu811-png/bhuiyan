@@ -211,6 +211,20 @@ service cloud.firestore {
       allow create: if isAdmin() && request.resource.data.actorUid == request.auth.uid;
       allow update, delete: if false;
     }
+    // i235 contact messages: anyone may create validated own/guest message,
+    // admin-only read/update; deterministic id bound to idempotency key.
+    match /contactMessages/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.status == 'open'
+        && request.resource.data.senderUid == (request.auth == null ? 'guest' : request.auth.uid)
+        && request.resource.data.idempotencyKey is string
+        && id == 'cm-' + request.resource.data.idempotencyKey
+        && request.resource.data.keys().hasOnly(['topic','email','reference','message','status','senderUid','idempotencyKey','createdAt'])
+        && request.resource.data.topic is string && request.resource.data.topic.size() <= 60
+        && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160
+        && request.resource.data.reference is string && request.resource.data.reference.size() <= 80
+        && request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 4000;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

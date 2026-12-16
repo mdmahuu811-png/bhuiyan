@@ -904,3 +904,24 @@ export async function fetchMyCreator150(uid: string): Promise<{ data: Record<str
     return { data, ok: true };
   } catch { return { data: null, ok: false }; }
 }
+
+// i235 contact persistence: real Firestore contactMessages, deterministic
+// idempotency doc id (same key+payload retry = same doc), success only
+// after save; caller preserves form on failure. No firebase-admin.
+export async function submitContactMessage(f: { topic: string; email: string; reference: string; message: string; idempotencyKey: string }): Promise<string> {
+  const email = f.email.trim().toLowerCase(), message = f.message.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("invalid-email");
+  if (message.length < 10 || message.length > 4000) throw new Error("invalid-message");
+  const { db, auth } = await import("@/lib/firebase");
+  const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const id = `cm-${f.idempotencyKey}`;
+  const ref = doc(db, "contactMessages", id);
+  const existing = await timeout(getDoc(ref)).catch(() => null);
+  if (existing?.exists()) return id;
+  await timeout(setDoc(ref, {
+    topic: f.topic.slice(0, 60), email, reference: f.reference.trim().slice(0, 80),
+    message, status: "open", senderUid: auth.currentUser?.uid || "guest",
+    idempotencyKey: f.idempotencyKey, createdAt: serverTimestamp(),
+  }));
+  return id;
+}

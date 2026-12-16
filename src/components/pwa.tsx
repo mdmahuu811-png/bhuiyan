@@ -6,11 +6,35 @@ export function PwaInstall() {
   const { t } = useLang();
   const [deferred, setDeferred] = useState<BIP | null>(null);
   const [show, setShow] = useState(false); const close232 = useRef<HTMLButtonElement | null>(null);
+  const [updateReady, setUpdateReady] = useState<ServiceWorker | null>(null);
   useEffect(() => {
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    // i235 SW update lifecycle: updateViaCache none + periodic/visibility
+    // update checks; waiting worker shows banner; reload only when user
+    // accepts or no dirty form (controllerchange guarded).
+    let dirty = false; let accepted = false;
+    const onInput = () => { dirty = true; };
+    document.addEventListener("input", onInput, true);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((reg) => {
+        const check = () => reg.update().catch(() => {});
+        check(); const iv = setInterval(check, 60 * 60 * 1000);
+        const onVis = () => { if (document.visibilityState === "visible") check(); };
+        document.addEventListener("visibilitychange", onVis);
+        if (reg.waiting) setUpdateReady(reg.waiting);
+        reg.addEventListener("updatefound", () => {
+          const w = reg.installing; if (!w) return;
+          w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) setUpdateReady(w); });
+        });
+        (window as unknown as { __iftopiaSwCleanup?: () => void }).__iftopiaSwCleanup = () => { clearInterval(iv); document.removeEventListener("visibilitychange", onVis); };
+      }).catch(() => {});
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (accepted || !dirty) window.location.reload();
+      });
+    }
+    (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate = () => { accepted = true; };
     const on = (e: Event) => { e.preventDefault(); setDeferred(e as BIP); if (!localStorage.getItem("bhuiyan-pwa-dismissed")) setShow(true); };
     window.addEventListener("beforeinstallprompt", on);
-    return () => window.removeEventListener("beforeinstallprompt", on);
+    return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); };
   }, []);
   useEffect(() => { // i230 install prompt never permanently covers cards:
     // reserve bottom page space while shown so content scrolls clear of it.
@@ -20,6 +44,12 @@ export function PwaInstall() {
   useEffect(() => { if (!show) return; close232.current?.focus(); // i232 dialog focus + Escape
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { localStorage.setItem("bhuiyan-pwa-dismissed", "1"); setShow(false); } };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [show]);
+  if (updateReady) return (
+    <div role="status" style={{ position: "fixed", left: 16, right: 16, bottom: "calc(16px + env(safe-area-inset-bottom))", zIndex: 96, maxWidth: 440, margin: "0 auto", background: "#fff", border: "1px solid var(--border)", borderRadius: 16, boxShadow: "0 18px 50px rgba(15,23,42,.22)", padding: 16, display: "flex", gap: 12, alignItems: "center" }}>
+      <div style={{ flex: 1 }}><b>Update ready</b><div style={{ color: "var(--gray)", fontSize: 14 }}>Reload to get the latest Iftopia. Unsaved form text will be kept until you reload.</div></div>
+      <button className="btn btn-lime" style={{ padding: "10px 16px" }} onClick={() => { (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate?.(); updateReady.postMessage({ type: "SKIP_WAITING" }); }}>Reload</button>
+      <button className="btn btn-ghost" style={{ padding: "10px 12px", minHeight: 44 }} onClick={() => setUpdateReady(null)}>Later</button>
+    </div>);
   if (!show || !deferred) return null;
   return (
     <div className="pwa234" role="dialog" aria-modal="true" aria-label={t("installApp")} style={{ position: "fixed", left: 16, right: 16, bottom: "calc(16px + env(safe-area-inset-bottom))", zIndex: 75, maxWidth: 440, margin: "0 auto", background: "#fff", border: "1px solid var(--border)", borderRadius: 16, boxShadow: "0 18px 50px rgba(15,23,42,.22)", padding: 18, display: "flex", gap: 14, alignItems: "center" }}>
