@@ -67,6 +67,9 @@ const P: Record<string, React.ReactNode> = {
   speaker207: <><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></>,
   edit206: <><path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4Z"/></>,
   refresh206: <><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></>,
+  thumb208: <><path d="M7 21V10"/><path d="M7 10h11.2a2 2 0 0 1 2 2.4l-1.1 6A2 2 0 0 1 17.1 20H7"/><path d="M7 10l3.6-6.2A2.2 2.2 0 0 1 14.6 6L13.8 10"/></>,
+  thumbDown208: <><path d="M7 3v11"/><path d="M7 14h11.2a2 2 0 0 0 2-2.4l-1.1-6A2 2 0 0 0 17.1 4H7"/><path d="M7 14l3.6 6.2a2.2 2.2 0 0 0 4-2.2L13.8 14"/></>,
+  clip208: <path d="m20.5 12.5-8.7 8.7a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.5 3.5 0 0 1 4.9 4.9l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/>,
   moon184: <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>,
 };
 export function LineIcon({ name, size = 20, filled = false }: { name: string; size?: number; filled?: boolean }) {

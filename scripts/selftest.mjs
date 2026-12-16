@@ -2579,5 +2579,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i207 voice toggle final interim no duplicate errors',masc.includes('recRef207')&&masc.includes('continuous = true')&&masc.includes('e.resultIndex')&&masc.includes('isFinal')&&masc.includes('voiceOff')&&masc.includes('voiceErr')&&masc.includes('ifto207-voicenote'));
   ok('i207 read aloud answer toggle',masc.includes('listen207')&&masc.includes('SpeechSynthesisUtterance')&&/speaker207:/.test(ic));
 }
+{ // Iteration 208 deep bug fix + Muse pattern + training
+  const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
+  const i208=css.slice(css.lastIndexOf('Iteration 208'));
+  ok('i208 chat search rename feedback share attach disclaimer',masc.includes('search208')&&masc.includes('renaming208')&&masc.includes('feedback208')&&masc.includes('share208')&&masc.includes('attach208')&&masc.includes('disc208')&&/thumb208:/.test(ic)&&/clip208:/.test(ic)&&i208.includes('.ifto208-search'));
+  ok('i208 FAQ training wallet profile applications voice greeting',masc.includes('কেমন আছো')&&masc.includes('/dashboard/wallet')&&masc.includes('Edit Profile')&&masc.includes('My Applications')&&masc.includes('Binance')&&masc.includes('Black is shown disabled'));
+  const cr=readFileSync('src/app/creator-rules/page.tsx','utf8'),cl=readFileSync('src/app/claims/page.tsx','utf8');
+  ok('i208 old bhuiyan name gone user pages',!cr.includes('inside bhuiyan')&&cr.includes('inside Iftopia')&&!cl.includes('claim on bhuiyan'));
+  ok('i208 help modal short viewport close visible',i208.includes('max-height:min(92dvh')&&i208.includes('@media(max-height:560px)'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -2,7 +2,7 @@ import { PageHero } from "@/components/ui";
 import Link from "next/link";
 import { ClaimRegistryPanel } from "@/components/ops";
 import { SeoPanel } from "@/components/ops18";
-export const metadata = { title: "Claim registry — Iftopia", description: "Every badge and money claim on bhuiyan: what evidence backs it and what states it can be in. No claim is made that is not listed here." };
+export const metadata = { title: "Claim registry — Iftopia", description: "Every badge and money claim on Iftopia: what evidence backs it and what states it can be in. No claim is made that is not listed here." };
 export default function P() {
   return (<>
     <PageHero title="Claim registry" sub="What every badge and money claim on this site actually means — evidence, states and limits." />

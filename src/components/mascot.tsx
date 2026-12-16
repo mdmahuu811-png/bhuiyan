@@ -90,20 +90,74 @@ FAQ.push({ href: "/trust", keys: ["demo and what is real", "কোনটা demo
   bn: "Identity checked মানে শুধু identity, content/audience/performance নয়। Average views আনুমানিক, guarantee নয়।",
   hi: "Identity checked का मतलब सिर्फ identity है, content/audience/performance नहीं। Average views अनुमानित हैं, guarantee नहीं।",
   ne: "Identity checked भनेको identity मात्र हो, content/audience/performance होइन। Average views अनुमानित हो, guarantee होइन।" } });
+
+// i208 training: more real Iftopia questions answered in 4 languages
+FAQ.push(
+{ href:"/dashboard/campaigns", keys:["hello","hey","how are you","কেমন আছো","কেমন আছ","नमस्ते","कैसे हो","नमस्कार","कस्तो छ"], a:{
+ en:"Hello! I am well, thank you. Ask me about campaigns, proof, earnings, payout or your profile — I answer in your language.",
+ bn:"হ্যালো! আমি ভালো আছি, ধন্যবাদ। Campaign, proof, earnings, payout বা profile নিয়ে জিজ্ঞেস করো — তোমার ভাষাতেই উত্তর দিবো।",
+ hi:"नमस्ते! मैं ठीक हूँ, धन्यवाद। Campaign, proof, earnings, payout या profile के बारे में पूछें — आपकी भाषा में जवाब दूँगा।",
+ ne:"नमस्कार! म ठीक छु, धन्यवाद। Campaign, proof, earnings, payout वा profile बारे सोध्नुहोस् — तपाईंको भाषामै जवाफ दिन्छु।"}},
+{ href:"/dashboard/wallet", keys:["wallet","ওয়ালেট","वालेट","वालेटमा"], a:{
+ en:"My Wallet holds your payout destinations — only bKash, Nagad and Binance. Add one, confirm directly (no OTP), set the default, and request payout there when Available is above $0.",
+ bn:"My Wallet-এ payout destination থাকে — শুধু bKash, Nagad আর Binance। একটা যোগ করে সরাসরি Confirm করো (OTP নেই), default ঠিক করো, Available $0-এর বেশি হলে ওখান থেকেই payout request করো।",
+ hi:"My Wallet में payout destination रहते हैं — केवल bKash, Nagad और Binance। एक जोड़कर सीधे Confirm करें (OTP नहीं), default तय करें, Available $0 से ज़्यादा हो तो वहीं से payout request करें।",
+ ne:"My Wallet मा payout destination हुन्छन् — केवल bKash, Nagad र Binance। एउटा थपेर सिधै Confirm गर्नुहोस् (OTP छैन), default तय गर्नुहोस्, Available $0 भन्दा बढी भए त्यहीँबाट payout request गर्नुहोस्।"}},
+{ href:"/dashboard/earnings", keys:["earnings","available balance","pending balance","আয় কত","कमाई","कमाइ कति"], a:{
+ en:"Earnings shows Available, Pending, Paid out and Total in US dollars ($). Pending means views are still being checked; Available can be requested from My Wallet.",
+ bn:"Earnings-এ Available, Pending, Paid out আর Total US dollar ($)-এ দেখায়। Pending মানে views এখনো check হচ্ছে; Available হলে My Wallet থেকে request করা যায়।",
+ hi:"Earnings में Available, Pending, Paid out और Total US dollar ($) में दिखते हैं। Pending मतलब views अभी check हो रहे हैं; Available हो तो My Wallet से request करें।",
+ ne:"Earnings मा Available, Pending, Paid out र Total US dollar ($)-मा देखिन्छ। Pending भनेको views अझै check हुँदैछ; Available भए My Wallet बाट request गर्न सकिन्छ।"}},
+{ href:"/dashboard/profile", keys:["edit profile","profile edit","bio","channel add","প্রোফাইল ঠিক","profile ठीक","profile मिलाउने"], a:{
+ en:"Open Profile from your name card, tap Edit Profile — identity, bio and My Channels (Facebook, TikTok, YouTube) edit together in one tab. Confirm and the saved data shows on your profile.",
+ bn:"নামের card থেকে Profile খোলো, Edit Profile চাপো — identity, bio আর My Channels (Facebook, TikTok, YouTube) এক tab-এই edit হয়। Confirm করলে saved data profile-এ দেখাবে।",
+ hi:"नाम card से Profile खोलें, Edit Profile दबाएँ — identity, bio और My Channels (Facebook, TikTok, YouTube) एक ही tab में edit होते हैं। Confirm करने पर saved data profile पर दिखेगा।",
+ ne:"नाम card बाट Profile खोल्नुहोस्, Edit Profile थिच्नुहोस् — identity, bio र My Channels (Facebook, TikTok, YouTube) एउटै tab मा edit हुन्छन्। Confirm गरेपछि saved data profile मा देखिन्छ।"}},
+{ href:"/dashboard/applications", keys:["application status","applied","selected","আবেদন","application কী","आवेदन स्थिति","आवेदन स्थिति"], a:{
+ en:"My Applications shows All, Pending, Approved and Rejected — each its own tab. Approved means Iftopia selected you; then the work appears in My Orders where you submit proof.",
+ bn:"My Applications-এ All, Pending, Approved আর Rejected — প্রতিটা আলাদা tab। Approved মানে Iftopia তোমাকে বেছে নিয়েছে; তারপর কাজটা My Orders-এ আসবে, ওখান থেকে proof দিবা।",
+ hi:"My Applications में All, Pending, Approved और Rejected — हर एक अलग tab। Approved मतलब Iftopia ने आपको चुना; फिर काम My Orders में आएगा, वहाँ से proof दें।",
+ ne:"My Applications मा All, Pending, Approved र Rejected — हरेक अलग tab। Approved भनेको Iftopia ले तपाईंलाई छान्यो; त्यसपछि काम My Orders मा आउँछ, त्यहाँबाट proof दिनुहोस्।"}},
+{ href:"/dashboard/settings", keys:["language change","theme","dark","black theme","ভাষা বদল","ভাষা change","भाषा बदल","भाषा परिवर्तन"], a:{
+ en:"Language and Theme live in Settings. Language order is English, Bangla, Hindi, Nepali. Theme is White for now — Black is shown disabled while it is being developed properly.",
+ bn:"Language আর Theme Settings-এ আছে। Language order English, Bangla, Hindi, Nepali। Theme এখন White — Black ঠিকমতো develop হওয়ার আগ পর্যন্ত disabled দেখানো আছে।",
+ hi:"Language और Theme Settings में हैं। Language order English, Bangla, Hindi, Nepali है। Theme अभी White है — Black ठीक से develop होने तक disabled दिखाया गया है।",
+ ne:"Language र Theme Settings मा छन्। Language order English, Bangla, Hindi, Nepali हो। Theme अहिले White हो — Black ठीकसँग develop नहुँदासम्म disabled देखाइएको छ।"}},
+{ href:"/dashboard/settings", keys:["password","notification","পাসওয়ার্ড","नोटिफिकेशन","पासवर्ड","सूचना"], a:{
+ en:"Settings opens in layers: Account, Notification preferences, Security — Change password sits deeper inside Security. The bell at the top shows notifications, small and thin.",
+ bn:"Settings স্তরে স্তরে খোলে: Account, Notification preferences, Security — Change password Security-র ভিতরে আরো গভীরে। উপরের bell-এ notification দেখায়, ছোট আর পাতলা করে।",
+ hi:"Settings परतों में खुलता है: Account, Notification preferences, Security — Change password Security के अंदर और गहरा है। ऊपर bell में notification दिखते हैं, छोटे और पतले।",
+ ne:"Settings तह-तहमा खुल्छ: Account, Notification preferences, Security — Change password Security भित्र अझ गहिरो छ। माथिको bell मा notification देखिन्छ, सानो र पातलो।"}},
+{ href:"/dashboard/wallet", keys:["binance uid","uid","minimum payout","minimum","সর্বনিম্ন","न्यूनतम"], a:{
+ en:"For Binance, save your UID as the destination in My Wallet. No minimum payout, fee or timing is locked yet — I will not invent one; the campaign terms and your payout status show the real figures.",
+ bn:"Binance-এর জন্য My Wallet-এ UID destination হিসেবে save করো। Minimum payout, fee বা timing এখনো lock হয়নি — আমি বানিয়ে বলবো না; campaign terms আর payout status-এ আসল হিসাব দেখাবে।",
+ hi:"Binance के लिए My Wallet में UID destination के रूप में save करें। Minimum payout, fee या timing अभी तय नहीं है — मैं बनाकर नहीं कहूँगा; campaign terms और payout status में असली आँकड़े दिखेंगे।",
+ ne:"Binance का लागि My Wallet मा UID destination को रूपमा save गर्नुहोस्। Minimum payout, fee वा timing अझै तय छैन — म बनाएर भन्दिनँ; campaign terms र payout status मा वास्तविक आँकडा देखिन्छ।"}},
+{ href:"/help", keys:["contact","support","help me","যোগাযোগ","সাহায্য","संपर्क","मदद","सम्पर्क","मद्दत"], a:{
+ en:"Companies contact Iftopia personally — there is no brand account or Work-with form. For your own question, ask me here first; the Help page covers the rest in your language.",
+ bn:"Company সরাসরি Iftopia-এর সাথে যোগাযোগ করে — brand account বা Work-with form নেই। নিজের প্রশ্ন আগে এখানে আমাকে জিজ্ঞেস করো; বাকিটা Help page-এ তোমার ভাষায় আছে।",
+ hi:"Company सीधे Iftopia से संपर्क करती है — brand account या Work-with form नहीं है। अपना सवाल पहले यहाँ मुझसे पूछें; बाकी Help page पर आपकी भाषा में है।",
+ ne:"Company सिधै Iftopia सँग सम्पर्क गर्छ — brand account वा Work-with form छैन। आफ्नो प्रश्न पहिले यहाँ मलाई सोध्नुहोस्; बाँकी Help page मा तपाईंको भाषामा छ।"}},
+{ href:"/dashboard/iftopia", keys:["voice","speak","listen","ভয়েস","শুনতে","आवाज़","सुनो","भ्वाइस","सुन्न"], a:{
+ en:"Tap the mic and speak — words appear while you talk, tap again to stop. Tap the speaker under my answer and I read it aloud in your language.",
+ bn:"Mic চাপ দিয়ে বলো — বলতে বলতেই শব্দ উঠবে, আবার চাপলে থামবে। আমার উত্তরের নিচে speaker চাপলে তোমার ভাষায় পড়ে শোনাবো।",
+ hi:"Mic दबाकर बोलें — बोलते ही शब्द आएँगे, फिर दबाने से रुकेगा। मेरे जवाब के नीचे speaker दबाएँ तो आपकी भाषा में पढ़कर सुनाऊँगा।",
+ ne:"Mic थिचेर बोल्नुहोस् — बोल्दै गर्दा शब्द आउँछ, फेरि थिचे रोकिन्छ। मेरो जवाफमुनि speaker थिचे तपाईंको भाषामा पढेर सुनाउँछु।"}},
+);
 const FALLBACK: Record<Lang, string> = {
   en: "I do not have that answer yet — try asking in different words.",
   bn: "এই উত্তরটা আমার কাছে এখনো নেই — অন্য কথায় জিজ্ঞেস করে দেখো।",
   hi: "यह जवाब मेरे पास अभी नहीं है — दूसरे शब्दों में पूछकर देखें।",
   ne: "यो जवाफ मसँग अहिले छैन — अर्को शब्दमा सोधेर हेर्नुहोस्।",
 };
-type Msg206 = { id: string; from: "me" | "mascot"; text: string; href?: string };
+type Msg206 = { id: string; from: "me" | "mascot"; text: string; href?: string; fb208?: "up" | "down"; attach208?: string };
 type Thread206 = { id: string; title: string; updated: number; msgs: Msg206[] };
 const CHATS206 = "bhuiyan-iftopia-chats206"; // i206 history on device only
 const L206: Record<Lang, Record<string, string>> = {
-  en: { newChat: "New chat", history: "History", copy: "Copy", copied: "Copied", retry: "Retry", edit: "Edit", del: "Delete chat", stop: "Stop", untitled: "New chat", ctx: "Following on from that — ", voiceOn: "Listening… tap mic to stop", voiceOff: "Voice input is not supported in this browser", voiceErr: "Microphone permission was blocked — allow it and try again", listen: "Listen", listenStop: "Stop listening", open: "Open" },
-  bn: { newChat: "নতুন chat", history: "History", copy: "Copy করো", copied: "Copy হয়েছে", retry: "আবার চেষ্টা", edit: "Edit করো", del: "Chat মুছে ফেলো", stop: "থামাও", untitled: "নতুন chat", ctx: "আগের কথার সূত্রে — ", voiceOn: "শুনতেছি… থামাতে mic চাপো", voiceOff: "এই browser-এ voice input চলবে না", voiceErr: "Microphone permission বন্ধ আছে — allow করে আবার চেষ্টা করো", listen: "শোনো", listenStop: "শোনা থামাও", open: "খোলো" },
-  hi: { newChat: "नई chat", history: "History", copy: "Copy करें", copied: "Copy हो गया", retry: "फिर कोशिश", edit: "Edit करें", del: "Chat मिटाएँ", stop: "रोकें", untitled: "नई chat", ctx: "पिछली बात से — ", voiceOn: "सुन रहा हूँ… रोकने के लिए mic दबाएँ", voiceOff: "इस browser में voice input नहीं चलेगा", voiceErr: "Microphone permission बंद है — allow करके फिर कोशिश करें", listen: "सुनें", listenStop: "सुनना रोकें", open: "खोलें" },
-  ne: { newChat: "नयाँ chat", history: "History", copy: "Copy गर्नुहोस्", copied: "Copy भयो", retry: "फेरि प्रयास", edit: "Edit गर्नुहोस्", del: "Chat मेटाउनुहोस्", stop: "रोक्नुहोस्", untitled: "नयाँ chat", ctx: "अघिल्लो कुराबाट — ", voiceOn: "सुन्दैछु… रोक्न mic थिच्नुहोस्", voiceOff: "यो browser मा voice input चल्दैन", voiceErr: "Microphone permission बन्द छ — allow गरेर फेरि प्रयास गर्नुहोस्", listen: "सुन्नुहोस्", listenStop: "सुन्न रोक्नुहोस्", open: "खोल्नुहोस्" },
+  en: { search208: "Search chats", rename208: "Rename chat", good208: "Helpful", bad208: "Not helpful", share208: "Share chat", attach208: "Attach proof file", attached208: "Attached (stays on this device)", disc208: "Iftopia answers from platform knowledge — money and final decisions stay with Toufiq.", newChat: "New chat", history: "History", copy: "Copy", copied: "Copied", retry: "Retry", edit: "Edit", del: "Delete chat", stop: "Stop", untitled: "New chat", ctx: "Following on from that — ", voiceOn: "Listening… tap mic to stop", voiceOff: "Voice input is not supported in this browser", voiceErr: "Microphone permission was blocked — allow it and try again", listen: "Listen", listenStop: "Stop listening", open: "Open" },
+  bn: { search208: "Chat খুঁজো", rename208: "Chat-এর নাম বদলাও", good208: "উপকারি", bad208: "উপকারি না", share208: "Chat share করো", attach208: "Proof file যোগ করো", attached208: "যোগ করা হয়েছে (এই device-এই থাকে)", disc208: "Iftopia platform knowledge থেকে উত্তর দেয় — টাকা আর final decision Toufiq-এর হাতে।", newChat: "নতুন chat", history: "History", copy: "Copy করো", copied: "Copy হয়েছে", retry: "আবার চেষ্টা", edit: "Edit করো", del: "Chat মুছে ফেলো", stop: "থামাও", untitled: "নতুন chat", ctx: "আগের কথার সূত্রে — ", voiceOn: "শুনতেছি… থামাতে mic চাপো", voiceOff: "এই browser-এ voice input চলবে না", voiceErr: "Microphone permission বন্ধ আছে — allow করে আবার চেষ্টা করো", listen: "শোনো", listenStop: "শোনা থামাও", open: "খোলো" },
+  hi: { search208: "Chat खोजें", rename208: "Chat का नाम बदलें", good208: "उपयोगी", bad208: "उपयोगी नहीं", share208: "Chat share करें", attach208: "Proof file जोड़ें", attached208: "जोड़ा गया (इसी device पर रहता है)", disc208: "Iftopia platform knowledge से जवाब देता है — पैसा और final decision Toufiq के पास है।", newChat: "नई chat", history: "History", copy: "Copy करें", copied: "Copy हो गया", retry: "फिर कोशिश", edit: "Edit करें", del: "Chat मिटाएँ", stop: "रोकें", untitled: "नई chat", ctx: "पिछली बात से — ", voiceOn: "सुन रहा हूँ… रोकने के लिए mic दबाएँ", voiceOff: "इस browser में voice input नहीं चलेगा", voiceErr: "Microphone permission बंद है — allow करके फिर कोशिश करें", listen: "सुनें", listenStop: "सुनना रोकें", open: "खोलें" },
+  ne: { search208: "Chat खोज्नुहोस्", rename208: "Chat को नाम बदल्नुहोस्", good208: "उपयोगी", bad208: "उपयोगी छैन", share208: "Chat share गर्नुहोस्", attach208: "Proof file थप्नुहोस्", attached208: "थपियो (यही device मा रहन्छ)", disc208: "Iftopia platform knowledge बाट जवाफ दिन्छ — पैसा र final decision Toufiq सँग छ।", newChat: "नयाँ chat", history: "History", copy: "Copy गर्नुहोस्", copied: "Copy भयो", retry: "फेरि प्रयास", edit: "Edit गर्नुहोस्", del: "Chat मेटाउनुहोस्", stop: "रोक्नुहोस्", untitled: "नयाँ chat", ctx: "अघिल्लो कुराबाट — ", voiceOn: "सुन्दैछु… रोक्न mic थिच्नुहोस्", voiceOff: "यो browser मा voice input चल्दैन", voiceErr: "Microphone permission बन्द छ — allow गरेर फेरि प्रयास गर्नुहोस्", listen: "सुन्नुहोस्", listenStop: "सुन्न रोक्नुहोस्", open: "खोल्नुहोस्" },
 };
 const ACTION206: Record<string, Record<Lang, string>> = {
   "/calculator": { en: "Open calculator", bn: "Calculator খোলো", hi: "Calculator खोलें", ne: "Calculator खोल्नुहोस्" },
@@ -115,6 +169,12 @@ const ACTION206: Record<string, Record<Lang, string>> = {
   "/privacy": { en: "Privacy policy", bn: "Privacy policy", hi: "Privacy policy", ne: "Privacy policy" },
   "/pricing": { en: "See pricing", bn: "Pricing দেখো", hi: "Pricing देखें", ne: "Pricing हेर्नुहोस्" },
   "/refund-policy": { en: "Refund policy", bn: "Refund policy", hi: "Refund policy", ne: "Refund policy" },
+  "/dashboard/wallet": { en: "Open My Wallet", bn: "My Wallet খোলো", hi: "My Wallet खोलें", ne: "My Wallet खोल्नुहोस्" },
+  "/dashboard/profile": { en: "Open Profile", bn: "Profile খোলো", hi: "Profile खोलें", ne: "Profile खोल्नुहोस्" },
+  "/dashboard/applications": { en: "My Applications", bn: "My Applications", hi: "My Applications", ne: "My Applications" },
+  "/dashboard/settings": { en: "Open Settings", bn: "Settings খোলো", hi: "Settings खोलें", ne: "Settings खोल्नुहोस्" },
+  "/help": { en: "Open Help", bn: "Help খোলো", hi: "Help खोलें", ne: "Help खोल्नुहोस्" },
+  "/dashboard/iftopia": { en: "Iftopia chat", bn: "Iftopia chat", hi: "Iftopia chat", ne: "Iftopia chat" },
   "/trust": { en: "Trust & safety", bn: "Trust ও safety", hi: "Trust और safety", ne: "Trust र safety" },
 };
 export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose?: () => void }) {
@@ -191,7 +251,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
       const th: Thread206 = { id: threadId, title: s.slice(0, 42), updated: Date.now(), msgs: [] };
       setThreads((all) => [th, ...all].slice(0, 30)); setActiveId(threadId); prior = [];
     }
-    const userMsg: Msg206 = { id: `u${Date.now()}`, from: "me", text: s };
+    const userMsg: Msg206 = { id: `u${Date.now()}`, from: "me", text: s, attach208: attach208 || undefined }; setAttach208("");
     const tid = threadId;
     setThreads((all) => all.map((th) => th.id === tid
       ? { ...th, title: th.msgs.length ? th.title : s.slice(0, 42), updated: Date.now(), msgs: [...prior, userMsg] } : th)
@@ -217,6 +277,12 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     }
     setCopied206(m.id); setTimeout(() => setCopied206(""), 1600);
   }
+  function feedback208(msgId: string, fb: "up" | "down") { if (!active206) return;
+    patch206(active206.id, (th) => ({ ...th, msgs: th.msgs.map((x) => x.id === msgId ? { ...x, fb208: x.fb208 === fb ? undefined : fb } : x) })); }
+  async function share208() { if (!active206) return;
+    const text = active206.msgs.map((x) => `${x.from === "me" ? "Me" : "Iftopia"}: ${x.text}`).join("\n\n");
+    try { if (navigator.share) { await navigator.share({ title: active206.title, text }); return; } throw new Error("no-share"); }
+    catch { try { await navigator.clipboard.writeText(text); setCopied206("share208"); setTimeout(() => setCopied206(""), 1600); } catch { /* clipboard blocked */ } } }
   function newChat206() { stop206(); setActiveId(null); setQ(""); setEditing206(null); taRef206.current?.focus(); }
   function delete206(id: string) {
     setThreads((all) => all.filter((th) => th.id !== id));
@@ -225,6 +291,10 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const [listening194, setListening194] = useState(false);
   const [voiceNote207, setVoiceNote207] = useState("");
   const [speaking207, setSpeaking207] = useState("");
+  const [search208, setSearch208] = useState("");
+  const [renaming208, setRenaming208] = useState<string | null>(null);
+  const [attach208, setAttach208] = useState("");
+  const file208 = useRef<HTMLInputElement | null>(null);
   const recRef207 = useRef<{ stop: () => void } | null>(null);
   function voice194() { // i207 voice upgrade: toggle stop, final+interim
     // segments accumulated once (no duplication), unsupported/denied
@@ -280,12 +350,19 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
       <div className="ifto206-wrap">
         {full && <aside className="ifto206-rail" aria-label={L.history}>
           <button type="button" className="ifto206-new" onClick={newChat206}><LineIcon name="plus206" size={16} />{L.newChat}</button>
+          <label className="ifto208-search"><LineIcon name="search" size={14} /><input value={search208} onChange={(e) => setSearch208(e.target.value)} placeholder={L.search208} aria-label={L.search208} /></label>
           <div className="ifto206-threads">
-            {threads.map((th) => <div key={th.id} className={`ifto206-thread${th.id === activeId ? " on" : ""}`}>
-              <button type="button" className="ifto206-thread-main" onClick={() => { stop206(); setActiveId(th.id); }} aria-current={th.id === activeId ? "true" : undefined}>{th.title || L.untitled}</button>
+            {threads.filter((th) => !search208.trim() || th.title.toLowerCase().includes(search208.trim().toLowerCase()) || th.msgs.some((x) => x.text.toLowerCase().includes(search208.trim().toLowerCase()))).map((th) => <div key={th.id} className={`ifto206-thread${th.id === activeId ? " on" : ""}`}>
+              {renaming208 === th.id
+                ? <input className="ifto208-rename" defaultValue={th.title} autoFocus aria-label={L.rename208}
+                    onBlur={(e) => { const v = e.target.value.trim(); if (v) patch206(th.id, (x) => ({ ...x, title: v.slice(0, 60) })); setRenaming208(null); }}
+                    onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setRenaming208(null); }} />
+                : <button type="button" className="ifto206-thread-main" onClick={() => { stop206(); setActiveId(th.id); }} aria-current={th.id === activeId ? "true" : undefined}>{th.title || L.untitled}</button>}
+              <button type="button" className="ifto206-thread-del" aria-label={L.rename208} title={L.rename208} onClick={() => setRenaming208(th.id)}><LineIcon name="edit206" size={13} /></button>
               <button type="button" className="ifto206-thread-del" aria-label={L.del} title={L.del} onClick={() => delete206(th.id)}><LineIcon name="trash" size={14} /></button>
             </div>)}
           </div>
+          {active206 && active206.msgs.length > 0 && <button type="button" className="ifto208-share" onClick={share208}><LineIcon name="share" size={14} />{copied206 === "share208" ? L.copied : L.share208}</button>}
         </aside>}
         <div className="ifto206-main">
           {msgs.length === 0 && <div className="ifto59-empty">
@@ -294,7 +371,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
           </div>}
           <div className="mascot-msgs" ref={msgsRef206}>
             {msgs.map((m) => m.from === "me"
-              ? <div key={m.id} className="ifto206-row me"><div className="mascot-msg me">{m.text}</div>
+              ? <div key={m.id} className="ifto206-row me"><div className="mascot-msg me">{m.text}{m.attach208 && <small className="ifto208-attachchip">{m.attach208}</small>}</div>
                   <span className="ifto206-actions"><button type="button" aria-label={L.edit} title={L.edit} onClick={() => { setEditing206(m.id); setQ(m.text); taRef206.current?.focus(); }}><LineIcon name="edit206" size={14} /></button></span></div>
               : <div key={m.id} className="ifto206-row"><img className="ifto206-avatar" src={MASCOT_FINAL178} alt="" width={26} height={26} />
                   <div className="ifto206-answer"><div className="mascot-msg">{m.text}
@@ -303,6 +380,8 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
                       <button type="button" aria-label={copied206 === m.id ? L.copied : L.copy} title={copied206 === m.id ? L.copied : L.copy} onClick={() => copy206(m)}><LineIcon name={copied206 === m.id ? "check" : "copy206"} size={14} /></button>
                       <button type="button" aria-label={L.retry} title={L.retry} onClick={() => retry206(m.id)}><LineIcon name="refresh206" size={14} /></button>
                       <button type="button" aria-label={speaking207 === m.id ? L.listenStop : L.listen} title={speaking207 === m.id ? L.listenStop : L.listen} aria-pressed={speaking207 === m.id} onClick={() => listen207(m)}><LineIcon name={speaking207 === m.id ? "stop207" : "speaker207"} size={14} /></button>
+                      <button type="button" className={m.fb208 === "up" ? "on208" : ""} aria-label={L.good208} title={L.good208} aria-pressed={m.fb208 === "up"} onClick={() => feedback208(m.id, "up")}><LineIcon name="thumb208" size={14} /></button>
+                      <button type="button" className={m.fb208 === "down" ? "on208" : ""} aria-label={L.bad208} title={L.bad208} aria-pressed={m.fb208 === "down"} onClick={() => feedback208(m.id, "down")}><LineIcon name="thumbDown208" size={14} /></button>
                     </span></div></div>)}
             {typing && <div className="mascot-msg ifto194-typing" role="status" aria-label={lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : lang === "hi" ? "Iftopia उत्तर टाइप कर रहा है" : lang === "ne" ? "Iftopia उत्तर टाइप गर्दैछ" : "Iftopia is typing"}><img src={MASCOT_FINAL178} alt="" width={26} height={26} /><span>{lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : lang === "hi" ? "Iftopia उत्तर टाइप कर रहा है" : lang === "ne" ? "Iftopia उत्तर टाइप गर्दैछ" : "Iftopia is typing"}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
           </div>
@@ -312,6 +391,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
           {follow206.length > 0 && <div className="mascot-chips ifto206-follow">
             {follow206.map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
           </div>}
+          {attach208 && <p className="ifto208-attachnote">{attach208} — {L.attached208} <button type="button" aria-label={L.del} onClick={() => setAttach208("")}>✕</button></p>}
           {(listening194 || voiceNote207) && <p className="ifto207-voicenote" role="status">{listening194 ? L.voiceOn : voiceNote207}</p>}
           <form className="ifto58-composer ifto199-composer ifto206-composer ifto207-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
             <textarea ref={taRef206} value={q} rows={1} maxLength={2000}
@@ -319,11 +399,15 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }}
               placeholder={t("ask58")} aria-label={t("ask58")} />
             {q.length > 1600 && <small className="ifto206-count">{q.length}/2000</small>}
+            <input ref={file208} type="file" accept="image/*,.pdf" hidden aria-label={L.attach208}
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) setAttach208(f.name); e.target.value = ""; }} />
+            <button type="button" className="ifto208-clip" aria-label={L.attach208} title={L.attach208} onClick={() => file208.current?.click()}><LineIcon name="clip208" size={18} /></button>
             <button type="button" className={`ifto194-mic${listening194 ? " on" : ""}`} aria-label={lang === "bn" ? "ভয়েসে বলো" : lang === "hi" ? "वॉइस से बोलें" : lang === "ne" ? "भ्वाइसमा बोल्नुहोस्" : "Voice input"} aria-pressed={listening194} onClick={voice194}><LineIcon name="mic" size={20} /></button>
             {typing
               ? <button type="button" className="ifto194-send-on ifto206-stop" aria-label={L.stop} title={L.stop} onClick={stop206}><LineIcon name="stop207" size={15} /></button>
               : <button type="submit" className={q.trim() ? "ifto194-send-on" : "ifto194-send-off"} aria-label={t("mascotSend")} disabled={!q.trim()}><LineIcon name="send207" size={18} /></button>}
           </form>
+          {full && <p className="ifto208-disc">{L.disc208}</p>}
         </div>
       </div>
     </section>
