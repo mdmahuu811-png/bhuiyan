@@ -5108,3 +5108,24 @@ html.splash-done219 .ifto170-gate{display:none!important}
 .apps200-compact>*:not(.stat74){display:contents}
 .apps200-compact{align-items:stretch}
 .apps200-compact .stat74{height:98px!important;min-height:98px!important;box-sizing:border-box!important}
+
+/* i234 final cascade: splash owner 4s (i225 2.5s override superseded),
+   Applications three stat boxes equal/top at every width incl 320px,
+   mascot never over install dialog. */
+.ifto170-gate.ifto176-gate{animation:ifto213-autohide .3s ease 3.7s forwards}
+@media(prefers-reduced-motion:reduce){.ifto170-gate.ifto176-gate{animation-delay:.35s}}
+.apps200-compact{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:12px}
+.apps200-compact .stat74{height:98px!important;min-height:98px!important;box-sizing:border-box!important;min-width:0}
+@media(max-width:480px){.apps200-compact{gap:8px}.apps200-compact .stat74{height:92px!important;min-height:92px!important;padding:10px!important}.apps200-compact .stat74-tile{width:32px;height:32px;flex:none}.apps200-compact .stat74-txt b{font-size:18px}.apps200-compact .stat74-txt small{font-size:12px;overflow-wrap:anywhere}}
+body:has(.pwa234) .mascot-coach{display:none!important}
+
+/* i234 overlay priority: toast95 > cookie80/menu95 > install75 > mascot70;
+   Applications icon+padding fits 98px box; install reserve + 320 crowding. */
+.nav-more-menu{z-index:95!important}
+body:has(.nav-more-menu) .mascot-coach,body:has(.lang82-menu) .mascot-coach{display:none!important}
+.mascot-coach{z-index:70!important}
+body.pwa-open234 main{padding-bottom:calc(168px + env(safe-area-inset-bottom))!important}
+.apps200-compact .stat74{padding:14px!important;gap:10px}
+.apps200-compact .stat74-tile{width:44px;height:44px;flex:none}
+@media(max-width:480px){.pwa234{left:8px!important;right:8px!important;padding:12px!important;gap:10px!important}.pwa234 img{width:36px!important;height:36px!important}.pwa234 .btn{min-height:44px;padding:10px 12px!important}}
+.route-skel234{max-width:896px;margin:0 auto;padding:36px 24px 72px}

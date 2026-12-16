@@ -21,14 +21,14 @@ export const creators: Creator[] = [
 ];
 
 export const categories = [
-  { icon: "🎭", name: "Comedy & Entertainment", count: 48, desc: "Funny skits and viral shorts that carry your logo everywhere." },
-  { icon: "💄", name: "Beauty & Fashion", count: 36, desc: "Makeup, skincare and fashion creators with loyal buyers." },
-  { icon: "🍛", name: "Food & Cooking", count: 29, desc: "Recipe and restaurant creators for food brands." },
+  { icon: "🎭", name: "Comedy & Entertainment", count: 48, desc: "Funny skits and viral shorts." },
+  { icon: "💄", name: "Beauty & Fashion", count: 36, desc: "Makeup, skincare and fashion content." },
+  { icon: "🍛", name: "Food & Cooking", count: 29, desc: "Recipes and restaurant content." },
   { icon: "📱", name: "Tech & Gadgets", count: 24, desc: "Reviews and unboxings for phones, apps and gadgets." },
   { icon: "🏏", name: "Sports & Fitness", count: 21, desc: "Cricket, football and fitness audiences across BD." },
   { icon: "📚", name: "Education", count: 19, desc: "Teachers and study creators students trust." },
   { icon: "🌾", name: "Village & Lifestyle", count: 27, desc: "Rural life content with huge organic reach." },
-  { icon: "💼", name: "Business & Finance", count: 14, desc: "Business, finance and entrepreneurship creators owners trust." },
+  { icon: "💼", name: "Business & Finance", count: 14, desc: "Business, finance and entrepreneurship content." },
   { icon: "🎵", name: "Music & Dance", count: 22, desc: "Singers and dancers riding every trend." },
 ];
 

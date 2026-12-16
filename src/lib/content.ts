@@ -56,7 +56,7 @@ export const helpArticles: HelpArticle[] = [
   { slug:"verification", cat:"Getting Started", titleEn:"How verification works", titleBn:"ভেরিফিকেশন যেভাবে কাজ করে",
     bodyEn:["Submit your completed profile for review. Admin checks your platform links and portfolio, then approves with a badge and an email + in-app notification.","Verification, completion percentage and public visibility are separate: finish every profile section to become publicly visible."],
     bodyBn:["সম্পূর্ণ প্রোফাইল রিভিউতে জমা দিন। অ্যাডমিন লিংক ও পোর্টফোলিও যাচাই করে ব্যাজ দেন, ইমেইল ও নোটিফিকেশন যায়।","ভেরিফিকেশন, সম্পূর্ণতা ও দৃশ্যমানতা আলাদা — সব অংশ পূরণ করলেই পাবলিক দেখা যায়।"] },
-  { slug:"apply-campaign", cat:"For Creators", titleEn:"Apply to a campaign", titleBn:"ক্যাম্পেইনে আবেদন",
+  { slug:"apply-campaign", cat:"For Promoters", titleEn:"Apply to a campaign", titleBn:"ক্যাম্পেইনে আবেদন",
     bodyEn:["Open a campaign, check eligibility, then apply with your platform link, expected views, quote and delivery date. Track status in My Applications.","Apply only to campaigns you can truly deliver. Missed deadlines lower your rating."],
     bodyBn:["ক্যাম্পেইন খুলে যোগ্যতা দেখে প্ল্যাটফর্ম লিংক, প্রত্যাশিত ভিউ, দাম ও ডেলিভারি তারিখ দিয়ে আবেদন করুন।","যে কাজ সত্যিই পারবেন শুধু সেটাতেই আবেদন করুন।"] },
   { slug:"create-campaign", cat:"Campaigns", titleEn:"How campaigns are posted", titleBn:"Campaign কীভাবে পোস্ট হয়",

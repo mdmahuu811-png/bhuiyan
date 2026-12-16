@@ -1,16 +1,13 @@
 import Link from "next/link";
 import { PageHero, Faq, T } from "@/components/ui";
 import ViewsCalculator from "@/components/calc";
-import { EscrowPipeline } from "@/components/widgets";
-import { PaymentRoutes } from "@/components/money";
-import { FeeTaxPanel } from "@/components/ops18"; // i232 promoter-only: no Pro/brand/extra-rail panels
 import { PAYOUT } from "@/lib/routes";
 import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Pricing — Iftopia Logo Promotion Marketplace", description: "Free promoter account and per-million-views earnings in US dollars. Campaigns posted by Iftopia; payout bKash, Nagad or Binance." };
 
 const plans = [
-  { name: "Creator Free", amt: "$0", per: "forever", hot: false, cta: "Join free", href: "/signup?role=creator",
-    feats: ["Public creator profile", "Facebook, TikTok or YouTube channel", "Apply to live campaigns", "Held-payment process (see routes below)", "Withdraw to bKash / Nagad / Binance"] },
+  { name: "Promoter Free", amt: "$0", per: "forever", hot: false, cta: "Join free", href: "/signup?role=creator",
+    feats: ["Promoter profile", "Facebook, TikTok or YouTube channel", "Apply to live campaigns", "Held-payment process (see routes below)", "Withdraw to bKash / Nagad / Binance"] },
   { name: "Promoter earnings", amt: "Per 1M views", per: "rate shown on each campaign", hot: true, cta: "Browse campaigns", href: "/campaigns",
     feats: ["Campaigns posted by Iftopia only", "Apply, work, submit live-link proof", "Views counted from the live post", "Paid per million counted views", "Your own status only — lists stay private"] },
 ];
@@ -37,15 +34,16 @@ export default function PricingPage() {
           <p className="price220-pipe">Pending → Available → My Wallet payout (bKash · Nagad · Binance)</p>
           <p style={{ color: "var(--gray)", textAlign: "center", marginTop: 28 }}><T k="price50" /></p>
           <div style={{ margin: "24px 0 40px" }}><ViewsCalculator /></div>
-          <details className="fold49"><summary><T k="details50" /></summary>
-          <FeeTaxPanel />
-          <PaymentRoutes />
-          <EscrowPipeline /></details>
+          {/* i234 promoter-only: brand deposit/fee/package panels removed */}
+          <div className="panel" style={{ maxWidth: 860, margin: "0 auto" }}>
+            <h3>How promoter pay works</h3>
+            <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>Iftopia posts each campaign with its rate in US dollars per million counted views. Apply, place the logo, submit the live post link as proof. Counted views move your earnings from Pending to Available, then you request payout to bKash, Nagad or Binance from My Wallet. No subscription, no package to buy, and no fee or minimum is promised until it is shown in My Wallet before you confirm.</p>
+          </div>
           <div className="sec-head" style={{ marginTop: 64 }}><h2>Pricing FAQ</h2></div>
           <Faq items={[
             { q: "What is the per-million-views rate?", a: "Iftopia sets the rate on each campaign and shows it before you apply, as dollars per million counted views. Use the calculator above to estimate earnings at that rate." },
             { q: "Who posts the campaigns?", a: "Iftopia posts every campaign personally. Promoters browse, apply, work, submit proof and get paid per million counted views." },
-            { q: "When do creators get paid?", a: "After proof is checked and views are counted, earnings move through Pending to Available in Earnings, then you request payout to bKash, Nagad or Binance from My Wallet." },
+            { q: "When do promoters get paid?", a: "After proof is checked and views are counted, earnings move through Pending to Available in Earnings, then you request payout to bKash, Nagad or Binance from My Wallet." },
           ]} />
         </div>
       </section>

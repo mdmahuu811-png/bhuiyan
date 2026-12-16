@@ -82,7 +82,7 @@ export function Header() {
     if (demo && !user) { setDemo(false); setOpen(false); toast(t("exitDemo")); router.push("/"); return; }
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); }
     catch { toast(t("loadErr98"), "error"); return; } // i230 signout failure is never silent/false-success
-    ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); // i230 shared device: next account never inherits applied/payout/chat device state
+    ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { Object.keys(localStorage).filter((k) => k.startsWith("bhuiyan-iftopia-chats206-")).forEach((k) => localStorage.removeItem(k)); } catch {} // i234 UID-scoped chat keys too // i230 shared device: next account never inherits applied/payout/chat device state
     setDemo(false); setOpen(false); toast(t("logout")); router.push("/");
   }
   const auth121 = pathname === "/login" || pathname === "/signup"; // i121 auth header: no help/bell icons
@@ -180,6 +180,7 @@ export function Footer() {
             <p style={{ lineHeight: 1.7, color: "#94a3b8", maxWidth: 320 }}>{t("footTagline")}</p>
             <p style={{ color: "#94a3b8", fontSize: 14, lineHeight: 1.65 }}>{t("footPayments")}</p>
             <button className="footer-cookie" onClick={() => window.dispatchEvent(new Event("bhuiyan-cookie-settings"))}>{t("cookieSettings")}</button>
+            <div style={{ marginTop: 14 }}><LangSelect82 wide /></div> {/* i234 public language in footer, header selector stays removed */}
           </div>
           {cols.map(([title, items]) => (
             <div key={title}>
@@ -226,10 +227,10 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta meta72" title={t("metricsNote")}>
           <span><LineIcon name="users" size={16} /><b style={{ color: "var(--ink)" }}>{c.followers}</b> {t("followersLbl")}</span>
-          <span><LineIcon name="star" size={16} />{Number.isFinite(c.rating) && c.rating ? c.rating.toFixed(1) : t("new63")} ({c.jobs} {c.jobs === 1 ? t("job63") : t("jobs63")})</span>{c.avgViews ? <span><LineIcon name="play" size={16} /><b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
+{c.avgViews ? <span><LineIcon name="play" size={16} /><b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
         </div>
         <div className="creator-foot">
-          <div className="price rate55">{ppm ? <><b>≈ ${ppm.toLocaleString("en-US")}</b><span> {t("rate55")}</span><div style={{ fontSize: 13, color: "var(--gray)" }}>{t("from55")} ${c.fromPrice.toLocaleString("en-US")}</div></> : <><span>{t("from55")} </span><b>${c.fromPrice.toLocaleString("en-US")}</b></>}</div>
+          <div className="price rate55"><span style={{ fontSize: 13, color: "var(--gray)" }}>Earns per million counted views on Iftopia campaigns</span></div>
           <Link href={`/${c.username ?? c.id}`} className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14 }}>{t("viewHire")}</Link>
         </div>
       </div>

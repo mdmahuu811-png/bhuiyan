@@ -52,7 +52,7 @@ export function ItemisedSummary({ price, advancePct }: { price: number; advanceP
       <div className="row"><span>{t("dueLater")}</span><b>{fmt(m.dueLater)}</b></div>
       <div className="row"><span>{t("feeIllustrative")}</span><span style={{ color: "var(--gray)" }}>−{fmt(m.feeIllustrative)}</span></div>
       <div className="row"><span>{t("creatorNet")}</span><b>{fmt(m.creatorNetIllustrative)}</b></div>
-      <p style={{ ...gray, fontSize: 13 }}>Due now + due later = {fmt(m.price)} package price. Brand pays nothing on top; the illustrative creator fee comes out of creator earnings, and the first completed job is fee-free ({fmt(m.creatorNetFirstJob)}).</p>
+      <p style={{ ...gray, fontSize: 13 }}>Due now + due later = {fmt(m.price)} campaign amount. No brand account pays here; the illustrative fee line is not a promised deduction, and no fee is locked ({fmt(m.creatorNetFirstJob)}).</p>
     </div>
   );
 }
@@ -67,7 +67,7 @@ export function ReceiptPreview({ title, price, advancePct, method, refCode }: {
     <section className="panel" aria-label={t("receiptPreview")} style={{ marginTop: 22 }}>
       <h3>🧾 {t("receiptPreview")} <span className="badge amber">{t("demoNoPayment")}</span></h3>
       {[
-        ["Item", title], ["Package price", fmt(m.price)],
+        ["Item", title], ["Campaign amount", fmt(m.price)],
         [`${t("dueNow")} (${advancePct}%)`, fmt(m.dueNow)], [t("dueLater"), fmt(m.dueLater)],
         [t("paymentMethod"), method], ["Route", t("routeHeld")],
         ...(refCode ? [["Order ref", refCode] as [string, string]] : []),
@@ -109,8 +109,7 @@ export function TrustPanel({ c, live }: { c: Creator; live: boolean }) {
     [t("socialConnected"), c.platforms.join(", ") || "—", c.platforms.length ? "connected" : "none"],
     [t("ownershipChecked"), live && c.verified ? "Admin reviewed account ownership" : t("notChecked"), live && c.verified ? "checked" : "pending"],
     [t("metricsChecked"), live && c.avgViews ? `Avg views ${c.avgViews.toLocaleString("en-US")} (creator-reported, spot-checked)` : t("notChecked") + (live ? "" : ""), live && c.avgViews ? "checked" : "pending"],
-    [t("proBadge"), "Paid plan — more portfolio/packages; not a quality check", "info"],
-    [t("brandVerified"), "Shown on brand profiles after business review", "info"],
+    ["Campaign pay", "Per million counted views at the rate shown on each Iftopia campaign", "info"], // i234 no Pro/brand rows
   ];
   return (
     <section className="panel" aria-label={t("trustDetails")} style={{ marginBottom: 22 }}>

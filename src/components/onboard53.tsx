@@ -9,10 +9,8 @@ import { LANGS, useLang } from "@/lib/i18n";
 export function Onboard53() {
   const { lang, setLang, t } = useLang();
   const [step, setStep] = useState(0);
-  const [role, setRole] = useState<"brand" | "creator">("brand");
-  const goals = role === "brand"
-    ? [["/creators", t("goalFind53")], ["/campaigns", t("goalCamp53")], ["/signup?role=brand", t("goalJoin53")]]
-    : [["/campaigns", t("goalEarn53")], ["/signup?role=creator", t("goalJoin53")], ["/creators", t("goalLook53")]];
+  const [role, setRole] = useState<"promoter">("promoter"); // i234 promoter-only
+  const goals = [["/campaigns", t("goalEarn53")], ["/signup", t("goalJoin53")], ["/creators", t("goalLook53")]];
   return (
     <section className="onboard53" aria-label={t("onboard53")}>
       <div className="onboard53-dots" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
@@ -28,8 +26,7 @@ export function Onboard53() {
       {step === 1 && (<>
         <h2>{t("role53")}</h2>
         <div className="onboard53-row">
-          <button type="button" onClick={() => { setRole("brand"); setStep(2); }}>🏢 {t("brand53")}</button>
-          <button type="button" onClick={() => { setRole("creator"); setStep(2); }}>🎬 {t("creator53")}</button>
+          <button type="button" onClick={() => setStep(2)}>🎬 Promoter</button>
         </div>
       </>)}
       {step === 2 && (<>

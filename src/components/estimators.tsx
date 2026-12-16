@@ -2,14 +2,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-const fmt = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
+const fmt = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); // i234 exact cents
 const viewsFmt = (n: number) => n >= 1000000 ? (n / 1000000).toFixed(2) + "M" : Math.round(n / 1000) + "K";
 
 // Campaign ROI estimator — rate is user-entered, owner rate not locked.
 export function RoiEstimator() {
   const { t } = useLang();
   const [budget, setBudget] = useState(600);
-  const [rate, setRate] = useState(150);
+  const [rate, setRate] = useState(20) // i234 sample rate example;
   const [avgViews, setAvgViews] = useState(250000);
   const estViews = rate > 0 ? (budget / rate) * 1000000 : 0;
   const creatorsNeeded = avgViews > 0 ? Math.max(1, Math.ceil(estViews / avgViews)) : 0;
@@ -18,22 +18,22 @@ export function RoiEstimator() {
     <section className="panel" aria-label={t("roiTitle")} style={{ marginBottom: 22 }}>
       <span className="eyebrow">ROI</span>
       <h3 style={{ fontSize: 26, margin: "10px 0 6px" }}>{t("roiTitle")}</h3>
-      <p style={{ color: "var(--gray)", lineHeight: 1.65 }}>Enter your budget and your own rate to plan a campaign. Final rates are agreed per campaign — this is planning maths, not a price list.</p>
+      <p style={{ color: "var(--gray)", lineHeight: 1.65 }}>Planning maths only with a sample rate — each Iftopia campaign shows its own rate before you apply.</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16 }}>
         <div><label className="lbl" htmlFor="roi-budget">{t("yourBudget")}: {fmt(budget)}</label>
           <input id="roi-budget" type="range" min={50} max={5000} step={50} value={budget} onChange={(e) => setBudget(+e.target.value)} style={{ width: "100%" }} /></div>
         <div><label className="lbl" htmlFor="roi-rate">{t("ratePerMillion")}</label>
           <input id="roi-rate" className="input" type="number" min={0} value={rate} onChange={(e) => setRate(+e.target.value || 0)} /></div>
-        <div><label className="lbl" htmlFor="roi-avg">Avg views per creator video</label>
+        <div><label className="lbl" htmlFor="roi-avg">Avg views per promoter video</label>
           <input id="roi-avg" className="input" type="number" min={0} value={avgViews} onChange={(e) => setAvgViews(+e.target.value || 0)} /></div>
       </div>
       <div className="tiles" style={{ marginTop: 18 }}>
-        <div className="tile"><b>{viewsFmt(estViews)}</b><span>Estimated verified views</span></div>
-        <div className="tile"><b>{creatorsNeeded}</b><span>Creators needed (at avg views)</span></div>
-        <div className="tile"><b>{fmt(perCreator)}</b><span>Budget per creator</span></div>
+        <div className="tile"><b>{viewsFmt(estViews)}</b><span>Estimated counted views</span></div>
+        <div className="tile"><b>{creatorsNeeded}</b><span>Promoters needed (at avg views)</span></div>
+        <div className="tile"><b>{fmt(perCreator)}</b><span>Budget per promoter</span></div>
         <div className="tile"><b>{fmt(rate / 1000)}</b><span>Cost per 1,000 views</span></div>
       </div>
-      <Link href="/campaigns" className="btn btn-lime">Start this campaign →</Link>
+      <Link href="/campaigns" className="btn btn-lime">Browse campaigns →</Link>
     </section>
   );
 }
@@ -43,7 +43,7 @@ export function EarningsEstimator() {
   const { t } = useLang();
   const [avgViews, setAvgViews] = useState(200000);
   const [videos, setVideos] = useState(8);
-  const [rate, setRate] = useState(150);
+  const [rate, setRate] = useState(20) // i234 sample rate example;
   const monthlyViews = avgViews * videos;
   const gross = (monthlyViews / 1000000) * rate;
   const earn = gross;
@@ -65,7 +65,7 @@ export function EarningsEstimator() {
         <div className="tile"><b>{fmt(earn)}</b><span>{t("earnGrossLabel")} / month</span></div>
         <div className="tile"><b>{fmt(earn * 12)}</b><span>{t("earnGrossLabel")} / year</span></div>
       </div>
-      <Link href="/signup?role=creator" className="btn btn-lime">Become a creator →</Link>
+      <Link href="/signup" className="btn btn-lime">Join as a promoter →</Link>
     </section>
   );
 }

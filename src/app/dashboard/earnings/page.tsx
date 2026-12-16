@@ -175,7 +175,7 @@ export default function P() {
         // request gets a different key.
         const key230 = `d230-${gross2}-${held2}-${cents(amtNum)}-${method}-${num}`.replace(/[^a-zA-Z0-9_-]/g, "");
         const r = await createPayoutDocIdempotent98(user.uid, key230,
-          { amount: amtNum, method, account: num, reference: local.reference,
+          { amountCents: cents(amtNum), grossCents234: gross2, heldCents234: held2, method, account: num, reference: local.reference,
             ...(local.holderName ? { holderName: local.holderName } : {}) });
         if (r.existed && r.doc) {
           // Truthful: show the server doc, toast, fresh key for next time.

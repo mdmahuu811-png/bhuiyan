@@ -14,16 +14,15 @@ export function PwaInstall() {
   }, []);
   useEffect(() => { // i230 install prompt never permanently covers cards:
     // reserve bottom page space while shown so content scrolls clear of it.
-    if (!show) return; const prev = document.body.style.paddingBottom;
-    document.body.style.paddingBottom = "132px";
-    return () => { document.body.style.paddingBottom = prev; };
+    if (!show) return; document.body.classList.add("pwa-open234"); // i234 main reserve moves cards clear
+    return () => document.body.classList.remove("pwa-open234");
   }, [show]);
   useEffect(() => { if (!show) return; close232.current?.focus(); // i232 dialog focus + Escape
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { localStorage.setItem("bhuiyan-pwa-dismissed", "1"); setShow(false); } };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [show]);
   if (!show || !deferred) return null;
   return (
-    <div role="dialog" aria-modal="true" aria-label={t("installApp")} style={{ position: "fixed", left: 16, right: 16, bottom: "calc(16px + env(safe-area-inset-bottom))", zIndex: 60, maxWidth: 440, margin: "0 auto", background: "#fff", border: "1px solid var(--border)", borderRadius: 16, boxShadow: "0 18px 50px rgba(15,23,42,.22)", padding: 18, display: "flex", gap: 14, alignItems: "center" }}>
+    <div className="pwa234" role="dialog" aria-modal="true" aria-label={t("installApp")} style={{ position: "fixed", left: 16, right: 16, bottom: "calc(16px + env(safe-area-inset-bottom))", zIndex: 75, maxWidth: 440, margin: "0 auto", background: "#fff", border: "1px solid var(--border)", borderRadius: 16, boxShadow: "0 18px 50px rgba(15,23,42,.22)", padding: 18, display: "flex", gap: 14, alignItems: "center" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icon.svg" alt="" width={48} height={48} loading="lazy" style={{ borderRadius: 12 }} />
       <div style={{ flex: 1 }}><b>{t("installApp")}</b><div style={{ color: "var(--gray)", fontSize: 14 }}>{t("installSub")}</div></div>

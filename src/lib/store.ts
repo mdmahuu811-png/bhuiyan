@@ -392,7 +392,9 @@ function mapTicket(id: string, d: Record<string, unknown>): TicketDoc {
     replies: Array.isArray(d.replies) ? (d.replies as { from: string; text: string }[]) : [] };
 }
 export const createTicketDoc = (uid: string, f: Record<string, unknown>) =>
-  addDocTo("tickets", { ...f, ownerUid: uid, status: "open", replies: [] });
+  // i234 allowlist only: caller can never set status/replies/owner.
+  addDocTo("tickets", { subject: String(f.subject || "").slice(0, 160), category: String(f.category || "General").slice(0, 60),
+    body: String(f.body || "").slice(0, 4000), ownerUid: uid, status: "open", replies: [] });
 async function queryTickets(field: string | null, uid: string): Promise<TicketDoc[]> {
   try {
     const { db } = await import("@/lib/firebase");
@@ -413,11 +415,15 @@ export async function fetchMyTickets98(uid: string): Promise<{ items: TicketDoc[
   } catch { return { items: [], ok: false }; } // i232 load error is not empty
 }
 export const fetchAdminTickets = () => queryTickets(null, "");
-export async function replyTicket(id: string, from: string, text: string) {
-  const { db } = await import("@/lib/firebase");
+export async function replyTicket(id: string, _from: string, text: string) {
+  // i234 sender identity is derived from Firebase Auth, never caller text:
+  // a promoter cannot spoof "Support"/admin, admin replies carry admin uid.
+  const { auth, db } = await import("@/lib/firebase");
+  const me = auth.currentUser; if (!me) throw new Error("not-signed-in");
   const { doc, updateDoc, arrayUnion, serverTimestamp } = await import("firebase/firestore");
   await timeout(updateDoc(doc(db, "tickets", id), {
-    replies: arrayUnion({ from, text, at: new Date().toISOString() }), updatedAt: serverTimestamp(),
+    replies: arrayUnion({ from: me.displayName || me.email || "Promoter", fromUid: me.uid,
+      text: text.slice(0, 4000), at: new Date().toISOString() }), updatedAt: serverTimestamp(),
   }), 8000);
 }
 export async function setTicketStatus(id: string, status: string) {
@@ -444,7 +450,10 @@ export async function fetchReviewsForCreator(username: string): Promise<ReviewDo
 
 export type DisputeDoc = { id: string; orderId: string; reason: string; detail: string; evidenceLink: string; status: string; raisedBy: string };
 export const createDisputeDoc = (uid: string, f: Record<string, unknown>) =>
-  addDocTo("disputes", { ...f, raisedBy: uid, status: "open" });
+  // i234 allowlist: status/owner/order ownership enforced again in rules.
+  addDocTo("disputes", { orderId: String(f.orderId || ""), reason: String(f.reason || "").slice(0, 160),
+    detail: String(f.detail || "").slice(0, 4000), evidenceLink: String(f.evidenceLink || "").slice(0, 500),
+    raisedBy: uid, status: "open" });
 export async function fetchAdminDisputes(): Promise<DisputeDoc[]> {
   try {
     const { db } = await import("@/lib/firebase");
@@ -461,7 +470,7 @@ export async function setDisputeStatus(id: string, status: string) {
   await timeout(updateDoc(doc(db, "disputes", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
-export type PayoutDoc = { id: string; amount: number; method: string; account: string; status: string; createdAt?: string; reference?: string; holderName?: string }; // i152 no fee field: no invented fee, gross is the amount
+export type PayoutDoc = { id: string; amount: number; amountCents?: number; method: string; account: string; status: string; createdAt?: string; reference?: string; holderName?: string }; // i152 no fee field: no invented fee, gross is the amount
 // Iteration 98 strict status enums (AI Studio/Duck brainstorm): exact
 // normalised tokens only — "unpaid" is not paid, "incomplete" is not
 // completed, "not selected" is not selected. One money definition:
@@ -512,33 +521,75 @@ export async function fetchMyOrders98(uid: string): Promise<{ items: OrderDoc[];
 // id from a per-open request key — double click / retry creates ONE doc.
 export async function createPayoutDocIdempotent98(uid: string, key: string, f: Record<string, unknown>):
   Promise<{ id: string; existed: boolean; doc?: PayoutDoc }> {
+  // i234 atomic reservation: ONE Firestore transaction reads the payout
+  // doc + users/{uid} reservation counter and writes both, so concurrent
+  // tabs/devices serialize — duplicate key = one doc, and the reserved
+  // total can never pass the reconciled gross passed from Earnings.
+  // Canonical money is integer amountCents ONLY (no decimal amount field;
+  // legacy docs still read via amount fallback). True server-authoritative
+  // balance still needs Cloud Functions (Blaze) — counter is honest-client
+  // concurrency protection, admin verifies before paying.
+  const { validDest150, holderOk150, normDest150 } = await import("@/lib/wallet150");
+  const method234 = String(f.method || "");
+  const amountCents234 = Number.isInteger(f.amountCents) ? Number(f.amountCents)
+    : Math.round(Number(f.amount) * 100);
+  const account234 = normDest150(method234, String(f.account || ""));
+  if (!["bKash", "Nagad", "Binance"].includes(method234) || !Number.isInteger(amountCents234) || amountCents234 <= 0
+      || !validDest150(method234, account234)
+      || (method234 !== "Binance" && !holderOk150(f.holderName)))
+    throw new Error("invalid-payout-request");
+  const grossCents234 = Number.isInteger(f.grossCents234) ? Number(f.grossCents234) : null;
+  const heldCents234 = Number.isInteger(f.heldCents234) ? Number(f.heldCents234) : 0;
   const { db } = await import("@/lib/firebase");
-  const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const id = `pay-${uid}-${key}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 120);
   const ref = doc(db, "payoutRequests", id);
-  const snap = await timeout(getDoc(ref), 8000);
-  if (snap.exists()) { const d = snap.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
-    return { id, existed: true, doc: { id, amount: typeof d.amount === "number" ? d.amount : 0,
-      method: String(d.method || ""), account: String(d.account || ""), status: String(d.status || "requested"),
-      createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
-      reference: typeof d.reference === "string" ? d.reference : undefined,
-      holderName: typeof d.holderName === "string" ? d.holderName : undefined } }; } // i150 existed truthful
-  // i226 payout server-shape validation: only bKash/Nagad/Binance, USD
-  // amount > 0 exact cents, valid destination, holder for BD wallets.
-  const { validDest150, holderOk150, normDest150 } = await import("@/lib/wallet150");
-  const method226 = String(f.method || ""), amount226 = Number(f.amount);
-  const account226 = normDest150(method226, String(f.account || ""));
-  if (!["bKash","Nagad","Binance"].includes(method226) || !Number.isFinite(amount226) || amount226 <= 0
-      || Math.abs(Math.round(amount226 * 100) - amount226 * 100) > 0.001 || !validDest150(method226, account226)
-      || (method226 !== "Binance" && !holderOk150(f.holderName)))
-    throw new Error("invalid-payout-request");
-  await timeout(setDoc(ref, { ...f, amount: amount226, amountCents: Math.round(amount226 * 100), method: method226, account: account226, ownerUid: uid, status: "requested", idempotencyKey: key, createdAt: serverTimestamp() }), 8000); // i232 integer cents stored
-  return { id, existed: false };
+  const userRef = doc(db, "users", uid);
+  let existedDoc: PayoutDoc | undefined;
+  await timeout(runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists()) { const d = snap.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
+      const cents234 = Number.isInteger(d.amountCents) ? Number(d.amountCents) : Math.round(Number(d.amount || 0) * 100);
+      existedDoc = { id, amount: cents234 / 100, amountCents: cents234, method: String(d.method || ""),
+        account: String(d.account || ""), status: String(d.status || "requested"),
+        createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
+        reference: typeof d.reference === "string" ? d.reference : undefined,
+        holderName: typeof d.holderName === "string" ? d.holderName : undefined };
+      return; }
+    const uSnap = await tx.get(userRef);
+    const counter = uSnap.exists() && Number.isInteger(uSnap.data().payoutReservedCents234)
+      ? Number(uSnap.data().payoutReservedCents234) : heldCents234;
+    // Counter above the caller's held snapshot = a concurrent reservation
+    // the caller had not seen; reserve on top of the higher figure.
+    const base = Math.max(counter, heldCents234);
+    if (grossCents234 !== null && base + amountCents234 > grossCents234)
+      throw new Error("insufficient-available");
+    tx.set(ref, { amountCents: amountCents234, method: method234, account: account234,
+      ...(typeof f.holderName === "string" && f.holderName ? { holderName: f.holderName.slice(0, 80) } : {}),
+      ...(typeof f.reference === "string" && f.reference ? { reference: f.reference.slice(0, 40) } : {}),
+      ownerUid: uid, status: "requested", idempotencyKey: key, createdAt: serverTimestamp() });
+    tx.set(userRef, { payoutReservedCents234: base + amountCents234 }, { merge: true });
+  }), 8000);
+  return existedDoc ? { id, existed: true, doc: existedDoc } : { id, existed: false };
 }
 export async function updatePayoutStatus98(id: string, status: string) {
+  // i234 failed transition releases the reservation counter atomically.
   const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "payoutRequests", id), { status, updatedAt: serverTimestamp() }), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const ref = doc(db, "payoutRequests", id);
+  await timeout(runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref); if (!snap.exists()) throw new Error("payout-not-found");
+    const d = snap.data();
+    const wasFailed = ["failed", "returned", "rejected", "cancelled", "canceled"].includes(String(d.status || "").toLowerCase());
+    const nowFailed = ["failed", "returned", "rejected", "cancelled", "canceled"].includes(status.toLowerCase());
+    tx.update(ref, { status, updatedAt: serverTimestamp() });
+    if (!wasFailed && nowFailed && typeof d.ownerUid === "string") {
+      const cents234 = Number.isInteger(d.amountCents) ? Number(d.amountCents) : Math.round(Number(d.amount || 0) * 100);
+      const uRef = doc(db, "users", d.ownerUid); const uSnap = await tx.get(uRef);
+      const counter = uSnap.exists() && Number.isInteger(uSnap.data().payoutReservedCents234) ? Number(uSnap.data().payoutReservedCents234) : 0;
+      tx.set(uRef, { payoutReservedCents234: Math.max(0, counter - cents234) }, { merge: true });
+    }
+  }), 8000);
 }
 
 // ---- Iteration 7: site config, admin bootstrap claims, public health ----
@@ -621,10 +672,18 @@ export function newReportRef(): string {
   for (const n of buf) r += c[n % c.length];
   return r;
 }
-export async function createReportDoc(ref: string, reporterUid: string, f: Record<string, unknown>) {
-  const { db } = await import("@/lib/firebase");
+export async function createReportDoc(ref: string, _reporterUid: string, f: Record<string, unknown>) {
+  const { auth, db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(setDoc(doc(db, "reports", ref), { ...f, reporterUid, status: "open", createdAt: serverTimestamp() }), 8000);
+  // i234 signed-in reporterUid comes from Auth (unspoofable); guest = "guest".
+  const reporterUid = auth.currentUser?.uid || "guest";
+  const clean = { targetType: String(f.targetType || "other"), targetId: String(f.targetId || "").slice(0, 160),
+    targetName: String(f.targetName || "").slice(0, 160), reason: String(f.reason || "").slice(0, 199),
+    detail: String(f.detail || "").slice(0, 3999), evidenceLink: String(f.evidenceLink || "").slice(0, 500),
+    contact: String(f.contact || "").slice(0, 160), blockRequested: f.blockRequested === true,
+    urgency: ["low", "normal", "high"].includes(String(f.urgency)) ? String(f.urgency) : "normal",
+    freezeRequested: f.freezeRequested === true };
+  await timeout(setDoc(doc(db, "reports", ref), { ...clean, reporterUid, status: "open", createdAt: serverTimestamp() }), 8000);
   return ref;
 }
 export async function fetchReportStatus(ref: string): Promise<ReportDoc | null> {
@@ -819,7 +878,8 @@ export async function fetchMyPayouts98(uid: string): Promise<{ items: PayoutDoc[
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), where("ownerUid", "==", uid), limit(200))));
     return { ok: true, truncated: snap.size >= 200, items: snap.docs.map((x) => { const d = x.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined; return {
-      id: x.id, amount: typeof d.amount === "number" ? d.amount : 0,
+      id: x.id, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined,
+      amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, // i234 cents canonical
       method: String(d.method || ""), account: String(d.account || ""), status: String(d.status || "requested"),
       createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
       reference: typeof d.reference === "string" ? d.reference : undefined,

@@ -12,8 +12,8 @@ export default function P() {
       <ReferralGuardsPanel />
       <ReferralConsent26 />
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
-        <Link href="/creators" className="btn btn-ghost">Browse creators →</Link>
-        <Link href="/signup?role=creator" className="btn btn-lime">Become a creator →</Link>
+        <Link href="/creators" className="btn btn-ghost">Promoter profiles →</Link>
+        <Link href="/signup" className="btn btn-lime">Join as a promoter →</Link>
       </div>
     </div></section>
   </>);

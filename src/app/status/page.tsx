@@ -6,7 +6,7 @@ export const metadata={title:"Status — Iftopia",description:"Current service s
 const rows=[["Website","Operational","Public pages, directory, campaigns, blog and help are live."],
 ["Accounts","Preview","Email/Google sign-in is wired; please report any login error with a screenshot."],
 ["Database sync","Enabled","Firestore security rules published and redeployed 2026-12-14 04:40 Asia/Dhaka (siteConfig announcement + admin claim sync live per rules); signed-in data syncs per those rules."],
-["Payments","Demo only","Checkout is a labelled demo — no real money moves yet."],
+["Payments","Preview","Campaigns are posted by Iftopia; promoter payout requests are recorded and verified before any payment."],
 ["Announcement & admin claims","Enabled","Server announcement banner and admin claim requests sync per the redeployed rules; first admin is set once in the console, then claims are approved in-app."],
 ["Payouts","Preview","Payout requests are recorded in preview; method, minimum and timing will be confirmed before live launch."]];
 export default function P(){return(<><PageHero title="Service status" sub="Honest status, including what is still preview."/>

@@ -154,7 +154,7 @@ function Inner() {
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>← Back</button>
             <button className="btn btn-lime" style={{ flex: 1 }} disabled={busy || unameState.includes("taken")}>
-              {busy ? "Creating account…" : "Join as a promoter"}</button>
+              {busy ? <><img src="/api/img224/mascot?v=234" alt="" width={22} height={18} style={{ verticalAlign: -4, marginRight: 8 }} />Creating account…</> : "Join as a promoter"}</button>
           </div>
         </>)}
       </form>
