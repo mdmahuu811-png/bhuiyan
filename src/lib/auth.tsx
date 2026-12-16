@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-export type Role = "creator" | "brand" | "admin";
+export type Role = "creator" | "admin"; // i236 promoter-only, legacy brand docs read as creator
 type AuthState = { user: { uid: string; email: string | null; name: string; photoURL?: string | null; emailVerified?: boolean; providers?: string[] } | null; role: Role; loading: boolean; demo: boolean; setDemo: (v: boolean) => void };
 const Ctx = createContext<AuthState>({ user: null, role: "creator", loading: true, demo: false, setDemo: () => {} });
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -33,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           try {
             const snap = await Promise.race([getDoc(doc(db, "users", u.uid)), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))]);
             const r = (snap as { data: () => Record<string, unknown> | undefined }).data()?.role;
-            if (r === "brand" || r === "admin" || r === "creator") setRole(r);
+            setRole(r === "admin" ? "admin" : "creator"); // i236 never trust legacy brand role
           } catch { /* role defaults to creator until profile doc readable */ }
           setLoading(false);
         });

@@ -24,7 +24,7 @@ service cloud.firestore {
         || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified'])
             && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
             && request.resource.data.get('payoutReservedCents234', 0) is int
-            && request.resource.data.get('payoutReservedCents234', 0) >= 0);
+            && request.resource.data.get('payoutReservedCents234', 0) >= resource.data.get('payoutReservedCents234', 0)); // i236 monotonic, owner cannot lower reservation
       allow delete: if isOwner(uid);
     }
     // Public creator profiles: anyone reads published, owner writes.
@@ -61,7 +61,8 @@ service cloud.firestore {
         && request.resource.data.campaignId is string
         && !request.resource.data.campaignId.matches('demo-.*')
         && id == 'app-' + request.auth.uid + '-' + request.resource.data.campaignId // i232 deterministic id, one per promoter+campaign
-        && request.resource.data.get('brandUid', '') == '' // i232 no brand side
+        && !('brandUid' in request.resource.data) // i236 brandUid field banned
+        && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt'])
         // i234 campaign must exist and be open (not closed/expired/paused)
         && exists(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId))
         && !(get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live')
@@ -70,7 +71,20 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (signedIn() && resource.data.creatorUid == request.auth.uid
             && request.resource.data.status == 'withdrawn'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']))
+        // i236 reapply only from withdrawn/rejected, same deterministic doc,
+        // campaign still open, no brandUid/extra fields, identity immutable
+        || (signedIn() && resource.data.creatorUid == request.auth.uid
+            && resource.data.status in ['withdrawn','rejected','declined']
+            && request.resource.data.status == 'applied'
+            && request.resource.data.creatorUid == resource.data.creatorUid
+            && request.resource.data.campaignId == resource.data.campaignId
+            && id == 'app-' + request.auth.uid + '-' + resource.data.campaignId
+            && !('brandUid' in request.resource.data)
+            && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt'])
+            && exists(/databases/$(database)/documents/campaigns/$(resource.data.campaignId))
+            && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live')
+                 in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled']));
     }
     match /orders/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
@@ -130,7 +144,9 @@ service cloud.firestore {
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() <= 4000);
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.status == 'open' && request.resource.data.replies.size() == 0
-        && request.resource.data.subject is string && request.resource.data.subject.size() <= 160
+        && request.resource.data.keys().hasOnly(['subject','category','body','ownerUid','status','replies','createdAt'])
+        && request.resource.data.get('category','General') is string && request.resource.data.get('category','General').size() <= 60
+        && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 160
         && request.resource.data.body is string && request.resource.data.body.size() <= 4000;
     }
     // Reviews: public read (shown on creator profiles), brand writes own.
@@ -163,7 +179,7 @@ service cloud.firestore {
         && request.resource.data.method in ['bKash','Nagad','Binance']
         && !('amount' in request.resource.data)
         && request.resource.data.amountCents is int && request.resource.data.amountCents > 0
-        && request.resource.data.idempotencyKey is string
+        && request.resource.data.idempotencyKey is string && request.resource.data.idempotencyKey.matches('[A-Za-z0-9_-]{16,80}')
         && id == 'pay-' + request.auth.uid + '-' + request.resource.data.idempotencyKey
         && request.resource.data.keys().hasOnly(['amountCents', 'method', 'account', 'holderName', 'reference', 'ownerUid', 'status', 'idempotencyKey', 'createdAt'])
         && request.resource.data.account is string
@@ -214,14 +230,24 @@ service cloud.firestore {
     // i235 contact messages: anyone may create validated own/guest message,
     // admin-only read/update; deterministic id bound to idempotency key.
     match /contactMessages/{id} {
-      allow read, update, delete: if isAdmin();
+      allow read, delete: if isAdmin();
+      // i236 idempotent retry: same key+payload may only touch createdAt
+      allow update: if isAdmin()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['createdAt'])
+            && request.resource.data.topic == resource.data.topic
+            && request.resource.data.email == resource.data.email
+            && request.resource.data.reference == resource.data.reference
+            && request.resource.data.message == resource.data.message
+            && request.resource.data.status == resource.data.status
+            && request.resource.data.senderUid == resource.data.senderUid
+            && request.resource.data.idempotencyKey == resource.data.idempotencyKey);
       allow create: if request.resource.data.status == 'open'
         && request.resource.data.senderUid == (request.auth == null ? 'guest' : request.auth.uid)
         && request.resource.data.idempotencyKey is string
         && id == 'cm-' + request.resource.data.idempotencyKey
         && request.resource.data.keys().hasOnly(['topic','email','reference','message','status','senderUid','idempotencyKey','createdAt'])
-        && request.resource.data.topic is string && request.resource.data.topic.size() <= 60
-        && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160
+        && request.resource.data.topic in ['General question','Order / payment problem','Verification','Report a problem','Partnership']
+        && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160 && request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
         && request.resource.data.reference is string && request.resource.data.reference.size() <= 80
         && request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 4000;
     }

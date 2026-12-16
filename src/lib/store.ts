@@ -33,7 +33,7 @@ function mapCampaign(id: string, d: Record<string, unknown>): Campaign {
     id, title: s("title", "Campaign"), brand: s("brand", "Brand"), category: s("category", "Comedy & Entertainment"),
     budget: n("budget", 0), creatorsNeeded: n("creatorsNeeded", 1), applied: n("applied", 0),
     deadline: s("deadline", "Open"), desc: s("desc", s("brief", "")), funded: d.funded === true,
-    brandUid: s("brandUid", ""), platform: s("platform", "Facebook"), status: s("status","live"), deadlineDate: s("deadlineDate",""), rights: d.rights ? normalizeRights(d.rights) : undefined, assetPack: normaliseAssetPack(d.assetPack),
+    platform: s("platform", "Facebook"), status: s("status","live"), deadlineDate: s("deadlineDate",""), rights: d.rights ? normalizeRights(d.rights) : undefined, assetPack: normaliseAssetPack(d.assetPack),
   };
 }
 
@@ -101,7 +101,12 @@ export async function submitApplicationDoc(uid: string, f: Record<string, unknow
     const snap = await tx.get(ref);
     if (snap.exists() && !/withdraw|reject|declin/i.test(String(snap.data().status || "")))
       throw new Error("duplicate-application");
-    tx.set(ref, { ...f, campaignId, creatorUid: uid, status: "applied",
+    // i236 allowlist producer: legacy brandUid/caller extras never stored
+    tx.set(ref, { campaignId, campaignTitle: String(f.campaignTitle || "Campaign").slice(0,160),
+      pitch: String(f.pitch || "").slice(0,2000), price: typeof f.price === "number" ? f.price : 0,
+      expectedViews: typeof f.expectedViews === "number" ? f.expectedViews : 0,
+      deliveryDate: String(f.deliveryDate || "").slice(0,40), briefVersion: String(f.briefVersion || "").slice(0,80),
+      creatorUid: uid, status: "applied",
       createdAt: snap.exists() ? snap.data().createdAt : serverTimestamp(), updatedAt: serverTimestamp() });
   }), 8000);
   return id;
@@ -220,21 +225,29 @@ export async function savePackages(uid: string, rawPkgs: PkgForm[]) {
   await timeout(setDoc(doc(db, "users", uid), { packages: pkgs }, { merge: true }), 8000);
 }
 
-export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; brandUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string };
+// i236 duplicate audit guard: legacy duplicate docs for one campaign
+// collapse to deterministic/live record in UI (server id already unique).
+export function dedupeApps236(items: AppDoc[]): AppDoc[] {
+  const by = new Map<string, AppDoc>();
+  for (const a of items) { const k = a.campaignId || a.id, old = by.get(k);
+    const score = (x: AppDoc) => (x.id.startsWith("app-") ? 2 : 0) + (/withdraw|reject|declin/i.test(x.status) ? 0 : 1);
+    if (!old || score(a) > score(old)) by.set(k, a); }
+  return [...by.values()];
+}
+export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string };
 function mapApp(id: string, d: Record<string, unknown>): AppDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), brandUid: s("brandUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId") };
+  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId") };
 }
 async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "applications"), where(field, "==", uid), limit(100))));
-    return snap.docs.map((x) => mapApp(x.id, x.data()));
+    return dedupeApps236(snap.docs.map((x) => mapApp(x.id, x.data())));
   } catch { return []; }
 }
 export const fetchMyApplications = (uid: string) => queryApps("creatorUid", uid);
-export const fetchBrandApplications = (_uid: string): Promise<AppDoc[]> => Promise.resolve([]); // i232 no brand side
 export async function updateApplicationStatus(id: string, status: string) {
   if (status !== "withdrawn") throw new Error("promoter-can-only-withdraw"); // i226 selection is private ops/admin
   const { db } = await import("@/lib/firebase");
@@ -242,22 +255,18 @@ export async function updateApplicationStatus(id: string, status: string) {
   await timeout(updateDoc(doc(db, "applications", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; brandUid: string; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[] };
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[] };
 function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: typeof d.amount === "number" ? d.amount : 0, brandUid: s("brandUid"), creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" ? d.ratePerMillion : undefined, countedViews: typeof d.countedViews === "number" ? d.countedViews : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests) };
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: typeof d.amount === "number" ? d.amount : 0, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" ? d.ratePerMillion : undefined, countedViews: typeof d.countedViews === "number" ? d.countedViews : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests) };
 }
 export async function fetchMyOrders(uid: string): Promise<OrderDoc[]> {
-  const out = new Map<string, OrderDoc>();
-  for (const field of ["brandUid", "creatorUid"]) {
-    try {
-      const { db } = await import("@/lib/firebase");
-      const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-      const snap = await timeout(getDocs(query(collection(db, "orders"), where(field, "==", uid), limit(100))));
-      snap.docs.forEach((x) => out.set(x.id, mapOrder(x.id, x.data())));
-    } catch { /* demo fallback in UI */ }
-  }
-  return [...out.values()];
+  try { // i236 creatorUid only; legacy brandUid never grants access
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "orders"), where("creatorUid", "==", uid), limit(100))));
+    return snap.docs.map((x) => mapOrder(x.id, x.data()));
+  } catch { return []; }
 }
 export async function fetchOrder(id: string): Promise<OrderDoc | null> {
   try {
@@ -433,8 +442,8 @@ export async function setTicketStatus(id: string, status: string) {
 }
 
 export type ReviewDoc = { id: string; name: string; stars: number; text: string; when: string };
-export const createReviewDoc = (uid: string, f: Record<string, unknown>) =>
-  addDocTo("reviews", { ...f, brandUid: uid });
+export const createReviewDoc = (_uid: string, _f: Record<string, unknown>): Promise<string> =>
+  Promise.reject(new Error("promoter-only: reviews are admin/ops only")); // i236 no brand reviews
 export async function fetchReviewsForCreator(username: string): Promise<ReviewDoc[]> {
   try {
     const { db } = await import("@/lib/firebase");
@@ -501,21 +510,16 @@ export async function fetchMyApplications98(uid: string): Promise<{ items: AppDo
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "applications"), where("creatorUid", "==", uid), limit(100))));
-    return { items: snap.docs.map((x) => mapApp(x.id, x.data())), ok: true, truncated: snap.size >= 100 }; // i232 truncation honest
+    return { items: dedupeApps236(snap.docs.map((x) => mapApp(x.id, x.data()))), ok: true, truncated: snap.size >= 100 }; // i232 truncation honest
   } catch { return { items: [], ok: false }; }
 }
 export async function fetchMyOrders98(uid: string): Promise<{ items: OrderDoc[]; ok: boolean; truncated?: boolean }> {
-  const out = new Map<string, OrderDoc>(); let ok = false; let truncated = false;
-  for (const field of ["creatorUid", "brandUid"]) {
-    try {
-      const { db } = await import("@/lib/firebase");
-      const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-      const snap = await timeout(getDocs(query(collection(db, "orders"), where(field, "==", uid), limit(500))));
-      snap.docs.forEach((x) => out.set(x.id, mapOrder(x.id, x.data())));
-      if (field === "creatorUid") { ok = true; truncated = snap.size >= 500; } // i150 ok only if creator query succeeds
-    } catch { /* brand query may be rules-denied; creator failure = not ok */ }
-  }
-  return { items: [...out.values()], ok, truncated };
+  try { // i236 creatorUid only
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "orders"), where("creatorUid", "==", uid), limit(500))));
+    return { items: snap.docs.map((x) => mapOrder(x.id, x.data())), ok: true, truncated: snap.size >= 500 };
+  } catch { return { items: [], ok: false }; }
 }
 // Iteration 98 atomic/idempotent payout reservation: deterministic doc
 // id from a per-open request key — double click / retry creates ONE doc.
@@ -913,15 +917,20 @@ export async function submitContactMessage(f: { topic: string; email: string; re
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("invalid-email");
   if (message.length < 10 || message.length > 4000) throw new Error("invalid-message");
   const { db, auth } = await import("@/lib/firebase");
-  const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
   const id = `cm-${f.idempotencyKey}`;
   const ref = doc(db, "contactMessages", id);
-  const existing = await timeout(getDoc(ref)).catch(() => null);
-  if (existing?.exists()) return id;
+  // i236 retry of same key+payload is idempotent in rules (only
+  // createdAt may change); no admin-only read precheck. Client cooldown
+  // is an abuse brake only — true per-IP limit needs trusted server.
+  try { const last = Number(localStorage.getItem("iftopia-contact236") || 0);
+    if (Date.now() - last < 15000 && localStorage.getItem("iftopia-contact-key236") !== f.idempotencyKey)
+      throw new Error("contact-cooldown"); } catch (e) { if ((e as Error).message === "contact-cooldown") throw e; }
   await timeout(setDoc(ref, {
     topic: f.topic.slice(0, 60), email, reference: f.reference.trim().slice(0, 80),
     message, status: "open", senderUid: auth.currentUser?.uid || "guest",
     idempotencyKey: f.idempotencyKey, createdAt: serverTimestamp(),
   }));
+  try { localStorage.setItem("iftopia-contact236", String(Date.now())); localStorage.setItem("iftopia-contact-key236", f.idempotencyKey); } catch {}
   return id;
 }

@@ -34,7 +34,7 @@ export const categories = [
 
 export type Campaign = {
   id: string; title: string; brand: string; category: string; budget: number;
-  creatorsNeeded: number; applied: number; selected?: number; deadline: string; deadlineDays?: number; desc: string; funded: boolean; ratePerMillion?: number; brandUid?: string; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap; assetPack?: AssetPack;
+  creatorsNeeded: number; applied: number; selected?: number; deadline: string; deadlineDays?: number; desc: string; funded: boolean; ratePerMillion?: number; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap; assetPack?: AssetPack;
 };
 
 // Demo campaigns — sample numbers only, owner rates not locked yet.

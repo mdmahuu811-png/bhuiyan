@@ -51,7 +51,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           setApplied(true); setConfirmOpen(false); return;
         }
         const appId = await submitApplicationDoc(user.uid, {
-          campaignId: id, campaignTitle: c!.title, brandUid: "", pitch: f.pitch, // i232 promoter-only, no brand uid
+          campaignId: id, campaignTitle: c!.title, pitch: f.pitch, // i236 promoter-only
           price: perCreator, // i232 fixed campaign rate, no quote/bidding platformLink: f.platformLink, expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, briefVersion: briefVersion(c!),
         });
         setDone(`Application submitted (ref ${appId.slice(0, 8)}). Track it in My Applications.`);

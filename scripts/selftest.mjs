@@ -2778,7 +2778,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  detail=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i232 pricing no creator pro invented price rails panels',!pricing.includes('Creator Pro')&&!pricing.includes('$8')&&!pricing.includes('RailFencingPanel')&&!pricing.includes('EnterprisePanel'));
  ok('i232 splash owner 4s single timing skip kept',layout.includes('setTimeout(hide,3700)')&&splash.includes('3700')&&splash.includes('Escape'));
- ok('i232 rules deterministic app id branduid cents verified',rules.includes("'app-' + request.auth.uid")&&rules.includes("get('brandUid', '') == ''")&&rules.includes('amountCents is int')&&rules.includes("hasAny(['role','verified'])"));
+ ok('i232 rules deterministic app id branduid cents verified',rules.includes("'app-' + request.auth.uid")&&rules.includes("!('brandUid' in request.resource.data)")&&rules.includes('amountCents is int')&&rules.includes("hasAny(['role','verified'])"));
  ok('i232 store live only demo excluded cents batch atomic',store.includes('demo never mixed into live')&&store.includes('amountCents: amountCents234')&&store.includes('writeBatch')&&store.includes('promoter-only: campaigns are posted'));
  ok('i232 dashboard browse live firestore',browse.includes('fetchCampaigns()')&&browse.includes('live Firestore replaces demo'));
  ok('i232 chat account scoped hydration copy honest',mas.includes('chatKey232')&&mas.includes('mount save can never wipe')&&mas.includes('never claim Copied'));
@@ -2829,6 +2829,17 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i235 contact real persistence idempotent preserve failure',store.includes('contactMessages')&&store.includes('cm-${f.idempotencyKey}')&&contact.includes('submitContactMessage')&&contact.includes('your text is kept')&&!contact.includes('(demo)'));
  ok('i235 contact rules admin read validated create',rules.includes('match /contactMessages/{id}')&&rules.includes("senderUid == (request.auth == null ? 'guest'"));
  ok('i235 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 236 rounds231-235 security legacy-brand removal
+ const store=readFileSync('src/lib/store.ts','utf8'),auth=readFileSync('src/lib/auth.tsx','utf8'),
+ rules=readFileSync('firestore.rules','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i236 auth creator admin only legacy brand creator',auth.includes('type Role = "creator" | "admin"')&&!auth.includes('"brand"'));
+ ok('i236 no brandUid trust producers consumers',!store.includes('["brandUid"')&&!store.includes('brandUid:')&&store.includes('creatorUid only')&&store.includes('reviews are admin/ops only')&&!store.includes('fetchBrandApplications'));
+ ok('i236 duplicate app audit dedupe reapply rules',store.includes('dedupeApps236')&&rules.includes('reapply only from withdrawn'));
+ ok('i236 payout reservation monotonic',rules.includes(">= resource.data.get('payoutReservedCents234'"));
+ ok('i236 contact idempotent retry topic key email',rules.includes("affectedKeys().hasOnly(['createdAt'])")&&rules.includes('[A-Za-z0-9_-]{16,80}')&&store.includes('contact-cooldown'));
+ ok('i236 thread ticket dispute allowlists kept',rules.includes('participants == resource.data.participants')&&rules.includes("hasOnly(['subject','category'")&&rules.includes("hasOnly(['detail', 'evidenceLink', 'updatedAt'])"));
+ ok('i236 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
