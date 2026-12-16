@@ -464,9 +464,31 @@ export function MascotCoach() {
   // সব phone-এ), live alpha video শুধু যেখানে সত্যিই transparent চলে
   // (Chrome/Android/desktop), Safari/iOS-এ কখনো না.
   const [live205, setLive205] = useState(false);
-  const [nearFoot219, setNearFoot219] = useState(false); // i219 mascot never covers footer links
-  // i220 rounds51-65: mascot hides over footer AND campaign controls/cards
-  useEffect(() => { if (!("IntersectionObserver" in window)) return; const els = [...document.querySelectorAll("footer,[data-avoid-mascot220]")]; if (!els.length) return; const seen = new Set<Element>(); const io = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); setNearFoot219(seen.size > 0); }, { rootMargin: "0px 0px 80px 0px" } /* i225 hide before avoid-zone reaches mascot, clear of home heading edge */); els.forEach((el) => io.observe(el)); return () => io.disconnect(); }, [pathname]);
+  const [nearFoot219, setNearFoot219] = useState(true); // i228 start hidden until corner checked, no overlap flash
+  // i228 audit: avoid-zones were only footer/home+campaigns sections, so
+  // PageHero intros (campaigns intro word, narrow view) and every other
+  // public/dashboard page's bottom-right text/controls sat under the
+  // floating mascot. Now the observer root is shrunk to the mascot's own
+  // bottom-right corner box (104px) and watches intro/avoid zones plus
+  // all main text and controls on every page; mascot hides only when
+  // something actually enters its corner, and reappears in clear space.
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) { setNearFoot219(false); return; }
+    const SEL228 = "footer,.page-hero,[data-avoid-mascot220],.cookie,.toasts,main h1,main h2,main h3,main p,main li,main td,main button,main a,main input,main select,main textarea,main [role='button']";
+    let io: IntersectionObserver | null = null; const seen = new Set<Element>(); const watched = new Set<Element>();
+    const build228 = () => {
+      io?.disconnect(); seen.clear(); watched.clear();
+      const top228 = Math.max(0, window.innerHeight - 104), left228 = Math.max(0, window.innerWidth - 104);
+      io = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); setNearFoot219(seen.size > 0); }, { rootMargin: `-${top228}px 0px 0px -${left228}px` });
+      document.querySelectorAll(SEL228).forEach((el) => { if (!el.closest(".mascot-coach")) { watched.add(el); io!.observe(el); } });
+      if (!watched.size) setNearFoot219(false);
+    };
+    build228();
+    let t228 = 0; const rebuild228 = () => { window.clearTimeout(t228); t228 = window.setTimeout(build228, 120); };
+    const mo228 = new MutationObserver(rebuild228); mo228.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", rebuild228);
+    return () => { window.clearTimeout(t228); mo228.disconnect(); window.removeEventListener("resize", rebuild228); io?.disconnect(); };
+  }, [pathname]);
   useEffect(() => {
     const ua = navigator.userAgent;
     const ios205 = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

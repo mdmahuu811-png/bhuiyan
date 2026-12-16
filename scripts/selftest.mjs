@@ -2710,7 +2710,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i225 inline hard timeout fade 2.5 gone 2.8',lay.includes('i225 splash hard timeout')&&lay.includes('setTimeout(hide,2500)'));
  ok('i225 js hold 2500 error skip noscript kept',spl.includes('const hold = r ? 350 : 2500')&&spl.includes('onError={skip210}')&&spl.includes('<noscript>'));
  ok('i225 css autohide 2.5s reduced .35',css.includes('animation:ifto213-autohide .3s ease 2.5s forwards')&&css.includes('animation-delay:.35s'));
- ok('i225 mascot hides earlier home faq2 kept',mas.includes('rootMargin: "0px 0px 80px 0px"')&&home.includes('[1,2].map'));
+ ok('i225 mascot hides earlier home faq2 kept',mas.includes('corner box (104px)')&&home.includes('[1,2].map')); // i228 corner observer supersedes bottom-80 rootMargin
 }
 { // Iteration 226 dashboard single-by-single audit
  const store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),
@@ -2728,6 +2728,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i227 auth navigation not fake tabs',li.includes('aria-current="page"')&&su.includes('aria-current="page"')&&!li.includes('role="tab"')&&!su.includes('role="tab"'));
  ok('i227 reserved middleware real 404 real routes untouched',readFileSync('src/middleware.ts','utf8').includes('status: 404')&&readFileSync('src/middleware.ts','utf8').includes('REAL227'));
  ok('i227 search composer focus ring visible',css.includes('.searchbar:focus-within,.ifto58-composer:focus-within,.ifto206-composer:focus-within'));
+}
+{ // Iteration 228 mascot overlap audit all pages
+ const mas=readFileSync('src/components/mascot.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i228 pagehero intro avoid zone campaigns narrow',ui.includes('className="page-hero" data-avoid-mascot220'));
+ ok('i228 corner observer all main text controls',mas.includes('corner box (104px)')&&mas.includes('main button,main a,main input')&&mas.includes('main h1,main h2,main h3,main p'));
+ ok('i228 no overlap flash async resize rescan',mas.includes('useState(true); // i228 start hidden')&&mas.includes('MutationObserver(rebuild228)')&&mas.includes('addEventListener("resize", rebuild228)'));
+ ok('i228 splash faq2 locks kept',home.includes('[1,2].map')&&mas.includes('mascot219-hide'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
