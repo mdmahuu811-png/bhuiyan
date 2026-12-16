@@ -2301,5 +2301,10 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i168 mascot splash root+dashboard',/MASCOT_POSE_WAVING/.test(root)&&/MASCOT_POSE_WAVING/.test(dashL)&&/ifto168-splash/.test(root)&&/ifto168-dash/.test(dashL)&&/role="status"/.test(root+dashL));
   ok('i168 splash 3d feel reduced motion',i168.includes('drop-shadow(0 18px 22px')&&i168.includes('ifto168-bob')&&i168.includes('prefers-reduced-motion'));
 }
+{ // Iteration 169 Mino splash decode full-screen gate
+  const css=readFileSync('src/app/globals.css','utf8');
+  const i169=css.slice(css.lastIndexOf('Iteration 169'));
+  ok('i169 splash fixed full-screen 330 spaced caps',i169.includes('position:fixed;inset:0')&&i169.includes('width:min(330px,68vw)')&&i169.includes('letter-spacing:.35em')&&i169.includes('text-transform:uppercase'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
