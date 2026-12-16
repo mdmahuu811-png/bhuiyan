@@ -2373,7 +2373,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i178=css.slice(css.lastIndexOf('Iteration 178'));
   const places=['src/components/ui.tsx','src/components/dash.tsx','src/components/mascot.tsx','src/app/login/page.tsx','src/app/creators/page.tsx','src/app/campaigns/page.tsx','src/app/not-found.tsx','src/app/get-started/page.tsx'];
   ok('i178 final mascot transparent embedded',fin.includes('data:image/webp;base64,')&&fin.length<90000);
-  ok('i178 final mascot everywhere (login superseded i189 live video)',places.every(f=>{const x=readFileSync(join(root,f),'utf8');return x.includes('MASCOT_FINAL178')||x.includes('IFTO179_VIDEO')}));
+  ok('i178 final mascot everywhere (login superseded i189 live video)',places.every(f=>{const x=readFileSync(join(root,f),'utf8');return x.includes('MASCOT_FINAL178')||x.includes('IFTO179_VIDEO')||x.includes('IFTO193_VIDEO')}));
   ok('i178 no border box (i179 edge-only mask)',i178.includes('border:0!important')&&i178.includes('box-shadow:none!important')&&i178.includes('mask-composite:intersect'));
   ok('i178 iftopia play on I superseded i179 wordmark',readFileSync(join(root,'src/components/splash.tsx'),'utf8').includes('IFTO179_WORDMARK'));
 }
@@ -2456,7 +2456,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
   const i189=css.slice(css.lastIndexOf('Iteration 189'));
   ok('i189 login panel whole purple = login button colour',/auth189-side/.test(login)&&i189.includes('.auth189-side{background:var(--purple)!important')&&i189.includes('.auth189-side h1{color:#fff}'));
-  ok('i189 mascot live video loop cream stage no fringe',/IFTO179_VIDEO/.test(login)&&/autoPlay muted loop playsInline/.test(login)&&i189.includes('.login189-stage{display:block;background:#fbf8ef;border-radius:24px'));
+  ok('i189 mascot live video loop (superseded i193 alpha)',/IFTO193_VIDEO/.test(login)&&/autoPlay muted loop playsInline/.test(login)&&i189.includes('.login189-stage{display:block;background:#fbf8ef;border-radius:24px'));
 }
 { // Iteration 190 signup bg on login + small live mascot both
   const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
@@ -2481,6 +2481,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i192 earnings boxes fixed compact height no stretch',i192.includes('.earn181-card{height:86px;min-height:86px;max-height:86px')&&i192.includes('align-items:start'));
   ok('i192 value label tile bigger inside small box',i192.includes('.earn181-txt b{font-size:23px')&&i192.includes('.earn181-txt small{font-size:12.5px')&&i192.includes('.stat74-tile{width:38px;height:38px'));
   ok('i192 request button natural width no stretch',i192.includes('.earn181-request{align-self:flex-start;flex:none;width:auto!important')&&!i192.includes('width:100%!important'));
+}
+{ // Iteration 193 login mascot alpha keyed no white square purple blend
+  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),lib=readFileSync('src/lib/mascot-login193.ts','utf8');
+  const i193=css.slice(css.lastIndexOf('Iteration 193'));
+  ok('i193 login uses alpha webm mascot not cream clip',/IFTO193_VIDEO/.test(login)&&/IFTO193_POSTER/.test(login)&&!/IFTO179_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&lib.includes('data:image/webp;base64,'));
+  ok('i193 no white stage no mask halo purple blend',i193.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i193.includes('mask-image:none!important')&&i193.includes('.login189-video{background:transparent!important'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
