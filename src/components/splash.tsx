@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { IFTO176_VIDEO, IFTO176_POSTER } from "@/lib/mascot-video176";
+import { IFTO179_VIDEO, IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-splash179";
 
-// Iteration 176 (Toufiq 2026-12-16): real mascot video splash,
+// Iteration 179 (Toufiq 2026-12-16): splash exactly his reference
+// image — sharp video, exact iFTOPIA wordmark below (see
+// mascot-splash179.ts). Iteration 176: real mascot video splash,
 // Mino pattern. Toufiq approved the video (mascot scrolls phone,
 // looks up, waves hi) and ordered it installed with a small
 // designed "Iftopia" wordmark below, like MINO under its mascot.
@@ -21,7 +23,7 @@ export function SplashGate170() {
   // is already loaded for hydration, so playback starts at once.
   const [src, setSrc] = useState<string | undefined>(undefined);
   useEffect(() => {
-    setSrc(IFTO176_VIDEO);
+    setSrc(IFTO179_VIDEO);
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduce(r);
     const hold = r ? 350 : 2800;
@@ -33,15 +35,15 @@ export function SplashGate170() {
   return (
     <>
       <noscript><style>{".ifto170-gate{display:none!important}"}</style></noscript>
-      <div className={`ifto168-splash ifto170-gate ifto176-gate${fading ? " ifto170-fade" : ""}`}
+      <div className={`ifto168-splash ifto170-gate ifto176-gate ifto179-gate${fading ? " ifto170-fade" : ""}`}
         aria-busy="true" role="status" aria-label="Loading Bhuiyan">
         {reduce ? (
-          <img className="ifto176-video" src={IFTO176_POSTER} alt="" width={540} height={624} />
+          <img className="ifto176-video ifto179-video" src={IFTO179_POSTER} alt="" width={640} height={640} />
         ) : (
-          <video className="ifto176-video" src={src} poster={IFTO176_POSTER}
-            autoPlay muted loop playsInline preload="auto" aria-hidden width={540} height={624} />
+          <video className="ifto176-video ifto179-video" src={src} poster={IFTO179_POSTER}
+            autoPlay muted loop playsInline preload="auto" aria-hidden width={640} height={640} />
         )}
-        <b className="ifto176-name ifto178-name"><span className="ifto178-i">I<i aria-hidden /></span>ftopia</b>
+        <img className="ifto179-wordmark" src={IFTO179_WORDMARK} alt="Iftopia" width={870} height={275} />
       </div>
     </>
   );

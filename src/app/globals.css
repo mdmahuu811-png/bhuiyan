@@ -3860,3 +3860,19 @@ html body .footer126-grid{width:100%}
  border-left:.34em solid #84cc16;border-top:.21em solid transparent;border-bottom:.21em solid transparent}
 .logo-mascot,.side-ifto82,.ifto-float68 img,.ifto64-logo img{background:transparent;border:0;box-shadow:none}
 .ifto59-stage img{width:150px;height:158px;object-fit:contain}
+
+/* Iteration 179: splash exactly Toufiq reference image, sharp.
+   i178 feather radial mask cut into mascot (blur/haze) + 540px
+   crf24 video + tiny CSS gradient text = unbalanced, not the
+   reference. Now 640px sharp video, mask feathers ONLY outer
+   18px frame edge so no border box yet mascot fully sharp, and
+   wordmark = exact reference iFTOPIA letters (play circle on i,
+   swoosh under T) at reference proportion below the mascot. */
+.ifto179-gate{background:#fbf8ef;gap:0}
+.ifto176-video.ifto179-video{width:min(340px,78vw);aspect-ratio:1/1;object-fit:contain;
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 18px,#000 calc(100% - 18px),transparent),linear-gradient(to bottom,transparent,#000 18px,#000 calc(100% - 18px),transparent);
+ -webkit-mask-composite:source-in;
+ mask-image:linear-gradient(to right,transparent,#000 18px,#000 calc(100% - 18px),transparent),linear-gradient(to bottom,transparent,#000 18px,#000 calc(100% - 18px),transparent);
+ mask-composite:intersect}
+.ifto179-wordmark{width:min(360px,84vw);height:auto;aspect-ratio:870/275;display:block;margin-top:-16px}
+@media(max-width:640px){.ifto176-video.ifto179-video{width:min(300px,80vw)}.ifto179-wordmark{width:min(320px,86vw)}}

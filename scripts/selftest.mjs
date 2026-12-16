@@ -2298,7 +2298,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 168 Iftopia mascot loading splash both routes
   const root=readFileSync('src/app/loading.tsx','utf8'),dashL=readFileSync('src/app/dashboard/loading.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
   const i168=css.slice(css.lastIndexOf('Iteration 168'));
-  ok('i168 mascot splash root+dashboard (i176 video poster)',/IFTO176_POSTER/.test(root)&&/IFTO176_POSTER/.test(dashL)&&/ifto168-splash/.test(root)&&/ifto168-dash/.test(dashL)&&/role="status"/.test(root+dashL));
+  ok('i168 mascot splash root+dashboard (i179 video poster)',/IFTO179_POSTER/.test(root)&&/IFTO179_POSTER/.test(dashL)&&/ifto168-splash/.test(root)&&/ifto168-dash/.test(dashL)&&/role="status"/.test(root+dashL));
   ok('i168 splash 3d feel reduced motion',i168.includes('drop-shadow(0 18px 22px')&&i168.includes('ifto168-bob')&&i168.includes('prefers-reduced-motion'));
 }
 { // Iteration 169 Mino splash decode full-screen gate
@@ -2317,7 +2317,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 171 animated full-body mascot splash (pose cycle movement)
   const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
   const i171=css.slice(css.lastIndexOf('Iteration 171'));
-  ok('i171 pose cycle superseded by i176 real video',/IFTO176_VIDEO/.test(gate)&&/autoPlay muted loop playsInline/.test(gate));
+  ok('i171 pose cycle superseded by i179 real video',/IFTO179_VIDEO/.test(gate)&&/autoPlay muted loop playsInline/.test(gate));
   ok('i171 movement bob tilt crossfade contain no crop',i171.includes('object-fit:contain')&&i171.includes('@keyframes ifto171-cycle')&&i171.includes('@keyframes ifto171-bob')&&i171.includes('prefers-reduced-motion'));
 }
 { // Iteration 172 settings legal rows + light-red sign out
@@ -2353,8 +2353,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),vid=readFileSync('src/lib/mascot-video176.ts','utf8');
   const i176=css.slice(css.lastIndexOf('Iteration 176'));
   ok('i176 video embedded + poster',vid.includes('data:video/mp4;base64,')&&vid.includes('data:image/webp;base64,')&&vid.length<400000);
-  ok('i176 splash video autoplay muted loop reduced still',/IFTO176_VIDEO/.test(gate)&&/poster=\{IFTO176_POSTER\}/.test(gate)&&/prefers-reduced-motion/.test(gate)&&/2800/.test(gate));
-  ok('i176 small designed Iftopia below',/ifto178-name/.test(gate)&&/ftopia</.test(gate)&&i176.includes('font-size:15px')&&i176.includes('letter-spacing:.42em')&&i176.includes('linear-gradient(92deg,#6d28d9'));
+  ok('i176 splash video autoplay muted loop reduced still (i179 sharp)',/IFTO179_VIDEO/.test(gate)&&/poster=\{IFTO179_POSTER\}/.test(gate)&&/prefers-reduced-motion/.test(gate)&&/2800/.test(gate));
+  ok('i176 Iftopia below superseded i179 exact wordmark',/ifto179-wordmark/.test(gate)&&/alt="Iftopia"/.test(gate));
   ok('i176 gate bg matches video bg no edge',i176.includes('.ifto176-gate{background:#fbf8ef')&&i176.includes('3.7s forwards'));
 }
 { // Iteration 177 payout wallet account sync (batch accumulate, no upload)
@@ -2374,8 +2374,16 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const places=['src/components/ui.tsx','src/components/dash.tsx','src/components/mascot.tsx','src/app/login/page.tsx','src/app/creators/page.tsx','src/app/campaigns/page.tsx','src/app/not-found.tsx','src/app/get-started/page.tsx'];
   ok('i178 final mascot transparent embedded',fin.includes('data:image/webp;base64,')&&fin.length<90000);
   ok('i178 final mascot everywhere',places.every(f=>readFileSync(join(root,f),'utf8').includes('MASCOT_FINAL178')));
-  ok('i178 splash feather mask no border box',i178.includes('mask-image:radial-gradient')&&i178.includes('border:0!important')&&i178.includes('box-shadow:none!important'));
-  ok('i178 iftopia play on I',i178.includes('.ifto178-i i')&&readFileSync(join(root,'src/components/splash.tsx'),'utf8').includes('ifto178-i'));
+  ok('i178 no border box (i179 edge-only mask)',i178.includes('border:0!important')&&i178.includes('box-shadow:none!important')&&i178.includes('mask-composite:intersect'));
+  ok('i178 iftopia play on I superseded i179 wordmark',readFileSync(join(root,'src/components/splash.tsx'),'utf8').includes('IFTO179_WORDMARK'));
+}
+{ // Iteration 179 splash exactly reference sharp balanced text
+  const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),lib=readFileSync('src/lib/mascot-splash179.ts','utf8');
+  const i179=css.slice(css.lastIndexOf('Iteration 179'));
+  ok('i179 sharp video+poster+exact wordmark embedded',lib.includes('data:video/mp4;base64,')&&(lib.match(/data:image\/webp;base64,/g)||[]).length===2);
+  ok('i179 edge-only mask mascot untouched no blur feather',i179.includes('mask-composite:intersect')&&i179.includes('#000 18px')&&!i179.includes('radial-gradient'));
+  ok('i179 wordmark reference proportion',i179.includes('.ifto179-wordmark{width:min(360px,84vw)')&&i179.includes('aspect-ratio:870/275')&&/IFTO179_WORDMARK/.test(gate));
+  ok('i179 loading routes same wordmark',readFileSync('src/app/loading.tsx','utf8').includes('IFTO179_WORDMARK')&&readFileSync('src/app/dashboard/loading.tsx','utf8').includes('IFTO179_WORDMARK'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
