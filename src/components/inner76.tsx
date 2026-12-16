@@ -5,7 +5,7 @@
 // custom dropdown (white radius 12, 40px options, selected lime +
 // check, hover pale grey), skeleton blocks, Get Help modal and
 // Portfolio Add Work Sample modal. Own code/copy, promoter-only.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { LineIcon } from "@/components/line-icon";
 import { useLang } from "@/lib/i18n";
 import { SegTabs74, Empty74 } from "@/components/ajgubi74";
@@ -18,21 +18,33 @@ export function Modal76({ open, onClose, title, sub, children, footer, label }: 
   children: React.ReactNode; footer?: React.ReactNode; label?: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const titleId211 = useId().replace(/:/g, ""); // i211 overlay labelled + focus trapped
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const prev211 = document.activeElement as HTMLElement | null;
+    const prevOverflow211 = document.body.style.overflow;
+    document.body.style.overflow = "hidden"; // i211 page behind overlay never scrolls
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { onClose(); return; }
+      if (e.key !== "Tab" || !panel.current) return;
+      const els = [...panel.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+      if (!els.length) return;
+      const firstEl = els[0], lastEl = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+    };
     document.addEventListener("keydown", onKey);
     const first = panel.current?.querySelector<HTMLElement>("input,textarea,select,button:not(.modal76-x)");
     first?.focus();
-    return () => document.removeEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prevOverflow211; prev211?.focus?.(); };
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="modal76-back" role="dialog" aria-modal="true" aria-label={label || title}
+    <div className="modal76-back" role="dialog" aria-modal="true" aria-label={label || undefined} aria-labelledby={label ? undefined : titleId211}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal76" ref={panel}>
         <div className="modal76-head">
-          <span><h3>{title}</h3>{sub && <p>{sub}</p>}</span>
+          <span><h3 id={titleId211}>{title}</h3>{sub && <p>{sub}</p>}</span>
           <button type="button" className="modal76-x" aria-label="Close" onClick={onClose}>
             <LineIcon name="x" size={20} /></button>
         </div>

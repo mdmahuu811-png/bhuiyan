@@ -2602,5 +2602,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i210 splash tap escape skip never traps',sp.includes('skip210')&&sp.includes('onClick={skip210}')&&sp.includes('e.key === "Escape"'));
  ok('i210 mobile touch delete composer safe-area spacing',i210.includes('@media(hover:none)')&&i210.includes('.ifto206-count{display:none}')&&i210.includes('bottom:calc(82px + env(safe-area-inset-bottom))'));
 }
+{ // Iteration 211 round3 overlay spacing FAQ nav + training
+ const ui=readFileSync('src/components/ui.tsx','utf8'),inner=readFileSync('src/components/inner76.tsx','utf8'),masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ const i211=css.slice(css.lastIndexOf('Iteration 211'));
+ ok('i211 overlay modal focus trap scroll lock labelled',inner.includes('titleId211')&&inner.includes('document.body.style.overflow = "hidden"')&&inner.includes('e.key !== "Tab"')&&i211.includes('overscroll-behavior:contain'));
+ ok('i211 spacing hero footer explicit',home.includes('{" "}<em>')&&ui.includes('Iftopia. All rights reserved.`}')&&i211.includes('overflow-x:clip'));
+ ok('i211 faq linked regions keyboard focus',ui.includes('ifto211-faq')&&ui.includes('aria-controls={`${base211}-a${i}`}')&&ui.includes('role="region"')&&i211.includes('.ifto211-faq .faq-item>button:focus-visible'));
+ ok('i211 nav dedupe outside close menu roles',ui.includes('all.findIndex')&&ui.includes('onDoc211')&&ui.includes('role="menu"')&&ui.includes('role="menuitem"'));
+ ok('i211 training orders rejection channels bell payout safety',masc.includes('i211 training')&&masc.includes('My Orders tabs are Active')&&masc.includes('never asks for your password, PIN or OTP'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

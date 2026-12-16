@@ -144,6 +144,39 @@ FAQ.push(
  hi:"Mic दबाकर बोलें — बोलते ही शब्द आएँगे, फिर दबाने से रुकेगा। मेरे जवाब के नीचे speaker दबाएँ तो आपकी भाषा में पढ़कर सुनाऊँगा।",
  ne:"Mic थिचेर बोल्नुहोस् — बोल्दै गर्दा शब्द आउँछ, फेरि थिचे रोकिन्छ। मेरो जवाफमुनि speaker थिचे तपाईंको भाषामा पढेर सुनाउँछु।"}},
 );
+// i211 training: orders, rejection, channels, bell, payout change, safety
+FAQ.push(
+{ href:"/dashboard/orders", keys:["my orders","order status","proof status","revision","অর্ডার কোথায়","proof দিছি","ऑर्डर स्थिति","अर्डर स्थिति"], a:{
+ en:"My Orders tabs are Active, Pending, Completed, Revision and Dispute — each opens its own view. Submit the live post link as proof from the active order; revision means fix what the note says and resubmit.",
+ bn:"My Orders-এর tab Active, Pending, Completed, Revision আর Dispute — প্রতিটা আলাদা view খোলে। Active order থেকে live post link proof দাও; revision মানে note অনুযায়ী ঠিক করে আবার জমা দাও।",
+ hi:"My Orders के tab Active, Pending, Completed, Revision और Dispute हैं — हर एक अलग view खोलता है। Active order से live post link proof दें; revision मतलब note अनुसार ठीक करके फिर भेजें।",
+ ne:"My Orders का tab Active, Pending, Completed, Revision र Dispute हुन् — हरेक अलग view खोल्छ। Active order बाट live post link proof दिनुहोस्; revision भनेको note अनुसार मिलाएर फेरि पठाउनुहोस्।"}},
+{ href:"/dashboard/applications", keys:["rejected","not selected","reject কেন","কেন বাদ","अस्वीकृत","अस्वीकृत किन"], a:{
+ en:"Rejected in My Applications means that campaign slot went to other promoters this time — it is not a ban. Keep channels updated and apply to the next campaign that fits your audience.",
+ bn:"My Applications-এ Rejected মানে এইবার campaign slot অন্য promoter-রা পেয়েছে — এটা ban নয়। Channel update রেখে audience-এর সাথে মেলে এমন পরের campaign-এ apply করো।",
+ hi:"My Applications में Rejected मतलब इस बार campaign slot दूसरे promoters को मिला — यह ban नहीं है। Channel update रखकर audience से मेल खाने वाले अगले campaign में apply करें।",
+ ne:"My Applications मा Rejected भनेको यसपालि campaign slot अरू promoter ले पाए — यो ban होइन। Channel update राखेर audience सँग मिल्ने अर्को campaign मा apply गर्नुहोस्।"}},
+{ href:"/dashboard/profile", keys:["channel link","facebook link","tiktok link","youtube link","channel যোগ","channel जोड़","channel थप"], a:{
+ en:"Add Facebook, TikTok and YouTube links in Profile → Edit Profile → My Channels, all in the same combined tab. Use your real public channel links so selection can check your audience.",
+ bn:"Profile → Edit Profile → My Channels-এ Facebook, TikTok আর YouTube link যোগ করো, সব একই combined tab-এ। আসল public channel link দাও যাতে selection-এ audience check করা যায়।",
+ hi:"Profile → Edit Profile → My Channels में Facebook, TikTok और YouTube link जोड़ें, सब एक ही combined tab में। असली public channel link दें ताकि selection में audience check हो सके।",
+ ne:"Profile → Edit Profile → My Channels मा Facebook, TikTok र YouTube link थप्नुहोस्, सबै एउटै combined tab मा। वास्तविक public channel link दिनुहोस् ताकि selection मा audience check गर्न सकियोस्।"}},
+{ href:"/dashboard/settings", keys:["bell","notification koi","নোটিফিকেশন কোথায়","notification कहाँ","सूचना कहाँ"], a:{
+ en:"The small bell at the top opens notifications; Mark all read appears only when something is unread. Choose what you receive in Settings → Notification preferences.",
+ bn:"উপরের ছোট bell চাপলে notification খোলে; unread থাকলেই Mark all read আসে। কী notification পাবা Settings → Notification preferences থেকে ঠিক করো।",
+ hi:"ऊपर छोटा bell दबाने से notification खुलते हैं; unread हो तभी Mark all read आता है। क्या मिलेगा Settings → Notification preferences से तय करें।",
+ ne:"माथिको सानो bell थिचे notification खुल्छ; unread भए मात्र Mark all read आउँछ। के पाउने Settings → Notification preferences बाट तय गर्नुहोस्।"}},
+{ href:"/dashboard/wallet", keys:["change payout","default payout","wrong number","ভুল নম্বর","payout বদল","गलत नंबर","गलत नम्बर"], a:{
+ en:"Fix a wrong payout number in My Wallet before requesting: edit the bKash, Nagad or Binance destination, confirm directly, and set the correct one as default. Never request payout to a number you do not control.",
+ bn:"Payout request-এর আগে My Wallet-এ ভুল নম্বর ঠিক করো: bKash, Nagad বা Binance destination edit করে সরাসরি Confirm করো, ঠিকটাকে default করো। নিজের নিয়ন্ত্রণে নেই এমন নম্বরে কখনো payout request করো না।",
+ hi:"Payout request से पहले My Wallet में गलत नंबर ठीक करें: bKash, Nagad या Binance destination edit करके सीधे Confirm करें, सही को default करें। अपने नियंत्रण में न हो ऐसे नंबर पर payout request कभी न करें।",
+ ne:"Payout request अघि My Wallet मा गलत नम्बर मिलाउनुहोस्: bKash, Nagad वा Binance destination edit गरेर सिधै Confirm गर्नुहोस्, ठीकलाई default गर्नुहोस्। आफ्नो नियन्त्रणमा नभएको नम्बरमा payout request कहिल्यै नगर्नुहोस्।"}},
+{ href:"/trust", keys:["scam","fake","password chaiche","otp chaiche","pin chaiche","প্রতারণা","धोखा","ठगी"], a:{
+ en:"Safety first: Iftopia never asks for your password, PIN or OTP in chat. If anyone asks, do not share it — stop, screenshot it, and report it through Help.",
+ bn:"Safety আগে: Iftopia chat-এ কখনো password, PIN বা OTP চায় না। কেউ চাইলে দিও না — থামো, screenshot নাও, Help দিয়ে report করো।",
+ hi:"Safety पहले: Iftopia chat में कभी password, PIN या OTP नहीं माँगता। कोई माँगे तो न दें — रुकें, screenshot लें, Help से report करें।",
+ ne:"Safety पहिले: Iftopia ले chat मा कहिल्यै password, PIN वा OTP माग्दैन। कसैले मागे नदिनुहोस् — रोक्नुहोस्, screenshot लिनुहोस्, Help बाट report गर्नुहोस्।"}},
+);
 const FALLBACK: Record<Lang, string> = {
   en: "I do not have that answer yet — try asking in different words.",
   bn: "এই উত্তরটা আমার কাছে এখনো নেই — অন্য কথায় জিজ্ঞেস করে দেখো।",

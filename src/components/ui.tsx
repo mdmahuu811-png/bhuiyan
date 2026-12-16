@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineDays } from "@/lib/data";
@@ -74,8 +74,9 @@ export function Header() {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     const onResize = () => { if (window.innerWidth > 1240) setOpen(false); };
-    window.addEventListener("keydown", onKey); window.addEventListener("resize", onResize);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("resize", onResize); };
+    const onDoc211 = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest(".hdr")) setOpen(false); }; // i211 overlay nav closes outside
+    window.addEventListener("keydown", onKey); window.addEventListener("resize", onResize); document.addEventListener("mousedown", onDoc211);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("resize", onResize); document.removeEventListener("mousedown", onDoc211); };
   }, [open]);
   async function logout() {
     if (demo && !user) { setDemo(false); setOpen(false); toast(t("exitDemo")); router.push("/"); return; }
@@ -99,7 +100,7 @@ export function Header() {
     ["/calculator", t("calculator") ?? "Calculator"],
     ["/blog", t("blog")],
   ];
-  const links = [...primary, ...more];
+  const links = [...primary, ...more].filter(([href], i, all) => all.findIndex(([h]) => h === href) === i); // i211 mobile nav duplicate Campaigns removed
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => { setMoreOpen(false); }, [pathname]);
   useEffect(() => {
@@ -120,9 +121,9 @@ export function Header() {
           ))}
           <span className="nav-more">
             <button type="button" aria-expanded={moreOpen} aria-haspopup="true" onClick={() => setMoreOpen(!moreOpen)}>{t("more48")} ▾</button>
-            {moreOpen && <span className="nav-more-menu">
+            {moreOpen && <span className="nav-more-menu" role="menu">
               {more.map(([href, label]) => (
-                <Link key={href} href={href} onClick={() => setMoreOpen(false)} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+                <Link key={href} href={href} role="menuitem" onClick={() => setMoreOpen(false)} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
               ))}
             </span>}
           </span>
@@ -139,7 +140,7 @@ export function Header() {
           <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls={pathname?.startsWith("/dashboard") && (user || demo) ? "dash-drawer103" : "site-menu"} onClick={() => { if (pathname?.startsWith("/dashboard") && (user || demo)) window.dispatchEvent(new Event("bhuiyan:drawer103")); else setOpen(!open); }}><LineIcon name={open ? "x" : "menu"} size={21} /></button>
         </div>
       </div>
-      <nav id="site-menu" aria-label={t("menuLabel")} className={`mobile-nav ${open ? "open" : ""}`}>
+      <nav id="site-menu" aria-label={t("menuLabel")} aria-hidden={!open} className={`mobile-nav ifto211-nav ${open ? "open" : ""}`}>
         {links.map(([href, label]) => (
           <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
         ))}
@@ -187,7 +188,7 @@ export function Footer() {
         </div>
         {/* i126 footer columns Ajgubi order: Marketplace / Company / Legal, brand first */}
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Iftopia. All rights reserved.</span>
+          <span>{`© ${new Date().getFullYear()} Iftopia. All rights reserved.`}</span> {/* i211 explicit spacing */}
           <span>Made in Bangladesh</span>
         </div>
       </div>
@@ -297,14 +298,15 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
 
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
   const [open, setOpen] = useState(0);
+  const base211 = useId().replace(/:/g, ""); // i211 FAQ button/region linked for screen readers
   return (
-    <div style={{ maxWidth: 860, margin: "0 auto" }}>
+    <div className="ifto211-faq" style={{ maxWidth: 860, margin: "0 auto" }}>
       {items.map((f, i) => (
         <div key={f.q} className="faq-item">
-          <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
-            {f.q}<span>{open === i ? "−" : "+"}</span>
+          <button type="button" id={`${base211}-q${i}`} aria-controls={`${base211}-a${i}`} onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
+            {f.q}<span aria-hidden="true">{open === i ? "−" : "+"}</span>
           </button>
-          {open === i && <div className="ans">{f.a}</div>}
+          {open === i && <div className="ans" id={`${base211}-a${i}`} role="region" aria-labelledby={`${base211}-q${i}`}>{f.a}</div>}
         </div>
       ))}
     </div>
