@@ -2567,8 +2567,17 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i206 history persists device new chat delete resume',masc.includes('bhuiyan-iftopia-chats206')&&masc.includes('ifto206-rail')&&masc.includes('newChat206')&&masc.includes('delete206')&&masc.includes('localStorage.setItem(CHATS206'));
   ok('i206 multiline composer enter send shift newline autogrow',masc.includes('<textarea')&&masc.includes('e.shiftKey')&&masc.includes('Math.min(ta.scrollHeight, 140)')&&i206.includes('.ifto206-composer textarea'));
   ok('i206 copy retry edit stop actions',masc.includes('copy206')&&masc.includes('navigator.clipboard.writeText')&&masc.includes('retry206')&&masc.includes('editing206')&&masc.includes('stop206')&&/copy206:/.test(ic));
-  ok('i206 call option disabled under review',masc.includes('ifto206-call')&&/disabled aria-disabled="true"/.test(masc)&&masc.includes('Call — under review'));
+  ok('i206 call superseded i207 removed',!masc.includes('ifto206-call')&&!masc.includes('Call — under review'));
   ok('i206 context multi-part specific action follow chips',masc.includes('answer206')&&masc.includes('slice(0, 2)')&&masc.includes('ACTION206')&&masc.includes('ifto206-follow')&&!/mascotRelated/.test(masc));
+}
+
+{ // Iteration 207 remove Call + voice upgrade/balance + read aloud
+  const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
+  const i207=css.slice(css.lastIndexOf('Iteration 207'));
+  ok('i207 call under review removed rail new chat only',!masc.includes('callOff')&&!css.includes('.ifto206-call')&&masc.includes('ifto206-new'));
+  ok('i207 composer balanced 40px round svg send mic',i207.includes('.ifto207-composer button{width:40px!important;height:40px!important')&&i207.includes('border-radius:50%!important')&&i207.includes('padding:9px 14px;line-height:22px')&&/send207:/.test(ic)&&masc.includes('name="send207"')&&!/>\u2191<\/button>|>\u25a0<\/button>/.test(masc));
+  ok('i207 voice toggle final interim no duplicate errors',masc.includes('recRef207')&&masc.includes('continuous = true')&&masc.includes('e.resultIndex')&&masc.includes('isFinal')&&masc.includes('voiceOff')&&masc.includes('voiceErr')&&masc.includes('ifto207-voicenote'));
+  ok('i207 read aloud answer toggle',masc.includes('listen207')&&masc.includes('SpeechSynthesisUtterance')&&/speaker207:/.test(ic));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

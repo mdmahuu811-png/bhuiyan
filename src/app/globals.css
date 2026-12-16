@@ -4784,7 +4784,7 @@ html body .pf146-simple>.id159-card,html body .pf146-simple>.pf73-card,html body
    (New chat + saved threads on device, reload resumes), multi-line
    auto-grow composer (Enter send, Shift+Enter newline), copy/retry/edit
    message actions, stop while typing, follow-up chips, specific action
-   link, Call option present but disabled (under review). */
+   link. Call removed i207 (Toufiq). */
 .ifto58-page:has(.ifto206-full){max-width:896px}
 .ifto206-wrap{display:grid;grid-template-columns:1fr;min-width:0}
 .ifto206-full .ifto206-wrap{grid-template-columns:208px minmax(0,1fr)}
@@ -4797,9 +4797,6 @@ html body .pf146-simple>.id159-card,html body .pf146-simple>.pf73-card,html body
 .ifto206-thread-main{flex:1;min-width:0;text-align:left;border:0;background:none;padding:9px 10px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ifto206-thread-del{border:0;background:none;color:#94a3b8;cursor:pointer;padding:6px;display:grid;place-items:center;opacity:0}
 .ifto206-thread:hover .ifto206-thread-del,.ifto206-thread.on .ifto206-thread-del{opacity:1}
-.ifto206-callwrap{display:block}
-.ifto206-call{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 14px;border:1px solid var(--border54,#ede9fe);border-radius:12px;background:#f8fafc;color:#94a3b8;font:inherit;font-weight:700;cursor:not-allowed}
-.ifto206-call small{margin-left:auto;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .ifto206-main{display:flex;flex-direction:column;min-width:0}
 .ifto206 .mascot-msg{white-space:pre-wrap;overflow-wrap:anywhere}
 .ifto206-row{display:flex;gap:8px;align-items:flex-start}
@@ -4821,10 +4818,27 @@ html body .pf146-simple>.id159-card,html body .pf146-simple>.pf73-card,html body
  .ifto206-rail{flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--border54,#ede9fe);padding:10px 12px}
  .ifto206-threads{flex-direction:row;overflow-x:auto;max-height:none}
  .ifto206-thread{flex:none;max-width:180px}
- .ifto206-call{width:auto}.ifto206-call small{display:none}
 }
 html[data-theme="dark"] .ifto206-rail,html[data-theme="dark"] .ifto206-follow{background:#17122b}
 html[data-theme="dark"] .ifto206-new{background:#1e1838;color:#ede9fe}
 html[data-theme="dark"] .ifto206-thread.on{background:#2a2148}
 html[data-theme="dark"] .ifto206-thread-main{color:#ede9fe}
-html[data-theme="dark"] .ifto206-call{background:#1e1838}
+
+/* Iteration 207 (Toufiq): Call — under review removed entirely (rail =
+   New chat + history only); chat box voice/send balanced — Toufiq saw
+   the tick/arrow riding up and voice imbalanced. Root cause: textarea
+   10px padding + 1.45 line-height = ~42px vs 40px buttons, composer
+   align flex-end, and the ↑/■ text glyphs sit on a text baseline, not
+   centred in the round button. Fix: every composer control exactly
+   40px, textarea 9+22+9=40 single line, send/stop/mic are centred SVG
+   icons in perfect round buttons; voice listening note + red pulse. */
+.ifto207-composer{align-items:flex-end!important;gap:6px}
+.ifto207-composer textarea{box-sizing:border-box;min-height:40px;height:40px;padding:9px 14px;line-height:22px}
+.ifto207-composer button{width:40px!important;height:40px!important;min-width:40px;border-radius:50%!important;display:grid!important;place-items:center;padding:0!important;line-height:1;flex:none}
+.ifto207-composer button svg{display:block;margin:0}
+.ifto207-composer .ifto194-mic{width:40px;height:40px}
+.ifto207-composer .ifto194-mic.on{background:#fee2e2!important;color:#dc2626;animation:ifto207pulse 1.2s ease-in-out infinite}
+@keyframes ifto207pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.28)}50%{box-shadow:0 0 0 7px rgba(220,38,38,0)}}
+@media(prefers-reduced-motion:reduce){.ifto207-composer .ifto194-mic.on{animation:none}}
+.ifto207-voicenote{margin:8px 18px 0;font-size:12.5px;color:#dc2626;text-align:center}
+.ifto206-rail .ifto206-threads{flex:1}

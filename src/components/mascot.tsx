@@ -100,10 +100,10 @@ type Msg206 = { id: string; from: "me" | "mascot"; text: string; href?: string }
 type Thread206 = { id: string; title: string; updated: number; msgs: Msg206[] };
 const CHATS206 = "bhuiyan-iftopia-chats206"; // i206 history on device only
 const L206: Record<Lang, Record<string, string>> = {
-  en: { newChat: "New chat", history: "History", call: "Call", callOff: "Call — under review", copy: "Copy", copied: "Copied", retry: "Retry", edit: "Edit", del: "Delete chat", stop: "Stop", untitled: "New chat", ctx: "Following on from that — ", open: "Open" },
-  bn: { newChat: "নতুন chat", history: "History", call: "Call", callOff: "Call — under review", copy: "Copy করো", copied: "Copy হয়েছে", retry: "আবার চেষ্টা", edit: "Edit করো", del: "Chat মুছে ফেলো", stop: "থামাও", untitled: "নতুন chat", ctx: "আগের কথার সূত্রে — ", open: "খোলো" },
-  hi: { newChat: "नई chat", history: "History", call: "Call", callOff: "Call — under review", copy: "Copy करें", copied: "Copy हो गया", retry: "फिर कोशिश", edit: "Edit करें", del: "Chat मिटाएँ", stop: "रोकें", untitled: "नई chat", ctx: "पिछली बात से — ", open: "खोलें" },
-  ne: { newChat: "नयाँ chat", history: "History", call: "Call", callOff: "Call — under review", copy: "Copy गर्नुहोस्", copied: "Copy भयो", retry: "फेरि प्रयास", edit: "Edit गर्नुहोस्", del: "Chat मेटाउनुहोस्", stop: "रोक्नुहोस्", untitled: "नयाँ chat", ctx: "अघिल्लो कुराबाट — ", open: "खोल्नुहोस्" },
+  en: { newChat: "New chat", history: "History", copy: "Copy", copied: "Copied", retry: "Retry", edit: "Edit", del: "Delete chat", stop: "Stop", untitled: "New chat", ctx: "Following on from that — ", voiceOn: "Listening… tap mic to stop", voiceOff: "Voice input is not supported in this browser", voiceErr: "Microphone permission was blocked — allow it and try again", listen: "Listen", listenStop: "Stop listening", open: "Open" },
+  bn: { newChat: "নতুন chat", history: "History", copy: "Copy করো", copied: "Copy হয়েছে", retry: "আবার চেষ্টা", edit: "Edit করো", del: "Chat মুছে ফেলো", stop: "থামাও", untitled: "নতুন chat", ctx: "আগের কথার সূত্রে — ", voiceOn: "শুনতেছি… থামাতে mic চাপো", voiceOff: "এই browser-এ voice input চলবে না", voiceErr: "Microphone permission বন্ধ আছে — allow করে আবার চেষ্টা করো", listen: "শোনো", listenStop: "শোনা থামাও", open: "খোলো" },
+  hi: { newChat: "नई chat", history: "History", copy: "Copy करें", copied: "Copy हो गया", retry: "फिर कोशिश", edit: "Edit करें", del: "Chat मिटाएँ", stop: "रोकें", untitled: "नई chat", ctx: "पिछली बात से — ", voiceOn: "सुन रहा हूँ… रोकने के लिए mic दबाएँ", voiceOff: "इस browser में voice input नहीं चलेगा", voiceErr: "Microphone permission बंद है — allow करके फिर कोशिश करें", listen: "सुनें", listenStop: "सुनना रोकें", open: "खोलें" },
+  ne: { newChat: "नयाँ chat", history: "History", copy: "Copy गर्नुहोस्", copied: "Copy भयो", retry: "फेरि प्रयास", edit: "Edit गर्नुहोस्", del: "Chat मेटाउनुहोस्", stop: "रोक्नुहोस्", untitled: "नयाँ chat", ctx: "अघिल्लो कुराबाट — ", voiceOn: "सुन्दैछु… रोक्न mic थिच्नुहोस्", voiceOff: "यो browser मा voice input चल्दैन", voiceErr: "Microphone permission बन्द छ — allow गरेर फेरि प्रयास गर्नुहोस्", listen: "सुन्नुहोस्", listenStop: "सुन्न रोक्नुहोस्", open: "खोल्नुहोस्" },
 };
 const ACTION206: Record<string, Record<Lang, string>> = {
   "/calculator": { en: "Open calculator", bn: "Calculator খোলো", hi: "Calculator खोलें", ne: "Calculator खोल्नुहोस्" },
@@ -199,7 +199,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     setQ("");
     reply206(tid, s, prior);
   }
-  function stop206() { if (timer206.current) clearTimeout(timer206.current); setTyping(false); }
+  function stop206() { if (timer206.current) clearTimeout(timer206.current); setTyping(false); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); setSpeaking207(""); }
   function retry206(msgId: string) { // regenerate: replace this answer, keep the question
     if (!active206 || typing) return;
     const idx = active206.msgs.findIndex((m) => m.id === msgId);
@@ -223,18 +223,47 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     if (activeId === id) setActiveId(null);
   }
   const [listening194, setListening194] = useState(false);
-  function voice194() { // Mino pattern: real voice input where browser supports it
-    const SR = (window as unknown as { SpeechRecognition?: new () => { lang: string; interimResults: boolean; onresult: ((e: { results: { length: number; [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void } }).SpeechRecognition
-      || (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; interimResults: boolean; onresult: ((e: { results: { length: number; [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void } }).webkitSpeechRecognition;
-    if (!SR) return;
-    const rec = new SR();
-    const base206 = q ? `${q} ` : ""; // interim replaces only the spoken segment, never duplicates
+  const [voiceNote207, setVoiceNote207] = useState("");
+  const [speaking207, setSpeaking207] = useState("");
+  const recRef207 = useRef<{ stop: () => void } | null>(null);
+  function voice194() { // i207 voice upgrade: toggle stop, final+interim
+    // segments accumulated once (no duplication), unsupported/denied
+    // browsers get a plain message instead of silent nothing.
+    if (listening194) { recRef207.current?.stop(); return; }
+    type Rec207 = { lang: string; interimResults: boolean; continuous: boolean;
+      onresult: ((e: { resultIndex: number; results: { length: number; [i: number]: { isFinal: boolean; [j: number]: { transcript: string } } } }) => void) | null;
+      onend: (() => void) | null; onerror: ((e: { error?: string }) => void) | null;
+      start: () => void; stop: () => void };
+    const w = window as unknown as { SpeechRecognition?: new () => Rec207; webkitSpeechRecognition?: new () => Rec207 };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) { setVoiceNote207(L.voiceOff); return; }
+    const rec = new SR(); recRef207.current = rec;
+    const base207 = q ? `${q.trimEnd()} ` : "";
+    let final207 = "";
     rec.lang = lang === "bn" ? "bn-BD" : lang === "hi" ? "hi-IN" : lang === "ne" ? "ne-NP" : "en-US";
-    rec.interimResults = true; // words appear while speaking
-    rec.onresult = (e) => { const text = e.results[e.results.length - 1][0].transcript; setQ(base206 + text); };
-    rec.onend = () => setListening194(false);
-    rec.onerror = () => setListening194(false);
-    setListening194(true); rec.start();
+    rec.interimResults = true; rec.continuous = true;
+    rec.onresult = (e) => {
+      let interim207 = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const seg = e.results[i][0].transcript;
+        if (e.results[i].isFinal) final207 += seg; else interim207 += seg;
+      }
+      setQ(base207 + final207 + interim207);
+    };
+    rec.onend = () => { setListening194(false); recRef207.current = null; };
+    rec.onerror = (e) => { setListening194(false); recRef207.current = null;
+      if (e.error !== "aborted" && e.error !== "no-speech") setVoiceNote207(L.voiceErr); };
+    setVoiceNote207(""); setListening194(true);
+    try { rec.start(); } catch { setListening194(false); setVoiceNote207(L.voiceErr); }
+  }
+  function listen207(m: Msg206) { // read the answer aloud, tap again to stop
+    if (!("speechSynthesis" in window)) return;
+    if (speaking207 === m.id) { window.speechSynthesis.cancel(); setSpeaking207(""); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(m.text);
+    u.lang = /[\u0980-\u09FF]/.test(m.text) ? "bn-BD" : /[\u0900-\u097F]/.test(m.text) ? (lang === "ne" ? "ne-NP" : "hi-IN") : "en-US";
+    u.onend = () => setSpeaking207(""); u.onerror = () => setSpeaking207("");
+    setSpeaking207(m.id); window.speechSynthesis.speak(u);
   }
   const chips = pathname?.startsWith("/dashboard") ? [t("chipHow56"), t("chip61"), t("chipTrust57")]
     : pathname?.startsWith("/campaigns") ? [t("chipApply55"), t("chipRate55")]
@@ -257,9 +286,6 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
               <button type="button" className="ifto206-thread-del" aria-label={L.del} title={L.del} onClick={() => delete206(th.id)}><LineIcon name="trash" size={14} /></button>
             </div>)}
           </div>
-          <span className="ifto206-callwrap" title={L.callOff}>
-            <button type="button" className="ifto206-call" disabled aria-disabled="true" aria-label={L.callOff} title={L.callOff}><LineIcon name="phone" size={16} />{L.call}<small>{L.callOff.split("— ")[1]}</small></button>
-          </span>
         </aside>}
         <div className="ifto206-main">
           {msgs.length === 0 && <div className="ifto59-empty">
@@ -276,6 +302,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
                     <span className="ifto206-actions">
                       <button type="button" aria-label={copied206 === m.id ? L.copied : L.copy} title={copied206 === m.id ? L.copied : L.copy} onClick={() => copy206(m)}><LineIcon name={copied206 === m.id ? "check" : "copy206"} size={14} /></button>
                       <button type="button" aria-label={L.retry} title={L.retry} onClick={() => retry206(m.id)}><LineIcon name="refresh206" size={14} /></button>
+                      <button type="button" aria-label={speaking207 === m.id ? L.listenStop : L.listen} title={speaking207 === m.id ? L.listenStop : L.listen} aria-pressed={speaking207 === m.id} onClick={() => listen207(m)}><LineIcon name={speaking207 === m.id ? "stop207" : "speaker207"} size={14} /></button>
                     </span></div></div>)}
             {typing && <div className="mascot-msg ifto194-typing" role="status" aria-label={lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : lang === "hi" ? "Iftopia उत्तर टाइप कर रहा है" : lang === "ne" ? "Iftopia उत्तर टाइप गर्दैछ" : "Iftopia is typing"}><img src={MASCOT_FINAL178} alt="" width={26} height={26} /><span>{lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : lang === "hi" ? "Iftopia उत्तर टाइप कर रहा है" : lang === "ne" ? "Iftopia उत्तर टाइप गर्दैछ" : "Iftopia is typing"}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
           </div>
@@ -285,16 +312,17 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
           {follow206.length > 0 && <div className="mascot-chips ifto206-follow">
             {follow206.map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
           </div>}
-          <form className="ifto58-composer ifto199-composer ifto206-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
+          {(listening194 || voiceNote207) && <p className="ifto207-voicenote" role="status">{listening194 ? L.voiceOn : voiceNote207}</p>}
+          <form className="ifto58-composer ifto199-composer ifto206-composer ifto207-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
             <textarea ref={taRef206} value={q} rows={1} maxLength={2000}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }}
               placeholder={t("ask58")} aria-label={t("ask58")} />
             {q.length > 1600 && <small className="ifto206-count">{q.length}/2000</small>}
-            <button type="button" className={`ifto194-mic${listening194 ? " on" : ""}`} aria-label={lang === "bn" ? "ভয়েসে বলো" : lang === "hi" ? "वॉइस से बोलें" : lang === "ne" ? "भ्वाइसमा बोल्नुहोस्" : "Voice input"} aria-pressed={listening194} onClick={voice194}><LineIcon name="mic" size={19} /></button>
+            <button type="button" className={`ifto194-mic${listening194 ? " on" : ""}`} aria-label={lang === "bn" ? "ভয়েসে বলো" : lang === "hi" ? "वॉइस से बोलें" : lang === "ne" ? "भ्वाइसमा बोल्नुहोस्" : "Voice input"} aria-pressed={listening194} onClick={voice194}><LineIcon name="mic" size={20} /></button>
             {typing
-              ? <button type="button" className="ifto194-send-on ifto206-stop" aria-label={L.stop} title={L.stop} onClick={stop206}>■</button>
-              : <button type="submit" className={q.trim() ? "ifto194-send-on" : "ifto194-send-off"} aria-label={t("mascotSend")} disabled={!q.trim()}>↑</button>}
+              ? <button type="button" className="ifto194-send-on ifto206-stop" aria-label={L.stop} title={L.stop} onClick={stop206}><LineIcon name="stop207" size={15} /></button>
+              : <button type="submit" className={q.trim() ? "ifto194-send-on" : "ifto194-send-off"} aria-label={t("mascotSend")} disabled={!q.trim()}><LineIcon name="send207" size={18} /></button>}
           </form>
         </div>
       </div>
