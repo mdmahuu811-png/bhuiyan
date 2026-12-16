@@ -176,7 +176,7 @@ export default function P() {
           // Truthful: show the server doc, toast, fresh key for next time.
           setPayouts((ps) => [r.doc as PayoutDoc, ...ps.filter((x) => x.id !== r.id)]);
           setLastRef(r.doc.reference || r.id.slice(0, 8));
-          setDoneInfo152(`${fmt(r.doc.amount)} · ${r.doc.method} · ${r.doc.status}`); toast(t("existed150"));
+          setDoneInfo152(`${fmt(r.doc.amount)} · ${r.doc.method} · ${t(payoutStatus98(r.doc.status)==="paid" ? "statusPaid149" : payoutStatus98(r.doc.status)==="failed" ? "statusFailed149" : payoutStatus98(r.doc.status)==="unknown" ? "checkSupport149" : "statusProcessing149")}`); toast(t("existed150"));
         } else {
           local.id = r.id;
           setPayouts((ps) => ps.some((x) => x.id === r.id) ? ps : [local, ...ps]);
@@ -306,7 +306,7 @@ export default function P() {
                   const txt = `${user ? "" : "DEMO — not a real payout\n"}Iftopia payout receipt\nReference: ${p.reference || p.id}\nAmount: ${fmt(p.amount)}\nMethod: ${p.method} ${known152 ? mask150(pMethod, p.account) : mask88(p.account)}${p.holderName ? `\nHolder: ${p.holderName}` : ""}\nRequested date: ${fmtDate88(p.createdAt)}\nStatus: Paid`;
                   const a = document.createElement("a");
                   a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
-                  a.download = `bhuiyan-receipt-${String(p.reference || p.id).replace(/[^a-z0-9_-]+/gi, "-")}.txt`; a.click();
+                  a.download = `iftopia-receipt-${String(p.reference || p.id).replace(/[^a-z0-9_-]+/gi, "-")}.txt`; a.click();
                   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
                 }}>{t("receipt97")}</button>}
               </div>); })}

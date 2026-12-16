@@ -2503,6 +2503,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const lib196=readFileSync('src/lib/mascot-login196.ts','utf8'),float196=readFileSync('src/lib/mascot-float196.ts','utf8');
   ok('i196 login blue-spill eye-white protected alpha',/IFTO196_VIDEO/.test(login)&&/IFTO196_POSTER/.test(login)&&!/IFTO194_VIDEO/.test(login)&&lib196.includes('blue spill fix')&&lib196.includes('data:video/webm;base64,')&&lib196.includes('data:image/webp;base64,'));
   ok('i196 floating same eye fix',/IFTO196_FLOAT/.test(masc)&&float196.includes('data:video/webm;base64,'));
+  ok('earnings done-info status localised (batch)',!/r\.doc\.status\}`/.test(earn)&&earn.includes('payoutStatus98(r.doc.status)')&&earn.includes('checkSupport149'));
+}
+{ // Iteration 197 favicon transparent + 198 login clear mascot small perfect box
+  const css=readFileSync('src/app/globals.css','utf8'),icon=readFileSync('src/app/icon.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8');
+  const i198=css.slice(css.lastIndexOf('Iteration 198'));
+  ok('i197 favicon transparent mascot only no cream tile',!/fbf8ef|background:/.test(icon)&&/MASCOT_ICON194/.test(icon)&&man.includes('purpose: "maskable"')&&man.includes('/icon.svg'));
+  ok('i198 login mascot clearly sits glow ground shadow bigger',i198.includes('.auth51 .login189-stage::before')&&i198.includes('.auth51 .login189-stage::after')&&i198.includes('width:min(208px,42vw)')&&i198.includes('drop-shadow'));
+  ok('i198 login box small perfect standard shape no scroll',i198.includes('width:min(1080px,calc(100vw - 56px))')&&i198.includes('height:min(680px,calc(100dvh - 56px))')&&i198.includes('border-radius:28px')&&i198.includes('overflow:hidden'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

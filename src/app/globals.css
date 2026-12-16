@@ -4662,3 +4662,28 @@ html body .earn148-simple .earn181-request{align-self:flex-start;flex:none;width
 .ifto194-float{width:56px!important;height:56px!important}
 .ifto194-float video{width:42px;height:42px;object-fit:contain;background:transparent;display:block}
 @media(max-width:640px){.ifto194-float{width:52px!important;height:52px!important}.ifto194-float video{width:40px;height:40px}}
+
+/* Iteration 198 (Toufiq): login mascot clearly sits + login box small
+   perfect standard shape, no scroll. Frame check (4 frames composited
+   on purple): alpha clean, no white — but purple mascot on purple panel
+   camouflaged, so it did not read as sitting clearly. Fix is separation,
+   not another key: soft lavender/lime glow behind + dark ground ellipse
+   under the feet + drop shadow, mascot a bit bigger and sharper.
+   Whole login becomes one centred standard card (1080x680 max) instead
+   of full-bleed halves; form column smaller, everything fits one screen.
+   Login only (.auth51) — signup untouched. */
+@media(min-width:901px){
+ .auth51{width:min(1080px,calc(100vw - 56px));height:min(680px,calc(100dvh - 56px))!important;min-height:0!important;margin:28px auto;border-radius:28px;overflow:hidden;border:1px solid #e9e2f5;box-shadow:0 30px 80px rgba(42,16,101,.18),0 4px 18px rgba(42,16,101,.08);grid-template-columns:1.05fr .95fr;background:#fff}
+ .auth51 .auth-side{padding:40px 52px!important;justify-content:center;overflow:hidden}
+ .auth51 .auth-form{max-width:none!important;padding:32px 44px!important;justify-content:center;overflow:hidden;border:0!important;box-shadow:none!important;border-radius:0!important}
+ .auth51 .auth-side h1{font-size:40px;margin-bottom:12px}
+ .auth51 .auth-side p{font-size:16px;line-height:1.6;max-width:420px}
+}
+.auth51 .login189-stage{position:relative;display:block;width:fit-content;margin-bottom:6px;isolation:isolate}
+.auth51 .login189-stage::before{content:"";position:absolute;inset:6% -14% 2%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,rgba(237,233,254,.30),rgba(217,249,157,.13) 55%,transparent 72%);filter:blur(6px)}
+.auth51 .login189-stage::after{content:"";position:absolute;left:14%;right:10%;bottom:1.5%;height:26px;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,rgba(24,4,66,.55),transparent 68%);filter:blur(5px)}
+.auth51 .login189-video{width:min(208px,42vw);filter:drop-shadow(0 16px 20px rgba(24,4,66,.42)) saturate(1.06) contrast(1.04)}
+@media(max-width:900px){
+ .auth51{width:calc(100vw - 24px);margin:12px auto;border-radius:24px;overflow:hidden;border:1px solid #e9e2f5;box-shadow:0 18px 48px rgba(42,16,101,.14)}
+ .auth51 .auth-form{border:0!important;box-shadow:none!important}
+}
