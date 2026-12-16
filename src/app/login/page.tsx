@@ -55,7 +55,7 @@ function Inner() {
         <span className="login189-stage"><video className="login189-video" src={IFTO201_VIDEO} poster={IFTO201_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={170} height={170} /></span><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
-        <div className="auth119-tabs" role="tablist" aria-label="Account"><span role="tab" aria-selected="true" className="on">{t("login")}</span><Link role="tab" aria-selected="false" href={`/signup?next=${encodeURIComponent(next)}`}>{t("signup119")}</Link></div>
+        <nav className="auth119-tabs" aria-label="Account"><span aria-current="page" className="on">{t("login")}</span><Link href={`/signup?next=${encodeURIComponent(next)}`}>{t("signup119")}</Link></nav>{/* i227 links are navigation, not tabs (no tabpanel/keyboard tab pattern) */}
         <h2>{t("login")}</h2>
         <p className="sub">New here? <Link href={`/signup?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>Create an account</Link></p>
         {params.get("next") && <div className="ok">↩ {t("loginToContinue")}</div>}

@@ -2720,5 +2720,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i226 order promoter transitions only',store.includes('order-status-not-promoter-settable')&&rules.includes('promoter-scoped'));
  ok('i226 pipeline analytics brand demo removed',pipe.includes('redirect("/dashboard/applications")')&&ana.includes('redirect("/dashboard/earnings")')&&rules.includes('campaigns are posted by Iftopia admin only'));
 }
+{ // Iteration 227 a11y/seo audit verified fixes
+ const seo=readFileSync('src/lib/seo.ts','utf8'),ul=readFileSync('src/app/[username]/layout.tsx','utf8'),
+ li=readFileSync('src/app/login/page.tsx','utf8'),su=readFileSync('src/app/signup/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ ok('i227 hreflang no trailing slash redirect home lang kept',seo.includes('${SITE}${p}?lang=en')&&!seo.includes('${p}/?lang='));
+ ok('i227 reserved username real 404 generic title',ul.includes('isReservedUsername(username)) notFound()')&&ul.includes('Creator not found | Iftopia'));
+ ok('i227 auth navigation not fake tabs',li.includes('aria-current="page"')&&su.includes('aria-current="page"')&&!li.includes('role="tab"')&&!su.includes('role="tab"'));
+ ok('i227 search composer focus ring visible',css.includes('.searchbar:focus-within,.ifto58-composer:focus-within,.ifto206-composer:focus-within'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

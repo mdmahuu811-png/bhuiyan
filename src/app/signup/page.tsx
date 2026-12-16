@@ -98,7 +98,7 @@ function Inner() {
         <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Binance shown — display only in preview</li><li>English, Bangla, Hindi and Nepali</li></ul>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
-        <div className="auth119-tabs" role="tablist" aria-label="Account"><Link role="tab" aria-selected="false" href={`/login?next=${encodeURIComponent(next)}`}>{t("login")}</Link><span role="tab" aria-selected="true" className="on">{t("signup119")}</span></div>{/* i119 no promoter/company role toggle, promoter-only */}
+        <nav className="auth119-tabs" aria-label="Account"><Link href={`/login?next=${encodeURIComponent(next)}`}>{t("login")}</Link><span aria-current="page" className="on">{t("signup119")}</span></nav>{/* i227 navigation, not tabs */}{/* i119 no promoter/company role toggle, promoter-only */}
         <h2>Create your account</h2>
         <p className="sub">Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>{t("login")}</Link></p>
         {/* i120 step indicator removed, Ajgubi simple; no role toggle anywhere */}

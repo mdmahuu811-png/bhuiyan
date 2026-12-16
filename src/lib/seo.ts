@@ -8,14 +8,14 @@ export const SITE_NAME = "Iftopia";
 // The UI language is a client preference (bn/en/hi/ne); hreflang points at the
 // same URL with a lang hint so search engines can map the four variants.
 export function langAlternates(path: string) {
-  const p = path === "/" ? "" : path;
+  const p = path; // i227 home keeps "/" so ?lang survives Next metadata normalisation
   return {
     canonical: path,
-    languages: {
-      en: `${p}/?lang=en`,
-      "bn-BD": `${p}/?lang=bn`,
-      "hi-IN": `${p}/?lang=hi`,
-      "ne-NP": `${p}/?lang=ne`,
+    languages: { // i227 no trailing-slash hreflang (308 redirect) and home keeps ?lang (was collapsing to one URL)
+      en: `${SITE}${p}?lang=en`,
+      "bn-BD": `${SITE}${p}?lang=bn`,
+      "hi-IN": `${SITE}${p}?lang=hi`,
+      "ne-NP": `${SITE}${p}?lang=ne`,
       "x-default": path,
     },
   };

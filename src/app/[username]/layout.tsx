@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { creators } from "@/lib/data";
 import { JsonLd } from "@/components/seo";
 import { breadcrumbLd, langAlternates } from "@/lib/seo";
+import { notFound } from "next/navigation";
+import { isReservedUsername } from "@/lib/ops18";
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
   const c = creators.find((x) => x.username === username);
-  const title = c ? `${c.name} — ${c.category} creator | Iftopia` : `@${username} | Iftopia`;
+  const title = c ? `${c.name} — ${c.category} creator | Iftopia` : isReservedUsername(username) ? "Creator not found | Iftopia" : `@${username} | Iftopia`; // i227 reserved never a profile title
   const description = c ? `${c.tagline} ${c.followers} followers from ${c.location}. Hire with held-payment process.` : "Creator profile on Iftopia logo-promotion marketplace.";
   return { title, description, alternates: langAlternates(`/${username}`), robots: c ? { index: false, follow: true } : { index: false, follow: false }, // I23: demo/sample profile noindex until real consented supply
     openGraph: { title, description, type: "profile", url: `/${username}` },
@@ -13,6 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 }
 export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ username: string }> }) {
   const { username } = await params;
+  if (isReservedUsername(username)) notFound(); // i227 reserved soft-404 -> real 404 (support/admin/system)
   const c = creators.find((x) => x.username === username);
   return (<>
     <JsonLd data={breadcrumbLd([

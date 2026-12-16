@@ -5093,3 +5093,8 @@ html.splash-done219 .ifto170-gate{display:none!important}
    Entry/refresh splash + mascot wave kept (owner lock). */
 .ifto170-gate.ifto176-gate{animation:ifto213-autohide .3s ease 2.5s forwards}
 @media(prefers-reduced-motion:reduce){.ifto170-gate.ifto176-gate{animation-delay:.35s}}
+
+/* i227 focus visible: searchbar/composer inputs set outline:none with higher
+   specificity than global :focus-visible, so keyboard focus was invisible.
+   Ring the whole control instead. */
+.searchbar:focus-within,.ifto58-composer:focus-within,.ifto206-composer:focus-within{outline:3px solid var(--purple);outline-offset:2px}
