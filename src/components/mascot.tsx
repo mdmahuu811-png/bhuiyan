@@ -1,5 +1,5 @@
 "use client";
-// Mascot AI chat (Toufiq-confirmed, replaces Messages/support entry):
+// Mascot AI chat (confirmed, replaces Messages/support entry):
 // chameleon avatar, instant FAQ answers bn/en/hi/ne by keyword match,
 // escalate to admin via support ticket / guest report. No fake AI claim:
 // answers are the platform FAQ, unknown questions escalate.
@@ -154,10 +154,10 @@ type Msg206 = { id: string; from: "me" | "mascot"; text: string; href?: string; 
 type Thread206 = { id: string; title: string; updated: number; msgs: Msg206[] };
 const CHATS206 = "bhuiyan-iftopia-chats206"; // i206 history on device only
 const L206: Record<Lang, Record<string, string>> = {
-  en: { search208: "Search chats", rename208: "Rename chat", good208: "Helpful", bad208: "Not helpful", share208: "Share chat", attach208: "Attach proof file", attached208: "Attached (stays on this device)", disc208: "Iftopia answers from platform knowledge — money and final decisions stay with Toufiq.", newChat: "New chat", history: "History", copy: "Copy", copied: "Copied", retry: "Retry", edit: "Edit", del: "Delete chat", stop: "Stop", untitled: "New chat", ctx: "Following on from that — ", voiceOn: "Listening… tap mic to stop", voiceOff: "Voice input is not supported in this browser", voiceErr: "Microphone permission was blocked — allow it and try again", listen: "Listen", listenStop: "Stop listening", open: "Open" },
-  bn: { search208: "Chat খুঁজো", rename208: "Chat-এর নাম বদলাও", good208: "উপকারি", bad208: "উপকারি না", share208: "Chat share করো", attach208: "Proof file যোগ করো", attached208: "যোগ করা হয়েছে (এই device-এই থাকে)", disc208: "Iftopia platform knowledge থেকে উত্তর দেয় — টাকা আর final decision Toufiq-এর হাতে।", newChat: "নতুন chat", history: "History", copy: "Copy করো", copied: "Copy হয়েছে", retry: "আবার চেষ্টা", edit: "Edit করো", del: "Chat মুছে ফেলো", stop: "থামাও", untitled: "নতুন chat", ctx: "আগের কথার সূত্রে — ", voiceOn: "শুনতেছি… থামাতে mic চাপো", voiceOff: "এই browser-এ voice input চলবে না", voiceErr: "Microphone permission বন্ধ আছে — allow করে আবার চেষ্টা করো", listen: "শোনো", listenStop: "শোনা থামাও", open: "খোলো" },
-  hi: { search208: "Chat खोजें", rename208: "Chat का नाम बदलें", good208: "उपयोगी", bad208: "उपयोगी नहीं", share208: "Chat share करें", attach208: "Proof file जोड़ें", attached208: "जोड़ा गया (इसी device पर रहता है)", disc208: "Iftopia platform knowledge से जवाब देता है — पैसा और final decision Toufiq के पास है।", newChat: "नई chat", history: "History", copy: "Copy करें", copied: "Copy हो गया", retry: "फिर कोशिश", edit: "Edit करें", del: "Chat मिटाएँ", stop: "रोकें", untitled: "नई chat", ctx: "पिछली बात से — ", voiceOn: "सुन रहा हूँ… रोकने के लिए mic दबाएँ", voiceOff: "इस browser में voice input नहीं चलेगा", voiceErr: "Microphone permission बंद है — allow करके फिर कोशिश करें", listen: "सुनें", listenStop: "सुनना रोकें", open: "खोलें" },
-  ne: { search208: "Chat खोज्नुहोस्", rename208: "Chat को नाम बदल्नुहोस्", good208: "उपयोगी", bad208: "उपयोगी छैन", share208: "Chat share गर्नुहोस्", attach208: "Proof file थप्नुहोस्", attached208: "थपियो (यही device मा रहन्छ)", disc208: "Iftopia platform knowledge बाट जवाफ दिन्छ — पैसा र final decision Toufiq सँग छ।", newChat: "नयाँ chat", history: "History", copy: "Copy गर्नुहोस्", copied: "Copy भयो", retry: "फेरि प्रयास", edit: "Edit गर्नुहोस्", del: "Chat मेटाउनुहोस्", stop: "रोक्नुहोस्", untitled: "नयाँ chat", ctx: "अघिल्लो कुराबाट — ", voiceOn: "सुन्दैछु… रोक्न mic थिच्नुहोस्", voiceOff: "यो browser मा voice input चल्दैन", voiceErr: "Microphone permission बन्द छ — allow गरेर फेरि प्रयास गर्नुहोस्", listen: "सुन्नुहोस्", listenStop: "सुन्न रोक्नुहोस्", open: "खोल्नुहोस्" },
+  en: { search208: "Search chats", rename208: "Rename chat", good208: "Helpful", bad208: "Not helpful", share208: "Share chat", attach208: "Attach proof file", attached208: "Attached (stays on this device)", disc208: "Iftopia answers from platform knowledge.", newChat: "New chat", history: "History", copy: "Copy", copied: "Copied", retry: "Retry", edit: "Edit", del: "Delete chat", stop: "Stop", untitled: "New chat", ctx: "Following on from that — ", voiceOn: "Listening… tap mic to stop", voiceOff: "Voice input is not supported in this browser", voiceErr: "Microphone permission was blocked — allow it and try again", listen: "Listen", listenStop: "Stop listening", open: "Open" },
+  bn: { search208: "Chat খুঁজো", rename208: "Chat-এর নাম বদলাও", good208: "উপকারি", bad208: "উপকারি না", share208: "Chat share করো", attach208: "Proof file যোগ করো", attached208: "যোগ করা হয়েছে (এই device-এই থাকে)", disc208: "Iftopia platform knowledge থেকে উত্তর দেয়।", newChat: "নতুন chat", history: "History", copy: "Copy করো", copied: "Copy হয়েছে", retry: "আবার চেষ্টা", edit: "Edit করো", del: "Chat মুছে ফেলো", stop: "থামাও", untitled: "নতুন chat", ctx: "আগের কথার সূত্রে — ", voiceOn: "শুনতেছি… থামাতে mic চাপো", voiceOff: "এই browser-এ voice input চলবে না", voiceErr: "Microphone permission বন্ধ আছে — allow করে আবার চেষ্টা করো", listen: "শোনো", listenStop: "শোনা থামাও", open: "খোলো" },
+  hi: { search208: "Chat खोजें", rename208: "Chat का नाम बदलें", good208: "उपयोगी", bad208: "उपयोगी नहीं", share208: "Chat share करें", attach208: "Proof file जोड़ें", attached208: "जोड़ा गया (इसी device पर रहता है)", disc208: "Iftopia platform knowledge से जवाब देता है।", newChat: "नई chat", history: "History", copy: "Copy करें", copied: "Copy हो गया", retry: "फिर कोशिश", edit: "Edit करें", del: "Chat मिटाएँ", stop: "रोकें", untitled: "नई chat", ctx: "पिछली बात से — ", voiceOn: "सुन रहा हूँ… रोकने के लिए mic दबाएँ", voiceOff: "इस browser में voice input नहीं चलेगा", voiceErr: "Microphone permission बंद है — allow करके फिर कोशिश करें", listen: "सुनें", listenStop: "सुनना रोकें", open: "खोलें" },
+  ne: { search208: "Chat खोज्नुहोस्", rename208: "Chat को नाम बदल्नुहोस्", good208: "उपयोगी", bad208: "उपयोगी छैन", share208: "Chat share गर्नुहोस्", attach208: "Proof file थप्नुहोस्", attached208: "थपियो (यही device मा रहन्छ)", disc208: "Iftopia platform knowledge बाट जवाफ दिन्छ।", newChat: "नयाँ chat", history: "History", copy: "Copy गर्नुहोस्", copied: "Copy भयो", retry: "फेरि प्रयास", edit: "Edit गर्नुहोस्", del: "Chat मेटाउनुहोस्", stop: "रोक्नुहोस्", untitled: "नयाँ chat", ctx: "अघिल्लो कुराबाट — ", voiceOn: "सुन्दैछु… रोक्न mic थिच्नुहोस्", voiceOff: "यो browser मा voice input चल्दैन", voiceErr: "Microphone permission बन्द छ — allow गरेर फेरि प्रयास गर्नुहोस्", listen: "सुन्नुहोस्", listenStop: "सुन्न रोक्नुहोस्", open: "खोल्नुहोस्" },
 };
 const ACTION206: Record<string, Record<Lang, string>> = {
   "/calculator": { en: "Open calculator", bn: "Calculator খোলো", hi: "Calculator खोलें", ne: "Calculator खोल्नुहोस्" },
@@ -416,7 +416,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
 export function MascotCoach() {
   const { t } = useLang();
   const pathname = usePathname();
-  // i205 Toufiq: phone-এ floating mascot-এর পিছনে black box. Root cause:
+  // i205  phone-এ floating mascot-এর পিছনে black box. Root cause:
   // alpha WebM (VP9) Safari/iOS-এ transparent হয় না, video element black
   // box হয়ে যায়. Fix: default transparent cutout image (কোনো box নেই,
   // সব phone-এ), live alpha video শুধু যেখানে সত্যিই transparent চলে
@@ -431,7 +431,7 @@ export function MascotCoach() {
   }, []);
   const dense = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin|dashboard\/messages|dashboard\/iftopia)/.test(pathname);
   if (dense) return null;
-  // i187 Toufiq: floating mascot stays, click opens proper Iftopia tab
+  // i187  floating mascot stays, click opens proper Iftopia tab
   // (like Wallet/Earnings/Orders), never a popup.
   return (
     <div className="mascot-coach">

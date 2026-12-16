@@ -3584,7 +3584,7 @@ html body .home139 h1,html body .home144 h1{white-space:normal!important;overflo
 html body .home139 h1 em,html body .home144 h1 em{display:block}
 @media(max-width:900px){html body .hero h1{white-space:normal!important;overflow:visible!important;text-wrap:balance}}
 
-/* Iteration 162: no gradient cover band (Toufiq: ugly, remove); natural
+/* Iteration 162: no gradient cover band ( ugly, remove); natural
    toggle in app lime; Settings nested drill-down menu rows + back. */
 .pf160-top{padding-top:24px}
 .pf160-ava-wrap{margin-top:0}
@@ -3645,7 +3645,7 @@ html body .notif73-empty{display:grid;justify-items:center;gap:8px;text-align:ce
 @media(max-width:640px){html body .hdr-dash82 .hdr146-light{width:36px!important;padding:0!important;justify-content:center!important;font-size:0!important}}
 @media(prefers-reduced-motion:reduce){html body .notif73-panel{animation:none}}
 
-/* Iteration 164: restore previous brighter homepage format (Toufiq:
+/* Iteration 164: restore previous brighter homepage format (
    opening search/category/campaign looked broken after i161; only the
    hero-text fix stays). Title flows inline again like before (no forced
    block line), wrap kept so full text never clips; hero bright white to
@@ -3661,7 +3661,7 @@ html body .home133-card{background:#fff!important}
 @media(max-width:900px){html body .home144 .hero-in{padding-top:44px!important}html body .home139 h1,html body .home144 h1{font-size:38px!important}}
 @media(max-width:640px){html body .home139 h1,html body .home144 h1{font-size:32px!important;line-height:1.18!important}}
 
-/* Iteration 165: header balance (Toufiq 2026-12-16: notification,
+/* Iteration 165: header balance (2026-12-16: notification,
    Get Help and English must balance together, smaller, English was
    imbalanced/off-pattern). One shared size for all three: 32px code
    height, r9, 12.5px text, same border/surface, 8px gaps; bell is a
@@ -3684,7 +3684,7 @@ html body .hdr-dash82 .bell-badge72{top:-4px!important;right:-4px!important;min-
    44x22 knob18, compact 36x20 knob16. Target screen ~42x22 knob17
    => desktop code 34x18 knob14 (x1.25), ratio 1.89. Mobile has no
    1.25 view, so true-px 40x22 knob18 for a real tap target.
-   Colour unchanged (Toufiq: lime is right); off-track deepened so
+   Colour unchanged ( lime is right); off-track deepened so
    the white knob reads instead of blending into a pale blob.
    Row/chip density slimmed to match; On/Off text quieter.
    Also: Wallet one-Request disabled state + reason, Profile
@@ -3713,7 +3713,7 @@ html body .w166-reqdis:disabled{background:#e2e8f0!important;color:#475569!impor
 .id159-id .st90-link{margin:0;padding:2px 8px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;font-size:12px;font-weight:700;color:#6d28d9;cursor:pointer}
 .id159-id .st90-link:hover{border-color:#c4b5fd;background:#f5f3ff}
 
-/* Iteration 167 same side space/margin every dashboard page (Toufiq
+/* Iteration 167 same side space/margin every dashboard page (Iftopia
    2026-12-16): Browse/Applications/Orders/Earnings/Wallet had little
    side space, Profile/Settings had good space. One pattern now:
    every dashboard page content 896px code (Settings width, screen
@@ -3753,7 +3753,7 @@ html body .w166-reqdis:disabled{background:#e2e8f0!important;color:#475569!impor
 @keyframes ifto168-dot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-5px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.ifto168-mascot,.ifto168-shadow,.ifto168-dots i{animation:none!important}}
 
-/* Iteration 169 Mino splash code-decode refinement (Toufiq 2026-12-16):
+/* Iteration 169 Mino splash code-decode refinement (2026-12-16):
    decoded pattern = app-level gate, not in-page spinner: fixed
    full-screen off-white, mascot alone ~330px centre, soft glow +
    elliptical ground shadow, name in wide-spaced caps below, no
@@ -3767,7 +3767,7 @@ html body .w166-reqdis:disabled{background:#e2e8f0!important;color:#475569!impor
 .ifto168-shadow{width:170px;height:20px;margin-top:-6px}
 .ifto168-name{font-size:20px;font-weight:700;letter-spacing:.35em;text-transform:uppercase;text-indent:.35em}
 
-/* Iteration 170 (Toufiq 2026-12-16): splash actually visible on
+/* Iteration 170 (2026-12-16): splash actually visible on
    refresh/entry (root-layout gate, SSR first paint, ~950ms hold,
    fade out; CSS auto-hide safety if hydration never runs);
    Wallet Hide/Request balanced one row; Earnings 4 boxes equal
@@ -3787,7 +3787,7 @@ html body .earn148-simple .e156-request{margin-top:auto;width:100%!important;hei
 html body .earn148-simple .earn88-empty .empty74{min-height:150px;padding:24px 20px}
 @media(max-width:640px){.w170-balact{justify-content:flex-start}html body .earn148-simple .e156-stat{min-height:126px}}
 
-/* Iteration 171 (Toufiq 2026-12-16): animated full-body mascot splash.
+/* Iteration 171 (2026-12-16): animated full-body mascot splash.
    Four locked full-body poses crossfade in a 1.6s cycle (hands/arms
    visibly change), stage bobs + tilts, shadow breathes in sync.
    object-fit:contain = whole body, nothing cropped. */
@@ -3835,7 +3835,7 @@ html body .tabs74,html body .ord144-tabs,html body .e156-tabs{min-height:48px;al
 html body .tabs74 button,html body .ord144-tabs button,html body .e156-tabs button{min-height:40px}
 html body .footer126-grid{width:100%}
 
-/* Iteration 176 (Toufiq 2026-12-16): approved mascot VIDEO splash
+/* Iteration 176 (2026-12-16): approved mascot VIDEO splash
    (phone scroll -> look up -> wave hi) + small designed Iftopia
    wordmark below, Mino pattern. Gate bg = video bg #fbf8ef so the
    video rectangle is invisible; no halo/shadow/dots (video has its
@@ -3861,7 +3861,7 @@ html body .footer126-grid{width:100%}
 .logo-mascot,.side-ifto82,.ifto-float68 img,.ifto64-logo img{background:transparent;border:0;box-shadow:none}
 .ifto59-stage img{width:150px;height:158px;object-fit:contain}
 
-/* Iteration 179: splash exactly Toufiq reference image, sharp.
+/* Iteration 179: splash exactly the reference image, sharp.
    i178 feather radial mask cut into mascot (blur/haze) + 540px
    crf24 video + tiny CSS gradient text = unbalanced, not the
    reference. Now 640px sharp video, mask feathers ONLY outer
@@ -3877,7 +3877,7 @@ html body .footer126-grid{width:100%}
 .ifto179-wordmark{width:min(360px,84vw);height:auto;aspect-ratio:870/275;display:block;margin-top:-16px}
 @media(max-width:640px){.ifto176-video.ifto179-video{width:min(300px,80vw)}.ifto179-wordmark{width:min(320px,86vw)}}
 
-/* Iteration 180 (Toufiq 2026-12-16): floating Iftopia = just the
+/* Iteration 180 (2026-12-16): floating Iftopia = just the
    mascot, NO background box/gradient/shadow, only "AI" text on the
    mascot. Click opens chat: mascot LIVE video (whole approved
    clip) autoplays muted and repeats loop while on the site.
@@ -3899,7 +3899,7 @@ html body .footer126-grid{width:100%}
 @media(max-width:640px){.ifto180-float{width:60px!important;height:60px!important}.ifto180-float img{width:56px!important;height:56px!important}}
 @media(prefers-reduced-motion:reduce){.ifto180-float:hover{transform:none}}
 
-/* Iteration 181 (Toufiq 2026-12-16): Earnings boxes like My
+/* Iteration 181 (2026-12-16): Earnings boxes like My
    Applications stat boxes (Total/Pending/Approved) — separate white
    cards with icon tile + big value + label, gap between, NOT one
    joined strip. 4 boxes across the 896 shell, equal height,
@@ -3917,7 +3917,7 @@ html body .earn148-simple .earn181-request{margin-top:auto;width:100%!important;
 @media(max-width:900px){html body .earn148-simple .earn181-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:480px){html body .earn148-simple .earn181-stats{gap:12px!important}html body .earn148-simple .earn181-card{padding:16px;min-height:138px}html body .earn148-simple .earn181-card .stat74-tile{width:44px;height:44px}html body .earn148-simple .earn181-txt b{font-size:22px}}
 
-/* Iteration 183: Profile impressive redesign (Toufiq: 4 boxes removed).
+/* Iteration 183: Profile impressive redesign ( 4 boxes removed).
    Soft tint hero (no cover band), gradient-ring avatar, readiness ring
    strip, bigger channel cards. Real data only, simplify lock kept. */
 .pf160-hero{background:radial-gradient(560px 220px at 12% -40px,#ede9fe 0,transparent 70%),radial-gradient(480px 200px at 96% -30px,#ecfccb 0,transparent 70%),#fff}
@@ -3938,7 +3938,7 @@ html body .earn148-simple .earn181-request{margin-top:auto;width:100%!important;
 .pf160-chan b{font-size:15px}
 @media(max-width:640px){.pf183-ready{margin:4px 12px 0;flex-wrap:wrap}.pf183-ready-chans{margin-left:68px}}
 
-/* Iteration 184: Theme Light/Dark/System (Toufiq mandatory, Settings).
+/* Iteration 184: Theme Light/Dark/System (mandatory, Settings).
    Whole site dark layer: variables + every white/tint surface and
    ink/mid text selector in this sheet remapped, inline-style colours
    caught by attribute rules. Purple/lime brand, hero gradients and
@@ -4499,7 +4499,7 @@ html[data-theme="dark"] .pf183-ready-main small{color:#a8b3c7}
 html[data-theme="dark"] .btn-lime,html[data-theme="dark"] .btn-purple,html[data-theme="dark"] .hero,html[data-theme="dark"] .dash-banner{color:#fff}
 html[data-theme="dark"] .btn-lime{color:#1a2e05}
 html[data-theme="dark"] .side a.on,html[data-theme="dark"] .tabs button.on{color:#fff}
-/* Iteration 185: Earnings boxes much smaller balanced, no-scroll page (Toufiq).
+/* Iteration 185: Earnings boxes much smaller balanced, no-scroll page .
    150px cards -> 96px compact; tabs/history tightened so Payouts/Campaigns
    section fits without scrolling. Colors untouched (dark layer still applies). */
 html body .earn148-simple .earn181-stats{gap:10px!important;margin-bottom:12px}
@@ -4527,7 +4527,7 @@ html body .earn148-simple .earn88-empty .empty74{min-height:104px;padding:16px}
 .login187-mascot{animation:none!important;transform:none!important;width:min(210px,52vw);height:auto;display:block;margin-bottom:8px}
 .ifto187-float img{width:48px;height:48px}
 
-/* Iteration 188 (Toufiq): Earnings boxes balanced smaller, Black theme
+/* Iteration 188 : Earnings boxes balanced smaller, Black theme
    disabled, Profile top colours plain, camera/copy natural small,
    notifications Ajgubi-small thin rows. */
 html body .earn148-simple .earn181-stats{gap:8px!important;margin-bottom:10px}
@@ -4559,7 +4559,7 @@ html body .notif73-dot{width:6px;height:6px;top:12px;right:10px}
 html body .notif73-empty{font-size:12.5px;padding:12px 10px}
 @media(max-width:480px){html body .earn148-simple .earn181-card{min-height:76px;padding:9px 10px}}
 
-/* Iteration 189 (Toufiq): login Welcome-back panel whole purple
+/* Iteration 189 : login Welcome-back panel whole purple
    (same colour as login button var(--purple)), mascot LIVE video
    loop on a cream rounded stage so no cutout fringe/box edge. */
 .auth189-side{background:var(--purple)!important;color:#fff;align-items:flex-start}
@@ -4572,7 +4572,7 @@ html body .notif73-empty{font-size:12.5px;padding:12px 10px}
  mask-composite:intersect}
 @media(prefers-reduced-motion:reduce){.login189-video{animation:none}}
 
-/* Iteration 190 (Toufiq): login panel uses the exact signup
+/* Iteration 190 : login panel uses the exact signup
    Join-today purple gradient background; live mascot smaller on
    login, and a small live mascot on signup too (lots of text). */
 .auth189-side{background:linear-gradient(160deg,#2a1065,hsl(261,86%,45%) 70%,#9333ea)!important}
@@ -4586,7 +4586,7 @@ html body .notif73-empty{font-size:12.5px;padding:12px 10px}
  mask-composite:intersect}
 @media(prefers-reduced-motion:reduce){.signup190-video{animation:none}}
 
-/* Iteration 191 (Toufiq): rename Bhuiyan -> Iftopia everywhere
+/* Iteration 191 : rename Bhuiyan -> Iftopia everywhere
    user-visible (splash wordmark pattern in Logo); login purple
    panel has NO white/cream stage — live mascot feathers straight
    into the purple, whole panel one purple, balanced. */
@@ -4599,7 +4599,7 @@ html body .notif73-empty{font-size:12.5px;padding:12px 10px}
  -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 46%,#000 58%,transparent 98%)!important;
  mask-image:radial-gradient(ellipse 72% 72% at 50% 46%,#000 58%,transparent 98%)!important}
 
-/* Iteration 192 (Toufiq): Earnings box height + button stretch fix.
+/* Iteration 192 : Earnings box height + button stretch fix.
    Root cause: Available card (value+label+Request button) set the grid
    row height, height:100% stretched every other box to match with big
    empty space, and Request stretched full card width (width:100%) while
@@ -4619,13 +4619,13 @@ html body .earn148-simple .earn181-sub{font-size:11px;min-height:0;line-height:1
 html body .earn148-simple .earn181-request{align-self:flex-start;flex:none;width:auto!important;max-width:100%;height:27px!important;min-height:27px!important;margin-top:auto;padding:0 14px!important;font-size:12px!important;border-radius:8px}
 @media(max-width:480px){html body .earn148-simple .earn181-card{height:84px;min-height:84px;max-height:84px;padding:8px 10px}html body .earn148-simple .earn181-txt b{font-size:20px}html body .earn148-simple .earn181-txt small{font-size:11.5px}}
 
-/* Iteration 193 (Toufiq): login mascot white square blend purple.
+/* Iteration 193 : login mascot white square blend purple.
    Alpha-keyed VP9 video (cream bg removed per frame) sits straight
    on the purple gradient; no stage, no mask halo, no white box. */
 .login189-stage{background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important;margin-bottom:10px}
 .login189-video{background:transparent!important;border-radius:0!important;-webkit-mask-image:none!important;mask-image:none!important}
 
-/* Iteration 194 (Toufiq): login sharp + no scroll, mascot favicon,
+/* Iteration 194 : login sharp + no scroll, mascot favicon,
    Mino typing/voice/send, floating live smaller, Earnings box has
    no Request Payout (wallet deep-link), signup mascot removed. */
 .login189-video{width:min(170px,42vw)}
@@ -4663,7 +4663,7 @@ html body .earn148-simple .earn181-request{align-self:flex-start;flex:none;width
 .ifto194-float video{width:42px;height:42px;object-fit:contain;background:transparent;display:block}
 @media(max-width:640px){.ifto194-float{width:52px!important;height:52px!important}.ifto194-float video{width:40px;height:40px}}
 
-/* Iteration 198 (Toufiq): login mascot clearly sits + login box small
+/* Iteration 198 : login mascot clearly sits + login box small
    perfect standard shape, no scroll. Frame check (4 frames composited
    on purple): alpha clean, no white — but purple mascot on purple panel
    camouflaged, so it did not read as sitting clearly. Fix is separation,
@@ -4704,7 +4704,7 @@ html body .earn148-simple .earn181-request{align-self:flex-start;flex:none;width
 .apps200-empty{padding:26px 20px!important;min-height:0!important}
 button.pf160-chan{font:inherit;text-align:left;cursor:pointer;background:#fff;width:100%}
 
-/* Iteration 201 (Toufiq): signup same standard card as login (separate pad
+/* Iteration 201 : signup same standard card as login (separate pad
    imbalance fix) — left purple / right white as before, white form bar
    smaller + balanced, no up-down scroll on step 1. */
 @media(min-width:901px){
@@ -4720,11 +4720,11 @@ button.pf160-chan{font:inherit;text-align:left;cursor:pointer;background:#fff;wi
  .auth201 .auth-form{border:0;box-shadow:none}
 }
 
-/* Iteration 202 (Toufiq): transparent mascot everywhere — login stage/video
+/* Iteration 202 : transparent mascot everywhere — login stage/video
    and favicon show ONLY the mascot, panel/tab colour shows through. */
 .auth51 .login189-stage,.auth51 .login189-video{background:transparent!important;box-shadow:none!important;border:0!important}
 
-/* Iteration 203 (Toufiq): REVERT login/signup pattern to before —
+/* Iteration 203 : REVERT login/signup pattern to before —
    centred card (i198 login / i201 signup) gojamil, আগের full-bleed
    split-ই ভালো. Back to pre-i198: full-height purple side + white
    form side, 1fr/1fr, no card border/radius/shadow/margin, compact
@@ -4751,7 +4751,7 @@ button.pf160-chan{font:inherit;text-align:left;cursor:pointer;background:#fff;wi
  .auth51 .auth-form,.auth201 .auth-form{border:0!important;box-shadow:none!important}
 }
 
-/* Iteration 204 (Toufiq): signup SAME pattern/size as login.
+/* Iteration 204 : signup SAME pattern/size as login.
    Login perfect, signup page ছোট + লম্বা লাগতো. Root cause: i203
    kept signup white form bar padding 28px 44px vs login 22px 24px —
    same 560px bar, but signup content 40px narrower (472 vs 512), so
@@ -4759,13 +4759,13 @@ button.pf160-chan{font:inherit;text-align:left;cursor:pointer;background:#fff;wi
    Fix: signup form bar = login exactly (max-width 560, padding
    22/24, same side space), controls same 46px compact (i194),
    side panel text same size. Full-bleed 1fr/1fr split unchanged;
-   a little up-down on step 2 is fine (Toufiq). */
+   a little up-down on step 2 is fine . */
 @media(min-width:901px){
  .auth201 .auth-form{max-width:560px!important;width:100%;margin:0 auto;padding:22px 24px!important;justify-content:center;overflow:hidden;border:0!important;box-shadow:none!important;border-radius:0!important}
  .auth201 .auth-side p{font-size:15.5px;line-height:1.55;max-width:none}
 }
 
-/* Iteration 205 (Toufiq): floating corner AI transparent, no black box
+/* Iteration 205 : floating corner AI transparent, no black box
    on phone + Profile boxes equal size. Phone black box root cause:
    alpha WebM unsupported on Safari/iOS renders as black rectangle;
    mascot.tsx now defaults to transparent cutout img, live video only
@@ -4780,11 +4780,11 @@ button.pf160-chan{font:inherit;text-align:left;cursor:pointer;background:#fff;wi
 @media(max-width:640px){.ifto205-float img{width:40px;height:40px}}
 html body .pf146-simple>.id159-card,html body .pf146-simple>.pf73-card,html body .pf146-simple>.pf200-edit,html body .pf146-simple>.pf149-savebar{width:100%!important;max-width:896px!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;align-self:stretch}
 
-/* Iteration 206 (Toufiq): Iftopia chat Muse pattern — history rail
+/* Iteration 206 : Iftopia chat Muse pattern — history rail
    (New chat + saved threads on device, reload resumes), multi-line
    auto-grow composer (Enter send, Shift+Enter newline), copy/retry/edit
    message actions, stop while typing, follow-up chips, specific action
-   link. Call removed i207 (Toufiq). */
+   link. Call removed i207 . */
 .ifto58-page:has(.ifto206-full){max-width:896px}
 .ifto206-wrap{display:grid;grid-template-columns:1fr;min-width:0}
 .ifto206-full .ifto206-wrap{grid-template-columns:208px minmax(0,1fr)}
@@ -4824,8 +4824,8 @@ html[data-theme="dark"] .ifto206-new{background:#1e1838;color:#ede9fe}
 html[data-theme="dark"] .ifto206-thread.on{background:#2a2148}
 html[data-theme="dark"] .ifto206-thread-main{color:#ede9fe}
 
-/* Iteration 207 (Toufiq): Call — under review removed entirely (rail =
-   New chat + history only); chat box voice/send balanced — Toufiq saw
+/* Iteration 207 : Call — under review removed entirely (rail =
+   New chat + history only); chat box voice/send balanced — saw
    the tick/arrow riding up and voice imbalanced. Root cause: textarea
    10px padding + 1.45 line-height = ~42px vs 40px buttons, composer
    align flex-end, and the ↑/■ text glyphs sit on a text baseline, not
@@ -4843,7 +4843,7 @@ html[data-theme="dark"] .ifto206-thread-main{color:#ede9fe}
 .ifto207-voicenote{margin:8px 18px 0;font-size:12.5px;color:#dc2626;text-align:center}
 .ifto206-rail .ifto206-threads{flex:1}
 
-/* Iteration 208 (Toufiq): deep bug-fix + Muse pattern batch. Chat
+/* Iteration 208 : deep bug-fix + Muse pattern batch. Chat
    history search + rename, helpful/not feedback (saved with thread),
    share/copy whole chat, attach proof file chip (device-only, honest
    label), small disclaimer; FAQ training expanded (greeting, wallet,

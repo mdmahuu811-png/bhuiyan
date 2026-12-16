@@ -1,7 +1,7 @@
 import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-splash179";
 
 // Iteration 176: route loading shows the same Iftopia mascot
-// (poster still of Toufiq's approved video) with the small
+// (poster still of the approved video) with the small
 // designed Iftopia wordmark below — same identity as the splash
 // gate, no second video autoplay fighting the gate.
 export default function Loading() {

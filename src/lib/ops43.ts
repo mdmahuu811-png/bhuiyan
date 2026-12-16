@@ -1,6 +1,6 @@
 // Iteration 43 — Duck checkout audit + ChatGPT UIUX-196
 // + Perplexity Round 215 + Arena round 2.
-// Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
+// Copilot permanently dropped by 2026-12-14, never counted again.
 // Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails
@@ -14,7 +14,7 @@ export const CHECKOUT43 = [
 export const CHAT43 = [
   "ChatGPT UIUX-196 is recorded as provisional spec only, owner system options open, none selected, ranked or adopted, and no specific title or finding is fabricated beyond what was handed over",
   "The purple and lime chameleon mascot stays exactly as character and colour, restrained on task and money screens, never implying security, verification, endorsement or a payment outcome",
-  "Wordmark v4 stays provisional and changeable later if Toufiq dislikes it, Mascot AI replaces Messages and support, and white clean simplicity keeps navigation not limited to four or five options",
+  "Wordmark v4 stays provisional and changeable later if dislikes it, Mascot AI replaces Messages and support, and white clean simplicity keeps navigation not limited to four or five options",
 ] as const;
 export const PERP43 = [
   "Perplexity Round 215 is recorded as provisional spec only with owner decisions blank: mascot name, fonts, descriptor, native-script form, exact hex values, icon style and density remain open, not final brand approval or trademark clearance",
@@ -22,7 +22,7 @@ export const PERP43 = [
   "The Ajgubi pattern stays the base A-to-Z with research improvements layered on top only, in Bangla, English, Hindi and Nepali, and no owner rate, advance or contact is locked from research consensus",
 ] as const;
 export const ARENA43 = [
-  "Arena round 2 is treated as spec and research only: its gap list and improvement proposals stay proposals until Toufiq decides, and unverified Ajgubi or Bangladesh legal points need counsel before any claim is published",
+  "Arena round 2 is treated as spec and research only: its gap list and improvement proposals stay proposals until decides, and unverified Ajgubi or Bangladesh legal points need counsel before any claim is published",
   "Mascot AI may guide, explain and structure intake, but never decides payment, payout, verification or disputes, never asks for credentials or secrets, and always offers a visible human report and appeal route",
   "Real-money launch remains a strict no-go: preview with synthetic demo data only, no custody, licensing, merchant, escrow or guarantee claim, and public split or margin is never shown",
 ] as const;

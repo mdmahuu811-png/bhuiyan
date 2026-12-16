@@ -1,6 +1,6 @@
 // Iteration 39 — Duck Pro/pricing/calculator/search audits + ChatGPT
 // UIUX-188/189/190 + Perplexity Rounds 209/210 + Z.ai Spec v17.
-// Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
+// Copilot permanently dropped by 2026-12-14, never counted again.
 // Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails

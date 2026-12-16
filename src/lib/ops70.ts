@@ -1,4 +1,4 @@
-// Iteration 70 — owner correction: companies contact Toufiq
+// Iteration 70 — owner correction: companies contact Iftopia
 // personally, he adds campaigns himself, so Work with Iftopia
 // page/form/nav/hero link removed completely. Hero strip:
 // Browse campaigns / Proof, plainly / Join as a promoter.

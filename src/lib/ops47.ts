@@ -2,7 +2,7 @@
 // + ChatGPT UIUX-200/201 + Perplexity Rounds 219/220 + Arena round 5
 // + Teamily round 1. Duck search audit was requested, not yet returned,
 // so no search finding is recorded here.
-// Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
+// Copilot permanently dropped by 2026-12-14, never counted again.
 // Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails

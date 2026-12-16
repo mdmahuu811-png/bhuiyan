@@ -2,8 +2,8 @@ import { ImageResponse } from "next/og";
 import { MASCOT_ICON194 } from "@/lib/mascot-icon194";
 export const size = { width: 512, height: 512 };
 export const contentType = "image/png";
-// i194 Toufiq: favicon = mascot logo itself (was old B / Vercel V in tab)
-// i197 Toufiq: no white/cream background — transparent, only the mascot,
+// i194  favicon = mascot logo itself (was old B / Vercel V in tab)
+// i197  no white/cream background — transparent, only the mascot,
 // so the browser tab colour shows through and matches the system.
 export default function Icon() {
   return new ImageResponse(

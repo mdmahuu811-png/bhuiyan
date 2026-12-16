@@ -97,7 +97,7 @@ export default function P() {
   const [verifBusy150, setVerifBusy150] = useState(false); const [copied159, setCopied159] = useState(false);
   const [walletReady150, setWalletReady150] = useState<boolean | null>(null);
   const [everSaved151, setEverSaved151] = useState(false);
-  // i200 Toufiq: Edit Profile opens ONE combined edit tab (Identity+About/My Channels together, not separate pages); confirm returns to profile showing saved data.
+  // i200  Edit Profile opens ONE combined edit tab (Identity+About/My Channels together, not separate pages); confirm returns to profile showing saved data.
   const [edit200, setEdit200] = useState(false);
   const setEditUrl200 = (on:boolean) => { setEdit200(on); try { const u=new URL(window.location.href); if(on) u.searchParams.set("edit","1"); else u.searchParams.delete("edit"); window.history.pushState(null,"",u); } catch {} };
   useEffect(() => { const read200=()=>setEdit200(new URLSearchParams(window.location.search).get("edit")==="1"); read200(); window.addEventListener("popstate",read200); return ()=>window.removeEventListener("popstate",read200); }, []); const [loadRetry151, setLoadRetry151] = useState(0);
@@ -347,7 +347,7 @@ export default function P() {
               <Link className="btn btn-ghost pf160-edit" href="/dashboard/campaigns">{t("browse149")}</Link>
             </span>
           </div>
-          {/* i183 Toufiq: 4 stat boxes removed; one living readiness strip —
+          {/* i183  4 stat boxes removed; one living readiness strip —
               completion ring + next step, channels inline, no box grid. */}
           <div className="pf183-ready" role="status">
             <span className="pf183-ring" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}

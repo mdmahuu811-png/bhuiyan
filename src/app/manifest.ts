@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/icon", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon", sizes: "48x48", type: "image/png", purpose: "any" },
-      // i202 Toufiq: transparent mascot only everywhere, no cream tile.
+      // i202  transparent mascot only everywhere, no cream tile.
       { src: "/apple-icon", sizes: "180x180", type: "image/png", purpose: "any" },
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ],

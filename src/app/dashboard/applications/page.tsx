@@ -48,7 +48,7 @@ export default function P() {
   const { user } = useAuth(); const { t } = useLang();
   const [real, setReal] = useState<AppDoc[] | null>(null);
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]); const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
-  // i200 Toufiq: All/Pending/Approved/Rejected each opens its OWN tab (view + ?tab= URL, deep-link/back-forward), like My Orders i181.
+  // i200  All/Pending/Approved/Rejected each opens its OWN tab (view + ?tab= URL, deep-link/back-forward), like My Orders i181.
   const TABS200 = ["all","pending","active","rejected"];
   const openTab200 = (id: string) => { if (!TABS200.includes(id)) return; setOpen(""); setTab(id);
     try { const u = new URL(window.location.href); u.searchParams.set("tab", id); window.history.pushState(null, "", u); } catch {} };

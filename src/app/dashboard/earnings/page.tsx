@@ -252,7 +252,7 @@ export default function P() {
         {tab !== "payouts" && <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("payouts")}>{t("viewPayouts149")}</button>}</div>}
       {showMoney && deficit150 && <div className="earn149-alert" role="alert"><span>{t("deficit150")}</span></div>}
       {/* Exactly one Request / one wallet CTA in every state. */}
-      {/* i181 Toufiq: Earnings boxes like My Applications stat boxes
+      {/* i181  Earnings boxes like My Applications stat boxes
           (separate white cards, icon tile, big value, label) — not one
           joined strip. Request stays inside Available, pinned bottom. */}
       <div className="stats74 earn181-stats">
@@ -263,7 +263,7 @@ export default function P() {
               <span className="stat74-txt earn181-txt"><b>{value}</b><small>{label}</small></span>
             </span>
             {sub && <span className="earn149-subline earn181-sub">{sub}</span>}
-            {/* i194 Toufiq: no Request Payout inside the Available box; request lives in My Wallet (deep-link opens this modal) */}
+            {/* i194  no Request Payout inside the Available box; request lives in My Wallet (deep-link opens this modal) */}
           </div>
         ))}
       </div>

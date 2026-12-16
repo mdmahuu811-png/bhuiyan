@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import { IFTO179_VIDEO, IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-splash179";
 
-// Iteration 179 (Toufiq 2026-12-16): splash exactly his reference
+// Iteration 179 (2026-12-16): splash exactly his reference
 // image — sharp video, exact iFTOPIA wordmark below (see
 // mascot-splash179.ts). Iteration 176: real mascot video splash,
-// Mino pattern. Toufiq approved the video (mascot scrolls phone,
+// Mino pattern. the approved the video (mascot scrolls phone,
 // looks up, waves hi) and ordered it installed with a small
 // designed "Iftopia" wordmark below, like MINO under its mascot.
 // Root-layout gate (i170) stays: server-rendered first paint on

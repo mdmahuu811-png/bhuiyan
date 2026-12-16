@@ -2,7 +2,7 @@
 // Remove brand side completely: brand signup/role, brand
 // create-campaign, hire/invite, brand checkout/advance,
 // get-sponsor, hire-creator, brand pricing plan.
-// Owner Toufiq/Iftopia posts campaigns; promoters apply,
+// Iftopia posts campaigns; promoters apply,
 // work, submit proof, paid per million counted views.
 // Add: Work with Iftopia no-account private lead form.
 // Promoter sees own status only; application/proof/payout/

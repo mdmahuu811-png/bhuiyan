@@ -51,6 +51,6 @@ export const QWEN22 = [
   "Day-0 gate continued: 100% Bangla rendering on /privacy, /terms, /refund + /signup labels; Firestore emulator guest-read block report + backup restore log; BN+EN macro library + /status templates; recorded Owner Go call",
   "Live evidence credited: /get-started Creator/Brand/Sandbox paths, 8+ password preview copy, Pro never buys position, displayed-vs-enabled fencing; still open — /status Go/No-Go 0/8, payments demo only, mixed-language headings, backend enforcement",
   "Day 1–3 treated as tabletop/sandbox validation protocol only — no cohort metrics, incident outcomes or enforcement proof invented",
-  "Mascot: chameleon chosen by Toufiq (2026-12-14) — megaphone version in hero, board version in empty states/404; brand name itself still owner-open, mascot carries no name/rate claim",
+  "Mascot: chameleon chosen for Iftopia (2026-12-14) — megaphone version in hero, board version in empty states/404; brand name itself still owner-open, mascot carries no name/rate claim",
   "Owner decisions (38) remain open: name, rates/split, advance %, contact, fee/tax, SLA, thresholds, cohort/funding caps, backend choice — AI consensus locks nothing; RealMoney STRICT NO-GO",
 ] as const;

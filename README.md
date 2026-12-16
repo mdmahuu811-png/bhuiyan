@@ -1,6 +1,6 @@
 # bhuiyan
 
-Logo-promotion website (Bangladesh). Iteration 71: Ajgubi-style monochrome outline SVG sidebar icons (no emoji/box). Iteration 70: owner Toufiq/Bhuiyan posts
+Logo-promotion website (Bangladesh). Iteration 71: Ajgubi-style monochrome outline SVG sidebar icons (no emoji/box). Iteration 70: Iftopia posts
 campaigns himself (companies contact him personally), promoters
 apply/work/submit proof and earn per million counted views.
 No brand side, no company form; promoter-only public site.
@@ -821,7 +821,7 @@ Day-0 gate**: 8 evidence items before Day 1 (signed decisions,
 dual-control logs, rail-fencing recording, CA sign-off, 100% Bangla
 legal/signup, Firestore emulator + restore log, macros, recorded Go
 call); Day 1–3 tabletop only, nothing invented. **Mascot**: chameleon
-chosen by Toufiq — megaphone version in the
+chosen for Iftopia — megaphone version in the
 homepage hero, board version in creator/ (embedded data URIs in
 `src/lib/mascot.ts` — push path is UTF-8 only)
 campaign empty states + 404; brand name still owner-open. i18n +4 keys
@@ -847,7 +847,7 @@ point of use, held ≠ escrow/trust/guarantee, metric provenance.
 **Duck SEO P0 fixed**: demo profiles/media-kits/campaigns out of
 sitemap + noindex metadata, login noindex. **Blog/help slug P0
 fixed**: unknown slug = real 404 (was soft-404 200) + noindex,
-known slugs canonical/hreflang + static params. **Mascot**: Toufiq
+known slugs canonical/hreflang + static params. **Mascot**:
 confirmed the 12-pose chameleon pack — cropped poses on site
 (megaphone hero, sleeping empty states, thinking 404, waving +
 jumping/thumbs-up get-started) with light CSS movement
@@ -865,7 +865,7 @@ Decision fork + white simplicity + Mascot AI depth + attractive colour
 **Gemini I24 fork**: Path A (all blockers/evidence/counsel/proofreading/
 rail sign-offs pass) prepares Limited Stage 2 guardrails ONLY, enables
 nothing; Path B evidence-gated remediation; anti-gaming fails closed.
-**Simplicity (Toufiq-corrected)**: white clean nav NOT limited to 4–5 —
+**Simplicity (corrected)**: white clean nav NOT limited to 4–5 —
 10 useful options (Creators, Campaigns, Categories, Hire, Get Sponsor,
 Pricing, Calculator, Trust, Blog, Help) with active state; only useless
 footer clutter removed (Status/Accessibility/Claim/Referral links; pages
@@ -1230,7 +1230,7 @@ Duck Pro/pricing/calculator/search audits + ChatGPT UIUX-188/189/190
 `/campaigns`): Pro never buys rank/match/selection/verification,
 999/year preview only, 5% fee illustrative, calculator estimate with
 assumptions, fair ranking no paid placement. Copilot permanently
-dropped by Toufiq 2026-12-14. i18n parity 948 keys x bn/en/hi/ne.
+dropped by 2026-12-14. i18n parity 948 keys x bn/en/hi/ne.
 Self-test 3ao block. No new Firestore collections, no rules redeploy.
 Preview GO / Bounded Sandbox Pilot CONDITIONAL / RealMoney STRICT
 NO-GO; rails displayed fencing only; hi/ne enabled; owner-open
@@ -1391,7 +1391,7 @@ only; owner-open rates/advance/contact/mascot name/domain/legal.
 
 ## Iteration 48 (live)
 
-NEW OWNER FOCUS (Toufiq 2026-12-14): strong, simple, beautiful,
+NEW OWNER FOCUS (2026-12-14): strong, simple, beautiful,
 app-like — Ajgubi pattern and same work, calm and easy, native
 phone-app quality. Duck new-focus blueprint (`src/lib/ops48.ts`).
 Visible simplification: calm home with one primary action (search),

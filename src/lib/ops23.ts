@@ -2,7 +2,7 @@
 // demo-noindex, blog/help slug soft-404 fix. Gate-readiness ONLY: no
 // real-money enablement, no rail enabled, no owner decision locked,
 // all rails displayed with fencing, hi/ne enabled. Mascot pose pack
-// pending Toufiq confirm — no new poses locked or added.
+// pending confirm — no new poses locked or added.
 export const GATE_E23 = [
   "I23 goal: Slice E gate-readiness + pre-launch audit ONLY (BL-07 full + BL-08 audit) — independently verifiable evidence, never enablement; Limited + General Real-Money STRICT NO-GO throughout",
   "Counsel legal evidence: terms/privacy/refund/creator-rules counsel sign-off, governing law + language precedence owner-open, hi/ne legal meaning checked by native reviewers (machine translation is not proof)",
@@ -36,5 +36,5 @@ export const SEO23 = [
   "Thin-page risk recorded: district/category pages with only demo supply stay honest launch-preview copy; indexation strategy owner-open, no fake freshness or invented ratings/authors",
   "Campaign expiry end-of-life: expired/closed campaigns never presented as open in lists, cards or sitemap; demo campaigns excluded from sitemap entirely",
   "Language targeting: hreflang alternates in metadata + sitemap, mixed-language surfaces inventoried honestly, hi/ne gaps labelled preview — never disabled",
-  "Mascot 12-pose pack confirmed by Toufiq (2026-12-14) — cropped poses on site (megaphone hero, sleeping empty, thumbs-up/jumping success, waving get-started) with light CSS movement, reduced-motion honoured",
+  "Mascot 12-pose pack confirmed for Iftopia (2026-12-14) — cropped poses on site (megaphone hero, sleeping empty, thumbs-up/jumping success, waving get-started) with light CSS movement, reduced-motion honoured",
 ] as const;

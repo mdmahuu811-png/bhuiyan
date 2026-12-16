@@ -21,7 +21,7 @@ export function Logo() {
   return (
     <Link href="/" className="logo" aria-label={t("homeLabel")}>
       <img className="logo-mascot" src={MASCOT_FINAL178} alt="" width={44} height={34} />
-      {/* i191 Toufiq rename: site name is now Iftopia, exact splash
+      {/* i191 rename: site name is now Iftopia, exact splash
           wordmark pattern (purple iFTOPIA, lime play on i, lime swoosh). */}
       <img className="logo-word logo-word191" src={IFTO179_WORDMARK} alt="Iftopia" width={870} height={275} />
     </Link>

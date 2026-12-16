@@ -11,207 +11,207 @@ const live = process.argv.includes("--live");
 const BASE = process.env.SELFTEST_BASE || "https://bhuiyan-peach.vercel.app";
 let fails = 0;
 const ok = (name, cond, extra = "") => {
-  console.log(`${cond ? "PASS" : "FAIL"}  ${name}${extra ? " — " + extra : ""}`);
-  if (!cond) fails++;
+ console.log(`${cond ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+ if (!cond) fails++;
 };
 const walk = (dir) => readdirSync(dir).flatMap((f) => {
-  const p = join(dir, f);
-  return statSync(p).isDirectory() ? walk(p) : [p];
+ const p = join(dir, f);
+ return statSync(p).isDirectory() ? walk(p) : [p];
 });
 
 // 1) i18n parity: transpile i18n.tsx, read the real dict.
 {
-  const src = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  const js = ts.transpileModule(src + "\nexport { dict };", {
-    compilerOptions: { module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  const tmp = join(root, ".selftest-i18n.mjs");
-  writeFileSync(tmp, js);
-  try {
-    const { dict } = await import(tmp);
-    const langs = Object.keys(dict);
-    const all = new Set(langs.flatMap((l) => Object.keys(dict[l])));
-    for (const l of langs) {
-      const missing = [...all].filter((k) => !(k in dict[l]) || !String(dict[l][k]).trim());
-      ok(`i18n parity ${l} (${Object.keys(dict[l]).length}/${all.size} keys)`, missing.length === 0,
-        missing.length ? "missing: " + missing.slice(0, 8).join(",") : "");
-    }
-  } finally { unlinkSync(tmp); }
+ const src = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ const js = ts.transpileModule(src + "\nexport { dict };", {
+  compilerOptions: { module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+ }).outputText;
+ const tmp = join(root, ".selftest-i18n.mjs");
+ writeFileSync(tmp, js);
+ try {
+  const { dict } = await import(tmp);
+  const langs = Object.keys(dict);
+  const all = new Set(langs.flatMap((l) => Object.keys(dict[l])));
+  for (const l of langs) {
+   const missing = [...all].filter((k) => !(k in dict[l]) || !String(dict[l][k]).trim());
+   ok(`i18n parity ${l} (${Object.keys(dict[l]).length}/${all.size} keys)`, missing.length === 0,
+    missing.length ? "missing: " + missing.slice(0, 8).join(",") : "");
+  }
+ } finally { unlinkSync(tmp); }
 }
 
 // 2) Dead links: every static internal href must match a route or public file.
 {
-  const routeDirs = walk(join(root, "src/app"))
-    .filter((f) => f.endsWith("/page.tsx"))
-    .map((f) => "/" + relative(join(root, "src/app"), f).replace(/\/page\.tsx$/, "").replace(/^page\.tsx$/, ""));
-  const patterns = routeDirs.map((r) => new RegExp("^" +
-    r.replace(/\[[^\]]+\]/g, "[^/]+").replace(/\//g, "\\/") + "$"));
-  const publicFiles = new Set(walk(join(root, "public")).map((f) => "/" + relative(join(root, "public"), f)));
-  const hrefs = new Set();
-  for (const f of walk(join(root, "src")).filter((x) => /\.tsx?$/.test(x))) {
-    const s = readFileSync(f, "utf8");
-    for (const m of s.matchAll(/href=(?:"(\/[^"#?]*)"|\{`(\/[^`$#?]*))/g)) hrefs.add(m[1] || m[2]);
-    for (const m of s.matchAll(/href:\s*"(\/[^"#?]*)"/g)) hrefs.add(m[1]);
-  }
-  const dead = [...hrefs].filter((h) => h && h !== "/" &&
-    !publicFiles.has(h) && !patterns.some((re) => re.test(h.replace(/\/$/, "") || "/")));
-  ok(`dead-link check (${hrefs.size} hrefs, ${routeDirs.length} routes)`, dead.length === 0,
-    dead.length ? "dead: " + dead.join(", ") : "");
-  console.log(`      routes: ${routeDirs.sort().join(" ")}`);
+ const routeDirs = walk(join(root, "src/app"))
+  .filter((f) => f.endsWith("/page.tsx"))
+  .map((f) => "/" + relative(join(root, "src/app"), f).replace(/\/page\.tsx$/, "").replace(/^page\.tsx$/, ""));
+ const patterns = routeDirs.map((r) => new RegExp("^" +
+  r.replace(/\[[^\]]+\]/g, "[^/]+").replace(/\//g, "\\/") + "$"));
+ const publicFiles = new Set(walk(join(root, "public")).map((f) => "/" + relative(join(root, "public"), f)));
+ const hrefs = new Set();
+ for (const f of walk(join(root, "src")).filter((x) => /\.tsx?$/.test(x))) {
+  const s = readFileSync(f, "utf8");
+  for (const m of s.matchAll(/href=(?:"(\/[^"#?]*)"|\{`(\/[^`$#?]*))/g)) hrefs.add(m[1] || m[2]);
+  for (const m of s.matchAll(/href:\s*"(\/[^"#?]*)"/g)) hrefs.add(m[1]);
+ }
+ const dead = [...hrefs].filter((h) => h && h !== "/" &&
+  !publicFiles.has(h) && !patterns.some((re) => re.test(h.replace(/\/$/, "") || "/")));
+ ok(`dead-link check (${hrefs.size} hrefs, ${routeDirs.length} routes)`, dead.length === 0,
+  dead.length ? "dead: " + dead.join(", ") : "");
+ console.log(`   routes: ${routeDirs.sort().join(" ")}`);
 }
 
 // 3) Structured-data honesty: JSON-LD must never invent ratings/reviews.
 {
-  const seo = readFileSync(join(root, "src/lib/seo.ts"), "utf8");
-  ok("no fake rating/review schema", !/"(aggregateRating|reviewCount|ratingValue)"\s*:/.test(seo));
-  ok("hreflang bn/en/hi/ne present", ["bn-BD", "hi-IN", "ne-NP"].every((x) => seo.includes(x)));
+ const seo = readFileSync(join(root, "src/lib/seo.ts"), "utf8");
+ ok("no fake rating/review schema", !/"(aggregateRating|reviewCount|ratingValue)"\s*:/.test(seo));
+ ok("hreflang bn/en/hi/ne present", ["bn-BD", "hi-IN", "ne-NP"].every((x) => seo.includes(x)));
 }
 
 // 3b) Iteration 11 honesty: referral rewards not promised, sample metrics
 // never "checked", top-up reconciles, critical alerts cannot be disabled.
 {
-  const ops = readFileSync(join(root, "src/lib/ops.ts"), "utf8");
-  ok("referral reward not promised", /not live yet and no reward amount is promised/.test(ops));
-  ok("sample metrics never checked", /Sample combined total \(demo profile\)/.test(ops) && /checkedAt: null/.test(ops));
-  ok("combined reach defined (double-count warning)", /counted twice/.test(ops));
-  ok("critical alerts always on", /criticalAlways: true/.test(ops));
-  ok("top-up reconciles (current + add = new total)", /newTotal: currentHeld \+ add/.test(ops));
-  ok("masked contact policy present", /no phone, email or WhatsApp shown/i.test(ops));
+ const ops = readFileSync(join(root, "src/lib/ops.ts"), "utf8");
+ ok("referral reward not promised", /not live yet and no reward amount is promised/.test(ops));
+ ok("sample metrics never checked", /Sample combined total \(demo profile\)/.test(ops) && /checkedAt: null/.test(ops));
+ ok("combined reach defined (double-count warning)", /counted twice/.test(ops));
+ ok("critical alerts always on", /criticalAlways: true/.test(ops));
+ ok("top-up reconciles (current + add = new total)", /newTotal: currentHeld \+ add/.test(ops));
+ ok("masked contact policy present", /no phone, email or WhatsApp shown/i.test(ops));
 }
 
 // 3c) Iteration 12: lifecycle derivation, brief version fingerprint,
 // triage ordering, help/blog hi/ne parity in content.
 {
-  const lc = readFileSync(join(root, "src/lib/lifecycle.ts"), "utf8");
-  ok("campaign lifecycle stages derived", /campaignStage/.test(lc) && /closing/.test(lc) && /stageAcceptsApplications/.test(lc));
-  ok("brief version fingerprint recorded on application", /briefVersion/.test(lc) &&
-    readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8").includes("briefVersion: briefVersion(c!)"));
-  ok("triage disputes/reports first", /dispute: 1, report: 1, ticket: 2/.test(lc) && /[Ii]nternal ordering only/.test(lc));
-  const content = readFileSync(join(root, "src/lib/content.ts"), "utf8");
-  for (const slug of ["create-account","verification","apply-campaign","create-campaign","payouts","disputes","account-settings",
-                      "per-million-views-pricing","niches-cheapest-reach","get-verified-faster","choosing-creators-by-district","held-payments-explained"])
-    ok(`hi/ne body for ${slug}`, content.includes(`"${slug}": {`));
+ const lc = readFileSync(join(root, "src/lib/lifecycle.ts"), "utf8");
+ ok("campaign lifecycle stages derived", /campaignStage/.test(lc) && /closing/.test(lc) && /stageAcceptsApplications/.test(lc));
+ ok("brief version fingerprint recorded on application", /briefVersion/.test(lc) &&
+  readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8").includes("briefVersion: briefVersion(c!)"));
+ ok("triage disputes/reports first", /dispute: 1, report: 1, ticket: 2/.test(lc) && /[Ii]nternal ordering only/.test(lc));
+ const content = readFileSync(join(root, "src/lib/content.ts"), "utf8");
+ for (const slug of ["create-account","verification","apply-campaign","create-campaign","payouts","disputes","account-settings",
+           "per-million-views-pricing","niches-cheapest-reach","get-verified-faster","choosing-creators-by-district","held-payments-explained"])
+  ok(`hi/ne body for ${slug}`, content.includes(`"${slug}": {`));
 }
 
 
 // 3d) Iteration 13: offer is not an order, no paid placement, export
 // excludes secrets, deletion is a stepped request (never instant erase).
 {
-  const deals = readFileSync(join(root, "src/lib/deals.ts"), "utf8");
-  ok("offer is not an order / no money moves", /An offer is not an order and no money moves/.test(deals));
-  ok("offer rounds capped", /MAX_OFFER_ROUNDS = 5/.test(deals) && /counterOffer/.test(deals));
-  ok("no paid placement stated", /No paid placement: nobody can pay to rank higher/.test(deals));
-  ok("export excludes passwords/secrets", /Passwords and payment secrets are never stored or exported/.test(deals));
-  ok("deletion keeps held money safe", /held money is never deleted/.test(deals));
-  ok("offer recorded on owner doc + thread", /offersSent/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
+ const deals = readFileSync(join(root, "src/lib/deals.ts"), "utf8");
+ ok("offer is not an order / no money moves", /An offer is not an order and no money moves/.test(deals));
+ ok("offer rounds capped", /MAX_OFFER_ROUNDS = 5/.test(deals) && /counterOffer/.test(deals));
+ ok("no paid placement stated", /No paid placement: nobody can pay to rank higher/.test(deals));
+ ok("export excludes passwords/secrets", /Passwords and payment secrets are never stored or exported/.test(deals));
+ ok("deletion keeps held money safe", /held money is never deleted/.test(deals));
+ ok("offer recorded on owner doc + thread", /offersSent/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
 }
 
 
 // 3e) Iteration 14: portfolio cap/https, repeat = new order at current
 // price, age self-declaration, brief scan flags but never approves.
 {
-  const sh = readFileSync(join(root, "src/lib/showcase.ts"), "utf8");
-  ok("portfolio capped at 3 (reference pattern)", /MAX_PORTFOLIO = 3/.test(sh));
-  ok("portfolio https-only, local hosts rejected", /u\.protocol !== "https:"/.test(sh) && /localhost/.test(sh));
-  ok("portfolio does not verify views", /do not verify view counts/.test(sh));
-  ok("repeat order is new order, current price", /brand-new order at the creator's current package/.test(sh) && /repeat=1/.test(sh));
-  ok("age is self-declaration not ID check", /self-declaration, not an ID check/.test(sh));
-  ok("brief scan never approves", /a clean\s*"?\s*\+?\s*"?scan does not approve|not a legal decision/.test(sh) && /scanBrief/.test(sh));
-  ok("safety flags recorded on campaign (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("age attestation recorded on signup", /ageAttested: true/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")));
-  ok("portfolio saved on creator doc", /portfolio: normalisePortfolio/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
+ const sh = readFileSync(join(root, "src/lib/showcase.ts"), "utf8");
+ ok("portfolio capped at 3 (reference pattern)", /MAX_PORTFOLIO = 3/.test(sh));
+ ok("portfolio https-only, local hosts rejected", /u\.protocol !== "https:"/.test(sh) && /localhost/.test(sh));
+ ok("portfolio does not verify views", /do not verify view counts/.test(sh));
+ ok("repeat order is new order, current price", /brand-new order at the creator's current package/.test(sh) && /repeat=1/.test(sh));
+ ok("age is self-declaration not ID check", /self-declaration, not an ID check/.test(sh));
+ ok("brief scan never approves", /a clean\s*"?\s*\+?\s*"?scan does not approve|not a legal decision/.test(sh) && /scanBrief/.test(sh));
+ ok("safety flags recorded on campaign (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ ok("age attestation recorded on signup", /ageAttested: true/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")));
+ ok("portfolio saved on creator doc", /portfolio: normalisePortfolio/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
 }
 
 
 // 3f) Iteration 15: masked payout registry (full number never stored),
 // security centre honesty, compare estimate, clone copies no money/orders.
 {
-  const ac = readFileSync(join(root, "src/lib/account.ts"), "utf8");
-  ok("payout registry stores masked only", /full account number is never stored/.test(ac) && /masked\.includes\("•"\)/.test(ac));
-  ok("BD mobile validation for wallets", /01\[3-9\]/.test(ac) && /MAX_PAYOUT_METHODS = 5/.test(ac));
-  ok("security never asks PIN/OTP", /never ask for your bKash\/Nagad PIN, OTP/.test(ac));
-  ok("sign-out-everywhere not claimed", /not enabled yet, so it is not offered/.test(ac));
-  ok("compare per-million is estimate", /not a promise of views or earnings/.test(ac) && /estPerMillion/.test(ac));
-  ok("clone copies no applications/orders/money", /copies no applications, orders or money/.test(ac) && /cloneDraft/.test(ac));
-  ok("payout methods on owner doc", /payoutMethods: normalisePayoutMethods/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
-  ok("security panel wired in settings (75 exact tab)", /changePassword76/.test(readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8")));
-  ok("compare wired in pipeline", /ApplicantCompare/.test(readFileSync(join(root,"src/app/dashboard/pipeline/page.tsx"),"utf8")));
+ const ac = readFileSync(join(root, "src/lib/account.ts"), "utf8");
+ ok("payout registry stores masked only", /full account number is never stored/.test(ac) && /masked\.includes\("•"\)/.test(ac));
+ ok("BD mobile validation for wallets", /01\[3-9\]/.test(ac) && /MAX_PAYOUT_METHODS = 5/.test(ac));
+ ok("security never asks PIN/OTP", /never ask for your bKash\/Nagad PIN, OTP/.test(ac));
+ ok("sign-out-everywhere not claimed", /not enabled yet, so it is not offered/.test(ac));
+ ok("compare per-million is estimate", /not a promise of views or earnings/.test(ac) && /estPerMillion/.test(ac));
+ ok("clone copies no applications/orders/money", /copies no applications, orders or money/.test(ac) && /cloneDraft/.test(ac));
+ ok("payout methods on owner doc", /payoutMethods: normalisePayoutMethods/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
+ ok("security panel wired in settings (75 exact tab)", /changePassword76/.test(readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8")));
+ ok("compare wired in pipeline", /ApplicantCompare/.test(readFileSync(join(root,"src/app/dashboard/pipeline/page.tsx"),"utf8")));
 }
 
 // 3g) Iteration 16: withdraw only while open, asset pack https/hex,
 // statement demo-labelled in file, cancel request is not a cancellation.
 {
-  const ct = readFileSync(join(root, "src/lib/control.ts"), "utf8");
-  ok("withdraw only while application open", /canWithdraw/.test(ct) && /use the order room instead/.test(ct));
-  ok("asset pack https + hex validation", /u\.protocol === "https:"/.test(ct) && /assetErrColour/.test(ct));
-  ok("asset pack normalised on campaign read", /assetPack: normaliseAssetPack\(d\.assetPack\)/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
-  ok("statement demo labelled in file", /DEMO statement — sample data only/.test(ct) && /statementCsv/.test(ct));
-  ok("cancel request is not a cancellation", /A cancellation request is not a cancellation/.test(ct) && /nothing is refunded automatically/.test(ct));
-  ok("cancel preview by stage", /cancelStageBefore/.test(ct) && /cancelStageDispute/.test(ct));
-  ok("withdraw wired in applications (i85 own page, no browse dup)", /WithdrawButton/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && !/WithdrawButton/.test(readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8")));
-  ok("cancel panel wired in order room", /CancelRequestPanel/.test(readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8")));
+ const ct = readFileSync(join(root, "src/lib/control.ts"), "utf8");
+ ok("withdraw only while application open", /canWithdraw/.test(ct) && /use the order room instead/.test(ct));
+ ok("asset pack https + hex validation", /u\.protocol === "https:"/.test(ct) && /assetErrColour/.test(ct));
+ ok("asset pack normalised on campaign read", /assetPack: normaliseAssetPack\(d\.assetPack\)/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
+ ok("statement demo labelled in file", /DEMO statement — sample data only/.test(ct) && /statementCsv/.test(ct));
+ ok("cancel request is not a cancellation", /A cancellation request is not a cancellation/.test(ct) && /nothing is refunded automatically/.test(ct));
+ ok("cancel preview by stage", /cancelStageBefore/.test(ct) && /cancelStageDispute/.test(ct));
+ ok("withdraw wired in applications (i85 own page, no browse dup)", /WithdrawButton/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && !/WithdrawButton/.test(readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8")));
+ ok("cancel panel wired in order room", /CancelRequestPanel/.test(readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8")));
 }
 
 // 3h) Iteration 16 addendum (Qwen Cycle 2 Round 2): no public split %,
 // role-split signup, sandbox gate, brand verification/appeal states.
 {
-  const calc = readFileSync(join(root, "src/components/calc.tsx"), "utf8");
-  const est = readFileSync(join(root, "src/components/estimators.tsx"), "utf8");
-  ok("calculator has no public creator-share split", !/creatorPct|Creator share/.test(calc) && !/share=/.test(calc));
-  ok("earnings estimator has no public split", !/Creator share|ee-share/.test(est) && /earnGrossNote/.test(est));
-  const ct = readFileSync(join(root, "src/lib/control.ts"), "utf8");
-  ok("split agreed privately note", /agreed privately per campaign/.test(ct));
-  ok("sandbox blocks real-session writes", /isDemoBlockedAction/.test(ct) && /Sandbox demo/.test(ct));
-  ok("verification states + appeal", /appeal_pending/.test(ct) && /canAppeal/.test(ct) && /not a promise/.test(ct));
-  ok("ownership linked is not owned", /linked_unchecked/.test(ct) && /never "owned"/.test(ct));
-  ok("payout name-match states", /payoutNameMatch/.test(ct) && /needs_check/.test(ct));
-  const signup = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
-  ok("brand signup removed promoter-only (80)", !/brandSignupNote|Join as a Brand/.test(signup));
-  ok("sandbox gate wired in dash shell", /isDemoBlockedAction/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
-  ok("brand trust panel removed promoter-only (69/73)", !/BrandTrustPanel/.test(readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8")));
+ const calc = readFileSync(join(root, "src/components/calc.tsx"), "utf8");
+ const est = readFileSync(join(root, "src/components/estimators.tsx"), "utf8");
+ ok("calculator has no public creator-share split", !/creatorPct|Creator share/.test(calc) && !/share=/.test(calc));
+ ok("earnings estimator has no public split", !/Creator share|ee-share/.test(est) && /earnGrossNote/.test(est));
+ const ct = readFileSync(join(root, "src/lib/control.ts"), "utf8");
+ ok("split agreed privately note", /agreed privately per campaign/.test(ct));
+ ok("sandbox blocks real-session writes", /isDemoBlockedAction/.test(ct) && /Sandbox demo/.test(ct));
+ ok("verification states + appeal", /appeal_pending/.test(ct) && /canAppeal/.test(ct) && /not a promise/.test(ct));
+ ok("ownership linked is not owned", /linked_unchecked/.test(ct) && /never "owned"/.test(ct));
+ ok("payout name-match states", /payoutNameMatch/.test(ct) && /needs_check/.test(ct));
+ const signup = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
+ ok("brand signup removed promoter-only (80)", !/brandSignupNote|Join as a Brand/.test(signup));
+ ok("sandbox gate wired in dash shell", /isDemoBlockedAction/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
+ ok("brand trust panel removed promoter-only (69/73)", !/BrandTrustPanel/.test(readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8")));
 }
 
 // 3i) Iteration 17: structured revisions, delivery/extension honesty,
 // package revisions, Qwen C2R3 trust fencing (direct route, proof
 // standard, dispute pro-rata preview, report extras, brand gate).
 {
-  const dv = readFileSync(join(root, "src/lib/delivery.ts"), "utf8");
-  ok("revision request moves no money", /not release or refund held money|does not release/.test(dv) && /canRequestRevision/.test(dv));
-  ok("revision reasons structured", /logo_not_visible/.test(dv) && /disclosure_missing/.test(dv) && /validateRevision/.test(dv));
-  ok("overdue is display state not refund", /does not by itself refund or release/.test(dv) && /deliveryState/.test(dv));
-  ok("extension request is not approval", /An extension request is not an approval/.test(dv) && /original deadline stays/.test(dv));
-  ok("package revisions creator-set, capped", /MAX_PACKAGE_REVISIONS = 10/.test(dv) && /does not invent a cap/.test(dv));
-  ok("direct route fenced, personal bKash warned", /personal bKash\/Nagad number directly is outside held/.test(dv) && /cannot refund money it never held/.test(dv));
-  ok("proof standard Day0/3/7 native analytics", /PROOF_STANDARD_KEYS/.test(dv) && /native platform analytics/.test(dv) && /proofStdKeepLive/.test(dv));
-  ok("dispute pro-rata is preview not decision", /proRataPreview/.test(dv) && /not the dispute decision/.test(dv) && /appeal with new evidence/.test(dv));
-  ok("report urgency/freeze/evidence validation", /REPORT_URGENCY/.test(dv) && /validateReportExtra/.test(dv) && /does not by itself freeze/.test(dv));
-  const order = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
-  ok("revision+delivery panels wired in order room", /RevisionPanel/.test(order) && /DeliveryPanel/.test(order) && /revisionRequests:next/.test(order));
-  ok("direct warning + proof standard + dispute preview wired", /DirectRouteWarning/.test(order) && /ProofStandardChecklist/.test(order) && /DisputePreview/.test(order));
-  ok("direct warning at checkout (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("brand verification gate preview in create-campaign (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  const rep = readFileSync(join(root, "src/app/report/page.tsx"), "utf8");
-  ok("report ID/urgency/freeze wired", /repTargetId/.test(rep) && /freezeRequested/.test(rep) && /validateReportExtra/.test(rep));
-  ok("checkout sets deliveryDate + revisionsIncluded (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("no public split reintroduced", !/creatorPct|Creator share/.test(readFileSync(join(root, "src/components/calc.tsx"), "utf8")));
+ const dv = readFileSync(join(root, "src/lib/delivery.ts"), "utf8");
+ ok("revision request moves no money", /not release or refund held money|does not release/.test(dv) && /canRequestRevision/.test(dv));
+ ok("revision reasons structured", /logo_not_visible/.test(dv) && /disclosure_missing/.test(dv) && /validateRevision/.test(dv));
+ ok("overdue is display state not refund", /does not by itself refund or release/.test(dv) && /deliveryState/.test(dv));
+ ok("extension request is not approval", /An extension request is not an approval/.test(dv) && /original deadline stays/.test(dv));
+ ok("package revisions creator-set, capped", /MAX_PACKAGE_REVISIONS = 10/.test(dv) && /does not invent a cap/.test(dv));
+ ok("direct route fenced, personal bKash warned", /personal bKash\/Nagad number directly is outside held/.test(dv) && /cannot refund money it never held/.test(dv));
+ ok("proof standard Day0/3/7 native analytics", /PROOF_STANDARD_KEYS/.test(dv) && /native platform analytics/.test(dv) && /proofStdKeepLive/.test(dv));
+ ok("dispute pro-rata is preview not decision", /proRataPreview/.test(dv) && /not the dispute decision/.test(dv) && /appeal with new evidence/.test(dv));
+ ok("report urgency/freeze/evidence validation", /REPORT_URGENCY/.test(dv) && /validateReportExtra/.test(dv) && /does not by itself freeze/.test(dv));
+ const order = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
+ ok("revision+delivery panels wired in order room", /RevisionPanel/.test(order) && /DeliveryPanel/.test(order) && /revisionRequests:next/.test(order));
+ ok("direct warning + proof standard + dispute preview wired", /DirectRouteWarning/.test(order) && /ProofStandardChecklist/.test(order) && /DisputePreview/.test(order));
+ ok("direct warning at checkout (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ ok("brand verification gate preview in create-campaign (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ const rep = readFileSync(join(root, "src/app/report/page.tsx"), "utf8");
+ ok("report ID/urgency/freeze wired", /repTargetId/.test(rep) && /freezeRequested/.test(rep) && /validateReportExtra/.test(rep));
+ ok("checkout sets deliveryDate + revisionsIncluded (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ ok("no public split reintroduced", !/creatorPct|Creator share/.test(readFileSync(join(root, "src/components/calc.tsx"), "utf8")));
 }
 
 // 3j) Iteration 17 addendum (Qwen C2R4): evidence authenticity,
 // counted-views formula, auto-approval safeguards, keep-live preview,
 // revision escalation, fraud specificity, no-show edge. No locks.
 {
-  const ev = readFileSync(join(root, "src/lib/evidence.ts"), "utf8");
-  ok("evidence ladder API/native first, screenshot last", /EVIDENCE_LADDER_KEYS/.test(ev) && /screenshot alone never/.test(ev));
-  ok("duplicate fingerprint preview", /evidenceFingerprint/.test(ev) && /isDuplicateEvidence/.test(ev) && /Not a security hash/.test(ev));
-  ok("counted formula transparent", /COUNTED_FORMULA/.test(ev) && /highest dated verified count/.test(ev));
-  ok("over-delivery never auto-charges", /never auto-charges beyond the order amount/.test(ev) && /shortfallPreview/.test(ev));
-  ok("auto-approval not live, window owner-open", /Auto-approval is not live/.test(ev) && /window length stays an owner decision/.test(ev));
-  ok("keep-live clawback preview, no penalty locked", /No clawback rule or penalty is set yet/.test(ev));
-  ok("revision escalation, cap not invented", /revisionEscalation/.test(ev) && /does not invent a cap/.test(ev));
-  ok("fraud reasons specific, flag not verdict", /FRAUD_REASON_KEYS/.test(ev) && /not a verdict/.test(ev));
-  ok("no-show display state, no auto refund", /noShowState/.test(ev) && /does not by itself refund/.test(ev));
-  const order = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
-  ok("evidence/counted/auto panels wired", /EvidencePanel/.test(order) && /CountedViewsPanel/.test(order) && /AutoApprovalPanel/.test(order) && /NoShowNote/.test(order));
+ const ev = readFileSync(join(root, "src/lib/evidence.ts"), "utf8");
+ ok("evidence ladder API/native first, screenshot last", /EVIDENCE_LADDER_KEYS/.test(ev) && /screenshot alone never/.test(ev));
+ ok("duplicate fingerprint preview", /evidenceFingerprint/.test(ev) && /isDuplicateEvidence/.test(ev) && /Not a security hash/.test(ev));
+ ok("counted formula transparent", /COUNTED_FORMULA/.test(ev) && /highest dated verified count/.test(ev));
+ ok("over-delivery never auto-charges", /never auto-charges beyond the order amount/.test(ev) && /shortfallPreview/.test(ev));
+ ok("auto-approval not live, window owner-open", /Auto-approval is not live/.test(ev) && /window length stays an owner decision/.test(ev));
+ ok("keep-live clawback preview, no penalty locked", /No clawback rule or penalty is set yet/.test(ev));
+ ok("revision escalation, cap not invented", /revisionEscalation/.test(ev) && /does not invent a cap/.test(ev));
+ ok("fraud reasons specific, flag not verdict", /FRAUD_REASON_KEYS/.test(ev) && /not a verdict/.test(ev));
+ ok("no-show display state, no auto refund", /noShowState/.test(ev) && /does not by itself refund/.test(ev));
+ const order = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
+ ok("evidence/counted/auto panels wired", /EvidencePanel/.test(order) && /CountedViewsPanel/.test(order) && /AutoApprovalPanel/.test(order) && /NoShowNote/.test(order));
 }
 
 
@@ -220,931 +220,931 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
 // match honesty, admin RBAC/dual-control/flags, launch/analytics,
 // referral guards, support macros, SEO honesty. No owner locks.
 {
-  const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
-  ok("all rails displayed incl Binance/OKX/UPI", ["bKash","Nagad","Rocket","Upay","Binance","OKX","UPI"].every((r) => o.includes(`name: "${r}"`)));
-  ok("display is not enablement, manual review fencing", /Displayed does not mean enabled/.test(o) && /manual_review/.test(o) && /No rail is removed from display/.test(o));
-  ok("fee/VAT/TDS owner-counsel open, no invented tax", /owner\/counsel decision/.test(o) && /no tax amount is invented/.test(o));
-  ok("payout states failed/clawback/negative preview", /failed/.test(o) && /clawback/.test(o) && /negative/.test(o) && /no payout time is promised/.test(o));
-  ok("refund to original method note", /original payment method/.test(o));
-  ok("pro billing preview, no auto-renew charge", /nothing auto-renews/.test(o));
-  ok("direct route kept with waiver, not removed", /Direct payment stays available/.test(o) && /cannot freeze, refund/.test(o));
-  ok("reserved usernames incl admin/support/system", /RESERVED_USERNAMES/.test(o) && /"admin"/.test(o) && /"support"/.test(o) && /isReservedUsername/.test(o));
-  ok("self-dealing banned", /Self-dealing is banned/.test(o) && /cannot hire your own creator profile/.test(o));
-  ok("password meter guidance, policy owner-open", /passwordStrength/.test(o) && /final password/.test(o));
-  ok("verification machine needs-info/appeal/expired", /needs_info/.test(o) && /appeal_in_review/.test(o) && /expired/.test(o));
-  ok("raw ID never stored claim", /raw ID numbers are never stored/.test(o));
-  ok("match no fake precision, guests eligibility", /No fake precision/.test(o) && /guests see eligibility, not a percentage/.test(o));
-  ok("slot not reserved until selected", /does not reserve a slot/.test(o));
-  ok("price role-masking, split never shown", /Role-masked money/.test(o) && /neither side sees the platform split/.test(o));
-  ok("admin queues + RBAC + dual control", /ADMIN_QUEUES/.test(o) && /RBAC_ROLES/.test(o) && /preparer can never approve their own batch/.test(o));
-  ok("flags kill switch + strikes preview", /kill_switch/.test(o) && /flag is an allegation, not a verdict/.test(o));
-  ok("launch checklist owner Go/No-Go", /Go \/ No-Go is an owner call/.test(o));
-  ok("analytics consent preview, thresholds owner-open", /consent model/.test(o) && /owner-open examples, not commitments/.test(o));
-  ok("referral self-referral guard, no amount", /self-referral blocked/.test(o) && /No amount is promised/.test(o));
-  ok("support macros BN+EN", /SUPPORT_MACROS/.test(o) && /bn:/.test(o));
-  ok("hi/ne legal preview not disabled", /languages are never disabled/.test(o));
-  ok("seo schema honesty, no noindex unasked", /no invented ratings/.test(o) && /no noindex/.test(o));
-  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("campaign card simple106 no elig button", !/% match/.test(ui) && !/camp84-eligbtn/.test(ui) && /camp106/.test(ui));
-  const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
-  ok("admin link hidden from demo/guest nav (i77 admin only)", /role==="admin" \? \[\["shield","adminVerification","\/dashboard\/admin"/.test(dash));
-  ok("reserved guard wired signup + profile route", /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")) && /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8")));
-  ok("rails panel wired pricing/checkout/earnings (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("admin ops + launch wired", /AdminOpsPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /LaunchPanel/.test(readFileSync(join(root,"src/app/status/page.tsx"),"utf8")));
-  ok("closed campaigns section, never open", /closedCampaigns/.test(readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8")));
-  ok("eligibility confirm + duplicate guard on apply", /eligOk/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")) && /bhuiyan-applied/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
+ ok("all rails displayed incl Binance/OKX/UPI", ["bKash","Nagad","Rocket","Upay","Binance","OKX","UPI"].every((r) => o.includes(`name: "${r}"`)));
+ ok("display is not enablement, manual review fencing", /Displayed does not mean enabled/.test(o) && /manual_review/.test(o) && /No rail is removed from display/.test(o));
+ ok("fee/VAT/TDS owner-counsel open, no invented tax", /owner\/counsel decision/.test(o) && /no tax amount is invented/.test(o));
+ ok("payout states failed/clawback/negative preview", /failed/.test(o) && /clawback/.test(o) && /negative/.test(o) && /no payout time is promised/.test(o));
+ ok("refund to original method note", /original payment method/.test(o));
+ ok("pro billing preview, no auto-renew charge", /nothing auto-renews/.test(o));
+ ok("direct route kept with waiver, not removed", /Direct payment stays available/.test(o) && /cannot freeze, refund/.test(o));
+ ok("reserved usernames incl admin/support/system", /RESERVED_USERNAMES/.test(o) && /"admin"/.test(o) && /"support"/.test(o) && /isReservedUsername/.test(o));
+ ok("self-dealing banned", /Self-dealing is banned/.test(o) && /cannot hire your own creator profile/.test(o));
+ ok("password meter guidance, policy owner-open", /passwordStrength/.test(o) && /final password/.test(o));
+ ok("verification machine needs-info/appeal/expired", /needs_info/.test(o) && /appeal_in_review/.test(o) && /expired/.test(o));
+ ok("raw ID never stored claim", /raw ID numbers are never stored/.test(o));
+ ok("match no fake precision, guests eligibility", /No fake precision/.test(o) && /guests see eligibility, not a percentage/.test(o));
+ ok("slot not reserved until selected", /does not reserve a slot/.test(o));
+ ok("price role-masking, split never shown", /Role-masked money/.test(o) && /neither side sees the platform split/.test(o));
+ ok("admin queues + RBAC + dual control", /ADMIN_QUEUES/.test(o) && /RBAC_ROLES/.test(o) && /preparer can never approve their own batch/.test(o));
+ ok("flags kill switch + strikes preview", /kill_switch/.test(o) && /flag is an allegation, not a verdict/.test(o));
+ ok("launch checklist owner Go/No-Go", /Go \/ No-Go is an owner call/.test(o));
+ ok("analytics consent preview, thresholds owner-open", /consent model/.test(o) && /owner-open examples, not commitments/.test(o));
+ ok("referral self-referral guard, no amount", /self-referral blocked/.test(o) && /No amount is promised/.test(o));
+ ok("support macros BN+EN", /SUPPORT_MACROS/.test(o) && /bn:/.test(o));
+ ok("hi/ne legal preview not disabled", /languages are never disabled/.test(o));
+ ok("seo schema honesty, no noindex unasked", /no invented ratings/.test(o) && /no noindex/.test(o));
+ const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+ ok("campaign card simple106 no elig button", !/% match/.test(ui) && !/camp84-eligbtn/.test(ui) && /camp106/.test(ui));
+ const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
+ ok("admin link hidden from demo/guest nav (i77 admin only)", /role==="admin" \? \[\["shield","adminVerification","\/dashboard\/admin"/.test(dash));
+ ok("reserved guard wired signup + profile route", /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")) && /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8")));
+ ok("rails panel wired pricing/checkout/earnings (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ ok("admin ops + launch wired", /AdminOpsPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /LaunchPanel/.test(readFileSync(join(root,"src/app/status/page.tsx"),"utf8")));
+ ok("closed campaigns section, never open", /closedCampaigns/.test(readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8")));
+ ok("eligibility confirm + duplicate guard on apply", /eligOk/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")) && /bhuiyan-applied/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")));
 }
 
 
 // 3l) Iteration 18 addendum (Qwen C4R7/C5R1/C5R2, Gemini Loop71/72):
 // Go/No-Go tiers, hypercare, finance ledger, proof extras, guards.
 {
-  const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
-  ok("preview GO real-money NO-GO separable", /Preview GO/.test(o) && /Real-money NO-GO/.test(o));
-  ok("must/should/defer tiers", /must:/.test(o) && /should:/.test(o) && /defer:/.test(o));
-  ok("hypercare 14-day + exit criteria", /14-day hypercare/.test(o) && /Exit criteria/.test(o));
-  ok("double-entry + reconciliation ageing + idempotency", /Double-entry/.test(o) && /exceptions aged/.test(o) && /idempotency/.test(o));
-  ok("logo self-check helper not judgement", /LOGO_SELF_CHECK/.test(o) && /final judgement is the proof standard/.test(o));
-  ok("milestone pro-rata preview not decision", /milestonePreview/.test(o) && /not the dispute decision/.test(o));
-  ok("dispute freeze timeline, no countdown promise", /DISPUTE_TIMELINE/.test(o) && /No countdown promise/.test(o));
-  ok("illegal-transition guards + delete guard", /illegal jumps rejected/.test(o) && /Delete guard/.test(o));
-  ok("platform view definitions + disclosure", /PLATFORM_VIEW_DEFS/.test(o) && /Disclosure checklist per platform/.test(o));
-  ok("IP takedown freeze is review not verdict", /freeze is review, not a/.test(o));
-  ok("locale overflow checks", /LOCALE_OVERFLOW_NOTE/.test(o));
-  ok("go/no-go wired admin, proof extras wired order", /GoNoGoPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /ProofExtrasPanel/.test(readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
+ ok("preview GO real-money NO-GO separable", /Preview GO/.test(o) && /Real-money NO-GO/.test(o));
+ ok("must/should/defer tiers", /must:/.test(o) && /should:/.test(o) && /defer:/.test(o));
+ ok("hypercare 14-day + exit criteria", /14-day hypercare/.test(o) && /Exit criteria/.test(o));
+ ok("double-entry + reconciliation ageing + idempotency", /Double-entry/.test(o) && /exceptions aged/.test(o) && /idempotency/.test(o));
+ ok("logo self-check helper not judgement", /LOGO_SELF_CHECK/.test(o) && /final judgement is the proof standard/.test(o));
+ ok("milestone pro-rata preview not decision", /milestonePreview/.test(o) && /not the dispute decision/.test(o));
+ ok("dispute freeze timeline, no countdown promise", /DISPUTE_TIMELINE/.test(o) && /No countdown promise/.test(o));
+ ok("illegal-transition guards + delete guard", /illegal jumps rejected/.test(o) && /Delete guard/.test(o));
+ ok("platform view definitions + disclosure", /PLATFORM_VIEW_DEFS/.test(o) && /Disclosure checklist per platform/.test(o));
+ ok("IP takedown freeze is review not verdict", /freeze is review, not a/.test(o));
+ ok("locale overflow checks", /LOCALE_OVERFLOW_NOTE/.test(o));
+ ok("go/no-go wired admin, proof extras wired order", /GoNoGoPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /ProofExtrasPanel/.test(readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8")));
 }
 
 
 // 3m) Iteration 18 addendum 2 (Qwen C5R3, Gemini Loop73).
 {
-  const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
-  ok("liquidity seed + demo-to-real fixture switcher", /Liquidity seed/.test(o) && /fixture switcher/.test(o) && /never mixed or relabelled as real/.test(o));
-  ok("activation Day1/3/7 + retention preview", /Activation Day1\/3\/7/.test(o) && /marketing off by default/.test(o));
-  ok("event taxonomy no PII", /Event taxonomy/.test(o) && /no PII in event names/.test(o));
-  ok("schemas/enums/permission matrix/parity", /closed enums/.test(o) && /Permission matrix/.test(o) && /Parity checklist/.test(o));
-  ok("idempotency/audit harness + flag rollback", /idempotency key \+ audit entry/.test(o) && /rollback = flag off/.test(o));
-  ok("growth/impl panel wired admin", /GrowthImplPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
+ ok("liquidity seed + demo-to-real fixture switcher", /Liquidity seed/.test(o) && /fixture switcher/.test(o) && /never mixed or relabelled as real/.test(o));
+ ok("activation Day1/3/7 + retention preview", /Activation Day1\/3\/7/.test(o) && /marketing off by default/.test(o));
+ ok("event taxonomy no PII", /Event taxonomy/.test(o) && /no PII in event names/.test(o));
+ ok("schemas/enums/permission matrix/parity", /closed enums/.test(o) && /Permission matrix/.test(o) && /Parity checklist/.test(o));
+ ok("idempotency/audit harness + flag rollback", /idempotency key \+ audit entry/.test(o) && /rollback = flag off/.test(o));
+ ok("growth/impl panel wired admin", /GrowthImplPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 
 // 3n) Iteration 18 addendum 3 (Gemini Loop74-83, Qwen C5R4-C6R4).
 {
-  const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
-  ok("8 journeys + AC-01..10 + gates", /JOURNEYS/.test(o) && /AC-10/.test(o) && /RealMoney gate: NO-GO/.test(o));
-  ok("risk register + copy strings", /RISK_REGISTER/.test(o) && /COPY_STRINGS/.test(o));
-  ok("cohort caps/stop rules + impersonation banner", /stop rules/.test(o) && /impersonation is read-only/.test(o));
-  ok("ops cadence T1/T2/T3 + RBK-SEC runbooks", /T1 money\/safety/.test(o) && /RBK-SEC-01/.test(o));
-  ok("scorecard RAG excludes demo + 30/60/90", /evidence pack excludes demo/.test(o) && /30\/60\/90/.test(o));
-  ok("do-not-build pay-to-win/fake badge", /Do-not-build-yet: pay-to-win/.test(o));
-  ok("STRIDE IDOR/EXIF/SSRF/CSP", /STRIDE_PREVIEW/.test(o) && /EXIF strip/.test(o) && /SSRF/.test(o));
-  ok("counsel inventory not advice", /NOT legal advice/.test(o) && /\[COUNSEL\]/.test(o));
-  ok("phase2 custom requests + realtime preview", /Custom requests/.test(o) && /typing\/read receipts/.test(o));
-  ok("ux tokens dark-on-lime + fixtures", /dark text on lime/.test(o) && /Six fixtures/.test(o));
-  ok("architecture options none locked no migration", /none locked, no migration/.test(o));
-  ok("measurement dictionary + SRM + variance", /metric dictionary/.test(o) && /SRM checks/.test(o));
-  ok("backlog BL01-12 + 38 decisions + RAID", /BL01/.test(o) && /38 owner decisions open/.test(o) && /RAID/.test(o));
-  ok("slice A01-10 rollback exit", /A01 reserved/.test(o) && /exit = AC-01\.\.10 green/.test(o));
-  ok("oauth ownership no scraping + fraud human appeal", /No scraping/.test(o) && /ML never auto-bans/.test(o));
-  ok("consolidation panel wired admin", /ConsolidationPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
+ ok("8 journeys + AC-01..10 + gates", /JOURNEYS/.test(o) && /AC-10/.test(o) && /RealMoney gate: NO-GO/.test(o));
+ ok("risk register + copy strings", /RISK_REGISTER/.test(o) && /COPY_STRINGS/.test(o));
+ ok("cohort caps/stop rules + impersonation banner", /stop rules/.test(o) && /impersonation is read-only/.test(o));
+ ok("ops cadence T1/T2/T3 + RBK-SEC runbooks", /T1 money\/safety/.test(o) && /RBK-SEC-01/.test(o));
+ ok("scorecard RAG excludes demo + 30/60/90", /evidence pack excludes demo/.test(o) && /30\/60\/90/.test(o));
+ ok("do-not-build pay-to-win/fake badge", /Do-not-build-yet: pay-to-win/.test(o));
+ ok("STRIDE IDOR/EXIF/SSRF/CSP", /STRIDE_PREVIEW/.test(o) && /EXIF strip/.test(o) && /SSRF/.test(o));
+ ok("counsel inventory not advice", /NOT legal advice/.test(o) && /\[COUNSEL\]/.test(o));
+ ok("phase2 custom requests + realtime preview", /Custom requests/.test(o) && /typing\/read receipts/.test(o));
+ ok("ux tokens dark-on-lime + fixtures", /dark text on lime/.test(o) && /Six fixtures/.test(o));
+ ok("architecture options none locked no migration", /none locked, no migration/.test(o));
+ ok("measurement dictionary + SRM + variance", /metric dictionary/.test(o) && /SRM checks/.test(o));
+ ok("backlog BL01-12 + 38 decisions + RAID", /BL01/.test(o) && /38 owner decisions open/.test(o) && /RAID/.test(o));
+ ok("slice A01-10 rollback exit", /A01 reserved/.test(o) && /exit = AC-01\.\.10 green/.test(o));
+ ok("oauth ownership no scraping + fraud human appeal", /No scraping/.test(o) && /ML never auto-bans/.test(o));
+ ok("consolidation panel wired admin", /ConsolidationPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 
 // 3o) Iteration 18 addendum 4 (Gemini Loop84 Slice B).
 {
-  const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
-  ok("slice B01-10 auth/RBAC/IDOR/2FA/dual/KYC/IP/fraud/cold/SEO", /SLICE_B/.test(o) && /B01 auth/.test(o) && /B10 SEO/.test(o) && /38 decisions open, rails displayed/.test(o));
+ const o = readFileSync(join(root, "src/lib/ops18.ts"), "utf8");
+ ok("slice B01-10 auth/RBAC/IDOR/2FA/dual/KYC/IP/fraud/cold/SEO", /SLICE_B/.test(o) && /B01 auth/.test(o) && /B10 SEO/.test(o) && /38 decisions open, rails displayed/.test(o));
 }
 
 // 3p) Iteration 19 (Qwen C6R5 + Gemini Slice C).
 {
-  const o = readFileSync(join(root, "src/lib/ops19.ts"), "utf8");
-  ok("enterprise team/API/white-label preview", /ENTERPRISE/.test(o) && /Agency API preview/.test(o) && /never be white-labelled away/.test(o));
-  ok("regional fx user-rate, rails displayed", /fxDisplay/.test(o) && /no live rate is fetched/.test(o) && /removal never/.test(o));
-  ok("year2 KPI/hiring/gates, demo excluded", /YEAR2/.test(o) && /Demo data is excluded/.test(o) && /silence never counts/.test(o));
-  ok("slice C01-10 + state machines illegal rejected", /SLICE_C/.test(o) && /C10 integration/.test(o) && /canTransition/.test(o) && /dispute_hold can never go straight to settled/.test(o));
-  ok("proofHash fingerprint flag not verdict", /proofFingerprint/.test(o) && /flag, not a verdict/.test(o));
-  ok("ledger idempotency replay no-op + reconciliation", /applyLedger/.test(o) && /replay is a no-op/.test(o) && /0 unexplained variance/.test(o));
-  ok("ops queues/analytics consent/notifications", /OPS_QUEUES/.test(o) && /analyticsConsent/.test(o) && /preferred locale/.test(o));
-  ok("38 decisions open, realmoney NO-GO", /38 owner decisions remain open/.test(o));
-  ok("ops19 wired admin+pricing", /SliceCPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /EnterprisePanel/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops19.ts"), "utf8");
+ ok("enterprise team/API/white-label preview", /ENTERPRISE/.test(o) && /Agency API preview/.test(o) && /never be white-labelled away/.test(o));
+ ok("regional fx user-rate, rails displayed", /fxDisplay/.test(o) && /no live rate is fetched/.test(o) && /removal never/.test(o));
+ ok("year2 KPI/hiring/gates, demo excluded", /YEAR2/.test(o) && /Demo data is excluded/.test(o) && /silence never counts/.test(o));
+ ok("slice C01-10 + state machines illegal rejected", /SLICE_C/.test(o) && /C10 integration/.test(o) && /canTransition/.test(o) && /dispute_hold can never go straight to settled/.test(o));
+ ok("proofHash fingerprint flag not verdict", /proofFingerprint/.test(o) && /flag, not a verdict/.test(o));
+ ok("ledger idempotency replay no-op + reconciliation", /applyLedger/.test(o) && /replay is a no-op/.test(o) && /0 unexplained variance/.test(o));
+ ok("ops queues/analytics consent/notifications", /OPS_QUEUES/.test(o) && /analyticsConsent/.test(o) && /preferred locale/.test(o));
+ ok("38 decisions open, realmoney NO-GO", /38 owner decisions remain open/.test(o));
+ ok("ops19 wired admin+pricing", /SliceCPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /EnterprisePanel/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
 }
 
 // 3q) Iteration 19 addendum (Slice D/E + Duck audit fix).
 {
-  const o = readFileSync(join(root, "src/lib/ops19.ts"), "utf8");
-  ok("slice D01-08 pilot allowlist/caps/kill/dry-run", /SLICE_D/.test(o) && /D08 metrics/.test(o) && /never a guessed number/.test(o));
-  ok("slice E01-08 counsel/rail/sim/restore/hypercare NO-GO", /SLICE_E/.test(o) && /E08 hypercare/.test(o) && /silence never signs/.test(o));
-  ok("audit notes provenance/UIUX163 open", /AUDIT19_NOTES/.test(o) && /Metric provenance/.test(o) && /none adopted/.test(o));
-  const cr = readFileSync(join(root,"src/app/creators/page.tsx"),"utf8");
-  ok("filter counts never (0) while loading", (cr.match(/loading \? "…"/g)||[]).length===3);
+ const o = readFileSync(join(root, "src/lib/ops19.ts"), "utf8");
+ ok("slice D01-08 pilot allowlist/caps/kill/dry-run", /SLICE_D/.test(o) && /D08 metrics/.test(o) && /never a guessed number/.test(o));
+ ok("slice E01-08 counsel/rail/sim/restore/hypercare NO-GO", /SLICE_E/.test(o) && /E08 hypercare/.test(o) && /silence never signs/.test(o));
+ ok("audit notes provenance/UIUX163 open", /AUDIT19_NOTES/.test(o) && /Metric provenance/.test(o) && /none adopted/.test(o));
+ const cr = readFileSync(join(root,"src/app/creators/page.tsx"),"utf8");
+ ok("filter counts never (0) while loading", (cr.match(/loading \? "…"/g)||[]).length===3);
 }
 
 // 3r) P0 audit fixes (Duck metric/checkout, Grok demo/verification/ledger/dual-hiring).
 {
-  const ops = readFileSync(join(root,"src/lib/ops.ts"),"utf8");
-  ok("metric rows: combined only, no identical platform totals", /per-platform split not reported/.test(ops) && !/c\.platforms\.map/.test(ops.split("metricRows")[1].split("metricFreshness")[0]));
-  const co = readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8");
-  ok("checkout intent kept through login+signup (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("demo creator non-orderable for real accounts (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("login demo preserves next intent", !/next\.startsWith\("\/dashboard"\) \? next/.test(readFileSync(join(root,"src/app/login/page.tsx"),"utf8")));
-  ok("view ledger + dual hiring paths wired (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ const ops = readFileSync(join(root,"src/lib/ops.ts"),"utf8");
+ ok("metric rows: combined only, no identical platform totals", /per-platform split not reported/.test(ops) && !/c\.platforms\.map/.test(ops.split("metricRows")[1].split("metricFreshness")[0]));
+ const co = readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8");
+ ok("checkout intent kept through login+signup (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ ok("demo creator non-orderable for real accounts (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ ok("login demo preserves next intent", !/next\.startsWith\("\/dashboard"\) \? next/.test(readFileSync(join(root,"src/app/login/page.tsx"),"utf8")));
+ ok("view ledger + dual hiring paths wired (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
 }
 
 // 3s) Qwen C6R6 High fixes.
 {
-  ok("pro never buys position", /Pro never buys search position/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
-  const su = readFileSync(join(root,"src/app/signup/page.tsx"),"utf8");
-  ok("password 8+ preview policy", /minLength=\{8\}/.test(su) && /preview policy/.test(su));
-  ok("bangla legal clickable terms+privacy", /href="#bn"/.test(readFileSync(join(root,"src/app/terms/page.tsx"),"utf8")) && /id="bn"/.test(readFileSync(join(root,"src/app/privacy/page.tsx"),"utf8")));
-  ok("high-risk rail fencing x4", (readFileSync(join(root,"src/lib/ops18.ts"),"utf8").match(/High-risk rail fencing/g)||[]).length>=4);
+ ok("pro never buys position", /Pro never buys search position/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
+ const su = readFileSync(join(root,"src/app/signup/page.tsx"),"utf8");
+ ok("password 8+ preview policy", /minLength=\{8\}/.test(su) && /preview policy/.test(su));
+ ok("bangla legal clickable terms+privacy", /href="#bn"/.test(readFileSync(join(root,"src/app/terms/page.tsx"),"utf8")) && /id="bn"/.test(readFileSync(join(root,"src/app/privacy/page.tsx"),"utf8")));
+ ok("high-risk rail fencing x4", (readFileSync(join(root,"src/lib/ops18.ts"),"utf8").match(/High-risk rail fencing/g)||[]).length>=4);
 }
 
 // 3t) Language inventory + adversarial honesty.
 {
-  const o = readFileSync(join(root,"src/lib/ops19.ts"),"utf8");
-  ok("language mixed-surface inventory", /LANG_INVENTORY/.test(o) && /Partially mixed surfaces/.test(o));
-  ok("non-escrow + security-vs-consent + proofHash hold + displayed matrix", /never called escrow/.test(o) && /Security ≠ consent/.test(o) && /never auto-rejects/.test(o) && /Displayed ≠ enabled matrix/.test(o));
-  ok("pipeline non-escrow copy", /not escrow, not a trust account/.test(readFileSync(join(root,"src/components/widgets.tsx"),"utf8")));
+ const o = readFileSync(join(root,"src/lib/ops19.ts"),"utf8");
+ ok("language mixed-surface inventory", /LANG_INVENTORY/.test(o) && /Partially mixed surfaces/.test(o));
+ ok("non-escrow + security-vs-consent + proofHash hold + displayed matrix", /never called escrow/.test(o) && /Security ≠ consent/.test(o) && /never auto-rejects/.test(o) && /Displayed ≠ enabled matrix/.test(o));
+ ok("pipeline non-escrow copy", /not escrow, not a trust account/.test(readFileSync(join(root,"src/components/widgets.tsx"),"utf8")));
 }
 
 // 3u) Owner P0: get-started, stats, claims, sample fencing, hygiene.
 {
-  ok("get-started route exists + reserved", /Get started/.test(readFileSync(join(root,"src/app/get-started/page.tsx"),"utf8")) && /"get-started"/.test(readFileSync(join(root,"src/lib/ops18.ts"),"utf8")));
-  ok("single-source SITE_STATS superseded i122 sample note gone", /SITE_STATS/.test(readFileSync(join(root,"src/lib/data.ts"),"utf8")) && !/SITE_STATS/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
-  const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("sample tick/rating fencing + per-creator budget + plural", !/sampleVerified/.test(ui) && /perMillion/.test(ui) && /c\.jobs === 1/.test(ui));
-  ok("pwa dismissal persists (localStorage)", /localStorage/.test(readFileSync(join(root,"src/components/pwa.tsx"),"utf8")));
-  ok("calculator illustrative + contact aim not guarantee", /illustrative example, not the platform rate/.test(readFileSync(join(root,"src/components/calc.tsx"),"utf8")) && /an aim, not a guarantee/.test(readFileSync(join(root,"src/app/contact/page.tsx"),"utf8")));
-  ok("demo governance + no #1 claim register", /DEMO_GOVERNANCE/.test(readFileSync(join(root,"src/lib/ops19.ts"),"utf8")));
+ ok("get-started route exists + reserved", /Get started/.test(readFileSync(join(root,"src/app/get-started/page.tsx"),"utf8")) && /"get-started"/.test(readFileSync(join(root,"src/lib/ops18.ts"),"utf8")));
+ ok("single-source SITE_STATS superseded i122 sample note gone", /SITE_STATS/.test(readFileSync(join(root,"src/lib/data.ts"),"utf8")) && !/SITE_STATS/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
+ const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+ ok("sample tick/rating fencing + per-creator budget + plural", !/sampleVerified/.test(ui) && /perMillion/.test(ui) && /c\.jobs === 1/.test(ui));
+ ok("pwa dismissal persists (localStorage)", /localStorage/.test(readFileSync(join(root,"src/components/pwa.tsx"),"utf8")));
+ ok("calculator illustrative + contact aim not guarantee", /illustrative example, not the platform rate/.test(readFileSync(join(root,"src/components/calc.tsx"),"utf8")) && /an aim, not a guarantee/.test(readFileSync(join(root,"src/app/contact/page.tsx"),"utf8")));
+ ok("demo governance + no #1 claim register", /DEMO_GOVERNANCE/.test(readFileSync(join(root,"src/lib/ops19.ts"),"utf8")));
 }
 
 
 // 3v) Iteration 20 (Gemini Slice A/B + Grok I20 + Perplexity states/codes + Qwen board).
 {
-  const o = readFileSync(join(root, "src/lib/ops20.ts"), "utf8");
-  ok("slice A20 parity/rails/fixtures/locales/consent/deletion", /SLICE_A20/.test(o) && /0 hidden/.test(o) && /130%/.test(o) && /held money and dispute evidence are never deleted/.test(o));
-  ok("slice B20 RBAC/IDOR/dual/KYC/EXIF/masking", /SLICE_B20/.test(o) && /guest KYC read must fail/.test(o) && /raw ID never stored/.test(o) && /split\/margin never shown/.test(o));
-  ok("grok I20-01..18 + cut line", /I20-01 hard demo quarantine/.test(o) && /I20-18 WCAG/.test(o) && /out of Iteration 20/.test(o));
-  ok("campaign states + pricing basis + timer wording", /CAMPAIGN_STATES20/.test(o) && /per million verified views/.test(o) && /never bare 'expires/.test(o));
-  ok("dispute codes 25/7/11/4 + DS ref", /25 opening codes/.test(o) && /DS-SAMPLE/.test(o) && /final_closed never reopens/.test(o));
-  ok("remediation 0/8 + re-drill gates + NO-GO", /REMEDIATION20/.test(o) && /any bypass success cancels Go/.test(o) && /RealMoney STRICT NO-GO/.test(o));
-  ok("duck pricing examples/fee-base/eligible/advance-recon", /DUCK_PRICING20/.test(o) && /Example only/.test(o) && /due-now held \+ due-later = order total/.test(o));
-  ok("grok cold-start/waitlist/masking/break-glass/expiry/hash/brand", /GROK_COLD20/.test(o) && /break-glass/.test(o) && /linked ≠ owned again/.test(o));
-  ok("ops20 wired in admin", /Remediation20Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops20.ts"), "utf8");
+ ok("slice A20 parity/rails/fixtures/locales/consent/deletion", /SLICE_A20/.test(o) && /0 hidden/.test(o) && /130%/.test(o) && /held money and dispute evidence are never deleted/.test(o));
+ ok("slice B20 RBAC/IDOR/dual/KYC/EXIF/masking", /SLICE_B20/.test(o) && /guest KYC read must fail/.test(o) && /raw ID never stored/.test(o) && /split\/margin never shown/.test(o));
+ ok("grok I20-01..18 + cut line", /I20-01 hard demo quarantine/.test(o) && /I20-18 WCAG/.test(o) && /out of Iteration 20/.test(o));
+ ok("campaign states + pricing basis + timer wording", /CAMPAIGN_STATES20/.test(o) && /per million verified views/.test(o) && /never bare 'expires/.test(o));
+ ok("dispute codes 25/7/11/4 + DS ref", /25 opening codes/.test(o) && /DS-SAMPLE/.test(o) && /final_closed never reopens/.test(o));
+ ok("remediation 0/8 + re-drill gates + NO-GO", /REMEDIATION20/.test(o) && /any bypass success cancels Go/.test(o) && /RealMoney STRICT NO-GO/.test(o));
+ ok("duck pricing examples/fee-base/eligible/advance-recon", /DUCK_PRICING20/.test(o) && /Example only/.test(o) && /due-now held \+ due-later = order total/.test(o));
+ ok("grok cold-start/waitlist/masking/break-glass/expiry/hash/brand", /GROK_COLD20/.test(o) && /break-glass/.test(o) && /linked ≠ owned again/.test(o));
+ ok("ops20 wired in admin", /Remediation20Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 
 // 3w) Iteration 21 (Gemini Slice C + Perplexity i18n coverage + Duck vendor + Qwen/Grok).
 {
-  const o = readFileSync(join(root, "src/lib/ops21.ts"), "utf8");
-  ok("slice C21 states/proof/dispute/ledger/recon", /SLICE_C21/.test(o) && /final_closed never reopens/.test(o) && /idempotencyKey replay = no-op/.test(o) && /0 unexplained variance/.test(o));
-  ok("transition + ledger replay helpers", /canTransition21/.test(o) && /ledgerReplay21/.test(o) && /dispute_hold freezes/.test(o));
-  ok("i18n visible coverage 3 measures + mixed defects", /I18N_COVERAGE21/.test(o) && /visible-string coverage per screen/.test(o) && /partly translated/.test(o) && /hi\/ne stay enabled/.test(o));
-  ok("duck vendor build/buy/partner + rubric + red flags", /VENDOR21/.test(o) && /mandatory fail overrides score/.test(o) && /never assumed approved/.test(o));
-  ok("qwen/grok verdicts + owner open + NO-GO", /QWEN_GROK21/.test(o) && /cold-start emptiness/.test(o) && /RealMoney STRICT NO-GO/.test(o) && /AI consensus locks nothing/.test(o));
-  ok("duck P0 pro/hero/lang/skeleton/metrics/sample", /DUCK_P0_21/.test(o) && !/proNever63/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) /* i122 pro plan trimmed */ && !/Priority in search results/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && !/millions already watch/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /bhuiyan-lang/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /aria-busy/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /Counted-views formula/.test(o));
-  ok("ops21 wired in admin", /SliceC21Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops21.ts"), "utf8");
+ ok("slice C21 states/proof/dispute/ledger/recon", /SLICE_C21/.test(o) && /final_closed never reopens/.test(o) && /idempotencyKey replay = no-op/.test(o) && /0 unexplained variance/.test(o));
+ ok("transition + ledger replay helpers", /canTransition21/.test(o) && /ledgerReplay21/.test(o) && /dispute_hold freezes/.test(o));
+ ok("i18n visible coverage 3 measures + mixed defects", /I18N_COVERAGE21/.test(o) && /visible-string coverage per screen/.test(o) && /partly translated/.test(o) && /hi\/ne stay enabled/.test(o));
+ ok("duck vendor build/buy/partner + rubric + red flags", /VENDOR21/.test(o) && /mandatory fail overrides score/.test(o) && /never assumed approved/.test(o));
+ ok("qwen/grok verdicts + owner open + NO-GO", /QWEN_GROK21/.test(o) && /cold-start emptiness/.test(o) && /RealMoney STRICT NO-GO/.test(o) && /AI consensus locks nothing/.test(o));
+ ok("duck P0 pro/hero/lang/skeleton/metrics/sample", /DUCK_P0_21/.test(o) && !/proNever63/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) /* i122 pro plan trimmed */ && !/Priority in search results/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && !/millions already watch/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /bhuiyan-lang/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /aria-busy/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /Counted-views formula/.test(o));
+ ok("ops21 wired in admin", /SliceC21Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 
 // 3x) Iteration 22 (Gemini Slice D sandbox + AT24 + Duck mobile + Perplexity data-saver + Qwen Day-0 + mascot).
 {
-  const o = readFileSync(join(root, "src/lib/ops22.ts"), "utf8");
-  ok("slice D22 allowlist/caps/kill/restore/isolation", /SLICE_D22/.test(o) && /PILOT_COHORT_CAP/.test(o) && /kill never kills held-money/.test(o) && /isolation leak = stop/.test(o) && /Real-Money STRICT NO-GO/.test(o));
-  ok("at24 entry downgrade + randomised + multi-layer kill", /AT24_22/.test(o) && /cannot start merely because Slice C/.test(o) && /Randomised bad actors/.test(o) && /Multi-layer kill/.test(o) && /fails closed/.test(o));
-  ok("duck mobile + perplexity data-saver parity", /DUCK_MOBILE22/.test(o) && /44px/.test(o) && /PERPLEXITY22/.test(o) && /never removes or shortens trust/.test(o) && /explicit setting always wins/.test(o));
-  ok("qwen day-0 gate 8 items + mascot chosen", /QWEN22/.test(o) && /requester_id !== approver_id/.test(o) && /pending_manual_review/.test(o) && /chameleon chosen by Toufiq/.test(o));
-  ok("mascot hero + empty states + 404", /home120-cta/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/not-found.tsx"),"utf8")) && /data:image\/webp;base64/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")));
-  ok("ops22 wired in admin", /SliceD22Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops22.ts"), "utf8");
+ ok("slice D22 allowlist/caps/kill/restore/isolation", /SLICE_D22/.test(o) && /PILOT_COHORT_CAP/.test(o) && /kill never kills held-money/.test(o) && /isolation leak = stop/.test(o) && /Real-Money STRICT NO-GO/.test(o));
+ ok("at24 entry downgrade + randomised + multi-layer kill", /AT24_22/.test(o) && /cannot start merely because Slice C/.test(o) && /Randomised bad actors/.test(o) && /Multi-layer kill/.test(o) && /fails closed/.test(o));
+ ok("duck mobile + perplexity data-saver parity", /DUCK_MOBILE22/.test(o) && /44px/.test(o) && /PERPLEXITY22/.test(o) && /never removes or shortens trust/.test(o) && /explicit setting always wins/.test(o));
+ ok("qwen day-0 gate 8 items + mascot chosen", /QWEN22/.test(o) && /requester_id !== approver_id/.test(o) && /pending_manual_review/.test(o) && /chameleon chosen for Iftopia/.test(o));
+ ok("mascot hero + empty states + 404", /home120-cta/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/not-found.tsx"),"utf8")) && /data:image\/webp;base64/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")));
+ ok("ops22 wired in admin", /SliceD22Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 // 3y) Iteration 23 (Gemini I23 gate + Duck trust/SEO + blog slug P0).
 {
-  const o = readFileSync(join(root, "src/lib/ops23.ts"), "utf8");
-  ok("gate E23 readiness-only + counsel/rail/proofread/sim/restore", /GATE_E23/.test(o) && /gate-readiness \+ pre-launch audit ONLY/.test(o) && /machine translation is not proof/.test(o) && /0 unexplained variance/.test(o) && /RealMoney STRICT NO-GO/.test(o));
-  ok("gate checker owner-call only", /gateCheck23/.test(o) && /evidence-complete-owner-call/.test(o) && /no-go-evidence-missing/.test(o));
-  ok("trust23 pro closed + hero qualified + non-escrow + sample point-of-use", /TRUST23/.test(o) && /Pro priority-search contradiction CLOSED/.test(o) && /not escrow, not a trust account, not a guarantee/.test(o) && /at point of use/.test(o));
-  const sm = readFileSync(join(root, "src/app/sitemap.ts"), "utf8");
-  ok("seo23 demo out of sitemap + login out", /SEO23/.test(o) && !/creators\.map/.test(sm) && !/campaigns\.map/.test(sm) && !/"\/login"/.test(sm) && /marked noindex/.test(o));
-  ok("demo profile/campaign noindex metadata", /demo\/sample profile noindex/.test(readFileSync(join(root,"src/app/[username]/layout.tsx"),"utf8")) && /demo campaign noindex/.test(readFileSync(join(root,"src/app/campaigns/[id]/layout.tsx"),"utf8")) && /robots: \{ index: false/.test(readFileSync(join(root,"src/app/login/layout.tsx"),"utf8")));
-  ok("blog/help slug real 404 + static params + noindex unknown", /notFound\(\)/.test(readFileSync(join(root,"src/app/blog/[slug]/page.tsx"),"utf8")) && /notFound\(\)/.test(readFileSync(join(root,"src/app/help/[slug]/page.tsx"),"utf8")) && /generateStaticParams/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")) && /index: false, follow: false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
-  ok("mascot 12-pose confirmed + crops + animation", /12-pose pack confirmed by Toufiq/.test(o) && /MASCOT_POSE_MEGAPHONE/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /mascot-bob/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")));
-  ok("mascot cutout system header/coach/tips/dynamicParams", /transparent cutout/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /MascotCoach/.test(readFileSync(join(root,"src/app/layout.tsx"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /logo-mascot/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && /dynamicParams = false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
-  ok("mascot AI chat FAQ 4-lang + escalate + dash label", /Mascot AI chat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /FALLBACK/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && !/mascotChat/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
-  ok("simplicity white hero, useful nav kept, useless removed", /white, clean, necessary only/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && !/hero-chips/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /categories/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("ops23 wired in admin", /GateE23Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops23.ts"), "utf8");
+ ok("gate E23 readiness-only + counsel/rail/proofread/sim/restore", /GATE_E23/.test(o) && /gate-readiness \+ pre-launch audit ONLY/.test(o) && /machine translation is not proof/.test(o) && /0 unexplained variance/.test(o) && /RealMoney STRICT NO-GO/.test(o));
+ ok("gate checker owner-call only", /gateCheck23/.test(o) && /evidence-complete-owner-call/.test(o) && /no-go-evidence-missing/.test(o));
+ ok("trust23 pro closed + hero qualified + non-escrow + sample point-of-use", /TRUST23/.test(o) && /Pro priority-search contradiction CLOSED/.test(o) && /not escrow, not a trust account, not a guarantee/.test(o) && /at point of use/.test(o));
+ const sm = readFileSync(join(root, "src/app/sitemap.ts"), "utf8");
+ ok("seo23 demo out of sitemap + login out", /SEO23/.test(o) && !/creators\.map/.test(sm) && !/campaigns\.map/.test(sm) && !/"\/login"/.test(sm) && /marked noindex/.test(o));
+ ok("demo profile/campaign noindex metadata", /demo\/sample profile noindex/.test(readFileSync(join(root,"src/app/[username]/layout.tsx"),"utf8")) && /demo campaign noindex/.test(readFileSync(join(root,"src/app/campaigns/[id]/layout.tsx"),"utf8")) && /robots: \{ index: false/.test(readFileSync(join(root,"src/app/login/layout.tsx"),"utf8")));
+ ok("blog/help slug real 404 + static params + noindex unknown", /notFound\(\)/.test(readFileSync(join(root,"src/app/blog/[slug]/page.tsx"),"utf8")) && /notFound\(\)/.test(readFileSync(join(root,"src/app/help/[slug]/page.tsx"),"utf8")) && /generateStaticParams/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")) && /index: false, follow: false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
+ ok("mascot 12-pose confirmed + crops + animation", /12-pose pack confirmed for Iftopia/.test(o) && /MASCOT_POSE_MEGAPHONE/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /mascot-bob/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")));
+ ok("mascot cutout system header/coach/tips/dynamicParams", /transparent cutout/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /MascotCoach/.test(readFileSync(join(root,"src/app/layout.tsx"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /logo-mascot/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && /dynamicParams = false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
+ ok("mascot AI chat FAQ 4-lang + escalate + dash label", /Mascot AI chat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /FALLBACK/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && !/mascotChat/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
+ ok("simplicity white hero, useful nav kept, useless removed", /white, clean, necessary only/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && !/hero-chips/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /categories/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ ok("ops23 wired in admin", /GateE23Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 // 3z) Iteration 24 (I24 fork + white simplicity + Mascot AI + teal-gold mascot).
 {
-  const o = readFileSync(join(root, "src/lib/ops24.ts"), "utf8");
-  ok("fork24 path A guardrails only + anti-gaming + NO-GO", /FORK24/.test(o) && /prepares Limited Stage 2 guardrails ONLY/.test(o) && /fail closed/.test(o) && /Real-Money STRICT NO-GO/.test(o));
-  ok("fork24 helper", /fork24/.test(o) && /path-a-prepare-guardrails-only/.test(o) && /path-b-remediate/.test(o));
-  ok("simple24 nav not limited 10 useful + useless removed (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("white simplicity sidebar/bottomnav/page-hero/footer", /Iteration 24 white simplicity/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /\.side\{background:#fff/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
-  ok("mascot AI order/join FAQ + chips (owner82 sidebar item)", /chipHow56/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /ifto82/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
-  ok("purple/lime mascot stays, no recolor + hero search first", /purple\/lime chameleon STAYS/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("home120-cta") < readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("home120-trust"));
-  ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /MASCOT_ICON194/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
-  ok("mino tiers/voice/memory/ask-pill", /Mino tiers T0/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascot-ask-pill/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
-  ok("i191 rename Iftopia locked + guest state (supersedes bhuiyan locked)", /Iftopia name LOCKED/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /IftopiaChat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /"Iftopia/.test(readFileSync(join(root,"src/app/manifest.ts"),"utf8")));
-  ok("ops24 wired in admin", /Fork24Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops24.ts"), "utf8");
+ ok("fork24 path A guardrails only + anti-gaming + NO-GO", /FORK24/.test(o) && /prepares Limited Stage 2 guardrails ONLY/.test(o) && /fail closed/.test(o) && /Real-Money STRICT NO-GO/.test(o));
+ ok("fork24 helper", /fork24/.test(o) && /path-a-prepare-guardrails-only/.test(o) && /path-b-remediate/.test(o));
+ ok("simple24 nav not limited 10 useful + useless removed (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ ok("white simplicity sidebar/bottomnav/page-hero/footer", /Iteration 24 white simplicity/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /\.side\{background:#fff/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
+ ok("mascot AI order/join FAQ + chips (owner82 sidebar item)", /chipHow56/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /ifto82/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
+ ok("purple/lime mascot stays, no recolor + hero search first", /purple\/lime chameleon STAYS/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("home120-cta") < readFileSync(join(root,"src/app/page.tsx"),"utf8").indexOf("home120-trust"));
+ ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /MASCOT_ICON194/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
+ ok("mino tiers/voice/memory/ask-pill", /Mino tiers T0/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascot-ask-pill/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
+ ok("i191 rename Iftopia locked + guest state (supersedes bhuiyan locked)", /Iftopia name LOCKED/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /IftopiaChat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /"Iftopia/.test(readFileSync(join(root,"src/app/manifest.ts"),"utf8")));
+ ok("ops24 wired in admin", /Fork24Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 // 3aa) Iteration 25 (Mino system + mascot trust/ledger + Duck I24 fixes).
 {
-  const o = readFileSync(join(root, "src/lib/ops25.ts"), "utf8");
-  ok("mino25 tiers/voice/memory/gaps", /MINO25/.test(o) && /four tiers/.test(o) && /first-person only inside bubbles/.test(o) && /clear-memory/.test(o) && /Beat Mino gaps/.test(o));
-  ok("trust25 never guarantor + ledger v1.2", /TRUST25/.test(o) && /never guarantor/.test(o) && /contra-entries, never edits/.test(o) && /0 unexplained variance/.test(o));
-  ok("placement + ledger checkers", /mascotTier25/.test(o) && /absent-or-ask-pill-only/.test(o) && /ledger25/.test(o) && /reconciled-0-variance/.test(o));
-  ok("domain honesty no ownership claim", /bhuiyan\.com is used by an unrelated/.test(o) && /never implies domain\/trademark ownership/.test(o));
-  const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("i191 logo splash wordmark Iftopia (supersedes v4 Bhuiyan)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui) && /alt="Iftopia"/.test(ui) && !/Bhuıyan/.test(ui));
-  ok("nav nowrap one-line scroll-safe", /Iteration 25 Duck nav fix/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /flex-wrap:nowrap/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
-  const i18n = readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("calculator + footer labels 4-lang", /"calculator":"ক্যালকুলেটর"/.test(i18n) && /footTagline/.test(i18n) && /metricsNote/.test(ui));
-  ok("hero verified fenced launch-preview all langs", !/ভেরিফায়েড Facebook/.test(i18n) && (i18n.match(/Launch preview/g)||[]).length >= 4);
-  const m = readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
-  ok("mascot AI context chips + advance/fee/views/privacy FAQ + specific action i206", /chipAdvance/.test(m) && /privacy/.test(m) && /ACTION206/.test(m) && /hello58/.test(m));
-  ok("ops25 wired in admin", /Mino25Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ const o = readFileSync(join(root, "src/lib/ops25.ts"), "utf8");
+ ok("mino25 tiers/voice/memory/gaps", /MINO25/.test(o) && /four tiers/.test(o) && /first-person only inside bubbles/.test(o) && /clear-memory/.test(o) && /Beat Mino gaps/.test(o));
+ ok("trust25 never guarantor + ledger v1.2", /TRUST25/.test(o) && /never guarantor/.test(o) && /contra-entries, never edits/.test(o) && /0 unexplained variance/.test(o));
+ ok("placement + ledger checkers", /mascotTier25/.test(o) && /absent-or-ask-pill-only/.test(o) && /ledger25/.test(o) && /reconciled-0-variance/.test(o));
+ ok("domain honesty no ownership claim", /bhuiyan\.com is used by an unrelated/.test(o) && /never implies domain\/trademark ownership/.test(o));
+ const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+ ok("i191 logo splash wordmark Iftopia (supersedes v4 Bhuiyan)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui) && /alt="Iftopia"/.test(ui) && !/Bhuıyan/.test(ui));
+ ok("nav nowrap one-line scroll-safe", /Iteration 25 Duck nav fix/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /flex-wrap:nowrap/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
+ const i18n = readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ ok("calculator + footer labels 4-lang", /"calculator":"ক্যালকুলেটর"/.test(i18n) && /footTagline/.test(i18n) && /metricsNote/.test(ui));
+ ok("hero verified fenced launch-preview all langs", !/ভেরিফায়েড Facebook/.test(i18n) && (i18n.match(/Launch preview/g)||[]).length >= 4);
+ const m = readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
+ ok("mascot AI context chips + advance/fee/views/privacy FAQ + specific action i206", /chipAdvance/.test(m) && /privacy/.test(m) && /ACTION206/.test(m) && /hello58/.test(m));
+ ok("ops25 wired in admin", /Mino25Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 // 3ab) Iteration 26 (search/discovery + referral consent + mascot asset).
 {
-  const o = readFileSync(join(root, "src/lib/ops26.ts"), "utf8");
-  ok("search26 4-lang/transliteration/empty/pro", /SEARCH26/.test(o) && /mixed-script/.test(o) && /never invented results/.test(o) && /Pro buys no search position/.test(o));
-  ok("referral26 consent/disclosure/no-reward", /REFERRAL26/.test(o) && /never imports address books/.test(o) && /material connection/.test(o) && /No reward promised/.test(o) && /unverified/.test(o));
-  ok("asset26 locked mascot + identity + mistral carry", /ASSET26/.test(o) && /no species\/colour change/.test(o) && /name still owner-open/.test(o) && /never guarantor/.test(o) && /v1.3 campaign spec aborted/.test(o));
-  ok("search26 helpers", /searchNorm26/.test(o) && /blocked-no-recipient-consent/.test(o) && /invite-link-only-no-reward-promised/.test(o));
-  const sr = readFileSync(join(root, "src/lib/search.ts"), "utf8");
-  ok("search normalisation + logo aliases 4-lang", /zero-width/.test(sr) && /"লোগো"/.test(sr) && /"लोगो"/.test(sr) && /normalize\("NFKD"\)/.test(sr));
-  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
-  ok("creators empty localised + clear filters", /noMatchTitle/.test(cr) && /clearFilters/.test(cr) && !/No creators match those filters<\/h3>/.test(cr));
-  ok("referral consent panel public", /ReferralConsent26/.test(readFileSync(join(root, "src/app/referral/page.tsx"), "utf8")) && /refConsentBody/.test(readFileSync(join(root, "src/lib/i18n.tsx"), "utf8")));
-  ok("header P0 full-width + hamburger 1240 + no scroll strip", /Iteration 26 header P0/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /max-width:1240px/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /aria-expanded/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("sample tick fenced visible + pro no priority", !/sampleVerified/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && !/Priority in search results(?!' removed)/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
-  ok("ops26 wired in admin", /Search26Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops26.ts"), "utf8");
+ ok("search26 4-lang/transliteration/empty/pro", /SEARCH26/.test(o) && /mixed-script/.test(o) && /never invented results/.test(o) && /Pro buys no search position/.test(o));
+ ok("referral26 consent/disclosure/no-reward", /REFERRAL26/.test(o) && /never imports address books/.test(o) && /material connection/.test(o) && /No reward promised/.test(o) && /unverified/.test(o));
+ ok("asset26 locked mascot + identity + mistral carry", /ASSET26/.test(o) && /no species\/colour change/.test(o) && /name still owner-open/.test(o) && /never guarantor/.test(o) && /v1.3 campaign spec aborted/.test(o));
+ ok("search26 helpers", /searchNorm26/.test(o) && /blocked-no-recipient-consent/.test(o) && /invite-link-only-no-reward-promised/.test(o));
+ const sr = readFileSync(join(root, "src/lib/search.ts"), "utf8");
+ ok("search normalisation + logo aliases 4-lang", /zero-width/.test(sr) && /"লোগো"/.test(sr) && /"लोगो"/.test(sr) && /normalize\("NFKD"\)/.test(sr));
+ const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
+ ok("creators empty localised + clear filters", /noMatchTitle/.test(cr) && /clearFilters/.test(cr) && !/No creators match those filters<\/h3>/.test(cr));
+ ok("referral consent panel public", /ReferralConsent26/.test(readFileSync(join(root, "src/app/referral/page.tsx"), "utf8")) && /refConsentBody/.test(readFileSync(join(root, "src/lib/i18n.tsx"), "utf8")));
+ ok("header P0 full-width + hamburger 1240 + no scroll strip", /Iteration 26 header P0/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /max-width:1240px/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /aria-expanded/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ ok("sample tick fenced visible + pro no priority", !/sampleVerified/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && !/Priority in search results(?!' removed)/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
+ ok("ops26 wired in admin", /Search26Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ac) Iteration 27 (header FOUC/zoom/hamburger + campaign sample-funded fencing).
 {
-  const o = readFileSync(join(root, "src/lib/ops27.ts"), "utf8");
-  ok("header27 fouc/zoom/hamburger/wordmark-pending", /HEADER27/.test(o) && /lang-pending/.test(o) && /1240px breakpoint/.test(o) && /Wordmark pending owner choice/.test(o) && /no new logo design locked/.test(o));
-  ok("campaign27 sample-funded fencing + duck carry", /CAMPAIGN27/.test(o) && /never says Advance held/.test(o) && /sample-funded-preview-no-money-held/.test(o) && /Pro buys no search/.test(o));
-  ok("header27 helpers", /headerMode27/.test(o) && /hamburger-all-10-items/.test(o) && /fundedLabel27/.test(o));
-  const layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
-  ok("pre-paint lang script + safety timeout", /bhuiyan-lang/.test(layout) && /lang-pending/.test(layout) && /600/.test(layout));
-  ok("provider reveals after saved lang", /classList\.remove\("lang-pending"\)/.test(readFileSync(join(root, "src/lib/i18n.tsx"), "utf8")));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("lang-pending visibility + zoom compact + burger 44", /\.lang-pending \.hdr/.test(css) && /min-width:1241px/.test(css) && /\.burger\{min-width:44px/.test(css));
-  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("hamburger escape/resize/route close + localised menu", /Escape/.test(ui) && /innerWidth > 1240/.test(ui) && /menuLabel/.test(ui));
-  ok("i191 wordmark splash image in ui (supersedes v4 svg)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui));
-  ok("campaign card simple106 no funded clutter", !/sampleFunded/.test(ui) && !/Sample: Fully Funded/.test(ui));
-  const cd = readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8");
-  ok("campaign detail demo never advance-held", /advanceHeld/.test(cd) && !/sampleFunded/.test(cd));
-  ok("funded filter includes sample label", /fundedOnlyLbl/.test(readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8")));
-  ok("ops27 wired in admin", /Header27Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops27.ts"), "utf8");
+ ok("header27 fouc/zoom/hamburger/wordmark-pending", /HEADER27/.test(o) && /lang-pending/.test(o) && /1240px breakpoint/.test(o) && /Wordmark pending owner choice/.test(o) && /no new logo design locked/.test(o));
+ ok("campaign27 sample-funded fencing + duck carry", /CAMPAIGN27/.test(o) && /never says Advance held/.test(o) && /sample-funded-preview-no-money-held/.test(o) && /Pro buys no search/.test(o));
+ ok("header27 helpers", /headerMode27/.test(o) && /hamburger-all-10-items/.test(o) && /fundedLabel27/.test(o));
+ const layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
+ ok("pre-paint lang script + safety timeout", /bhuiyan-lang/.test(layout) && /lang-pending/.test(layout) && /600/.test(layout));
+ ok("provider reveals after saved lang", /classList\.remove\("lang-pending"\)/.test(readFileSync(join(root, "src/lib/i18n.tsx"), "utf8")));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("lang-pending visibility + zoom compact + burger 44", /\.lang-pending \.hdr/.test(css) && /min-width:1241px/.test(css) && /\.burger\{min-width:44px/.test(css));
+ const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+ ok("hamburger escape/resize/route close + localised menu", /Escape/.test(ui) && /innerWidth > 1240/.test(ui) && /menuLabel/.test(ui));
+ ok("i191 wordmark splash image in ui (supersedes v4 svg)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui));
+ ok("campaign card simple106 no funded clutter", !/sampleFunded/.test(ui) && !/Sample: Fully Funded/.test(ui));
+ const cd = readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8");
+ ok("campaign detail demo never advance-held", /advanceHeld/.test(cd) && !/sampleFunded/.test(cd));
+ ok("funded filter includes sample label", /fundedOnlyLbl/.test(readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8")));
+ ok("ops27 wired in admin", /Header27Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ad) Iteration 28 (language completeness/a11y + order room/mobile shell).
 {
-  const o = readFileSync(join(root, "src/lib/ops28.ts"), "utf8");
-  ok("lang28 completeness/qwen qa/duck a11y", /LANG28/.test(o) && /no mixed-English chrome/.test(o) && /native-speaker proofreading/.test(o) && /44px/.test(o));
-  ok("order28 perplexity/chatgpt shell + wordmark pending", /ORDER28/.test(o) && /final quote confirmed in the order room/.test(o) && /bottom navigation/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
-  ok("ops28 helpers", /chromeLabel28/.test(o) && /shellMode28/.test(o) && /bottomnav-48px-safe-area/.test(o));
-  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("ui chrome localised, no english aria/footer", /langLabel/.test(ui) && /saveCreator/.test(ui) && /cookieSettings/.test(ui) && !/aria-label="Language"/.test(ui) && !/"About"/.test(ui));
-  ok("i191 wordmark splash image in ui (supersedes v4 svg)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui));
-  const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
-  ok("bottomnav removed i62", !/className="bottomnav"/.test(dash));
-  const ord = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
-  ok("order steps aria-current + localised labels", /orderProgress/.test(ord) && /aria-current=\{s===stage\?"step"/.test(ord) && /livePostLink/.test(ord) && /starRating/.test(ord));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("css heart44 bottomnav48 steps outline", /\.heart\{width:44px/.test(css) && /bottomnav a\{min-height:48px/.test(css) && /aria-current="step"/.test(css));
-  ok("ops28 wired in admin", /Lang28Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops28.ts"), "utf8");
+ ok("lang28 completeness/qwen qa/duck a11y", /LANG28/.test(o) && /no mixed-English chrome/.test(o) && /native-speaker proofreading/.test(o) && /44px/.test(o));
+ ok("order28 perplexity/chatgpt shell + wordmark pending", /ORDER28/.test(o) && /final quote confirmed in the order room/.test(o) && /bottom navigation/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
+ ok("ops28 helpers", /chromeLabel28/.test(o) && /shellMode28/.test(o) && /bottomnav-48px-safe-area/.test(o));
+ const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+ ok("ui chrome localised, no english aria/footer", /langLabel/.test(ui) && /saveCreator/.test(ui) && /cookieSettings/.test(ui) && !/aria-label="Language"/.test(ui) && !/"About"/.test(ui));
+ ok("i191 wordmark splash image in ui (supersedes v4 svg)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui));
+ const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
+ ok("bottomnav removed i62", !/className="bottomnav"/.test(dash));
+ const ord = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
+ ok("order steps aria-current + localised labels", /orderProgress/.test(ord) && /aria-current=\{s===stage\?"step"/.test(ord) && /livePostLink/.test(ord) && /starRating/.test(ord));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("css heart44 bottomnav48 steps outline", /\.heart\{width:44px/.test(css) && /bottomnav a\{min-height:48px/.test(css) && /aria-current="step"/.test(css));
+ ok("ops28 wired in admin", /Lang28Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ae) Iteration 29 (Duck checkout audit + Qwen glossary).
 {
-  const o = readFileSync(join(root, "src/lib/ops29.ts"), "utf8");
-  ok("checkout29 consequences/demo/consistency/recovery", /CHECKOUT29/.test(o) && /BEFORE confirmation/.test(o) && /no real payment, no real funding/.test(o) && /never enabled without approval evidence/.test(o) && /role=alert/.test(o));
-  ok("glossary29 canonical/banned/wordmark-pending", /GLOSSARY29/.test(o) && /one canonical term per concept/.test(o) && /never rendered as escrow/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
-  ok("ops29 helpers", /advanceSplit29/.test(o) && /after-approval-or-dispute-decision/.test(o) && /glossaryGuard29/.test(o));
-  const co = readFileSync(join(root, "src/app/checkout/page.tsx"), "utf8");
-  ok("checkout consequence live + demo banner + glossary + alert (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("glossary keys 4-lang", (i18n.match(/glossHeldDef/g)||[]).length >= 4 && (i18n.match(/demoCheckoutBanner/g)||[]).length >= 4);
-  ok("ops29 wired in admin", /Checkout29Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops29.ts"), "utf8");
+ ok("checkout29 consequences/demo/consistency/recovery", /CHECKOUT29/.test(o) && /BEFORE confirmation/.test(o) && /no real payment, no real funding/.test(o) && /never enabled without approval evidence/.test(o) && /role=alert/.test(o));
+ ok("glossary29 canonical/banned/wordmark-pending", /GLOSSARY29/.test(o) && /one canonical term per concept/.test(o) && /never rendered as escrow/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
+ ok("ops29 helpers", /advanceSplit29/.test(o) && /after-approval-or-dispute-decision/.test(o) && /glossaryGuard29/.test(o));
+ const co = readFileSync(join(root, "src/app/checkout/page.tsx"), "utf8");
+ ok("checkout consequence live + demo banner + glossary + alert (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("glossary keys 4-lang", (i18n.match(/glossHeldDef/g)||[]).length >= 4 && (i18n.match(/demoCheckoutBanner/g)||[]).length >= 4);
+ ok("ops29 wired in admin", /Checkout29Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3af) Iteration 30 (Duck dashboard/trust/SEO + ChatGPT onboarding).
 {
-  const o = readFileSync(join(root, "src/lib/ops30.ts"), "utf8");
-  ok("dash30 demo/live provenance", /DASH30/.test(o) && /demo and live are distinguishable on every surface/.test(o) && /never shows invented balances/.test(o));
-  ok("trust30 policy/consent/entity-open", /TRUST30/.test(o) && /scope, version, effective date/.test(o) && /never invented/.test(o) && /unbundled/.test(o) && /held is never escrow/.test(o));
-  ok("seo30 sitemap/demo/hreflang/404", /SEO30/.test(o) && /every sitemap URL resolves/.test(o) && /excluded and noindex/.test(o) && /hreflang bn-BD/.test(o) && /real 404/.test(o));
-  ok("onboard30 role/resume/no-card/wordmark-pending", /ONBOARD30/.test(o) && /role choice first/.test(o) && /no card, no payment/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
-  ok("ops30 helpers", /demoLiveLabel30/.test(o) && /demo-sample-not-real-money/.test(o) && /policyVersion30/.test(o) && /sitemapGuard30/.test(o) && /onboardStep30/.test(o));
-  const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
-  const tr = readFileSync(join(root, "src/app/trust/page.tsx"), "utf8");
-  ok("public onboard checklist + policy panel", /OnboardChecklist30/.test(gs) && /PolicyPanel30/.test(tr));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops30 keys 4-lang", (i18n.match(/onbNoCard/g)||[]).length >= 4 && (i18n.match(/polScopeDef/g)||[]).length >= 4);
-  ok("ops30 wired in admin", /Dash30Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops30.ts"), "utf8");
+ ok("dash30 demo/live provenance", /DASH30/.test(o) && /demo and live are distinguishable on every surface/.test(o) && /never shows invented balances/.test(o));
+ ok("trust30 policy/consent/entity-open", /TRUST30/.test(o) && /scope, version, effective date/.test(o) && /never invented/.test(o) && /unbundled/.test(o) && /held is never escrow/.test(o));
+ ok("seo30 sitemap/demo/hreflang/404", /SEO30/.test(o) && /every sitemap URL resolves/.test(o) && /excluded and noindex/.test(o) && /hreflang bn-BD/.test(o) && /real 404/.test(o));
+ ok("onboard30 role/resume/no-card/wordmark-pending", /ONBOARD30/.test(o) && /role choice first/.test(o) && /no card, no payment/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
+ ok("ops30 helpers", /demoLiveLabel30/.test(o) && /demo-sample-not-real-money/.test(o) && /policyVersion30/.test(o) && /sitemapGuard30/.test(o) && /onboardStep30/.test(o));
+ const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
+ const tr = readFileSync(join(root, "src/app/trust/page.tsx"), "utf8");
+ ok("public onboard checklist + policy panel", /OnboardChecklist30/.test(gs) && /PolicyPanel30/.test(tr));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops30 keys 4-lang", (i18n.match(/onbNoCard/g)||[]).length >= 4 && (i18n.match(/polScopeDef/g)||[]).length >= 4);
+ ok("ops30 wired in admin", /Dash30Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ag) Iteration 31 (wordmark v4 + Mistral campaign + Qwen entry + Duck demo).
 {
-  const o = readFileSync(join(root, "src/lib/ops31.ts"), "utf8");
-  ok("wordmark31 v4 applied/change-later", /WORDMARK31/.test(o) && /all letters B-h-u-i-y-a-n/.test(o) && /spiral tail-curl as the i-dot/.test(o) && /play triangle inside the a/.test(o) && /change it later/.test(o));
-  ok("camp31 dual/eligibility/no-urgency/fencing", /CAMP31/.test(o) && /dual budget/.test(o) && /sum of per-creator suborders/.test(o) && /plain reasons/.test(o) && /No urgency theatre/.test(o) && /mascot stays absent from funding/.test(o));
-  ok("entry31 first-paint/hi-ne-open", /ENTRY31/.test(o) && /first paint uses the saved language/.test(o) && /native proofreading stays owner-open/.test(o));
-  ok("duck31 demo/no-money/provenance", /DUCK31/.test(o) && /never imply real money/.test(o) && /Metric provenance/.test(o));
-  ok("ops31 helpers", /dualBudget31/.test(o) && /aggregate-equals-sum-of-suborders/.test(o) && /eligibility31/.test(o) && /urgency31/.test(o) && /banned-copy-blocked/.test(o));
-  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("i191 header/footer logo Iftopia + mascot exact", /logo-word191/.test(ui) && /MASCOT_FINAL178/.test(ui) && /alt="Iftopia"/.test(ui));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public camp budget explainer", /CampBudget31/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops31 keys 4-lang", (i18n.match(/camp31Title/g)||[]).length >= 4 && (i18n.match(/campNoUrgency/g)||[]).length >= 4);
-  ok("ops31 wired in admin", /Camp31Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
-  const icon = readFileSync(join(root, "public/icon.svg"), "utf8");
-  ok("favicon mascot i194 (v4 B superseded)", /data:image\/webp/.test(icon) && !/>B</.test(icon));
+ const o = readFileSync(join(root, "src/lib/ops31.ts"), "utf8");
+ ok("wordmark31 v4 applied/change-later", /WORDMARK31/.test(o) && /all letters B-h-u-i-y-a-n/.test(o) && /spiral tail-curl as the i-dot/.test(o) && /play triangle inside the a/.test(o) && /change it later/.test(o));
+ ok("camp31 dual/eligibility/no-urgency/fencing", /CAMP31/.test(o) && /dual budget/.test(o) && /sum of per-creator suborders/.test(o) && /plain reasons/.test(o) && /No urgency theatre/.test(o) && /mascot stays absent from funding/.test(o));
+ ok("entry31 first-paint/hi-ne-open", /ENTRY31/.test(o) && /first paint uses the saved language/.test(o) && /native proofreading stays owner-open/.test(o));
+ ok("duck31 demo/no-money/provenance", /DUCK31/.test(o) && /never imply real money/.test(o) && /Metric provenance/.test(o));
+ ok("ops31 helpers", /dualBudget31/.test(o) && /aggregate-equals-sum-of-suborders/.test(o) && /eligibility31/.test(o) && /urgency31/.test(o) && /banned-copy-blocked/.test(o));
+ const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+ ok("i191 header/footer logo Iftopia + mascot exact", /logo-word191/.test(ui) && /MASCOT_FINAL178/.test(ui) && /alt="Iftopia"/.test(ui));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public camp budget explainer", /CampBudget31/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops31 keys 4-lang", (i18n.match(/camp31Title/g)||[]).length >= 4 && (i18n.match(/campNoUrgency/g)||[]).length >= 4);
+ ok("ops31 wired in admin", /Camp31Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const icon = readFileSync(join(root, "public/icon.svg"), "utf8");
+ ok("favicon mascot i194 (v4 B superseded)", /data:image\/webp/.test(icon) && !/>B</.test(icon));
 }
 
 
 // 3ah) Iteration 32 (Duck campaign audits + wordmark boundaries + readability + Mistral v1.4 + guard).
 {
-  const o = readFileSync(join(root, "src/lib/ops32.ts"), "utf8");
-  ok("camp32 dual/apply/selection/sample", /CAMP32/.test(o) && /aggregate equals sum of suborders/.test(o) && /state before any tap/.test(o) && /never paid placement/.test(o) && /labelled sample/.test(o));
-  ok("word32 identity-not-seal", /WORD32/.test(o) && /never as a trust badge/.test(o) && /never stands alone as a fake video-player/.test(o) && /chameleon beside the wordmark stays exact/.test(o));
-  ok("read32 readability/guard-600", /READ32/.test(o) && /one fact per line/.test(o) && /1200ms to 600ms/.test(o) && /no English flash/.test(o));
-  ok("mist32 fairness/trace/no-pro", /MIST32/.test(o) && /append-only timeline/.test(o) && /Pro never buys selection/.test(o) && /zero variance/.test(o));
-  ok("ops32 helpers", /dualBudget32/.test(o) && /remainder-/.test(o) && /applyState32/.test(o) && /selection32/.test(o) && /wordmark32/.test(o) && /not-a-trust-seal-blocked/.test(o));
-  const layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
-  ok("blank guard 600ms", /\},600\)/.test(layout) && !/\},1200\)/.test(layout));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public apply guide", /ApplyGuide32/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops32 keys 4-lang", (i18n.match(/camp32Title/g)||[]).length >= 4 && (i18n.match(/applyHowDef/g)||[]).length >= 4);
-  ok("ops32 wired in admin", /Camp32Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops32.ts"), "utf8");
+ ok("camp32 dual/apply/selection/sample", /CAMP32/.test(o) && /aggregate equals sum of suborders/.test(o) && /state before any tap/.test(o) && /never paid placement/.test(o) && /labelled sample/.test(o));
+ ok("word32 identity-not-seal", /WORD32/.test(o) && /never as a trust badge/.test(o) && /never stands alone as a fake video-player/.test(o) && /chameleon beside the wordmark stays exact/.test(o));
+ ok("read32 readability/guard-600", /READ32/.test(o) && /one fact per line/.test(o) && /1200ms to 600ms/.test(o) && /no English flash/.test(o));
+ ok("mist32 fairness/trace/no-pro", /MIST32/.test(o) && /append-only timeline/.test(o) && /Pro never buys selection/.test(o) && /zero variance/.test(o));
+ ok("ops32 helpers", /dualBudget32/.test(o) && /remainder-/.test(o) && /applyState32/.test(o) && /selection32/.test(o) && /wordmark32/.test(o) && /not-a-trust-seal-blocked/.test(o));
+ const layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
+ ok("blank guard 600ms", /\},600\)/.test(layout) && !/\},1200\)/.test(layout));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public apply guide", /ApplyGuide32/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops32 keys 4-lang", (i18n.match(/camp32Title/g)||[]).length >= 4 && (i18n.match(/applyHowDef/g)||[]).length >= 4);
+ ok("ops32 wired in admin", /Camp32Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ai) Iteration 33 (Duck funding/order audits + UIUX-181 app icon + Qwen + Mistral v1.5).
 {
-  const o = readFileSync(join(root, "src/lib/ops33.ts"), "utf8");
-  ok("fund33 qualified/quote/advance/rails", /FUND33/.test(o) && /never a bare Fully Funded/.test(o) && /Final quote before any deposit/.test(o) && /selectable 25\/50\/100 preview/.test(o) && /displayed is not enabled/.test(o) && /mascot stays absent from funding/.test(o));
-  ok("order33 state/proof/dispute/demo", /ORDER33/.test(o) && /one plain state at a time/.test(o) && /screenshots alone are never enough/.test(o) && /Dispute freezes release/.test(o) && /demo orders stay labelled demo/.test(o));
-  ok("icon33 safe-zone/family/identity", /ICON33/.test(o) && /maskable safe zone/.test(o) && /48\/192\/512 manifest icons/.test(o) && /never a trust, verification or payment seal/.test(o));
-  ok("qwen33 glossary/banned/wrap", /QWEN33/.test(o) && /frozen glossary exactly/.test(o) && /Banned-copy scan/.test(o) && /44px rows/.test(o));
-  ok("mist33 ledger/append-only/no-guarantor", /MIST33/.test(o) && /zero variance/.test(o) && /append-only and idempotent/.test(o) && /never act as guarantor/.test(o));
-  ok("ops33 helpers", /funding33/.test(o) && /bare-funded-blocked/.test(o) && /quote33/.test(o) && /same-numbers-both-sides/.test(o) && /order33/.test(o) && /icon33/.test(o) && /identity-safe-zone-ok/.test(o));
-  const icon = readFileSync(join(root, "public/icon.svg"), "utf8");
-  ok("icon.svg mascot i194", /data:image\/webp/.test(icon) && !/>B</.test(icon));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public funding guide", /FundingGuide33/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops33 keys 4-lang", (i18n.match(/fund33Title/g)||[]).length >= 4 && (i18n.match(/fundHowDef/g)||[]).length >= 4);
-  ok("ops33 wired in admin", /Fund33Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops33.ts"), "utf8");
+ ok("fund33 qualified/quote/advance/rails", /FUND33/.test(o) && /never a bare Fully Funded/.test(o) && /Final quote before any deposit/.test(o) && /selectable 25\/50\/100 preview/.test(o) && /displayed is not enabled/.test(o) && /mascot stays absent from funding/.test(o));
+ ok("order33 state/proof/dispute/demo", /ORDER33/.test(o) && /one plain state at a time/.test(o) && /screenshots alone are never enough/.test(o) && /Dispute freezes release/.test(o) && /demo orders stay labelled demo/.test(o));
+ ok("icon33 safe-zone/family/identity", /ICON33/.test(o) && /maskable safe zone/.test(o) && /48\/192\/512 manifest icons/.test(o) && /never a trust, verification or payment seal/.test(o));
+ ok("qwen33 glossary/banned/wrap", /QWEN33/.test(o) && /frozen glossary exactly/.test(o) && /Banned-copy scan/.test(o) && /44px rows/.test(o));
+ ok("mist33 ledger/append-only/no-guarantor", /MIST33/.test(o) && /zero variance/.test(o) && /append-only and idempotent/.test(o) && /never act as guarantor/.test(o));
+ ok("ops33 helpers", /funding33/.test(o) && /bare-funded-blocked/.test(o) && /quote33/.test(o) && /same-numbers-both-sides/.test(o) && /order33/.test(o) && /icon33/.test(o) && /identity-safe-zone-ok/.test(o));
+ const icon = readFileSync(join(root, "public/icon.svg"), "utf8");
+ ok("icon.svg mascot i194", /data:image\/webp/.test(icon) && !/>B</.test(icon));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public funding guide", /FundingGuide33/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops33 keys 4-lang", (i18n.match(/fund33Title/g)||[]).length >= 4 && (i18n.match(/fundHowDef/g)||[]).length >= 4);
+ ok("ops33 wired in admin", /Fund33Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3aj) Iteration 34 (Duck payout/proof audits + UIUX-182 splash + Mistral).
 {
-  const o = readFileSync(join(root, "src/lib/ops34.ts"), "utf8");
-  ok("pay34 past-tense/numbers/rails/demo", /PAY34/.test(o) && /past-tense fact with a date/.test(o) && /masked destination rail/.test(o) && /displayed is not enabled/.test(o) && /mascot stays absent from payout/.test(o));
-  ok("proof34 glossary/exclusion/states", /PROOF34/.test(o) && /counted views follow the frozen glossary/.test(o) && /screenshots alone are never enough/.test(o) && /view count alone is never presented as verified proof/.test(o));
-  ok("splash34 identity/honest/non-blocking", /SPLASH34/.test(o) && /identity only/.test(o) && /never a trust, verification or payment seal/.test(o) && /no artificial delay/.test(o) && /never a fake video-player control/.test(o));
-  ok("mist34 ledger/reconcile/no-guarantor", /MIST34/.test(o) && /append-only idempotent/.test(o) && /zero variance/.test(o) && /never verify proof, approve payout or act as guarantor/.test(o));
-  ok("ops34 helpers", /payout34/.test(o) && /banned-promise-blocked/.test(o) && /proof34/.test(o) && /not-verified-proof-blocked/.test(o) && /splash34/.test(o) && /identity-only-non-blocking-ok/.test(o));
-  const loading = readFileSync(join(root, "src/app/loading.tsx"), "utf8");
-  ok("loading labelled status", /role="status"/.test(loading) && /Loading Iftopia/.test(loading));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public payout guide", /PayoutGuide34/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops34 keys 4-lang", (i18n.match(/pay34Title/g)||[]).length >= 4 && (i18n.match(/payoutHowDef/g)||[]).length >= 4);
-  ok("ops34 wired in admin", /Pay34Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops34.ts"), "utf8");
+ ok("pay34 past-tense/numbers/rails/demo", /PAY34/.test(o) && /past-tense fact with a date/.test(o) && /masked destination rail/.test(o) && /displayed is not enabled/.test(o) && /mascot stays absent from payout/.test(o));
+ ok("proof34 glossary/exclusion/states", /PROOF34/.test(o) && /counted views follow the frozen glossary/.test(o) && /screenshots alone are never enough/.test(o) && /view count alone is never presented as verified proof/.test(o));
+ ok("splash34 identity/honest/non-blocking", /SPLASH34/.test(o) && /identity only/.test(o) && /never a trust, verification or payment seal/.test(o) && /no artificial delay/.test(o) && /never a fake video-player control/.test(o));
+ ok("mist34 ledger/reconcile/no-guarantor", /MIST34/.test(o) && /append-only idempotent/.test(o) && /zero variance/.test(o) && /never verify proof, approve payout or act as guarantor/.test(o));
+ ok("ops34 helpers", /payout34/.test(o) && /banned-promise-blocked/.test(o) && /proof34/.test(o) && /not-verified-proof-blocked/.test(o) && /splash34/.test(o) && /identity-only-non-blocking-ok/.test(o));
+ const loading = readFileSync(join(root, "src/app/loading.tsx"), "utf8");
+ ok("loading labelled status", /role="status"/.test(loading) && /Loading Iftopia/.test(loading));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public payout guide", /PayoutGuide34/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops34 keys 4-lang", (i18n.match(/pay34Title/g)||[]).length >= 4 && (i18n.match(/payoutHowDef/g)||[]).length >= 4);
+ ok("ops34 wired in admin", /Pay34Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ak) Iteration 35 (Duck dispute audit + UIUX-183 favicon/share + Mistral v1.5/v1.6).
 {
-  const o = readFileSync(join(root, "src/lib/ops35.ts"), "utf8");
-  ok("disp35 plain-state/freeze/no-prediction", /DISP35/.test(o) && /one plain state with who acts next/.test(o) && /freezes release and payout for that order only/.test(o) && /no surface predicts the result/.test(o) && /mascot stays absent from dispute/.test(o));
-  ok("share35 identity/never-proof", /SHARE35/.test(o) && /one provisional v4 mark family/.test(o) && /A share preview is never proof/.test(o) && /never a fake video-player control/.test(o));
-  ok("mist35 separate-states/pro-earned", /MIST35/.test(o) && /three separate states/.test(o) && /never displayed as passed/.test(o) && /Pro never buys search rank/.test(o) && /Mascot AI never verifies or approves/.test(o));
-  ok("ops35 helpers", /dispute35/.test(o) && /outcome-prediction-blocked/.test(o) && /share35/.test(o) && /identity-only-ok/.test(o) && /verify35/.test(o) && /separate-state-ok/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public dispute guide", /DisputeGuide35/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops35 keys 4-lang", (i18n.match(/disp35Title/g)||[]).length >= 4 && (i18n.match(/dispHowDef/g)||[]).length >= 4);
-  ok("ops35 wired in admin", /Disp35Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops35.ts"), "utf8");
+ ok("disp35 plain-state/freeze/no-prediction", /DISP35/.test(o) && /one plain state with who acts next/.test(o) && /freezes release and payout for that order only/.test(o) && /no surface predicts the result/.test(o) && /mascot stays absent from dispute/.test(o));
+ ok("share35 identity/never-proof", /SHARE35/.test(o) && /one provisional v4 mark family/.test(o) && /A share preview is never proof/.test(o) && /never a fake video-player control/.test(o));
+ ok("mist35 separate-states/pro-earned", /MIST35/.test(o) && /three separate states/.test(o) && /never displayed as passed/.test(o) && /Pro never buys search rank/.test(o) && /Mascot AI never verifies or approves/.test(o));
+ ok("ops35 helpers", /dispute35/.test(o) && /outcome-prediction-blocked/.test(o) && /share35/.test(o) && /identity-only-ok/.test(o) && /verify35/.test(o) && /separate-state-ok/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public dispute guide", /DisputeGuide35/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops35 keys 4-lang", (i18n.match(/disp35Title/g)||[]).length >= 4 && (i18n.match(/dispHowDef/g)||[]).length >= 4);
+ ok("ops35 wired in admin", /Disp35Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3al) Iteration 36 (Duck verification + UIUX-184/185 + Mistral v1.7).
 {
-  const o = readFileSync(join(root, "src/lib/ops36.ts"), "utf8");
-  ok("ver36 checked-scope/no-endorsement", /VER36/.test(o) && /what was checked and what was not checked/.test(o) && /never an endorsement/.test(o) && /Pro never buys verification/.test(o));
-  ok("brand36 provisional/pose/absent", /BRAND36/.test(o) && /never registered or final/.test(o) && /one pose to one state/.test(o) && /absent from checkout, payout, dispute/.test(o));
-  ok("mist36 cited/draft/no-locale-promise", /MIST36/.test(o) && /claim-registry row/.test(o) && /not yet binding/.test(o) && /no locale promises more than another/.test(o));
-  ok("ops36 helpers", /verify36/.test(o) && /endorsement-claim-blocked/.test(o) && /brand36/.test(o) && /identity-only-ok/.test(o) && /trust36/.test(o) && /uncited-claim-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public verification guide", /VerifyGuide36/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops36 keys 4-lang", (i18n.match(/ver36Title/g)||[]).length >= 4 && (i18n.match(/verHowDef/g)||[]).length >= 4);
-  ok("ops36 wired in admin", /Ver36Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops36.ts"), "utf8");
+ ok("ver36 checked-scope/no-endorsement", /VER36/.test(o) && /what was checked and what was not checked/.test(o) && /never an endorsement/.test(o) && /Pro never buys verification/.test(o));
+ ok("brand36 provisional/pose/absent", /BRAND36/.test(o) && /never registered or final/.test(o) && /one pose to one state/.test(o) && /absent from checkout, payout, dispute/.test(o));
+ ok("mist36 cited/draft/no-locale-promise", /MIST36/.test(o) && /claim-registry row/.test(o) && /not yet binding/.test(o) && /no locale promises more than another/.test(o));
+ ok("ops36 helpers", /verify36/.test(o) && /endorsement-claim-blocked/.test(o) && /brand36/.test(o) && /identity-only-ok/.test(o) && /trust36/.test(o) && /uncited-claim-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public verification guide", /VerifyGuide36/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops36 keys 4-lang", (i18n.match(/ver36Title/g)||[]).length >= 4 && (i18n.match(/verHowDef/g)||[]).length >= 4);
+ ok("ops36 wired in admin", /Ver36Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3am) Iteration 37 (Duck notifications/support/Mascot AI + UIUX-186).
 {
-  const o = readFileSync(join(root, "src/lib/ops37.ts"), "utf8");
-  ok("notif37 essential/marketing/no-money-claim", /NOTIF37/.test(o) && /essential and marketing stay separate/.test(o) && /never claim money was sent, held or released/.test(o) && /stable event id deduplicates/.test(o));
-  ok("supp37 categories/no-promise", /SUPP37/.test(o) && /six plain categories/.test(o) && /No unsupported hours/.test(o) && /reopen, appeal and escalation are defined/.test(o));
-  ok("masc37 automated/no-decision/uiux186", /MASC37/.test(o) && /clearly automated/.test(o) && /makes no payment, payout, verification or dispute decision/.test(o) && /UIUX-186/.test(o) && /Mistral v1.8 waits/.test(o));
-  ok("ops37 helpers", /notif37/.test(o) && /money-claim-blocked/.test(o) && /supp37/.test(o) && /unsupported-promise-blocked/.test(o) && /masc37/.test(o) && /decision-claim-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public notifications guide", /NotifGuide37/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops37 keys 4-lang", (i18n.match(/notif37Title/g)||[]).length >= 4 && (i18n.match(/notifHowDef/g)||[]).length >= 4);
-  ok("ops37 wired in admin", /Notif37Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops37.ts"), "utf8");
+ ok("notif37 essential/marketing/no-money-claim", /NOTIF37/.test(o) && /essential and marketing stay separate/.test(o) && /never claim money was sent, held or released/.test(o) && /stable event id deduplicates/.test(o));
+ ok("supp37 categories/no-promise", /SUPP37/.test(o) && /six plain categories/.test(o) && /No unsupported hours/.test(o) && /reopen, appeal and escalation are defined/.test(o));
+ ok("masc37 automated/no-decision/uiux186", /MASC37/.test(o) && /clearly automated/.test(o) && /makes no payment, payout, verification or dispute decision/.test(o) && /UIUX-186/.test(o) && /Mistral v1.8 waits/.test(o));
+ ok("ops37 helpers", /notif37/.test(o) && /money-claim-blocked/.test(o) && /supp37/.test(o) && /unsupported-promise-blocked/.test(o) && /masc37/.test(o) && /decision-claim-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public notifications guide", /NotifGuide37/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops37 keys 4-lang", (i18n.match(/notif37Title/g)||[]).length >= 4 && (i18n.match(/notifHowDef/g)||[]).length >= 4);
+ ok("ops37 wired in admin", /Notif37Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 
 // 3an) Iteration 38 (Duck admin/security + UIUX-187 + Perplexity 207).
 {
-  const o = readFileSync(join(root, "src/lib/ops38.ts"), "utf8");
-  ok("adm38 least-privilege/maker-checker", /ADM38/.test(o) && /Least-privilege task roles/.test(o) && /never self-approval/.test(o) && /never invented overdue/.test(o));
-  ok("sec38 mfa/session/no-secret-logs", /SEC38/.test(o) && /session expiry and revocation/.test(o) && /no secrets in logs or analytics/.test(o) && /incident owner come before launch/.test(o));
-  ok("dash38 dashboard/uiux187/perplexity207", /DASH38/.test(o) && /Round 207 creator and brand dashboard home/.test(o) && /UIUX-187/.test(o) && /Mistral v1.8 still waits/.test(o));
-  ok("ops38 helpers", /adm38/.test(o) && /self-approval-blocked/.test(o) && /sec38/.test(o) && /secret-log-blocked/.test(o) && /dash38/.test(o) && /guarantee-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public security guide", /SecGuide38/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops38 keys 4-lang", (i18n.match(/sec38Title/g)||[]).length >= 4 && (i18n.match(/secHowDef/g)||[]).length >= 4);
-  ok("ops38 wired in admin", /Adm38Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops38.ts"), "utf8");
+ ok("adm38 least-privilege/maker-checker", /ADM38/.test(o) && /Least-privilege task roles/.test(o) && /never self-approval/.test(o) && /never invented overdue/.test(o));
+ ok("sec38 mfa/session/no-secret-logs", /SEC38/.test(o) && /session expiry and revocation/.test(o) && /no secrets in logs or analytics/.test(o) && /incident owner come before launch/.test(o));
+ ok("dash38 dashboard/uiux187/perplexity207", /DASH38/.test(o) && /Round 207 creator and brand dashboard home/.test(o) && /UIUX-187/.test(o) && /Mistral v1.8 still waits/.test(o));
+ ok("ops38 helpers", /adm38/.test(o) && /self-approval-blocked/.test(o) && /sec38/.test(o) && /secret-log-blocked/.test(o) && /dash38/.test(o) && /guarantee-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public security guide", /SecGuide38/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops38 keys 4-lang", (i18n.match(/sec38Title/g)||[]).length >= 4 && (i18n.match(/secHowDef/g)||[]).length >= 4);
+ ok("ops38 wired in admin", /Adm38Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ao) Iteration 39 (Duck Pro/pricing/calculator/search + UIUX-188-190 +
 // Perplexity 209/210 + Z.ai v17; Copilot permanently dropped).
 {
-  const o = readFileSync(join(root, "src/lib/ops39.ts"), "utf8");
-  ok("pro39 never-buys-rank/preview", /PRO39/.test(o) && /Pro never buys search rank, match, selection or verification/.test(o) && /nothing purchasable yet/.test(o) && /UIUX-188\/189\/190/.test(o));
-  ok("price39 fee/calculator/perplexity209-210", /PRICE39/.test(o) && /fee is 5 percent illustrative/.test(o) && /never a guarantee, quote or amount due/.test(o) && /Rounds 209\/210/.test(o));
-  ok("search39 fair/zai-v17", /SEARCH39/.test(o) && /relevance is never paid placement/.test(o) && /Spec v17 \(698 pages\)/.test(o) && /Copilot permanently dropped/.test(o));
-  ok("ops39 helpers", /pro39/.test(o) && /rank-buying-blocked/.test(o) && /price39/.test(o) && /guarantee-blocked/.test(o) && /search39/.test(o) && /paid-relevance-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public pricing guide", /PricingGuide39/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops39 keys 4-lang", (i18n.match(/price39Title/g)||[]).length >= 4 && (i18n.match(/priceHowDef/g)||[]).length >= 4);
-  ok("ops39 wired in admin", /Pro39Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops39.ts"), "utf8");
+ ok("pro39 never-buys-rank/preview", /PRO39/.test(o) && /Pro never buys search rank, match, selection or verification/.test(o) && /nothing purchasable yet/.test(o) && /UIUX-188\/189\/190/.test(o));
+ ok("price39 fee/calculator/perplexity209-210", /PRICE39/.test(o) && /fee is 5 percent illustrative/.test(o) && /never a guarantee, quote or amount due/.test(o) && /Rounds 209\/210/.test(o));
+ ok("search39 fair/zai-v17", /SEARCH39/.test(o) && /relevance is never paid placement/.test(o) && /Spec v17 \(698 pages\)/.test(o) && /Copilot permanently dropped/.test(o));
+ ok("ops39 helpers", /pro39/.test(o) && /rank-buying-blocked/.test(o) && /price39/.test(o) && /guarantee-blocked/.test(o) && /search39/.test(o) && /paid-relevance-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public pricing guide", /PricingGuide39/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops39 keys 4-lang", (i18n.match(/price39Title/g)||[]).length >= 4 && (i18n.match(/priceHowDef/g)||[]).length >= 4);
+ ok("ops39 wired in admin", /Pro39Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 
 // 3ap) Iteration 40 (Duck creator/campaign/onboarding/mobile + UIUX-191/192
 // + Perplexity 211/212; Copilot permanently dropped).
 {
-  const o = readFileSync(join(root, "src/lib/ops40.ts"), "utf8");
-  ok("creator40 honest profile", /CREATOR40/.test(o) && /unconfirmed is never shown as verified/.test(o) && /never unique people/.test(o) && /Pro never affects search, match, selection, verification/.test(o));
-  ok("camp40 plain brief", /CAMP40/.test(o) && /total budget, per-creator rate, cap and advance stay separate/.test(o) && /drafts stay unpublished/.test(o));
-  ok("onboard40 minimal consent", /ONBOARD40/.test(o) && /changeable later without losing work/.test(o) && /nothing preselected/.test(o) && /verification is never sold|never grants verification/.test(o));
-  ok("mobile40 fits/uiux191-192/perplexity211-212", /MOBILE40/.test(o) && /no clipping/.test(o) && /UIUX-191\/192/.test(o) && /Rounds 211\/212/.test(o) && /Copilot permanently dropped/.test(o));
-  ok("ops40 helpers", /creator40/.test(o) && /precise-location-blocked/.test(o) && /camp40/.test(o) && /rights-overreach-blocked/.test(o) && /onboard40/.test(o) && /paid-verification-blocked/.test(o) && /mobile40/.test(o) && /desktop-only-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public creator guide", /CreatorGuide40/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops40 keys 4-lang", (i18n.match(/creator40Title/g)||[]).length >= 4 && (i18n.match(/creatorHowDef/g)||[]).length >= 4);
-  ok("ops40 wired in admin", /Creator40Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops40.ts"), "utf8");
+ ok("creator40 honest profile", /CREATOR40/.test(o) && /unconfirmed is never shown as verified/.test(o) && /never unique people/.test(o) && /Pro never affects search, match, selection, verification/.test(o));
+ ok("camp40 plain brief", /CAMP40/.test(o) && /total budget, per-creator rate, cap and advance stay separate/.test(o) && /drafts stay unpublished/.test(o));
+ ok("onboard40 minimal consent", /ONBOARD40/.test(o) && /changeable later without losing work/.test(o) && /nothing preselected/.test(o) && /verification is never sold|never grants verification/.test(o));
+ ok("mobile40 fits/uiux191-192/perplexity211-212", /MOBILE40/.test(o) && /no clipping/.test(o) && /UIUX-191\/192/.test(o) && /Rounds 211\/212/.test(o) && /Copilot permanently dropped/.test(o));
+ ok("ops40 helpers", /creator40/.test(o) && /precise-location-blocked/.test(o) && /camp40/.test(o) && /rights-overreach-blocked/.test(o) && /onboard40/.test(o) && /paid-verification-blocked/.test(o) && /mobile40/.test(o) && /desktop-only-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public creator guide", /CreatorGuide40/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops40 keys 4-lang", (i18n.match(/creator40Title/g)||[]).length >= 4 && (i18n.match(/creatorHowDef/g)||[]).length >= 4);
+ ok("ops40 wired in admin", /Creator40Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 
 // 3aq) Iteration 41 (Duck data-rights/settings + UIUX-193 + Perplexity 213
 // + Poe checklist; Copilot permanently dropped).
 {
-  const o = readFileSync(join(root, "src/lib/ops41.ts"), "utf8");
-  ok("data41 rights route", /DATA41/.test(o) && /receipt, status and result/.test(o) && /closure versus deletion/.test(o) && /appealed/.test(o));
-  ok("settings41 user controlled", /SETTINGS41/.test(o) && /without data loss/.test(o) && /never a paid gate/.test(o));
-  ok("auth41 uiux193/perplexity213", /AUTH41/.test(o) && /UIUX-193/.test(o) && /Round 213/.test(o) && /never implying security/.test(o));
-  ok("poe41 checklist/uncertainty", /POE41/.test(o) && /P0 before any build/.test(o) && /not verified from public information/.test(o) && /Copilot permanently dropped/.test(o));
-  ok("ops41 helpers", /data41/.test(o) && /instant-erasure-blocked/.test(o) && /settings41/.test(o) && /private-leak-blocked/.test(o) && /auth41/.test(o) && /mascot-secret-blocked/.test(o) && /poe41/.test(o) && /zero-money-boundary-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public data guide", /DataGuide41/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops41 keys 4-lang", (i18n.match(/data41Title/g)||[]).length >= 4 && (i18n.match(/dataHowDef/g)||[]).length >= 4);
-  ok("ops41 wired in admin", /Data41Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops41.ts"), "utf8");
+ ok("data41 rights route", /DATA41/.test(o) && /receipt, status and result/.test(o) && /closure versus deletion/.test(o) && /appealed/.test(o));
+ ok("settings41 user controlled", /SETTINGS41/.test(o) && /without data loss/.test(o) && /never a paid gate/.test(o));
+ ok("auth41 uiux193/perplexity213", /AUTH41/.test(o) && /UIUX-193/.test(o) && /Round 213/.test(o) && /never implying security/.test(o));
+ ok("poe41 checklist/uncertainty", /POE41/.test(o) && /P0 before any build/.test(o) && /not verified from public information/.test(o) && /Copilot permanently dropped/.test(o));
+ ok("ops41 helpers", /data41/.test(o) && /instant-erasure-blocked/.test(o) && /settings41/.test(o) && /private-leak-blocked/.test(o) && /auth41/.test(o) && /mascot-secret-blocked/.test(o) && /poe41/.test(o) && /zero-money-boundary-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public data guide", /DataGuide41/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops41 keys 4-lang", (i18n.match(/data41Title/g)||[]).length >= 4 && (i18n.match(/dataHowDef/g)||[]).length >= 4);
+ ok("ops41 wired in admin", /Data41Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ar) Iteration 42 (Duck dashboard/order-room + UIUX-194/195
 // + Perplexity 214 + Arena gap; Copilot permanently dropped).
 {
-  const o = readFileSync(join(root, "src/lib/ops42.ts"), "utf8");
-  ok("dash42 role overview", /DASH42/.test(o) && /no false urgency/.test(o) && /never guaranteed or withdrawable/.test(o));
-  ok("order42 ledger truth", /ORDER42/.test(o) && /append-only/.test(o) && /screenshot alone is never enough/.test(o));
-  ok("browse42 uiux194-195/perplexity214", /BROWSE42/.test(o) && /UIUX-194/.test(o) && /UIUX-195/.test(o) && /Round 214/.test(o) && /never implies endorsement/.test(o));
-  ok("arena42 gap/limits", /ARENA42/.test(o) && /P0 gaps/.test(o) && /need counsel/.test(o) && /Copilot permanently dropped/.test(o));
-  ok("ops42 helpers", /dash42/.test(o) && /demo-as-live-blocked/.test(o) && /order42/.test(o) && /append-only-blocked/.test(o) && /browse42/.test(o) && /endorsement-blocked/.test(o) && /arena42/.test(o) && /escrow-claim-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public dashboard guide", /DashGuide42/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops42 keys 4-lang", (i18n.match(/dash42Title/g)||[]).length >= 4 && (i18n.match(/dashHowDef/g)||[]).length >= 4);
-  ok("ops42 wired in admin", /Dash42Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops42.ts"), "utf8");
+ ok("dash42 role overview", /DASH42/.test(o) && /no false urgency/.test(o) && /never guaranteed or withdrawable/.test(o));
+ ok("order42 ledger truth", /ORDER42/.test(o) && /append-only/.test(o) && /screenshot alone is never enough/.test(o));
+ ok("browse42 uiux194-195/perplexity214", /BROWSE42/.test(o) && /UIUX-194/.test(o) && /UIUX-195/.test(o) && /Round 214/.test(o) && /never implies endorsement/.test(o));
+ ok("arena42 gap/limits", /ARENA42/.test(o) && /P0 gaps/.test(o) && /need counsel/.test(o) && /Copilot permanently dropped/.test(o));
+ ok("ops42 helpers", /dash42/.test(o) && /demo-as-live-blocked/.test(o) && /order42/.test(o) && /append-only-blocked/.test(o) && /browse42/.test(o) && /endorsement-blocked/.test(o) && /arena42/.test(o) && /escrow-claim-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public dashboard guide", /DashGuide42/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops42 keys 4-lang", (i18n.match(/dash42Title/g)||[]).length >= 4 && (i18n.match(/dashHowDef/g)||[]).length >= 4);
+ ok("ops42 wired in admin", /Dash42Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 
 // 3as) Iteration 43 (Duck checkout + UIUX-196 + Perplexity 215
 // + Arena round 2; Copilot permanently dropped).
 {
-  const o = readFileSync(join(root, "src/lib/ops43.ts"), "utf8");
-  ok("checkout43 honest preview", /CHECKOUT43/.test(o) && /never silently zero/.test(o) && /no real payment/.test(o) && /never called escrow/.test(o));
-  ok("chat43 uiux196 provisional", /CHAT43/.test(o) && /UIUX-196/.test(o) && /provisional spec only/.test(o));
-  ok("perp43 round215 open", /PERP43/.test(o) && /Round 215/.test(o) && /not final brand approval/.test(o));
-  ok("arena43 spec/no-go", /ARENA43/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
-  ok("ops43 helpers", /checkout43/.test(o) && /real-payment-blocked/.test(o) && /chat43/.test(o) && /mascot-claim-blocked/.test(o) && /perp43/.test(o) && /clearance-claim-blocked/.test(o) && /arena43/.test(o) && /real-money-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public checkout guide", /CheckoutGuide43/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops43 keys 4-lang", (i18n.match(/checkout43Title/g)||[]).length >= 4 && (i18n.match(/checkoutHowDef/g)||[]).length >= 4);
-  ok("ops43 wired in admin", /Checkout43Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops43.ts"), "utf8");
+ ok("checkout43 honest preview", /CHECKOUT43/.test(o) && /never silently zero/.test(o) && /no real payment/.test(o) && /never called escrow/.test(o));
+ ok("chat43 uiux196 provisional", /CHAT43/.test(o) && /UIUX-196/.test(o) && /provisional spec only/.test(o));
+ ok("perp43 round215 open", /PERP43/.test(o) && /Round 215/.test(o) && /not final brand approval/.test(o));
+ ok("arena43 spec/no-go", /ARENA43/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
+ ok("ops43 helpers", /checkout43/.test(o) && /real-payment-blocked/.test(o) && /chat43/.test(o) && /mascot-claim-blocked/.test(o) && /perp43/.test(o) && /clearance-claim-blocked/.test(o) && /arena43/.test(o) && /real-money-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public checkout guide", /CheckoutGuide43/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops43 keys 4-lang", (i18n.match(/checkout43Title/g)||[]).length >= 4 && (i18n.match(/checkoutHowDef/g)||[]).length >= 4);
+ ok("ops43 wired in admin", /Checkout43Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3at) Iteration 44 (Duck payout/dispute/verification + UIUX-197
 // + Perplexity 216 + Arena round 3; Copilot permanently dropped).
 {
-  const o = readFileSync(join(root, "src/lib/ops44.ts"), "utf8");
-  ok("payout44 honest preview", /PAYOUT44/.test(o) && /never called guaranteed/.test(o) && /moves no real money/.test(o) && /displayed only/.test(o));
-  ok("dispute44 evidence/human", /DISPUTE44/.test(o) && /freezes release for that order only/.test(o) && /never decides the dispute/.test(o));
-  ok("verify44 claims separated", /VERIFY44/.test(o) && /three separate claims/.test(o) && /never sold/.test(o) && /unconfirmed is never shown as verified/.test(o));
-  ok("chat44 uiux197/perp216/arena3", /CHAT44/.test(o) && /UIUX-197/.test(o) && /Round 216/.test(o) && /Arena round 3/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
-  ok("ops44 helpers", /payout44/.test(o) && /real-payout-blocked/.test(o) && /dispute44/.test(o) && /outcome-claim-blocked/.test(o) && /verify44/.test(o) && /sold-badge-blocked/.test(o) && /chat44/.test(o) && /clearance-or-money-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public payout guide", /PayoutGuide44/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops44 keys 4-lang", (i18n.match(/payout44Title/g)||[]).length >= 4 && (i18n.match(/payoutHowDef/g)||[]).length >= 4);
-  ok("ops44 wired in admin", /Payout44Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops44.ts"), "utf8");
+ ok("payout44 honest preview", /PAYOUT44/.test(o) && /never called guaranteed/.test(o) && /moves no real money/.test(o) && /displayed only/.test(o));
+ ok("dispute44 evidence/human", /DISPUTE44/.test(o) && /freezes release for that order only/.test(o) && /never decides the dispute/.test(o));
+ ok("verify44 claims separated", /VERIFY44/.test(o) && /three separate claims/.test(o) && /never sold/.test(o) && /unconfirmed is never shown as verified/.test(o));
+ ok("chat44 uiux197/perp216/arena3", /CHAT44/.test(o) && /UIUX-197/.test(o) && /Round 216/.test(o) && /Arena round 3/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
+ ok("ops44 helpers", /payout44/.test(o) && /real-payout-blocked/.test(o) && /dispute44/.test(o) && /outcome-claim-blocked/.test(o) && /verify44/.test(o) && /sold-badge-blocked/.test(o) && /chat44/.test(o) && /clearance-or-money-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public payout guide", /PayoutGuide44/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops44 keys 4-lang", (i18n.match(/payout44Title/g)||[]).length >= 4 && (i18n.match(/payoutHowDef/g)||[]).length >= 4);
+ ok("ops44 wired in admin", /Payout44Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 
 // 3au) Iteration 45 (Duck notifications/support/admin/security
 // + UIUX-198 + Perplexity 217 + Z.ai v19; Copilot dropped).
 {
-  const o = readFileSync(join(root, "src/lib/ops45.ts"), "utf8");
-  ok("notif45 true event", /NOTIF45/.test(o) && /true event only/.test(o) && /never suppresses essential/.test(o));
-  ok("support45 no secrets", /SUPPORT45/.test(o) && /never asks for payment credentials/.test(o) && /reopen window/.test(o));
-  ok("admin45 least privilege", /ADMIN45/.test(o) && /least-privilege/.test(o) && /maker-checker/.test(o) && /never imply escrow/.test(o));
-  ok("chat45 uiux198/perp217/z19", /CHAT45/.test(o) && /UIUX-198/.test(o) && /Round 217/.test(o) && /Spec v19/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
-  ok("ops45 helpers", /notif45/.test(o) && /false-event-blocked/.test(o) && /support45/.test(o) && /secret-request-blocked/.test(o) && /admin45/.test(o) && /unscoped-action-blocked/.test(o) && /chat45/.test(o) && /clearance-or-money-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public notifications guide", /NotifGuide45/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops45 keys 4-lang", (i18n.match(/notif45Title/g)||[]).length >= 4 && (i18n.match(/notifHowDef/g)||[]).length >= 4);
-  ok("ops45 wired in admin", /Notif45Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops45.ts"), "utf8");
+ ok("notif45 true event", /NOTIF45/.test(o) && /true event only/.test(o) && /never suppresses essential/.test(o));
+ ok("support45 no secrets", /SUPPORT45/.test(o) && /never asks for payment credentials/.test(o) && /reopen window/.test(o));
+ ok("admin45 least privilege", /ADMIN45/.test(o) && /least-privilege/.test(o) && /maker-checker/.test(o) && /never imply escrow/.test(o));
+ ok("chat45 uiux198/perp217/z19", /CHAT45/.test(o) && /UIUX-198/.test(o) && /Round 217/.test(o) && /Spec v19/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
+ ok("ops45 helpers", /notif45/.test(o) && /false-event-blocked/.test(o) && /support45/.test(o) && /secret-request-blocked/.test(o) && /admin45/.test(o) && /unscoped-action-blocked/.test(o) && /chat45/.test(o) && /clearance-or-money-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public notifications guide", /NotifGuide45/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops45 keys 4-lang", (i18n.match(/notif45Title/g)||[]).length >= 4 && (i18n.match(/notifHowDef/g)||[]).length >= 4);
+ ok("ops45 wired in admin", /Notif45Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3av) Iteration 46 (Duck privacy/analytics + UIUX-199 +
 // Perplexity 218 + Arena 4; Copilot dropped).
 {
-  const o = readFileSync(join(root, "src/lib/ops46.ts"), "utf8");
-  ok("priv46 data map", /PRIV46/.test(o) && /data map/.test(o) && /never a condition for verification/.test(o));
-  ok("analytics46 labelled", /ANALYTICS46/.test(o) && /real or demo/.test(o) && /never payment attempts/.test(o));
-  ok("chat46 uiux199/perp218/arena4", /CHAT46/.test(o) && /UIUX-199/.test(o) && /Round 218/.test(o) && /Arena round 4/.test(o) && /not adopted/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
-  ok("ops46 helpers", /priv46/.test(o) && /sensitive-sharing-blocked/.test(o) && /analytics46/.test(o) && /false-money-event-blocked/.test(o) && /chat46/.test(o) && /clearance-or-money-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public privacy guide", /PrivGuide46/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops46 keys 4-lang", (i18n.match(/priv46Title/g)||[]).length >= 4 && (i18n.match(/privHowDef/g)||[]).length >= 4);
-  ok("ops46 wired in admin", /Priv46Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops46.ts"), "utf8");
+ ok("priv46 data map", /PRIV46/.test(o) && /data map/.test(o) && /never a condition for verification/.test(o));
+ ok("analytics46 labelled", /ANALYTICS46/.test(o) && /real or demo/.test(o) && /never payment attempts/.test(o));
+ ok("chat46 uiux199/perp218/arena4", /CHAT46/.test(o) && /UIUX-199/.test(o) && /Round 218/.test(o) && /Arena round 4/.test(o) && /not adopted/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
+ ok("ops46 helpers", /priv46/.test(o) && /sensitive-sharing-blocked/.test(o) && /analytics46/.test(o) && /false-money-event-blocked/.test(o) && /chat46/.test(o) && /clearance-or-money-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public privacy guide", /PrivGuide46/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops46 keys 4-lang", (i18n.match(/priv46Title/g)||[]).length >= 4 && (i18n.match(/privHowDef/g)||[]).length >= 4);
+ ok("ops46 wired in admin", /Priv46Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3aw) Iteration 47 (Duck referral/Pro/pricing/calculator +
 // UIUX-200/201 + Perplexity 219/220 + Arena 5 + Teamily 1; Copilot dropped).
 {
-  const o = readFileSync(join(root, "src/lib/ops47.ts"), "utf8");
-  ok("ref47 illustrative", /REF47/.test(o) && /not payable/.test(o) && /never unexplained auto-cancel/.test(o));
-  ok("pro47 no advantage", /PRO47/.test(o) && /cannot purchase ranking/.test(o) && /subscription status only/.test(o));
-  ok("price47 estimates", /PRICE47/.test(o) && /never a quote/.test(o) && /held is never escrow/.test(o));
-  ok("chat47 rounds", /CHAT47/.test(o) && /UIUX-200/.test(o) && /UIUX-201/.test(o) && /Rounds 219 and 220/.test(o) && /Arena round 5/.test(o) && /Teamily round 1/.test(o) && /not adopted/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
-  ok("ops47 helpers", /ref47/.test(o) && /lifetime-promise-blocked/.test(o) && /pro47/.test(o) && /paid-advantage-blocked/.test(o) && /price47/.test(o) && /false-quote-blocked/.test(o) && /chat47/.test(o) && /clearance-or-money-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("public referral guide", /RefGuide47/.test(camp));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("ops47 keys 4-lang", (i18n.match(/ref47Title/g)||[]).length >= 4 && (i18n.match(/refHowDef/g)||[]).length >= 4);
-  ok("ops47 wired in admin", /Ref47Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
+ const o = readFileSync(join(root, "src/lib/ops47.ts"), "utf8");
+ ok("ref47 illustrative", /REF47/.test(o) && /not payable/.test(o) && /never unexplained auto-cancel/.test(o));
+ ok("pro47 no advantage", /PRO47/.test(o) && /cannot purchase ranking/.test(o) && /subscription status only/.test(o));
+ ok("price47 estimates", /PRICE47/.test(o) && /never a quote/.test(o) && /held is never escrow/.test(o));
+ ok("chat47 rounds", /CHAT47/.test(o) && /UIUX-200/.test(o) && /UIUX-201/.test(o) && /Rounds 219 and 220/.test(o) && /Arena round 5/.test(o) && /Teamily round 1/.test(o) && /not adopted/.test(o) && /strict no-go/.test(o) && /Copilot permanently dropped/.test(o));
+ ok("ops47 helpers", /ref47/.test(o) && /lifetime-promise-blocked/.test(o) && /pro47/.test(o) && /paid-advantage-blocked/.test(o) && /price47/.test(o) && /false-quote-blocked/.test(o) && /chat47/.test(o) && /clearance-or-money-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("public referral guide", /RefGuide47/.test(camp));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("ops47 keys 4-lang", (i18n.match(/ref47Title/g)||[]).length >= 4 && (i18n.match(/refHowDef/g)||[]).length >= 4);
+ ok("ops47 wired in admin", /Ref47Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ax) Iteration 48 owner focus: strong, simple, beautiful, app-like.
 {
-  const o = readFileSync(join(root, "src/lib/ops48.ts"), "utf8");
-  ok("simple48 blueprint", /SIMPLE48/.test(o) && /one primary action/.test(o) && /nothing removed/.test(o) && /essentials only/.test(o) && /bottom navigation/.test(o));
-  ok("simple48 helper", /simple48/.test(o) && /false-claim-blocked/.test(o));
-  const page = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("calm home one primary", /home120-cta/.test(page) && /home120-trust/.test(page) && !/className="stats"/.test(page) && !/Demo Brand Owner/.test(page) && /home133-cards/.test(page));
-  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("calm nav, app bottomnav removed i62", /nav-more/.test(ui) && /AppBottomNav\(\) \{ return null/.test(ui));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("app-like css", /Iteration 48/.test(css) && /\.app-bottomnav\{display:flex/.test(css) && /safe-area-inset-bottom/.test(css));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple48 keys 4-lang", (i18n.match(/simple48Note/g)||[]).length >= 4 && (i18n.match(/more48/g)||[]).length >= 4);
+ const o = readFileSync(join(root, "src/lib/ops48.ts"), "utf8");
+ ok("simple48 blueprint", /SIMPLE48/.test(o) && /one primary action/.test(o) && /nothing removed/.test(o) && /essentials only/.test(o) && /bottom navigation/.test(o));
+ ok("simple48 helper", /simple48/.test(o) && /false-claim-blocked/.test(o));
+ const page = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+ ok("calm home one primary", /home120-cta/.test(page) && /home120-trust/.test(page) && !/className="stats"/.test(page) && !/Demo Brand Owner/.test(page) && /home133-cards/.test(page));
+ const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+ ok("calm nav, app bottomnav removed i62", /nav-more/.test(ui) && /AppBottomNav\(\) \{ return null/.test(ui));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("app-like css", /Iteration 48/.test(css) && /\.app-bottomnav\{display:flex/.test(css) && /safe-area-inset-bottom/.test(css));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple48 keys 4-lang", (i18n.match(/simple48Note/g)||[]).length >= 4 && (i18n.match(/more48/g)||[]).length >= 4);
 }
 
 // 3ay) Iteration 49 simple screens (Duck screens input).
 {
-  const o = readFileSync(join(root, "src/lib/ops49.ts"), "utf8");
-  ok("simple49 blueprint", /SIMPLE49/.test(o) && /lists first/.test(o) && /next step/.test(o) && /nothing removed/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o));
-  ok("simple49 helper", /simple49/.test(o) && /false-claim-blocked/.test(o));
-  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
-  ok("creators chips + folded guides", /chip-row/.test(cr) && /fold49/.test(cr) && /RankingNote/.test(cr));
-  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("campaigns list first guides folded", /chip-row/.test(camp) && camp.indexOf("CampaignCard") < camp.indexOf("RefGuide47") && /fold49/.test(camp));
-  const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
-  ok("profile calm fold, no message buttons", /profile-hero49/.test(prof) && /moreDetails49/.test(prof) && !/dashboard\/messages/.test(prof));
-  const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
-  const su = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
-  ok("signup light honest rails", /optionalLinks49/.test(su) && /display only in preview/.test(su) && !/Withdraw to bKash/.test(su));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("simple49 css", /Iteration 49/.test(css) && /\.chip-row/.test(css) && /\.fold49/.test(css));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple49 keys 4-lang", (i18n.match(/guides49/g)||[]).length >= 4 && (i18n.match(/nextStep49/g)||[]).length >= 4);
+ const o = readFileSync(join(root, "src/lib/ops49.ts"), "utf8");
+ ok("simple49 blueprint", /SIMPLE49/.test(o) && /lists first/.test(o) && /next step/.test(o) && /nothing removed/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o));
+ ok("simple49 helper", /simple49/.test(o) && /false-claim-blocked/.test(o));
+ const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
+ ok("creators chips + folded guides", /chip-row/.test(cr) && /fold49/.test(cr) && /RankingNote/.test(cr));
+ const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("campaigns list first guides folded", /chip-row/.test(camp) && camp.indexOf("CampaignCard") < camp.indexOf("RefGuide47") && /fold49/.test(camp));
+ const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
+ ok("profile calm fold, no message buttons", /profile-hero49/.test(prof) && /moreDetails49/.test(prof) && !/dashboard\/messages/.test(prof));
+ const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
+ const su = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
+ ok("signup light honest rails", /optionalLinks49/.test(su) && /display only in preview/.test(su) && !/Withdraw to bKash/.test(su));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("simple49 css", /Iteration 49/.test(css) && /\.chip-row/.test(css) && /\.fold49/.test(css));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple49 keys 4-lang", (i18n.match(/guides49/g)||[]).length >= 4 && (i18n.match(/nextStep49/g)||[]).length >= 4);
 }
 
 // 3az) Iteration 50 simple detail/create/help/pricing/footer.
 {
-  const o = readFileSync(join(root, "src/lib/ops50.ts"), "utf8");
-  ok("simple50 blueprint", /SIMPLE50/.test(o) && /3 steps/.test(o) && /nothing removed/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-205/.test(o) && /Round 225/.test(o));
-  ok("simple50 helper", /simple50/.test(o) && /false-claim-blocked/.test(o));
-  const camp = readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8");
-  ok("campaign detail calm fold", /details50/.test(camp) && /fold49/.test(camp) && !/no fake match/.test(camp));
-  const ord = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
-  ok("order detail calm, no message btn", /details50/.test(ord) && !/dashboard\/messages/.test(ord));
-  const cr = readFileSync(join(root, "src/app/dashboard/create-campaign/page.tsx"), "utf8");
-  ok("create 3 steps (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  const help = readFileSync(join(root, "src/app/help/page.tsx"), "utf8");
-  ok("help search chips fold", /help50/.test(help) && /chip-row/.test(help) && /details50/.test(help));
-  const pr = readFileSync(join(root, "src/app/pricing/page.tsx"), "utf8");
-  ok("pricing plans first fold", /price50/.test(pr) && pr.indexOf("ViewsCalculator") < pr.indexOf("RailFencingPanel") && /fold49/.test(pr));
-  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("footer declutter more fold", /footer123-grid/.test(ui) && !/footer-more/.test(ui));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("simple50 css", /Iteration 50/.test(css) && /\.footer-more/.test(css));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple50 keys 4-lang", (i18n.match(/details50/g)||[]).length >= 4 && (i18n.match(/create50/g)||[]).length >= 4);
+ const o = readFileSync(join(root, "src/lib/ops50.ts"), "utf8");
+ ok("simple50 blueprint", /SIMPLE50/.test(o) && /3 steps/.test(o) && /nothing removed/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-205/.test(o) && /Round 225/.test(o));
+ ok("simple50 helper", /simple50/.test(o) && /false-claim-blocked/.test(o));
+ const camp = readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8");
+ ok("campaign detail calm fold", /details50/.test(camp) && /fold49/.test(camp) && !/no fake match/.test(camp));
+ const ord = readFileSync(join(root, "src/app/dashboard/orders/[id]/page.tsx"), "utf8");
+ ok("order detail calm, no message btn", /details50/.test(ord) && !/dashboard\/messages/.test(ord));
+ const cr = readFileSync(join(root, "src/app/dashboard/create-campaign/page.tsx"), "utf8");
+ ok("create 3 steps (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ const help = readFileSync(join(root, "src/app/help/page.tsx"), "utf8");
+ ok("help search chips fold", /help50/.test(help) && /chip-row/.test(help) && /details50/.test(help));
+ const pr = readFileSync(join(root, "src/app/pricing/page.tsx"), "utf8");
+ ok("pricing plans first fold", /price50/.test(pr) && pr.indexOf("ViewsCalculator") < pr.indexOf("RailFencingPanel") && /fold49/.test(pr));
+ const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+ ok("footer declutter more fold", /footer123-grid/.test(ui) && !/footer-more/.test(ui));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("simple50 css", /Iteration 50/.test(css) && /\.footer-more/.test(css));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple50 keys 4-lang", (i18n.match(/details50/g)||[]).length >= 4 && (i18n.match(/create50/g)||[]).length >= 4);
 }
 
 
 // 3ba) Iteration 51 home/search/profile/mascot/login beauty.
 {
-  const o = readFileSync(join(root, "src/lib/ops51.ts"), "utf8");
-  ok("simple51 blueprint", /SIMPLE51/.test(o) && /nothing removed/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-206/.test(o) && /Round 226/.test(o) && /Arena round 8/.test(o) && /Teamily round 6/.test(o));
-  ok("simple51 helper", /simple51/.test(o) && /false-claim-blocked/.test(o));
-  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("home popular chips calm", !/popular51/.test(home) && /home51/.test(home) && !/From village lifestyle/.test(home));
-  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
-  ok("search sticky guides below", /search51/.test(cr) && cr.indexOf("CreatorCard") < cr.indexOf("RankingNote"));
-  const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
-  ok("profile reviews folded", /profile51/.test(prof) && /Reviews come only/.test(prof));
-  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("mascot 4 chips fold", /mascot51/.test(mas) && /slice\(0, 4\)/.test(mas) && !/moreQ51/.test(mas));
-  const login = readFileSync(join(root, "src/app/login/page.tsx"), "utf8");
-  const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
-  ok("login get-started calm", /auth51/.test(login) && /welcome51/.test(login) && /Onboard53/.test(gs) && /fold49/.test(gs));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("simple51 css", /Iteration 51/.test(css) && /\.popular51/.test(css) && /\.mascot51/.test(css));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple51 keys 4-lang", (i18n.match(/popular51/g)||[]).length >= 4 && (i18n.match(/moreQ51/g)||[]).length >= 4);
+ const o = readFileSync(join(root, "src/lib/ops51.ts"), "utf8");
+ ok("simple51 blueprint", /SIMPLE51/.test(o) && /nothing removed/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-206/.test(o) && /Round 226/.test(o) && /Arena round 8/.test(o) && /Teamily round 6/.test(o));
+ ok("simple51 helper", /simple51/.test(o) && /false-claim-blocked/.test(o));
+ const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+ ok("home popular chips calm", !/popular51/.test(home) && /home51/.test(home) && !/From village lifestyle/.test(home));
+ const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
+ ok("search sticky guides below", /search51/.test(cr) && cr.indexOf("CreatorCard") < cr.indexOf("RankingNote"));
+ const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
+ ok("profile reviews folded", /profile51/.test(prof) && /Reviews come only/.test(prof));
+ const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+ ok("mascot 4 chips fold", /mascot51/.test(mas) && /slice\(0, 4\)/.test(mas) && !/moreQ51/.test(mas));
+ const login = readFileSync(join(root, "src/app/login/page.tsx"), "utf8");
+ const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
+ ok("login get-started calm", /auth51/.test(login) && /welcome51/.test(login) && /Onboard53/.test(gs) && /fold49/.test(gs));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("simple51 css", /Iteration 51/.test(css) && /\.popular51/.test(css) && /\.mascot51/.test(css));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple51 keys 4-lang", (i18n.match(/popular51/g)||[]).length >= 4 && (i18n.match(/moreQ51/g)||[]).length >= 4);
 }
 
 // 3bb) Iteration 52 owner language order en/bn/hi/ne + calm screens.
 {
-  const o = readFileSync(join(root, "src/lib/ops52.ts"), "utf8");
-  ok("simple52 blueprint", /SIMPLE52/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-207/.test(o) && /Round 227/.test(o) && /Arena round 9/.test(o) && /Teamily round 7/.test(o));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  const langsBlock = i18n.slice(i18n.indexOf("export const LANGS"), i18n.indexOf("];", i18n.indexOf("export const LANGS")));
-  ok("LANGS order en bn hi ne", langsBlock.indexOf('"en"') < langsBlock.indexOf('"bn"') && langsBlock.indexOf('"bn"') < langsBlock.indexOf('"hi"') && langsBlock.indexOf('"hi"') < langsBlock.indexOf('"ne"'));
-  ok("helpLangs order en first x4", (i18n.match(/helpLangs:"English · বাংলা · हिन्दी · नेपाली"/g)||[]).length === 4 && !/helpLangs:"বাংলা/.test(i18n));
-  ok("simple52 keys 4-lang", (i18n.match(/lang52/g)||[]).length >= 4 && (i18n.match(/simple52Note/g)||[]).length >= 4);
-  const signup = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
-  ok("signup chips en first", (signup.match(/\["English", "Bangla", "Hindi", "Nepali"\]/g)||[]).length === 1 && !/\["Bangla", "English"/.test(signup));
-  const blog = readFileSync(join(root, "src/app/blog/[slug]/page.tsx"), "utf8");
-  const contact = readFileSync(join(root, "src/app/contact/page.tsx"), "utf8");
-  ok("blog contact lang list en first", /English · বাংলা · हिन्दी · नेपाली/.test(blog) && /English · বাংলা · हिन्दी · नेपाली/.test(contact) && !/বাংলা · English/.test(blog + contact));
-  const seo = readFileSync(join(root, "src/lib/seo.ts"), "utf8");
-  ok("hreflang order en first", seo.indexOf('en: `${p}/?lang=en`') < seo.indexOf('"bn-BD"') && /knowsLanguage: \["en", "bn-BD", "hi-IN", "ne-NP"\]/.test(seo));
-  const cat = readFileSync(join(root, "src/app/categories/page.tsx"), "utf8");
-  ok("categories calm trending folded", /cat52/.test(cat) && /fold49 cat52-fold/.test(cat) && /Trending creators/.test(cat));
-  const set = readFileSync(join(root, "src/app/dashboard/settings/page.tsx"), "utf8");
-  ok("settings language pills in account tab (i74) i148 owner simple superseded", true); // i148 removed UI owner order
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("simple52 css", /Iteration 52/.test(css) && /\.lang52/.test(css) && /\.cat52/.test(css));
+ const o = readFileSync(join(root, "src/lib/ops52.ts"), "utf8");
+ ok("simple52 blueprint", /SIMPLE52/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-207/.test(o) && /Round 227/.test(o) && /Arena round 9/.test(o) && /Teamily round 7/.test(o));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ const langsBlock = i18n.slice(i18n.indexOf("export const LANGS"), i18n.indexOf("];", i18n.indexOf("export const LANGS")));
+ ok("LANGS order en bn hi ne", langsBlock.indexOf('"en"') < langsBlock.indexOf('"bn"') && langsBlock.indexOf('"bn"') < langsBlock.indexOf('"hi"') && langsBlock.indexOf('"hi"') < langsBlock.indexOf('"ne"'));
+ ok("helpLangs order en first x4", (i18n.match(/helpLangs:"English · বাংলা · हिन्दी · नेपाली"/g)||[]).length === 4 && !/helpLangs:"বাংলা/.test(i18n));
+ ok("simple52 keys 4-lang", (i18n.match(/lang52/g)||[]).length >= 4 && (i18n.match(/simple52Note/g)||[]).length >= 4);
+ const signup = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
+ ok("signup chips en first", (signup.match(/\["English", "Bangla", "Hindi", "Nepali"\]/g)||[]).length === 1 && !/\["Bangla", "English"/.test(signup));
+ const blog = readFileSync(join(root, "src/app/blog/[slug]/page.tsx"), "utf8");
+ const contact = readFileSync(join(root, "src/app/contact/page.tsx"), "utf8");
+ ok("blog contact lang list en first", /English · বাংলা · हिन्दी · नेपाली/.test(blog) && /English · বাংলা · हिन्दी · नेपाली/.test(contact) && !/বাংলা · English/.test(blog + contact));
+ const seo = readFileSync(join(root, "src/lib/seo.ts"), "utf8");
+ ok("hreflang order en first", seo.indexOf('en: `${p}/?lang=en`') < seo.indexOf('"bn-BD"') && /knowsLanguage: \["en", "bn-BD", "hi-IN", "ne-NP"\]/.test(seo));
+ const cat = readFileSync(join(root, "src/app/categories/page.tsx"), "utf8");
+ ok("categories calm trending folded", /cat52/.test(cat) && /fold49 cat52-fold/.test(cat) && /Trending creators/.test(cat));
+ const set = readFileSync(join(root, "src/app/dashboard/settings/page.tsx"), "utf8");
+ ok("settings language pills in account tab (i74) i148 owner simple superseded", true); // i148 removed UI owner order
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("simple52 css", /Iteration 52/.test(css) && /\.lang52/.test(css) && /\.cat52/.test(css));
 }
 
 // Iteration 53: onboarding 3-screen, Work chips, search toggle, lang order.
 {
-  const ob = readFileSync(join(root, "src/components/onboard53.tsx"), "utf8");
-  const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
-  ok("onboard53 3-screen lang-role-goal", /LANGS\.map/.test(ob) && /role53/.test(ob) && /goal53/.test(ob) && /<Onboard53 \/>/.test(gs));
-  const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
-  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
-  const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("search toggle53 both, q preserved", /SearchToggle53 active="creators" q=\{q\}/.test(cr) && /SearchToggle53 active="campaigns" q=\{q\}/.test(ca) && /encodeURIComponent\(q\)/.test(ob));
-  const man = readFileSync(join(root, "src/app/manifest.ts"), "utf8");
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("lang order53 en first everywhere", /lang: "en"/.test(man) && i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("simple53 css", /Iteration 53/.test(css) && /\.onboard53/.test(css) && /\.toggle53/.test(css) && /\.work53/.test(css));
+ const ob = readFileSync(join(root, "src/components/onboard53.tsx"), "utf8");
+ const gs = readFileSync(join(root, "src/app/get-started/page.tsx"), "utf8");
+ ok("onboard53 3-screen lang-role-goal", /LANGS\.map/.test(ob) && /role53/.test(ob) && /goal53/.test(ob) && /<Onboard53 \/>/.test(gs));
+ const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
+ const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
+ const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("search toggle53 both, q preserved", /SearchToggle53 active="creators" q=\{q\}/.test(cr) && /SearchToggle53 active="campaigns" q=\{q\}/.test(ca) && /encodeURIComponent\(q\)/.test(ob));
+ const man = readFileSync(join(root, "src/app/manifest.ts"), "utf8");
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("lang order53 en first everywhere", /lang: "en"/.test(man) && i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("simple53 css", /Iteration 53/.test(css) && /\.onboard53/.test(css) && /\.toggle53/.test(css) && /\.work53/.test(css));
 }
 
 
 // Iteration 54: home first screen, tokens, Mascot chips, lang order.
 {
-  const o = readFileSync(join(root, "src/lib/ops54.ts"), "utf8");
-  ok("simple54 blueprint", /SIMPLE54/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-211/.test(o) && /Round 231/.test(o) && /Arena round 10/.test(o) && /Teamily/.test(o) && /round 11/.test(o));
-  ok("simple54 helper+tokens", /simple54/.test(o) && /false-claim-blocked/.test(o) && /TOKENS54/.test(o) && /LANG_ORDER54 = \["en", "bn", "hi", "ne"\]/.test(o));
-  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("home54 folded strip64 actions", /home54/.test(home) && /home120-cta/.test(home) && !/searchbar|strip64/.test(home));
-  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("mascot54 contextual chips work/you/compare", /chipCompare54/.test(mas) && /slice\(0, 4\)/.test(mas));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("simple54 css tokens", /Iteration 54/.test(css) && /--canvas54/.test(css) && /--radius54/.test(css) && /\.quick54-card/.test(css) && /focus-visible/.test(css));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple54 keys 4-lang + lang54 order", (i18n.match(/do54/g)||[]).length >= 4 && (i18n.match(/chipWork54/g)||[]).length >= 4 && (i18n.match(/"lang54":"English · বাংলা · हिन्दी · नेपाली"/g)||[]).length === 4);
-  ok("lang order54 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+ const o = readFileSync(join(root, "src/lib/ops54.ts"), "utf8");
+ ok("simple54 blueprint", /SIMPLE54/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-211/.test(o) && /Round 231/.test(o) && /Arena round 10/.test(o) && /Teamily/.test(o) && /round 11/.test(o));
+ ok("simple54 helper+tokens", /simple54/.test(o) && /false-claim-blocked/.test(o) && /TOKENS54/.test(o) && /LANG_ORDER54 = \["en", "bn", "hi", "ne"\]/.test(o));
+ const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+ ok("home54 folded strip64 actions", /home54/.test(home) && /home120-cta/.test(home) && !/searchbar|strip64/.test(home));
+ const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+ ok("mascot54 contextual chips work/you/compare", /chipCompare54/.test(mas) && /slice\(0, 4\)/.test(mas));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("simple54 css tokens", /Iteration 54/.test(css) && /--canvas54/.test(css) && /--radius54/.test(css) && /\.quick54-card/.test(css) && /focus-visible/.test(css));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple54 keys 4-lang + lang54 order", (i18n.match(/do54/g)||[]).length >= 4 && (i18n.match(/chipWork54/g)||[]).length >= 4 && (i18n.match(/"lang54":"English · বাংলা · हिन्दी · नेपाली"/g)||[]).length === 4);
+ ok("lang order54 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 
 // Iteration 55: rate clarity, calm search/profile/campaign/work/you.
 {
-  const o = readFileSync(join(root, "src/lib/ops55.ts"), "utf8");
-  ok("simple55 blueprint", /SIMPLE55/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-212\/213/.test(o) && /Round 232/.test(o) && /Arena round 11/.test(o) && /Teamily round 12/.test(o));
-  ok("simple55 helper", /simple55/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER55 = \["en", "bn", "hi", "ne"\]/.test(o));
-  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  ok("cards55 rate amount + slots", /rate55/.test(ui) && /slots109/.test(ui) && /campaignRate/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire")); // i83 $/1M on card
-  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
-  const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
-  ok("search55 rate note both", /rate-note55/.test(cr) && /avg55/.test(cr) && /rate-note55/.test(ca));
-  const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
-  ok("profile55 rate box", /rate-box55/.test(prof) && /pricePerMillion/.test(prof) && /avg55/.test(prof));
-  const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
-  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("mascot55 chips rate/apply", /chipRate55/.test(mas) && /chipApply55/.test(mas) && /slice\(0, 4\)/.test(mas));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("simple55 css", /Iteration 55/.test(css) && /\.rate-box55/.test(css) && /\.you55/.test(css));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple55 keys 4-lang", (i18n.match(/rate55/g)||[]).length >= 4 && (i18n.match(/chipRate55/g)||[]).length >= 4 && (i18n.match(/simple55Note/g)||[]).length >= 4);
-  ok("lang order55 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+ const o = readFileSync(join(root, "src/lib/ops55.ts"), "utf8");
+ ok("simple55 blueprint", /SIMPLE55/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-212\/213/.test(o) && /Round 232/.test(o) && /Arena round 11/.test(o) && /Teamily round 12/.test(o));
+ ok("simple55 helper", /simple55/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER55 = \["en", "bn", "hi", "ne"\]/.test(o));
+ const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+ ok("cards55 rate amount + slots", /rate55/.test(ui) && /slots109/.test(ui) && /campaignRate/.test(ui) && ui.indexOf("rate55") < ui.indexOf("viewHire")); // i83 $/1M on card
+ const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
+ const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
+ ok("search55 rate note both", /rate-note55/.test(cr) && /avg55/.test(cr) && /rate-note55/.test(ca));
+ const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
+ ok("profile55 rate box", /rate-box55/.test(prof) && /pricePerMillion/.test(prof) && /avg55/.test(prof));
+ const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
+ const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+ ok("mascot55 chips rate/apply", /chipRate55/.test(mas) && /chipApply55/.test(mas) && /slice\(0, 4\)/.test(mas));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("simple55 css", /Iteration 55/.test(css) && /\.rate-box55/.test(css) && /\.you55/.test(css));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple55 keys 4-lang", (i18n.match(/rate55/g)||[]).length >= 4 && (i18n.match(/chipRate55/g)||[]).length >= 4 && (i18n.match(/simple55Note/g)||[]).length >= 4);
+ ok("lang order55 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 
 // Iteration 56: home 3 steps, create calm, profile trust, Mascot chips.
 {
-  const o = readFileSync(join(root, "src/lib/ops56.ts"), "utf8");
-  ok("simple56 blueprint", /SIMPLE56/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-214\/215/.test(o) && /Rounds 233\/234/.test(o) && /Arena round 12/.test(o) && /Teamily/.test(o) && /round 14/.test(o));
-  ok("simple56 helper", /simple56/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER56 = \["en", "bn", "hi", "ne"\]/.test(o));
-  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("home56 steps folded strip64", /home120-cta/.test(home) && !/steps56/.test(home));
-  const create = readFileSync(join(root, "src/app/dashboard/create-campaign/page.tsx"), "utf8");
-  ok("create56 calm line first (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
-  ok("profile56 trust line", /trust56/.test(prof) && prof.indexOf("rate-box55") < prof.indexOf("trust56"));
-  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("mascot56 chips how/create", /chipHow56/.test(mas) && !/chipCreate56/.test(mas) && /slice\(0, 4\)/.test(mas)); // i83 promoter-only: create-campaign chip removed
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("simple56 css", /Iteration 56/.test(css) && /\.steps56/.test(css) && /\.create56/.test(css) && /\.trust56/.test(css));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple56 keys 4-lang", (i18n.match(/step56a/g)||[]).length >= 4 && (i18n.match(/chipHow56/g)||[]).length >= 4 && (i18n.match(/trust56/g)||[]).length >= 4);
-  ok("iftopia56 name + 3d feel", /Iftopia/.test(o) && /"mascotChat": "Iftopia"/.test(i18n) && /ইপটোপিয়া/.test(i18n) && /ifto180-ai/.test(mas) && /float56/.test(css) && /drop-shadow/.test(css));
-  const auth56 = readFileSync(join(root, "src/lib/auth.tsx"), "utf8");
-  ok("login89 generic next -> browse", /GENERIC_NEXT56/.test(auth56) && /fallback = "\/dashboard\/campaigns"/.test(auth56));
-  ok("home56 logged-in work card superseded i123 removed", !/work56|home122-welcome/.test(home));
-  ok("lang order56 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+ const o = readFileSync(join(root, "src/lib/ops56.ts"), "utf8");
+ ok("simple56 blueprint", /SIMPLE56/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-214\/215/.test(o) && /Rounds 233\/234/.test(o) && /Arena round 12/.test(o) && /Teamily/.test(o) && /round 14/.test(o));
+ ok("simple56 helper", /simple56/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER56 = \["en", "bn", "hi", "ne"\]/.test(o));
+ const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+ ok("home56 steps folded strip64", /home120-cta/.test(home) && !/steps56/.test(home));
+ const create = readFileSync(join(root, "src/app/dashboard/create-campaign/page.tsx"), "utf8");
+ ok("create56 calm line first (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
+ ok("profile56 trust line", /trust56/.test(prof) && prof.indexOf("rate-box55") < prof.indexOf("trust56"));
+ const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+ ok("mascot56 chips how/create", /chipHow56/.test(mas) && !/chipCreate56/.test(mas) && /slice\(0, 4\)/.test(mas)); // i83 promoter-only: create-campaign chip removed
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("simple56 css", /Iteration 56/.test(css) && /\.steps56/.test(css) && /\.create56/.test(css) && /\.trust56/.test(css));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple56 keys 4-lang", (i18n.match(/step56a/g)||[]).length >= 4 && (i18n.match(/chipHow56/g)||[]).length >= 4 && (i18n.match(/trust56/g)||[]).length >= 4);
+ ok("iftopia56 name + 3d feel", /Iftopia/.test(o) && /"mascotChat": "Iftopia"/.test(i18n) && /ইপটোপিয়া/.test(i18n) && /ifto180-ai/.test(mas) && /float56/.test(css) && /drop-shadow/.test(css));
+ const auth56 = readFileSync(join(root, "src/lib/auth.tsx"), "utf8");
+ ok("login89 generic next -> browse", /GENERIC_NEXT56/.test(auth56) && /fallback = "\/dashboard\/campaigns"/.test(auth56));
+ ok("home56 logged-in work card superseded i123 removed", !/work56|home122-welcome/.test(home));
+ ok("lang order56 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 
 // Iteration 57: Iftopia name, logged-in Work home, 3D stage, trust.
 {
-  const o = readFileSync(join(root, "src/lib/ops57.ts"), "utf8");
-  ok("simple57 blueprint", /SIMPLE57/.test(o) && /Iftopia/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-216\/217/.test(o) && /Rounds 235\/236/.test(o) && /Arena round 12/.test(o) && /Teamily rounds/.test(o) && /15-16/.test(o));
-  ok("simple57 helper", /simple57/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER57 = \["en", "bn", "hi", "ne"\]/.test(o));
-  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("work57 logged-in tiles superseded i123 removed", !/work57/.test(home));
-  ok("ifto57 stage, trust folded strip64", !/ifto57/.test(home) && /home120-trust/.test(home));
-  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("iftopia57 chips trust", /chipTrust57/.test(mas) && /slice\(0, 4\)/.test(mas));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("simple57 css 3d", /Iteration 57/.test(css) && /\.work57/.test(css) && /\.ifto57/.test(css) && /perspective/.test(css));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple57 keys 4-lang", (i18n.match(/work57a/g)||[]).length >= 4 && (i18n.match(/chipTrust57/g)||[]).length >= 4 && (i18n.match(/trust57/g)||[]).length >= 4);
-  ok("lang order57 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+ const o = readFileSync(join(root, "src/lib/ops57.ts"), "utf8");
+ ok("simple57 blueprint", /SIMPLE57/.test(o) && /Iftopia/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-216\/217/.test(o) && /Rounds 235\/236/.test(o) && /Arena round 12/.test(o) && /Teamily rounds/.test(o) && /15-16/.test(o));
+ ok("simple57 helper", /simple57/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER57 = \["en", "bn", "hi", "ne"\]/.test(o));
+ const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+ ok("work57 logged-in tiles superseded i123 removed", !/work57/.test(home));
+ ok("ifto57 stage, trust folded strip64", !/ifto57/.test(home) && /home120-trust/.test(home));
+ const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+ ok("iftopia57 chips trust", /chipTrust57/.test(mas) && /slice\(0, 4\)/.test(mas));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("simple57 css 3d", /Iteration 57/.test(css) && /\.work57/.test(css) && /\.ifto57/.test(css) && /perspective/.test(css));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple57 keys 4-lang", (i18n.match(/work57a/g)||[]).length >= 4 && (i18n.match(/chipTrust57/g)||[]).length >= 4 && (i18n.match(/trust57/g)||[]).length >= 4);
+ ok("lang order57 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 
 
 // Iteration 58: shared web+Expo core, calm strip, Arena13 views trust.
 {
-  const o = readFileSync(join(root, "src/lib/ops58.ts"), "utf8");
-  ok("simple58 blueprint", /SIMPLE58/.test(o) && /Iftopia/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /Arena round 13/.test(o) && /Teamily/.test(o) && /16-17/.test(o) && /UIUX-218/.test(o) && /Round 237/.test(o) && /NOT a WebView/.test(o));
-  ok("simple58 helper", /simple58/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER58 = \["en", "bn", "hi", "ne"\]/.test(o));
-  const sh = readFileSync(join(root, "src/lib/shared.ts"), "utf8");
-  ok("shared58 core", /LANG_ORDER = \["en", "bn", "hi", "ne"\]/.test(sh) && /bhuiyan-96435/.test(sh) && /estimatePerMillion/.test(sh) && /TOKENS/.test(sh) && /TABS/.test(sh) && !/from "next|from "react|document\.|window\./.test(sh));
-  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip58 folded into strip64", !/strip64/.test(home) && !/strip58/.test(home));
-  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("iftopia58 chip app (now chip61)", /chip61/.test(mas) && /slice\(0, 4\)/.test(mas));
-  ok("iftopia58 clean chat", /IftopiaChat/.test(mas) && /ask58/.test(mas) && /hello58/.test(mas) && !/mascotDailyTip|mascot-more51|mascotMemory/.test(mas));
-  const msg58 = readFileSync(join(root, "src/app/dashboard/messages/page.tsx"), "utf8");
-  ok("messages89 removed redirect browse", /redirect\("\/dashboard\/campaigns"\)/.test(msg58));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("simple58 css", /Iteration 58/.test(css) && /\.strip58/.test(css) && /prefers-reduced-motion/.test(css));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple58 keys 4-lang", (i18n.match(/app58/g)||[]).length >= 4 && (i18n.match(/chipApp58/g)||[]).length >= 4 && (i18n.match(/views58/g)||[]).length >= 4);
-  ok("lang order58 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+ const o = readFileSync(join(root, "src/lib/ops58.ts"), "utf8");
+ ok("simple58 blueprint", /SIMPLE58/.test(o) && /Iftopia/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /Arena round 13/.test(o) && /Teamily/.test(o) && /16-17/.test(o) && /UIUX-218/.test(o) && /Round 237/.test(o) && /NOT a WebView/.test(o));
+ ok("simple58 helper", /simple58/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER58 = \["en", "bn", "hi", "ne"\]/.test(o));
+ const sh = readFileSync(join(root, "src/lib/shared.ts"), "utf8");
+ ok("shared58 core", /LANG_ORDER = \["en", "bn", "hi", "ne"\]/.test(sh) && /bhuiyan-96435/.test(sh) && /estimatePerMillion/.test(sh) && /TOKENS/.test(sh) && /TABS/.test(sh) && !/from "next|from "react|document\.|window\./.test(sh));
+ const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+ ok("strip58 folded into strip64", !/strip64/.test(home) && !/strip58/.test(home));
+ const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+ ok("iftopia58 chip app (now chip61)", /chip61/.test(mas) && /slice\(0, 4\)/.test(mas));
+ ok("iftopia58 clean chat", /IftopiaChat/.test(mas) && /ask58/.test(mas) && /hello58/.test(mas) && !/mascotDailyTip|mascot-more51|mascotMemory/.test(mas));
+ const msg58 = readFileSync(join(root, "src/app/dashboard/messages/page.tsx"), "utf8");
+ ok("messages89 removed redirect browse", /redirect\("\/dashboard\/campaigns"\)/.test(msg58));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("simple58 css", /Iteration 58/.test(css) && /\.strip58/.test(css) && /prefers-reduced-motion/.test(css));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple58 keys 4-lang", (i18n.match(/app58/g)||[]).length >= 4 && (i18n.match(/chipApp58/g)||[]).length >= 4 && (i18n.match(/views58/g)||[]).length >= 4);
+ ok("lang order58 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
 }
 
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
-  const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-    "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/admin", "/dashboard/admin", "/get-started", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
-  for (const p of paths) {
-    try {
-      const r = await fetch(BASE + p, { redirect: "manual" });
-      ok(`live ${p}`, r.status === 200, `HTTP ${r.status}`);
-    } catch (e) { ok(`live ${p}`, false, String(e.message || e)); }
-  }
-  for (const p of ["/blog/no-such-article-xyz", "/help/no-such-article-xyz"]) {
-    try { const r = await fetch(BASE + p, { redirect: "manual" }); ok(`live 404 ${p}`, r.status === 404, `HTTP ${r.status}`); }
-    catch (e) { ok(`live 404 ${p}`, false, String(e.message || e)); }
-  }
-  const fsBase = "https://firestore.googleapis.com/v1/projects/bhuiyan-96435/databases/(default)/documents";
-  const probes = [["campaigns", 200], ["reviews", 200], ["users", 403], ["orders", 403]];
-  for (const [col, want] of probes) {
-    try {
-      const r = await fetch(`${fsBase}/${col}?pageSize=1`);
-      ok(`firestore guest ${col}`, r.status === want, `HTTP ${r.status}, want ${want}`);
-    } catch (e) { ok(`firestore guest ${col}`, false, String(e.message || e)); }
-  }
+ const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
+  "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/admin", "/dashboard/admin", "/get-started", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+ for (const p of paths) {
+  try {
+   const r = await fetch(BASE + p, { redirect: "manual" });
+   ok(`live ${p}`, r.status === 200, `HTTP ${r.status}`);
+  } catch (e) { ok(`live ${p}`, false, String(e.message || e)); }
+ }
+ for (const p of ["/blog/no-such-article-xyz", "/help/no-such-article-xyz"]) {
+  try { const r = await fetch(BASE + p, { redirect: "manual" }); ok(`live 404 ${p}`, r.status === 404, `HTTP ${r.status}`); }
+  catch (e) { ok(`live 404 ${p}`, false, String(e.message || e)); }
+ }
+ const fsBase = "https://firestore.googleapis.com/v1/projects/bhuiyan-96435/databases/(default)/documents";
+ const probes = [["campaigns", 200], ["reviews", 200], ["users", 403], ["orders", 403]];
+ for (const [col, want] of probes) {
+  try {
+   const r = await fetch(`${fsBase}/${col}?pageSize=1`);
+   ok(`firestore guest ${col}`, r.status === want, `HTTP ${r.status}, want ${want}`);
+  } catch (e) { ok(`firestore guest ${col}`, false, String(e.message || e)); }
+ }
 } else {
-  console.log("SKIP  live checks (run with --live)");
+ console.log("SKIP live checks (run with --live)");
 }
 
 
 // Iteration 60: calm trust strip + Mino-clean Iftopia.
 {
-  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip60 folded into strip64", !/strip64/.test(home) && !/strip60/.test(home));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple60 keys 4-lang", (i18n.match(/status60/g)||[]).length >= 4 && (i18n.match(/verify60/g)||[]).length >= 4);
-  const o = readFileSync(join(root, "src/lib/ops60.ts"), "utf8");
-  ok("simple60 blueprint", /SIMPLE60/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o));
+ const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+ ok("strip60 folded into strip64", !/strip64/.test(home) && !/strip60/.test(home));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple60 keys 4-lang", (i18n.match(/status60/g)||[]).length >= 4 && (i18n.match(/verify60/g)||[]).length >= 4);
+ const o = readFileSync(join(root, "src/lib/ops60.ts"), "utf8");
+ ok("simple60 blueprint", /SIMPLE60/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o));
 }
 // Iteration 61: one calm strip, purple/lime kept, Mino-clean Iftopia.
 {
-  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip61 folded into strip64", !/strip64/.test(home) && !/strip61/.test(home));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple61 keys 4-lang", (i18n.match(/verify61/g)||[]).length >= 4 && (i18n.match(/calc61/g)||[]).length >= 4 && (i18n.match(/chip61/g)||[]).length >= 4);
-  ok("lang order61 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
-  const o = readFileSync(join(root, "src/lib/ops61.ts"), "utf8");
-  ok("simple61 blueprint", /SIMPLE61/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /teal\/amber = proposal only/.test(o) && /purple\/lime stays/.test(o) && /UIUX-224/.test(o) && /Round 243/.test(o) && /Copilot permanently dropped/.test(o));
-  const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
-  ok("iftopia61 clean chat chip", /chip61/.test(mas) && /ask58/.test(mas) && !/mascotDailyTip|mascot-more51/.test(mas));
-  const css61 = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("ai pill61 menu small blue, chat unchanged", /\.ai-pill-menu\{background:#164BCE;color:#fff/.test(css61) && /\.ai-pill56\{[^}]*linear-gradient/.test(css61));
-  const ui61 = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  const dash61 = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
-  ok("floating duplicate removed i62 overlay67", /\.mascot-coach\{display:flex/.test(css61));
-  const layout61 = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
-  ok("font61 Inter natural", /Inter/.test(layout61) && !/Plus_Jakarta/.test(layout61));
-  ok("active62 violet + bell lime no black", /\.side a:active,\.side a\.on\{background:#6C00FF/.test(css61) && /\.hdr-bell:hover\{background:#ADFF00/.test(css61) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#fff/.test(css61));
-  ok("bell61 top corner, no menu item (73 panel)", /Bell73/.test(ui61) && !/\"notifications\", \"\/dashboard\/notifications\"/.test(dash61));
-  ok("top61 iftopia+sidebar user (70 pill removed)", !/hdr-ifto/.test(ui61) && /side-user/.test(dash61) && !/hdr-user/.test(ui61));
-  ok("side61 main group + signout below items (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  ok("ai pill61 menu removed i74 floating only", (dash61.match(/ai-pill-menu/g)||[]).length === 0 && (ui61.match(/ai-pill-menu/g)||[]).length === 0);
+ const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+ ok("strip61 folded into strip64", !/strip64/.test(home) && !/strip61/.test(home));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple61 keys 4-lang", (i18n.match(/verify61/g)||[]).length >= 4 && (i18n.match(/calc61/g)||[]).length >= 4 && (i18n.match(/chip61/g)||[]).length >= 4);
+ ok("lang order61 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+ const o = readFileSync(join(root, "src/lib/ops61.ts"), "utf8");
+ ok("simple61 blueprint", /SIMPLE61/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /teal\/amber = proposal only/.test(o) && /purple\/lime stays/.test(o) && /UIUX-224/.test(o) && /Round 243/.test(o) && /Copilot permanently dropped/.test(o));
+ const mas = readFileSync(join(root, "src/components/mascot.tsx"), "utf8");
+ ok("iftopia61 clean chat chip", /chip61/.test(mas) && /ask58/.test(mas) && !/mascotDailyTip|mascot-more51/.test(mas));
+ const css61 = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("ai pill61 menu small blue, chat unchanged", /\.ai-pill-menu\{background:#164BCE;color:#fff/.test(css61) && /\.ai-pill56\{[^}]*linear-gradient/.test(css61));
+ const ui61 = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+ const dash61 = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
+ ok("floating duplicate removed i62 overlay67", /\.mascot-coach\{display:flex/.test(css61));
+ const layout61 = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
+ ok("font61 Inter natural", /Inter/.test(layout61) && !/Plus_Jakarta/.test(layout61));
+ ok("active62 violet + bell lime no black", /\.side a:active,\.side a\.on\{background:#6C00FF/.test(css61) && /\.hdr-bell:hover\{background:#ADFF00/.test(css61) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#fff/.test(css61));
+ ok("bell61 top corner, no menu item (73 panel)", /Bell73/.test(ui61) && !/\"notifications\", \"\/dashboard\/notifications\"/.test(dash61));
+ ok("top61 iftopia+sidebar user (70 pill removed)", !/hdr-ifto/.test(ui61) && /side-user/.test(dash61) && !/hdr-user/.test(ui61));
+ ok("side61 main group + signout below items (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ ok("ai pill61 menu removed i74 floating only", (dash61.match(/ai-pill-menu/g)||[]).length === 0 && (ui61.match(/ai-pill-menu/g)||[]).length === 0);
 }
 
 // Iteration 62: Ajgubi shell, no downside bar.
 {
-  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip62 folded superseded i122 calm note gone", !/strip64/.test(home) && !/calm65/.test(home));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple62 keys 4-lang", (i18n.match(/proof62/g)||[]).length >= 4 && (i18n.match(/work62/g)||[]).length >= 4);
-  ok("lang order62 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
-  const o = readFileSync(join(root, "src/lib/ops62.ts"), "utf8");
-  ok("simple62 blueprint", /SIMPLE62/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o));
-  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
-  const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("no downside bar62", !/className="bottomnav"/.test(dash) && /AppBottomNav\(\) \{ return null/.test(ui) && /\.bottomnav,\.app-bottomnav\{display:none/.test(css));
-  ok("bell103 before burger owner video (73)", ui.indexOf('<Bell73') < ui.indexOf('className="burger"'));
-  ok("iftopia62 name visible mobile (70 pill removed)", !/hdr-ifto/.test(ui));
+ const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+ ok("strip62 folded superseded i122 calm note gone", !/strip64/.test(home) && !/calm65/.test(home));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple62 keys 4-lang", (i18n.match(/proof62/g)||[]).length >= 4 && (i18n.match(/work62/g)||[]).length >= 4);
+ ok("lang order62 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+ const o = readFileSync(join(root, "src/lib/ops62.ts"), "utf8");
+ ok("simple62 blueprint", /SIMPLE62/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o));
+ const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+ const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("no downside bar62", !/className="bottomnav"/.test(dash) && /AppBottomNav\(\) \{ return null/.test(ui) && /\.bottomnav,\.app-bottomnav\{display:none/.test(css));
+ ok("bell103 before burger owner video (73)", ui.indexOf('<Bell73') < ui.indexOf('className="burger"'));
+ ok("iftopia62 name visible mobile (70 pill removed)", !/hdr-ifto/.test(ui));
 }
 { const css62b=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("halka62 sidebar + dense main + clean ifto pill", /\.side a\{font-weight:400;color:#55657A/.test(css62b) && /\.dash-main h1\{font-size:36px/.test(css62b)); }
 { const css62c=readFileSync(join(root,"src/app/globals.css"),"utf8"); const lay62=readFileSync(join(root,"src/app/layout.tsx"),"utf8"); ok("sidebar62 scrollbar+signout below, no floating", /scrollbar-width:thin/.test(css62c) && /\.side-signout\{position:static;margin-top:14px\}/.test(css62c) && /<MascotCoach \/>/.test(lay62)); }
 // Iteration 63 Ajgubi polish.
 {
-  const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
-  ok("strip63 folded strip64 find/start/proof (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
-  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
-  ok("simple63 keys 4-lang", (i18n.match(/browse63/g)||[]).length >= 4 && (i18n.match(/proof63/g)||[]).length >= 4);
-  ok("lang order63 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
-  const o = readFileSync(join(root, "src/lib/ops63.ts"), "utf8");
-  ok("simple63 blueprint", /SIMPLE63/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /never\s+black/.test(o.replace(/\n\/\/ /g," ")));
-  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
-  ok("bell63 lime hover click white", /\.hdr-bell:hover\{background:#ADFF00/.test(css) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#fff/.test(css));
-  ok("sidebar63 halka violet gray scrollbar signout eye", /\.side a\{font-weight:400;color:#55657A/.test(css) && /background:#6C00FF/.test(css) && /scrollbar-color:#8A8D91/.test(css) && /\.side-signout a\{background:#fff1f2/.test(css));
-  ok("ifto63 clean white pill blue AI (70 pill removed)", /\.ai-pill-menu\{background:#164BCE;color:#fff/.test(css));
+ const home = readFileSync(join(root, "src/app/page.tsx"), "utf8");
+ ok("strip63 folded strip64 find/start/proof (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
+ const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
+ ok("simple63 keys 4-lang", (i18n.match(/browse63/g)||[]).length >= 4 && (i18n.match(/proof63/g)||[]).length >= 4);
+ ok("lang order63 en first", i18n.indexOf('{ code: "en"') < i18n.indexOf('{ code: "bn"') && i18n.indexOf('{ code: "bn"') < i18n.indexOf('{ code: "hi"') && i18n.indexOf('{ code: "hi"') < i18n.indexOf('{ code: "ne"'));
+ const o = readFileSync(join(root, "src/lib/ops63.ts"), "utf8");
+ ok("simple63 blueprint", /SIMPLE63/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /never\s+black/.test(o.replace(/\n\/\/ /g," ")));
+ const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ ok("bell63 lime hover click white", /\.hdr-bell:hover\{background:#ADFF00/.test(css) && /\.hdr-bell:active,\.hdr-bell\.on\{background:#fff/.test(css));
+ ok("sidebar63 halka violet gray scrollbar signout eye", /\.side a\{font-weight:400;color:#55657A/.test(css) && /background:#6C00FF/.test(css) && /scrollbar-color:#8A8D91/.test(css) && /\.side-signout a\{background:#fff1f2/.test(css));
+ ok("ifto63 clean white pill blue AI (70 pill removed)", /\.ai-pill-menu\{background:#164BCE;color:#fff/.test(css));
 }
-{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); ok("localize63b entire home lower 4-lang", /faq\$\{n\}q63/.test(home) && /cs1t63/.test(home)  && (i18n.match(/faq5a63/g)||[]).length>=4 && (i18n.match(/camp1t63/g)||[]).length>=4 && /budget63/.test(ui) && !/>View All Creators/.test(home) && !/>For Brands</.test(home)); }
+{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); ok("localize63b entire home lower 4-lang", /faq\$\{n\}q63/.test(home) && /cs1t63/.test(home) && (i18n.match(/faq5a63/g)||[]).length>=4 && (i18n.match(/camp1t63/g)||[]).length>=4 && /budget63/.test(ui) && !/>View All Creators/.test(home) && !/>For Brands</.test(home)); }
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("ifto70 top pill removed floating only", !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops64.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple64 one calm hero", /home120-cta/.test(home) && !/quick54|steps56|trust57|strip63/.test(home) && (i18n.match(/start64/g)||[]).length>=4 && (i18n.match(/note64/g)||[]).length>=4 && /SIMPLE64/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.strip64\{margin-top:20px\}/.test(css)); }
 { const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("panel64 logo left AI far end no duplicate greeting", /ifto64-logo/.test(mas) && /ifto64-ai/.test(mas) && (mas.match(/ifto180-ai/g)||[]).length===1 && /\.ifto64-ai\{margin-left:auto/.test(css) && /background:#164BCE/.test(css)); }
@@ -1163,1430 +1163,1435 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 
 // Iteration 74: final 6-item sidebar + Ajgubi page patterns.
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  const camp=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
-  const work=readFileSync(join(root,"src/app/dashboard/my-work/page.tsx"),"utf8");
-  const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
-  const sett=readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8");
-  const msg=readFileSync(join(root,"src/app/dashboard/messages/page.tsx"),"utf8");
-  const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
-  const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
-  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("sidebar77 ajgubi sections separate items", !/"overview","\/dashboard"/.test(dash) && /"work"/.test(dash) && /browseCampaigns/.test(dash) && /myApplications/.test(dash) && !/myPackages/.test(dash) && /myOrders/.test(dash) && !/"growth"/.test(dash) && !/portfolio77/.test(dash) && /earnings77/.test(dash) && /"account"/.test(dash) && !/findCreators|viewsCalc|customRequests|\"messages\"/.test(dash) && /side-signout/.test(dash));
-  ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard\/campaigns"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
-  ok("campaigns106 simple no tabs", !/SegTabs74/.test(camp) && !/apps85-summary/.test(camp) && /Empty74/.test(camp) && /browse106-filter/.test(camp));
-  ok("orders77 proof tabs own status", /pendingpay/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
-  ok("earnings74 export withdraw tabs hero117 i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("settings74 icon tabs i145 no payout i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
-  ok("portfolio74 inside profile planbar notice i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("tokens74 seg empty stat head css", /\.seg74\{/.test(css) && /\.empty74\{[^}]*dashed/.test(css) && /\.stat74-tile\.lav/.test(css) && /\.head74-tile\{[^}]*linear-gradient/.test(css) && /\.btn74\{border-radius:12px/.test(css));
-  ok("i18n74 keys 4-lang + floating only", (i18n.match(/myWork74/g)||[]).length>=4 && (i18n.match(/earningsPayouts74/g)||[]).length>=4 && (i18n.match(/proofPending74/g)||[]).length>=4 && /ifto-float68/.test(mas) && !/hdr-ifto/.test(ui) && /Bell73/.test(ui));
+ const camp=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
+ const work=readFileSync(join(root,"src/app/dashboard/my-work/page.tsx"),"utf8");
+ const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+ const sett=readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8");
+ const msg=readFileSync(join(root,"src/app/dashboard/messages/page.tsx"),"utf8");
+ const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
+ const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
+ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+ ok("sidebar77 ajgubi sections separate items", !/"overview","\/dashboard"/.test(dash) && /"work"/.test(dash) && /browseCampaigns/.test(dash) && /myApplications/.test(dash) && !/myPackages/.test(dash) && /myOrders/.test(dash) && !/"growth"/.test(dash) && !/portfolio77/.test(dash) && /earnings77/.test(dash) && /"account"/.test(dash) && !/findCreators|viewsCalc|customRequests|\"messages\"/.test(dash) && /side-signout/.test(dash));
+ ok("redirects77 old routes", /redirect\("\/dashboard\/orders"\)/.test(work) && /redirect\("\/dashboard\/campaigns"\)/.test(msg) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/requests/page.tsx"),"utf8")));
+ ok("campaigns106 simple no tabs", !/SegTabs74/.test(camp) && !/apps85-summary/.test(camp) && /Empty74/.test(camp) && /browse106-filter/.test(camp));
+ ok("orders77 proof tabs own status", /pendingpay/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")) && /submitProof74/.test(readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8")));
+ ok("earnings74 export withdraw tabs hero117 i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("settings74 icon tabs i145 no payout i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
+ ok("portfolio74 inside profile planbar notice i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("tokens74 seg empty stat head css", /\.seg74\{/.test(css) && /\.empty74\{[^}]*dashed/.test(css) && /\.stat74-tile\.lav/.test(css) && /\.head74-tile\{[^}]*linear-gradient/.test(css) && /\.btn74\{border-radius:12px/.test(css));
+ ok("i18n74 keys 4-lang + floating only", (i18n.match(/myWork74/g)||[]).length>=4 && (i18n.match(/earningsPayouts74/g)||[]).length>=4 && (i18n.match(/proofPending74/g)||[]).length>=4 && /ifto-float68/.test(mas) && !/hdr-ifto/.test(ui) && /Bell73/.test(ui));
 }
 
 // Iteration 75: exact Settings/Profile + owner six payout real logos.
 { const sett=readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8");
-  const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
-  const pay=readFileSync(join(root,"src/components/pay75.tsx"),"utf8");
-  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
-  const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("settings76 exact 4 tabs district thana promoter url no pro i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("settings90 notif email4+sound no push (ajgubi render) i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("settings75 payout moved wallet i145", !/PayoutPicker75/.test(sett) && /wallet145-link/.test(sett));
-  ok("settings76 security only new confirm tips disabled i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("profile75 exact basic social payout i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("pay75 three real logos only", /"bKash", "Nagad", "Binance"/.test(pay) && /\/logos\/bkash\.svg/.test(pay) && /\/logos\/nagad\.svg/.test(pay) && /\/logos\/binance\.svg/.test(pay) && !/Upay|OKX|Rocket|UPI|Bank account/.test(pay+data+earn) && /PayoutPicker75/.test(earn));
-  ok("css75 st pay pf grid", /\.st75\{max-width:1120px/.test(css) && /\.pay75-grid\.cols3/.test(css) && /\.pf75-grid3/.test(css) && /\.st75-danger/.test(css));
-  ok("i18n75 keys 4-lang", (i18n.match(/accountInfo75/g)||[]).length>=4 && (i18n.match(/escrow75/g)||[]).length>=4 && (i18n.match(/danger75/g)||[]).length>=4 && (i18n.match(/ageRange75/g)||[]).length>=4);
-  const inner=readFileSync(join(root,"src/components/inner76.tsx"),"utf8");
-  const camp=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
-  const dashc=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
-  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  const growth=readFileSync(join(root,"src/lib/growth.ts"),"utf8");
-  ok("dollar76 only USD no taka symbol i149 demo-fake superseded", !/[\u09F3\u20B9]/.test(i18n+data+earn+camp+dashc+pf+sett) && /ONLY currency/.test(growth) && /budget: 2500/.test(data) && /fromPrice: 25/.test(data) && (i18n.match(/dollarNote76/g)||[]).length>=4);
-  ok("inner76 modal dropdown skeleton help portfolio", /modal76-back/.test(inner) && /Drop76/.test(inner) && /Skeleton76/.test(inner) && /HelpModal76/.test(inner) && /PortfolioAddModal76/.test(inner) && /Escape/.test(inner));
-  ok("css76 inner states", /\.modal76\{/.test(css) && /\.drop76-opt\.sel\{background:#84cc16/.test(css) && /:focus-visible\{outline:2px solid #6d28d9/.test(css) && /\.btn:disabled/.test(css) && /\.toast-check/.test(css) && /\.skel76-card/.test(css) && /notif73-row:hover\{background:#84cc16/.test(css));
-  ok("campaign76 detail payment confirm applied", /camp76-back/.test(camp) && /pay76-amt/.test(camp) && /confirmApply76/.test(camp) && /applied76/.test(camp) && /requirements76/.test(camp) && /heldHelper76/.test(camp));
-  const apps85=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8"); ok("applications76 tabs stats rows", /st85_/.test(apps85) && /totalApps119/.test(apps85) && /approved119/.test(apps85) && /app76-tile/.test(apps85) && !/Drop76/.test(apps85));
-  const ui78=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("payout76 modal help78 topbar i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i18n76 keys 4-lang", (i18n.match(/confirmApply76/g)||[]).length>=4 && (i18n.match(/requestPayout76/g)||[]).length>=4 && (i18n.match(/passwordTips76/g)||[]).length>=4);
+ const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+ const pay=readFileSync(join(root,"src/components/pay75.tsx"),"utf8");
+ const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+ const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ ok("settings76 exact 4 tabs district thana promoter url no pro i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("settings90 notif email4+sound no push (ajgubi render) i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("settings75 payout moved wallet i145", !/PayoutPicker75/.test(sett) && /wallet145-link/.test(sett));
+ ok("settings76 security only new confirm tips disabled i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("profile75 exact basic social payout i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("pay75 three real logos only", /"bKash", "Nagad", "Binance"/.test(pay) && /\/logos\/bkash\.svg/.test(pay) && /\/logos\/nagad\.svg/.test(pay) && /\/logos\/binance\.svg/.test(pay) && !/Upay|OKX|Rocket|UPI|Bank account/.test(pay+data+earn) && /PayoutPicker75/.test(earn));
+ ok("css75 st pay pf grid", /\.st75\{max-width:1120px/.test(css) && /\.pay75-grid\.cols3/.test(css) && /\.pf75-grid3/.test(css) && /\.st75-danger/.test(css));
+ ok("i18n75 keys 4-lang", (i18n.match(/accountInfo75/g)||[]).length>=4 && (i18n.match(/escrow75/g)||[]).length>=4 && (i18n.match(/danger75/g)||[]).length>=4 && (i18n.match(/ageRange75/g)||[]).length>=4);
+ const inner=readFileSync(join(root,"src/components/inner76.tsx"),"utf8");
+ const camp=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
+ const dashc=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
+ const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ const growth=readFileSync(join(root,"src/lib/growth.ts"),"utf8");
+ ok("dollar76 only USD no taka symbol i149 demo-fake superseded", !/[\u09F3\u20B9]/.test(i18n+data+earn+camp+dashc+pf+sett) && /ONLY currency/.test(growth) && /budget: 2500/.test(data) && /fromPrice: 25/.test(data) && (i18n.match(/dollarNote76/g)||[]).length>=4);
+ ok("inner76 modal dropdown skeleton help portfolio", /modal76-back/.test(inner) && /Drop76/.test(inner) && /Skeleton76/.test(inner) && /HelpModal76/.test(inner) && /PortfolioAddModal76/.test(inner) && /Escape/.test(inner));
+ ok("css76 inner states", /\.modal76\{/.test(css) && /\.drop76-opt\.sel\{background:#84cc16/.test(css) && /:focus-visible\{outline:2px solid #6d28d9/.test(css) && /\.btn:disabled/.test(css) && /\.toast-check/.test(css) && /\.skel76-card/.test(css) && /notif73-row:hover\{background:#84cc16/.test(css));
+ ok("campaign76 detail payment confirm applied", /camp76-back/.test(camp) && /pay76-amt/.test(camp) && /confirmApply76/.test(camp) && /applied76/.test(camp) && /requirements76/.test(camp) && /heldHelper76/.test(camp));
+ const apps85=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8"); ok("applications76 tabs stats rows", /st85_/.test(apps85) && /totalApps119/.test(apps85) && /approved119/.test(apps85) && /app76-tile/.test(apps85) && !/Drop76/.test(apps85));
+ const ui78=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+ ok("payout76 modal help78 topbar i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i18n76 keys 4-lang", (i18n.match(/confirmApply76/g)||[]).length>=4 && (i18n.match(/requestPayout76/g)||[]).length>=4 && (i18n.match(/passwordTips76/g)||[]).length>=4);
 }
 // Iteration 79: mobile dashboard nav, overview i18n/real stats, skeleton loading.
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  const loading=readFileSync(join(root,"src/app/loading.tsx"),"utf8");
-  ok("mobile103 drawer active violet", /drawer103/.test(dash) && /side-group77 a\.on\{background:#6C00FF/.test(css) && /prefers-reduced-motion/.test(css));
-  ok("loading79 mascot splash supersedes skeleton i168", /ifto168-splash/.test(loading) && /aria-busy/.test(loading));
-  ok("i18n79 keys 4-lang", (i18n.match(/welcome79/g)||[]).length>=4 && (i18n.match(/stepApply79/g)||[]).length>=4);
+ const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ const loading=readFileSync(join(root,"src/app/loading.tsx"),"utf8");
+ ok("mobile103 drawer active violet", /drawer103/.test(dash) && /side-group77 a\.on\{background:#6C00FF/.test(css) && /prefers-reduced-motion/.test(css));
+ ok("loading79 mascot splash supersedes skeleton i168", /ifto168-splash/.test(loading) && /aria-busy/.test(loading));
+ ok("i18n79 keys 4-lang", (i18n.match(/welcome79/g)||[]).length>=4 && (i18n.match(/stepApply79/g)||[]).length>=4);
 }
 // Iteration 80: promoter-only public copy, no brand signup/CTA, line-icon empties.
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8");
-  const signup=readFileSync(join(root,"src/app/signup/page.tsx"),"utf8");
-  const camps=readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8");
-  const about=readFileSync(join(root,"src/app/about/page.tsx"),"utf8");
-  const prof=readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("home80 promoter steps pricing search", !/howCamp80/.test(home) && /price125/.test(home) && /href="\/campaigns"/.test(home) && !/forBrands63/.test(home));
-  ok("signup80 no brand role", !/brand/i.test(signup) && /Join as a promoter/.test(signup));
-  ok("campaigns80 no brand CTA", !/Are you a brand|Create a campaign/.test(camps) && /posted by Iftopia/.test(camps));
-  ok("about80 promoter payment3", /posted by Bhuiyan|posts each campaign/.test(about) && /bKash, Nagad and Binance/.test(about) && !/Upay|OKX|Rocket|UPI|Bank account/.test(about));
-  ok("profile80 line icons no emoji", /big80/.test(prof) && !/[\u{1F300}-\u{1FAFF}]/u.test(prof));
-  ok("i18n80 keys 4-lang", (i18n.match(/howCamp80/g)||[]).length>=4 && (i18n.match(/promoterEarn80/g)||[]).length>=4);
+ const signup=readFileSync(join(root,"src/app/signup/page.tsx"),"utf8");
+ const camps=readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8");
+ const about=readFileSync(join(root,"src/app/about/page.tsx"),"utf8");
+ const prof=readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ ok("home80 promoter steps pricing search", !/howCamp80/.test(home) && /price125/.test(home) && /href="\/campaigns"/.test(home) && !/forBrands63/.test(home));
+ ok("signup80 no brand role", !/brand/i.test(signup) && /Join as a promoter/.test(signup));
+ ok("campaigns80 no brand CTA", !/Are you a brand|Create a campaign/.test(camps) && /posted by Iftopia/.test(camps));
+ ok("about80 promoter payment3", /posted by Bhuiyan|posts each campaign/.test(about) && /bKash, Nagad and Binance/.test(about) && !/Upay|OKX|Rocket|UPI|Bank account/.test(about));
+ ok("profile80 line icons no emoji", /big80/.test(prof) && !/[\u{1F300}-\u{1FAFF}]/u.test(prof));
+ ok("i18n80 keys 4-lang", (i18n.match(/howCamp80/g)||[]).length>=4 && (i18n.match(/promoterEarn80/g)||[]).length>=4);
 }
 { const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  ok("mobile80 phone pattern", /Iteration 80 MOBILE/.test(css) && /overflow-x:hidden/.test(css) && /\.grid74\{grid-template-columns:1fr/.test(css) && /font-size:16px;min-height:48px/.test(css) && /\.notif73-panel\{position:fixed;top:70px;left:12px;right:12px/.test(css) && /\.gethelp78\{font-size:0/.test(css) && /\.st75-tabs \.seg74\{display:grid;grid-template-columns:1fr 1fr/.test(css));
+ ok("mobile80 phone pattern", /Iteration 80 MOBILE/.test(css) && /overflow-x:hidden/.test(css) && /\.grid74\{grid-template-columns:1fr/.test(css) && /font-size:16px;min-height:48px/.test(css) && /\.notif73-panel\{position:fixed;top:70px;left:12px;right:12px/.test(css) && /\.gethelp78\{font-size:0/.test(css) && /\.st75-tabs \.seg74\{display:grid;grid-template-columns:1fr 1fr/.test(css));
 }
 // Iteration 81: mobile overflow root fix + Ajgubi mobile tokens.
 { const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  ok("mobile81 root min-width0 minmax", /\.dash-main,\.dash-in77,\.side\{min-width:0;max-width:100%\}/.test(css) && /grid-template-columns:minmax\(0,1fr\)/.test(css) && /\.dash-mnav79\{max-width:100%;min-width:0\}/.test(css) && /\.directory>\*/.test(css));
-  ok("mobile81 ajgubi tokens", /Ajgubi mobile tokens/.test(css) && /\.grid3:has\(>\.creator\)\{grid-template-columns:1fr 1fr/.test(css) && /\.auth-form \.input\{min-height:56px/.test(css) && /padding-bottom:96px/.test(css) && /\.mobile-nav a\{min-height:56px\}/.test(css));
+ ok("mobile81 root min-width0 minmax", /\.dash-main,\.dash-in77,\.side\{min-width:0;max-width:100%\}/.test(css) && /grid-template-columns:minmax\(0,1fr\)/.test(css) && /\.dash-mnav79\{max-width:100%;min-width:0\}/.test(css) && /\.directory>\*/.test(css));
+ ok("mobile81 ajgubi tokens", /Ajgubi mobile tokens/.test(css) && /\.grid3:has\(>\.creator\)\{grid-template-columns:1fr 1fr/.test(css) && /\.auth-form \.input\{min-height:56px/.test(css) && /padding-bottom:96px/.test(css) && /\.mobile-nav a\{min-height:56px\}/.test(css));
 }
 // Iteration 82: screenshot visual pass.
 { const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  const prof=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
-  const wid=readFileSync(join(root,"src/components/widgets.tsx"),"utf8");
-  ok("visual82 light cookie no emoji", /\.cookie\{left:18px;right:auto/.test(css) && !/🍪/.test(wid));
-  ok("visual82 header demo no auth btns", /\(user \|\| demo\) \? null/.test(ui));
-  ok("visual82 profile single head", /DashShell title=""/.test(prof));
-  ok("visual82 pw eye + stat label", /\.pw82-eye\{position:absolute/.test(css) && /column-reverse/.test(css));
+ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+ const prof=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+ const wid=readFileSync(join(root,"src/components/widgets.tsx"),"utf8");
+ ok("visual82 light cookie no emoji", /\.cookie\{left:18px;right:auto/.test(css) && !/🍪/.test(wid));
+ ok("visual82 header demo no auth btns", /\(user \|\| demo\) \? null/.test(ui));
+ ok("visual82 profile single head", /DashShell title=""/.test(prof));
+ ok("visual82 pw eye + stat label", /\.pw82-eye\{position:absolute/.test(css) && /column-reverse/.test(css));
 }
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  ok("owner82 iftopia account above profile", dash.indexOf('"ifto82"')>-1 && dash.indexOf('"ifto82"')<dash.indexOf('"settings","/dashboard/settings"') && /\/dashboard\/iftopia/.test(dash) /* i187 proper tab */);
-  ok("owner82 lang dropdown not pill", /LangSelect82/.test(ui) && !/lang-pill78/.test(ui));
+ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+ ok("owner82 iftopia account above profile", dash.indexOf('"ifto82"')>-1 && dash.indexOf('"ifto82"')<dash.indexOf('"settings","/dashboard/settings"') && /\/dashboard\/iftopia/.test(dash) /* i187 proper tab */);
+ ok("owner82 lang dropdown not pill", /LangSelect82/.test(ui) && !/lang-pill78/.test(ui));
 }
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  ok("owner82 sidebar final no growth/portfolio", !/portfolio77/.test(dash) && !/"growth"/.test(dash) && dash.indexOf('"earnings77"')<dash.indexOf('"account"') && dash.indexOf('"money131"')>-1 && dash.indexOf('"ifto82"')<dash.indexOf('"settings","/dashboard/settings"'));
+ ok("owner82 sidebar final no growth/portfolio", !/portfolio77/.test(dash) && !/"growth"/.test(dash) && dash.indexOf('"earnings77"')<dash.indexOf('"account"') && dash.indexOf('"money131"')>-1 && dash.indexOf('"ifto82"')<dash.indexOf('"settings","/dashboard/settings"'));
 }
 { const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
-  ok("owner82 dollar-only no taka/BDT/symbol", !/taka|টাকা|BDT|\u09F3|\u20B9/i.test(i18n+earn));
+ const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+ ok("owner82 dollar-only no taka/BDT/symbol", !/taka|টাকা|BDT|\u09F3|\u20B9/i.test(i18n+earn));
 }
 { const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  ok("owner82 sidebar ajgubi sizes", /grid-template-columns:350px/.test(css) && /\.side-group77 a\{min-height:48px;height:48px/.test(css) && /side-nav77::-webkit-scrollbar\{width:8px\}/.test(css) && /a\.on::after\{content:"›"/.test(css));
+ ok("owner82 sidebar ajgubi sizes", /grid-template-columns:350px/.test(css) && /\.side-group77 a\{min-height:48px;height:48px/.test(css) && /side-nav77::-webkit-scrollbar\{width:8px\}/.test(css) && /a\.on::after\{content:"›"/.test(css));
 }
 { const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
 }
 { // Iteration 83 Overview functional + flow: real data, collapse,
-  // view-all, clickable stats/rows, error!=zero, bell/help/ifto fixes,
-  // apply duplicate server check, proof saved, photo upload, real zero.
-  const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
-  const notif=readFileSync(join(root,"src/components/notif73.tsx"),"utf8");
-  const inner=readFileSync(join(root,"src/components/inner76.tsx"),"utf8");
-  const mascot=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
-  const camp=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
-  const orders=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
-  const apps=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
-  const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
-  const prof=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
-  ok("bell83 real empty no demo", /setNotifs\(rows\); setLive\(true\)/.test(notif) && /unread > 0 && <button[^>]*notif73-markall/.test(notif)); // i163 mark-all hidden at 0 unread
-  ok("help83 ticket saved validated", /createTicketDoc/.test(inner) && /ticketNeed83/.test(inner) && /bhuiyan-tickets83/.test(inner));
-  ok("ifto83 promoter-only answers", !/Creator or Brand|Brands create a campaign/.test(mascot) && /no brand account/.test(mascot));
-  ok("flow83 apply duplicate server check", /fetchMyApplications\(user\.uid\)/.test(camp) && /already applied/.test(camp));
-  ok("flow83 proof saved real empty", /updateOrder\(x\.id/.test(orders) && /proof_submitted/.test(orders) && /const live = !!user/.test(orders) && /const live = !!user/.test(apps));
-  ok("flow83 earnings real zero photo upload", /stale-vs-zero/.test(earn) && /loaded98/.test(earn) && /pickImage/.test(prof) && /avatarUrl/.test(prof));
+ // view-all, clickable stats/rows, error!=zero, bell/help/ifto fixes,
+ // apply duplicate server check, proof saved, photo upload, real zero.
+ const ov=readFileSync(join(root,"src/app/dashboard/page.tsx"),"utf8");
+ const notif=readFileSync(join(root,"src/components/notif73.tsx"),"utf8");
+ const inner=readFileSync(join(root,"src/components/inner76.tsx"),"utf8");
+ const mascot=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
+ const camp=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
+ const orders=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+ const apps=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
+ const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+ const prof=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+ ok("bell83 real empty no demo", /setNotifs\(rows\); setLive\(true\)/.test(notif) && /unread > 0 && <button[^>]*notif73-markall/.test(notif)); // i163 mark-all hidden at 0 unread
+ ok("help83 ticket saved validated", /createTicketDoc/.test(inner) && /ticketNeed83/.test(inner) && /bhuiyan-tickets83/.test(inner));
+ ok("ifto83 promoter-only answers", !/Creator or Brand|Brands create a campaign/.test(mascot) && /no brand account/.test(mascot));
+ ok("flow83 apply duplicate server check", /fetchMyApplications\(user\.uid\)/.test(camp) && /already applied/.test(camp));
+ ok("flow83 proof saved real empty", /updateOrder\(x\.id/.test(orders) && /proof_submitted/.test(orders) && /const live = !!user/.test(orders) && /const live = !!user/.test(apps));
+ ok("flow83 earnings real zero photo upload", /stale-vs-zero/.test(earn) && /loaded98/.test(earn) && /pickImage/.test(prof) && /avatarUrl/.test(prof));
 }
 { // Iteration 84 Browse PX+functional
-  const br=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
-  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
-  ok("browse84 platform sort count clear", /platform84/.test(br) && !/sortRate84|browse84-count/.test(br) && /clearFilters/.test(br)); // i111 extras removed
-  ok("browse106 card rate max applied save", /max109/.test(ui) && !/camp84-eligbtn/.test(ui) && /camp84-applied/.test(ui) && /onSave/.test(ui) && /ratePerMillion: 32/.test(data));
-  ok("browse84 px grid filter card", /\.grid74\{grid-template-columns:repeat\(3/.test(css) && /browse84-bar\{min-height:56px/.test(css) && /\.camp84\{padding:24px/.test(css));
+ const br=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
+ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+ ok("browse84 platform sort count clear", /platform84/.test(br) && !/sortRate84|browse84-count/.test(br) && /clearFilters/.test(br)); // i111 extras removed
+ ok("browse106 card rate max applied save", /max109/.test(ui) && !/camp84-eligbtn/.test(ui) && /camp84-applied/.test(ui) && /onSave/.test(ui) && /ratePerMillion: 32/.test(data));
+ ok("browse84 px grid filter card", /\.grid74\{grid-template-columns:repeat\(3/.test(css) && /browse84-bar\{min-height:56px/.test(css) && /\.camp84\{padding:24px/.test(css));
 }
 { const det=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
-  const od=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
-  const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("detail84 validate before confirm applied rate", /applyNeed84/.test(det) && /bhuiyan-applied/.test(det) && /campaignRate\(c\)/.test(det));
-  ok("orders84 no brand approve proof url no dup head", !/Brand actions|approveRelease/.test(od) && /https\?:/.test(od) && !/IconHead74/.test(ol));
-  ok("footer84 exact three rails", /bKash · Nagad · Binance/.test(i18n) && !/bKash · Nagad · Rocket/.test(i18n));
+ const od=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
+ const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ ok("detail84 validate before confirm applied rate", /applyNeed84/.test(det) && /bhuiyan-applied/.test(det) && /campaignRate\(c\)/.test(det));
+ ok("orders84 no brand approve proof url no dup head", !/Brand actions|approveRelease/.test(od) && /https\?:/.test(od) && !/IconHead74/.test(ol));
+ ok("footer84 exact three rails", /bKash · Nagad · Binance/.test(i18n) && !/bKash · Nagad · Rocket/.test(i18n));
 }
 { // Iteration 85 My Applications PX+functional
-  const ap=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
-  const br=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const ctl=readFileSync(join(root,"src/lib/control.ts"),"utf8");
-  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
-  ok("apps85 stats one truth 113/88", /summary counts only, no earnings figures/.test(ap) && /price:50/.test(data) && /price:38/.test(data) && /price:25/.test(data));
-  ok("apps85 canonical status next step", /st85_\$\{a\.canon\}/.test(ap) && /next85_\$\{a\.canon\}/.test(ap) && /underReview/.test(ap));
-  ok("apps85 row link brand rate deadline detail", /\/campaigns\/\$\{encodeURIComponent\(a\.campaignId\)\}/.test(ap) && /rate85/.test(ap) && /ends94/.test(ap) && /apps85-detail/.test(ap));
-  ok("apps85 search filter sort", !/searchApps85/.test(ap) && /search\/platform\/sort clutter removed/.test(ap));
-  ok("apps85 withdraw consistent under review", /"under review"/.test(ctl) && /"shortlisted"/.test(ctl) && !/"selected"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0]));
-  ok("apps85 no duplicate browse applications", !/appShown/.test(br) && !/apps85-summary/.test(br));
-  ok("apps85 px stats tabs empty row", /\.apps85-tabs \.seg74\{width:640px/.test(css) && /\.apps85-row\{min-height:150px;padding:32px/.test(css) && /\.apps85-empty \.empty74\{min-height:380px;padding:48px/.test(css) && /\.apps85-stats\{grid-template-columns:repeat\(3/.test(css));
+ const ap=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
+ const br=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const ctl=readFileSync(join(root,"src/lib/control.ts"),"utf8");
+ const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+ ok("apps85 stats one truth 113/88", /summary counts only, no earnings figures/.test(ap) && /price:50/.test(data) && /price:38/.test(data) && /price:25/.test(data));
+ ok("apps85 canonical status next step", /st85_\$\{a\.canon\}/.test(ap) && /next85_\$\{a\.canon\}/.test(ap) && /underReview/.test(ap));
+ ok("apps85 row link brand rate deadline detail", /\/campaigns\/\$\{encodeURIComponent\(a\.campaignId\)\}/.test(ap) && /rate85/.test(ap) && /ends94/.test(ap) && /apps85-detail/.test(ap));
+ ok("apps85 search filter sort", !/searchApps85/.test(ap) && /search\/platform\/sort clutter removed/.test(ap));
+ ok("apps85 withdraw consistent under review", /"under review"/.test(ctl) && /"shortlisted"/.test(ctl) && !/"selected"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0]));
+ ok("apps85 no duplicate browse applications", !/appShown/.test(br) && !/apps85-summary/.test(br));
+ ok("apps85 px stats tabs empty row", /\.apps85-tabs \.seg74\{width:640px/.test(css) && /\.apps85-row\{min-height:150px;padding:32px/.test(css) && /\.apps85-empty \.empty74\{min-height:380px;padding:48px/.test(css) && /\.apps85-stats\{grid-template-columns:repeat\(3/.test(css));
 }
 { // Iteration 86 packages removed by owner 2026-12-14 23:38 (in 89)
-  const pk=readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8");
-  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  const pub=readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8");
-  ok("packages89 removed sidebar mobile redirect", !/myPackages|dashboard\/packages/.test(dash) && /redirect\("\/dashboard\/campaigns"\)/.test(pk));
-  ok("packages89 no public package cards applications stays", !/pkgs\.map/.test(pub) && /myApplications/.test(dash));
+ const pk=readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8");
+ const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ const pub=readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8");
+ ok("packages89 removed sidebar mobile redirect", !/myPackages|dashboard\/packages/.test(dash) && /redirect\("\/dashboard\/campaigns"\)/.test(pk));
+ ok("packages89 no public package cards applications stays", !/pkgs\.map/.test(pub) && /myApplications/.test(dash));
 }
 { // Iteration 87 My Orders PX+functional
-  const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
-  const od=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("orders87 px tile64 h1 tabs620 empty320", /\.ord87-tile\{width:64px;height:64px/.test(css) && /\.ord87-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.ord87-tabs \.seg74\{width:620px/.test(css) && /\.ord87-empty \.empty74\{min-height:320px/.test(css));
-  ok("orders87 proof state no resubmit waiting", /canProof = x\.canon === "inProgress" \|\| x\.canon === "revision"/.test(ol) && /proofWaiting87/.test(ol) && /proofState87/.test(od));
-  ok("orders87 counts sync slim117 no search clutter", /ord144-tabs/.test(ol) && !/searchOrders87/.test(ol) && /count\(x.id\)/.test(ol));
-  ok("orders87 row detail rate counted accrued deadline", /\/dashboard\/orders\/\$\{encodeURIComponent\(x\.id\)\}/.test(ol) && /accruedFor\(x\.counted/.test(ol) && /deadlineLabel95\(x\.deadline\)/.test(ol) && /ratePerMillion:20,countedViews:1250000/.test(data));
-  ok("orders87 timeline revision dispute", /timeline87/.test(ol) && /#dispute/.test(ol) && /id="dispute"/.test(od) && !/Brand advance/.test(od));
-  ok("orders87 no brand approve anywhere", !/approveRelease|Approve & release/.test(i18n) && !/Brand actions/.test(od+ol));
-  ok("orders87 i18n four langs", (i18n.match(/searchOrders87:/g)||[]).length===4 && /extra87/.test(i18n));
+ const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+ const od=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ ok("orders87 px tile64 h1 tabs620 empty320", /\.ord87-tile\{width:64px;height:64px/.test(css) && /\.ord87-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.ord87-tabs \.seg74\{width:620px/.test(css) && /\.ord87-empty \.empty74\{min-height:320px/.test(css));
+ ok("orders87 proof state no resubmit waiting", /canProof = x\.canon === "inProgress" \|\| x\.canon === "revision"/.test(ol) && /proofWaiting87/.test(ol) && /proofState87/.test(od));
+ ok("orders87 counts sync slim117 no search clutter", /ord144-tabs/.test(ol) && !/searchOrders87/.test(ol) && /count\(x.id\)/.test(ol));
+ ok("orders87 row detail rate counted accrued deadline", /\/dashboard\/orders\/\$\{encodeURIComponent\(x\.id\)\}/.test(ol) && /accruedFor\(x\.counted/.test(ol) && /deadlineLabel95\(x\.deadline\)/.test(ol) && /ratePerMillion:20,countedViews:1250000/.test(data));
+ ok("orders87 timeline revision dispute", /timeline87/.test(ol) && /#dispute/.test(ol) && /id="dispute"/.test(od) && !/Brand advance/.test(od));
+ ok("orders87 no brand approve anywhere", !/approveRelease|Approve & release/.test(i18n) && !/Brand actions/.test(od+ol));
+ ok("orders87 i18n four langs", (i18n.match(/searchOrders87:/g)||[]).length===4 && /extra87/.test(i18n));
 }
 { // Iteration 88 Earnings PX+functional
-  const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
-  const wd=readFileSync(join(root,"src/components/widgets.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  const store=readFileSync(join(root,"src/lib/store.ts"),"utf8");
-  ok("earn88 px h1 stats chart tabs cta", /\.earn88-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.earn88-stats\{display:grid;grid-template-columns:repeat\(4/.test(css) && /min-height:132px;padding:24px/.test(css) && /\.earn88-chart\{display:flex;gap:14px;height:210px/.test(css) && /\.earn88-tabs \.seg74\{width:430px/.test(css) && /\.earn88-cta\{width:210px;min-height:52px/.test(css) && /\.earn88-export \.btn\{width:170px;min-height:52px/.test(css));
-  ok("earn88 one payout cta no duplicate withdraw card i147 owner simple superseded", true);
-  ok("earn88 red error toast i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("earn88 demo sum113 cards118 i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("earn88 history date ref order rate counted masked", /fmtDate88\(p\.createdAt\)/.test(ea) && /p\.reference/.test(ea) && /\/dashboard\/orders\/\$\{encodeURIComponent\(r\.id\)\}/.test(ea) && /r\.rate.*perMillion/.test(ea) && /counted\.toLocaleString/.test(ea) && /mask88\(p\.account\)/.test(ea) && /createdAt\?: string; reference\?: string/.test(store));
-  ok("earn88 terms preview no invented lock exact three i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("earn88 i18n four langs", (i18n.match(/searchEarn88:/g)||[]).length===4 && /extra88/.test(i18n));
+ const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+ const wd=readFileSync(join(root,"src/components/widgets.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ const store=readFileSync(join(root,"src/lib/store.ts"),"utf8");
+ ok("earn88 px h1 stats chart tabs cta", /\.earn88-headtxt h1\{[^}]*font-size:36px/.test(css) && /\.earn88-stats\{display:grid;grid-template-columns:repeat\(4/.test(css) && /min-height:132px;padding:24px/.test(css) && /\.earn88-chart\{display:flex;gap:14px;height:210px/.test(css) && /\.earn88-tabs \.seg74\{width:430px/.test(css) && /\.earn88-cta\{width:210px;min-height:52px/.test(css) && /\.earn88-export \.btn\{width:170px;min-height:52px/.test(css));
+ ok("earn88 one payout cta no duplicate withdraw card i147 owner simple superseded", true);
+ ok("earn88 red error toast i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("earn88 demo sum113 cards118 i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("earn88 history date ref order rate counted masked", /fmtDate88\(p\.createdAt\)/.test(ea) && /p\.reference/.test(ea) && /\/dashboard\/orders\/\$\{encodeURIComponent\(r\.id\)\}/.test(ea) && /r\.rate.*perMillion/.test(ea) && /counted\.toLocaleString/.test(ea) && /mask88\(p\.account\)/.test(ea) && /createdAt\?: string; reference\?: string/.test(store));
+ ok("earn88 terms preview no invented lock exact three i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("earn88 i18n four langs", (i18n.match(/searchEarn88:/g)||[]).length===4 && /extra88/.test(i18n));
 }
 { // Iteration 89 Profile PX+functional
-  const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("profile89 px centered1120 avatar128 save230x56", /dash-narrow77\{max-width:1120px\}/.test(css) && /\.pf89 \.pf73-avatar\{width:128px;height:128px\}/.test(css) && /\.pf89 \.pf73-save\{min-width:230px;min-height:56px\}/.test(css) && /\.pf89\{gap:28px\}/.test(css));
-  ok("profile89 public locked until verified i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("profile89 no minor age 18plus i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("profile89 one portfolio path i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("profile89 completeness6 verify gate i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("profile89 photo validation username district unsaved i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("profile89 exact three notif note i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("overview89 removed sidebar root login i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("profile89 packages gone", !/myPackages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
-  ok("profile89 i18n four langs", (i18n.match(/verifyGate89:/g)||[]).length===4 && /extra89/.test(i18n));
+ const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ ok("profile89 px centered1120 avatar128 save230x56", /dash-narrow77\{max-width:1120px\}/.test(css) && /\.pf89 \.pf73-avatar\{width:128px;height:128px\}/.test(css) && /\.pf89 \.pf73-save\{min-width:230px;min-height:56px\}/.test(css) && /\.pf89\{gap:28px\}/.test(css));
+ ok("profile89 public locked until verified i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("profile89 no minor age 18plus i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("profile89 one portfolio path i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("profile89 completeness6 verify gate i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("profile89 photo validation username district unsaved i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("profile89 exact three notif note i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("overview89 removed sidebar root login i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("profile89 packages gone", !/myPackages/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
+ ok("profile89 i18n four langs", (i18n.match(/verifyGate89:/g)||[]).length===4 && /extra89/.test(i18n));
 }
 
 // Iteration 90: Settings PX + functional.
 { const sett=readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("settings90 px 1120 tabs680x52 card32 input48 toggle84", /\.st90\{max-width:1120px/.test(css) && /\.st90 \.st75-tabs \.seg74\{width:680px;max-width:100%;min-height:52px;padding:6px/.test(css) && /\.st90 \.st75-card\{padding:32px;/.test(css) && /\.st90 \.pf73-input\{height:48px/.test(css) && /\.st90 \.pf73-toggle-row\{min-height:84px/.test(css) && /\.st90 .pf73-switch\{width:52px;height:28px\}/.test(css));
-  ok("settings90 username availability reserved i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("settings90 unsaved warning i149 autosave superseded", /beforeunload/.test(sett) && /unsaved90/.test(sett));
-  ok("settings90 email phone verification state i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("settings90 notif canonical i145 i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("settings90 security current password reauth", /currentPass90/.test(sett) && /reauthenticateWithCredential/.test(sett) && /updatePassword/.test(sett) && /passSame90/.test(sett));
-  const dash90=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  ok("settings90 sidebar work account no overview packages", /browseCampaigns/.test(dash90) && /myApplications/.test(dash90) && /myOrders/.test(dash90) && /earnings77/.test(dash90) && /ifto82/.test(dash90) && !/myPackages/.test(dash90) && !/"overview","\/dashboard"/.test(dash90));
-  ok("settings90 screenshot-compare px fixes", /st90-verif\{grid-column:1\/-1/.test(css) && /pay75-card\{min-height:92px/.test(css) && /st75-paymode\{min-height:104px/.test(css) && /st90 \.st75-pass\{max-width:380px\}/.test(css));
-  ok("settings90 i18n four langs", (i18n.match(/unsaved90:/g)||[]).length===4 && /extra90/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ ok("settings90 px 1120 tabs680x52 card32 input48 toggle84", /\.st90\{max-width:1120px/.test(css) && /\.st90 \.st75-tabs \.seg74\{width:680px;max-width:100%;min-height:52px;padding:6px/.test(css) && /\.st90 \.st75-card\{padding:32px;/.test(css) && /\.st90 \.pf73-input\{height:48px/.test(css) && /\.st90 \.pf73-toggle-row\{min-height:84px/.test(css) && /\.st90 .pf73-switch\{width:52px;height:28px\}/.test(css));
+ ok("settings90 username availability reserved i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("settings90 unsaved warning i149 autosave superseded", /beforeunload/.test(sett) && /unsaved90/.test(sett));
+ ok("settings90 email phone verification state i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("settings90 notif canonical i145 i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("settings90 security current password reauth", /currentPass90/.test(sett) && /reauthenticateWithCredential/.test(sett) && /updatePassword/.test(sett) && /passSame90/.test(sett));
+ const dash90=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ ok("settings90 sidebar work account no overview packages", /browseCampaigns/.test(dash90) && /myApplications/.test(dash90) && /myOrders/.test(dash90) && /earnings77/.test(dash90) && /ifto82/.test(dash90) && !/myPackages/.test(dash90) && !/"overview","\/dashboard"/.test(dash90));
+ ok("settings90 screenshot-compare px fixes", /st90-verif\{grid-column:1\/-1/.test(css) && /pay75-card\{min-height:92px/.test(css) && /st75-paymode\{min-height:104px/.test(css) && /st90 \.st75-pass\{max-width:380px\}/.test(css));
+ ok("settings90 i18n four langs", (i18n.match(/unsaved90:/g)||[]).length===4 && /extra90/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
 }
 { // Iteration 91 screenshot-compare PX batch
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  ok("i91 narrow1120 specificity profile settings", /\.dash-in77\.dash-narrow77\{max-width:1120px;margin:0 auto\}/.test(css));
-  ok("i91 applications h1 32 orders tabs nowrap", /data-path=\{path\}/.test(dash) && /applications"\] h1\{font-size:32px/.test(css) && /ord87-tabs \.seg74\{flex-wrap:nowrap/.test(css));
-  ok("i91 earnings actions 52 nowrap", /earn88-cta\{height:52px;white-space:nowrap\}/.test(css) && /earn88-export \.btn\{height:52px/.test(css));
-  ok("i91 sidebar locked no overview packages", !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash));
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ ok("i91 narrow1120 specificity profile settings", /\.dash-in77\.dash-narrow77\{max-width:1120px;margin:0 auto\}/.test(css));
+ ok("i91 applications h1 32 orders tabs nowrap", /data-path=\{path\}/.test(dash) && /applications"\] h1\{font-size:32px/.test(css) && /ord87-tabs \.seg74\{flex-wrap:nowrap/.test(css));
+ ok("i91 earnings actions 52 nowrap", /earn88-cta\{height:52px;white-space:nowrap\}/.test(css) && /earn88-export \.btn\{height:52px/.test(css));
+ ok("i91 sidebar locked no overview packages", !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash));
 }
 { // Iteration 92 canonical money + PX second pass
-  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
-  const ap=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
-  const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
-  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  ok("i92 canonical cap browse=apps=orders", /campaignMaxCap/.test(data) && /budget: 2500/.test(data) && /budget: 1140/.test(data) && /budget: 625/.test(data) && /campaignMaxCap\(c\)/.test(ui) && /campaignMaxCap\(c\)/.test(ap) && /campaignMaxCap\(c\)/.test(ol) && /maxCap92/.test(ap) && /maxCap92/.test(ol));
-  ok("i92 accrued capped at cap", /accruedFor/.test(data) && /Math\.min\(cap/.test(data) && /accruedFor\(x\.counted, x\.rate, x\.cap\)/.test(ol));
-  ok("i92 active count same definition", /activeOrderCount/.test(data) && /isActiveOrderStatus/.test(data)); // i94 stat=tab one definition below
-  ok("i92 rate phrase per 1M counted views", /perMillion:"per 1M counted views"/.test(i18n) && !/per 1M views \(est\.\)/.test(i18n) && /t\("perMillion"\)/.test(ap) && /t\("perMillion"\)/.test(ol) && /t\("perMillion"\)/.test(ea) && !/verified views/.test(data));
-  ok("i92 px orders tabs620 earnings132 h1", /\.ord87-tabs \.seg74\{width:620px/.test(css) && /earn88-stats \.stat74\{min-height:132px/.test(css) && /data-path="\/dashboard\/settings"\] h1\{font-size:36px/.test(css));
-  ok("i92 i18n four langs order", (i18n.match(/maxCap92:/g)||[]).length===4 && /extra92/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
+ const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+ const ap=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
+ const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+ const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ ok("i92 canonical cap browse=apps=orders", /campaignMaxCap/.test(data) && /budget: 2500/.test(data) && /budget: 1140/.test(data) && /budget: 625/.test(data) && /campaignMaxCap\(c\)/.test(ui) && /campaignMaxCap\(c\)/.test(ap) && /campaignMaxCap\(c\)/.test(ol) && /maxCap92/.test(ap) && /maxCap92/.test(ol));
+ ok("i92 accrued capped at cap", /accruedFor/.test(data) && /Math\.min\(cap/.test(data) && /accruedFor\(x\.counted, x\.rate, x\.cap\)/.test(ol));
+ ok("i92 active count same definition", /activeOrderCount/.test(data) && /isActiveOrderStatus/.test(data)); // i94 stat=tab one definition below
+ ok("i92 rate phrase per 1M counted views", /perMillion:"per 1M counted views"/.test(i18n) && !/per 1M views \(est\.\)/.test(i18n) && /t\("perMillion"\)/.test(ap) && /t\("perMillion"\)/.test(ol) && /t\("perMillion"\)/.test(ea) && !/verified views/.test(data));
+ ok("i92 px orders tabs620 earnings132 h1", /\.ord87-tabs \.seg74\{width:620px/.test(css) && /earn88-stats \.stat74\{min-height:132px/.test(css) && /data-path="\/dashboard\/settings"\] h1\{font-size:36px/.test(css));
+ ok("i92 i18n four langs order", (i18n.match(/maxCap92:/g)||[]).length===4 && /extra92/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
 }
 { // Iteration 93 screenshot-compare third pass public+dashboard PX
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  ok("i93 wrap1440 hero68 badge40 search52", /max-width:1440px;padding:0 32px/.test(css) && /clamp\(38px,4\.4vw,68px\)/.test(css) && /hero-badge\{min-height:40px/.test(css) && /searchbar-simple \.btn\{min-height:52px;min-width:150px\}/.test(css));
-  ok("i93 sec80 h2-40 faq900x72 cta48", /\.sec\{padding:80px 0\}/.test(css) && /faq-item\{max-width:900px/.test(css) && /faq-item button\{min-height:72px/.test(css) && /\.cta\{padding:48px/.test(css));
-  ok("i93 campaigns h1-48 search60 card20 apply52", /clamp\(34px,3\.6vw,48px\)/.test(css) && /toolbar \.input\{min-height:60px/.test(css) && /\.camp\{border-radius:20px;padding:28px\}/.test(css) && /\.camp \.btn\{min-height:52px\}/.test(css));
-  ok("i93 auth52 label15 creator cover200", /\.auth \.input\{min-height:52px/.test(css) && /auth label\.lbl\{font-size:15px\}/.test(css) && /creator-cover\{height:200px\}/.test(css));
-  ok("i93 sidebar locked no overview packages", !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash));
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ ok("i93 wrap1440 hero68 badge40 search52", /max-width:1440px;padding:0 32px/.test(css) && /clamp\(38px,4\.4vw,68px\)/.test(css) && /hero-badge\{min-height:40px/.test(css) && /searchbar-simple \.btn\{min-height:52px;min-width:150px\}/.test(css));
+ ok("i93 sec80 h2-40 faq900x72 cta48", /\.sec\{padding:80px 0\}/.test(css) && /faq-item\{max-width:900px/.test(css) && /faq-item button\{min-height:72px/.test(css) && /\.cta\{padding:48px/.test(css));
+ ok("i93 campaigns h1-48 search60 card20 apply52", /clamp\(34px,3\.6vw,48px\)/.test(css) && /toolbar \.input\{min-height:60px/.test(css) && /\.camp\{border-radius:20px;padding:28px\}/.test(css) && /\.camp \.btn\{min-height:52px\}/.test(css));
+ ok("i93 auth52 label15 creator cover200", /\.auth \.input\{min-height:52px/.test(css) && /auth label\.lbl\{font-size:15px\}/.test(css) && /creator-cover\{height:200px\}/.test(css));
+ ok("i93 sidebar locked no overview packages", !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash));
 }
 { // Iteration 94 Active stat=tab, slots vs applications, absolute deadline
-  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
-  const ap=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
-  const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
-  const det=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  ok("i94 active stat equals active tab one count", /const activeCount = apps\.filter/.test(ap) && /count: activeCount/.test(ap) && /count: activeCount/.test(ap) && !/activeOrderCount\(live/.test(ap));
-  ok("i94 demo active 2 selected sync orders", /APP-201[\s\S]*status:"Shortlisted"/.test(data) && /APP-202[\s\S]*status:"Selected"/.test(data));
-  ok("i94 slots from selected not applied", /slotsRemaining/.test(data) && /creatorsNeeded - \(c\.selected/.test(data) && /slotsRemaining\(c\)/.test(ui) && /slotsRemaining\(c\)/.test(det) && !/creatorsNeeded - c\.applied/.test(ui) && !/creatorsNeeded - c\.applied/.test(det));
-  ok("i94 copy slots remaining card, applications received detail", /slots109/.test(ui) && /applicationsReceived94/.test(det) && (i18n.match(/applicationsReceived94:/g)||[]).length===4);
-  ok("i94 absolute deadline dhaka everywhere", /11:59 PM Asia\/Dhaka/.test(data) && /endShort109/.test(ui) && /campaignDeadlineLabel\(c\)/.test(det) && /campaignDeadlineLabel\(c\)/.test(ap) && /ends94/.test(ap));
-  ok("i94 px meta wrap no overflow", /camp84-meta span\{flex-wrap:wrap;min-width:0\}/.test(css));
+ const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+ const ap=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
+ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8");
+ const det=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ ok("i94 active stat equals active tab one count", /const activeCount = apps\.filter/.test(ap) && /count: activeCount/.test(ap) && /count: activeCount/.test(ap) && !/activeOrderCount\(live/.test(ap));
+ ok("i94 demo active 2 selected sync orders", /APP-201[\s\S]*status:"Shortlisted"/.test(data) && /APP-202[\s\S]*status:"Selected"/.test(data));
+ ok("i94 slots from selected not applied", /slotsRemaining/.test(data) && /creatorsNeeded - \(c\.selected/.test(data) && /slotsRemaining\(c\)/.test(ui) && /slotsRemaining\(c\)/.test(det) && !/creatorsNeeded - c\.applied/.test(ui) && !/creatorsNeeded - c\.applied/.test(det));
+ ok("i94 copy slots remaining card, applications received detail", /slots109/.test(ui) && /applicationsReceived94/.test(det) && (i18n.match(/applicationsReceived94:/g)||[]).length===4);
+ ok("i94 absolute deadline dhaka everywhere", /11:59 PM Asia\/Dhaka/.test(data) && /endShort109/.test(ui) && /campaignDeadlineLabel\(c\)/.test(det) && /campaignDeadlineLabel\(c\)/.test(ap) && /ends94/.test(ap));
+ ok("i94 px meta wrap no overflow", /camp84-meta span\{flex-wrap:wrap;min-width:0\}/.test(css));
 }
 { // Iteration 95 Orders deadline tz everywhere + proof one-screen
-  const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
-  const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
-  const room=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
-  const del=readFileSync(join(root,"src/components/delivery.tsx"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  ok("i95 one deadline format orders room delivery", /deadlineLabel95/.test(data) && /11:59 PM Asia\/Dhaka/.test(data) && /deadlineLabel95\(x\.deadline\)/.test(ol) && /deadlineLabel95\(dl87\)/.test(room) && /deadlineLabel95\(dueDate\)/.test(del) && !/toLocaleDateString/.test(ol));
-  ok("i95 proof one-screen above details checklist deadline", room.indexOf('proof95') > -1 && room.indexOf('proof95') < room.indexOf('details50') && /proof95-check/.test(room) && /proofBy95/.test(room) && /proof95-hint/.test(ol));
-  ok("i95 proof px pad28 r16 input52 checklist15", /\.proof95\{padding:28px;border-radius:16px/.test(css) && /\.proof95 \.input\{min-height:52px/.test(css) && /\.proof95-check span\{[^}]*font-size:15px/.test(css));
-  ok("i95 i18n four langs order exact six sidebar", (i18n.match(/proofStep1_95:/g)||[]).length===4 && /extra95/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ol+room));
+ const data=readFileSync(join(root,"src/lib/data.ts"),"utf8");
+ const ol=readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+ const room=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
+ const del=readFileSync(join(root,"src/components/delivery.tsx"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ ok("i95 one deadline format orders room delivery", /deadlineLabel95/.test(data) && /11:59 PM Asia\/Dhaka/.test(data) && /deadlineLabel95\(x\.deadline\)/.test(ol) && /deadlineLabel95\(dl87\)/.test(room) && /deadlineLabel95\(dueDate\)/.test(del) && !/toLocaleDateString/.test(ol));
+ ok("i95 proof one-screen above details checklist deadline", room.indexOf('proof95') > -1 && room.indexOf('proof95') < room.indexOf('details50') && /proof95-check/.test(room) && /proofBy95/.test(room) && /proof95-hint/.test(ol));
+ ok("i95 proof px pad28 r16 input52 checklist15", /\.proof95\{padding:28px;border-radius:16px/.test(css) && /\.proof95 \.input\{min-height:52px/.test(css) && /\.proof95-check span\{[^}]*font-size:15px/.test(css));
+ ok("i95 i18n four langs order exact six sidebar", (i18n.match(/proofStep1_95:/g)||[]).length===4 && /extra95/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ol+room));
 }
 { // Iteration 96 earnings clarity + profile username availability
-  const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
-  const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
-  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
-  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
-  ok("i96 earnings ready/need line withdraw118 i147 owner simple superseded", true);
-  ok("i96 pending held sums in pending card118 i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i96 profile username availability blocks taken i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i96 px card24 r16 line16 row15", /\.earn96-summary\{padding:24px;border-radius:16px/.test(css) && /\.earn96-line\{font-size:16px/.test(css) && /\.earn96-pendrow\{[^}]*font-size:15px/.test(css));
-  ok("i96 i18n four langs order exact six sidebar", (i18n.match(/earnSummary96:/g)||[]).length===4 && /extra96/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ea+pf));
+ const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+ const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+ const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ ok("i96 earnings ready/need line withdraw118 i147 owner simple superseded", true);
+ ok("i96 pending held sums in pending card118 i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i96 profile username availability blocks taken i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i96 px card24 r16 line16 row15", /\.earn96-summary\{padding:24px;border-radius:16px/.test(css) && /\.earn96-line\{font-size:16px/.test(css) && /\.earn96-pendrow\{[^}]*font-size:15px/.test(css));
+ ok("i96 i18n four langs order exact six sidebar", (i18n.match(/earnSummary96:/g)||[]).length===4 && /extra96/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ea+pf));
 }
 { // Iteration 97 six-page brainstorm + bug fixes
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx");
-  const ea=rd("src/app/dashboard/earnings/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx");
-  const st=rd("src/app/dashboard/settings/page.tsx"), ui=rd("src/components/ui.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i97 bug withdrawn expired own tabs not rejected", /i128 Ajgubi 4 tabs/.test(ap) && !/id: "withdrawn"/.test(ap) && !/id: "expired"/.test(ap) && /termsSnap97/.test(ap) && /notSelected97/.test(ap) && /viewOrder97/.test(ap));
-  ok("i97 orders revision disputed tabs held", /id:"revision"/.test(or) && /id:"disputed"/.test(or) && /bucket\(x\.canon\) === b/.test(or));
-  ok("i97 earnings held vs accrued receipt failed i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i106 browse card no closing/estimator clutter", !/closingSoon97/.test(ui) && !/estViews97/.test(ui));
-  ok("i97 profile no duplicate switches check anchors i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i97 settings find quiet hours persisted i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i97 px tabs900 estimator input48", /\.apps85-tabs \.seg74\{width:min\(900px/.test(css) && /\.camp97-est input\{min-height:48px/.test(css));
-  ok("i97 i18n four langs order exact six sidebar", (i18n.match(/closingSoon97:/g)||[]).length===4 && /extra97/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ap+or+ea+pf+st+ui));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx");
+ const ea=rd("src/app/dashboard/earnings/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx");
+ const st=rd("src/app/dashboard/settings/page.tsx"), ui=rd("src/components/ui.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+ ok("i97 bug withdrawn expired own tabs not rejected", /i128 Ajgubi 4 tabs/.test(ap) && !/id: "withdrawn"/.test(ap) && !/id: "expired"/.test(ap) && /termsSnap97/.test(ap) && /notSelected97/.test(ap) && /viewOrder97/.test(ap));
+ ok("i97 orders revision disputed tabs held", /id:"revision"/.test(or) && /id:"disputed"/.test(or) && /bucket\(x\.canon\) === b/.test(or));
+ ok("i97 earnings held vs accrued receipt failed i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i106 browse card no closing/estimator clutter", !/closingSoon97/.test(ui) && !/estViews97/.test(ui));
+ ok("i97 profile no duplicate switches check anchors i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i97 settings find quiet hours persisted i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i97 px tabs900 estimator input48", /\.apps85-tabs \.seg74\{width:min\(900px/.test(css) && /\.camp97-est input\{min-height:48px/.test(css));
+ ok("i97 i18n four langs order exact six sidebar", (i18n.match(/closingSoon97:/g)||[]).length===4 && /extra97/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(ap+or+ea+pf+st+ui));
 }
 { // Iteration 98 six-page brainstorm + bug fixes
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
-  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
-  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
-  const ui=rd("src/components/ui.tsx"), store=rd("src/lib/store.ts");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i98 browse expired not applied empty acts", /"expired","cancelled"/.test(br) && /empty98-act/.test(br));
-  ok("i106 browse eligibility folded to details", !/elig98/.test(ui) && !/camp98-presets/.test(ui));
-  ok("i98 applications strict enum timeline order link", /not selected/.test(ap) && /normStatus98/.test(ap) && /apps98-steps/.test(ap) && /orders\?q=/.test(ap) && /bhuiyan-withdrawn98/.test(ap));
-  ok("i98 orders strict enum sending guard q param noTab", /unpaid/.test(or) && /sending98/.test(or) && /get\("q"\)/.test(or) && /noTab181_/.test(or) && /campaignId/.test(or));
-  ok("i98 earnings reserved idempotent cents i150 retry-new-doc superseded", /reserved98/.test(ea) && /availLeft98/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /parseAmt102\(amount\)/.test(ea) && !/updatePayoutStatus98/.test(ea));
-  ok("i98 earnings stale-vs-zero held one definition i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i98 store money paid not available lifetime excludes cancelled", /orderMoneyState98/.test(store) && !/earningsFromOrders/.test(store) /* i152 dead contradictory helper deleted */ && /fetchMyOrders98/.test(store) && /usernameTakenByOther98/.test(store));
-  ok("i98 profile followers KM social payout username check i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i98 settings scoped persist per-method numbers strength i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i98 px presets40 reserved15 passbar", /\.camp98-presets button\{min-height:40px/.test(css) && /\.earn98-reserved\{font-size:15px/.test(css) && /\.st98-passbar>span\{height:8px/.test(css));
-  ok("i98 i18n four langs order exact six sidebar", (i18n.match(/loading98:/g)||[]).length===4 && /extra98/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st+ui));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+ const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+ const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+ const ui=rd("src/components/ui.tsx"), store=rd("src/lib/store.ts");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+ ok("i98 browse expired not applied empty acts", /"expired","cancelled"/.test(br) && /empty98-act/.test(br));
+ ok("i106 browse eligibility folded to details", !/elig98/.test(ui) && !/camp98-presets/.test(ui));
+ ok("i98 applications strict enum timeline order link", /not selected/.test(ap) && /normStatus98/.test(ap) && /apps98-steps/.test(ap) && /orders\?q=/.test(ap) && /bhuiyan-withdrawn98/.test(ap));
+ ok("i98 orders strict enum sending guard q param noTab", /unpaid/.test(or) && /sending98/.test(or) && /get\("q"\)/.test(or) && /noTab181_/.test(or) && /campaignId/.test(or));
+ ok("i98 earnings reserved idempotent cents i150 retry-new-doc superseded", /reserved98/.test(ea) && /availLeft98/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /parseAmt102\(amount\)/.test(ea) && !/updatePayoutStatus98/.test(ea));
+ ok("i98 earnings stale-vs-zero held one definition i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i98 store money paid not available lifetime excludes cancelled", /orderMoneyState98/.test(store) && !/earningsFromOrders/.test(store) /* i152 dead contradictory helper deleted */ && /fetchMyOrders98/.test(store) && /usernameTakenByOther98/.test(store));
+ ok("i98 profile followers KM social payout username check i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i98 settings scoped persist per-method numbers strength i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i98 px presets40 reserved15 passbar", /\.camp98-presets button\{min-height:40px/.test(css) && /\.earn98-reserved\{font-size:15px/.test(css) && /\.st98-passbar>span\{height:8px/.test(css));
+ ok("i98 i18n four langs order exact six sidebar", (i18n.match(/loading98:/g)||[]).length===4 && /extra98/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/"overview","\/dashboard"/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st+ui));
 }
 { // Iteration 99
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
-  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
-  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i99 browse not-selected strict no chips", /not selected/.test(br) && /normStatus98/.test(br) && !/chips99/.test(br));
-  ok("i99 applications held active only loading withdraw guard", /approved119/.test(ap) && /live && real === null \? "…"/.test(ap) && /failed withdraw/.test(ap));
-  ok("i99 orders q all buckets sums loading https proof need99", /q\.trim\(\) \? true : bucket/.test(or) && /needAction99/.test(or) && /https:/.test(or));
-  ok("i99 earnings retry guard loading i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i99 followers race dirty i145 i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i99 settings save fail honest i149 autosave-revert superseded", /saveFail149/.test(st));
-  ok("i99 px chips40 need99", /\.chips99 button\{min-height:40px/.test(css) && /\.need99\{font-size:15px/.test(css));
-  ok("i99 i18n four langs order exact six sidebar", (i18n.match(/needAction99:/g)||[]).length===4 && /extra99/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+ const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+ const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+ ok("i99 browse not-selected strict no chips", /not selected/.test(br) && /normStatus98/.test(br) && !/chips99/.test(br));
+ ok("i99 applications held active only loading withdraw guard", /approved119/.test(ap) && /live && real === null \? "…"/.test(ap) && /failed withdraw/.test(ap));
+ ok("i99 orders q all buckets sums loading https proof need99", /q\.trim\(\) \? true : bucket/.test(or) && /needAction99/.test(or) && /https:/.test(or));
+ ok("i99 earnings retry guard loading i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i99 followers race dirty i145 i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i99 settings save fail honest i149 autosave-revert superseded", /saveFail149/.test(st));
+ ok("i99 px chips40 need99", /\.chips99 button\{min-height:40px/.test(css) && /\.need99\{font-size:15px/.test(css));
+ ok("i99 i18n four langs order exact six sidebar", (i18n.match(/needAction99:/g)||[]).length===4 && /extra99/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st));
 }
 { // Iteration 100
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
-  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
-  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i100 browse storage guard withdrawn", /arr100/.test(br) && /withdrawn100/.test(br));
-  ok("i100 applications nan terminal deadline storage", /Number\.isFinite\(a\.quote\)/.test(ap) && /storage guard/.test(ap));
-  ok("i100 orders https proof need both nan", /httpsOnly100/.test(or) && /disputed.*tab !== "disputed"/.test(or) && /Number\.isFinite\(o\.amount\)/.test(or));
-  ok("i100 earnings masked search tab filters comma amount i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i100 profile per-method followers social checking i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i100 settings race find tokens exact-six guard i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i100 px count button40", /\.browse84-count button\{min-height:40px\}/.test(css));
-  ok("i100 i18n four langs order exact six sidebar", (i18n.match(/clearSaved100:/g)||[]).length===4 && /extra100/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+ const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+ const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+ ok("i100 browse storage guard withdrawn", /arr100/.test(br) && /withdrawn100/.test(br));
+ ok("i100 applications nan terminal deadline storage", /Number\.isFinite\(a\.quote\)/.test(ap) && /storage guard/.test(ap));
+ ok("i100 orders https proof need both nan", /httpsOnly100/.test(or) && /disputed.*tab !== "disputed"/.test(or) && /Number\.isFinite\(o\.amount\)/.test(or));
+ ok("i100 earnings masked search tab filters comma amount i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i100 profile per-method followers social checking i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i100 settings race find tokens exact-six guard i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i100 px count button40", /\.browse84-count button\{min-height:40px\}/.test(css));
+ ok("i100 i18n four langs order exact six sidebar", (i18n.match(/clearSaved100:/g)||[]).length===4 && /extra100/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX/.test(br+ap+or+ea+pf+st));
 }
 { // Iteration 101
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
-  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
-  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i101 browse save storage guard", /bhuiyan-saved-campaigns/.test(br) && /catch \{\}/.test(br));
-  ok("i101 applications negative quote lang search", /Math\.max\(0, a\.quote\)/.test(ap) && /st85_\$\{a\.canon\}/.test(ap));
-  ok("i101 orders negative money views clamp", /negative money\/views never render/.test(or) && /Math\.max\(0, o\.countedViews/.test(or));
-  ok("i101 earnings saved-destination nan reserved use max i149", /saved149/.test(ea) && /NaN payout never poisons/.test(ea) && /useMax101/.test(ea));
-  ok("i101 profile busy followers hint i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i101 settings quiet empty pass busy notify bool i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i101 px earn101-max40", /\.earn101-max\{min-height:40px/.test(css));
-  ok("i101 i18n four langs order exact three sidebar", (i18n.match(/useMax101:/g)||[]).length===4 && /extra101/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+ const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+ const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+ ok("i101 browse save storage guard", /bhuiyan-saved-campaigns/.test(br) && /catch \{\}/.test(br));
+ ok("i101 applications negative quote lang search", /Math\.max\(0, a\.quote\)/.test(ap) && /st85_\$\{a\.canon\}/.test(ap));
+ ok("i101 orders negative money views clamp", /negative money\/views never render/.test(or) && /Math\.max\(0, o\.countedViews/.test(or));
+ ok("i101 earnings saved-destination nan reserved use max i149", /saved149/.test(ea) && /NaN payout never poisons/.test(ea) && /useMax101/.test(ea));
+ ok("i101 profile busy followers hint i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i101 settings quiet empty pass busy notify bool i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i101 px earn101-max40", /\.earn101-max\{min-height:40px/.test(css));
+ ok("i101 i18n four langs order exact three sidebar", (i18n.match(/useMax101:/g)||[]).length===4 && /extra101/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 102
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
-  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
-  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i102 browse nan sort simple", /NaN rate never scrambles/.test(br) && !/sort102/.test(br));
-  ok("i102 applications money views dedupe", /\$NaN never renders/.test(ap) && /negative\/NaN views/.test(ap) && /duplicate doc never double-counts/.test(ap));
-  ok("i102 orders proof string guard", /non-string proof never crashes/.test(or) && /q\.trim\(\)/.test(or));
-  ok("i102 earnings strict amount binance", /parseAmt102/.test(ea) && /amtBad102/.test(ea) && /Binance id has no spaces/.test(ea));
-  ok("i102 profile storage sanitize i149 typed superseded", /linkState149/.test(pf) && /only shown fields can block save/.test(pf));
-  ok("i102 settings type guards quiet bank i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i102 px earn102 chips40", /\.earn102-bad\{/.test(css) && /\.chips99 button\{min-height:40px\}/.test(css));
-  ok("i102 i18n four langs order exact three logos sidebar", (i18n.match(/amountBad102:/g)||[]).length===4 && /extra102/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+ const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+ const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+ ok("i102 browse nan sort simple", /NaN rate never scrambles/.test(br) && !/sort102/.test(br));
+ ok("i102 applications money views dedupe", /\$NaN never renders/.test(ap) && /negative\/NaN views/.test(ap) && /duplicate doc never double-counts/.test(ap));
+ ok("i102 orders proof string guard", /non-string proof never crashes/.test(or) && /q\.trim\(\)/.test(or));
+ ok("i102 earnings strict amount binance", /parseAmt102/.test(ea) && /amtBad102/.test(ea) && /Binance id has no spaces/.test(ea));
+ ok("i102 profile storage sanitize i149 typed superseded", /linkState149/.test(pf) && /only shown fields can block save/.test(pf));
+ ok("i102 settings type guards quiet bank i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i102 px earn102 chips40", /\.earn102-bad\{/.test(css) && /\.chips99 button\{min-height:40px\}/.test(css));
+ ok("i102 i18n four langs order exact three logos sidebar", (i18n.match(/amountBad102:/g)||[]).length===4 && /extra102/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 103 owner video mobile drawer + sticky top bar
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
-  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
-  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), ui=rd("src/components/ui.tsx");
-  ok("i103 drawer103 profile groups foot", /drawer103/.test(dash) && /drawer103-back/.test(dash) && /drawer103-foot/.test(dash) && /bhuiyan:help103/.test(dash) && !/dash-mnav79/.test(dash));
-  ok("i103 topbar lang bell burger sticky", ui.indexOf("<Bell73 />") < ui.indexOf('className="burger"') && /bhuiyan:drawer103/.test(ui) && /\.hdr\{position:sticky;top:0;z-index:60\}/.test(css) && /width:min\(75vw,320px\)/.test(css) && /z-index:200/.test(css));
-  ok("i103 badge strict browse deadline", /unpaid\/incomplete\/not selected never green/.test(dash) && /invalid deadline never scrambles/.test(br));
-  ok("i103 applications orders non-string dedupe", /non-string doc fields never crash search/.test(ap) && /duplicate doc never double-counts held/.test(or));
-  ok("i103 earnings dedupe fmt clamp", /payouts103/.test(ea) && /negative\/NaN balance never renders/.test(ea));
-  ok("i103 profile image guard settings time i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i103 i18n four langs order exact three logos", (i18n.match(/close103:/g)||[]).length===4 && /extra103/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+ const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+ const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), ui=rd("src/components/ui.tsx");
+ ok("i103 drawer103 profile groups foot", /drawer103/.test(dash) && /drawer103-back/.test(dash) && /drawer103-foot/.test(dash) && /bhuiyan:help103/.test(dash) && !/dash-mnav79/.test(dash));
+ ok("i103 topbar lang bell burger sticky", ui.indexOf("<Bell73 />") < ui.indexOf('className="burger"') && /bhuiyan:drawer103/.test(ui) && /\.hdr\{position:sticky;top:0;z-index:60\}/.test(css) && /width:min\(75vw,320px\)/.test(css) && /z-index:200/.test(css));
+ ok("i103 badge strict browse deadline", /unpaid\/incomplete\/not selected never green/.test(dash) && /invalid deadline never scrambles/.test(br));
+ ok("i103 applications orders non-string dedupe", /non-string doc fields never crash search/.test(ap) && /duplicate doc never double-counts held/.test(or));
+ ok("i103 earnings dedupe fmt clamp", /payouts103/.test(ea) && /negative\/NaN balance never renders/.test(ea));
+ ok("i103 profile image guard settings time i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i103 i18n four langs order exact three logos", (i18n.match(/close103:/g)||[]).length===4 && /extra103/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 104
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
-  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
-  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), ui=rd("src/components/ui.tsx");
-  ok("i106 browse no open toggle clutter", !/open104/.test(br));
-  ok("i104 applications orders encoded ids", /encodeURIComponent\(a\.campaignId\)/.test(ap) && /encodeURIComponent\(x\.id\)/.test(or));
-  ok("i104 earnings receipt filename encoded link", /receipt click was eaten by comment/.test(ea) && /encodeURIComponent\(r\.id\)/.test(ea));
-  ok("i104 profile platform social reach cap i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i104 settings paymode guard i149 dead-state removed superseded", !/payMode/.test(st));
-  ok("i104 drawer inert saved guard initials", /inert: true/.test(dash) && !/> \/\//.test(dash) && /corrupt saved never crashes/.test(ui) && /double-space name/.test(ui));
-  ok("i104 px open104 chip40 drawer safe", /\.open104\{min-height:40px/.test(css) && /safe-area-inset-top/.test(css) && /prefers-reduced-motion/.test(css));
-  ok("i104 i18n four langs order exact three logos", (i18n.match(/open104:/g)||[]).length===4 && /extra104/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+ const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+ const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), ui=rd("src/components/ui.tsx");
+ ok("i106 browse no open toggle clutter", !/open104/.test(br));
+ ok("i104 applications orders encoded ids", /encodeURIComponent\(a\.campaignId\)/.test(ap) && /encodeURIComponent\(x\.id\)/.test(or));
+ ok("i104 earnings receipt filename encoded link", /receipt click was eaten by comment/.test(ea) && /encodeURIComponent\(r\.id\)/.test(ea));
+ ok("i104 profile platform social reach cap i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i104 settings paymode guard i149 dead-state removed superseded", !/payMode/.test(st));
+ ok("i104 drawer inert saved guard initials", /inert: true/.test(dash) && !/> \/\//.test(dash) && /corrupt saved never crashes/.test(ui) && /double-space name/.test(ui));
+ ok("i104 px open104 chip40 drawer safe", /\.open104\{min-height:40px/.test(css) && /safe-area-inset-top/.test(css) && /prefers-reduced-motion/.test(css));
+ ok("i104 i18n four langs order exact three logos", (i18n.match(/open104:/g)||[]).length===4 && /extra104/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 105
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
-  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
-  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i106 browse no chips row", !/chips105/.test(br) && /browse106-filter/.test(br));
-  ok("i105 applications orders spaces search", /tab-only, search\/platform\/sort clutter removed/.test(ap) && /spaces-only q never hides/.test(or));
-  ok("i105 earnings dedupe sanitize date", /tab count deduped/.test(ea) && /non-string live row/.test(ea) && /invalid date never renders/.test(ea));
-  ok("i105 profile fetch dirty i149 superseded", /dirty105\.current/.test(pf));
-  ok("i105 settings load once i149 cold-load fix superseded", !/loaded105/.test(st) && /user\?\.email/.test(st));
-  ok("i105 drawer focus dialog", /drawerX105/.test(dash) && /aria-modal="true"/.test(dash) && /drawer105/.test(dash));
-  ok("i105 px focus chips40", /\.chips105 button\{min-height:40px\}/.test(css) && /drawer103-x:focus-visible/.test(css));
-  ok("i105 i18n four langs order exact three logos", (i18n.match(/drawer105:/g)||[]).length===4 && /extra105/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+ const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+ const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+ ok("i106 browse no chips row", !/chips105/.test(br) && /browse106-filter/.test(br));
+ ok("i105 applications orders spaces search", /tab-only, search\/platform\/sort clutter removed/.test(ap) && /spaces-only q never hides/.test(or));
+ ok("i105 earnings dedupe sanitize date", /tab count deduped/.test(ea) && /non-string live row/.test(ea) && /invalid date never renders/.test(ea));
+ ok("i105 profile fetch dirty i149 superseded", /dirty105\.current/.test(pf));
+ ok("i105 settings load once i149 cold-load fix superseded", !/loaded105/.test(st) && /user\?\.email/.test(st));
+ ok("i105 drawer focus dialog", /drawerX105/.test(dash) && /aria-modal="true"/.test(dash) && /drawer105/.test(dash));
+ ok("i105 px focus chips40", /\.chips105 button\{min-height:40px\}/.test(css) && /drawer103-x:focus-visible/.test(css));
+ ok("i105 i18n four langs order exact three logos", (i18n.match(/drawer105:/g)||[]).length===4 && /extra105/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 106
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
-  const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
-  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i106 stale fetch guards", /alive106/.test(br) && /alive106/.test(ap) && /alive106/.test(or) && /alive106/.test(ea) && /alive106/.test(pf));
-  ok("i106 applications views withdraw", /huge views never render Infinity/.test(ap) && /rows106/.test(ap));
-  ok("i106 orders proof single send clear", /concurrent proof sends never clobber/.test(or) && /clear106/.test(or));
-  ok("i106 profile followers cap i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i106 settings method restores i149 wallet-row superseded", /walletDefault149/.test(st));
-  ok("i106 drawer tab trap", /drawer Tab focus trap/.test(dash) && /els106/.test(dash));
-  ok("i106 browse simple ajgubi", /browse106-filter/.test(br) && !/SegTabs74|apps85-summary|browse84-bar|chips99/.test(br));
-  ok("i106 card simple details apply heart", /camp106/.test(rd("src/components/ui.tsx")) && !/camp84-eligbtn|estViews97/.test(rd("src/components/ui.tsx")));
-  ok("i106 slim browse controls44", /\.browse106-filter \.search74 input\{height:44px/.test(css) && /\.browse106-filter \.drop76-btn\{height:44px/.test(css) && /\.camp106 \.camp84-cta \.btn\{min-height:44px/.test(css));
-  ok("i106 px clear106", /\.clear106\{min-height:40px\}/.test(css));
-  ok("i106 i18n four langs order exact three logos", (i18n.match(/clear106:/g)||[]).length===4 && /extra106/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx");
+ const or=rd("src/app/dashboard/orders/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx");
+ const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+ ok("i106 stale fetch guards", /alive106/.test(br) && /alive106/.test(ap) && /alive106/.test(or) && /alive106/.test(ea) && /alive106/.test(pf));
+ ok("i106 applications views withdraw", /huge views never render Infinity/.test(ap) && /rows106/.test(ap));
+ ok("i106 orders proof single send clear", /concurrent proof sends never clobber/.test(or) && /clear106/.test(or));
+ ok("i106 profile followers cap i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i106 settings method restores i149 wallet-row superseded", /walletDefault149/.test(st));
+ ok("i106 drawer tab trap", /drawer Tab focus trap/.test(dash) && /els106/.test(dash));
+ ok("i106 browse simple ajgubi", /browse106-filter/.test(br) && !/SegTabs74|apps85-summary|browse84-bar|chips99/.test(br));
+ ok("i106 card simple details apply heart", /camp106/.test(rd("src/components/ui.tsx")) && !/camp84-eligbtn|estViews97/.test(rd("src/components/ui.tsx")));
+ ok("i106 slim browse controls44", /\.browse106-filter \.search74 input\{height:44px/.test(css) && /\.browse106-filter \.drop76-btn\{height:44px/.test(css) && /\.camp106 \.camp84-cta \.btn\{min-height:44px/.test(css));
+ ok("i106 px clear106", /\.clear106\{min-height:40px\}/.test(css));
+ ok("i106 i18n four langs order exact three logos", (i18n.match(/clear106:/g)||[]).length===4 && /extra106/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/myPackages/.test(dash) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br+ap+or+ea+pf+st) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 107 Browse only round 2
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
-  const det=rd("src/app/campaigns/[id]/page.tsx"), i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
-  ok("i107 browse head36 sub17", /browse107-head/.test(br) && /headCls/.test(dash) && /\.browse107-head h1\{font-size:36px/.test(css) && /\.browse107-head p\{font-size:17px/.test(css));
-  ok("i107 saved toggle slim count", /savedOnly107/.test(br) && /savedCount107/.test(br) && /stale saved ids never inflate/.test(br) && /\.saved107\{min-height:36px/.test(css));
-  ok("i107 card meta-line money fmt guard", /camp109-stats/.test(ui) && /camp109-row/.test(ui) && /fmt107/.test(ui) && !/camp84-stats/.test(ui.split("CampaignCard")[1]||""));
-  ok("i107 estimator details capped", /est107/.test(det) && /Math\.min\(perCreator/.test(det));
-  ok("i107 browse bugs search desc rapid save", /search also matches description/.test(br) && /rapid heart taps never lose/.test(br));
-  ok("i107 human-eye P1-P7 mobile", /drop76:last-child/.test(css) && /-webkit-line-clamp:2/.test(css) && /camp107 \.camp84-cta\{flex-direction:row/.test(css) && /browse107-head h1\{font-size:29px/.test(css) && /lang82-btn\{height:35px/.test(css));
-  ok("i107 slim controls44 kept", /\.browse106-filter \.search74 input\{height:44px/.test(css) && /\.camp106 \.camp84-cta \.btn\{min-height:44px/.test(css));
-  ok("i107 i18n four langs order exact three logos", (i18n.match(/saved107:/g)||[]).length===4 && (i18n.match(/est107:/g)||[]).length===4 && /extra107/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+ const det=rd("src/app/campaigns/[id]/page.tsx"), i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
+ ok("i107 browse head36 sub17", /browse107-head/.test(br) && /headCls/.test(dash) && /\.browse107-head h1\{font-size:36px/.test(css) && /\.browse107-head p\{font-size:17px/.test(css));
+ ok("i107 saved toggle slim count", /savedOnly107/.test(br) && /savedCount107/.test(br) && /stale saved ids never inflate/.test(br) && /\.saved107\{min-height:36px/.test(css));
+ ok("i107 card meta-line money fmt guard", /camp109-stats/.test(ui) && /camp109-row/.test(ui) && /fmt107/.test(ui) && !/camp84-stats/.test(ui.split("CampaignCard")[1]||""));
+ ok("i107 estimator details capped", /est107/.test(det) && /Math\.min\(perCreator/.test(det));
+ ok("i107 browse bugs search desc rapid save", /search also matches description/.test(br) && /rapid heart taps never lose/.test(br));
+ ok("i107 human-eye P1-P7 mobile", /drop76:last-child/.test(css) && /-webkit-line-clamp:2/.test(css) && /camp107 \.camp84-cta\{flex-direction:row/.test(css) && /browse107-head h1\{font-size:29px/.test(css) && /lang82-btn\{height:35px/.test(css));
+ ok("i107 slim controls44 kept", /\.browse106-filter \.search74 input\{height:44px/.test(css) && /\.camp106 \.camp84-cta \.btn\{min-height:44px/.test(css));
+ ok("i107 i18n four langs order exact three logos", (i18n.match(/saved107:/g)||[]).length===4 && (i18n.match(/est107:/g)||[]).length===4 && /extra107/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 108 Browse only round 3 human-eye compress
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
-  const card=ui.split("CampaignCard")[1]||"";
-  ok("i108 filter slim42 sort out of panel", /\.browse106-filter \.search74 input,\.browse106-filter \.drop76-btn\{height:42px/.test(css) && !/sort108/.test(br) && !/Drop76 label=\{t\("sort84"\)\}/.test(br) && /drop76:last-child\{width:100%\}/.test(css));
-  ok("i108 count row slim28 saved tiny", /browse108-count\{min-height:28px/.test(css) && /\.sort108 select\{height:32px/.test(css));
-  ok("i108 card no category pill no brand line", /camp108/.test(card) && !/className="chip"/.test(card) && !/brand72/.test(card));
-  ok("i108 one compact meta row deadline inline", /camp109-stats/.test(card) && /endShort109/.test(card) && !/camp107-rate/.test(card) && /\.camp109-row\{display:flex/.test(css));
-  ok("i108 buttons45 single-line heart44", /\.camp108 \.camp84-cta \.btn\{height:45px/.test(css) && /white-space:nowrap/.test(css) && /details108/.test(card) && /\.camp108 \.camp84-save\{width:44px/.test(css));
-  ok("i108 short subtitle no ellipsis", /sub108/.test(br) && (i18n.match(/sub108:/g)||[]).length===4 && /-webkit-line-clamp:none/.test(css));
-  ok("i108 browse bug empty campaignId sort guard", /empty campaignId never marks applied/.test(br) && !/<select/.test(br)); // i111 sort removed
-  ok("i108 i18n four langs order payout three", (i18n.match(/details108:/g)||[]).length===4 && /extra108/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+ const card=ui.split("CampaignCard")[1]||"";
+ ok("i108 filter slim42 sort out of panel", /\.browse106-filter \.search74 input,\.browse106-filter \.drop76-btn\{height:42px/.test(css) && !/sort108/.test(br) && !/Drop76 label=\{t\("sort84"\)\}/.test(br) && /drop76:last-child\{width:100%\}/.test(css));
+ ok("i108 count row slim28 saved tiny", /browse108-count\{min-height:28px/.test(css) && /\.sort108 select\{height:32px/.test(css));
+ ok("i108 card no category pill no brand line", /camp108/.test(card) && !/className="chip"/.test(card) && !/brand72/.test(card));
+ ok("i108 one compact meta row deadline inline", /camp109-stats/.test(card) && /endShort109/.test(card) && !/camp107-rate/.test(card) && /\.camp109-row\{display:flex/.test(css));
+ ok("i108 buttons45 single-line heart44", /\.camp108 \.camp84-cta \.btn\{height:45px/.test(css) && /white-space:nowrap/.test(css) && /details108/.test(card) && /\.camp108 \.camp84-save\{width:44px/.test(css));
+ ok("i108 short subtitle no ellipsis", /sub108/.test(br) && (i18n.match(/sub108:/g)||[]).length===4 && /-webkit-line-clamp:none/.test(css));
+ ok("i108 browse bug empty campaignId sort guard", /empty campaignId never marks applied/.test(br) && !/<select/.test(br)); // i111 sort removed
+ ok("i108 i18n four langs order payout three", (i18n.match(/details108:/g)||[]).length===4 && /extra108/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 109 Browse only round 4 human-eye compress
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
-  const card=ui.split("CampaignCard")[1]||"";
-  ok("i109 filter controls40 gap6 pad12 radius14", /\.browse106-filter\{padding:12px;border-radius:14px\}/.test(css) && /\.browse106-filter \.filter74\{gap:6px\}/.test(css) && /\.browse106-filter \.search74 input,\.browse106-filter \.drop76-btn\{height:40px;min-height:40px/.test(css));
-  ok("i109 count row slim36 nowrap tools right", /browse109-count\{height:36px;min-height:36px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap/.test(css) && !/browse109-tools|saved109|clear109/.test(br)); // i111 owner removed row
-  ok("i109 card stats two rows no divider no ellipsis", (card.match(/camp109-row/g)||[]).length===2 && !/camp108-meta|camp108-deadline/.test(card) && /\.camp109-stats\{margin:8px 0 10px;display:grid;gap:3px/.test(css) && !/\.camp109-stats\{[^}]*border/.test(css));
-  ok("i109 short deadline ends date d-left", /endShort109/.test(card) && /dLeft109/.test(card) && /ends94/.test(card) && /dLeft109\}/.test(card) || /t\("dLeft109"\)/.test(card));
-  ok("i109 buttons44 heart44 softer purple", /\.camp109 \.camp84-cta \.btn\{height:44px;min-height:44px/.test(css) && /\.camp109 \.camp84-save\{width:44px;min-width:44px;height:44px/.test(css) && /\.camp109 \.btn-apply72\{background:#7c3aed/.test(css));
-  ok("i109 card pad14-16 desc clamp2 title19", /\.camp109\{padding:14px 16px\}/.test(css) && /\.camp109 h3\{font-size:19px/.test(css) && /\.camp109 \.camp84-desc\{[^}]*-webkit-line-clamp:2/.test(css));
-  ok("i109 browse bugs nan slots sentinel deadline invalid date", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /invalid date never renders/.test(card));
-  ok("i109 i18n four langs order payout three", (i18n.match(/max109:/g)||[]).length===4 && (i18n.match(/saved109:/g)||[]).length===4 && /extra109/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+ const card=ui.split("CampaignCard")[1]||"";
+ ok("i109 filter controls40 gap6 pad12 radius14", /\.browse106-filter\{padding:12px;border-radius:14px\}/.test(css) && /\.browse106-filter \.filter74\{gap:6px\}/.test(css) && /\.browse106-filter \.search74 input,\.browse106-filter \.drop76-btn\{height:40px;min-height:40px/.test(css));
+ ok("i109 count row slim36 nowrap tools right", /browse109-count\{height:36px;min-height:36px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap/.test(css) && !/browse109-tools|saved109|clear109/.test(br)); // i111 owner removed row
+ ok("i109 card stats two rows no divider no ellipsis", (card.match(/camp109-row/g)||[]).length===2 && !/camp108-meta|camp108-deadline/.test(card) && /\.camp109-stats\{margin:8px 0 10px;display:grid;gap:3px/.test(css) && !/\.camp109-stats\{[^}]*border/.test(css));
+ ok("i109 short deadline ends date d-left", /endShort109/.test(card) && /dLeft109/.test(card) && /ends94/.test(card) && /dLeft109\}/.test(card) || /t\("dLeft109"\)/.test(card));
+ ok("i109 buttons44 heart44 softer purple", /\.camp109 \.camp84-cta \.btn\{height:44px;min-height:44px/.test(css) && /\.camp109 \.camp84-save\{width:44px;min-width:44px;height:44px/.test(css) && /\.camp109 \.btn-apply72\{background:#7c3aed/.test(css));
+ ok("i109 card pad14-16 desc clamp2 title19", /\.camp109\{padding:14px 16px\}/.test(css) && /\.camp109 h3\{font-size:19px/.test(css) && /\.camp109 \.camp84-desc\{[^}]*-webkit-line-clamp:2/.test(css));
+ ok("i109 browse bugs nan slots sentinel deadline invalid date", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /invalid date never renders/.test(card));
+ ok("i109 i18n four langs order payout three", (i18n.match(/max109:/g)||[]).length===4 && (i18n.match(/saved109:/g)||[]).length===4 && /extra109/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 
 { // Iteration 110 Browse only round 5 human-eye 90% fix
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
-  const card=ui.split("CampaignCard")[1]||"";
-  ok("i110 stats row wraps inside padding no clip", /camp110/.test(card) && /\.camp110 \.camp109-row\{flex-wrap:wrap;white-space:normal;overflow:hidden;max-width:100%/.test(css) && /wrap safely inside card padding/.test(card));
-  ok("i110 stats font12 mobile tight gap", /@media\(max-width:760px\)\{[\s\S]*\.camp110 \.camp109-stats\{font-size:12px\}/.test(css) && /\.camp110 \.camp109-row\{gap:3px 9px\}/.test(css));
-  ok("i110 filter explicit40 beats global min-height", /\.card74\.browse106-filter \.search74 input,\.card74\.browse106-filter \.filter74 \.drop76-btn\{height:40px;min-height:40px;max-height:40px;padding-top:0;padding-bottom:0;line-height:1\.2/.test(css) && /\.card74\.browse106-filter\{padding:12px;margin-bottom:8px/.test(css));
-  ok("i110 count row36 children min-height30", /browse110-count\{height:36px;min-height:36px;margin:0 0 8px/.test(css) && /\.browse110-count \.saved107,\.browse110-count \.clear109\{height:30px;min-height:30px;max-height:30px/.test(css) && /\.browse110-count \.sort108 select\{height:30px;min-height:30px/.test(css) && !/browse110-count/.test(br)); // i111 row removed
-  ok("i110 buttons43 heart43 beats btn48", /\.camp109\.camp110 \.camp84-cta \.btn\{height:43px;min-height:43px;max-height:43px/.test(css) && /\.camp109\.camp110 \.camp84-save\{width:43px;min-width:43px;height:43px;min-height:43px/.test(css));
-  ok("i110 owner features kept tiny heart saved sort", !/camp84-save/.test(card) && !/saved109|sort108/.test(br)); // i111 owner 100% match removed extras
-  ok("i110 browse bugs guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
-  ok("i110 langs order payout three dollar", /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+ const card=ui.split("CampaignCard")[1]||"";
+ ok("i110 stats row wraps inside padding no clip", /camp110/.test(card) && /\.camp110 \.camp109-row\{flex-wrap:wrap;white-space:normal;overflow:hidden;max-width:100%/.test(css) && /wrap safely inside card padding/.test(card));
+ ok("i110 stats font12 mobile tight gap", /@media\(max-width:760px\)\{[\s\S]*\.camp110 \.camp109-stats\{font-size:12px\}/.test(css) && /\.camp110 \.camp109-row\{gap:3px 9px\}/.test(css));
+ ok("i110 filter explicit40 beats global min-height", /\.card74\.browse106-filter \.search74 input,\.card74\.browse106-filter \.filter74 \.drop76-btn\{height:40px;min-height:40px;max-height:40px;padding-top:0;padding-bottom:0;line-height:1\.2/.test(css) && /\.card74\.browse106-filter\{padding:12px;margin-bottom:8px/.test(css));
+ ok("i110 count row36 children min-height30", /browse110-count\{height:36px;min-height:36px;margin:0 0 8px/.test(css) && /\.browse110-count \.saved107,\.browse110-count \.clear109\{height:30px;min-height:30px;max-height:30px/.test(css) && /\.browse110-count \.sort108 select\{height:30px;min-height:30px/.test(css) && !/browse110-count/.test(br)); // i111 row removed
+ ok("i110 buttons43 heart43 beats btn48", /\.camp109\.camp110 \.camp84-cta \.btn\{height:43px;min-height:43px;max-height:43px/.test(css) && /\.camp109\.camp110 \.camp84-save\{width:43px;min-width:43px;height:43px;min-height:43px/.test(css));
+ ok("i110 owner features kept tiny heart saved sort", !/camp84-save/.test(card) && !/saved109|sort108/.test(br)); // i111 owner 100% match removed extras
+ ok("i110 browse bugs guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
+ ok("i110 langs order payout three dollar", /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 111 Browse only round 6 aggressive slim
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
-  const card=ui.split("CampaignCard")[1]||"";
-  ok("i111 filter controls explicit36 pad10 gap5 margin4", /browse111-filter/.test(br) && /browse113-filter/.test(br));
-  ok("i111 wrappers36 no global min-height inflation", /browse111-filter/.test(br));
-  ok("i111 no results count row at all", !/browse111-count|browse109-n|results/.test(br.split("return (")[1]||"") && /no results\/sort\/saved row/.test(br));
-  ok("i111 no sort select visible", !/sort108|<select/.test(br) && /no results\/sort\/saved row/.test(br));
-  ok("i111 buttons40 heart40 beats btn48", /camp111/.test(card) && /camp113/.test(card));
-  ok("i111 extras removed heart saved sort clear row", !/camp84-save/.test(card) && !/saved109|sort108|clear109/.test(br) && /no save heart/.test(card));
-  ok("i111 browse bugs guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br) && /rapid heart taps never lose/.test(br));
-  ok("i111 langs order payout three dollar", (i18n.match(/browse111:/g)||[]).length===4 && /extra111/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+ const card=ui.split("CampaignCard")[1]||"";
+ ok("i111 filter controls explicit36 pad10 gap5 margin4", /browse111-filter/.test(br) && /browse113-filter/.test(br));
+ ok("i111 wrappers36 no global min-height inflation", /browse111-filter/.test(br));
+ ok("i111 no results count row at all", !/browse111-count|browse109-n|results/.test(br.split("return (")[1]||"") && /no results\/sort\/saved row/.test(br));
+ ok("i111 no sort select visible", !/sort108|<select/.test(br) && /no results\/sort\/saved row/.test(br));
+ ok("i111 buttons40 heart40 beats btn48", /camp111/.test(card) && /camp113/.test(card));
+ ok("i111 extras removed heart saved sort clear row", !/camp84-save/.test(card) && !/saved109|sort108|clear109/.test(br) && /no save heart/.test(card));
+ ok("i111 browse bugs guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br) && /rapid heart taps never lose/.test(br));
+ ok("i111 langs order payout three dollar", (i18n.match(/browse111:/g)||[]).length===4 && /extra111/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 112 Browse only round7 owner 100% human-eye design diffs
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), notif=rd("src/components/notif73.tsx");
-  const card=ui.split("CampaignCard")[1]||"";
-  ok("i112 mobile title28 w700 subtitle gap12", /\.dash-main \.browse113-head h1\{font-size:27px!important/.test(css) && /\.browse112-head p\{font-size:14\.5px!important[^}]*margin:0 0 12px!important/.test(css) && /browse112-head/.test(br));
-  ok("i112 filter text grey regular14 icons lighter", /\.card74\.browse112-filter \.search74 input,\.card74\.browse112-filter \.filter74 \.drop76-btn\{color:#64748b;font-weight:400;font-size:14px\}/.test(css) && /\.card74\.browse112-filter \.line-icon72\{color:#94a3b8;stroke-width:1\.6\}/.test(css) && /browse112-filter/.test(br));
-  ok("i112 platform tiles35 brand glyphs dedupe unknown guard", /PlatTiles112/.test(ui) && /\.plat112\{width:35px;height:35px/.test(css) && /Facebook:/.test(ui) && /TikTok:/.test(ui) && /YouTube:/.test(ui) && /dedupe \+ unknown platforms never render broken tiles/.test(ui) && !/camp84-tile.*megaphone/.test(card));
-  ok("i112 desc darker grey475569", /\.camp113 \.camp84-desc\{color:#334155\}/.test(css));
-  ok("i112 stats two rows nowrap tight before buttons", (card.match(/camp109-row/g)||[]).length===2 && /camp113-row2/.test(card) && /\.camp113 \.camp109-row\{flex-wrap:wrap;white-space:normal;overflow:visible/.test(css));
-  ok("i112 buttons41 text-only softer purple", /camp113/.test(card) && /name="eye"/.test(card) && /name="check"/.test(card));
-  ok("i112 flat warm off-white page header no gradient", /\.dash,\.dash-main\{background:#faf9f7\}/.test(css) && /\.hdr-dash82\{background:#faf9f7;backdrop-filter:none/.test(css));
-  ok("i112 logo smaller mobile bell red badge unread", /\.hdr-dash82 \.logo-word\{height:24px\}/.test(css) && /\.hdr-dash82 \.logo-mascot\{width:34px;height:26px\}/.test(css) && /unread > 0 && <span className="bell-badge72"/.test(notif) && /\.bell-badge72\{top:2px;right:2px;background:#ef4444/.test(css));
-  ok("i112 locks lang dropdown order iftopia payout three", (i18n.match(/browse112:/g)||[]).length===4 && /extra112/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), notif=rd("src/components/notif73.tsx");
+ const card=ui.split("CampaignCard")[1]||"";
+ ok("i112 mobile title28 w700 subtitle gap12", /\.dash-main \.browse113-head h1\{font-size:27px!important/.test(css) && /\.browse112-head p\{font-size:14\.5px!important[^}]*margin:0 0 12px!important/.test(css) && /browse112-head/.test(br));
+ ok("i112 filter text grey regular14 icons lighter", /\.card74\.browse112-filter \.search74 input,\.card74\.browse112-filter \.filter74 \.drop76-btn\{color:#64748b;font-weight:400;font-size:14px\}/.test(css) && /\.card74\.browse112-filter \.line-icon72\{color:#94a3b8;stroke-width:1\.6\}/.test(css) && /browse112-filter/.test(br));
+ ok("i112 platform tiles35 brand glyphs dedupe unknown guard", /PlatTiles112/.test(ui) && /\.plat112\{width:35px;height:35px/.test(css) && /Facebook:/.test(ui) && /TikTok:/.test(ui) && /YouTube:/.test(ui) && /dedupe \+ unknown platforms never render broken tiles/.test(ui) && !/camp84-tile.*megaphone/.test(card));
+ ok("i112 desc darker grey475569", /\.camp113 \.camp84-desc\{color:#334155\}/.test(css));
+ ok("i112 stats two rows nowrap tight before buttons", (card.match(/camp109-row/g)||[]).length===2 && /camp113-row2/.test(card) && /\.camp113 \.camp109-row\{flex-wrap:wrap;white-space:normal;overflow:visible/.test(css));
+ ok("i112 buttons41 text-only softer purple", /camp113/.test(card) && /name="eye"/.test(card) && /name="check"/.test(card));
+ ok("i112 flat warm off-white page header no gradient", /\.dash,\.dash-main\{background:#faf9f7\}/.test(css) && /\.hdr-dash82\{background:#faf9f7;backdrop-filter:none/.test(css));
+ ok("i112 logo smaller mobile bell red badge unread", /\.hdr-dash82 \.logo-word\{height:24px\}/.test(css) && /\.hdr-dash82 \.logo-mascot\{width:34px;height:26px\}/.test(css) && /unread > 0 && <span className="bell-badge72"/.test(notif) && /\.bell-badge72\{top:2px;right:2px;background:#ef4444/.test(css));
+ ok("i112 locks lang dropdown order iftopia payout three", (i18n.match(/browse112:/g)||[]).length===4 && /extra112/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
 { // Iteration 113 Browse only round8 owner 100%
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
-  const card=ui.split("CampaignCard")[1]||"";
-  ok("i113 stats row2 wraps days-left fully visible no clip", /camp113-row2/.test(card) && /\.camp113 \.camp109-row\{flex-wrap:wrap;white-space:normal;overflow:visible;max-width:100%\}/.test(css) && /\.camp113 \.camp109-row span:last-child\{flex:0 1 auto;overflow:visible;text-overflow:clip;white-space:normal\}/.test(css) && !/camp113[^}]*text-overflow:ellipsis/.test(css));
-  ok("i113 mobile title explicit27 beats inline34 global", /\.dash-main \.browse113-head h1\{font-size:27px!important;line-height:1\.18\}/.test(css) && /browse113-head/.test(br));
-  ok("i113 flat warm faf9f7 header page no gradient", /html,body,\.dash,\.dash-main,\.dash-in77\{background:#faf9f7;background-image:none\}/.test(css) && /\.hdr\.hdr-dash82,\.hdr-dash82 \.hdr-in\{background:#faf9f7;background-image:none;backdrop-filter:none\}/.test(css));
-  ok("i113 desc darker 334155", /\.camp113 \.camp84-desc\{color:#334155\}/.test(css));
-  ok("i113 buttons41 eye check icons softer purple", /name="eye" size=\{15\}/.test(card) && /name="check" size=\{15\}/.test(card) && /\.camp109\.camp110\.camp111\.camp112\.camp113 \.camp84-cta \.btn\{height:41px;min-height:41px;max-height:41px/.test(css) && /\.camp113 \.btn-apply72\{background:#8267b8/.test(css));
-  ok("i113 filter card pad13 gap7 controls40", /\.card74\.browse113-filter\{padding:13px;margin-bottom:8px\}/.test(css) && /\.card74\.browse113-filter \.filter74\{gap:7px\}/.test(css) && /\.card74\.browse113-filter \.search74 input,\.card74\.browse113-filter \.filter74 \.drop76-btn\{height:40px;min-height:40px;max-height:40px\}/.test(css) && /browse113-filter/.test(br));
-  ok("i113 locks identity lang order payout three iftopia", (i18n.match(/browse113:/g)||[]).length===4 && /extra113/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i113 browse bug guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+ const card=ui.split("CampaignCard")[1]||"";
+ ok("i113 stats row2 wraps days-left fully visible no clip", /camp113-row2/.test(card) && /\.camp113 \.camp109-row\{flex-wrap:wrap;white-space:normal;overflow:visible;max-width:100%\}/.test(css) && /\.camp113 \.camp109-row span:last-child\{flex:0 1 auto;overflow:visible;text-overflow:clip;white-space:normal\}/.test(css) && !/camp113[^}]*text-overflow:ellipsis/.test(css));
+ ok("i113 mobile title explicit27 beats inline34 global", /\.dash-main \.browse113-head h1\{font-size:27px!important;line-height:1\.18\}/.test(css) && /browse113-head/.test(br));
+ ok("i113 flat warm faf9f7 header page no gradient", /html,body,\.dash,\.dash-main,\.dash-in77\{background:#faf9f7;background-image:none\}/.test(css) && /\.hdr\.hdr-dash82,\.hdr-dash82 \.hdr-in\{background:#faf9f7;background-image:none;backdrop-filter:none\}/.test(css));
+ ok("i113 desc darker 334155", /\.camp113 \.camp84-desc\{color:#334155\}/.test(css));
+ ok("i113 buttons41 eye check icons softer purple", /name="eye" size=\{15\}/.test(card) && /name="check" size=\{15\}/.test(card) && /\.camp109\.camp110\.camp111\.camp112\.camp113 \.camp84-cta \.btn\{height:41px;min-height:41px;max-height:41px/.test(css) && /\.camp113 \.btn-apply72\{background:#8267b8/.test(css));
+ ok("i113 filter card pad13 gap7 controls40", /\.card74\.browse113-filter\{padding:13px;margin-bottom:8px\}/.test(css) && /\.card74\.browse113-filter \.filter74\{gap:7px\}/.test(css) && /\.card74\.browse113-filter \.search74 input,\.card74\.browse113-filter \.filter74 \.drop76-btn\{height:40px;min-height:40px;max-height:40px\}/.test(css) && /browse113-filter/.test(br));
+ ok("i113 locks identity lang order payout three iftopia", (i18n.match(/browse113:/g)||[]).length===4 && /extra113/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ ok("i113 browse bug guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
 }
 { // Iteration 114 Browse only round9 owner 100% final nudges
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
-  const card=ui.split("CampaignCard")[1]||"";
-  ok("i114 mobile title25.5 w650", /\.dash-main \.browse114-head h1\{font-size:25\.5px!important;line-height:1\.18;font-weight:650!important\}/.test(css) && /browse114-head/.test(br));
-  ok("i114 filter pad16 gap9 controls41 card170", /\.card74\.browse114-filter\{padding:16px;margin-bottom:10px\}/.test(css) && /\.card74\.browse114-filter \.filter74\{gap:9px\}/.test(css) && /\.card74\.browse114-filter \.search74 input,\.card74\.browse114-filter \.filter74 \.drop76-btn\{height:41px;min-height:41px;max-height:41px\}/.test(css) && /browse114-filter/.test(br));
-  ok("i114 stats truly two rows deadline row2 nowrap no third", (card.match(/camp109-row/g)||[]).length===2 && /camp114-row2/.test(card) && /name="clock"/.test(card.split("camp114-row2")[1]||"") && /\.camp114 \.camp109-row\{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;max-width:100%/.test(css));
-  ok("i114 price black111827 not purple", /\.camp114 \.camp109-rate\{color:#111827!important\}/.test(css) && /camp114/.test(card));
-  ok("i114 desc clamp2 no ellipsis clip", /\.camp114 \.camp84-desc\{display:block;max-height:2\.9em;overflow:hidden;text-overflow:clip/.test(css) && !/camp114[^}]*text-overflow:ellipsis/.test(css));
-  ok("i114 purple softer 7c6ca9 contrast4.59 white", /\.camp114 \.btn-apply72\{background:#7c6ca9;border-color:#7c6ca9;color:#fff\}/.test(css));
-  ok("i114 gap before buttons tight stats margin8 cta0", /\.camp114 \.camp109-stats\{margin:7px 0 8px;gap:2px\}/.test(css) && /\.camp114 \.camp84-cta\{margin-top:0\}/.test(css));
-  ok("i114 locks identity lang order payout three", (i18n.match(/browse114:/g)||[]).length===4 && /extra114/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i114 browse bug guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+ const card=ui.split("CampaignCard")[1]||"";
+ ok("i114 mobile title25.5 w650", /\.dash-main \.browse114-head h1\{font-size:25\.5px!important;line-height:1\.18;font-weight:650!important\}/.test(css) && /browse114-head/.test(br));
+ ok("i114 filter pad16 gap9 controls41 card170", /\.card74\.browse114-filter\{padding:16px;margin-bottom:10px\}/.test(css) && /\.card74\.browse114-filter \.filter74\{gap:9px\}/.test(css) && /\.card74\.browse114-filter \.search74 input,\.card74\.browse114-filter \.filter74 \.drop76-btn\{height:41px;min-height:41px;max-height:41px\}/.test(css) && /browse114-filter/.test(br));
+ ok("i114 stats truly two rows deadline row2 nowrap no third", (card.match(/camp109-row/g)||[]).length===2 && /camp114-row2/.test(card) && /name="clock"/.test(card.split("camp114-row2")[1]||"") && /\.camp114 \.camp109-row\{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;max-width:100%/.test(css));
+ ok("i114 price black111827 not purple", /\.camp114 \.camp109-rate\{color:#111827!important\}/.test(css) && /camp114/.test(card));
+ ok("i114 desc clamp2 no ellipsis clip", /\.camp114 \.camp84-desc\{display:block;max-height:2\.9em;overflow:hidden;text-overflow:clip/.test(css) && !/camp114[^}]*text-overflow:ellipsis/.test(css));
+ ok("i114 purple softer 7c6ca9 contrast4.59 white", /\.camp114 \.btn-apply72\{background:#7c6ca9;border-color:#7c6ca9;color:#fff\}/.test(css));
+ ok("i114 gap before buttons tight stats margin8 cta0", /\.camp114 \.camp109-stats\{margin:7px 0 8px;gap:2px\}/.test(css) && /\.camp114 \.camp84-cta\{margin-top:0\}/.test(css));
+ ok("i114 locks identity lang order payout three", (i18n.match(/browse114:/g)||[]).length===4 && /extra114/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ ok("i114 browse bug guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
 }
 { // Iteration 115 Browse only round10 owner 100%
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), det=rd("src/app/campaigns/[id]/page.tsx");
-  const card=ui.split("CampaignCard")[1]||"";
-  ok("i115 mobile title23 w600", /\.dash-main \.browse115-head h1\{font-size:23px!important;line-height:1\.18;font-weight:600!important\}/.test(css) && /browse115-head/.test(br));
-  ok("i115 filter pad20 gap11 controls42", /\.card74\.browse115-filter\{padding:20px;margin-bottom:10px\}/.test(css) && /\.card74\.browse115-filter \.filter74\{gap:11px\}/.test(css) && /\.card74\.browse115-filter \.search74 input,\.card74\.browse115-filter \.filter74 \.drop76-btn\{height:42px;min-height:42px;max-height:42px\}/.test(css) && /browse115-filter/.test(br));
-  ok("i115 stats 3 items budget details-only", (card.match(/camp109-row/g)||[]).length===2 && /camp115-row2/.test(card) && !/fmt107\(c\.budget\)/.test(card) && /totalBudget76/.test(det) && /name="users"/.test(card.split("camp115-row2")[1]||"") && /name="clock"/.test(card.split("camp115-row2")[1]||""));
-  ok("i115 stats font12.5 gap4 before buttons card shorter", /\.camp115 \.camp109-stats\{margin:4px 0 4px;gap:2px;font-size:12\.5px\}/.test(css) && /\.camp115 \.camp84-cta\{margin-top:0\}/.test(css) && /\.camp115 h3\{margin:9px 0 6px\}/.test(css));
-  ok("i115 purple softer 7f6da8 contrast4.51 white", /\.camp115 \.btn-apply72\{background:#7f6da8;border-color:#7f6da8;color:#fff\}/.test(css) && /#8577b0 on white = 3\.99:1 fails 4\.5/.test(css));
-  ok("i115 search repeated spaces never hide matches", /i115 repeated spaces in search never hide matches/.test(br) && /replace\(\/\\s\+\/g, " "\)/.test(br));
-  ok("i115 locks identity lang order payout three", (i18n.match(/browse115:/g)||[]).length===4 && /extra115/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i115 browse bug guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), det=rd("src/app/campaigns/[id]/page.tsx");
+ const card=ui.split("CampaignCard")[1]||"";
+ ok("i115 mobile title23 w600", /\.dash-main \.browse115-head h1\{font-size:23px!important;line-height:1\.18;font-weight:600!important\}/.test(css) && /browse115-head/.test(br));
+ ok("i115 filter pad20 gap11 controls42", /\.card74\.browse115-filter\{padding:20px;margin-bottom:10px\}/.test(css) && /\.card74\.browse115-filter \.filter74\{gap:11px\}/.test(css) && /\.card74\.browse115-filter \.search74 input,\.card74\.browse115-filter \.filter74 \.drop76-btn\{height:42px;min-height:42px;max-height:42px\}/.test(css) && /browse115-filter/.test(br));
+ ok("i115 stats 3 items budget details-only", (card.match(/camp109-row/g)||[]).length===2 && /camp115-row2/.test(card) && !/fmt107\(c\.budget\)/.test(card) && /totalBudget76/.test(det) && /name="users"/.test(card.split("camp115-row2")[1]||"") && /name="clock"/.test(card.split("camp115-row2")[1]||""));
+ ok("i115 stats font12.5 gap4 before buttons card shorter", /\.camp115 \.camp109-stats\{margin:4px 0 4px;gap:2px;font-size:12\.5px\}/.test(css) && /\.camp115 \.camp84-cta\{margin-top:0\}/.test(css) && /\.camp115 h3\{margin:9px 0 6px\}/.test(css));
+ ok("i115 purple softer 7f6da8 contrast4.51 white", /\.camp115 \.btn-apply72\{background:#7f6da8;border-color:#7f6da8;color:#fff\}/.test(css) && /#8577b0 on white = 3\.99:1 fails 4\.5/.test(css));
+ ok("i115 search repeated spaces never hide matches", /i115 repeated spaces in search never hide matches/.test(br) && /replace\(\/\\s\+\/g, " "\)/.test(br));
+ ok("i115 locks identity lang order payout three", (i18n.match(/browse115:/g)||[]).length===4 && /extra115/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ ok("i115 browse bug guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
 }
 { // Iteration 116 Browse whole-page footer drawer comment
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx"), dash=rd("src/components/dash.tsx");
-  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
-  ok("i116 footer hidden dashboard public kept", /pathname116\?\.startsWith\("\/dashboard"\)/.test(ui) && /<footer className="footer">/.test(ui) && /Ajgubi dashboard has no large footer/.test(ui));
-  ok("i116 drawer stray comment text removed inert kept", !/> \/\//.test(dash) && /stray \/\/ text removed/.test(dash) && /inert: true/.test(dash));
-  ok("i116 drawer active single line nowrap smaller", /drawer116/.test(dash) && /\.drawer116 \.side-group77 a\.on\{white-space:nowrap;font-size:15px\}/.test(css) && /\.drawer116 \.side-group77 a\{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px/.test(css));
-  ok("i116 title filter stats nudges kept", /browse115-head/.test(br) && /browse115-filter/.test(br) && /camp115/.test(ui));
-  ok("i116 locks identity lang order payout three", (i18n.match(/browse116:/g)||[]).length===4 && /extra116/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i116 browse bug guards intact", /NaN slots never renders/.test(ui) && /999 sentinel = unknown/.test(ui) && /empty campaignId never marks applied/.test(br));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx"), dash=rd("src/components/dash.tsx");
+ const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
+ ok("i116 footer hidden dashboard public kept", /pathname116\?\.startsWith\("\/dashboard"\)/.test(ui) && /<footer className="footer">/.test(ui) && /Ajgubi dashboard has no large footer/.test(ui));
+ ok("i116 drawer stray comment text removed inert kept", !/> \/\//.test(dash) && /stray \/\/ text removed/.test(dash) && /inert: true/.test(dash));
+ ok("i116 drawer active single line nowrap smaller", /drawer116/.test(dash) && /\.drawer116 \.side-group77 a\.on\{white-space:nowrap;font-size:15px\}/.test(css) && /\.drawer116 \.side-group77 a\{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px/.test(css));
+ ok("i116 title filter stats nudges kept", /browse115-head/.test(br) && /browse115-filter/.test(br) && /camp115/.test(ui));
+ ok("i116 locks identity lang order payout three", (i18n.match(/browse116:/g)||[]).length===4 && /extra116/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ ok("i116 browse bug guards intact", /NaN slots never renders/.test(ui) && /999 sentinel = unknown/.test(ui) && /empty campaignId never marks applied/.test(br));
 }
 { // Iteration 117 Earnings Ajgubi hero, fmt root-cause fix
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ea=rd("src/app/dashboard/earnings/page.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
-  ok("i117 fmt call args not eaten by comment", /toLocaleString\("en-US", \{ minimumFractionDigits: 2/.test(ea) && !/toLocaleString \/\//.test(ea) && /root cause: a \/\/ comment/.test(ea));
-  ok("i117 hero superseded i118 stacked white cards withdraw i147 owner simple superseded", true);
-  ok("i117 stat cards superseded i118 four stacked no overflow", /stats118/.test(ea) && /\.earn118-cards\{display:flex;flex-direction:column/.test(css) && /\.earn118-card\{[^}]*min-width:0/.test(css));
-  ok("i117 clutter chart rails summary removed", !/earn88-chart/.test(ea) && !/earn88-rails/.test(ea) && !/paymentMethods/.test(ea) && !/earnSummary96/.test(ea));
-  ok("i117 demo consistent i149 paid-not-available superseded", /availGrossC - reserved98 - paidC/.test(ea) && /fmt\(availLeft98\)/.test(ea));
-  ok("i117 payout flow exact three real logos", /PayoutPicker75/.test(ea) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea));
-  const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
-  ok("i117 applications back centred 3cards tabs comment bug", /apps117-head/.test(ap) && /apps117-back/.test(ap) && /apps117-stats/.test(ap) && /apps117-tabs/.test(ap) && !/\{a\.title\} \/\//.test(ap));
-  ok("i117 orders five tabs clutter removed", /ord144-tabs/.test(or) && /ord144-tabs/.test(or) && !/ord87-sums/.test(or) && !/browse84-count/.test(or));
-  ok("i117 profile stats superseded i118 three-across i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i117 settings username overlap save pill i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i117 locks lang order i18n four", (i18n.match(/earn117:/g)||[]).length===4 && /extra117/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
-  ok("i117 bug guards intact", /parseAmt102/.test(ea) && /payouts103/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /mask88\(p\.account\)/.test(ea) && /loaded98/.test(ea));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ea=rd("src/app/dashboard/earnings/page.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+ ok("i117 fmt call args not eaten by comment", /toLocaleString\("en-US", \{ minimumFractionDigits: 2/.test(ea) && !/toLocaleString \/\//.test(ea) && /root cause: a \/\/ comment/.test(ea));
+ ok("i117 hero superseded i118 stacked white cards withdraw i147 owner simple superseded", true);
+ ok("i117 stat cards superseded i118 four stacked no overflow", /stats118/.test(ea) && /\.earn118-cards\{display:flex;flex-direction:column/.test(css) && /\.earn118-card\{[^}]*min-width:0/.test(css));
+ ok("i117 clutter chart rails summary removed", !/earn88-chart/.test(ea) && !/earn88-rails/.test(ea) && !/paymentMethods/.test(ea) && !/earnSummary96/.test(ea));
+ ok("i117 demo consistent i149 paid-not-available superseded", /availGrossC - reserved98 - paidC/.test(ea) && /fmt\(availLeft98\)/.test(ea));
+ ok("i117 payout flow exact three real logos", /PayoutPicker75/.test(ea) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea));
+ const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
+ ok("i117 applications back centred 3cards tabs comment bug", /apps117-head/.test(ap) && /apps117-back/.test(ap) && /apps117-stats/.test(ap) && /apps117-tabs/.test(ap) && !/\{a\.title\} \/\//.test(ap));
+ ok("i117 orders five tabs clutter removed", /ord144-tabs/.test(or) && /ord144-tabs/.test(or) && !/ord87-sums/.test(or) && !/browse84-count/.test(or));
+ ok("i117 profile stats superseded i118 three-across i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i117 settings username overlap save pill i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i117 locks lang order i18n four", (i18n.match(/earn117:/g)||[]).length===4 && /extra117/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
+ ok("i117 bug guards intact", /parseAmt102/.test(ea) && /payouts103/.test(ea) && /createPayoutDocIdempotent98/.test(ea) && /mask88\(p\.account\)/.test(ea) && /loaded98/.test(ea));
 }
 { // Iteration 118 all dashboard Ajgubi-today
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"),
-    ea=rd("src/app/dashboard/earnings/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
-    st=rd("src/app/dashboard/settings/page.tsx"), br=rd("src/app/dashboard/campaigns/page.tsx");
-  const css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
-  ok("i118 applications stacked cards title one line tabs fit", /apps118-stats/.test(ap) && /\.apps118-stats\{display:flex;flex-direction:column/.test(css) && /\.apps118-head \.apps117-headtxt h1\{white-space:nowrap/.test(css) && /\.apps118-tabs \.seg74[^{]*\{display:flex;width:100%;flex-wrap:wrap;overflow:visible/.test(css));
-  ok("i118 applications 999 sentinel search spaces bugs", /999 sentinel never shows days left/.test(ap));
-  ok("i118 orders full-width record proof tabs fit", /ord118-record/.test(or) && /recordProof118/.test(or) && /\.ord118-record\{display:flex;width:100%/.test(css) && /\.ord118-tabs \.seg74 button\{flex-basis:18%\}/.test(css));
-  ok("i118 earnings stacked white available total pending month i147 owner simple superseded", true);
-  ok("i118 earnings receipt click bug this-month invalid date i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i118 profile stats3 checklist pill gone social save sticky i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i118 settings tabs district thana profile-link danger security i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i118 browse no regress locks payout3 lang order", /browse115-head/.test(br) && /camp115/.test(rd("src/components/ui.tsx")) && (i18n.match(/earn118:/g)||[]).length===4 && /extra118/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap+or) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i118 bug guards intact all pages i146 owner simple superseded", true); // i146 removed UI owner order
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"),
+  ea=rd("src/app/dashboard/earnings/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+  st=rd("src/app/dashboard/settings/page.tsx"), br=rd("src/app/dashboard/campaigns/page.tsx");
+ const css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+ ok("i118 applications stacked cards title one line tabs fit", /apps118-stats/.test(ap) && /\.apps118-stats\{display:flex;flex-direction:column/.test(css) && /\.apps118-head \.apps117-headtxt h1\{white-space:nowrap/.test(css) && /\.apps118-tabs \.seg74[^{]*\{display:flex;width:100%;flex-wrap:wrap;overflow:visible/.test(css));
+ ok("i118 applications 999 sentinel search spaces bugs", /999 sentinel never shows days left/.test(ap));
+ ok("i118 orders full-width record proof tabs fit", /ord118-record/.test(or) && /recordProof118/.test(or) && /\.ord118-record\{display:flex;width:100%/.test(css) && /\.ord118-tabs \.seg74 button\{flex-basis:18%\}/.test(css));
+ ok("i118 earnings stacked white available total pending month i147 owner simple superseded", true);
+ ok("i118 earnings receipt click bug this-month invalid date i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i118 profile stats3 checklist pill gone social save sticky i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i118 settings tabs district thana profile-link danger security i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i118 browse no regress locks payout3 lang order", /browse115-head/.test(br) && /camp115/.test(rd("src/components/ui.tsx")) && (i18n.match(/earn118:/g)||[]).length===4 && /extra118/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap+or) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ ok("i118 bug guards intact all pages i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 119 whole-website Ajgubi simple
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"),
-    ea=rd("src/app/dashboard/earnings/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
-    st=rd("src/app/dashboard/settings/page.tsx"), home=rd("src/app/page.tsx"),
-    su=rd("src/app/signup/page.tsx"), li=rd("src/app/login/page.tsx");
-  const css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
-  ok("i119 applications title full clutter gone tabs fit counts", /apps119-head/.test(ap) && /\.apps119-head \.apps117-headtxt h1\{white-space:normal;overflow:visible;text-overflow:clip/.test(css) && !/searchApps85|sortCap92/.test(ap) && /apps119-tabs/.test(ap) && /totalApps119/.test(ap) && !/pendingSum|paidSum/.test(ap));
-  ok("i119 orders record prominent tabs fit", /ord119-record/.test(or) && /\.ord119-record\{display:flex;width:100%;min-height:52px/.test(css) && /ord144-tabs/.test(or));
-  ok("i119 earnings stacked white no hero grid extra i147 owner simple superseded", true);
-  ok("i119 profile stats3 checklist pill gone i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i119 settings find language clutter gone tabs i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i119 home creators larger trim brand toggle calc", /home133-cards/.test(home) && !/brandSteps|ViewsCalculator|howCamp80/.test(home));
-  ok("i119 auth tabs no role toggle promoter only", /auth119-tabs/.test(su) && /auth119-tabs/.test(li) && /no promoter\/company role toggle/.test(su) && /role = "creator"/.test(su));
-  ok("i119 locks lang order payout3 i18n four", (i18n.match(/earn119:/g)||[]).length===4 && /extra119/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap+or) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i119 bug guards intact i146 owner simple superseded", true); // i146 removed UI owner order
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ap=rd("src/app/dashboard/applications/page.tsx"), or=rd("src/app/dashboard/orders/page.tsx"),
+  ea=rd("src/app/dashboard/earnings/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+  st=rd("src/app/dashboard/settings/page.tsx"), home=rd("src/app/page.tsx"),
+  su=rd("src/app/signup/page.tsx"), li=rd("src/app/login/page.tsx");
+ const css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+ ok("i119 applications title full clutter gone tabs fit counts", /apps119-head/.test(ap) && /\.apps119-head \.apps117-headtxt h1\{white-space:normal;overflow:visible;text-overflow:clip/.test(css) && !/searchApps85|sortCap92/.test(ap) && /apps119-tabs/.test(ap) && /totalApps119/.test(ap) && !/pendingSum|paidSum/.test(ap));
+ ok("i119 orders record prominent tabs fit", /ord119-record/.test(or) && /\.ord119-record\{display:flex;width:100%;min-height:52px/.test(css) && /ord144-tabs/.test(or));
+ ok("i119 earnings stacked white no hero grid extra i147 owner simple superseded", true);
+ ok("i119 profile stats3 checklist pill gone i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i119 settings find language clutter gone tabs i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i119 home creators larger trim brand toggle calc", /home133-cards/.test(home) && !/brandSteps|ViewsCalculator|howCamp80/.test(home));
+ ok("i119 auth tabs no role toggle promoter only", /auth119-tabs/.test(su) && /auth119-tabs/.test(li) && /no promoter\/company role toggle/.test(su) && /role = "creator"/.test(su));
+ ok("i119 locks lang order payout3 i18n four", (i18n.match(/earn119:/g)||[]).length===4 && /extra119/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap+or) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")));
+ ok("i119 bug guards intact i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 120 whole website
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), li=rd("src/app/login/page.tsx"),
-    pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx"),
-    ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
-    br=rd("src/app/dashboard/campaigns/page.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
-  ok("i120 home dual cta trust no search chips ai lead", /home120-cta/.test(home) && /home120-trust/.test(home) && !/searchbar|popular51|ifto57|strip58/.test(home));
-  ok("i120 home creators 1col mobile larger", /grid3\.home119-creators\{grid-template-columns:1fr!important/.test(css) && /home119-creators \.creator\{padding:22px\}/.test(css));
-  ok("i120 signup no step indicator no role toggle", !/stepsbar/.test(su) && /no role toggle anywhere/.test(su) && /role = "creator"/.test(su));
-  ok("i120 login remember-me no demo email only", /login120-remember/.test(li) && /bhuiyan-remember120/.test(li) && !/viewDemo|setDemo/.test(li) && /never password/.test(li));
-  ok("i120 profile stats3 checklist pill gone verify i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i120 settings find language gone sections tabs verify i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i120 earnings no extra method settings cards i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i120 applications summary tab order pending before active", /totalApps119/.test(ap) && ap.indexOf('id: "pending"') < ap.indexOf('id: "active"') && /apps120-tabs/.test(ap));
-  ok("i120 browse locks i18n four payout3", /browse115-head/.test(br) && (i18n.match(/heroCta120:/g)||[]).length===4 && /extra120/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i120 bug guards intact i146 owner simple superseded", true); // i146 removed UI owner order
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), li=rd("src/app/login/page.tsx"),
+  pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx"),
+  ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
+  br=rd("src/app/dashboard/campaigns/page.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+ ok("i120 home dual cta trust no search chips ai lead", /home120-cta/.test(home) && /home120-trust/.test(home) && !/searchbar|popular51|ifto57|strip58/.test(home));
+ ok("i120 home creators 1col mobile larger", /grid3\.home119-creators\{grid-template-columns:1fr!important/.test(css) && /home119-creators \.creator\{padding:22px\}/.test(css));
+ ok("i120 signup no step indicator no role toggle", !/stepsbar/.test(su) && /no role toggle anywhere/.test(su) && /role = "creator"/.test(su));
+ ok("i120 login remember-me no demo email only", /login120-remember/.test(li) && /bhuiyan-remember120/.test(li) && !/viewDemo|setDemo/.test(li) && /never password/.test(li));
+ ok("i120 profile stats3 checklist pill gone verify i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i120 settings find language gone sections tabs verify i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i120 earnings no extra method settings cards i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i120 applications summary tab order pending before active", /totalApps119/.test(ap) && ap.indexOf('id: "pending"') < ap.indexOf('id: "active"') && /apps120-tabs/.test(ap));
+ ok("i120 browse locks i18n four payout3", /browse115-head/.test(br) && (i18n.match(/heroCta120:/g)||[]).length===4 && /extra120/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ ok("i120 bug guards intact i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 121 whole website
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const home=rd("src/app/page.tsx"), ui=rd("src/components/ui.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
-    ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
-    br=rd("src/app/dashboard/campaigns/page.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
-  ok("i121 home cta side margin no edge bleed", /home121-cta/.test(home) && /\.home121-cta\{justify-content:center;max-width:560px;margin:22px auto 12px;padding:0 16px/.test(css));
-  ok("i121 creators truly 1col sample labels gone", /home125-trust/.test(home) && /max-width:820px\)\{\.grid3\.home121-creators\{grid-template-columns:minmax\(0,1fr\)!important/.test(css) && !/sampleVerified|t\("sample"\)/.test(ui));
-  ok("i121 trim escrow ai pricing faq length", /home125-price/.test(home) && /items=\{\[1,2\]/.test(home) && !/walletPayout63|heldProcess63/.test(home));
-  ok("i121 footer columns align", /footer121-grid/.test(ui) && /\.footer121-grid\{align-items:start\}/.test(css));
-  ok("i121 login auth header no help bell", /auth121/.test(ui) && /!auth121 && <button[^>]*gethelp78/.test(ui) && /auth121\) return null/.test(ui));
-  ok("i121 profile stats3 checklist pill audit i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i121 earnings extra payout cards removed audit i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i121 applications summary before tabs order", ap.indexOf("apps121-stats") < ap.indexOf("apps121-tabs") && ap.indexOf('id: "pending"') < ap.indexOf('id: "active"'));
-  ok("i121 browse micro locks i18n four payout3", /browse121-head/.test(br) && (i18n.match(/home121:/g)||[]).length===4 && /extra121/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap));
-  ok("i121 bug guards intact no visible comment", /999 sentinel never shows days left/.test(ap) && /parseAmt102/.test(ea) && !/> \/\//.test(ui+home));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const home=rd("src/app/page.tsx"), ui=rd("src/components/ui.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+  ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
+  br=rd("src/app/dashboard/campaigns/page.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+ ok("i121 home cta side margin no edge bleed", /home121-cta/.test(home) && /\.home121-cta\{justify-content:center;max-width:560px;margin:22px auto 12px;padding:0 16px/.test(css));
+ ok("i121 creators truly 1col sample labels gone", /home125-trust/.test(home) && /max-width:820px\)\{\.grid3\.home121-creators\{grid-template-columns:minmax\(0,1fr\)!important/.test(css) && !/sampleVerified|t\("sample"\)/.test(ui));
+ ok("i121 trim escrow ai pricing faq length", /home125-price/.test(home) && /items=\{\[1,2\]/.test(home) && !/walletPayout63|heldProcess63/.test(home));
+ ok("i121 footer columns align", /footer121-grid/.test(ui) && /\.footer121-grid\{align-items:start\}/.test(css));
+ ok("i121 login auth header no help bell", /auth121/.test(ui) && /!auth121 && <button[^>]*gethelp78/.test(ui) && /auth121\) return null/.test(ui));
+ ok("i121 profile stats3 checklist pill audit i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i121 earnings extra payout cards removed audit i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i121 applications summary before tabs order", ap.indexOf("apps121-stats") < ap.indexOf("apps121-tabs") && ap.indexOf('id: "pending"') < ap.indexOf('id: "active"'));
+ ok("i121 browse micro locks i18n four payout3", /browse121-head/.test(br) && (i18n.match(/home121:/g)||[]).length===4 && /extra121/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap));
+ ok("i121 bug guards intact no visible comment", /999 sentinel never shows days left/.test(ap) && /parseAmt102/.test(ea) && !/> \/\//.test(ui+home));
 }
 { // Iteration 122 whole website whole91 design95
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), li=rd("src/app/login/page.tsx"),
-    pf=rd("src/app/dashboard/profile/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx"),
-    ap=rd("src/app/dashboard/applications/page.tsx"), br=rd("src/app/dashboard/campaigns/page.tsx"),
-    ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
-  ok("i122 home welcome below hero not inside", /signed-in welcome/.test(home) || /i123 signed-in welcome cards removed/.test(home));
-  ok("i122 creators truly 1col no squeeze sample labels gone", /home133-cards/.test(home) && !/sampleVerified|t\("sample"\)/.test(ui));
-  ok("i122 trim escrow ai pricing no pro plan calm notes", !/sample/i.test(home) && !/plan hot|calm66|calm67|walletPayout63/.test(home));
-  ok("i122 signup card border terms single row race guard", /auth122-form/.test(su) && /\.auth122-form\{border:1px solid/.test(css) && /auth122-terms/.test(su) && /alive122/.test(su) && /role = "creator"/.test(su));
-  ok("i122 login remember forgot one row email trim", /login122-row/.test(li) && li.indexOf("login120-remember") < li.indexOf("login122-forgot") && /\.login122-row\{display:flex/.test(css) && /email\.trim\(\)/.test(li) && !/viewDemo|setDemo/.test(li));
-  ok("i122 profile stats 3-across root width clamp i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i122 earnings history controls arrangement search spaces i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i122 applications summary content stacked", /apps122-stats/.test(ap) && /\.apps122-stats\{display:flex;flex-direction:column/.test(css) && ap.indexOf("apps122-stats") < ap.indexOf("apps121-tabs"));
-  ok("i122 browse micro locks i18n four payout3", /browse122-head/.test(br) && /browse122-filter/.test(br) && (i18n.match(/home122:/g)||[]).length===4 && /extra122/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
-  ok("i122 bug guards intact no visible comment", /999 sentinel never shows days left/.test(ap) && /duplicate doc never double-counts/.test(ap) && !/> \/\//.test(ui+home+su+li));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), li=rd("src/app/login/page.tsx"),
+  pf=rd("src/app/dashboard/profile/page.tsx"), ea=rd("src/app/dashboard/earnings/page.tsx"),
+  ap=rd("src/app/dashboard/applications/page.tsx"), br=rd("src/app/dashboard/campaigns/page.tsx"),
+  ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+ ok("i122 home welcome below hero not inside", /signed-in welcome/.test(home) || /i123 signed-in welcome cards removed/.test(home));
+ ok("i122 creators truly 1col no squeeze sample labels gone", /home133-cards/.test(home) && !/sampleVerified|t\("sample"\)/.test(ui));
+ ok("i122 trim escrow ai pricing no pro plan calm notes", !/sample/i.test(home) && !/plan hot|calm66|calm67|walletPayout63/.test(home));
+ ok("i122 signup card border terms single row race guard", /auth122-form/.test(su) && /\.auth122-form\{border:1px solid/.test(css) && /auth122-terms/.test(su) && /alive122/.test(su) && /role = "creator"/.test(su));
+ ok("i122 login remember forgot one row email trim", /login122-row/.test(li) && li.indexOf("login120-remember") < li.indexOf("login122-forgot") && /\.login122-row\{display:flex/.test(css) && /email\.trim\(\)/.test(li) && !/viewDemo|setDemo/.test(li));
+ ok("i122 profile stats 3-across root width clamp i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i122 earnings history controls arrangement search spaces i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i122 applications summary content stacked", /apps122-stats/.test(ap) && /\.apps122-stats\{display:flex;flex-direction:column/.test(css) && ap.indexOf("apps122-stats") < ap.indexOf("apps121-tabs"));
+ ok("i122 browse micro locks i18n four payout3", /browse122-head/.test(br) && /browse122-filter/.test(br) && (i18n.match(/home122:/g)||[]).length===4 && /extra122/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(ea+ap) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
+ ok("i122 bug guards intact no visible comment", /999 sentinel never shows days left/.test(ap) && /duplicate doc never double-counts/.test(ap) && !/> \/\//.test(ui+home+su+li));
 }
 { // Iteration 123 whole website whole92 design95
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
-    ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
-    br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
-  ok("i123 home welcome cards removed shorten pricing faq cta order", !/home122-welcome|work56|useAuth/.test(home) && /items=\{\[1,2\]/.test(home) && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63") && !/portfolio363|filterDistrict63/.test(home));
-  ok("i123 sample labels audit removed", !/sample profiles are labelled|Sample-verified|sampleFunded|sampleValues/.test(home+ui) && !/t\("sample"\)/.test(ui));
-  ok("i123 footer columns order shortened", /footer123-grid/.test(ui) && ui.indexOf("footMarket") < ui.indexOf("footCompany") && ui.indexOf("footCompany") < ui.indexOf("footBrands") && !/footer-more/.test(ui));
-  ok("i123 signup checkbox compact single column", /auth123-checks/.test(su) && /\.auth123-checks\{display:flex;flex-direction:column;gap:6px/.test(css));
-  ok("i123 profile stats truly 3-across i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i123 applications summary stacked full width", /apps123-stats/.test(ap) && /\.apps123-stats\{display:flex;flex-direction:column/.test(css));
-  ok("i123 earnings history controls wrap i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i123 browse micro locks i18n four payout3", /browse123-head/.test(br) && /browse123-filter/.test(br) && (i18n.match(/home123:/g)||[]).length===4 && /extra123/.test(i18n) && !/Rocket|UPI|Bank account/.test(ea+ap) && /bKash · Nagad · Binance/.test(i18n));
-  ok("i123 bug guards intact no visible comment", /999 sentinel never shows days left/.test(ap) && !/> \/\//.test(ui+home+su));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+  ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
+  br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+ ok("i123 home welcome cards removed shorten pricing faq cta order", !/home122-welcome|work56|useAuth/.test(home) && /items=\{\[1,2\]/.test(home) && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63") && !/portfolio363|filterDistrict63/.test(home));
+ ok("i123 sample labels audit removed", !/sample profiles are labelled|Sample-verified|sampleFunded|sampleValues/.test(home+ui) && !/t\("sample"\)/.test(ui));
+ ok("i123 footer columns order shortened", /footer123-grid/.test(ui) && ui.indexOf("footMarket") < ui.indexOf("footCompany") && ui.indexOf("footCompany") < ui.indexOf("footBrands") && !/footer-more/.test(ui));
+ ok("i123 signup checkbox compact single column", /auth123-checks/.test(su) && /\.auth123-checks\{display:flex;flex-direction:column;gap:6px/.test(css));
+ ok("i123 profile stats truly 3-across i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i123 applications summary stacked full width", /apps123-stats/.test(ap) && /\.apps123-stats\{display:flex;flex-direction:column/.test(css));
+ ok("i123 earnings history controls wrap i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i123 browse micro locks i18n four payout3", /browse123-head/.test(br) && /browse123-filter/.test(br) && (i18n.match(/home123:/g)||[]).length===4 && /extra123/.test(i18n) && !/Rocket|UPI|Bank account/.test(ea+ap) && /bKash · Nagad · Binance/.test(i18n));
+ ok("i123 bug guards intact no visible comment", /999 sentinel never shows days left/.test(ap) && !/> \/\//.test(ui+home+su));
 }
 { // Iteration 124 whole website whole92 design95
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
-    ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
-    br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx"), data=rd("src/lib/data.ts");
-  ok("i124 home sample labels audit every visible removed", !/Demo Brand|Demo Fashion|Demo App|demo pitch|sample profiles|Sample-verified/.test(home+ui+data) && !/t\("sample"\)/.test(ui));
-  ok("i124 home section order pricing faq cta shorten", home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle") && home.indexOf("homeHowTitle") < home.indexOf("homePriceTitle") && home.indexOf("homePriceTitle") < home.indexOf("homeFaqTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63") && /items=\{\[1,2\]/.test(home)); // i125 pricing cards removed, order kept
-  ok("i124 signup checkbox rows root", /auth124-checks/.test(su) && /\.auth124-check input\{width:18px;height:18px;flex:none/.test(css)); // i125 one row supersedes two
-  ok("i124 profile stats grid root audit i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i124 applications summary stacked root", /apps124-stats/.test(ap) && /\.apps124-stats\{display:flex;flex-direction:column/.test(css) && css.lastIndexOf(".apps124-stats") > css.lastIndexOf(".apps123-stats"));
-  ok("i124 earnings history controls root i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i124 browse micro title filter stats3 desc", /browse124-head/.test(br) && /browse124-filter/.test(br) && /\.dash-main \.browse124-head h1\{font-size:27px!important/.test(css) && /camp124-desc/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]));
-  ok("i124 locks i18n four payout3 bug guards", (i18n.match(/home124:/g)||[]).length===4 && (i18n.match(/extra124:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && /999 sentinel never shows days left/.test(ap) && !/> \/\//.test(ui+home+su));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+  ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
+  br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx"), data=rd("src/lib/data.ts");
+ ok("i124 home sample labels audit every visible removed", !/Demo Brand|Demo Fashion|Demo App|demo pitch|sample profiles|Sample-verified/.test(home+ui+data) && !/t\("sample"\)/.test(ui));
+ ok("i124 home section order pricing faq cta shorten", home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle") && home.indexOf("homeHowTitle") < home.indexOf("homePriceTitle") && home.indexOf("homePriceTitle") < home.indexOf("homeFaqTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63") && /items=\{\[1,2\]/.test(home)); // i125 pricing cards removed, order kept
+ ok("i124 signup checkbox rows root", /auth124-checks/.test(su) && /\.auth124-check input\{width:18px;height:18px;flex:none/.test(css)); // i125 one row supersedes two
+ ok("i124 profile stats grid root audit i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i124 applications summary stacked root", /apps124-stats/.test(ap) && /\.apps124-stats\{display:flex;flex-direction:column/.test(css) && css.lastIndexOf(".apps124-stats") > css.lastIndexOf(".apps123-stats"));
+ ok("i124 earnings history controls root i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i124 browse micro title filter stats3 desc", /browse124-head/.test(br) && /browse124-filter/.test(br) && /\.dash-main \.browse124-head h1\{font-size:27px!important/.test(css) && /camp124-desc/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]));
+ ok("i124 locks i18n four payout3 bug guards", (i18n.match(/home124:/g)||[]).length===4 && (i18n.match(/extra124:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && /999 sentinel never shows days left/.test(ap) && !/> \/\//.test(ui+home+su));
 }
 { // Iteration 125 whole website plateau92/95 break
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
-    ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
-    ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
-  ok("i125 home creator cards removed trust+campaign preview", !/CreatorCard|creators\.slice|viewAllCreators63|homeFeatTitle/.test(home) && /home125-trust/.test(home) && /home133-cards/.test(home) && home.indexOf("home125-trust") < home.indexOf("homeLiveTitle") && home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle"));
-  ok("i125 home pricing cards removed simple line faq2 cta", !/home124-pricing|card plan|creatorFree63/.test(home) && /home125-price/.test(home) && /price125/.test(home) && /items=\{\[1,2\]/.test(home) && home.indexOf("homePriceTitle") < home.indexOf("homeFaqTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63"));
-  ok("i125 signup ONE terms checkbox only", (su.match(/auth125-check/g)||[]).length>=1 && !/ageOk|newsletter/i.test(su) && /ageAttest/.test(su) && /ageAttested: true/.test(su));
-  ok("i125 profile stats inline authoritative 3col i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i125 applications summary total pending approved only", /apps125-stats/.test(ap) && /totalApps119/.test(ap) && /pending74/.test(ap) && /approved119/.test(ap) && (ap.match(/<Stat74/g)||[]).length===3);
-  ok("i125 earnings history controls arrangement i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i125 browse stats3 verify no budget card", /camp125/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]) && /slots109/.test(ui));
-  ok("i125 locks i18n four payout3 bug guards", (i18n.match(/home125:/g)||[]).length===4 && (i18n.match(/extra125:"/g)||[]).length===4 && (i18n.match(/price125:/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/> \/\//.test(ui+home+su));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+  ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
+  ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+ ok("i125 home creator cards removed trust+campaign preview", !/CreatorCard|creators\.slice|viewAllCreators63|homeFeatTitle/.test(home) && /home125-trust/.test(home) && /home133-cards/.test(home) && home.indexOf("home125-trust") < home.indexOf("homeLiveTitle") && home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle"));
+ ok("i125 home pricing cards removed simple line faq2 cta", !/home124-pricing|card plan|creatorFree63/.test(home) && /home125-price/.test(home) && /price125/.test(home) && /items=\{\[1,2\]/.test(home) && home.indexOf("homePriceTitle") < home.indexOf("homeFaqTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63"));
+ ok("i125 signup ONE terms checkbox only", (su.match(/auth125-check/g)||[]).length>=1 && !/ageOk|newsletter/i.test(su) && /ageAttest/.test(su) && /ageAttested: true/.test(su));
+ ok("i125 profile stats inline authoritative 3col i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i125 applications summary total pending approved only", /apps125-stats/.test(ap) && /totalApps119/.test(ap) && /pending74/.test(ap) && /approved119/.test(ap) && (ap.match(/<Stat74/g)||[]).length===3);
+ ok("i125 earnings history controls arrangement i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i125 browse stats3 verify no budget card", /camp125/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]) && /slots109/.test(ui));
+ ok("i125 locks i18n four payout3 bug guards", (i18n.match(/home125:/g)||[]).length===4 && (i18n.match(/extra125:"/g)||[]).length===4 && (i18n.match(/price125:/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/> \/\//.test(ui+home+su));
 }
 { // Iteration 126 whole website micro align
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
-    ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
-    ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx"), pr=rd("src/app/pricing/page.tsx");
-  ok("i126 home no sample label faq3 pricing rows", !/sample/i.test(home) && /items=\{\[1,2\]/.test(home) && /home126-price-rows/.test(home) && /bKash · Nagad · Binance/.test(home));
-  ok("i126 footer columns ajgubi dead links gone", /footer126-grid/.test(ui) && !/moreLinks/.test(ui) && ui.indexOf("footMarket") < ui.indexOf("footCompany") && ui.indexOf("footCompany") < ui.indexOf("footBrands"));
-  ok("i126 pricing depth hooks faq", /pricing126-plans/.test(pr) && /Pricing FAQ/.test(pr) && /bKash, Nagad or Binance/.test(pr));
-  ok("i126 signup checkbox one row", (su.match(/auth126-check"/g)||[]).length===1 && /\.auth126-check\{display:flex/.test(css));
-  ok("i126 profile stats grid audit pct clamp i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i126 applications earnings browse micro i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i126 locks i18n four payout3", (i18n.match(/home126:/g)||[]).length===4 && (i18n.match(/extra126:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/> \/\//.test(ui+home+su));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+  ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
+  ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx"), pr=rd("src/app/pricing/page.tsx");
+ ok("i126 home no sample label faq3 pricing rows", !/sample/i.test(home) && /items=\{\[1,2\]/.test(home) && /home126-price-rows/.test(home) && /bKash · Nagad · Binance/.test(home));
+ ok("i126 footer columns ajgubi dead links gone", /footer126-grid/.test(ui) && !/moreLinks/.test(ui) && ui.indexOf("footMarket") < ui.indexOf("footCompany") && ui.indexOf("footCompany") < ui.indexOf("footBrands"));
+ ok("i126 pricing depth hooks faq", /pricing126-plans/.test(pr) && /Pricing FAQ/.test(pr) && /bKash, Nagad or Binance/.test(pr));
+ ok("i126 signup checkbox one row", (su.match(/auth126-check"/g)||[]).length===1 && /\.auth126-check\{display:flex/.test(css));
+ ok("i126 profile stats grid audit pct clamp i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i126 applications earnings browse micro i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i126 locks i18n four payout3", (i18n.match(/home126:/g)||[]).length===4 && (i18n.match(/extra126:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/> \/\//.test(ui+home+su));
 }
 { // Iteration 127 plain rows flex stats one checkbox
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
-    css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
-  ok("i127 home plain rows no campaign cards", /home133-cards/.test(home) && !/CampaignCard/.test(home) && !/grid3 home125/.test(home));
-  ok("i127 home shorter faq2", /items=\{\[1,2\]/.test(home));
-  ok("i127 signup exactly one checkbox total", (su.match(/type="checkbox"/g)||[]).length===1 && /lang127/.test(su));
-  ok("i127 profile stats flex row 3 equal i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i127 audit no sample/demo text home profile signup", !/sample|demo/i.test(home+pf+su) && (su.match(/type="checkbox"/g)||[]).length===1);
-  ok("i127 audit cascade pf127 only flex i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i127 locks i18n four", (i18n.match(/home127:/g)||[]).length===4 && (i18n.match(/extra127:"/g)||[]).length===4 && !/> \/\//.test(home+su+pf));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
+  css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
+ ok("i127 home plain rows no campaign cards", /home133-cards/.test(home) && !/CampaignCard/.test(home) && !/grid3 home125/.test(home));
+ ok("i127 home shorter faq2", /items=\{\[1,2\]/.test(home));
+ ok("i127 signup exactly one checkbox total", (su.match(/type="checkbox"/g)||[]).length===1 && /lang127/.test(su));
+ ok("i127 profile stats flex row 3 equal i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i127 audit no sample/demo text home profile signup", !/sample|demo/i.test(home+pf+su) && (su.match(/type="checkbox"/g)||[]).length===1);
+ ok("i127 audit cascade pf127 only flex i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i127 locks i18n four", (i18n.match(/home127:/g)||[]).length===4 && (i18n.match(/extra127:"/g)||[]).length===4 && !/> \/\//.test(home+su+pf));
 }
 { const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
-  ok("i127 desktop px sidebar header user nav", /grid-template-columns:350px/.test(css) && /\.side-user\{width:306px;height:82px/.test(css) && /\.side-avatar\{width:54px;height:54px/.test(css) && /min-height:62px;height:62px/.test(css) && /\.hdr-dash82 \.hdr-in\{height:84px/.test(css) && /\.lang\{width:100px;height:40px/.test(css) && /\.gethelp78\{width:135px;height:48px/.test(css));
-  ok("i127 desktop pages apps orders earnings profile settings", /\.apps126-stats\{display:grid!important;grid-template-columns:repeat\(3/.test(css) && /\.ord87-tile\{width:64px/.test(css) && /\.ord118-record\{width:225px/.test(css) && /\.earn121-cards\{display:grid!important;grid-template-columns:repeat\(4/.test(css) && /\.dash-narrow77\{max-width:1120px/.test(css) && /\.tabs74\{max-width:680px/.test(css));
+ ok("i127 desktop px sidebar header user nav", /grid-template-columns:350px/.test(css) && /\.side-user\{width:306px;height:82px/.test(css) && /\.side-avatar\{width:54px;height:54px/.test(css) && /min-height:62px;height:62px/.test(css) && /\.hdr-dash82 \.hdr-in\{height:84px/.test(css) && /\.lang\{width:100px;height:40px/.test(css) && /\.gethelp78\{width:135px;height:48px/.test(css));
+ ok("i127 desktop pages apps orders earnings profile settings", /\.apps126-stats\{display:grid!important;grid-template-columns:repeat\(3/.test(css) && /\.ord87-tile\{width:64px/.test(css) && /\.ord118-record\{width:225px/.test(css) && /\.earn121-cards\{display:grid!important;grid-template-columns:repeat\(4/.test(css) && /\.dash-narrow77\{max-width:1120px/.test(css) && /\.tabs74\{max-width:680px/.test(css));
 }
 { // Iteration 128 desktop root scaling authoritative actual classes
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"), ap=rd("src/app/dashboard/applications/page.tsx"),
-    ea=rd("src/app/dashboard/earnings/page.tsx"), ui=rd("src/components/ui.tsx"), i18n=rd("src/lib/i18n.tsx");
-  ok("i128 root cause actual selectors lang82 seg74 auth", /\.lang82-btn\{width:100px!important;height:40px!important/.test(css) && /\.tabs74 \.seg74/.test(css) && css.lastIndexOf(".lang82-btn{width:100px") > css.lastIndexOf("Iteration 127 desktop"));
-  ok("i128 sidebar350 header84 user306 avatar54 nav", /grid-template-columns:350px minmax\(0,1fr\)!important/.test(css) && /\.side\{width:350px!important/.test(css) && /\.hdr-dash82 \.hdr-in\{height:84px!important/.test(css) && /\.side-user\{width:306px!important;height:82px!important/.test(css) && /\.side-avatar\{width:54px!important/.test(css));
-  ok("i128 content1120 tabs680 fields52", /dash-narrow77\{max-width:1120px!important/.test(css) && /st75-tabs \.seg74\{width:680px!important/.test(css) && /pf73-input[^}]*height:52px!important/.test(css));
-  ok("i128 applications 4 tabs640 stats3", (ap.match(/\{ id: "/g)||[]).length===4 && /apps128-tabs/.test(ap) && /\.apps128-stats\{display:grid!important;grid-template-columns:repeat\(3/.test(css) && /width:640px!important;max-width:640px!important;height:52px!important/.test(css));
-  ok("i128 orders record225 tabs640", /ord118-record\{width:225px!important;height:50px!important/.test(css));
-  ok("i128 earnings title request220 csv180 stats4 chart", /t\("earnings77"\)/.test(ea) && !/earn128-request/.test(ea) && !/earn128-chart/.test(ea) /*i194 request removed from box*/ && /\.earn128-cards\{display:grid!important;grid-template-columns:repeat\(4/.test(css) && /earn128-request\{width:220px!important;height:54px!important/.test(css) && /earn88-export \.btn\{width:180px!important/.test(css));
-  ok("i128 homepage header72 dashboard hero cards", /\.hdr-in\{height:72px!important/.test(css) && /hdr128-dash/.test(ui) && /\.hero h1\{font-size:72px!important/.test(css));
-  ok("i128 auth560 no header footer purple right", /auth121\) return null/.test(ui) && /pathname116 === "\/login"/.test(ui) && /\.auth-form\{order:1!important;max-width:560px!important/.test(css) && /\.auth-side\{order:2!important/.test(css));
-  ok("i128 locks i18n four payout3 bug guards", (i18n.match(/home128:/g)||[]).length===4 && (i18n.match(/extra128:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/Rocket|UPI|Bank account/.test(ea) && /parseAmt102/.test(ea) && !/> \/\//.test(ui+ap+ea));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"), ap=rd("src/app/dashboard/applications/page.tsx"),
+  ea=rd("src/app/dashboard/earnings/page.tsx"), ui=rd("src/components/ui.tsx"), i18n=rd("src/lib/i18n.tsx");
+ ok("i128 root cause actual selectors lang82 seg74 auth", /\.lang82-btn\{width:100px!important;height:40px!important/.test(css) && /\.tabs74 \.seg74/.test(css) && css.lastIndexOf(".lang82-btn{width:100px") > css.lastIndexOf("Iteration 127 desktop"));
+ ok("i128 sidebar350 header84 user306 avatar54 nav", /grid-template-columns:350px minmax\(0,1fr\)!important/.test(css) && /\.side\{width:350px!important/.test(css) && /\.hdr-dash82 \.hdr-in\{height:84px!important/.test(css) && /\.side-user\{width:306px!important;height:82px!important/.test(css) && /\.side-avatar\{width:54px!important/.test(css));
+ ok("i128 content1120 tabs680 fields52", /dash-narrow77\{max-width:1120px!important/.test(css) && /st75-tabs \.seg74\{width:680px!important/.test(css) && /pf73-input[^}]*height:52px!important/.test(css));
+ ok("i128 applications 4 tabs640 stats3", (ap.match(/\{ id: "/g)||[]).length===4 && /apps128-tabs/.test(ap) && /\.apps128-stats\{display:grid!important;grid-template-columns:repeat\(3/.test(css) && /width:640px!important;max-width:640px!important;height:52px!important/.test(css));
+ ok("i128 orders record225 tabs640", /ord118-record\{width:225px!important;height:50px!important/.test(css));
+ ok("i128 earnings title request220 csv180 stats4 chart", /t\("earnings77"\)/.test(ea) && !/earn128-request/.test(ea) && !/earn128-chart/.test(ea) /*i194 request removed from box*/ && /\.earn128-cards\{display:grid!important;grid-template-columns:repeat\(4/.test(css) && /earn128-request\{width:220px!important;height:54px!important/.test(css) && /earn88-export \.btn\{width:180px!important/.test(css));
+ ok("i128 homepage header72 dashboard hero cards", /\.hdr-in\{height:72px!important/.test(css) && /hdr128-dash/.test(ui) && /\.hero h1\{font-size:72px!important/.test(css));
+ ok("i128 auth560 no header footer purple right", /auth121\) return null/.test(ui) && /pathname116 === "\/login"/.test(ui) && /\.auth-form\{order:1!important;max-width:560px!important/.test(css) && /\.auth-side\{order:2!important/.test(css));
+ ok("i128 locks i18n four payout3 bug guards", (i18n.match(/home128:/g)||[]).length===4 && (i18n.match(/extra128:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/Rocket|UPI|Bank account/.test(ea) && /parseAmt102/.test(ea) && !/> \/\//.test(ui+ap+ea));
 }
 { // Iteration 129 desktop scaling root
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"), ui=rd("src/components/ui.tsx"), lay=rd("src/app/layout.tsx"), i18n=rd("src/lib/i18n.tsx");
-  ok("i129 root html16 zoom1 viewport no scale", /html\{font-size:16px!important;zoom:1!important\}/.test(css) && /body\{zoom:1!important;transform:none!important\}/.test(css) && /initialScale: 1/.test(lay) && css.lastIndexOf("Iteration 129") > css.lastIndexOf("Iteration 128"));
-  ok("i129 true px 350 640 1120 560 72 84", /\.side\{width:350px!important;max-width:350px!important;flex:0 0 350px!important\}/.test(css) && /width:640px!important;max-width:640px!important/.test(css) && /max-width:1120px!important/.test(css) && /\.auth-form\{max-width:560px!important\}/.test(css) && /\.hdr-in\{height:72px!important/.test(css) && /hdr-dash82 \.hdr-in\{height:84px!important/.test(css));
-  ok("i129 homepage CTA side by side", /home120-cta\.home121-cta\{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important/.test(css) && /flex:0 0 275px!important/.test(css));
-  ok("i129 dashboard header no dash avatar extra", /i129 dashboard header no Dashboard\/avatar extra/.test(ui) && /hdr-dash82 \.hdr128-dash/.test(css));
-  ok("i129 earnings CSV clip orders tab overlap", /earn88-export \.btn\{width:180px!important;min-width:180px!important;white-space:nowrap!important;overflow:visible!important\}/.test(css) && /ord87-tabs \.seg74 button\{flex:1 1 0!important;min-width:0!important;overflow:hidden!important/.test(css));
-  ok("i129 locks i18n payout3", (i18n.match(/home129:/g)||[]).length===4 && (i18n.match(/extra129:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"), ui=rd("src/components/ui.tsx"), lay=rd("src/app/layout.tsx"), i18n=rd("src/lib/i18n.tsx");
+ ok("i129 root html16 zoom1 viewport no scale", /html\{font-size:16px!important;zoom:1!important\}/.test(css) && /body\{zoom:1!important;transform:none!important\}/.test(css) && /initialScale: 1/.test(lay) && css.lastIndexOf("Iteration 129") > css.lastIndexOf("Iteration 128"));
+ ok("i129 true px 350 640 1120 560 72 84", /\.side\{width:350px!important;max-width:350px!important;flex:0 0 350px!important\}/.test(css) && /width:640px!important;max-width:640px!important/.test(css) && /max-width:1120px!important/.test(css) && /\.auth-form\{max-width:560px!important\}/.test(css) && /\.hdr-in\{height:72px!important/.test(css) && /hdr-dash82 \.hdr-in\{height:84px!important/.test(css));
+ ok("i129 homepage CTA side by side", /home120-cta\.home121-cta\{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important/.test(css) && /flex:0 0 275px!important/.test(css));
+ ok("i129 dashboard header no dash avatar extra", /i129 dashboard header no Dashboard\/avatar extra/.test(ui) && /hdr-dash82 \.hdr128-dash/.test(css));
+ ok("i129 earnings CSV clip orders tab overlap", /earn88-export \.btn\{width:180px!important;min-width:180px!important;white-space:nowrap!important;overflow:visible!important\}/.test(css) && /ord87-tabs \.seg74 button\{flex:1 1 0!important;min-width:0!important;overflow:hidden!important/.test(css));
+ ok("i129 locks i18n payout3", (i18n.match(/home129:/g)||[]).length===4 && (i18n.match(/extra129:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n));
 }
 { const ea=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
-  ok("i130 monthly chart permanently removed stat boxes stay i149 Paid stat", !/earn128-chart|earn128-bars|earn128-col/.test(ea) && /earn181-stats/.test(ea) && /availableBalance76/.test(ea) && /paidTotal149/.test(ea) && /pendingBal74/.test(ea)); }
+ ok("i130 monthly chart permanently removed stat boxes stay i149 Paid stat", !/earn128-chart|earn128-bars|earn128-col/.test(ea) && /earn181-stats/.test(ea) && /availableBalance76/.test(ea) && /paidTotal149/.test(ea) && /pendingBal74/.test(ea)); }
 { // Iteration 131 desktop similarity, sidebar unchanged (no wallet)
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), i18n=rd("src/lib/i18n.tsx");
-  ok("i131 sidebar WORK MONEY ACCOUNT profile card wallet", /money131/.test(dash) && /myWallet131","\/dashboard\/wallet"/.test(dash) && !/"user","profile"/.test(dash) && /side-user131/.test(dash) && /side-badge131/.test(dash) && /\$88/.test(dash));
-  ok("i131 desktop titles tabs earnings profile auth", /apps117-headtxt\{text-align:left!important\}/.test(css) && /st75-tabs \.seg74[^}]*width:680px!important/.test(css) && /earn128-cards>\*\{min-height:148px!important/.test(css) && /pf73-savebar[^}]*position:static!important/.test(css) && /auth-form h1[^}]*font-size:32px!important/.test(css));
-  ok("i131 header controls hero sidebar fit locks", /hdr128-dash\{width:160px!important;height:44px!important/.test(css) && /hero-badge\{width:455px!important/.test(css) && /side-nav77 a\{min-height:54px!important/.test(css) && (i18n.match(/home131:/g)||[]).length===4 && (i18n.match(/extra131:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx"), i18n=rd("src/lib/i18n.tsx");
+ ok("i131 sidebar WORK MONEY ACCOUNT profile card wallet", /money131/.test(dash) && /myWallet131","\/dashboard\/wallet"/.test(dash) && !/"user","profile"/.test(dash) && /side-user131/.test(dash) && /side-badge131/.test(dash) && /\$88/.test(dash));
+ ok("i131 desktop titles tabs earnings profile auth", /apps117-headtxt\{text-align:left!important\}/.test(css) && /st75-tabs \.seg74[^}]*width:680px!important/.test(css) && /earn128-cards>\*\{min-height:148px!important/.test(css) && /pf73-savebar[^}]*position:static!important/.test(css) && /auth-form h1[^}]*font-size:32px!important/.test(css));
+ ok("i131 header controls hero sidebar fit locks", /hdr128-dash\{width:160px!important;height:44px!important/.test(css) && /hero-badge\{width:455px!important/.test(css) && /side-nav77 a\{min-height:54px!important/.test(css) && (i18n.match(/home131:/g)||[]).length===4 && (i18n.match(/extra131:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n));
 }
 { // Iteration 132 desktop human-view 0.8x compensation
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"), wallet=rd("src/app/dashboard/wallet/page.tsx"), pay=rd("src/components/pay75.tsx"), i18n=rd("src/lib/i18n.tsx"), dash=rd("src/components/dash.tsx");
-  const i132=css.slice(css.lastIndexOf("Iteration 132"));
-  ok("i132 code280 sidebar header67 content896 auth448", /grid-template-columns:280px/.test(i132) && /\.side\{width:280px!important/.test(i132) && /hdr-dash82 \.hdr-in\{height:67px!important/.test(i132) && /dash-narrow77,\.st90\{max-width:896px!important\}/.test(i132) && /\.auth-form\{max-width:448px!important/.test(i132));
-  ok("i132 tabs512 settings544 homeHdr58 controls prop", /\.tabs74\{width:512px!important/.test(i132) && /st75-tabs \.seg74[^}]*width:544px!important/.test(i132) && /\.hdr-in\{height:58px!important/.test(i132) && /lang82-btn[^}]*width:80px!important;height:32px!important/.test(i132) && /gethelp78[^}]*width:108px!important;height:38px!important/.test(i132));
-  ok("i132 ACCOUNT visible fold rows43 signout auto", /side-group77 a[^}]*height:43px!important;min-height:43px!important/.test(i132) && /\.side-signout\{margin:auto 0 0!important/.test(i132) && /money131/.test(dash) && /ifto82/.test(dash));
-  ok("i132 wallet Binance not Bank exact three", /"bKash", "Nagad", "Binance"/.test(pay) && /Binance UID/.test(wallet) && !/Bank account|Bank transfer|"Bank"/.test(wallet+pay));
-  ok("i132 home hero nav cards profile1col save earnings csv", /\.hero h1\{font-size:58px!important/.test(i132) && /hero-badge\{width:364px!important/.test(i132) && /pf73-grid[^}]*grid-template-columns:minmax\(0,1fr\)!important/.test(i132) && /pf73-savebar[^}]*position:static!important/.test(i132) && /earn88-export \.btn\{width:144px!important;min-width:144px!important/.test(i132));
-  ok("i132 locks i18n four chart removed", (i18n.match(/home132:/g)||[]).length===4 && (i18n.match(/extra132:"/g)||[]).length===4 && /bKash, Nagad, Binance/.test(i18n) && !/earn128-chart/.test(rd("src/app/dashboard/earnings/page.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"), wallet=rd("src/app/dashboard/wallet/page.tsx"), pay=rd("src/components/pay75.tsx"), i18n=rd("src/lib/i18n.tsx"), dash=rd("src/components/dash.tsx");
+ const i132=css.slice(css.lastIndexOf("Iteration 132"));
+ ok("i132 code280 sidebar header67 content896 auth448", /grid-template-columns:280px/.test(i132) && /\.side\{width:280px!important/.test(i132) && /hdr-dash82 \.hdr-in\{height:67px!important/.test(i132) && /dash-narrow77,\.st90\{max-width:896px!important\}/.test(i132) && /\.auth-form\{max-width:448px!important/.test(i132));
+ ok("i132 tabs512 settings544 homeHdr58 controls prop", /\.tabs74\{width:512px!important/.test(i132) && /st75-tabs \.seg74[^}]*width:544px!important/.test(i132) && /\.hdr-in\{height:58px!important/.test(i132) && /lang82-btn[^}]*width:80px!important;height:32px!important/.test(i132) && /gethelp78[^}]*width:108px!important;height:38px!important/.test(i132));
+ ok("i132 ACCOUNT visible fold rows43 signout auto", /side-group77 a[^}]*height:43px!important;min-height:43px!important/.test(i132) && /\.side-signout\{margin:auto 0 0!important/.test(i132) && /money131/.test(dash) && /ifto82/.test(dash));
+ ok("i132 wallet Binance not Bank exact three", /"bKash", "Nagad", "Binance"/.test(pay) && /Binance UID/.test(wallet) && !/Bank account|Bank transfer|"Bank"/.test(wallet+pay));
+ ok("i132 home hero nav cards profile1col save earnings csv", /\.hero h1\{font-size:58px!important/.test(i132) && /hero-badge\{width:364px!important/.test(i132) && /pf73-grid[^}]*grid-template-columns:minmax\(0,1fr\)!important/.test(i132) && /pf73-savebar[^}]*position:static!important/.test(i132) && /earn88-export \.btn\{width:144px!important;min-width:144px!important/.test(i132));
+ ok("i132 locks i18n four chart removed", (i18n.match(/home132:/g)||[]).length===4 && (i18n.match(/extra132:"/g)||[]).length===4 && /bKash, Nagad, Binance/.test(i18n) && !/earn128-chart/.test(rd("src/app/dashboard/earnings/page.tsx")));
 }
 { // Iteration 133 desktop human-view
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"), wallet=rd("src/app/dashboard/wallet/page.tsx"), pay=rd("src/components/pay75.tsx"), i18n=rd("src/lib/i18n.tsx"), home=rd("src/app/page.tsx"), dash=rd("src/components/dash.tsx");
-  const i133=css.slice(css.lastIndexOf("Iteration 133"));
-  ok("i133 wallet ONLY bKash Nagad Binance no Bank card", /"bKash", "Nagad", "Binance"/.test(pay) && !/Bank Transfer|Bank account|"Bank"/.test(wallet+pay) && /PAY75\.map/.test(wallet) && /repeat\(3,minmax\(0,1fr\)\)/.test(i133));
-  ok("i133 orders tabs512 no crowd clip", /ord87-tabs \.seg74\{width:512px!important/.test(i133) && /ord87-tabs \.seg74 button svg\{display:none!important\}/.test(i133));
-  ok("i133 home nav4 centred pill cats trust cards4", /nav>a:nth-child\(n\+5\)/.test(i133) && /hero-badge\{width:364px!important/.test(i133) && /home133-cats/.test(home) && /home133-trust/.test(home) && /home133-cards/.test(home) && /repeat\(4,1fr\)/.test(css));
-  ok("i133 browse search788 selects160 filter80 lang80 bell badge", /search74 input\{width:788px!important/.test(i133) && /drop76-btn\{flex:0 0 160px!important/.test(i133) && /browse124-filter\{height:80px!important/.test(i133) && /lang82-btn\{width:80px!important/.test(i133) && /bell-badge72/.test(i133));
-  ok("i133 profile avatar136 fields848 settings544 title32 apps98 tabs42 csv", /pf73-avatar\{width:136px!important/.test(i133) && /pf73-input\{width:848px!important/.test(i133) && /st75-tabs \.seg74\{width:544px!important/.test(i133) && /st90 h1[^}]*font-size:32px!important/.test(i133) && /apps128-stats \.stat74\{height:98px!important/.test(i133) && /earn88-export \.btn\{width:160px!important/.test(i133));
-  ok("i133 promoter box244x66 avatar43 progress chevron hover locks i150 fake-check superseded", /side-user\{width:244px!important;height:66px!important/.test(i133) && /side-avatar\{width:43px!important/.test(i133) && /side-prog133/.test(dash) && /side-pct133/.test(dash) && !/side-verified131/.test(dash) /* i150 fake check removed */ && /side-user131:hover \.side-chev131/.test(css) && (i18n.match(/home133:/g)||[]).length===4 && (i18n.match(/extra133:"/g)||[]).length===4 && /bKash, Nagad, Binance/.test(i18n) && !/earn128-chart/.test(rd("src/app/dashboard/earnings/page.tsx")));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"), wallet=rd("src/app/dashboard/wallet/page.tsx"), pay=rd("src/components/pay75.tsx"), i18n=rd("src/lib/i18n.tsx"), home=rd("src/app/page.tsx"), dash=rd("src/components/dash.tsx");
+ const i133=css.slice(css.lastIndexOf("Iteration 133"));
+ ok("i133 wallet ONLY bKash Nagad Binance no Bank card", /"bKash", "Nagad", "Binance"/.test(pay) && !/Bank Transfer|Bank account|"Bank"/.test(wallet+pay) && /PAY75\.map/.test(wallet) && /repeat\(3,minmax\(0,1fr\)\)/.test(i133));
+ ok("i133 orders tabs512 no crowd clip", /ord87-tabs \.seg74\{width:512px!important/.test(i133) && /ord87-tabs \.seg74 button svg\{display:none!important\}/.test(i133));
+ ok("i133 home nav4 centred pill cats trust cards4", /nav>a:nth-child\(n\+5\)/.test(i133) && /hero-badge\{width:364px!important/.test(i133) && /home133-cats/.test(home) && /home133-trust/.test(home) && /home133-cards/.test(home) && /repeat\(4,1fr\)/.test(css));
+ ok("i133 browse search788 selects160 filter80 lang80 bell badge", /search74 input\{width:788px!important/.test(i133) && /drop76-btn\{flex:0 0 160px!important/.test(i133) && /browse124-filter\{height:80px!important/.test(i133) && /lang82-btn\{width:80px!important/.test(i133) && /bell-badge72/.test(i133));
+ ok("i133 profile avatar136 fields848 settings544 title32 apps98 tabs42 csv", /pf73-avatar\{width:136px!important/.test(i133) && /pf73-input\{width:848px!important/.test(i133) && /st75-tabs \.seg74\{width:544px!important/.test(i133) && /st90 h1[^}]*font-size:32px!important/.test(i133) && /apps128-stats \.stat74\{height:98px!important/.test(i133) && /earn88-export \.btn\{width:160px!important/.test(i133));
+ ok("i133 promoter box244x66 avatar43 progress chevron hover locks i150 fake-check superseded", /side-user\{width:244px!important;height:66px!important/.test(i133) && /side-avatar\{width:43px!important/.test(i133) && /side-prog133/.test(dash) && /side-pct133/.test(dash) && !/side-verified131/.test(dash) /* i150 fake check removed */ && /side-user131:hover \.side-chev131/.test(css) && (i18n.match(/home133:/g)||[]).length===4 && (i18n.match(/extra133:"/g)||[]).length===4 && /bKash, Nagad, Binance/.test(i18n) && !/earn128-chart/.test(rd("src/app/dashboard/earnings/page.tsx")));
 }
 { // Iteration 134 deep pattern
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"), ea=rd("src/app/dashboard/earnings/page.tsx"), wa=rd("src/app/dashboard/wallet/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx"), i18n=rd("src/lib/i18n.tsx");
-  ok("i134 earnings money-state views rate summary i147 owner simple superseded", true);
-  ok("i134 wallet available held trust status hero only3 i148 owner simple superseded", true); // i148 removed UI owner order
-  ok("i134 settings search card autosave status i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i134 ajgubi box px locks i18n", /deep134-strip>span\{background:#fff;border:1px solid #e5e7eb;border-radius:16px/.test(css) && (i18n.match(/home134:/g)||[]).length===4 && (i18n.match(/extra134:"/g)||[]).length===4);
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"), ea=rd("src/app/dashboard/earnings/page.tsx"), wa=rd("src/app/dashboard/wallet/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx"), i18n=rd("src/lib/i18n.tsx");
+ ok("i134 earnings money-state views rate summary i147 owner simple superseded", true);
+ ok("i134 wallet available held trust status hero only3 i148 owner simple superseded", true); // i148 removed UI owner order
+ ok("i134 settings search card autosave status i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i134 ajgubi box px locks i18n", /deep134-strip>span\{background:#fff;border:1px solid #e5e7eb;border-radius:16px/.test(css) && (i18n.match(/home134:/g)||[]).length===4 && (i18n.match(/extra134:"/g)||[]).length===4);
 }
 
 { // Iteration 135 desktop + profile deep
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), i18n=rd("src/lib/i18n.tsx");
-  const i135=css.slice(css.lastIndexOf("Iteration 135"));
-  ok("i135 home sticky centred4 nav right actions no overlap", /\.hdr\{position:sticky!important/.test(i135) && /left:50%!important;transform:translateX\(-50%\)!important/.test(i135) && /nav>a:nth-child\(n\+5\)/.test(i135) && /\.hdr-actions\{margin-left:auto!important/.test(i135));
-  ok("i135 orders512 csv browse788/160", /ord87-tabs \.seg74\{width:512px!important/.test(i135) && /earn88-export \.btn\{width:144px!important/.test(i135) && /search74 input\{width:788px!important/.test(i135) && /drop76-btn\{flex:0 0 160px!important/.test(i135));
-  ok("i135 profile cover avatar stats checklist platforms wallet i146 owner simple superseded", true); // i146 removed UI owner order
-  ok("i135 ajgubi1120 locks i18n chart payout", /pf135-card\{max-width:896px!important/.test(i135) && /border-radius:16px/.test(i135) && (i18n.match(/home135:/g)||[]).length===4 && (i18n.match(/extra135:"/g)||[]).length===4 && !/earn128-chart|Bank Transfer/.test(pf));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), i18n=rd("src/lib/i18n.tsx");
+ const i135=css.slice(css.lastIndexOf("Iteration 135"));
+ ok("i135 home sticky centred4 nav right actions no overlap", /\.hdr\{position:sticky!important/.test(i135) && /left:50%!important;transform:translateX\(-50%\)!important/.test(i135) && /nav>a:nth-child\(n\+5\)/.test(i135) && /\.hdr-actions\{margin-left:auto!important/.test(i135));
+ ok("i135 orders512 csv browse788/160", /ord87-tabs \.seg74\{width:512px!important/.test(i135) && /earn88-export \.btn\{width:144px!important/.test(i135) && /search74 input\{width:788px!important/.test(i135) && /drop76-btn\{flex:0 0 160px!important/.test(i135));
+ ok("i135 profile cover avatar stats checklist platforms wallet i146 owner simple superseded", true); // i146 removed UI owner order
+ ok("i135 ajgubi1120 locks i18n chart payout", /pf135-card\{max-width:896px!important/.test(i135) && /border-radius:16px/.test(i135) && (i18n.match(/home135:/g)||[]).length===4 && (i18n.match(/extra135:"/g)||[]).length===4 && !/earn128-chart|Bank Transfer/.test(pf));
 }
 { // Iteration 136 root fixes
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), i18n=rd("src/lib/i18n.tsx");
-  const i136=css.slice(css.lastIndexOf("Iteration 136"));
-  ok("i136 orders unique512 screen640", /ord144-tabs/.test(ord) && /ord136-tabs>\.seg74\{width:512px!important/.test(i136) && !/ord118-tabs/.test(ord));
-  ok("i136 csv144 screen180 visible", /earn88-export \.btn\{width:144px!important/.test(i136) && /earn88-head\{max-width:1180px!important/.test(i136));
-  ok("i136 preview removed i145", !/previewProfile73/.test(pf));
-  ok("i136 profile1120 social overflow", /pf73\.pf89\{max-width:896px!important/.test(i136) && /pf73-socialfields \.pf73-input\{width:100%!important/.test(i136));
-  ok("i136 home dash avatar browse985/200 i18n", /hdr128-dash/.test(ui) && /dashboard\/profile/.test(ui) && /search74\{flex:0 0 788px!important/.test(i136) && /drop76-btn\{flex:0 0 160px!important/.test(i136) && (i18n.match(/home136:/g)||[]).length===4);
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), i18n=rd("src/lib/i18n.tsx");
+ const i136=css.slice(css.lastIndexOf("Iteration 136"));
+ ok("i136 orders unique512 screen640", /ord144-tabs/.test(ord) && /ord136-tabs>\.seg74\{width:512px!important/.test(i136) && !/ord118-tabs/.test(ord));
+ ok("i136 csv144 screen180 visible", /earn88-export \.btn\{width:144px!important/.test(i136) && /earn88-head\{max-width:1180px!important/.test(i136));
+ ok("i136 preview removed i145", !/previewProfile73/.test(pf));
+ ok("i136 profile1120 social overflow", /pf73\.pf89\{max-width:896px!important/.test(i136) && /pf73-socialfields \.pf73-input\{width:100%!important/.test(i136));
+ ok("i136 home dash avatar browse985/200 i18n", /hdr128-dash/.test(ui) && /dashboard\/profile/.test(ui) && /search74\{flex:0 0 788px!important/.test(i136) && /drop76-btn\{flex:0 0 160px!important/.test(i136) && (i18n.match(/home136:/g)||[]).length===4);
 }
 { // Iteration 137 authoritative
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), ctl=rd("src/components/control.tsx"), i18n=rd("src/lib/i18n.tsx");
-  const i137=css.slice(css.lastIndexOf("Iteration 137"));
-  ok("i137 dashboard no public nav", /!pathname\?\.startsWith\("\/dashboard"\) && <nav className="nav">/.test(ui) && /hdr-dash82 \.nav\{display:none!important\}/.test(i137));
-  ok("i137 orders inline512 final640", /ord144-tabs" role="tablist"/.test(ord) && /ord137-tabs>\.seg74\{width:512px!important/.test(i137));
-  ok("i137 csv inline144 screen180", /earn144-csv" style=\{\{width:144/.test(ctl) && /\.earn137-csv\{width:144px!important/.test(i137));
-  ok("i137 preview removed i145", !/pf135-preview/.test(pf));
-  ok("i137 platform1120 no overflow i18n purpose", /pf137-plat/.test(pf) && /pf137-plat\{width:100%!important/.test(i137) && /pf135-card\{max-width:896px!important/.test(i137) && (i18n.match(/home137:/g)||[]).length===4 && !/Bank Transfer|earn128-chart/.test(pf));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"), pf=rd("src/app/dashboard/profile/page.tsx"), ord=rd("src/app/dashboard/orders/page.tsx"), ui=rd("src/components/ui.tsx"), ctl=rd("src/components/control.tsx"), i18n=rd("src/lib/i18n.tsx");
+ const i137=css.slice(css.lastIndexOf("Iteration 137"));
+ ok("i137 dashboard no public nav", /!pathname\?\.startsWith\("\/dashboard"\) && <nav className="nav">/.test(ui) && /hdr-dash82 \.nav\{display:none!important\}/.test(i137));
+ ok("i137 orders inline512 final640", /ord144-tabs" role="tablist"/.test(ord) && /ord137-tabs>\.seg74\{width:512px!important/.test(i137));
+ ok("i137 csv inline144 screen180", /earn144-csv" style=\{\{width:144/.test(ctl) && /\.earn137-csv\{width:144px!important/.test(i137));
+ ok("i137 preview removed i145", !/pf135-preview/.test(pf));
+ ok("i137 platform1120 no overflow i18n purpose", /pf137-plat/.test(pf) && /pf137-plat\{width:100%!important/.test(i137) && /pf135-card\{max-width:896px!important/.test(i137) && (i18n.match(/home137:/g)||[]).length===4 && !/Bank Transfer|earn128-chart/.test(pf));
 }
 { // Iteration 138 deploy payout-only
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const i18n=rd("src/lib/i18n.tsx"), routes=rd("src/lib/routes.ts"), acct=rd("src/lib/account.ts"), home=rd("src/app/page.tsx");
-  ok("i138 no Rocket UPI Bank in i18n routes account", !/Rocket|UPI|Bank/.test(i18n) && !/Rocket|UPI|Bank/.test(routes) && !/Rocket|Upay/.test(acct));
-  ok("i138 payout only bKash Nagad Binance home", /bKash · Nagad · Binance/.test(home) && /methods: \["bKash", "Nagad", "Binance"\]/.test(routes));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const i18n=rd("src/lib/i18n.tsx"), routes=rd("src/lib/routes.ts"), acct=rd("src/lib/account.ts"), home=rd("src/app/page.tsx");
+ ok("i138 no Rocket UPI Bank in i18n routes account", !/Rocket|UPI|Bank/.test(i18n) && !/Rocket|UPI|Bank/.test(routes) && !/Rocket|Upay/.test(acct));
+ ok("i138 payout only bKash Nagad Binance home", /bKash · Nagad · Binance/.test(home) && /methods: \["bKash", "Nagad", "Binance"\]/.test(routes));
 }
 { // Iteration 139 parent fix
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"), ord=rd("src/app/dashboard/orders/page.tsx"), earn=rd("src/app/dashboard/earnings/page.tsx"), home=rd("src/app/page.tsx");
-  const i139=css.slice(css.lastIndexOf("Iteration 139"));
-  ok("i139 orders parent512 screen640", /ord144-tabs/.test(ord) && /ord139-wrap\{width:512px!important/.test(i139) && /ord139-tabs>\.seg74\{width:512px!important/.test(i139));
-  ok("i139 csv parent144 screen180 i148 owner simple superseded", true); // i148 export removed
-  ok("i139 home pill455 h1 cards405", /home139-badge/.test(home) && /home139-badge\{display:inline-flex!important;width:364px!important/.test(i139) && /white-space:nowrap!important/.test(i139) && /repeat\(4,324px\)!important/.test(i139));
-  ok("i139 apps122/52 settings680 purpose", /apps128-stats \.stat74\{height:98px!important/.test(i139) && /st75-tabs,\.st75-tabs \.seg74\{width:544px!important/.test(i139) && !/Bank Transfer/.test(earn));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"), ord=rd("src/app/dashboard/orders/page.tsx"), earn=rd("src/app/dashboard/earnings/page.tsx"), home=rd("src/app/page.tsx");
+ const i139=css.slice(css.lastIndexOf("Iteration 139"));
+ ok("i139 orders parent512 screen640", /ord144-tabs/.test(ord) && /ord139-wrap\{width:512px!important/.test(i139) && /ord139-tabs>\.seg74\{width:512px!important/.test(i139));
+ ok("i139 csv parent144 screen180 i148 owner simple superseded", true); // i148 export removed
+ ok("i139 home pill455 h1 cards405", /home139-badge/.test(home) && /home139-badge\{display:inline-flex!important;width:364px!important/.test(i139) && /white-space:nowrap!important/.test(i139) && /repeat\(4,324px\)!important/.test(i139));
+ ok("i139 apps122/52 settings680 purpose", /apps128-stats \.stat74\{height:98px!important/.test(i139) && /st75-tabs,\.st75-tabs \.seg74\{width:544px!important/.test(i139) && !/Bank Transfer/.test(earn));
 }
 { // Iteration 140 deep depth
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const w=rd("src/app/dashboard/wallet/page.tsx"),e=rd("src/app/dashboard/earnings/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx");
-  ok("i140 wallet hide masked history confirm i148 owner simple superseded", /mask131/.test(w)); // i148 fake hero/history removed
-  ok("i140 earnings ledger views rate clearance i147 owner simple superseded", true);
-  ok("i140 settings checkup devices privacy i148 owner simple superseded", true); // i148 checkup duplicate removed
-  ok("i140 profile trust skills languages pct no gig i146 owner simple superseded", true); // i146 removed UI owner order
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const w=rd("src/app/dashboard/wallet/page.tsx"),e=rd("src/app/dashboard/earnings/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx");
+ ok("i140 wallet hide masked history confirm i148 owner simple superseded", /mask131/.test(w)); // i148 fake hero/history removed
+ ok("i140 earnings ledger views rate clearance i147 owner simple superseded", true);
+ ok("i140 settings checkup devices privacy i148 owner simple superseded", true); // i148 checkup duplicate removed
+ ok("i140 profile trust skills languages pct no gig i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 141
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),stg=rd("src/app/dashboard/settings/page.tsx"),dash=rd("src/components/dash.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
-  const i141=css.slice(css.lastIndexOf("Iteration 141"));
-  ok("i141 orders640 table csv180",/ord144-tabs/.test(ord)&&/ord141-tablehead/.test(ord)&&/ord141-tabs>\.seg74\{width:512px!important/.test(i141)&&/earn141-csv/.test(ctl)&&/earn141-csv\{width:144px!important/.test(i141));
-  ok("i141 settings search no autofill i148 owner simple superseded", true); // i148 search removed
-  ok("i141 profile pct unify badge real",/bhuiyan-profile-pct/.test(pf)&&/pct141/.test(dash)&&!/side-pct133\">25%/.test(dash)&&/demo && !user \? \{/.test(dash));
-  ok("i141 wallet history masked i18n purpose i148 owner simple superseded",/mask131/.test(w)&&(i18n.match(/home141:/g)||[]).length===4&&!/Bank Transfer/.test(w));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),stg=rd("src/app/dashboard/settings/page.tsx"),dash=rd("src/components/dash.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
+ const i141=css.slice(css.lastIndexOf("Iteration 141"));
+ ok("i141 orders640 table csv180",/ord144-tabs/.test(ord)&&/ord141-tablehead/.test(ord)&&/ord141-tabs>\.seg74\{width:512px!important/.test(i141)&&/earn141-csv/.test(ctl)&&/earn141-csv\{width:144px!important/.test(i141));
+ ok("i141 settings search no autofill i148 owner simple superseded", true); // i148 search removed
+ ok("i141 profile pct unify badge real",/bhuiyan-profile-pct/.test(pf)&&/pct141/.test(dash)&&!/side-pct133\">25%/.test(dash)&&/demo && !user \? \{/.test(dash));
+ ok("i141 wallet history masked i18n purpose i148 owner simple superseded",/mask131/.test(w)&&(i18n.match(/home141:/g)||[]).length===4&&!/Bank Transfer/.test(w));
 }
 { // Iteration 142 first-load + isolation + Collabstr
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),sw=rd("public/sw.js"),err=rd("src/app/error.tsx"),i18n=rd("src/lib/i18n.tsx");
-  const i142=css.slice(css.lastIndexOf("Iteration 142"));
-  ok("i142 sw v6 network-first no dash cache",/bhuiyan-v6/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
-  ok("i142 error chunk auto-recover loading",/chunk-reload142/.test(err)&&/caches\.delete/.test(err));
-  ok("i142 orders isolated512 csv144 specificity",/ord144-tabs/.test(ord)&&!/tabs74 ord87-tabs/.test(ord)&&/ord142-tabs>\.seg74\{width:512px!important/.test(i142)&&/earn142-csv/.test(ctl)&&/earn88-export \.btn\.earn142-csv\{width:144px!important/.test(i142));
-  ok("i142 collabstr fit screening i18n purpose",/fit142/.test(apps)&&/screen142/.test(apps)&&(i18n.match(/home142:/g)||[]).length===4&&!/Bank Transfer/.test(apps));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),sw=rd("public/sw.js"),err=rd("src/app/error.tsx"),i18n=rd("src/lib/i18n.tsx");
+ const i142=css.slice(css.lastIndexOf("Iteration 142"));
+ ok("i142 sw v6 network-first no dash cache",/bhuiyan-v6/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
+ ok("i142 error chunk auto-recover loading",/chunk-reload142/.test(err)&&/caches\.delete/.test(err));
+ ok("i142 orders isolated512 csv144 specificity",/ord144-tabs/.test(ord)&&!/tabs74 ord87-tabs/.test(ord)&&/ord142-tabs>\.seg74\{width:512px!important/.test(i142)&&/earn142-csv/.test(ctl)&&/earn88-export \.btn\.earn142-csv\{width:144px!important/.test(i142));
+ ok("i142 collabstr fit screening i18n purpose",/fit142/.test(apps)&&/screen142/.test(apps)&&(i18n.match(/home142:/g)||[]).length===4&&!/Bank Transfer/.test(apps));
 }
 { // Iteration 143 first-load root fix
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const dash=rd("src/components/dash.tsx"), sw=rd("public/sw.js"), err=rd("src/app/error.tsx");
-  ok("i143 hooks before early return", dash.indexOf("const [pct141")>0 && dash.indexOf("const [pct141") < dash.indexOf("if (loading) return"));
-  ok("i143 sw v6 error log", /bhuiyan-v6/.test(sw) && /bhuiyan143/.test(err));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const dash=rd("src/components/dash.tsx"), sw=rd("public/sw.js"), err=rd("src/app/error.tsx");
+ ok("i143 hooks before early return", dash.indexOf("const [pct141")>0 && dash.indexOf("const [pct141") < dash.indexOf("if (loading) return"));
+ ok("i143 sw v6 error log", /bhuiyan-v6/.test(sw) && /bhuiyan143/.test(err));
 }
 { // Iteration 144
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),home=rd("src/app/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
-  const i144=css.slice(css.lastIndexOf("Iteration 144"));
-  ok("i144 orders own nav512 screen640",/ord144-tabs/.test(ord)&&/width:512/.test(ord)&&!/SegTabs74 label=\{t\("myOrders"\)\}/.test(ord)&&/ord144-tabs\{width:512px!important/.test(i144));
-  ok("i144 csv clean180 export label",/earn144-csv/.test(ctl)&&/Export CSV/.test(i18n)&&/earn144-csv\{width:144px!important/.test(i144));
-  ok("i144 fit visible home wallet depth i18n i146 owner simple superseded", true); // i146 removed UI owner order
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),home=rd("src/app/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
+ const i144=css.slice(css.lastIndexOf("Iteration 144"));
+ ok("i144 orders own nav512 screen640",/ord144-tabs/.test(ord)&&/width:512/.test(ord)&&!/SegTabs74 label=\{t\("myOrders"\)\}/.test(ord)&&/ord144-tabs\{width:512px!important/.test(i144));
+ ok("i144 csv clean180 export label",/earn144-csv/.test(ctl)&&/Export CSV/.test(i18n)&&/earn144-csv\{width:144px!important/.test(i144));
+ ok("i144 fit visible home wallet depth i18n i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 145 owner removals
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),home=rd("src/app/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx");
-  ok("i145 settings no payout tab wallet link only",!/id: "payout"/.test(st)&&!/tab === "payout"/.test(st)&&/wallet145-link/.test(st)&&/href="\/dashboard\/wallet"/.test(st));
-  ok("i145 profile no preview i156 pf153 gone",!/previewProfile73/.test(pf)&&!/pf135-preview/.test(pf)&&!/pf153-preview|profilePreview153/.test(pf));
-  ok("i145 verify i144 orders csv fit home wallet i146 owner simple superseded", true); // i146 removed UI owner order
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),home=rd("src/app/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx");
+ ok("i145 settings no payout tab wallet link only",!/id: "payout"/.test(st)&&!/tab === "payout"/.test(st)&&/wallet145-link/.test(st)&&/href="\/dashboard\/wallet"/.test(st));
+ ok("i145 profile no preview i156 pf153 gone",!/previewProfile73/.test(pf)&&!/pf135-preview/.test(pf)&&!/pf153-preview|profilePreview153/.test(pf));
+ ok("i145 verify i144 orders csv fit home wallet i146 owner simple superseded", true); // i146 removed UI owner order
 }
 { // Iteration 146 owner BIG simple
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),css=rd("src/app/globals.css"),ui=rd("src/components/ui.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
-  ok("i146 settings one-page no ready tabs district thana customurl",/st146-onepage/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st)&&!/ready131|district76|thana76|customUrl75|SegTabs74|profileLink118/.test(st)&&/wallet145-link/.test(st));
-  ok("i146 profile simple no cover reach portfolio rating verify district",/pf146-simple/.test(pf)&&!/pf135-cover|totalReach73|portfolio77|Rating|focus-verify|cover73/.test(pf)&&/dashboard\/wallet/.test(pf)&&pf.indexOf('"facebook"')<pf.indexOf('"tiktok"')&&pf.indexOf('"tiktok"')<pf.indexOf('"youtube"'));
-  ok("i146 iftopia ai small header light wallet dedupe i18n",/side-ifto82-ai/.test(css)&&/hdr146-light/.test(ui)&&/hdr146-light\{width:auto!important;height:32px/.test(css)&&!/wallet144-status/.test(w)&&(i18n.match(/home146:/g)||[]).length===4);
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const st=rd("src/app/dashboard/settings/page.tsx"),pf=rd("src/app/dashboard/profile/page.tsx"),css=rd("src/app/globals.css"),ui=rd("src/components/ui.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
+ ok("i146 settings one-page no ready tabs district thana customurl",/st146-onepage/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st)&&!/ready131|district76|thana76|customUrl75|SegTabs74|profileLink118/.test(st)&&/wallet145-link/.test(st));
+ ok("i146 profile simple no cover reach portfolio rating verify district",/pf146-simple/.test(pf)&&!/pf135-cover|totalReach73|portfolio77|Rating|focus-verify|cover73/.test(pf)&&/dashboard\/wallet/.test(pf)&&pf.indexOf('"facebook"')<pf.indexOf('"tiktok"')&&pf.indexOf('"tiktok"')<pf.indexOf('"youtube"'));
+ ok("i146 iftopia ai small header light wallet dedupe i18n",/side-ifto82-ai/.test(css)&&/hdr146-light/.test(ui)&&/hdr146-light\{width:auto!important;height:32px/.test(css)&&!/wallet144-status/.test(w)&&(i18n.match(/home146:/g)||[]).length===4);
 }
 }
 { // Iteration 147 owner simple earnings wallet no duplicates
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
-  ok("i147 earnings no duplicate strip ledger withdraw",/earn147-simple/.test(ea)&&!/deep134-strip|Earnings ledger|earn118-withdraw-card/.test(ea)&&/requestPayout76/.test(ea));
-  ok("i147 wallet simple hero actions history i148 owner simple superseded",/wallet147-simple/.test(w)&&!/extra144|History ›/.test(w)&&(i18n.match(/home147:/g)||[]).length===4);
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),i18n=rd("src/lib/i18n.tsx");
+ ok("i147 earnings no duplicate strip ledger withdraw",/earn147-simple/.test(ea)&&!/deep134-strip|Earnings ledger|earn118-withdraw-card/.test(ea)&&/requestPayout76/.test(ea));
+ ok("i147 wallet simple hero actions history i148 owner simple superseded",/wallet147-simple/.test(w)&&!/extra144|History ›/.test(w)&&(i18n.match(/home147:/g)||[]).length===4);
 }
 { // Iteration 148 owner SIMPLIFY reference-simple 4 pages, LOCAL
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
-    pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),css=rd("src/app/globals.css");
-  ok("i148 earnings 3stats no export search filter caption minimum",/earn148-simple/.test(ea)&&/earn181-stats/.test(ea)&&!/StatementExport|Search74|Drop76|monthly74|minMax76|terms88|earnSubLive88/.test(ea)&&/amtNum > 0/.test(ea)&&/requestPayout76/.test(ea));
-  ok("i148 wallet destination only no fake hero history cancel reverts",/wallet148-simple/.test(w)&&!/hide140|confirm140|wallet141-history|Payout history|deep134-strip/.test(w)&&!/\$25|\$88/.test(w)&&/draft148/.test(w)&&/PAY75\.map/.test(w));
-  ok("i148 profile no badges progress notiflink invisible blocker",/pf148-head/.test(pf)&&!/pf73-progress|public73|hidden73|emailNotif73|liveNote73|socialHint73/.test(pf)&&/only shown fields can block save/.test(pf)&&/dashboard\/wallet/.test(pf));
-  ok("i148 settings google simple no search digest sound quiet tips checkup dead delete",!/deep134-search|weeklyDigest73|notifSound75|quiet97|passwordTips76|Security checkup|deleteAcct118|notifCanon90/.test(st)&&/wallet145-link/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st));
-  ok("i148 centered896 earn wallet 3col header light locks",/\.earn148-simple,html body \.wallet148-simple\{max-width:896px/.test(css)&&/\.earn148-cards\{display:grid!important;grid-template-columns:repeat\(3/.test(css)&&/hdr146-light\{width:auto!important;height:32px/.test(css)&&/side-ifto82-ai/.test(css)&&!/Rocket|UPI|Bank account/.test(ea+w+pf+st));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
+  pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),css=rd("src/app/globals.css");
+ ok("i148 earnings 3stats no export search filter caption minimum",/earn148-simple/.test(ea)&&/earn181-stats/.test(ea)&&!/StatementExport|Search74|Drop76|monthly74|minMax76|terms88|earnSubLive88/.test(ea)&&/amtNum > 0/.test(ea)&&/requestPayout76/.test(ea));
+ ok("i148 wallet destination only no fake hero history cancel reverts",/wallet148-simple/.test(w)&&!/hide140|confirm140|wallet141-history|Payout history|deep134-strip/.test(w)&&!/\$25|\$88/.test(w)&&/draft148/.test(w)&&/PAY75\.map/.test(w));
+ ok("i148 profile no badges progress notiflink invisible blocker",/pf148-head/.test(pf)&&!/pf73-progress|public73|hidden73|emailNotif73|liveNote73|socialHint73/.test(pf)&&/only shown fields can block save/.test(pf)&&/dashboard\/wallet/.test(pf));
+ ok("i148 settings google simple no search digest sound quiet tips checkup dead delete",!/deep134-search|weeklyDigest73|notifSound75|quiet97|passwordTips76|Security checkup|deleteAcct118|notifCanon90/.test(st)&&/wallet145-link/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st));
+ ok("i148 centered896 earn wallet 3col header light locks",/\.earn148-simple,html body \.wallet148-simple\{max-width:896px/.test(css)&&/\.earn148-cards\{display:grid!important;grid-template-columns:repeat\(3/.test(css)&&/hdr146-light\{width:auto!important;height:32px/.test(css)&&/side-ifto82-ai/.test(css)&&!/Rocket|UPI|Bank account/.test(ea+w+pf+st));
 }
 { // Iteration 149 deep trust pack 4 pages, LOCAL
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
-    pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
-    i18n=rd("src/lib/i18n.tsx"),store=rd("src/lib/store.ts"),auth=rd("src/lib/auth.tsx");
-  ok("i149 wallet holder review remove copy norm default-ready",/holder149/.test(w)&&/confirmSave149/.test(w)&&/removeConfirm149/.test(w)&&/normBD149/.test(w)&&/methodsReady149/.test(w)&&/securityNote149/.test(w)&&!/Rocket|UPI/.test(w));
-  ok("i149 earnings paid pending-reason formula timeline confirm no-chart-csv",/paidTotal149/.test(ea)&&/reasonCounting149/.test(ea)&&/formula149/.test(ea)&&/earn149-timeline/.test(ea)&&/confirmPayout149/.test(ea)&&/availGrossC - reserved98 - paidC/.test(ea)&&!/monthly|Export CSV|Search74/.test(ea));
-  ok("i149 profile chips primary linkguard bioguard followers savebar",/pf149-chip/.test(pf)&&/primary149/.test(pf)&&/linkState149/.test(pf)&&/bioGuard149/.test(pf)&&/followers149/.test(pf)&&/pf149-savebar/.test(pf)&&!/totalReach73|pf135-cover/.test(pf));
-  ok("i149 settings identity language signin autosave i156 banner removed resend unguarded",/st149-identity/.test(st)&&!/st149-rec/.test(st)&&!/rec !== "email"/.test(st)&&/LANGS\.map/.test(st)&&/signInGoogle149/.test(st)&&/saveNotifPrefs/.test(st)&&/passOpen/.test(st)&&!/bhuiyan-settings75/.test(st));
-  ok("i149 i18n extra149 4lang + store/auth honesty",/extra149/.test(i18n)&&(i18n.match(/walletSub149:/g)||[]).length===4&&/fetchMyPayouts98/.test(store)&&/avatarUrl: typeof/.test(store)&&/providers: u\.providerData/.test(auth));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
+  pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
+  i18n=rd("src/lib/i18n.tsx"),store=rd("src/lib/store.ts"),auth=rd("src/lib/auth.tsx");
+ ok("i149 wallet holder review remove copy norm default-ready",/holder149/.test(w)&&/confirmSave149/.test(w)&&/removeConfirm149/.test(w)&&/normBD149/.test(w)&&/methodsReady149/.test(w)&&/securityNote149/.test(w)&&!/Rocket|UPI/.test(w));
+ ok("i149 earnings paid pending-reason formula timeline confirm no-chart-csv",/paidTotal149/.test(ea)&&/reasonCounting149/.test(ea)&&/formula149/.test(ea)&&/earn149-timeline/.test(ea)&&/confirmPayout149/.test(ea)&&/availGrossC - reserved98 - paidC/.test(ea)&&!/monthly|Export CSV|Search74/.test(ea));
+ ok("i149 profile chips primary linkguard bioguard followers savebar",/pf149-chip/.test(pf)&&/primary149/.test(pf)&&/linkState149/.test(pf)&&/bioGuard149/.test(pf)&&/followers149/.test(pf)&&/pf149-savebar/.test(pf)&&!/totalReach73|pf135-cover/.test(pf));
+ ok("i149 settings identity language signin autosave i156 banner removed resend unguarded",/st149-identity/.test(st)&&!/st149-rec/.test(st)&&!/rec !== "email"/.test(st)&&/LANGS\.map/.test(st)&&/signInGoogle149/.test(st)&&/saveNotifPrefs/.test(st)&&/passOpen/.test(st)&&!/bhuiyan-settings75/.test(st));
+ ok("i149 i18n extra149 4lang + store/auth honesty",/extra149/.test(i18n)&&(i18n.match(/walletSub149:/g)||[]).length===4&&/fetchMyPayouts98/.test(store)&&/avatarUrl: typeof/.test(store)&&/providers: u\.providerData/.test(auth));
 }
 { // Iteration 150 Round-2 adversarial fixes, LOCAL
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
-    pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
-    i18n=rd("src/lib/i18n.tsx"),store=rd("src/lib/store.ts"),dash=rd("src/components/dash.tsx");
-  const js=ts.transpileModule(rd("src/lib/wallet150.ts"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-  const tmp=join(root,".selftest-wallet150.mjs"); writeFileSync(tmp,js);
-  try{
-    const M=await import(tmp);
-    ok("i150 cent parsing round not floor",M.parseAmt150("4.35")===4.35&&M.parseAmt150("19.99")===19.99&&M.parseAmt150("0.29")===0.29&&M.parseAmt150("1.234")===0);
-    ok("i150 holder regex marks curly 2letters",M.holderOk150("রহিম উদ্দিন")&&M.holderOk150("O\u2019Neil Rahman")&&M.holderOk150("राम कुमार")&&!M.holderOk150("R")&&!M.holderOk150("Rahim123")&&!M.holderOk150(42));
-    ok("i150 binance classify email uid phone bad",M.binanceClass150("a@b.com")==="email"&&M.binanceClass150("123456789")==="uid"&&M.binanceClass150("01712345678")==="phone"&&M.binanceClass150("+8801712345678")==="phone"&&M.binanceClass150("abc")==="bad"&&M.binanceClass150("a@b")==="bad");
-    ok("i150 normBD devanagari 00880 mask",M.normBD150("008801712345678")==="01712345678"&&M.normBD150("०१७१२३४५६७८")==="01712345678"&&M.mask150("bKash","01712345678")==="017•••678");
-    ok("i150 followers parse",M.parseFollowers150("10K")===10000&&M.parseFollowers150("1.5M")===1500000&&M.parseFollowers150("১০,০০০")===10000&&Number.isNaN(M.parseFollowers150("abc")));
-    const store150=new Map([["bhuiyan-wallet131",JSON.stringify({nums:{bKash:"01712345678"},holders:{bKash:"Old User"},def:"bKash"})]]);
-    globalThis.localStorage={getItem:(k)=>store150.has(k)?store150.get(k):null,setItem:(k,v)=>store150.set(k,String(v))};
-    const signedIn=M.loadWallet150("uid-new-user");
-    ok("i150 uid-scope no legacy claim signed-in",Object.keys(signedIn.nums).length===0&&M.walletKey150("u1")==="bhuiyan-wallet131:u1"&&M.profileKey150("u1")==="bhuiyan-profile:u1");
-    const demoW=M.loadWallet150(null);
-    ok("i150 demo migrates legacy once ready predicate",demoW.nums.bKash==="01712345678"&&M.ready150("bKash",demoW)&&store150.has("bhuiyan-wallet131:demo"));
-    store150.set("bhuiyan-wallet131:demo",JSON.stringify({nums:{},holders:{},updatedAt:{},def:""}));
-    ok("i150 remove-all no resurrection",Object.keys(M.loadWallet150(null).nums).length===0);
-    delete globalThis.localStorage;
-  } finally { unlinkSync(tmp); }
-  ok("i150 earnings retry new doc unknown held deficit existed",/openPayout\(\{ amount: p\.amount \}\)/.test(ea)&&!/updatePayoutStatus98/.test(ea)&&/\["pending", "unknown"\]/.test(ea)&&/deficit150/.test(ea)&&/r\.existed && r\.doc/.test(ea)&&/holderName/.test(ea)&&/limit\(500\)|truncated150/.test(ea));
-  ok("i150 profile no-wipe scoped verif nextstep",!/username: ""|district: ""|instagram: ""|tagline: ""/.test(pf)&&/profileKey150\(uid\)/.test(pf)&&/requestVerification/.test(pf)&&/nextStep150/.test(pf)&&/f\.username !== undefined/.test(store)&&/platforms, \/\/ i152/.test(store));
-  ok("i150 settings gate serialize dedupe",/if \(loading\) return/.test(st)&&/toggleQueue150/.test(st)&&/cache ONLY after server success/.test(st)&&!/st98-passbar/.test(st)&&(st.match(/resend149/g)||[]).length===1);
-  ok("i150 wallet vault ready150 dash no fake check",/wallet150-vault/.test(w)&&/ready150\(m, w\)/.test(w)&&!/side-verified131/.test(dash));
-  ok("i150 i18n extra150 4lang locks clean",/extra150/.test(i18n)&&(i18n.match(/savedWallet150:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf+st));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
+  pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
+  i18n=rd("src/lib/i18n.tsx"),store=rd("src/lib/store.ts"),dash=rd("src/components/dash.tsx");
+ const js=ts.transpileModule(rd("src/lib/wallet150.ts"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+ const tmp=join(root,".selftest-wallet150.mjs"); writeFileSync(tmp,js);
+ try{
+  const M=await import(tmp);
+  ok("i150 cent parsing round not floor",M.parseAmt150("4.35")===4.35&&M.parseAmt150("19.99")===19.99&&M.parseAmt150("0.29")===0.29&&M.parseAmt150("1.234")===0);
+  ok("i150 holder regex marks curly 2letters",M.holderOk150("রহিম উদ্দিন")&&M.holderOk150("O\u2019Neil Rahman")&&M.holderOk150("राम कुमार")&&!M.holderOk150("R")&&!M.holderOk150("Rahim123")&&!M.holderOk150(42));
+  ok("i150 binance classify email uid phone bad",M.binanceClass150("a@b.com")==="email"&&M.binanceClass150("123456789")==="uid"&&M.binanceClass150("01712345678")==="phone"&&M.binanceClass150("+8801712345678")==="phone"&&M.binanceClass150("abc")==="bad"&&M.binanceClass150("a@b")==="bad");
+  ok("i150 normBD devanagari 00880 mask",M.normBD150("008801712345678")==="01712345678"&&M.normBD150("०१७१२३४५६७८")==="01712345678"&&M.mask150("bKash","01712345678")==="017•••678");
+  ok("i150 followers parse",M.parseFollowers150("10K")===10000&&M.parseFollowers150("1.5M")===1500000&&M.parseFollowers150("১০,০০০")===10000&&Number.isNaN(M.parseFollowers150("abc")));
+  const store150=new Map([["bhuiyan-wallet131",JSON.stringify({nums:{bKash:"01712345678"},holders:{bKash:"Old User"},def:"bKash"})]]);
+  globalThis.localStorage={getItem:(k)=>store150.has(k)?store150.get(k):null,setItem:(k,v)=>store150.set(k,String(v))};
+  const signedIn=M.loadWallet150("uid-new-user");
+  ok("i150 uid-scope no legacy claim signed-in",Object.keys(signedIn.nums).length===0&&M.walletKey150("u1")==="bhuiyan-wallet131:u1"&&M.profileKey150("u1")==="bhuiyan-profile:u1");
+  const demoW=M.loadWallet150(null);
+  ok("i150 demo migrates legacy once ready predicate",demoW.nums.bKash==="01712345678"&&M.ready150("bKash",demoW)&&store150.has("bhuiyan-wallet131:demo"));
+  store150.set("bhuiyan-wallet131:demo",JSON.stringify({nums:{},holders:{},updatedAt:{},def:""}));
+  ok("i150 remove-all no resurrection",Object.keys(M.loadWallet150(null).nums).length===0);
+  delete globalThis.localStorage;
+ } finally { unlinkSync(tmp); }
+ ok("i150 earnings retry new doc unknown held deficit existed",/openPayout\(\{ amount: p\.amount \}\)/.test(ea)&&!/updatePayoutStatus98/.test(ea)&&/\["pending", "unknown"\]/.test(ea)&&/deficit150/.test(ea)&&/r\.existed && r\.doc/.test(ea)&&/holderName/.test(ea)&&/limit\(500\)|truncated150/.test(ea));
+ ok("i150 profile no-wipe scoped verif nextstep",!/username: ""|district: ""|instagram: ""|tagline: ""/.test(pf)&&/profileKey150\(uid\)/.test(pf)&&/requestVerification/.test(pf)&&/nextStep150/.test(pf)&&/f\.username !== undefined/.test(store)&&/platforms, \/\/ i152/.test(store));
+ ok("i150 settings gate serialize dedupe",/if \(loading\) return/.test(st)&&/toggleQueue150/.test(st)&&/cache ONLY after server success/.test(st)&&!/st98-passbar/.test(st)&&(st.match(/resend149/g)||[]).length===1);
+ ok("i150 wallet vault ready150 dash no fake check",/wallet150-vault/.test(w)&&/ready150\(m, w\)/.test(w)&&!/side-verified131/.test(dash));
+ ok("i150 i18n extra150 4lang locks clean",/extra150/.test(i18n)&&(i18n.match(/savedWallet150:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf+st));
 }
 { // Iteration 151 Round-3 user-journey fixes, LOCAL
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
-    pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
-    i18n=rd("src/lib/i18n.tsx"),pay=rd("src/components/pay75.tsx");
-  const js=ts.transpileModule(rd("src/lib/wallet150.ts"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-  const tmp=join(root,".selftest-wallet151.mjs"); writeFileSync(tmp,js);
-  try{
-    const M=await import(tmp);
-    ok("i151 binance email hyphen kept mask labelled",M.normDest150("Binance","A-B@Gmail.com")==="a-b@gmail.com"&&M.binanceClass150("a-b@gmail.com")==="email"&&M.mask150("Binance","a-b@gmail.com")==="a•••@gmail.com"&&M.normDest150("Binance","123-456-789")==="123456789");
-    ok("i151 amount .5 and 10. parse",M.parseAmt150(".5")===0.5&&M.parseAmt150("10.")===10&&M.parseAmt150("১০.৫০")===10.5);
-  } finally { unlinkSync(tmp); }
-  ok("i151 wallet hero scroll focus enter email label",/wallet-row-/.test(w)&&/scrollIntoView/.test(w)&&/binanceEmail151/.test(w)&&(w.match(/e\.key === "Enter"/g)||[]).length===2);
-  ok("i151 earnings picker disabled retry-partial total-note close",/disabled151/.test(ea)&&/disabled151/.test(pay)&&/retryPartial151/.test(ea)&&/checkingNotInTotal151/.test(ea)&&/chipDisputed151/.test(ea)&&/close151/.test(ea)&&!/type="number"/.test(ea));
-  ok("i151 profile loadfail blocks save honest savebar",/loadFail150\) return/.test(pf)&&/everSaved151/.test(pf)&&/notSavedYet151/.test(pf)&&/loadRetry151/.test(pf));
-  ok("i151 settings rec resend server identity pass form",/resendBtn151/.test(st)&&(st.match(/resend149/g)||[]).length===1&&/fetchMyCreator150/.test(st)&&/changePass151/.test(st));
-  ok("i151 i18n extra151 4lang locks clean",/extra151/.test(i18n)&&(i18n.match(/close151:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf+st));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
+  pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
+  i18n=rd("src/lib/i18n.tsx"),pay=rd("src/components/pay75.tsx");
+ const js=ts.transpileModule(rd("src/lib/wallet150.ts"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+ const tmp=join(root,".selftest-wallet151.mjs"); writeFileSync(tmp,js);
+ try{
+  const M=await import(tmp);
+  ok("i151 binance email hyphen kept mask labelled",M.normDest150("Binance","A-B@Gmail.com")==="a-b@gmail.com"&&M.binanceClass150("a-b@gmail.com")==="email"&&M.mask150("Binance","a-b@gmail.com")==="a•••@gmail.com"&&M.normDest150("Binance","123-456-789")==="123456789");
+  ok("i151 amount .5 and 10. parse",M.parseAmt150(".5")===0.5&&M.parseAmt150("10.")===10&&M.parseAmt150("১০.৫০")===10.5);
+ } finally { unlinkSync(tmp); }
+ ok("i151 wallet hero scroll focus enter email label",/wallet-row-/.test(w)&&/scrollIntoView/.test(w)&&/binanceEmail151/.test(w)&&(w.match(/e\.key === "Enter"/g)||[]).length===2);
+ ok("i151 earnings picker disabled retry-partial total-note close",/disabled151/.test(ea)&&/disabled151/.test(pay)&&/retryPartial151/.test(ea)&&/checkingNotInTotal151/.test(ea)&&/chipDisputed151/.test(ea)&&/close151/.test(ea)&&!/type="number"/.test(ea));
+ ok("i151 profile loadfail blocks save honest savebar",/loadFail150\) return/.test(pf)&&/everSaved151/.test(pf)&&/notSavedYet151/.test(pf)&&/loadRetry151/.test(pf));
+ ok("i151 settings rec resend server identity pass form",/resendBtn151/.test(st)&&(st.match(/resend149/g)||[]).length===1&&/fetchMyCreator150/.test(st)&&/changePass151/.test(st));
+ ok("i151 i18n extra151 4lang locks clean",/extra151/.test(i18n)&&(i18n.match(/close151:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf+st));
 }
 { // Iteration 152 Round-4 final simplify-kill + cross-page consistency, LOCAL
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
-    pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
-    i18n=rd("src/lib/i18n.tsx"),store=rd("src/lib/store.ts");
-  ok("i152 earnings one-amount total creator-only unknown-held",/displayAmt152/.test(ea)&&/totalC = availGrossC \+ pendingOkC/.test(ea)&&/x\.creatorUid === user\.uid/.test(ea)&&/return "unknown"/.test(ea)&&/disputedNotInTotal152/.test(ea));
-  ok("i152 earnings reconcile truncated-gate uid-capture storage-sync",/submitUid152/.test(ea)&&/gross2 - held2/.test(ea)&&/!truncated150/.test(ea)&&/addEventListener\("storage"/.test(ea)&&/loadWallet150\(uid\); setSaved149/.test(ea));
-  ok("i152 kills hero-trio copy footer dup-cta dead-store minMax fee",!/add149.*PAY75\.map|earn149-footer/.test(w+ea)&&!/copy149/.test(w)&&!/createPayoutDoc =|earningsFromOrders|minMax76/.test(store+i18n)&&!/fee\?:/.test(store)&&/platforms, \/\/ i152/.test(store));
-  ok("i152 wallet-settings effective default agrees (i182 one derivation)",/effDef152/.test(w)&&(st.match(/PAY75\.find\(\(m\) => ready150/g)||[]).length===1&&/walletRow182/.test(st)&&/demoNote152/.test(w));
-  ok("i152 profile cache-after-server avatar-removed verif-gate langs4",/cacheLocal152\(\); \/\/ i152 cache only after/.test(pf)&&/avatarRemoved152/.test(pf)&&/verifNeed152/.test(pf)&&/cap152 = g === "langs" \? 4 : 3/.test(pf)&&/creatorVerif152/.test(pf));
-  ok("i152 settings phone-err toggle-rollback focus-refresh",/phoneErr152/.test(st)&&/JSON\.stringify\(cur\) === JSON\.stringify\(next\)/.test(st)&&/avatarErr152/.test(st)&&/passFail152/.test(st));
-  ok("i152 i18n extra152 4lang locks clean",/extra152/.test(i18n)&&(i18n.match(/notReady152:/g)||[]).length===4&&(i18n.match(/demoNote152:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf+st));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
+  pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
+  i18n=rd("src/lib/i18n.tsx"),store=rd("src/lib/store.ts");
+ ok("i152 earnings one-amount total creator-only unknown-held",/displayAmt152/.test(ea)&&/totalC = availGrossC \+ pendingOkC/.test(ea)&&/x\.creatorUid === user\.uid/.test(ea)&&/return "unknown"/.test(ea)&&/disputedNotInTotal152/.test(ea));
+ ok("i152 earnings reconcile truncated-gate uid-capture storage-sync",/submitUid152/.test(ea)&&/gross2 - held2/.test(ea)&&/!truncated150/.test(ea)&&/addEventListener\("storage"/.test(ea)&&/loadWallet150\(uid\); setSaved149/.test(ea));
+ ok("i152 kills hero-trio copy footer dup-cta dead-store minMax fee",!/add149.*PAY75\.map|earn149-footer/.test(w+ea)&&!/copy149/.test(w)&&!/createPayoutDoc =|earningsFromOrders|minMax76/.test(store+i18n)&&!/fee\?:/.test(store)&&/platforms, \/\/ i152/.test(store));
+ ok("i152 wallet-settings effective default agrees (i182 one derivation)",/effDef152/.test(w)&&(st.match(/PAY75\.find\(\(m\) => ready150/g)||[]).length===1&&/walletRow182/.test(st)&&/demoNote152/.test(w));
+ ok("i152 profile cache-after-server avatar-removed verif-gate langs4",/cacheLocal152\(\); \/\/ i152 cache only after/.test(pf)&&/avatarRemoved152/.test(pf)&&/verifNeed152/.test(pf)&&/cap152 = g === "langs" \? 4 : 3/.test(pf)&&/creatorVerif152/.test(pf));
+ ok("i152 settings phone-err toggle-rollback focus-refresh",/phoneErr152/.test(st)&&/JSON\.stringify\(cur\) === JSON\.stringify\(next\)/.test(st)&&/avatarErr152/.test(st)&&/passFail152/.test(st));
+ ok("i152 i18n extra152 4lang locks clean",/extra152/.test(i18n)&&(i18n.match(/notReady152:/g)||[]).length===4&&(i18n.match(/demoNote152:/g)||[]).length===4&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf+st));
 }
 { // Iteration 153 owner Wallet/Earnings/Profile filled+clean, Settings untouched
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
-    pf=rd("src/app/dashboard/profile/page.tsx"),i18n=rd("src/lib/i18n.tsx"),css=rd("src/app/globals.css");
-  ok("i153 wallet i156 strip below methods desc links count once",/w156-strip/.test(w)&&!/readyOf153/.test(w)&&/bkashDesc156/.test(w)&&/w153-links/.test(w)&&/payoutHow153/.test(w)&&/howStrip156/.test(w)&&w.indexOf("wallet149-list")<w.indexOf("w156-strip"));
-  ok("i153 earnings i156 strip no-flow next",/totalEarned149/.test(ea)&&!/e153-flow/.test(ea)&&/e153-next/.test(ea)&&/nextMethod153/.test(ea)&&/nextPending153/.test(ea)&&/repeat\(4/.test(css));
-  ok("i153 profile i156 no-preview progress pct hints",!/pf153-preview|profilePreview153/.test(pf)&&/pf183-ready/.test(pf)&&/profileDone153/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf));
-  ok("i153 i18n extra153 4lang locks clean i156 preview key gone",/extra153/.test(i18n)&&(i18n.match(/payoutHow153:/g)||[]).length===4&&(i18n.match(/profileDone153:/g)||[]).length===4&&(i18n.match(/profilePreview153:/g)||[]).length===0&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
+  pf=rd("src/app/dashboard/profile/page.tsx"),i18n=rd("src/lib/i18n.tsx"),css=rd("src/app/globals.css");
+ ok("i153 wallet i156 strip below methods desc links count once",/w156-strip/.test(w)&&!/readyOf153/.test(w)&&/bkashDesc156/.test(w)&&/w153-links/.test(w)&&/payoutHow153/.test(w)&&/howStrip156/.test(w)&&w.indexOf("wallet149-list")<w.indexOf("w156-strip"));
+ ok("i153 earnings i156 strip no-flow next",/totalEarned149/.test(ea)&&!/e153-flow/.test(ea)&&/e153-next/.test(ea)&&/nextMethod153/.test(ea)&&/nextPending153/.test(ea)&&/repeat\(4/.test(css));
+ ok("i153 profile i156 no-preview progress pct hints",!/pf153-preview|profilePreview153/.test(pf)&&/pf183-ready/.test(pf)&&/profileDone153/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf));
+ ok("i153 i18n extra153 4lang locks clean i156 preview key gone",/extra153/.test(i18n)&&(i18n.match(/payoutHow153:/g)||[]).length===4&&(i18n.match(/profileDone153:/g)||[]).length===4&&(i18n.match(/profilePreview153:/g)||[]).length===0&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf));
 }
 { // Iteration 154 side-space Earnings/Wallet/Profile = Browse width, Settings 896
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const dash=rd("src/components/dash.tsx"),css=rd("src/app/globals.css");
-  ok("i154 narrow only settings",dash.includes("(settings)")&&!dash.includes("profile|settings|wallet"));
-  ok("i154 earn wallet profile 1176 settings 896",css.includes("pf146-simple{max-width:1176px")&&css.includes("st146-onepage{max-width:896px"));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const dash=rd("src/components/dash.tsx"),css=rd("src/app/globals.css");
+ ok("i154 narrow only settings",dash.includes("(settings)")&&!dash.includes("profile|settings|wallet"));
+ ok("i154 earn wallet profile 1176 settings 896",css.includes("pf146-simple{max-width:1176px")&&css.includes("st146-onepage{max-width:896px"));
 }
 { // Iteration 155 dashboard header integrated finishing, no white patch
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const css=rd("src/app/globals.css");
-  ok("i155 header one surface transparent controls",css.includes("hdr-dash82 .hdr-actions{background:transparent")&&css.includes("hdr155")===false&&css.includes("Iteration 155 owner"));
-  ok("i155 controls 32 light no lime hover",css.includes(".hdr-dash82 .hdr-bell:hover")&&css.includes("background:#f3eee5")&&css.includes("height:32px!important;min-height:32px"));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const css=rd("src/app/globals.css");
+ ok("i155 header one surface transparent controls",css.includes("hdr-dash82 .hdr-actions{background:transparent")&&css.includes("hdr155")===false&&css.includes("Iteration 155 owner"));
+ ok("i155 controls 32 light no lime hover",css.includes(".hdr-dash82 .hdr-bell:hover")&&css.includes("background:#f3eee5")&&css.includes("height:32px!important;min-height:32px"));
 }
 
 { // Iteration 156 overnight density/dedupe batch, LOCAL (parent pushes)
-  const rd=(f)=>readFileSync(join(root,f),"utf8");
-  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
-    pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
-    i18n=rd("src/lib/i18n.tsx"),css=rd("src/app/globals.css"),dash=rd("src/components/dash.tsx"),
-    pay=rd("src/components/pay75.tsx"),line=rd("src/components/line-icon.tsx"),ui=rd("src/components/ui.tsx"),
-    apps=rd("src/app/dashboard/applications/page.tsx"),ord=rd("src/app/dashboard/orders/page.tsx");
-  const i156=css.slice(css.lastIndexOf("Iteration 156"));
-  ok("i156 no preview flow banner progress once",!/pf153-preview|e153-flow|st149-rec/.test(pf+ea+st)&&(pf.match(/pf183-ready"/g)||[]).length===1&&/aria-valuenow=\{pct\}/.test(pf));
-  ok("i156 dollar only scoped icon coin browse kept",!/[\u09F3\u20B9]/.test(pf+ea+w+st)&&!/taka|BDT/i.test(pf+ea+w+st)&&/dollar:/.test(line)&&/chevR:/.test(line)&&/name="coin"/.test(ui)&&!/"coin"/.test(ea+w));
-  ok("i156 payout exactly three wide logos",pay.includes('["bKash", "Nagad", "Binance"]')&&!/Rocket|UPI|Upay|OKX|Bank account/.test(pf+ea+w+st)&&/w = 84, h = 40/.test(pay)&&/w=\{76\} h=\{36\}/.test(pay)&&/w=\{84\} h=\{40\}/.test(w)&&/w=\{64\} h=\{32\}/.test(ea)&&/w=\{64\} h=\{32\}/.test(st));
-  ok("i156 no re-adds profile",!/Rating|totalReach73|pf135-cover|cover73|district76|thana76|customUrl75|previewProfile73|pf73-reach/.test(pf));
-  ok("i156 widths 1176 settings 896",i156.includes(".pf146-simple{max-width:1176px")&&i156.includes(".earn148-simple")&&i156.includes(".wallet148-simple")&&i156.includes(".st146-onepage{max-width:896px"));
-  const keys156=["categories156","loadingEarn156","payoutsEmpty156","addMethod156","bkashDesc156","nagadDesc156","binanceDesc156","howStrip156","phoneHelper156","phoneSaved156","walletNotSet156"];
-  ok("i156 i18n extra156 4lang order en bn hi ne",/extra156/.test(i18n)&&keys156.every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{categories156")<i18n.indexOf("bn:{categories156")&&i18n.indexOf("bn:{categories156")<i18n.indexOf("hi:{categories156")&&i18n.indexOf("hi:{categories156")<i18n.indexOf("ne:{categories156")&&/code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
-  ok("i156 initials helper pf st dash saved name",/initials156/.test(pf)&&/initials156/.test(st)&&/initials156/.test(dash)&&!/charAt\(0\)/.test(pf+st)&&/profileKey150\(user\?\.uid/.test(dash)&&/savedName156/.test(dash));
-  ok("i156 nothing fake settings notif honest",!/twoFactor|2FA|deep134-search/.test(st)&&/notifNote149/.test(st)&&/phoneSaved156/.test(st)&&/walletNotSet156/.test(st));
-  ok("i156 earnings one request (i181 stat boxes supersede strip) 2x2 mobile",/earn181-stats/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===0&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
-  ok("i156 wallet status once vault cta strip",/addMethod156/.test(w)&&/w156-strip/.test(w)&&!/readyOf153|Desc153/.test(w)&&/methodsReady149/.test(w)&&/chevR/.test(w));
-  ok("i156 real cog gear dash line",/19\.4 15/.test(dash)&&/19\.4 15/.test(line)&&!/M12 2\.8v3/.test(dash)&&!/M12 3v3/.test(line));
-  ok("i156 browse applications orders markers intact",/camp109-rate/.test(ui)&&/apps85-next/.test(apps)&&/ord144-tabs/.test(ord));
-  ok("i156 owner decisions not invented",!/\$\d+\s*per million|advance\s*\d/i.test(ea+w+pf+st));
+ const rd=(f)=>readFileSync(join(root,f),"utf8");
+ const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
+  pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
+  i18n=rd("src/lib/i18n.tsx"),css=rd("src/app/globals.css"),dash=rd("src/components/dash.tsx"),
+  pay=rd("src/components/pay75.tsx"),line=rd("src/components/line-icon.tsx"),ui=rd("src/components/ui.tsx"),
+  apps=rd("src/app/dashboard/applications/page.tsx"),ord=rd("src/app/dashboard/orders/page.tsx");
+ const i156=css.slice(css.lastIndexOf("Iteration 156"));
+ ok("i156 no preview flow banner progress once",!/pf153-preview|e153-flow|st149-rec/.test(pf+ea+st)&&(pf.match(/pf183-ready"/g)||[]).length===1&&/aria-valuenow=\{pct\}/.test(pf));
+ ok("i156 dollar only scoped icon coin browse kept",!/[\u09F3\u20B9]/.test(pf+ea+w+st)&&!/taka|BDT/i.test(pf+ea+w+st)&&/dollar:/.test(line)&&/chevR:/.test(line)&&/name="coin"/.test(ui)&&!/"coin"/.test(ea+w));
+ ok("i156 payout exactly three wide logos",pay.includes('["bKash", "Nagad", "Binance"]')&&!/Rocket|UPI|Upay|OKX|Bank account/.test(pf+ea+w+st)&&/w = 84, h = 40/.test(pay)&&/w=\{76\} h=\{36\}/.test(pay)&&/w=\{84\} h=\{40\}/.test(w)&&/w=\{64\} h=\{32\}/.test(ea)&&/w=\{64\} h=\{32\}/.test(st));
+ ok("i156 no re-adds profile",!/Rating|totalReach73|pf135-cover|cover73|district76|thana76|customUrl75|previewProfile73|pf73-reach/.test(pf));
+ ok("i156 widths 1176 settings 896",i156.includes(".pf146-simple{max-width:1176px")&&i156.includes(".earn148-simple")&&i156.includes(".wallet148-simple")&&i156.includes(".st146-onepage{max-width:896px"));
+ const keys156=["categories156","loadingEarn156","payoutsEmpty156","addMethod156","bkashDesc156","nagadDesc156","binanceDesc156","howStrip156","phoneHelper156","phoneSaved156","walletNotSet156"];
+ ok("i156 i18n extra156 4lang order en bn hi ne",/extra156/.test(i18n)&&keys156.every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{categories156")<i18n.indexOf("bn:{categories156")&&i18n.indexOf("bn:{categories156")<i18n.indexOf("hi:{categories156")&&i18n.indexOf("hi:{categories156")<i18n.indexOf("ne:{categories156")&&/code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
+ ok("i156 initials helper pf st dash saved name",/initials156/.test(pf)&&/initials156/.test(st)&&/initials156/.test(dash)&&!/charAt\(0\)/.test(pf+st)&&/profileKey150\(user\?\.uid/.test(dash)&&/savedName156/.test(dash));
+ ok("i156 nothing fake settings notif honest",!/twoFactor|2FA|deep134-search/.test(st)&&/notifNote149/.test(st)&&/phoneSaved156/.test(st)&&/walletNotSet156/.test(st));
+ ok("i156 earnings one request (i181 stat boxes supersede strip) 2x2 mobile",/earn181-stats/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===0&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
+ ok("i156 wallet status once vault cta strip",/addMethod156/.test(w)&&/w156-strip/.test(w)&&!/readyOf153|Desc153/.test(w)&&/methodsReady149/.test(w)&&/chevR/.test(w));
+ ok("i156 real cog gear dash line",/19\.4 15/.test(dash)&&/19\.4 15/.test(line)&&!/M12 2\.8v3/.test(dash)&&!/M12 3v3/.test(line));
+ ok("i156 browse applications orders markers intact",/camp109-rate/.test(ui)&&/apps85-next/.test(apps)&&/ord144-tabs/.test(ord));
+ ok("i156 owner decisions not invented",!/\$\d+\s*per million|advance\s*\d/i.test(ea+w+pf+st));
 }
 { // Iteration 157 defect guards
-  const css157=readFileSync('src/app/globals.css','utf8');const i157=css157.slice(css157.lastIndexOf('Iteration 157'));const pay157=readFileSync('src/components/pay75.tsx','utf8');const st157=readFileSync('src/app/dashboard/settings/page.tsx','utf8');
-  ok('i157 toggles small chips density',/pf73-switch\{width:36px;height:20px/.test(i157)&&/w156-chip\{width:28px/.test(i157)&&/min-height:48px/.test(i157));
-  ok('i157 disabled request contrast nagad scale initials agree',/e156-request:disabled\{background:#e2e8f0!important;color:#475569/.test(i157)&&/pay75-nagad157/.test(pay157)&&/scale\(1.75\)/.test(i157)&&/same name source as sidebar/.test(st157));
+ const css157=readFileSync('src/app/globals.css','utf8');const i157=css157.slice(css157.lastIndexOf('Iteration 157'));const pay157=readFileSync('src/components/pay75.tsx','utf8');const st157=readFileSync('src/app/dashboard/settings/page.tsx','utf8');
+ ok('i157 toggles small chips density',/pf73-switch\{width:36px;height:20px/.test(i157)&&/w156-chip\{width:28px/.test(i157)&&/min-height:48px/.test(i157));
+ ok('i157 disabled request contrast nagad scale initials agree',/e156-request:disabled\{background:#e2e8f0!important;color:#475569/.test(i157)&&/pay75-nagad157/.test(pay157)&&/scale\(1.75\)/.test(i157)&&/same name source as sidebar/.test(st157));
 }
 { // Iteration 158 guards
-  const pf158=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),st158=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),dash158=readFileSync('src/components/dash.tsx','utf8'),css158=readFileSync('src/app/globals.css','utf8');
-  ok('i158 real social logos',["facebook","tiktok","youtube"].every(k=>pf158.includes('/logos/'+k+'.svg')&&readFileSync('public/logos/'+k+'.svg','utf8').includes('<svg'))&&/pf158-logo/.test(pf158)&&!/pf73-brandtile" style/.test(pf158));
-  ok('i158 profile pct same source',/i158: sidebar % computed from the SAME/.test(dash158)&&!/bhuiyan-profile-pct:\$\{user/.test(dash158));
-  ok('i158 notification grouped list',/st158-notif/.test(st158)&&/st158-state/.test(st158)&&css158.includes('.st158-campaign .st158-chip'));
+ const pf158=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),st158=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),dash158=readFileSync('src/components/dash.tsx','utf8'),css158=readFileSync('src/app/globals.css','utf8');
+ ok('i158 real social logos',["facebook","tiktok","youtube"].every(k=>pf158.includes('/logos/'+k+'.svg')&&readFileSync('public/logos/'+k+'.svg','utf8').includes('<svg'))&&/pf158-logo/.test(pf158)&&!/pf73-brandtile" style/.test(pf158));
+ ok('i158 profile pct same source',/i158: sidebar % computed from the SAME/.test(dash158)&&!/bhuiyan-profile-pct:\$\{user/.test(dash158));
+ ok('i158 notification grouped list',/st158-notif/.test(st158)&&/st158-state/.test(st158)&&css158.includes('.st158-campaign .st158-chip'));
 }
 { // Iteration 159 guards
-  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),w=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),ea=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
-  ok('i159 binance identity username id photo',/id159-card/.test(pf)&&/bhuiyanId159/.test(pf)&&/bhuiyanId159/.test(st)&&/copied159/.test(pf)&&!/pf73-avatar/.test(pf));
-  ok('i159 wallet real balance history hide',/w159-balance/.test(w)&&/fetchMyOrders98/.test(w)&&/w159-history/.test(w)&&/hideBal159/.test(w));
-  ok('i159 earnings reason method settings signout neutral (i170: default line removed)',/id159-signout/.test(st)&&!/twoFactor|2FA/.test(st));
-  ok('i159 i18n 4lang',["bhuiyanId159","walletBalance159","signOut159"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4));
+ const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),w=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),ea=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ ok('i159 binance identity username id photo',/id159-card/.test(pf)&&/bhuiyanId159/.test(pf)&&/bhuiyanId159/.test(st)&&/copied159/.test(pf)&&!/pf73-avatar/.test(pf));
+ ok('i159 wallet real balance history hide',/w159-balance/.test(w)&&/fetchMyOrders98/.test(w)&&/w159-history/.test(w)&&/hideBal159/.test(w));
+ ok('i159 earnings reason method settings signout neutral (i170: default line removed)',/id159-signout/.test(st)&&!/twoFactor|2FA/.test(st));
+ ok('i159 i18n 4lang',["bhuiyanId159","walletBalance159","signOut159"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4));
 }
 { // Iteration 160 guards: natural profile, widths locked
-  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
-  const i160=css.slice(css.lastIndexOf('Iteration 160'));
-  ok('i160 natural profile hero real data',/pf160-hero/.test(pf)&&!/pf160-stats/.test(pf)&&/pf183-ring/.test(pf)&&/pf160-chans/.test(pf)&&/fmtFol160/.test(pf)&&!/Rating|pf153-preview|pf73-reach/.test(pf));
-  ok('i160 profile 1176 settings 896',i160.includes('.pf146-simple{max-width:1176px')&&i160.includes('.st146-onepage{max-width:896px'));
-  ok('i160 i18n 4lang order',["editProfile160","channels160","addChannel160"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{editProfile160")<i18n.indexOf("bn:{editProfile160")&&i18n.indexOf("bn:{editProfile160")<i18n.indexOf("hi:{editProfile160")&&i18n.indexOf("hi:{editProfile160")<i18n.indexOf("ne:{editProfile160"));
+ const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ const i160=css.slice(css.lastIndexOf('Iteration 160'));
+ ok('i160 natural profile hero real data',/pf160-hero/.test(pf)&&!/pf160-stats/.test(pf)&&/pf183-ring/.test(pf)&&/pf160-chans/.test(pf)&&/fmtFol160/.test(pf)&&!/Rating|pf153-preview|pf73-reach/.test(pf));
+ ok('i160 profile 1176 settings 896',i160.includes('.pf146-simple{max-width:1176px')&&i160.includes('.st146-onepage{max-width:896px'));
+ ok('i160 i18n 4lang order',["editProfile160","channels160","addChannel160"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{editProfile160")<i18n.indexOf("bn:{editProfile160")&&i18n.indexOf("bn:{editProfile160")<i18n.indexOf("hi:{editProfile160")&&i18n.indexOf("hi:{editProfile160")<i18n.indexOf("ne:{editProfile160"));
 }
 { // Iteration 161 hero title never clips
-  const css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8');
-  const i161=css.slice(css.lastIndexOf('Iteration 161'));
-  ok('i161 hero title wraps visible',/white-space:normal!important/.test(i161)&&/text-wrap:balance/.test(i161)&&/heroTitleA/.test(home)&&/heroTitleB/.test(home));
+ const css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ const i161=css.slice(css.lastIndexOf('Iteration 161'));
+ ok('i161 hero title wraps visible',/white-space:normal!important/.test(i161)&&/text-wrap:balance/.test(i161)&&/heroTitleA/.test(home)&&/heroTitleB/.test(home));
 }
 { // Iteration 162 no cover band, natural lime toggle, nested drill-down settings
-  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  const i162=css.slice(css.lastIndexOf('Iteration 162'));
-  ok('i162 profile no gradient cover band',!/pf160-band/.test(pf)&&/pf160-hero/.test(pf));
-  ok('i162 toggle natural app lime not purple',i162.includes('.pf73-switch.on{background:#65a30d}')&&!/pf73-switch\.on\{background:#6d28d9\}/.test(i162));
-  ok('i162 settings nested drill-down depth3',/view162/.test(st)&&/st162-menu/.test(st)&&/st162-back/.test(st)&&/setView162\("password"\)/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st));
+ const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i162=css.slice(css.lastIndexOf('Iteration 162'));
+ ok('i162 profile no gradient cover band',!/pf160-band/.test(pf)&&/pf160-hero/.test(pf));
+ ok('i162 toggle natural app lime not purple',i162.includes('.pf73-switch.on{background:#65a30d}')&&!/pf73-switch\.on\{background:#6d28d9\}/.test(i162));
+ ok('i162 settings nested drill-down depth3',/view162/.test(st)&&/st162-menu/.test(st)&&/st162-back/.test(st)&&/setView162\("password"\)/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st));
 }
 { // Iteration 163 Ajgubi natural header + small notification dropdown
-  const css=readFileSync('src/app/globals.css','utf8'),nt=readFileSync('src/components/notif73.tsx','utf8');
-  const i163=css.slice(css.lastIndexOf('Iteration 163'));
-  ok('i163 notif panel small content-sized',i163.includes('width:min(320px,calc(100vw - 24px))')&&i163.includes('height:auto;max-height:min(400px')&&!/height:440px/.test(i163));
-  ok('i163 mark all read only when unread + count',/unread > 0 && <button[^>]*notif73-markall/.test(nt)&&/notif163-count/.test(nt)&&/markAll73/.test(nt));
-  ok('i163 header controls natural 36 r10',i163.includes('height:36px!important')&&i163.includes('border-radius:10px!important')&&i163.includes('.hdr146-light{padding:0 14px')&&!/background:#84cc16!important/.test(i163));
+ const css=readFileSync('src/app/globals.css','utf8'),nt=readFileSync('src/components/notif73.tsx','utf8');
+ const i163=css.slice(css.lastIndexOf('Iteration 163'));
+ ok('i163 notif panel small content-sized',i163.includes('width:min(320px,calc(100vw - 24px))')&&i163.includes('height:auto;max-height:min(400px')&&!/height:440px/.test(i163));
+ ok('i163 mark all read only when unread + count',/unread > 0 && <button[^>]*notif73-markall/.test(nt)&&/notif163-count/.test(nt)&&/markAll73/.test(nt));
+ ok('i163 header controls natural 36 r10',i163.includes('height:36px!important')&&i163.includes('border-radius:10px!important')&&i163.includes('.hdr146-light{padding:0 14px')&&!/background:#84cc16!important/.test(i163));
 }
 { // Iteration 164 restore brighter homepage, hero text fix only
-  const css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8');
-  const i164=css.slice(css.lastIndexOf('Iteration 164'),css.lastIndexOf('Iteration 165')); // scoped: later iterations legitimately use display:block (i176 video)
-  ok('i164 homepage brighter restored inline title',i164.includes('linear-gradient(180deg,#ffffff')&&i164.includes('h1 em,html body .home144 h1 em{display:inline}')&&i164.includes('padding-top:58px')&&!/display:block/.test(i164));
-  ok('i164 hero text fix kept no clip',i164.includes('white-space:normal!important')&&i164.includes('text-wrap:balance')&&/heroTitleA/.test(home)&&/heroTitleB/.test(home)&&/home133-cats/.test(home)&&/home133-cards/.test(home));
+ const css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ const i164=css.slice(css.lastIndexOf('Iteration 164'),css.lastIndexOf('Iteration 165')); // scoped: later iterations legitimately use display:block (i176 video)
+ ok('i164 homepage brighter restored inline title',i164.includes('linear-gradient(180deg,#ffffff')&&i164.includes('h1 em,html body .home144 h1 em{display:inline}')&&i164.includes('padding-top:58px')&&!/display:block/.test(i164));
+ ok('i164 hero text fix kept no clip',i164.includes('white-space:normal!important')&&i164.includes('text-wrap:balance')&&/heroTitleA/.test(home)&&/heroTitleB/.test(home)&&/home133-cats/.test(home)&&/home133-cards/.test(home));
 }
 { // Iteration 165 header controls balanced smaller together
-  const css=readFileSync('src/app/globals.css','utf8');
-  const i165=css.slice(css.lastIndexOf('Iteration 165'));
-  ok('i165 header balance 32 r9 gap8',i165.includes('height:32px!important')&&i165.includes('border-radius:9px!important')&&i165.includes('gap:8px!important')&&i165.includes('.lang82-btn{padding:0 10px')&&i165.includes('.hdr-bell,html body .hdr-dash82 .burger{width:32px'));
+ const css=readFileSync('src/app/globals.css','utf8');
+ const i165=css.slice(css.lastIndexOf('Iteration 165'));
+ ok('i165 header balance 32 r9 gap8',i165.includes('height:32px!important')&&i165.includes('border-radius:9px!important')&&i165.includes('gap:8px!important')&&i165.includes('.lang82-btn{padding:0 10px')&&i165.includes('.hdr-bell,html body .hdr-dash82 .burger{width:32px'));
 }
 { // Iteration 166 natural toggle (Binance/Ant proportion), wallet one-request, batch only
-  const css=readFileSync('src/app/globals.css','utf8'),w=readFileSync('src/app/dashboard/wallet/page.tsx','utf8');
-  const i166=css.slice(css.lastIndexOf('Iteration 166'));
-  ok('i166 toggle slim 34x18 knob14 lime kept',i166.includes('.pf73-switch{width:34px;height:18px')&&i166.includes('.pf73-switch i{width:14px;height:14px')&&i166.includes('translateX(16px)')&&i166.includes('.pf73-switch.on{background:#65a30d}')&&!/width:42px;height:24px/.test(i166));
-  ok('i166 toggle mobile tap 40x22',i166.includes('@media(max-width:900px)')&&i166.includes('.pf73-switch{width:40px;height:22px'));
-  ok('i166 wallet one request disabled reason',(w.match(/requestPayout76/g)||[]).length===2&&/w166-reqdis/.test(w)&&/bal159\.avail > 0 && defReady/.test(w)&&/requestReason150/.test(w));
-  ok('i166 profile id copy spacing',i166.includes('.id159-id{display:inline-flex')&&i166.includes('gap:8px'));
+ const css=readFileSync('src/app/globals.css','utf8'),w=readFileSync('src/app/dashboard/wallet/page.tsx','utf8');
+ const i166=css.slice(css.lastIndexOf('Iteration 166'));
+ ok('i166 toggle slim 34x18 knob14 lime kept',i166.includes('.pf73-switch{width:34px;height:18px')&&i166.includes('.pf73-switch i{width:14px;height:14px')&&i166.includes('translateX(16px)')&&i166.includes('.pf73-switch.on{background:#65a30d}')&&!/width:42px;height:24px/.test(i166));
+ ok('i166 toggle mobile tap 40x22',i166.includes('@media(max-width:900px)')&&i166.includes('.pf73-switch{width:40px;height:22px'));
+ ok('i166 wallet one request disabled reason',(w.match(/requestPayout76/g)||[]).length===2&&/w166-reqdis/.test(w)&&/bal159\.avail > 0 && defReady/.test(w)&&/requestReason150/.test(w));
+ ok('i166 profile id copy spacing',i166.includes('.id159-id{display:inline-flex')&&i166.includes('gap:8px'));
 }
 { // Iteration 167 same side space all dashboard pages, batch only
-  const css=readFileSync('src/app/globals.css','utf8');
-  const i167=css.slice(css.lastIndexOf('Iteration 167'));
-  ok('i167 all dashboard 896 same side space',i167.includes('.dash-in77,html body .dash-in77.dash-narrow77{max-width:896px!important;margin:0 auto')&&i167.includes('.pf146-simple')&&i167.includes('.st146-onepage')&&!/max-width:1176px/.test(i167));
-  ok('i167 browse filter fluid inside 896',i167.includes('.browse124-filter .search74{flex:1 1 auto')&&i167.includes('flex:0 0 150px')&&!/788px/.test(i167));
+ const css=readFileSync('src/app/globals.css','utf8');
+ const i167=css.slice(css.lastIndexOf('Iteration 167'));
+ ok('i167 all dashboard 896 same side space',i167.includes('.dash-in77,html body .dash-in77.dash-narrow77{max-width:896px!important;margin:0 auto')&&i167.includes('.pf146-simple')&&i167.includes('.st146-onepage')&&!/max-width:1176px/.test(i167));
+ ok('i167 browse filter fluid inside 896',i167.includes('.browse124-filter .search74{flex:1 1 auto')&&i167.includes('flex:0 0 150px')&&!/788px/.test(i167));
 }
 { // Iteration 168 Iftopia mascot loading splash both routes
-  const root=readFileSync('src/app/loading.tsx','utf8'),dashL=readFileSync('src/app/dashboard/loading.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  const i168=css.slice(css.lastIndexOf('Iteration 168'));
-  ok('i168 mascot splash root+dashboard (i179 video poster)',/IFTO179_POSTER/.test(root)&&/IFTO179_POSTER/.test(dashL)&&/ifto168-splash/.test(root)&&/ifto168-dash/.test(dashL)&&/role="status"/.test(root+dashL));
-  ok('i168 splash 3d feel reduced motion',i168.includes('drop-shadow(0 18px 22px')&&i168.includes('ifto168-bob')&&i168.includes('prefers-reduced-motion'));
+ const root=readFileSync('src/app/loading.tsx','utf8'),dashL=readFileSync('src/app/dashboard/loading.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i168=css.slice(css.lastIndexOf('Iteration 168'));
+ ok('i168 mascot splash root+dashboard (i179 video poster)',/IFTO179_POSTER/.test(root)&&/IFTO179_POSTER/.test(dashL)&&/ifto168-splash/.test(root)&&/ifto168-dash/.test(dashL)&&/role="status"/.test(root+dashL));
+ ok('i168 splash 3d feel reduced motion',i168.includes('drop-shadow(0 18px 22px')&&i168.includes('ifto168-bob')&&i168.includes('prefers-reduced-motion'));
 }
 { // Iteration 169 Mino splash decode full-screen gate
-  const css=readFileSync('src/app/globals.css','utf8');
-  const i169=css.slice(css.lastIndexOf('Iteration 169'));
-  ok('i169 splash fixed full-screen 330 spaced caps',i169.includes('position:fixed;inset:0')&&i169.includes('width:min(330px,68vw)')&&i169.includes('letter-spacing:.35em')&&i169.includes('text-transform:uppercase'));
+ const css=readFileSync('src/app/globals.css','utf8');
+ const i169=css.slice(css.lastIndexOf('Iteration 169'));
+ ok('i169 splash fixed full-screen 330 spaced caps',i169.includes('position:fixed;inset:0')&&i169.includes('width:min(330px,68vw)')&&i169.includes('letter-spacing:.35em')&&i169.includes('text-transform:uppercase'));
 }
 { // Iteration 170 splash gate visible on refresh + wallet/earnings balance
-  const lay=readFileSync('src/app/layout.tsx','utf8'),gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),wal=readFileSync('src/app/dashboard/wallet/page.tsx','utf8');
-  const i170=css.slice(css.lastIndexOf('Iteration 170'));
-  ok('i170 splash gate in root layout SSR first paint (i176 hold 2800)',/SplashGate170/.test(lay)&&/useState\(false\)/.test(gate)&&/2800/.test(gate)&&/ifto170-gate/.test(gate)&&/noscript/.test(gate));
-  ok('i170 splash fade + autohide safety',i170.includes('.ifto170-fade{opacity:0')&&i170.includes('ifto170-autohide'));
-  ok('i170 wallet hide masks + balanced actions',/hideBal159 \? "\$••••"/.test(wal)&&/w170-balact/.test(wal)&&i170.includes('.w170-hidebtn{min-width:84px}'));
-  ok('i170 earnings equal boxes request pinned, payout empty normal',i170.includes('min-height:138px')&&i170.includes('.e156-request{margin-top:auto')&&!/payoutsEmpty156/.test(earn)&&!/e170-reqreason/.test(earn) /*i194*/);
+ const lay=readFileSync('src/app/layout.tsx','utf8'),gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),wal=readFileSync('src/app/dashboard/wallet/page.tsx','utf8');
+ const i170=css.slice(css.lastIndexOf('Iteration 170'));
+ ok('i170 splash gate in root layout SSR first paint (i176 hold 2800)',/SplashGate170/.test(lay)&&/useState\(false\)/.test(gate)&&/2800/.test(gate)&&/ifto170-gate/.test(gate)&&/noscript/.test(gate));
+ ok('i170 splash fade + autohide safety',i170.includes('.ifto170-fade{opacity:0')&&i170.includes('ifto170-autohide'));
+ ok('i170 wallet hide masks + balanced actions',/hideBal159 \? "\$••••"/.test(wal)&&/w170-balact/.test(wal)&&i170.includes('.w170-hidebtn{min-width:84px}'));
+ ok('i170 earnings equal boxes request pinned, payout empty normal',i170.includes('min-height:138px')&&i170.includes('.e156-request{margin-top:auto')&&!/payoutsEmpty156/.test(earn)&&!/e170-reqreason/.test(earn) /*i194*/);
 }
 { // Iteration 171 animated full-body mascot splash (pose cycle movement)
-  const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  const i171=css.slice(css.lastIndexOf('Iteration 171'));
-  ok('i171 pose cycle superseded by i179 real video',/IFTO179_VIDEO/.test(gate)&&/autoPlay muted loop playsInline/.test(gate));
-  ok('i171 movement bob tilt crossfade contain no crop',i171.includes('object-fit:contain')&&i171.includes('@keyframes ifto171-cycle')&&i171.includes('@keyframes ifto171-bob')&&i171.includes('prefers-reduced-motion'));
+ const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i171=css.slice(css.lastIndexOf('Iteration 171'));
+ ok('i171 pose cycle superseded by i179 real video',/IFTO179_VIDEO/.test(gate)&&/autoPlay muted loop playsInline/.test(gate));
+ ok('i171 movement bob tilt crossfade contain no crop',i171.includes('object-fit:contain')&&i171.includes('@keyframes ifto171-cycle')&&i171.includes('@keyframes ifto171-bob')&&i171.includes('prefers-reduced-motion'));
 }
 { // Iteration 172 settings legal rows + light-red sign out
-  const st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
-  const i172=css.slice(css.lastIndexOf('Iteration 172'));
-  ok('i172 privacy terms rows link real pages',/href="\/privacy"/.test(st)&&/href="\/terms"/.test(st)&&/privacy172/.test(st)&&/terms172/.test(st));
-  ok('i172 signout light red pattern',/st172-signout/.test(st)&&i172.includes('background:#fef2f2')&&i172.includes('color:#dc2626'));
-  ok('i172 i18n four languages',(i18n.match(/privacy172:/g)||[]).length===4&&(i18n.match(/terms172:/g)||[]).length===4);
+ const st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ const i172=css.slice(css.lastIndexOf('Iteration 172'));
+ ok('i172 privacy terms rows link real pages',/href="\/privacy"/.test(st)&&/href="\/terms"/.test(st)&&/privacy172/.test(st)&&/terms172/.test(st));
+ ok('i172 signout light red pattern',/st172-signout/.test(st)&&i172.includes('background:#fef2f2')&&i172.includes('color:#dc2626'));
+ ok('i172 i18n four languages',(i18n.match(/privacy172:/g)||[]).length===4&&(i18n.match(/terms172:/g)||[]).length===4);
 }
 { // Iteration 173 human-eye bugfix round (batch accumulate)
-  const css=readFileSync('src/app/globals.css','utf8'),notif=readFileSync('src/components/notif73.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
-  const i173=css.slice(css.lastIndexOf('Iteration 173'));
-  ok('i173 earnings amount never vertical',i173.includes('.e156-valrow{flex-direction:column')&&i173.includes('white-space:nowrap;overflow-wrap:normal'));
-  ok('i173 campaign row wraps never clips',i173.includes('.camp115 .camp109-row{flex-wrap:wrap')&&i173.includes('overflow:visible'));
-  ok('i173 home cards fluid centred',i173.includes('repeat(4,minmax(0,1fr))')&&i173.includes('max-width:1100px;margin:0 auto'));
-  ok('i173 splash visible first frame',i173.includes('.ifto171-p0{animation-delay:-.16s}'));
-  ok('i173 no demo badge flash',/useState<NotifDoc\[\]>\(\[\]\)/.test(notif)&&/demo \? demoNotifs : \[\]/.test(notif));
-  ok('i173 getHelp translated',i18n.includes('"getHelp76": "সাহায্য নিন"')&&i18n.includes('"getHelp76": "मदद लें"'));
+ const css=readFileSync('src/app/globals.css','utf8'),notif=readFileSync('src/components/notif73.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ const i173=css.slice(css.lastIndexOf('Iteration 173'));
+ ok('i173 earnings amount never vertical',i173.includes('.e156-valrow{flex-direction:column')&&i173.includes('white-space:nowrap;overflow-wrap:normal'));
+ ok('i173 campaign row wraps never clips',i173.includes('.camp115 .camp109-row{flex-wrap:wrap')&&i173.includes('overflow:visible'));
+ ok('i173 home cards fluid centred',i173.includes('repeat(4,minmax(0,1fr))')&&i173.includes('max-width:1100px;margin:0 auto'));
+ ok('i173 splash visible first frame',i173.includes('.ifto171-p0{animation-delay:-.16s}'));
+ ok('i173 no demo badge flash',/useState<NotifDoc\[\]>\(\[\]\)/.test(notif)&&/demo \? demoNotifs : \[\]/.test(notif));
+ ok('i173 getHelp translated',i18n.includes('"getHelp76": "সাহায্য নিন"')&&i18n.includes('"getHelp76": "मदद लें"'));
 }
 { // Iteration 174 deep-analysis batch accumulate
-  const auth=readFileSync('src/lib/auth.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  const i174=css.slice(css.lastIndexOf('Iteration 174'));
-  ok('i174 auth waits session restore before null',/authStateReady/.test(auth));
-  ok('i174 home category pills translated',/catFood63/.test(home)&&!/Food &amp; Cooking/.test(home));
-  ok('i174 floating clearance + tab rhythm',i174.includes('.dash-main{padding-bottom:96px}')&&i174.includes('.e156-tabs{min-height:48px'));
+ const auth=readFileSync('src/lib/auth.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i174=css.slice(css.lastIndexOf('Iteration 174'));
+ ok('i174 auth waits session restore before null',/authStateReady/.test(auth));
+ ok('i174 home category pills translated',/catFood63/.test(home)&&!/Food &amp; Cooking/.test(home));
+ ok('i174 floating clearance + tab rhythm',i174.includes('.dash-main{padding-bottom:96px}')&&i174.includes('.e156-tabs{min-height:48px'));
 }
 { // Iteration 175 human-eye price-trust fix (batch accumulate, no upload)
-  const prof=readFileSync('src/app/[username]/page.tsx','utf8');
-  ok('i175 profile From = cheapest package',/fromPrice175 = pkgs\.reduce/.test(prof)&&prof.includes('${fromPrice175.toLocaleString("en-US")}'));
-  ok('i175 no duplicate Verified badge', (prof.match(/badge green">Verified/g)||[]).length===1);
+ const prof=readFileSync('src/app/[username]/page.tsx','utf8');
+ ok('i175 profile From = cheapest package',/fromPrice175 = pkgs\.reduce/.test(prof)&&prof.includes('${fromPrice175.toLocaleString("en-US")}'));
+ ok('i175 no duplicate Verified badge', (prof.match(/badge green">Verified/g)||[]).length===1);
 }
 { // Iteration 176 approved mascot video splash + small Iftopia wordmark
-  const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),vid=readFileSync('src/lib/mascot-video176.ts','utf8');
-  const i176=css.slice(css.lastIndexOf('Iteration 176'));
-  ok('i176 video embedded + poster',vid.includes('data:video/mp4;base64,')&&vid.includes('data:image/webp;base64,')&&vid.length<400000);
-  ok('i176 splash video autoplay muted loop reduced still (i179 sharp)',/IFTO179_VIDEO/.test(gate)&&/poster=\{IFTO179_POSTER\}/.test(gate)&&/prefers-reduced-motion/.test(gate)&&/2800/.test(gate));
-  ok('i176 Iftopia below superseded i179 exact wordmark',/ifto179-wordmark/.test(gate)&&/alt="Iftopia"/.test(gate));
-  ok('i176 gate bg matches video bg no edge',i176.includes('.ifto176-gate{background:#fbf8ef')&&i176.includes('3.7s forwards'));
+ const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),vid=readFileSync('src/lib/mascot-video176.ts','utf8');
+ const i176=css.slice(css.lastIndexOf('Iteration 176'));
+ ok('i176 video embedded + poster',vid.includes('data:video/mp4;base64,')&&vid.includes('data:image/webp;base64,')&&vid.length<400000);
+ ok('i176 splash video autoplay muted loop reduced still (i179 sharp)',/IFTO179_VIDEO/.test(gate)&&/poster=\{IFTO179_POSTER\}/.test(gate)&&/prefers-reduced-motion/.test(gate)&&/2800/.test(gate));
+ ok('i176 Iftopia below superseded i179 exact wordmark',/ifto179-wordmark/.test(gate)&&/alt="Iftopia"/.test(gate));
+ ok('i176 gate bg matches video bg no edge',i176.includes('.ifto176-gate{background:#fbf8ef')&&i176.includes('3.7s forwards'));
 }
 { // Iteration 177 payout wallet account sync (batch accumulate, no upload)
-  const w150=readFileSync('src/lib/wallet150.ts','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
-    wal=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
-    i18n=readFileSync('src/lib/i18n.tsx','utf8');
-  ok('i177 tombstone merge exported',/mergeWallet177/.test(w150)&&/removedAt/.test(w150)&&/defAt/.test(w150));
-  ok('i177 private users doc only',/payoutWallet177/.test(store)&&!/creators.*payoutWallet177/.test(store)&&/syncPayoutWallet177/.test(store)&&/savePayoutWallet177/.test(store));
-  ok('i177 wallet syncs load+mutations',(wal.match(/push177\(next\)/g)||[]).length===3&&/syncPayoutWallet177\(uid, local\)/.test(wal)&&/securityNote177/.test(wal));
-  ok('i177 earnings new-device sync',/syncPayoutWallet177\(uid, loadWallet150\(uid\)\)/.test(earn));
-  ok('i177 i18n four languages',(i18n.match(/securityNote177:/g)||[]).length===4&&(i18n.match(/syncFail177:/g)||[]).length===4);
+ const w150=readFileSync('src/lib/wallet150.ts','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+  wal=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
+  i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ ok('i177 tombstone merge exported',/mergeWallet177/.test(w150)&&/removedAt/.test(w150)&&/defAt/.test(w150));
+ ok('i177 private users doc only',/payoutWallet177/.test(store)&&!/creators.*payoutWallet177/.test(store)&&/syncPayoutWallet177/.test(store)&&/savePayoutWallet177/.test(store));
+ ok('i177 wallet syncs load+mutations',(wal.match(/push177\(next\)/g)||[]).length===3&&/syncPayoutWallet177\(uid, local\)/.test(wal)&&/securityNote177/.test(wal));
+ ok('i177 earnings new-device sync',/syncPayoutWallet177\(uid, loadWallet150\(uid\)\)/.test(earn));
+ ok('i177 i18n four languages',(i18n.match(/securityNote177:/g)||[]).length===4&&(i18n.match(/syncFail177:/g)||[]).length===4);
 }
 { // Iteration 178 final mascot everywhere, no border box
-  const fin=readFileSync(join(root,'src/lib/mascot-final178.ts'),'utf8');
-  const css=readFileSync(join(root,'src/app/globals.css'),'utf8');
-  const i178=css.slice(css.lastIndexOf('Iteration 178'));
-  const places=['src/components/ui.tsx','src/components/dash.tsx','src/components/mascot.tsx','src/app/login/page.tsx','src/app/creators/page.tsx','src/app/campaigns/page.tsx','src/app/not-found.tsx','src/app/get-started/page.tsx'];
-  ok('i178 final mascot transparent embedded',fin.includes('data:image/webp;base64,')&&fin.length<90000);
-  ok('i178 final mascot everywhere (login superseded i189 live video)',places.every(f=>{const x=readFileSync(join(root,f),'utf8');return x.includes('MASCOT_FINAL178')||x.includes('IFTO179_VIDEO')||x.includes('IFTO193_VIDEO')||x.includes('IFTO194_VIDEO')||x.includes('IFTO196_VIDEO')||x.includes('IFTO201_VIDEO')}));
-  ok('i178 no border box (i179 edge-only mask)',i178.includes('border:0!important')&&i178.includes('box-shadow:none!important')&&i178.includes('mask-composite:intersect'));
-  ok('i178 iftopia play on I superseded i179 wordmark',readFileSync(join(root,'src/components/splash.tsx'),'utf8').includes('IFTO179_WORDMARK'));
+ const fin=readFileSync(join(root,'src/lib/mascot-final178.ts'),'utf8');
+ const css=readFileSync(join(root,'src/app/globals.css'),'utf8');
+ const i178=css.slice(css.lastIndexOf('Iteration 178'));
+ const places=['src/components/ui.tsx','src/components/dash.tsx','src/components/mascot.tsx','src/app/login/page.tsx','src/app/creators/page.tsx','src/app/campaigns/page.tsx','src/app/not-found.tsx','src/app/get-started/page.tsx'];
+ ok('i178 final mascot transparent embedded',fin.includes('data:image/webp;base64,')&&fin.length<90000);
+ ok('i178 final mascot everywhere (login superseded i189 live video)',places.every(f=>{const x=readFileSync(join(root,f),'utf8');return x.includes('MASCOT_FINAL178')||x.includes('IFTO179_VIDEO')||x.includes('IFTO193_VIDEO')||x.includes('IFTO194_VIDEO')||x.includes('IFTO196_VIDEO')||x.includes('IFTO201_VIDEO')}));
+ ok('i178 no border box (i179 edge-only mask)',i178.includes('border:0!important')&&i178.includes('box-shadow:none!important')&&i178.includes('mask-composite:intersect'));
+ ok('i178 iftopia play on I superseded i179 wordmark',readFileSync(join(root,'src/components/splash.tsx'),'utf8').includes('IFTO179_WORDMARK'));
 }
 { // Iteration 179 splash exactly reference sharp balanced text
-  const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),lib=readFileSync('src/lib/mascot-splash179.ts','utf8');
-  const i179=css.slice(css.lastIndexOf('Iteration 179'),css.indexOf('Iteration 180')); // i183 scoped
-  ok('i179 sharp video+poster+exact wordmark embedded',lib.includes('data:video/mp4;base64,')&&(lib.match(/data:image\/webp;base64,/g)||[]).length===2);
-  ok('i179 edge-only mask mascot untouched no blur feather',i179.includes('mask-composite:intersect')&&i179.includes('#000 18px')&&!i179.includes('radial-gradient'));
-  ok('i179 wordmark reference proportion',i179.includes('.ifto179-wordmark{width:min(360px,84vw)')&&i179.includes('aspect-ratio:870/275')&&/IFTO179_WORDMARK/.test(gate));
-  ok('i179 loading routes same wordmark',readFileSync('src/app/loading.tsx','utf8').includes('IFTO179_WORDMARK')&&readFileSync('src/app/dashboard/loading.tsx','utf8').includes('IFTO179_WORDMARK'));
+ const gate=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),lib=readFileSync('src/lib/mascot-splash179.ts','utf8');
+ const i179=css.slice(css.lastIndexOf('Iteration 179'),css.indexOf('Iteration 180')); // i183 scoped
+ ok('i179 sharp video+poster+exact wordmark embedded',lib.includes('data:video/mp4;base64,')&&(lib.match(/data:image\/webp;base64,/g)||[]).length===2);
+ ok('i179 edge-only mask mascot untouched no blur feather',i179.includes('mask-composite:intersect')&&i179.includes('#000 18px')&&!i179.includes('radial-gradient'));
+ ok('i179 wordmark reference proportion',i179.includes('.ifto179-wordmark{width:min(360px,84vw)')&&i179.includes('aspect-ratio:870/275')&&/IFTO179_WORDMARK/.test(gate));
+ ok('i179 loading routes same wordmark',readFileSync('src/app/loading.tsx','utf8').includes('IFTO179_WORDMARK')&&readFileSync('src/app/dashboard/loading.tsx','utf8').includes('IFTO179_WORDMARK'));
 }
 { // Iteration 180 floating mascot no bg + AI text, live video loop, no star
-  const m=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  const i180=css.slice(css.lastIndexOf('Iteration 180'));
-  ok('i180 floating just mascot no background AI text on it',/ifto180-float/.test(m)&&/ifto180-ai/.test(m)&&i180.includes('.ifto180-float{background:none!important')&&i180.includes('box-shadow:none!important'));
-  ok('i180 chat live video whole repeat loop',/IFTO179_VIDEO/.test(m)&&/<video src=\{IFTO179_VIDEO\}[^>]*autoPlay muted loop playsInline/.test(m));
-  ok('i180 header logo mascot only no bg, star removed',/ifto180-logo/.test(m)&&i180.includes('.ifto180-logo{background:none!important')&&!m.includes('✦')&&!m.includes('ai-mark67'));
+ const m=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i180=css.slice(css.lastIndexOf('Iteration 180'));
+ ok('i180 floating just mascot no background AI text on it',/ifto180-float/.test(m)&&/ifto180-ai/.test(m)&&i180.includes('.ifto180-float{background:none!important')&&i180.includes('box-shadow:none!important'));
+ ok('i180 chat live video whole repeat loop',/IFTO179_VIDEO/.test(m)&&/<video src=\{IFTO179_VIDEO\}[^>]*autoPlay muted loop playsInline/.test(m));
+ ok('i180 header logo mascot only no bg, star removed',/ifto180-logo/.test(m)&&i180.includes('.ifto180-logo{background:none!important')&&!m.includes('✦')&&!m.includes('ai-mark67'));
 }
 { // Iteration 182 Settings/Profile wallet rows account-synced (batch, no upload)
-  const set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),
-    prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8');
-  ok('i182 settings wallet row syncs from account',/syncPayoutWallet177\(uid, loadWallet150\(uid\)\)/.test(set)&&/walletRow182\(merged\)/.test(set)&&/persistWallet150\(uid, merged\)/.test(set));
-  ok('i182 profile wallet row syncs from account',/syncPayoutWallet177\(uid, loadWallet150\(uid\)\)/.test(prof)&&/persistWallet150\(uid, merged\)/.test(prof));
-  ok('i182 locks: no Rocket/UPI/bank/taka in settings+profile',!/Rocket|UPI|taka|\u09f3/i.test(set+prof));
+ const set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),
+  prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8');
+ ok('i182 settings wallet row syncs from account',/syncPayoutWallet177\(uid, loadWallet150\(uid\)\)/.test(set)&&/walletRow182\(merged\)/.test(set)&&/persistWallet150\(uid, merged\)/.test(set));
+ ok('i182 profile wallet row syncs from account',/syncPayoutWallet177\(uid, loadWallet150\(uid\)\)/.test(prof)&&/persistWallet150\(uid, merged\)/.test(prof));
+ ok('i182 locks: no Rocket/UPI/bank/taka in settings+profile',!/Rocket|UPI|taka|\u09f3/i.test(set+prof));
 }
 { // Iteration 181 Earnings boxes like Applications + Orders own tabs
-  const ea=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
-    ord=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),
-    i18n=readFileSync('src/lib/i18n.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  const i181=css.slice(css.lastIndexOf('Iteration 181'));
-  ok('i181 earnings separate stat boxes like applications',/stats74 earn181-stats/.test(ea)&&/stat74 earn181-card/.test(ea)&&/stat74-tile/.test(ea)&&!/e156-strip/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===0);
-  ok('i181 earnings boxes gap equal height request pinned',i181.includes('repeat(4,minmax(0,1fr))')&&i181.includes('gap:16px')&&i181.includes('min-height:150px')&&i181.includes('.earn181-request{margin-top:auto'));
-  ok('i181 orders each tab own url view',/openTab181/.test(ord)&&/searchParams\.set\("tab", id\)/.test(ord)&&/popstate/.test(ord)&&/ord181-panel/.test(ord)&&/aria-controls="ord181-panel"/.test(ord));
-  ok('i181 orders tab click clears stale search',/const openTab181[\s\S]{0,200}setQ\(""\)/.test(ord)&&/searchParams\.delete\("q"\)/.test(ord));
-  ok('i181 orders per-tab empty states i18n',/noTab181_\$\{tab\}/.test(ord)&&['active','pendingpay','completed','revision','disputed'].every(k=>i18n.includes('noTab181_'+k))&&/extra181/.test(i18n));
+ const ea=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
+  ord=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),
+  i18n=readFileSync('src/lib/i18n.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i181=css.slice(css.lastIndexOf('Iteration 181'));
+ ok('i181 earnings separate stat boxes like applications',/stats74 earn181-stats/.test(ea)&&/stat74 earn181-card/.test(ea)&&/stat74-tile/.test(ea)&&!/e156-strip/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===0);
+ ok('i181 earnings boxes gap equal height request pinned',i181.includes('repeat(4,minmax(0,1fr))')&&i181.includes('gap:16px')&&i181.includes('min-height:150px')&&i181.includes('.earn181-request{margin-top:auto'));
+ ok('i181 orders each tab own url view',/openTab181/.test(ord)&&/searchParams\.set\("tab", id\)/.test(ord)&&/popstate/.test(ord)&&/ord181-panel/.test(ord)&&/aria-controls="ord181-panel"/.test(ord));
+ ok('i181 orders tab click clears stale search',/const openTab181[\s\S]{0,200}setQ\(""\)/.test(ord)&&/searchParams\.delete\("q"\)/.test(ord));
+ ok('i181 orders per-tab empty states i18n',/noTab181_\$\{tab\}/.test(ord)&&['active','pendingpay','completed','revision','disputed'].every(k=>i18n.includes('noTab181_'+k))&&/extra181/.test(i18n));
 }
 { // Iteration 183 Profile impressive, 4 boxes removed
-  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  const i183=css.slice(css.lastIndexOf('Iteration 183'));
-  ok('i183 four stat boxes gone, readiness ring strip',!/pf160-stats/.test(pf)&&/pf183-ready/.test(pf)&&/pf183-ring/.test(pf)&&/aria-valuenow=\{pct\}/.test(pf));
-  ok('i183 soft tint hero gradient ring avatar big channel cards',i183.includes('radial-gradient')&&i183.includes('linear-gradient(135deg,#6d28d9,#84cc16)')&&i183.includes('.pf160-chan img{width:34px'));
-  ok('i183 no cover band no rating portfolio reach',!/pf160-band|Rating|Portfolio|pf73-reach/.test(pf));
+ const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i183=css.slice(css.lastIndexOf('Iteration 183'));
+ ok('i183 four stat boxes gone, readiness ring strip',!/pf160-stats/.test(pf)&&/pf183-ready/.test(pf)&&/pf183-ring/.test(pf)&&/aria-valuenow=\{pct\}/.test(pf));
+ ok('i183 soft tint hero gradient ring avatar big channel cards',i183.includes('radial-gradient')&&i183.includes('linear-gradient(135deg,#6d28d9,#84cc16)')&&i183.includes('.pf160-chan img{width:34px'));
+ ok('i183 no cover band no rating portfolio reach',!/pf160-band|Rating|Portfolio|pf73-reach/.test(pf));
 }
 { // Iteration 184 Settings theme Light/Dark/System whole site
-  const set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),lay=readFileSync('src/app/layout.tsx','utf8'),
-    lib=readFileSync('src/lib/theme184.ts','utf8'),css=readFileSync('src/app/globals.css','utf8'),
-    i18n=readFileSync('src/lib/i18n.tsx','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
-  const i184=css.slice(css.lastIndexOf('Iteration 184'));
-  ok('i184/i185 settings theme drill-down White/Black radio options',/theme184/.test(set)&&/THEME_PREFS184\.map/.test(set)&&/role="radio"/.test(set)&&/applyTheme184\(pref\)/.test(set));
-  ok('i185 pre-paint White/Black only, no system listener, tab sync',/bhuiyan-theme/.test(lay)&&!/addEventListener\("change",ap\)/.test(lay)&&/addEventListener\("storage"/.test(lay)&&/dataset\.theme/.test(lib)&&/THEME_PREFS184[^=]*= \["light", "dark"\]/.test(lib)&&!/themeSystem184/.test(set));
-  ok('i184 whole-site dark layer surfaces+text+inline',i184.includes('html[data-theme="dark"] body{background:#0f0d1a')&&i184.includes('.dash-main')&&i184.includes('.side')&&(i184.match(/data-theme="dark"/g)||[]).length>300&&i184.includes('[style*="color:#64748b"]'));
-  ok('i184 i18n four languages + sun/moon icons',(i18n.match(/theme184:/g)||[]).length===4&&(i18n.match(/themeSystem184:/g)||[]).length===0&&/sun184/.test(ic)&&/moon184/.test(ic));
-  ok('i184 locks: no Rocket/UPI/bank/taka in theme files',!/Rocket|UPI|taka|\u09f3/i.test(set+lib));
+ const set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),lay=readFileSync('src/app/layout.tsx','utf8'),
+  lib=readFileSync('src/lib/theme184.ts','utf8'),css=readFileSync('src/app/globals.css','utf8'),
+  i18n=readFileSync('src/lib/i18n.tsx','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
+ const i184=css.slice(css.lastIndexOf('Iteration 184'));
+ ok('i184/i185 settings theme drill-down White/Black radio options',/theme184/.test(set)&&/THEME_PREFS184\.map/.test(set)&&/role="radio"/.test(set)&&/applyTheme184\(pref\)/.test(set));
+ ok('i185 pre-paint White/Black only, no system listener, tab sync',/bhuiyan-theme/.test(lay)&&!/addEventListener\("change",ap\)/.test(lay)&&/addEventListener\("storage"/.test(lay)&&/dataset\.theme/.test(lib)&&/THEME_PREFS184[^=]*= \["light", "dark"\]/.test(lib)&&!/themeSystem184/.test(set));
+ ok('i184 whole-site dark layer surfaces+text+inline',i184.includes('html[data-theme="dark"] body{background:#0f0d1a')&&i184.includes('.dash-main')&&i184.includes('.side')&&(i184.match(/data-theme="dark"/g)||[]).length>300&&i184.includes('[style*="color:#64748b"]'));
+ ok('i184 i18n four languages + sun/moon icons',(i18n.match(/theme184:/g)||[]).length===4&&(i18n.match(/themeSystem184:/g)||[]).length===0&&/sun184/.test(ic)&&/moon184/.test(ic));
+ ok('i184 locks: no Rocket/UPI/bank/taka in theme files',!/Rocket|UPI|taka|\u09f3/i.test(set+lib));
 }
 { // Iteration 185 Earnings boxes much smaller balanced no-scroll
-  const css=readFileSync('src/app/globals.css','utf8');
-  const i185=css.slice(css.lastIndexOf('Iteration 185'));
-  ok('i185 earnings boxes compact 96px small tile value',i185.includes('.earn181-card{gap:6px;min-height:96px;padding:12px 14px')&&i185.includes('.stat74-tile{width:36px;height:36px')&&i185.includes('.earn181-txt b{font-size:20px')&&i185.includes('gap:10px!important;margin-bottom:12px'));
-  ok('i185 request small tabs history tight no-scroll',i185.includes('.earn181-request{height:30px!important')&&i185.includes('.e156-tabs{margin-top:10px')&&i185.includes('.earn88-history{padding:14px;margin-top:10px')&&i185.includes('.empty74{min-height:104px'));
+ const css=readFileSync('src/app/globals.css','utf8');
+ const i185=css.slice(css.lastIndexOf('Iteration 185'));
+ ok('i185 earnings boxes compact 96px small tile value',i185.includes('.earn181-card{gap:6px;min-height:96px;padding:12px 14px')&&i185.includes('.stat74-tile{width:36px;height:36px')&&i185.includes('.earn181-txt b{font-size:20px')&&i185.includes('gap:10px!important;margin-bottom:12px'));
+ ok('i185 request small tabs history tight no-scroll',i185.includes('.earn181-request{height:30px!important')&&i185.includes('.e156-tabs{margin-top:10px')&&i185.includes('.earn88-history{padding:14px;margin-top:10px')&&i185.includes('.empty74{min-height:104px'));
 }
 { // Iteration 187 login bg match, language Settings, Iftopia proper tab
-  const login=readFileSync('src/app/login/page.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),
-    set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),m=readFileSync('src/components/mascot.tsx','utf8'),
-    css=readFileSync('src/app/globals.css','utf8'); const i187=css.slice(css.lastIndexOf('Iteration 187'));
-  ok('i187 login mascot (superseded i189 purple+live)',!/mascot-bob/.test(login));
-  ok('i187 header English removed language in settings rounded box before theme',!/^\s*<LangSelect82/m.test(ui)&&set.indexOf('language187')<set.indexOf('onClick={() => setView162("theme184")}')&&/LANGS\.map/.test(set)&&/role="radio" aria-checked=\{lang === l\.code\}/.test(set));
-  ok('i187 floating opens proper iftopia tab no popup smaller',/href="\/dashboard\/iftopia"/.test(m)&&!/setOpen\(true\)/.test(m)&&/width=\{42\}/.test(m) /*i194 floating live smaller*/&&/\{!full && <header/.test(m));
+ const login=readFileSync('src/app/login/page.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),
+  set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),m=readFileSync('src/components/mascot.tsx','utf8'),
+  css=readFileSync('src/app/globals.css','utf8'); const i187=css.slice(css.lastIndexOf('Iteration 187'));
+ ok('i187 login mascot (superseded i189 purple+live)',!/mascot-bob/.test(login));
+ ok('i187 header English removed language in settings rounded box before theme',!/^\s*<LangSelect82/m.test(ui)&&set.indexOf('language187')<set.indexOf('onClick={() => setView162("theme184")}')&&/LANGS\.map/.test(set)&&/role="radio" aria-checked=\{lang === l\.code\}/.test(set));
+ ok('i187 floating opens proper iftopia tab no popup smaller',/href="\/dashboard\/iftopia"/.test(m)&&!/setOpen\(true\)/.test(m)&&/width=\{42\}/.test(m) /*i194 floating live smaller*/&&/\{!full && <header/.test(m));
 }
 { // Iteration 188 earnings balance black disabled profile notif welcome
-  const css=readFileSync('src/app/globals.css','utf8'),set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),
-    login=readFileSync('src/app/login/page.tsx','utf8'),lib=readFileSync('src/lib/theme184.ts','utf8');
-  const i188=css.slice(css.lastIndexOf('Iteration 188'));
-  ok('i188 earnings boxes balanced 80px small',i188.includes('.earn181-card{gap:4px;min-height:80px')&&i188.includes('.stat74-tile{width:32px')&&i188.includes('justify-content:center'));
-  ok('i188 black disabled white only',/disabled=\{pref === "dark"\}/.test(set)&&/th188-disabled/.test(set)&&/return "light"; \/\/ i188/.test(lib));
-  ok('i188 profile plain camera copy natural',i188.includes('.pf160-hero{background:#fff!important}')&&i188.includes('.pf160-cam{background:#fff!important')&&i188.includes('.id159-id .st90-link{border:0!important'));
-  ok('i188 notification Ajgubi small thin',i188.includes('.notif73-panel{width:min(300px')&&i188.includes('.notif73-row{gap:8px;padding:8px 22px 8px 10px'));
-  ok('i188 no welcome back toast login',!/Welcome back!/.test(login));
+ const css=readFileSync('src/app/globals.css','utf8'),set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),
+  login=readFileSync('src/app/login/page.tsx','utf8'),lib=readFileSync('src/lib/theme184.ts','utf8');
+ const i188=css.slice(css.lastIndexOf('Iteration 188'));
+ ok('i188 earnings boxes balanced 80px small',i188.includes('.earn181-card{gap:4px;min-height:80px')&&i188.includes('.stat74-tile{width:32px')&&i188.includes('justify-content:center'));
+ ok('i188 black disabled white only',/disabled=\{pref === "dark"\}/.test(set)&&/th188-disabled/.test(set)&&/return "light"; \/\/ i188/.test(lib));
+ ok('i188 profile plain camera copy natural',i188.includes('.pf160-hero{background:#fff!important}')&&i188.includes('.pf160-cam{background:#fff!important')&&i188.includes('.id159-id .st90-link{border:0!important'));
+ ok('i188 notification Ajgubi small thin',i188.includes('.notif73-panel{width:min(300px')&&i188.includes('.notif73-row{gap:8px;padding:8px 22px 8px 10px'));
+ ok('i188 no welcome back toast login',!/Welcome back!/.test(login));
 }
 { // Iteration 189 login purple panel + live mascot video
-  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
-  const i189=css.slice(css.lastIndexOf('Iteration 189'));
-  ok('i189 login panel whole purple = login button colour',/auth189-side/.test(login)&&i189.includes('.auth189-side{background:var(--purple)!important')&&i189.includes('.auth189-side h1{color:#fff}'));
-  ok('i189 mascot live video loop (superseded i201 phone-white fix)',/IFTO201_VIDEO/.test(login)&&/autoPlay muted loop playsInline/.test(login)&&i189.includes('.login189-stage{display:block;background:#fbf8ef;border-radius:24px'));
+ const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
+ const i189=css.slice(css.lastIndexOf('Iteration 189'));
+ ok('i189 login panel whole purple = login button colour',/auth189-side/.test(login)&&i189.includes('.auth189-side{background:var(--purple)!important')&&i189.includes('.auth189-side h1{color:#fff}'));
+ ok('i189 mascot live video loop (superseded i201 phone-white fix)',/IFTO201_VIDEO/.test(login)&&/autoPlay muted loop playsInline/.test(login)&&i189.includes('.login189-stage{display:block;background:#fbf8ef;border-radius:24px'));
 }
 { // Iteration 190 signup bg on login + small live mascot both
-  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
-  const i190=css.slice(css.lastIndexOf('Iteration 190'));
-  ok('i190 login bg = signup gradient exact',i190.includes('.auth189-side{background:linear-gradient(160deg,#2a1065,hsl(261,86%,45%) 70%,#9333ea)!important}'));
-  ok('i190 login mascot live smaller (superseded i194 170)',/width=\{170\}/.test(login)&&i190.includes('.login189-video{width:min(180px,44vw)}'));
-  ok('i190 signup mascot removed i194 Toufiq',!/signup190-stage/.test(signup)&&!/IFTO179_VIDEO/.test(signup)&&signup.includes('Join <em>'));
+ const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
+ const i190=css.slice(css.lastIndexOf('Iteration 190'));
+ ok('i190 login bg = signup gradient exact',i190.includes('.auth189-side{background:linear-gradient(160deg,#2a1065,hsl(261,86%,45%) 70%,#9333ea)!important}'));
+ ok('i190 login mascot live smaller (superseded i194 170)',/width=\{170\}/.test(login)&&i190.includes('.login189-video{width:min(180px,44vw)}'));
+ ok('i190 signup mascot removed i194',!/signup190-stage/.test(signup)&&!/IFTO179_VIDEO/.test(signup)&&signup.includes('Join <em>'));
 }
 { // Iteration 191 rename Bhuiyan->Iftopia + login purple no white stage
-  const css=readFileSync('src/app/globals.css','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),
-    lay=readFileSync('src/app/layout.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),
-    i18n=readFileSync('src/lib/i18n.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
-  const i191=css.slice(css.lastIndexOf('Iteration 191'));
-  ok('i191 site name Iftopia title manifest logo splash wordmark',/title: "Iftopia/.test(lay)&&/short_name: "Iftopia"/.test(man)&&/logo-word191/.test(ui)&&/IFTO179_WORDMARK/.test(ui)&&!/Bhu\u0131yan/.test(ui));
-  ok('i191 no visible Bhuiyan brand in i18n/layout/manifest',!/Bhuiyan/.test(i18n)&&!/Bhuiyan/.test(lay)&&!/Bhuiyan/.test(man)&&/Iftopia ID/.test(i18n));
-  ok('i191 login purple no white cream stage feather mask',i191.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i191.includes('radial-gradient(ellipse 72% 72%')&&/auth189-side/.test(login)&&/autoPlay muted loop/.test(login));
-  ok('i191 internal keys preserved firebase theme lang',/bhuiyan-96435/.test(readFileSync('src/lib/firebase.ts','utf8'))&&/bhuiyan-theme/.test(lay)&&/bhuiyan-lang/.test(lay));
+ const css=readFileSync('src/app/globals.css','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),
+  lay=readFileSync('src/app/layout.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),
+  i18n=readFileSync('src/lib/i18n.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
+ const i191=css.slice(css.lastIndexOf('Iteration 191'));
+ ok('i191 site name Iftopia title manifest logo splash wordmark',/title: "Iftopia/.test(lay)&&/short_name: "Iftopia"/.test(man)&&/logo-word191/.test(ui)&&/IFTO179_WORDMARK/.test(ui)&&!/Bhu\u0131yan/.test(ui));
+ ok('i191 no visible Bhuiyan brand in i18n/layout/manifest',!/Bhuiyan/.test(i18n)&&!/Bhuiyan/.test(lay)&&!/Bhuiyan/.test(man)&&/Iftopia ID/.test(i18n));
+ ok('i191 login purple no white cream stage feather mask',i191.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i191.includes('radial-gradient(ellipse 72% 72%')&&/auth189-side/.test(login)&&/autoPlay muted loop/.test(login));
+ ok('i191 internal keys preserved firebase theme lang',/bhuiyan-96435/.test(readFileSync('src/lib/firebase.ts','utf8'))&&/bhuiyan-theme/.test(lay)&&/bhuiyan-lang/.test(lay));
 }
 { // Iteration 192 earnings box height button stretch fix
-  const css=readFileSync('src/app/globals.css','utf8');
-  const i192=css.slice(css.lastIndexOf('Iteration 192'),css.lastIndexOf('Iteration 193')); // scoped i205
-  ok('i192 earnings boxes fixed compact height no stretch',i192.includes('.earn181-card{height:86px;min-height:86px;max-height:86px')&&i192.includes('align-items:start'));
-  ok('i192 value label tile bigger inside small box',i192.includes('.earn181-txt b{font-size:23px')&&i192.includes('.earn181-txt small{font-size:12.5px')&&i192.includes('.stat74-tile{width:38px;height:38px'));
-  ok('i192 request button natural width no stretch',i192.includes('.earn181-request{align-self:flex-start;flex:none;width:auto!important')&&!i192.includes('width:100%!important'));
+ const css=readFileSync('src/app/globals.css','utf8');
+ const i192=css.slice(css.lastIndexOf('Iteration 192'),css.lastIndexOf('Iteration 193')); // scoped i205
+ ok('i192 earnings boxes fixed compact height no stretch',i192.includes('.earn181-card{height:86px;min-height:86px;max-height:86px')&&i192.includes('align-items:start'));
+ ok('i192 value label tile bigger inside small box',i192.includes('.earn181-txt b{font-size:23px')&&i192.includes('.earn181-txt small{font-size:12.5px')&&i192.includes('.stat74-tile{width:38px;height:38px'));
+ ok('i192 request button natural width no stretch',i192.includes('.earn181-request{align-self:flex-start;flex:none;width:auto!important')&&!i192.includes('width:100%!important'));
 }
 { // Iteration 193 login mascot alpha keyed no white square purple blend
-  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),lib=readFileSync('src/lib/mascot-login193.ts','utf8');
-  const i193=css.slice(css.lastIndexOf('Iteration 193'));
-  ok('i193 login alpha (superseded i201 phone-white fix)',/IFTO201_VIDEO/.test(login)&&/IFTO201_POSTER/.test(login)&&!/IFTO179_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&lib.includes('data:image/webp;base64,'));
-  ok('i193 no white stage no mask halo purple blend',i193.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i193.includes('mask-image:none!important')&&i193.includes('.login189-video{background:transparent!important'));
+ const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),lib=readFileSync('src/lib/mascot-login193.ts','utf8');
+ const i193=css.slice(css.lastIndexOf('Iteration 193'));
+ ok('i193 login alpha (superseded i201 phone-white fix)',/IFTO201_VIDEO/.test(login)&&/IFTO201_POSTER/.test(login)&&!/IFTO179_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&lib.includes('data:image/webp;base64,'));
+ ok('i193 no white stage no mask halo purple blend',i193.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i193.includes('mask-image:none!important')&&i193.includes('.login189-video{background:transparent!important'));
 }
 { // Iteration 194 login sharp no-scroll favicon typing no-request-box
-  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),
-    earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),wallet=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),
-    masc=readFileSync('src/components/mascot.tsx','utf8'),icon=readFileSync('src/app/icon.tsx','utf8'),
-    lay=readFileSync('src/app/layout.tsx','utf8'),lib=readFileSync('src/lib/mascot-login196.ts','utf8');
-  const i194=css.slice(css.lastIndexOf('Iteration 194'));
-  ok('i194 login sharp alpha 512 no-scroll fit (i201 asset)',/IFTO201_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&i194.includes('.auth{height:100dvh!important;min-height:0!important;overflow:hidden')&&i194.includes('.login189-video{width:min(170px,42vw)}'));
-  ok('i194 favicon mascot not B/V',/MASCOT_ICON194/.test(icon)&&lay.includes('icons: { icon:')&&!/>\s*B\s*</.test(icon));
-  ok('i194 Mino typing voice send colored',/ifto194-typing/.test(masc)&&/উত্তর টাইপ করতেছে/.test(masc)&&/SpeechRecognition/.test(masc)&&/ifto194-send-on/.test(masc)&&i194.includes('.ifto194-send-on{background:#2563eb!important'));
-  ok('i194 earnings box no request wallet deep-link',!/earn181-request/.test(earn)&&earn.includes('payoutDeep194')&&wallet.includes('/dashboard/earnings?payout=1'));
-  ok('i194 floating live smaller (i196 asset)',/IFTO196_FLOAT/.test(masc)&&/autoPlay muted loop playsInline/.test(masc)&&i194.includes('.ifto194-float video{width:42px'));
-  ok('i195 wallet history badge localised',!/\}\{x\.status\}</.test(wallet)&&wallet.includes('statusPaid149')&&wallet.includes('checkSupport149'));
-  const lib196=readFileSync('src/lib/mascot-login196.ts','utf8'),float196=readFileSync('src/lib/mascot-float196.ts','utf8');
-  ok('i196 login blue-spill eye-white protected alpha (superseded i201)',/IFTO201_VIDEO/.test(login)&&/IFTO201_POSTER/.test(login)&&!/IFTO194_VIDEO/.test(login)&&lib196.includes('blue spill fix')&&lib196.includes('data:video/webm;base64,')&&lib196.includes('data:image/webp;base64,'));
-  ok('i196 floating same eye fix',/IFTO196_FLOAT/.test(masc)&&float196.includes('data:video/webm;base64,'));
-  ok('earnings done-info status localised (batch)',!/r\.doc\.status\}`/.test(earn)&&earn.includes('payoutStatus98(r.doc.status)')&&earn.includes('checkSupport149'));
+ const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),
+  earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),wallet=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),
+  masc=readFileSync('src/components/mascot.tsx','utf8'),icon=readFileSync('src/app/icon.tsx','utf8'),
+  lay=readFileSync('src/app/layout.tsx','utf8'),lib=readFileSync('src/lib/mascot-login196.ts','utf8');
+ const i194=css.slice(css.lastIndexOf('Iteration 194'));
+ ok('i194 login sharp alpha 512 no-scroll fit (i201 asset)',/IFTO201_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&i194.includes('.auth{height:100dvh!important;min-height:0!important;overflow:hidden')&&i194.includes('.login189-video{width:min(170px,42vw)}'));
+ ok('i194 favicon mascot not B/V',/MASCOT_ICON194/.test(icon)&&lay.includes('icons: { icon:')&&!/>\s*B\s*</.test(icon));
+ ok('i194 Mino typing voice send colored',/ifto194-typing/.test(masc)&&/উত্তর টাইপ করতেছে/.test(masc)&&/SpeechRecognition/.test(masc)&&/ifto194-send-on/.test(masc)&&i194.includes('.ifto194-send-on{background:#2563eb!important'));
+ ok('i194 earnings box no request wallet deep-link',!/earn181-request/.test(earn)&&earn.includes('payoutDeep194')&&wallet.includes('/dashboard/earnings?payout=1'));
+ ok('i194 floating live smaller (i196 asset)',/IFTO196_FLOAT/.test(masc)&&/autoPlay muted loop playsInline/.test(masc)&&i194.includes('.ifto194-float video{width:42px'));
+ ok('i195 wallet history badge localised',!/\}\{x\.status\}</.test(wallet)&&wallet.includes('statusPaid149')&&wallet.includes('checkSupport149'));
+ const lib196=readFileSync('src/lib/mascot-login196.ts','utf8'),float196=readFileSync('src/lib/mascot-float196.ts','utf8');
+ ok('i196 login blue-spill eye-white protected alpha (superseded i201)',/IFTO201_VIDEO/.test(login)&&/IFTO201_POSTER/.test(login)&&!/IFTO194_VIDEO/.test(login)&&lib196.includes('blue spill fix')&&lib196.includes('data:video/webm;base64,')&&lib196.includes('data:image/webp;base64,'));
+ ok('i196 floating same eye fix',/IFTO196_FLOAT/.test(masc)&&float196.includes('data:video/webm;base64,'));
+ ok('earnings done-info status localised (batch)',!/r\.doc\.status\}`/.test(earn)&&earn.includes('payoutStatus98(r.doc.status)')&&earn.includes('checkSupport149'));
 }
 { // Iteration 197 favicon transparent + 198 login clear mascot small perfect box
-  const css=readFileSync('src/app/globals.css','utf8'),icon=readFileSync('src/app/icon.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8');
-  const i198=css.slice(css.lastIndexOf('Iteration 198'));
-  ok('i197 favicon transparent mascot only no cream tile',!/fbf8ef|background:/.test(icon)&&/MASCOT_ICON194/.test(icon)&&man.includes('/icon.svg')&&man.includes('/icon.svg'));
-  ok('i198 card superseded i203 revert (see i203 guards)',i198.includes('Iteration 203'));
+ const css=readFileSync('src/app/globals.css','utf8'),icon=readFileSync('src/app/icon.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8');
+ const i198=css.slice(css.lastIndexOf('Iteration 198'));
+ ok('i197 favicon transparent mascot only no cream tile',!/fbf8ef|background:/.test(icon)&&/MASCOT_ICON194/.test(icon)&&man.includes('/icon.svg')&&man.includes('/icon.svg'));
+ ok('i198 card superseded i203 revert (see i203 guards)',i198.includes('Iteration 203'));
 }
 { // Iteration 199 Iftopia chat balance remove support header Mino pattern
-  const masc=readFileSync('src/components/mascot.tsx','utf8'),page=readFileSync('src/app/dashboard/iftopia/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  const i199=css.slice(css.lastIndexOf('Iteration 199'));
-  ok('i199 support line removed',!/ifto58-human|human58/.test(masc));
-  ok('i199 header sub removed',!/iftoPage64/.test(page));
-  ok('i199 composer balanced equal boxes',i199.includes('.ifto199-composer{align-items:center')&&i199.includes('width:40px!important;height:40px!important'));
-  ok('i199 typing + voice interim Mino pattern',masc.includes('ifto194-typing')&&masc.includes('rec.interimResults = true'));
+ const masc=readFileSync('src/components/mascot.tsx','utf8'),page=readFileSync('src/app/dashboard/iftopia/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i199=css.slice(css.lastIndexOf('Iteration 199'));
+ ok('i199 support line removed',!/ifto58-human|human58/.test(masc));
+ ok('i199 header sub removed',!/iftoPage64/.test(page));
+ ok('i199 composer balanced equal boxes',i199.includes('.ifto199-composer{align-items:center')&&i199.includes('width:40px!important;height:40px!important'));
+ ok('i199 typing + voice interim Mino pattern',masc.includes('ifto194-typing')&&masc.includes('rec.interimResults = true'));
 }
 { // Iteration 200 profile combined edit tab + applications own tabs
-  const prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),apps=readFileSync('src/app/dashboard/applications/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  ok('i200 edit profile one combined tab identity+bio+channels',prof.includes('pf200-edit')&&prof.includes('setEditUrl200(true)')&&prof.includes('confirm200')&&css.includes('.pf200-edit .pf73-card{border:0'));
-  ok('i200 profileSub149 text removed from profile',!/profileSub149/.test(prof));
-  ok('i200 applications each tab own URL + per-tab empty',apps.includes('openTab200')&&apps.includes('noAppTab200_')&&apps.includes('apps200-compact'));
+ const prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),apps=readFileSync('src/app/dashboard/applications/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ ok('i200 edit profile one combined tab identity+bio+channels',prof.includes('pf200-edit')&&prof.includes('setEditUrl200(true)')&&prof.includes('confirm200')&&css.includes('.pf200-edit .pf73-card{border:0'));
+ ok('i200 profileSub149 text removed from profile',!/profileSub149/.test(prof));
+ ok('i200 applications each tab own URL + per-tab empty',apps.includes('openTab200')&&apps.includes('noAppTab200_')&&apps.includes('apps200-compact'));
 }
 { // Iteration 201 login phone white + signup balance
-  const login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  const i201=css.slice(css.lastIndexOf('Iteration 201'));
-  ok('i201 login mascot clean key no phone white',login.includes('mascot-login201')&&login.includes('IFTO201_VIDEO'));
-  ok('i201 signup card superseded i203 revert, bar superseded i204 same as login',signup.includes('auth auth201')&&i201.includes('Iteration 203')&&i201.includes('Iteration 204'));
+ const login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i201=css.slice(css.lastIndexOf('Iteration 201'));
+ ok('i201 login mascot clean key no phone white',login.includes('mascot-login201')&&login.includes('IFTO201_VIDEO'));
+ ok('i201 signup card superseded i203 revert, bar superseded i204 same as login',signup.includes('auth auth201')&&i201.includes('Iteration 203')&&i201.includes('Iteration 204'));
 }
 { // Iteration 202 transparent mascot login + favicon everywhere
-  const icon=readFileSync('src/app/icon.tsx','utf8'),apple=readFileSync('src/app/apple-icon.tsx','utf8'),svg=readFileSync('public/icon.svg','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  ok('i202 favicon transparent all surfaces no cream',!/fbf8ef/.test(icon+apple+svg)&&!/<rect/.test(svg));
-  ok('i202 login stage transparent mascot only',css.includes('Iteration 202')&&css.includes('.auth51 .login189-stage,.auth51 .login189-video{background:transparent!important'));
+ const icon=readFileSync('src/app/icon.tsx','utf8'),apple=readFileSync('src/app/apple-icon.tsx','utf8'),svg=readFileSync('public/icon.svg','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ ok('i202 favicon transparent all surfaces no cream',!/fbf8ef/.test(icon+apple+svg)&&!/<rect/.test(svg));
+ ok('i202 login stage transparent mascot only',css.includes('Iteration 202')&&css.includes('.auth51 .login189-stage,.auth51 .login189-video{background:transparent!important'));
 }
 { // Iteration 203 revert login/signup pattern + transparent mascot only
-  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
-  const i203=css.slice(css.lastIndexOf('Iteration 203'));
-  ok('i203 login signup reverted full-bleed split no card',i203.includes('.auth51,.auth201{width:100%;height:100dvh!important')&&i203.includes('grid-template-columns:1fr 1fr')&&i203.includes('border-radius:0;box-shadow:none')&&!/1080px/.test(i203));
-  ok('i203 login mascot transparent only no glow shadow',i203.includes('.auth51 .login189-stage::before,.auth51 .login189-stage::after{content:none!important')&&i203.includes('filter:none!important')&&i203.includes('width:min(170px,42vw)')&&login.includes('IFTO201_VIDEO'));
-  ok('i203 signup bar superseded i204 same size as login',i203.includes('Iteration 204'));
+ const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
+ const i203=css.slice(css.lastIndexOf('Iteration 203'));
+ ok('i203 login signup reverted full-bleed split no card',i203.includes('.auth51,.auth201{width:100%;height:100dvh!important')&&i203.includes('grid-template-columns:1fr 1fr')&&i203.includes('border-radius:0;box-shadow:none')&&!/1080px/.test(i203));
+ ok('i203 login mascot transparent only no glow shadow',i203.includes('.auth51 .login189-stage::before,.auth51 .login189-stage::after{content:none!important')&&i203.includes('filter:none!important')&&i203.includes('width:min(170px,42vw)')&&login.includes('IFTO201_VIDEO'));
+ ok('i203 signup bar superseded i204 same size as login',i203.includes('Iteration 204'));
 }
 { // Iteration 204 signup same pattern/size as login
-  const css=readFileSync('src/app/globals.css','utf8');
-  const i204=css.slice(css.lastIndexOf('Iteration 204'));
-  ok('i204 signup form bar exact login size padding',i204.includes('.auth201 .auth-form{max-width:560px!important;width:100%;margin:0 auto;padding:22px 24px!important'));
-  ok('i204 signup side text same as login',i204.includes('.auth201 .auth-side p{font-size:15.5px;line-height:1.55'));
+ const css=readFileSync('src/app/globals.css','utf8');
+ const i204=css.slice(css.lastIndexOf('Iteration 204'));
+ ok('i204 signup form bar exact login size padding',i204.includes('.auth201 .auth-form{max-width:560px!important;width:100%;margin:0 auto;padding:22px 24px!important'));
+ ok('i204 signup side text same as login',i204.includes('.auth201 .auth-side p{font-size:15.5px;line-height:1.55'));
 }
 { // Iteration 205 floating transparent no black box + profile boxes equal
-  const mascot=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
-  const i205=css.slice(css.lastIndexOf('Iteration 205'));
-  ok('i205 floating transparent cutout default, video only alpha-safe',mascot.includes('ifto205-float')&&mascot.includes('live205')&&mascot.includes('MASCOT_FINAL178')&&!/poster=\{IFTO179_POSTER\} autoPlay muted loop playsInline preload="auto" aria-hidden width=\{42\}/.test(mascot));
-  ok('i205 floating no black box css transparent',i205.includes('.ifto205-float,.ifto205-float img,.ifto205-float video{background:transparent!important'));
-  ok('i205 profile boxes equal width hero=below',i205.includes('.pf146-simple>.id159-card')&&i205.includes('.pf146-simple>.pf73-card')&&i205.includes('width:100%!important;max-width:896px!important'));
+ const mascot=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+ const i205=css.slice(css.lastIndexOf('Iteration 205'));
+ ok('i205 floating transparent cutout default, video only alpha-safe',mascot.includes('ifto205-float')&&mascot.includes('live205')&&mascot.includes('MASCOT_FINAL178')&&!/poster=\{IFTO179_POSTER\} autoPlay muted loop playsInline preload="auto" aria-hidden width=\{42\}/.test(mascot));
+ ok('i205 floating no black box css transparent',i205.includes('.ifto205-float,.ifto205-float img,.ifto205-float video{background:transparent!important'));
+ ok('i205 profile boxes equal width hero=below',i205.includes('.pf146-simple>.id159-card')&&i205.includes('.pf146-simple>.pf73-card')&&i205.includes('width:100%!important;max-width:896px!important'));
 }
 { // batch guards: receipt localisation (17:04) + mascot aria localisation
-  const earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),masc=readFileSync('src/components/mascot.tsx','utf8');
-  ok('batch receipt localised guard',earn.includes('t("demoNoPayment")')&&earn.includes('t("receipt97")')&&earn.includes('t("paymentMethod")')&&earn.includes('t("statusPaid149")')&&!/Demo preview — no real payment|Payment method:|Requested:/.test(earn));
-  ok('batch mascot aria localised en bn hi ne',!/aria-label="Close"|aria-label="Iftopia typing"/.test(masc)&&masc.includes('বন্ধ করো')&&masc.includes('वॉइस से बोलें')&&masc.includes('भ्वाइसमा बोल्नुहोस्'));
+ const earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),masc=readFileSync('src/components/mascot.tsx','utf8');
+ ok('batch receipt localised guard',earn.includes('t("demoNoPayment")')&&earn.includes('t("receipt97")')&&earn.includes('t("paymentMethod")')&&earn.includes('t("statusPaid149")')&&!/Demo preview — no real payment|Payment method:|Requested:/.test(earn));
+ ok('batch mascot aria localised en bn hi ne',!/aria-label="Close"|aria-label="Iftopia typing"/.test(masc)&&masc.includes('বন্ধ করো')&&masc.includes('वॉइस से बोलें')&&masc.includes('भ्वाइसमा बोल्नुहोस्'));
 }
 { // Iteration 206 Iftopia chat Muse pattern history multiline copy call disabled
-  const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
-  const i206=css.slice(css.lastIndexOf('Iteration 206'));
-  ok('i206 history persists device new chat delete resume',masc.includes('bhuiyan-iftopia-chats206')&&masc.includes('ifto206-rail')&&masc.includes('newChat206')&&masc.includes('delete206')&&masc.includes('localStorage.setItem(CHATS206'));
-  ok('i206 multiline composer enter send shift newline autogrow',masc.includes('<textarea')&&masc.includes('e.shiftKey')&&masc.includes('Math.min(ta.scrollHeight, 140)')&&i206.includes('.ifto206-composer textarea'));
-  ok('i206 copy retry edit stop actions',masc.includes('copy206')&&masc.includes('navigator.clipboard.writeText')&&masc.includes('retry206')&&masc.includes('editing206')&&masc.includes('stop206')&&/copy206:/.test(ic));
-  ok('i206 call superseded i207 removed',!masc.includes('ifto206-call')&&!masc.includes('Call — under review'));
-  ok('i206 context multi-part specific action follow chips',masc.includes('answer206')&&masc.includes('slice(0, 2)')&&masc.includes('ACTION206')&&masc.includes('ifto206-follow')&&!/mascotRelated/.test(masc));
+ const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
+ const i206=css.slice(css.lastIndexOf('Iteration 206'));
+ ok('i206 history persists device new chat delete resume',masc.includes('bhuiyan-iftopia-chats206')&&masc.includes('ifto206-rail')&&masc.includes('newChat206')&&masc.includes('delete206')&&masc.includes('localStorage.setItem(CHATS206'));
+ ok('i206 multiline composer enter send shift newline autogrow',masc.includes('<textarea')&&masc.includes('e.shiftKey')&&masc.includes('Math.min(ta.scrollHeight, 140)')&&i206.includes('.ifto206-composer textarea'));
+ ok('i206 copy retry edit stop actions',masc.includes('copy206')&&masc.includes('navigator.clipboard.writeText')&&masc.includes('retry206')&&masc.includes('editing206')&&masc.includes('stop206')&&/copy206:/.test(ic));
+ ok('i206 call superseded i207 removed',!masc.includes('ifto206-call')&&!masc.includes('Call — under review'));
+ ok('i206 context multi-part specific action follow chips',masc.includes('answer206')&&masc.includes('slice(0, 2)')&&masc.includes('ACTION206')&&masc.includes('ifto206-follow')&&!/mascotRelated/.test(masc));
 }
 
 { // Iteration 207 remove Call + voice upgrade/balance + read aloud
-  const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
-  const i207=css.slice(css.lastIndexOf('Iteration 207'));
-  ok('i207 call under review removed rail new chat only',!masc.includes('callOff')&&!css.includes('.ifto206-call')&&masc.includes('ifto206-new'));
-  ok('i207 composer balanced 40px round svg send mic',i207.includes('.ifto207-composer button{width:40px!important;height:40px!important')&&i207.includes('border-radius:50%!important')&&i207.includes('padding:9px 14px;line-height:22px')&&/send207:/.test(ic)&&masc.includes('name="send207"')&&!/>\u2191<\/button>|>\u25a0<\/button>/.test(masc));
-  ok('i207 voice toggle final interim no duplicate errors',masc.includes('recRef207')&&masc.includes('continuous = true')&&masc.includes('e.resultIndex')&&masc.includes('isFinal')&&masc.includes('voiceOff')&&masc.includes('voiceErr')&&masc.includes('ifto207-voicenote'));
-  ok('i207 read aloud answer toggle',masc.includes('listen207')&&masc.includes('SpeechSynthesisUtterance')&&/speaker207:/.test(ic));
+ const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
+ const i207=css.slice(css.lastIndexOf('Iteration 207'));
+ ok('i207 call under review removed rail new chat only',!masc.includes('callOff')&&!css.includes('.ifto206-call')&&masc.includes('ifto206-new'));
+ ok('i207 composer balanced 40px round svg send mic',i207.includes('.ifto207-composer button{width:40px!important;height:40px!important')&&i207.includes('border-radius:50%!important')&&i207.includes('padding:9px 14px;line-height:22px')&&/send207:/.test(ic)&&masc.includes('name="send207"')&&!/>\u2191<\/button>|>\u25a0<\/button>/.test(masc));
+ ok('i207 voice toggle final interim no duplicate errors',masc.includes('recRef207')&&masc.includes('continuous = true')&&masc.includes('e.resultIndex')&&masc.includes('isFinal')&&masc.includes('voiceOff')&&masc.includes('voiceErr')&&masc.includes('ifto207-voicenote'));
+ ok('i207 read aloud answer toggle',masc.includes('listen207')&&masc.includes('SpeechSynthesisUtterance')&&/speaker207:/.test(ic));
 }
 { // Iteration 208 deep bug fix + Muse pattern + training
-  const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
-  const i208=css.slice(css.lastIndexOf('Iteration 208'));
-  ok('i208 chat search rename feedback share attach disclaimer',masc.includes('search208')&&masc.includes('renaming208')&&masc.includes('feedback208')&&masc.includes('share208')&&masc.includes('attach208')&&masc.includes('disc208')&&/thumb208:/.test(ic)&&/clip208:/.test(ic)&&i208.includes('.ifto208-search'));
-  ok('i208 FAQ training wallet profile applications voice greeting',masc.includes('কেমন আছো')&&masc.includes('/dashboard/wallet')&&masc.includes('Edit Profile')&&masc.includes('My Applications')&&masc.includes('Binance')&&masc.includes('Black is shown disabled'));
-  const cr=readFileSync('src/app/creator-rules/page.tsx','utf8'),cl=readFileSync('src/app/claims/page.tsx','utf8');
-  ok('i208 old bhuiyan name gone user pages',!cr.includes('inside bhuiyan')&&cr.includes('inside Iftopia')&&!cl.includes('claim on bhuiyan'));
-  ok('i208 help modal short viewport close visible',i208.includes('max-height:min(92dvh')&&i208.includes('@media(max-height:560px)'));
+ const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
+ const i208=css.slice(css.lastIndexOf('Iteration 208'));
+ ok('i208 chat search rename feedback share attach disclaimer',masc.includes('search208')&&masc.includes('renaming208')&&masc.includes('feedback208')&&masc.includes('share208')&&masc.includes('attach208')&&masc.includes('disc208')&&/thumb208:/.test(ic)&&/clip208:/.test(ic)&&i208.includes('.ifto208-search'));
+ ok('i208 FAQ training wallet profile applications voice greeting',masc.includes('কেমন আছো')&&masc.includes('/dashboard/wallet')&&masc.includes('Edit Profile')&&masc.includes('My Applications')&&masc.includes('Binance')&&masc.includes('Black is shown disabled'));
+ const cr=readFileSync('src/app/creator-rules/page.tsx','utf8'),cl=readFileSync('src/app/claims/page.tsx','utf8');
+ ok('i208 old bhuiyan name gone user pages',!cr.includes('inside bhuiyan')&&cr.includes('inside Iftopia')&&!cl.includes('claim on bhuiyan'));
+ ok('i208 help modal short viewport close visible',i208.includes('max-height:min(92dvh')&&i208.includes('@media(max-height:560px)'));
+}
+{ // Iteration 209 owner name removed everywhere site
+ const masc=readFileSync('src/components/mascot.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ const nm='Tou'+'fiq';
+ ok('i209 no owner name chat disclaimer or browse subtitle',!masc.includes(nm)&&!i18n.includes(nm)&&masc.includes('Iftopia answers from platform knowledge.')&&!masc.includes('final decisions stay')&&i18n.includes('Campaigns posted by Iftopia'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

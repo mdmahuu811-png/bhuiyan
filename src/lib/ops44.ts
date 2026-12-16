@@ -1,6 +1,6 @@
 // Iteration 44 — Duck payout/dispute/verification audits + ChatGPT UIUX-197
 // + Perplexity Round 216 + Arena round 3.
-// Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
+// Copilot permanently dropped by 2026-12-14, never counted again.
 // Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails
@@ -9,7 +9,7 @@
 export const PAYOUT44 = [
   "Duck payout audit: payout states stay pending, available, held, paid and disputed with currency, dates and the linked order shown, estimates are never called guaranteed or withdrawable, and this preview moves no real money to any rail",
   "Payout destinations stay masked with secure add, update and remove, name-match and destination-change confirmation before any future payout, and displayed rails bKash, Nagad, Rocket, Upay, bank, card, Binance, OKX and UPI remain displayed only, never enabled here",
-  "Fees, minimums, timing and refund-to-original are labelled illustrative or to-confirm until Toufiq locks them, the ledger is append-only with reversals only, and nothing selectable pays out while payments are not enabled",
+  "Fees, minimums, timing and refund-to-original are labelled illustrative or to-confirm until locks them, the ledger is append-only with reversals only, and nothing selectable pays out while payments are not enabled",
 ] as const;
 export const DISPUTE44 = [
   "Duck dispute audit: opening a dispute freezes release for that order only, evidence is preserved append-only with timestamps, and both sides see the same status, next step, actor and deadline with timezone, no false urgency",
@@ -24,7 +24,7 @@ export const VERIFY44 = [
 export const CHAT44 = [
   "ChatGPT UIUX-197 is recorded as provisional spec only, owner system options open, none selected, ranked or adopted, and no specific title or finding is fabricated beyond what was handed over",
   "Perplexity Round 216 is recorded the same way: mascot name, fonts, descriptor, native-script form, exact hex values, icon style and density remain blank, not final brand approval or trademark clearance",
-  "Arena round 3 stays spec and research only, its proposals remain proposals until Toufiq decides, unverified legal points need counsel, and real-money launch remains a strict no-go with rails displayed fencing only",
+  "Arena round 3 stays spec and research only, its proposals remain proposals until decides, unverified legal points need counsel, and real-money launch remains a strict no-go with rails displayed fencing only",
 ] as const;
 export function payout44(copy: string): string {
   if (/withdraw now|payout sent/i.test(copy)) return "payout:real-payout-blocked";

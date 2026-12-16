@@ -1,4 +1,4 @@
-// Iteration 48 — NEW OWNER FOCUS (Toufiq, 2026-12-14): strong, simple,
+// Iteration 48 — NEW OWNER FOCUS (Iftopia, 2026-12-14): strong, simple,
 // beautiful, app-like. Ajgubi pattern and same work, but calm: enter and
 // feel impressed, everything easy, native phone-app quality A-to-Z.
 // Duck new-focus blueprint input. Locked: Iftopia; wordmark v4

@@ -1,6 +1,6 @@
 // Iteration 40 — Duck creator profile / campaign builder / onboarding /
 // mobile audits + ChatGPT UIUX-191/192 + Perplexity Rounds 211/212.
-// Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
+// Copilot permanently dropped by 2026-12-14, never counted again.
 // Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails

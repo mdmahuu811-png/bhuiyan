@@ -1,4 +1,4 @@
-// Iteration 184/185: Settings theme — White / Black only (Toufiq
+// Iteration 184/185: Settings theme — White / Black only (Iftopia
 // 2026-12-16 removed System: device-following flipped on click), whole site. Preference saved on device; resolved theme on
 // <html data-theme>, set pre-paint by the root layout script so there
 // is no light flash on refresh for dark users.
@@ -7,7 +7,7 @@ export const THEME_KEY184 = "bhuiyan-theme";
 export const THEME_PREFS184: ThemePref184[] = ["light", "dark"];
 
 export function readTheme184(): ThemePref184 {
-  return "light"; // i188 Toufiq: Black disabled until properly developed
+  return "light"; // i188  Black disabled until properly developed
 }
 export function resolvedTheme184(pref: ThemePref184): "light" | "dark" { return pref; }
 export function applyTheme184(pref: ThemePref184) {

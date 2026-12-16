@@ -1,5 +1,5 @@
 // Iteration 24 — Gemini I24 decision fork (prepares guardrails, enables
-// nothing) + Toufiq simplicity direction + mascot system.
+// nothing) + simplicity direction + mascot system.
 // Owner decisions open, all rails displayed with fencing, hi/ne enabled,
 // RealMoney STRICT NO-GO. No pay/upgrade, no new Firestore collections.
 export const FORK24 = [
@@ -13,10 +13,10 @@ export function fork24(blockersOpen: number) {
   return blockersOpen <= 0 ? "path-a-prepare-guardrails-only" : "path-b-remediate-evidence-gated";
 }
 export const SIMPLE24 = [
-  "Simplicity (Vocabrain/Mino vibe, Toufiq-corrected): white clean nav, options NOT limited to 4-5 — 10 useful options kept/added (Creators, Campaigns, Categories, Hire, Get Sponsor, Pricing, Calculator, Trust, Blog, Help), only useless clutter removed",
+  "Simplicity (Vocabrain/Mino vibe, corrected): white clean nav, options NOT limited to 4-5 — 10 useful options kept/added (Creators, Campaigns, Categories, Hire, Get Sponsor, Pricing, Calculator, Trust, Blog, Help), only useless clutter removed",
   "Removed as useless: footer Company clutter (Status/Accessibility/Claim registry/Referral preview links) — pages still exist, footer keeps necessary Help/About/Contact/Report + legal",
   "White simplicity extended: dashboard sidebar + mobile bottom nav + page heroes go white/clean (was dark), active item purple pill, beauty via spacing not decoration",
-  "Mascot AI (Toufiq-confirmed, replaces Messages entry): chameleon avatar chat, instant FAQ bn/en/hi/ne now incl. order/signup/logo-proof/views, escalate to admin; honest FAQ, no fake AI claim",
+  "Mascot AI (confirmed, replaces Messages entry): chameleon avatar chat, instant FAQ bn/en/hi/ne now incl. order/signup/logo-proof/views, escalate to admin; honest FAQ, no fake AI claim",
   "Mascot character/colour UNCHANGED: purple/lime chameleon stays exactly (owner 2026-12-14, no recolor swap); Mino-system development only — placement restraint, coach moments, states; name owner-open",
   "Duck P0: hero search + CTA in first viewport (mascot below, smaller, lazy, fixed aspect no CLS); Mascot AI panel labels FAQ scope/privacy/no sensitive payment data/human escalation/policy links/no guarantee-escrow; bn/en/hi/ne greeting/chips/placeholder/trust consistent; floating button safe-area, focus-visible, never covers CTA on mobile",
   "Mino tiers T0 identity 32-44px / T1 companion 72-96px speech / T2 hero-chat 200-240px (marketplace larger, search first) / T3 splash-loading 260-300px; absent data/task screens except Ask pill; first-person bubbles, instruction+reassurance, time greeting, daily tip, memory panel, no guilt; idle float T2/T3 only reduced-motion off; quiet white UI, purple/lime is the colour event; checkout no celebratory mascot, messages never impersonate, report no playful prompts",

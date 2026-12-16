@@ -1,6 +1,6 @@
 // Iteration 41 — Duck data-rights / account-settings audits + ChatGPT
 // UIUX-193 auth entry + Perplexity Round 213 spacing + Poe checklist.
-// Copilot permanently dropped by Toufiq 2026-12-14, never counted again.
+// Copilot permanently dropped by 2026-12-14, never counted again.
 // Locked: Iftopia; wordmark v4 provisional; purple/lime chameleon exact;
 // Mascot AI replaces Messages; white simplicity, nav NOT limited.
 // Owner-open: rates/advance/contact/mascot name/domain/legal. Rails
