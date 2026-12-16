@@ -15,8 +15,10 @@ export function PayLogo75({ method, w = 84, h = 40, size }: { method: string; w?
   // size stays as square back-compat only where explicitly passed.
   const src = method === "Nagad" ? "/logos/nagad.svg" : method === "Binance" ? "/logos/binance.svg" : "/logos/bkash.svg";
   const width = size ?? w, height = size ?? h;
-  return <img className="pay75-logo156" src={src} alt={method + " logo"} width={width} height={height}
-    style={{ width, height, objectFit: "contain", objectPosition: "left center", flex: "0 1 auto", minWidth: 0 }} />;
+  // i157: Nagad artwork sits in a padded 560x400 canvas, so it rendered
+  // tiny; scale it inside a clipped slot to match bKash/Binance size.
+  return <span className="pay75-wrap157" style={{ width, height }}><img className={method === "Nagad" ? "pay75-logo156 pay75-nagad157" : "pay75-logo156"} src={src} alt={method + " logo"} width={width} height={height}
+    style={{ width, height, objectFit: "contain", objectPosition: "left center", flex: "0 1 auto", minWidth: 0 }} /></span>;
 }
 
 export function PayoutPicker75({ value, onChange, label, cols = 3, disabled151 = [], disabledLabel151 = "" }: {

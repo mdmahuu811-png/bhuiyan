@@ -2226,5 +2226,10 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i156 browse applications orders markers intact",/camp109-rate/.test(ui)&&/apps85-next/.test(apps)&&/ord144-tabs/.test(ord));
   ok("i156 owner decisions not invented",!/\$\d+\s*per million|advance\s*\d/i.test(ea+w+pf+st));
 }
+{ // Iteration 157 defect guards
+  const css157=readFileSync('src/app/globals.css','utf8');const i157=css157.slice(css157.lastIndexOf('Iteration 157'));const pay157=readFileSync('src/components/pay75.tsx','utf8');const st157=readFileSync('src/app/dashboard/settings/page.tsx','utf8');
+  ok('i157 toggles small chips density',/pf73-switch\{width:36px;height:20px/.test(i157)&&/w156-chip\{width:28px/.test(i157)&&/min-height:48px/.test(i157));
+  ok('i157 disabled request contrast nagad scale initials agree',/e156-request:disabled\{background:#e2e8f0!important;color:#475569/.test(i157)&&/pay75-nagad157/.test(pay157)&&/scale\(1.75\)/.test(i157)&&/same name source as sidebar/.test(st157));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

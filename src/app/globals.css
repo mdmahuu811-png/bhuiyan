@@ -3488,3 +3488,16 @@ html body .st146-onepage .pf73-toggle-row:first-child{border-top:0}
 html body .st146-onepage .pf73-switch{width:46px;height:26px}
 html body .st146-onepage .pf73-switch i{width:20px;height:20px}
 html body .st146-onepage .pf73-switch.on i{transform:translateX(20px)}
+
+/* Iteration 157 defect fix: giant toggles, wallet bottom pills,
+   small Nagad logo, disabled Request contrast, density. */
+html body .st146-onepage .pf73-toggle-row{min-height:48px;padding:8px 0}
+html body .st146-onepage .pf73-switch{width:36px;height:20px;padding:2px}
+html body .st146-onepage .pf73-switch i{width:16px;height:16px}
+html body .st146-onepage .pf73-switch.on i{transform:translateX(16px)}
+html body .st146-onepage .st156-chip,html body .wallet148-simple .w156-chip{width:28px;height:28px;border-radius:8px}
+html body .st146-onepage .st156-chip svg,html body .wallet148-simple .w156-chip svg{width:15px;height:15px}
+html body .wallet148-simple .w156-links a{min-height:48px;padding:10px 14px}
+html body .earn148-simple .e156-request:disabled{background:#e2e8f0!important;color:#475569!important;border:1px solid #cbd5e1!important;opacity:1!important;cursor:not-allowed}
+.pay75-wrap157{display:inline-flex;align-items:center;overflow:hidden;flex:none}
+.pay75-nagad157{transform:scale(1.75);transform-origin:center center}

@@ -224,7 +224,7 @@ export default function P() {
     <button type="button" className="st90-link" disabled={!!resendIn || resendBusy150} onClick={resend}>
       {t("resend149")}{resendIn ? ` (${resendIn}s)` : ""}</button>);
   const authName152 = user?.name && user.name !== user.email && user.name !== "Member" ? user.name : "";
-  const name = profileName150 || authName152 || (demo ? "Demo" : "");
+  const name = (profileName150 || authName152 || user?.name || (demo ? "Demo" : "")).trim(); // i157 same name source as sidebar
   const photo = avatarErr152 ? "" : avatar149 || user?.photoURL || "";
   const statusText150 = saveState === "saving" ? t("saving149")
     : saveState === "account" ? t("statusSavedAccount150")
@@ -241,7 +241,7 @@ export default function P() {
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
       <div className="st75 st90 st118 st146-onepage">
         <Link className="st149-identity" href="/dashboard/profile" aria-label={t("viewProfile149")}>
-          <span className="st149-avatar">{photo ? <img src={photo} alt="" onError={() => setAvatarErr152(true)} /> : initials156(name)}</span>
+          <span className="st149-avatar">{photo ? <img src={photo} alt="" onError={() => setAvatarErr152(true)} /> : initials156(name, demo && !user ? "D" : "P")}</span>
           <span style={{ flex: 1, minWidth: 0 }}><b className="st156-name">{name || t("account149")}</b>
             <small style={{ display: "block", color: "#64748b" }}>{demo || !user ? t("demoAcct149") : role === "admin" ? "Admin" : "Promoter"}{user && emailVer === false ? ` · ${t("notVerified90")}` : ""}</small></span>
           <LineIcon name="chevR" size={18} />
