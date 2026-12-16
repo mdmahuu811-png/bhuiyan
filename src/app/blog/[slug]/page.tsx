@@ -31,7 +31,7 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
         {((hi||ne) && !(hi?p.bodyHi:p.bodyNe)) && <p className="ok">{hi?"इस लेख का हिन्दी संस्करण जल्द आ रहा है — नीचे English संस्करण है।":"यस लेखको नेपाली संस्करण चाँडै आउँदैछ — तल English संस्करण छ।"}</p>}
         {(bn ? p.bodyBn : hi && p.bodyHi ? p.bodyHi : ne && p.bodyNe ? p.bodyNe : p.bodyEn).map((para, i) => <p key={i} style={{ fontSize: 17 }}>{para}</p>)}
         <div className="cta" style={{ marginTop: 44 }}>
-          <div><h2 style={{ color: "#fff" }}>{bn ? "আজই শুরু করুন" : "Start today"}</h2><p>{bn ? "Promoter হয়ে campaign-এ apply করুন, logo বসান, প্রতি মিলিয়ন counted view-তে dollar আয় করুন।" : "Join as a promoter, apply to campaigns and earn dollars per million counted views."}</p></div>
+          <div><h2 style={{ color: "#fff" }}>{bn ? "আজই শুরু করুন" : hi ? "आज ही शुरू करें" : ne ? "आजै सुरु गर्नुहोस्" : "Start today"}</h2><p>{bn ? "Promoter হয়ে campaign-এ apply করুন, logo বসান, প্রতি মিলিয়ন counted view-তে dollar আয় করুন।" : hi ? "Promoter बनकर campaign में apply करें, logo लगाएं और प्रति million counted views पर dollar कमाएं।" : ne ? "Promoter बनेर campaign मा apply गर्नुहोस्, logo राख्नुहोस् र प्रति million counted views मा dollar कमाउनुहोस्।" : "Join as a promoter, apply to campaigns and earn dollars per million counted views."}</p></div>
           <span style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <Link href="/signup" className="btn btn-lime">Get Started →</Link>
             <button type="button" className="btn btn-white" onClick={async () => { const url = window.location.href;
@@ -43,7 +43,7 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
           {related.map((r) => (
             <Link key={r.slug} href={`/blog/${r.slug}`} className="card" style={{ padding: 22 }}>
               <span className="chip">{r.tag}</span>
-              <h3 style={{ fontSize: 17, lineHeight: 1.45 }}>{bn ? r.titleBn : r.titleEn}</h3>
+              <h3 style={{ fontSize: 17, lineHeight: 1.45 }}>{bn ? r.titleBn : hi && r.titleHi ? r.titleHi : ne && r.titleNe ? r.titleNe : r.titleEn}</h3>
               <p style={{ color: "var(--gray)", fontSize: 13 }}>{r.date} · {r.read}</p>
             </Link>))}
         </div>

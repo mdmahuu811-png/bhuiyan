@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Pricing — Iftopia", description: "Free promoter account and per-million-views earnings in US dollars. Campaigns posted by Iftopia; payout bKash, Nagad or Binance." };
 
 const plans = [
-  { name: "Promoter Free", amt: "$0", per: "forever", hot: false, cta: "Join free", href: "/signup?role=creator",
+  { name: "Promoter Free", amt: "$0", per: "no joining fee", hot: false, cta: "Join free", href: "/signup?role=creator",
     feats: ["Promoter profile", "Facebook, TikTok or YouTube channel", "Apply to live campaigns", "Earnings Pending → Available after counted views", "Withdraw to bKash / Nagad / Binance"] },
   { name: "Promoter earnings", amt: "Per 1M views", per: "rate shown on each campaign", hot: true, cta: "Browse campaigns", href: "/campaigns",
     feats: ["Campaigns posted by Iftopia only", "Apply, work, submit live-link proof", "Views counted from the live post", "Paid per million counted views", "Your own status only — lists stay private"] },

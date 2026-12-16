@@ -2924,5 +2924,17 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i242 pricing no cost budget held fee',!pricing.includes('Held-payment')&&!pricing.includes('exact fee')&&calc.includes('calcTabViews241')&&!calc.includes('Views \u2192 Cost'));
  ok('i242 splash faq2 locks kept',home.includes('[1,2].map'));
 }
+{ // Iteration 243 rounds271-275 sample/demo/pricing/rules/blog
+ const camp=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),
+ pricing=readFileSync('src/app/pricing/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ rulesL=readFileSync('src/app/promoter-rules/layout.tsx','utf8'),rules=readFileSync('src/app/creator-rules/page.tsx','utf8'),
+ blogL=readFileSync('src/app/blog/layout.tsx','utf8'),blog=readFileSync('src/app/blog/[slug]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i243 sample no brand packages order-room share',!camp.includes('premium packages')&&!camp.includes('order room after selection')&&camp.includes('{!sample221 && <div style={{ margin: "14px 0" }}><ShareButtons')&&!i18n.includes('About the Brand')&&i18n.includes('About this campaign'));
+ ok('i243 demo no verified save trust',ui.includes('demo243')&&ui.includes('{!demo243 && <button className="heart"'));
+ ok('i243 pricing no forever campaign-amount',!pricing.includes('"forever"')&&pricing.includes('no joining fee')&&!i18n.includes('Campaign amount at your rate')&&i18n.includes('Estimated earnings at your rate'));
+ ok('i243 promoter-rules title hi-ne summary',rulesL.includes('Promoter Rules \u2014 Iftopia')&&rules.includes('\u0939\u093f\u0928\u094d\u0926\u0940 \u0938\u093e\u0930\u093e\u0902\u0936')&&rules.includes('\u0928\u0947\u092a\u093e\u0932\u0940 \u0938\u093e\u0930\u093e\u0902\u0936'));
+ ok('i243 blog metadata cta hi-ne related',!blogL.includes('held payments')&&blogL.includes('Pending to Available')&&blog.includes('titleHi')&&blog.includes('titleNe'));
+ ok('i243 splash faq2 locks kept',home.includes('[1,2].map'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

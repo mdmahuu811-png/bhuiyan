@@ -63,10 +63,10 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
     finally { setBusy(false); }
   }
   const brief: [string, string][] = [
-    ["Logo file", "PNG with transparent background, supplied in the order room after selection"],
+    ["Logo file", "PNG with transparent background, supplied by Iftopia after selection"],
     ["Placement", "Bottom-right corner, inside safe area, never covering faces or subtitles"],
-    ["Seconds on screen", "Minimum 8 seconds, or full video for premium packages"],
-    ["Mention", "One natural verbal mention where the package includes it"],
+    ["Seconds on screen", "Minimum 8 seconds, or as the campaign brief states"],
+    ["Mention", "One natural verbal mention where the campaign brief asks for it"],
     ["Do", "Place inside regular content · keep your own style · submit live link same day"],
     ["Don't", "No forced ad break · no competitor logos in same video · no bought views"],
     ["Verification method", "Views checked from the live post link + screenshot of logo in frame"],
@@ -82,7 +82,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <DemoBadge live={live} />
         <h1 style={{ fontSize: "clamp(28px,4vw,36px)", margin: "14px 0 8px" }}>{c.title}</h1>
         {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ This campaign is closed — applications are no longer accepted. <Link href="/campaigns" style={{fontWeight:800}}>Browse open campaigns →</Link> or save a search to be alerted about similar ones.</div>}
-        <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>
+        {!sample221 && <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>}
         <div className="camp76-meta">
           <span><LineIcon name="briefcase" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</span>
           {!sample221 && <span><LineIcon name="users" size={17} />{c.creatorsNeeded} promoters needed</span>}
@@ -125,7 +125,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <details className="fold49"><summary>{t("details50")}</summary>
         <MatchHonestyPanel signedIn={!!user}/>
         <CampaignLifecycle c={c}/>
-        <div style={{margin:"0 0 22px"}}><CloneCampaignButton campaign={c}/></div>
+        {!sample221 && <div style={{margin:"0 0 22px"}}><CloneCampaignButton campaign={c}/></div>}
         <AssetPackView pack={c.assetPack}/>
         <RightsMatrix value={c.rights}/>
 <div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>

@@ -200,7 +200,7 @@ export function Footer() {
 }
 
 export function CreatorCard({ c }: { c: Creator }) {
-  const { t } = useLang();
+  const { t } = useLang(); const demo243 = c.id.startsWith("demo-"); // i243 demo never verified/saveable trust
   const initials = c.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("") || "?"; // i104 double-space name never blanks avatar
   const ppm = pricePerMillion(c);
   const [saved, setSaved] = useState(false);
@@ -216,13 +216,13 @@ export function CreatorCard({ c }: { c: Creator }) {
   return (
     <article className="card creator" style={{ position: "relative" }}>
       <Link href={`/${c.username ?? c.id}`} className="card-stretch" aria-label={`View ${c.name}`} />
-      <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")}><LineIcon name="heart" size={20} filled={saved} /></button>
+      {!demo243 && <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")}><LineIcon name="heart" size={20} filled={saved} /></button>}
       <div className="creator-cover"
         style={{ background: "#f5f3ff" }}>
         <div className="avatar" style={{ background: "#6d28d9" }}>{initials}</div>
       </div>
       <div className="creator-body">
-        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && <span className="verified" title={t("verifiedPromoter241")}><LineIcon name="check" size={14} /></span>}</h3>
+        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{demo243 ? <span className="badge gray">{t("sample63")}</span> : c.verified && <span className="verified" title={t("verifiedPromoter241")}><LineIcon name="check" size={14} /></span>}</h3>
         <div className="meta meta72"><span><LineIcon name="tag" size={16} />{t(catKey63ui[c.category] ?? c.category)}</span><span><LineIcon name="pin" size={16} />{c.location}</span></div>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta meta72" title={t("metricsNote")}>

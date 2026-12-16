@@ -18,6 +18,10 @@ export default function CreatorRules() {
       <p>Missed deadlines and unanswered messages can affect future selection. If life happens, message early through support — honest communication protects your account.</p>
       <h2>বাংলা সারসংক্ষেপ</h2>
       <p>আসল channel link ও সৎ সংখ্যা দিন, কেনা views নয়। Campaign brief অনুযায়ী logo বসিয়ে একই দিনে live link proof দিন। এক video-তে প্রতিদ্বন্দ্বী logo নয়। Earning US dollar-এ, প্রতি million counted views-এ; Pending থেকে Available হলে My Wallet থেকে bKash, Nagad বা Binance-এ payout চান।</p>
+      <h2>हिन्दी सारांश</h2>
+      <p>असली channel link और ईमानदार आंकड़े दें, खरीदे हुए views नहीं। Campaign brief के अनुसार logo लगाकर उसी दिन live link proof दें। एक video में प्रतिद्वंद्वी logo नहीं। कमाई US dollar में, प्रति million counted views; Pending से Available होने पर My Wallet से bKash, Nagad या Binance पर payout मांगें।</p>
+      <h2>नेपाली सारांश</h2>
+      <p>वास्तविक channel link र इमानदार संख्या दिनुहोस्, किनेका views होइन। Campaign brief अनुसार logo राखेर त्यही दिन live link proof दिनुहोस्। एउटा video मा प्रतिस्पर्धी logo होइन। आम्दानी US dollar मा, प्रति million counted views; Pending बाट Available भएपछि My Wallet बाट bKash, Nagad वा Binance मा payout माग्नुहोस्।</p>
       <p><Link href="/signup" className="btn btn-lime">Join as a promoter</Link></p>
     </div>
   );
