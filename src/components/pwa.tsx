@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/i18n";
+const updateDismissed241 = () => { try { return sessionStorage.getItem("iftopia-update-later241") === "1" || Date.now() - (+(localStorage.getItem("iftopia-update-later241-at") || "0")) < 12 * 60 * 60 * 1000; } catch { return false; } };
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 export function PwaInstall() {
   const { t } = useLang();
@@ -20,10 +21,10 @@ export function PwaInstall() {
         check(); const iv = setInterval(check, 60 * 60 * 1000);
         const onVis = () => { if (document.visibilityState === "visible") check(); };
         document.addEventListener("visibilitychange", onVis);
-        if (reg.waiting) setUpdateReady(reg.waiting);
+        if (reg.waiting && !updateDismissed241()) setUpdateReady(reg.waiting);
         reg.addEventListener("updatefound", () => {
           const w = reg.installing; if (!w) return;
-          w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) setUpdateReady(w); });
+          w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller && !updateDismissed241()) setUpdateReady(w); });
         });
         (window as unknown as { __iftopiaSwCleanup?: () => void }).__iftopiaSwCleanup = () => { clearInterval(iv); document.removeEventListener("visibilitychange", onVis); };
       }).catch(() => {});
@@ -36,11 +37,9 @@ export function PwaInstall() {
     window.addEventListener("beforeinstallprompt", on);
     return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); };
   }, []);
-  useEffect(() => { // i238 update card reserves bottom space like install,
-    // so it never covers search/cards/controls; Later frees the space.
-    if (!updateReady) return; document.body.classList.add("pwa-update240");
-    return () => document.body.classList.remove("pwa-update240");
-  }, [updateReady]);
+  // i241 update notice is in normal layout flow above <main> (layout.tsx),
+  // never a fixed overlay — it cannot cover help topics, filters or
+  // calculator controls; Later persists for this session + 12h.
   useEffect(() => { // i230 install prompt never permanently covers cards:
     // reserve bottom page space while shown so content scrolls clear of it.
     if (!show) return; document.body.classList.add("pwa-open234"); // i234 main reserve moves cards clear
@@ -50,10 +49,10 @@ export function PwaInstall() {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { localStorage.setItem("bhuiyan-pwa-dismissed", "1"); setShow(false); } };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [show]);
   if (updateReady) return (
-    <div role="status" aria-label={t("updateReady240")} style={{ position: "fixed", left: 8, right: 8, bottom: "calc(8px + env(safe-area-inset-bottom))", zIndex: 96, overflowWrap: "anywhere", maxWidth: 560, margin: "0 auto", background: "#fff", border: "1px solid var(--border)", borderRadius: 14, boxShadow: "0 10px 30px rgba(15,23,42,.18)", padding: "8px 10px", display: "flex", gap: 8, alignItems: "center" }}> {/* i240 slim bar, never covers mid-page controls */}
+    <div role="status" aria-label={t("updateReady240")} style={{ position: "relative", overflowWrap: "anywhere", maxWidth: 896, margin: "8px auto 0", width: "calc(100% - 16px)", background: "#fff", border: "1px solid var(--border)", borderRadius: 14, boxShadow: "0 10px 30px rgba(15,23,42,.18)", padding: "8px 10px", display: "flex", gap: 8, alignItems: "center" }}> {/* i241 in-flow bar above main, never covers controls */}
       <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14 }}>{t("updateReady240")}</b><div style={{ color: "var(--gray)", fontSize: 12.5, lineHeight: 1.35 }}>{t("updateSub240")}</div></div>
       <button className="btn btn-lime" style={{ padding: "10px 16px", minHeight: 44 }} onClick={() => { (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate?.(); updateReady.postMessage({ type: "SKIP_WAITING" }); }}>{t("reload240")}</button>
-      <button className="btn btn-ghost" style={{ padding: "10px 12px", minHeight: 44 }} onClick={() => setUpdateReady(null)}>{t("later240")}</button>
+      <button className="btn btn-ghost" style={{ padding: "10px 12px", minHeight: 44 }} onClick={() => { try { sessionStorage.setItem("iftopia-update-later241", "1"); localStorage.setItem("iftopia-update-later241-at", String(Date.now())); } catch {} setUpdateReady(null); }}>{t("later240")}</button>
     </div>);
   if (!show || !deferred) return null;
   return (

@@ -62,10 +62,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={websiteLd} />
         <LangProvider><AuthProvider>
           <a href="#main" className="skip-link">Skip to content</a>
-          <AnnouncementBanner /><Header />
+          <AnnouncementBanner /><Header /><PwaInstall />{/* i241 update notice in-flow above main */}
           <main id="main">{children}</main>
           <Footer /><AppBottomNav />
-          <CookieConsent /><ToastHost /><PwaInstall /><MascotCoach />{/* I67: header opens overlay, no floating duplicate */}
+          <CookieConsent /><ToastHost /><MascotCoach />{/* I67: header opens overlay, no floating duplicate */}
         </AuthProvider></LangProvider>
       </body>
     </html>

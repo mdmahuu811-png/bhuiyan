@@ -211,7 +211,7 @@ export function CreatorCard({ c }: { c: Creator }) {
     let cur: string[] = []; try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); if (Array.isArray(v)) cur = v.filter((x) => typeof x === "string"); } catch {} // i104 corrupt saved never crashes toggle
     const next = saved ? cur.filter((x) => x !== key) : [...new Set([...cur, key])];
     try { localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); } catch {} setSaved(!saved);
-    toast(saved ? "Removed from saved creators" : "Saved creator");
+    toast(saved ? t("removedPromoter241") : t("savedPromoter241"));
   }
   return (
     <article className="card creator" style={{ position: "relative" }}>
@@ -222,7 +222,7 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="avatar" style={{ background: "#6d28d9" }}>{initials}</div>
       </div>
       <div className="creator-body">
-        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && <span className="verified" title="Verified creator"><LineIcon name="check" size={14} /></span>}</h3>
+        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{c.verified && <span className="verified" title={t("verifiedPromoter241")}><LineIcon name="check" size={14} /></span>}</h3>
         <div className="meta meta72"><span><LineIcon name="tag" size={16} />{t(catKey63ui[c.category] ?? c.category)}</span><span><LineIcon name="pin" size={16} />{c.location}</span></div>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta meta72" title={t("metricsNote")}>

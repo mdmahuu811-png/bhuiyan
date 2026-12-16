@@ -31,14 +31,14 @@ export function RoiEstimator() {
         <div className="tile"><b>{viewsFmt(estViews)}</b><span>Estimated counted views</span></div>
         <div className="tile"><b>{creatorsNeeded}</b><span>Promoters needed (at avg views)</span></div>
         <div className="tile"><b>{fmt(perCreator)}</b><span>Budget per promoter</span></div>
-        <div className="tile"><b>{fmt(rate / 1000)}</b><span>Cost per 1,000 views</span></div>
+        <div className="tile"><b>{fmt(rate / 1000)}</b><span>Earnings per 1,000 views</span></div>
       </div>
       <Link href="/campaigns" className="btn btn-lime">Browse campaigns →</Link>
     </section>
   );
 }
 
-// Creator earnings estimator — user-entered rate only; no public split %.
+// Promoter earnings estimator — user-entered rate only; no public split %.
 export function EarningsEstimator() {
   const { t } = useLang();
   const [avgViews, setAvgViews] = useState(200000);
@@ -73,12 +73,12 @@ export function EarningsEstimator() {
 export function CompareDirect() {
   const { t } = useLang();
   const rows: [string, string, string][] = [
-    ["Payment safety", "Money held by platform, released after approval", "Pay first, hope the post happens"],
-    ["View proof", "Verified from the live post link, both sides see it", "Screenshots you cannot check"],
+    ["Payment clarity", "Rate shown per campaign, earnings Pending → Available after proof review", "No agreed rate, payment unclear"],
+    ["View proof", "Counted from the live post link you submit", "Screenshots nobody can check"],
     ["Price", "Per million counted views — rate agreed per campaign", "Flat fee whether 10K or 1M watch"],
-    ["Creator trust", "Admin-verified badge, real order reviews", "Unknown account, no history"],
-    ["If it goes wrong", "Held money freezes, human dispute review", "Chase messages, no refund route"],
-    ["Finding creators", "Filter by category, district, platform, avg views", "Search groups and inboxes manually"],
+    ["Promoter trust", "Verified badge only after review", "Unknown account, no history"],
+    ["If it goes wrong", "Raise it from your order — evidence reviewed, reason given", "Chase messages, no clear answer"],
+    ["Finding campaigns", "Browse campaigns posted by Iftopia and apply", "Search groups and inboxes manually"],
   ];
   return (
     <section className="panel" aria-label={t("compareDirect")} style={{ marginBottom: 22, overflowX: "auto" }}>

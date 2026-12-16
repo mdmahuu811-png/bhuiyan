@@ -100,30 +100,30 @@ function Directory() {
   const districtOptions = [...new Set([...items.map((c) => c.location), ...allDistricts])];
   return (
     <>
-      <PageHero title="Promoter profiles" sub="Promoters who apply to Iftopia campaigns. Campaigns are posted by Iftopia and pay per million counted views — profiles are not for hire." />
+      <PageHero title={t("promoterProfiles241")} sub={t("promoterProfilesSub241")} />
       <div className="wrap"><SearchToggle53 active="creators" q={q} /></div>
       <div className="wrap directory simple49">
         <aside className="filters">
-          <h3>Filters</h3>
-          <div className="fgroup"><h4>Category</h4>
+          <h3>{t("filters241")}</h3>
+          <div className="fgroup"><h4>{t("category241")}</h4>
             {categories.map((c) => (
               <label key={c.name}><input type="checkbox" disabled={!loading && facetCount("cat", (x) => x.category === c.name) === 0 && !cats.includes(c.name)} checked={cats.includes(c.name)} onChange={() => toggle(cats, setCats, c.name)} /> {c.name}
-                <span style={{ color: "var(--gray)", fontSize: 12 }}>({loading ? "…" : facetCount("cat", (x) => x.category === c.name)})</span></label>
+                <span style={{ color: "var(--gray)", fontSize: 12 }}>{loading ? "" : ` (${facetCount("cat", (x) => x.category === c.name)})`}</span></label>
             ))}</div>
-          <div className="fgroup"><h4>Platform</h4>
-            {platforms.map((p) => <label key={p}><input type="checkbox" disabled={!loading && facetCount("plat", (x) => x.platforms.includes(p)) === 0 && !plats.includes(p)} checked={plats.includes(p)} onChange={() => toggle(plats, setPlats, p)} /> {p} <span style={{ color: "var(--gray)", fontSize: 12 }}>({loading ? "…" : facetCount("plat", (x) => x.platforms.includes(p))})</span></label>)}</div>
-          <div className="fgroup"><h4>Followers tier</h4>
+          <div className="fgroup"><h4>{t("platform241")}</h4>
+            {platforms.map((p) => <label key={p}><input type="checkbox" disabled={!loading && facetCount("plat", (x) => x.platforms.includes(p)) === 0 && !plats.includes(p)} checked={plats.includes(p)} onChange={() => toggle(plats, setPlats, p)} /> {p} <span style={{ color: "var(--gray)", fontSize: 12 }}>{loading ? "" : ` (${facetCount("plat", (x) => x.platforms.includes(p))})`}</span></label>)}</div>
+          <div className="fgroup"><h4>{t("followersTier241")}</h4>
             <select className="input" value={minFollowers} onChange={(e) => { setMinFollowers(+e.target.value); setPage(1); }} aria-label="Minimum followers">
-              <option value={0}>Any size</option><option value={100000}>100K+</option><option value={500000}>500K+</option><option value={1000000}>1M+</option>
+              <option value={0}>{t("anySize241")}</option><option value={100000}>100K+</option><option value={500000}>500K+</option><option value={1000000}>1M+</option>
             </select></div>
-          <div className="fgroup"><h4>Avg views / video</h4>
+          <div className="fgroup"><h4>{t("avgViews241")}</h4>
             <select className="input" value={minViews} onChange={(e) => { setMinViews(+e.target.value); setPage(1); }} aria-label="Minimum average views">
-              <option value={0}>Any views</option><option value={100000}>100K+</option><option value={250000}>250K+</option><option value={500000}>500K+</option>
+              <option value={0}>{t("anyViews241")}</option><option value={100000}>100K+</option><option value={250000}>250K+</option><option value={500000}>500K+</option>
             </select></div>
-          <div className="fgroup"><label><input type="checkbox" checked={verifiedOnly} onChange={(e) => { setVerifiedOnly(e.target.checked); setPage(1); }} /> Verified only ✔</label></div>
+          <div className="fgroup"><label><input type="checkbox" checked={verifiedOnly} onChange={(e) => { setVerifiedOnly(e.target.checked); setPage(1); }} /> {t("verifiedOnly241")} ✔</label></div>
           <button className="btn btn-ghost" style={{ width: "100%", marginBottom: 10 }}
             onClick={() => { setQ(""); setCats([]); setPlats([]); setLocs([]); setVerifiedOnly(false); setMaxBudget(0); setMinFollowers(0); setMinViews(0); setPage(1); }}>
-            Clear all filters</button>
+            {t("clearAll241")}</button>
         </aside>
         <div ref={listRef}>
           <div className="toolbar search51">
@@ -140,9 +140,9 @@ function Directory() {
                     </button>))}
                 </div>)}
             </div>
-            <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sort creators">
-              <option value="popular">Most popular</option><option value="views">Highest avg views</option>
-              <option value="followers">Most followers</option>
+            <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label={t("sortPromoters241")}>
+              <option value="popular">{t("mostPopular241")}</option><option value="views">{t("highestViews241")}</option>
+              <option value="followers">{t("mostFollowers241")}</option>
             </select>
           </div>
           <div className="chip-row" role="group" aria-label="Category">
@@ -150,7 +150,7 @@ function Directory() {
             {categories.map((c) => <button key={c.name} type="button" className={cats.includes(c.name) ? "on" : ""} aria-pressed={cats.includes(c.name)} onClick={() => toggle(cats, setCats, c.name)}>{c.name}</button>)}
           </div>
           <p style={{ color: "var(--gray)", marginTop: 0, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
-            {loading ? "Loading promoters…" : results.length === 0 ? "0 results" : results.length === 1 ? "1 result" : `${t("showing")} ${(safePage - 1) * PAGE + 1}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} results`}
+            {loading ? t("loadingPromoters241") : results.length === 0 ? "0 results" : results.length === 1 ? "1 result" : `${t("showing")} ${(safePage - 1) * PAGE + 1}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} results`}
             {!loading && <DemoBadge live={live} />}
           </p>
           <p className="rate-note55">{t("avg55")} · {t("simple55Note")}</p>

@@ -1,21 +1,20 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Refund Policy — Iftopia", description: "When held campaign money is refunded: before a creator starts, disputes and timelines." };
+export const metadata: Metadata = { title: "Earnings & Cancellations — Iftopia", description: "What happens to promoter earnings if a campaign is cancelled, proof is rejected, or counted views are disputed." };
 export default function RefundPolicy() {
   return (
     <div className="prose">
-      <h1>Refund Policy</h1>
-      <p><em>Last updated: December 2026. Plain-language summary — the <Link href="/terms" style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link> govern in case of conflict.</em></p>
-      <h2>Before a creator is selected / work starts</h2>
-      <p>If you request a refund before a creator is picked or starts work, the held advance is refunded in full to your original payment method within 7 working days. The campaign stops when the refund is requested.</p>
-      <h2>After work starts</h2>
-      <p>Once a creator has started or delivered, refunds are decided through the dispute process. Both sides submit evidence in the order room (live link, screenshots, messages) and the platform decides fairly based on the brief that was agreed.</p>
-      <h2>Creator does not deliver</h2>
-      <p>If a creator misses the delivery date without posting, the held amount for that order is refundable to the brand, and the creator&apos;s rating is affected.</p>
-      <h2>How to request</h2>
-      <p>Open the order in your dashboard and choose “Request refund”, or contact support with your order reference. Never arrange refunds outside the platform — held-payment process only applies inside.</p>
+      <h1>Earnings &amp; Cancellations</h1>
+      <p><em>Last updated: December 2026. Plain-language summary — the <Link href="/terms" style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link> govern in case of conflict. Final legal terms are being prepared with counsel.</em></p>
+      <p>Iftopia does not take company deposits or payments on this website, so there is no on-site deposit to refund. Companies arrange campaigns with Iftopia privately; this page explains what happens to <b>promoter earnings</b>.</p>
+      <h2>Campaign cancelled before you post</h2>
+      <p>If a campaign is cancelled before you are selected or before you post, no earnings are created for that campaign and nothing is owed for work that was not posted. Your application simply closes.</p>
+      <h2>After you post</h2>
+      <p>Submit the live post link as proof. Earnings are based on counted views at the campaign rate in US dollars ($), move from Pending to Available after review, and can then be requested from My Wallet to bKash, Nagad or Binance.</p>
+      <h2>Proof rejected or views disputed</h2>
+      <p>If proof is rejected or counted views look wrong, you see the reason in your order. Raise it from the order or contact support with the live link and screenshots; Iftopia reviews the evidence and replies with the outcome. Fake views, bots or misleading proof can remove the result.</p>
       <h2>বাংলা সারসংক্ষেপ</h2>
-      <p>ক্রিয়েটর বাছাই/কাজ শুরুর আগে রিফান্ড চাইলে হেল্ড অগ্রিম পুরোটা ৭ কর্মদিবসের মধ্যে ফেরত। কাজ শুরুর পর বিরোধ প্রক্রিয়ায় অর্ডার রুমের প্রমাণ দেখে সিদ্ধান্ত হয়। ক্রিয়েটর ডেলিভারি না দিলে অর্থ ফেরতযোগ্য।</p>
+      <p>এই website-এ company deposit বা payment নেওয়া হয় না, তাই ফেরত দেওয়ার মতো on-site deposit নেই। Post করার আগে campaign বাতিল হলে earning তৈরি হয় না। Post করার পর live link proof দিলে counted views অনুযায়ী US dollar-এ earning Pending থেকে Available হয়; My Wallet থেকে bKash, Nagad বা Binance-এ payout চাওয়া যায়। Proof reject হলে order-এ কারণ দেখা যায়; প্রমাণ দিয়ে আবার জানানো যায়।</p>
     </div>
   );
 }

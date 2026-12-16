@@ -29,19 +29,19 @@ function Inner({ compact = false }: { compact?: boolean }) {
         {t("calcSub")}
       </p>
       <div className="tabs" role="tablist" aria-label="Calculator mode" style={{ margin: "18px 0 6px" }}>
-        <button role="tab" aria-selected={mode === "views"} className={mode === "views" ? "on" : ""} onClick={() => setMode("views")}>Views → Cost</button>
-        <button role="tab" aria-selected={mode === "budget"} className={mode === "budget" ? "on" : ""} onClick={() => setMode("budget")}>Budget → Views</button>
+        <button role="tab" aria-selected={mode === "views"} className={mode === "views" ? "on" : ""} onClick={() => setMode("views")}>{t("calcTabViews241")}</button>
+        <button role="tab" aria-selected={mode === "budget"} className={mode === "budget" ? "on" : ""} onClick={() => setMode("budget")}>{t("calcTabBudget241")}</button>
       </div>
       {mode === "views" ? (<>
-        <label className="lbl" style={{ color: "#fff", marginTop: 14 }}>Target counted views: {(views / 1000000).toFixed(1)}M</label>
-        <input type="range" min={100000} max={10000000} step={100000} value={views} onChange={(e) => setViews(+e.target.value)} aria-label="Target counted views" />
+        <label className="lbl" style={{ color: "#fff", marginTop: 14 }}>{t("calcTarget241")}: {(views / 1000000).toFixed(1)}M</label>
+        <input type="range" min={100000} max={10000000} step={100000} value={views} onChange={(e) => setViews(+e.target.value)} aria-label={t("calcTarget241")} />
       </>) : (<>
-        <label className="lbl" style={{ color: "#fff", marginTop: 14 }}>Your budget: {fmt(budget)}</label>
-        <input type="range" min={50} max={5000} step={50} value={budget} onChange={(e) => setBudget(+e.target.value)} aria-label="Budget in dollar" />
-        <p style={{ color: "var(--lime)", fontWeight: 800, fontSize: 20, margin: "8px 0 0" }}>≈ {(estViews / 1000000).toFixed(2)}M counted views at this rate</p>
+        <label className="lbl" style={{ color: "#fff", marginTop: 14 }}>{t("calcAmount241")}: {fmt(budget)}</label>
+        <input type="range" min={50} max={5000} step={50} value={budget} onChange={(e) => setBudget(+e.target.value)} aria-label={t("calcAmount241")} />
+        <p style={{ color: "var(--lime)", fontWeight: 800, fontSize: 20, margin: "8px 0 0" }}>≈ {(estViews / 1000000).toFixed(2)}M {t("calcEst241")}</p>
       </>)}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16, marginTop: 10 }}>
-        <div><label className="lbl" style={{ color: "#fff" }}>Rate per 1M counted views ($) — sample example, each campaign shows its own rate</label>
+        <div><label className="lbl" style={{ color: "#fff" }}>{t("calcRate241")}</label>
           <input className="input" type="number" min={0} value={rate} onChange={(e) => setRate(+e.target.value || 0)} aria-label="Rate per million views" /></div>
       </div>
       <div aria-live="polite" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 16 }}>

@@ -336,7 +336,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("slice E01-08 counsel/rail/sim/restore/hypercare NO-GO", /SLICE_E/.test(o) && /E08 hypercare/.test(o) && /silence never signs/.test(o));
  ok("audit notes provenance/UIUX163 open", /AUDIT19_NOTES/.test(o) && /Metric provenance/.test(o) && /none adopted/.test(o));
  const cr = readFileSync(join(root,"src/app/creators/page.tsx"),"utf8");
- ok("filter counts never (0) while loading", (cr.match(/loading \? "…"/g)||[]).length===2); // i234 district/budget filters removed promoter-only
+ ok("filter counts never (0) while loading", !cr.includes('loading ? "…"') && cr.includes('loading ? ""')); // i241 counts hidden while loading, no (…)
 }
 
 // 3r) P0 audit fixes (Duck metric/checkout, Grok demo/verification/ledger/dual-hiring).
@@ -374,7 +374,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
  ok("sample tick/rating fencing + per-creator budget + plural", !/sampleVerified/.test(ui) && /perMillion/.test(ui) && !/c\.jobs === 1/.test(ui)); // i234 rating/jobs/package price removed
  ok("pwa dismissal persists (localStorage)", /localStorage/.test(readFileSync(join(root,"src/components/pwa.tsx"),"utf8")));
- ok("calculator illustrative + contact aim not guarantee", /sample example, each campaign shows its own rate/.test(readFileSync(join(root,"src/components/calc.tsx"),"utf8")) && /an aim, not a guarantee/.test(readFileSync(join(root,"src/app/contact/page.tsx"),"utf8")));
+ ok("calculator illustrative + contact aim not guarantee", /calcRate241/.test(readFileSync(join(root,"src/components/calc.tsx"),"utf8")) && /an aim, not a guarantee/.test(readFileSync(join(root,"src/app/contact/page.tsx"),"utf8")));
  ok("demo governance + no #1 claim register", /DEMO_GOVERNANCE/.test(readFileSync(join(root,"src/lib/ops19.ts"),"utf8")));
 }
 
@@ -2585,7 +2585,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i208 chat search rename feedback share attach disclaimer',masc.includes('search208')&&masc.includes('renaming208')&&masc.includes('feedback208')&&masc.includes('share208')&&masc.includes('attach208')&&masc.includes('disc208')&&/thumb208:/.test(ic)&&/clip208:/.test(ic)&&i208.includes('.ifto208-search'));
  ok('i208 FAQ training wallet profile applications voice greeting',masc.includes('কেমন আছো')&&masc.includes('/dashboard/wallet')&&masc.includes('Edit Profile')&&masc.includes('My Applications')&&masc.includes('Binance')&&masc.includes('Black is shown disabled'));
  const cr=readFileSync('src/app/creator-rules/page.tsx','utf8'),cl=readFileSync('src/app/claims/page.tsx','utf8');
- ok('i208 old bhuiyan name gone user pages',!cr.includes('inside bhuiyan')&&cr.includes('inside Iftopia')&&!cl.includes('claim on bhuiyan'));
+ ok('i208 old bhuiyan name gone user pages',!cr.includes('inside bhuiyan')&&cr.includes('Promoter Rules')&&!cl.includes('claim on bhuiyan'));
  ok('i208 help modal short viewport close visible',i208.includes('max-height:min(92dvh')&&i208.includes('@media(max-height:560px)'));
 }
 { // Iteration 209 owner name removed everywhere site
@@ -2809,7 +2809,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i234 rules creator-only verification thread dispute ticket report',rules.includes("get('role', 'creator') == 'creator'")&&rules.includes('verificationStatus')&&rules.includes('participants == [request.auth.uid]')&&rules.includes('fromUid == request.auth.uid')&&rules.includes("reporterUid == (request.auth == null ? 'guest'"));
  ok('i234 rules campaign exists open payout no decimal',rules.includes('campaigns/$(request.resource.data.campaignId)')&&rules.includes("!('amount' in request.resource.data)"));
  ok('i234 csp enforced img prototype etag sw cap ttl',cfg.includes('Content-Security-Policy')&&!cfg.includes('Report-Only')&&img.includes('hasOwnProperty')&&img.includes('ETag')&&sw.includes('MAX_ENTRIES')&&sw.includes('IMG_TTL'));
- ok('i234 creators promoter-only no budget district price',!cr.includes('Budget (from price)')&&!cr.includes('<h4>District</h4>')&&cr.includes('Promoter profiles')&&!ui.includes('Package from'));
+ ok('i234 creators promoter-only no budget district price',!cr.includes('Budget (from price)')&&!cr.includes('<h4>District</h4>')&&cr.includes('promoterProfiles241')&&!ui.includes('Package from'));
  ok('i234 campaigns localised grammar sort visible only',camp.includes('campTitle234')&&camp.includes('result234')&&!camp.includes('Highest budget'));
  ok('i234 footer language header lock dictionary warn',ui.includes('<LangSelect82 wide />')&&i18n.includes('missing ${lang}:${k}')&&i18n.includes('extra234'));
  ok('i234 applications equal icon fits splash 4s overlay priority',css.includes('grid-template-columns:repeat(3,minmax(0,1fr))!important')&&css.includes('.apps200-compact .stat74-tile{width:44px')&&css.includes('animation:ifto213-autohide .3s ease 3.7s forwards')&&css.includes('body:has(.nav-more-menu)'));
@@ -2885,13 +2885,29 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  cfg=readFileSync('next.config.mjs','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  const keys240=["updateReady240","reload240","later240","copyright240","madeIn240","catComedy63"];
  ok('i240 dict parity 4 langs',keys240.every(k=>(i18n.match(new RegExp(k,'g'))||[]).length>=4)&&i18n.includes('extra240'));
- ok('i240 update bar slim localised reserve',pwa.includes('pwa-update240')&&pwa.includes('updateReady240')&&!pwa.includes('<b>Update ready</b>'));
+ ok('i240 update bar slim localised reserve',pwa.includes('iftopia-update-later241')&&pwa.includes('updateReady240')&&!pwa.includes('<b>Update ready</b>'));
  ok('i240 help count spacing template',help.includes('articles233.length} ${'));
  ok('i240 campaigns category labels localised',camp.includes('catLabel240'));
  ok('i240 sitemap no shared lastmod utility out promoter-rules',!sm.includes('BUILD_DATE')&&!sm.includes('"/referral"')&&!sm.includes('"/view-verification"')&&sm.includes('"/promoter-rules"')&&!sm.includes('"/creator-rules"'));
  ok('i240 footer copyright localised promoter link',ui.includes('copyright240')&&ui.includes('/promoter-rules'));
  ok('i240 creator-rules redirect',cfg.includes('"/creator-rules"')&&cfg.includes('"/promoter-rules"'));
  ok('i240 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 241 rounds261-265 legal/update/calculator/creators/language
+ const terms=readFileSync('src/app/terms/page.tsx','utf8'),refund=readFileSync('src/app/refund-policy/page.tsx','utf8'),
+ rules=readFileSync('src/app/creator-rules/page.tsx','utf8'),pwa=readFileSync('src/components/pwa.tsx','utf8'),
+ layout=readFileSync('src/app/layout.tsx','utf8'),calc=readFileSync('src/components/calc.tsx','utf8'),
+ creators=readFileSync('src/app/creators/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ home=readFileSync('src/app/page.tsx','utf8');
+ ok('i241 legal promoter-only no deposit fee 7day either-side',!terms.includes('Brand deposits')&&!terms.includes('platform fee may apply')&&!terms.includes('7 working days')&&!terms.includes('Either side')&&terms.includes('no company or brand accounts')&&terms.includes('bKash, Nagad or Binance'));
+ ok('i241 refund earnings cancellations no held advance',!refund.includes('held advance')&&!refund.includes('7 working days')&&refund.includes('does not take company deposits')&&refund.includes('Pending to Available'));
+ ok('i241 promoter rules title join',rules.includes('Promoter Rules — Iftopia')&&rules.includes('Join as a promoter')&&!rules.includes('Creator Rules'));
+ ok('i241 update card in-flow later persists',layout.indexOf('<PwaInstall />')<layout.indexOf('<main')&&pwa.includes('iftopia-update-later241')&&!pwa.includes('pwa-update240'));
+ ok('i241 calculator promoter tabs localised',calc.includes('calcTabViews241')&&!calc.includes('Views → Cost')&&!calc.includes('Budget → Views'));
+ ok('i241 creators sort save verified count loading',creators.includes('sortPromoters241')&&!creators.includes('Sort creators')&&!creators.includes('"…"')&&i18n.includes('verifiedPromoter241'));
+ const keys241=["creatorRules","calcTabViews241","sortPromoters241","promoterProfiles241"];
+ ok('i241 dict parity 4 langs',keys241.every(k=>(i18n.match(new RegExp(k,'g'))||[]).length>=4)&&i18n.includes('extra241'));
+ ok('i241 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
