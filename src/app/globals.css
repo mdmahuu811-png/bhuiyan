@@ -4687,3 +4687,10 @@ html body .earn148-simple .earn181-request{align-self:flex-start;flex:none;width
  .auth51{width:calc(100vw - 24px);margin:12px auto;border-radius:24px;overflow:hidden;border:1px solid #e9e2f5;box-shadow:0 18px 48px rgba(42,16,101,.14)}
  .auth51 .auth-form{border:0!important;box-shadow:none!important}
 }
+
+/* Iteration 199 Iftopia chat balance Mino pattern: composer boxes equal */
+.ifto199-composer{align-items:center;gap:6px;padding:6px;margin:12px 14px 14px}
+.ifto199-composer input{min-height:40px;height:40px;padding:0 14px}
+.ifto199-composer button{width:40px!important;height:40px!important;flex:none;display:grid;place-items:center;padding:0}
+.ifto199-composer .ifto194-mic.on{background:#fee2e2!important;color:#dc2626}
+.mascot-chips.ifto59-suggest{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}

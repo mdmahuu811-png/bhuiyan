@@ -91,10 +91,10 @@ FAQ.push({ href: "/trust", keys: ["demo and what is real", "কোনটা demo
   hi: "Identity checked का मतलब सिर्फ identity है, content/audience/performance नहीं। Average views अनुमानित हैं, guarantee नहीं।",
   ne: "Identity checked भनेको identity मात्र हो, content/audience/performance होइन। Average views अनुमानित हो, guarantee होइन।" } });
 const FALLBACK: Record<Lang, string> = {
-  en: "I do not have that answer yet — escalate to admin below and a human will reply.",
-  bn: "এই উত্তরটা আমার কাছে এখনো নেই — নিচে admin এর কাছে পাঠাও, মানুষ উত্তর দেবে।",
-  hi: "यह जवाब मेरे पास अभी नहीं है — नीचे admin को भेजें, इंसान जवाब देगा।",
-  ne: "यो जवाफ मसँग अहिले छैन — तल admin लाई पठाउनुहोस्, मानिसले जवाफ दिन्छ।",
+  en: "I do not have that answer yet — try asking in different words.",
+  bn: "এই উত্তরটা আমার কাছে এখনো নেই — অন্য কথায় জিজ্ঞেস করে দেখো।",
+  hi: "यह जवाब मेरे पास अभी नहीं है — दूसरे शब्दों में पूछकर देखें।",
+  ne: "यो जवाफ मसँग अहिले छैन — अर्को शब्दमा सोधेर हेर्नुहोस्।",
 };
 export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose?: () => void }) {
   const { t, lang } = useLang();
@@ -113,13 +113,13 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   }
   const [listening194, setListening194] = useState(false);
   function voice194() { // i194 Mino pattern: real voice input where browser supports it
-    const SR = (window as unknown as { SpeechRecognition?: new () => { lang: string; interimResults: boolean; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void } }).SpeechRecognition
-      || (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; interimResults: boolean; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void } }).webkitSpeechRecognition;
+    const SR = (window as unknown as { SpeechRecognition?: new () => { lang: string; interimResults: boolean; onresult: ((e: { results: { length: number; [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void } }).SpeechRecognition
+      || (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; interimResults: boolean; onresult: ((e: { results: { length: number; [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void } }).webkitSpeechRecognition;
     if (!SR) return;
     const rec = new SR();
     rec.lang = lang === "bn" ? "bn-BD" : lang === "hi" ? "hi-IN" : lang === "ne" ? "ne-NP" : "en-US";
-    rec.interimResults = false;
-    rec.onresult = (e) => { const text = e.results[0][0].transcript; setQ(text); };
+    rec.interimResults = true; // i199 Mino pattern: words appear while speaking
+    rec.onresult = (e) => { const text = e.results[e.results.length-1][0].transcript; setQ(text); };
     rec.onend = () => setListening194(false);
     rec.onerror = () => setListening194(false);
     setListening194(true); rec.start();
@@ -145,12 +145,11 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
       {msgs.length === 0 && <div className="mascot-chips ifto59-suggest">
         {chips.slice(0, 4).map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
       </div>}
-      <form className="ifto58-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
+      <form className="ifto58-composer ifto199-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ask58")} aria-label={t("ask58")} />
         <button type="button" className={`ifto194-mic${listening194 ? " on" : ""}`} aria-label={lang === "bn" ? "ভয়েসে বলো" : "Voice input"} aria-pressed={listening194} onClick={voice194}><LineIcon name="mic" size={19} /></button>
         <button type="submit" className={q.trim() ? "ifto194-send-on" : "ifto194-send-off"} aria-label={t("mascotSend")} disabled={!q.trim()}>↑</button>
       </form>
-      <p className="ifto58-human"><Link href="/dashboard/support">{t("human58")}</Link></p>
     </section>
   );
 }

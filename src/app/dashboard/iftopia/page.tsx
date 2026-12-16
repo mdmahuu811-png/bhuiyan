@@ -8,7 +8,7 @@ import { useLang } from "@/lib/i18n";
 export default function P() {
   const { t } = useLang();
   return (
-    <DashShell title={t("mascotChat")} sub={t("iftoPage64")}>
+    <DashShell title={t("mascotChat")}>
       <div className="ifto58-page"><IftopiaChat full /></div>
     </DashShell>
   );
