@@ -2475,5 +2475,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i191 login purple no white cream stage feather mask',i191.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i191.includes('radial-gradient(ellipse 72% 72%')&&/auth189-side/.test(login)&&/autoPlay muted loop/.test(login));
   ok('i191 internal keys preserved firebase theme lang',/bhuiyan-96435/.test(readFileSync('src/lib/firebase.ts','utf8'))&&/bhuiyan-theme/.test(lay)&&/bhuiyan-lang/.test(lay));
 }
+{ // Iteration 192 earnings box height button stretch fix
+  const css=readFileSync('src/app/globals.css','utf8');
+  const i192=css.slice(css.lastIndexOf('Iteration 192'));
+  ok('i192 earnings boxes fixed compact height no stretch',i192.includes('.earn181-card{height:86px;min-height:86px;max-height:86px')&&i192.includes('align-items:start'));
+  ok('i192 value label tile bigger inside small box',i192.includes('.earn181-txt b{font-size:23px')&&i192.includes('.earn181-txt small{font-size:12.5px')&&i192.includes('.stat74-tile{width:38px;height:38px'));
+  ok('i192 request button natural width no stretch',i192.includes('.earn181-request{align-self:flex-start;flex:none;width:auto!important')&&!i192.includes('width:100%!important'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
