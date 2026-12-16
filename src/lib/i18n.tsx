@@ -1137,7 +1137,9 @@ export function LangProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("bhuiyan-lang", l);
     document.documentElement.lang = l === "bn" ? "bn-BD" : l === "hi" ? "hi-IN" : l === "ne" ? "ne-NP" : "en";
   };
-  const t = (k: string) => dict[lang][k] ?? dict.en[k] ?? k;
+  const t = (k: string) => { const v = dict[lang][k]; if (v !== undefined) return v;
+    if (process.env.NODE_ENV !== "production") console.warn(`[i18n] missing ${lang}:${k} — English fallback`); // i234 never silent in dev
+    return dict.en[k] ?? k; };
   return <Ctx.Provider value={{ lang, setLang, t }}>{children}</Ctx.Provider>;
 }
 
@@ -1435,3 +1437,33 @@ const extra200: Record<string, Record<string,string>> = {
  ne:{back200:"प्रोफाइलमा फर्कनुहोस्",confirm200:"Confirm गर्नुहोस्",noAppTab200_all:"अहिलेसम्म आवेदन छैन",noAppTabSub200_all:"लाइभ क्याम्पेनमा आवेदन गर्नुहोस्, यहाँ देखिन्छ।",noAppTab200_pending:"pending आवेदन छैन",noAppTabSub200_pending:"निर्णय पर्खिरहेका आवेदन यहाँ आउँछन्।",noAppTab200_active:"approved आवेदन छैन",noAppTabSub200_active:"छानिएका आवेदन यहाँ आउँछन्।",noAppTab200_rejected:"rejected आवेदन छैन",noAppTabSub200_rejected:"नछानिएका आवेदन यहाँ आउँछन्।"},
 };
 for (const l of Object.keys(extra200)) Object.assign(dict[l as Lang], extra200[l]);
+
+// Iteration 234: footer promoter wording all languages + campaigns top
+// fully localised (was hardcoded English) + simple note without slots promise.
+const extra234: Record<string, Record<string,string>> = {
+ en:{footBrands:"Legal",footTagline:"Bangladesh's logo-promotion marketplace. Iftopia posts campaigns; promoters earn dollars from counted views.",viewHire:"View profile",simple55Note:"Simple first: rate per 1M counted views and next step — details one tap away",
+  campTitle234:"Campaigns",campSub234:"Campaigns posted by Iftopia. Promoters apply, work, submit proof and get paid per million counted views in US dollars ($).",
+  campSearch234:"Search campaigns…",allCats234:"All categories",sort234:"Sort campaigns",newest234:"Newest",rateSort234:"Highest rate per 1M views",slotsSort234:"Most slots open",
+  clear234:"Clear search & filters",loadingCamp234:"Loading campaigns…",noCamp234:"No campaigns match",noCampSub234:"Try a different search or category.",
+  newHere234:"New here?",joinSub234:"Join as a promoter, complete your profile and apply to a live campaign.",joinBtn234:"Join as a promoter",
+  result234:"result",results234:"results",closedSub234:"Past-deadline campaigns are never shown as open and accept no applications.",catScroll234:"Category, scroll for more"},
+ bn:{footBrands:"আইনি",footTagline:"বাংলাদেশের লোগো-প্রমোশন মার্কেটপ্লেস। Iftopia ক্যাম্পেইন পোস্ট করে; প্রমোটাররা গণনা করা ভিউ থেকে ডলারে আয় করে।",viewHire:"প্রোফাইল দেখুন",simple55Note:"আগে সহজ: প্রতি 1M counted view-এর rate আর পরের ধাপ — বিস্তারিত এক tap দূরে",
+  campTitle234:"ক্যাম্পেইন",campSub234:"Iftopia ক্যাম্পেইন পোস্ট করে। প্রমোটাররা আবেদন করে, কাজ করে, প্রমাণ দেয় এবং প্রতি মিলিয়ন counted view-তে US dollar ($)-এ পেমেন্ট পায়।",
+  campSearch234:"ক্যাম্পেইন খুঁজুন…",allCats234:"সব ক্যাটাগরি",sort234:"ক্যাম্পেইন সাজান",newest234:"সবচেয়ে নতুন",rateSort234:"প্রতি 1M view-তে সর্বোচ্চ rate",slotsSort234:"সবচেয়ে বেশি slot খালি",
+  clear234:"Search ও filter মুছুন",loadingCamp234:"ক্যাম্পেইন load হচ্ছে…",noCamp234:"কোনো ক্যাম্পেইন মেলেনি",noCampSub234:"অন্য search বা ক্যাটাগরি চেষ্টা করুন।",
+  newHere234:"নতুন এখানে?",joinSub234:"প্রমোটার হিসেবে যোগ দিন, প্রোফাইল সম্পূর্ণ করুন এবং live ক্যাম্পেইনে আবেদন করুন।",joinBtn234:"প্রমোটার হিসেবে যোগ দিন",
+  result234:"টি ফলাফল",results234:"টি ফলাফল",closedSub234:"মেয়াদ শেষ ক্যাম্পেইন কখনো open দেখায় না এবং আবেদন নেয় না।",catScroll234:"ক্যাটাগরি, আরও দেখতে scroll করুন"},
+ hi:{footBrands:"कानूनी",footTagline:"बांग्लादेश का लोगो-प्रोमोशन मार्केटप्लेस। Iftopia कैंपेन पोस्ट करता है; प्रमोटर गिने व्यूज़ से डॉलर कमाते हैं।",viewHire:"प्रोफ़ाइल देखें",simple55Note:"पहले आसान: प्रति 1M counted view दर और अगला कदम — विवरण एक tap दूर",
+  campTitle234:"कैंपेन",campSub234:"Iftopia कैंपेन पोस्ट करता है। प्रमोटर आवेदन करते हैं, काम करते हैं, प्रमाण देते हैं और प्रति मिलियन counted view US dollar ($) में भुगतान पाते हैं।",
+  campSearch234:"कैंपेन खोजें…",allCats234:"सभी श्रेणी",sort234:"कैंपेन क्रमबद्ध करें",newest234:"सबसे नए",rateSort234:"प्रति 1M view सबसे ऊँची दर",slotsSort234:"सबसे ज़्यादा slot खाली",
+  clear234:"Search और filter साफ़ करें",loadingCamp234:"कैंपेन load हो रहे हैं…",noCamp234:"कोई कैंपेन नहीं मिला",noCampSub234:"दूसरी search या श्रेणी आज़माएँ।",
+  newHere234:"यहाँ नए हैं?",joinSub234:"प्रमोटर के रूप में जुड़ें, प्रोफ़ाइल पूरा करें और live कैंपेन में आवेदन करें।",joinBtn234:"प्रमोटर के रूप में जुड़ें",
+  result234:"परिणाम",results234:"परिणाम",closedSub234:"समय-सीमा बीते कैंपेन कभी open नहीं दिखते और आवेदन नहीं लेते।",catScroll234:"श्रेणी, और देखने के लिए scroll करें"},
+ ne:{footBrands:"कानुनी",footTagline:"बङ्गलादेशको लोगो-प्रोमोसन मार्केटप्लेस। Iftopia क्याम्पेन पोस्ट गर्छ; प्रमोटर गनिएको भ्युबाट डलर कमाउँछन्।",viewHire:"प्रोफाइल हेर्नुहोस्",simple55Note:"पहिले सजिलो: प्रति 1M counted view दर र अर्को कदम — विवरण एक tap टाढा",
+  campTitle234:"क्याम्पेन",campSub234:"Iftopia क्याम्पेन पोस्ट गर्छ। प्रमोटर आवेदन गर्छन्, काम गर्छन्, प्रमाण दिन्छन् र प्रति मिलियन counted view US dollar ($) मा भुक्तानी पाउँछन्।",
+  campSearch234:"क्याम्पेन खोज्नुहोस्…",allCats234:"सबै श्रेणी",sort234:"क्याम्पेन क्रम मिलाउनुहोस्",newest234:"सबैभन्दा नयाँ",rateSort234:"प्रति 1M view सबैभन्दा उच्च दर",slotsSort234:"सबैभन्दा धेरै slot खाली",
+  clear234:"Search र filter हटाउनुहोस्",loadingCamp234:"क्याम्पेन load हुँदैछ…",noCamp234:"कुनै क्याम्पेन मिलेन",noCampSub234:"अर्को search वा श्रेणी प्रयास गर्नुहोस्।",
+  newHere234:"यहाँ नयाँ हुनुहुन्छ?",joinSub234:"प्रमोटरका रूपमा जोडिनुहोस्, प्रोफाइल पूरा गर्नुहोस् र live क्याम्पेनमा आवेदन गर्नुहोस्।",joinBtn234:"प्रमोटरका रूपमा जोडिनुहोस्",
+  result234:"नतिजा",results234:"नतिजा",closedSub234:"म्याद सकिएका क्याम्पेन कहिल्यै open देखिँदैनन् र आवेदन लिँदैनन्।",catScroll234:"श्रेणी, थप हेर्न scroll गर्नुहोस्"},
+};
+for (const l of Object.keys(extra234)) Object.assign(dict[l as Lang], extra234[l]);

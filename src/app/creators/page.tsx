@@ -62,7 +62,6 @@ function Directory() {
     (exclude === "plat" || !plats.length || plats.some((p) => c.platforms.includes(p))) &&
     (exclude === "loc" || !locs.length || locs.includes(c.location)) &&
     (!verifiedOnly || c.verified) &&
-    (!maxBudget || c.fromPrice <= maxBudget) &&
     (!minFollowers || parseN(c.followers) >= minFollowers) &&
     (!minViews || (c.avgViews ?? 0) >= minViews);
   // Facet counts scoped to the other active filters (not global totals).
@@ -71,8 +70,7 @@ function Directory() {
   const results = useMemo(() => {
     let r = items.filter((c) => passes(c));
     const by: Record<string, (a: Creator, b: Creator) => number> = {
-      "price-low": (a, b) => a.fromPrice - b.fromPrice, "price-high": (a, b) => b.fromPrice - a.fromPrice,
-      rating: (a, b) => b.rating - a.rating, popular: (a, b) => b.jobs - a.jobs,
+      popular: (a, b) => (b.avgViews??0)-(a.avgViews??0), // i234 no price/rating/jobs sort
       views: (a, b) => (b.avgViews ?? 0) - (a.avgViews ?? 0), followers: (a, b) => parseN(b.followers) - parseN(a.followers),
     };
     return [...r].sort(by[sort] ?? by.popular);
@@ -102,26 +100,18 @@ function Directory() {
   const districtOptions = [...new Set([...items.map((c) => c.location), ...allDistricts])];
   return (
     <>
-      <PageHero title="Find Creators" sub="Verified Bangladeshi creators ready to carry your logo. Filter by category, platform, district, budget and views." />
+      <PageHero title="Promoter profiles" sub="Promoters who apply to Iftopia campaigns. Campaigns are posted by Iftopia and pay per million counted views — profiles are not for hire." />
       <div className="wrap"><SearchToggle53 active="creators" q={q} /></div>
       <div className="wrap directory simple49">
         <aside className="filters">
           <h3>Filters</h3>
           <div className="fgroup"><h4>Category</h4>
             {categories.map((c) => (
-              <label key={c.name}><input type="checkbox" checked={cats.includes(c.name)} onChange={() => toggle(cats, setCats, c.name)} /> {c.name}
+              <label key={c.name}><input type="checkbox" disabled={!loading && facetCount("cat", (x) => x.category === c.name) === 0 && !cats.includes(c.name)} checked={cats.includes(c.name)} onChange={() => toggle(cats, setCats, c.name)} /> {c.name}
                 <span style={{ color: "var(--gray)", fontSize: 12 }}>({loading ? "…" : facetCount("cat", (x) => x.category === c.name)})</span></label>
             ))}</div>
           <div className="fgroup"><h4>Platform</h4>
-            {platforms.map((p) => <label key={p}><input type="checkbox" checked={plats.includes(p)} onChange={() => toggle(plats, setPlats, p)} /> {p} <span style={{ color: "var(--gray)", fontSize: 12 }}>({loading ? "…" : facetCount("plat", (x) => x.platforms.includes(p))})</span></label>)}</div>
-          <div className="fgroup"><h4>District</h4>
-            <div style={{ maxHeight: 190, overflowY: "auto" }}>
-              {districtOptions.map((d) => <label key={d}><input type="checkbox" checked={locs.includes(d)} onChange={() => toggle(locs, setLocs, d)} /> {d} <span style={{ color: "var(--gray)", fontSize: 12 }}>({loading ? "…" : facetCount("loc", (x) => x.location === d)})</span></label>)}
-            </div></div>
-          <div className="fgroup"><h4>Budget (from price)</h4>
-            <select className="input" value={maxBudget} onChange={(e) => { setMaxBudget(+e.target.value); setPage(1); }} aria-label="Maximum budget">
-              <option value={0}>Any budget</option><option value={15}>Up to $15</option><option value={25}>Up to $25</option><option value={40}>Up to $40</option>
-            </select></div>
+            {platforms.map((p) => <label key={p}><input type="checkbox" disabled={!loading && facetCount("plat", (x) => x.platforms.includes(p)) === 0 && !plats.includes(p)} checked={plats.includes(p)} onChange={() => toggle(plats, setPlats, p)} /> {p} <span style={{ color: "var(--gray)", fontSize: 12 }}>({loading ? "…" : facetCount("plat", (x) => x.platforms.includes(p))})</span></label>)}</div>
           <div className="fgroup"><h4>Followers tier</h4>
             <select className="input" value={minFollowers} onChange={(e) => { setMinFollowers(+e.target.value); setPage(1); }} aria-label="Minimum followers">
               <option value={0}>Any size</option><option value={100000}>100K+</option><option value={500000}>500K+</option><option value={1000000}>1M+</option>
@@ -134,12 +124,11 @@ function Directory() {
           <button className="btn btn-ghost" style={{ width: "100%", marginBottom: 10 }}
             onClick={() => { setQ(""); setCats([]); setPlats([]); setLocs([]); setVerifiedOnly(false); setMaxBudget(0); setMinFollowers(0); setMinViews(0); setPage(1); }}>
             Clear all filters</button>
-          <button className="btn btn-purple" style={{ width: "100%" }} onClick={saveAlert}><LineIcon name="bell" size={17} /> {t("saveSearch")}</button>
         </aside>
         <div ref={listRef}>
           <div className="toolbar search51">
             <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-              <input className="input" placeholder="Search by name, category or district…" value={q} role="combobox" aria-expanded={suggestOpen} aria-label="Search creators"
+              <input className="input" placeholder="Search by name or category…" value={q} role="combobox" aria-expanded={suggestOpen} aria-label="Search promoters"
                 onChange={(e) => { setQ(e.target.value); setPage(1); setSuggestOpen(true); }}
                 onFocus={() => setSuggestOpen(true)} onBlur={() => setTimeout(() => setSuggestOpen(false), 180)}
                 onKeyDown={(e) => { if (e.key === "Enter" && q) pickSearch(q); if (e.key === "Escape") setSuggestOpen(false); }} />
@@ -153,8 +142,7 @@ function Directory() {
             </div>
             <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sort creators">
               <option value="popular">Most popular</option><option value="views">Highest avg views</option>
-              <option value="followers">Most followers</option><option value="rating">Highest rated</option>
-              <option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
+              <option value="followers">Most followers</option>
             </select>
           </div>
           <div className="chip-row" role="group" aria-label="Category">
@@ -162,7 +150,7 @@ function Directory() {
             {categories.map((c) => <button key={c.name} type="button" className={cats.includes(c.name) ? "on" : ""} aria-pressed={cats.includes(c.name)} onClick={() => toggle(cats, setCats, c.name)}>{c.name}</button>)}
           </div>
           <p style={{ color: "var(--gray)", marginTop: 0, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
-            {loading ? "Loading creators…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
+            {loading ? "Loading promoters…" : results.length === 0 ? "0 results" : results.length === 1 ? "1 result" : `${t("showing")} ${(safePage - 1) * PAGE + 1}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} results`}
             {!loading && <DemoBadge live={live} />}
           </p>
           <p className="rate-note55">{t("avg55")} · {t("simple55Note")}</p>
@@ -178,8 +166,7 @@ function Directory() {
                 <img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{t("noMatchTitle")}</h3>
                 <p style={{ color: "var(--gray)" }}>{t("noMatchBody")}</p>
                 <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-                <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setLocs([]); setVerifiedOnly(false); setMaxBudget(0); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button>
-                <button className="btn btn-purple" onClick={saveAlert}><LineIcon name="bell" size={17} /> {t("saveSearch")}</button></div>
+                <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setLocs([]); setVerifiedOnly(false); setMaxBudget(0); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button></div>
               </div>)}
           <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} /></details>
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />

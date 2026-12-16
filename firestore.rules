@@ -12,25 +12,39 @@ service cloud.firestore {
     // User profile: owner reads/writes own doc.
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid) && !('role' in request.resource.data && request.resource.data.role == 'admin') && request.resource.data.get('verified', false) != true;
+      // i234 promoter-only: role may only be absent/'creator' at create
+      // (never brand/admin); verificationStatus can never start approved.
+      allow create: if isOwner(uid)
+        && request.resource.data.get('role', 'creator') == 'creator'
+        && request.resource.data.get('verified', false) != true
+        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']);
+      // Owner may request verification (pending/appeal_pending) but can
+      // never set role/verified or approve own verificationStatus.
       allow update: if isAdmin()
-        || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified'])); // i232 no self-verify on users
+        || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified'])
+            && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
+            && request.resource.data.get('payoutReservedCents234', 0) is int
+            && request.resource.data.get('payoutReservedCents234', 0) >= 0);
       allow delete: if isOwner(uid);
     }
     // Public creator profiles: anyone reads published, owner writes.
     match /creators/{uid} {
       allow get: if isOwner(uid) || isAdmin() || (resource != null && resource.data.publicVisible == true);
       allow list: if resource.data.publicVisible == true || isAdmin();
-      allow create: if isOwner(uid) && request.resource.data.get('verified', false) != true;
+      allow create: if isOwner(uid) && request.resource.data.get('verified', false) != true
+        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']);
       // Owner edits own profile but cannot self-verify; admin sets verified.
       allow update: if isAdmin()
-        || (isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys()));
+        || (isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys())
+            && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']));
       allow delete: if isOwner(uid) || isAdmin();
     }
     match /creatorProfiles/{uid} {
       allow read: if resource.data.publicVisible == true || isOwner(uid);
-      allow create: if isOwner(uid) && request.resource.data.get('verified', false) != true;
-      allow update: if isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys());
+      allow create: if isOwner(uid) && request.resource.data.get('verified', false) != true
+        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']);
+      allow update: if isAdmin() || (isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys())
+        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']));
       allow delete: if isOwner(uid);
     }
     // Campaigns: public read, signed-in brand creates own, owner edits.
@@ -47,7 +61,11 @@ service cloud.firestore {
         && request.resource.data.campaignId is string
         && !request.resource.data.campaignId.matches('demo-.*')
         && id == 'app-' + request.auth.uid + '-' + request.resource.data.campaignId // i232 deterministic id, one per promoter+campaign
-        && request.resource.data.get('brandUid', '') == ''; // i232 no brand side
+        && request.resource.data.get('brandUid', '') == '' // i232 no brand side
+        // i234 campaign must exist and be open (not closed/expired/paused)
+        && exists(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId))
+        && !(get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live')
+             in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled']);
       // i226 promoter may only withdraw own application; selection is admin.
       allow update: if isAdmin()
         || (signedIn() && resource.data.creatorUid == request.auth.uid
@@ -68,21 +86,32 @@ service cloud.firestore {
     }
     // Messages: thread participants only.
     match /threads/{threadId} {
-      allow read, update: if signedIn() && request.auth.uid in resource.data.participants;
-      allow create: if signedIn() && request.auth.uid in request.resource.data.participants;
+      allow read: if signedIn() && request.auth.uid in resource.data.participants;
+      // i234 participants/owner immutable; only thread metadata may change.
+      allow update: if signedIn() && request.auth.uid in resource.data.participants
+        && request.resource.data.participants == resource.data.participants
+        && request.resource.data.get('ownerUid', '') == resource.data.get('ownerUid', '')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'lastMessage', 'updatedAt']);
+      allow create: if signedIn() && request.resource.data.participants == [request.auth.uid]
+        && request.resource.data.get('ownerUid', request.auth.uid) == request.auth.uid;
       match /messages/{msgId} {
         allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/threads/$(threadId)).data.participants;
         allow create: if signedIn() && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
           && request.auth.uid in get(/databases/$(database)/documents/threads/$(threadId)).data.participants;
       }
     }
     // Saved searches & notifications: owner only.
     match /savedSearches/{id} {
-      allow read, update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow read, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid; // i234 owner immutable
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
     }
     match /notifications/{id} {
-      allow read, update: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'seen', 'readAt', 'updatedAt']); // i234 mark-read only
       // Self/admin-created only until Cloud Functions (Blaze) send system notices.
       allow create: if isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid);
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
@@ -90,10 +119,19 @@ service cloud.firestore {
     // Support tickets: owner + admin.
     match /tickets/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
-      // i232 owner can reply but never re-attribute a ticket to someone else
-      allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid
-        && !('ownerUid' in request.resource.data.diff(resource.data).affectedKeys()));
-      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      // i234 owner may only append ONE own reply (fromUid == auth uid,
+      // status/owner/subject immutable); status changes are admin-only.
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.ownerUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies', 'updatedAt'])
+            && request.resource.data.replies.size() == resource.data.replies.size() + 1
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].fromUid == request.auth.uid
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].text is string
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() <= 4000);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'open' && request.resource.data.replies.size() == 0
+        && request.resource.data.subject is string && request.resource.data.subject.size() <= 160
+        && request.resource.data.body is string && request.resource.data.body.size() <= 4000;
     }
     // Reviews: public read (shown on creator profiles), brand writes own.
     match /reviews/{id} {
@@ -102,19 +140,32 @@ service cloud.firestore {
     }
     // Disputes: raiser + admin; held money freezes while open (ops process).
     match /disputes/{id} {
-      allow read, update: if isAdmin() || (signedIn() && resource.data.raisedBy == request.auth.uid);
-      allow create: if signedIn() && request.resource.data.raisedBy == request.auth.uid;
+      allow read: if isAdmin() || (signedIn() && resource.data.raisedBy == request.auth.uid);
+      // i234 raiser may add detail/evidence only; status is admin-only.
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.raisedBy == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['detail', 'evidenceLink', 'updatedAt']));
+      // Order must exist and belong to the raiser (no dispute on others' orders).
+      allow create: if signedIn() && request.resource.data.raisedBy == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.keys().hasOnly(['orderId', 'reason', 'detail', 'evidenceLink', 'raisedBy', 'status', 'createdAt'])
+        && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderId))
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.creatorUid == request.auth.uid;
     }
     // Payout requests: owner creates/reads, admin processes.
     match /payoutRequests/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
       // i226 payout validation: bKash/Nagad/Binance only, USD amount > 0.
+      // i234 canonical integer cents ONLY (decimal amount field banned),
+      // doc id bound to owner + idempotency key, field allowlist.
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.status == 'requested'
         && request.resource.data.method in ['bKash','Nagad','Binance']
-        && request.resource.data.amount is number && request.resource.data.amount > 0
-        && request.resource.data.amountCents is int && request.resource.data.amountCents > 0 // i232 integer cents
-        && request.resource.data.amountCents == int(request.resource.data.amount * 100)
+        && !('amount' in request.resource.data)
+        && request.resource.data.amountCents is int && request.resource.data.amountCents > 0
+        && request.resource.data.idempotencyKey is string
+        && id == 'pay-' + request.auth.uid + '-' + request.resource.data.idempotencyKey
+        && request.resource.data.keys().hasOnly(['amountCents', 'method', 'account', 'holderName', 'reference', 'ownerUid', 'status', 'idempotencyKey', 'createdAt'])
         && request.resource.data.account is string
         && request.resource.data.account.size() >= 6 && request.resource.data.account.size() <= 80;
       allow update: if isAdmin();
@@ -141,7 +192,11 @@ service cloud.firestore {
     match /reports/{id} {
       allow get: if true;
       allow list: if isAdmin();
+      // i234 reporterUid must match auth when signed in ('guest' otherwise);
+      // true rate limiting needs a server/Blaze — field caps + allowlist here.
       allow create: if request.resource.data.status == 'open'
+        && request.resource.data.reporterUid == (request.auth == null ? 'guest' : request.auth.uid)
+        && request.resource.data.keys().hasOnly(['targetType', 'targetId', 'targetName', 'reason', 'detail', 'evidenceLink', 'contact', 'blockRequested', 'urgency', 'freezeRequested', 'reporterUid', 'status', 'createdAt'])
         && request.resource.data.targetType in ['creator','campaign','order','other']
         && request.resource.data.reason is string
         && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() < 200

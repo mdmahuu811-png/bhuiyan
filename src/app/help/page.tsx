@@ -5,12 +5,11 @@ import { faqs } from "@/lib/data";
 import { helpArticles } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 import { Faq, PageHero } from "@/components/ui";
-import { PaymentRoutes } from "@/components/money";
 import { LineIcon } from "@/components/line-icon";
 
 const cats = [
   ["sparkles", "Getting Started", "Accounts, profiles and verification"],
-  ["clapper", "For Creators", "Applications, proof and earnings"],
+  ["clapper", "For Promoters", "Applications, proof and earnings"],
   ["megaphone", "Campaigns", "Browse, apply and proof"],
   ["wallet", "Payments & Payouts", "Held money, wallet and withdrawals"],
   ["shield", "Trust & Safety", "Reporting, disputes and rules"],
@@ -20,10 +19,14 @@ const cats = [
 export default function HelpPage() {
   const { lang, t } = useLang(); const bn = lang === "bn";
   const [q, setQ] = useState(""); const [topic233, setTopic233] = useState(""); // i233 topic never writes into search
+  // i234 topic is its own state with an explicit map — topic words are
+  // never text-searched into FAQ (Payments topic used to empty the FAQ).
+  const topicFaq234: Record<string, string[]> = { "Getting Started": ["verified", "platforms"], "For Promoters": ["paid", "posts"],
+    "Campaigns": ["posts", "work"], "Payments & Payouts": ["paid"], "Trust & Safety": ["work"], "Account Settings": ["verified"] };
   const shown = faqs.filter((f) => (!q || `${f.q} ${f.a}`.toLowerCase().includes(q.toLowerCase()))
-    && (!topic233 || `${f.q} ${f.a}`.toLowerCase().includes(topic233.split(" ")[0].toLowerCase())));
+    && (!topic233 || (topicFaq234[topic233] || []).some((w) => `${f.q} ${f.a}`.toLowerCase().includes(w))));
   const articles233 = helpArticles.filter((a) => (!q || `${a.titleEn} ${a.titleBn} ${a.cat}`.toLowerCase().includes(q.toLowerCase()))
-    && (!topic233 || a.cat.toLowerCase().includes(topic233.split(" ")[0].toLowerCase()) || topic233 === "For Creators"));
+    && (!topic233 || a.cat === topic233 || (topic233 === "For Promoters" && a.cat === "For Creators")));
   return (
     <>
       <PageHero title="Help Centre" sub="Answers for promoters — in English and Bangla." />
@@ -53,7 +56,6 @@ export default function HelpPage() {
               </Link>))}
           </div>
           {!articles233.length && <p style={{ textAlign: "center", color: "var(--gray)", marginBottom: 48 }}>No help articles match. Clear the search or topic above.</p>}
-          <details className="fold49" style={{maxWidth:860,margin:"0 auto 48px"}}><summary>{t("details50")}</summary><PaymentRoutes /></details>
           <div className="sec-head"><h2>Frequently asked questions</h2></div>
           {shown.length ? <Faq items={shown} /> : (
             <p style={{ textAlign: "center", color: "var(--gray)" }}>

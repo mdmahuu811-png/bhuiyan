@@ -1,8 +1,7 @@
 import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
-// i224 rounds101-115: route loading is a small in-flow mark,
-// never the full-screen splash (that replayed on navigation
-// and read as the site being stuck). Entry/refresh splash
-// stays in the root-layout gate only.
+// i234 owner pattern: mascot loading only while the route is really
+// loading (Suspense), disappears immediately when ready — no artificial
+// delay, no full-screen replay. First entry/refresh splash stays 4s.
 export default function Loading() {
   return (
     <div className="ifto224-route" aria-busy="true" role="status" aria-label="Loading Iftopia">

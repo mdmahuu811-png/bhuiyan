@@ -8,7 +8,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   const { username } = await params;
   const c = creators.find((x) => x.username === username);
   const title = c ? `${c.name} — ${c.category} creator | Iftopia` : isReservedUsername(username) ? "Creator not found | Iftopia" : `@${username} | Iftopia`; // i227 reserved never a profile title
-  const description = c ? `${c.tagline} ${c.followers} followers from ${c.location}. Hire with held-payment process.` : "Creator profile on Iftopia logo-promotion marketplace.";
+  const description = c ? `${c.tagline} ${c.followers} followers from ${c.location}. Promoter applying to Iftopia campaigns, paid per million counted views.` : "Promoter profile on Iftopia.";
   return { title, description, alternates: langAlternates(`/${username}`), robots: c ? { index: false, follow: true } : { index: false, follow: false }, // I23: demo/sample profile noindex until real consented supply
     openGraph: { title, description, type: "profile", url: `/${username}` },
     twitter: { card: "summary_large_image", title, description } };

@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#ffffff",
     theme_color: "#6d28d9",
     lang: "en",
-    categories: ["business", "shopping"],
+    categories: ["business", "productivity"], // i234 promoter, not shopping
     icons: [
       { src: "/icon", sizes: "512x512", type: "image/png", purpose: "maskable" }, // i233 maskable declared
       { src: "/icon", sizes: "192x192", type: "image/png", purpose: "any" },

@@ -64,52 +64,52 @@ function List() {
   const shown = results.slice((safePage - 1) * PAGE, safePage * PAGE);
   return (
     <>
-      <PageHero title="Campaigns" sub="Campaigns posted by Iftopia. Promoters apply, work, submit proof and get paid per million counted views in US dollars ($)." />
+      <PageHero title={t("campTitle234")} sub={t("campSub234")} />
       <section className="sec" style={{ paddingTop: 48 }} data-avoid-mascot220>{/* i224 mascot never overlaps campaigns text/cards */}
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
           <div className="toolbar toolbar221" data-avoid-mascot220>
-            <input className="input" placeholder="Search campaigns…" value={q} aria-label="Search campaigns"
+            <input className="input" placeholder={t("campSearch234")} value={q} aria-label={t("campSearch234")}
               onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-            <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }} aria-label="Category">
-              <option value="">All categories</option>
+            <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }} aria-label={t("allCats234")}>
+              <option value="">{t("allCats234")}</option>
               {categories.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
             </select>
-            <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sort campaigns">
-              <option value="newest">Newest</option><option value="budget">Highest budget</option>
-              <option value="per-creator">Highest pay per creator</option><option value="rate">Highest rate per 1M views</option><option value="slots">Most slots open</option>
+            <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label={t("sort234")}>
+              {/* i234 only sorts by values cards actually show (rate/slots) */}
+              <option value="newest">{t("newest234")}</option><option value="rate">{t("rateSort234")}</option><option value="slots">{t("slotsSort234")}</option>
             </select>
             <label style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 700 }}>
               <input type="checkbox" style={{ width: 20, height: 20, flex: "none" }} checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
             </label>
           </div>
-          <div className="chipwrap224"><div className="chip-row chip216 chip220" data-avoid-mascot220 role="group" aria-label="Category, scroll for more" onScroll={(e) => { const el = e.currentTarget; setPillCue224(el.scrollLeft + el.clientWidth < el.scrollWidth - 8); }}>
+          <div className="chipwrap224"><div className="chip-row chip216 chip220" data-avoid-mascot220 role="group" aria-label={t("catScroll234")} onScroll={(e) => { const el = e.currentTarget; setPillCue224(el.scrollLeft + el.clientWidth < el.scrollWidth - 8); }}>
             <button type="button" className={!cat ? "on" : ""} aria-pressed={!cat} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{c.name}</button>)}
           </div>{pillCue224 && <span className="chipcue224" aria-hidden>›</span>}</div>
           {(q || cat || fundedOnly || sort !== "newest") && <p><button type="button" className="btn btn-ghost" style={{ padding: "8px 16px", minHeight: 44 }}
-            onClick={() => { setQ(""); setCat(""); setFundedOnly(false); setSort("newest"); setPage(1); }}>Clear search &amp; filters</button></p>}
+            onClick={() => { setQ(""); setCat(""); setFundedOnly(false); setSort("newest"); setPage(1); }}>{t("clear234")}</button></p>}
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
           <p className="rate-note55">{t("simple55Note")}</p>
           <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
-            {loading && !results.length ? "Loading campaigns…" : `${t("showing")} ${results.length ? (safePage - 1) * PAGE + 1 : 0}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results")}`}
+            {loading && !results.length ? t("loadingCamp234") : results.length === 0 ? `0 ${t("results234")}` : results.length === 1 ? `1 ${t("result234")}` : `${t("showing")} ${(safePage - 1) * PAGE + 1}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results234")}`}
             {!loading && <DemoBadge live={live} />}
           </p>
           {loading && !shown.length ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
             : shown.length ? <div className="grid3" data-avoid-mascot220>{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
-            : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>No campaigns match</h3><p>Try a different search or category.</p>
+            : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{t("noCamp234")}</h3><p>{t("noCampSub234")}</p>
                 {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}</div>}
           {items.some((c) => isCampaignClosed(c)) && (
             <section aria-label={t("closedCampaigns")} style={{ marginTop: 48 }}>
               <h2>{t("closedCampaigns")}</h2>
-              <p style={{ color: "var(--gray)" }}>Past-deadline campaigns are never shown as open and accept no applications.</p>
+              <p style={{ color: "var(--gray)" }}>{t("closedSub234")}</p>
               <div className="grid3">{items.filter((c) => isCampaignClosed(c)).slice(0, 6).map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             </section>)}
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth" }); }} />
           <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} kind="campaigns" /><CampBudget31/><ApplyGuide32/><FundingGuide33/><PayoutGuide34/><DisputeGuide35/><VerifyGuide36/><NotifGuide37/><SecGuide38/><PricingGuide39/><CreatorGuide40/><DataGuide41/><DashGuide42/><CheckoutGuide43/><PayoutGuide44/><NotifGuide45/><PrivGuide46/><RefGuide47/></details>
           <div className="cta" style={{ marginTop: 56 }}>
-            <div><h2>New here?</h2><p>Join as a promoter, complete your profile and apply to a live campaign.</p></div>
-            <Link href="/signup" className="btn btn-purple">Join as a promoter</Link>
+            <div><h2>{t("newHere234")}</h2><p>{t("joinSub234")}</p></div>
+            <Link href="/signup" className="btn btn-purple">{t("joinBtn234")}</Link>
           </div>
         </div>
       </section>
@@ -117,8 +117,9 @@ function List() {
   );
 }
 function Fallback214() {
+  const { t } = useLang();
   return (<>
-    <PageHero title="Campaigns" sub="Campaigns posted by Iftopia. Promoters apply, work, submit proof and get paid per million counted views in US dollars ($)." />
+    <PageHero title={t("campTitle234")} sub={t("campSub234")} />
     <section className="sec" style={{ paddingTop: 48 }}><div className="wrap">
       <div className="grid3 camp214-ssr">{seedCampaigns214.filter((c) => !isCampaignClosed(c)).map((c) => <CampaignCard key={c.id} c={c} />)}</div>
     </div></section>

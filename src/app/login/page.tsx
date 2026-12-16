@@ -72,7 +72,7 @@ function Inner() {
           <label className="login120-remember"><input type="checkbox" checked={remember120} onChange={(e) => setRemember120(e.target.checked)} /> {t("remember120")}</label>
           <button type="button" className="login122-forgot" onClick={forgot} disabled={busy}>{t("forgot")}</button>
         </div>{/* i122 remember + forgot in one row */}
-        <button className="btn btn-purple" style={{ width: "100%" }} disabled={busy}>{busy ? "Please wait…" : t("login")}</button>
+        <button className="btn btn-purple" style={{ width: "100%" }} disabled={busy}>{busy ? <><img src="/api/img224/mascot?v=234" alt="" width={22} height={18} style={{ verticalAlign: -4, marginRight: 8 }} />Please wait…</> : t("login")}</button>
         <div className="divider">OR</div>
         <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>
       </form>
