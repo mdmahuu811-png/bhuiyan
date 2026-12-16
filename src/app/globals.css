@@ -5071,3 +5071,11 @@ html.splash-done219 .ifto170-gate{display:none!important}
 .chip220::after{content:"";flex:none;width:40px}
 .price220-pipe{text-align:center;color:var(--gray);font-weight:700;font-size:14px;margin:14px auto 0;overflow-wrap:anywhere}
 @media(max-width:640px){.chip220{padding-right:16px}.price220-pipe{font-size:13px;padding:0 8px}}
+
+/* Iteration 221 rounds61-75: compact filters, sample preview never max/slots/funded */
+.toolbar221{align-items:center}
+.toolbar221 .input{height:52px;min-height:52px;max-height:56px;align-self:center}
+.toolbar221 select.input{height:52px;min-height:52px;max-height:56px}
+.toolbar221 label{min-height:44px}
+.camp221-preview{color:var(--gray);font-weight:700}
+@media(max-width:900px){.toolbar221 .input,.toolbar221 select.input{height:52px;min-height:52px;width:100%}}

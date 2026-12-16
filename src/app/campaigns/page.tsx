@@ -52,7 +52,7 @@ function List() {
   const results = useMemo(() => {
     let r = items.filter((c) => !isCampaignClosed(c) &&
       matchesQuery(`${c.title} ${c.brand} ${c.category} ${c.desc} ${c.platform ?? ""}`, q) &&
-      (!cat || c.category === cat) && (!fundedOnly || c.funded));
+      (!cat || c.category === cat) && (!fundedOnly || (c.funded && !c.id.startsWith("demo-"))) /* i221 sample never funded */);
     if (sort === "budget") r = [...r].sort((a, b) => b.budget - a.budget);
     if (sort === "per-creator") r = [...r].sort((a, b) => b.budget / Math.max(1, b.creatorsNeeded) - a.budget / Math.max(1, a.creatorsNeeded));
     if (sort === "slots") r = [...r].sort((a, b) => slotsRemaining(b) - slotsRemaining(a));
@@ -67,7 +67,7 @@ function List() {
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
-          <div className="toolbar" data-avoid-mascot220>
+          <div className="toolbar toolbar221" data-avoid-mascot220>
             <input className="input" placeholder="Search campaigns…" value={q} aria-label="Search campaigns"
               onChange={(e) => { setQ(e.target.value); setPage(1); }} />
             <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }} aria-label="Category">

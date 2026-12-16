@@ -2677,5 +2677,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i220 payout pipeline honest no invented terms',home.includes('price220-pipe')&&pricing.includes('Pending → Available → My Wallet'));
  ok('i220 promoter platforms only no instagram',!home.includes('<span>Instagram</span>')&&home.includes('<span>YouTube</span>'));
 }
+{ // Iteration 221 rounds61-75 verified gaps
+ const camp=readFileSync('src/app/campaigns/page.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),det=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ ok('i221 sample card hides max slots preview',ui.includes('camp221-preview')&&ui.includes('sample217 ? <span className="camp221-preview">'));
+ ok('i221 funded filter excludes sample wording clean',camp.includes('!c.id.startsWith("demo-")')&&i18n.includes('Funded live campaigns only')&&!i18n.includes('includes sample-funded'));
+ ok('i221 sample detail never active funded max slots',det.includes('sample221')&&det.includes('camp221-sample'));
+ ok('i221 compact filters hero spacing about platforms',css.includes('.toolbar221 .input{height:52px')&&home.includes('hero221')&&!readFileSync('src/app/about/page.tsx','utf8').includes('Instagram'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

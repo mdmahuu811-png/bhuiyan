@@ -31,7 +31,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   if (!c) return <div className="wrap empty"><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
   const perCreator = campaignMaxCap(c);
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
-  const slotsLeft = slotsRemaining(c);
+  const slotsLeft = slotsRemaining(c); const sample221 = id.startsWith("demo-"); // i221 sample detail never live/funded/max/slots
   const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
   async function apply(e: React.FormEvent) {
     e.preventDefault(); setErr("");
@@ -73,17 +73,17 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       <div>
         <Link href="/campaigns" className="camp76-back"><LineIcon name="back" size={17} />{t("backCampaigns76")}</Link>
         <div className="camp76-card">
-        <span className="badge green">{t("active74")}</span>{" "}
+        <span className={sample221 ? "badge gray camp221-sample" : "badge green"}>{sample221 ? t("sample63") : t("active74")}</span>{" "}
         <span className="chip">{c.category}</span>{" "}
-        {c.funded ? <span className="badge green">{t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>}{" "}
+        {sample221 ? <span className="badge gray">{t("sample63")}</span> : c.funded ? <span className="badge green">{t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>}{" "}
         <DemoBadge live={live} />
         <h1 style={{ fontSize: "clamp(28px,4vw,36px)", margin: "14px 0 8px" }}>{c.title}</h1>
         {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ This campaign is closed — applications are no longer accepted. <Link href="/campaigns" style={{fontWeight:800}}>Browse open campaigns →</Link> or save a search to be alerted about similar ones.</div>}
         <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>
         <div className="camp76-meta">
           <span><LineIcon name="briefcase" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</span>
-          <span><LineIcon name="users" size={17} />{c.creatorsNeeded} promoters needed</span>
-          <span><LineIcon name="clock" size={17} />{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")})</span>
+          {!sample221 && <span><LineIcon name="users" size={17} />{c.creatorsNeeded} promoters needed</span>}
+          {!sample221 && <span><LineIcon name="clock" size={17} />{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")})</span>}
           <span><LineIcon name="calendar" size={17} />{t("dollarNote76")}</span>
         </div>
         <p className="camp76-desc">{c.desc}</p>
@@ -104,11 +104,11 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         </section>
         </div>
         <div className="tiles">
-          {[["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], ["$" + c.budget.toLocaleString("en-US"), "Total budget"], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), t("slotsRemaining94")]].map(([b, s]) => (
+          {(sample221 ? [["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], [t("sample63"), t("sample63")]] : [["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], ["$" + c.budget.toLocaleString("en-US"), "Total budget"], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), t("slotsRemaining94")]]).map(([b, s]) => (
             <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
         </div>
-        <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Slots filled"><i style={{ width: `${pct}%` }} /></div>
-        <p style={{ color: "var(--gray)", fontSize: 14 }}>{c.applied} {t("applicationsReceived94")} · {c.selected ?? 0} {t("selected94")} of {c.creatorsNeeded} ({pct}%) · {slotsLeft} {t("slotsRemaining94")}</p>
+        {!sample221 && <><div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Slots filled"><i style={{ width: `${pct}%` }} /></div>
+        <p style={{ color: "var(--gray)", fontSize: 14 }}>{c.applied} {t("applicationsReceived94")} · {c.selected ?? 0} {t("selected94")} of {c.creatorsNeeded} ({pct}%) · {slotsLeft} {t("slotsRemaining94")}</p></>}
         <section className="panel" style={{ marginBottom: 22 }}><h3>Structured brief</h3>
           {brief.map(([k, v]) => <div className="row" key={k}><b style={{ minWidth: 170 }}>{k}</b><span style={{ color: "var(--gray)", flex: 1, lineHeight: 1.6 }}>{v}</span></div>)}
         </section>
@@ -130,11 +130,11 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       </div>
       <aside className="pay76-card sticky-card">
         <h3 style={{ marginTop: 0 }}>{t("payment76")}</h3>
-        <div className="pay76-amt">${perCreator.toLocaleString("en-US")}</div>
-        <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b> · {t("perPromoter76")} · {t("totalBudget76")} ${c.budget.toLocaleString("en-US")}</p>
+        <div className="pay76-amt">{sample221 ? t("sample63") : `$${perCreator.toLocaleString("en-US")}`}</div>
+        <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b> · {t("perPromoter76")} · {sample221 ? t("sample63") : `${t("totalBudget76")} $${c.budget.toLocaleString("en-US")}`}</p>
         <div className="camp76-meta" style={{ margin: "0 0 18px" }}>
-          <span><LineIcon name="users" size={16} />{slotsLeft} {t("slotsRemaining94")}</span>
-          <span><LineIcon name="clock" size={16} />{t("ends94")} {campaignDeadlineLabel(c)}</span>
+          {!sample221 && <span><LineIcon name="users" size={16} />{slotsLeft} {t("slotsRemaining94")}</span>}
+          {!sample221 && <span><LineIcon name="clock" size={16} />{t("ends94")} {campaignDeadlineLabel(c)}</span>}
         </div>
         <h3>Apply to this campaign</h3>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")}) · by {c.brand}{live ? "" : " (demo campaign)"}</p>

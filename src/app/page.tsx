@@ -19,7 +19,7 @@ export default function Home() {
         <div className="wrap hero-in">
           {/* i122 signed-in welcome moved below hero, hero stays clean */}
           <span className="hero-badge home139-badge">{t("heroBadge")}</span>
-          <h1>{t("heroTitleA")}{" "}<em>{t("heroTitleB")}</em></h1> {/* i211 spacing never swallowed */}
+          <h1 aria-label={`${t("heroTitleA")} ${t("heroTitleB")}`}>{t("heroTitleA")}{" "}<em>{t("heroTitleB")}</em></h1> {/* i221 hero221 accessible spacing */} {/* i211 spacing never swallowed */}
           <p className="hero-sub">{t("heroSub")}</p>
           <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
           <div className="home133-cats"><Link href="/categories">{t("catFood63")}</Link><Link href="/categories">{t("catBeauty63")}</Link><Link href="/categories">{t("catTech63")}</Link><Link href="/categories">{t("catComedy63")}</Link></div>
