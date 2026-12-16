@@ -1420,9 +1420,9 @@ for (const l of Object.keys(extra181)) Object.assign(dict[l as Lang], extra181[l
 
 // Iteration 184: Settings theme Light/Dark/System (en/bn/hi/ne order).
 const extra184: Record<string, Record<string,string>> = {
- en:{theme184:"Theme",themeSub184:"Light, dark or match your device",themeLight184:"Light",themeLightSub184:"Bright white look",themeDark184:"Dark",themeDarkSub184:"Easy on the eyes at night",themeSystem184:"System",themeSystemSub184:"Follow your phone or computer setting"},
- bn:{theme184:"থিম",themeSub184:"Light, dark বা ডিভাইসের মতো",themeLight184:"Light",themeLightSub184:"উজ্জ্বল সাদা লুক",themeDark184:"Dark",themeDarkSub184:"রাতে চোখের জন্য আরাম",themeSystem184:"System",themeSystemSub184:"ফোন বা কম্পিউটারের সেটিং অনুযায়ী"},
- hi:{theme184:"थीम",themeSub184:"Light, dark या डिवाइस जैसा",themeLight184:"Light",themeLightSub184:"चमकदार सफेद लुक",themeDark184:"Dark",themeDarkSub184:"रात में आँखों के लिए आराम",themeSystem184:"System",themeSystemSub184:"फ़ोन या कंप्यूटर की सेटिंग अनुसार"},
- ne:{theme184:"थिम",themeSub184:"Light, dark वा डिभाइस जस्तै",themeLight184:"Light",themeLightSub184:"उज्यालो सेतो लुक",themeDark184:"Dark",themeDarkSub184:"रातमा आँखाका लागि आराम",themeSystem184:"System",themeSystemSub184:"फोन वा कम्प्युटरको सेटिङ अनुसार"},
+ en:{theme184:"Theme",themeSub184:"White or black",themeLight184:"White",themeLightSub184:"Bright white look",themeDark184:"Black",themeDarkSub184:"Easy on the eyes at night"},
+ bn:{theme184:"থিম",themeSub184:"সাদা বা কালো",themeLight184:"সাদা",themeLightSub184:"উজ্জ্বল সাদা লুক",themeDark184:"কালো",themeDarkSub184:"রাতে চোখের জন্য আরাম"},
+ hi:{theme184:"थीम",themeSub184:"सफेद या काला",themeLight184:"सफेद",themeLightSub184:"चमकदार सफेद लुक",themeDark184:"काला",themeDarkSub184:"रात में आँखों के लिए आराम"},
+ ne:{theme184:"थिम",themeSub184:"सेतो वा कालो",themeLight184:"सेतो",themeLightSub184:"उज्यालो सेतो लुक",themeDark184:"कालो",themeDarkSub184:"रातमा आँखाका लागि आराम"},
 };
 for (const l of Object.keys(extra184)) Object.assign(dict[l as Lang], extra184[l]);

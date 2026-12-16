@@ -47,7 +47,7 @@ export default function P() {
   const [profileName150, setProfileName150] = useState("");
   const [passOpen, setPassOpen] = useState(false);
   const [view162, setView162] = useState<"root"|"account"|"notifications"|"security"|"password"|"theme184">("root");
-  const [theme184, setTheme184] = useState<ThemePref184>("system");
+  const [theme184, setTheme184] = useState<ThemePref184>("light");
   useEffect(() => { setTheme184(readTheme184()); }, []); // i184 saved theme // i162 nested drill-down
   const [show, setShow] = useState([false, false, false]);
   const [curPass, setCurPass] = useState(""); const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
@@ -278,8 +278,8 @@ export default function P() {
           {menu162("notifications", "bell", t("notifPrefs75"), t("notifPrefsSub75"))}
           {menu162("security", "shield", t("security149"), t("changePassSub75"))}
           <button type="button" className="st162-menu" onClick={() => setView162("theme184")}>
-            <span className="st156-chip"><LineIcon name={theme184 === "dark" ? "moon184" : theme184 === "light" ? "sun184" : "monitor"} size={18} /></span>
-            <span style={{ flex: 1 }}><b>{t("theme184")}</b><small>{t(theme184 === "dark" ? "themeDark184" : theme184 === "light" ? "themeLight184" : "themeSystem184")} · {t("themeSub184")}</small></span>
+            <span className="st156-chip"><LineIcon name={theme184 === "dark" ? "moon184" : "sun184"} size={18} /></span>
+            <span style={{ flex: 1 }}><b>{t("theme184")}</b><small>{t(theme184 === "dark" ? "themeDark184" : "themeLight184")} · {t("themeSub184")}</small></span>
             <LineIcon name="chevR" size={18} /></button>
         </nav>}
         {view162 === "account" && <>{back162("root", t("settings"))}{card(t("account149"), t("accountInfoSub75"), <>
@@ -383,9 +383,9 @@ export default function P() {
               <button type="button" key={pref} role="radio" aria-checked={theme184 === pref}
                 className={`th184-row${theme184 === pref ? " on" : ""}`}
                 onClick={() => { setTheme184(pref); applyTheme184(pref); }}>
-                <span className="st156-chip"><LineIcon name={pref === "dark" ? "moon184" : pref === "light" ? "sun184" : "monitor"} size={18} /></span>
-                <span style={{ flex: 1 }}><b>{t(pref === "dark" ? "themeDark184" : pref === "light" ? "themeLight184" : "themeSystem184")}</b>
-                  <small>{t(pref === "dark" ? "themeDarkSub184" : pref === "light" ? "themeLightSub184" : "themeSystemSub184")}</small></span>
+                <span className="st156-chip"><LineIcon name={pref === "dark" ? "moon184" : "sun184"} size={18} /></span>
+                <span style={{ flex: 1 }}><b>{t(pref === "dark" ? "themeDark184" : "themeLight184")}</b>
+                  <small>{t(pref === "dark" ? "themeDarkSub184" : "themeLightSub184")}</small></span>
                 {theme184 === pref && <LineIcon name="check" size={18} />}
               </button>))}
           </div>

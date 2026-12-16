@@ -2422,11 +2422,17 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     lib=readFileSync('src/lib/theme184.ts','utf8'),css=readFileSync('src/app/globals.css','utf8'),
     i18n=readFileSync('src/lib/i18n.tsx','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
   const i184=css.slice(css.lastIndexOf('Iteration 184'));
-  ok('i184 settings theme drill-down 3 radio options',/theme184/.test(set)&&/THEME_PREFS184\.map/.test(set)&&/role="radio"/.test(set)&&/applyTheme184\(pref\)/.test(set));
-  ok('i184 pre-paint no flash + system live + tab sync',/bhuiyan-theme/.test(lay)&&/prefers-color-scheme: dark/.test(lay)&&/addEventListener\("change",ap\)/.test(lay)&&/addEventListener\("storage"/.test(lay)&&/dataset\.theme/.test(lib));
+  ok('i184/i185 settings theme drill-down White/Black radio options',/theme184/.test(set)&&/THEME_PREFS184\.map/.test(set)&&/role="radio"/.test(set)&&/applyTheme184\(pref\)/.test(set));
+  ok('i185 pre-paint White/Black only, no system listener, tab sync',/bhuiyan-theme/.test(lay)&&!/addEventListener\("change",ap\)/.test(lay)&&/addEventListener\("storage"/.test(lay)&&/dataset\.theme/.test(lib)&&/THEME_PREFS184[^=]*= \["light", "dark"\]/.test(lib)&&!/themeSystem184/.test(set));
   ok('i184 whole-site dark layer surfaces+text+inline',i184.includes('html[data-theme="dark"] body{background:#0f0d1a')&&i184.includes('.dash-main')&&i184.includes('.side')&&(i184.match(/data-theme="dark"/g)||[]).length>300&&i184.includes('[style*="color:#64748b"]'));
-  ok('i184 i18n four languages + sun/moon icons',(i18n.match(/theme184:/g)||[]).length===4&&(i18n.match(/themeSystem184:/g)||[]).length===4&&/sun184/.test(ic)&&/moon184/.test(ic));
+  ok('i184 i18n four languages + sun/moon icons',(i18n.match(/theme184:/g)||[]).length===4&&(i18n.match(/themeSystem184:/g)||[]).length===0&&/sun184/.test(ic)&&/moon184/.test(ic));
   ok('i184 locks: no Rocket/UPI/bank/taka in theme files',!/Rocket|UPI|taka|\u09f3/i.test(set+lib));
+}
+{ // Iteration 185 Earnings boxes much smaller balanced no-scroll
+  const css=readFileSync('src/app/globals.css','utf8');
+  const i185=css.slice(css.lastIndexOf('Iteration 185'));
+  ok('i185 earnings boxes compact 96px small tile value',i185.includes('.earn181-card{gap:6px;min-height:96px;padding:12px 14px')&&i185.includes('.stat74-tile{width:36px;height:36px')&&i185.includes('.earn181-txt b{font-size:20px')&&i185.includes('gap:10px!important;margin-bottom:12px'));
+  ok('i185 request small tabs history tight no-scroll',i185.includes('.earn181-request{height:30px!important')&&i185.includes('.e156-tabs{margin-top:10px')&&i185.includes('.earn88-history{padding:14px;margin-top:10px')&&i185.includes('.empty74{min-height:104px'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

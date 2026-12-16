@@ -38,10 +38,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={jakarta.variable}>
       <body>
-        {/* i184 theme pre-paint: saved Light/Dark/System applied before
-            first paint (no light flash); System follows the device live
-            and other tabs stay in sync. */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var k="bhuiyan-theme",mq=window.matchMedia("(prefers-color-scheme: dark)");function ap(){var p=localStorage.getItem(k);if(p!=="light"&&p!=="dark")p="system";var r=p==="system"?(mq.matches?"dark":"light"):p;var e=document.documentElement;e.dataset.theme=r;e.dataset.themePref=p;e.style.colorScheme=r}ap();if(mq.addEventListener)mq.addEventListener("change",ap);window.addEventListener("storage",function(ev){if(ev.key===k)ap()})}catch(e){}})();` }} />
+        {/* i184/i185 theme pre-paint: saved White/Black only (no System —
+            device-following flipped on click), applied before first paint;
+            other tabs stay in sync. Old "system" migrates once to the
+            resolved device value so nothing flips. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var k="bhuiyan-theme";function ap(){var p=localStorage.getItem(k);if(p==="system"){p=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";try{localStorage.setItem(k,p)}catch(e){}}if(p!=="dark")p="light";var e=document.documentElement;e.dataset.theme=p;e.dataset.themePref=p;e.style.colorScheme=p}ap();window.addEventListener("storage",function(ev){if(ev.key===k)ap()})}catch(e){}})();` }} />
         <SplashGate170 />
         {/* Pre-paint language guard (Iteration 27): if a non-English language
             is saved, hide the English SSR chrome until LangProvider applies it
