@@ -34,6 +34,7 @@ const PAGE = 12;
 function List() {
   const params = useSearchParams(); const router = useRouter(); const pathname = usePathname();
   const { t } = useLang();
+  const catLabel240 = (n: string) => t({ "Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63" }[n] ?? n); // i240 category labels localised, value stays canonical
   const [items, setItems] = useState<Campaign[]>(seedCampaigns214); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true); // i214 SSR seed
   const [q, setQ] = useState(params.get("q") ?? "");
   const [cat, setCat] = useState(params.get("cat") ?? "");
@@ -73,7 +74,7 @@ function List() {
               onChange={(e) => { setQ(e.target.value); setPage(1); }} />
             <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }} aria-label={t("allCats234")}>
               <option value="">{t("allCats234")}</option>
-              {categories.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+              {categories.map((c) => <option key={c.name} value={c.name}>{catLabel240(c.name)}</option>)}
             </select>
             <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label={t("sort234")}>
               {/* i234 only sorts by values cards actually show (rate/slots) */}
@@ -85,7 +86,7 @@ function List() {
           </div>
           <div className="chipwrap224"><div className="chip-row chip216 chip220" data-avoid-mascot220 role="group" aria-label={t("catScroll234")} onScroll={(e) => { const el = e.currentTarget; setPillCue224(el.scrollLeft + el.clientWidth < el.scrollWidth - 8); }}>
             <button type="button" className={!cat ? "on" : ""} aria-pressed={!cat} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
-            {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{c.name}</button>)}
+            {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{catLabel240(c.name)}</button>)}
           </div>{pillCue224 && <span className="chipcue224" aria-hidden>›</span>}</div>
           {(q || cat || fundedOnly || sort !== "newest") && <p><button type="button" className="btn btn-ghost" style={{ padding: "8px 16px", minHeight: 44 }}
             onClick={() => { setQ(""); setCat(""); setFundedOnly(false); setSort("newest"); setPage(1); }}>{t("clear234")}</button></p>}

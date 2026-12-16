@@ -5129,3 +5129,5 @@ body.pwa-open234 main{padding-bottom:calc(168px + env(safe-area-inset-bottom))!i
 .apps200-compact .stat74-tile{width:44px;height:44px;flex:none}
 @media(max-width:480px){.pwa234{left:8px!important;right:8px!important;padding:12px!important;gap:10px!important}.pwa234 img{width:36px!important;height:36px!important}.pwa234 .btn{min-height:44px;padding:10px 12px!important}}
 .route-skel234{max-width:896px;margin:0 auto;padding:36px 24px 72px}
+
+body.pwa-update240 main{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important} /* i240 slim update bar reserve */

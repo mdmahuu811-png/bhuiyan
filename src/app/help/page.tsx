@@ -46,7 +46,7 @@ export default function HelpPage() {
               <button key={title} type="button" className={topic233 === title ? "on" : ""} aria-pressed={topic233 === title} onClick={() => setTopic233(topic233 === title ? "" : title)}><LineIcon name={icon} size={16} /> {catLabel237[title] ?? title}</button>
             ))}
           </div>
-          <p style={{ textAlign: "center", color: "var(--gray)" }} aria-live="polite">{articles233.length}{" "}{articles233.length===1?t("helpArtOne237"):t("helpArtMany237")} · {shown.length}{" "}{shown.length===1?t("helpAnsOne237"):t("helpAnsMany237")}
+          <p style={{ textAlign: "center", color: "var(--gray)" }} aria-live="polite">{`${articles233.length} ${articles233.length===1?t("helpArtOne237"):t("helpArtMany237")} · ${shown.length} ${shown.length===1?t("helpAnsOne237"):t("helpAnsMany237")}`}
             {(q || topic233) && <> · <button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => { setQ(""); setTopic233(""); }}>{t("helpClear237")}</button></>}</p>
           <div className="sec-head"><h2>{t("helpArticles237")}</h2></div>
           <div className="grid3" style={{ marginBottom: 64 }}>

@@ -169,7 +169,7 @@ export function Footer() {
   const cols: [string, [string, string][]][] = [
     [t("footMarket"), [["/creators", t("creators")], ["/campaigns", t("campaigns")], ["/categories", t("categories")], ["/pricing", t("pricing")]]],
     [t("footCompany"), [["/about", t("about")], ["/blog", t("blog")], ["/contact", t("contact")], ["/help", t("help")]]],
-    [t("footBrands"), [["/terms", t("navTerms")], ["/privacy", t("navPrivacy")], ["/refund-policy", t("refund")], ["/creator-rules", t("creatorRules")]]],
+    [t("footBrands"), [["/terms", t("navTerms")], ["/privacy", t("navPrivacy")], ["/refund-policy", t("refund")], ["/promoter-rules", t("creatorRules")]]],
   ];
   return (
     <footer className="footer">
@@ -191,8 +191,8 @@ export function Footer() {
         </div>
         {/* i126 footer columns Ajgubi order: Marketplace / Company / Legal, brand first */}
         <div className="footer-bottom">
-          <span>{`© ${new Date().getFullYear()} Iftopia. All rights reserved.`}</span> {/* i211 explicit spacing */}
-          <span>Made in Bangladesh</span>
+          <span>{`© ${new Date().getFullYear()} Iftopia. ${t("copyright240")}`}</span>
+          <span>{t("madeIn240")}</span>
         </div>
       </div>
     </footer>

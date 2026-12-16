@@ -1506,3 +1506,25 @@ const extra238: Record<string, Record<string,string>> = {
 for (const l of Object.keys(extra238)) Object.assign(dict[l as Lang], extra238[l]);
 
 
+
+// Iteration 240 rounds251-260: update card + footer/help/campaigns
+// localisation completion (mixed English strings from human-eye).
+const extra240: Record<string, Record<string,string>> = {
+ en:{updateReady240:"Update ready",updateSub240:"Reload for the latest Iftopia. Unsaved text stays until you reload.",reload240:"Reload",later240:"Later",
+  footPayments:"Payout methods: bKash · Nagad · Binance (US dollars).",copyright240:"All rights reserved.",madeIn240:"Made in Bangladesh",
+  help50:"Search first — or tap a topic",sample63:"Sample",details108:"Details",creators53:"Promoters",campaigns53:"Campaigns",
+  catComedy63:"Comedy & Entertainment",catBeauty63:"Beauty & Fashion",catFood63:"Food & Cooking",catTech63:"Tech & Gadgets",catSports63:"Sports & Fitness",catEdu63:"Education",catVillage63:"Village & Lifestyle",catBiz63:"Business & Finance",catMusic63:"Music & Dance"},
+ bn:{updateReady240:"আপডেট তৈরি",updateSub240:"সর্বশেষ Iftopia পেতে reload করো। Reload না করা পর্যন্ত unsaved লেখা থাকবে।",reload240:"Reload করো",later240:"পরে",
+  footPayments:"Payout মাধ্যম: bKash · Nagad · Binance (US dollar)।",copyright240:"সব অধিকার সংরক্ষিত।",madeIn240:"বাংলাদেশে তৈরি",
+  help50:"আগে খুঁজুন — অথবা একটি বিষয়ে tap করুন",sample63:"নমুনা",details108:"বিস্তারিত",creators53:"প্রমোটার",campaigns53:"ক্যাম্পেইন",
+  catComedy63:"কমেডি ও বিনোদন",catBeauty63:"সৌন্দর্য ও ফ্যাশন",catFood63:"খাবার ও রান্না",catTech63:"প্রযুক্তি ও গ্যাজেট",catSports63:"খেলা ও ফিটনেস",catEdu63:"শিক্ষা",catVillage63:"গ্রাম ও জীবনযাপন",catBiz63:"ব্যবসা ও অর্থ",catMusic63:"গান ও নাচ"},
+ hi:{updateReady240:"अपडेट तैयार है",updateSub240:"नया Iftopia पाने के लिए reload करें। Reload तक unsaved text रहेगा।",reload240:"Reload करें",later240:"बाद में",
+  footPayments:"Payout तरीके: bKash · Nagad · Binance (US dollar)।",copyright240:"सर्वाधिकार सुरक्षित।",madeIn240:"बांग्लादेश में बना",
+  help50:"पहले खोजें — या किसी विषय पर tap करें",sample63:"नमूना",details108:"विवरण",creators53:"प्रमोटर",campaigns53:"कैंपेन",
+  catComedy63:"कॉमेडी और मनोरंजन",catBeauty63:"सुंदरता और फ़ैशन",catFood63:"खाना और पकाना",catTech63:"तकनीक और गैजेट",catSports63:"खेल और फ़िटनेस",catEdu63:"शिक्षा",catVillage63:"गाँव और जीवनशैली",catBiz63:"व्यवसाय और वित्त",catMusic63:"संगीत और नृत्य"},
+ ne:{updateReady240:"अपडेट तयार छ",updateSub240:"नयाँ Iftopia का लागि reload गर्नुहोस्। Reload नगरेसम्म unsaved text रहन्छ।",reload240:"Reload गर्नुहोस्",later240:"पछि",
+  footPayments:"Payout तरिका: bKash · Nagad · Binance (US dollar)।",copyright240:"सबै अधिकार सुरक्षित।",madeIn240:"बङ्गलादेशमा बनेको",
+  help50:"पहिले खोज्नुहोस् — वा विषयमा tap गर्नुहोस्",sample63:"नमुना",details108:"विवरण",creators53:"प्रमोटरहरू",campaigns53:"क्याम्पेन",
+  catComedy63:"हास्य र मनोरञ्जन",catBeauty63:"सौन्दर्य र फेसन",catFood63:"खाना र पकाउने",catTech63:"प्रविधि र ग्याजेट",catSports63:"खेल र फिटनेस",catEdu63:"शिक्षा",catVillage63:"गाउँ र जीवनशैली",catBiz63:"व्यवसाय र वित्त",catMusic63:"सङ्गीत र नृत्य"},
+};
+for (const l of Object.keys(extra240)) Object.assign(dict[l as Lang], extra240[l]);

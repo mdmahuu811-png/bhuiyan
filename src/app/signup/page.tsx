@@ -118,7 +118,7 @@ function Inner() {
           <div className="auth122-terms auth123-checks auth124-checks auth125-checks auth126-checks">
           <label className="auth122-check auth124-check auth125-check auth126-check">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 4 }} />
-            <span>I agree to the <Link href="/terms" style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link>, <Link href="/privacy" style={{ color: "var(--purple)", fontWeight: 700 }}>Privacy Policy</Link>, <Link href="/refund-policy" style={{ color: "var(--purple)", fontWeight: 700 }}>Refund Policy</Link> and <Link href="/creator-rules" style={{ color: "var(--purple)", fontWeight: 700 }}>Creator Rules</Link>. {t("ageAttest")}</span>
+            <span>I agree to the <Link href="/terms" style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link>, <Link href="/privacy" style={{ color: "var(--purple)", fontWeight: 700 }}>Privacy Policy</Link>, <Link href="/refund-policy" style={{ color: "var(--purple)", fontWeight: 700 }}>Refund Policy</Link> and <Link href="/promoter-rules" style={{ color: "var(--purple)", fontWeight: 700 }}>Promoter Rules</Link>. {t("ageAttest")}</span>
           </label>
           </div>{/* i125 one terms row only, no separate rows */}
           <button className="btn btn-lime" style={{ width: "100%" }}>Continue →</button>
