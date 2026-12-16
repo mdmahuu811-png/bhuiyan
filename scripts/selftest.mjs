@@ -2593,5 +2593,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const nm='Tou'+'fiq';
  ok('i209 no owner name chat disclaimer or browse subtitle',!masc.includes(nm)&&!i18n.includes(nm)&&masc.includes('Iftopia answers from platform knowledge.')&&!masc.includes('final decisions stay')&&i18n.includes('Campaigns posted by Iftopia'));
 }
+{ // Iteration 210 AI-consensus splash spacing mobile batch
+ const css=readFileSync('src/app/globals.css','utf8'),sp=readFileSync('src/components/splash.tsx','utf8');
+ const rl=readFileSync('src/app/loading.tsx','utf8'),dl=readFileSync('src/app/dashboard/loading.tsx','utf8');
+ const i210=css.slice(css.lastIndexOf('Iteration 210'));
+ ok('i210 route loading small in-flow not full splash',rl.includes('ifto210-route')&&dl.includes('ifto210-route')&&i210.includes('.ifto210-route{position:static!important')&&i210.includes('width:min(132px,38vw)'));
+ ok('i210 entry splash spacing fits short mobile screens',i210.includes('width:min(340px,78vw,54dvh)')&&i210.includes('@media(max-height:560px)')&&i210.includes('env(safe-area-inset-top)'));
+ ok('i210 splash tap escape skip never traps',sp.includes('skip210')&&sp.includes('onClick={skip210}')&&sp.includes('e.key === "Escape"'));
+ ok('i210 mobile touch delete composer safe-area spacing',i210.includes('@media(hover:none)')&&i210.includes('.ifto206-count{display:none}')&&i210.includes('bottom:calc(82px + env(safe-area-inset-bottom))'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

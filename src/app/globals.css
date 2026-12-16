@@ -4866,3 +4866,37 @@ html[data-theme="dark"] .ifto206-thread-main{color:#ede9fe}
 @media(max-height:560px){.modal76{padding:18px}.modal76-back{align-items:flex-start;overflow-y:auto}}
 html[data-theme="dark"] .ifto208-search{border-color:#2a2148}
 html[data-theme="dark"] .ifto208-disc,html[data-theme="dark"] .ifto208-attachnote{color:#a5b4fc}
+
+/* Iteration 210 : AI-consensus bug batch — splash spacing +
+   mobile. (1) Route loading was the FULL fixed splash (i169 made
+   .ifto168-splash position:fixed), so every in-app navigation
+   flashed the big splash again and the site read as stuck.
+   Entry gate keeps the exact reference splash; route loading is
+   now a small centred mark in-flow, never full-screen.
+   (2) Entry splash spacing fit: mascot+wordmark sized by dvh as
+   well as vw, so short/landscape/phone screens never clip the
+   wordmark or push it off-centre; safe-area padding.
+   (3) Mobile: chat thread delete was hover-only (invisible on
+   touch), composer character count crowded the textarea,
+   floating mascot/toast/cookie ignored safe-area and overlapped
+   each other at the bottom corner. */
+.ifto210-route{position:static!important;inset:auto!important;z-index:auto;background:transparent!important;min-height:min(46dvh,420px)!important;padding:32px 16px;gap:0}
+.ifto210-route .ifto179-video{width:min(132px,38vw)!important}
+.ifto210-route .ifto179-wordmark{width:min(168px,48vw)!important;margin-top:-8px}
+.ifto170-gate.ifto179-gate{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box;overflow:hidden}
+.ifto179-gate:not(.ifto210-route) .ifto179-video{width:min(340px,78vw,54dvh)}
+.ifto179-gate:not(.ifto210-route) .ifto179-wordmark{width:min(360px,84vw,57dvh)}
+@media(max-width:640px){
+ .ifto179-gate:not(.ifto210-route) .ifto179-video{width:min(300px,80vw,52dvh)}
+ .ifto179-gate:not(.ifto210-route) .ifto179-wordmark{width:min(320px,86vw,55dvh);margin-top:-12px}
+ .ifto206-thread-del{opacity:.7;min-width:36px;min-height:36px}
+ .mascot-coach{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+ .toasts{right:12px;left:12px;bottom:calc(82px + env(safe-area-inset-bottom));align-items:flex-end}
+ .cookie{left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));padding:14px 16px}
+}
+@media(max-height:560px){
+ .ifto179-gate:not(.ifto210-route) .ifto179-video{width:min(300px,60vw,46dvh)}
+ .ifto179-gate:not(.ifto210-route) .ifto179-wordmark{width:min(320px,64vw,49dvh);margin-top:-10px}
+}
+@media(max-width:480px){.ifto206-count{display:none}}
+@media(hover:none){.ifto206-thread-del{opacity:.7}}

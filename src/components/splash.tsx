@@ -22,6 +22,10 @@ export function SplashGate170() {
   // still, not ~270KB of base64 in every HTML response. The chunk
   // is already loaded for hydration, so playback starts at once.
   const [src, setSrc] = useState<string | undefined>(undefined);
+  // i210: never trap the user — tap/click or Escape skips the
+  // splash at once (AI-consensus/human-eye: repeated full splash
+  // during navigation read as the site being stuck).
+  const skip210 = () => { setFading(true); setTimeout(() => setGone(true), 160); };
   useEffect(() => {
     setSrc(IFTO179_VIDEO);
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -29,14 +33,16 @@ export function SplashGate170() {
     const hold = r ? 350 : 2800;
     const t1 = setTimeout(() => setFading(true), hold);
     const t2 = setTimeout(() => setGone(true), hold + 320);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") skip210(); };
+    window.addEventListener("keydown", onKey);
+    return () => { clearTimeout(t1); clearTimeout(t2); window.removeEventListener("keydown", onKey); };
   }, []);
   if (gone) return null;
   return (
     <>
       <noscript><style>{".ifto170-gate{display:none!important}"}</style></noscript>
       <div className={`ifto168-splash ifto170-gate ifto176-gate ifto179-gate${fading ? " ifto170-fade" : ""}`}
-        aria-busy="true" role="status" aria-label="Loading Iftopia">
+        aria-busy="true" role="status" aria-label="Loading Iftopia" onClick={skip210}>
         {reduce ? (
           <img className="ifto176-video ifto179-video" src={IFTO179_POSTER} alt="" width={640} height={640} />
         ) : (
