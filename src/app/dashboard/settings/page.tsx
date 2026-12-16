@@ -15,6 +15,7 @@ import { LineIcon } from "@/components/line-icon";
 import { PayLogo75, PAY75 } from "@/components/pay75";
 import { fetchNotifPrefs, saveNotifPrefs, fetchContactPhone149, saveContactPhone149, fetchMyCreator150, syncPayoutWallet177 } from "@/lib/store";
 import { defaultNotifPrefs, type NotifPrefs } from "@/lib/ops";
+import { THEME_PREFS184, readTheme184, applyTheme184, type ThemePref184 } from "@/lib/theme184";
 import { loadWallet150, persistWallet150, ready150, validDest150, holderOk150, mask150, profileKey150, normDigits150, type Wallet150 } from "@/lib/wallet150";
 
 type Pref149 = "campaign" | "application" | "payment";
@@ -45,7 +46,9 @@ export default function P() {
   const [avatar149, setAvatar149] = useState("");
   const [profileName150, setProfileName150] = useState("");
   const [passOpen, setPassOpen] = useState(false);
-  const [view162, setView162] = useState<"root"|"account"|"notifications"|"security"|"password">("root"); // i162 nested drill-down
+  const [view162, setView162] = useState<"root"|"account"|"notifications"|"security"|"password"|"theme184">("root");
+  const [theme184, setTheme184] = useState<ThemePref184>("system");
+  useEffect(() => { setTheme184(readTheme184()); }, []); // i184 saved theme // i162 nested drill-down
   const [show, setShow] = useState([false, false, false]);
   const [curPass, setCurPass] = useState(""); const [newPass, setNewPass] = useState(""); const [confirmPass, setConfirmPass] = useState("");
   const [passBusy101, setPassBusy101] = useState(false);
@@ -274,6 +277,10 @@ export default function P() {
           {menu162("account", "user", t("account149"), t("accountInfoSub75"))}
           {menu162("notifications", "bell", t("notifPrefs75"), t("notifPrefsSub75"))}
           {menu162("security", "shield", t("security149"), t("changePassSub75"))}
+          <button type="button" className="st162-menu" onClick={() => setView162("theme184")}>
+            <span className="st156-chip"><LineIcon name={theme184 === "dark" ? "moon184" : theme184 === "light" ? "sun184" : "monitor"} size={18} /></span>
+            <span style={{ flex: 1 }}><b>{t("theme184")}</b><small>{t(theme184 === "dark" ? "themeDark184" : theme184 === "light" ? "themeLight184" : "themeSystem184")} · {t("themeSub184")}</small></span>
+            <LineIcon name="chevR" size={18} /></button>
         </nav>}
         {view162 === "account" && <>{back162("root", t("settings"))}{card(t("account149"), t("accountInfoSub75"), <>
           <div className="st149-row">
@@ -370,6 +377,19 @@ export default function P() {
               </span>
             </form>
           </>, "st162-password")}</>}
+        {view162 === "theme184" && <>{back162("root", t("settings"))}{card(t("theme184"), t("themeSub184"), <>
+          <div className="th184-list" role="radiogroup" aria-label={t("theme184")}>
+            {THEME_PREFS184.map((pref) => (
+              <button type="button" key={pref} role="radio" aria-checked={theme184 === pref}
+                className={`th184-row${theme184 === pref ? " on" : ""}`}
+                onClick={() => { setTheme184(pref); applyTheme184(pref); }}>
+                <span className="st156-chip"><LineIcon name={pref === "dark" ? "moon184" : pref === "light" ? "sun184" : "monitor"} size={18} /></span>
+                <span style={{ flex: 1 }}><b>{t(pref === "dark" ? "themeDark184" : pref === "light" ? "themeLight184" : "themeSystem184")}</b>
+                  <small>{t(pref === "dark" ? "themeDarkSub184" : pref === "light" ? "themeLightSub184" : "themeSystemSub184")}</small></span>
+                {theme184 === pref && <LineIcon name="check" size={18} />}
+              </button>))}
+          </div>
+        </>, "st184-theme")}</>}
         {view162 === "root" && <nav className="st162-nav st172-legal" aria-label={t("privacy172")}>
           <Link className="st162-menu" href="/privacy">
             <span className="st156-chip"><LineIcon name="shield" size={18} /></span>

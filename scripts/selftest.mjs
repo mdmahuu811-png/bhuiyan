@@ -2417,5 +2417,16 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i183 soft tint hero gradient ring avatar big channel cards',i183.includes('radial-gradient')&&i183.includes('linear-gradient(135deg,#6d28d9,#84cc16)')&&i183.includes('.pf160-chan img{width:34px'));
   ok('i183 no cover band no rating portfolio reach',!/pf160-band|Rating|Portfolio|pf73-reach/.test(pf));
 }
+{ // Iteration 184 Settings theme Light/Dark/System whole site
+  const set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),lay=readFileSync('src/app/layout.tsx','utf8'),
+    lib=readFileSync('src/lib/theme184.ts','utf8'),css=readFileSync('src/app/globals.css','utf8'),
+    i18n=readFileSync('src/lib/i18n.tsx','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
+  const i184=css.slice(css.lastIndexOf('Iteration 184'));
+  ok('i184 settings theme drill-down 3 radio options',/theme184/.test(set)&&/THEME_PREFS184\.map/.test(set)&&/role="radio"/.test(set)&&/applyTheme184\(pref\)/.test(set));
+  ok('i184 pre-paint no flash + system live + tab sync',/bhuiyan-theme/.test(lay)&&/prefers-color-scheme: dark/.test(lay)&&/addEventListener\("change",ap\)/.test(lay)&&/addEventListener\("storage"/.test(lay)&&/dataset\.theme/.test(lib));
+  ok('i184 whole-site dark layer surfaces+text+inline',i184.includes('html[data-theme="dark"] body{background:#0f0d1a')&&i184.includes('.dash-main')&&i184.includes('.side')&&(i184.match(/data-theme="dark"/g)||[]).length>300&&i184.includes('[style*="color:#64748b"]'));
+  ok('i184 i18n four languages + sun/moon icons',(i18n.match(/theme184:/g)||[]).length===4&&(i18n.match(/themeSystem184:/g)||[]).length===4&&/sun184/.test(ic)&&/moon184/.test(ic));
+  ok('i184 locks: no Rocket/UPI/bank/taka in theme files',!/Rocket|UPI|taka|\u09f3/i.test(set+lib));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
