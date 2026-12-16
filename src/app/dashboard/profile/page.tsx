@@ -343,11 +343,17 @@ export default function P() {
               <Link className="btn btn-ghost pf160-edit" href="/dashboard/campaigns">{t("browse149")}</Link>
             </span>
           </div>
-          <div className="pf160-stats">
-            <span><b>{validChans.length}/3</b><small>{t("channels160")}</small></span>
-            <span><b>{f.cats.length}</b><small>{t("categories156")}</small></span>
-            <span><b>{f.langs.length}</b><small>{t("languages160")}</small></span>
-            <span><b>{pct}%</b><small>{t("complete160")}</small></span>
+          {/* i183 Toufiq: 4 stat boxes removed; one living readiness strip —
+              completion ring + next step, channels inline, no box grid. */}
+          <div className="pf183-ready" role="status">
+            <span className="pf183-ring" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}
+              aria-label={t("profileDone153").replace("{n}", String(pct))}>
+              <svg viewBox="0 0 44 44" aria-hidden><circle cx="22" cy="22" r="19" className="pf183-track" />
+                <circle cx="22" cy="22" r="19" className="pf183-arc" strokeDasharray={`${pct * 1.194} 119.4`} /></svg>
+              <b>{pct}%</b></span>
+            <span className="pf183-ready-main"><b>{t("profileDone153").replace("{n}", String(pct))}</b>
+              <small>{nextStep150 ? t(nextStep150) : t("readyBrowse150")}</small></span>
+            <span className="pf183-ready-chans">{validChans.length}/3 {t("channels160")}{primary ? ` · ${primary[0].toUpperCase() + primary.slice(1)} ${t("primary149")}` : ""}</span>
           </div>
           <div className="pf160-chans">
             {SOCIALS.map(([k, label, glyph]) => {
@@ -372,14 +378,6 @@ export default function P() {
         {err && <div className="st90-errbox" role="alert">{err}</div>}
         {/* i156: preview card deleted (duplicate avatar/name/%); one slim
             progress row, live pct once, next step right. Hidden at 100% clean. */}
-        {(pct < 100 || dirty) && (
-        <div className="pf156-progress" role="status">
-          <span className="pf156-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}
-            aria-label={t("profileDone153").replace("{n}", String(pct))}><i style={{ width: pct + "%" }} /></span>
-          <b>{t("profileDone153").replace("{n}", String(pct))}</b>
-          <span className="pf156-next">{nextStep150 ? t(nextStep150)
-            : <>{t("unsaved149")} — {t("saveProfile")}</>}</span>
-        </div>)}
         {pct === 100 && !dirty &&
           <p className="pf150-next" role="status">{t("readyBrowse150")} <Link href="/dashboard/campaigns">{t("browse149")} →</Link></p>}
 

@@ -2187,7 +2187,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     pf=rd("src/app/dashboard/profile/page.tsx"),i18n=rd("src/lib/i18n.tsx"),css=rd("src/app/globals.css");
   ok("i153 wallet i156 strip below methods desc links count once",/w156-strip/.test(w)&&!/readyOf153/.test(w)&&/bkashDesc156/.test(w)&&/w153-links/.test(w)&&/payoutHow153/.test(w)&&/howStrip156/.test(w)&&w.indexOf("wallet149-list")<w.indexOf("w156-strip"));
   ok("i153 earnings i156 strip no-flow next",/totalEarned149/.test(ea)&&!/e153-flow/.test(ea)&&/e153-next/.test(ea)&&/nextMethod153/.test(ea)&&/nextPending153/.test(ea)&&/repeat\(4/.test(css));
-  ok("i153 profile i156 no-preview progress pct hints",!/pf153-preview|profilePreview153/.test(pf)&&/pf156-progress/.test(pf)&&/profileDone153/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf));
+  ok("i153 profile i156 no-preview progress pct hints",!/pf153-preview|profilePreview153/.test(pf)&&/pf183-ready/.test(pf)&&/profileDone153/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf));
   ok("i153 i18n extra153 4lang locks clean i156 preview key gone",/extra153/.test(i18n)&&(i18n.match(/payoutHow153:/g)||[]).length===4&&(i18n.match(/profileDone153:/g)||[]).length===4&&(i18n.match(/profilePreview153:/g)||[]).length===0&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf));
 }
 { // Iteration 154 side-space Earnings/Wallet/Profile = Browse width, Settings 896
@@ -2211,7 +2211,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     pay=rd("src/components/pay75.tsx"),line=rd("src/components/line-icon.tsx"),ui=rd("src/components/ui.tsx"),
     apps=rd("src/app/dashboard/applications/page.tsx"),ord=rd("src/app/dashboard/orders/page.tsx");
   const i156=css.slice(css.lastIndexOf("Iteration 156"));
-  ok("i156 no preview flow banner progress once",!/pf153-preview|e153-flow|st149-rec/.test(pf+ea+st)&&(pf.match(/pf156-progress/g)||[]).length===1&&/aria-valuenow=\{pct\}/.test(pf));
+  ok("i156 no preview flow banner progress once",!/pf153-preview|e153-flow|st149-rec/.test(pf+ea+st)&&(pf.match(/pf183-ready"/g)||[]).length===1&&/aria-valuenow=\{pct\}/.test(pf));
   ok("i156 dollar only scoped icon coin browse kept",!/[\u09F3\u20B9]/.test(pf+ea+w+st)&&!/taka|BDT/i.test(pf+ea+w+st)&&/dollar:/.test(line)&&/chevR:/.test(line)&&/name="coin"/.test(ui)&&!/"coin"/.test(ea+w));
   ok("i156 payout exactly three wide logos",pay.includes('["bKash", "Nagad", "Binance"]')&&!/Rocket|UPI|Upay|OKX|Bank account/.test(pf+ea+w+st)&&/w = 84, h = 40/.test(pay)&&/w=\{76\} h=\{36\}/.test(pay)&&/w=\{84\} h=\{40\}/.test(w)&&/w=\{64\} h=\{32\}/.test(ea)&&/w=\{64\} h=\{32\}/.test(st));
   ok("i156 no re-adds profile",!/Rating|totalReach73|pf135-cover|cover73|district76|thana76|customUrl75|previewProfile73|pf73-reach/.test(pf));
@@ -2247,7 +2247,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 160 guards: natural profile, widths locked
   const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
   const i160=css.slice(css.lastIndexOf('Iteration 160'));
-  ok('i160 natural profile hero real data',/pf160-hero/.test(pf)&&/pf160-stats/.test(pf)&&/pf160-chans/.test(pf)&&/fmtFol160/.test(pf)&&!/Rating|pf153-preview|pf73-reach/.test(pf));
+  ok('i160 natural profile hero real data',/pf160-hero/.test(pf)&&!/pf160-stats/.test(pf)&&/pf183-ring/.test(pf)&&/pf160-chans/.test(pf)&&/fmtFol160/.test(pf)&&!/Rating|pf153-preview|pf73-reach/.test(pf));
   ok('i160 profile 1176 settings 896',i160.includes('.pf146-simple{max-width:1176px')&&i160.includes('.st146-onepage{max-width:896px'));
   ok('i160 i18n 4lang order',["editProfile160","channels160","addChannel160"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{editProfile160")<i18n.indexOf("bn:{editProfile160")&&i18n.indexOf("bn:{editProfile160")<i18n.indexOf("hi:{editProfile160")&&i18n.indexOf("hi:{editProfile160")<i18n.indexOf("ne:{editProfile160"));
 }

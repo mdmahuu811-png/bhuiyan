@@ -3916,3 +3916,24 @@ html body .earn148-simple .earn181-sub{font-size:12px;color:#64748b;line-height:
 html body .earn148-simple .earn181-request{margin-top:auto;width:100%!important;height:38px!important;min-height:38px!important;white-space:nowrap}
 @media(max-width:900px){html body .earn148-simple .earn181-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:480px){html body .earn148-simple .earn181-stats{gap:12px!important}html body .earn148-simple .earn181-card{padding:16px;min-height:138px}html body .earn148-simple .earn181-card .stat74-tile{width:44px;height:44px}html body .earn148-simple .earn181-txt b{font-size:22px}}
+
+/* Iteration 183: Profile impressive redesign (Toufiq: 4 boxes removed).
+   Soft tint hero (no cover band), gradient-ring avatar, readiness ring
+   strip, bigger channel cards. Real data only, simplify lock kept. */
+.pf160-hero{background:radial-gradient(560px 220px at 12% -40px,#ede9fe 0,transparent 70%),radial-gradient(480px 200px at 96% -30px,#ecfccb 0,transparent 70%),#fff}
+.pf160-avatar{border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#6d28d9,#84cc16) border-box}
+.pf183-ready{display:flex;align-items:center;gap:16px;margin:4px 20px 0;padding:14px 18px;border:1px solid #e9e4fb;border-radius:16px;background:linear-gradient(90deg,#f5f3ff,#f7fee7)}
+.pf183-ring{position:relative;width:52px;height:52px;flex:none;display:grid;place-items:center}
+.pf183-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.pf183-ring circle{fill:none;stroke-width:4.5}
+.pf183-track{stroke:#e7e2f8}.pf183-arc{stroke:#65a30d;stroke-linecap:round;transition:stroke-dasharray .5s ease}
+.pf183-ring b{font-size:13px;color:#111827;font-variant-numeric:tabular-nums}
+.pf183-ready-main{flex:1;min-width:0;display:grid;gap:1px}
+.pf183-ready-main b{font-size:15px;color:#111827}.pf183-ready-main small{color:#64748b;font-size:13px}
+.pf183-ready-chans{font-size:13px;font-weight:700;color:#6d28d9;background:#fff;border:1px solid #e9e4fb;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.pf160-chans{background:transparent;border-top:0;padding-top:14px}
+.pf160-chan{border-radius:16px;padding:16px;transition:border-color .15s,transform .15s}
+.pf160-chan:hover{transform:translateY(-1px)}
+.pf160-chan img{width:34px;height:34px}
+.pf160-chan b{font-size:15px}
+@media(max-width:640px){.pf183-ready{margin:4px 12px 0;flex-wrap:wrap}.pf183-ready-chans{margin-left:68px}}
