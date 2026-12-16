@@ -156,13 +156,28 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
 export function MascotCoach() {
   const { t } = useLang();
   const pathname = usePathname();
+  // i205 Toufiq: phone-এ floating mascot-এর পিছনে black box. Root cause:
+  // alpha WebM (VP9) Safari/iOS-এ transparent হয় না, video element black
+  // box হয়ে যায়. Fix: default transparent cutout image (কোনো box নেই,
+  // সব phone-এ), live alpha video শুধু যেখানে সত্যিই transparent চলে
+  // (Chrome/Android/desktop), Safari/iOS-এ কখনো না.
+  const [live205, setLive205] = useState(false);
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    const ios205 = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const safari205 = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(ua);
+    const reduce205 = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setLive205(!ios205 && !safari205 && !reduce205);
+  }, []);
   const dense = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin|dashboard\/messages|dashboard\/iftopia)/.test(pathname);
   if (dense) return null;
   // i187 Toufiq: floating mascot stays, click opens proper Iftopia tab
   // (like Wallet/Earnings/Orders), never a popup.
   return (
     <div className="mascot-coach">
-      <Link href="/dashboard/iftopia" className="ifto-float68 ifto180-float ifto187-float ifto194-float" aria-label={`${t("float68")}, AI`} title={t("float68")}><video src={IFTO196_FLOAT} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={42} height={42} /><span className="ifto180-ai" aria-hidden>AI</span></Link>
+      <Link href="/dashboard/iftopia" className="ifto-float68 ifto180-float ifto187-float ifto194-float ifto205-float" aria-label={`${t("float68")}, AI`} title={t("float68")}>{live205
+        ? <video src={IFTO196_FLOAT} autoPlay muted loop playsInline preload="auto" aria-hidden width={42} height={42} />
+        : <img src={MASCOT_FINAL178} alt="" aria-hidden width={42} height={42} />}<span className="ifto180-ai" aria-hidden>AI</span></Link>
     </div>
   );
 }

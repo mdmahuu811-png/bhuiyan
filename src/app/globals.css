@@ -4764,3 +4764,18 @@ button.pf160-chan{font:inherit;text-align:left;cursor:pointer;background:#fff;wi
  .auth201 .auth-form{max-width:560px!important;width:100%;margin:0 auto;padding:22px 24px!important;justify-content:center;overflow:hidden;border:0!important;box-shadow:none!important;border-radius:0!important}
  .auth201 .auth-side p{font-size:15.5px;line-height:1.55;max-width:none}
 }
+
+/* Iteration 205 (Toufiq): floating corner AI transparent, no black box
+   on phone + Profile boxes equal size. Phone black box root cause:
+   alpha WebM unsupported on Safari/iOS renders as black rectangle;
+   mascot.tsx now defaults to transparent cutout img, live video only
+   where alpha truly works. CSS: float/link/img/video fully transparent,
+   no bg/border/shadow/radius any device. Profile imbalance root cause:
+   form is flex column and hero .id159-card had margin auto (i167), so
+   in flex it shrink-to-fit narrower than the full-width box below
+   (verification/My Wallet). Fix: every profile box width:100% same
+   896 column, box-sizing border-box — hero = edit = quiet box equal. */
+.ifto205-float,.ifto205-float img,.ifto205-float video{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:none}
+.ifto205-float img{width:42px;height:42px;object-fit:contain;display:block;filter:none}
+@media(max-width:640px){.ifto205-float img{width:40px;height:40px}}
+html body .pf146-simple>.id159-card,html body .pf146-simple>.pf73-card,html body .pf146-simple>.pf200-edit,html body .pf146-simple>.pf149-savebar{width:100%!important;max-width:896px!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;align-self:stretch}

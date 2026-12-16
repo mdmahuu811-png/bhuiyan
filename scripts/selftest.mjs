@@ -2477,7 +2477,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 192 earnings box height button stretch fix
   const css=readFileSync('src/app/globals.css','utf8');
-  const i192=css.slice(css.lastIndexOf('Iteration 192'));
+  const i192=css.slice(css.lastIndexOf('Iteration 192'),css.lastIndexOf('Iteration 193')); // scoped i205
   ok('i192 earnings boxes fixed compact height no stretch',i192.includes('.earn181-card{height:86px;min-height:86px;max-height:86px')&&i192.includes('align-items:start'));
   ok('i192 value label tile bigger inside small box',i192.includes('.earn181-txt b{font-size:23px')&&i192.includes('.earn181-txt small{font-size:12.5px')&&i192.includes('.stat74-tile{width:38px;height:38px'));
   ok('i192 request button natural width no stretch',i192.includes('.earn181-request{align-self:flex-start;flex:none;width:auto!important')&&!i192.includes('width:100%!important'));
@@ -2548,6 +2548,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   const i204=css.slice(css.lastIndexOf('Iteration 204'));
   ok('i204 signup form bar exact login size padding',i204.includes('.auth201 .auth-form{max-width:560px!important;width:100%;margin:0 auto;padding:22px 24px!important'));
   ok('i204 signup side text same as login',i204.includes('.auth201 .auth-side p{font-size:15.5px;line-height:1.55'));
+}
+{ // Iteration 205 floating transparent no black box + profile boxes equal
+  const mascot=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+  const i205=css.slice(css.lastIndexOf('Iteration 205'));
+  ok('i205 floating transparent cutout default, video only alpha-safe',mascot.includes('ifto205-float')&&mascot.includes('live205')&&mascot.includes('MASCOT_FINAL178')&&!/poster=\{IFTO179_POSTER\} autoPlay muted loop playsInline preload="auto" aria-hidden width=\{42\}/.test(mascot));
+  ok('i205 floating no black box css transparent',i205.includes('.ifto205-float,.ifto205-float img,.ifto205-float video{background:transparent!important'));
+  ok('i205 profile boxes equal width hero=below',i205.includes('.pf146-simple>.id159-card')&&i205.includes('.pf146-simple>.pf73-card')&&i205.includes('width:100%!important;max-width:896px!important'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
