@@ -2684,5 +2684,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i221 sample detail never active funded max slots',det.includes('sample221')&&det.includes('camp221-sample'));
  ok('i221 compact filters hero spacing about platforms',css.includes('.toolbar221 .input{height:52px')&&home.includes('hero221')&&!readFileSync('src/app/about/page.tsx','utf8').includes('Instagram'));
 }
+{ // Iteration 222 rounds66-85 applicable fixes
+ const home=readFileSync('src/app/page.tsx','utf8'),seo=readFileSync('src/lib/seo.ts','utf8'),rob=readFileSync('src/app/robots.ts','utf8'),cfg=readFileSync('next.config.mjs','utf8'),spl=readFileSync('src/components/splash.tsx','utf8');
+ ok('i222 mascot avoids home campaign section',home.includes('data-avoid-mascot220>{/* i222'));
+ ok('i222 seo promoter only no brand hire',seo.includes('promoters apply to campaigns')&&!seo.includes('brands hire'));
+ ok('i222 robots private api dashboard',rob.includes('"/api/"')&&rob.includes('"/dashboard"'));
+ ok('i222 hsts splash no video on later nav',cfg.includes('Strict-Transport-Security')&&spl.includes('i222 later navigation'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

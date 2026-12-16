@@ -28,7 +28,7 @@ export const organizationLd = {
   url: SITE,
   logo: `${SITE}/icon.svg`,
   description:
-    "Logo-promotion marketplace in Bangladesh: brands hire Facebook, TikTok and YouTube creators and pay per million counted views agreed per campaign (launch preview).",
+    "Logo-promotion platform in Bangladesh: Facebook, TikTok and YouTube promoters apply to campaigns and earn in US dollars per million counted views, at the rate shown on each campaign.", /* i222 promoter-only honest wording, no brand-hire claim */
   areaServed: ["BD", "IN", "NP"],
   knowsLanguage: ["en", "bn-BD", "hi-IN", "ne-NP"],
 };

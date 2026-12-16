@@ -29,7 +29,7 @@ export default function Home() {
 
 
       {/* i126 slim platform/trust row + campaign preview, Ajgubi order; no such label anywhere on home */}
-      <section className="sec sec68 home124-sec home125-sec home126-sec" style={{ background: "var(--lav)" }}>
+      <section className="sec sec68 home124-sec home125-sec home126-sec" style={{ background: "var(--lav)" }} data-avoid-mascot220>{/* i222 mascot never covers home campaign heading/cards */}
         <div className="wrap">
           <div className="home125-trust" aria-label={t("trust125")}>
             <span>Facebook</span><span>TikTok</span><span>YouTube</span>

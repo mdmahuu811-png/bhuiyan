@@ -27,6 +27,7 @@ export function SplashGate170() {
   // during navigation read as the site being stuck).
   const skip210 = () => { setFading(true); setTimeout(() => setGone(true), 160); };
   useEffect(() => {
+    if (document.documentElement.classList.contains("splash-done219")) { setGone(true); return; } // i222 later navigation: no splash, no 693KB video import
     let live216 = true; import("@/lib/mascot-video216").then((m) => { if (live216) setSrc(m.IFTO179_VIDEO); }).catch(() => {}); // i216 693KB clip own chunk
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduce(r);
