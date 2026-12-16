@@ -96,7 +96,11 @@ export default function P() {
   const [imgErr150, setImgErr150] = useState(false);
   const [verifBusy150, setVerifBusy150] = useState(false); const [copied159, setCopied159] = useState(false);
   const [walletReady150, setWalletReady150] = useState<boolean | null>(null);
-  const [everSaved151, setEverSaved151] = useState(false); const [loadRetry151, setLoadRetry151] = useState(0);
+  const [everSaved151, setEverSaved151] = useState(false);
+  // i200 Toufiq: Edit Profile opens ONE combined edit tab (Identity+About/My Channels together, not separate pages); confirm returns to profile showing saved data.
+  const [edit200, setEdit200] = useState(false);
+  const setEditUrl200 = (on:boolean) => { setEdit200(on); try { const u=new URL(window.location.href); if(on) u.searchParams.set("edit","1"); else u.searchParams.delete("edit"); window.history.pushState(null,"",u); } catch {} };
+  useEffect(() => { const read200=()=>setEdit200(new URLSearchParams(window.location.search).get("edit")==="1"); read200(); window.addEventListener("popstate",read200); return ()=>window.removeEventListener("popstate",read200); }, []); const [loadRetry151, setLoadRetry151] = useState(0);
   useEffect(() => { // i151 wallet row never stale after My Wallet in another tab
     const refresh = () => { const w = loadWallet150(uid); setWalletReady150(PAY75.some((m) => ready150(m, w))); };
     window.addEventListener("focus", refresh);
@@ -282,7 +286,7 @@ export default function P() {
       window.dispatchEvent(new Event("bhuiyan:profile-pct")); // i156 sidebar name/pct refresh same tab
     } catch { /* server copy is the truth for signed-in users */ } };
     const time152 = () => new Date().toLocaleTimeString(lang === "bn" ? "bn-BD" : lang === "hi" ? "hi-IN" : lang === "ne" ? "ne-NP" : "en-GB", { hour: "numeric", minute: "2-digit" });
-    if (!user) { cacheLocal152(); setEverSaved151(true); setF(clean); setSnap(JSON.stringify(clean)); setSavedAt(time152()); setMsg(t("savedDevice73")); setBusy(false); return; }
+    if (!user) { cacheLocal152(); setEverSaved151(true); setF(clean); setSnap(JSON.stringify(clean)); setSavedAt(time152()); setMsg(t("savedDevice73")); setEditUrl200(false); setBusy(false); return; }
     try {
       // No-wipe: username/district/instagram/tagline/portfolio NOT passed.
       await saveCreatorProfile(user.uid, { name: clean.name, category: clean.cats[0] || "",
@@ -292,7 +296,7 @@ export default function P() {
         visible, pct); // i152 profile save never silently flips public visibility
       cacheLocal152(); // i152 cache only after server success — failed save never looks saved
       setEverSaved151(true); setF(clean); setSnap(JSON.stringify(clean));
-      setSavedAt(time152()); setMsg(t("savedAccount73"));
+      setSavedAt(time152()); setMsg(t("savedAccount73")); setEditUrl200(false);
     } catch { setErr(t("saveFail98")); }
     finally { setBusy(false); }
   }
@@ -332,14 +336,14 @@ export default function P() {
               {uid && <small className="id159-id">{t("bhuiyanId159")}: IF-{uid.slice(0, 8).toUpperCase()}
                 <button type="button" className="st90-link" onClick={async () => { try { await navigator.clipboard.writeText("IF-" + uid.slice(0, 8).toUpperCase()); setCopied159(true); } catch {} }}>{copied159 ? t("copied159") : t("copy159")}</button></small>}
               {f.bio.trim() ? <p className="pf160-bio">{f.bio.trim()}</p>
-                : <p className="pf160-bio pf160-bio-empty">{t("profileSub149")}</p>}
+                : null}
               {(f.cats.length > 0 || f.langs.length > 0) && <span className="pf160-tags">
                 {f.cats.map((c) => <i key={c}>{t("cat149_" + CATS.indexOf(c))}</i>)}
                 {f.langs.map((c) => <i key={c} className="pf160-lang">{LANGCHIPS.find(([x]) => x === c)?.[1]}</i>)}
               </span>}
             </span>
             <span className="pf160-actions">
-              <a className="btn btn-purple pf160-edit" href="#pf-edit160">{t("editProfile160")}</a>
+              <button type="button" className="btn btn-purple pf160-edit" onClick={() => setEditUrl200(true)}>{t("editProfile160")}</button>
               <Link className="btn btn-ghost pf160-edit" href="/dashboard/campaigns">{t("browse149")}</Link>
             </span>
           </div>
@@ -366,9 +370,9 @@ export default function P() {
                   <small>{handle150(k, f.channels[k].url)}{fol ? ` · ${fol} ${t("followers160")}` : ""}</small></span>
                   <LineIcon name="share" size={15} /></a>
               ) : (
-                <a key={k} className="pf160-chan pf160-chan-empty" href="#pf-channels160">
+                <button type="button" key={k} className="pf160-chan pf160-chan-empty" onClick={() => setEditUrl200(true)}>
                   <img src={glyph} alt="" width={24} height={24} />
-                  <span><b>{label}</b><small>+ {t("addChannel160")}</small></span></a>
+                  <span><b>{label}</b><small>+ {t("addChannel160")}</small></span></button>
               ); })}
           </div>
         </div>
@@ -381,6 +385,8 @@ export default function P() {
         {pct === 100 && !dirty &&
           <p className="pf150-next" role="status">{t("readyBrowse150")} <Link href="/dashboard/campaigns">{t("browse149")} →</Link></p>}
 
+        {edit200 && <div className="pf200-edit" role="region" aria-label={t("editProfile160")}>
+        <div className="pf200-edithead"><button type="button" className="st90-link" onClick={() => setEditUrl200(false)}>← {t("back200")}</button><b>{t("editProfile160")}</b></div>
         <div id="pf-edit160" className="pf160-anchor">{section("user", t("basic149"), "", <>
           <div>
             <div className="id159-photoact">
@@ -468,7 +474,8 @@ export default function P() {
             </div>); })}</div>)}
 
         </div>
-        <section className="pf73-card">
+        </div>}
+        {!edit200 && <section className="pf73-card">
           <div className="pf149-quietrow">
             <LineIcon name="shield" size={20} />
             <span style={{ flex: 1 }}><b>{t("creatorVerif152")}</b>
@@ -487,17 +494,17 @@ export default function P() {
             <span style={{ flex: 1 }}><b>{t("myWallet131")}</b>
               <small>{walletReady150 === null ? t("loading150") : walletReady150 ? t("walletReady150") : t("walletNotReady150")}</small></span>
             <LineIcon name="chevR" size={18} /></Link>
-        </section>
+        </section>}
 
-        <section className={`pf149-savebar${dirty || busy ? " pf156-dirty" : ""}`}>
+        {edit200 && <section className={`pf149-savebar${dirty || busy ? " pf156-dirty" : ""}`}>
           <span role="status">{busy ? t("saving149") : dirty ? `● ${t("unsaved149")}` : savedAt ? `✓ ${t("savedAt149")} ${savedAt}` : everSaved151 ? `✓ ${t("allSaved149")}` : t("notSavedYet151")}</span>
           <span style={{ display: "flex", gap: 10 }}>
             {dirty && <button type="button" className="btn btn-ghost btn74"
               onClick={() => { setF(JSON.parse(snap)); setErr(""); setTouched150({}); setChipHint({ g: "", m: "" }); setImgErr150(false); }}>{t("discard149")}</button>}
             <button className="btn btn-purple pf73-save" disabled={busy || !dirty || !loaded150 || loadFail150}>
-              <LineIcon name="save" size={18} />{busy ? t("saving149") : t("saveProfile")}</button>
+              <LineIcon name="save" size={18} />{busy ? t("saving149") : t("confirm200")}</button>
           </span>
-        </section>
+        </section>}
       </form>
     </DashShell>
   );

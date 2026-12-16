@@ -2520,5 +2520,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok('i199 composer balanced equal boxes',i199.includes('.ifto199-composer{align-items:center')&&i199.includes('width:40px!important;height:40px!important'));
   ok('i199 typing + voice interim Mino pattern',masc.includes('ifto194-typing')&&masc.includes('rec.interimResults = true'));
 }
+{ // Iteration 200 profile combined edit tab + applications own tabs
+  const prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),apps=readFileSync('src/app/dashboard/applications/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
+  ok('i200 edit profile one combined tab identity+bio+channels',prof.includes('pf200-edit')&&prof.includes('setEditUrl200(true)')&&prof.includes('confirm200')&&css.includes('.pf200-edit .pf73-card{border:0'));
+  ok('i200 profileSub149 text removed from profile',!/profileSub149/.test(prof));
+  ok('i200 applications each tab own URL + per-tab empty',apps.includes('openTab200')&&apps.includes('noAppTab200_')&&apps.includes('apps200-compact'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

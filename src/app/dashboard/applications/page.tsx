@@ -47,8 +47,13 @@ const money = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toL
 export default function P() {
   const { user } = useAuth(); const { t } = useLang();
   const [real, setReal] = useState<AppDoc[] | null>(null);
-  const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]);
-    const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
+  const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]); const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
+  // i200 Toufiq: All/Pending/Approved/Rejected each opens its OWN tab (view + ?tab= URL, deep-link/back-forward), like My Orders i181.
+  const TABS200 = ["all","pending","active","rejected"];
+  const openTab200 = (id: string) => { if (!TABS200.includes(id)) return; setOpen(""); setTab(id);
+    try { const u = new URL(window.location.href); u.searchParams.set("tab", id); window.history.pushState(null, "", u); } catch {} };
+  useEffect(() => { const read200 = () => { const tb = new URLSearchParams(window.location.search).get("tab"); if (tb && TABS200.includes(tb)) setTab(tb); };
+    read200(); window.addEventListener("popstate", read200); return () => window.removeEventListener("popstate", read200); }, []); // eslint-disable-line react-hooks/exhaustive-deps const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
   // Iteration 98: demo withdraw survives reload.
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]"); setOff(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []); } catch {} }, []); // i100 storage guard
@@ -76,7 +81,7 @@ export default function P() {
   const activeCount = apps.filter((a) => bucket(a.canon) === "active").length;
   // i99 BUG: merely-applied (pending) caps counted as held money before selection.
   // i119 summary counts only, no earnings figures
-  const clearFilters = () => { setTab("all"); }; // i119 clutter removed
+  const clearFilters = () => { openTab200("all"); }; // i119 clutter removed
   return (
     <DashShell title="" sub="">
       <div className="apps117-head apps118-head apps119-head">
@@ -84,14 +89,14 @@ export default function P() {
         <span className="apps117-headtxt"><h1>{t("myApplications")}</h1><p>{t("applicationsSub77")}</p></span>
         <span className="apps117-spacer" aria-hidden="true" />
       </div>
-      <div className="stats74 apps128-stats apps85-stats apps117-stats apps118-stats apps119-stats apps121-stats apps122-stats apps123-stats apps124-stats apps125-stats apps126-stats">
+      <div className="stats74 apps200-compact apps128-stats apps85-stats apps117-stats apps118-stats apps119-stats apps121-stats apps122-stats apps123-stats apps124-stats apps125-stats apps126-stats">
         <Stat74 i={2} icon="briefcase" value={live && real === null ? "…" : String(apps.length)} label={t("totalApps119")} />
         <span className="stat76-amber"><Stat74 i={1} icon="clock" value={live && real === null ? "…" : String(apps.filter((a) => bucket(a.canon) === "pending").length)} label={t("pending74")} /></span>
         <span className="stat76-green"><Stat74 i={0} icon="check" value={live && real === null ? "…" : String(apps.filter((a) => ["active","paid"].includes(bucket(a.canon))).length)} label={t("approved119")} /></span>
       </div>
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {/* i119 search/platform/sort clutter removed, Ajgubi simple */}
-      <div className="tabs74 apps128-tabs apps85-tabs apps117-tabs apps118-tabs apps119-tabs apps120-tabs apps121-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={setTab} tabs={[
+      <div className="tabs74 apps128-tabs apps85-tabs apps117-tabs apps118-tabs apps119-tabs apps120-tabs apps121-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={openTab200} tabs={[
         { id: "all", label: t("all74"), icon: "upload", count: apps.length },
         { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
         { id: "active", label: t("approved119"), icon: "upload", count: activeCount },
@@ -143,8 +148,8 @@ export default function P() {
         <p style={{ margin: "16px 0 0" }}><Link href="/dashboard/campaigns" style={{ color: "var(--purple)", fontWeight: 700 }}>{t("browseCampaigns")} →</Link></p>
       </section>
       : apps.length
-        ? <><div className="apps85-empty"><Empty74 icon="search" title={t("noRows74")} sub={t("noRowsSub84")} /></div><p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={clearFilters}>{t("clear84")}</button></p></>
-        : <div className="apps85-empty"><Empty74 icon="briefcase" title={t("noApps74")} sub={t("noAppsSub74")} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
+        ? <><div className="apps85-empty apps200-empty"><Empty74 icon="search" title={t("noAppTab200_" + tab)} sub={t("noAppTabSub200_" + tab)} /></div><p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={clearFilters}>{t("clear84")}</button></p></>
+        : <div className="apps85-empty apps200-empty"><Empty74 icon="briefcase" title={t("noApps74")} sub={t("noAppsSub74")} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
     </DashShell>
   );
 }

@@ -1426,3 +1426,12 @@ const extra184: Record<string, Record<string,string>> = {
  ne:{theme184:"थिम",themeSub184:"सेतो वा कालो",themeLight184:"सेतो",themeLightSub184:"उज्यालो सेतो लुक",themeDark184:"कालो",themeDarkSub184:"रातमा आँखाका लागि आराम"},
 };
 for (const l of Object.keys(extra184)) Object.assign(dict[l as Lang], extra184[l]);
+
+// Iteration 200: profile combined edit tab + applications own tabs (en/bn/hi/ne).
+const extra200: Record<string, Record<string,string>> = {
+ en:{back200:"Back to profile",confirm200:"Confirm",noAppTab200_all:"No applications yet",noAppTabSub200_all:"Apply to a live campaign and it will appear here.",noAppTab200_pending:"No pending applications",noAppTabSub200_pending:"Applications waiting for a decision will appear here.",noAppTab200_active:"No approved applications yet",noAppTabSub200_active:"Selected applications will appear here.",noAppTab200_rejected:"No rejected applications",noAppTabSub200_rejected:"Applications that were not selected will appear here."},
+ bn:{back200:"প্রোফাইলে ফিরুন",confirm200:"Confirm করুন",noAppTab200_all:"এখনো কোনো আবেদন নেই",noAppTabSub200_all:"লাইভ ক্যাম্পেইনে আবেদন করলে এখানে দেখা যাবে।",noAppTab200_pending:"কোনো pending আবেদন নেই",noAppTabSub200_pending:"সিদ্ধান্তের অপেক্ষায় থাকা আবেদন এখানে আসবে।",noAppTab200_active:"এখনো কোনো approved আবেদন নেই",noAppTabSub200_active:"নির্বাচিত আবেদন এখানে আসবে।",noAppTab200_rejected:"কোনো rejected আবেদন নেই",noAppTabSub200_rejected:"নির্বাচিত না হওয়া আবেদন এখানে আসবে।"},
+ hi:{back200:"प्रोफ़ाइल पर वापस",confirm200:"Confirm करें",noAppTab200_all:"अभी कोई आवेदन नहीं",noAppTabSub200_all:"लाइव अभियान में आवेदन करें, यहाँ दिखेगा।",noAppTab200_pending:"कोई pending आवेदन नहीं",noAppTabSub200_pending:"फ़ैसले की प्रतीक्षा वाले आवेदन यहाँ आएँगे।",noAppTab200_active:"अभी कोई approved आवेदन नहीं",noAppTabSub200_active:"चुने गए आवेदन यहाँ आएँगे।",noAppTab200_rejected:"कोई rejected आवेदन नहीं",noAppTabSub200_rejected:"न चुने गए आवेदन यहाँ आएँगे।"},
+ ne:{back200:"प्रोफाइलमा फर्कनुहोस्",confirm200:"Confirm गर्नुहोस्",noAppTab200_all:"अहिलेसम्म आवेदन छैन",noAppTabSub200_all:"लाइभ क्याम्पेनमा आवेदन गर्नुहोस्, यहाँ देखिन्छ।",noAppTab200_pending:"pending आवेदन छैन",noAppTabSub200_pending:"निर्णय पर्खिरहेका आवेदन यहाँ आउँछन्।",noAppTab200_active:"approved आवेदन छैन",noAppTabSub200_active:"छानिएका आवेदन यहाँ आउँछन्।",noAppTab200_rejected:"rejected आवेदन छैन",noAppTabSub200_rejected:"नछानिएका आवेदन यहाँ आउँछन्।"},
+};
+for (const l of Object.keys(extra200)) Object.assign(dict[l as Lang], extra200[l]);
