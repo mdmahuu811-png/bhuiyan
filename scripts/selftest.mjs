@@ -11,7 +11,7 @@ const live = process.argv.includes("--live");
 const BASE = process.env.SELFTEST_BASE || "https://bhuiyan-peach.vercel.app";
 let fails = 0;
 const ok = (name, cond, extra = "") => {
- console.log(`${cond ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
+console.log(`${cond ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
  if (!cond) fails++;
 };
 const walk = (dir) => readdirSync(dir).flatMap((f) => {
@@ -3708,9 +3708,26 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i298 help pills wrap cards fill gethelp textarea drop',help.includes('help298-pills')&&help.includes('help298-card')&&inner.includes('help298-area')&&inner.includes('help298-drop')&&css.includes('.help298-area{min-height:118px!important'));
  ok('i298 referral shrink active nav purple categories fill',ref.includes('maxWidth: 680')&&css.includes('.nav a.on,.nav a[aria-current="page"]{color:var(--purple)!important')&&cats.includes('cat298-card')&&css.includes('.cat298-card{min-height:190px'));
  ok('i298 auth side fill google G checkbox contrast',login.includes('auth298-side')&&signup.includes('auth298-side')&&login.includes('g298')&&signup.includes('g298')&&signup.includes('auth298-check')&&css.includes('.auth298-side h1 em{color:#bef264!important}'));
- ok('i298 provenance iteration local label',build.includes('ITERATION = 298')&&build.includes('local-298'));
+ ok('i298 provenance iteration local label',/ITERATION = 29\d/.test(build)&&/local-29\d/.test(build)); // i299 superseded label
  ok('i298 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i298 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
+}
+ { // Iteration 299 human-eye 70 recheck fixes LOCAL (live i298; no push)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-299.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ css=readFileSync('src/app/globals.css','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),blog=readFileSync('src/app/blog/page.tsx','utf8'),
+ help=readFileSync('src/app/help/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),
+ cats=readFileSync('src/app/categories/page.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8');
+ ok('i299 campaigns sticky below header owns pills results',camp.includes('camp299-toolbar')&&camp.includes('camp299-pills')&&camp.includes('camp299-results')&&css.includes('.camp299-toolbar{top:66px!important'));
+ ok('i299 reserve filter height no CLS',camp.includes('camp299-reserve')&&css.includes('.camp299-reserve-bar{height:76px'));
+ ok('i299 duplicate category select removed pills own',!camp.includes('allCats234')&&camp.includes('chip298-wrap'));
+ ok('i299 card desc ellipsis',ui.includes('camp299-desc')&&css.includes('.camp299-desc{display:-webkit-box!important')&&css.includes('text-overflow:ellipsis!important'));
+ ok('i299 home heading balance blog icon centre langs',home.includes('home299-how')&&css.includes('text-wrap:balance')&&blog.includes('blog299-cover')&&css.includes('.blog299-cover{align-items:center!important'));
+ ok('i299 help search pills align',help.includes('help299-searchwrap')&&help.includes('help299-pills')&&css.includes('.help299-pills{justify-content:center!important'));
+ ok('i299 login no fade signup mascot matches',login.includes('auth299')&&css.includes('.auth299,.auth299 .auth-form')&&signup.includes('auth299-side')&&signup.includes('IFTO201_VIDEO'));
+ ok('i299 categories 3x3 no orphan',cats.includes('cat299-grid')&&css.includes('.cat299-grid{grid-template-columns:repeat(3'));
+ ok('i299 provenance iteration local label',build.includes('ITERATION = 299')&&build.includes('local-299'));
+ ok('i299 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i299 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

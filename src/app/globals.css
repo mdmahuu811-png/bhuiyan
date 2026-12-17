@@ -5302,3 +5302,30 @@ button.camp84-applied:disabled{background:#e5e7eb!important;color:#6b7280!import
 .auth122-check{align-items:flex-start!important}
 .g298{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #e5e7eb;font-weight:900;font-size:14px;margin-right:9px;color:#4285f4;vertical-align:-5px}
 @media(max-width:900px){.camp298-toolbar{top:64px}.auth298-side .login189-video{width:150px;height:150px}}
+
+/* i299 human-eye 70 recheck: campaigns sticky below header owning
+   pills+results (never half-cover), reserved filter height (no CLS),
+   duplicate category select removed (pills own it), card ellipsis,
+   home heading balance, blog icon centre, help search/pills align,
+   login no fade-blank, signup mascot = login, categories 3x3. */
+.camp299-toolbar{top:66px!important;z-index:40!important;margin-bottom:18px}
+.camp299-toolbar .input{flex:1 1 260px;min-width:0}
+.camp299-toolbar select.input{flex:0 1 200px}
+.camp299-pills{flex:1 1 100%;min-width:0}
+.camp299-pills .chip-row{padding-bottom:4px;margin:0}
+.camp299-results{flex:1 1 100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--gray);margin:2px 0 0;font-size:14px}
+.camp299-reserve{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
+.camp299-reserve-bar{height:76px;border-radius:16px}
+.camp299-reserve-pills{height:44px;border-radius:12px}
+.camp299-desc{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis!important;min-height:2.9em}
+.home299-how .sec-head h2{text-wrap:balance;max-width:720px;margin-inline:auto}
+.blog299-cover{align-items:center!important;justify-content:center!important}
+.blog299-cover .blog294-icon{display:flex;align-items:center;justify-content:center;margin:0 auto}
+.blog299-langs{text-wrap:balance}
+.help299-searchwrap{max-width:880px;margin:0 auto 28px}
+.help299-pills{justify-content:center!important;max-width:880px;margin-inline:auto}
+.auth299,.auth299 .auth-form,.auth299 .auth-side{animation:none!important;opacity:1!important}
+.auth299-side .login189-video{width:190px;height:190px}
+.cat299-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.camp299-toolbar{top:calc(64px + env(safe-area-inset-top))!important}.cat299-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.auth299-side .login189-video{width:130px;height:130px}}
+@media(max-width:640px){.cat299-grid{grid-template-columns:minmax(0,1fr)}}

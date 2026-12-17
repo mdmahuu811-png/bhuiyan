@@ -57,7 +57,7 @@ export default function Home() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="sec home293-how">
+      <section className="sec home293-how home299-how">
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">{t("howEyebrow63")}</span>

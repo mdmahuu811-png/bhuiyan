@@ -71,13 +71,9 @@ function List() {
       <section className="sec" style={{ paddingTop: 48 }} data-avoid-mascot220>{/* i224 mascot never overlaps campaigns text/cards */}
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
-          <div className="toolbar toolbar221 camp298-toolbar" data-avoid-mascot220>
+          <div className="toolbar toolbar221 camp298-toolbar camp299-toolbar" data-avoid-mascot220>
             <input className="input" maxLength={120} placeholder={t("campSearch234")} value={q} aria-label={t("campSearch234")}
               onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-            <select className="input" value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }} aria-label={t("allCats234")}>
-              <option value="">{t("allCats234")}</option>
-              {categories.map((c) => <option key={c.name} value={c.name}>{catLabel240(c.name)}</option>)}
-            </select>
             <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label={t("sort234")}>
               {/* i234 only sorts by values cards actually show (rate/slots) */}
               <option value="newest">{t("newest234")}</option><option value="rate">{t("rateSort234")}</option><option value="slots">{t("slotsSort234")}</option>
@@ -85,20 +81,21 @@ function List() {
             <label style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 700 }}>
               <input type="checkbox" style={{ width: 20, height: 20, flex: "none" }} checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
             </label>
-          </div>
-          <div className="chipwrap224"><div className="chip-row chip216 chip220 chip298-wrap" data-avoid-mascot220 role="group" aria-label={t("catScroll234")} onScroll={(e) => { const el = e.currentTarget; setPillCue224(el.scrollLeft + el.clientWidth < el.scrollWidth - 8); }}>
+            <div className="chipwrap224 camp299-pills"><div className="chip-row chip216 chip220 chip298-wrap" data-avoid-mascot220 role="group" aria-label={t("catScroll234")} onScroll={(e) => { const el = e.currentTarget; setPillCue224(el.scrollLeft + el.clientWidth < el.scrollWidth - 8); }}>
             <button type="button" className={!cat ? "on" : ""} aria-pressed={!cat} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{catLabel240(c.name)}</button>)}
           </div>{pillCue224 && <span className="chipcue224" aria-hidden>›</span>}</div>
           {(q || cat || fundedOnly || sort !== "newest") && <p><button type="button" className="btn btn-ghost" style={{ padding: "8px 16px", minHeight: 44 }}
             onClick={() => { setQ(""); setCat(""); setFundedOnly(false); setSort("newest"); setPage(1); }}>{t("clear234")}</button></p>}
-          <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
-          {fundedOnly && <p role="note" style={{ color: "var(--gray)", fontSize: 14 }}>{({ en: "Funded means Iftopia has marked this live campaign funded — sample campaigns are never funded, and viewing one never reserves a slot.", bn: "Funded মানে Iftopia এই live campaign-কে funded হিসেবে চিহ্নিত করেছে — নমুনা campaign কখনো funded নয়, আর দেখলেই slot reserve হয় না।", hi: "Funded का मतलब है Iftopia ने इस live campaign को funded चिह्नित किया है — नमूना campaign कभी funded नहीं होते, और देखने से slot reserve नहीं होता।", ne: "Funded भनेको Iftopia ले यो live campaign लाई funded चिन्ह लगाएको हो — नमुना campaign कहिल्यै funded हुँदैनन्, र हेर्दैमा slot reserve हुँदैन।" }[lang])}</p>}{/* i270 funded definition visible */}
-          <p className="rate-note55">{t("simple55Note")}</p>
-          <p style={{ color: "var(--gray)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
+          <p className="camp299-results" aria-live="polite">
             {loading && !results.length ? t("loadingCamp234") : results.length === 0 ? `0 ${t("results234")}` : results.length === 1 ? `1 ${t("result234")}` : `${t("showing")} ${(safePage - 1) * PAGE + 1}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results234")}`}
             {!loading && !fundedOnly && <DemoBadge live={live} />}{/* i257 demo badge never sits on a live-only funded view */}
           </p>
+          </div>{/* i299 sticky toolbar owns pills+results, never half-covers them */}
+          <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
+          {fundedOnly && <p role="note" style={{ color: "var(--gray)", fontSize: 14 }}>{({ en: "Funded means Iftopia has marked this live campaign funded — sample campaigns are never funded, and viewing one never reserves a slot.", bn: "Funded মানে Iftopia এই live campaign-কে funded হিসেবে চিহ্নিত করেছে — নমুনা campaign কখনো funded নয়, আর দেখলেই slot reserve হয় না।", hi: "Funded का मतलब है Iftopia ने इस live campaign को funded चिह्नित किया है — नमूना campaign कभी funded नहीं होते, और देखने से slot reserve नहीं होता।", ne: "Funded भनेको Iftopia ले यो live campaign लाई funded चिन्ह लगाएको हो — नमुना campaign कहिल्यै funded हुँदैनन्, र हेर्दैमा slot reserve हुँदैन।" }[lang])}</p>}{/* i270 funded definition visible */}
+          <p className="rate-note55">{t("simple55Note")}</p>
+
           {loading && !shown.length ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
             : shown.length ? <div className="grid3" data-avoid-mascot220>{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{fundedOnly ? (loadErr270 ? ({ en: "Live campaigns could not load", bn: "Live campaign load করা যায়নি", hi: "Live campaign load नहीं हो सके", ne: "Live campaign load हुन सकेन" }[lang]) : ({ en: "No funded live campaigns match", bn: "কোনো funded live ক্যাম্পেইন মিলছে না", hi: "कोई funded live कैंपेन मेल नहीं खाता", ne: "कुनै funded live क्याम्पेन मिल्दैन" }[lang])) : live ? ({ en: "No live campaigns match", bn: "কোনো live campaign মেলেনি", hi: "कोई live campaign नहीं मिला", ne: "कुनै live campaign मिलेन" }[lang]) : ({ en: "No sample campaigns match", bn: "কোনো নমুনা campaign মেলেনি", hi: "कोई नमूना campaign नहीं मिला", ne: "कुनै नमुना campaign मिलेन" }[lang])}</h3><p>{fundedOnly ? (loadErr270 ? ({ en: "This does not mean no funded campaigns exist — please try again. Sample campaigns are never funded live campaigns.", bn: "এর মানে এই নয় যে funded campaign নেই — আবার চেষ্টা করুন। নমুনা campaign কখনো funded live নয়।", hi: "इसका मतलब यह नहीं कि funded campaign नहीं हैं — फिर कोशिश करें। नमूना campaign कभी funded live नहीं होते।", ne: "यसको अर्थ funded campaign छैनन् भन्ने होइन — फेरि प्रयास गर्नुहोस्। नमुना campaign कहिल्यै funded live हुँदैनन्।" }[lang]) : ({ en: "Sample campaigns are not funded live campaigns. Clear the filter to see samples, or join as a promoter for when a real campaign is posted.", bn: "নমুনা ক্যাম্পেইন funded live ক্যাম্পেইন নয়। নমুনা দেখতে filter মুছুন, বা আসল ক্যাম্পেইনের জন্য প্রমোটার হিসেবে যোগ দিন।", hi: "नमूना कैंपेन funded live कैंपेन नहीं हैं। नमूने देखने के लिए filter साफ़ करें, या असली कैंपेन के लिए प्रमोटर बनें।", ne: "नमुना क्याम्पेन funded live क्याम्पेन होइनन्। नमुना हेर्न filter हटाउनुहोस्, वा वास्तविक क्याम्पेनका लागि प्रमोटर बन्नुहोस्।" }[lang] || "")) : live ? t("noCampSub234") : ({ en: "Samples are separate from live campaigns — this search does not prove no live campaigns exist. Try a different search, or clear the filters.", bn: "নমুনা live campaign থেকে আলাদা — এই search প্রমাণ করে না যে live campaign নেই। অন্য search চেষ্টা করুন, বা filter মুছুন।", hi: "नमूने live campaign से अलग हैं — यह search साबित नहीं करता कि live campaign नहीं हैं। दूसरी search आज़माएँ, या filter साफ़ करें।", ne: "नमुना live campaign भन्दा फरक हुन् — यो search ले live campaign छैनन् भनेर प्रमाणित गर्दैन। अर्को search प्रयास गर्नुहोस्, वा filter हटाउनुहोस्।" }[lang])}</p>
@@ -126,6 +123,7 @@ function Fallback214() {
   return (<>
     <PageHero title={t("campTitle234")} sub={t("campSub234")} />
     <section className="sec" style={{ paddingTop: 48 }}><div className="wrap">
+      <div className="camp299-reserve" aria-hidden="true"><div className="skel camp299-reserve-bar" /><div className="skel camp299-reserve-pills" /></div>{/* i299 reserve filter height, cards never jump */}
       <div className="grid3 camp214-ssr">{seedCampaigns214.filter((c) => !isCampaignClosed(c)).map((c) => <CampaignCard key={c.id} c={c} />)}</div>
     </div></section>
   </>);

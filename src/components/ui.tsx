@@ -283,7 +283,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       </div>
       <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       {/* i108 brand meta line dropped */}
-      <p className="camp84-desc camp124-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
+      <p className="camp84-desc camp124-desc camp299-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
       {/* i110 stats rows wrap safely inside card padding, never clipped at right edge; fmt107 guard never $NaN */}
       <div className="camp109-stats">
         <p className="camp109-row"><span><LineIcon name="coin" size={14} /><b className="camp109-rate">${fmt107(campaignRate(c))}</b> {t("perMillion")}</span>{!sample217 && <span>{t("max109")} <b>${fmt107(maxPer)}</b></span>}</p>

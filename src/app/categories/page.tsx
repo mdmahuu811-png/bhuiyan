@@ -20,7 +20,7 @@ export default function CategoriesPage() {
       <PageHero title={l.title} sub={l.sub} />
       <section className="sec cat52" style={{ paddingTop: 36 }}>
         <div className="wrap">
-          <div className="grid4">
+          <div className="grid3 cat299-grid">
             {categories.map((c) => (
               <Link key={c.name} href={`/categories/${slugify(c.name)}`} className="card cat cat295-card cat298-card">
                 <div className="cat-ic" aria-hidden="true">{c.icon}</div>
