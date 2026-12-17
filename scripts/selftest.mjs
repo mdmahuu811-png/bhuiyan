@@ -4446,5 +4446,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i333 duplicate balance/history removed, confirm re-reads", wal333.includes("!embedded333 && user")&&earn333.includes("fresh333"));
  ok("i333 Payment i18n 4 languages", i18n333.includes('payment333:"Payment"')&&i18n333.includes('payment333:"পেমেন্ট"')&&i18n333.includes('payment333:"पेमेंट"')&&i18n333.includes('payment333:"भुक्तानी"'));
 }
+// i334 flat sidebar + payment route allowlist
+{
+ const dash334=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ const mw334=readFileSync(join(root,"src/middleware.ts"),"utf8");
+ ok("i334 sidebar flat no section headings", dash334.includes("no WORK/MONEY/ACCOUNT headings")&&!dash334.includes('["work", [')&&!dash334.includes('["money131", [')&&!dash334.includes('["account", ['));
+ ok("i334 payment dashboard route allowed", mw334.includes('"my-work","payment"'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

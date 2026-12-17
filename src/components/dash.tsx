@@ -142,15 +142,12 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
     myWork332: String(demoOrders.filter((o)=>["In progress","Revision requested","Disputed","Dispute"].includes(o.status)).length),
     payment333: "$88",
   } : {}; // i141 badge never demo counts for real user
+  // i334 owner: no WORK/MONEY/ACCOUNT headings, one flat list
   const groups: [string|null, SideItem[]][] = [
-    ["work", [
+    [null, [
       ["search","browseCampaigns","/dashboard/campaigns",["/dashboard/campaigns","/campaigns","/dashboard/saved"]],
-      ["briefcase","myWork332","/dashboard/my-work",["/dashboard/my-work","/dashboard/applications","/dashboard/orders"]], // i332 Applications+Orders merged
-    ]],
-    ["money131", [
-      ["wallet","payment333","/dashboard/payment",["/dashboard/payment","/dashboard/earnings","/dashboard/wallet"]], // i333 Earnings+Wallet merged = Payment
-    ]],
-    ["account", [
+      ["briefcase","myWork332","/dashboard/my-work",["/dashboard/my-work","/dashboard/applications","/dashboard/orders"]],
+      ["wallet","payment333","/dashboard/payment",["/dashboard/payment","/dashboard/earnings","/dashboard/wallet"]],
       ["sparkles","ifto82","/dashboard/iftopia",["/dashboard/iftopia"]],
       ["gear","settings","/dashboard/settings",["/dashboard/settings"]],
       ...(role==="admin" ? [["shield","adminVerification","/dashboard/admin",["/dashboard/admin"]] as SideItem] : []),
