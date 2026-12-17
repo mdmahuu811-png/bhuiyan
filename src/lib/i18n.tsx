@@ -1673,7 +1673,7 @@ const extra330: Record<string, Record<string,string>> = {
 for (const l of Object.keys(extra330)) Object.assign(dict[l as Lang], extra330[l]);
 // i332 My Work merge (Applications + Orders, owner order one-by-one)
 const extra332: Record<string, Record<string,string>> = {
- en:{myWork332:"My Work",tabMyWork332:"My Work"},
+ en:{myWork332:"My Work",tabMyWork332:"MyWork"},
  bn:{myWork332:"আমার কাজ",tabMyWork332:"আমার কাজ"},
  hi:{myWork332:"मेरा काम",tabMyWork332:"मेरा काम"},
  ne:{myWork332:"मेरो काम",tabMyWork332:"मेरो काम"},

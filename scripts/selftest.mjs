@@ -4655,5 +4655,18 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && adm338.includes('payoutCsv338(payouts, csvFilter338)')
     && adm338.includes('openPaySheet322(p)') && adm338.includes('recordPayoutPayment322'));
 }
+{ // i339 owner taskbar guards
+ const d339=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ const i339=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ const g339=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const b339=readFileSync(join(root,"src/lib/build.ts"),"utf8");
+ const nav339=d339.slice(d339.indexOf('tab307 tab328'),d339.indexOf('</nav>',d339.indexOf('tab307 tab328')));
+ const ord339=['tabBrowse314','tabMyWork332','tab328-ai','tabPayment333','"settings","/dashboard/settings"'].map(x=>nav339.indexOf(x));
+ ok('i339 taskbar order Browse/MyWork/Iftopia/Payment/Settings',ord339.every((v,i)=>v>=0&&(i===0||v>ord339[i-1])));
+ ok('i339 center label wordmark only, no AI text',nav339.includes('tab339-wordmark')&&nav339.includes('IFTO179_WORDMARK')&&!nav339.includes('AI</span>')&&!nav339.includes('} AI'));
+ ok('i339 labels exact en',i339.includes('tabBrowse314:"Browse"')&&i339.includes('tabMyWork332:"MyWork"')&&i339.includes('tabPayment333:"Payment"')&&i339.includes('settings:"Settings"'));
+ ok('i339 routes+active matches',nav339.includes('/dashboard/campaigns')&&nav339.includes('/dashboard/my-work')&&nav339.includes('/dashboard/iftopia')&&nav339.includes('/dashboard/payment')&&nav339.includes('/dashboard/settings')&&nav339.includes('aria-current'));
+ ok('i339 72px bar + wordmark css + iteration',g339.includes('height:calc(72px + env(safe-area-inset-bottom))')&&g339.includes('.tab339-wordmark{height:13px')&&/ITERATION = 339/.test(b339)&&/local-339/.test(b339));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
