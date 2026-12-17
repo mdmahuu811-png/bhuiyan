@@ -34,7 +34,7 @@ import {
   fetchAdminExpectedViews338,
   fetchAdminTriage339, sortTriage339, queueAge339, ageText339, // i339 (1.2)
   bulkSafe339, BULK_CAP339, oldestFirst339,
-  duplicateFlags341, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
+  duplicateFlags341, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
   type TriageRow339, type TriageKind339, type BulkAction339,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
@@ -422,7 +422,9 @@ export default function P() {
   const [deletions, setDeletions] = useState<DeletionReq308[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [health, setHealth] = useState<{ campaigns: boolean; promoters: boolean; announcement: boolean } | null>(null);
-  const [ann, setAnn] = useState({ on: false, text: "" });
+  const [ann, setAnn] = useState<{ on: boolean; text: string; expiresAt342?: string; target342?: string }>({ on: false, text: "", expiresAt342: "", target342: "all" });
+  const [auditFilter342, setAuditFilter342] = useState("all");
+  const [preview342, setPreview342] = useState(false);
   const [kill324, setKill324] = useState<KillSwitch324>({ applies: false, withdraws: false, payouts: false }); // i324 (2.3)
   const [corr324, setCorr324] = useState<Record<string, { link: string; reason: string }>>({}); // i324 proof correction
   const [tmpl, setTmpl] = useState(0);
@@ -1251,6 +1253,7 @@ export default function P() {
                 <label>Promoter slots<input className="input" type="number" inputMode="numeric" min="1" value={form.creatorsNeeded || ""} onChange={(e) => setForm({ ...form, creatorsNeeded: Number(e.target.value) })} /></label>
                 <label>Rate per 1M counted views (USD)<input className="input" type="number" inputMode="decimal" min="0" step="0.01" value={form.ratePerMillion || ""} onChange={(e) => setForm({ ...form, ratePerMillion: Number(e.target.value) })} /></label>
                 <label>Deadline<input className="input" type="date" value={form.deadlineDate} onChange={(e) => setForm({ ...form, deadlineDate: e.target.value })} /></label>
+                <label>Kill-fee %<input className="input" type="number" inputMode="decimal" min="0" max="100" value={form.killFeePct342 || ""} onChange={(e) => setForm({ ...form, killFeePct342: Number(e.target.value) })} placeholder="0" /></label>
                 <label>Status<select className="input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
                   {[...new Set([form.status, "draft", "live", "paused", "closed", "completed", "cancelled"])].map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
                 <label>Funded label / Funded লেবেল
@@ -1306,6 +1309,11 @@ export default function P() {
                 <label className="adm308-wide">Don&apos;ts<input className="input" value={form.assetPack?.donts || ""}
                   onChange={(e) => setForm({ ...form, assetPack: { ...(form.assetPack!), donts: e.target.value } })} placeholder="Never cover the logo, no competitor logos…" /></label>
               </div>
+              <div className="adm308-card" style={{ position: "sticky", bottom: 84, zIndex: 3 }}>
+                <b>{money308(Math.round((form.budget || 0) * 100))}</b> · {form.creatorsNeeded || 0} slots · cap {form.creatorsNeeded ? money308(Math.floor(Math.round((form.budget || 0) * 100) / form.creatorsNeeded)) : "—"} · {money308(Math.round((form.ratePerMillion || 0) * 100))}/1M · {form.deadlineDate || "—"}
+                <div className="adm308-acts"><button type="button" className="btn btn-ghost" aria-pressed={preview342} onClick={() => setPreview342(!preview342)}>Preview / প্রিভিউ</button></div>
+                {preview342 && <div style={{ marginTop: 8 }}><b>{form.title || "—"}</b> · {form.brand || "—"}<br /><span className="adm308-muted">{form.category} · {form.platform} · {form.deadlineDate || "—"}</span><p style={{ lineHeight: 1.6 }}>{form.desc || "—"}</p>{form.assetPack?.logoLink && <a href={safeHref309(form.assetPack.logoLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>Logo ↗</a>}</div>}
+              </div>
               <h4 style={{ marginTop: 16 }}>Usage rights</h4>
               <div className="adm308-form">
                 {RIGHT_ROWS.map((r) => (
@@ -1348,9 +1356,9 @@ export default function P() {
                 {c.status !== "live" && <button className="btn btn-lime" disabled={!!busy}
                   onClick={() => { if (confirm309(`Go live with "${c.title}"? Promoters will see it and can apply.`)) act("campaign.live", c.id, () => setCampaignStatus(c.id, "live")); }}>✔ Go live</button>}
                 {c.status === "live" && <button className="btn btn-ghost" disabled={!!busy}
-                  onClick={() => act("campaign.paused", c.id, () => setCampaignStatus(c.id, "paused"))}>⏸ Pause</button>}
+                  onClick={() => { if (confirm309(`Pause "${c.title}"? Selected: ${c.selected || 0}. Unpaid orders stay payable.`)) act("campaign.paused", c.id, () => setCampaignStatus(c.id, "paused")); }}>⏸ Pause</button>}
                 {c.status !== "closed" && <button className="btn adm329-danger" disabled={!!busy}
-                  onClick={() => { if (confirm309(`Close "${c.title}"? It will disappear from Browse Campaigns.`)) act("campaign.closed", c.id, () => setCampaignStatus(c.id, "closed")); }}>🗄 Close</button>}
+                  onClick={() => { if (confirm309(`Close "${c.title}"? Selected: ${c.selected || 0}. Unpaid orders stay payable.`)) act("campaign.closed", c.id, () => setCampaignStatus(c.id, "closed")); }}>🗄 Close</button>}
               </div>
             </div>
           ))}
@@ -2087,6 +2095,7 @@ export default function P() {
                 <div className="adm308-muted">{tk.category} · ref {tk.id.slice(0, 8)}</div>
                 <p style={{ lineHeight: 1.6 }}>{tk.body}</p>
                 {tk.replies.map((r, i) => <div key={i} className="ok" style={{ marginTop: 8 }}><b>{r.from}:</b> {r.text}</div>)}
+                <div className="adm308-acts">{SUPPORT_MACROS342.map((m) => <button key={m} type="button" className="btn btn-ghost" onClick={() => setReply({ ...reply, [tk.id]: m })}>{m.split(" / ")[0].slice(0, 28)}…</button>)}</div>
                 <input className="input" style={{ marginTop: 10 }} placeholder="Reply as Support…"
                   aria-label={"Reply to " + tk.subject} value={reply[tk.id] || ""}
                   onChange={(e) => setReply({ ...reply, [tk.id]: e.target.value })} />
@@ -2119,6 +2128,8 @@ export default function P() {
                 <p style={{ lineHeight: 1.6 }}>{m.message}</p>
                 <div className="adm308-acts">
                   {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email) && <a className="btn btn-ghost" href={`mailto:${encodeURIComponent(m.email)}`}>Reply by email</a>}
+                  {m.senderUid && m.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
+                    onClick={() => act("contact.to-ticket", m.id, async () => { await contactToTicket342(m); })}>🎧 Ticket</button>}
                   {m.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
                     onClick={() => act("contact.closed", m.id, () => setContactStatus308(m.id, "closed"))}>Mark closed</button>}
                   {m.status === "closed" && <button className="btn btn-ghost" disabled={!!busy}
@@ -2272,15 +2283,21 @@ export default function P() {
           <div className="panel"><h3>📣 Announcement banner</h3>
             <input className="input" placeholder="Banner text…" aria-label="Announcement text"
               value={ann.text} onChange={(e) => setAnn({ ...ann, text: e.target.value })} />
+            <div className="adm308-form" style={{ marginTop: 8 }}>
+              <label>Expiry<input className="input" type="date" value={ann.expiresAt342 || ""} onChange={(e) => setAnn({ ...ann, expiresAt342: e.target.value })} /></label>
+              <label>Target<select className="input" value={ann.target342 || "all"} onChange={(e) => setAnn({ ...ann, target342: e.target.value })}>
+                <option value="all">All</option><option value="promoters">Promoters</option><option value="verified">Verified</option></select></label>
+            </div>
+            {ann.text.trim() && <div className="adm308-card" style={{ marginTop: 8 }}>📣 {ann.text.trim()}</div>}
             <div className="adm308-acts">
               <button className="btn btn-purple" disabled={!!busy || !ann.text.trim()} onClick={() => act("announcement.on", "siteConfig", async () => {
-                const v = { on: true, text: ann.text.trim().slice(0, 300) };
-                await saveAnnouncement(true, v.text); // i309 remote first; local only after success
+                const v = { on: true, text: ann.text.trim().slice(0, 300), expiresAt342: ann.expiresAt342 || "", target342: ann.target342 || "all" };
+                await saveAnnouncement(true, v.text, v); // i309 remote first; local only after success
                 setAnn(v); try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
               })}>Turn on</button>
               <button className="btn btn-ghost" disabled={!!busy || !ann.on} onClick={() => act("announcement.off", "siteConfig", async () => {
                 const v = { ...ann, on: false };
-                await saveAnnouncement(false, v.text);
+                await saveAnnouncement(false, v.text, v);
                 setAnn(v); try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
               })}>Turn off</button>
             </div>
@@ -2291,7 +2308,12 @@ export default function P() {
               loadQueue329("audit log", "audit log", fetchAuditLogs, setAudit, (x) => x.id); }}>
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
               🧾 Admin audit log — tap to load / লোড করতে চাপুন</summary>
-            {audit.map((e) => (
+            <div className="adm308-acts">{["all", "payout", "campaign", "promoter", "dispute", "ticket"].map((f) =>
+              <button key={f} className="btn btn-ghost" aria-pressed={auditFilter342 === f} onClick={() => setAuditFilter342(f)}>{f}</button>)}
+              <button className="btn btn-ghost" onClick={() => { const rows = audit.filter((e) => auditFilter342 === "all" || e.action.includes(auditFilter342));
+                const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map((e) => [e.when || "", e.action, e.target, e.detail || ""].join(",")).join("\n")], { type: "text/csv" }));
+                a.download = "iftopia-audit.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }}>CSV</button></div>
+            {audit.filter((e) => auditFilter342 === "all" || e.action.includes(auditFilter342) || e.target.toLowerCase().includes(q.toLowerCase())).map((e) => (
               <div className={`adm308-card ${item329 === e.id ? "adm329-hit" : ""}`} id={`adm329-${e.id}`} key={e.id}>
                 <b>{e.action}</b> · {e.target}{e.detail ? ` · ${e.detail}` : ""}
                 <div className="adm308-muted">{e.actor} · {e.when ? new Date(e.when).toLocaleString("en-GB") : ""}</div>

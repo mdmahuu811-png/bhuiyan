@@ -430,7 +430,7 @@ service cloud.firestore {
         && request.resource.data.get('cats', []).size() <= 20
         && request.resource.data.get('plats', []).size() <= 10
         && request.resource.data.get('locs', []).size() <= 20;
-      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+      allow create: if (isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid)) // i342 admin contact->ticket
         && request.resource.data.keys().hasOnly(['q','cats','plats','locs','maxBudget','minFollowers','minViews','kind','ownerUid','createdAt'])
         && request.resource.data.get('q', '') is string && request.resource.data.get('q', '').size() <= 160
         && request.resource.data.get('cats', []).size() <= 20

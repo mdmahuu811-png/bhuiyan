@@ -1395,6 +1395,20 @@ export function oldestFirst339<T extends { createdAt?: string; id?: string }>(it
 // i339-pure-end
 // i322 tolerant receipt read: malformed/legacy entries dropped, never crash.
 
+// i342 (1.8) support macros (labels only in UI) + contact->ticket.
+export const SUPPORT_MACROS342 = [
+  "ধন্যবাদ! আমরা দেখছি, শীঘ্রই জানাচ্ছি। / Thanks, checking now.",
+  "Proof link-টা আবার পাঠান। / Please resend the proof link.",
+  "Payout queue-তে আছে। / Your payout is in the queue.",
+  "Wallet নম্বরটা মিলিয়ে জানান। / Please confirm your wallet number.",
+] as const;
+export async function contactToTicket342(m: { id: string; topic: string; message: string; senderUid: string }) {
+  if (!m.senderUid) throw new Error("contact-no-account342");
+  const id = await createTicketDoc(m.senderUid, { subject: (m.topic || "Contact").slice(0, 119),
+    body: m.message.slice(0, 4000), category: "contact" });
+  await setContactStatus308(m.id, "closed");
+  return id;
+}
 // i341 (1.5) Promoter 360 duplicate signals: warn-only, never
 // auto-suspend. Canonical channel/wallet identity across loaded users.
 export const canonicalChannel341 = (raw: unknown): string => {
@@ -2389,19 +2403,23 @@ export async function updatePayoutStatus98(id: string, status: string) {
 // ---- Iteration 7: site config, admin bootstrap claims, public health ----
 // siteConfig/announcement: public read, admin write (rules file updated;
 // redeploy rules in Firebase console for server-wide banner + claims).
-export async function fetchAnnouncement(): Promise<{on:boolean;text:string}|null> {
+export async function fetchAnnouncement(): Promise<{on:boolean;text:string;expiresAt342?:string;target342?:string}|null> {
   try {
     const { db } = await import("@/lib/firebase");
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await timeout(getDoc(doc(db, "siteConfig", "announcement")), 4000);
-    if (snap.exists()) { const d=snap.data(); return { on: d.on===true, text: String(d.text||"") }; }
+    if (snap.exists()) { const d=snap.data(); const exp=String(d.expiresAt342||"");
+      return { on: d.on===true && (!exp || exp >= new Date().toISOString().slice(0,10)), text: String(d.text||""), expiresAt342: exp, target342: String(d.target342||"all") }; }
   } catch { /* local fallback in UI */ }
   return null;
 }
-export async function saveAnnouncement(on:boolean, text:string) {
+export async function saveAnnouncement(on:boolean, text:string, opts342?: { expiresAt342?: string; target342?: string }) {
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(setDoc(doc(db,"siteConfig","announcement"),{on,text,updatedAt:serverTimestamp()},{merge:true}),8000);
+  await timeout(setDoc(doc(db,"siteConfig","announcement"),{on,text: text.slice(0,300),
+    expiresAt342: String(opts342?.expiresAt342||"").slice(0,10),
+    target342: ["all","promoters","verified"].includes(String(opts342?.target342)) ? opts342!.target342 : "all",
+    updatedAt:serverTimestamp()},{merge:true}),8000);
 }
 // i324 (2.3) adminClaims grant path REMOVED: there is no admin
 // application, request or approval anywhere. The sole admin is the
@@ -2866,6 +2884,7 @@ export type CampaignForm308 = {
   // i334 brand money record (admin-only collection, never written to
   // the campaign doc by campaignDoc308); amount as typed USD string.
   fundedRecord334?: { amountUsd: string; receivedDate: string; method: string; reference: string };
+  killFeePct342?: number; // i342 default 0, owner-set
 };
 const briefVersion308 = (f: CampaignForm308) => briefVersion311({ // i311 canonical bv2, same truncation as stored doc
   title: f.title.trim().slice(0, 160), brand: f.brand.trim().slice(0, 100),
@@ -2902,6 +2921,7 @@ function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
     platform: f.platform.slice(0, 80), deadlineDate: f.deadlineDate.slice(0, 10),
     deadline: f.deadlineDate ? f.deadlineDate : "Open",
     funded: f.funded === true,
+    killFeePct342: Number.isFinite(f.killFeePct342) ? Math.min(100, Math.max(0, Number(f.killFeePct342))) : 0,
     status: ["draft", "live", "paused", "closed", "completed", "cancelled"].includes(f.status) ? f.status : "draft",
     briefVersion: briefVersion308(f),
     ...(pack ? { assetPack: pack } : {}),
