@@ -1592,6 +1592,21 @@ export async function setPromoterAdmin341(uid: string, patch: Record<string, unk
   await timeout(setDoc(doc(db, "promoterAdmin341", uid),
     { uid, ...patch, updatedAt: serverTimestamp() }, { merge: true }), 8000);
 }
+// i353 admin syncs the payout ledger anchor from recomputed truth.
+export async function syncPayoutLedger353(uid: string) {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const [oSnap, pSnap] = await Promise.all([
+    timeout(fs.getDocs(fs.query(fs.collection(db, "orders"), fs.where("creatorUid", "==", uid), fs.limit(1000)))),
+    timeout(fs.getDocs(fs.query(fs.collection(db, "payoutRequests"), fs.where("ownerUid", "==", uid), fs.limit(1000))))]);
+  if (oSnap.size >= 1000 || pSnap.size >= 1000) throw new Error("payout-integrity-unverifiable324");
+  const integ = payoutIntegrity324({ orders: oSnap.docs.map((x) => x.data()),
+    payouts: pSnap.docs.map((x) => x.data()) });
+  await timeout(fs.setDoc(fs.doc(db, "payoutLedger353", uid), { uid,
+    grossCents353: integ.recomputedGrossCents, heldCents353: integ.heldCents,
+    updatedAt: fs.serverTimestamp() }, { merge: true }), 8000);
+  return integ;
+}
 export const newOwnershipCode341 = (): string =>
   "IFT-" + Math.random().toString(36).slice(2, 8).toUpperCase();
 // i341 (1.6) recount case: separate from dispute, never freezes money.
@@ -2326,6 +2341,7 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
       return; }
     // i324 ALL reads before ANY write, all fresh inside the transaction.
     const uSnap = await tx.get(userRef);
+    const ledgerSnap353 = await tx.get(doc(db, "payoutLedger353", uid)); // i353 admin-anchored gross
     const killSnap324 = await tx.get(doc(db, "siteConfig", "killSwitch324"));
     const txGet324 = tx.get as unknown as (q: unknown) =>
       Promise<{ docs: { id: string; data: () => Record<string, unknown> }[]; size: number }>;
@@ -2354,14 +2370,23 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
       orders: oSnap324.docs.map((x) => x.data()), payouts: pSnap324.docs.map((x) => x.data()) });
     if (amountCents234 > integrity324.availableCents)
       throw new Error("insufficient-available"); // i324 recomputed available is the only truth
+    if (!ledgerSnap353.exists()) throw new Error("payout-ledger-not-seeded353"); // i353 admin syncs ledger first
+    const ledger353 = ledgerSnap353.data();
+    const ledgerGross353 = Number.isInteger(ledger353.grossCents353) ? Number(ledger353.grossCents353) : -1;
+    const ledgerHeld353 = Number.isInteger(ledger353.heldCents353) ? Number(ledger353.heldCents353) : -1;
+    if (ledgerGross353 < 0 || ledgerHeld353 < 0 || amountCents234 > ledgerGross353 - ledgerHeld353)
+      throw new Error("insufficient-available"); // i353 ledger ceiling binds withdraw
     tx.set(ref, { amountCents: amountCents234, method: method234, account: account234,
       ...(typeof f.holderName === "string" && f.holderName ? { holderName: f.holderName.slice(0, 80) } : {}),
       ...(typeof f.reference === "string" && f.reference ? { reference: f.reference.slice(0, 40) } : {}),
       ownerUid: uid, status: "requested", idempotencyKey: key,
-      grossCents234: integrity324.recomputedGrossCents, // i324 recomputed snapshot, never client-declared
+      grossCents234: ledgerGross353, // i353 admin-anchored ledger gross (rules equality)
       createdAt: serverTimestamp() });
-    tx.set(userRef, { payoutReservedCents234: integrity324.heldCents + amountCents234 },
-      { merge: true }); // i324 counter = exact recomputed held + amount
+    const counterBefore353 = Number.isInteger(u324.payoutReservedCents234) ? Number(u324.payoutReservedCents234) : integrity324.heldCents;
+    tx.set(userRef, { payoutReservedCents234: counterBefore353 + amountCents234 },
+      { merge: true }); // i353 exact increase (rules-bound)
+    tx.set(doc(db, "payoutLedger353", uid),
+      { heldCents353: ledgerHeld353 + amountCents234, updatedAt: serverTimestamp() }, { merge: true }); // i353
   }), 8000);
   return existedDoc ? { id, existed: true, doc: existedDoc } : { id, existed: false };
 }
@@ -2381,12 +2406,12 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
   const ref = doc(db, "payoutRequests", id);
   const receipt: PayoutReceipt322 = { trxId: input.trxId.trim(), paidAt: input.paidAt,
     bdtPaisa: input.bdtPaisa, fxRate: input.fxRate, method: input.method,
-    usdCents: input.usdCents, nameMatch: true, accountLast3: input.accountLast3.trim() };
+    usdCents: input.usdCents, nameMatch: input.nameMatch === true, accountLast3: input.accountLast3.trim() }; // i353 true tick stored
   try {
     await timeout(runTransaction(db, async (tx) => {
       const snap = await tx.get(ref); if (!snap.exists()) throw new Error("payout-not-found");
       const d = snap.data();
-      const holdSnap343 = d.ownerUid ? await tx.get(doc(db, "promoterAdmin341", String(d.ownerUid))).catch(() => null) : null;
+      const holdSnap343 = d.ownerUid ? await tx.get(doc(db, "promoterAdmin341", String(d.ownerUid))) : null; // i353 fail-closed
       if (holdSnap343?.exists() && holdSnap343.data().payoutHold343 === true)
         throw new Error("payout-hold343"); // i343 (2.4) admin hold blocks payment
       const st = String(d.status || "").toLowerCase();
@@ -2411,6 +2436,10 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
       const pSnap324 = await txGet324(query(collection(db, "payoutRequests"), where("ownerUid", "==", owner), limit(1000)));
       const uSnap324 = await tx.get(doc(db, "users", owner));
       const killSnap324 = await tx.get(doc(db, "siteConfig", "killSwitch324"));
+      const trxKey353 = String(d.method || "") + "-" + hash311(receipt.trxId.trim().toLowerCase());
+      const trxSnap353 = await tx.get(doc(db, "payoutTrxIds353", trxKey353)); // i353 global TrxID uniqueness
+      if (trxSnap353.exists() && String(trxSnap353.data().payoutId || "") !== id)
+        throw new Error("payout-duplicate-trxid322");
       if (oSnap.size >= 1000 || pSnap324.size >= 1000)
         throw new Error("payout-integrity-unverifiable324"); // truncated ledger never pays
       if (killSnap324.exists() && normaliseKillSwitch324(killSnap324.data()).payouts)
@@ -2440,6 +2469,11 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
         createdAt: isoOf311(od.createdAt) }; });
       const res = allocatePayout311(rows, receipt.usdCents); // delta only
       if (res.totalRemaining < receipt.usdCents) throw new Error("payout-allocation-stale");
+      if (!trxSnap353.exists()) (tx as unknown as { create: (r: unknown, d: unknown) => void }).create(doc(db, "payoutTrxIds353", trxKey353),
+        { payoutId: id, ownerUid: owner, method: String(d.method || ""), createdAt: serverTimestamp() }); // i353 create-only registry
+      tx.set(doc(db, "payoutLedger353", owner), { uid: owner,
+        grossCents353: integrity324.recomputedGrossCents, heldCents353: integrity324.heldCents,
+        updatedAt: serverTimestamp() }, { merge: true }); // i353 admin re-anchors ledger at payment
       tx.update(ref, { status: plan.completes ? "paid" : "processing", // i322 paid only when paidCents == gross
         paidCents322: plan.newPaidCents, receipts322: [...oldReceipts, receipt],
         updatedAt: serverTimestamp() });
@@ -2498,6 +2532,8 @@ export async function updatePayoutStatus98(id: string, status: string) {
       const heldAfter324 = pSnap324.docs.reduce((sum, x) => sum + payoutHeldCents322(
         (x.id === id ? { ...x.data(), status } : x.data()) as never), 0);
       tx.set(uRef, { payoutReservedCents234: heldAfter324 }, { merge: true });
+      tx.set(doc(db, "payoutLedger353", String(d.ownerUid)),
+        { heldCents353: heldAfter324, updatedAt: serverTimestamp() }, { merge: true }); // i353 held released
     }
   }), 8000);
 }
@@ -3209,7 +3245,9 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
         { orderId: order.id, countedViewsNote319: note319, updatedAt: serverTimestamp() },
         { merge: true });
   }), 8000);
-  try { await run319(true); }
+  try { await run319(true);
+    if (approve && order.creatorUid) await syncPayoutLedger353(order.creatorUid).catch(() => null); // i353 re-anchor gross on approval
+  }
   catch (e319) {
     // i319 backward compat: until the adminNotes rules are published the
     // note write is denied; money/views must not be blocked by note
@@ -3436,11 +3474,23 @@ export async function markDeletionHandled308(uid: string) {
   const prev309 = (snap309.data()?.deletionRequest || {}) as Record<string, unknown>;
   if (prev309.status === "handled") return; // i313 idempotent
   if (prev309.status !== "requested") throw new Error("deletion-not-requested313"); // i313 never hide a profile without a request
-  { const d360 = await fetchPromoter360_341(uid).catch(() => null); // i343 (2.4) settle first
-    if (d360 && (d360.payouts.some((x) => ["requested", "processing", "approved", "pending"].includes(x.status.toLowerCase()))
-      || d360.disputes.some((x) => x.status === "open")
-      || d360.orders.some((o) => orderMoneyState311(o.status) === "available" && o.amountCents > 0)))
-      throw new Error("deletion-balance343"); }
+  { // i353 fail-closed settlement check, targeted existence queries.
+    const fs353 = await import("firebase/firestore");
+    const exists353 = async (col: string, field: string, values: string[]) => {
+      const snap = await timeout(fs353.getDocs(fs353.query(fs353.collection(db, col),
+        fs353.where(field, "==", uid), fs353.where("status", "in", values), fs353.limit(1))));
+      return !snap.empty; };
+    try {
+      if (await exists353("payoutRequests", "ownerUid",
+            ["requested", "processing", "approved", "pending", "scheduled", "in progress"])
+        || await exists353("disputes", "raisedBy", ["open"])
+        || await exists353("orders", "creatorUid",
+            ["pending payment", "payment pending", "completed", "complete"]))
+        throw new Error("deletion-balance343");
+    } catch (e353) {
+      if ((e353 as Error)?.message === "deletion-balance343") throw e353;
+      throw new Error("deletion-settlement-unverifiable353");
+    } }
   const b309 = writeBatch(db); // i309 keep reason/at, and unpublish the profile
   b309.set(doc(db, "users", uid),
     { deletionRequest: { ...prev309, status: "handled", handledAt: new Date().toISOString() }, publicVisible: false }, { merge: true });

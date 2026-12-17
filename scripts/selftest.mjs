@@ -2850,7 +2850,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i236 auth creator admin only legacy brand creator',auth.includes('type Role = "creator" | "admin"')&&!auth.includes('"brand"'));
  ok('i236 no brandUid trust producers consumers',!store.includes('["brandUid"')&&!store.includes('brandUid:')&&store.includes('creatorUid only')&&store.includes('reviews are admin/ops only')&&!store.includes('fetchBrandApplications'));
  ok('i236 duplicate app audit dedupe reapply rules',store.includes('dedupeApps236')&&rules.includes('reapply only from withdrawn'));
- ok('i236 payout reservation counter (i324 recomputed exact, drift blocks)',rules.includes('counter is recomputed exact by payout txs')&&store.includes('counter = exact recomputed held + amount'));
+ ok('i236 payout reservation counter (i324 recomputed exact, drift blocks)',rules.includes('counter is recomputed exact by payout txs')&&store.includes('exact increase (rules-bound)'));
  ok('i236 contact idempotent retry topic key email',rules.includes("affectedKeys().hasOnly(['createdAt'])")&&rules.includes('[A-Za-z0-9_-]{16,80}')&&store.includes('contact-cooldown'));
  ok('i236 thread ticket dispute allowlists kept',rules.includes('participants == resource.data.participants')&&rules.includes("hasOnly(['subject','category'")&&rules.includes("hasOnly(['detail', 'evidenceLink', 'updatedAt'])"));
  ok('i236 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3025,7 +3025,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i250 identity users delete admin only reservation reset closed',rules.includes('i250 owner delete would reset')&&rules.includes('allow delete: if isAdmin();'));
  ok('i250 notifications forge closed admin create',rules.includes('i250 admin/system only')&&!rules.includes('Self/admin-created'));
  ok('i250 atomic payout reads before writes status enum',store.includes('ALL reads before ANY write')&&store.indexOf('const uSnap = uRef ? await tx.get(uRef)')<store.indexOf('tx.update(ref, { status, updatedAt')&&store.includes('invalid-payout-status')); // i322 tx shape
- ok('i250 payout id never truncated gross bound mismatch full (i324 recomputed gross)',!/id[^\n]*\.slice\(0, 120\)/.test(store) /* i334: reference cap 120 is not id truncation */&&store.includes('grossCents234: integrity324.recomputedGrossCents')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('same key, different payload'));
+ ok('i250 payout id never truncated gross bound mismatch full (i324 recomputed gross)',!/id[^\n]*\.slice\(0, 120\)/.test(store) /* i334: reference cap 120 is not id truncation */&&store.includes('grossCents234: ledgerGross353')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('same key, different payload'));
  ok('i250 ledger cents canonical carried not rerounded',store.includes('export const centsOf250')&&earn.includes('amountCents: x.amountCents')&&earn.includes('centsOf250(x)')&&!earn.includes('cents(p.amount)'));
  ok('i250 creators a11y localisation combobox',creators.includes('L250')&&creators.includes('aria-controls="promoter-suggest250"')&&!creators.includes('aria-label="Minimum followers"')&&!creators.includes('placeholder="Search by name'));
  ok('i250 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -4299,7 +4299,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
      && m324.walletRecordChanged324({bKash:'0171'},{bKash:'0171'})===false);
  } finally { unlinkSync(tmp324); }
  ok('i324 create payout recomputes gross/held, kill/suspended/cooling/account guards',
-    st324.includes('client-declared gross is DEAD')&&st324.includes('grossCents234: integrity324.recomputedGrossCents')
+    st324.includes('client-declared gross is DEAD')&&st324.includes('grossCents234: ledgerGross353')
     &&st324.includes('promoter-suspended-withdraw324')&&st324.includes('kill-switch-withdraw324')
     &&st324.includes('wallet-cooling324')&&st324.includes('wallet-account-mismatch324')
     &&st324.includes('amountCents234 > integrity324.availableCents'));

@@ -430,7 +430,7 @@ service cloud.firestore {
         && request.resource.data.get('cats', []).size() <= 20
         && request.resource.data.get('plats', []).size() <= 10
         && request.resource.data.get('locs', []).size() <= 20;
-      allow create: if (isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid)) // i342 admin contact->ticket
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.keys().hasOnly(['q','cats','plats','locs','maxBudget','minFollowers','minViews','kind','ownerUid','createdAt'])
         && request.resource.data.get('q', '') is string && request.resource.data.get('q', '').size() <= 160
         && request.resource.data.get('cats', []).size() <= 20
@@ -478,7 +478,7 @@ service cloud.firestore {
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text is string
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() > 0
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() <= 4000);
-      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+      allow create: if (isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid)) // i353 admin contact->ticket
         && request.resource.data.status == 'open' && request.resource.data.get('replies', []).size() == 0 // i315 replies optional at create, still empty
         && request.resource.data.keys().hasOnly(['subject','category','body','ownerUid','status','replies','createdAt'])
         && request.resource.data.get('category','General') is string && request.resource.data.get('category','General').size() <= 60
@@ -541,7 +541,17 @@ service cloud.firestore {
         && request.resource.data.method in ['bKash','Nagad','Binance']
         && !('amount' in request.resource.data)
         && request.resource.data.amountCents is int && request.resource.data.amountCents > 0
+        && request.resource.data.amountCents <= 1000000 // i353 sane cap $10,000
         && request.resource.data.grossCents234 is int && request.resource.data.grossCents234 >= request.resource.data.amountCents // i250 gross snapshot bound
+        && request.resource.data.grossCents234 <= 1000000
+        && exists(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid))
+        && request.resource.data.grossCents234 == get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('grossCents353', -1)
+        && request.resource.data.amountCents <= get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('grossCents353', 0)
+             - get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('heldCents353', 0)
+        && getAfter(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('grossCents353', -1)
+             == get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('grossCents353', -2)
+        && getAfter(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('heldCents353', -1)
+             == get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('heldCents353', 0) + request.resource.data.amountCents
         && request.resource.data.idempotencyKey is string && request.resource.data.idempotencyKey.matches('[A-Za-z0-9_-]{16,80}')
         && id == 'pay-' + request.auth.uid + '-' + request.resource.data.idempotencyKey
         && request.resource.data.keys().hasOnly(['amountCents', 'method', 'account', 'holderName', 'reference', 'ownerUid', 'status', 'idempotencyKey', 'grossCents234', 'createdAt'])
@@ -566,7 +576,8 @@ service cloud.firestore {
         // counter and payout docs hard-blocks payment at record time.
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0) is int
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
-             >= request.resource.data.amountCents
+             == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
+                + request.resource.data.amountCents // i353 exact increase only
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
              <= request.resource.data.grossCents234;
       // i322 (0.3+0.4) admin update, two shapes only:
@@ -586,6 +597,10 @@ service cloud.firestore {
         || (request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['status','updatedAt','paidCents322','receipts322'])
           && resource.data.get('status', '') in ['requested','processing','approved','pending','scheduled','in progress'] // i322 legacy pending variants payable
+          && !killPaused324('payouts') // i353 kill switch payouts leg in rules
+          && !(resource.data.ownerUid is string
+               && exists(/databases/$(database)/documents/promoterAdmin341/$(resource.data.ownerUid))
+               && get(/databases/$(database)/documents/promoterAdmin341/$(resource.data.ownerUid)).data.get('payoutHold343', false) == true) // i353 hold backstop
           && request.resource.data.get('paidCents322', 0) is int
           && request.resource.data.get('paidCents322', 0) > resource.data.get('paidCents322', 0)
           && request.resource.data.get('paidCents322', 0)
@@ -783,6 +798,37 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['kind','uid','detail','status','createdAt'])
         && request.resource.data.kind is string && request.resource.data.kind.size() <= 40
         && request.resource.data.detail is string && request.resource.data.detail.size() <= 500;
+    }
+    // i353 admin-anchored payout ledger: gross admin-only, owner may
+    // only raise held (payout create tx binds the exact delta).
+    match /payoutLedger353/{uid} {
+      allow read: if isAdmin() || isOwner(uid);
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['uid','grossCents353','heldCents353','updatedAt'])
+        && request.resource.data.get('uid', uid) == uid
+        && request.resource.data.grossCents353 is int && request.resource.data.grossCents353 >= 0
+        && request.resource.data.heldCents353 is int && request.resource.data.heldCents353 >= 0
+        && request.resource.data.heldCents353 <= request.resource.data.grossCents353;
+      allow update: if (isAdmin()
+          && request.resource.data.keys().hasOnly(['uid','grossCents353','heldCents353','updatedAt'])
+          && request.resource.data.grossCents353 is int && request.resource.data.grossCents353 >= 0
+          && request.resource.data.heldCents353 is int && request.resource.data.heldCents353 >= 0)
+        || (isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['heldCents353','updatedAt'])
+          && request.resource.data.heldCents353 is int
+          && request.resource.data.heldCents353 > resource.data.get('heldCents353', 0)
+          && request.resource.data.heldCents353 <= resource.data.get('grossCents353', 0));
+      allow delete: if isAdmin();
+    }
+    // i353 TrxID registry: one TrxID, one payout, ever. Create-only.
+    match /payoutTrxIds353/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['payoutId','ownerUid','method','createdAt'])
+        && request.resource.data.payoutId is string && request.resource.data.payoutId.size() <= 200
+        && request.resource.data.ownerUid is string && request.resource.data.ownerUid.size() <= 128
+        && request.resource.data.method in ['bKash','Nagad','Binance'];
+      allow update, delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
   }

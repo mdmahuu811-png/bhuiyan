@@ -34,7 +34,7 @@ import {
   fetchAdminExpectedViews338,
   fetchAdminTriage339, sortTriage339, queueAge339, ageText339, // i339 (1.2)
   bulkSafe339, BULK_CAP339, oldestFirst339,
-  duplicateFlags341, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, queueMoneyEmail343, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
+  duplicateFlags341, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, queueMoneyEmail343, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
   type TriageRow339, type TriageKind339, type BulkAction339,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
@@ -494,7 +494,7 @@ export default function P() {
       await recordPayoutPayment322(p.id, { trxId: payForm322.trx.trim(),
         paidAt: new Date(payForm322.paidAt).toISOString(), bdtPaisa: bdtPaisa322,
         fxRate: fxNum322, method: p.method, usdCents: payCents322,
-        nameMatch: true, accountLast3: payForm322.last3.trim() },
+        nameMatch: payForm322.nameMatch, accountLast3: payForm322.last3.trim() }, // i353 true tick
         { walletOverrideReason324: payForm322.override324.trim() }); // i324 audited override
       done322 = true;
     }, { uid: p.ownerUid || "", icon: "💰",
@@ -2078,6 +2078,8 @@ export default function P() {
                       <button className="btn btn-ghost" disabled={!!busy} onClick={() => { const reason = window.prompt(`Warning / সতর্কবার্তা — ${u.name}`)?.trim(); if (!reason) return;
                         act("promoter.warn", u.uid, async () => { await setPromoterAdmin341(u.uid, { strikes341: (adm?.strikes341 || 0) + 1, lastWarning341: reason.slice(0, 500) }); await load360_341(u.uid); },
                         { uid: u.uid, icon: "⚠️", text: `Warning: ${reason}`, href: "/dashboard/support" }, reason); }}>⚠️ Warn</button>
+                      <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("promoter.ledger-sync353", u.uid, async () => {
+                        await syncPayoutLedger353(u.uid); await load360_341(u.uid); })}>🧮 Ledger sync</button>
                       <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("promoter.payout-hold", u.uid, async () => {
                         await setPromoterAdmin341(u.uid, { payoutHold343: !adm?.payoutHold343 }); await load360_341(u.uid); })}>
                         {adm?.payoutHold343 ? "✔ Payout hold OFF" : "⛔ Payout hold"}</button>
