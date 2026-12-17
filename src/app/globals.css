@@ -5957,3 +5957,13 @@ body:has(.ifto58-page) .mascot-coach{display:none!important}
 .toasts{pointer-events:none}
 .toasts>*{pointer-events:auto}
 main a,main button,.hdr a,.hdr button{touch-action:manipulation}
+
+/* i327 mobile auth hit-test belt: below 901px auth is ONE column,
+   form full width (769-900px kept base 1fr/1fr, form half grid);
+   side panel hidden, form/buttons topmost tappable. */
+@media(max-width:900px){
+ .auth.auth51,.auth.auth201{grid-template-columns:minmax(0,1fr)!important;width:100%!important}
+ .auth51 .auth-side,.auth201 .auth-side{display:none!important}
+ .auth51 .auth-form,.auth201 .auth-form{width:100%!important;max-width:560px!important;margin:0 auto!important;position:relative;z-index:6;pointer-events:auto}
+ .auth51 button,.auth51 input,.auth51 a,.auth201 button,.auth201 input,.auth201 a{pointer-events:auto;touch-action:manipulation}
+}
