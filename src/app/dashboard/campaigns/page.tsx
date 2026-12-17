@@ -136,6 +136,7 @@ export default function P() {
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {live264 === null && <div className="grid74" role="status" aria-busy="true" aria-label={t("loadingEarn156")}>{[0,1,2,3].map((i) => <div key={i} className="skel314" aria-hidden="true"><i className="w40" /><i className="w70" /><i /><i className="w40" /></div>)}</div>}
       {live264 === false && <p className="load98-err" role="note">{t("demoMode")} — {t("sampleNoSlot264")}</p>}
+      <div className="sect330"><b>{t("browseCampaigns")}</b><small>{shown.length}</small></div>
       {live264 === null ? null : shown.length
         ? <div className="grid74">{shown.map((c) => (
             <CampaignCard key={c.id} c={c} saved={savedIds.includes(c.id)} applied={appliedSet.has(c.id)} onSave={() => toggleSave(c.id)} />

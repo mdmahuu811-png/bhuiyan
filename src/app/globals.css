@@ -6097,3 +6097,76 @@ main a,main button,.hdr a,.hdr button{touch-action:manipulation}
  .feed328-spot img{filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
 }
 @media(prefers-reduced-motion:reduce){.tab328-center{animation:none}.feed328>*,.dash-in77 .grid74>*{animation:none}}
+
+/* i330 Mino 90+ push: StepFlow/gaps, grouped lists, mascot motion,
+   receipt timeline, forms, polish tokens, home v2, chat plain.
+   Mobile-scoped; locks: purple/lime vars only, USD/payout/FAQ/hero
+   untouched. Install prompt NOT resurrected. */
+.gaps330,.sect330{display:none}
+@media(max-width:900px){
+ /* 1 StepFlow shell + gaps engine surface */
+ .pf200-edit{max-width:512px;margin:0 auto}
+ .pf200-edithead{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:12px 2px;border-bottom:1px solid var(--border)}
+ .gaps330{display:grid;gap:8px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+ .gaps330-bar{height:6px;border-radius:999px;background:var(--lav);overflow:hidden}
+ .gaps330-bar i{display:block;height:100%;background:var(--purple);border-radius:999px;transition:width .5s ease}
+ .gaps330 b{font-size:15px}
+ .gaps330 button{justify-self:start;min-height:44px;border:0;background:none;padding:0;color:var(--purple);font-size:14px;font-weight:700;cursor:pointer}
+ .gaps330 button:active{transform:scale(.98)}
+ /* ChoiceGrid: category/language chips min-h56 selected ring+check feel */
+ .pf73-field [aria-pressed]{min-height:56px;border-radius:12px}
+ .pf73-field [aria-pressed="true"]{border:2px solid var(--purple)!important;box-shadow:0 0 0 3px var(--lav);font-weight:700}
+ /* 2 grouped divide-y lists everywhere */
+ .apps85-list{display:grid;gap:0;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+ html body .apps85-row{min-height:72px;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;margin:0!important;padding:14px 16px;box-shadow:none!important}
+ html body .apps85-row:last-child{border-bottom:0!important}
+ .app76-tile{width:36px!important;height:36px!important;flex:none;border-radius:12px!important}
+ .earn88-history{padding:0!important;overflow:hidden}
+ html body .earn88-row{min-height:72px;padding:14px 16px;border-bottom:1px solid var(--border);margin:0!important}
+ html body .earn88-row:last-child{border-bottom:0}
+ .wallet149-list{display:grid;gap:0;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+ .wallet149-list .wallet149-row{border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;margin:0!important}
+ .wallet149-list .wallet149-row:last-child{border-bottom:0!important}
+ html body .st149-row{min-height:64px;padding:12px 16px;border-bottom:1px solid var(--border)}
+ .th184-list{display:grid;gap:0;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+ .th184-list>*{border-bottom:1px solid var(--border);border-radius:0!important;margin:0!important}
+ .th184-list>*:last-child{border-bottom:0}
+ /* 4 earnings receipt/timeline polish (existing amounts only) */
+ .earn149-timeline{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray)}
+ .earn149-timeline i{width:8px;height:8px;border-radius:50%;background:var(--lav);display:inline-block}
+ .earn149-timeline .on i,.earn149-timeline .cur i{background:var(--purple)}
+ .stmt314{background:#fff;border:1px solid var(--border);border-left:4px solid var(--lime);border-radius:12px;padding:12px 14px;font-size:13px}
+ /* 5 forms polish */
+ .dash-in77 input:not([type=checkbox]):not([type=radio]):not([type=file]),.dash-in77 select,.dash-in77 textarea{min-height:48px;border-radius:12px;font-size:16px}
+ .pf73-lbl{font-size:13px;font-weight:700}
+ .pf73-help{font-size:12px;color:var(--gray)}
+ .dash-in77 input:focus-visible,.dash-in77 select:focus-visible,.dash-in77 textarea:focus-visible{outline:3px solid var(--lav);border-color:var(--purple)!important}
+ .dash-in77 [aria-invalid="true"]{border-color:var(--purple)!important;box-shadow:0 0 0 3px var(--lav)}
+ .dash-in77 .btn:disabled{opacity:.45}
+ /* 6 polish tokens */
+ .dash-in77 h2{font-size:18px;line-height:1.25}
+ .dash-in77 img{animation:fade330 .3s ease both}
+ .feed328-chips,.chips314{scrollbar-width:none}
+ .feed328-chips::-webkit-scrollbar,.chips314::-webkit-scrollbar{display:none}
+ .dash-in77 :focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+ .skel314 i{border-radius:8px}
+ /* 7 home feed v2 section header */
+ .sect330{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 10px}
+ .sect330 b{font-size:18px}
+ .sect330 small{color:var(--gray);font-weight:700}
+ .feed328-prog a{border-radius:16px}
+ /* 8 chat assistant plain, user bubble stays */
+ .ifto206-answer .mascot-msg{background:transparent!important;box-shadow:none!important;padding-left:2px}
+ .ifto206-row.me .mascot-msg{border-radius:20px 20px 6px 20px}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:900px){
+ /* 3 mascot idle: mismatched periods, never sync = alive */
+ @keyframes bob330{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.011)}}
+ @keyframes blink330{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.86)}}
+ .feed328-spot img{animation:bob330 4.2s ease-in-out infinite}
+ .tab328-center img{animation:blink330 5.4s ease-in-out infinite}
+ @keyframes fade330{from{opacity:0}to{opacity:1}}
+ @keyframes shimmer330{from{background-position:200% 0}to{background-position:-200% 0}}
+ .skel314 i{background:linear-gradient(90deg,var(--lav) 25%,#fff 50%,var(--lav) 75%);background-size:200% 100%;animation:shimmer330 1.4s linear infinite}
+}
+@media(prefers-reduced-motion:reduce){.feed328-spot img,.tab328-center img,.dash-in77 img,.skel314 i{animation:none}.gaps330-bar i{transition:none}}

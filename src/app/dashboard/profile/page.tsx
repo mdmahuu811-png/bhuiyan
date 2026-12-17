@@ -371,6 +371,11 @@ export default function P() {
             </span>
           </span>
         </div>}
+        {!edit200 && pct < 100 && <div className="gaps330" role="status">
+          <span className="gaps330-bar" aria-hidden="true"><i style={{ width: pct + "%" }} /></span>
+          <b>{checks.filter(Boolean).length}/5 · {t("profileStrength306")}</b>
+          <button type="button" onClick={() => setEditUrl200(true)}>{nextStep150 ? t(nextStep150) : t("completeProfile306")} →</button>
+        </div>}
         {!edit200 && <section className="pf306-chans" aria-label={t("connectedChannels306")}>
           <div className="pf306-chans-head"><h2>{t("connectedChannels306")}</h2>
             <button type="button" className="pf306-manage" onClick={() => setEditUrl200(true)}>

@@ -4340,7 +4340,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i329 content clears raised circle 104+safe", css328.includes("padding-bottom:calc(104px + env(safe-area-inset-bottom))!important"));
  ok("i329 feed spotlight/progress/chips real counts only", camp328.includes("feed328-spot")&&camp328.includes("appliedSet.size")&&camp328.includes("savedCount107")&&css328.includes(".feed328{display:none}"));
  ok("i329 card tokens + grouped list + chat spec", css328.includes(".dash-in77 .card74{border-radius:16px;padding:16px")&&css328.includes("html body .notif73-row{min-height:72px")&&css328.includes(".ifto206-composer{border-radius:24px!important}"));
- ok("i329 iteration 329 + locks colors", build328.includes("ITERATION = 329")&&css328.includes("--purple:hsl(261,86%,51%)")&&css328.includes("--lime:hsl(78,86%,51%)"));
+ ok("i330 iteration 330 + locks colors", build328.includes("ITERATION = 330")&&css328.includes("--purple:hsl(261,86%,51%)")&&css328.includes("--lime:hsl(78,86%,51%)"));
  ok("i329 install prompt not resurrected (i321 owner)", css328.includes("Install prompt NOT resurrected"));
 }
 // i329 deep top-10 guards
@@ -4352,6 +4352,18 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i329 chat bubble85 header declutter empty dashed", css329.includes("max-width:85%")&&css329.includes(".browse107-head{display:none!important}")&&css329.includes("border:1.5px dashed"));
  ok("i329 today queue checklist real data only", camp329.includes("today329")&&camp329.includes("closing314 > 0")&&camp329.includes("myPlats314.length === 0"));
  ok("i329 remote i328 clarity kept", css329.includes(".flow328{")&&css329.includes(".brief328{"));
+}
+
+// i330 Mino 90+ guards
+{
+ const css330=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const prof330=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
+ ok("i330 gaps x/5 one-next-missing real checks", prof330.includes("gaps330")&&prof330.includes("checks.filter(Boolean).length}/5")&&css330.includes(".gaps330-bar{height:6px"));
+ ok("i330 grouped divide-y apps/orders/earnings/wallet", css330.includes("html body .apps85-row{min-height:72px")&&css330.includes("html body .earn88-row{min-height:72px")&&css330.includes(".wallet149-list .wallet149-row"));
+ ok("i330 mascot idle mismatched reduced-motion", css330.includes("bob330 4.2s")&&css330.includes("blink330 5.4s")&&css330.includes("@media(prefers-reduced-motion:reduce){.feed328-spot img"));
+ ok("i330 forms 48 r12 purple focus no new color", css330.includes("min-height:48px;border-radius:12px;font-size:16px")&&css330.includes("outline:3px solid var(--lav)"));
+ ok("i330 chat assistant plain + receipt timeline", css330.includes(".ifto206-answer .mascot-msg{background:transparent")&&css330.includes(".earn149-timeline .on i"));
+ ok("i330 choicegrid 56 selected ring", css330.includes('.pf73-field [aria-pressed]{min-height:56px'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
