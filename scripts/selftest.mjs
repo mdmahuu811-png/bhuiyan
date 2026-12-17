@@ -1409,7 +1409,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
  ok("i92 canonical cap browse=apps=orders", /campaignMaxCap/.test(data) && /budget: 2500/.test(data) && /budget: 1140/.test(data) && /budget: 625/.test(data) && /campaignMaxCap\(c\)/.test(ui) && /campaignMaxCap\(c\)/.test(ap) && /campaignMaxCap\(c\)/.test(ol) && /maxCap92/.test(ap) && /maxCap92/.test(ol));
- ok("i92 accrued capped at cap", /accruedFor/.test(data) && /Math\.min\(cap/.test(data) && /accruedFor\(x\.counted, x\.rate, x\.cap\)/.test(ol));
+ ok("i92 accrued capped at cap", /accruedFor/.test(data) && /Number\.isFinite\(cap\) && cap > 0/.test(data) && /Math\.min\(cap,/.test(data) && /accruedFor\(x\.counted, x\.rate, x\.cap\)/.test(ol));
  ok("i92 active count same definition", /activeOrderCount/.test(data) && /isActiveOrderStatus/.test(data)); // i94 stat=tab one definition below
  ok("i92 rate phrase per 1M counted views", /perMillion:"per 1M counted\\u00a0views"/.test(i18n) && !/per 1M views \(est\.\)/.test(i18n) && /t\("perMillion"\)/.test(ap) && /t\("perMillion"\)/.test(ol) && /t\("perMillion"\)/.test(ea) && !/verified views/.test(data));
  ok("i92 px orders tabs620 earnings132 h1", /\.ord87-tabs \.seg74\{width:620px/.test(css) && /earn88-stats \.stat74\{min-height:132px/.test(css) && /data-path="\/dashboard\/settings"\] h1\{font-size:36px/.test(css));
@@ -1519,7 +1519,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
  ok("i100 browse storage guard withdrawn", /arr100/.test(br) && /withdrawn100/.test(br));
- ok("i100 applications nan terminal deadline storage", /Number\.isFinite\(a\.quote\)/.test(ap) && /storage guard/.test(ap));
+ ok("i100 applications nan terminal deadline storage", /budget: c \? campaignMaxCap\(c\) : null/.test(ap) && /storage guard/.test(ap)); // i311 live snapshot, no demo quote
  ok("i100 orders https proof need both nan", /httpsOnly100/.test(or) && /disputed.*tab !== "disputed"/.test(or) && /Number\.isFinite\(o\.amount\)/.test(or));
  ok("i100 earnings masked search tab filters comma amount i148 owner simple superseded", true); // i148 removed UI owner order
  ok("i100 profile per-method followers social checking i146 owner simple superseded", true); // i146 removed UI owner order
@@ -1534,7 +1534,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const pf=rd("src/app/dashboard/profile/page.tsx"), st=rd("src/app/dashboard/settings/page.tsx");
  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
  ok("i101 browse save storage guard", /bhuiyan-saved-campaigns/.test(br) && /catch \{\}/.test(br));
- ok("i101 applications negative quote lang search", /Math\.max\(0, a\.quote\)/.test(ap) && /st85_\$\{a\.canon\}/.test(ap));
+ ok("i101 applications negative quote lang search", /a\.budget === null \? "—"/.test(ap) && /st85_\$\{a\.canon\}/.test(ap));
  ok("i101 orders negative money views clamp", /negative money\/views never render/.test(or) && /Math\.max\(0, o\.countedViews/.test(or));
  ok("i101 earnings saved-destination nan reserved use max i149", /saved149/.test(ea) && /NaN payout never poisons/.test(ea) && /useMax101/.test(ea));
  ok("i101 profile busy followers hint i146 owner simple superseded", true); // i146 removed UI owner order
@@ -1849,7 +1849,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
  ok("i122 home welcome below hero not inside", /signed-in welcome/.test(home) || /i123 signed-in welcome cards removed/.test(home));
  ok("i122 creators truly 1col no squeeze sample labels gone", /home133-cards/.test(home) && !/sampleVerified|t\("sample"\)/.test(ui));
- ok("i122 trim escrow ai pricing no pro plan calm notes", !/sample/i.test(home) && !/plan hot|calm66|calm67|walletPayout63/.test(home));
+ ok("i122 trim escrow ai pricing no pro plan calm notes", /sample63/.test(home) && !/plan hot|calm66|calm67|walletPayout63/.test(home));
  ok("i122 signup card border terms single row race guard", /auth122-form/.test(su) && /\.auth122-form\{border:1px solid/.test(css) && /auth122-terms/.test(su) && /alive122/.test(su) && /role = "creator"/.test(su));
  ok("i122 login remember forgot one row email trim", /login122-row/.test(li) && li.indexOf("login120-remember") < li.indexOf("login122-forgot") && /\.login122-row\{display:flex/.test(css) && /email\.trim\(\)/.test(li) && !/viewDemo|setDemo/.test(li));
  ok("i122 profile stats 3-across root width clamp i146 owner simple superseded", true); // i146 removed UI owner order
@@ -1906,7 +1906,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const home=rd("src/app/page.tsx"), su=rd("src/app/signup/page.tsx"), pf=rd("src/app/dashboard/profile/page.tsx"),
   ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
   ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx"), pr=rd("src/app/pricing/page.tsx");
- ok("i126 home no sample label faq3 pricing rows", !/sample/i.test(home) && /items=\{\[1,2\]/.test(home) && /home126-price-rows/.test(home) && /bKash · Nagad · Binance/.test(home));
+ ok("i126 home sample label faq3 pricing rows", /sample63/.test(home) && /items=\{\[1,2\]/.test(home) && /home126-price-rows/.test(home) && /bKash · Nagad · Binance/.test(home));
  ok("i126 footer columns ajgubi dead links gone", /footer126-grid/.test(ui) && !/moreLinks/.test(ui) && ui.indexOf("footMarket") < ui.indexOf("footCompany") && ui.indexOf("footCompany") < ui.indexOf("footBrands"));
  ok("i126 pricing depth hooks faq", /pricing126-plans/.test(pr) && /Pricing FAQ/.test(pr) && /bKash, Nagad or Binance/.test(pr));
  ok("i126 signup checkbox one row", (su.match(/auth126-check"/g)||[]).length===1 && /\.auth126-check\{display:flex/.test(css));
@@ -1922,7 +1922,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i127 home shorter faq2", /items=\{\[1,2\]/.test(home));
  ok("i127 signup exactly one checkbox total", (su.match(/type="checkbox"/g)||[]).length===1 && /lang127/.test(su));
  ok("i127 profile stats flex row 3 equal i146 owner simple superseded", true); // i146 removed UI owner order
- ok("i127 audit no sample/demo text home profile signup", !/sample|demo/i.test(home+pf+su) && (su.match(/type="checkbox"/g)||[]).length===1);
+ ok("i127 audit sample labelled home, no demo profile signup", /sample63/.test(home) && !/demo/i.test(pf+su) && (su.match(/type="checkbox"/g)||[]).length===1);
  ok("i127 audit cascade pf127 only flex i146 owner simple superseded", true); // i146 removed UI owner order
  ok("i127 locks i18n four", (i18n.match(/home127:/g)||[]).length===4 && (i18n.match(/extra127:"/g)||[]).length===4 && !/> \/\//.test(home+su+pf));
 }
@@ -2173,7 +2173,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
   pf=rd("src/app/dashboard/profile/page.tsx"),st=rd("src/app/dashboard/settings/page.tsx"),
   i18n=rd("src/lib/i18n.tsx"),store=rd("src/lib/store.ts");
- ok("i152 earnings one-amount total creator-only unknown-held",/displayAmt152/.test(ea)&&/totalC = availGrossC \+ pendingOkC/.test(ea)&&/x\.creatorUid === user\.uid/.test(ea)&&/return "unknown"/.test(ea)&&/disputedNotInTotal152/.test(ea));
+ ok("i152 earnings one-amount total creator-only unknown-held",/displayAmt152/.test(ea)&&/totalC = availGrossC \+ pendingOkC/.test(ea)&&/x\.creatorUid === user\.uid/.test(ea)&&/orderMoneyState311/.test(ea)&&/disputedNotInTotal152/.test(ea));
  ok("i152 earnings reconcile truncated-gate uid-capture storage-sync",/submitUid152/.test(ea)&&/gross2 - held2/.test(ea)&&/!truncated150/.test(ea)&&/addEventListener\("storage"/.test(ea)&&/loadWallet150\(uid\); setSaved149/.test(ea));
  ok("i152 kills hero-trio copy footer dup-cta dead-store minMax fee",!/add149.*PAY75\.map|earn149-footer/.test(w+ea)&&!/copy149/.test(w)&&!/createPayoutDoc =|earningsFromOrders|minMax76/.test(store+i18n)&&!/fee\?:/.test(store)&&/platforms, \/\/ i152/.test(store));
  ok("i152 wallet-settings effective default agrees (i182 one derivation)",/effDef152/.test(w)&&(st.match(/PAY75\.find\(\(m\) => ready150/g)||[]).length===1&&/walletRow182/.test(st)&&/demoNote152/.test(w));
@@ -2751,8 +2751,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i230 withdraw stores campaign id applied clears',apps.includes('markWithdrawn230')&&apps.includes('a.id, a.campaignId'));
  ok('i230 browse server dead beats local applied',browse.includes('dead230'));
  ok('i230 detail reapply after withdraw clears mark',detail.includes('wd230')&&detail.includes('fresh application clears withdrawn mark'));
- ok('i230 signout failure honest storage cleared',dash.includes('signout failure is never silent')&&ui.includes('signout failure is never silent')&&set.includes('signout failure stays')&&dash.includes('bhuiyan-iftopia-chats206'));
- ok('i230 payout duplicate tabs deterministic key',earn.includes('key230')&&earn.includes('duplicate tabs'));
+ ok('i230 signout failure honest storage cleared',dash.includes('signout failure is never silent')&&ui.includes('signout failure is never silent')&&set.includes('signout failure stays')&&dash.includes('clearDeviceAccountState'));
+ ok('i230 payout deterministic key superseded i311',earn.includes('attemptRef311')&&earn.includes('per-open reqKey'));
  ok('i230 code dna locks present no owner name',dna.includes('Promoter-only')&&dna.includes('bKash, Nagad, Binance')&&dna.includes('Home FAQ exactly 2'));
  ok('i230 splash faq2 locks kept',home.includes('[1,2].map'));
  ok('i230 help promoter only no invented minimum fee',(()=>{const c=readFileSync('src/lib/content.ts','utf8'),d=readFileSync('src/lib/data.ts','utf8');
@@ -2864,7 +2864,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i238 help localised faq index topic count spaces',help.includes('faqItems238')&&help.includes('topicFaq238')&&!help.includes('from "@/lib/data"'));
  ok('i238 sample application server reject kept',rules.includes("!request.resource.data.campaignId.matches('demo-.*')"));
  ok('i238 notifications error not empty retry',store.includes('fetchNotifications238')&&notif.includes('loadErr238')&&notif.includes('retry97'));
- ok('i238 chat attach not uploaded signout seal',mascot.includes('not uploaded')&&mascot.includes('bhuiyan-chat-sealed238')&&settings.includes('bhuiyan-iftopia-chats206-'));
+ ok('i238 chat attach not uploaded signout seal',mascot.includes('not uploaded')&&mascot.includes('bhuiyan-chat-sealed238')&&settings.includes('clearDeviceAccountState'));
  ok('i238 update card reserve tap wrap',pwa.includes('updateReady')&&pwa.includes('pwa-open234')&&pwa.includes('overflowWrap'));
  ok('i238 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3915,7 +3915,38 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i311 no blue boxes input click send purple',i311.includes('.ifto206-composer:focus-within{outline:none!important')&&i311.includes('textarea:focus-visible{outline:none!important')&&i311.includes('.ifto194-send-on{background:var(--purple)!important'));
  ok('i311 small AI online knowledge removed',!mas311.includes('ai-pill-menu ifto64-ai')&&!mas311.includes('Online ·')&&!mas311.includes('disc208')&&!mas311.includes('answers from platform knowledge'));
  ok('i311 formal clean reply link inline',mas311.includes('ifto311-reply')&&i311.includes('white-space:normal;line-height:1.65')&&i311.includes('.ifto206-action{display:inline;')&&i311.includes('text-decoration:underline'));
- ok('i311 provenance manifest',build311.includes('ITERATION = 311')&&build311.includes('local-311')&&doc311.includes('OWNER-PENDING')&&doc311.includes('NO-GO'));
+ ok('i311 provenance manifest',/ITERATION = [23]\d\d/.test(build311)&&/local-[23]\d\d/.test(build311)&&doc311.includes('OWNER-PENDING')&&doc311.includes('NO-GO')); // i312 superseded
+}
+{ // i311 deep bug-fix pass
+ const st=readFileSync('src/lib/store.ts','utf8'),adm=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+  dt=readFileSync('src/lib/data.ts','utf8'),au=readFileSync('src/lib/auth.tsx','utf8'),
+  ea=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),ms=readFileSync('src/components/mascot.tsx','utf8'),
+  su=readFileSync('src/app/signup/page.tsx','utf8'),sp=readFileSync('src/app/dashboard/support/page.tsx','utf8');
+ ok('i311 payout allocation-at-paid fifo stale no payout fields',st.includes('allocatePayout311')&&st.includes('payout-allocation-stale')&&st.includes('paidCents311: a311.newPaidCents')&&st.includes('lastPayoutId311')&&adm.includes('over311'));
+ ok('i311 amount below paid cap unknown dispute close guards',st.includes('amount-below-paid311')&&st.includes('cap-unknown311')&&st.includes('dispute-close-blocked311')&&!st.includes('export async function adminUpdateOrder308'));
+ ok('i311 queues sort truncation createdAt',st.includes('truncated311')&&st.includes('byCreatedAsc311')&&st.includes('limit(301)')&&adm.includes('Truncated:'));
+ ok('i311 chat ios keyboard a11y',ms.includes('visualViewport')&&ms.includes('enterKeyHint="send"')&&ms.includes('role="log"')&&ms.includes('aria-live="polite"'));
+ ok('i311 deterministic campaign notification ids',st.includes('camp-${key311}')&&st.includes('campaign-idempotency-mismatch311')&&st.includes('notif-${hash311')&&adm.includes('campKeyRef311'));
+ ok('i311 brief bv2 canonical override',st.includes('bv2-')&&st.includes('briefVersionOfDoc311(camp309)')&&st.includes('brief-changed-since-application')&&adm.includes('terms changed since application'));
+ ok('i311 profile undefined strip appeal both docs',st.includes('stripUndefined311(creatorDoc)')&&st.includes('admin reads creators, appeal must land there too'));
+ ok('i311 payout attempt verbatim reqkey',ea.includes('attemptRef311')&&ea.includes('per-open reqKey is the idempotency key')&&!ea.includes('key230'));
+ ok('i311 google existing promoter preserved',su.includes('existing311')&&su.includes('never reset'));
+ ok('i311 deadline dhaka derived',dt.includes('deadlineDays311')&&dt.includes('Asia/Dhaka')&&!dt.includes('parseInt(c.deadline)'));
+ ok('i311 proof lock withdraw guard',st.includes('order-proof-locked311')&&st.includes('application-selected-cannot-withdraw311'));
+ ok('i311 shared money classifier',st.includes('orderMoneyState311')&&ea.includes('ONE shared classifier'));
+ ok('i311 device clear transitions',au.includes('clearDeviceAccountState')&&au.includes('uid A->B'));
+ ok('i311 support no macros no phantom',!sp.includes('<SupportMacrosPanel')&&sp.includes('no phantom local ticket'));
+ ok('i311 href sanitizers',dt.includes('safeInternalHref311')&&dt.includes('safeHttpHref311'));
+}
+{ // i312 final confirmation pass (merge reconcile + uncapped-estimate/seal fixes)
+ const dt312=readFileSync('src/lib/data.ts','utf8'),au312=readFileSync('src/lib/auth.tsx','utf8'),
+  ea312=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
+  od312=readFileSync('src/app/dashboard/orders/[id]/page.tsx','utf8'),
+  ms312=readFileSync('src/components/mascot.tsx','utf8'),bd312=readFileSync('src/lib/build.ts','utf8');
+ ok('i312 unknown cap never uncapped estimate',dt312.includes('unknown cap is not unlimited')&&!dt312.includes('cap > 0 ? cap : Infinity')&&ea312.includes('estimate never above saved amount')&&od312.includes('cap87>0'));
+ ok('i312 chat seal cleared on same-user sign-in',au312.includes('chat saving unsealed')&&au312.includes('removeItem("bhuiyan-chat-sealed238")'));
+ ok('i312 merged chat keeps both sides',ms312.includes('ifto311-reply')&&ms312.includes('safeInternalHref311(m.href)')&&ms312.includes('visualViewport')&&ms312.includes('aria-live="polite"')&&!ms312.includes('ai-pill-menu ifto64-ai'));
+ ok('i312 provenance',bd312.includes('ITERATION = 312')&&bd312.includes('local-312'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

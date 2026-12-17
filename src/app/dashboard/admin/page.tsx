@@ -4,7 +4,7 @@
 // panels collapsed at the bottom. Money figures are admin-entered only.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DashShell } from "@/components/dash";
-import { badgeCls, categories, accruedFor } from "@/lib/data";
+import { badgeCls, categories, accruedFor, safeHttpHref311 } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { DemoBadge, toast } from "@/components/widgets";
 import { AdminTriage } from "@/components/lifecycle";
@@ -16,7 +16,7 @@ import {
   fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes,
   saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs,
   fetchPublicHealth, selectApplication239, updatePayoutStatus98, payoutStatus98,
-  orderMoneyState98, centsOf250,
+  orderMoneyState98, orderMoneyState311, centsOf250,
   adminCreateCampaign308, adminUpdateCampaign308, fetchAdminApplications308,
   rejectApplication308, shortlistApplication308, fetchAdminOrders308,
   setCountedViews308, requestRevision308, decideExtension308, decideCancel308,
@@ -61,8 +61,8 @@ import { Priv46Panel, Analytics46Panel, Chat46Panel } from "@/components/ops46";
 import { Ref47Panel, Pro47Panel, Price47Panel, Chat47Panel } from "@/components/ops47";
 
 const CSS308 = `
-.adm308{max-width:100%;overflow-x:clip} /* i309 clip preserves sticky */
-.adm308-tabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 6px 12px;scroll-padding-inline:8px;scrollbar-width:none;position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:6;background:#faf9f7;box-shadow:0 6px 14px rgba(42,16,101,.06);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)} /* i309 below site header, scroll cue */
+.adm308{max-width:100%;overflow-x:clip;scroll-padding-bottom:140px} /* i309 clip preserves sticky; i311 sticky bar never covers fields */
+.adm308-tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 6px 12px;scroll-padding-inline:8px;scrollbar-width:none;position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:6;background:#faf9f7;box-shadow:0 6px 14px rgba(42,16,101,.06);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)} /* i309 below site header, scroll cue */
 .adm308-tabs::-webkit-scrollbar{display:none}
 .adm308-tab{flex:0 0 auto;min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:#fff;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
 .adm308-tab.on{background:var(--purple,#6d28d9);color:#fff;border-color:transparent}
@@ -77,7 +77,9 @@ const CSS308 = `
 .adm308-kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}
 .adm308-kpi b{font-size:24px;display:block}
 .adm308-kpi span{color:var(--gray);font-size:13px}
-.adm308-muted{color:var(--gray);font-size:14px;line-height:1.6}
+.adm308-muted{color:#475569;font-size:14px;line-height:1.6;overflow-wrap:anywhere} /* i311 empty-state contrast + payout summary wrap */
+html[data-theme="dark"] .adm308-muted{color:#b6c2d9}
+.adm308-form{padding-bottom:96px} /* i311 spacer above sticky create bar */
 .adm308-sticky{position:sticky;bottom:0;background:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:5;border-top:1px solid var(--border);box-shadow:0 -8px 20px rgba(42,16,101,.08)}
 .adm308-sticky .btn{width:100%;min-height:52px;font-size:16px}
 /* i308 desktop polish + dark theme: same pattern, prettier at every size */
@@ -120,7 +122,7 @@ const TABS308 = [
 ] as const;
 type Tab308 = (typeof TABS308)[number][0];
 const money308 = (cents: number) => "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const safeHref309 = (u: string) => /^https?:\/\//i.test(u || "") ? u : "#"; // i309 promoter links: http(s) only
+const safeHref309 = safeHttpHref311; // i311 shared sanitizer
 const ERR309: Record<string, string> = {
   "campaign-numbers-required": "Budget, slots and rate must be real numbers above 0 (slots a whole number, rate at least $0.01).",
   "campaign-title-brand-required": "Title and brand are required.",
@@ -151,6 +153,12 @@ const ERR309: Record<string, string> = {
   "extension-not-pending309": "That extension request is no longer pending.",
   "order-money-released309": "Earnings are already released/paid — this order cannot be cancelled.",
   "firestore-timeout": "Network is slow — the change may still have saved. Refresh and check before retrying.",
+  "payout-allocation-stale": "Balance doesn't cover this payout from approved orders — investigate, or mark it failed. It was NOT marked paid.",
+  "amount-below-paid311": "Amount is below what was already paid out on this order — it cannot go lower.",
+  "cap-unknown311": "Per-promoter cap is unknown (budget/slots missing on the order snapshot). Fix campaign budget/slots, or confirm the override.",
+  "brief-changed-since-application": "Campaign terms changed since this promoter applied. Confirm to select under the updated terms.",
+  "dispute-close-blocked311": "This order already has paid/available money — closing without release is blocked. Release earnings instead.",
+  "campaign-idempotency-mismatch311": "This create form was already submitted with different details. Close and reopen the form to create another campaign.",
 };
 const errText309 = (err: unknown) => ERR309[(err as Error)?.message || ""] || ((err as Error)?.message || "sync error — check connection/permissions");
 const emptyForm308 = (): CampaignForm308 => ({
@@ -195,6 +203,10 @@ export default function P() {
   const [amtIn, setAmtIn] = useState<Record<string, string>>({});
   const [reply, setReply] = useState<Record<string, string>>({});
   const [notifTo, setNotifTo] = useState("");
+  const [trunc311, setTrunc311] = useState<string[]>([]);
+  const [archiveOpen311, setArchiveOpen311] = useState(false); // i311 lazy archive panels
+  const campKeyRef311 = useRef(""); const notifNonceRef311 = useRef(0);
+  const newCampKey311 = () => { campKeyRef311.current = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); };
   const [notifText, setNotifText] = useState("");
 
   const refresh = useCallback(async () => {
@@ -218,11 +230,13 @@ export default function P() {
     ];
     const results309 = await Promise.allSettled(jobs309.map(([, fn]) => fn()));
     if (refreshSeq309.current !== seq309) return;
-    const failed309: string[] = [];
+    const failed309: string[] = []; const truncs311: string[] = [];
     results309.forEach((r, i) => {
-      if (r.status === "fulfilled") jobs309[i][2](r.value as never);
+      if (r.status === "fulfilled") { jobs309[i][2](r.value as never);
+        if ((r.value as { truncated311?: boolean })?.truncated311) truncs311.push(jobs309[i][0]); }
       else failed309.push(jobs309[i][0]); // i309 failure is shown, never fake-empty
     });
+    setTrunc311(truncs311);
     setLoadErr309(failed309);
     setLoaded(true);
   }, []);
@@ -237,7 +251,11 @@ export default function P() {
     try {
       await fn();
       let notifyFailed309 = false;
-      if (notify?.uid) { try { await createNotification308(notify.uid, notify.icon, notify.text, notify.href); } catch { notifyFailed309 = true; } }
+      if (notify?.uid) { try {
+        const once311 = /^(application\.(select|reject)|payout\.(paid|failed)|order\.proof\.approve|dispute\.|verify\.(approve|reject|revoke))/.test(label);
+        await createNotification308(notify.uid, notify.icon, notify.text, notify.href,
+          once311 ? label + ":" + target : `${label}:${target}:${Date.now().toString(36)}${++notifNonceRef311.current}`); // i311 once-only dedupe, repeatable nonce
+      } catch { notifyFailed309 = true; } }
       const e = await logAudit(user?.uid || "admin", user?.name || "Admin", label, target, detail309);
       setAudit((prev) => [e, ...prev.filter((x) => x.id !== e.id)]);
       toast(notifyFailed309 ? "Done ✔ " + label + " (promoter notification failed — tell them manually)" : "Done ✔ " + label,
@@ -287,11 +305,13 @@ export default function P() {
     if (editId) {
       const cur = camps.find((c) => c.id === editId);
       await adminUpdateCampaign308(editId, form, cur?.selected || 0);
-    } else await adminCreateCampaign308(form);
+    } else { if (!campKeyRef311.current) newCampKey311(); await adminCreateCampaign308(form, campKeyRef311.current); }
+    newCampKey311(); // i311 regenerate after success
     setShowForm(false); setEditId(null); setForm(emptyForm308());
   });
   const editCampaign = (c: AdminCampaign, clone = false) => {
     if (!discardForm309()) return;
+    if (clone) newCampKey311(); // i311 clone gets fresh idempotency key
     setForm({
       title: clone ? c.title + " (copy)" : c.title, brand: c.brand,
       category: c.category || categories[0].name, desc: c.desc || "",
@@ -325,10 +345,11 @@ export default function P() {
         <div style={{ marginBottom: 10 }}><DemoBadge live={loaded && !loadErr309.length} /></div>
         {loadErr309.length > 0 && <div className="adm308-err" role="alert">
           ⚠️ Could not load: {loadErr309.join(", ")}. Those sections may be incomplete — this is a connection/permission problem, not an empty queue.
+          {loadErr309.includes("contact inbox") && <> Contact inbox specifically: the published Firebase rules likely predate the <b>contactMessages</b> admin-read rule in the repo — publish the current firestore.rules in Firebase Console. Other sections keep working.</>}
           <div className="adm308-acts"><button className="btn btn-ghost" onClick={() => refresh()}>↻ Retry loading</button></div>
         </div>}
-        {loaded && (camps.length >= 100 || apps.length >= 300 || orders.length >= 300 || payouts.length >= 300 || users.length >= 300) &&
-          <p className="adm308-muted">Showing the first batch of records (a queue reached its load limit) — totals/search/CSV cover loaded records only.</p>}
+        {loaded && trunc311.length > 0 &&
+          <p className="adm308-muted" role="status">⚠️ Truncated: {trunc311.join(", ")} reached the load limit — showing the first batch only; totals/search/CSV cover loaded records.</p>}
         <nav className="adm308-tabs" aria-label="Admin sections">
           {TABS308.map(([id, label]) => (
             <button key={id} className={`adm308-tab ${tab === id ? "on" : ""}`}
@@ -362,7 +383,7 @@ export default function P() {
               ? `Campaigns ${health.campaigns ? "✔" : "✖"} · Promoters ${health.promoters ? "✔" : "✖"} · Announcement ${health.announcement ? "✔" : "—"}`
               : "Checking…"}</p>
             <div className="adm308-acts">
-              <button className="btn btn-purple" onClick={() => { if (!discardForm309()) return; setShowForm(true); setEditId(null); setForm(emptyForm308()); setTab("campaigns"); }}>＋ New Campaign</button>
+              <button className="btn btn-purple" onClick={() => { if (!discardForm309()) return; newCampKey311(); setShowForm(true); setEditId(null); setForm(emptyForm308()); setTab("campaigns"); }}>＋ New Campaign</button>
               <button className="btn btn-ghost" onClick={() => refresh()}>↻ Refresh data</button>
             </div>
           </div>
@@ -372,7 +393,7 @@ export default function P() {
           <div className="panel"><h3>Campaign moderation</h3>
             <p className="adm308-muted">Create, edit, clone, go live, pause or close campaigns. Draft = only you see it. Test with a draft first.</p>
             <div className="adm308-acts">
-              <button className="btn btn-purple" onClick={() => { if (showForm && !discardForm309()) return; setShowForm(!showForm); setEditId(null); setForm(emptyForm308()); }}>
+              <button className="btn btn-purple" onClick={() => { if (showForm && !discardForm309()) return; if (!showForm) newCampKey311(); setShowForm(!showForm); setEditId(null); setForm(emptyForm308()); }}>
                 {showForm ? "Close form" : "＋ New Campaign"}</button>
             </div>
             {showForm && <div style={{ marginTop: 16 }}>
@@ -446,9 +467,14 @@ export default function P() {
           <p className="adm308-muted">Select fills a slot and creates the order automatically. Rejected promoters may reapply.</p>
           {apps.filter(match).map((a) => {
             const u = users.find((x) => x.uid === a.creatorUid);
+            const camp311 = camps.find((c) => c.id === a.campaignId);
+            const briefState311 = !a.briefVersion?.startsWith("bv2-") ? "legacy"
+              : camp311 && a.briefVersion !== camp311.briefVersion ? "changed" : "current"; // i311
             return <div className="adm308-card" key={a.id}>
               <b>{u?.name || a.creatorName || "Promoter"}</b> <span className={badgeCls(a.status)}>{a.status}</span>
               {a.shortlisted308 && <span className="badge green"> ⭐ shortlisted</span>}
+              {briefState311 === "changed" && <span className="badge amber"> ⚠️ terms changed since application</span>}
+              {briefState311 === "legacy" && <span className="badge gray"> brief version unknown (legacy)</span>}
               <div className="adm308-muted">Campaign: {a.campaignTitle}<br />
                 {u ? `@${u.username} · ${u.category} · ${u.platforms.join(", ")} · ${u.verified ? "Verified ✔" : "Not verified"}` : a.creatorUid}
                 {a.expectedViews ? <><br />Expected views: {a.expectedViews}</> : null}
@@ -463,9 +489,13 @@ export default function P() {
                   aria-label="Reject reason" value={notes[a.id] || ""}
                   onChange={(e) => setNotes({ ...notes, [a.id]: e.target.value })} />
                 <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy} onClick={() => act("application.select", a.id,
-                    async () => { await selectApplication239(user?.uid || "admin", a.id); },
-                    { uid: a.creatorUid, icon: "🎉", text: `You were selected for "${a.campaignTitle}". Post the logo and submit proof from your order.`, href: "/dashboard/orders" })}>
+                  <button className="btn btn-lime" disabled={!!busy} onClick={() => {
+                    const override311 = briefState311 === "changed";
+                    if (override311 && !confirm309("Campaign terms changed since this promoter applied. Select them under the UPDATED terms?")) return;
+                    act("application.select" + (override311 ? ".brief-override" : ""), a.id,
+                    async () => { await selectApplication239(user?.uid || "admin", a.id, { overrideBrief311: override311 }); },
+                    { uid: a.creatorUid, icon: "🎉", text: `You were selected for "${a.campaignTitle}"${override311 ? " under the updated campaign terms — please re-check the brief, rate and deadline" : ""}. Post the logo and submit proof from your order.`, href: "/dashboard/orders" });
+                  }}>
                     ✔ Select promoter</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("application.shortlist", a.id,
                     () => shortlistApplication308(a.id, !a.shortlisted308))}>{a.shortlisted308 ? "☆ Unshortlist" : "⭐ Shortlist"}</button>
@@ -491,10 +521,12 @@ export default function P() {
             const amt = amtIn[o.id] !== undefined && amtIn[o.id] !== "" ? Number(amtIn[o.id])
               : suggested > 0 ? suggested : centsOf250(o) / 100; // i309 missing campaign/rate never zeroes a saved amount
             const paid = orderMoneyState98(o.status) === "paid";
+            const paidCents311 = o.paidCents311 || 0;
             return <div className="adm308-card" key={o.id}>
               <b>{o.campaignTitle || o.title}</b> <span className={badgeCls(o.status)}>{o.status}</span>
+              {paidCents311 > 0 && <span className="badge green"> 💰 {money308(paidCents311)} already paid out</span>}
               <div className="adm308-muted">Promoter: {o.withName} · Rate ${o.ratePerMillion ?? "—"}/1M
-                {camp ? ` · Cap $${cap.toFixed(2)}` : ""} · Counted views: {(o.countedViews || 0).toLocaleString("en-US")}
+                {` · Snapshot cap ${o.capCents309 ? money308(o.capCents309) : "unknown"}`}{camp ? ` · Campaign cap $${cap.toFixed(2)}` : ""} · Counted views: {(o.countedViews || 0).toLocaleString("en-US")}
                 · Amount: {money308(centsOf250(o))}{o.deliveryDate ? ` · Due ${o.deliveryDate}` : ""}</div>
               {(o.proofLink || o.proof?.liveLink) && <div className="adm308-muted">
                 Proof: <a href={safeHref309(o.proof?.liveLink || o.proofLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>live post ↗</a>
@@ -540,12 +572,21 @@ export default function P() {
                 </div>
                 {!o.proofLink && !o.proof?.liveLink && <p className="adm308-muted">No proof submitted yet — approve/revision unlock after the promoter submits the live link. You can still save counted views.</p>}
                 <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy || (!o.proofLink && !o.proof?.liveLink)} onClick={() => act("order.proof.approve", o.id,
-                    () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309),
-                    { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/earnings" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`)}>
+                  <button className="btn btn-lime" disabled={!!busy || (!o.proofLink && !o.proof?.liveLink)} onClick={() => {
+                    if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
+                    const capOverride311 = capCents309 <= 0 && amt > 0;
+                    if (capOverride311 && !confirm309("Per-promoter cap is UNKNOWN for this order. Approve this amount anyway (override)?")) return;
+                    act("order.proof.approve" + (capOverride311 ? ".cap-override" : ""), o.id,
+                    () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311),
+                    { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/earnings" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`); }}>
                     ✔ Approve proof + views</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.views.update", o.id,
-                    () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", false, capCents309))}>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
+                    if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
+                    const capOverride311 = capCents309 <= 0 && amt > 0;
+                    if (capOverride311 && !confirm309("Per-promoter cap is UNKNOWN for this order. Save this amount anyway (override)?")) return;
+                    act("order.views.update" + (capOverride311 ? ".cap-override" : ""), o.id,
+                    () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", false, capCents309, capOverride311));
+                  }}>
                     Save views only</button>
                   <button className="btn btn-ghost" disabled={!!busy || (!o.proofLink && !o.proof?.liveLink)} onClick={() => act("order.revision", o.id,
                     () => requestRevision308(o.id, notes[o.id] || ""),
@@ -573,13 +614,22 @@ export default function P() {
           {payouts.filter(match).map((p) => {
             const st = payoutStatus98(p.status);
             const u = users.find((x) => x.uid === p.ownerUid);
+            // i311 pre-pay check from loaded orders+payouts (shared classifier)
+            const gross311 = orders.filter((o) => o.creatorUid === p.ownerUid && orderMoneyState311(o.status) === "available")
+              .reduce((sum, o) => sum + centsOf250(o), 0);
+            const held311 = payouts.filter((x) => x.ownerUid === p.ownerUid && ["pending", "unknown", "paid"].includes(payoutStatus98(x.status)))
+              .reduce((sum, x) => sum + centsOf250(x), 0);
+            const avail311 = Math.max(0, gross311 - held311 + (st === "pending" ? centsOf250(p) : 0));
+            const over311 = st === "pending" && centsOf250(p) > avail311;
             return <div className="adm308-card" key={p.id}>
               <b>{money308(centsOf250(p))}</b> <span className={badgeCls(p.status)}>{p.status}</span>
               <div className="adm308-muted">{p.method} · {p.account}{p.holderName ? ` · ${p.holderName}` : ""}
                 <br />Promoter: {u ? `${u.name} (@${u.username})` : p.ownerUid}
-                {p.reference ? ` · Ref ${p.reference}` : ""}{p.createdAt ? ` · ${p.createdAt.slice(0, 10)}` : ""}</div>
+                {p.reference ? ` · Ref ${p.reference}` : ""}{p.createdAt ? ` · ${p.createdAt.slice(0, 10)}` : ""}
+                <br />Promoter gross (available orders): {money308(gross311)} · pending+paid payouts: {money308(held311)} · recomputed available for this request: {money308(avail311)}
+                {over311 && <><br /><b style={{ color: "#b91c1c" }}>⚠️ Request exceeds recomputed available balance — Mark Paid disabled. Investigate or mark failed.</b></>}</div>
               {st === "pending" && <div className="adm308-acts">
-                <button className="btn btn-lime" disabled={!!busy} onClick={() => { if (!confirm309(`Mark ${money308(centsOf250(p))} to ${p.method} ${p.account} as PAID? Only do this after sending the money.`)) return; act("payout.paid", p.id,
+                <button className="btn btn-lime" disabled={!!busy || over311} onClick={() => { if (!confirm309(`Mark ${money308(centsOf250(p))} to ${p.method} ${p.account} as PAID? Only do this after sending the money.`)) return; act("payout.paid", p.id,
                   () => updatePayoutStatus98(p.id, "paid"),
                   { uid: p.ownerUid || "", icon: "💰", text: `Payout sent: ${money308(centsOf250(p))} to your ${p.method}.`, href: "/dashboard/earnings" }, `${money308(centsOf250(p))} ${p.method} ${p.account}`); }}>
                   ✔ Mark paid</button>
@@ -772,7 +822,8 @@ export default function P() {
             <div className="adm308-acts">
               <button className="btn btn-purple" disabled={!!busy || !notifTo || !notifText.trim()}
                 onClick={() => act("notification.manual", notifTo, async () => {
-                  await createNotification308(notifTo, "🔔", notifText);
+                  await createNotification308(notifTo, "🔔", notifText, "/dashboard",
+                    `manual-${Date.now().toString(36)}-${++notifNonceRef311.current}`); // i311 repeatable = nonce key
                   setNotifText("");
                 })}>Send notification</button>
             </div>
@@ -820,9 +871,10 @@ export default function P() {
               <p className="adm308-muted">Preview only — no email is sent from here.</p>
             </div>
           </div>
-          <details className="panel">
+          <details className="panel" onToggle={(e) => setArchiveOpen311((e.target as HTMLDetailsElement).open)}>
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>🗂 Preview panels archive (old checklists — not live queues)</summary>
-            <Ref47Panel /><Pro47Panel /><Price47Panel /><Chat47Panel /><Priv46Panel /><Analytics46Panel /><Chat46Panel /><Notif45Panel /><Support45Panel /><Admin45Panel /><Chat45Panel /><Payout44Panel /><Dispute44Panel /><Verify44Panel /><Chat44Panel /><Checkout43Panel /><Chat43Panel /><Perp43Panel /><Arena43Panel /><Dash42Panel /><Order42Panel /><Browse42Panel /><Arena42Panel /><Data41Panel /><Settings41Panel /><Auth41Panel /><Poe41Panel /><Creator40Panel /><Camp40Panel /><Onboard40Panel /><Mobile40Panel /><Pro39Panel /><Price39Panel /><Search39Panel /><Adm38Panel /><Sec38Panel /><Dash38Panel /><Notif37Panel /><Supp37Panel /><Masc37Panel /><Ver36Panel /><Brand36Panel /><Mist36Panel /><Disp35Panel /><Share35Panel /><Mist35Panel /><Pay34Panel /><Proof34Panel /><Splash34Panel /><Mist34Panel /><Fund33Panel /><Order33Panel /><Icon33Panel /><Qwen33Panel /><Mist33Panel /><Camp32Panel /><Word32Panel /><Read32Panel /><Mist32Panel /><Wordmark31Panel /><Camp31Panel /><Entry31Panel /><Duck31Panel /><Dash30Panel /><Trust30Panel /><Seo30Panel /><Onboard30Panel /><Checkout29Panel /><Glossary29Panel /><Lang28Panel /><Order28Panel /><Header27Panel /><Campaign27Panel /><Search26Panel /><Asset26Panel /><Mino25Panel /><Trust25Panel /><Fork24Panel /><Simple24Panel /><GateE23Panel /><Trust23Panel /><Seo23Panel /><SliceD22Panel /><At24Panel /><Mobile22Panel /><SliceC21Panel /><I18nCoverage21Panel /><Vendor21Panel /><Remediation20Panel /><SliceAB20Panel /><Grok20Panel /><StatesDispute20Panel /><GoNoGoPanel /><SliceCPanel /><SliceDEPanel /><EnterprisePanel /><RegionalPanel /><Year2Panel /><GrowthImplPanel /><ConsolidationPanel /><AdminOpsPanel /><LaunchPanel /><SupportMacrosPanel />
+            {archiveOpen311 && <>
+            <Ref47Panel /><Pro47Panel /><Price47Panel /><Chat47Panel /><Priv46Panel /><Analytics46Panel /><Chat46Panel /><Notif45Panel /><Support45Panel /><Admin45Panel /><Chat45Panel /><Payout44Panel /><Dispute44Panel /><Verify44Panel /><Chat44Panel /><Checkout43Panel /><Chat43Panel /><Perp43Panel /><Arena43Panel /><Dash42Panel /><Order42Panel /><Browse42Panel /><Arena42Panel /><Data41Panel /><Settings41Panel /><Auth41Panel /><Poe41Panel /><Creator40Panel /><Camp40Panel /><Onboard40Panel /><Mobile40Panel /><Pro39Panel /><Price39Panel /><Search39Panel /><Adm38Panel /><Sec38Panel /><Dash38Panel /><Notif37Panel /><Supp37Panel /><Masc37Panel /><Ver36Panel /><Brand36Panel /><Mist36Panel /><Disp35Panel /><Share35Panel /><Mist35Panel /><Pay34Panel /><Proof34Panel /><Splash34Panel /><Mist34Panel /><Fund33Panel /><Order33Panel /><Icon33Panel /><Qwen33Panel /><Mist33Panel /><Camp32Panel /><Word32Panel /><Read32Panel /><Mist32Panel /><Wordmark31Panel /><Camp31Panel /><Entry31Panel /><Duck31Panel /><Dash30Panel /><Trust30Panel /><Seo30Panel /><Onboard30Panel /><Checkout29Panel /><Glossary29Panel /><Lang28Panel /><Order28Panel /><Header27Panel /><Campaign27Panel /><Search26Panel /><Asset26Panel /><Mino25Panel /><Trust25Panel /><Fork24Panel /><Simple24Panel /><GateE23Panel /><Trust23Panel /><Seo23Panel /><SliceD22Panel /><At24Panel /><Mobile22Panel /><SliceC21Panel /><I18nCoverage21Panel /><Vendor21Panel /><Remediation20Panel /><SliceAB20Panel /><Grok20Panel /><StatesDispute20Panel /><GoNoGoPanel /><SliceCPanel /><SliceDEPanel /><EnterprisePanel /><RegionalPanel /><Year2Panel /><GrowthImplPanel /><ConsolidationPanel /><AdminOpsPanel /><LaunchPanel /><SupportMacrosPanel /></>}
           </details>
         </>}
       </div>

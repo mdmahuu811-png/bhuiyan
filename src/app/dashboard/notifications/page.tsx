@@ -1,4 +1,5 @@
 "use client";
+import { safeInternalHref311 } from "@/lib/data"; // i311
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DashShell } from "@/components/dash";
@@ -83,7 +84,7 @@ export default function P() {
           {unread > 0 && <button type="button" className="notif73-markall" onClick={markAll}><LineIcon name="checkcheck" size={16} />{t("markAll73")}</button>}</div>
         {loading275 && user ? <p role="status" aria-busy="true" style={{ padding: 16, color: "var(--gray)" }}>{L275.loading}</p> : !notifs.length && !loadErr238 ? <p role="status" style={{ padding: 16, color: "var(--gray)" }}>{L275.empty}</p> : null}
         {notifs.map((n) => (
-          <Link key={n.id} href={n.href} onClick={() => markOne(n)} className={`notif73-row${n.read ? "" : " unread"}`}>
+          <Link key={n.id} href={safeInternalHref311(n.href)} onClick={() => markOne(n)} className={`notif73-row${n.read ? "" : " unread"}`}>
             <span className="notif73-ico"><LineIcon name="bell" size={18} /></span>
             <span className="notif73-txt"><b>{n.text}</b><small>{n.when}</small></span>
             {!n.read && <span className="notif73-dot" aria-hidden />}

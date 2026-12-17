@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { LineIcon } from "@/components/line-icon";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { safeNext } from "@/lib/auth";
+import { safeNext, useAuth } from "@/lib/auth";
 import { destNotice257 } from "@/lib/dest257";
 import { useLang } from "@/lib/i18n";
 import { IFTO201_VIDEO, IFTO201_POSTER } from "@/lib/mascot-login201";
@@ -13,7 +13,11 @@ import { AuthSkeleton295 } from "@/components/auth295"; // i295 logo first paint
 
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
-  const rawNext274 = params.get("next"); const next = safeNext(rawNext274); const showDest274 = !!rawNext274 && safeNext(rawNext274) === rawNext274; // i274 label only a validated preserved destination
+  const rawNext274 = params.get("next"); const next = safeNext(rawNext274);
+  const { user: signedIn311, loading: authLoading311 } = useAuth();
+  const submittingRef311 = useRef(false);
+  useEffect(() => { if (!authLoading311 && signedIn311 && !submittingRef311.current) router.replace(next); }, [authLoading311, signedIn311, next, router]); // i311 signed-in redirect, never races profile save
+  const showDest274 = !!rawNext274 && safeNext(rawNext274) === rawNext274; // i274
   const { t, lang } = useLang(); // i120 demo-account button removed
   const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [resetArm257, setResetArm257] = useState(false);
@@ -24,7 +28,7 @@ function Inner() {
     ne:{account:"खाता",newHere:"यहाँ नयाँ हुनुहुन्छ?",create:"खाता बनाउनुहोस्",email:"इमेल",password:"पासवर्ड",pwPh:"तपाईंको पासवर्ड",wait:"कृपया पर्खनुहोस्…",or:"वा",google:"Google बाट जारी राख्नुहोस्",badLogin:"लग इन भएन। आफ्नो इमेल र पासवर्ड जाँच्नुहोस्, वा नयाँ हुनुहुन्छ भने साइन अप गर्नुहोस्।",badGoogle:"Google लग इन पूरा भएन। फेरि प्रयास गर्नुहोस्।",needEmail:"पहिले आफ्नो इमेल लेख्नुहोस्, त्यसपछि रिसेट थिच्नुहोस्।",resetAsk:(e:string)=>`यो इमेलमा पासवर्ड रिसेट लिङ्क पठाउने: ${e}?`,yes:"हो, पठाउनुहोस्",cancel:"रद्द गर्नुहोस्"}} as Record<string,any>)[lang]; // i285 login shell localised en/bn/hi/ne (was en/bn only)
   useEffect(() => { try { const v = localStorage.getItem("bhuiyan-remember120"); if (v) setEmail(v); } catch {} }, []); // i291 remember-me checkbox always starts OFF (even when a saved email is prefilled) — user must opt in each login; email only, never password
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setErr(""); setShow(false); setBusy(true); // i285 password never stays visible through submit
+    e.preventDefault(); submittingRef311.current = true; setErr(""); setShow(false); setBusy(true); // i285 password never stays visible through submit
     try {
       const { auth } = await import("@/lib/firebase");
       const { signInWithEmailAndPassword } = await import("firebase/auth");
@@ -36,7 +40,7 @@ function Inner() {
     finally { setBusy(false); }
   }
   async function google() {
-    setErr(""); setShow(false); setBusy(true);
+    submittingRef311.current = true; setErr(""); setShow(false); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
       const { GoogleAuthProvider, signInWithPopup } = await import("firebase/auth");

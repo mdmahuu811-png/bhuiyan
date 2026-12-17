@@ -44,6 +44,7 @@ export default function Home() {
             {campaigns.slice(0, 4).map((c, i) => (
               <Link key={i} href="/campaigns" className="home133-card">
                 <span className={`home133-photo p${i + 1}`} aria-hidden>{(c.platform || "Iftopia").split(" ")[0]}</span>
+                <span className="badge gray">{t("sample63")}</span>{/* i311 home samples labelled Sample */}
                 <b>{t(`camp${(i % 3) + 1}t63`)}</b>
                 <span>{`$${c.ratePerMillion} ${t("perMillion")}`}</span>{/* i219 rate spacing in DOM text */}
                 <small>{c.platform}</small>

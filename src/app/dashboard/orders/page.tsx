@@ -71,11 +71,11 @@ export default function P() {
   const campOf = (id?: string, brand?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.brand === brand);
   const work = (live
     ? (real ?? []).map((o) => {
-        const c = campOf(o.campaignId, o.withName);
         const dl = o.deliveryDate ? new Date(o.deliveryDate) : null;
-        // i103 non-string doc fields never crash
-        return { id: o.id, title: typeof o.title === "string" ? o.title : "Iftopia", brand: c?.brand ?? "Iftopia", platform: c?.platform ?? "",
-          status: typeof o.status === "string" ? o.status : "", amount: Math.max(0, Math.min(Number.isFinite(o.amount) ? o.amount : 0, c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0))), cap: Math.max(0, c ? campaignMaxCap(c) : (Number.isFinite(o.amount) ? o.amount : 0)), campaignId: o.campaignId || "", rate: Number.isFinite(o.ratePerMillion) ? Math.max(0, o.ratePerMillion as number) : (c ? campaignRate(c) : null), // i101: negative money/views never render
+        // i311 order snapshots (cap/rate/brand/platform), demo lookup never for live rows
+        const cap311 = o.capCents309 && o.capCents309 > 0 ? o.capCents309 / 100 : null;
+        return { id: o.id, title: typeof o.title === "string" ? o.title : "Iftopia", brand: o.brand311 || o.withName || "Iftopia", platform: o.platform311 ?? "",
+          status: typeof o.status === "string" ? o.status : "", amount: Math.max(0, Math.min(Number.isFinite(o.amount) ? o.amount : 0, cap311 ?? (Number.isFinite(o.amount) ? o.amount : 0))), cap: cap311 ?? Math.max(0, Number.isFinite(o.amount) ? o.amount : 0), campaignId: o.campaignId || "", rate: Number.isFinite(o.ratePerMillion) ? Math.max(0, o.ratePerMillion as number) : null, // i101: negative money/views never render
           counted: Number.isFinite(o.countedViews) ? Math.max(0, o.countedViews as number) : null, proof: typeof o.proofLink === "string" ? o.proofLink : "",
           deadline: dl && !isNaN(dl.getTime()) ? dl : null, demo: false };
       })

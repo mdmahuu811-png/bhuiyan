@@ -12,7 +12,7 @@ import { DashShell } from "@/components/dash";
 import { demoOrders } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyOrders98, createPayoutDocIdempotent98, payoutStatus98, fetchMyPayouts98, normStatus98, syncPayoutWallet177, centsOf250, type PayoutDoc } from "@/lib/store";
+import { fetchMyOrders98, createPayoutDocIdempotent98, payoutStatus98, fetchMyPayouts98, normStatus98, syncPayoutWallet177, centsOf250, orderMoneyState311, type PayoutDoc } from "@/lib/store";
 import { loadWallet150, persistWallet150, ready150, validDest150, normDest150, mask150, group150, parseAmt150, emptyWallet150, type Wallet150 } from "@/lib/wallet150";
 import { DemoBadge, toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
@@ -26,17 +26,9 @@ const demoPayouts: PayoutDoc[] = [
 const mask88 = (a: string) => { const s = (a || "").replace(/\s/g, ""); return s.length <= 3 ? "•••" : "•••" + s.slice(-3); };
 const parseAmt102 = parseAmt150; // i150 Math.round cents, never floor
 const cents = (n: number) => Math.round((Number.isFinite(n) ? Math.max(0, n) : 0) * 100);
-type Camp149 = { id: string; title: string; status: string; amount: number; amountCents?: number; rate?: number; counted?: number; date?: string };
+type Camp149 = { id: string; title: string; status: string; amount: number; amountCents?: number; rate?: number; counted?: number; date?: string; capCents311?: number };
 type State149 = "checking" | "pending" | "available" | "excluded" | "disputed" | "unknown"; // i152 unknown never inflates Pending
-function campState149(status: string): State149 {
-  const v = normStatus98(status || "");
-  if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(v)) return "excluded";
-  if (v.includes("disput")) return "disputed";
-  if (["approved", "proof approved"].includes(v)) return "pending";
-  if (["completed", "complete", "pending payment", "payment pending", "paid", "payment sent", "payout sent"].includes(v)) return "available";
-  if (["", "open", "active", "in progress", "proof submitted", "submitted", "under review", "review", "revision", "revision requested", "counting", "selected", "working"].some((x) => v === x || v.includes("proof") || v.includes("revision"))) return "checking";
-  return "unknown"; // i152 refunded/on-hold/anything unrecognised: held, not estimated
-}
+const campState149 = (status: string): State149 => orderMoneyState311(status || ""); // i311 ONE shared classifier
 const formula149 = (r: Camp149) => (r.rate && r.counted ? Math.round((r.counted / 1e6) * r.rate * 100) / 100 : null);
 const demoRows = (): Camp149[] => demoOrders.map((o) => ({ id: o.id, title: o.title, status: o.status, amount: o.amount, rate: o.ratePerMillion, counted: o.countedViews, date: undefined }));
 const freshKey150 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -52,13 +44,14 @@ export default function P() {
   const [howOpen, setHowOpen] = useState(false); const [lastRef, setLastRef] = useState("");
   const [retryPartial151, setRetryPartial151] = useState(0); // failed amount above Available
   const [live, setLive] = useState(false);
-  const [rows, setRows] = useState<Camp149[]>(demoRows);
-  const [payouts, setPayouts] = useState<PayoutDoc[]>(demoPayouts);
+  const [rows, setRows] = useState<Camp149[]>([]); // i311 demo seeded only for guest/demo below
+  const [payouts, setPayouts] = useState<PayoutDoc[]>([]);
   const [tab, setTab] = useState("payouts");
   const [loaded98, setLoaded98] = useState(false); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   const [truncated150, setTruncated150] = useState(false);
   const [showAll150, setShowAll150] = useState(false);
   const [sending98, setSending98] = useState(false); const [reqKey98, setReqKey98] = useState("");
+  const attemptRef311 = useRef<{ key: string; payload: Record<string, unknown> } | null>(null); // i311 verbatim retry
   const prevUid150 = useRef<string | null | undefined>(undefined);
   // Destination read: uid-scoped, normalised + validated on read.
   useEffect(() => { if (!loading) setSaved149(loadWallet150(uid)); }, [uid, loading, payoutOpen]);
@@ -80,9 +73,10 @@ export default function P() {
   const uidRef152 = useRef<string | null>(null); uidRef152.current = uid;
   useEffect(() => {
     if (loading) return;
+    if (!user) { setRows(demoRows()); setPayouts(demoPayouts); } // i311 demo only guest
     if (prevUid150.current !== undefined && prevUid150.current !== uid) {
       // Sign-out / account switch: money state never carries over.
-      setRows(demoRows()); setPayouts(demoPayouts); setLive(false);
+      setRows(uid ? [] : demoRows()); setPayouts(uid ? [] : demoPayouts); setLive(false); attemptRef311.current = null;
       setLoaded98(false); setLoadErr98(false); setAmount(""); setReqKey98("");
       setPayoutOpen(false); setDemoNum(""); setTruncated150(false); setTab("payouts"); setLastRef(""); setRetryPartial151(0); setSending98(false); setShowAll150(false);
     }
@@ -101,7 +95,7 @@ export default function P() {
           status: typeof x.status === "string" ? x.status : "", amount: Number.isFinite(x.amount) ? Math.max(0, x.amount) : 0, amountCents: x.amountCents,
           rate: Number.isFinite(x.ratePerMillion) ? Math.max(0, x.ratePerMillion as number) : undefined,
           counted: Number.isFinite(x.countedViews) ? Math.max(0, x.countedViews as number) : undefined,
-          date: typeof x.deliveryDate === "string" ? x.deliveryDate : undefined }))
+          date: typeof x.deliveryDate === "string" ? x.deliveryDate : undefined, capCents311: x.capCents309 }))
         .sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))));
       setPayouts(p.items);
     });
@@ -112,7 +106,7 @@ export default function P() {
     .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
   const sumC = (list: number[]) => list.reduce((a, b) => a + b, 0);
   const displayAmt152 = (r: Camp149) => campState149(r.status) === "checking"
-    ? (!r.counted ? 0 : (formula149(r) ?? r.amount)) : r.amount; // i152 one amount for card + row
+    ? (!r.counted ? 0 : Math.min(formula149(r) ?? r.amount, r.capCents311 ? r.capCents311 / 100 : Math.max(0, r.amount))) : r.amount; // i312 unknown cap: estimate never above saved amount
   const rowC250 = (r: Camp149) => centsOf250(r); const payC250 = (p: PayoutDoc) => centsOf250(p);
   const checkingC = sumC(rows.filter((r) => campState149(r.status) === "checking").map((r) => cents(displayAmt152(r))));
   const disputedC = sumC(rows.filter((r) => campState149(r.status) === "disputed").map(rowC250));
@@ -154,13 +148,24 @@ export default function P() {
   async function requestPayout(): Promise<boolean> {
     if (sending98 || !payoutValid) return false;
     const submitUid152 = uid; // i152 completion never lands in another account
-    const key98 = reqKey98 || freshKey150();
+    const key98 = attemptRef311.current?.key || reqKey98 || freshKey150(); // i311 per-open reqKey is the idempotency key
     const local: PayoutDoc = { id: "local-" + key98, amount: amtNum, method, account: num,
       holderName: method === "Binance" ? undefined : holder || undefined,
-      status: "requested", createdAt: new Date().toISOString(), reference: "PAY-" + key98.slice(-6).toUpperCase() };
+      status: "requested", createdAt: new Date().toISOString(), reference: "PAY-" + key98.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase() }; // i311 reference derived from key
     setSending98(true);
     try {
-      if (user) {
+      if (user && attemptRef311.current
+        && attemptRef311.current.payload.amountCents === cents(amtNum)
+        && attemptRef311.current.payload.method === method
+        && attemptRef311.current.payload.account === num) { // i311 pass2 edited form = new attempt, never verbatim old amount
+        // i311 retry in same modal session: same key + payload verbatim,
+        // no re-derivation from account/gross/held, no random reference.
+        const r = await createPayoutDocIdempotent98(user.uid, attemptRef311.current.key, attemptRef311.current.payload);
+        local.id = r.id;
+        if (r.existed && r.doc) { setPayouts((ps) => [r.doc as PayoutDoc, ...ps.filter((x) => x.id !== r.id)]); setLastRef(r.doc.reference || local.reference || ""); }
+        else { setPayouts((ps) => ps.some((x) => x.id === r.id) ? ps : [local, ...ps]); setLastRef(local.reference || ""); }
+      } else if (user) {
+        attemptRef311.current = null;
         // i152 reconcile against fresh server ledger before creating:
         // another tab/device request must shrink Available first.
         const [o2, p2] = await Promise.all([fetchMyOrders98(user.uid), fetchMyPayouts98(user.uid)]);
@@ -172,14 +177,12 @@ export default function P() {
           .reduce((a, p) => a + centsOf250(p), 0);
         if (amtNum > Math.max(0, gross2 - held2) / 100) { toast(t("insufficient76"), "error"); setReload98((n) => n + 1); return false; }
         setPayouts(p2.items);
-        // i230 duplicate tabs: key derives from reconciled ledger snapshot
-        // (gross/held cents + amount/method/account) — two tabs on the same
-        // state create ONE doc; after success held changes, next legit
-        // request gets a different key.
-        const key230 = `d230-${gross2}-${held2}-${cents(amtNum)}-${method}-${num}`.replace(/[^a-zA-Z0-9_-]/g, "");
-        const r = await createPayoutDocIdempotent98(user.uid, key230,
-          { amountCents: cents(amtNum), grossCents234: gross2, heldCents234: held2, method, account: num, reference: local.reference,
-            ...(local.holderName ? { holderName: local.holderName } : {}) });
+        // i311 key = per-open reqKey only (account never in doc id);
+        // payload persisted verbatim for retry.
+        const payload311 = { amountCents: cents(amtNum), grossCents234: gross2, heldCents234: held2, method, account: num, reference: local.reference,
+            ...(local.holderName ? { holderName: local.holderName } : {}) };
+        attemptRef311.current = { key: key98, payload: payload311 };
+        const r = await createPayoutDocIdempotent98(user.uid, key98, payload311);
         if (r.existed && r.doc) {
           // Truthful: show the server doc, toast, fresh key for next time.
           setPayouts((ps) => [r.doc as PayoutDoc, ...ps.filter((x) => x.id !== r.id)]);
@@ -191,7 +194,7 @@ export default function P() {
           setLastRef(local.reference || "");
         }
       } else { setPayouts((ps) => [local, ...ps]); setLastRef(local.reference || ""); setDoneInfo152(t("demoNote152")); }
-      setAmount(""); setReqKey98(freshKey150());
+      setAmount(""); setReqKey98(freshKey150()); attemptRef311.current = null; // i311 success clears attempt
       return true;
     } catch { // i152 ambiguous failure: reconcile list, never assume nothing was created
       if (user && uidRef152.current === submitUid152) fetchMyPayouts98(user.uid).then((p) => { if (p.ok) setPayouts(p.items); }).catch(() => {});
@@ -199,6 +202,7 @@ export default function P() {
     finally { if (uidRef152.current === submitUid152) setSending98(false); }
   }
   function openPayout(prefill?: { amount: number }) {
+    attemptRef311.current = null; // i311 new modal session, new attempt
     setReqKey98(freshKey150()); // every open = fresh idempotency key
     const fresh152 = loadWallet150(uid); setSaved149(fresh152); setDoneInfo152(""); // i152 never choose from stale wallet
     const readyFresh152 = PAY75.filter((m) => ready150(m, fresh152));

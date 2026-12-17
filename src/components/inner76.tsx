@@ -118,11 +118,13 @@ export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => v
   const valid = subject.trim().length >= 3 && message.trim().length >= 10;
   useEffect(() => {
     if (!open) return;
+    if (user) { setTickets([]); let alive311 = true; // i311 pass3 signed-in never sees device tickets
+      fetchMyTickets(user.uid).then((rows) => { if (alive311) setTickets(rows); }).catch(() => {});
+      return () => { alive311 = false; }; }
     try {
       const local = JSON.parse(localStorage.getItem("bhuiyan-tickets83") || "[]") as TicketDoc[];
       setTickets(local);
     } catch { setTickets([]); }
-    if (user) fetchMyTickets(user.uid).then((rows) => { if (rows.length) setTickets(rows); }).catch(() => {});
   }, [open, user]);
   async function send() {
     if (!valid || sending) { if (!valid) toast(t("ticketNeed83")); return; }
@@ -139,11 +141,7 @@ export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => v
         toast(t("ticketDevice83"));
       }
     } catch {
-      try {
-        const prev = JSON.parse(localStorage.getItem("bhuiyan-tickets83") || "[]") as TicketDoc[];
-        localStorage.setItem("bhuiyan-tickets83", JSON.stringify([local, ...prev].slice(0, 20)));
-      } catch {}
-      toast(t("ticketFail83"));
+      toast(t("ticketFail83")); setSending(false); return; // i311 pass3 no phantom ticket, draft kept
     }
     setTickets((rows) => [local, ...rows.filter((r) => r.id !== local.id)]);
     setSubject(""); setMessage(""); setFiles([]); setSending(false); setTab("mine");

@@ -13,7 +13,7 @@ import { useAuth } from "@/lib/auth";
 import { PAY75, PayLogo75, PAY75_TINT } from "@/components/pay75";
 import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
-import { fetchMyOrders98, fetchMyPayouts98, payoutStatus98, normStatus98, centsOf250, syncPayoutWallet177, savePayoutWallet177, type PayoutDoc } from "@/lib/store";
+import { fetchMyOrders98, fetchMyPayouts98, payoutStatus98, centsOf250, orderMoneyState311, syncPayoutWallet177, savePayoutWallet177, type PayoutDoc } from "@/lib/store";
 import { loadWallet150, persistWallet150, ready150, validDest150, holderOk150,
   binanceClass150, normBD150 as normBD149, normDest150, mask150, group150,
   emptyWallet150, type Wallet150 } from "@/lib/wallet150";
@@ -29,7 +29,7 @@ export default function WalletPage() {
   const [edit, setEdit] = useState(""); const [draft148, setDraft148] = useState(""); const [draftName, setDraftName] = useState("");
   const [step, setStep] = useState<"form" | "review">("form"); const [err, setErr] = useState("");
   const [bal159, setBal159] = useState<{avail:number;pending:number;paid:number}|null>(null); const [hist159, setHist159] = useState<PayoutDoc[]>([]); const [hideBal159, setHideBal159] = useState(false);
-  const [balErr275, setBalErr275] = useState(false); const [balRetry275, setBalRetry275] = useState(0); // i275 balance failure is visible + retryable, never silent dash
+  const [balErr275, setBalErr275] = useState(false); const [balRetry275, setBalRetry275] = useState(0); const [trunc311, setTrunc311] = useState(false); // i311 truncation surfaced like Earnings const [balRetry275, setBalRetry275] = useState(0); // i275 balance failure is visible + retryable, never silent dash
   const [shown, setShown] = useState<Record<string, boolean>>({}); const [confirmRemove, setConfirmRemove] = useState("");
   const mut177 = useRef(0); // local mutations during account sync
   // Account change / sign-out: reset reveal + editors, reload scoped wallet.
@@ -58,22 +58,23 @@ export default function WalletPage() {
   }
   const readyCount = PAY75.filter((m) => ready150(m, w)).length;
   // i159 real balance/history from same ledger as Earnings (no fake/demo money for signed-in)
-  useEffect(() => { setBal159(null); setHist159([]); setBalErr275(false); // i275 account switch: previous balance/history never linger
+  useEffect(() => { setBal159(null); setHist159([]); setBalErr275(false); setTrunc311(false); // i275 account switch: previous balance/history never linger
     if (loading || !user) return;
     let alive = true;
     Promise.all([fetchMyOrders98(user.uid), fetchMyPayouts98(user.uid)]).then(([o, pp]) => {
       if (!alive) return;
       if (!o.ok || !pp.ok) { setBalErr275(true); return; } // i275 failure != zero balance
-      const availSt = ["completed","complete","pending payment","payment pending","paid","payment sent","payout sent"];
-      // i262 integer cents via shared centsOf250 (same ledger as Earnings), never float dollars
-      const grossC = o.items.filter((x) => x.creatorUid === user.uid && availSt.includes(normStatus98(String(x.status||""))))
+      setTrunc311(!!o.truncated || !!pp.truncated); // i311 partial ledger labelled
+      const pays311 = pp.items.filter((x, i, arr) => arr.findIndex((y) => y.id === x.id) === i); // i311 dedupe
+      // i311 ONE shared classifier (Earnings semantics), integer cents
+      const grossC = o.items.filter((x) => x.creatorUid === user.uid && orderMoneyState311(String(x.status||"")) === "available")
         .reduce((a,x)=>a+centsOf250(x),0);
-      const pendC = o.items.filter((x) => x.creatorUid === user.uid && ["approved","proof approved"].includes(normStatus98(String(x.status||""))))
+      const pendC = o.items.filter((x) => x.creatorUid === user.uid && orderMoneyState311(String(x.status||"")) === "pending")
         .reduce((a,x)=>a+centsOf250(x),0);
-      const heldC = pp.items.filter((x)=>["pending","unknown","paid"].includes(payoutStatus98(x.status))).reduce((a,x)=>a+centsOf250(x),0);
-      const paidC = pp.items.filter((x)=>payoutStatus98(x.status)==="paid").reduce((a,x)=>a+centsOf250(x),0);
+      const heldC = pays311.filter((x)=>["pending","unknown","paid"].includes(payoutStatus98(x.status))).reduce((a,x)=>a+centsOf250(x),0);
+      const paidC = pays311.filter((x)=>payoutStatus98(x.status)==="paid").reduce((a,x)=>a+centsOf250(x),0);
       setBal159({ avail: Math.max(0, grossC-heldC)/100, pending: pendC/100, paid: paidC/100 });
-      setHist159([...pp.items].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).slice(0,3));
+      setHist159([...pays311].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).slice(0,3));
     }).catch(()=>{ if (alive) setBalErr275(true); }); // i275
     return () => { alive = false; };
   }, [user, loading, balRetry275]);
@@ -129,6 +130,7 @@ export default function WalletPage() {
         <span><small>{t("walletBalance159")}</small>
           <b>{bal159 ? money159(bal159.avail) : "—"}</b>
           <small>{t("pending159")} {bal159 ? money159(bal159.pending) : "—"} · {t("paid159")} {bal159 ? money159(bal159.paid) : "—"}</small>
+          {trunc311 && <small role="status" style={{ display: "block", marginTop: 6 }}>{t("truncated150")}</small>}
           {balErr275 && <small role="alert" style={{ display: "block", marginTop: 6 }}>{t("loadErr98")} <button type="button" style={{ minHeight: 44, fontWeight: 800 }} onClick={() => setBalRetry275((x) => x + 1)}>{t("retry97")}</button></small>}</span>
         <span className="w159-balact w170-balact">
           <button type="button" className="btn btn-ghost btn74 w170-hidebtn" aria-pressed={hideBal159} onClick={() => setHideBal159(!hideBal159)}>{hideBal159 ? t("show149") : t("hide149")}</button>

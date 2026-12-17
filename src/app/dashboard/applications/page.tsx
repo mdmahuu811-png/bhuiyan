@@ -15,7 +15,8 @@ import { DashShell, badgeCls } from "@/components/dash";
 import { campaigns, demoApplications, campaignMaxCap, campaignRate, campaignDeadlineLabel, campaignDeadlineDays } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyApplications98, updateApplicationStatus, normStatus98, type AppDoc } from "@/lib/store";
+import { fetchMyApplications98, fetchCampaigns, updateApplicationStatus, normStatus98, type AppDoc } from "@/lib/store";
+import type { Campaign } from "@/lib/data";
 import { WithdrawButton } from "@/components/control";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Stat74 } from "@/components/ajgubi74";
@@ -54,16 +55,21 @@ export default function P() {
     try { const u = new URL(window.location.href); u.searchParams.set("tab", id); window.history.pushState(null, "", u); } catch {} };
   useEffect(() => { const read200 = () => { const tb = new URLSearchParams(window.location.search).get("tab"); if (tb && TABS200.includes(tb)) setTab(tb); };
     read200(); window.addEventListener("popstate", read200); return () => window.removeEventListener("popstate", read200); }, []); // eslint-disable-line react-hooks/exhaustive-deps const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
-  useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); setTruncated247(!!r.truncated); }); /* i247 truncation shown */ return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
+  const [liveCamps311, setLiveCamps311] = useState<Campaign[]>([]);
+  useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); setTruncated247(!!r.truncated); }); /* i247 truncation shown */
+    fetchCampaigns().then((r) => { if (alive106 && r.live) setLiveCamps311(r.items); }).catch(() => {}); // i311 real campaign snapshots, not demo lookup
+    return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
   // Iteration 98: demo withdraw survives reload.
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]"); setOff(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []); } catch {} }, []); // i100 storage guard
   const live = !!user; // real account: empty stays empty, demo rows only in demo preview
-  const campOf = (id?: string, title?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.title === title);
+  const campOf = (id?: string, title?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.title === title); // demo rows only
+  const liveCampOf311 = (id?: string) => liveCamps311.find((c) => c.id === id);
   const apps = (live
     ? (real ?? []).map((a) => {
-        const c = campOf(a.campaignId, a.campaignTitle);
-        // i103 non-string doc fields never crash search/render
-        return { id: a.id, campaignId: typeof a.campaignId === "string" ? a.campaignId : (c?.id || ""), title: typeof a.campaignTitle === "string" ? a.campaignTitle : "Iftopia", status: typeof a.status === "string" ? a.status : "", budget: c ? campaignMaxCap(c) : (Number.isFinite(a.quote) ? Math.max(0, a.quote) : 0), // i101 negative quote clamped
+        const c = liveCampOf311(a.campaignId); // i311 live snapshot, never demo $0 cap; non-string doc fields never crash search/render
+        return { id: a.id, campaignId: typeof a.campaignId === "string" ? a.campaignId : "", title: typeof a.campaignTitle === "string" ? a.campaignTitle : "Iftopia",
+          status: a.shortlisted308 && a.status === "applied" ? "shortlisted" : typeof a.status === "string" ? a.status : "", // i311 shortlisted surfaced
+          budget: c ? campaignMaxCap(c) : null,
           brand: c?.brand ?? "Iftopia", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
           pitch: (typeof a.pitch === "string" && a.pitch) || (/^\d+$/.test(String(a.expectedViews ?? "").trim()) && Number(a.expectedViews) > 0 ? `${t("expectedViews85")}: ${Math.min(1e12, Number(a.expectedViews)).toLocaleString("en-US")}` /* i106 huge views never render Infinity */ : ""), when: "", reason: typeof a.reason === "string" ? a.reason : "", orderId: typeof a.orderId === "string" ? a.orderId : "" };
       })
@@ -114,7 +120,7 @@ export default function P() {
                 : <b className="apps85-title">{a.title}</b>}
               <small className="apps85-meta">{a.brand}{a.platform ? ` · ${a.platform}` : ""}{a.when ? ` · ${a.when}` : ""}</small>
               <span className="apps85-facts">
-                <span className="app76-budget">{t("maxCap92")}: {money(a.budget)}</span>
+                <span className="app76-budget">{t("maxCap92")}: {a.budget === null ? "—" : money(a.budget)}</span>
                 {a.rate !== null && <span>{t("rate85")}: ${a.rate} {t("perMillion")}</span>}
                 {a.deadline && <span>{t("ends94")} {a.deadline}{!["paid","completed","rejected","withdrawn","expired","cancelled"].includes(a.canon) ? ` (${a.deadlineDays >= 0 && a.deadlineDays < 999 ? `${a.deadlineDays} ${t("daysLeft94")}` : a.deadlineDays < 0 ? t("overdue87") : "" /* i118 999 sentinel never shows days left */})` : ""}</span>}
               </span>
@@ -124,8 +130,8 @@ export default function P() {
                 {a.pitch && <small>{t("pitch85")}: {a.pitch}</small>}
                 <small className="fit142"><b>{t("home142")}:</b> {a.platform ? "✓ " + a.platform : "○ Platform"} · {a.rate !== null ? "✓ $" + a.rate + " " + t("perMillion") : "○ Rate"} · {a.deadlineDays >= 0 && a.deadlineDays < 999 ? "✓ " + t("ends94") + " " + a.deadline : "○ Deadline"} · {a.pitch ? "✓ Pitch / sample" : "○ Pitch / sample"}</small>
                 <small className="screen142">{t("extra142")}</small>
-                <small>{t("status85")}: {t(`st85_${a.canon}`)} · {t("maxCap92")}: {money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}</small>
-                <small><b>{t("termsSnap97")}:</b> {t("maxCap92")} {money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}{a.platform ? ` · ${a.platform}` : ""}{a.deadline ? ` · ${t("ends94")} ${a.deadline}` : ""}</small>
+                <small>{t("status85")}: {t(`st85_${a.canon}`)} · {t("maxCap92")}: {a.budget === null ? "—" : money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}</small>
+                <small><b>{t("termsSnap97")}:</b> {t("maxCap92")} {a.budget === null ? "—" : money(a.budget)}{a.rate !== null ? ` · $${a.rate} ${t("perMillion")}` : ""}{a.platform ? ` · ${a.platform}` : ""}{a.deadline ? ` · ${t("ends94")} ${a.deadline}` : ""}</small>
                 {a.canon === "rejected" && <small>{a.reason ? `${t("reason97")}: ${a.reason}` : t("notSelected97")}</small>}
                 {!["rejected", "withdrawn", "expired", "cancelled"].includes(a.canon) && <small className="apps98-steps"><b>{t("progress98")}:</b>{" "}
                   {(["applied", "underReview", "shortlisted", "selected", "completed", "paid"] as Canon[]).map((st, i, arr) => {

@@ -10,10 +10,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { DashShell, initials156 } from "@/components/dash";
 import { LANGS, useLang } from "@/lib/i18n";
-import { useAuth } from "@/lib/auth";
+import { useAuth, clearDeviceAccountState } from "@/lib/auth";
 import { LineIcon } from "@/components/line-icon";
 import { PayLogo75, PAY75 } from "@/components/pay75";
-import { fetchNotifPrefs, saveNotifPrefs, fetchContactPhone149, saveContactPhone149, fetchMyCreator150, syncPayoutWallet177 } from "@/lib/store";
+import { fetchNotifPrefs, saveNotifPrefs, fetchContactPhone149, saveContactPhone149, fetchMyCreator150, syncPayoutWallet177, requestAccountDeletion } from "@/lib/store";
 import { defaultNotifPrefs, type NotifPrefs } from "@/lib/ops";
 import { THEME_PREFS184, readTheme184, applyTheme184, type ThemePref184 } from "@/lib/theme184";
 import { loadWallet150, persistWallet150, ready150, validDest150, holderOk150, mask150, profileKey150, normDigits150, type Wallet150 } from "@/lib/wallet150";
@@ -44,7 +44,7 @@ export default function P() {
   const [saveState, setSaveState] = useState<Status150>("");
   const [wallet149, setWallet149] = useState<{ def: string; masked: string; needsHolder: boolean } | null>(null);
   const [avatar149, setAvatar149] = useState("");
-  const [profileName150, setProfileName150] = useState("");
+  const [profileName150, setProfileName150] = useState(""); const [username311, setUsername311] = useState(""); const [delReason311, setDelReason311] = useState(""); const [delSent311, setDelSent311] = useState(false); const [delBusy311, setDelBusy311] = useState(false);
   const [passOpen, setPassOpen] = useState(false);
   const [view162, setView162] = useState<"root"|"account"|"notifications"|"security"|"password"|"theme184"|"language187">("root");
   const [theme184, setTheme184] = useState<ThemePref184>("light");
@@ -113,6 +113,7 @@ export default function P() {
       const prof = (d.profile as Record<string, unknown>) || {};
       const nm = String(d.name || prof.name || "");
       if (nm) setProfileName150((cur) => cur || nm);
+      if (typeof d.username === "string" && d.username) setUsername311(d.username); // i311 real username only
       if (typeof d.avatarUrl === "string" && /^(data:image\/|https:\/\/)/.test(d.avatarUrl))
         setAvatar149((cur) => cur || (d.avatarUrl as string)); }).catch(() => {});
     fetchContactPhone149(user.uid).then((ph) => { if (!alive) return; setPhoneErr152(false);
@@ -266,7 +267,7 @@ export default function P() {
         <Link className="st149-identity" href="/dashboard/profile" aria-label={t("viewProfile149")}>
           <span className="st149-avatar">{photo ? <img src={photo} alt="" width={64} height={64} decoding="async" onError={() => setAvatarErr152(true)} /> : initials156(name, demo && !user ? "D" : "P")}</span>
           <span style={{ flex: 1, minWidth: 0 }}><b className="st156-name">{name || t("account149")}</b>
-            <small style={{ display: "block", color: "#64748b" }}>@{(name || "promoter").toLowerCase().replace(/[^a-z0-9]+/g, "") || "promoter"} · {demo || !user ? t("demoAcct149") : role === "admin" ? "Admin" : t("promoter159")}{user && emailVer === false ? ` · ${t("notVerified90")}` : ""}</small>
+            <small style={{ display: "block", color: "#64748b" }}>{username311 ? `@${username311} · ` : ""}{demo || !user ? t("demoAcct149") : role === "admin" ? "Admin" : t("promoter159")}{user && emailVer === false ? ` · ${t("notVerified90")}` : ""}</small>
             {uid && <small className="id159-id" style={{ display: "block" }}>{t("bhuiyanId159")}: IF-{uid.slice(0, 8).toUpperCase()}</small>}</span>
           <LineIcon name="chevR" size={18} />
         </Link>
@@ -311,6 +312,20 @@ export default function P() {
                 <button type="button" className="st90-link" disabled={phoneBusy150} onClick={() => savePhone("")}>{t("removePhone150")}</button></>}
             </span>
           </form>
+          {user && <div className="st149-row" style={{ flexWrap: "wrap" }}>
+            <span className="st156-chip"><LineIcon name="trash" size={18} /></span>
+            <span style={{ flex: 1, minWidth: 180 }}><b>Delete account</b>
+              <small>Request account deletion. Admin reviews it; your profile is hidden when handled. This does not delete anything instantly.</small></span>
+            {delSent311 ? <span role="status" style={{ fontWeight: 700 }}>Deletion requested ✔</span> : <>
+              <input className="pf73-input" style={{ maxWidth: 260 }} aria-label="Deletion reason (optional)"
+                placeholder="Reason (optional)" value={delReason311} onChange={(e) => setDelReason311(e.target.value)} />
+              <button type="button" className="btn btn-ghost btn74" disabled={delBusy311} onClick={async () => {
+                if (!window.confirm("Request account deletion? Admin will review and hide your profile.")) return;
+                setDelBusy311(true);
+                try { await requestAccountDeletion(user.uid, delReason311); setDelSent311(true); }
+                catch { window.alert(t("loadErr98")); } finally { setDelBusy311(false); }
+              }}>Request deletion</button></>}
+          </div>}
         </>, "st146-account")}</>}
 
         {view162 === "root" && <Link className="st149-walletrow wallet145-link" href="/dashboard/wallet" aria-busy={wallet149 === null}>
@@ -410,7 +425,7 @@ export default function P() {
         {view162 === "root" && user && <button type="button" className="id159-signout st172-signout" onClick={async () => {
           try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); }
           catch { window.alert(t("loadErr98")); return; } // i230 signout failure stays, never false redirect
-          ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { Object.keys(localStorage).filter((k) => k.startsWith("bhuiyan-iftopia-chats206-")).forEach((k) => localStorage.removeItem(k)); if (user) localStorage.setItem("bhuiyan-chat-sealed238", user.uid); } catch {} // i238 UID chat keys + delayed-write seal // i230 shared device: next account never inherits applied/payout/chat device state
+          clearDeviceAccountState(user?.uid); // i311 central device clear
           window.location.href = "/login"; }}>
           <span className="st172-signout-ic"><LineIcon name="logout" size={18} /></span>{t("signOut159")}</button>}
       </div>

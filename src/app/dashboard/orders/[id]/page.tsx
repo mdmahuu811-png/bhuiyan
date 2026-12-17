@@ -21,13 +21,13 @@ const amount=real?real.amount:demo?demo.amount:0;const live=!!real;
 const completed=/approved|completed|paid/i.test(stage);
 const rate87=real?.ratePerMillion??demo?.ratePerMillion??null;
 const counted87=real?.countedViews??demo?.countedViews??null;
-const accrued87=rate87!==null&&counted87!==null?Math.min(amount,(counted87/1000000)*rate87):null;
+const cap87=real?.capCents309?real.capCents309/100:amount;const accrued87=rate87!==null&&counted87!==null&&cap87>0?Math.min(cap87,(counted87/1000000)*rate87):null; // i312 unknown cap: no uncapped estimate
 const dl87=real?.deliveryDate?new Date(real.deliveryDate):demo?(()=>{const d=new Date();d.setDate(d.getDate()+demo.dueDays);return d})():null;
 const proofState87=/revision/i.test(stage)?"revision":/proof/i.test(stage)?"waiting":completed||/cancel|disput/i.test(stage)?"closed":"open";
-async function transition(status:string,patch:Record<string,unknown>={}){setStage(status);
+async function transition(status:string,patch:Record<string,unknown>={}){const prevStage311=stage;setStage(status);
  if(!real){toast("Demo order — stage updated on screen only.");return}
  try{await updateOrder(real.id,{status,...patch});toast("Order updated: "+status)}
- catch{toast("Updated on screen only — cloud sync failed (check connection / permissions).")}}
+ catch{setStage(prevStage311);toast("Could not update — proof may be locked after approval, or sync failed.")}} // i311 pass3 no phantom stage
 async function submitReview(){
  if(!reviewText.trim()){toast("Write a short review first.");return}
  setReviewed(true);
@@ -56,7 +56,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile tile95"><b>{dl87?deadlineLabel95(dl87):"—"}</b><span>Deadline</span></div>
 {rate87!==null&&<div className="tile"><b>${rate87} per 1M counted views</b><span>Rate</span></div>}
 {counted87!==null&&<div className="tile"><b>{counted87.toLocaleString("en-US")}</b><span>Counted views</span></div>}
-{accrued87!==null&&<div className="tile"><b>${accrued87.toFixed(2)}</b><span>Accrued so far (capped at ${amount})</span></div>}</div>
+{accrued87!==null&&<div className="tile"><b>${accrued87.toFixed(2)}</b><span>Accrued so far (capped at ${cap87})</span></div>}</div>
 <div className="stepsbar" aria-label={t("orderProgress")}>{["Funded","In progress","Proof submitted","Approved","Paid"].map(s=>(
 <span key={s} className={["Funded","In progress",stage].includes(s)||s===stage?"on":""} aria-current={s===stage?"step":undefined}>{s}</span>))}</div>
 <details className="fold49"><summary>🧭 Status timeline</summary><div className="panel" style={{marginBottom:18}}>

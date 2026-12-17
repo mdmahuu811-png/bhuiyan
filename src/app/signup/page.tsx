@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { LineIcon } from "@/components/line-icon";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { categories, slugify } from "@/lib/data";
-import { safeNext } from "@/lib/auth";
+import { safeNext, useAuth } from "@/lib/auth";
 import { destNotice257 } from "@/lib/dest257";
 import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
@@ -17,7 +17,11 @@ import { AuthSkeleton295 } from "@/components/auth295"; // i295 logo first paint
 
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
-  const rawNext274 = params.get("next"); const next = safeNext(rawNext274); const showDest274 = !!rawNext274 && safeNext(rawNext274) === rawNext274; // i274 label only a validated preserved destination
+  const { user: signedIn311, loading: authLoading311 } = useAuth();
+  const rawNext274 = params.get("next"); const next = safeNext(rawNext274);
+  const submittingRef311 = useRef(false);
+  useEffect(() => { if (!authLoading311 && signedIn311 && !submittingRef311.current) router.replace(next); }, [authLoading311, signedIn311, next, router]); // i311 signed-in redirect, never races profile save
+  const showDest274 = !!rawNext274 && safeNext(rawNext274) === rawNext274; // i274
   const { t, lang } = useLang(); const bn = lang === "bn";
   const L271 = { en: { join: "Join", today: "today", sub: "Iftopia posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.", free: "Free to join — no card needed", pend: "Earnings move from Pending to Available after proof and counted-views review", pay: "Payout in USD ($) via bKash, Nagad or Binance — requested from My Wallet once earnings are Available", langs: "English, Bangla, Hindi and Nepali", consent: "Please accept the Terms and Privacy Policy first.", ageNote: "Age statement is a self-declaration only — it is not an ID check." },
     bn: { join: "আজই", today: "যোগ দিন", sub: "Iftopia প্রতিটি ক্যাম্পেইন পোস্ট করে। Promoter-রা আবেদন করে, কাজ করে, proof জমা দেয় এবং প্রতি মিলিয়ন counted views-এ payment পায়।", free: "যোগ দেওয়া ফ্রি — কার্ড লাগবে না", pend: "Proof ও counted-views যাচাইয়ের পর আয় Pending থেকে Available হয়", pay: "USD ($)-তে bKash, Nagad বা Binance payout — আয় Available হলে My Wallet থেকে request", langs: "English, বাংলা, हिन्दी ও नेपाली", consent: "আগে Terms ও Privacy Policy-তে সম্মতি দিন।", ageNote: "বয়সের বিবৃতি শুধু নিজের ঘোষণা — এটি পরিচয়পত্র যাচাই নয়।" },
@@ -57,7 +61,25 @@ function Inner() {
       const { db } = await import("@/lib/firebase");
       const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
       const prev281 = await getDoc(doc(db, "users", uid)).catch(() => null); // i281 original acceptance never overwritten
+      const prevCreator311 = await getDoc(doc(db, "creators", uid)).catch(() => null);
+      // i311 Google sign-in of an EXISTING promoter must never reset
+      // verification/profileComplete/createdAt/publicVisible/role.
+      const existing311 = !!(prev281?.exists() || prevCreator311?.exists());
       const accept281 = prev281?.exists() && prev281.data().termsVersion281 ? {} : { termsVersion281: "2026-12-preview", termsAcceptedAt281: serverTimestamp() };
+      if (existing311) {
+        const fill311: Record<string, unknown> = { ...accept281 };
+        const u311 = prev281?.data() || {};
+        if (!u311.name && displayName) fill311.name = displayName;
+        if (!u311.email && mail) fill311.email = mail;
+        if (!u311.username && handle268) fill311.username = handle268;
+        if (Object.keys(fill311).length) await setDoc(doc(db, "users", uid), fill311, { merge: true });
+        if (handle268 && !prevCreator311?.exists())
+          await setDoc(doc(db, "creators", uid), { username: handle268, name: displayName, category,
+            platforms: Object.entries(links).filter(([, v]) => v).map(([k]) => k[0].toUpperCase() + k.slice(1)),
+            platformLinks: links, languages: langs, publicVisible: false, hue: 261,
+            tagline: "Logo promotion promoter.", createdAt: serverTimestamp() }, { merge: true });
+        return;
+      }
       await setDoc(doc(db, "users", uid), {
         name: displayName, email: mail, role, username: handle268, category, // i271 District/Thana removed (simplify lock), never collected at signup
         platformLinks: links, languages: langs, verified: false, verificationStatus: "not_submitted",
@@ -79,7 +101,7 @@ function Inner() {
     if (uname268 && !/^[a-z0-9_]{3,30}$/.test(uname268)) { setErr(t("usernameBad90")); return; }
     if (isReservedUsername(uname268)) { setErr(t("reservedName")); return; }
     setUsername(uname268);
-    setShow(false); setBusy(true); // i286 never stays visible through submit
+    submittingRef311.current = true; setShow(false); setBusy(true); // i286
     try {
       const { auth } = await import("@/lib/firebase");
       const { createUserWithEmailAndPassword, updateProfile } = await import("firebase/auth");
@@ -96,7 +118,7 @@ function Inner() {
   async function google() {
     if (!consent) { setErr(L271.consent); return; }
    
-    setErr(""); setShow(false); setBusy(true);
+    submittingRef311.current = true; setErr(""); setShow(false); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
       const { GoogleAuthProvider, signInWithPopup } = await import("firebase/auth");

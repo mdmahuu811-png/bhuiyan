@@ -115,6 +115,16 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
   async function apply(e: React.FormEvent) {
     e.preventDefault(); setErr("");
+    // i311 full validation inside submit (Enter key bypasses button checks)
+    const views311 = Number(f.expectedViews);
+    const today311 = new Date().toISOString().slice(0, 10);
+    if (f.pitch.trim().length < 10 || f.pitch.trim().length > 2000
+      || !/^https:\/\/\S+\.\S+$/.test(f.platformLink.trim())
+      || !Number.isInteger(views311) || views311 <= 0 || views311 > 1000000000
+      || !/^\d{4}-\d{2}-\d{2}$/.test(f.deliveryDate) || f.deliveryDate < today311
+      || (c?.deadlineDate && f.deliveryDate > c.deadlineDate.slice(0, 10))) {
+      setErr(t("applyNeed84")); setConfirmOpen(false); return;
+    }
     if (id.startsWith("demo-")) { setErr(l.errSample); return; } // i217 demo never accepts applications
     if (!eligOk) { setErr(l.errElig); return; }
     if (!user) try { const doneIds = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; // i262 device pre-check only signed-out; signed-in server decides duplicate/reapply

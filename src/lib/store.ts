@@ -1,7 +1,7 @@
 // Firestore wiring with graceful demo fallback (iteration 3).
 // Reads: creators/campaigns collections when present; else labelled demo data.
 // Writes throw on failure so UI can show honest demo/error states.
-import { creators as demoCreators, campaigns as demoCampaigns, type Creator, type Campaign } from "@/lib/data";
+import { creators as demoCreators, campaigns as demoCampaigns, safeInternalHref311, type Creator, type Campaign } from "@/lib/data";
 import { normalizeRights, type RightsMap, type ProofState } from "@/lib/proof";
 import { mergeShortlist, normaliseDigest, type DigestPrefs, type HoldRequest } from "@/lib/growth";
 import { normaliseNotifPrefs, type NotifPrefs } from "@/lib/ops";
@@ -11,6 +11,100 @@ import { normaliseRevisions, normaliseExtensions, normaliseRevisionsIncluded, ty
 
 const timeout = <T,>(p: Promise<T>, ms = 6000) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("firestore-timeout")), ms))]);
+
+
+// ---- i311 shared helpers ----
+export const isoOf311 = (v: unknown): string => {
+  const t = v as { toDate?: () => Date } | string | undefined;
+  if (typeof t === "string") return t;
+  try { return t?.toDate ? t.toDate().toISOString() : ""; } catch { return ""; }
+};
+// Firestore rejects undefined anywhere nested (channels.followersUpdatedAt
+// broke profile save). Strip recursively; FieldValue sentinels are leaves.
+export function stripUndefined311<T>(v: T): T {
+  if (Array.isArray(v)) return v.map((x) => stripUndefined311(x)) as T;
+  if (v && typeof v === "object") {
+    const proto = Object.getPrototypeOf(v);
+    if (proto !== Object.prototype && proto !== null) return v; // serverTimestamp etc.
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v as Record<string, unknown>))
+      if (x !== undefined) out[k] = stripUndefined311(x);
+    return out as T;
+  }
+  return v;
+}
+const hash311 = (text: string) => {
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (let i = 0; i < text.length; i++) {
+    h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+    h2 = Math.imul(h2 + text.charCodeAt(i), 31) >>> 0;
+  }
+  return h1.toString(36) + h2.toString(36);
+};
+// i311 canonical brief version bv2-: terms a promoter applies under.
+// funded/status deliberately excluded (funding flip is not a terms change).
+export type BriefParts311 = { title: string; brand: string; category: string; desc: string;
+  budgetCents: number; slots: number; rateCents: number; platform: string;
+  deadlineDate: string; assetPack?: unknown; rights?: unknown };
+export function briefVersion311(b: BriefParts311): string {
+  const pack = normaliseAssetPack(b.assetPack as never);
+  const rights = b.rights ? normalizeRights(b.rights) : null;
+  const text = [b.title.trim(), b.brand.trim(), b.category.trim(), b.desc.trim(),
+    Math.round(b.budgetCents) || 0, Math.floor(b.slots) || 0, Math.round(b.rateCents) || 0,
+    b.platform.trim(), String(b.deadlineDate || "").slice(0, 10),
+    pack ? JSON.stringify(pack) : "", rights ? JSON.stringify(rights) : ""].join("|");
+  return "bv2-" + hash311(text);
+}
+export function briefVersionOfDoc311(d: Record<string, unknown>): string {
+  const budgetCents = Number.isInteger(d.budgetCents) ? Number(d.budgetCents)
+    : Math.round((Number.isFinite(Number(d.budget)) ? Number(d.budget) : 0) * 100);
+  const rateCents = Number.isInteger(d.rateCents) ? Number(d.rateCents)
+    : Number.isInteger(d.ratePerMillionCents) ? Number(d.ratePerMillionCents)
+    : Math.round((Number.isFinite(Number(d.ratePerMillion)) ? Number(d.ratePerMillion) : 0) * 100);
+  return briefVersion311({ title: String(d.title || ""), brand: String(d.brand || ""),
+    category: String(d.category || ""), desc: String(d.desc || d.brief || ""),
+    budgetCents, slots: Number.isFinite(Number(d.creatorsNeeded)) ? Number(d.creatorsNeeded) : 0,
+    rateCents, platform: String(d.platform || ""), deadlineDate: String(d.deadlineDate || ""),
+    assetPack: d.assetPack, rights: d.rights });
+}
+// i311 ONE money classifier (Earnings semantics) for earnings/wallet/admin:
+// approved = pending (not withdrawable), pending payment/completed/paid =
+// available gross, in-flight = checking, dispute/excluded/unknown separate.
+export type OrderMoney311 = "checking" | "pending" | "available" | "disputed" | "excluded" | "unknown";
+export function orderMoneyState311(status: string): OrderMoney311 {
+  const v = String(status || "").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(v)) return "excluded";
+  if (v.includes("disput")) return "disputed";
+  if (["approved", "proof approved"].includes(v)) return "pending";
+  if (["completed", "complete", "pending payment", "payment pending", "paid", "payment sent", "payout sent"].includes(v)) return "available";
+  if (["", "open", "active", "in progress", "proof submitted", "submitted", "under review", "review", "revision", "revision requested", "counting", "selected", "working"].some((x) => v === x || v.includes("proof") || v.includes("revision"))) return "checking";
+  return "unknown";
+}
+// i311 pure FIFO allocation of a payout over allocatable orders.
+export function allocatePayout311(orders: { id: string; status: string; amountCents: number; paidCents311?: number; createdAt?: string }[],
+  payoutCents: number): { alloc: { id: string; addCents: number; newPaidCents: number; fullyPaid: boolean }[]; totalRemaining: number } {
+  const eligible = orders
+    .filter((o) => ["pending payment", "payment pending", "completed", "complete"].includes(
+      String(o.status || "").trim().toLowerCase().replace(/[_-]+/g, " ")))
+    .map((o) => ({ ...o, remaining: Math.max(0, (o.amountCents || 0) - (o.paidCents311 || 0)) }))
+    .filter((o) => o.remaining > 0)
+    .sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")) || a.id.localeCompare(b.id));
+  const totalRemaining = eligible.reduce((sum, o) => sum + o.remaining, 0);
+  const alloc: { id: string; addCents: number; newPaidCents: number; fullyPaid: boolean }[] = [];
+  let left = payoutCents;
+  for (const o of eligible) {
+    if (left <= 0) break;
+    const add = Math.min(o.remaining, left);
+    alloc.push({ id: o.id, addCents: add, newPaidCents: (o.paidCents311 || 0) + add, fullyPaid: add >= o.remaining });
+    left -= add;
+  }
+  return { alloc, totalRemaining };
+}
+export type Trunc311<T> = T[] & { truncated311?: boolean };
+const trunc311 = <T,>(items: T[], fetched: number, limitN: number): Trunc311<T> =>
+  Object.assign(items.slice(0, limitN), { truncated311: fetched > limitN });
+const byCreatedAsc311 = <T extends { createdAt?: string; id?: string }>(a: T, b: T) =>
+  String(a.createdAt || "9999").localeCompare(String(b.createdAt || "9999")) || String(a.id || "").localeCompare(String(b.id || ""));
 
 function mapCreator(id: string, d: Record<string, unknown>): Creator {
   const s = (k: string, fb: string) => (typeof d[k] === "string" && d[k] ? (d[k] as string) : fb);
@@ -29,14 +123,19 @@ function mapCreator(id: string, d: Record<string, unknown>): Creator {
 function mapCampaign(id: string, d: Record<string, unknown>): Campaign {
   const s = (k: string, fb: string) => (typeof d[k] === "string" && d[k] ? (d[k] as string) : fb);
   const n = (k: string, fb: number) => (typeof d[k] === "number" && Number.isFinite(d[k] as number) ? Math.max(0, d[k] as number) : fb); // i309 NaN/Infinity/negative never poison KPIs/caps
+  const budgetCents311 = Number.isInteger(d.budgetCents) ? Math.max(0, Number(d.budgetCents)) : Math.round(n("budget", 0) * 100); // i311 integer cents canonical
+  const rateCents311 = Number.isInteger(d.rateCents) ? Math.max(0, Number(d.rateCents))
+    : Number.isInteger(d.ratePerMillionCents) ? Math.max(0, Number(d.ratePerMillionCents))
+    : typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) ? Math.round(d.ratePerMillion * 100) : 0;
   return {
     id, title: s("title", "Campaign"), brand: s("brand", "Brand"), category: s("category", "Comedy & Entertainment"),
-    budget: n("budget", 0), creatorsNeeded: Math.max(1, Math.floor(n("creatorsNeeded", 1))), applied: n("applied", 0),
+    budget: budgetCents311 / 100, budgetCents: budgetCents311, rateCents: rateCents311,
+    creatorsNeeded: Math.max(1, Math.floor(n("creatorsNeeded", 1))), applied: n("applied", 0),
     selected: Number.isInteger(d.selectedCount239) ? Math.max(0, Number(d.selectedCount239)) : n("selected", 0), // i308 selected slots were dropped in mapping
-    ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
-      : Number.isInteger(d.ratePerMillionCents) && Number(d.ratePerMillionCents) > 0 ? Number(d.ratePerMillionCents) / 100 : undefined, // i308 cents fallback
+    ratePerMillion: rateCents311 > 0 ? rateCents311 / 100 : undefined, // i311 cents/100, no float drift
     deadline: s("deadline", "Open"), desc: s("desc", s("brief", "")), funded: d.funded === true,
     platform: s("platform", "Facebook"), status: s("status","live"), deadlineDate: s("deadlineDate",""), rights: d.rights ? normalizeRights(d.rights) : undefined, assetPack: normaliseAssetPack(d.assetPack),
+    createdAt: isoOf311(d.createdAt) || undefined, briefVersion: briefVersionOfDoc311(d), // i311 canonical bv2, never stale stored string
   };
 }
 
@@ -115,7 +214,7 @@ export async function submitApplicationDoc(uid: string, f: Record<string, unknow
       pitch: String(f.pitch || "").slice(0,2000), price: 0, // i248 rate is Iftopia-set per million counted views; promoter never declares a price
       platformLink: String(f.platformLink || "").slice(0,300), // i273 required form link actually stored, capped
       expectedViews: typeof f.expectedViews === "number" ? f.expectedViews : 0,
-      deliveryDate: String(f.deliveryDate || "").slice(0,40), briefVersion: String(f.briefVersion || "").slice(0,80),
+      deliveryDate: String(f.deliveryDate || "").slice(0,40), briefVersion: briefVersionOfDoc311(camp309), // i311 computed from campaign snapshot in tx, client string ignored
       creatorUid: uid, status: "applied",
       createdAt: snap.exists() ? snap.data().createdAt : serverTimestamp(), updatedAt: serverTimestamp() });
   }), 8000);
@@ -218,8 +317,8 @@ export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: b
   const userDoc: Record<string, unknown> = { profile: f, profileComplete: pct };
   if (visible !== null) userDoc.publicVisible = visible;
   const { writeBatch } = await import("firebase/firestore"); const b247 = writeBatch(db); // i247 atomic: creators+users never diverge on partial failure
-  b247.set(doc(db, "creators", uid), creatorDoc, { merge: true });
-  b247.set(doc(db, "users", uid), userDoc, { merge: true });
+  b247.set(doc(db, "creators", uid), stripUndefined311(creatorDoc), { merge: true }); // i311 undefined never reaches Firestore
+  b247.set(doc(db, "users", uid), stripUndefined311(userDoc), { merge: true });
   await timeout(b247.commit(), 8000);
 }
 export async function fetchMyCreator(uid: string): Promise<Record<string, unknown> | null> {
@@ -260,10 +359,10 @@ export function dedupeApps236(items: AppDoc[]): AppDoc[] {
     if (!old || score(a) > score(old)) by.set(k, a); }
   return [...by.values()];
 }
-export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string; platformLink?: string; deliveryDate?: string; shortlisted308?: boolean };
+export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string; platformLink?: string; deliveryDate?: string; shortlisted308?: boolean; briefVersion?: string; createdAt?: string };
 function mapApp(id: string, d: Record<string, unknown>): AppDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId"), platformLink: s("platformLink"), deliveryDate: s("deliveryDate"), shortlisted308: d.shortlisted308 === true };
+  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId"), platformLink: s("platformLink"), deliveryDate: s("deliveryDate"), shortlisted308: d.shortlisted308 === true, briefVersion: s("briefVersion") || undefined, createdAt: isoOf311(d.createdAt) || undefined };
 }
 async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
   try {
@@ -277,14 +376,22 @@ export const fetchMyApplications = (uid: string) => queryApps("creatorUid", uid)
 export async function updateApplicationStatus(id: string, status: string) {
   if (status !== "withdrawn") throw new Error("promoter-can-only-withdraw"); // i226 selection is private ops/admin
   const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "applications", id), { status, updatedAt: serverTimestamp() }), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i311 selected withdraw would orphan slot+order
+    const snap = await tx.get(doc(db, "applications", id));
+    if (!snap.exists()) throw new Error("application-not-found");
+    const cur311 = String(snap.data().status || "").toLowerCase();
+    if (cur311 === "selected") throw new Error("application-selected-cannot-withdraw311");
+    if (!["applied", "shortlisted", "under review", "under_review"].includes(cur311)) // i311 pass2: shortlist flag never revives rejected
+      throw new Error("application-not-withdrawable311");
+    tx.update(doc(db, "applications", id), { status, updatedAt: serverTimestamp() });
+  }), 8000);
 }
 
 // i239 admin selection: slot reservation + selected + exactly one order +
 // two-way application/order link + audit in ONE transaction. Applying
 // never consumes a slot; concurrent selections serialize on campaign doc.
-export async function selectApplication239(adminUid: string, applicationId: string): Promise<string> {
+export async function selectApplication239(adminUid: string, applicationId: string, opts311?: { overrideBrief311?: boolean }): Promise<string> {
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const appRef = doc(db, "applications", applicationId);
@@ -304,6 +411,9 @@ export async function selectApplication239(adminUid: string, applicationId: stri
       throw new Error("campaign-not-open");
     if (typeof camp.deadlineDate === "string" && camp.deadlineDate && camp.deadlineDate < new Date().toISOString().slice(0, 10))
       throw new Error("campaign-deadline-passed"); // i309
+    const appBv311 = String(app.briefVersion || "");
+    if (appBv311.startsWith("bv2-") && appBv311 !== briefVersionOfDoc311(camp) && !opts311?.overrideBrief311)
+      throw new Error("brief-changed-since-application"); // i311 terms changed after apply; admin confirms override
     const capacity = Number.isFinite(Number(camp.creatorsNeeded)) ? Math.floor(Number(camp.creatorsNeeded)) : 0;
     const selected = Number.isInteger(camp.selectedCount239) ? Number(camp.selectedCount239)
       : Number.isFinite(Number(camp.selected)) ? Math.floor(Number(camp.selected)) : 0; // i309 legacy selected counts too
@@ -315,15 +425,17 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     tx.set(orderRef, { applicationId, campaignId: String(app.campaignId), campaignTitle: String(app.campaignTitle || camp.title || "Campaign"),
       title: String(camp.title || app.campaignTitle || "Logo promotion order"), creatorUid: String(app.creatorUid),
       creatorName: String(app.creatorName || "Promoter"), status: "selected", amountCents: 0,
-      ratePerMillionCents239: Number.isInteger(camp.ratePerMillionCents) && Number(camp.ratePerMillionCents) > 0 ? Number(camp.ratePerMillionCents) : Number.isFinite(Number(camp.ratePerMillion)) ? Math.round(Number(camp.ratePerMillion) * 100) : 0, // i309 legacy decimal rate
-      countedViews: 0, proofLink: "", capCents309: capacity > 0 && Number.isFinite(Number(camp.budget)) ? Math.floor(Number(camp.budget) * 100 / capacity) : 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); // i309 per-slot cap snapshot
+      ratePerMillionCents239: Number.isInteger(camp.rateCents) && Number(camp.rateCents) > 0 ? Number(camp.rateCents) : Number.isInteger(camp.ratePerMillionCents) && Number(camp.ratePerMillionCents) > 0 ? Number(camp.ratePerMillionCents) : Number.isFinite(Number(camp.ratePerMillion)) ? Math.round(Number(camp.ratePerMillion) * 100) : 0, // i309 legacy decimal rate
+      countedViews: 0, proofLink: "", brand311: String(camp.brand || ""), platform311: String(camp.platform || ""),
+      briefVersion311: briefVersionOfDoc311(camp), paidCents311: 0,
+      capCents309: capacity > 0 ? Math.floor((Number.isInteger(camp.budgetCents) ? Number(camp.budgetCents) : Math.round(Number(camp.budget || 0) * 100)) / capacity) : 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); // i311 snapshots + per-slot cap from integer cents
     tx.set(doc(db, "auditLogs", `audit-select-${applicationId}`.slice(0,140)),
       { actorUid: adminUid, actor: "admin", action: "application.select239", target: applicationId,
         detail: `order ${orderId} slot ${selected + 1}/${capacity}`, createdAt: serverTimestamp() });
   }), 8000);
   return orderId;
 }
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number };
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string };
 function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
   return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
@@ -332,6 +444,9 @@ function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
     adminNote: s("adminNote") || undefined, adminFlag: s("adminFlag") || undefined,
     cancelRequestStatus: s("cancelRequestStatus") || undefined,
     capCents309: Number.isInteger(d.capCents309) ? Math.max(0, Number(d.capCents309)) : undefined,
+    paidCents311: Number.isInteger(d.paidCents311) ? Math.max(0, Number(d.paidCents311)) : 0,
+    lastPayoutId311: s("lastPayoutId311") || undefined, brand311: s("brand311") || undefined,
+    platform311: s("platform311") || undefined, createdAt: isoOf311(d.createdAt) || undefined,
     viewLedger308: Array.isArray(d.viewLedger308) ? (d.viewLedger308 as Record<string, unknown>[])
       .filter((l) => l && typeof l === "object")
       .map((l) => ({ date: String(l.date || ""), views: Number.isFinite(Number(l.views)) ? Math.max(0, Math.floor(Number(l.views))) : 0, note: String(l.note || "") })) : undefined }; // i309 malformed ledger never crashes render
@@ -362,16 +477,26 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
     throw new Error("order-status-not-promoter-settable");
   if (!Object.keys(clean).length) throw new Error("order-patch-not-allowed");
   const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "orders", id), { ...clean, updatedAt: serverTimestamp() }), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i311 proof/rights lock store-side, fresh status
+    const snap = await tx.get(doc(db, "orders", id));
+    if (!snap.exists()) throw new Error("order-not-found");
+    const cur311 = String(snap.data().status || "").trim().toLowerCase().replace(/[_-]+/g, " ");
+    const locked311 = ["approved", "proof approved", "pending payment", "payment pending", "paid", "payment sent", "payout sent", "completed", "complete"].includes(cur311);
+    const proofTouch311 = ["proofLink", "proof", "rights", "rightsFrozenAt"].some((k) => k in clean)
+      || ("status" in clean && String(clean.status) !== "Dispute open"); // i311 pass2: no status escape from locked states
+    if (locked311 && proofTouch311) throw new Error("order-proof-locked311");
+    tx.update(doc(db, "orders", id), { ...stripUndefined311(clean), updatedAt: serverTimestamp() });
+  }), 8000);
 }
 
-export type PendingUser = { uid: string; name: string; username: string; category: string; location: string; status: string };
+export type PendingUser = { uid: string; name: string; username: string; category: string; location: string; status: string; createdAt?: string };
 export async function fetchPendingUsers(): Promise<PendingUser[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "creators"), where("verificationStatus", "in", ["pending", "appeal_pending"]), limit(100)))); // i308 appeals join the queue
-  return snap.docs.map((x) => { const d = x.data(); return { uid: x.id, name: String(d.name || "Creator"), username: String(d.username || ""), category: String(d.category || ""), location: String(d.location || ""), status: d.verificationStatus === "appeal_pending" ? "Appeal pending" : "Pending review" }; });
+  const snap = await timeout(getDocs(query(collection(db, "creators"), where("verificationStatus", "in", ["pending", "appeal_pending"]), limit(101)))); // i308 appeals join the queue; i311 limit+1
+  return trunc311(snap.docs.map((x) => { const d = x.data(); return { uid: x.id, name: String(d.name || "Creator"), username: String(d.username || ""), category: String(d.category || ""), location: String(d.location || ""), status: d.verificationStatus === "appeal_pending" ? "Appeal pending" : "Pending review", createdAt: isoOf311(d.createdAt) || undefined }; })
+    .sort((a, b) => byCreatedAsc311({ ...a, id: a.uid }, { ...b, id: b.uid })), snap.docs.length, 100); // i311 FIFO
 }
 export async function setVerification(uid: string, approved: boolean) {
   const { db } = await import("@/lib/firebase");
@@ -386,12 +511,14 @@ export async function setVerification(uid: string, approved: boolean) {
   b232.set(doc(db, "users", uid), patch, { merge: true });
   await timeout(b232.commit(), 8000);
 }
-export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string; category?: string; desc?: string; creatorsNeeded?: number; selected?: number; applied?: number; ratePerMillion?: number; platform?: string; deadlineDate?: string; funded?: boolean; assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap };
+export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string; category?: string; desc?: string; creatorsNeeded?: number; selected?: number; applied?: number; ratePerMillion?: number; platform?: string; deadlineDate?: string; funded?: boolean; assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap; briefVersion?: string; createdAt?: string; budgetCents?: number; rateCents?: number };
 export async function fetchAdminCampaigns(): Promise<AdminCampaign[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(100))));
-  return snap.docs.map((x) => { const d = x.data(); const m = mapCampaign(x.id, d); return { id: x.id, title: m.title, brand: m.brand, budget: m.budget, status: String(d.status || "draft"), category: m.category, desc: m.desc, creatorsNeeded: m.creatorsNeeded, selected: m.selected, applied: m.applied, ratePerMillion: m.ratePerMillion, platform: m.platform, deadlineDate: m.deadlineDate, funded: m.funded, assetPack: m.assetPack, rights: m.rights }; });
+  const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(101)))); // i311 limit+1
+  return trunc311(snap.docs.map((x) => { const d = x.data(); const m = mapCampaign(x.id, d); return { id: x.id, title: m.title, brand: m.brand, budget: m.budget, status: String(d.status || "draft"), category: m.category, desc: m.desc, creatorsNeeded: m.creatorsNeeded, selected: m.selected, applied: m.applied, ratePerMillion: m.ratePerMillion, platform: m.platform, deadlineDate: m.deadlineDate, funded: m.funded, assetPack: m.assetPack, rights: m.rights, briefVersion: m.briefVersion, createdAt: m.createdAt, budgetCents: m.budgetCents, rateCents: m.rateCents }; })
+    .sort((a, b) => (a.status === "live" ? 0 : 1) - (b.status === "live" ? 0 : 1)
+      || String(a.deadlineDate || "9999").localeCompare(String(b.deadlineDate || "9999")) || byCreatedAsc311(a, b)), snap.docs.length, 100); // i311 live first, deadline asc
 }
 export async function setCampaignStatus(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
@@ -410,7 +537,7 @@ export async function fetchNotifications(uid: string): Promise<NotifDoc[]> {
     const snap = await timeout(getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid), limit(100))));
     return snap.docs.map((x) => { const d = x.data(); return {
       id: x.id, icon: String(d.icon || "🔔"), text: String(d.text || "Update"),
-      href: typeof d.href === "string" && d.href.startsWith("/") ? d.href : "/dashboard",
+      href: safeInternalHref311(d.href), // i311 reject // and /\
       read: d.read === true,
       when: d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString("en-GB") : "",
     }; });
@@ -424,7 +551,7 @@ export async function fetchNotifications238(uid: string): Promise<{ items: Notif
     const snap = await timeout(getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid), limit(101))));
     const items = snap.docs.slice(0, 100).map((x) => { const d = x.data(); return {
       id: x.id, icon: String(d.icon || "🔔"), text: String(d.text || "Update"),
-      href: typeof d.href === "string" && d.href.startsWith("/") ? d.href : "/dashboard",
+      href: safeInternalHref311(d.href), // i311 reject // and /\
       read: d.read === true,
       when: d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString("en-GB") : "",
     }; });
@@ -484,12 +611,13 @@ export function matchSavedSearch(s: SavedSearch, creatorList: Creator[], campaig
   return { creators: creatorsMatched, campaigns: campaignsMatched };
 }
 
-export type TicketDoc = { id: string; subject: string; category: string; status: string; body: string; ownerUid: string; replies: { from: string; text: string }[] };
+export type TicketDoc = { id: string; subject: string; category: string; status: string; body: string; ownerUid: string; replies: { from: string; text: string }[]; createdAt?: string };
 function mapTicket(id: string, d: Record<string, unknown>): TicketDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
   return { id, subject: s("subject", "Support ticket"), category: s("category", "General"), status: s("status", "open"),
     body: s("body"), ownerUid: s("ownerUid"),
-    replies: Array.isArray(d.replies) ? (d.replies as { from: string; text: string }[]) : [] };
+    replies: Array.isArray(d.replies) ? (d.replies as { from: string; text: string }[]) : [],
+    createdAt: isoOf311(d.createdAt) || undefined };
 }
 export async function createTicketDoc(uid: string, f: Record<string, unknown>): Promise<string> {
   // i234 allowlist only: caller can never set status/replies/owner.
@@ -503,10 +631,11 @@ async function queryTickets(field: string | null, uid: string, throwOnError309 =
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-    const q = field ? query(collection(db, "tickets"), where(field, "==", uid), limit(100))
-      : query(collection(db, "tickets"), limit(100));
+    const q = field ? query(collection(db, "tickets"), where(field, "==", uid), limit(101))
+      : query(collection(db, "tickets"), limit(101)); // i311 limit+1, no orderBy (legacy docs)
     const snap = await timeout(getDocs(q));
-    return snap.docs.map((x) => mapTicket(x.id, x.data()));
+    return trunc311(snap.docs.map((x) => mapTicket(x.id, x.data()))
+      .sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || byCreatedAsc311(a, b)), snap.docs.length, 100);
   } catch (e) { if (throwOnError309) throw e; return []; } // i309 admin queue failure is not empty
 }
 export const fetchMyTickets = (uid: string) => queryTickets("ownerUid", uid);
@@ -541,7 +670,7 @@ export async function setTicketStatus(id: string, status: string) {
   await timeout(updateDoc(doc(db, "tickets", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
-export type ReviewDoc = { id: string; name: string; stars: number; text: string; when: string };
+export type ReviewDoc = { id: string; name: string; stars: number; text: string; when: string; createdAt?: string };
 export const createReviewDoc = (_uid: string, _f: Record<string, unknown>): Promise<string> =>
   Promise.reject(new Error("promoter-only: reviews are admin/ops only")); // i236 no brand reviews
 export async function fetchReviewsForCreator(username: string): Promise<ReviewDoc[]> {
@@ -557,7 +686,7 @@ export async function fetchReviewsForCreator(username: string): Promise<ReviewDo
   } catch { return []; }
 }
 
-export type DisputeDoc = { id: string; orderId: string; reason: string; detail: string; evidenceLink: string; status: string; raisedBy: string };
+export type DisputeDoc = { id: string; orderId: string; reason: string; detail: string; evidenceLink: string; status: string; raisedBy: string; createdAt?: string };
 export async function createDisputeDoc(uid: string, f: Record<string, unknown>): Promise<string> {
   const orderId = String(f.orderId || ""), reason = String(f.reason || "").trim().slice(0, 160),
     detail = String(f.detail || "").trim().slice(0, 4000);
@@ -578,10 +707,12 @@ export async function createDisputeDoc(uid: string, f: Record<string, unknown>):
 export async function fetchAdminDisputes(): Promise<DisputeDoc[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "disputes"), limit(100))));
-  return snap.docs.map((x) => { const d = x.data(); const s = (k: string) => String(d[k] || "");
+  const snap = await timeout(getDocs(query(collection(db, "disputes"), limit(101))));
+  return trunc311(snap.docs.map((x) => { const d = x.data(); const s = (k: string) => String(d[k] || "");
     return { id: x.id, orderId: s("orderId"), reason: s("reason"), detail: s("detail"),
-      evidenceLink: s("evidenceLink"), status: s("status") || "open", raisedBy: s("raisedBy") }; });
+      evidenceLink: s("evidenceLink"), status: s("status") || "open", raisedBy: s("raisedBy"),
+      createdAt: isoOf311(d.createdAt) || undefined }; })
+    .sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || byCreatedAsc311(a, b)), snap.docs.length, 100); // i311 open FIFO
 }
 export async function setDisputeStatus(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
@@ -606,7 +737,7 @@ export type OrderMoney98 = "available" | "held" | "paid" | "excluded";
 export function orderMoneyState98(status: string): OrderMoney98 {
   const v = normStatus98(status);
   if (["paid", "payment sent", "payout sent"].includes(v)) return "paid";
-  if (["approved", "pending payment", "payment pending", "completed", "complete", "proof approved"].includes(v)) return "available";
+  if (["pending payment", "payment pending", "completed", "complete"].includes(v)) return "available"; // i311 approved=pending/held, Earnings semantics
   if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(v)) return "excluded";
   return "held";
 }
@@ -703,7 +834,7 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
 export async function updatePayoutStatus98(id: string, status: string) {
   // i234 failed transition releases the reservation counter atomically.
   const { db } = await import("@/lib/firebase");
-  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const { doc, runTransaction, serverTimestamp, collection, query, where, limit } = await import("firebase/firestore");
   const ref = doc(db, "payoutRequests", id);
   if (!["requested","processing","approved","paid","failed","returned","rejected","cancelled","canceled"].includes(status.toLowerCase()))
     throw new Error("invalid-payout-status"); // i250 closed status enum
@@ -720,11 +851,32 @@ export async function updatePayoutStatus98(id: string, status: string) {
     if (String(d.status || "").toLowerCase() === "paid" && status.toLowerCase() !== "paid")
       throw new Error("payout-terminal-paid268");
     if (wasFailed && !nowFailed) throw new Error("payout-terminal-failed309"); // i309 failed is terminal: balance already returned, resurrecting can double-pay
+    if (String(d.status || "").toLowerCase() === "paid" && status.toLowerCase() === "paid") return; // i311 idempotent, never double-allocate
+    // i311 allocation-at-paid: payout doc gets status/updatedAt ONLY
+    // (rules allowlist); allocation lands on orders paidCents311.
+    let alloc311: ReturnType<typeof allocatePayout311>["alloc"] = [];
+    if (status.toLowerCase() === "paid") {
+      const owner311 = typeof d.ownerUid === "string" ? d.ownerUid : "";
+      const cents311 = centsOf250(d);
+      if (!owner311 || cents311 <= 0) throw new Error("payout-allocation-stale");
+      const oSnap311 = await (tx.get as unknown as (q: unknown) => Promise<{ docs: { id: string; data: () => Record<string, unknown> }[] }>)(query(collection(db, "orders"), where("creatorUid", "==", owner311), limit(500))); // i311 tx query read
+      const rows311 = oSnap311.docs.map((x) => { const od = x.data(); return {
+        id: x.id, status: String(od.status || ""), amountCents: centsOf250(od),
+        paidCents311: Number.isInteger(od.paidCents311) ? Number(od.paidCents311) : 0,
+        createdAt: isoOf311(od.createdAt) }; });
+      const res311 = allocatePayout311(rows311, cents311);
+      if (res311.totalRemaining < cents311) throw new Error("payout-allocation-stale"); // balance does not cover: do NOT mark paid
+      alloc311 = res311.alloc;
+    }
     const release250 = !wasFailed && nowFailed && typeof d.ownerUid === "string";
     const rereserve268 = wasFailed && !nowFailed && typeof d.ownerUid === "string";
     const uRef = (release250 || rereserve268) ? doc(db, "users", d.ownerUid as string) : null;
     const uSnap = uRef ? await tx.get(uRef) : null;
     tx.update(ref, { status, updatedAt: serverTimestamp() });
+    for (const a311 of alloc311) // i311 fully covered -> paid; partial stays pending payment
+      tx.update(doc(db, "orders", a311.id), { paidCents311: a311.newPaidCents,
+        lastPayoutId311: id, status: a311.fullyPaid ? "paid" : "pending payment",
+        updatedAt: serverTimestamp() });
     if (uRef && (release250 || rereserve268)) {
       const counter = uSnap?.exists() && Number.isInteger(uSnap.data().payoutReservedCents234) ? Number(uSnap.data().payoutReservedCents234) : 0;
       tx.set(uRef, { payoutReservedCents234: release250 ? Math.max(0, counter - centsOf250(d)) : counter + centsOf250(d) }, { merge: true });
@@ -804,13 +956,14 @@ export async function fetchPublicHealth():Promise<{campaigns:boolean;promoters:b
 // sync works; until then writes are denied and UI keeps an honest local copy.
 export type ReportDoc = { id: string; targetType: string; targetId: string; targetName: string;
   reason: string; detail: string; evidenceLink: string; contact: string; blockRequested: boolean;
-  status: string; reporterUid: string; when: string };
+  status: string; reporterUid: string; when: string; createdAt?: string };
 function mapReport(id: string, d: Record<string, unknown>): ReportDoc {
   const s = (k: string) => String(d[k] || "");
   return { id, targetType: s("targetType"), targetId: s("targetId"), targetName: s("targetName"),
     reason: s("reason"), detail: s("detail"), evidenceLink: s("evidenceLink"), contact: s("contact"),
     blockRequested: d.blockRequested === true, status: s("status") || "open", reporterUid: s("reporterUid"),
-    when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "" };
+    when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "",
+    createdAt: isoOf311(d.createdAt) || undefined };
 }
 export function newReportRef(): string {
   const c = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let r = "RPT-";
@@ -850,8 +1003,9 @@ export async function fetchReportStatus(ref: string): Promise<ReportDoc | null> 
 export async function fetchAdminReports(): Promise<ReportDoc[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "reports"), limit(100))));
-  return snap.docs.map((x) => mapReport(x.id, x.data()));
+  const snap = await timeout(getDocs(query(collection(db, "reports"), limit(101))));
+  return trunc311(snap.docs.map((x) => mapReport(x.id, x.data()))
+    .sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || byCreatedAsc311(a, b)), snap.docs.length, 100); // i311
 }
 export async function setReportStatus(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
@@ -988,10 +1142,14 @@ export async function saveMyPayoutMethods(uid: string, list: PayoutMethod[]) {
 // request on the owner's users/{uid} doc (deployed rules permit).
 export async function requestVerificationAppeal(uid: string, reason: string) {
   if (reason.trim().length < 10) throw new Error("appeal-reason-too-short268"); // i268 evidence-bearing appeal only
-  await patchMyUserDoc(uid, {
-    verificationStatus: "appeal_pending",
-    verificationAppeal: { reason: reason.trim().slice(0, 500), at: new Date().toISOString() },
-  });
+  const { db } = await import("@/lib/firebase");
+  const { doc, writeBatch } = await import("firebase/firestore");
+  const b311 = writeBatch(db); // i311 admin reads creators, appeal must land there too
+  const patch311 = { verificationStatus: "appeal_pending",
+    verificationAppeal: { reason: reason.trim().slice(0, 500), at: new Date().toISOString() } };
+  b311.set(doc(db, "users", uid), patch311, { merge: true });
+  b311.set(doc(db, "creators", uid), patch311, { merge: true });
+  await timeout(b311.commit(), 8000);
 }
 export async function requestBrandVerification(uid: string) {
   await patchMyUserDoc(uid, {
@@ -1102,8 +1260,12 @@ export type CampaignForm308 = {
   platform: string; deadlineDate: string; funded: boolean; status: string;
   assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap;
 };
-const briefVersion308 = (f: CampaignForm308) =>
-  "bv" + Math.abs([...(f.title + f.desc + f.ratePerMillion)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)).toString(36);
+const briefVersion308 = (f: CampaignForm308) => briefVersion311({ // i311 canonical bv2, same truncation as stored doc
+  title: f.title.trim().slice(0, 160), brand: f.brand.trim().slice(0, 100),
+  category: f.category.slice(0, 80), desc: f.desc.trim().slice(0, 4000),
+  budgetCents: Math.round(f.budget * 100), slots: f.creatorsNeeded,
+  rateCents: Math.round(f.ratePerMillion * 100), platform: f.platform.slice(0, 80),
+  deadlineDate: f.deadlineDate, assetPack: f.assetPack, rights: f.rights });
 function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
   const title = f.title.trim().slice(0, 160), brand = f.brand.trim().slice(0, 100);
   if (!title || !brand) throw new Error("campaign-title-brand-required");
@@ -1122,8 +1284,10 @@ function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
     throw new Error("campaign-assetpack-invalid"); // i309 never silently drop/break the logo pack
   return {
     title, brand, category: f.category.slice(0, 80), desc: f.desc.trim().slice(0, 4000),
+    budgetCents: Math.round(f.budget * 100), // i311 integer cents canonical
     budget: Math.round(f.budget * 100) / 100, creatorsNeeded: f.creatorsNeeded,
-    ratePerMillion: f.ratePerMillion,
+    rateCents: Math.round(f.ratePerMillion * 100),
+    ratePerMillion: Math.round(f.ratePerMillion * 100) / 100,
     ratePerMillionCents: Math.round(f.ratePerMillion * 100), // i308 both forms: selectApplication239 reads cents
     platform: f.platform.slice(0, 80), deadlineDate: f.deadlineDate.slice(0, 10),
     deadline: f.deadlineDate ? f.deadlineDate : "Open",
@@ -1134,12 +1298,28 @@ function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
     ...(f.rights ? { rights: normalizeRights(f.rights) } : {}),
   };
 }
-export async function adminCreateCampaign308(f: CampaignForm308): Promise<string> {
+export async function adminCreateCampaign308(f: CampaignForm308, idempotencyKey311?: string): Promise<string> {
   const { db } = await import("@/lib/firebase");
-  const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
-  const ref = await timeout(addDoc(collection(db, "campaigns"),
-    { ...campaignDoc308(f), selectedCount239: 0, applied: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }), 8000);
-  return ref.id;
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const data311 = campaignDoc308(f);
+  const key311 = String(idempotencyKey311 || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
+  const id311 = key311 ? `camp-${key311}` : `camp-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  await timeout(runTransaction(db, async (tx) => { // i311 create-if-absent, retry never duplicates
+    const ref311 = doc(db, "campaigns", id311);
+    const snap311 = await tx.get(ref311);
+    if (snap311.exists()) {
+      const cur311 = snap311.data();
+      const canon311 = (v: unknown): string => v && typeof v === "object"
+        ? Array.isArray(v) ? "[" + v.map(canon311).join(",") + "]"
+          : "{" + Object.keys(v as object).sort().map((k) => k + ":" + canon311((v as Record<string, unknown>)[k])).join(",") + "}"
+        : JSON.stringify(v ?? null);
+      const same311 = Object.entries(data311).every(([k, v]) => canon311(cur311[k]) === canon311(v)); // i311 pass2 key-order proof
+      if (!same311) throw new Error("campaign-idempotency-mismatch311");
+      return;
+    }
+    tx.set(ref311, { ...data311, selectedCount239: 0, applied: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  }), 8000);
+  return id311;
 }
 export async function adminUpdateCampaign308(id: string, f: CampaignForm308, selectedCount: number) {
   const { db } = await import("@/lib/firebase");
@@ -1161,8 +1341,10 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
 export async function fetchAdminApplications308(): Promise<AppDoc[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "applications"), limit(300))));
-  return snap.docs.map((x) => mapApp(x.id, x.data()));
+  const snap = await timeout(getDocs(query(collection(db, "applications"), limit(301))));
+  return trunc311(snap.docs.map((x) => mapApp(x.id, x.data()))
+    .sort((a, b) => (a.status === "applied" ? (a.shortlisted308 ? 0 : 1) : 2) - (b.status === "applied" ? (b.shortlisted308 ? 0 : 1) : 2)
+      || byCreatedAsc311(a, b)), snap.docs.length, 300); // i311 actionable FIFO
 }
 export async function rejectApplication308(id: string, reason: string) {
   const { db } = await import("@/lib/firebase");
@@ -1191,23 +1373,17 @@ export async function shortlistApplication308(id: string, on: boolean) {
 export async function fetchAdminOrders308(): Promise<OrderDoc[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "orders"), limit(300))));
-  return snap.docs.map((x) => mapOrder(x.id, x.data()));
+  const snap = await timeout(getDocs(query(collection(db, "orders"), limit(301))));
+  const rank311 = (o: OrderDoc) => /proof submitted|submitted|under review/i.test(o.status) ? 0
+    : orderMoneyState311(o.status) === "disputed" ? 1 : o.cancelRequestStatus === "requested" ? 2 : 3;
+  return trunc311(snap.docs.map((x) => mapOrder(x.id, x.data()))
+    .sort((a, b) => rank311(a) - rank311(b) || byCreatedAsc311(a, b)), snap.docs.length, 300); // i311 proof queue FIFO
 }
-export async function adminUpdateOrder308(id: string, patch: Record<string, unknown>) {
-  const allowed = new Set(["status", "countedViews", "amountCents", "adminNote", "adminFlag",
-    "viewLedger308", "deliveryDate", "extensionRequests", "cancelRequestStatus", "proofApprovedAt308"]);
-  const clean: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(patch)) if (allowed.has(k)) clean[k] = v;
-  if (!Object.keys(clean).length) throw new Error("order-patch-not-allowed");
-  const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "orders", id), { ...clean, updatedAt: serverTimestamp() }), 8000);
-}
+// i311 adminUpdateOrder308 deleted: dead unguarded writer, setCountedViews308 is the only amount path
 // i308 counted views + amount: admin confirms real counted views; amount
 // is integer cents, capped by caller at budget/creatorsNeeded. Ledger
 // entry appended every time; correction allowed only before paid.
-export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean, capCents309 = 0) {
+export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean, capCents309 = 0, overrideCap311 = false) {
   if (!Number.isInteger(views) || views < 0 || !Number.isInteger(amountCents) || amountCents < 0)
     throw new Error("invalid-views-amount");
   if (amountCents > 0 && views === 0) throw new Error("amount-needs-views309"); // i309 no money for zero counted views
@@ -1224,7 +1400,10 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     if (st309.includes("disput")) throw new Error("order-in-dispute309"); // dispute freeze cannot be bypassed
     if (approve && !["proof submitted", "proof_submitted", "submitted", "under review", "approved", "pending payment", "payment pending"].includes(st309))
       throw new Error("proof-not-submitted309"); // approve only real submitted proof (or correction)
+    const paidCents311 = Number.isInteger(d.paidCents311) ? Number(d.paidCents311) : 0;
+    if (amountCents < paidCents311) throw new Error("amount-below-paid311"); // i311 already-paid money cannot be un-earned
     const cap309 = Number.isInteger(d.capCents309) && Number(d.capCents309) > 0 ? Number(d.capCents309) : capCents309;
+    if (cap309 <= 0 && amountCents > 0 && !overrideCap311) throw new Error("cap-unknown311"); // i311 unknown cap is not unlimited
     if (cap309 > 0 && amountCents > cap309) throw new Error("amount-above-cap309"); // per-slot cap is a hard cap
     const prevLedger = Array.isArray(d.viewLedger308) ? d.viewLedger308 : [];
     const ledger = [...prevLedger,
@@ -1298,41 +1477,53 @@ export async function decideCancel308(order: OrderDoc, approve: boolean) {
 export async function fetchAdminPayouts308(): Promise<PayoutDoc[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), limit(300))));
-  return snap.docs.map((x) => { const d = x.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined; return {
+  const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), limit(301)))); // i311 limit+1
+  return trunc311(snap.docs.map((x) => { const d = x.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined; return {
     id: x.id, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined,
     amount: centsOf250(d) / 100, method: String(d.method || ""), account: String(d.account || ""),
     status: String(d.status || "requested"), ownerUid: String(d.ownerUid || ""),
     createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
     reference: typeof d.reference === "string" ? d.reference : undefined,
-    holderName: typeof d.holderName === "string" ? d.holderName : undefined }; });
+    holderName: typeof d.holderName === "string" ? d.holderName : undefined }; })
+    .sort((a, b) => { const pa = payoutStatus98(a.status), pb = payoutStatus98(b.status); // i311 pending oldest, paid newest
+      const rank = (x: string) => x === "pending" ? 0 : x === "unknown" ? 1 : x === "paid" ? 2 : 3;
+      if (rank(pa) !== rank(pb)) return rank(pa) - rank(pb);
+      return pa === "paid" ? String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+        : byCreatedAsc311(a, b); }), snap.docs.length, 300);
 }
 // i308 admin notification producer (rules: notifications create is admin-only)
-export async function createNotification308(ownerUid: string, icon: string, text: string, href = "/dashboard") {
+export async function createNotification308(ownerUid: string, icon: string, text: string, href = "/dashboard", eventKey311?: string) {
   if (!ownerUid || !text.trim()) return;
   const { db } = await import("@/lib/firebase");
-  const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(addDoc(collection(db, "notifications"), {
-    ownerUid, icon: icon.slice(0, 8), text: text.trim().slice(0, 300),
-    href: href.startsWith("/") && href.length <= 120 ? href : "/dashboard",
-    read: false, createdAt: serverTimestamp(),
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  // i311 deterministic id from event key (once-only transitions dedupe);
+  // repeatable/manual sends pass a nonce key from the caller.
+  const key311 = eventKey311 || `nonce-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  const id311 = `notif-${hash311(ownerUid + "|" + key311)}`;
+  await timeout(runTransaction(db, async (tx) => {
+    const ref311 = doc(db, "notifications", id311);
+    if ((await tx.get(ref311)).exists()) return; // create-if-absent no-op
+    tx.set(ref311, { ownerUid, icon: icon.slice(0, 8), text: text.trim().slice(0, 300),
+      href: safeInternalHref311(href), read: false, createdAt: serverTimestamp() });
   }), 8000);
 }
 export type AdminUser308 = { uid: string; name: string; username: string; category: string; location: string;
   verified: boolean; verificationStatus: string; publicVisible: boolean; platforms: string[];
-  socials: Record<string, string>; followers: string; bio: string };
+  socials: Record<string, string>; followers: string; bio: string; createdAt?: string };
 export async function fetchAdminUsers308(): Promise<AdminUser308[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "creators"), limit(300))));
-  return snap.docs.map((x) => { const d = x.data(); return {
+  const snap = await timeout(getDocs(query(collection(db, "creators"), limit(301))));
+  return trunc311(snap.docs.map((x) => { const d = x.data(); return {
     uid: x.id, name: String(d.name || "Promoter"), username: String(d.username || ""),
     category: String(d.category || ""), location: String(d.location || ""),
     verified: d.verified === true, verificationStatus: String(d.verificationStatus || ""),
     publicVisible: d.publicVisible === true,
     platforms: Array.isArray(d.platforms) ? (d.platforms as string[]) : [],
     socials: (d.socials && typeof d.socials === "object") ? (d.socials as Record<string, string>) : {},
-    followers: String(d.followers || "—"), bio: String(d.bio || "") }; });
+    followers: String(d.followers || "—"), bio: String(d.bio || ""),
+    createdAt: isoOf311(d.createdAt) || undefined }; })
+    .sort((a, b) => a.name.localeCompare(b.name) || a.uid.localeCompare(b.uid)), snap.docs.length, 300); // i311 name asc
 }
 export async function setPublicVisible308(uid: string, visible: boolean) {
   const { db } = await import("@/lib/firebase");
@@ -1351,9 +1542,10 @@ export async function fetchDeletionRequests308(): Promise<DeletionReq308[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
   const snap = await timeout(getDocs(query(collection(db, "users"),
-    where("deletionRequest.status", "==", "requested"), limit(100))));
-  return snap.docs.map((x) => { const r = (x.data().deletionRequest || {}) as Record<string, unknown>;
-    return { uid: x.id, reason: String(r.reason || ""), at: String(r.at || ""), status: String(r.status || "") }; });
+    where("deletionRequest.status", "==", "requested"), limit(101))));
+  return trunc311(snap.docs.map((x) => { const r = (x.data().deletionRequest || {}) as Record<string, unknown>;
+    return { uid: x.id, reason: String(r.reason || ""), at: String(r.at || ""), status: String(r.status || "") }; })
+    .sort((a, b) => String(a.at || "9999").localeCompare(String(b.at || "9999"))), snap.docs.length, 100); // i311
 }
 export async function markDeletionHandled308(uid: string) {
   // Auth-account deletion itself stays in Firebase console (no server here)
@@ -1368,14 +1560,16 @@ export async function markDeletionHandled308(uid: string) {
   b309.set(doc(db, "creators", uid), { publicVisible: false }, { merge: true });
   await timeout(b309.commit(), 8000);
 }
-export type ContactMsg308 = { id: string; topic: string; email: string; reference: string; message: string; status: string; senderUid: string };
+export type ContactMsg308 = { id: string; topic: string; email: string; reference: string; message: string; status: string; senderUid: string; createdAt?: string };
 export async function fetchAdminContactMessages308(): Promise<ContactMsg308[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "contactMessages"), limit(200))));
-  return snap.docs.map((x) => { const d = x.data(); return { id: x.id, topic: String(d.topic || ""),
+  const snap = await timeout(getDocs(query(collection(db, "contactMessages"), limit(201))));
+  return trunc311(snap.docs.map((x) => { const d = x.data(); return { id: x.id, topic: String(d.topic || ""),
     email: String(d.email || ""), reference: String(d.reference || ""), message: String(d.message || ""),
-    status: String(d.status || "open"), senderUid: String(d.senderUid || "") }; });
+    status: String(d.status || "open"), senderUid: String(d.senderUid || ""),
+    createdAt: isoOf311(d.createdAt) || undefined }; })
+    .sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || byCreatedAsc311(a, b)), snap.docs.length, 200); // i311 open FIFO
 }
 export async function setContactStatus308(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
@@ -1386,11 +1580,13 @@ export type AdminReview308 = ReviewDoc & { creatorUsername: string };
 export async function fetchAdminReviews308(): Promise<AdminReview308[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "reviews"), limit(200))));
-  return snap.docs.map((x) => { const d = x.data(); return { id: x.id,
+  const snap = await timeout(getDocs(query(collection(db, "reviews"), limit(201))));
+  return trunc311(snap.docs.map((x) => { const d = x.data(); return { id: x.id,
     name: String(d.brandName || d.name || "Review"), stars: typeof d.stars === "number" ? d.stars : 5,
     text: String(d.text || ""), creatorUsername: String(d.creatorUsername || ""),
-    when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "" }; });
+    createdAt: isoOf311(d.createdAt) || undefined,
+    when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "" }; })
+    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")) || a.id.localeCompare(b.id)), snap.docs.length, 200); // i311 newest
 }
 export async function deleteReview308(id: string) {
   const { db } = await import("@/lib/firebase");
@@ -1410,6 +1606,15 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     const oSnap = oRef ? await tx.get(oRef) : null;
     if (oSnap?.exists() && orderMoneyState98(String(oSnap.data().status || "")) === "paid")
       throw new Error("order-already-paid");
+    if (!releaseToPromoter && oSnap?.exists()) { // i311 close-without-release never erases paid/available money
+      const od311 = oSnap.data();
+      const paid311 = Number.isInteger(od311.paidCents311) ? Number(od311.paidCents311) : 0;
+      if (paid311 > 0 || (orderMoneyState311(String(od311.status || "")) === "available" && centsOf250(od311) > 0)
+          || (String(od311.status || "").toLowerCase().includes("disput") && centsOf250(od311) > 0 && paid311 > 0))
+        throw new Error("dispute-close-blocked311");
+      // money available before dispute froze it: amount set + proof was approved
+      if (centsOf250(od311) > 0 && od311.proofApprovedAt308) throw new Error("dispute-close-blocked311");
+    }
     tx.update(doc(db, "disputes", disputeId),
       { status: releaseToPromoter ? "resolved-promoter" : "resolved-closed", updatedAt: serverTimestamp() });
     if (oRef && oSnap?.exists()) tx.update(oRef, {

@@ -37,7 +37,7 @@ export const catDesc273 = (c: (typeof categories)[number], lang: string) =>
 
 export type Campaign = {
   id: string; title: string; brand: string; category: string; budget: number;
-  creatorsNeeded: number; applied: number; selected?: number; deadline: string; deadlineDays?: number; desc: string; funded: boolean; ratePerMillion?: number; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap; assetPack?: AssetPack;
+  creatorsNeeded: number; applied: number; selected?: number; deadline: string; deadlineDays?: number; desc: string; funded: boolean; ratePerMillion?: number; platform?: string; status?: string; deadlineDate?: string; rights?: RightsMap; assetPack?: AssetPack; createdAt?: string; briefVersion?: string; budgetCents?: number; rateCents?: number;
 };
 
 // Demo campaigns — sample numbers only, owner rates not locked yet.
@@ -57,8 +57,9 @@ export const isSampleCampaign217 = (c: Pick<Campaign, "id">) => c.id.startsWith(
 export const campaignMaxCap = (c: Pick<Campaign, "budget" | "creatorsNeeded">) =>
   Math.round(c.budget / Math.max(1, c.creatorsNeeded));
 export const campaignRate = (c: Campaign) => c.ratePerMillion ?? campaignMaxCap(c);
-export const accruedFor = (counted: number, rate: number, cap: number) =>
-  Math.min(cap, (counted / 1_000_000) * rate);
+export const accruedFor = (counted: number, rate: number, cap: number) => // i312 unknown cap is not unlimited: no estimate
+  Number.isFinite(cap) && cap > 0
+    ? Math.max(0, Math.min(cap, (Math.max(0, counted || 0) / 1_000_000) * Math.max(0, rate || 0))) : 0;
 export const isActiveOrderStatus = (status: string) =>
   !/paid|complete|cancel|reject|approved|pending payment/i.test(status);
 export const activeOrderCount = (statuses: string[]) =>
@@ -67,8 +68,33 @@ export const activeOrderCount = (statuses: string[]) =>
 // promoters do. One slots definition + one absolute deadline everywhere.
 export const slotsRemaining = (c: Pick<Campaign, "creatorsNeeded" | "selected">) =>
   Math.max(0, c.creatorsNeeded - (c.selected ?? 0));
-export const campaignDeadlineDays = (c: Pick<Campaign, "deadline" | "deadlineDays">) =>
-  c.deadlineDays ?? (parseInt(c.deadline) || 999);
+// i311 deadline truth: derive from deadlineDate at Asia/Dhaka end-of-day.
+// parseInt("2026-12-20") used to claim 2026 days left.
+export const dhakaToday311 = (now = new Date()): string =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+export function deadlineDays311(deadlineDate?: string, now = new Date()): number | null {
+  const d = String(deadlineDate || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  const diff = Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(dhakaToday311(now) + "T00:00:00Z")) / 86400000);
+  return Number.isFinite(diff) ? diff : null;
+}
+export const campaignDeadlineDays = (c: Pick<Campaign, "deadline" | "deadlineDays" | "deadlineDate">) => {
+  const derived311 = deadlineDays311(c.deadlineDate);
+  if (derived311 !== null) return derived311;
+  if (typeof c.deadlineDays === "number" && Number.isFinite(c.deadlineDays)) return c.deadlineDays;
+  const m311 = String(c.deadline || "").match(/(\d+)\s*days?\s*(left)?/i);
+  return m311 ? Number(m311[1]) : 999;
+};
+// i311 shared href sanitizers: protocol-relative/backslash never internal.
+export function safeInternalHref311(u: unknown, fallback = "/dashboard"): string {
+  const v = typeof u === "string" ? u.trim() : "";
+  if (!v.startsWith("/") || v.startsWith("//") || v.startsWith("/\\") || /[\\\s\u0000-\u001f]/.test(v) || v.length > 512) return fallback;
+  return v;
+}
+export function safeHttpHref311(u: unknown): string {
+  const v = typeof u === "string" ? u.trim() : "";
+  return /^https?:\/\/[^\s\\]+$/i.test(v) ? v : "#";
+}
 // Iteration 95: ONE deadline format everywhere (campaigns, applications,
 // orders list, order room, delivery panel) — date + time + timezone.
 export const deadlineLabel95 = (d: Date | string) => {
@@ -78,9 +104,10 @@ export const deadlineLabel95 = (d: Date | string) => {
   return `${date}, 11:59 PM Asia/Dhaka`;
 };
 export const campaignDeadlineLabel = (c: Pick<Campaign, "deadline" | "deadlineDays" | "deadlineDate">) => {
+  if (deadlineDays311(c.deadlineDate) !== null)
+    return deadlineLabel95(new Date(String(c.deadlineDate).slice(0, 10) + "T23:59:59+06:00")); // i311 Dhaka end-of-day
   const days = campaignDeadlineDays(c);
-  const base = c.deadlineDate ? new Date(c.deadlineDate) : new Date(Date.now() + days * 86400000);
-  return deadlineLabel95(base);
+  return deadlineLabel95(new Date(Date.now() + Math.max(0, days === 999 ? 0 : days) * 86400000));
 };
 
 export const faqs = [

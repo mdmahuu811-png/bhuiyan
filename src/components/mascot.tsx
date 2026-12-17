@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useLang, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth"; // i232 account-scoped chat history
 import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
+import { safeInternalHref311 } from "@/lib/data"; // i311 chat href sanitizer
 import { IFTO179_POSTER } from "@/lib/mascot-url224"; // i216 video lazy below
 import { LineIcon } from "@/components/line-icon";
 import { IFTO196_FLOAT } from "@/lib/mascot-float196"; // i196 floating live mascot eye fix
@@ -588,11 +589,15 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const msgsRef206 = useRef<HTMLDivElement | null>(null);
   const nearBottom303 = useRef(true); // don't yank the list while reading history
   const taRef206 = useRef<HTMLTextAreaElement | null>(null);
+  const sectionRef311 = useRef<HTMLElement | null>(null);
   const hydrated206 = useRef<string | null>(null); // i232 key that finished loading
   const [loadedKey309, setLoadedKey309] = useState<string | null>(null); // i309 save only threads loaded for this key
   useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   const [video216, setVideo216] = useState<string | undefined>(undefined); // i216 lazy clip
-  useEffect(() => { let live = true; import("@/lib/mascot-video216").then((m) => { if (live) setVideo216(m.IFTO179_VIDEO); }).catch(() => {}); return () => { live = false; }; }, []);
+  const wantVideo311 = !threads.some((th) => th.id === activeId && th.msgs.length > 0); // i311 import only when empty state shows
+  useEffect(() => { if (!wantVideo311 || video216) return; let live = true;
+    import("@/lib/mascot-video216").then((m) => { if (live) setVideo216(m.IFTO179_VIDEO); }).catch(() => {});
+    return () => { live = false; }; }, [wantVideo311, video216]);
   // i206 Muse pattern: conversation history persists on this device,
   // reload resumes the last chat instead of clearing it.
   useEffect(() => {
@@ -606,7 +611,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
         th && typeof th.id === "string" && typeof th.title === "string" && Array.isArray(th.msgs))
         .map((th) => ({ ...th, updated: Number(th.updated) || 0,
           msgs: th.msgs.filter((m) => m && typeof m.id === "string" && typeof m.text === "string" && (m.from === "me" || m.from === "mascot"))
-          .map((m) => ({ ...m, href: typeof m.href === "string" && m.href.startsWith("/") ? m.href : undefined,
+          .map((m) => ({ ...m, href: typeof m.href === "string" ? safeInternalHref311(m.href, "") || undefined : undefined,
             attach208: typeof m.attach208 === "string" ? m.attach208.slice(0, 120) : undefined,
             fb208: m.fb208 === "up" || m.fb208 === "down" ? m.fb208 : undefined })).slice(-120) })) // i309 corrupt fields never crash render
         .slice(0, 30);
@@ -633,6 +638,20 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; nearBottom303.current = true; });
   }, [msgs.length, typing, activeId]);
   useEffect(() => { resetTransient309(); setQ(""); }, [chatKey232]); // i309 account switch clears draft/voice/attach
+  useEffect(() => { // i311 iOS keyboard: shrink full chat box to visual viewport, restore after
+    if (!full || typeof window === "undefined" || !window.visualViewport) return;
+    const vv = window.visualViewport; let raf311 = 0;
+    const apply311 = () => { cancelAnimationFrame(raf311); raf311 = requestAnimationFrame(() => {
+      const el = sectionRef311.current; if (!el) return;
+      const kb311 = window.innerHeight - vv.height;
+      if (kb311 > 120) { const top311 = el.getBoundingClientRect().top;
+        el.style.height = `${Math.max(280, vv.height - Math.max(0, top311) - 12)}px`; } // i311 pass4 exact visible fit
+      else el.style.height = "";
+    }); };
+    vv.addEventListener("resize", apply311); vv.addEventListener("scroll", apply311);
+    return () => { cancelAnimationFrame(raf311); vv.removeEventListener("resize", apply311);
+      vv.removeEventListener("scroll", apply311); if (sectionRef311.current) sectionRef311.current.style.height = ""; };
+  }, [full]);
   useEffect(() => { // i206 multi-line composer auto-grows like Muse
     const ta = taRef206.current; if (!ta) return;
     ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, 140)}px`;
@@ -835,6 +854,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     u.onend = () => setSpeaking207(""); u.onerror = () => setSpeaking207("");
     setSpeaking207(m.id); window.speechSynthesis.speak(u);
   }
+  useEffect(() => { setSearch208(""); setRenaming208(null); setCopied206(""); }, [chatKey232]); // i311 account switch
   const chips = pathname?.startsWith("/dashboard") ? [t("chipHow56"), t("chip61"), t("chipTrust57")]
     : pathname?.startsWith("/campaigns") ? [t("chipApply55"), t("chipRate55")]
     : pathname?.startsWith("/creators") ? [t("chipRate55"), t("chipCompare54")]
@@ -843,7 +863,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const last206 = msgs[msgs.length - 1];
   const follow206 = last206?.from === "mascot" && !typing ? chips.slice(0, 3) : [];
   return (
-    <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59 ifto206${full ? " ifto58-full ifto206-full" : ""}`} aria-label={t("mascotChat")}>
+    <section ref={sectionRef311} className={`mascot-chat mascot51 mascot54 ifto58 ifto59 ifto206${full ? " ifto58-full ifto206-full" : ""}`} aria-label={t("mascotChat")}>
       <header className="ifto64-head ifto303-head"><span className="ifto64-logo ifto180-logo ifto303-avatar"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
         <span className="ifto303-id"><b>Iftopia AI</b></span>
         {onClose && <button type="button" aria-label={lang === "bn" ? "বন্ধ করো" : "Close"} onClick={onClose}>✕</button>}</header>
@@ -870,13 +890,13 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
             <span className="ifto303-pill">Iftopia AI</span>
             <p>{t("hello58")}</p>
           </div>}
-          <div className="mascot-msgs" ref={msgsRef206} onScroll={(e) => { const el = e.currentTarget; nearBottom303.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120; }}>
+          <div className="mascot-msgs" role="log" aria-live="polite" ref={msgsRef206} onScroll={(e) => { const el = e.currentTarget; nearBottom303.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120; }}>
             {msgs.map((m) => m.from === "me"
               ? <div key={m.id} className="ifto206-row me"><div className="mascot-msg me">{m.text}{m.attach208 && <small className="ifto208-attachchip">{m.attach208}</small>}</div>
                   <span className="ifto206-actions"><button type="button" aria-label={L.edit} title={L.edit} onClick={() => { setEditing206(m.id); setQ(m.text); taRef206.current?.focus(); }}><LineIcon name="edit206" size={14} /></button></span></div>
               : <div key={m.id} className="ifto206-row"><img className="ifto206-avatar" src={MASCOT_FINAL178} alt="" width={26} height={26} />
                   <div className="ifto206-answer"><div className="mascot-msg ifto311-reply">{m.text.replace(/\s*\n\s*/g, " ").replace(/\s{2,}/g, " ").trim()}
-                    {m.href && <Link className="ifto206-action" href={m.href}>{(ACTION206[m.href] || {})[lang] || L.open} →</Link>}</div>
+                    {m.href && <Link className="ifto206-action" href={safeInternalHref311(m.href)}>{(ACTION206[m.href] || {})[lang] || L.open} →</Link>}</div>
                     <span className="ifto206-actions">
                       <button type="button" aria-label={copied206 === m.id ? L.copied : L.copy} title={copied206 === m.id ? L.copied : L.copy} onClick={() => copy206(m)}><LineIcon name={copied206 === m.id ? "check" : "copy206"} size={14} /></button>
                       <button type="button" aria-label={L.retry} title={L.retry} onClick={() => retry206(m.id)}><LineIcon name="refresh206" size={14} /></button>
@@ -895,7 +915,9 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
           {attach208 && <p className="ifto208-attachnote">{attach208} — {L.attached208} <button type="button" aria-label={L.del} onClick={() => setAttach208("")}>✕</button></p>}
           {(listening194 || voiceNote207) && <p className="ifto207-voicenote" role="status">{listening194 ? L.voiceOn : voiceNote207}</p>}
           <form className="ifto58-composer ifto199-composer ifto206-composer ifto207-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
-            <textarea ref={taRef206} value={q} rows={1} maxLength={2000}
+            <textarea ref={taRef206} value={q} rows={1} maxLength={2000} enterKeyHint="send"
+              onFocus={() => { const el = msgsRef206.current; if (el && nearBottom303.current)
+                requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; }); }} // i311 focus keeps bottom in view
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(q); } }} // i309 Bangla IME composition Enter never sends half-typed text
               placeholder={t("ask58")} aria-label={t("ask58")} />
@@ -913,9 +935,14 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     </section>
   );
 }
-export function MascotCoach() {
-  const { t } = useLang();
+export function MascotCoach() { // i311 wrapper: dense routes skip effects entirely
   const pathname = usePathname();
+  const dense311 = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin|dashboard\/messages|dashboard\/iftopia)/.test(pathname);
+  if (dense311) return null;
+  return <MascotCoachInner311 pathname={pathname} />;
+}
+function MascotCoachInner311({ pathname }: { pathname: string | null }) {
+  const { t } = useLang();
   // i205  phone-এ floating mascot-এর পিছনে black box. Root cause:
   // alpha WebM (VP9) Safari/iOS-এ transparent হয় না, video element black
   // box হয়ে যায়. Fix: default transparent cutout image (কোনো box নেই,
@@ -954,8 +981,6 @@ export function MascotCoach() {
     const reduce205 = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setLive205(!ios205 && !safari205 && !reduce205);
   }, []);
-  const dense = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin|dashboard\/messages|dashboard\/iftopia)/.test(pathname);
-  if (dense) return null;
   // i187  floating mascot stays, click opens proper Iftopia tab
   // (like Wallet/Earnings/Orders), never a popup.
   return (

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth";
+import { useAuth, clearDeviceAccountState } from "@/lib/auth";
 import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineDays } from "@/lib/data";
 import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
@@ -65,7 +65,7 @@ export function LangSelect82({ wide = false }: { wide?: boolean }) {
 
 export function Header() {
   const { lang, setLang, t } = useLang();
-  const { user, demo, setDemo } = useAuth();
+  const { user, demo, setDemo, loading: authLoading311 } = useAuth();
   const router = useRouter(); const pathname = usePathname();
   const [open, setOpen] = useState(false); const [helpOpen,setHelpOpen]=useState(false);
   useEffect(() => { setOpen(false); }, [pathname]);
@@ -82,7 +82,7 @@ export function Header() {
     if (demo && !user) { setDemo(false); setOpen(false); toast(t("exitDemo")); router.push("/"); return; }
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); }
     catch { toast(t("loadErr98"), "error"); return; } // i230 signout failure is never silent/false-success
-    ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { Object.keys(localStorage).filter((k) => k.startsWith("bhuiyan-iftopia-chats206-")).forEach((k) => localStorage.removeItem(k)); } catch {} // i234 UID-scoped chat keys too // i230 shared device: next account never inherits applied/payout/chat device state
+    clearDeviceAccountState(user?.uid); // i311 central device clear
     setDemo(false); setOpen(false); toast(t("logout")); router.push("/");
   }
   const auth121 = pathname === "/login" || pathname === "/signup"; // i121 auth header: no help/bell icons
@@ -134,7 +134,9 @@ export function Header() {
           {/* i187 language moved to Settings rounded box, header English removed */}
           {!auth121 && <button type="button" className="btn btn-ghost gethelp78 hdr146-light" aria-label={t("getHelp76")} title={t("getHelp76")} onClick={() => setHelpOpen(true)}><LineIcon name="help" size={18} />{t("getHelp76")}</button>}
           <HelpModal76 open={helpOpen} onClose={() => setHelpOpen(false)} />
-          {auth121 || (user || demo) ? null : (<>
+          {auth121 || (user || demo) ? null : authLoading311 ? (
+            <span className="btn btn-ghost" aria-hidden="true" style={{ visibility: "hidden" }}>{t("login")}</span> /* i311 no auth flash while resolving */
+          ) : (<>
             <Link href={`/login${nextQ}`} className="btn btn-ghost">{t("login")}</Link>
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}

@@ -5703,3 +5703,18 @@ html[data-theme="dark"] .ifto206 .ifto303-id small{color:#a8b3c7}
 .ifto206 .mascot-msg.ifto311-reply{white-space:normal;line-height:1.65;font-size:14.5px;color:var(--ink)}
 .ifto206-action{display:inline;margin:0 0 0 8px;padding:0;border-radius:0;background:none;color:var(--purple-deep)!important;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .ifto206-action:hover{color:var(--purple)!important}
+
+/* i311 phone reflow + chat a11y + cookie cap (shell/sidebar pattern unchanged) */
+.ifto208-attachchip,.ifto208-attachnote{overflow-wrap:anywhere;word-break:break-word}
+.ifto208-attachnote button{min-width:44px;min-height:44px}
+.ifto206 .ifto208-clip,.ifto206 .ifto194-mic{min-width:44px;min-height:44px}
+@media(max-width:640px){
+ .cookie{max-height:38dvh;overflow-y:auto} /* i311 never covers >~40% phone screen */
+ .home133-card{max-width:100%;min-width:0;overflow-wrap:anywhere}
+ .stats74,.earn181-stats{grid-template-columns:repeat(2,minmax(0,1fr))} /* i311 pass4 keep owner 2-col stat pattern, no overflow */
+ .camp109-row{flex-wrap:wrap}
+ .ifto206-rail{flex-direction:row;flex-wrap:nowrap;overflow-x:auto} /* i311 pass4 rail collapses to scroll row, New chat stays reachable */
+ .btn-row,.earn88-tabs,.apps85-side{flex-wrap:wrap}
+ form .field,form .pf73-field{flex:1 1 100%;min-width:0}
+}
+@media(max-width:640px){.toolbar221,.camp298-toolbar{flex-wrap:wrap}.toolbar221 .input{flex:1 1 140px;min-width:0}}

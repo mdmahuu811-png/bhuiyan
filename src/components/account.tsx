@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
-import { useAuth } from "@/lib/auth";
+import { useAuth, clearDeviceAccountState } from "@/lib/auth";
 import { PayoutPicker75 } from "@/components/pay75";
 import { toast } from "@/components/widgets";
 import {
@@ -106,7 +106,7 @@ export function SecurityPanel() {
       const { auth } = await import("@/lib/firebase");
       const { signOut } = await import("firebase/auth");
       await signOut(auth);
-      ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+      clearDeviceAccountState(user?.uid); // i311 central device clear
       try { Object.keys(localStorage).filter((k) => k.startsWith("bhuiyan-iftopia-chats206-")).forEach((k) => localStorage.removeItem(k)); if (user) localStorage.setItem("bhuiyan-chat-sealed238", user.uid); } catch {} // i266 every sign-out path clears UID chat keys + seal, shared device safe
       toast(t("secSignedOut"));
     } catch { toast(t("secResetFail")); }
