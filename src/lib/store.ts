@@ -724,7 +724,7 @@ export async function setVerification(uid: string, approved: boolean) {
   await timeout(b232.commit(), 8000);
 }
 export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string; category?: string; desc?: string; creatorsNeeded?: number; selected?: number; applied?: number; ratePerMillion?: number; platform?: string; deadlineDate?: string; funded?: boolean; assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap; briefVersion?: string; createdAt?: string; budgetCents?: number; rateCents?: number;
-  funding334?: FundedRecord334 | null; fundingKnown334?: boolean }; // i334 admin-only brand money record (campaignFunding/{id})
+  funding334?: FundedRecord334 | null; fundingKnown334?: boolean; killFeePct342?: number }; // i360 kill-fee mapped, never lost on edit // i334 admin-only brand money record (campaignFunding/{id})
 // i334 brand money record lives in admin-only campaignFunding/{id},
 // NEVER on the public-readable campaign doc (method/reference would
 // leak to promoters). Reads = records that exist (documentId-in);
@@ -750,7 +750,8 @@ function mapAdminCampaign329(id: string, d: Record<string, unknown>): AdminCampa
     ratePerMillion: m.ratePerMillion, platform: m.platform,
     deadlineDate: m.deadlineDate, funded: m.funded, assetPack: m.assetPack,
     rights: m.rights, briefVersion: m.briefVersion, createdAt: m.createdAt,
-    budgetCents: m.budgetCents, rateCents: m.rateCents };
+    budgetCents: m.budgetCents, rateCents: m.rateCents,
+    killFeePct342: Number.isFinite(Number(d.killFeePct342)) ? Math.min(100, Math.max(0, Number(d.killFeePct342))) : 0 }; // i360
 }
 // i329 (0.9) campaigns: draft/paused (needs a decision) segment first,
 // then the rest oldest-first; 50/page cursor.
@@ -764,11 +765,18 @@ export async function fetchAdminCampaigns(cursor329?: AdminCursor329 | null):
       || byCreatedAsc311(a, b) }, cursor329); // i311 live first within page, deadline asc
   return { ...page, items: await attachFunding334(page.items) }; // i334 funded truth per card
 }
-// i329 (0.9) targeted campaign lookups for a queue page (cap 20 reads).
+// i360 targeted campaign lookups for a queue page (cap 50, chunked).
 export async function fetchAdminCampaignsByIds329(ids: string[]): Promise<AdminCampaign[]> {
-  const docs = await fetchDocsByIds329("campaigns", ids, 20);
+  const docs = await fetchDocsByIds329("campaigns", ids, 50);
   return attachFunding334([...docs.entries()].map(([id, d]) => mapAdminCampaign329(id, d)));
 }
+// i360 legal campaign transitions; completed is final, closed/
+// cancelled reopen as draft only (never straight back to live).
+export const CAMPAIGN_TRANSITIONS360: Record<string, string[]> = {
+  draft: ["live", "paused", "closed", "cancelled"],
+  live: ["paused", "closed", "completed", "cancelled"],
+  paused: ["live", "closed", "completed", "cancelled"],
+  closed: ["draft"], completed: [], cancelled: ["draft"] };
 export async function setCampaignStatus(id: string, status: string) {
   if (!["draft", "live", "paused", "closed", "completed", "cancelled"].includes(status))
     throw new Error("campaign-status-invalid313"); // i313 closed enum
@@ -777,6 +785,10 @@ export async function setCampaignStatus(id: string, status: string) {
   await timeout(runTransaction(db, async (tx) => { // i313 Go-live cannot bypass live validation
     const snap = await tx.get(doc(db, "campaigns", id));
     if (!snap.exists()) throw new Error("campaign-not-found");
+    const curStatus360 = String(snap.data().status || "draft");
+    if (curStatus360 !== status
+        && !(CAMPAIGN_TRANSITIONS360[curStatus360] || []).includes(status))
+      throw new Error("campaign-transition-invalid360"); // i360 fresh-state guard
     if (status === "live") {
       const d = snap.data();
       const budgetCents = Number.isInteger(d.budgetCents) ? Number(d.budgetCents) : Math.round(Number(d.budget || 0) * 100);
@@ -1431,6 +1443,8 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
     ["ordersPaid", agg("orders", null, null, "paidCents311")],
     ["ordersViews", agg("orders", null, null, "countedViews")],
     ["availAmount", agg("orders", "status", avail, "amountCents")],
+    ["pendAmount360", agg("orders", "status", ["approved", "proof approved"], "amountCents")],
+    ["pendPaid360", agg("orders", "status", ["approved", "proof approved"], "paidCents311")],
     ["availPaid", agg("orders", "status", avail, "paidCents311")],
     ["proofWaiting", agg("orders", "status", ["proof_submitted", "Proof submitted", "submitted", "under review"])],
     ["selectedApps", agg("applications", "status", ["selected"])],
@@ -1460,14 +1474,19 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
   const out: AdminMoney345 = {};
   entries.forEach(([k], i) => { out[k] = vals[i]; });
   const sub = (a: string, b: string) => out[a] !== null && out[b] !== null ? Math.max(0, out[a]! - out[b]!) : null;
-  out.available = sub("availAmount", "availPaid");
+  out.available = sub("availAmount", "availPaid"); // gross, INCL. reserved slice
+  out.pendingApproved = sub("pendAmount360", "pendPaid360"); // i360 approved, not available
+  out.owedTotal = out.available !== null && out.pendingApproved !== null
+    ? out.available + out.pendingApproved : null; // i360 = liability Σ owed
   out.reserved = sub("payoutPendingGross", "payoutPendingPaid");
+  out.availableUnrequested = out.available !== null && out.reserved !== null
+    ? out.available - out.reserved : null; // i360 negative = over-reserved, shown
   out.ordersRemaining = sub("ordersAmount", "ordersPaid");
   out.payoutRemaining = sub("payoutPendingGross", "payoutPendingPaid"); // i355 failed/paid never counted remaining
   out.bkashPending = sub("bkashPendingGross", "bkashPendingPaid");
   out.nagadPending = sub("nagadPendingGross", "nagadPendingPaid");
   out.binancePending = sub("binancePendingGross", "binancePendingPaid");
-  out.coverage = out.funded !== null && out.available !== null ? out.funded - out.available : null;
+  out.coverage = out.funded !== null && out.owedTotal !== null ? out.funded - out.owedTotal : null; // i360 coverage vs Σ owed, same as liability board
   return out;
 }
 
@@ -3079,6 +3098,8 @@ function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
 export async function adminCreateCampaign308(f: CampaignForm308, idempotencyKey311?: string): Promise<string> {
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  if (!["draft", "live", "paused"].includes(f.status))
+    throw new Error("campaign-transition-invalid360"); // i360 create only draft/live/paused
   const data311 = campaignDoc308(f);
   const key311 = String(idempotencyKey311 || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
   const id311 = key311 ? `camp-${key311}` : `camp-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
@@ -3109,6 +3130,10 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
     const snap = await tx.get(doc(db, "campaigns", id));
     if (!snap.exists()) throw new Error("campaign-not-found");
     const d = snap.data();
+    const curStatus360 = String(d.status || "draft");
+    if (curStatus360 !== f.status
+        && !(CAMPAIGN_TRANSITIONS360[curStatus360] || []).includes(f.status))
+      throw new Error("campaign-transition-invalid360"); // i360 edit cannot jump states
     const sel309 = Number.isInteger(d.selectedCount239) ? Number(d.selectedCount239)
       : Number.isFinite(Number(d.selected)) ? Math.floor(Number(d.selected)) : selectedCount;
     if (f.creatorsNeeded < sel309) throw new Error("slots-below-selected");
@@ -3187,9 +3212,9 @@ export async function fetchAdminOrders308(cursor329?: AdminCursor329 | null):
   } catch { /* i319 tolerant fallback: legacy adminNote stands */ }
   return page;
 }
-// i329 (0.9) targeted order lookups (dispute amount-at-stake, cap 20).
+// i360 targeted order lookups (dispute amount-at-stake, cap 50, chunked).
 export async function fetchAdminOrdersByIds329(ids: string[]): Promise<OrderDoc[]> {
-  const docs = await fetchDocsByIds329("orders", ids, 20);
+  const docs = await fetchDocsByIds329("orders", ids, 50);
   return [...docs.entries()].map(([id, d]) => mapOrder(id, d, true));
 }
 // i338 (1.3) legacy orders have no expectedViews338 snapshot: fill the
@@ -3421,12 +3446,12 @@ export async function fetchAdminUsers308(cursor329?: AdminCursor329 | null,
   });
   return page;
 }
-// i329 (0.9) targeted promoter lookups for a queue page (cap 30 reads
-// per collection): name/suspended/wallet/counter without loading all.
+// i360 targeted promoter lookups for a queue page (cap 50 reads per
+// collection, chunked 30+20): name/suspended/wallet/counter.
 export async function fetchAdminUsersByIds329(uids: string[]): Promise<AdminUser308[]> {
   const [creators, users] = await Promise.all([
-    fetchDocsByIds329("creators", uids, 30),
-    fetchDocsByIds329("users", uids, 30),
+    fetchDocsByIds329("creators", uids, 50),
+    fetchDocsByIds329("users", uids, 50),
   ]);
   return [...creators.entries()].map(([uid, d]) => mapAdminUser329(uid, d, users.get(uid)));
 }
