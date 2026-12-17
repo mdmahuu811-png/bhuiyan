@@ -44,7 +44,7 @@ async function submitDispute(){
  else toast("Dispute noted in demo preview. Log in to open for real.")}
 const timeline:[string,string,boolean][]=[
  ["Selected","Campaign posted by Iftopia; rate shown before you applied",true],
- ["In progress","Creator prepares logo placement",/progress|proof|approved|completed|paid|dispute/i.test(stage)],
+ ["In progress","Promoter prepares logo placement",/progress|proof|approved|completed|paid|dispute/i.test(stage)],
  ["Proof submitted","Live post link shared in this room",/proof|approved|completed|paid/i.test(stage)],
  ["Views verified","Checked from the live link, not screenshots",/approved|completed|paid/i.test(stage)],
  ["Approved & released","Earnings move to your Earnings balance",completed],

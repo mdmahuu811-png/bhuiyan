@@ -70,10 +70,10 @@ const FAQ: QA[] = [
     hi: "मुझे केवल आपके डिवाइस पर यह चैट याद है — नीचे कभी भी मिटाएँ। Account data export/deletion Settings में है; held money और dispute evidence कभी delete नहीं होते।",
     ne: "मलाई तपाईंको डिभाइसमा यो च्याट मात्र याद छ — तल जुनसुकै बेला मेटाउनुहोस्। Account data export/deletion Settings मा छ; held money र dispute evidence कहिल्यै delete हुँदैन।" } },
   { href: "/dashboard", keys: ["next step", "work", "পরের step", "अगला step", "अर्को step", "compare", "finish my profile", "profile কীভাবে", "profile कैसे", "profile कसरी"], a: {
-    en: "Open Work: needs action first, then active, then done. To compare creators, check category, district, platform, average views and the per-million rate together — average views are not a guarantee. Finish your profile from You/Profile, one section at a time.",
-    bn: "Work খোলো: আগে needs action, তারপর active, তারপর done। Creator compare করতে category, district, platform, average views আর per-million rate একসাথে দেখো — average views guarantee নয়। Profile একটা একটা section করে শেষ করো।",
-    hi: "Work खोलें: पहले needs action, फिर active, फिर done। Creators compare करने के लिए category, district, platform, average views और per-million rate साथ देखें — average views guarantee नहीं है। Profile एक-एक section करके पूरी करें।",
-    ne: "Work खोल्नुहोस्: पहिले needs action, त्यसपछि active, त्यसपछि done। Creators compare गर्न category, district, platform, average views र per-million rate सँगै हेर्नुहोस् — average views guarantee होइन। Profile एक-एक section गरेर पूरा गर्नुहोस्।" } },
+    en: "Open Work: needs action first, then active, then done. To compare promoters, check category, platform, average views and the per-million rate together — average views are not a guarantee. Finish your profile from You/Profile, one section at a time.",
+    bn: "Work খোলো: আগে needs action, তারপর active, তারপর done। Promoter compare করতে category, platform, average views আর per-million rate একসাথে দেখো — average views guarantee নয়। Profile একটা একটা section করে শেষ করো।",
+    hi: "Work खोलें: पहले needs action, फिर active, फिर done। Promoters compare करने के लिए category, platform, average views और per-million rate साथ देखें — average views guarantee नहीं है। Profile एक-एक section करके पूरी करें।",
+    ne: "Work खोल्नुहोस्: पहिले needs action, त्यसपछि active, त्यसपछि done। Promoters compare गर्न category, platform, average views र per-million rate सँगै हेर्नुहोस् — average views guarantee होइन। Profile एक-एक section गरेर पूरा गर्नुहोस्।" } },
 ];
 FAQ.push({ href: "/get-started", keys: ["how does", "কীভাবে কাজ", "कैसे काम", "कसरी काम", "create a campaign", "বানাতে সাহায্য", "बनाने में मदद", "बनाउन मद्दत"], a: {
   en: "Simple: 1) Iftopia posts a campaign, 2) you apply and get selected, 3) you carry the logo in your video and submit the live link as proof; counted views are checked and paid per million in US dollars ($).",

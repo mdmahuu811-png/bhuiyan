@@ -88,7 +88,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
   readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8").includes("briefVersion: briefVersion(c!)"));
  ok("triage disputes/reports first", /dispute: 1, report: 1, ticket: 2/.test(lc) && /[Ii]nternal ordering only/.test(lc));
  const content = readFileSync(join(root, "src/lib/content.ts"), "utf8");
- for (const slug of ["create-account","verification","apply-campaign","create-campaign","payouts","disputes","account-settings",
+ for (const slug of ["create-account","verification","apply-campaign","how-campaigns-are-posted","payouts","disputes","account-settings",
            "per-million-views-pricing","niches-strong-reach","get-verified-faster","choosing-creators-by-district","pending-to-available-explained"])
   ok(`hi/ne body for ${slug}`, content.includes(`"${slug}": {`));
 }
@@ -229,7 +229,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("pro billing preview, no auto-renew charge", /nothing auto-renews/.test(o));
  ok("direct route kept with waiver, not removed", /Direct payment stays available/.test(o) && /cannot freeze, refund/.test(o));
  ok("reserved usernames incl admin/support/system", /RESERVED_USERNAMES/.test(o) && /"admin"/.test(o) && /"support"/.test(o) && /isReservedUsername/.test(o));
- ok("self-dealing banned", /Self-dealing is banned/.test(o) && /cannot hire your own creator profile/.test(o));
+ ok("self-dealing banned", /Self-dealing is banned/.test(o) && /cannot use your own promoter profile/.test(o));
  ok("password meter guidance, policy owner-open", /passwordStrength/.test(o) && /final password/.test(o));
  ok("verification machine needs-info/appeal/expired", /needs_info/.test(o) && /appeal_in_review/.test(o) && /expired/.test(o));
  ok("raw ID never stored claim", /raw ID numbers are never stored/.test(o));
@@ -1155,7 +1155,7 @@ if (live) {
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const lay=readFileSync(join(root,"src/app/layout.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); ok("duck67 overlay localize small mark", /dashboard\/iftopia/.test(mas) /* i187 proper tab supersedes popup open event */ && !/hdr-ifto/.test(ui) && !/ai-mark67/.test(mas) && /<MascotCoach \/>/.test(lay) && /কাস্টম অনুরোধ/.test(i18n) && !/mascot-coach-btn/.test(mas)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops68.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple68 one calm browse section", /sec68/.test(home) && /browse68/.test(home) && /campEyebrow63/.test(home) && /home133-cards/.test(home) && (i18n.match(/calm68/g)||[]).length>=4 && /SIMPLE68/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm68\{text-align:center/.test(css)); }
 { const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("owner68 floating iftopia logo overlay", /ifto-float68/.test(mas) && /float68/.test(mas) && (mas.match(/function IftopiaChat/g)||[]).length===1 /* i187 chat only in proper tab page */ && (i18n.match(/float68/g)||[]).length>=4 && /\.ifto-float68\{position:relative/.test(css) && /কাস্টম অনুরোধ/.test(i18n)); }
-{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops70.ts"),"utf8"); const redir=readFileSync(join(root,"src/app/work-with-bhuiyan/page.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("model70 promoter only no work-with-bhuiyan", !/strip70/.test(home) && /home120-cta/.test(home) && !/work-with-bhuiyan|work69|lead69/.test(home+ui+dash) && /redirect\("\/campaigns"\)/.test(redir) && (i18n.match(/calm70/g)||[]).length>=4 && (i18n.match(/join70/g)||[]).length>=4 && !/lead69Send/.test(i18n) && /MODEL70/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Copilot permanently dropped/.test(o)); }
+{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops70.ts"),"utf8"); const redir=readFileSync(join(root,"src/app/work-with-bhuiyan/page.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("model70 promoter only no work-with-bhuiyan", !/strip70/.test(home) && /home120-cta/.test(home) && !/work-with-bhuiyan|work69|lead69/.test(home+ui+dash) && /LegacyRoute297/.test(redir) && (i18n.match(/calm70/g)||[]).length>=4 && (i18n.match(/join70/g)||[]).length>=4 && !/lead69Send/.test(i18n) && /MODEL70/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Copilot permanently dropped/.test(o)); }
 { const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("side71 outline svg icons no emoji", /SideIcon71/.test(dash) && /strokeWidth="2"/.test(dash) && /strokeLinecap="round"/.test(dash) && !/🏠|📦|🧾|🎬|🔍|📨|📈|💰|🧮|🦎|🎧|👤|⚙️|🚪/.test(dash) && /\.side-icon71\{width:21px;height:21px;flex:none;color:#55657A;background:none\}/.test(css) && /\.side a:hover\{background:#f3f4f6;color:#111827\}/.test(css) && /\.side a\.on \.side-icon71\{color:#fff\}/.test(css) && /side-signout a \.side-icon71\{color:#be123c\}/.test(css) && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const nb=readFileSync(join(root,"src/components/notif73.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8"); const np=readFileSync(join(root,"src/app/dashboard/notifications/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
 ok("notif73 bell dropdown panel ajgubi", /Bell73/.test(ui) && !/href="\/dashboard\/notifications" className=\{`hdr-bell/.test(ui) && /notif73-panel/.test(nb) && /Escape/.test(nb) && /mousedown/.test(nb) && /markAll73/.test(nb) && /\.notif73-panel\{[^}]*width:min\(390px/.test(css) && /height:440px/.test(css) && /\.notif73-row\.unread\{background:#f5f3ff\}/.test(css) && /\.notif73-dot\{[^}]*background:#6C00FF/.test(css) && !/NotificationPrefsPanel|DigestPanel/.test(np) && /prefsMoved73/.test(np));
@@ -2848,7 +2848,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const keys237=["helpTitle237","helpSub237","helpSearch237","helpArticles237","helpFaq237","helpArtOne237","catPay237"];
  ok('i237 help dict parity en bn hi ne',keys237.every(k=>(i18n.match(new RegExp(k,'g'))||[]).length>=4));
  ok('i237 help page localised count grammar titles',help.includes('helpArtOne237')&&help.includes('artTitle237')&&help.includes('catLabel237')&&!help.includes('articles ·'));
- ok('i237 sitemap no signup status brand slugs hreflang',!sm.includes('"/signup"')&&!sm.includes('"/status"')&&sm.includes('choosing-creators-by-district')&&sm.includes('create-campaign')&&!sm.includes('alternates: { languages'));
+ ok('i237 sitemap no signup status brand slugs hreflang',!sm.includes('"/signup"')&&!sm.includes('"/status"')&&sm.includes('choosing-creators-by-district')&&sm.includes('how-campaigns-are-posted')&&!sm.includes('alternates: { languages'));
  ok('i237 robots signup status disallow',rb.includes('"/signup"')&&rb.includes('"/status"'));
  ok('i237 canonical x-default SearchAction campaigns',seo.includes('canonical: path')&&seo.includes('"x-default": `${SITE}${p}`')&&seo.includes('/campaigns?q={search_term_string}'));
  ok('i237 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3456,7 +3456,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  profile=readFileSync('src/app/[username]/page.tsx','utf8'),mediaKit=readFileSync('src/app/[username]/media-kit/page.tsx','utf8'),
  proof=readFileSync('src/components/proof.tsx','utf8'),camps=readFileSync('src/app/campaigns/page.tsx','utf8');
  ok('i282 category separate live sources empty scope',cat.includes('liveP282')&&cat.includes('liveC282')&&!cat.includes('a.live || b.live')&&cat.includes('No sample campaigns in')&&cat.includes('does not say whether live campaigns exist')&&cat.includes('Live campaigns could not load')&&cat.includes('Sample promoters'));
- ok('i282 help sitemap slugs exist legacy redirect',sitemap.includes('helpArticles.map')&&!sitemap.includes('a.slug !== "create-campaign"')&&nextCfg.includes('/help/how-it-works')&&nextCfg.includes('destination: "/help"'));
+ ok('i282 help sitemap slugs exist legacy redirect',sitemap.includes('helpArticles.map')&&!sitemap.includes('a.slug !==')&&nextCfg.includes('/help/how-it-works')&&nextCfg.includes('destination: "/help"'));
  ok('i282 verification completion never public 4lang',content.includes('completing your profile alone neither verifies you nor makes you public')&&content.includes('Only a verified promoter can be shown publicly')&&!content.includes('finish every profile section to become publicly visible')&&content.includes('profile complete করলেই verified বা public হওয়া যায় না'));
  ok('i282 demo profile sample badge no verification state',profile.includes('Sample profile — not a real promoter')&&profile.includes('!live ? <span className="badge amber">{L282.sample}</span>')&&profile.includes('Sample followers')&&profile.includes('not checked, not real reach'));
  ok('i282 demo save share report mediakit off',profile.includes('no save/share for a sample person')&&profile.includes('{live && <div style={{marginBottom:22}}><ReportBlock targetType="promoter"')&&profile.includes('Media kits are for real promoter profiles')&&proof.includes('"promoter" | "campaign"'));
@@ -3658,9 +3658,41 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i295 creators filters sticky desktop clip preserves sticky',creators.includes('filters filters295')&&css.includes('html,body{overflow-x:clip!important}')&&css.includes('.directory .filters295{position:sticky;top:88px')&&css.includes('max-height:calc(100dvh - 104px);overflow-y:auto'));
  ok('i295 referral help article four languages preview truth',content.includes('slug:"referral"')&&content.includes('Referral programme preview')&&content.includes('rewards are not live')&&content.includes('reward live নয়')&&content.includes('rewards live नहीं हैं')&&content.includes('rewards live छैनन्'));
  ok('i295 sample detail notice once no sample sample tile',(det.match(/sampleNote242/g)||[]).length===1&&!det.includes('[t("sample63"), t("sample63")]')&&det.includes('sampleSub295')&&det.includes('sample amount is the rate'));
- ok('i295 provenance iteration local label',build.includes('ITERATION = 295')&&build.includes('local-295'));
+ ok('i295 provenance iteration local label',/ITERATION = 29\d/.test(build)&&/local-29\d/.test(build)); // i296 superseded label
  ok('i295 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i295 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
+}
+{ // Iteration 296 sitemap/help audit LOCAL accumulate (live i295; no push)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-296.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ content=readFileSync('src/lib/content.ts','utf8'),sm=readFileSync('src/app/sitemap.ts','utf8'),cfg=readFileSync('next.config.mjs','utf8');
+ ok('i296 help slug renamed promoter truth four languages',content.includes('slug:"how-campaigns-are-posted"')&&!content.includes('slug:"create-campaign"')&&content.includes('Promoters do not create or post campaigns')&&content.includes('কোনো company বা brand account নেই')&&content.includes('कोई company या brand खाता नहीं है')&&content.includes('कुनै company वा brand खाता छैन'));
+ ok('i296 old help slug permanent redirect never listed',cfg.includes('source: "/help/create-campaign", destination: "/help/how-campaigns-are-posted", permanent: true')&&!sm.includes('entry(`/help/create-campaign`'));
+ // sitemap parity audit: every core route resolves to a real page, no private/reserved/noindex utility listed
+ const core296=[...sm.matchAll(/\["(\/[a-z-]*)",\s*[0-9.]+\]/g)].map(m=>m[1]);
+ const coreOk296=core296.length>=15&&core296.every(r=>{try{return !!readFileSync(join(root,'src/app'+r+'/page.tsx'),'utf8')}catch{return false}});
+ ok('i296 sitemap core routes all resolve to pages',coreOk296,core296.join(' '));
+ const banned296=['"/dashboard','"/login"','"/signup"','"/admin','"/support"','"/creators"','"/referral"','"/claims"','"/status"','"/report"','"/checkout"','"/offline"','"/view-verification"','"/get-sponsor"','"/hire-creator"','"/work-with-bhuiyan"','"/creator-rules"','/categories/${','/campaigns/${'];
+ ok('i296 sitemap no private reserved demo noindex routes',banned296.every(b=>!sm.includes(b)));
+ const helpSlugs296=[...content.matchAll(/slug:"([a-z-]+)", cat:/g)].map(m=>m[1]);
+ ok('i296 help slugs unique listed via map',helpSlugs296.length===8&&new Set(helpSlugs296).size===8&&sm.includes('helpArticles.map')&&helpSlugs296.includes('how-campaigns-are-posted'));
+ ok('i296 provenance iteration local label',/ITERATION = 29\d/.test(build)&&/local-29\d/.test(build)); // i297 superseded label
+ ok('i296 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i296 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
+}
+{ // Iteration 297 brand-slug audit LOCAL accumulate (live i295, i296 local; no push)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-297.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ legacy=readFileSync('src/components/legacy-route.tsx','utf8'),sm=readFileSync('src/app/sitemap.ts','utf8'),ops=readFileSync('src/lib/ops18.ts','utf8'),
+ cr=readFileSync('src/app/creator-rules/layout.tsx','utf8'),pr=readFileSync('src/app/promoter-rules/layout.tsx','utf8');
+ const slugs297=['get-sponsor','hire-creator','work-with-bhuiyan'];
+ ok('i297 legacy slugs explained noindex own canonical not sitemap',slugs297.every(slug=>{const pg=readFileSync(`src/app/${slug}/page.tsx`,'utf8'),lo=readFileSync(`src/app/${slug}/layout.tsx`,'utf8');return pg.includes('LegacyRoute297')&&!pg.includes('redirect(')&&lo.includes('index: false')&&lo.includes(`canonical: "/${slug}"`)&&!sm.includes(`"/${slug}"`)}));
+ ok('i297 legacy copy promoter truth four languages',legacy.includes('no company or brand accounts')&&legacy.includes('কোনো company বা brand account নেই')&&legacy.includes('कोई company या brand खाता नहीं है')&&legacy.includes('कुनै company वा brand खाता छैन')&&legacy.includes('not hired directly')&&legacy.includes('bKash, Nagad or Binance only'));
+ ok('i297 reserved promoters plus legacy slugs',ops.includes('"promoters"')&&slugs297.every(slug=>ops.includes(`"${slug}"`))&&ops.includes('"checkout"')&&ops.includes('"creator-rules"'));
+ ok('i297 creator-rules canonical parity redirect target',cr.includes('langAlternates("/promoter-rules")')&&!cr.includes('langAlternates("/creator-rules")')&&pr.includes('langAlternates("/promoter-rules")'));
+ const vis297=['src/app/dashboard/notifications/page.tsx','src/app/dashboard/admin/page.tsx','src/app/dashboard/orders/[id]/roi/page.tsx','src/components/widgets.tsx'].map(f=>readFileSync(f,'utf8')).join(' ');
+ ok('i297 visible creator hire wording promoter',vis297.includes('All promoters')&&vis297.includes('Promoter verified')&&vis297.includes('Promoter result')&&!vis297.includes('before you hire'));
+ ok('i297 provenance iteration local label',build.includes('ITERATION = 297')&&build.includes('local-297'));
+ ok('i297 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i297 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

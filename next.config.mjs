@@ -12,7 +12,8 @@ const nextConfig = {
     { source: "/blog/niches-cheapest-reach", destination: "/blog/niches-strong-reach", permanent: true }, // i244 slug claim
     { source: "/blog/held-payments-explained", destination: "/blog/pending-to-available-explained", permanent: true }, // i244
     { source: "/promoters", destination: "/creators", permanent: true }, // i292 directory root, never promoter-not-found
-    { source: "/help/how-it-works", destination: "/help", permanent: true }]; }, // i282 legacy sitemap-listed help URL, no such article: land on Help Centre, never a generic not-found
+    { source: "/help/how-it-works", destination: "/help", permanent: true }, // i282 legacy sitemap-listed help URL, no such article: land on Help Centre, never a generic not-found
+    { source: "/help/create-campaign", destination: "/help/how-campaigns-are-posted", permanent: true }]; }, // i296 old slug implied brand posting; article is promoter truth: Iftopia posts every campaign
   async headers() {
     return [
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },

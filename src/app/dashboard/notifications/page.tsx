@@ -93,13 +93,13 @@ export default function P() {
       <div className="panel" style={{ marginTop: 18 }}>
         <h3 className="notif73-savedh"><LineIcon name="bell" size={19} /> {t("savedAlerts")} {alertsLive ? "" : "(this device / demo data)"}</h3>
         <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>
-          Matches are checked on this page against current creators and campaigns
+          Matches are checked on this page against current promoters and campaigns
           {alertsLive ? " from your saved alerts" : ""}. {L275.push}
         </p>
         {alerts.length ? alerts.map(({ s, creators, campaigns }) => (
           <div className="row" key={s.id}>
             <span>
-              <b>{s.q || s.cats.join(", ") || "All creators"}</b>
+              <b>{s.q || s.cats.join(", ") || "All promoters"}</b>
               <span style={{ color: "var(--gray)" }}> · {[...s.plats, ...s.locs].join(", ") || "any platform/district"}{s.maxBudget ? ` · up to $${s.maxBudget.toLocaleString("en-US")}` : ""}</span>
               <br /><span className="badge green">{creators} creators {t("matchesNow")}</span>{" "}
               <span className="badge">{campaigns} campaigns {t("matchesNow")}</span>
@@ -112,7 +112,7 @@ export default function P() {
           </div>
         )) : (
           <>
-            <p style={{ color: "var(--gray)" }}>No saved searches yet. Filter the creator directory, then save the search to get match counts here.</p>
+            <p style={{ color: "var(--gray)" }}>No saved searches yet. Filter the promoter directory, then save the search to get match counts here.</p>
             <Link href="/creators" className="btn btn-purple">Find creators & save a search</Link>
           </>
         )}

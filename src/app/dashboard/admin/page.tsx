@@ -45,7 +45,7 @@ useEffect(()=>{if(isAdmin){fetchPendingUsers().then(setPending);fetchAdminCampai
 async function auditLog(action:string,target:string,detail=""){const e=await logAudit(user?.uid||"demo-admin",user?.name||"Admin (demo)",action,target,detail);setAudit(prev=>[e,...prev])}
 const live=isAdmin&&pending!==null;const queue=creators.slice(0,6);
 async function decide(uid:string,ok:boolean){setState({...state,[uid]:ok?"Approved":"Rejected"});
- try{await setVerification(uid,ok);await auditLog(ok?"verify.approve":"verify.reject",uid);toast(ok?"Creator verified ✔ — badge unlocked":"Verification rejected")}
+ try{await setVerification(uid,ok);await auditLog(ok?"verify.approve":"verify.reject",uid);toast(ok?"Promoter verified ✔ — badge unlocked":"Verification rejected")}
  catch{toast("Updated on screen only — cloud sync failed (check connection / permissions).")}}
 async function camp(id:string,status:string){setCampState({...campState,[id]:status});
  try{await setCampaignStatus(id,status);await auditLog("campaign."+status,id);toast("Campaign "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
@@ -59,7 +59,7 @@ async function dispute(id:string,status:string){setDispState({...dispState,[id]:
  try{await setDisputeStatus(id,status);await auditLog("dispute."+status,id);toast("Dispute "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
 const waiting=live?pending!.filter(u=>!state[u.uid]).length:queue.filter(c=>!state[c.id]).length;
 if(!isAdmin)return(<DashShell title="Admin" sub="Admin access only."><div className="panel"><h3>No admin access</h3><p style={{color:"var(--gray)",lineHeight:1.7}}>This account is not an admin, so no queues or actions are shown. Admin role is granted only through the protected setup process — nobody can grant it to themselves from the website.</p></div></DashShell>); // i264 non-admin never sees demo queue/actions
-return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Review pending creators and moderate campaigns. Approve only after checking socials and portfolio.":"Demo queue — in production only admin accounts see real data. Your role: "+role}>
+return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Review pending promoters and moderate campaigns. Approve only after checking socials and portfolio.":"Demo queue — in production only admin accounts see real data. Your role: "+role}>
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
 <div className="kpis"><div className="kpi"><b>{waiting}</b><span>Waiting review</span></div>
 <div className="kpi"><b>{Object.values(state).filter(s=>s==="Approved").length}</b><span>Approved today</span></div>
@@ -81,13 +81,13 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(s)}>{s}</span>
 <button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={()=>decide(u.uid,true)}>✔ Approve</button>
 <button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={()=>decide(u.uid,false)}>Reject</button></div></div>)})
-:<p style={{color:"var(--gray)"}}>No creators waiting for verification right now. 🎉</p>)
+:<p style={{color:"var(--gray)"}}>No promoters waiting for verification right now. 🎉</p>)
 :queue.map(c=>{const s=state[c.id]||(c.verified?"Approved":"Pending review");return(
 <div className="row" key={c.id}><div><b>{c.name}</b><div style={{color:"var(--gray)",fontSize:14}}>{c.category} · {c.location} · {c.followers} followers · {c.platforms.join(", ")} (demo)</div></div>
 <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(s)}>{s}</span>
 <button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={()=>setState({...state,[c.id]:"Approved"})}>✔ Approve</button>
 <button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={()=>setState({...state,[c.id]:"Rejected"})}>Reject</button></div></div>)})}
-<p style={{color:"var(--gray)",fontSize:14}}>Approving unlocks the verified badge on the creator profile. Email + in-app notification follow in the live system.</p></div>
+<p style={{color:"var(--gray)",fontSize:14}}>Approving unlocks the verified badge on the promoter profile. Email + in-app notification follow in the live system.</p></div>
 <div className="panel" style={{marginBottom:18}}><h3>Campaign moderation</h3>
 {isAdmin?(camps.length?camps.map(c=>{const s=campState[c.id]||c.status;return(
 <div className="row" key={c.id}><div><b>{c.title}</b><div style={{color:"var(--gray)",fontSize:14}}>{c.brand} · budget ${c.budget.toLocaleString("en-US")}</div></div>
@@ -160,7 +160,7 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 <button key={n} className={`pay ${tmpl===i?"on":""}`} onClick={()=>setTmpl(i)} aria-pressed={tmpl===i}>{n}</button>))}</div>
 <div style={{border:"1px solid var(--line)",borderRadius:14,padding:20,lineHeight:1.7}}>
 <b>{["Subject: You're verified ✔ — Iftopia","Subject: Proof submitted for your order","Subject: Payout sent","Subject: Dispute opened — held money frozen"][tmpl]}</b>
-<p style={{color:"var(--gray)"}}>{["Hi {name}, your creator profile is verified. Your badge is live and you can apply to campaigns. — Team Iftopia",
+<p style={{color:"var(--gray)"}}>{["Hi {name}, your promoter profile is verified. Your badge is live and you can apply to campaigns. — Team Iftopia",
 "Hi {brand}, {creator} submitted the live post link. Review verified views in the order room, then approve or request a revision.",
 "Hi {name}, ${amount} was sent to your {method}. Timing depends on the provider; track it in Earnings & Wallet.",
 "Hi {name}, a dispute was opened on order {ref}. Held money stays frozen while both sides submit evidence and admin reviews."][tmpl]}</p>

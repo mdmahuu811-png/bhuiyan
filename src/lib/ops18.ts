@@ -105,17 +105,17 @@ export const RESERVED_USERNAMES = new Set([
   "robots", "manifest", "favicon", "null", "undefined", "me", "you",
   "ai", "campaign", "creator", "brand", "earn", "payout", "apply", "join", // i218 round39 future-route namespaces
   "forgot-password", "reset-password", "home", "search", // i232 recovery routes never profiles
-  "explore", "discover", "verify", "verified", "premium", "pro", "promoter-rules", // i244 comment-swallowed names restored
+  "explore", "discover", "promoters", // i297 directory redirect route reserved like creators "verify", "verified", "premium", "pro", "promoter-rules", // i244 comment-swallowed names restored
 ]);
 export const isReservedUsername = (u: string) =>
   RESERVED_USERNAMES.has(u.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""));
 export const RESERVED_NOTE =
   "Reserved names (admin, support, system and every site route) can never be taken " +
-  "as a creator username, so /admin can never collide with a public profile.";
+  "as a promoter username, so /admin can never collide with a public profile.";
 
 // ---------- Identity: roles, self-dealing, password, verification steps ----------
 export const SELF_DEALING_NOTE =
-  "Self-dealing is banned: you cannot hire your own creator profile, apply to your " +
+  "Self-dealing is banned: you cannot use your own promoter profile, apply to your " +
   "own campaign, or review your own order. The order room blocks brand = creator " +
   "on the same account; duplicate accounts made to bypass this are a strike matter.";
 export const ROLE_MODEL_NOTE =

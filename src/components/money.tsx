@@ -95,7 +95,7 @@ export function TrustPanel({ c, live }: { c: Creator; live: boolean }) {
   const rows: [string, string, string][] = [
     [t("socialConnected"), c.platforms.join(", ") || "—", c.platforms.length ? "connected" : "none"],
     [t("ownershipChecked"), live && c.verified ? "Admin reviewed account ownership" : t("notChecked"), live && c.verified ? "checked" : "pending"],
-    [t("metricsChecked"), live && c.avgViews ? `Avg views ${c.avgViews.toLocaleString("en-US")} (creator-reported, spot-checked)` : t("notChecked") + (live ? "" : ""), live && c.avgViews ? "checked" : "pending"],
+    [t("metricsChecked"), live && c.avgViews ? `Avg views ${c.avgViews.toLocaleString("en-US")} (promoter-reported, spot-checked)` : t("notChecked") + (live ? "" : ""), live && c.avgViews ? "checked" : "pending"],
     ["Campaign pay", "Per million counted views at the rate shown on each Iftopia campaign", "info"], // i234 no Pro/brand rows
   ];
   return (

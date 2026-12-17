@@ -80,7 +80,7 @@ export function LogoMockPreview({ compact = false }: { compact?: boolean }) {
         <label>On screen {seconds}s<input type="range" min={3} max={15} value={seconds} onChange={(e) => setSeconds(+e.target.value)} aria-label="Seconds on screen" /></label>
         <button className="btn btn-purple" onClick={() => { setTick(0); setPlaying(!playing); }}>{playing ? "⏸ Pause" : "▶ Preview"}</button>
       </div>
-      {!compact && <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>See exactly where your logo sits before you hire — corner, size and seconds are agreed in the campaign brief, then proven with the live link.</p>}
+      {!compact && <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>See exactly where your logo sits before posting — corner, size and seconds are agreed in the campaign brief, then proven with the live link.</p>}
     </div>
   );
 }
@@ -93,7 +93,7 @@ export function ProofPanel({ name }: { name: string }) {
           <div className="tile" key={s}><b style={{ fontSize: 17 }}>{b}</b><span>{s}</span></div>
         ))}
       </div>
-      <p style={{ color: "var(--gray)", lineHeight: 1.7, margin: 0 }}>Every order carries the same proof chain, so brand and creator always look at identical numbers.</p>
+      <p style={{ color: "var(--gray)", lineHeight: 1.7, margin: 0 }}>Every order carries the same proof chain, so Iftopia and the promoter always look at identical numbers.</p>
     </section>
   );
 }
@@ -137,7 +137,7 @@ export function AvailabilityCalendar({ seed = 1 }: { seed?: number }) {
    <div key={i} style={{border:"1px solid var(--line)",borderRadius:12,padding:10,textAlign:"center",opacity:busy?.55:1}}>
    <b style={{display:"block"}}>{d.toLocaleDateString("en-GB",{weekday:"short"})}</b><span>{d.getDate()} {d.toLocaleDateString("en-GB",{month:"short"})}</span>
    <small style={{display:"block",fontWeight:800,color:busy?"#b45309":"#15803d"}}>{busy?"Booked":"Open"}</small></div>))}</div>
-  <p style={{color:"var(--gray)",fontSize:13}}>Preview calendar — creator confirms the exact slot in the order room before deposit.</p></section>;
+  <p style={{color:"var(--gray)",fontSize:13}}>Preview calendar — promoter confirms the exact slot in the order room before posting.</p></section>;
 }
 // Toast system (event-based, no provider plumbing). Iteration 88:
 // error kind = red icon/role alert — validation never looks like success.

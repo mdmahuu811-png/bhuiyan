@@ -45,10 +45,10 @@ export default function P({ params }: { params: Promise<{ id: string }> }) {
           <div className="tile"><b>{roi.perThousand ? fmt(roi.perThousand) : "—"}</b><span>Cost per 1,000 views</span></div>
           <div className="tile"><b>{roi.perMillion ? fmt(roi.perMillion) : "—"}</b><span>Cost per 1M views</span></div>
         </div>
-        <h3 style={{ marginTop: 22 }}>Creator result</h3>
+        <h3 style={{ marginTop: 22 }}>Promoter result</h3>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
-            <thead><tr>{["Creator", "Order amount", "Verified views", "Payable views", "Cost / 1M"].map((h) =>
+            <thead><tr>{["Promoter", "Order amount", "Verified views", "Payable views", "Cost / 1M"].map((h) =>
               <th key={h} style={{ textAlign: "left", padding: "10px 8px", borderBottom: "2px solid var(--line)" }}>{h}</th>)}</tr></thead>
             <tbody><tr>
               {[withName || "—", fmt(amount), calc.verifiedViews.toLocaleString("en-US"),
