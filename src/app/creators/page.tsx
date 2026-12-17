@@ -129,7 +129,7 @@ function Directory() {
             </select></div>
           <div className="fgroup"><label><input type="checkbox" disabled={!loading && !live && !verifiedOnly} aria-describedby={!loading && !live ? "verified-note258" : undefined} checked={verifiedOnly} onChange={(e) => { setVerifiedOnly(e.target.checked); setPage(1); }} /> {t("verifiedOnly241")} ✔</label>
             {!loading && !live && <p id="verified-note258" style={{ color: "var(--gray)", fontSize: 12.5, lineHeight: 1.55, margin: "6px 0 0" }}>{L258.vnote}</p>}</div>
-          {results.length > 0 && <button className="btn btn-ghost" style={{ width: "100%", marginBottom: 10 }} // i283 one Clear only: empty panel owns recovery at zero
+          {/* i290 one Clear only: empty panel owns recovery at zero */}{results.length > 0 && <button className="btn btn-ghost" style={{ width: "100%", marginBottom: 10 }}
             onClick={() => { setQ(""); setCats([]); setPlats([]); setVerifiedOnly(false); setMinFollowers(0); setMinViews(0); setPage(1); }}>
             {t("clearAll241")}</button>}
         </aside>

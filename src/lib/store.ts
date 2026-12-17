@@ -47,14 +47,14 @@ export async function fetchCreators(): Promise<{ items: Creator[]; live: boolean
   } catch { /* fall through to demo */ }
   return { items: demoCreators, live: false };
 }
-export async function fetchCreator(username: string): Promise<{ item: Creator | null; live: boolean }> {
+export async function fetchCreator(username: string): Promise<{ item: Creator | null; live: boolean; error291?: boolean }> { // i291 failure distinct from unknown promoter
   const demo = demoCreators.find((c) => c.username === username || c.id === username) || null;
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "creators"), where("username", "==", username), where("publicVisible", "==", true), limit(1)))); // i268 rules are not filters: unconstrained list is denied, public profile query must constrain publicVisible
     if (!snap.empty) return { item: mapCreator(snap.docs[0].id, snap.docs[0].data()), live: true };
-  } catch { /* demo fallback */ }
+  } catch { return { item: demo, live: false, error291: !demo }; } // i291 query failure/timeout is unavailable, never proof of not-found
   return { item: demo, live: false };
 }
 export async function fetchCampaigns(): Promise<{ items: Campaign[]; live: boolean; error270?: boolean }> { // i270 failure vs empty-live distinct, never claim none exist on error

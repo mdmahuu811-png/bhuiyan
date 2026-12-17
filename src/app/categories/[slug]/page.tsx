@@ -69,14 +69,14 @@ export default function CategoryPage({ params }: { params: Promise<{ slug: strin
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <p style={{ display: "flex", gap: 10, alignItems: "center" }}><DemoBadge live={liveP282 && liveC282} />
-            <span style={{ color: "var(--gray)" }}>{loading ? l.loading : countLine273}</span></p>
-          <div className="sec-head" style={{ textAlign: "left", margin: "24px 0" }}><h2 style={{ fontSize: 30 }}>{promHead282}</h2></div>
+            <span style={{ color: "var(--gray)" }}>{loading ? l.loading : countLine273}</span>{!loading && liveP282 !== liveC282 && <span style={{ color: "var(--gray)" }}>{lang === "bn" ? "· promoter ও campaign আলাদা source থেকে — যেটি demo সেটি demo হিসেবেই labelled" : lang === "hi" ? "· promoter और campaign अलग source से — जो demo है वही demo labelled है" : lang === "ne" ? "· promoter र campaign फरक source बाट — जुन demo हो त्यही demo labelled छ" : "· promoters and campaigns load separately — whichever source is demo is labelled demo"}</span>}</p>
+          {(loading || inCat.length > 0) && <div className="sec-head" style={{ textAlign: "left", margin: "24px 0" }}><h2 style={{ fontSize: 30 }}>{promHead282}</h2></div>}{/* i289 no empty sample heading above an empty panel */}
           {loading ? <div className="skel" style={{ minHeight: 240 }} />
             : inCat.length ? <div className="grid3">{inCat.map((c) => <CreatorCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><div className="big80"><LineIcon name="clapper" size={44} /></div><h3>{l.noProm}</h3>
                 <p>{first273}</p>
                 <Link href="/signup" className="btn btn-lime">{l.join}</Link></div>}
-          <div className="sec-head" style={{ textAlign: "left", margin: "48px 0 24px" }}><h2 style={{ fontSize: 30 }}>{liveC282 ? l.live : l.sample}</h2></div>
+          {(loading || camps.length > 0) && <div className="sec-head" style={{ textAlign: "left", margin: "48px 0 24px" }}><h2 style={{ fontSize: 30 }}>{liveC282 ? l.live : l.sample}</h2></div>}{/* i289 empty Sample campaigns heading removed; empty panel states scope */}
           {loading ? <div className="skel" style={{ minHeight: 240 }} role="status" aria-busy="true" aria-label={l.loading} />
             : camps.length ? <div className="grid3">{camps.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><div className="big80"><LineIcon name="megaphone" size={44} /></div><h3>{noCamp273}</h3>

@@ -61,10 +61,10 @@ export function PayoutMethodsPanel() {
           <span style={{ display: "flex", gap: 8 }}>
             {!m.isDefault && <button className="btn btn-ghost" style={{ padding: "6px 12px", fontSize: 13 }}
               onClick={() => persist(withDefault(list, m.id))}>{t("payMakeDefault")}</button>}
-            {confirmRemove266 === m.id
+            {/* i290 removing default promotes next, never zero-default; comment never rendered */}{confirmRemove266 === m.id
               ? <button className="btn btn-ghost" style={{ padding: "6px 12px", fontSize: 13, color: "#b91c1c" }}
                   aria-label={t("payRemove") + " " + m.method + " " + m.masked}
-                  onClick={() => { const rest = list.filter((x) => x.id !== m.id); persist(rest.length && !rest.some((x) => x.isDefault) ? withDefault(rest, rest[0].id) : rest); setConfirmRemove266(""); }}>{t("payRemove")}?</button> // i266 removing default promotes next, never zero-default
+                  onClick={() => { const rest = list.filter((x) => x.id !== m.id); persist(rest.length && !rest.some((x) => x.isDefault) ? withDefault(rest, rest[0].id) : rest); setConfirmRemove266(""); }}>{t("payRemove")}?</button>
               : <button className="btn btn-ghost" style={{ padding: "6px 12px", fontSize: 13 }}
                   aria-label={t("payRemove") + " " + m.method + " " + m.masked}
                   onClick={() => setConfirmRemove266(m.id)}>{t("payRemove")}</button>}

@@ -50,9 +50,9 @@ export default function HelpPage() {
             ))}
           </div>
           <p style={{ textAlign: "center", color: "var(--gray)" }} aria-live="polite">{`${articles233.length} ${articles233.length===1?t("helpArtOne237"):t("helpArtMany237")} · ${shown.length} ${shown.length===1?t("helpAnsOne237"):t("helpAnsMany237")}`}
-            {(q || topic233) && !bothEmpty272 && <> // i283 one Clear recovery only, in the empty panel
+            {(q || topic233) && !bothEmpty272 && <>{/* i290: developer comment must never render as page text (was visible i283 note) */}
             {" "}<button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => { setQ(""); setTopic233(""); }}>{t("helpClear237")}</button></>}</p>
-          {!bothEmpty272 && <><div className="sec-head"><h2>{t("helpArticles237")}</h2></div> // i283 no empty articles heading above the no-match panel
+          {!bothEmpty272 && <><div className="sec-head"><h2>{t("helpArticles237")}</h2></div>{/* i290 no empty articles heading; comment in braces, never rendered */}
           <div className="grid3" style={{ marginBottom: 64 }}>
             {articles233.map((a) => (
               <Link key={a.slug} href={`/help/${a.slug}`} className="card cat">

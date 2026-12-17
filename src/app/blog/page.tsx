@@ -73,7 +73,7 @@ export default function BlogPage() {
             </div>) : (
             <div className="panel empty" role="status">
               <div className="big big72"><LineIcon name="search" size={34} /></div>
-              <h3>{L.none}</h3><p style={{ color: "var(--gray)" }}>{L.scope}</p> // i283 zero names its scope, never implies no articles exist
+              <h3>{L.none}</h3><p style={{ color: "var(--gray)" }}>{L.scope}</p>{/* i290 zero names its scope; comment never rendered */}
               <p><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { setQ(""); setTag("All"); }}>{L.clear}</button></p>
             </div>)}
         </div>

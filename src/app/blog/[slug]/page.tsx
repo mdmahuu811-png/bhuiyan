@@ -15,10 +15,10 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
   // share reports shared/copied/failed honestly, never silent false success.
   const [shareMsg272, setShareMsg272] = useState("");
   const L272 = {
-    en: { start: "Get Started →", share: "Share article", related: "Related articles", shared: "Shared.", copied: "Link copied.", failed: "Sharing failed — copy the address from your browser.", min: "{n} min read" },
-    bn: { start: "শুরু করুন →", share: "আর্টিকেল শেয়ার করুন", related: "সম্পর্কিত আর্টিকেল", shared: "শেয়ার হয়েছে।", copied: "লিংক কপি হয়েছে।", failed: "শেয়ার হয়নি — ব্রাউজার থেকে ঠিকানা কপি করুন।", min: "{n} মিনিট পড়া" },
-    hi: { start: "शुरू करें →", share: "लेख साझा करें", related: "संबंधित लेख", shared: "साझा हुआ।", copied: "लिंक कॉपी हुआ।", failed: "साझा नहीं हुआ — ब्राउज़र से पता कॉपी करें।", min: "{n} मिनट पढ़ना" },
-    ne: { start: "सुरु गर्नुहोस् →", share: "लेख साझा गर्नुहोस्", related: "सम्बन्धित लेख", shared: "साझा भयो।", copied: "लिङ्क कपी भयो।", failed: "साझा भएन — ब्राउजरबाट ठेगाना कपी गर्नुहोस्।", min: "{n} मिनेट पढाइ" },
+    en: { start: "Get Started →", share: "Share article", related: "Related articles", shared: "Shared.", copied: "Link copied.", cancelled: "Share cancelled — nothing was shared.", failed: "Sharing failed — copy the address from your browser.", min: "{n} min read" },
+    bn: { start: "শুরু করুন →", share: "আর্টিকেল শেয়ার করুন", related: "সম্পর্কিত আর্টিকেল", shared: "শেয়ার হয়েছে।", copied: "লিংক কপি হয়েছে।", cancelled: "শেয়ার বাতিল হয়েছে — কিছু শেয়ার হয়নি।", failed: "শেয়ার হয়নি — ব্রাউজার থেকে ঠিকানা কপি করুন।", min: "{n} মিনিট পড়া" },
+    hi: { start: "शुरू करें →", share: "लेख साझा करें", related: "संबंधित लेख", shared: "साझा हुआ।", copied: "लिंक कॉपी हुआ।", cancelled: "साझा रद्द हुआ — कुछ साझा नहीं हुआ।", failed: "साझा नहीं हुआ — ब्राउज़र से पता कॉपी करें।", min: "{n} मिनट पढ़ना" },
+    ne: { start: "सुरु गर्नुहोस् →", share: "लेख साझा गर्नुहोस्", related: "सम्बन्धित लेख", shared: "साझा भयो।", copied: "लिङ्क कपी भयो।", cancelled: "साझा रद्द भयो — केही साझा भएन।", failed: "साझा भएन — ब्राउजरबाट ठेगाना कपी गर्नुहोस्।", min: "{n} मिनेट पढाइ" },
   }[lang];
   const tag272: Record<string, Record<string, string>> = {
     "Promoter Tips": { en: "Promoter Tips", bn: "Promoter টিপস", hi: "Promoter टिप्स", ne: "Promoter टिप्स" },
@@ -52,10 +52,10 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
           <div><h2 style={{ color: "#fff" }}>{bn ? "আজই শুরু করুন" : hi ? "आज ही शुरू करें" : ne ? "आजै सुरु गर्नुहोस्" : "Start today"}</h2><p>{bn ? "Promoter হয়ে campaign-এ apply করুন, logo বসান, প্রতি মিলিয়ন counted view-তে dollar আয় করুন।" : hi ? "Promoter बनकर campaign में apply करें, logo लगाएं और प्रति million counted views पर dollar कमाएं।" : ne ? "Promoter बनेर campaign मा apply गर्नुहोस्, logo राख्नुहोस् र प्रति million counted views मा dollar कमाउनुहोस्।" : "Join as a promoter, apply to campaigns and earn dollars per million counted views."}</p></div>
           <span style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <Link href="/signup" className="btn btn-lime">{L272.start}</Link>
-            <button type="button" className="btn btn-white" onClick={async () => { const url = window.location.href;
+            <button type="button" className="btn btn-white" onClick={async () => { setShareMsg272(""); const url = window.location.href;
               try { if (navigator.share) { await navigator.share({ title: document.title, url }); setShareMsg272(L272.shared); }
-                else { await navigator.clipboard.writeText(url); setShareMsg272(L272.copied); } }
-              catch (e) { if ((e as Error)?.name !== "AbortError") setShareMsg272(L272.failed); } }}>{L272.share}</button>
+                else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); setShareMsg272(L272.copied); } else { const ta=document.createElement("textarea"); ta.value=url; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); const ok289=document.execCommand("copy"); ta.remove(); setShareMsg272(ok289 ? L272.copied : L272.failed); } }
+              catch (e) { setShareMsg272((e as Error)?.name === "AbortError" ? L272.cancelled : L272.failed); } }}>{L272.share}</button>
           </span>
           {shareMsg272 && <p role="status" aria-live="polite" style={{ color: "#fff", margin: "10px 0 0" }}>{shareMsg272}</p>}
         </div>
@@ -63,7 +63,7 @@ export default function Article({ params }: { params: Promise<{ slug: string }> 
         <div className="grid3">
           {related.map((r) => (
             <Link key={r.slug} href={`/blog/${r.slug}`} className="card" style={{ padding: 22 }}>
-              <span className="chip">{tag272[r.tag]?.[lang] ?? r.tag}</span>
+              <span className="chip">{tag272[r.tag]?.[lang] ?? r.tag}</span>{" "}
               <h3 style={{ fontSize: 17, lineHeight: 1.45 }}>{bn ? r.titleBn : hi && r.titleHi ? r.titleHi : ne && r.titleNe ? r.titleNe : r.titleEn}</h3>
               <p style={{ color: "var(--gray)", fontSize: 13 }}>{`${date272(r.date)} · ${read272(r.read)}`}</p>
             </Link>))}

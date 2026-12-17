@@ -3306,7 +3306,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i272 blog localised hi ne desc search count date empty clear',blog.includes('L272')&&blog.includes('descHi')&&blog.includes('titleHi')&&blog.includes('Intl.DateTimeFormat')&&blog.includes('setTag("All")')&&blog.includes('কোনো আর্টিকেল')&&blog.includes('कोई लेख')&&blog.includes('कुनै लेख')&&!blog.includes('English + বাংলা'));
  ok('i272 blog claims qualified counted views desc hi ne',content.includes('Verification checklist: what reviewers look for')&&!content.includes('Get verified faster')&&content.includes('can earn strong organic reach')&&content.includes('reach is never guaranteed')&&!content.includes('ভেরিফায়েড ভিউ')&&content.includes('descHi:')&&content.includes('descNe:'));
  ok('i272 blog article share honest localised related',post.includes('shareMsg272')&&post.includes('AbortError')&&post.includes('সম্পর্কিত আর্টিকেল')&&post.includes('संबंधित लेख')&&post.includes('सम्बन्धित लेख')&&!post.includes('>Share article</button>'));
- ok('i272 terms hi ne language note preview no acceptance claim',terms.includes('lang="hi"')&&terms.includes('lang="ne"')&&terms.includes('Hindi सारांश अभी उपलब्ध नहीं')&&terms.includes('Nepali सारांश अहिले उपलब्ध छैन')&&terms.includes('Preview version: December 2026')&&terms.includes('not final legal acceptance'));
+ ok('i272 terms hi ne language note preview no acceptance claim',terms.includes('lang="hi"')&&terms.includes('lang="ne"')&&terms.includes('Hindi सारांश अभी उपलब्ध नहीं')&&terms.includes('Nepali सारांश अहिले उपलब्ध छैन')&&terms.includes('Preview version: 2026-12-preview')&&terms.includes('not final legal acceptance'));
  ok('i272 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
  ok('i272 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i272 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3549,9 +3549,48 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i288 privacy verified-public deletion backups correction',privacy.includes('only once you are verified')&&privacy.includes('does not publish it by itself')&&privacy.includes('Copies in backups or logs may remain')&&privacy.includes('not promised as an instant erase everywhere')&&privacy.includes('ask support to correct')&&privacy.includes('backup বা log-এর কপি'));
  ok('i288 promoter rules manipulated views correction summaries',rulesPage.includes('bots, view farms, paid fake engagement')&&rulesPage.includes('only genuine audience views can be counted')&&rulesPage.includes('badge or earnings taken away in error are restored')&&rulesPage.includes('ভুল প্রমাণিত হলে সিদ্ধান্ত ঠিক করা হয়')&&rulesPage.includes('गलती साबित हो तो फैसला ठीक किया जाता है')&&rulesPage.includes('गल्ती प्रमाणित भए निर्णय सच्याइन्छ'));
  ok('i288 refund post-cancel counted views bangla parity',refund.includes('does not by itself erase counted views')&&refund.includes('unless the proof or views are found invalid')&&refund.includes('Pending earning এখনো paid টাকা নয়')&&refund.includes('Payout request fail হলে')&&refund.includes('no on-site deposit to refund'));
- ok('i288 provenance iteration local label',build.includes('ITERATION = 288')&&build.includes('local-288'));
+ ok('i288 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
  ok('i288 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i288 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+
+{ // Iteration 289 rounds501-505 LOCAL accumulate (i288 live; no push yet)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-289.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ terms=readFileSync('src/app/terms/page.tsx','utf8'),blog=readFileSync('src/app/blog/[slug]/page.tsx','utf8'),
+ content=readFileSync('src/lib/content.ts','utf8'),cat=readFileSync('src/app/categories/[slug]/page.tsx','utf8'),
+ cfg=readFileSync('next.config.mjs','utf8'),sitemap=readFileSync('src/app/sitemap.ts','utf8');
+ ok('i289 terms version id bangla parity',terms.includes('2026-12-preview')&&terms.includes('Account তৈরি free')&&terms.includes('কোনো payout timeline, minimum বা fee-এর প্রতিশ্রুতি নেই')&&terms.includes('count ঠিক হলে earning আবার হিসাব হয়')&&terms.includes('promoter-only')===false&&terms.includes('no company or brand accounts'));
+ ok('i289 blog share cancelled fallback feedback',blog.includes('Share cancelled')&&blog.includes('শেয়ার বাতিল হয়েছে')&&blog.includes('execCommand("copy")')&&blog.includes('role="status"')&&!blog.includes('name !== "AbortError"'));
+ ok('i289 counted views defined four languages',content.includes('Counted views means genuine audience views')&&content.includes('কেনা, bot বা manipulated views গোনা হয় না')&&content.includes('ख़रीदे, bot या manipulated views नहीं गिने जाते')&&content.includes('किनिएका, bot वा manipulated views गनिँदैनन्'));
+ ok('i289 category empty sample heading removed mixed disclosure',cat.includes('loading || camps.length > 0')&&cat.includes('loading || inCat.length > 0')&&cat.includes('whichever source is demo is labelled demo'));
+ ok('i289 help how-it-works redirect sitemap consistent',cfg.includes('source: "/help/how-it-works", destination: "/help", permanent: true')&&!sitemap.includes('how-it-works'));
+ ok('i289 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i289 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i289 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA'));
+}
+
+{ // Iteration 290 rounds506-510 LOCAL accumulate (i288 live, i289 local; no push yet)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-290.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ help=readFileSync('src/app/help/page.tsx','utf8'),blog=readFileSync('src/app/blog/page.tsx','utf8'),
+ account=readFileSync('src/components/account.tsx','utf8'),creators=readFileSync('src/app/creators/page.tsx','utf8'),
+ i18n=readFileSync('src/lib/i18n.tsx','utf8'),campLayout=readFileSync('src/app/campaigns/[id]/layout.tsx','utf8');
+ const files290=[]; const walk290=(d)=>{for(const n of readdirSync(d)){const f=d+'/'+n; if(statSync(f).isDirectory()) walk290(f); else if(f.endsWith('.tsx')) files290.push(f);}}; walk290('src');
+ const leak290=files290.filter(f=>/(<\/\w+>|<>|<\/>)\s+\/\//.test(readFileSync(f,'utf8')));
+ ok('i290 no rendered developer comment in any tsx',leak290.length===0&&help.includes('developer comment must never render')&&blog.includes('comment never rendered')&&account.includes('comment never rendered')&&creators.includes('one Clear only'));
+ ok('i290 campaign card promoter terminology',i18n.includes('Fashion and beauty promoters wanted')&&i18n.includes('tech promoters')&&i18n.includes('maxPer84:"max per promoter"')&&!i18n.includes('creators wanted')&&campLayout.includes('Apply free as a promoter'));
+ ok('i290 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i290 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i290 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA'));
+}
+
+{ // Iteration 291 rounds511-515 LOCAL accumulate (live i288, i289+i290 local; no push yet)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-291.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ prof=readFileSync('src/app/[username]/page.tsx','utf8'),store=readFileSync('src/lib/store.ts','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
+ ok('i291 unknown promoter never infinite skeleton timeout error retry',prof.includes('timer291')&&prof.includes('9000')&&prof.includes('loadErr291')&&prof.includes('attempt291')&&prof.includes('role="alert"')&&prof.includes('does not mean the promoter does not exist')&&prof.includes('L276.nfH')&&store.includes('error291'));
+ ok('i291 remember-me checkbox starts off saved email prefill only',login.includes('const [remember120, setRemember120] = useState(false)')&&!login.includes('setRemember120(true)')&&login.includes('if (v) setEmail(v)')&&login.includes('Turn it off on a shared device')&&login.includes('never your password'));
+ ok('i291 provenance iteration local label',build.includes('ITERATION = 291')&&build.includes('local-291'));
+ ok('i291 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i291 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA'));
 }
 
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
