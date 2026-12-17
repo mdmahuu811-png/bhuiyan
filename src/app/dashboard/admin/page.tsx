@@ -1,5 +1,5 @@
 "use client"; import { useEffect,useState } from "react"; import { DashShell } from "@/components/dash"; import { creators, badgeCls } from "@/lib/data";
-import { useAuth } from "@/lib/auth"; import { fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus, fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes, setDisputeStatus, fetchAdminClaims, decideAdminClaim, saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs, type AdminClaim, type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc, type ReportDoc, type AuditEntry } from "@/lib/store";
+import { useAuth } from "@/lib/auth"; import { fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus, fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes, setDisputeStatus, saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs, type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc, type ReportDoc, type AuditEntry } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets";
 import { AdminTriage } from "@/components/lifecycle";
 import { triageItem } from "@/lib/lifecycle";
@@ -39,9 +39,9 @@ const[camps,setCamps]=useState<AdminCampaign[]>([]);const[campState,setCampState
 const[tickets,setTickets]=useState<TicketDoc[]>([]);const[ticketState,setTicketState]=useState<Record<string,string>>({});
 const[disputes,setDisputes]=useState<DisputeDoc[]>([]);const[dispState,setDispState]=useState<Record<string,string>>({});
 const[adminReply,setAdminReply]=useState<Record<string,string>>({});const[reports,setReports]=useState<ReportDoc[]>([]);const[repState,setRepState]=useState<Record<string,string>>({});const[audit,setAudit]=useState<AuditEntry[]>([]);
-const[ann,setAnn]=useState({on:false,text:""});const[tmpl,setTmpl]=useState(0);const[claims,setClaims]=useState<AdminClaim[]>([]);const[claimState,setClaimState]=useState<Record<string,string>>({});
+const[ann,setAnn]=useState({on:false,text:""});const[tmpl,setTmpl]=useState(0);
 useEffect(()=>{try{const a=JSON.parse(localStorage.getItem("bhuiyan-announcement")||"null");if(a)setAnn(a)}catch{}},[]);
-useEffect(()=>{if(isAdmin){fetchPendingUsers().then(setPending);fetchAdminCampaigns().then(setCamps);fetchAdminTickets().then(setTickets);fetchAdminDisputes().then(setDisputes);fetchAdminClaims().then(setClaims);fetchAdminReports().then(setReports);fetchAuditLogs().then(setAudit)}},[isAdmin]);
+useEffect(()=>{if(isAdmin){fetchPendingUsers().then(setPending);fetchAdminCampaigns().then(setCamps);fetchAdminTickets().then(setTickets);fetchAdminDisputes().then(setDisputes);fetchAdminReports().then(setReports);fetchAuditLogs().then(setAudit)}},[isAdmin]);
 async function auditLog(action:string,target:string,detail=""){const e=await logAudit(user?.uid||"demo-admin",user?.name||"Admin (demo)",action,target,detail);setAudit(prev=>[e,...prev])}
 const live=isAdmin&&pending!==null;const queue=creators.slice(0,6);
 async function decide(uid:string,ok:boolean){setState({...state,[uid]:ok?"Approved":"Rejected"});
@@ -72,7 +72,6 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 ...tickets.map(tk=>triageItem("ticket",tk.id,tk.subject,ticketState[tk.id]||tk.status)),
 ...(live?pending!.map(u=>triageItem("verification",u.uid,u.name+" · "+u.category,state[u.uid]||u.status)):queue.filter(c=>!state[c.id]).map(c=>triageItem("verification",c.id,c.name+" (demo)","pending"))),
 ...camps.filter(c=>!/live/i.test(campState[c.id]||c.status)).map(c=>triageItem("campaign",c.id,c.title,campState[c.id]||c.status)),
-...claims.map(cl=>triageItem("admin-claim",cl.uid,cl.name||cl.email,claimState[cl.uid]||cl.status)),
 ]}/>
 <Ref47Panel/><Pro47Panel/><Price47Panel/><Chat47Panel/><Priv46Panel/><Analytics46Panel/><Chat46Panel/><Notif45Panel/><Support45Panel/><Admin45Panel/><Chat45Panel/><Payout44Panel/><Dispute44Panel/><Verify44Panel/><Chat44Panel/><Checkout43Panel/><Chat43Panel/><Perp43Panel/><Arena43Panel/><Dash42Panel/><Order42Panel/><Browse42Panel/><Arena42Panel/><Data41Panel/><Settings41Panel/><Auth41Panel/><Poe41Panel/><Creator40Panel/><Camp40Panel/><Onboard40Panel/><Mobile40Panel/><Pro39Panel/><Price39Panel/><Search39Panel/><Adm38Panel/><Sec38Panel/><Dash38Panel/><Notif37Panel/><Supp37Panel/><Masc37Panel/><Ver36Panel/><Brand36Panel/><Mist36Panel/><Disp35Panel/><Share35Panel/><Mist35Panel/><Pay34Panel/><Proof34Panel/><Splash34Panel/><Mist34Panel/><Fund33Panel/><Order33Panel/><Icon33Panel/><Qwen33Panel/><Mist33Panel/><Camp32Panel/><Word32Panel/><Read32Panel/><Mist32Panel/><Wordmark31Panel/><Camp31Panel/><Entry31Panel/><Duck31Panel/><Dash30Panel/><Trust30Panel/><Seo30Panel/><Onboard30Panel/><Checkout29Panel/><Glossary29Panel/><Lang28Panel/><Order28Panel/><Header27Panel/><Campaign27Panel/><Search26Panel/><Asset26Panel/><Mino25Panel/><Trust25Panel/><Fork24Panel/><Simple24Panel/><GateE23Panel/><Trust23Panel/><Seo23Panel/><SliceD22Panel/><At24Panel/><Mobile22Panel/><SliceC21Panel/><I18nCoverage21Panel/><Vendor21Panel/><Remediation20Panel/><SliceAB20Panel/><Grok20Panel/><StatesDispute20Panel/><GoNoGoPanel/><SliceCPanel/><SliceDEPanel/><EnterprisePanel/><RegionalPanel/><Year2Panel/><GrowthImplPanel/><ConsolidationPanel/><AdminOpsPanel/><LaunchPanel/><SupportMacrosPanel/>
 <div className="panel" style={{marginBottom:18}}><h3>Verification queue</h3>
@@ -140,17 +139,8 @@ return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Revie
 <span className="badge gray">{e.when?new Date(e.when).toLocaleString("en-GB"):""}</span></div>))
 :<p style={{color:"var(--gray)"}}>No admin actions recorded on this device yet — actions you take above appear here.</p>}
 </div>
-<div className="panel" style={{marginBottom:18}}><h3>🛡 Admin access requests</h3>
-{isAdmin?(claims.length?claims.map(cl=>{const s=claimState[cl.uid]||cl.status;return(
-<div className="row" key={cl.uid}><div><b>{cl.name||cl.email}</b><div style={{color:"var(--gray)",fontSize:14}}>{cl.email} · {cl.uid.slice(0,10)}…</div></div>
-<div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(s)}>{s}</span>
-<button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"approved"});try{await decideAdminClaim(cl.uid,true);await auditLog("adminClaim.approve",cl.uid,cl.email);toast("Admin approved — role written")}catch{toast("Sync failed — check connection/permissions")}}}>✔ Make admin</button>
-<button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={async()=>{setClaimState({...claimState,[cl.uid]:"rejected"});try{await decideAdminClaim(cl.uid,false);await auditLog("adminClaim.reject",cl.uid,cl.email)}catch{}}}>Reject</button></div></div>)})
-:<p style={{color:"var(--gray)"}}>No admin requests yet. Requests from /dashboard/admin-setup appear here.</p>)
-:<p style={{color:"var(--gray)"}}>Request admin access from <a href="/dashboard/admin-setup" style={{fontWeight:800}}>Admin setup</a> — Muse handles the rest.</p>}
-</div>
 <div className="panel" style={{marginBottom:18}}><h3>📣 Announcement banner</h3>
-<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Admin saves go to server config (siteConfig, rules redeployed 2026-12-14 04:40) and show for everyone; device preview remains as fallback. <a href="/dashboard/admin-setup" style={{fontWeight:800}}>Admin setup →</a></p>
+<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Admin saves go to server config (siteConfig, rules redeployed 2026-12-14 04:40) and show for everyone; device preview remains as fallback.</p>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:220}} placeholder="Banner text…" aria-label="Announcement text" value={ann.text} onChange={e=>setAnn({...ann,text:e.target.value})}/>
 <button className="btn btn-purple" onClick={async()=>{const v={...ann,on:true};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(true,v.text);await auditLog("announcement.on","siteConfig",v.text.slice(0,80));toast("Announcement ON for everyone")}catch{toast("Announcement on (this device) — server save failed, check connection/permissions")}}}>Turn on</button>
 <button className="btn btn-ghost" onClick={async()=>{const v={...ann,on:false};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(false,v.text);await auditLog("announcement.off","siteConfig");toast("Announcement OFF for everyone")}catch{toast("Announcement off (this device)")}}}>Turn off</button></div>

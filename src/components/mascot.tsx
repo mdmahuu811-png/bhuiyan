@@ -1,8 +1,8 @@
 "use client";
 // Mascot AI chat (confirmed, replaces Messages/support entry):
-// chameleon avatar, instant FAQ answers bn/en/hi/ne by keyword match,
-// escalate to admin via support ticket / guest report. No fake AI claim:
-// answers are the platform FAQ, unknown questions escalate.
+// chameleon avatar, answers bn/en/hi/ne from the server AI route
+// (/api/iftopia-ai) when an API key is configured, with the built-in
+// keyword-FAQ below as automatic fallback so the chat never breaks.
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -225,7 +225,10 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const pathname = usePathname();
   const [reduce180, setReduce180] = useState(false);
   const timer206 = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abortAiRef = useRef<AbortController | null>(null); // stop cancels the AI request
+  const replySeqRef = useRef(0); // stale AI replies never land after Stop / New chat
   const msgsRef206 = useRef<HTMLDivElement | null>(null);
+  const nearBottom303 = useRef(true); // don't yank the list while reading history
   const taRef206 = useRef<HTMLTextAreaElement | null>(null);
   const hydrated206 = useRef<string | null>(null); // i232 key that finished loading
   useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
@@ -256,7 +259,14 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   }, [threads, chatKey232]);
   const active206 = threads.find((th) => th.id === activeId) || null;
   const msgs = active206 ? active206.msgs : [];
-  useEffect(() => { const el = msgsRef206.current; if (el) el.scrollTop = el.scrollHeight; }, [msgs.length, typing, activeId]);
+  // i303: scroll the message list inside the box (never the page), after
+  // paint — but only when already near the bottom, or for your own message,
+  // so reading older messages is never yanked away by an arriving answer.
+  useEffect(() => {
+    const el = msgsRef206.current; if (!el) return;
+    if (!nearBottom303.current && msgs[msgs.length - 1]?.from !== "me") return;
+    requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; nearBottom303.current = true; });
+  }, [msgs.length, typing, activeId]);
   useEffect(() => { // i206 multi-line composer auto-grows like Muse
     const ta = taRef206.current; if (!ta) return;
     ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, 140)}px`;
@@ -278,10 +288,44 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   }
   function reply206(threadId: string, s: string, prior: Msg206[]) {
     setTyping(true);
-    timer206.current = setTimeout(() => {
-      patch206(threadId, (th) => ({ ...th, updated: Date.now(), msgs: [...th.msgs, answer206(s, prior)] }));
-      setTyping(false);
-    }, 1100); // Mino pattern: typing visible before answer
+    const seq = ++replySeqRef.current;
+    const started = Date.now();
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    abortAiRef.current = ctrl;
+    const timeout = ctrl ? setTimeout(() => ctrl.abort(), 25000) : null;
+    (async () => {
+      let msg: Msg206;
+      try {
+        // Real AI first (server route holds the key). Any failure —
+        // not configured, offline, timeout, upstream error — falls back
+        // to the existing keyword-FAQ answer below.
+        const res = await fetch("/api/iftopia-ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: ctrl?.signal,
+          body: JSON.stringify({
+            message: s.slice(0, 2000),
+            lang,
+            history: prior.slice(-10).map((m) => ({ from: m.from, text: m.text.slice(0, 1000) })),
+          }),
+        });
+        const data = (await res.json().catch(() => null)) as { ok?: boolean; text?: string } | null;
+        if (!res.ok || !data?.ok || !data.text?.trim()) throw new Error("ai-unavailable");
+        // Keep the FAQ's page shortcut button when the question matches one.
+        msg = { id: `a${Date.now()}`, from: "mascot", text: data.text.trim(), href: answer206(s, prior).href };
+      } catch {
+        msg = answer206(s, prior);
+      } finally {
+        if (timeout) clearTimeout(timeout);
+      }
+      // Mino pattern: typing visible at least ~1100ms before the answer.
+      const wait = Math.max(0, 1100 - (Date.now() - started));
+      timer206.current = setTimeout(() => {
+        if (replySeqRef.current !== seq) return; // stopped / new chat meanwhile
+        patch206(threadId, (th) => ({ ...th, updated: Date.now(), msgs: [...th.msgs, msg] }));
+        setTyping(false);
+      }, wait);
+    })();
   }
   function ask(text: string) {
     const s = text.trim(); if (!s || typing) return;
@@ -306,7 +350,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     setQ("");
     reply206(tid, s, prior);
   }
-  function stop206() { if (timer206.current) clearTimeout(timer206.current); setTyping(false); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); setSpeaking207(""); }
+  function stop206() { replySeqRef.current++; abortAiRef.current?.abort(); if (timer206.current) clearTimeout(timer206.current); setTyping(false); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); setSpeaking207(""); }
   function retry206(msgId: string) { // regenerate: replace this answer, keep the question
     if (!active206 || typing) return;
     const idx = active206.msgs.findIndex((m) => m.id === msgId);
@@ -393,9 +437,10 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const follow206 = last206?.from === "mascot" && !typing ? chips.slice(0, 3) : [];
   return (
     <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59 ifto206${full ? " ifto58-full ifto206-full" : ""}`} aria-label={t("mascotChat")}>
-      {!full && <header className="ifto64-head"><span className="ifto64-logo ifto180-logo"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
-        <b>{t("mascotChat")}</b><span className="hdr-ifto-end"><span className="ai-pill-menu ifto64-ai">AI</span></span>
-        {onClose && <button type="button" aria-label={lang === "bn" ? "বন্ধ করো" : lang === "hi" ? "बंद करें" : lang === "ne" ? "बन्द गर्नुहोस्" : "Close"} onClick={onClose}>✕</button>}</header>}
+      <header className="ifto64-head ifto303-head"><span className="ifto64-logo ifto180-logo ifto303-avatar"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
+        <span className="ifto303-id"><b>Iftopia AI</b><small><i className="ifto303-dot" aria-hidden />{lang === "bn" ? "Online · তোমার ভাষায় উত্তর দেয়" : lang === "hi" ? "Online · आपकी भाषा में जवाब" : lang === "ne" ? "Online · तपाईंको भाषामा जवाफ" : "Online · answers in your language"}</small></span>
+        <span className="hdr-ifto-end"><span className="ai-pill-menu ifto64-ai">AI</span></span>
+        {onClose && <button type="button" aria-label={lang === "bn" ? "বন্ধ করো" : lang === "hi" ? "बंद करें" : lang === "ne" ? "बन्द गर्नुहोस्" : "Close"} onClick={onClose}>✕</button>}</header>
       <div className="ifto206-wrap">
         {full && <aside className="ifto206-rail" aria-label={L.history}>
           <button type="button" className="ifto206-new" onClick={newChat206}><LineIcon name="plus206" size={16} />{L.newChat}</button>
@@ -406,7 +451,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
                 ? <input className="ifto208-rename" defaultValue={th.title} autoFocus aria-label={L.rename208}
                     onBlur={(e) => { const v = e.target.value.trim(); if (v) patch206(th.id, (x) => ({ ...x, title: v.slice(0, 60) })); setRenaming208(null); }}
                     onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setRenaming208(null); }} />
-                : <button type="button" className="ifto206-thread-main" onClick={() => { stop206(); setActiveId(th.id); }} aria-current={th.id === activeId ? "true" : undefined}>{th.title || L.untitled}</button>}
+                : <button type="button" className="ifto206-thread-main" onClick={() => { stop206(); nearBottom303.current = true; setActiveId(th.id); }} aria-current={th.id === activeId ? "true" : undefined}>{th.title || L.untitled}</button>}
               <button type="button" className="ifto206-thread-del" aria-label={L.rename208} title={L.rename208} onClick={() => setRenaming208(th.id)}><LineIcon name="edit206" size={13} /></button>
               <button type="button" className="ifto206-thread-del" aria-label={L.del} title={L.del} onClick={() => delete206(th.id)}><LineIcon name="trash" size={14} /></button>
             </div>)}
@@ -416,9 +461,10 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
         <div className="ifto206-main">
           {msgs.length === 0 && <div className="ifto59-empty">
             <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={190} height={190} /> : <MascotVideo300 src={video216} poster={IFTO179_POSTER} width={190} height={190} />}</span>
+            <span className="ifto303-pill">Iftopia AI</span>
             <p>{t("hello58")}</p>
           </div>}
-          <div className="mascot-msgs" ref={msgsRef206}>
+          <div className="mascot-msgs" ref={msgsRef206} onScroll={(e) => { const el = e.currentTarget; nearBottom303.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120; }}>
             {msgs.map((m) => m.from === "me"
               ? <div key={m.id} className="ifto206-row me"><div className="mascot-msg me">{m.text}{m.attach208 && <small className="ifto208-attachchip">{m.attach208}</small>}</div>
                   <span className="ifto206-actions"><button type="button" aria-label={L.edit} title={L.edit} onClick={() => { setEditing206(m.id); setQ(m.text); taRef206.current?.focus(); }}><LineIcon name="edit206" size={14} /></button></span></div>
