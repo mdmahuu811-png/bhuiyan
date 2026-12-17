@@ -2237,20 +2237,35 @@ export type LiabilityBoard334 = { liability: Liability334 | null;
 export async function fetchLiability334(): Promise<LiabilityBoard334> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
-  const agg = async (col: string, statuses: string[] | null,
-    fields: string[]): Promise<Record<string, number> | null> => {
+  // i362: ONE sum field per aggregate query. Two sums in one query
+  // (amountCents + paidCents311/322) needs a composite index carrying
+  // status+both sum fields, never published — aggregates failed and
+  // the board showed "—" even after single-field indexes went live.
+  const aggOne = async (col: string, statuses: string[] | null,
+    field: string): Promise<number | null> => {
     try {
-      const spec: Record<string, unknown> = { n334: fs.count() };
-      fields.forEach((f) => { spec[f] = fs.sum(f); });
       const q = statuses
         ? fs.query(fs.collection(db, col), fs.where("status", "in", statuses))
         : fs.collection(db, col);
-      const s = await timeout(fs.getAggregateFromServer(q as never, spec as never));
+      const s = await timeout(fs.getAggregateFromServer(q as never,
+        { v362: fs.sum(field) } as never));
       const d = s.data() as Record<string, number>;
-      const out: Record<string, number> = { n334: Math.max(0, Math.round(d.n334 || 0)) };
-      fields.forEach((f) => { out[f] = Math.max(0, Math.round(d[f] || 0)); });
-      return out;
+      return Math.max(0, Math.round(d.v362 || 0));
     } catch { return null; } };
+  const agg = async (col: string, statuses: string[] | null,
+    fields: string[]): Promise<Record<string, number> | null> => {
+    const vals = await Promise.all(fields.map((f) => aggOne(col, statuses, f)));
+    if (vals.some((v) => v === null)) return null;
+    const out: Record<string, number> = {};
+    fields.forEach((f, i) => { out[f] = vals[i] as number; });
+    if (!statuses) {
+      try {
+        const s = await timeout(fs.getAggregateFromServer(
+          fs.collection(db, col) as never, { n334: fs.count() } as never));
+        out.n334 = Math.max(0, Math.round((s.data() as Record<string, number>).n334 || 0));
+      } catch { return null; }
+    }
+    return out; };
   const [avail, pend, disp, reserved, funded, liveBudget] = await Promise.all([
     agg("orders", ["pending payment", "payment pending", "completed", "complete"],
       ["amountCents", "paidCents311"]),

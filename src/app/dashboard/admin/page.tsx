@@ -28,7 +28,7 @@ import {
   payoutIntegrity324, walletCooling324, proofFrozen324, type KillSwitch324,
   fetchAdminCounts329, fetchAdminDoc329, fetchAdminUsersByIds329, // i329 step4
   fetchAdminCampaignsByIds329, fetchAdminOrdersByIds329, adminStatusBadge329,
-  fundedTruth334, validateFundedRecord334, fetchLiability334, saveCampaignFunding334, // i334 (1.1)
+  fundedTruth334, validateFundedRecord334, fetchLiability334, saveCampaignFunding334, liabilityFromDocs334, // i334 (1.1) + i362 fallback
   parseViews338, viewsEcho338, viewsOverExpected338, duplicateProof338, // i338 (1.3)
   canonicalProofUrl338, payoutRunGroups338, payoutCsv338, payoutRunSummary338, // i338 (1.4)
   fetchAdminExpectedViews338,
@@ -893,6 +893,9 @@ export default function P() {
       .forEach((a) => m.set(a.campaignId, (m.get(a.campaignId) || 0) + 1));
     return m;
   }, [apps]);
+  const liabFallback362 = (!liab334?.liability && (orders.length || payouts.length))
+    ? liabilityFromDocs334(orders, payouts) : null;
+  const liabShow362 = liab334?.liability || liabFallback362;
   const stats = useMemo(() => ({ // i329 KPI via count queries; loaded-page fallback
     promoters: counts329?.promoters ?? (users.length || null),
     liveCamps: counts329?.liveCamps ?? (camps.length ? camps.filter((c) => c.status === "live").length : null),
@@ -1173,13 +1176,13 @@ export default function P() {
           </div>
           <div className="panel"><h3>💰 Liability board / দায়ের হিসাব</h3>
             <div className="adm308-kpis" style={{ marginBottom: 8 }}>
-              <div className="adm308-kpi"><b>{liab334?.liability ? money308(liab334.liability.totalOwedCents) : "—"}</b>
+              <div className="adm308-kpi"><b>{liabShow362 ? money308(liabShow362.totalOwedCents) : "—"}</b>
                 <span>Σ Owed total / মোট দায়</span></div>
-              <div className="adm308-kpi"><b>{liab334?.liability ? money308(liab334.liability.availableCents) : "—"}</b>
+              <div className="adm308-kpi"><b>{liabShow362 ? money308(liabShow362.availableCents) : "—"}</b>
                 <span>Available, not yet requested / Available, এখনো রিকোয়েস্ট হয়নি</span></div>
-              <div className="adm308-kpi"><b>{liab334?.liability ? money308(liab334.liability.pendingCents) : "—"}</b>
+              <div className="adm308-kpi"><b>{liabShow362 ? money308(liabShow362.pendingCents) : "—"}</b>
                 <span>Pending (approved, not available) / Pending (approved)</span></div>
-              <div className="adm308-kpi"><b>{liab334?.liability ? money308(liab334.liability.reservedCents) : "—"}</b>
+              <div className="adm308-kpi"><b>{liabShow362 ? money308(liabShow362.reservedCents) : "—"}</b>
                 <span>Reserved (payout requested) / Reserved (পেআউট রিকোয়েস্ট)</span></div>
               <div className="adm308-kpi"><b>{liab334?.fundedRecordedCents != null ? money308(liab334.fundedRecordedCents) : "—"}</b>
                 <span>Brand money recorded{liab334?.fundedRecords != null ? ` (${liab334.fundedRecords} records)` : ""} / রেকর্ড করা ব্র্যান্ডের টাকা</span></div>
@@ -1188,17 +1191,17 @@ export default function P() {
                   ? "⚠️ Shortfall vs owed / দায়ের তুলনায় ঘাটতি" : "Coverage vs owed / দায়ের তুলনায় কভারেজ"}</span></div>
               <div className="adm308-kpi"><b>{liab334?.liveBudgetCents != null ? money308(liab334.liveBudgetCents) : "—"}</b>
                 <span>Live + paused campaign budgets / Live + paused বাজেট</span></div>
-              <div className="adm308-kpi"><b>{liab334?.liability ? money308(liab334.liability.disputedCents) : "—"}</b>
+              <div className="adm308-kpi"><b>{liabShow362 ? money308(liabShow362.disputedCents) : "—"}</b>
                 <span>Disputed (at stake, not in Σ owed) / Disputed (মোট দায়ে নেই)</span></div>
             </div>
-            {!!liab334?.liability?.overReservedCents && <p className="adm324-warn" role="alert">
-              ⚠️ Reserved exceeds available gross by {money308(liab334.liability.overReservedCents)} — payout requests claim more than approved orders prove. Investigate before paying.
-              / Reserved, available-এর চেয়ে {money308(liab334.liability.overReservedCents)} বেশি — পেমেন্টের আগে খতিয়ে দেখুন।</p>}
+            {!!liabShow362?.overReservedCents && <p className="adm324-warn" role="alert">
+              ⚠️ Reserved exceeds available gross by {money308(liabShow362.overReservedCents)} — payout requests claim more than approved orders prove. Investigate before paying.
+              / Reserved, available-এর চেয়ে {money308(liabShow362.overReservedCents)} বেশি — পেমেন্টের আগে খতিয়ে দেখুন।</p>}
             {(liab334 === null || liab334.liability === null
               || liab334.fundedRecordedCents === null) &&
               <p className="adm308-muted">
               {liab334 === null ? "Loading… / লোড হচ্ছে…"
-                : liab334.liability === null ? "⚠️ Liability could not load — “—” = unknown, not $0. / হিসাব লোড হয়নি — “—” মানে অজানা, $0 নয়।"
+                : liab334.liability === null ? (liabFallback362 ? "Loaded queue হিসাব / Loaded-queue figures (aggregate unavailable)" : "⚠️ Liability could not load — “—” = unknown, not $0. / হিসাব লোড হয়নি — “—” মানে অজানা, $0 নয়।")
                 : "⚠️ Brand money record could not load — publish Firestore rules (campaignFunding). / ব্র্যান্ডের টাকার রেকর্ড লোড হয়নি — Firestore rules (campaignFunding) পাবলিশ করুন।"}
               </p>}
           </div>
