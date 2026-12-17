@@ -4,7 +4,7 @@
 // wrong on first load; other errors keep the manual Retry.
 import { useEffect } from "react";
 import Link from "next/link";
-export default function Error({ error }: { error: Error; reset: () => void }) {
+export default function Error({ error, reset }: { error: Error; reset: () => void }) {
   useEffect(() => {
     console.error("[iftopia143]", error?.name, error?.message);
     const msg = `${error?.name || ""} ${error?.message || ""}`;

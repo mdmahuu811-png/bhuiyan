@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@custom-variant phone { @media (max-width:767.98px),(pointer:coarse) and (max-height:500.98px) { @slot; } }
+@custom-variant desk { @media (min-width:768px) and (min-height:501px),(min-width:768px) and (pointer:fine),(min-width:768px) and (pointer:none) { @slot; } }
 
 :root{
   --purple:hsl(261,86%,51%); --purple-deep:hsl(261,86%,38%); --purple-dark:#2a1065;
@@ -7034,4 +7036,12 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .pf306-verified{width:16px!important;height:16px!important}
  .pf306-verified svg{width:16px!important;height:16px!important}
  .tab307.tab328{z-index:80}.ifto58-page .mascot-chat.ifto206-full{z-index:60!important}.mascot-coach{z-index:70!important}
+}
+
+/* i367 no-vv fallback + composer no-zoom + draft367 */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .ifto58-page .ifto206-composer textarea{font-size:16px!important}
+}
+@supports not (height:100dvh){
+ .ifto58-page .mascot-chat.ifto206-full{height:100vh;max-height:100vh}
 }

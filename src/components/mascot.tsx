@@ -654,7 +654,8 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     if (!nearBottom303.current && msgs[msgs.length - 1]?.from !== "me") return;
     requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; nearBottom303.current = true; });
   }, [msgs.length, typing, activeId]);
-  useEffect(() => { resetTransient309(); setQ(""); }, [chatKey232]); // i309 account switch clears draft/voice/attach
+  useEffect(() => { resetTransient309(); try { setQ(sessionStorage.getItem(`draft367-${chatKey232}`) || ""); } catch { setQ(""); } }, [chatKey232]); // i367 draft367 restore per account
+  useEffect(() => { try { if (q) sessionStorage.setItem(`draft367-${chatKey232}`, q.slice(0,2000)); else sessionStorage.removeItem(`draft367-${chatKey232}`); } catch {} }, [q, chatKey232]);
   useEffect(() => { // i311 iOS keyboard: shrink full chat box to visual viewport, restore after
     if (!full || typeof window === "undefined" || !window.visualViewport) return;
     const vv = window.visualViewport; let raf311 = 0;
@@ -895,7 +896,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const last206 = msgs[msgs.length - 1];
   const follow206 = last206?.from === "mascot" && !typing ? chips.slice(0, 3) : [];
   return (
-    <section ref={sectionRef311} className={`mascot-chat mascot51 mascot54 ifto58 ifto59 ifto206${full ? " ifto58-full ifto206-full" : ""}`} aria-label={t("mascotChat")}>
+    <section ref={sectionRef311} data-testid="chat" data-state={typing ? "loading" : "ready"} className={`mascot-chat mascot51 mascot54 ifto58 ifto59 ifto206${full ? " ifto58-full ifto206-full" : ""}`} aria-label={t("mascotChat")}>
       <header className="ifto64-head ifto303-head"><span className="ifto64-logo ifto180-logo ifto303-avatar"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
         <span className="ifto303-id"><b>Iftopia AI</b></span>
         {onClose && <button type="button" aria-label={lang === "bn" ? "বন্ধ করো" : "Close"} onClick={onClose}>✕</button>}</header>
