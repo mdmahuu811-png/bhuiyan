@@ -6223,3 +6223,61 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .tab328-center{animation:idle340 4.6s ease-in-out infinite}
 }
 @media(prefers-reduced-motion:reduce){.tab328-center{animation:none}.rail340-card:active{transform:none}.step340-bar i{transition:none}}
+
+/* i341 owner: mobile headings/search removed + Iftopia AI chat fixed
+   full screen (Mino pattern A-Z). Mobile only (<=900px, taskbar zone);
+   desktop unchanged. Locks: #6217ee/#84cc16, taskbar, FAQ2, payout. */
+@media(max-width:900px){
+ /* 1 headings gone, content starts directly, no gap (h1 sr-only) */
+ .dash-in77[data-path="/dashboard/settings"]>div:first-child,
+ .dash-in77[data-path="/dashboard/payment"] .apps117-head,
+ .dash-in77[data-path="/dashboard/my-work"] .apps117-head{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0!important;padding:0!important}
+ .dash-in77[data-path="/dashboard/settings"],.dash-in77[data-path="/dashboard/payment"],.dash-in77[data-path="/dashboard/my-work"]{padding-top:2px}
+ /* 2 Browse: search + Platform/Categories filter row + chips gone */
+ .dash-in77[data-path="/dashboard/campaigns"] .browse84-filter,
+ .dash-in77[data-path="/dashboard/campaigns"] .chips314,
+ .dash-in77[data-path="/dashboard/campaigns"] .sect330{display:none!important}
+ /* 3 chat fixed full screen: page never moves, only messages scroll */
+ body:has(.ifto58-page){overflow:hidden;overscroll-behavior:none;height:100dvh}
+ body:has(.ifto58-page) .hdr{display:none!important}
+ body:has(.ifto58-page) .dash-main{padding:0!important}
+ .ifto58-page{max-width:none;margin:0}
+ .ifto58-page .mascot-chat.ifto206-full{position:fixed;left:0;right:0;top:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;width:100%;max-width:720px;margin:0 auto;height:auto;min-height:0;display:flex;flex-direction:column;border-radius:0;box-shadow:none;overscroll-behavior:contain;background:#faf9fc}
+ .ifto58-page .ifto303-head{flex:none;padding-top:calc(12px + env(safe-area-inset-top))}
+ .ifto58-page .ifto206-wrap{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr)}
+ /* clutter gone: history rail (new/search), attach/add clip */
+ .ifto58-page .ifto206-rail,.ifto58-page .ifto208-clip{display:none!important}
+ .ifto58-page .ifto206-main{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
+ .ifto58-page .mascot-msgs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-bottom:12px}
+ .ifto58-page .ifto59-empty{flex:none;overflow:hidden}
+ .ifto58-page .mascot-chips{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .ifto58-page .mascot-chips::-webkit-scrollbar{display:none}
+ .ifto58-page .mascot-chips button{flex:none;min-height:36px}
+ /* composer fixed in shell above taskbar, keyboard-safe */
+ .ifto58-page .ifto206-composer{flex:none;margin:8px 10px 10px;border-radius:24px!important;background:#fff}
+ .ifto58-page .ifto206-composer textarea{font-size:16px!important;max-height:120px}
+ /* Mino bubbles: user 85% r20 br6, assistant plain */
+ .ifto58-page .mascot-msg{font-size:15px}
+ .ifto58-page .ifto206-row.me .mascot-msg{max-width:85%;border-radius:20px 20px 6px 20px;background:#6217ee}
+ .ifto58-page .ifto206-answer .mascot-msg{background:transparent!important;border:0;box-shadow:none}
+ /* dark balance: no white flash, purple/lime only */
+ html[data-theme="dark"] body:has(.ifto58-page){background:#0f0d1a}
+ html[data-theme="dark"] .ifto58-page .mascot-chat.ifto206-full{background:#17122b;color:#ede9fe}
+ html[data-theme="dark"] .ifto58-page .ifto206-composer{background:#1e1838;border-color:#3b2d6b;color:#ede9fe}
+ html[data-theme="dark"] .ifto58-page .ifto206-composer textarea{background:transparent;color:#ede9fe}
+ html[data-theme="dark"] .ifto58-page .mascot-msg{color:#ede9fe}
+ html[data-theme="dark"] .ifto58-page .ifto206-row.me .mascot-msg{background:#6217ee;color:#fff}
+ html[data-theme="dark"] .ifto58-page .mascot-chips button{background:#1e1838;color:#c4b5fd;border-color:#3b2d6b}
+ html[data-theme="dark"] .ifto58-page .ifto303-dot{background:#84cc16}
+}
+@media(max-width:900px){
+ /* i341 segmented balance: MyWork + Payment, no blue/heavy box */
+ .dash-in77[data-path="/dashboard/my-work"]>.tabs74,.dash-in77[data-path="/dashboard/payment"]>.tabs74{width:100%!important;max-width:100%!important;min-width:0!important;margin:2px 0 14px}
+ .dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74,.dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74{display:grid!important;grid-template-columns:1fr 1fr;width:100%!important;max-width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;padding:4px!important;gap:4px!important;background:#f5f3ff!important;border:1px solid #ede9fe!important;border-radius:999px!important;box-shadow:none!important;outline:none!important;overflow:hidden;box-sizing:border-box}
+ .dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74>button,.dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74>button{flex:none;width:auto!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:0 8px!important;justify-content:center;font-size:14px;font-weight:600;color:#64748b;background:transparent;border:0;border-radius:999px;box-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74>button.on,.dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74>button.on{background:#fff!important;color:#6217ee!important;box-shadow:0 1px 4px rgba(98,23,238,.14)!important}
+ .dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74>button:focus-visible,.dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74>button:focus-visible{outline:3px solid rgba(98,23,238,.35);outline-offset:-3px}
+ html[data-theme="dark"] .dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74,html[data-theme="dark"] .dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74{background:#1e1838!important;border-color:#3b2d6b!important}
+ html[data-theme="dark"] .dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74>button,html[data-theme="dark"] .dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74>button{color:#a8b3c7}
+ html[data-theme="dark"] .dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74>button.on,html[data-theme="dark"] .dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74>button.on{background:#6217ee!important;color:#fff!important}
+}
