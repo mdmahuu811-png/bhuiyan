@@ -3946,7 +3946,19 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i312 unknown cap never uncapped estimate',dt312.includes('unknown cap is not unlimited')&&!dt312.includes('cap > 0 ? cap : Infinity')&&ea312.includes('estimate never above saved amount')&&od312.includes('cap87>0'));
  ok('i312 chat seal cleared on same-user sign-in',au312.includes('chat saving unsealed')&&au312.includes('removeItem("bhuiyan-chat-sealed238")'));
  ok('i312 merged chat keeps both sides',ms312.includes('ifto311-reply')&&ms312.includes('safeInternalHref311(m.href)')&&ms312.includes('visualViewport')&&ms312.includes('aria-live="polite"')&&!ms312.includes('ai-pill-menu ifto64-ai'));
- ok('i312 provenance',bd312.includes('ITERATION = 312')&&bd312.includes('local-312'));
+ ok('i312 provenance',/ITERATION = [23]\d\d/.test(bd312)&&/local-[23]\d\d/.test(bd312)); // i313 superseded
+}
+{ // i313 admin deep pass A-to-Z + design consistency
+ const st313=readFileSync('src/lib/store.ts','utf8'),adm313=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+  bd313=readFileSync('src/lib/build.ts','utf8');
+ ok('i313 go-live cannot bypass live validation',st313.includes('Go-live cannot bypass live validation')&&st313.includes('campaign-status-invalid313')&&st313.includes('campaign-logo-required-live'));
+ ok('i313 campaign date+numbers sane',st313.includes('2026-02-31 is not a date')&&st313.includes('f.budget > 10000000'));
+ ok('i313 cancel/extension/dispute money guards',st313.includes('approved/partial money never cancelled away')&&st313.includes('extension never revives closed/paid/disputed')&&st313.includes('dispute-order-mismatch313')&&st313.includes('release never resurrects a cancelled order'));
+ ok('i313 ticket reply atomic + status enums',st313.includes('reply+status atomic')&&adm313.includes('replyTicket(tk.id, "Support", text, "answered")')&&st313.includes('ticket-status-invalid313')&&st313.includes('report-status-invalid313')&&st313.includes('contact-status-invalid313'));
+ ok('i313 deletion/visibility/audit guards',st313.includes('deletion-not-requested313')&&st313.includes('verify-check + both docs atomic')&&st313.includes('truncation surfaced in admin'));
+ ok('i313 admin ui states',adm313.includes('truncated gross never blocks')&&adm313.includes('NaN never reaches store')&&adm313.includes('search is per-section')&&adm313.includes('Selected promoter (')&&adm313.includes('extension/cancel never wipe a typed note'));
+ ok('i313 admin design tokens',adm313.includes('var(--canvas54,#faf9fc)')&&adm313.includes('rgba(98,23,238,.28)')&&adm313.includes('prefers-reduced-motion:reduce')&&!adm313.includes('#faf9f7'));
+ ok('i313 provenance',bd313.includes('ITERATION = 313')&&bd313.includes('local-313'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

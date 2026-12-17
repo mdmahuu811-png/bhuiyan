@@ -521,9 +521,30 @@ export async function fetchAdminCampaigns(): Promise<AdminCampaign[]> {
       || String(a.deadlineDate || "9999").localeCompare(String(b.deadlineDate || "9999")) || byCreatedAsc311(a, b)), snap.docs.length, 100); // i311 live first, deadline asc
 }
 export async function setCampaignStatus(id: string, status: string) {
+  if (!["draft", "live", "paused", "closed", "completed", "cancelled"].includes(status))
+    throw new Error("campaign-status-invalid313"); // i313 closed enum
   const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "campaigns", id), { status, updatedAt: serverTimestamp() }), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i313 Go-live cannot bypass live validation
+    const snap = await tx.get(doc(db, "campaigns", id));
+    if (!snap.exists()) throw new Error("campaign-not-found");
+    if (status === "live") {
+      const d = snap.data();
+      const budgetCents = Number.isInteger(d.budgetCents) ? Number(d.budgetCents) : Math.round(Number(d.budget || 0) * 100);
+      const rateCents = Number.isInteger(d.rateCents) ? Number(d.rateCents)
+        : Number.isInteger(d.ratePerMillionCents) ? Number(d.ratePerMillionCents) : Math.round(Number(d.ratePerMillion || 0) * 100);
+      if (!String(d.title || "").trim() || !String(d.brand || "").trim()) throw new Error("campaign-title-brand-required");
+      if (budgetCents <= 0 || !Number.isInteger(d.creatorsNeeded) || Number(d.creatorsNeeded) < 1 || rateCents < 1)
+        throw new Error("campaign-numbers-required");
+      if (!String(d.desc || d.brief || "").trim()) throw new Error("campaign-brief-required-live");
+      const dl = String(d.deadlineDate || "").slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dl) || dl < new Date().toISOString().slice(0, 10))
+        throw new Error("campaign-deadline-required-live");
+      const pack = normaliseAssetPack(d.assetPack);
+      if (!pack?.logoLink?.trim()) throw new Error("campaign-logo-required-live");
+    }
+    tx.update(doc(db, "campaigns", id), { status, updatedAt: serverTimestamp() });
+  }), 8000);
 }
 
 // ---- Iteration 5: notifications, saved-search matching, tickets, reviews,
@@ -648,7 +669,7 @@ export async function fetchMyTickets98(uid: string): Promise<{ items: TicketDoc[
   } catch { return { items: [], ok: false }; } // i232 load error is not empty
 }
 export const fetchAdminTickets = () => queryTickets(null, "", true);
-export async function replyTicket(id: string, _from: string, text: string) {
+export async function replyTicket(id: string, _from: string, text: string, status313?: string) {
   // i234 sender identity is derived from Firebase Auth, never caller text:
   // a promoter cannot spoof "Support"/admin, admin replies carry admin uid.
   const { auth, db } = await import("@/lib/firebase");
@@ -661,10 +682,12 @@ export async function replyTicket(id: string, _from: string, text: string) {
     const snap = await tx.get(ref239); if (!snap.exists()) throw new Error("ticket-not-found");
     const replies = Array.isArray(snap.data().replies) ? snap.data().replies : [];
     tx.update(ref239, { replies: [...replies, { from: me.displayName || me.email || "Promoter", fromUid: me.uid,
-      text: clean239, at: new Date().toISOString() }], updatedAt: serverTimestamp() });
+      text: clean239, at: new Date().toISOString() }],
+      ...(status313 ? { status: status313 } : {}), updatedAt: serverTimestamp() }); // i313 reply+status atomic, retry never duplicates
   }), 8000);
 }
 export async function setTicketStatus(id: string, status: string) {
+  if (!["open", "answered", "closed"].includes(status)) throw new Error("ticket-status-invalid313");
   const { db } = await import("@/lib/firebase");
   const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
   await timeout(updateDoc(doc(db, "tickets", id), { status, updatedAt: serverTimestamp() }), 8000);
@@ -1008,6 +1031,7 @@ export async function fetchAdminReports(): Promise<ReportDoc[]> {
     .sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || byCreatedAsc311(a, b)), snap.docs.length, 100); // i311
 }
 export async function setReportStatus(id: string, status: string) {
+  if (!["open", "under-review", "action-taken", "dismissed"].includes(status)) throw new Error("report-status-invalid313");
   const { db } = await import("@/lib/firebase");
   const { doc, writeBatch, serverTimestamp } = await import("firebase/firestore");
   const batch = writeBatch(db); // i287 keep private report + public status in step
@@ -1033,13 +1057,14 @@ export async function fetchAuditLogs(): Promise<AuditEntry[]> {
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "auditLogs"), limit(100))));
+    const snap = await timeout(getDocs(query(collection(db, "auditLogs"), limit(101)))); // i313 limit+1
     const remote = snap.docs.map((x) => { const d = x.data(); const s = (k: string) => String(d[k] || "");
       return { id: x.id, actor: s("actor"), action: s("action"), target: s("target"), detail: s("detail"),
         when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toISOString() : "" }; });
     const seen = new Set(remote.map((e) => e.action + e.target + e.when.slice(0, 16)));
-    return [...remote, ...local.filter((e) => !seen.has(e.action + e.target + e.when.slice(0, 16)))]
-      .sort((a, b) => b.when.localeCompare(a.when));
+    return Object.assign([...remote, ...local.filter((e) => !seen.has(e.action + e.target + e.when.slice(0, 16)))]
+      .sort((a, b) => b.when.localeCompare(a.when)).slice(0, 100),
+      { truncated311: snap.docs.length > 100 }); // i313 truncation surfaced in admin
   } catch { return local; }
 }
 
@@ -1269,11 +1294,14 @@ const briefVersion308 = (f: CampaignForm308) => briefVersion311({ // i311 canoni
 function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
   const title = f.title.trim().slice(0, 160), brand = f.brand.trim().slice(0, 100);
   if (!title || !brand) throw new Error("campaign-title-brand-required");
-  if (!Number.isFinite(f.budget) || !(f.budget > 0) || !Number.isInteger(f.creatorsNeeded) || f.creatorsNeeded < 1
-      || !Number.isFinite(f.ratePerMillion) || Math.round(f.ratePerMillion * 100) < 1)
+  if (!Number.isFinite(f.budget) || !(f.budget > 0) || f.budget > 10000000
+      || !Number.isInteger(f.creatorsNeeded) || f.creatorsNeeded < 1 || f.creatorsNeeded > 100000
+      || !Number.isFinite(f.ratePerMillion) || Math.round(f.ratePerMillion * 100) < 1 || f.ratePerMillion > 1000000)
     throw new Error("campaign-numbers-required"); // admin enters real budget/slots/rate (i309 finite, whole slots, rate at least 1 cent)
   const dl309 = (f.deadlineDate || "").slice(0, 10);
-  if (dl309 && !/^\d{4}-\d{2}-\d{2}$/.test(dl309)) throw new Error("campaign-deadline-invalid");
+  if (dl309 && (!/^\d{4}-\d{2}-\d{2}$/.test(dl309)
+      || new Date(dl309 + "T00:00:00Z").toISOString().slice(0, 10) !== dl309))
+    throw new Error("campaign-deadline-invalid"); // i313 2026-02-31 is not a date
   if (f.status === "live") { // i309 a live campaign must be complete and in date
     if (!f.desc.trim()) throw new Error("campaign-brief-required-live");
     if (!dl309 || dl309 < new Date().toISOString().slice(0, 10)) throw new Error("campaign-deadline-required-live");
@@ -1437,6 +1465,9 @@ export async function decideExtension308(order: OrderDoc, index: number, confirm
   await timeout(runTransaction(db, async (tx) => { // i309 decide on fresh extensions, never clobber new requests
     const snap = await tx.get(doc(db, "orders", order.id));
     if (!snap.exists()) throw new Error("order-not-found");
+    const st313 = normStatus98(String(snap.data().status || ""));
+    if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn", "paid", "payment sent", "payout sent"].includes(st313)
+        || st313.includes("disput")) throw new Error("order-closed309"); // i313 extension never revives closed/paid/disputed
     const exts = normaliseExtensions(snap.data().extensionRequests);
     if (!exts[index] || exts[index].status !== "requested") throw new Error("extension-not-pending309");
     const next = exts.map((e, i) => i === index ? { ...e, status: confirm ? "confirmed" as const : "declined" as const } : e);
@@ -1456,7 +1487,10 @@ export async function decideCancel308(order: OrderDoc, approve: boolean) {
     const d = snap.data();
     if (d.cancelRequestStatus !== "requested") throw new Error("cancel-not-pending309");
     const money309 = orderMoneyState98(String(d.status || ""));
-    if (approve && (money309 === "paid" || money309 === "available")) throw new Error("order-money-released309");
+    const paidCents313 = Number.isInteger(d.paidCents311) ? Number(d.paidCents311) : 0;
+    if (approve && (money309 === "paid" || money309 === "available" || paidCents313 > 0
+        || (centsOf250(d) > 0 && d.proofApprovedAt308))) // i313 approved/partial money never cancelled away
+      throw new Error("order-money-released309");
     const campRef309 = approve && typeof d.campaignId === "string" && d.campaignId ? doc(db, "campaigns", d.campaignId) : null;
     const campSnap309 = campRef309 ? await tx.get(campRef309) : null;
     const appRef309 = approve && typeof d.applicationId === "string" && d.applicationId ? doc(db, "applications", d.applicationId) : null;
@@ -1527,15 +1561,14 @@ export async function fetchAdminUsers308(): Promise<AdminUser308[]> {
 }
 export async function setPublicVisible308(uid: string, visible: boolean) {
   const { db } = await import("@/lib/firebase");
-  const { doc, writeBatch, getDoc } = await import("firebase/firestore");
-  if (visible) { // i309 only verified promoters can be shown publicly
-    const snap = await timeout(getDoc(doc(db, "creators", uid)));
-    if (!snap.exists() || snap.data().verified !== true) throw new Error("promoter-not-verified309");
-  }
-  const b = writeBatch(db);
-  b.set(doc(db, "creators", uid), { publicVisible: visible }, { merge: true });
-  b.set(doc(db, "users", uid), { publicVisible: visible }, { merge: true });
-  await timeout(b.commit(), 8000);
+  const { doc, runTransaction } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i313 verify-check + both docs atomic
+    const snap = await tx.get(doc(db, "creators", uid));
+    if (visible && (!snap.exists() || snap.data().verified !== true))
+      throw new Error("promoter-not-verified309"); // i309 only verified promoters shown publicly
+    tx.set(doc(db, "creators", uid), { publicVisible: visible }, { merge: true });
+    tx.set(doc(db, "users", uid), { publicVisible: visible }, { merge: true });
+  }), 8000);
 }
 export type DeletionReq308 = { uid: string; reason: string; at: string; status: string };
 export async function fetchDeletionRequests308(): Promise<DeletionReq308[]> {
@@ -1554,6 +1587,8 @@ export async function markDeletionHandled308(uid: string) {
   const { getDoc, writeBatch } = await import("firebase/firestore");
   const snap309 = await timeout(getDoc(doc(db, "users", uid)));
   const prev309 = (snap309.data()?.deletionRequest || {}) as Record<string, unknown>;
+  if (prev309.status === "handled") return; // i313 idempotent
+  if (prev309.status !== "requested") throw new Error("deletion-not-requested313"); // i313 never hide a profile without a request
   const b309 = writeBatch(db); // i309 keep reason/at, and unpublish the profile
   b309.set(doc(db, "users", uid),
     { deletionRequest: { ...prev309, status: "handled", handledAt: new Date().toISOString() }, publicVisible: false }, { merge: true });
@@ -1572,6 +1607,7 @@ export async function fetchAdminContactMessages308(): Promise<ContactMsg308[]> {
     .sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || byCreatedAsc311(a, b)), snap.docs.length, 200); // i311 open FIFO
 }
 export async function setContactStatus308(id: string, status: string) {
+  if (!["open", "closed"].includes(status)) throw new Error("contact-status-invalid313");
   const { db } = await import("@/lib/firebase");
   const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
   await timeout(updateDoc(doc(db, "contactMessages", id), { status, updatedAt: serverTimestamp() }), 8000);
@@ -1602,10 +1638,14 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     const dSnap = await tx.get(doc(db, "disputes", disputeId));
     if (!dSnap.exists()) throw new Error("dispute-not-found");
     if (String(dSnap.data().status || "") !== "open") throw new Error("dispute-already-resolved309");
+    if (orderId && String(dSnap.data().orderId || "") !== orderId) throw new Error("dispute-order-mismatch313"); // i313 pair must match
     const oRef = orderId ? doc(db, "orders", orderId) : null;
     const oSnap = oRef ? await tx.get(oRef) : null;
     if (oSnap?.exists() && orderMoneyState98(String(oSnap.data().status || "")) === "paid")
       throw new Error("order-already-paid");
+    if (releaseToPromoter && oSnap?.exists()
+        && orderMoneyState98(String(oSnap.data().status || "")) === "excluded")
+      throw new Error("order-closed309"); // i313 release never resurrects a cancelled order
     if (!releaseToPromoter && oSnap?.exists()) { // i311 close-without-release never erases paid/available money
       const od311 = oSnap.data();
       const paid311 = Number.isInteger(od311.paidCents311) ? Number(od311.paidCents311) : 0;

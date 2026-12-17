@@ -62,10 +62,10 @@ import { Ref47Panel, Pro47Panel, Price47Panel, Chat47Panel } from "@/components/
 
 const CSS308 = `
 .adm308{max-width:100%;overflow-x:clip;scroll-padding-bottom:140px} /* i309 clip preserves sticky; i311 sticky bar never covers fields */
-.adm308-tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 6px 12px;scroll-padding-inline:8px;scrollbar-width:none;position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:6;background:#faf9f7;box-shadow:0 6px 14px rgba(42,16,101,.06);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)} /* i309 below site header, scroll cue */
+.adm308-tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 6px 12px;scroll-padding-inline:8px;scrollbar-width:none;position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:6;background:var(--canvas54,#faf9fc);box-shadow:0 6px 14px rgba(42,16,101,.06);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)} /* i309 below site header, scroll cue */
 .adm308-tabs::-webkit-scrollbar{display:none}
 .adm308-tab{flex:0 0 auto;min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:#fff;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
-.adm308-tab.on{background:var(--purple,#6d28d9);color:#fff;border-color:transparent}
+.adm308-tab.on{background:var(--purple,#6217ee);color:#fff;border-color:transparent}
 .adm308 .panel{padding:20px;margin-bottom:16px;max-width:100%}
 .adm308-card{border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:16px;margin-bottom:12px;max-width:100%;overflow-wrap:anywhere}
 .adm308-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -87,7 +87,7 @@ html[data-theme="dark"] .adm308-muted{color:#b6c2d9}
 .adm308 .panel h3{font-size:20px;letter-spacing:-.01em;margin-bottom:6px}
 .adm308-tab{transition:.15s;box-shadow:0 2px 8px rgba(42,16,101,.05)}
 .adm308-tab:hover{border-color:var(--purple);color:var(--purple-deep)}
-.adm308-tab.on{background:linear-gradient(135deg,var(--purple),var(--purple-deep));color:#fff;box-shadow:0 8px 20px rgba(109,40,217,.28)}
+.adm308-tab.on{background:linear-gradient(135deg,var(--purple),var(--purple-deep));color:#fff;box-shadow:0 8px 20px rgba(98,23,238,.28)}
 .adm308-card{background:#fff;box-shadow:0 4px 16px rgba(42,16,101,.05);transition:.15s}
 .adm308-card:hover{border-color:#ddd6fe;box-shadow:0 10px 26px rgba(42,16,101,.09)}
 .adm308-kpi{border-top:4px solid var(--purple);box-shadow:0 6px 18px rgba(42,16,101,.05)}
@@ -114,6 +114,7 @@ html[data-theme="dark"] .adm308-tabs{background:#12101f}
 html[data-theme="dark"] .adm308-err{background:#2a1215;border-color:#7f1d1d;color:#fecaca}
 @media(min-width:901px){.adm308-tabs{top:67px}}
 @media(min-width:1024px){.adm308-tabs{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}}
+@media(prefers-reduced-motion:reduce){.adm308-tab,.adm308-card{transition:none}.adm308-card:hover{transform:none}} /* i313 motion parity */
 `;
 const TABS308 = [
   ["overview", "🏠 Overview"], ["campaigns", "📣 Campaigns"], ["applications", "📨 Applications"],
@@ -158,6 +159,16 @@ const ERR309: Record<string, string> = {
   "cap-unknown311": "Per-promoter cap is unknown (budget/slots missing on the order snapshot). Fix campaign budget/slots, or confirm the override.",
   "brief-changed-since-application": "Campaign terms changed since this promoter applied. Confirm to select under the updated terms.",
   "dispute-close-blocked311": "This order already has paid/available money — closing without release is blocked. Release earnings instead.",
+  "campaign-status-invalid313": "That campaign status is not allowed.",
+  "campaign-not-found": "Campaign no longer exists. Refreshing…",
+  "application-not-found": "Application no longer exists. Refreshing…",
+  "order-not-found": "Order no longer exists. Refreshing…",
+  "dispute-not-found": "Dispute no longer exists. Refreshing…",
+  "payout-not-found": "Payout no longer exists. Refreshing…",
+  "ticket-not-found": "Ticket no longer exists. Refreshing…",
+  "invalid-views-amount": "Counted views and amount must be real numbers, 0 or above (views a whole number).",
+  "dispute-order-mismatch313": "Dispute and order do not match — refresh and check before deciding.",
+  "deletion-not-requested313": "No pending deletion request for this promoter. Refreshing…",
   "campaign-idempotency-mismatch311": "This create form was already submitted with different details. Close and reopen the form to create another campaign.",
 };
 const errText309 = (err: unknown) => ERR309[(err as Error)?.message || ""] || ((err as Error)?.message || "sync error — check connection/permissions");
@@ -260,9 +271,11 @@ export default function P() {
       setAudit((prev) => [e, ...prev.filter((x) => x.id !== e.id)]);
       toast(notifyFailed309 ? "Done ✔ " + label + " (promoter notification failed — tell them manually)" : "Done ✔ " + label,
         notifyFailed309 ? "error" : undefined);
-      setNotes((m) => ({ ...m, [target]: "" }));
-      setViewsIn((m) => { const n = { ...m }; delete n[target]; return n; });
-      setAmtIn((m) => { const n = { ...m }; delete n[target]; return n; });
+      if (/reject|revision/.test(label)) setNotes((m) => ({ ...m, [target]: "" })); // i313 extension/cancel never wipe a typed note
+      if (/proof\.approve|views\.update/.test(label)) {
+        setViewsIn((m) => { const n = { ...m }; delete n[target]; return n; });
+        setAmtIn((m) => { const n = { ...m }; delete n[target]; return n; });
+      }
       await refresh();
     } catch (err) {
       toast("Failed: " + errText309(err), "error");
@@ -353,7 +366,7 @@ export default function P() {
         <nav className="adm308-tabs" aria-label="Admin sections">
           {TABS308.map(([id, label]) => (
             <button key={id} className={`adm308-tab ${tab === id ? "on" : ""}`}
-              aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+              aria-pressed={tab === id} onClick={() => { setTab(id); setQ(""); }} /* i313 search is per-section */>{label}</button>
           ))}
         </nav>
         <input className="input" type="search" enterKeyHint="search" style={{ marginBottom: 14 }} placeholder="🔎 Search this section…"
@@ -410,7 +423,7 @@ export default function P() {
                 <label>Rate per 1M counted views (USD)<input className="input" type="number" inputMode="decimal" min="0" step="0.01" value={form.ratePerMillion || ""} onChange={(e) => setForm({ ...form, ratePerMillion: Number(e.target.value) })} /></label>
                 <label>Deadline<input className="input" type="date" value={form.deadlineDate} onChange={(e) => setForm({ ...form, deadlineDate: e.target.value })} /></label>
                 <label>Status<select className="input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-                  {["draft", "live", "paused", "closed", "completed", "cancelled"].map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
+                  {[...new Set([form.status, "draft", "live", "paused", "closed", "completed", "cancelled"])].map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
                 <label>Funded?<select className="input" value={form.funded ? "yes" : "no"} onChange={(e) => setForm({ ...form, funded: e.target.value === "yes" })}>
                   <option value="no">Not funded yet</option><option value="yes">Funded ✔</option></select></label>
                 <label className="adm308-wide">Brief / description<textarea className="input" rows={4} value={form.desc}
@@ -573,6 +586,7 @@ export default function P() {
                 {!o.proofLink && !o.proof?.liveLink && <p className="adm308-muted">No proof submitted yet — approve/revision unlock after the promoter submits the live link. You can still save counted views.</p>}
                 <div className="adm308-acts">
                   <button className="btn btn-lime" disabled={!!busy || (!o.proofLink && !o.proof?.liveLink)} onClick={() => {
+                    if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313 NaN never reaches store
                     if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
                     const capOverride311 = capCents309 <= 0 && amt > 0;
                     if (capOverride311 && !confirm309("Per-promoter cap is UNKNOWN for this order. Approve this amount anyway (override)?")) return;
@@ -581,6 +595,7 @@ export default function P() {
                     { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/earnings" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`); }}>
                     ✔ Approve proof + views</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
+                    if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313
                     if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
                     const capOverride311 = capCents309 <= 0 && amt > 0;
                     if (capOverride311 && !confirm309("Per-promoter cap is UNKNOWN for this order. Save this amount anyway (override)?")) return;
@@ -620,7 +635,7 @@ export default function P() {
             const held311 = payouts.filter((x) => x.ownerUid === p.ownerUid && ["pending", "unknown", "paid"].includes(payoutStatus98(x.status)))
               .reduce((sum, x) => sum + centsOf250(x), 0);
             const avail311 = Math.max(0, gross311 - held311 + (st === "pending" ? centsOf250(p) : 0));
-            const over311 = st === "pending" && centsOf250(p) > avail311;
+            const over311 = st === "pending" && centsOf250(p) > avail311 && !trunc311.includes("orders") && !trunc311.includes("payouts"); // i313 truncated gross never blocks; allocation tx is the real lock
             return <div className="adm308-card" key={p.id}>
               <b>{money308(centsOf250(p))}</b> <span className={badgeCls(p.status)}>{p.status}</span>
               <div className="adm308-muted">{p.method} · {p.account}{p.holderName ? ` · ${p.holderName}` : ""}
@@ -633,8 +648,8 @@ export default function P() {
                   () => updatePayoutStatus98(p.id, "paid"),
                   { uid: p.ownerUid || "", icon: "💰", text: `Payout sent: ${money308(centsOf250(p))} to your ${p.method}.`, href: "/dashboard/earnings" }, `${money308(centsOf250(p))} ${p.method} ${p.account}`); }}>
                   ✔ Mark paid</button>
-                <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("payout.processing", p.id,
-                  () => updatePayoutStatus98(p.id, "processing"))}>Processing</button>
+                {p.status.toLowerCase() !== "processing" && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("payout.processing", p.id,
+                  () => updatePayoutStatus98(p.id, "processing"))}>Processing</button>}
                 <button className="btn btn-ghost" disabled={!!busy} onClick={() => { if (!confirm309("Mark this payout FAILED? The amount returns to the promoter balance and this cannot be undone.")) return; act("payout.failed", p.id,
                   () => updatePayoutStatus98(p.id, "failed"),
                   { uid: p.ownerUid || "", icon: "⚠️", text: `Your ${p.method} payout could not be completed and the amount returned to your balance. Check your payout details and request again.`, href: "/dashboard/earnings" }, `${money308(centsOf250(p))} ${p.method}`); }}>
@@ -648,10 +663,16 @@ export default function P() {
 
         {tab === "promoters" && <>
           <div className="panel"><h3>Verification queue</h3><p className="adm308-muted">Promoter verified ✔ badge unlocks after approval. Check channels before approving.</p>
-            {pending.filter(match).map((u) => (
+            {pending.filter(match).map((u) => { const full313 = users.find((x) => x.uid === u.uid); return (
               <div className="adm308-card" key={u.uid}>
                 <b>{u.name}</b> <span className={badgeCls(u.status)}>{u.status}</span>
-                <div className="adm308-muted">@{u.username} · {u.category} · {u.location}</div>
+                <div className="adm308-muted">@{u.username} · {u.category} · {u.location}
+                  {full313?.platforms?.length ? <> · {full313.platforms.join(", ")}</> : null}
+                  {full313 && Object.entries(full313.socials).filter(([, v]) => v).map(([k, v]) => (
+                    <span key={k}> · <a href={safeHref309(v)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
+                  {full313?.bio ? <><br />{full313.bio}</> : null}
+                  {!full313 && <><br />Channel links not in loaded promoter list — check Promoters tab before approving.</>}
+                </div>
                 <div className="adm308-acts">
                   <button className="btn btn-lime" disabled={!!busy} onClick={() => act("verify.approve", u.uid,
                     () => setVerification(u.uid, true),
@@ -663,7 +684,7 @@ export default function P() {
                     Reject</button>
                 </div>
               </div>
-            ))}
+            ); })}
             {loaded && !pending.length && <p className="adm308-muted">No promoters waiting for verification right now. 🎉</p>}
           </div>
           <div className="panel"><h3>All promoters ({users.length})</h3>
@@ -724,14 +745,13 @@ export default function P() {
                 <div className="adm308-acts">
                   <button className="btn btn-purple" disabled={!!busy} onClick={() => act("ticket.reply", tk.id, async () => {
                     const text = (reply[tk.id] || "").trim(); if (!text) throw new Error("Write a reply first");
-                    await replyTicket(tk.id, "Support", text);
-                    await setTicketStatus(tk.id, "answered");
+                    await replyTicket(tk.id, "Support", text, "answered"); // i313 atomic
                     setReply({ ...reply, [tk.id]: "" });
                   }, { uid: tk.ownerUid, icon: "🎧", text: `Support replied to "${tk.subject}".`, href: "/dashboard/support" })}>Reply</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("ticket.closed", tk.id,
-                    () => setTicketStatus(tk.id, "closed"))}>Close</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("ticket.open", tk.id,
-                    () => setTicketStatus(tk.id, "open"))}>Reopen</button>
+                  {tk.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("ticket.closed", tk.id,
+                    () => setTicketStatus(tk.id, "closed"))}>Close</button>}
+                  {tk.status === "closed" && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("ticket.open", tk.id,
+                    () => setTicketStatus(tk.id, "open"))}>Reopen</button>}
                 </div>
               </div>
             ))}
@@ -787,7 +807,7 @@ export default function P() {
                   {r.blockRequested ? " · block requested" : ""}</div>
                 <div className="adm308-acts">
                   {["under-review", "action-taken", "dismissed"].map((s) => (
-                    <button key={s} className="btn btn-ghost" disabled={!!busy}
+                    <button key={s} className="btn btn-ghost" disabled={!!busy || r.status === s} aria-pressed={r.status === s}
                       onClick={() => act("report." + s, r.id, () => setReportStatus(r.id, s))}>{s}</button>
                   ))}
                 </div>
@@ -814,6 +834,8 @@ export default function P() {
             <div className="adm308-form">
               <label>Promoter<select className="input" value={notifTo} onChange={(e) => setNotifTo(e.target.value)}>
                 <option value="">Choose promoter…</option>
+                {notifTo && !users.some((u) => u.uid === notifTo) &&
+                  <option value={notifTo}>Selected promoter ({notifTo.slice(0, 12)}…)</option>}
                 {users.map((u) => <option key={u.uid} value={u.uid}>{u.name} (@{u.username})</option>)}
               </select></label>
               <label>Message<input className="input" value={notifText} onChange={(e) => setNotifText(e.target.value)}
@@ -838,7 +860,7 @@ export default function P() {
                 await saveAnnouncement(true, v.text); // i309 remote first; local only after success
                 setAnn(v); try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
               })}>Turn on</button>
-              <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("announcement.off", "siteConfig", async () => {
+              <button className="btn btn-ghost" disabled={!!busy || !ann.on} onClick={() => act("announcement.off", "siteConfig", async () => {
                 const v = { ...ann, on: false };
                 await saveAnnouncement(false, v.text);
                 setAnn(v); try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
