@@ -5723,3 +5723,23 @@ html[data-theme="dark"] .ifto206 .ifto303-id small{color:#a8b3c7}
 .ifto314-reply{white-space:pre-wrap;overflow-wrap:anywhere}
 .mascot219-hide{visibility:hidden}
 @media (max-width:640px){.ifto206-composer textarea{font-size:16px}}
+
+/* i318 owner visual bug: i317 changed sidebar sign-out <a> to
+   <button> but every .side-signout rule targeted `a`, so the
+   button fell back to default inline layout - icon up, text
+   down. Mirror the final link row exactly on the button:
+   icon + text one line, vertically centred, light-red hover. */
+.side-signout button{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;height:48px;box-sizing:border-box;padding:0 14px 0 24px;border:0;border-radius:12px;background:#fff;color:#111827;font:inherit;font-size:16px;font-weight:500;line-height:1;text-align:left;cursor:pointer}
+.side-signout button .side-icon71{color:#55657A;width:20px;height:20px;flex:none;display:block}
+.side-signout button:hover{background:#84CC16;color:#111827}
+.side-signout button:hover .side-icon71{color:#111827}
+.side-signout button:active{background:#84CC16;color:#111827}
+.side-signout button:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}
+@media(min-width:901px){
+ .side-signout button{width:244px!important;height:43px!important;min-height:43px!important;box-sizing:border-box!important;margin:0 0 3px!important;padding:0 13px!important;gap:11px!important;font-size:13px!important;border-radius:10px!important}
+ .side-signout button .side-icon71{width:17px!important;height:17px!important}
+}
+html[data-theme="dark"] .side-signout button{background:#2a1420;color:#fda4af}
+html[data-theme="dark"] .side-signout button .side-icon71{color:#fda4af}
+/* i318 same i317 a->button change in header mobile menu */
+.mobile-nav button{display:flex;align-items:center;width:100%;min-height:44px;padding:10px 4px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
