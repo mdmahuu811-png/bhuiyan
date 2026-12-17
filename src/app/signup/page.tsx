@@ -8,7 +8,7 @@ import { safeNext, useAuth } from "@/lib/auth";
 import { destNotice257 } from "@/lib/dest257";
 import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
-import { usernameTaken } from "@/lib/store";
+import { usernameTaken, usernameRegistryOwner315 } from "@/lib/store";
 import { isReservedUsername } from "@/lib/ops18";
 import { PasswordMeter } from "@/components/ops18";
 import { IFTO201_VIDEO, IFTO201_POSTER } from "@/lib/mascot-login201";
@@ -56,42 +56,78 @@ function Inner() {
 
   async function saveProfile(uid: string, displayName: string, mail: string) {
     const uname268 = username.toLowerCase().replace(/[^a-z0-9_]/g, ""); // i268 both email+Google paths store rules-valid handle only
-    const handle268 = /^[a-z0-9_]{3,30}$/.test(uname268) && !isReservedUsername(uname268) ? uname268 : "";
+    let handle268 = /^[a-z0-9_]{3,30}$/.test(uname268) && !isReservedUsername(uname268) ? uname268 : "";
     try {
       const { db } = await import("@/lib/firebase");
-      const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
+      const { doc, getDoc, writeBatch, serverTimestamp } = await import("firebase/firestore");
       const prev281 = await getDoc(doc(db, "users", uid)).catch(() => null); // i281 original acceptance never overwritten
       const prevCreator311 = await getDoc(doc(db, "creators", uid)).catch(() => null);
       // i311 Google sign-in of an EXISTING promoter must never reset
       // verification/profileComplete/createdAt/publicVisible/role.
       const existing311 = !!(prev281?.exists() || prevCreator311?.exists());
       const accept281 = prev281?.exists() && prev281.data().termsVersion281 ? {} : { termsVersion281: "2026-12-preview", termsAcceptedAt281: serverTimestamp() };
+      // i315 username registry: claim usernames/{handle} in the SAME batch
+      // as users/creators (new rules require it via getAfter). A handle
+      // already registered to someone else is dropped so the profile
+      // docs still save. Until the new rules deploy the registry write
+      // is denied by the old catch-all, so a permission-denied batch
+      // retries once without the registry part.
+      const prevHandle315 = String(prevCreator311?.data()?.username || prev281?.data()?.username || "")
+        .toLowerCase().replace(/[^a-z0-9_]/g, "");
+      // Claim the handle that will actually sit on creators after this
+      // save: the typed one when creating the doc, else the existing one.
+      const claim315 = prevCreator311?.exists() ? prevHandle315 : (handle268 || prevHandle315);
+      let registry315: string | null = null;
+      if (claim315 && /^[a-z0-9_]{3,30}$/.test(claim315) && !isReservedUsername(claim315)) {
+        const owner315 = await usernameRegistryOwner315(claim315);
+        if (owner315 && owner315 !== uid) { if (claim315 === handle268) handle268 = ""; }
+        else if (owner315 === null || owner315 === undefined) registry315 = claim315; // absent, or unreadable pre-deploy (best-effort)
+      }
+      const commit315 = async (build: (b: ReturnType<typeof writeBatch>) => void) => {
+        const run315 = async (withRegistry: boolean) => {
+          const b = writeBatch(db); build(b);
+          if (withRegistry && registry315)
+            b.set(doc(db, "usernames", registry315), { uid, createdAt: serverTimestamp() });
+          await b.commit();
+        };
+        try { await run315(true); }
+        catch (e) {
+          if (!registry315 || !String((e as { code?: string })?.code || "").includes("permission-denied")) throw e;
+          await run315(false); // i315 pre-deploy gap: profile save must not break
+        }
+      };
       if (existing311) {
         const fill311: Record<string, unknown> = { ...accept281 };
         const u311 = prev281?.data() || {};
         if (!u311.name && displayName) fill311.name = displayName;
         if (!u311.email && mail) fill311.email = mail;
         if (!u311.username && handle268) fill311.username = handle268;
-        if (Object.keys(fill311).length) await setDoc(doc(db, "users", uid), fill311, { merge: true });
-        if (handle268 && !prevCreator311?.exists())
-          await setDoc(doc(db, "creators", uid), { username: handle268, name: displayName, category,
-            platforms: Object.entries(links).filter(([, v]) => v).map(([k]) => k[0].toUpperCase() + k.slice(1)),
-            platformLinks: links, languages: langs, publicVisible: false, hue: 261,
-            tagline: "Logo promotion promoter.", createdAt: serverTimestamp() }, { merge: true });
+        const createCreator315 = !!(handle268 && !prevCreator311?.exists());
+        if (Object.keys(fill311).length || createCreator315 || registry315)
+          await commit315((b) => {
+            if (Object.keys(fill311).length) b.set(doc(db, "users", uid), fill311, { merge: true });
+            if (createCreator315)
+              b.set(doc(db, "creators", uid), { username: handle268, name: displayName, category,
+                platforms: Object.entries(links).filter(([, v]) => v).map(([k]) => k[0].toUpperCase() + k.slice(1)),
+                platformLinks: links, languages: langs, publicVisible: false, hue: 261,
+                tagline: "Logo promotion promoter.", createdAt: serverTimestamp() }, { merge: true });
+          }); // i315 also claims a legacy handle on Google sign-in
         return;
       }
-      await setDoc(doc(db, "users", uid), {
-        name: displayName, email: mail, role, username: handle268, category, // i271 District/Thana removed (simplify lock), never collected at signup
-        platformLinks: links, languages: langs, verified: false, verificationStatus: "not_submitted",
-        profileComplete: 45, ageAttested: true, ageAttestedAt: serverTimestamp(), createdAt: serverTimestamp(), ...accept281, // i281 consent version+time recorded (both email and Google paths are consent-gated)
-      }, { merge: true });
-      if (handle268) {
-        await setDoc(doc(db, "creators", uid), {
-          username: handle268, name: displayName, category, platforms: Object.entries(links).filter(([, v]) => v).map(([k]) => k[0].toUpperCase() + k.slice(1)),
-          platformLinks: links, languages: langs, verified: false, publicVisible: false, hue: 261, // i271 no seeded fromPrice/package price
-          tagline: "Logo promotion promoter.", createdAt: serverTimestamp(),
+      await commit315((b) => {
+        b.set(doc(db, "users", uid), {
+          name: displayName, email: mail, role, username: handle268, category, // i271 District/Thana removed (simplify lock), never collected at signup
+          platformLinks: links, languages: langs, verified: false, verificationStatus: "not_submitted",
+          profileComplete: 45, ageAttested: true, ageAttestedAt: serverTimestamp(), createdAt: serverTimestamp(), ...accept281, // i281 consent version+time recorded (both email and Google paths are consent-gated)
         }, { merge: true });
-      }
+        if (handle268) {
+          b.set(doc(db, "creators", uid), {
+            username: handle268, name: displayName, category, platforms: Object.entries(links).filter(([, v]) => v).map(([k]) => k[0].toUpperCase() + k.slice(1)),
+            platformLinks: links, languages: langs, verified: false, publicVisible: false, hue: 261, // i271 no seeded fromPrice/package price
+            tagline: "Logo promotion promoter.", createdAt: serverTimestamp(),
+          }, { merge: true });
+        }
+      });
     } catch { /* profile completes in onboarding if rules not deployed yet */ }
   }
   async function submit(e: React.FormEvent) {

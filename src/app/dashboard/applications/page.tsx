@@ -46,7 +46,12 @@ const bucket = (c: Canon) =>
 const money = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function P() {
-  const { user } = useAuth(); const { t } = useLang();
+  const { user } = useAuth(); const { t, lang } = useLang();
+  const L315 = { en: { selectedNote: "Selected — withdrawal is closed. Use your order room or support if you cannot continue.", withdrawFail: "Withdrawal did not go through — the application status may have changed. Refresh and check." },
+    bn: { selectedNote: "Selected — withdraw বন্ধ। Continue করতে না পারলে order room বা support ব্যবহার করুন।", withdrawFail: "Withdraw হয়নি — application status বদলে গিয়ে থাকতে পারে। Refresh করে দেখুন।" },
+    hi: { selectedNote: "Selected — withdraw बंद है। Continue न कर सकें तो order room या support इस्तेमाल करें।", withdrawFail: "Withdraw नहीं हुआ — application status बदल गया होगा। Refresh करके देखें।" },
+    ne: { selectedNote: "Selected — withdraw बन्द छ। Continue गर्न नसके order room वा support प्रयोग गर्नुहोस्।", withdrawFail: "Withdraw भएन — application status बदलिएको हुन सक्छ। Refresh गरेर हेर्नुहोस्।" } }[lang]; // i315
+  const [withdrawErr315, setWithdrawErr315] = useState("");
   const [real, setReal] = useState<AppDoc[] | null>(null);
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]); const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0); const [truncated247, setTruncated247] = useState(false);
   // i200  All/Pending/Approved/Rejected each opens its OWN tab (view + ?tab= URL, deep-link/back-forward), like My Orders i181.
@@ -101,6 +106,7 @@ export default function P() {
         <span className="stat76-green"><Stat74 i={0} icon="check" value={live && real === null ? "…" : String(apps.filter((a) => ["active","paid"].includes(bucket(a.canon))).length)} label={t("approved119")} /></span>
       </div>
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
+      {withdrawErr315 && <p className="load98-err" role="alert">{withdrawErr315}</p>}
       {truncated247 && <p className="load98-err" role="status">{t("truncated247")}</p>}
       {/* i119 search/platform/sort clutter removed, Ajgubi simple */}
       <div className="tabs74 apps128-tabs apps85-tabs apps117-tabs apps118-tabs apps119-tabs apps120-tabs apps121-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={openTab200} tabs={[
@@ -152,9 +158,10 @@ export default function P() {
                 // app-id-only never matched, so Applied stuck after withdraw.
                 const markWithdrawn230 = () => { try { const cur = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
                   localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify([...new Set([...cur, a.id, a.campaignId].filter(Boolean))])); } catch {} };
-                if (live) { try { await updateApplicationStatus(a.id, "withdrawn"); } catch (e) { setLoadErr98(true); throw e; } markWithdrawn230(); setReal((rows106) => (rows106 ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); } // i106 withdraw uses latest rows, not stale closure; i99 failed withdraw never shown withdrawn; i314 failed withdraw never toasts success
+                if (live) { try { await updateApplicationStatus(a.id, "withdrawn"); setWithdrawErr315(""); } catch (e) { setWithdrawErr315(L315.withdrawFail); throw e; } markWithdrawn230(); setReal((rows106) => (rows106 ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); } // i106 withdraw uses latest rows, not stale closure; i99 failed withdraw never shown withdrawn; i314 failed withdraw never toasts success; i315 specific failure note, not a load error
                 else { const next98 = [...off, a.id]; setOff(next98); markWithdrawn230(); }
               }} />
+              {a.canon === "selected" && <small style={{ color: "var(--gray)", fontSize: 12.5, lineHeight: 1.5 }}>{L315.selectedNote}</small>}
             </span>
           </article>))}
         <p style={{ margin: "16px 0 0" }}><Link href="/dashboard/campaigns" style={{ color: "var(--purple)", fontWeight: 700 }}>{t("browseCampaigns")} →</Link></p>

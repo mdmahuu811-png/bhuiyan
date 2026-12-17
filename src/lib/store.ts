@@ -164,8 +164,14 @@ export async function fetchCreator(username: string): Promise<{ item: Creator | 
 export async function fetchCampaigns(): Promise<{ items: Campaign[]; live: boolean; error270?: boolean }> { // i270 failure vs empty-live distinct, never claim none exist on error
   try {
     const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(100))));
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    // i315 rules are not filters: public read covers only these statuses,
+    // so the query itself must constrain status or one draft/hidden/
+    // cancelled doc denies the whole list. Legacy docs with NO status
+    // field cannot match an `in` query and drop out of the public list
+    // (admin create always writes status; admin list stays unconstrained).
+    const snap = await timeout(getDocs(query(collection(db, "campaigns"),
+      where("status", "in", ["live", "paused", "completed", "closed", "expired"]), limit(100))));
     const items = snap.docs.map((x) => mapCampaign(x.id, x.data())).filter((c) => !["draft","paused","hidden","cancelled","canceled","closed","completed","expired"].includes(String(c.status||"live").toLowerCase())) // i309 closed/completed never public/applicable; // i251 draft containment, never public list
     if (items.length) return { items, live: true }; // i232 demo never mixed into live totals
     return { items: demoCampaigns, live: false }; // live list empty: samples labelled, funded view says no funded live (known empty)
@@ -179,7 +185,7 @@ export async function fetchCampaign(id: string): Promise<{ item: Campaign | null
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await timeout(getDoc(doc(db, "campaigns", id)));
     if (snap.exists()) { const item252 = mapCampaign(snap.id, snap.data()); if (["draft","hidden","paused","cancelled","canceled","closed","completed","expired"].includes(String(item252.status||"live").toLowerCase())) return { item: null, live: false }; return { item: item252, live: true }; } // i252 draft detail containment, same as list
-  } catch { /* not found */ }
+  } catch { /* i315 draft/hidden/cancelled get is permission-denied for non-admins under new rules: same graceful not-found, never a crash */ }
   return { item: null, live: false };
 }
 
@@ -208,6 +214,8 @@ export async function submitApplicationDoc(uid: string, f: Record<string, unknow
     if (String(camp309.status || "live").toLowerCase() !== "live") throw new Error("campaign-not-open");
     const dl309 = typeof camp309.deadlineDate === "string" ? camp309.deadlineDate : "";
     if (dl309 && dl309 < todayDhaka314()) throw new Error("campaign-deadline-passed");
+    const me315 = await tx.get(doc(db, "users", uid)); // i315 suspended promoters cannot apply (rules enforce too; this gives a friendly error under both rule sets)
+    if (me315.exists() && me315.data().suspended === true) throw new Error("account-suspended315");
     const snap = await tx.get(ref);
     if (snap.exists() && !/withdraw|reject|declin/i.test(String(snap.data().status || "")))
       throw new Error("duplicate-application");
@@ -263,24 +271,121 @@ export async function fetchThreadMessages(threadId: string, uid = ""): Promise<{
     return snap.docs.map((x) => ({ me: uid !== "" && x.data().senderUid === uid, text: String(x.data().text || "") })).filter((m) => m.text);
   } catch { return []; }
 }
-export async function usernameTaken(username: string): Promise<boolean | null> {
+// ---- i315 username registry + trust-field compatibility ----
+// New rules: usernames/{username} = {uid, createdAt} must exist (getAfter)
+// whenever a profile username is non-empty; creators trust fields are
+// owner-blocked; users.suspended blocks applying / re-publishing and the
+// owner cannot clear it. Until those rules deploy, the usernames
+// collection is denied by the old catch-all, so every registry claim is
+// best-effort: on permission-denied the same write retries WITHOUT the
+// registry part (profile save never breaks in the deploy gap; the next
+// save after deploy claims). A registry doc owned by someone else is
+// NOT best-effort — that blocks with username-taken315.
+export const normUsername315 = (v: unknown): string =>
+  typeof v === "string" ? v.toLowerCase().replace(/[^a-z0-9_]/g, "") : "";
+const validUsername315 = (u: string) => /^[a-z0-9_]{3,30}$/.test(u);
+// Top-level creators fields only the platform may set. channels.*.followers
+// is the promoter's self-reported per-channel count and is NOT stripped.
+const TRUST_FIELDS315 = ["rating", "jobs", "followers", "reach", "avgViews",
+  "reviewCount", "reviewsCount", "subscribers"] as const;
+function stripTrust315<T extends Record<string, unknown>>(o: T): T {
+  const out = { ...o };
+  for (const k of TRUST_FIELDS315) delete out[k];
+  return out;
+}
+const isPermissionDenied315 = (e: unknown) =>
+  String((e as { code?: string })?.code || "").includes("permission-denied");
+// Registry owner uid, null = no registry doc, undefined = could not read
+// (old rules deny the collection; caller falls back to creators query).
+export async function usernameRegistryOwner315(username: string): Promise<string | null | undefined> {
+  const un315 = normUsername315(username);
+  if (!validUsername315(un315)) return undefined;
   try {
     const { db } = await import("@/lib/firebase");
+    const { doc, getDoc } = await import("firebase/firestore");
+    const snap = await timeout(getDoc(doc(db, "usernames", un315)), 4000); // i315 public get
+    return snap.exists() ? String(snap.data().uid || "") : null;
+  } catch { return undefined; }
+}
+export async function usernameTaken(username: string): Promise<boolean | null> {
+  const un315 = normUsername315(username);
+  const owner315 = await usernameRegistryOwner315(un315); // i315 registry first
+  if (owner315) return true;
+  try { // legacy holder without a registry doc yet
+    const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "creators"), where("username", "==", username), limit(1))), 4000);
+    const snap = await timeout(getDocs(query(collection(db, "creators"), where("username", "==", un315), limit(1))), 4000);
     return !snap.empty;
-  } catch { return null; }
+  } catch { return owner315 === null ? false : null; } // registry read OK + absent = free; both unreadable = unknown
 }
 
 // Iteration 98: username availability must not claim "free" from the
 // reserved list alone — check Firestore, ignoring the owner's own doc.
 export async function usernameTakenByOther98(username: string, uid?: string): Promise<boolean | null> {
-  try {
+  const un315 = normUsername315(username);
+  const owner315 = await usernameRegistryOwner315(un315); // i315 registry first
+  if (owner315) return owner315 !== uid;
+  try { // legacy holder without a registry doc yet
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "creators"), where("username", "==", username), limit(5))), 4000);
+    const snap = await timeout(getDocs(query(collection(db, "creators"), where("username", "==", un315), limit(5))), 4000);
     return snap.docs.some((x) => x.id !== uid);
-  } catch { return null; }
+  } catch { return owner315 === null ? false : null; }
+}
+
+type Fs315 = typeof import("firebase/firestore");
+export type OwnerWriteCtx315 = { prevUsername: string; effectiveUsername: string; suspended: boolean };
+// i315 one owner write path for creators/users: claims/releases the
+// username registry in the SAME transaction as the profile write, so
+// getAfter in the new rules sees it. opts.username undefined = keep the
+// existing username (legacy claim); "" = clear + release. strictTaken
+// (profile save) throws username-taken315; other writes skip a foreign
+// claim and let the rules decide. Registry permission-denied (old rules
+// before deploy) retries the write without the registry part.
+async function ownerWrite315(uid: string,
+  opts: { username?: string; strictTaken?: boolean },
+  write: (tx: import("firebase/firestore").Transaction, fs: Fs315,
+    db: import("firebase/firestore").Firestore, ctx: OwnerWriteCtx315) => void) {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const attempt315 = (withRegistry: boolean) => timeout(fs.runTransaction(db, async (tx) => {
+    const cSnap = await tx.get(fs.doc(db, "creators", uid));
+    const uSnap = await tx.get(fs.doc(db, "users", uid));
+    const cData = cSnap.exists() ? cSnap.data() : {};
+    const uData = uSnap.exists() ? uSnap.data() : {};
+    const prevUsername = normUsername315(cData.username)
+      || normUsername315(uData.username)
+      || normUsername315((uData.profile as Record<string, unknown> | undefined)?.username);
+    const effectiveUsername = opts.username !== undefined
+      ? normUsername315(opts.username) : prevUsername;
+    // All transaction reads first (Firestore forbids read-after-write).
+    const reg315 = withRegistry && validUsername315(effectiveUsername)
+      ? await tx.get(fs.doc(db, "usernames", effectiveUsername)) : null;
+    const old315 = withRegistry && prevUsername && prevUsername !== effectiveUsername
+      && validUsername315(prevUsername)
+      ? await tx.get(fs.doc(db, "usernames", prevUsername)) : null;
+    if (reg315?.exists() && String(reg315.data().uid || "") !== uid
+      && opts.strictTaken) throw new Error("username-taken315");
+    if (reg315 && !reg315.exists())
+      tx.set(fs.doc(db, "usernames", effectiveUsername),
+        { uid, createdAt: fs.serverTimestamp() }); // already mine: createdAt untouched
+    if (old315?.exists() && String(old315.data().uid || "") === uid)
+      tx.delete(fs.doc(db, "usernames", prevUsername)); // i315 release on rename/clear
+    write(tx, fs, db, { prevUsername, effectiveUsername,
+      suspended: uData.suspended === true });
+  }), 8000);
+  try { await attempt315(true); }
+  catch (e) {
+    if ((e as Error)?.message === "username-taken315") throw e; // i315 taken always blocks
+    if (!isPermissionDenied315(e)) throw e;
+    // Old rules deny usernames/* (pre-deploy gap): re-check taken via the
+    // creators fallback, then save without the registry claim.
+    if (opts.strictTaken && opts.username) {
+      const taken315 = await usernameTakenByOther98(opts.username, uid).catch(() => null);
+      if (taken315) throw new Error("username-taken315");
+    }
+    await attempt315(false);
+  }
 }
 
 // ---- Iteration 4: profile/packages persistence, pipeline, orders, admin ----
@@ -288,8 +393,7 @@ export type ProfileForm = { name: string; username?: string; category: string; d
 export type PkgForm = { name: string; price: number; days: number; desc: string; rights?: RightsMap; revisions?: number };
 
 export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: boolean | null, pct: number) {
-  const { db } = await import("@/lib/firebase");
-  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const { serverTimestamp } = await import("firebase/firestore");
   // i150 no-wipe: keys the caller did not pass are OMITTED, never written
   // as "" — username/district/instagram/tagline/portfolio survive a save.
   const platforms = [["Facebook", f.facebook], ["TikTok", f.tiktok], ["YouTube", f.youtube], ["Instagram", f.instagram || ""]]
@@ -316,12 +420,29 @@ export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: b
   if (f.tagline !== undefined) creatorDoc.tagline = f.tagline;
   if (f.portfolio !== undefined) creatorDoc.portfolio = normalisePortfolio(f.portfolio);
   if (visible !== null) creatorDoc.publicVisible = visible;
-  const userDoc: Record<string, unknown> = { profile: f, profileComplete: pct };
+  // i315 trust fields never written by the owner (rules block them too);
+  // the nested users.profile copy is stripped the same way.
+  const cleanCreator315 = stripTrust315(creatorDoc);
+  const profileCopy315 = stripTrust315({ ...(f as Record<string, unknown>) });
+  if (f.username !== undefined) profileCopy315.username = normUsername315(f.username);
+  const userDoc: Record<string, unknown> = { profile: profileCopy315, profileComplete: pct };
+  if (f.username !== undefined) userDoc.username = normUsername315(f.username); // i315 users copy never goes stale on rename
   if (visible !== null) userDoc.publicVisible = visible;
-  const { writeBatch } = await import("firebase/firestore"); const b247 = writeBatch(db); // i247 atomic: creators+users never diverge on partial failure
-  b247.set(doc(db, "creators", uid), stripUndefined311(creatorDoc), { merge: true }); // i311 undefined never reaches Firestore
-  b247.set(doc(db, "users", uid), stripUndefined311(userDoc), { merge: true });
-  await timeout(b247.commit(), 8000);
+  // i315 atomic creators+users+username-registry in one transaction.
+  // Username not passed (current profile UI has no username field):
+  // the existing handle is claimed for legacy accounts. Passed empty:
+  // cleared + registry released. Taken by another uid: username-taken315.
+  await ownerWrite315(uid, { username: f.username, strictTaken: true },
+    (tx, fs, db, ctx) => {
+      if (f.username === undefined && ctx.effectiveUsername)
+        cleanCreator315.username = ctx.effectiveUsername; // align stored handle with registry id
+      if (ctx.suspended) { // i315 suspended can never re-publish via a stale tab; save still succeeds, stays hidden
+        cleanCreator315.publicVisible = false;
+        userDoc.publicVisible = false;
+      }
+      tx.set(fs.doc(db, "creators", uid), stripUndefined311(cleanCreator315), { merge: true }); // i311 undefined never reaches Firestore
+      tx.set(fs.doc(db, "users", uid), stripUndefined311(userDoc), { merge: true });
+    });
 }
 export async function fetchMyCreator(uid: string): Promise<Record<string, unknown> | null> {
   try {
@@ -334,22 +455,20 @@ export async function fetchMyCreator(uid: string): Promise<Record<string, unknow
   } catch { return null; }
 }
 export async function requestVerification(uid: string) {
-  const { db } = await import("@/lib/firebase");
-  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  const { writeBatch } = await import("firebase/firestore"); const b232 = writeBatch(db); // i232 atomic
-  b232.set(doc(db, "users", uid), { verificationStatus: "pending", verificationRequestedAt: serverTimestamp() }, { merge: true });
-  b232.set(doc(db, "creators", uid), { verificationStatus: "pending" }, { merge: true });
-  await timeout(b232.commit(), 8000);
+  // i315 ownerWrite315: legacy username registry claimed in the same tx,
+  // so this creators write is not denied by the getAfter rule.
+  await ownerWrite315(uid, {}, (tx, fs, db) => {
+    tx.set(fs.doc(db, "users", uid), { verificationStatus: "pending", verificationRequestedAt: fs.serverTimestamp() }, { merge: true });
+    tx.set(fs.doc(db, "creators", uid), { verificationStatus: "pending" }, { merge: true });
+  });
 }
 export async function savePackages(uid: string, rawPkgs: PkgForm[]) {
   const pkgs = rawPkgs.map((p) => ({ ...p, revisions: normaliseRevisionsIncluded(p.revisions) }));
-  const { db } = await import("@/lib/firebase");
-  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
   const fromPrice = pkgs.length ? Math.min(...pkgs.map((p) => p.price || 0)) : 0;
-  const { writeBatch } = await import("firebase/firestore"); const b247p = writeBatch(db); // i247 atomic packages
-  b247p.set(doc(db, "creators", uid), { packages: pkgs, fromPrice, updatedAt: serverTimestamp() }, { merge: true });
-  b247p.set(doc(db, "users", uid), { packages: pkgs }, { merge: true });
-  await timeout(b247p.commit(), 8000);
+  await ownerWrite315(uid, {}, (tx, fs, db) => { // i315 registry claim rides along, atomic packages
+    tx.set(fs.doc(db, "creators", uid), { packages: pkgs, fromPrice, updatedAt: fs.serverTimestamp() }, { merge: true });
+    tx.set(fs.doc(db, "users", uid), { packages: pkgs }, { merge: true });
+  });
 }
 
 // i236 duplicate audit guard: legacy duplicate docs for one campaign
@@ -384,7 +503,7 @@ export async function updateApplicationStatus(id: string, status: string) {
     if (!snap.exists()) throw new Error("application-not-found");
     const cur311 = String(snap.data().status || "").toLowerCase();
     if (cur311 === "selected") throw new Error("application-selected-cannot-withdraw311");
-    if (!["applied", "shortlisted", "under review", "under_review"].includes(cur311)) // i311 pass2: shortlist flag never revives rejected
+    if (!["applied", "shortlisted", "pending"].includes(cur311)) // i315 exactly the rules' withdrawable set; shortlist flag never revives rejected
       throw new Error("application-not-withdrawable311");
     tx.update(doc(db, "applications", id), { status, updatedAt: serverTimestamp() });
   }), 8000);
@@ -695,6 +814,8 @@ export const fetchAdminTickets = () => queryTickets(null, "", true);
 export async function replyTicket(id: string, _from: string, text: string, status313?: string) {
   // i234 sender identity is derived from Firebase Auth, never caller text:
   // a promoter cannot spoof "Support"/admin, admin replies carry admin uid.
+  if (status313 && !["open", "answered", "closed"].includes(status313))
+    throw new Error("ticket-status-invalid313");
   const { auth, db } = await import("@/lib/firebase");
   const me = auth.currentUser; if (!me) throw new Error("not-signed-in");
   const clean239 = text.trim().slice(0, 4000);
@@ -704,9 +825,13 @@ export async function replyTicket(id: string, _from: string, text: string, statu
   await timeout(runTransaction(db, async (tx) => { // i239 append exactly one, duplicate text still appends
     const snap = await tx.get(ref239); if (!snap.exists()) throw new Error("ticket-not-found");
     const replies = Array.isArray(snap.data().replies) ? snap.data().replies : [];
+    // i315 owner reply reopens a closed/answered ticket to "open" in the
+    // same update (replies preserved); admin reply keeps its status313.
+    const cur315 = String(snap.data().status || "open").toLowerCase();
+    const next315 = status313 || (["closed", "answered"].includes(cur315) ? "open" : cur315);
     tx.update(ref239, { replies: [...replies, { from: status313 ? "Support" : (me.displayName || "Promoter"), fromUid: me.uid, // i314 never expose admin email to promoters
       text: clean239, at: new Date().toISOString() }],
-      ...(status313 ? { status: status313 } : {}), updatedAt: serverTimestamp() }); // i313 reply+status atomic, retry never duplicates
+      status: next315, updatedAt: serverTimestamp() }); // i313 reply+status atomic, retry never duplicates
   }), 8000);
 }
 export async function setTicketStatus(id: string, status: string) {
@@ -1110,9 +1235,16 @@ async function myUserDoc(uid: string): Promise<Record<string, unknown>> {
   return (snap.data() as Record<string, unknown>) || {};
 }
 async function patchMyUserDoc(uid: string, patch: Record<string, unknown>) {
-  const { db } = await import("@/lib/firebase");
-  const { doc, setDoc } = await import("firebase/firestore");
-  await timeout(setDoc(doc(db, "users", uid), patch, { merge: true }), 8000);
+  // i315 same claim-riding transaction as profile writes, so a legacy
+  // username never makes an unrelated users write fail the getAfter
+  // rule. Owner can never clear suspended or re-publish while suspended.
+  const clean315 = { ...patch };
+  delete clean315.suspended;
+  await ownerWrite315(uid, {}, (tx, fs, db, ctx) => {
+    if (ctx.suspended && clean315.publicVisible === true)
+      clean315.publicVisible = false;
+    tx.set(fs.doc(db, "users", uid), stripUndefined311(clean315), { merge: true });
+  });
 }
 
 // Merge the guest device shortlist into the account shortlist; returns the
@@ -1199,14 +1331,12 @@ export async function saveMyPayoutMethods(uid: string, list: PayoutMethod[]) {
 // request on the owner's users/{uid} doc (deployed rules permit).
 export async function requestVerificationAppeal(uid: string, reason: string) {
   if (reason.trim().length < 10) throw new Error("appeal-reason-too-short268"); // i268 evidence-bearing appeal only
-  const { db } = await import("@/lib/firebase");
-  const { doc, writeBatch } = await import("firebase/firestore");
-  const b311 = writeBatch(db); // i311 admin reads creators, appeal must land there too
   const patch311 = { verificationStatus: "appeal_pending",
     verificationAppeal: { reason: reason.trim().slice(0, 500), at: new Date().toISOString() } };
-  b311.set(doc(db, "users", uid), patch311, { merge: true });
-  b311.set(doc(db, "creators", uid), patch311, { merge: true });
-  await timeout(b311.commit(), 8000);
+  await ownerWrite315(uid, {}, (tx, fs, db) => { // i311 admin reads creators, appeal must land there too; i315 registry claim rides along
+    tx.set(fs.doc(db, "users", uid), patch311, { merge: true });
+    tx.set(fs.doc(db, "creators", uid), patch311, { merge: true });
+  });
 }
 export async function requestBrandVerification(uid: string) {
   await patchMyUserDoc(uid, {
@@ -1269,7 +1399,7 @@ export async function fetchMyCreator150(uid: string): Promise<{ data: Record<str
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await timeout(getDoc(doc(db, "creators", uid)));
     const u = await timeout(getDoc(doc(db, "users", uid)));
-    if (!snap.exists()) return { data: u.exists() ? u.data() : null, ok: true };
+    if (!snap.exists()) return { data: u.exists() ? { ...u.data(), suspended315: u.data().suspended === true } : null, ok: true }; // i315
     const data = { ...snap.data() };
     // i152 verification may live on users/{uid} (partial write / appeal):
     // surface the most advanced status, never re-offer a pending request.
@@ -1277,6 +1407,7 @@ export async function fetchMyCreator150(uid: string): Promise<{ data: Record<str
     const rank = (v: unknown) => v === "verified" || v === "approved" || v === true ? 3 : /pending|review|appeal/i.test(String(v || "")) ? 2 : /reject|declin/i.test(String(v || "")) ? 1 : 0;
     const uStatus = u.exists() ? u.data().verificationStatus : undefined;
     if (rank(uStatus) > rank(data.verificationStatus) && data.verified !== true) data.verificationStatus = uStatus;
+    data.suspended315 = u.exists() && u.data().suspended === true; // i315 suspension lives on users, surface for profile banner
     return { data, ok: true };
   } catch { return { data: null, ok: false }; }
 }
@@ -1588,16 +1719,23 @@ export async function createNotification308(ownerUid: string, icon: string, text
 }
 export type AdminUser308 = { uid: string; name: string; username: string; category: string; location: string;
   verified: boolean; verificationStatus: string; publicVisible: boolean; platforms: string[];
-  socials: Record<string, string>; followers: string; bio: string; createdAt?: string };
+  socials: Record<string, string>; followers: string; bio: string; createdAt?: string;
+  suspended: boolean }; // i315 users.suspended, merged below
 export async function fetchAdminUsers308(): Promise<AdminUser308[]> {
   const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "creators"), limit(301))));
+  const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+  // i315 suspended lives on users/{uid}; one extra equality query merges
+  // it onto the creators list (failure stays loud, never fake-unsuspended).
+  const [snap, susp315] = await Promise.all([
+    timeout(getDocs(query(collection(db, "creators"), limit(301)))),
+    timeout(getDocs(query(collection(db, "users"), where("suspended", "==", true), limit(301)))),
+  ]);
+  const suspendedUids315 = new Set(susp315.docs.map((x) => x.id));
   return trunc311(snap.docs.map((x) => { const d = x.data(); return {
     uid: x.id, name: String(d.name || "Promoter"), username: String(d.username || ""),
     category: String(d.category || ""), location: String(d.location || ""),
     verified: d.verified === true, verificationStatus: String(d.verificationStatus || ""),
-    publicVisible: d.publicVisible === true,
+    publicVisible: d.publicVisible === true, suspended: suspendedUids315.has(x.id),
     platforms: Array.isArray(d.platforms) ? (d.platforms as string[]) : [],
     socials: (d.socials && typeof d.socials === "object") ? (d.socials as Record<string, string>) : {},
     followers: String(d.followers || "—"), bio: String(d.bio || ""),
@@ -1609,11 +1747,33 @@ export async function setPublicVisible308(uid: string, visible: boolean) {
   const { doc, runTransaction } = await import("firebase/firestore");
   await timeout(runTransaction(db, async (tx) => { // i313 verify-check + both docs atomic
     const snap = await tx.get(doc(db, "creators", uid));
+    const uSnap315 = visible ? await tx.get(doc(db, "users", uid)) : null;
+    if (visible && uSnap315?.exists() && uSnap315.data().suspended === true)
+      throw new Error("promoter-suspended315"); // i315 suspended stays hidden until unsuspended
     if (visible && (!snap.exists() || snap.data().verified !== true))
       throw new Error("promoter-not-verified309"); // i309 only verified promoters shown publicly
     tx.set(doc(db, "creators", uid), { publicVisible: visible }, { merge: true });
     tx.set(doc(db, "users", uid), { publicVisible: visible }, { merge: true });
   }), 8000);
+}
+// i315 admin suspend/unsuspend. Suspended flag lives ONLY on users/{uid}
+// (never mirrored to creators, where the owner could clear it); suspending
+// also unpublishes both docs. Unsuspending does NOT auto-republish —
+// showing publicly stays the separate verified-only action. Audit log +
+// promoter notification go through the admin page act() helper, same as
+// every other admin action.
+export async function setSuspended308(uid: string, suspended: boolean) {
+  const { auth, db } = await import("@/lib/firebase");
+  if (suspended && auth.currentUser?.uid === uid)
+    throw new Error("cannot-suspend-self315"); // i315 admin never locks themselves out
+  const { doc, writeBatch, serverTimestamp } = await import("firebase/firestore");
+  const b315 = writeBatch(db);
+  b315.set(doc(db, "users", uid), { suspended,
+    ...(suspended ? { publicVisible: false } : {}),
+    suspendedUpdatedAt: serverTimestamp() }, { merge: true });
+  if (suspended)
+    b315.set(doc(db, "creators", uid), { publicVisible: false }, { merge: true });
+  await timeout(b315.commit(), 8000);
 }
 export type DeletionReq308 = { uid: string; reason: string; at: string; status: string };
 export async function fetchDeletionRequests308(): Promise<DeletionReq308[]> {

@@ -8,7 +8,7 @@
 // A creator can withdraw while the application is still open (applied /
 // shortlisted). Once selected into an order, exit goes through the order
 // room / dispute path instead — never a silent delete.
-export const WITHDRAWABLE = ["applied", "submitted", "pending", "under review", "in review", "shortlisted"];
+export const WITHDRAWABLE = ["applied", "shortlisted", "pending"]; // i315 exactly the rules' withdrawable set (selected never withdraws)
 export function canWithdraw(status: string): boolean {
   return WITHDRAWABLE.includes(status.trim().toLowerCase());
 }

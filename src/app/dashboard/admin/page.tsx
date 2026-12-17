@@ -21,7 +21,7 @@ import {
   rejectApplication308, shortlistApplication308, fetchAdminOrders308,
   setCountedViews308, requestRevision308, decideExtension308, decideCancel308,
   fetchAdminPayouts308, createNotification308, fetchAdminUsers308,
-  setPublicVisible308, fetchDeletionRequests308, markDeletionHandled308,
+  setPublicVisible308, setSuspended308, fetchDeletionRequests308, markDeletionHandled308,
   fetchAdminContactMessages308, setContactStatus308, fetchAdminReviews308, fetchAnnouncement,
   deleteReview308, resolveDispute308,
   type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc,
@@ -149,6 +149,8 @@ const ERR309: Record<string, string> = {
   "payout-terminal-failed309": "That payout already failed and the balance was returned — it cannot be changed.",
   "payout-terminal-paid268": "That payout is already paid — it cannot be changed.",
   "promoter-not-verified309": "Only verified promoters can be shown publicly. Verify first.",
+  "promoter-suspended315": "This promoter is suspended — unsuspend them before showing their profile publicly.",
+  "cannot-suspend-self315": "You cannot suspend your own admin account.",
   "revision-note-required": "Write the revision reason first.",
   "cancel-not-pending309": "No pending cancellation request on this order.",
   "extension-not-pending309": "That extension request is no longer pending.",
@@ -485,6 +487,7 @@ export default function P() {
               : camp311 && a.briefVersion !== camp311.briefVersion ? "changed" : "current"; // i311
             return <div className="adm308-card" key={a.id}>
               <b>{u?.name || a.creatorName || "Promoter"}</b> <span className={badgeCls(a.status)}>{a.status}</span>
+              {u?.suspended && <span className="badge amber">⛔ Suspended</span>}
               {a.shortlisted308 && <span className="badge green"> ⭐ shortlisted</span>}
               {briefState311 === "changed" && <span className="badge amber"> ⚠️ terms changed since application</span>}
               {briefState311 === "legacy" && <span className="badge gray"> brief version unknown (legacy)</span>}
@@ -671,6 +674,7 @@ export default function P() {
             {pending.filter(match).map((u) => { const full313 = users.find((x) => x.uid === u.uid); return (
               <div className="adm308-card" key={u.uid}>
                 <b>{u.name}</b> <span className={badgeCls(u.status)}>{u.status}</span>
+                {full313?.suspended && <span className="badge amber">⛔ Suspended</span>}
                 <div className="adm308-muted">@{u.username} · {u.category} · {u.location}
                   {full313?.platforms?.length ? <> · {full313.platforms.join(", ")}</> : null}
                   {full313 && Object.entries(full313.socials).filter(([, v]) => v).map(([k, v]) => (
@@ -697,6 +701,7 @@ export default function P() {
             {users.filter(match).map((u) => (
               <div className="adm308-card" key={u.uid}>
                 <b>{u.name}</b> {u.verified && <span className="badge green">✔ verified</span>}
+                {u.suspended && <span className="badge amber">⛔ Suspended</span>}
                 <span className={badgeCls(u.publicVisible ? "approved" : "pending")}>{u.publicVisible ? "public" : "hidden"}</span>
                 <div className="adm308-muted">@{u.username} · {u.category} · {u.location} · {u.platforms.join(", ")}
                   {u.bio ? <><br />{u.bio}</> : null}
@@ -704,10 +709,16 @@ export default function P() {
                     <span key={k}> · <a href={safeHref309(v)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
                 </div>
                 <div className="adm308-acts">
-                  <button className="btn btn-ghost" disabled={!!busy || (!u.publicVisible && !u.verified)} title={!u.publicVisible && !u.verified ? "Verify first" : undefined} onClick={() => act(
+                  <button className="btn btn-ghost" disabled={!!busy || (!u.publicVisible && (!u.verified || u.suspended))} title={!u.publicVisible && u.suspended ? "Suspended — unsuspend first" : !u.publicVisible && !u.verified ? "Verify first" : undefined} onClick={() => act(
                     u.publicVisible ? "promoter.hide" : "promoter.show", u.uid,
                     () => setPublicVisible308(u.uid, !u.publicVisible))}>
                     {u.publicVisible ? "🙈 Hide from public" : "👀 Show publicly"}</button>
+                  {!u.suspended && u.uid !== user?.uid && <button className="btn btn-ghost" disabled={!!busy} onClick={() => { if (!confirm309(`Suspend ${u.name}? Their profile will be hidden and they cannot apply to new campaigns until unsuspended.`)) return; act("promoter.suspend", u.uid,
+                    () => setSuspended308(u.uid, true),
+                    { uid: u.uid, icon: "⛔", text: "Your promoter account has been suspended. You cannot apply to new campaigns right now. Contact support if you think this is a mistake.", href: "/dashboard/support" }); }}>⛔ Suspend</button>}
+                  {u.suspended && <button className="btn btn-lime" disabled={!!busy} onClick={() => { if (!confirm309(`Unsuspend ${u.name}? They can apply to campaigns again. Their profile stays hidden until you show it publicly.`)) return; act("promoter.unsuspend", u.uid,
+                    () => setSuspended308(u.uid, false),
+                    { uid: u.uid, icon: "✔", text: "Your suspension has been lifted. You can apply to campaigns again.", href: "/dashboard/campaigns" }); }}>✔ Unsuspend</button>}
                   {!u.verified && <button className="btn btn-lime" disabled={!!busy} onClick={() => act("verify.approve", u.uid,
                     () => setVerification(u.uid, true),
                     { uid: u.uid, icon: "✔", text: "Your promoter profile is verified.", href: "/dashboard/campaigns" })}>✔ Verify</button>}

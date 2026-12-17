@@ -13,6 +13,28 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
       );
     }
+    // i315 reserved handles: single source (was inlined in creators +
+    // creatorProfiles create/update). Keep in sync with the client list.
+    function reservedUsername(name) {
+      return name in ['about','accessibility','blog','calculator','campaigns','categories','checkout','claims','contact','creator-rules','creators','dashboard','faq','get-sponsor','get-started','help','hire-creator','login','offline','pricing','privacy','referral','refund-policy','report','signup','status','terms','trust','view-verification','work-with-bhuiyan','icon','apple-icon','opengraph-image','admin','admin-setup','administrator','support','system','api','www','root','official','team','staff','moderator','mod','helpdesk','iftopia','bhuiyan','security','billing','payments','payouts','wallet','settings','profile','messages','notifications','orders','packages','applications','pipeline','earnings','analytics','saved','sitemap','robots','manifest','favicon','null','undefined','me','you','ai','campaign','creator','brand','earn','payout','apply','join','forgot-password','reset-password','home','search','explore','discover','verify','verified','premium','pro','promoter-rules'];
+    }
+    // i315 suspension: admin-set flag on users/{uid}.suspended.
+    function isSuspended(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('suspended', false) == true;
+    }
+    // i315 username registry ownership. getAfter/existsAfter so claiming
+    // usernames/{name} in the SAME batch/transaction as the profile save
+    // passes; an already-owned registry doc also passes unchanged.
+    function ownsUsername(uid, username) {
+      return username == ''
+        || (existsAfter(/databases/$(database)/documents/usernames/$(username))
+            && getAfter(/databases/$(database)/documents/usernames/$(username)).data.get('uid', '') == uid);
+    }
+    // i315 trust metrics are admin/server-set only, never owner-declared.
+    function hasTrustFields(data) {
+      return data.keys().hasAny(['rating','jobs','followers','reach','avgViews','reviewCount','reviewsCount','subscribers']);
+    }
     // User profile: owner reads/writes own doc.
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
@@ -22,21 +44,25 @@ service cloud.firestore {
         && request.resource.data.get('role', 'creator') == 'creator'
         && request.resource.data.get('verified', false) != true
         && request.resource.data.get('publicVisible', false) != true // i248 visibility is server/admin-granted after verification
+        && request.resource.data.get('suspended', false) != true // i315 suspension is admin-set only
         && request.resource.data.get('payoutReservedCents234', 0) == 0 // i248 reservation never client-seeded
         && request.resource.data.get('contactPhone', '') is string && request.resource.data.get('contactPhone', '').size() <= 20 // i268 phone cap
         && request.resource.data.get('termsVersion281', '') is string && request.resource.data.get('termsVersion281', '').size() <= 40 // i281 acceptance version cap
+        && (request.resource.data.get('username', '') == '' || ownsUsername(uid, request.resource.data.username)) // i315 users copy of handle must be registry-owned (same-batch claim ok)
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']);
       // Owner may request verification (pending/appeal_pending) but can
       // never set role/verified or approve own verificationStatus.
       allow update: if (isAdmin() && request.resource.data.get('role', 'creator') in ['creator','admin']) // i239 closed role enum
-        || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified'])
+        || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified','suspended']) // i315 owner cannot lift own suspension
             && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
             && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248 unverified cannot self-publish
+            && !(request.resource.data.get('publicVisible', false) == true && resource.data.get('suspended', false) == true) // i315 suspended cannot (re-)publish; set publicVisible false in the same update to edit
             && request.resource.data.get('payoutReservedCents234', 0) is int
             && request.resource.data.get('payoutReservedCents234', 0) >= resource.data.get('payoutReservedCents234', 0) // i236 monotonic, owner cannot lower reservation
             && request.resource.data.get('contactPhone', '') is string && request.resource.data.get('contactPhone', '').size() <= 20 // i268 phone cap
             && request.resource.data.get('termsVersion281', '') is string && request.resource.data.get('termsVersion281', '').size() <= 40
             && (!('termsVersion281' in resource.data) || request.resource.data.get('termsVersion281', '') == resource.data.termsVersion281) // i281 acceptance record immutable once set
+            && (!('username' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.get('username', '') == '' || ownsUsername(uid, request.resource.data.username)) // i315 handle change must be registry-owned; unrelated writes untouched
             && (!('termsAcceptedAt281' in resource.data) || request.resource.data.get('termsAcceptedAt281', resource.data.termsAcceptedAt281) == resource.data.termsAcceptedAt281));
       // i250 owner delete would reset payoutReservedCents234 on recreate
       // (double-payout path); account deletion is admin/console only.
@@ -44,9 +70,13 @@ service cloud.firestore {
     }
     // Public creator profiles: anyone reads published, owner writes.
     match /creators/{uid} {
-      allow get: if isOwner(uid) || isAdmin() || (resource != null && resource.data.publicVisible == true);
+      allow get: if isOwner(uid) || isAdmin() || (resource != null && resource.data.get('publicVisible', false) == true); // i315 missing-field guard
       allow list: if resource.data.publicVisible == true || isAdmin();
-      allow create: if isOwner(uid) && request.resource.data.get('verified', false) != true
+      allow create: if isAdmin() // i315 admin may seed trust fields
+        || (isOwner(uid) && request.resource.data.get('verified', false) != true
+        && !hasTrustFields(request.resource.data) // i315 no owner-declared rating/followers/etc.
+        && request.resource.data.get('suspended', false) != true // i315
+        && request.resource.data.get('ownerUid', uid) == uid && request.resource.data.get('uid', uid) == uid // i315 identity fields bound to doc id
         && request.resource.data.get('publicVisible', false) != true // i248
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
         && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
@@ -57,11 +87,14 @@ service cloud.firestore {
         && request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000
         && (request.resource.data.get('username', '') == ''
             || (request.resource.data.username is string && request.resource.data.username.matches('[a-z0-9_]{3,30}')
-                && !(request.resource.data.username in ['about','accessibility','blog','calculator','campaigns','categories','checkout','claims','contact','creator-rules','creators','dashboard','faq','get-sponsor','get-started','help','hire-creator','login','offline','pricing','privacy','referral','refund-policy','report','signup','status','terms','trust','view-verification','work-with-bhuiyan','icon','apple-icon','opengraph-image','admin','admin-setup','administrator','support','system','api','www','root','official','team','staff','moderator','mod','helpdesk','iftopia','bhuiyan','security','billing','payments','payouts','wallet','settings','profile','messages','notifications','orders','packages','applications','pipeline','earnings','analytics','saved','sitemap','robots','manifest','favicon','null','undefined','me','you','ai','campaign','creator','brand','earn','payout','apply','join','forgot-password','reset-password','home','search','explore','discover','verify','verified','premium','pro','promoter-rules']))); // i253 no reserved-handle impersonation; i262 list = full ops18 registry;
+                && !reservedUsername(request.resource.data.username)
+                && ownsUsername(uid, request.resource.data.username)))); // i315 must own usernames/{name} (same-batch claim ok); i253 no reserved-handle impersonation
       // Owner edits own profile but cannot self-verify; admin sets verified.
       allow update: if isAdmin()
-        || (isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys())
+        || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified','suspended','rating','jobs','followers','reach','avgViews','reviewCount','reviewsCount','subscribers']) // i315 trust fields + suspension admin-only
             && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248
+            && !(request.resource.data.get('publicVisible', false) == true && isSuspended(uid)) // i315 suspended cannot (re-)publish
+            && request.resource.data.get('ownerUid', uid) == uid && request.resource.data.get('uid', uid) == uid // i315 identity fields bound to doc id
             && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
             && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
@@ -71,12 +104,17 @@ service cloud.firestore {
         && request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000
             && (request.resource.data.get('username', '') == ''
             || (request.resource.data.username is string && request.resource.data.username.matches('[a-z0-9_]{3,30}')
-                    && !(request.resource.data.username in ['about','accessibility','blog','calculator','campaigns','categories','checkout','claims','contact','creator-rules','creators','dashboard','faq','get-sponsor','get-started','help','hire-creator','login','offline','pricing','privacy','referral','refund-policy','report','signup','status','terms','trust','view-verification','work-with-bhuiyan','icon','apple-icon','opengraph-image','admin','admin-setup','administrator','support','system','api','www','root','official','team','staff','moderator','mod','helpdesk','iftopia','bhuiyan','security','billing','payments','payouts','wallet','settings','profile','messages','notifications','orders','packages','applications','pipeline','earnings','analytics','saved','sitemap','robots','manifest','favicon','null','undefined','me','you','ai','campaign','creator','brand','earn','payout','apply','join','forgot-password','reset-password','home','search','explore','discover','verify','verified','premium','pro','promoter-rules'])))); // i253 no reserved-handle impersonation; i262 list = full ops18 registry
+                    && !reservedUsername(request.resource.data.username)
+                    && ownsUsername(uid, request.resource.data.username)))); // i315 must own usernames/{name} (same-batch claim ok); i253 no reserved-handle impersonation
       allow delete: if isAdmin(); // i251 no producer; owner delete+recreate reset closed
     }
     match /creatorProfiles/{uid} {
-      allow read: if resource.data.publicVisible == true || isOwner(uid);
-      allow create: if isOwner(uid) && request.resource.data.get('verified', false) != true
+      allow read: if isAdmin() || isOwner(uid) || (resource != null && resource.data.get('publicVisible', false) == true); // i315 admin read + missing-doc guard (was: admin locked out, null-resource error)
+      allow create: if isAdmin() // i315 admin may seed trust fields
+        || (isOwner(uid) && request.resource.data.get('verified', false) != true
+        && !hasTrustFields(request.resource.data) // i315 no owner-declared rating/followers/etc.
+        && request.resource.data.get('suspended', false) != true // i315
+        && request.resource.data.get('ownerUid', uid) == uid && request.resource.data.get('uid', uid) == uid // i315 identity fields bound to doc id
         && request.resource.data.get('publicVisible', false) != true // i248
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
         && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
@@ -87,9 +125,12 @@ service cloud.firestore {
         && request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000
         && (request.resource.data.get('username', '') == ''
             || (request.resource.data.username is string && request.resource.data.username.matches('[a-z0-9_]{3,30}')
-                && !(request.resource.data.username in ['about','accessibility','blog','calculator','campaigns','categories','checkout','claims','contact','creator-rules','creators','dashboard','faq','get-sponsor','get-started','help','hire-creator','login','offline','pricing','privacy','referral','refund-policy','report','signup','status','terms','trust','view-verification','work-with-bhuiyan','icon','apple-icon','opengraph-image','admin','admin-setup','administrator','support','system','api','www','root','official','team','staff','moderator','mod','helpdesk','iftopia','bhuiyan','security','billing','payments','payouts','wallet','settings','profile','messages','notifications','orders','packages','applications','pipeline','earnings','analytics','saved','sitemap','robots','manifest','favicon','null','undefined','me','you','ai','campaign','creator','brand','earn','payout','apply','join','forgot-password','reset-password','home','search','explore','discover','verify','verified','premium','pro','promoter-rules']))); // i253 no reserved-handle impersonation; i262 list = full ops18 registry;
-      allow update: if isAdmin() || (isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys())
+                && !reservedUsername(request.resource.data.username)
+                && ownsUsername(uid, request.resource.data.username)))); // i315 must own usernames/{name} (same-batch claim ok); i253 no reserved-handle impersonation
+      allow update: if isAdmin() || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified','suspended','rating','jobs','followers','reach','avgViews','reviewCount','reviewsCount','subscribers']) // i315 trust fields + suspension admin-only
         && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248
+        && !(request.resource.data.get('publicVisible', false) == true && isSuspended(uid)) // i315 suspended cannot (re-)publish
+        && request.resource.data.get('ownerUid', uid) == uid && request.resource.data.get('uid', uid) == uid // i315 identity fields bound to doc id
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
         && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
@@ -99,18 +140,49 @@ service cloud.firestore {
         && request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000
         && (request.resource.data.get('username', '') == ''
             || (request.resource.data.username is string && request.resource.data.username.matches('[a-z0-9_]{3,30}')
-                && !(request.resource.data.username in ['about','accessibility','blog','calculator','campaigns','categories','checkout','claims','contact','creator-rules','creators','dashboard','faq','get-sponsor','get-started','help','hire-creator','login','offline','pricing','privacy','referral','refund-policy','report','signup','status','terms','trust','view-verification','work-with-bhuiyan','icon','apple-icon','opengraph-image','admin','admin-setup','administrator','support','system','api','www','root','official','team','staff','moderator','mod','helpdesk','iftopia','bhuiyan','security','billing','payments','payouts','wallet','settings','profile','messages','notifications','orders','packages','applications','pipeline','earnings','analytics','saved','sitemap','robots','manifest','favicon','null','undefined','me','you','ai','campaign','creator','brand','earn','payout','apply','join','forgot-password','reset-password','home','search','explore','discover','verify','verified','premium','pro','promoter-rules'])))); // i253 no reserved-handle impersonation; i262 list = full ops18 registry
+                && !reservedUsername(request.resource.data.username)
+                && ownsUsername(uid, request.resource.data.username)))); // i315 must own usernames/{name} (same-batch claim ok); i253 no reserved-handle impersonation
       allow delete: if isAdmin(); // i251 delete+recreate reset closed
+    }
+    // i315 username registry: usernames/{username} -> {uid, createdAt?}.
+    // get is public for availability checks (stores no private data);
+    // a claim is create-only, transfers are admin-only.
+    match /usernames/{username} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if username.matches('[a-z0-9_]{3,30}')
+        && !reservedUsername(username)
+        && request.resource.data.keys().hasOnly(['uid','createdAt'])
+        && request.resource.data.uid is string && request.resource.data.uid.size() > 0
+        && (isAdmin() || (signedIn() && request.resource.data.uid == request.auth.uid))
+        && (!('createdAt' in request.resource.data)
+            || request.resource.data.createdAt is timestamp
+            || (request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40));
+      // i315 no client-side transfer: owner may only no-op keep own uid.
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid
+            && request.resource.data.uid == resource.data.uid
+            && request.resource.data.keys().hasOnly(['uid','createdAt'])
+            && (!('createdAt' in request.resource.data)
+                || request.resource.data.createdAt is timestamp
+                || (request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40)));
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
     // Campaigns: public read, signed-in brand creates own, owner edits.
     match /campaigns/{id} {
-      // i252 NOTE: read stays public until every campaign carries an
-      // explicit status field — rules are not filters, so denying draft
-      // docs here would fail the whole public list query if one draft
-      // exists. Client containment (list+detail) + application denylist
-      // below cover the UI/apply paths; raw-read tightening is queued
-      // behind the status-field migration (closure map 252).
-      allow read: if true;
+      // i315 draft/hidden/cancelled are admin-only; live/paused and
+      // finished (completed/closed/expired) stay publicly readable.
+      // Legacy docs with NO status field count as live. Rules are not
+      // filters: public list queries MUST constrain
+      // where('status','in',['live','paused','completed','closed','expired'])
+      // or the whole query is denied; such a query cannot return
+      // missing-status legacy docs (client migration/query handles that).
+      allow get: if isAdmin() || resource == null
+        || !('status' in resource.data)
+        || resource.data.status in ['live','paused','completed','closed','expired'];
+      allow list: if isAdmin()
+        || !('status' in resource.data)
+        || resource.data.status in ['live','paused','completed','closed','expired'];
       // i226 promoter-only: campaigns are posted by Iftopia admin only.
       allow create, update, delete: if isAdmin();
     }
@@ -118,6 +190,7 @@ service cloud.firestore {
     match /applications/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
       allow create: if signedIn() && request.resource.data.creatorUid == request.auth.uid
+        && !isSuspended(request.auth.uid) // i315 suspended promoters cannot apply
         && request.resource.data.status == 'applied'
         && request.resource.data.get('price', 0) == 0 // i248 rate is Iftopia-set per million, never promoter-declared
         && request.resource.data.get('pitch', '') is string && request.resource.data.get('pitch', '').size() <= 2000
@@ -138,11 +211,13 @@ service cloud.firestore {
       // i226 promoter may only withdraw own application; selection is admin.
       allow update: if isAdmin()
         || (signedIn() && resource.data.creatorUid == request.auth.uid
+            && resource.data.get('status', '') in ['applied','shortlisted','pending'] // i315 selected (or later) cannot withdraw; pending = legacy alias
             && request.resource.data.status == 'withdrawn'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']))
         // i236 reapply only from withdrawn/rejected, same deterministic doc,
         // campaign still open, no brandUid/extra fields, identity immutable
         || (signedIn() && resource.data.creatorUid == request.auth.uid
+            && !isSuspended(request.auth.uid) // i315 reapply is a new application
             && resource.data.status in ['withdrawn','rejected','declined']
             && request.resource.data.status == 'applied'
             && request.resource.data.creatorUid == resource.data.creatorUid
@@ -248,19 +323,26 @@ service cloud.firestore {
     // Support tickets: owner + admin.
     match /tickets/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
-      // i234 owner may only append ONE own reply (fromUid == auth uid,
-      // status/owner/subject immutable); status changes are admin-only.
+      // i234/i315 owner may only append ONE own reply (fromUid == auth
+      // uid); subject/body/owner/category immutable via affectedKeys.
+      // i315 ALL previous replies must survive (hasAll, not just [0]),
+      // and the owner may reopen by setting status back to 'open'
+      // (or leave status unchanged); no other status transition.
       allow update: if isAdmin()
         || (signedIn() && resource.data.ownerUid == request.auth.uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies', 'updatedAt'])
-            && request.resource.data.replies.size() == resource.data.replies.size() + 1 && request.resource.data.replies.size() <= 200 // i256 reply array bounded, no unbounded doc bloat
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies', 'updatedAt', 'status'])
+            && (!('status' in resource.data) || 'status' in request.resource.data) // i315 status cannot be deleted
+            && (request.resource.data.get('status', resource.data.get('status', 'open')) == resource.data.get('status', 'open')
+                || request.resource.data.get('status', '') == 'open')
+            && request.resource.data.replies is list
+            && request.resource.data.replies.size() == resource.data.get('replies', []).size() + 1 && request.resource.data.replies.size() <= 200 // i256 reply array bounded, no unbounded doc bloat
+            && request.resource.data.replies.hasAll(resource.data.get('replies', [])) // i315 append-only history
             && request.resource.data.replies[request.resource.data.replies.size() - 1].fromUid == request.auth.uid
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text is string
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() > 0
-            && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() <= 4000
-            && (resource.data.replies.size() == 0 || request.resource.data.replies[0] == resource.data.replies[0])); // i267 append never rewrites first reply
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() <= 4000);
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.status == 'open' && request.resource.data.replies.size() == 0
+        && request.resource.data.status == 'open' && request.resource.data.get('replies', []).size() == 0 // i315 replies optional at create, still empty
         && request.resource.data.keys().hasOnly(['subject','category','body','ownerUid','status','replies','createdAt'])
         && request.resource.data.get('category','General') is string && request.resource.data.get('category','General').size() <= 60
         && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 160

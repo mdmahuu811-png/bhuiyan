@@ -43,7 +43,8 @@ export default function P() {
   }
   async function reply(tk: TicketDoc) {
     const text = (replyText[tk.id] || "").trim(); if (!text) return;
-    setTickets(tickets.map((x) => x.id === tk.id ? { ...x, replies: [...x.replies, { from: "You", text }] } : x));
+    // i315 owner reply reopens closed/answered tickets (store does the same)
+    setTickets(tickets.map((x) => x.id === tk.id ? { ...x, status: ["closed", "answered"].includes(x.status) ? "open" : x.status, replies: [...x.replies, { from: "You", text }] } : x));
     setReplyText({ ...replyText, [tk.id]: "" });
     if (user && live && !tk.id.startsWith("demo") && !tk.id.startsWith("local")) {
       try { await replyTicket(tk.id, user.name, text); toast("Reply sent"); }

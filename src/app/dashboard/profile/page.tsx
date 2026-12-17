@@ -85,10 +85,15 @@ const nameGuard150 = (name: string) => bioGuard149(name) || /\d{5,}/.test(normDi
 
 export default function P() {
   const { user, loading } = useAuth(); const { t, lang } = useLang(); // i152
+  const L315 = { en: { suspended: "⛔ Your account is suspended. Your profile is hidden and you cannot apply to new campaigns. Contact support if you think this is a mistake.", unameTaken: "Your username is already registered to another account, so the profile could not be saved. Please contact support." },
+    bn: { suspended: "⛔ আপনার account suspended। Profile hidden আছে এবং নতুন campaign-এ apply করতে পারবেন না। ভুল মনে হলে support-এ যোগাযোগ করুন।", unameTaken: "আপনার username অন্য account-এ registered, তাই profile save হয়নি। Support-এ যোগাযোগ করুন।" },
+    hi: { suspended: "⛔ आपका account suspended है। Profile hidden है और नए campaign में apply नहीं कर सकते। ग़लती लगे तो support से संपर्क करें।", unameTaken: "आपका username दूसरे account पर registered है, इसलिए profile save नहीं हुआ। Support से संपर्क करें।" },
+    ne: { suspended: "⛔ तपाईंको account suspended छ। Profile hidden छ र नयाँ campaign मा apply गर्न सक्नुहुन्न। गल्ती लागे support मा सम्पर्क गर्नुहोस्।", unameTaken: "तपाईंको username अर्को account मा registered छ, त्यसैले profile save भएन। Support मा सम्पर्क गर्नुहोस्।" } }[lang]; // i315
   const uid = user?.uid || null;
   const [f, setF] = useState<Form149>(blank149);
   const [snap, setSnap] = useState<string>(JSON.stringify(blank149()));
   const [verif, setVerif] = useState("Not submitted"); const [visible, setVisible] = useState<boolean | null>(null);
+  const [suspended315, setSuspended315] = useState(false); // i315 users.suspended banner
   const [loaded150, setLoaded150] = useState(false); const [loadFail150, setLoadFail150] = useState(false);
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
   const [savedAt, setSavedAt] = useState(""); const [chipHint, setChipHint] = useState<{ g: string; m: string }>({ g: "", m: "" });
@@ -171,6 +176,7 @@ export default function P() {
       if (!d) { setVisible(false); return; }
       setEverSaved151(true);
       setVerif(d.verified === true ? "Verified" : String(d.verificationStatus || "Not submitted"));
+      setSuspended315(d.suspended315 === true); // i315
       setVisible(typeof d.publicVisible === "boolean" ? d.publicVisible : false);
       if (dirty105.current) return;
       setF((cur) => {
@@ -301,7 +307,7 @@ export default function P() {
       cacheLocal152(); // i152 cache only after server success — failed save never looks saved
       setEverSaved151(true); setF(clean); setSnap(JSON.stringify(clean));
       setSavedAt(time152()); setMsg(t("savedAccount73")); setEditUrl200(false);
-    } catch { setErr(t("saveFail98")); }
+    } catch (e) { setErr((e as Error)?.message === "username-taken315" ? L315.unameTaken : t("saveFail98")); } // i315 friendly taken error
     finally { setBusy(false); }
   }
   const section = (icon: string, title: string, sub: string, body: React.ReactNode) => (
@@ -385,6 +391,8 @@ export default function P() {
               : <button type="button" key={k} className="pf306-chan" onClick={() => setEditUrl200(true)}>{inner}</button>;
           })}
         </section>}
+        {suspended315 && <div className="st90-errbox" role="alert">{L315.suspended}{" "}
+          <Link href="/dashboard/support" style={{ fontWeight: 800 }}>Support →</Link></div>}
         {loadFail150 && <div className="st90-errbox" role="alert">{t("loadFail150")}{" "}
           <button type="button" className="st90-link" onClick={() => setLoadRetry151(loadRetry151 + 1)}>{t("retryLoad150")}</button></div>}
         {msg && <div className="ok" role="status">{msg}</div>}

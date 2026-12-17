@@ -1322,7 +1322,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("apps85 canonical status next step", /st85_\$\{a\.canon\}/.test(ap) && /next85_\$\{a\.canon\}/.test(ap) && /underReview/.test(ap));
  ok("apps85 row link brand rate deadline detail", /\/campaigns\/\$\{encodeURIComponent\(a\.campaignId\)\}/.test(ap) && /rate85/.test(ap) && /ends94/.test(ap) && /apps85-detail/.test(ap));
  ok("apps85 search filter sort", !/searchApps85/.test(ap) && /search\/platform\/sort clutter removed/.test(ap));
- ok("apps85 withdraw consistent under review", /"under review"/.test(ctl) && /"shortlisted"/.test(ctl) && !/"selected"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0]));
+ ok("apps85 withdraw consistent under review", /"applied"/.test(ctl) && /"shortlisted"/.test(ctl) && !/"selected"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0]) && !/"under review"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0])); // i315 withdrawable = applied/shortlisted/pending only (rules)
  ok("apps85 no duplicate browse applications", !/appShown/.test(br) && !/apps85-summary/.test(br));
  ok("apps85 px stats tabs empty row", /\.apps85-tabs \.seg74\{width:640px/.test(css) && /\.apps85-row\{min-height:150px;padding:32px/.test(css) && /\.apps85-empty \.empty74\{min-height:380px;padding:48px/.test(css) && /\.apps85-stats\{grid-template-columns:repeat\(3/.test(css));
 }
@@ -2778,7 +2778,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  detail=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i232 pricing no creator pro invented price rails panels',!pricing.includes('Creator Pro')&&!pricing.includes('$8')&&!pricing.includes('RailFencingPanel')&&!pricing.includes('EnterprisePanel'));
  ok('i232 splash owner 4s single timing skip kept',layout.includes('setTimeout(hide,3700)')&&splash.includes('3700')&&splash.includes('Escape'));
- ok('i232 rules deterministic app id branduid cents verified',rules.includes("'app-' + request.auth.uid")&&rules.includes("!('brandUid' in request.resource.data)")&&rules.includes('amountCents is int')&&rules.includes("hasAny(['role','verified'])"));
+ ok('i232 rules deterministic app id branduid cents verified',rules.includes("'app-' + request.auth.uid")&&rules.includes("!('brandUid' in request.resource.data)")&&rules.includes('amountCents is int')&&rules.includes("hasAny(['role','verified','suspended'])")); // i315 suspended protected too
  ok('i232 store live only demo excluded cents batch atomic',store.includes('demo never mixed into live')&&store.includes('amountCents: amountCents234')&&store.includes('writeBatch')&&store.includes('promoter-only: campaigns are posted'));
  ok('i232 dashboard browse live firestore',browse.includes('fetchCampaigns()')&&browse.includes('live Firestore replaces demo'));
  ok('i232 chat account scoped hydration copy honest',mas.includes('chatKey232')&&mas.includes('previous account threads never write into new key')&&mas.includes('never claim Copied'));
@@ -2977,7 +2977,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ord=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),
  earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),
  i18n=readFileSync('src/lib/i18n.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
- ok('i247 profile packages atomic batch',store.includes('b247.set(doc(db, "creators"')&&store.includes('b247.set(doc(db, "users"')&&store.includes('b247p.set(doc(db, "creators"'));
+ ok('i247 profile packages atomic batch',store.includes('ownerWrite315')&&store.includes('tx.set(fs.doc(db, "creators", uid)')&&store.includes('tx.set(fs.doc(db, "users", uid)')); // i315 atomic tx supersedes i247 batch
  ok('i247 truncation shown apps orders notif',[apps,ord,notif].every(x=>x.includes('truncated247')&&x.includes('t("truncated247")'))&&(i18n.match(/truncated247:/g)||[]).length>=4);
  ok('i247 unknown money visible aggregate',earn.includes('unknownHeld247')&&earn.includes('t("unknownHeld247")')&&(i18n.match(/unknownHeld247:/g)||[]).length>=4);
  ok('i247 chat contrast touch focus',css.includes('.ifto206-thread-del{border:0;background:none;color:#64748b')&&css.includes('.ifto206-actions button:focus-visible')&&!css.includes('.ifto206-actions button{border:0;background:none;color:#94a3b8'));
@@ -3151,7 +3151,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i261 calculator no literal placeholder gross-as-earnings',est.includes('Avg views per promoter video')&&!est.includes('avgPromoter:"{l.avgPromoter}"')&&i18n.includes('"earnGrossLabel": "Estimated earnings at your rate"')&&i18n.includes('illustrative example, not a platform rate'));
  ok('i261 signup pending-available no held claim label matches destination',signup.includes('Earnings move from Pending to Available')&&signup.includes('Earnings &amp; Cancellations')&&!signup.includes('Refund Policy')&&!signup.toLowerCase().includes('payment held'));
  ok('i261 signup age sentence spaced own span one checkbox',signup.includes('.{" "}<span>{t("ageAttest")}</span>'));
- ok('i261 profile destination label atomic save held',dest.includes('profile: "your profile"')&&store.includes('i247 atomic: creators+users'));
+ ok('i261 profile destination label atomic save held',dest.includes('profile: "your profile"')&&store.includes('i315 atomic creators+users+username-registry'));
  ok('i261 verify reserved real 404 explanation held',ops.includes('"verify"')&&mw.includes('status: 404')&&mw.includes('never a promoter profile'));
  ok('i261 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
  ok('i261 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
@@ -3228,7 +3228,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
  ok('i267 contact topic rules match UI other not partnership',contact.includes('"Other"].map')&&contact.includes('value={v}')&&rules.includes("'Report a problem','Other']")&&!rules.includes("'Partnership']"));
  ok('i267 ticket empty denied producer+rules no email promise',store.includes('empty-ticket')&&rules.includes('body.size() > 0')&&support.includes('replies appear here in this thread')&&!support.includes('reply here and by email')&&support.includes('an aim, not a guarantee'));
- ok('i267 ticket reply append first reply immutable',rules.includes('replies[0] == resource.data.replies[0]'));
+ ok('i267 ticket reply append first reply immutable',rules.includes('replies.hasAll')); // i315 ALL previous replies preserved, stronger than first-only
  ok('i267 orders dispute exit blocked terminal dispute-only proof rights map',rules.includes("!= 'Dispute open'")&&rules.includes("hasOnly(['status','disputeId','updatedAt'])")&&rules.includes("get('proof', {}) is map")&&rules.includes("get('cancelRequestedAt', '').size() <= 40"));
  ok('i267 applications briefVersion string hash reapply caps mirror create',rules.includes("get('briefVersion', '') is string")&&!rules.includes("get('briefVersion', 0) is number")&&rules.includes('reapply caps mirror create'));
  ok('i267 earnings unknown order money visible canonical cents display',earn.includes('unknownOrder267')&&earn.includes('fmtC(centsOf250(p))')&&!earn.includes('fmt(p.amount)')&&i18n.includes('unknownOrder267:"{a} on orders with an unknown status')&&i18n.includes('অজানা অবস্থার অর্ডারে')&&i18n.includes('अज्ञात स्थिति वाले ऑर्डर')&&i18n.includes('अज्ञात अवस्थाका अर्डरमा'));
@@ -3928,7 +3928,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i311 chat ios keyboard a11y',ms.includes('visualViewport')&&ms.includes('enterKeyHint="send"')&&ms.includes('role="log"')&&ms.includes('aria-live="polite"'));
  ok('i311 deterministic campaign notification ids',st.includes('camp-${key311}')&&st.includes('campaign-idempotency-mismatch311')&&st.includes('notif-${hash311')&&adm.includes('campKeyRef311'));
  ok('i311 brief bv2 canonical override',st.includes('bv2-')&&st.includes('briefVersionOfDoc311(camp309)')&&st.includes('brief-changed-since-application')&&adm.includes('terms changed since application'));
- ok('i311 profile undefined strip appeal both docs',st.includes('stripUndefined311(creatorDoc)')&&st.includes('admin reads creators, appeal must land there too'));
+ ok('i311 profile undefined strip appeal both docs',st.includes('stripUndefined311(cleanCreator315)')&&st.includes('admin reads creators, appeal must land there too'));
  ok('i311 payout attempt verbatim reqkey',ea.includes('attemptRef311')&&ea.includes('per-open reqKey is the idempotency key')&&!ea.includes('key230'));
  ok('i311 google existing promoter preserved',su.includes('existing311')&&su.includes('never reset'));
  ok('i311 deadline dhaka derived',dt.includes('deadlineDays311')&&dt.includes('Asia/Dhaka')&&!dt.includes('parseInt(c.deadline)'));
@@ -3958,7 +3958,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i313 deletion/visibility/audit guards',st313.includes('deletion-not-requested313')&&st313.includes('verify-check + both docs atomic')&&st313.includes('truncation surfaced in admin'));
  ok('i313 admin ui states',adm313.includes('truncated gross never blocks')&&adm313.includes('NaN never reaches store')&&adm313.includes('search is per-section')&&adm313.includes('Selected promoter (')&&adm313.includes('extension/cancel never wipe a typed note'));
  ok('i313 admin design tokens',adm313.includes('var(--canvas54,#faf9fc)')&&adm313.includes('rgba(98,23,238,.28)')&&adm313.includes('prefers-reduced-motion:reduce')&&!adm313.includes('#faf9f7'));
- ok('i313 provenance',/ITERATION = 31[34]/.test(bd313)); // i314 superseded
+ ok('i313 provenance',/ITERATION = 31[345]/.test(bd313)); // i314 superseded
 }
 { // i314 deep brainstorm check: dispute freeze, reselection, budget invariant, chat
  const st314=readFileSync('src/lib/store.ts','utf8'),adm314=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
@@ -3974,7 +3974,19 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 route uid rate cert rotation',rt314.includes('uid only: x-forwarded-for')&&rt314.includes('key rotation never 401s'));
  ok('i314 bell refetch sanitize + withdraw honest',bl314.includes('bell refetches on open')&&bl314.includes('safeInternalHref311(n.href')&&ap314.includes('failed withdraw never toasts success'));
  ok('i314 device clear audit',au314.includes('"bhuiyan-audit"'));
- ok('i314 provenance',bd314.includes('ITERATION = 314')&&bd314.includes('local-314'));
+ ok('i314 provenance',/ITERATION = 31[45]/.test(bd314)); // i315 superseded
+}
+{ // i315 rules fixes: withdraw/ticket/trust/username/draft/suspend/reopen
+ const st315=readFileSync('src/lib/store.ts','utf8'),adm315=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+  rl315=readFileSync('firestore.rules','utf8'),bd315=readFileSync('src/lib/build.ts','utf8'),
+  su315=readFileSync('src/app/signup/page.tsx','utf8'),sp315=readFileSync('src/app/dashboard/support/page.tsx','utf8');
+ ok('i315 selected cannot withdraw rules+client',rl315.includes("resource.data.get('status', '') in ['applied','shortlisted','pending']")&&st315.includes('application-selected-cannot-withdraw311'));
+ ok('i315 ticket replies preserved + reopen',rl315.includes('replies.hasAll')&&rl315.includes("status back to 'open'")&&sp315.includes('status: "open"'));
+ ok('i315 trust fields owner-blocked + stripped',rl315.includes('hasTrustFields')&&rl315.includes("'rating','jobs','followers','reach','avgViews'")&&st315.includes('stripTrust315'));
+ ok('i315 username registry claim/release',rl315.includes('match /usernames/{username}')&&rl315.includes('ownsUsername')&&st315.includes('ownerWrite315')&&st315.includes('username-taken315')&&su315.includes('usernames'));
+ ok('i315 draft campaigns admin-only + status-in query',rl315.includes("status in ['live','paused','completed','closed','expired']")&&st315.includes('where("status", "in"'));
+ ok('i315 suspend enforcement + admin ui',rl315.includes('isSuspended')&&rl315.includes('suspended promoters cannot apply')&&st315.includes('setSuspended308')&&adm315.includes('promoter.suspend')&&adm315.includes('Suspended'));
+ ok('i315 provenance',bd315.includes('ITERATION = 315')&&bd315.includes('local-315'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
