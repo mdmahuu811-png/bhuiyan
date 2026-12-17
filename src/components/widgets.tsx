@@ -176,7 +176,7 @@ export function ConfirmButton({ label, confirmText, onConfirm, className = "btn 
 export function ShareButtons({ title, path }: { title: string; path: string }) {
   const { t } = useLang();
   const [copied, setCopied] = useState(false);
-  const url = typeof window !== "undefined" ? window.location.origin + path : "https://bhuiyan-peach.vercel.app" + path;
+  const url = typeof window !== "undefined" ? window.location.origin + path : "https://goiftopia.vercel.app" + path;
   async function copy() {
     try { await navigator.clipboard.writeText(url); setCopied(true); toast(t("copied")); }
     catch { window.prompt(t("copyLink") + ":", url); }
@@ -199,7 +199,7 @@ export function ShareButtons({ title, path }: { title: string; path: string }) {
 // QR for print/share. Rendered by a public QR image service from the public
 // profile URL only (no private data); copy-link above works fully offline.
 export function QrCode({ path, label }: { path: string; label: string }) {
-  const url = "https://bhuiyan-peach.vercel.app" + path;
+  const url = "https://goiftopia.vercel.app" + path;
   return (
     <figure style={{ margin: 0, textAlign: "center" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}

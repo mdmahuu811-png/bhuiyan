@@ -8,7 +8,7 @@ import ts from "typescript";
 
 const root = new URL("..", import.meta.url).pathname;
 const live = process.argv.includes("--live");
-const BASE = process.env.SELFTEST_BASE || "https://bhuiyan-peach.vercel.app";
+const BASE = process.env.SELFTEST_BASE || "https://goiftopia.vercel.app";
 let fails = 0;
 const ok = (name, cond, extra = "") => {
 console.log(`${cond ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`);
@@ -456,7 +456,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("mino25 tiers/voice/memory/gaps", /MINO25/.test(o) && /four tiers/.test(o) && /first-person only inside bubbles/.test(o) && /clear-memory/.test(o) && /Beat Mino gaps/.test(o));
  ok("trust25 never guarantor + ledger v1.2", /TRUST25/.test(o) && /never guarantor/.test(o) && /contra-entries, never edits/.test(o) && /0 unexplained variance/.test(o));
  ok("placement + ledger checkers", /mascotTier25/.test(o) && /absent-or-ask-pill-only/.test(o) && /ledger25/.test(o) && /reconciled-0-variance/.test(o));
- ok("domain honesty no ownership claim", /bhuiyan\.com is used by an unrelated/.test(o) && /never implies domain\/trademark ownership/.test(o));
+ ok("domain honesty no ownership claim", /iftopia\.com and iftopia\.vercel\.app are taken by others/.test(o) && /never implies domain\/trademark ownership/.test(o));
  const ui = readFileSync(join(root,"src/components/ui.tsx"),"utf8");
  ok("i191 logo splash wordmark Iftopia (supersedes v4 Bhuiyan)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui) && /alt="Iftopia"/.test(ui) && !/Bhuıyan/.test(ui));
  ok("nav nowrap one-line scroll-safe", /Iteration 25 Duck nav fix/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /flex-wrap:nowrap/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
@@ -2068,7 +2068,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const dash=rd("src/components/dash.tsx"), sw=rd("public/sw.js"), err=rd("src/app/error.tsx");
  ok("i143 hooks before early return", dash.indexOf("const [pct141")>0 && dash.indexOf("const [pct141") < dash.indexOf("if (loading) return"));
- ok("i143 sw v7 error log", /iftopia-shell-v10/.test(sw) && /bhuiyan143/.test(err));
+ ok("i143 sw v7 error log", /iftopia-shell-v10/.test(sw) && /iftopia143/.test(err));
 }
 { // Iteration 144
  const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -3725,7 +3725,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i299 help search pills align',help.includes('help299-searchwrap')&&help.includes('help299-pills')&&css.includes('.help299-pills{justify-content:center!important'));
  ok('i299 login no fade signup mascot matches',login.includes('auth299')&&css.includes('.auth299,.auth299 .auth-form')&&signup.includes('auth299-side')&&signup.includes('IFTO201_VIDEO'));
  ok('i299 categories 3x3 no orphan',cats.includes('cat299-grid')&&css.includes('.cat299-grid{grid-template-columns:repeat(3'));
- ok('i299 provenance iteration local label',build.includes('ITERATION = 300')&&build.includes('local-300'));
+ ok('i299 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i301 superseded label
  ok('i299 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i299 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3737,8 +3737,22 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i300 no native controls pip pointer',mv.includes('disablePictureInPicture')&&mv.includes('controlsList=')&&css.includes('pointer-events:none!important')&&css.includes('::-webkit-media-controls-start-playback-button')&&css.includes('::-webkit-media-controls-overlay-play-button'));
  ok('i300 all mascot videos use shared component',sp.includes('MascotVideo300')&&lg.includes('MascotVideo300')&&sg.includes('MascotVideo300')&&(ms.match(/MascotVideo300/g)||[]).length>=3&&!/<video/.test(sp+lg+sg+ms));
  ok('i300 splash early clip 4s wordmark kept',sp.includes('video300Early')&&sp.includes('3700')&&sp.includes('IFTO179_WORDMARK'));
- ok('i300 provenance iteration local label',build.includes('ITERATION = 300')&&build.includes('local-300'));
+ ok('i300 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i301 superseded label
  ok('i300 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+}
+{ // i301 owner public rename: main link goiftopia, Bhuiyan public text gone, internal Firebase/keys kept
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-301.md','utf8'),seo=readFileSync('src/lib/seo.ts','utf8'),
+  layout=readFileSync('src/app/layout.tsx','utf8'),robots=readFileSync('src/app/robots.ts','utf8'),widgets=readFileSync('src/components/widgets.tsx','utf8'),
+  i18n=readFileSync('src/lib/i18n.tsx','utf8'),fb=readFileSync('src/lib/firebase.ts','utf8'),shared=readFileSync('src/lib/shared.ts','utf8'),
+  deals=readFileSync('src/components/deals.tsx','utf8'),control=readFileSync('src/components/control.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ const scan301=[]; const walk301=(d)=>{for(const e of readdirSync(d,{withFileTypes:true})){const q=join(d,e.name); if(e.isDirectory())walk301(q); else scan301.push(readFileSync(q,'utf8'));}};
+ walk301('src'); walk301('docs');
+ ok('i301 main link goiftopia everywhere no old peach link',seo.includes('SITE = "https://goiftopia.vercel.app"')&&layout.includes('https://goiftopia.vercel.app')&&robots.includes('https://goiftopia.vercel.app/sitemap.xml')&&(widgets.match(/goiftopia\.vercel\.app/g)||[]).length===2&&(i18n.match(/goiftopia\.vercel\.app/g)||[]).length===4&&!scan301.join(' ').includes('bhuiyan-peach')&&!scan301.join(' ').includes('getiftopia'));
+ ok('i301 public download names iftopia',deals.includes('iftopia-my-data.json')&&control.includes('iftopia-statement')&&!deals.includes('bhuiyan-my-data')&&!control.includes('bhuiyan-statement'));
+ ok('i301 internal firebase id and localstorage keys kept',fb.includes('bhuiyan-96435')&&shared.includes('bhuiyan-96435')&&i18n.includes('bhuiyan-lang'));
+ ok('i301 provenance iteration local label',build.includes('ITERATION = 301')&&build.includes('local-301'));
+ ok('i301 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i301 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

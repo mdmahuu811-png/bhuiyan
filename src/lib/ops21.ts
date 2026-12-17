@@ -59,7 +59,7 @@ export const QWEN_GROK21 = [
 export const DUCK_P0_21 = [
   "Home Pro fixed: 'Priority in search results' removed — Pro never buys search position or match score, matching /pricing + ranking transparency; 'Most Popular' replaced with 'Preview plan' (no subscriber evidence)",
   "Hero softened: 'millions already watch' / 'hire verified creators' removed in bn/en/hi/ne + OG/layout/SEO/about — launch preview, sample profiles labelled sample, counted views agreed per campaign, no audience-size promise",
-  "Language persistence: choice saved in localStorage (bhuiyan-lang) + html lang bn-BD/en/hi-IN/ne-NP restored on load; selector stays enabled for all 4 languages, below-target locales labelled partly translated",
+  "Language persistence: choice saved in localStorage (internal language key) + html lang bn-BD/en/hi-IN/ne-NP restored on load; selector stays enabled for all 4 languages, below-target locales labelled partly translated",
   "Skeleton loading: creator/campaign grids show .skel placeholders with role=status + aria-busy while loading; counts show ellipsis, never (0), demo badge only after load resolves",
   "Metric definitions: followers = platform-reported subscribers/followers (source + checked date or sample/reported label); avg views = mean of recent videos as reported, never a promise; total reach = cross-platform sum, double-counts people, not unique audience",
   "Counted-views formula: highest dated verified count minus itemised invalid removals (bought/bot/duplicate/removed-post), threshold + cap from order terms; per-1M estimate = package price ÷ avg views × 1,000,000, labelled estimate",

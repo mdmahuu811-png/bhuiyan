@@ -81,7 +81,7 @@ export function StatementExport({ rows, demo }: { rows: StatementRow[]; demo: bo
         const blob = new Blob([statementCsv(rows, demo)], { type: "text/csv" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `bhuiyan-statement${demo ? "-demo" : ""}.csv`;
+        a.download = `iftopia-statement${demo ? "-demo" : ""}.csv`;
         a.click(); URL.revokeObjectURL(a.href); toast(t("statementDone"));
       }}><LineIcon name="download" size={17} />{t("statementBtn")}</button>
     </div>

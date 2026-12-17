@@ -2,7 +2,7 @@
 // Honesty rule: only facts already shown on the page go into JSON-LD.
 // No aggregateRating / review schema is emitted (no verified review corpus),
 // and no offer prices are invented here.
-export const SITE = "https://bhuiyan-peach.vercel.app";
+export const SITE = "https://goiftopia.vercel.app";
 export const SITE_NAME = "Iftopia";
 
 // The UI language is a client preference (bn/en/hi/ne); hreflang points at the

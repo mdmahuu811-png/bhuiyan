@@ -7,7 +7,7 @@
 // All rails displayed, displayed != enabled, hi/ne enabled, no pay/Blaze,
 // RealMoney STRICT NO-GO. No new Firestore collections.
 export const HEADER27 = [
-  "FOUC fix: pre-paint inline script reads saved bhuiyan-lang before first paint, sets html lang + lang-pending, header/main/footer stay visibility-hidden (space reserved, no CLS, no English flash, no clipped-then-swap header) until LangProvider applies the saved language; 1.2s safety timeout reveals regardless so a script failure never blanks the page",
+  "FOUC fix: pre-paint inline script reads saved language choice before first paint, sets html lang + lang-pending, header/main/footer stay visibility-hidden (space reserved, no CLS, no English flash, no clipped-then-swap header) until LangProvider applies the saved language; 1.2s safety timeout reveals regardless so a script failure never blanks the page",
   "Zoom/width matrix bn/en/hi/ne: desktop all 10 nav items visible at 1920/1600/1366 (tighter gap/font 1241-1500, user name hidden before nav clips); browser zoom shrinks CSS width so 150-200% zoom crosses the 1240px breakpoint into the hamburger instead of clipping; no hidden horizontal scroll strip is the primary nav at any width",
   "Mobile hamburger: 44px target, aria-expanded/controls, localised Menu label, closes on route change, Escape and resize past 1240px, mobile links carry aria-current + 44px rows, Login/Get Started/language all inside the menu; logo/language/Login/Get Started never squeezed off-screen",
   "Wordmark pending owner choice: Iftopia stays one plain word with the locked purple/lime chameleon — no recoloured/designed wordmark is locked or shipped until picks a sample option; mascot species/colour unchanged",

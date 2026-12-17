@@ -154,7 +154,7 @@ export function DataRightsPanel() {
         { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "bhuiyan-my-data.json";
+      a.download = "iftopia-my-data.json";
       a.click();
       URL.revokeObjectURL(a.href);
       setMsg("✅ " + t(account ? "dataExportDone" : "dataExportDevice"));

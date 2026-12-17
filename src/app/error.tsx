@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 export default function Error({ error }: { error: Error; reset: () => void }) {
   useEffect(() => {
-    console.error("[bhuiyan143]", error?.name, error?.message);
+    console.error("[iftopia143]", error?.name, error?.message);
     const msg = `${error?.name || ""} ${error?.message || ""}`;
     if (!/chunk|loading.*failed|failed to fetch|dynamically imported/i.test(msg)) return;
     try {

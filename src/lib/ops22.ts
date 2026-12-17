@@ -35,7 +35,7 @@ export const DUCK_MOBILE22 = [
   "Duck mobile audit scope: authenticated + guest mobile flows (home, creators, campaigns, checkout, dashboard, order room) at low-end Android widths — previously labelled unaudited, now the audit target",
   "44px minimum touch targets, stacked rows, no horizontal scroll, Bangla line-height at 100%/130% text scale, reduced-motion honoured",
   "Hero/creator/campaign images sized for mobile (mascot + cards lazy, width/height set, no layout shift); skeleton placeholders keep CLS near zero",
-  "Search/filter/save/eligibility persistence guest→auth on mobile; language choice persists across hard navigation (bhuiyan-lang)",
+  "Search/filter/save/eligibility persistence guest→auth on mobile; language choice persists across hard navigation (internal language key)",
   "Metric/sample labelling at point of use on small screens: sample tick/rating/funded fenced, reach/followers/avg-views definitions reachable in one tap",
   "Performance budget owner-open: page weight + First Load JS recorded per route, data-saver mode (below) never removes trust/legal/dispute/fee text",
 ] as const;
