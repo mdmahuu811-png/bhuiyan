@@ -32,7 +32,7 @@ export function SplashGate170() {
   // during navigation read as the site being stuck).
   const skip210 = () => { setFading(true); setTimeout(() => setGone(true), 160); };
   useEffect(() => {
-    if (document.documentElement.classList.contains("splash-done219")) { setGone(true); return; } // i222 later navigation: no splash, no 693KB video import
+    if (/^\/(login|signup)(\/|$)/.test(window.location.pathname) || document.documentElement.classList.contains("splash-done219")) { setGone(true); return; } // i323 auth never behind splash // i222 later navigation: no splash, no 693KB video import
     let live216 = true; if (!saveData314) (video300Early ?? import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO)).then((v) => { if (live216 && v) setSrc(v); }).catch(() => {}); // i300 early clip; i314 pass5 save-data skips fetch
     try { router314.prefetch("/dashboard/campaigns"); router314.prefetch("/campaigns"); } catch {} // i314 real preload, no fake %
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

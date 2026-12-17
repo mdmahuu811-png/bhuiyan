@@ -50,7 +50,7 @@ export function PwaInstall() {
         (window as unknown as { __iftopiaSwCleanup?: () => void }).__iftopiaSwCleanup = () => { clearInterval(iv); document.removeEventListener("visibilitychange", onVis); };
       }).catch(() => {});
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (accepted || !dirty) window.location.reload();
+        if (accepted) window.location.reload(); // i323 never auto-reload mid-login/form; update banner is the only reload path
       });
     }
     (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate = () => { accepted = true; };
