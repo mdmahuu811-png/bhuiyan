@@ -5967,3 +5967,9 @@ main a,main button,.hdr a,.hdr button{touch-action:manipulation}
  .auth51 .auth-form,.auth201 .auth-form{width:100%!important;max-width:560px!important;margin:0 auto!important;position:relative;z-index:6;pointer-events:auto}
  .auth51 button,.auth51 input,.auth51 a,.auth201 button,.auth201 input,.auth201 a{pointer-events:auto;touch-action:manipulation}
 }
+
+/* i328 deep-compare clarity: workflow strip, money reasons, brief note */
+.flow328{margin:22px auto 0;max-width:896px;text-align:center;color:var(--gray);font-size:14px;line-height:1.7}
+.money328{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.money328 span{background:var(--lav,#f5f3ff);border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:8px 14px;font-size:13.5px;color:var(--ink,#111827)}
+.brief328{color:var(--gray);font-size:14px;line-height:1.65;max-width:896px;margin:0 0 16px}

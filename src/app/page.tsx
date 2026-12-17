@@ -46,7 +46,7 @@ export default function Home() {
                 <span className={`home133-photo p${i + 1}`} aria-hidden>{(c.platform || "Iftopia").split(" ")[0]}</span>
                 <span className="badge gray">{t("sample63")}</span>{/* i311 home samples labelled Sample */}
                 <b>{t(`camp${(i % 3) + 1}t63`)}</b>
-                <span>{`$${c.ratePerMillion} ${t("perMillion")}`}</span>{/* i219 rate spacing in DOM text */}
+                <span>{`$${Number(c.ratePerMillion).toFixed(2)} ${t("perMillion")}`}</span><small>{t("sampleBrief328")}</small>{/* i219 rate spacing in DOM text */}
                 <small>{c.platform}</small>
               </Link>
             ))}
@@ -74,6 +74,7 @@ export default function Home() {
               </div>
             ))}
           </div>
+          <p className="flow328" aria-label={t("flow328")}>{t("flow328")}</p>{/* i328 promoter workflow narrative */}
         </div>
       </section>
 
@@ -87,7 +88,7 @@ export default function Home() {
           </div>
           <p className="home125-price home126-price">{t("price125")} <Link href="/campaigns">{t("extra126")}</Link></p>
           <div className="home126-price-rows"><span>{t("home126")}</span><span>bKash · Nagad · Binance</span><span>USD ($)</span></div>
-          <p className="price220-pipe">Pending → Available → My Wallet payout</p>{/* i220 honest payout pipeline, no invented fee/minimum */}
+          <p className="price220-pipe">Pending → Available → My Wallet payout</p><p className="money328"><span>{t("pend328")}</span><span>{t("avail328")}</span></p>{/* i220 honest payout pipeline, no invented fee/minimum */}
           {/* i119 calculator trimmed, pricing simple */}
         </div>
       </section>
