@@ -1456,6 +1456,10 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
     ["payoutPendingPaid", agg("payoutRequests", "status", pend, "paidCents322")],
     ["payoutFailed", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled"])],
     ["payoutFailedGross", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled"], "amountCents")],
+    ["payoutFailedPaid", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled"], "paidCents322")], // i368 sent part of failed
+    ["bkashPaid", agg("payoutRequests", "method", ["bKash"], "paidCents322")], // i368 method paid USD
+    ["nagadPaid", agg("payoutRequests", "method", ["Nagad"], "paidCents322")],
+    ["binancePaid", agg("payoutRequests", "method", ["Binance"], "paidCents322")],
     ["payoutPaidCount", agg("payoutRequests", "status", ["paid"])],
     ["bkashPendingGross", agg("payoutRequests", "status", pend, "amountCents", ["method", "bKash"])],
     ["bkashPendingPaid", agg("payoutRequests", "status", pend, "paidCents322", ["method", "bKash"])],
@@ -1483,6 +1487,7 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
     ? out.available - out.reserved : null; // i360 negative = over-reserved, shown
   out.ordersRemaining = sub("ordersAmount", "ordersPaid");
   out.payoutRemaining = sub("payoutPendingGross", "payoutPendingPaid"); // i355 failed/paid never counted remaining
+  out.payoutFailedReturned = sub("payoutFailedGross", "payoutFailedPaid"); // i368 remainder returned to balance
   out.bkashPending = sub("bkashPendingGross", "bkashPendingPaid");
   out.nagadPending = sub("nagadPendingGross", "nagadPendingPaid");
   out.binancePending = sub("binancePendingGross", "binancePendingPaid");
@@ -1491,18 +1496,30 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
 }
 
 // i343 (2.2) backup: bounded 500/collection, admin-read only rules.
-export async function exportAdminBackup343(): Promise<{ at: string; truncated: string[]; data: Record<string, unknown[]> }> {
+// i368: every admin-relevant collection is included (contact, reviews,
+// notifications, siteConfig, ledger, TrxID registry, admin notes, mail
+// queue); one collection failing (e.g. rules not yet published) never
+// kills the whole backup — it is named in `failed`, counts per
+// collection ride along, truncation stays explicit.
+export async function exportAdminBackup343(): Promise<{ at: string; truncated: string[];
+  failed: string[]; counts: Record<string, number>; data: Record<string, unknown[]> }> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
   const cols = ["campaigns", "applications", "orders", "payoutRequests", "creators", "users",
-    "tickets", "disputes", "reports", "auditLogs", "campaignFunding", "promoterAdmin341"];
+    "tickets", "disputes", "reports", "auditLogs", "campaignFunding", "promoterAdmin341",
+    "contactMessages", "reviews", "notifications", "siteConfig", "payoutLedger353",
+    "payoutTrxIds353", "adminNotes", "mailQueue343"]; // i368 missing collections added
   const data: Record<string, unknown[]> = {}; const truncated: string[] = [];
+  const failed: string[] = []; const counts: Record<string, number> = {};
   for (const col of cols) {
-    const snap = await timeout(fs.getDocs(fs.query(fs.collection(db, col), fs.limit(501))));
-    if (snap.size > 500) truncated.push(col);
-    data[col] = snap.docs.slice(0, 500).map((d) => ({ id: d.id, ...d.data() }));
+    try {
+      const snap = await timeout(fs.getDocs(fs.query(fs.collection(db, col), fs.limit(501))));
+      if (snap.size > 500) truncated.push(col);
+      data[col] = snap.docs.slice(0, 500).map((d) => ({ id: d.id, ...d.data() }));
+      counts[col] = data[col].length;
+    } catch { failed.push(col); data[col] = []; counts[col] = 0; } // i368 named, never silent
   }
-  return { at: new Date().toISOString(), truncated, data };
+  return { at: new Date().toISOString(), truncated, failed, counts, data };
 }
 // i343 (2.2) reconciliation over loaded rows: paid vs paidCents vs held.
 export function reconcile343(payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[],
@@ -1512,6 +1529,25 @@ export function reconcile343(payouts: { status?: unknown; amountCents?: unknown;
   const held = payouts.reduce((a, p) => a + payoutHeldCents322(p), 0);
   const orderPaid = orders.reduce((a, o) => a + (o.paidCents311 || 0), 0);
   return { gross, paid, held, orderPaid, drift: paid - orderPaid };
+}
+// i368 audit CSV: header row + csvCell338 escaping/formula guard on
+// every cell (detail text with commas/quotes/newlines can never break
+// columns or execute as a spreadsheet formula).
+export function auditCsv368(rows: { when?: string; actor?: string; action: string;
+  target: string; detail?: string }[]): string {
+  const head368 = ["when", "actor", "action", "target", "detail"];
+  const body368 = rows.map((e) => [e.when || "", e.actor || "", e.action, e.target, e.detail || ""]);
+  return "\uFEFF" + [head368, ...body368].map((r) => r.map(csvCell338).join(",")).join("\n");
+}
+// i368 announcement target probe: is this signed-in promoter verified?
+// One creators read, only when a verified-only banner is live.
+export async function fetchMyVerified368(uid: string): Promise<boolean> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { doc, getDoc } = await import("firebase/firestore");
+    const snap = await timeout(getDoc(doc(db, "creators", uid)), 4000);
+    return snap.exists() && snap.data().verified === true;
+  } catch { return false; } // unknown = not shown, never guessed verified
 }
 // i343 (2.7) money-moment email hook: queue only, sending OFF until
 // owner provider/domain exists. Never blocks a money action.
@@ -1571,8 +1607,9 @@ export function duplicateFlags341(users: { uid: string; socials?: Record<string,
   return out;
 }
 export type Promoter360_341 = { applications: { id: string; status: string; campaignId: string; createdAt?: string }[];
-  orders: { id: string; status: string; amountCents: number; countedViews: number; createdAt?: string }[];
-  payouts: { id: string; status: string; amountCents: number; method: string; createdAt?: string }[];
+  orders: { id: string; status: string; amountCents: number; countedViews: number; createdAt?: string; paidCents311: number }[]; // i368
+  payouts: { id: string; status: string; amountCents: number; method: string; createdAt?: string;
+    paidCents322: number; bdtPaisa: number }[]; // i368 paid-so-far + BDT receipts
   disputes: { id: string; status: string; createdAt?: string }[];
   tickets: { id: string; status: string; subject: string; createdAt?: string }[];
   admin: { ownershipCode341: string; ownershipVerified341: boolean; strikes341: number;
@@ -1600,9 +1637,12 @@ export async function fetchPromoter360_341(uid: string): Promise<Promoter360_341
       campaignId: String(d.campaignId || ""), createdAt: isoOf311(d.createdAt) || undefined }))),
     orders: byNew(orders.map((d) => ({ id: d.id, status: String(d.status || ""),
       amountCents: centsOf250(d as { amountCents?: unknown; amount?: unknown }), countedViews: Number(d.countedViews) || 0,
+      paidCents311: Number.isInteger(d.paidCents311) ? Math.max(0, Number(d.paidCents311)) : 0, // i368
       createdAt: isoOf311(d.createdAt) || undefined }))),
     payouts: byNew(payouts.map((d) => ({ id: d.id, status: String(d.status || ""),
       amountCents: centsOf250(d as { amountCents?: unknown; amount?: unknown }), method: String(d.method || ""),
+      paidCents322: payoutPaidCents322(d as never), // i368 partials count as paid-so-far
+      bdtPaisa: mapReceipts322(d.receipts322).reduce((a, r) => a + r.bdtPaisa, 0), // i368
       createdAt: isoOf311(d.createdAt) || undefined }))),
     disputes: byNew(disputes.map((d) => ({ id: d.id, status: String(d.status || ""),
       createdAt: isoOf311(d.createdAt) || undefined }))),
@@ -2591,11 +2631,18 @@ export async function fetchAnnouncement(): Promise<{on:boolean;text:string;expir
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await timeout(getDoc(doc(db, "siteConfig", "announcement")), 4000);
     if (snap.exists()) { const d=snap.data(); const exp=String(d.expiresAt342||"");
-      return { on: d.on===true && (!exp || exp >= new Date().toISOString().slice(0,10)), text: String(d.text||""), expiresAt342: exp, target342: String(d.target342||"all") }; }
+      // i368 expiry is an Asia/Dhaka calendar date, enforced here for
+      // every consumer (banner + admin + health), never UTC-shifted.
+      return { on: d.on===true && (!exp || exp >= todayDhaka314()), text: String(d.text||""), expiresAt342: exp, target342: String(d.target342||"all") }; }
   } catch { /* local fallback in UI */ }
   return null;
 }
 export async function saveAnnouncement(on:boolean, text:string, opts342?: { expiresAt342?: string; target342?: string }) {
+  // i368 a past expiry can never be saved as ON (banner would be born
+  // dead while admin shows ON); invalid date strings rejected too.
+  const exp368 = String(opts342?.expiresAt342 || "").slice(0, 10);
+  if (exp368 && !/^\d{4}-\d{2}-\d{2}$/.test(exp368)) throw new Error("announcement-expiry-invalid368");
+  if (on && exp368 && exp368 < todayDhaka314()) throw new Error("announcement-expiry-past368");
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
   await timeout(setDoc(doc(db,"siteConfig","announcement"),{on,text: text.slice(0,300),
@@ -3537,6 +3584,26 @@ export async function setSuspended308(uid: string, suspended: boolean) {
     b315.set(doc(db, "creators", uid), { publicVisible: false }, { merge: true });
   await timeout(b315.commit(), 8000);
 }
+// i368 suspend/unsuspend + reason in ONE batch: users flag, creators
+// unpublish, and promoterAdmin341.suspendReason341 can never half-apply
+// (old flow wrote suspend, then reason separately). Unsuspend clears
+// the stale reason in the same batch. Self-suspend still impossible.
+export async function setSuspendedAtomic368(uid: string, suspended: boolean, reason368 = "") {
+  const { auth, db } = await import("@/lib/firebase");
+  if (suspended && auth.currentUser?.uid === uid)
+    throw new Error("cannot-suspend-self315");
+  const { doc, writeBatch, serverTimestamp } = await import("firebase/firestore");
+  const b368 = writeBatch(db);
+  b368.set(doc(db, "users", uid), { suspended,
+    ...(suspended ? { publicVisible: false } : {}),
+    suspendedUpdatedAt: serverTimestamp() }, { merge: true });
+  if (suspended)
+    b368.set(doc(db, "creators", uid), { publicVisible: false }, { merge: true });
+  b368.set(doc(db, "promoterAdmin341", uid),
+    { uid, suspendReason341: suspended ? reason368.trim().slice(0, 500) : "",
+      updatedAt: serverTimestamp() }, { merge: true }); // i368 cleared on unsuspend
+  await timeout(b368.commit(), 8000);
+}
 export type DeletionReq308 = { uid: string; reason: string; at: string; status: string };
 // i329 (0.9) deletion requests: filtered + ordered, 50/page.
 export async function fetchDeletionRequests308(cursor329?: AdminCursor329 | null):
@@ -3660,6 +3727,8 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     if (releaseToPromoter && od319
         && orderMoneyState98(String(od319.status || "")) === "excluded")
       throw new Error("order-closed309"); // i313 release never resurrects a cancelled order
+    if (releaseToPromoter && freshCents319 <= 0) // i368 $0 release is meaningless; close-without-release is the path
+      throw new Error("dispute-release-zero368");
     if (releaseToPromoter) { // i319 proof-less release blocked: no proof, no money out
       const proof319 = (od319?.proof && typeof od319.proof === "object")
         ? String((od319.proof as Record<string, unknown>).liveLink || "") : "";

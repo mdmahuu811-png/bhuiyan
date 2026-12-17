@@ -438,7 +438,9 @@ service cloud.firestore {
         && request.resource.data.get('locs', []).size() <= 20; // i248 caps
     }
     match /notifications/{id} {
-      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      // i368 owner-admin read added so the admin backup can include
+      // notifications (sole admin = verified owner Gmail only).
+      allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'seen', 'readAt', 'updatedAt']) // i234 mark-read only
         && request.resource.data.get('read', false) is bool && request.resource.data.get('seen', false) is bool; // i254 no forged state types

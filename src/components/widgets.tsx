@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth"; // i368 announcement target enforcement
 
 export function DemoBadge({ live }: { live: boolean }) {
   const { t } = useLang();
@@ -121,12 +122,31 @@ export function CookieConsent() {
   );
 }
 export function AnnouncementBanner() {
-  const [a, setA] = useState<{on:boolean;text:string}|null>(null);
+  // i368 target + expiry enforced in the consumer: "promoters" needs a
+  // signed-in account, "verified" needs creators.verified, expiry is
+  // an Asia/Dhaka date. The localStorage copy obeys the same rules —
+  // it is never shown past expiry or to the wrong audience.
+  const { user, role, loading } = useAuth();
+  const [a, setA] = useState<{on:boolean;text:string;expiresAt342?:string;target342?:string}|null>(null);
+  const [verified368, setVerified368] = useState<boolean | null>(null);
   useEffect(() => { let local=null; try { local=JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null"); } catch {}
     if (local) setA(local);
     import("@/lib/store").then(m=>m.fetchAnnouncement()).then(s=>{ if(s) setA(s); }).catch(()=>{});
   }, []);
+  const target368 = a?.target342 || "all";
+  useEffect(() => { // i368 one verified probe, only for verified-only banners
+    if (target368 !== "verified" || !user?.uid) { setVerified368(null); return; }
+    let live368 = true;
+    import("@/lib/store").then((m) => m.fetchMyVerified368(user.uid))
+      .then((v) => { if (live368) setVerified368(v); }).catch(() => { if (live368) setVerified368(false); });
+    return () => { live368 = false; };
+  }, [target368, user?.uid]);
+  const today368 = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
   if (!a?.on || !a.text) return null;
+  if (a.expiresAt342 && a.expiresAt342 < today368) return null; // i368 expired (incl. local copy)
+  if (target368 === "promoters" && !user) return null; // i368 signed-in only
+  if (target368 === "verified" && role !== "admin" && verified368 !== true) return null; // i368 owner still sees own banner
+  if (loading && target368 !== "all") return null; // i368 no wrong-audience flash
   return <div role="status" style={{background:"#faf7ff",color:"var(--purple-deep)",textAlign:"center",fontWeight:600,padding:"7px 16px",fontSize:13.5,borderBottom:"1px solid #ede9fe"}}>📣 {a.text}</div>;
 }
 export function AvailabilityCalendar({ seed = 1 }: { seed?: number }) {
