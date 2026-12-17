@@ -35,15 +35,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try { await Promise.race([(auth as { authStateReady?: () => Promise<void> }).authStateReady?.() ?? Promise.resolve(), new Promise((r) => setTimeout(r, 4000))]); } catch {}
         unsub = onAuthStateChanged(auth, async (u) => {
           const myGen252 = ++gen252;
-          if (!u) { setUser(null); setRole("creator"); setLoading(false); return; }
+          if (!u) { setUser(null); setRole("creator"); setLoading(false); setDemoState(false); try { sessionStorage.removeItem("bhuiyan-demo"); } catch {} return; } // i309 demo never carries across accounts
           const owner304 = isOwnerAdmin304(u.email, u.emailVerified);
           setRole(owner304 ? "admin" : "creator"); // i252 never carry previous account role across a switch; i304 owner email applies to current user only
           setUser({ uid: u.uid, email: u.email, name: u.displayName || u.email || "Member", photoURL: u.photoURL, emailVerified: u.emailVerified, providers: u.providerData.map((x) => x.providerId) }); // i149 real sign-in method
-          try {
-            const snap = await Promise.race([getDoc(doc(db, "users", u.uid)), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))]);
-            const r = (snap as { data: () => Record<string, unknown> | undefined }).data()?.role;
-            if (myGen252 === gen252) setRole(r === "admin" || owner304 ? "admin" : "creator"); // i236/i252 stale fetch discarded; i304 owner email stays admin
-          } catch { /* role defaults to creator until profile doc readable */ }
+          for (let attempt309 = 0; attempt309 < 2; attempt309++) { // i309 one retry: a slow profile read must not demote an admin for the session
+            try {
+              const snap = await Promise.race([getDoc(doc(db, "users", u.uid)), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))]);
+              const r = (snap as { data: () => Record<string, unknown> | undefined }).data()?.role;
+              if (myGen252 === gen252) setRole(r === "admin" || owner304 ? "admin" : "creator"); // i236/i252 stale fetch discarded; i304 owner email stays admin
+              break;
+            } catch { if (attempt309 === 0) await new Promise((r) => setTimeout(r, 1500)); }
+          }
           if (myGen252 === gen252) setLoading(false);
         });
       } catch { setLoading(false); }

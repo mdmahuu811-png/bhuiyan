@@ -5580,3 +5580,27 @@ html[data-theme="dark"] .ifto206 .mascot-chips button{background:#1e1838;color:#
  .ifto206 .ifto303-id small{white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){.ifto206 .ifto206-row{animation:none}.ifto206 .mascot-chips button{transition:none}}
+
+/* i309 bug-fix layer: chat width, mobile rail, tap targets, short screens */
+.mascot-chat.ifto206-full{width:100%;max-width:100%} /* popup 350px cap must not shrink the full page chat */
+.ifto206 .ifto206-composer button{width:44px!important;height:44px!important}
+.ifto206 .mascot-chips button{min-height:44px}
+.ifto206-actions button,.ifto206-thread-del{min-width:44px;min-height:44px}
+.ifto206 .ifto206-new{min-height:44px}
+.ifto208-search input,.ifto208-rename{font-size:16px;min-height:44px} /* no iOS focus zoom on tablets */
+.ifto206 .ifto206-composer textarea{font-size:16px}
+.ifto206 :focus-visible{outline:3px solid var(--purple,#6d28d9);outline-offset:2px}
+.ifto206 .ifto303-id small{min-width:0}
+@media(max-width:760px){
+ .ifto206-rail{flex-wrap:wrap}
+ .ifto208-search{flex:1 1 140px;min-width:0}
+ .ifto206-threads{flex:1 1 100%;order:5;min-height:44px}
+}
+@media(max-height:560px){ /* landscape / keyboard: shed chrome, composer never clipped */
+ .mascot-chat.ifto206-full{height:calc(100dvh - 130px);min-height:260px}
+ .ifto206 .ifto208-disc{display:none}
+ .ifto206 .ifto180-stage{width:104px;height:98px}
+ .ifto206 .ifto59-empty{justify-content:flex-start}
+}
+html[data-theme="dark"] .ifto206 .mascot-msgs,html[data-theme="dark"] .ifto206 .mascot-chips{background:#17122b}
+html[data-theme="dark"] .ifto206 .ifto303-id small{color:#a8b3c7}

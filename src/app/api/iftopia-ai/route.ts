@@ -17,7 +17,7 @@ const MAX_MESSAGE = 2000;
 const MAX_HISTORY_TURNS = 10;
 const MAX_HISTORY_TEXT = 1000;
 const MAX_BODY_BYTES = 32768;
-const UPSTREAM_TIMEOUT_MS = 20000;
+const UPSTREAM_TIMEOUT_MS = 11000; // i309 two attempts still fit the client 25s abort
 const RATE_LIMIT = 15; // requests per IP per minute (best-effort, see below)
 const RATE_WINDOW_MS = 60000;
 
@@ -30,22 +30,21 @@ function rateLimited(ip: string): boolean {
   const recent = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
   recent.push(now);
   hits.set(ip, recent);
-  if (hits.size > 5000) { // keep memory bounded on a long-lived instance
+  if (hits.size > 5000) { // i309 bounded even under rotating IPs: drop expired, then oldest
     for (const [key, times] of hits) {
       if (!times.some((t) => now - t < RATE_WINDOW_MS)) hits.delete(key);
     }
+    for (const key of hits.keys()) { if (hits.size <= 5000) break; hits.delete(key); }
   }
   return recent.length > RATE_LIMIT;
 }
 
-const LANG_NAME: Record<string, string> = {
-  en: "English", bn: "Bangla", hi: "Hindi", ne: "Nepali",
-};
+const LANG_NAME: Record<string, string> = { en: "English", bn: "Bangla" }; // i309 owner decision: chat answers English/Bangla only
 
 function systemPrompt(lang: string): string {
   return [
     "You are Iftopia, the friendly in-app assistant for promoters on the Iftopia platform.",
-    `Reply in the same language and script the user writes in (supported: English, Bangla, Hindi, Nepali). If they write Banglish (Bangla in Roman letters, e.g. "ami kivabe apply korbo"), reply in Banglish. If their language is unclear, reply in ${LANG_NAME[lang] || "English"}. Use the conversation history for follow-ups ("then what?", "ar tarpor?") instead of asking them to repeat themselves.`,
+    `Reply ONLY in English or Bangla. Bangla script or Banglish (Bangla in Roman letters, e.g. "ami kivabe apply korbo") gets a Bangla answer (mixed English terms like campaign/payout are natural). English gets English. Any other language (Hindi, Nepali, etc.) gets simple English. If unclear, reply in ${LANG_NAME[lang] || "English"}. Use the conversation history for follow-ups ("then what?", "ar tarpor?") instead of asking them to repeat themselves.`,
     "Keep answers concise and helpful: short paragraphs, plain text, no markdown tables or links.",
     "",
     "What Iftopia is:",
@@ -56,7 +55,7 @@ function systemPrompt(lang: string): string {
     "- Earnings shows Available, Pending, Paid out and Total in US dollars. Pending means views are still being checked. Approved earnings become Available and can be requested from My Wallet.",
     "- Payout destinations are ONLY bKash, Nagad or Binance (Binance uses the user's UID). Adding one is direct Confirm — no OTP, no review step. Set the correct destination as default before requesting; never request payout to a number/account the user does not control.",
     "- Profile: edit identity, bio and My Channels (Facebook, TikTok, YouTube links) together via Profile, then Edit Profile. Use real public channel links. Verification, profile completion and public visibility are separate states.",
-    "- Settings holds Language (order: English, Bangla, Hindi, Nepali), Theme, notifications and security/password. The bell at the top opens notifications.",
+    "- Settings holds Language, Theme, notifications and security/password. The bell at the top opens notifications. This chat answers in English and Bangla only.",
     "- Sample/demo campaigns are labelled Sample, are not active, and cannot be applied to.",
     "- Safety: Iftopia never asks for a password, PIN or OTP in chat. If someone asks the user for those, tell them not to share, to stop, screenshot it and report via Help.",
     "",
@@ -102,11 +101,13 @@ function json(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+async function fetchWithTimeout(url: string, init: RequestInit): Promise<{ status: number; ok: boolean; data: unknown }> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), UPSTREAM_TIMEOUT_MS);
   try {
-    return await fetch(url, { ...init, signal: ctrl.signal });
+    const res = await fetch(url, { ...init, signal: ctrl.signal });
+    const data = await res.json().catch(() => null); // i309 body read inside the timeout too
+    return { status: res.status, ok: res.ok, data };
   } finally {
     clearTimeout(timer);
   }
@@ -136,7 +137,7 @@ async function askGeminiModel(key: string, model: string, lang: string, history:
     // on the fallback-model retry, and nothing key-shaped is ever logged.
     throw Object.assign(new Error("upstream"), { status: res.status });
   }
-  const data = (await res.json()) as {
+  const data = res.data as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];
   };
   const text = (data.candidates?.[0]?.content?.parts || [])
@@ -187,7 +188,7 @@ async function askOpenAiCompatible(key: string, lang: string, history: Turn[], m
     }),
   });
   if (!res.ok) throw new Error("upstream");
-  const data = (await res.json()) as {
+  const data = res.data as {
     choices?: { message?: { content?: string | { text?: string }[] } }[];
   };
   const content = data.choices?.[0]?.message?.content;
@@ -201,14 +202,43 @@ async function askOpenAiCompatible(key: string, lang: string, history: Turn[], m
   return text;
 }
 
+// i309: once a paid/quota key exists, only signed-in promoters may spend
+// it. Verify the Firebase ID token properly (RS256 against Google certs,
+// issuer/audience pinned to this project) — no extra secret needed.
+let certCache309: { at: number; certs: Record<string, string> } | null = null;
+async function verifyFirebaseToken309(token: string): Promise<string | null> {
+  try {
+    const [h, b, sig] = token.split(".");
+    if (!h || !b || !sig) return null;
+    const head = JSON.parse(Buffer.from(h, "base64url").toString()) as { alg?: string; kid?: string };
+    const body = JSON.parse(Buffer.from(b, "base64url").toString()) as { aud?: string; iss?: string; exp?: number; sub?: string };
+    if (head.alg !== "RS256" || !head.kid) return null;
+    if (body.aud !== "bhuiyan-96435" || body.iss !== "https://securetoken.google.com/bhuiyan-96435") return null;
+    if (!body.exp || body.exp * 1000 < Date.now() || !body.sub) return null;
+    if (!certCache309 || Date.now() - certCache309.at > 3600_000) {
+      const r = await fetch("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com");
+      if (!r.ok) return null;
+      certCache309 = { at: Date.now(), certs: (await r.json()) as Record<string, string> };
+    }
+    const cert = certCache309.certs[head.kid];
+    if (!cert) return null;
+    const { createVerify } = await import("crypto");
+    const ok = createVerify("RSA-SHA256").update(`${h}.${b}`).verify(cert, Buffer.from(sig, "base64url"));
+    return ok ? body.sub : null;
+  } catch { return null; }
+}
+
 export async function POST(req: Request): Promise<Response> {
+  if (!(req.headers.get("content-type") || "").includes("application/json"))
+    return json({ ok: false, reason: "bad_request" }, 400);
   const declared = Number(req.headers.get("content-length") || 0);
   if (declared > MAX_BODY_BYTES) return json({ ok: false, reason: "too_large" }, 413);
 
   let body: unknown;
   try {
     const raw = await req.text();
-    if (raw.length > MAX_BODY_BYTES) return json({ ok: false, reason: "too_large" }, 413);
+    if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) // i309 bytes, not UTF-16 units
+      return json({ ok: false, reason: "too_large" }, 413);
     body = JSON.parse(raw);
   } catch {
     return json({ ok: false, reason: "bad_request" }, 400);
@@ -226,14 +256,24 @@ export async function POST(req: Request): Promise<Response> {
         typeof (t as Turn).text === "string" && !!(t as Turn).text.trim(),
     )
     .slice(-MAX_HISTORY_TURNS)
-    .map((t) => ({ from: t.from, text: t.text.trim().slice(0, MAX_HISTORY_TEXT) }));
+    .map((t) => ({ from: t.from, text: t.text.trim().slice(0, MAX_HISTORY_TEXT) }))
+    .reduce<Turn[]>((acc, t) => { // i309 Gemini needs alternating roles starting with user
+      if (!acc.length && t.from === "mascot") return acc;
+      const last = acc[acc.length - 1];
+      if (last && last.from === t.from) last.text = (last.text + "\n" + t.text).slice(0, MAX_HISTORY_TEXT);
+      else acc.push({ ...t });
+      return acc;
+    }, []);
 
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const openAiKey = process.env.AI_API_KEY?.trim() || process.env.OPENAI_API_KEY?.trim();
   if (!geminiKey && !openAiKey) return json({ ok: false, reason: "not_configured" }, 503);
 
+  const bearer309 = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const uid309 = bearer309 ? await verifyFirebaseToken309(bearer309) : null;
+  if (!uid309) return json({ ok: false, reason: "sign_in_required" }, 401); // FAQ fallback covers guests
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  if (rateLimited(ip)) return json({ ok: false, reason: "rate_limited" }, 429);
+  if (rateLimited(uid309 + "|" + ip)) return json({ ok: false, reason: "rate_limited" }, 429);
 
   try {
     const text = geminiKey

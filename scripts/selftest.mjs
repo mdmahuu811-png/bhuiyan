@@ -2568,7 +2568,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i206 multiline composer enter send shift newline autogrow',masc.includes('<textarea')&&masc.includes('e.shiftKey')&&masc.includes('Math.min(ta.scrollHeight, 140)')&&i206.includes('.ifto206-composer textarea'));
  ok('i206 copy retry edit stop actions',masc.includes('copy206')&&masc.includes('navigator.clipboard.writeText')&&masc.includes('retry206')&&masc.includes('editing206')&&masc.includes('stop206')&&/copy206:/.test(ic));
  ok('i206 call superseded i207 removed',!masc.includes('ifto206-call')&&!masc.includes('Call — under review'));
- ok('i206 context multi-part specific action follow chips',masc.includes('answer206')&&masc.includes('second.score >= STRONG307')&&masc.includes('ACTION206')&&masc.includes('ifto206-follow')&&!/mascotRelated/.test(masc));
+ ok('i206 context multi-part specific action follow chips',masc.includes('answer206')&&masc.includes('second.score >= 10')&&masc.includes('ACTION206')&&masc.includes('ifto206-follow')&&!/mascotRelated/.test(masc));
 }
 
 { // Iteration 207 remove Call + voice upgrade/balance + read aloud
@@ -2781,7 +2781,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i232 rules deterministic app id branduid cents verified',rules.includes("'app-' + request.auth.uid")&&rules.includes("!('brandUid' in request.resource.data)")&&rules.includes('amountCents is int')&&rules.includes("hasAny(['role','verified'])"));
  ok('i232 store live only demo excluded cents batch atomic',store.includes('demo never mixed into live')&&store.includes('amountCents: amountCents234')&&store.includes('writeBatch')&&store.includes('promoter-only: campaigns are posted'));
  ok('i232 dashboard browse live firestore',browse.includes('fetchCampaigns()')&&browse.includes('live Firestore replaces demo'));
- ok('i232 chat account scoped hydration copy honest',mas.includes('chatKey232')&&mas.includes('mount save can never wipe')&&mas.includes('never claim Copied'));
+ ok('i232 chat account scoped hydration copy honest',mas.includes('chatKey232')&&mas.includes('previous account threads never write into new key')&&mas.includes('never claim Copied'));
  ok('i232 seo x-default absolute search campaigns',seo.includes('"x-default": `${SITE}${p}`')&&seo.includes('/campaigns?q='));
  ok('i232 sample form readonly no quote fixed rate',detail.includes('fieldset disabled={sample221}')&&!detail.includes('quoteUsd76')&&detail.includes('price: 0, platformLink')); // i273 price zero, link stored
  ok('i232 forgot password real route reserved',readFileSync('src/app/forgot-password/page.tsx','utf8').includes('sendPasswordResetEmail')&&readFileSync('src/lib/ops18.ts','utf8').includes('"forgot-password"'));
@@ -3870,8 +3870,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i308 notifications audit on actions',st308.includes('createNotification308')&&adm308.includes('logAudit')&&adm308.includes('Send notification to a promoter'));
  ok('i308 users appeals visibility deletion contact reviews',st308.includes('appeal_pending')&&st308.includes('setPublicVisible308')&&st308.includes('fetchDeletionRequests308')&&st308.includes('fetchAdminContactMessages308')&&st308.includes('deleteReview308'));
  ok('i308 dispute updates order promoter wording',st308.includes('resolveDispute308')&&adm308.includes('Release earnings to promoter')&&!adm308.includes('Refund brand')&&!adm308.includes('Release to creator'));
- ok('i308 mapping fixes selected rate cents',st308.includes('selectedCount239')&&st308.includes('ratePerMillionCents239) ? Number(d.ratePerMillionCents239) / 100'));
- ok('i308 mobile first no hscroll stacked cards big taps 16px inputs',adm308.includes('overflow-x:hidden')&&adm308.includes('adm308-tabs')&&adm308.includes('overflow-x:auto')&&adm308.includes('font-size:16px!important')&&adm308.includes('min-height:48px')&&adm308.includes('grid-template-columns:1fr')&&adm308.includes('@media(min-width:720px)')&&adm308.includes('adm308-sticky')&&!adm308.includes('<table'));
+ ok('i308 mapping fixes selected rate cents',st308.includes('selectedCount239')&&st308.includes('Number(d.ratePerMillionCents239) / 100'));
+ ok('i308 mobile first no hscroll stacked cards big taps 16px inputs',adm308.includes('overflow-x:clip')&&adm308.includes('adm308-tabs')&&adm308.includes('overflow-x:auto')&&adm308.includes('font-size:16px!important')&&adm308.includes('min-height:48px')&&adm308.includes('grid-template-columns:minmax(0,1fr)')&&adm308.includes('@media(min-width:720px)')&&adm308.includes('adm308-sticky')&&!adm308.includes('<table'));
  ok('i308 desktop polish dark theme brand palette',adm308.includes('desktop polish + dark theme')&&adm308.includes('linear-gradient(135deg,var(--purple)')&&adm308.includes('@media(min-width:1024px)')&&adm308.includes('html[data-theme="dark"] .adm308-card'));
  ok('i308 ops previews collapsed real queues first',adm308.includes('Preview panels archive')&&adm308.includes('<details'));
 }
@@ -3881,6 +3881,19 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i309 admin kept mobile kept',adm.includes('adm308-tabs')&&dash.includes('tab307'));
  ok('i309 provenance',build.includes('ITERATION = 309')&&build.includes('local-309'));
  ok('i309 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
+}
+{ // i310 deep bug-fix audit: money pipeline, state guards, mobile, chat
+ const adm309=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),st309=readFileSync('src/lib/store.ts','utf8'),
+  ms309=readFileSync('src/components/mascot.tsx','utf8'),gl309=readFileSync('src/app/globals.css','utf8'),
+  rt309=readFileSync('src/app/api/iftopia-ai/route.ts','utf8');
+ ok('i310 approved proof becomes withdrawable pending payment',st309.includes('status: "pending payment", proofApprovedAt308')&&st309.includes('releaseToPromoter ? "pending payment" : "cancelled"'));
+ ok('i310 amount cap views status guards',st309.includes('amount-above-cap309')&&st309.includes('amount-needs-views309')&&st309.includes('proof-not-submitted309')&&st309.includes('order-in-dispute309')&&st309.includes('capCents309'));
+ ok('i310 transition state guards',st309.includes('application-not-rejectable')&&st309.includes('dispute-already-resolved309')&&st309.includes('payout-terminal-failed309')&&st309.includes('cancel-not-pending309'));
+ ok('i310 closed campaigns not public or applicable',st309.includes('"closed","completed","expired"')&&st309.includes('campaign-deadline-passed'));
+ ok('i310 admin load failure honest double-click guard',adm309.includes('loadErr309')&&adm309.includes('busyRef309')&&adm309.includes('confirm309')&&adm309.includes('safeHref309'));
+ ok('i310 mobile sticky tabs chat width tap targets',adm309.includes('overflow-x:clip')&&adm309.includes('top:calc(64px + env(safe-area-inset-top))')&&gl309.includes('.mascot-chat.ifto206-full{width:100%')&&gl309.includes('width:44px!important'));
+ ok('i310 chat scoring safety history race',ms309.includes('share otp')&&ms309.includes('loadedKey309')&&ms309.includes('isComposing')&&ms309.includes('social309'));
+ ok('i310 ai route auth en-bn only',rt309.includes('verifyFirebaseToken309')&&rt309.includes('sign_in_required')&&rt309.includes('Reply ONLY in English or Bangla'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

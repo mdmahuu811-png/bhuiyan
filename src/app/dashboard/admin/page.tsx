@@ -2,7 +2,7 @@
 // i308 Admin Control — A-to-Z admin, mobile-first. Shell/sidebar unchanged;
 // everything lives inside this page. Real queues first, old preview
 // panels collapsed at the bottom. Money figures are admin-entered only.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DashShell } from "@/components/dash";
 import { badgeCls, categories, accruedFor } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
@@ -22,7 +22,7 @@ import {
   setCountedViews308, requestRevision308, decideExtension308, decideCancel308,
   fetchAdminPayouts308, createNotification308, fetchAdminUsers308,
   setPublicVisible308, fetchDeletionRequests308, markDeletionHandled308,
-  fetchAdminContactMessages308, setContactStatus308, fetchAdminReviews308,
+  fetchAdminContactMessages308, setContactStatus308, fetchAdminReviews308, fetchAnnouncement,
   deleteReview308, resolveDispute308,
   type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc,
   type ReportDoc, type AuditEntry, type AppDoc, type OrderDoc, type PayoutDoc,
@@ -61,8 +61,8 @@ import { Priv46Panel, Analytics46Panel, Chat46Panel } from "@/components/ops46";
 import { Ref47Panel, Pro47Panel, Price47Panel, Chat47Panel } from "@/components/ops47";
 
 const CSS308 = `
-.adm308{max-width:100%;overflow-x:hidden}
-.adm308-tabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 12px;scrollbar-width:none;position:sticky;top:0;z-index:6;background:var(--bg,#fff)}
+.adm308{max-width:100%;overflow-x:clip} /* i309 clip preserves sticky */
+.adm308-tabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 6px 12px;scroll-padding-inline:8px;scrollbar-width:none;position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:6;background:#faf9f7;box-shadow:0 6px 14px rgba(42,16,101,.06);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)} /* i309 below site header, scroll cue */
 .adm308-tabs::-webkit-scrollbar{display:none}
 .adm308-tab{flex:0 0 auto;min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:#fff;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
 .adm308-tab.on{background:var(--purple,#6d28d9);color:#fff;border-color:transparent}
@@ -70,15 +70,15 @@ const CSS308 = `
 .adm308-card{border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:16px;margin-bottom:12px;max-width:100%;overflow-wrap:anywhere}
 .adm308-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .adm308-acts .btn{flex:1 1 140px;min-height:48px;padding:10px 14px;font-size:15px}
-.adm308-form{display:grid;grid-template-columns:1fr;gap:12px}
-.adm308-form label{font-weight:700;font-size:14px;display:block}
+.adm308-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.adm308-form label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:6px}
 .adm308 input,.adm308 select,.adm308 textarea{font-size:16px!important;max-width:100%}
-.adm308-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
-.adm308-kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px}
+.adm308-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.adm308-kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}
 .adm308-kpi b{font-size:24px;display:block}
 .adm308-kpi span{color:var(--gray);font-size:13px}
 .adm308-muted{color:var(--gray);font-size:14px;line-height:1.6}
-.adm308-sticky{position:sticky;bottom:0;background:#fff;padding:12px 0;z-index:5}
+.adm308-sticky{position:sticky;bottom:0;background:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:5;border-top:1px solid var(--border);box-shadow:0 -8px 20px rgba(42,16,101,.08)}
 .adm308-sticky .btn{width:100%;min-height:52px;font-size:16px}
 /* i308 desktop polish + dark theme: same pattern, prettier at every size */
 .adm308 .panel{border-radius:20px;box-shadow:0 10px 30px rgba(42,16,101,.06)}
@@ -101,8 +101,17 @@ html[data-theme="dark"] .adm308-kpi b{color:#c4b5fd}
 html[data-theme="dark"] .adm308-tab.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff}
 html[data-theme="dark"] .adm308-sticky{background:#17142b}
 html[data-theme="dark"] .adm308-card:hover{border-color:#4c3a7d;box-shadow:0 12px 30px rgba(0,0,0,.45)}
-@media(min-width:720px){.adm308-form{grid-template-columns:1fr 1fr}.adm308-wide{grid-column:1/-1}
- .adm308-kpis{grid-template-columns:repeat(4,1fr)}.adm308-acts .btn{flex:0 1 auto}}
+@media(min-width:720px){.adm308-form{grid-template-columns:repeat(2,minmax(0,1fr))}.adm308-wide{grid-column:1/-1}
+ .adm308-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.adm308-acts .btn{flex:0 1 auto}}
+/* i309 tap targets, focus, desktop tab wrap */
+.adm308-card a:not(.btn){display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.adm308 :focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.adm308-acts .pay{flex:1 1 140px;min-height:48px;font-size:15px}
+.adm308-err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:14px;padding:14px 16px;margin-bottom:14px;line-height:1.6}
+html[data-theme="dark"] .adm308-tabs{background:#12101f}
+html[data-theme="dark"] .adm308-err{background:#2a1215;border-color:#7f1d1d;color:#fecaca}
+@media(min-width:901px){.adm308-tabs{top:67px}}
+@media(min-width:1024px){.adm308-tabs{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}}
 `;
 const TABS308 = [
   ["overview", "🏠 Overview"], ["campaigns", "📣 Campaigns"], ["applications", "📨 Applications"],
@@ -111,6 +120,39 @@ const TABS308 = [
 ] as const;
 type Tab308 = (typeof TABS308)[number][0];
 const money308 = (cents: number) => "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const safeHref309 = (u: string) => /^https?:\/\//i.test(u || "") ? u : "#"; // i309 promoter links: http(s) only
+const ERR309: Record<string, string> = {
+  "campaign-numbers-required": "Budget, slots and rate must be real numbers above 0 (slots a whole number, rate at least $0.01).",
+  "campaign-title-brand-required": "Title and brand are required.",
+  "campaign-brief-required-live": "Write the brief before going live.",
+  "campaign-deadline-required-live": "Set a future deadline before going live.",
+  "campaign-logo-required-live": "Add the public https logo link before going live.",
+  "campaign-deadline-invalid": "Deadline date is invalid.",
+  "campaign-assetpack-invalid": "Check logo link (public https), colour, tagline and don'ts length.",
+  "slots-below-selected": "Slots cannot go below already-selected promoters.",
+  "campaign-full": "All slots are already selected.",
+  "campaign-not-open": "Campaign is not live/open.",
+  "campaign-deadline-passed": "Campaign deadline has passed.",
+  "application-not-rejectable": "That application is no longer waiting (already decided). Refreshing…",
+  "application-not-shortlistable": "That application is no longer waiting. Refreshing…",
+  "application-not-selectable": "That application is no longer waiting. Refreshing…",
+  "proof-not-submitted309": "Proof has not been submitted yet (or already decided).",
+  "amount-above-cap309": "Amount is above the per-promoter cap (budget ÷ slots). Lower it or edit the campaign budget/slots first.",
+  "amount-needs-views309": "Enter the counted views first — amount cannot be above $0 with 0 views.",
+  "order-already-paid": "This order is already paid — views/amount are locked.",
+  "order-in-dispute309": "This order is in dispute — resolve the dispute first.",
+  "order-closed309": "This order is closed/cancelled.",
+  "dispute-already-resolved309": "That dispute was already resolved. Refreshing…",
+  "payout-terminal-failed309": "That payout already failed and the balance was returned — it cannot be changed.",
+  "payout-terminal-paid268": "That payout is already paid — it cannot be changed.",
+  "promoter-not-verified309": "Only verified promoters can be shown publicly. Verify first.",
+  "revision-note-required": "Write the revision reason first.",
+  "cancel-not-pending309": "No pending cancellation request on this order.",
+  "extension-not-pending309": "That extension request is no longer pending.",
+  "order-money-released309": "Earnings are already released/paid — this order cannot be cancelled.",
+  "firestore-timeout": "Network is slow — the change may still have saved. Refresh and check before retrying.",
+};
+const errText309 = (err: unknown) => ERR309[(err as Error)?.message || ""] || ((err as Error)?.message || "sync error — check connection/permissions");
 const emptyForm308 = (): CampaignForm308 => ({
   title: "", brand: "", category: categories[0].name, desc: "", budget: 0,
   creatorsNeeded: 1, ratePerMillion: 0, platform: "Facebook · TikTok · YouTube",
@@ -125,6 +167,9 @@ export default function P() {
   const [tab, setTab] = useState<Tab308>("overview");
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState("");
+  const busyRef309 = useRef(false); // i309 synchronous double-click guard
+  const refreshSeq309 = useRef(0);
+  const [loadErr309, setLoadErr309] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [pending, setPending] = useState<PendingUser[]>([]);
   const [camps, setCamps] = useState<AdminCampaign[]>([]);
@@ -153,47 +198,73 @@ export default function P() {
   const [notifText, setNotifText] = useState("");
 
   const refresh = useCallback(async () => {
-    const [a, b, c, d, e, f, g, h, i, j, k, l, m, n] = await Promise.all([
-      fetchPendingUsers(), fetchAdminCampaigns(), fetchAdminApplications308(),
-      fetchAdminOrders308(), fetchAdminPayouts308(), fetchAdminUsers308(),
-      fetchAdminTickets(), fetchAdminDisputes(), fetchAdminReports(),
-      fetchAdminContactMessages308(), fetchAdminReviews308(),
-      fetchDeletionRequests308(), fetchAuditLogs(), fetchPublicHealth(),
-    ]);
-    setPending(a); setCamps(b); setApps(c); setOrders(d); setPayouts(e);
-    setUsers(f); setTickets(g); setDisputes(h); setReports(i); setContact(j);
-    setReviews(k); setDeletions(l); setAudit(m); setHealth(n); setLoaded(true);
+    const seq309 = ++refreshSeq309.current; // i309 older refresh never overwrites newer
+    const jobs309: [string, () => Promise<unknown>, (v: never) => void][] = [
+      ["verification queue", fetchPendingUsers, setPending as (v: never) => void],
+      ["campaigns", fetchAdminCampaigns, setCamps as (v: never) => void],
+      ["applications", fetchAdminApplications308, setApps as (v: never) => void],
+      ["orders", fetchAdminOrders308, setOrders as (v: never) => void],
+      ["payouts", fetchAdminPayouts308, setPayouts as (v: never) => void],
+      ["promoters", fetchAdminUsers308, setUsers as (v: never) => void],
+      ["tickets", fetchAdminTickets, setTickets as (v: never) => void],
+      ["disputes", fetchAdminDisputes, setDisputes as (v: never) => void],
+      ["reports", fetchAdminReports, setReports as (v: never) => void],
+      ["contact inbox", fetchAdminContactMessages308, setContact as (v: never) => void],
+      ["reviews", fetchAdminReviews308, setReviews as (v: never) => void],
+      ["deletion requests", fetchDeletionRequests308, setDeletions as (v: never) => void],
+      ["audit log", fetchAuditLogs, setAudit as (v: never) => void],
+      ["site health", fetchPublicHealth, setHealth as (v: never) => void],
+      ["announcement", fetchAnnouncement, ((v: { on: boolean; text: string } | null) => { if (v) setAnn(v); }) as (v: never) => void],
+    ];
+    const results309 = await Promise.allSettled(jobs309.map(([, fn]) => fn()));
+    if (refreshSeq309.current !== seq309) return;
+    const failed309: string[] = [];
+    results309.forEach((r, i) => {
+      if (r.status === "fulfilled") jobs309[i][2](r.value as never);
+      else failed309.push(jobs309[i][0]); // i309 failure is shown, never fake-empty
+    });
+    setLoadErr309(failed309);
+    setLoaded(true);
   }, []);
   useEffect(() => { if (isAdmin) refresh(); }, [isAdmin, refresh]);
   useEffect(() => { try { const a = JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null"); if (a) setAnn(a); } catch {} }, []);
 
   async function act(label: string, target: string, fn: () => Promise<void>,
-    notify?: { uid: string; icon: string; text: string; href?: string }) {
-    if (busy) return;
+    notify?: { uid: string; icon: string; text: string; href?: string }, detail309 = "") {
+    if (busyRef309.current) return; // i309 same-tick double click cannot duplicate writes
+    busyRef309.current = true;
     setBusy(label + target);
     try {
       await fn();
-      if (notify?.uid) { try { await createNotification308(notify.uid, notify.icon, notify.text, notify.href); } catch {} }
-      const e = await logAudit(user?.uid || "admin", user?.name || "Admin", label, target);
-      setAudit((prev) => [e, ...prev]);
-      toast("Done ✔ " + label);
+      let notifyFailed309 = false;
+      if (notify?.uid) { try { await createNotification308(notify.uid, notify.icon, notify.text, notify.href); } catch { notifyFailed309 = true; } }
+      const e = await logAudit(user?.uid || "admin", user?.name || "Admin", label, target, detail309);
+      setAudit((prev) => [e, ...prev.filter((x) => x.id !== e.id)]);
+      toast(notifyFailed309 ? "Done ✔ " + label + " (promoter notification failed — tell them manually)" : "Done ✔ " + label,
+        notifyFailed309 ? "error" : undefined);
+      setNotes((m) => ({ ...m, [target]: "" }));
+      setViewsIn((m) => { const n = { ...m }; delete n[target]; return n; });
+      setAmtIn((m) => { const n = { ...m }; delete n[target]; return n; });
       await refresh();
     } catch (err) {
-      toast("Failed: " + ((err as Error)?.message || "sync error — check connection/permissions"), "error");
-    } finally { setBusy(""); }
+      toast("Failed: " + errText309(err), "error");
+      await refresh(); // i309 stale UI resyncs after a rejected transition
+    } finally { busyRef309.current = false; setBusy(""); }
   }
+  const confirm309 = (msg: string) => typeof window === "undefined" || window.confirm(msg); // i309 phone mis-tap guard
   const match = (o: unknown) => !q.trim() ||
     JSON.stringify(o).toLowerCase().includes(q.trim().toLowerCase());
   const appliedCount = useMemo(() => {
     const m = new Map<string, number>();
-    apps.forEach((a) => m.set(a.campaignId, (m.get(a.campaignId) || 0) + 1));
+    apps.filter((a) => ["applied", "selected"].includes(a.status)) // i309 withdrawn/rejected are not waiting applicants
+      .forEach((a) => m.set(a.campaignId, (m.get(a.campaignId) || 0) + 1));
     return m;
   }, [apps]);
   const stats = useMemo(() => ({
     promoters: users.length,
     liveCamps: camps.filter((c) => c.status === "live").length,
     pendingApps: apps.filter((a) => a.status === "applied").length,
-    pendingProofs: orders.filter((o) => /proof submitted/i.test(o.status)).length,
+    pendingProofs: orders.filter((o) => /proof submitted|proof_submitted|submitted|under review/i.test(o.status)).length,
     pendingPayouts: payouts.filter((p) => payoutStatus98(p.status) === "pending"),
     paidTotal: payouts.filter((p) => payoutStatus98(p.status) === "paid")
       .reduce((s, p) => s + centsOf250(p), 0),
@@ -208,6 +279,8 @@ export default function P() {
       </div>
     </DashShell>);
 
+  const formDirty309 = showForm && !!(form.title.trim() || form.brand.trim() || form.desc.trim());
+  const discardForm309 = () => !formDirty309 || confirm309("Discard the unsaved campaign form?");
   const saveCampaign = () => act(editId ? "campaign.update" : "campaign.create", editId || form.title, async () => {
     const errs = form.assetPack ? validateAssetPack(form.assetPack) : [];
     if (errs.length) throw new Error("Check logo link (public https) / colour / tagline length");
@@ -218,6 +291,7 @@ export default function P() {
     setShowForm(false); setEditId(null); setForm(emptyForm308());
   });
   const editCampaign = (c: AdminCampaign, clone = false) => {
+    if (!discardForm309()) return;
     setForm({
       title: clone ? c.title + " (copy)" : c.title, brand: c.brand,
       category: c.category || categories[0].name, desc: c.desc || "",
@@ -229,30 +303,39 @@ export default function P() {
       rights: c.rights || { ...DEFAULT_RIGHTS },
     });
     setEditId(clone ? null : c.id); setShowForm(true); setTab("campaigns");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const downloadCsv308 = () => {
     const rows = [["id", "promoterUid", "method", "account", "holder", "amountUSD", "status", "createdAt"],
       ...payouts.map((p) => [p.id, p.ownerUid || "", p.method, p.account, p.holderName || "",
         (centsOf250(p) / 100).toFixed(2), p.status, p.createdAt || ""])];
-    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const cell309 = (c: string) => `"${(/^[=+\-@\t\r]/.test(String(c)) ? "'" + String(c) : String(c)).replace(/"/g, '""')}"`; // i309 spreadsheet formula-injection guard
+    const csv = "\uFEFF" + rows.map((r) => r.map(cell309).join(",")).join("\n"); // BOM: Bengali names open correctly in Excel
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = "iftopia-payouts.csv"; a.click(); URL.revokeObjectURL(a.href);
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "iftopia-payouts.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    logAudit(user?.uid || "admin", user?.name || "Admin", "payout.csv-export", "payouts", `${payouts.length} rows`).catch(() => {}); // i309 exporting account details is audited
   };
 
   return (
     <DashShell title="Admin Control" sub="Campaigns, applications, proof, views, payouts — everything from here, phone-friendly.">
       <style>{CSS308}</style>
       <div className="adm308">
-        <div style={{ marginBottom: 10 }}><DemoBadge live={loaded} /></div>
+        <div style={{ marginBottom: 10 }}><DemoBadge live={loaded && !loadErr309.length} /></div>
+        {loadErr309.length > 0 && <div className="adm308-err" role="alert">
+          ⚠️ Could not load: {loadErr309.join(", ")}. Those sections may be incomplete — this is a connection/permission problem, not an empty queue.
+          <div className="adm308-acts"><button className="btn btn-ghost" onClick={() => refresh()}>↻ Retry loading</button></div>
+        </div>}
+        {loaded && (camps.length >= 100 || apps.length >= 300 || orders.length >= 300 || payouts.length >= 300 || users.length >= 300) &&
+          <p className="adm308-muted">Showing the first batch of records (a queue reached its load limit) — totals/search/CSV cover loaded records only.</p>}
         <nav className="adm308-tabs" aria-label="Admin sections">
           {TABS308.map(([id, label]) => (
             <button key={id} className={`adm308-tab ${tab === id ? "on" : ""}`}
               aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
           ))}
         </nav>
-        <input className="input" style={{ marginBottom: 14 }} placeholder="🔎 Search this section…"
+        <input className="input" type="search" enterKeyHint="search" style={{ marginBottom: 14 }} placeholder="🔎 Search this section…"
           aria-label="Search admin queues" value={q} onChange={(e) => setQ(e.target.value)} />
         {!loaded && <p className="adm308-muted">Loading admin data…</p>}
 
@@ -279,7 +362,7 @@ export default function P() {
               ? `Campaigns ${health.campaigns ? "✔" : "✖"} · Promoters ${health.promoters ? "✔" : "✖"} · Announcement ${health.announcement ? "✔" : "—"}`
               : "Checking…"}</p>
             <div className="adm308-acts">
-              <button className="btn btn-purple" onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm308()); setTab("campaigns"); }}>＋ New Campaign</button>
+              <button className="btn btn-purple" onClick={() => { if (!discardForm309()) return; setShowForm(true); setEditId(null); setForm(emptyForm308()); setTab("campaigns"); }}>＋ New Campaign</button>
               <button className="btn btn-ghost" onClick={() => refresh()}>↻ Refresh data</button>
             </div>
           </div>
@@ -289,7 +372,7 @@ export default function P() {
           <div className="panel"><h3>Campaign moderation</h3>
             <p className="adm308-muted">Create, edit, clone, go live, pause or close campaigns. Draft = only you see it. Test with a draft first.</p>
             <div className="adm308-acts">
-              <button className="btn btn-purple" onClick={() => { setShowForm(!showForm); setEditId(null); setForm(emptyForm308()); }}>
+              <button className="btn btn-purple" onClick={() => { if (showForm && !discardForm309()) return; setShowForm(!showForm); setEditId(null); setForm(emptyForm308()); }}>
                 {showForm ? "Close form" : "＋ New Campaign"}</button>
             </div>
             {showForm && <div style={{ marginTop: 16 }}>
@@ -347,14 +430,15 @@ export default function P() {
                 <button className="btn btn-ghost" onClick={() => editCampaign(c)}>✏️ Edit</button>
                 <button className="btn btn-ghost" onClick={() => editCampaign(c, true)}>📄 Clone</button>
                 {c.status !== "live" && <button className="btn btn-lime" disabled={!!busy}
-                  onClick={() => act("campaign.live", c.id, () => setCampaignStatus(c.id, "live"))}>✔ Go live</button>}
+                  onClick={() => { if (confirm309(`Go live with "${c.title}"? Promoters will see it and can apply.`)) act("campaign.live", c.id, () => setCampaignStatus(c.id, "live")); }}>✔ Go live</button>}
                 {c.status === "live" && <button className="btn btn-ghost" disabled={!!busy}
                   onClick={() => act("campaign.paused", c.id, () => setCampaignStatus(c.id, "paused"))}>⏸ Pause</button>}
                 {c.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
-                  onClick={() => act("campaign.closed", c.id, () => setCampaignStatus(c.id, "closed"))}>🗄 Close</button>}
+                  onClick={() => { if (confirm309(`Close "${c.title}"? It will disappear from Browse Campaigns.`)) act("campaign.closed", c.id, () => setCampaignStatus(c.id, "closed")); }}>🗄 Close</button>}
               </div>
             </div>
           ))}
+          {loaded && q.trim() && camps.length > 0 && !camps.filter(match).length && <p className="adm308-muted">No campaigns match “{q}”.</p>}
           {loaded && !camps.length && <p className="adm308-muted">No campaigns yet — tap ＋ New Campaign and save a draft to test.</p>}
         </>}
 
@@ -369,9 +453,9 @@ export default function P() {
                 {u ? `@${u.username} · ${u.category} · ${u.platforms.join(", ")} · ${u.verified ? "Verified ✔" : "Not verified"}` : a.creatorUid}
                 {a.expectedViews ? <><br />Expected views: {a.expectedViews}</> : null}
                 {a.pitch ? <><br />Pitch: {a.pitch}</> : null}
-                {a.platformLink ? <><br /><a href={a.platformLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>Channel link ↗</a></> : null}
+                {a.platformLink ? <><br /><a href={safeHref309(a.platformLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>Channel link ↗</a></> : null}
                 {u && Object.entries(u.socials).filter(([, v]) => v).map(([k, v]) => (
-                  <span key={k}> · <a href={v} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
+                  <span key={k}> · <a href={safeHref309(v)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
                 {a.reason ? <><br />Reason: {a.reason}</> : null}
               </div>
               {a.status === "applied" && <>
@@ -387,11 +471,12 @@ export default function P() {
                     () => shortlistApplication308(a.id, !a.shortlisted308))}>{a.shortlisted308 ? "☆ Unshortlist" : "⭐ Shortlist"}</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("application.reject", a.id,
                     () => rejectApplication308(a.id, notes[a.id] || ""),
-                    { uid: a.creatorUid, icon: "📨", text: `Your application for "${a.campaignTitle}" was not selected this time. You may apply again or to other campaigns.`, href: "/dashboard/campaigns" })}>
+                    { uid: a.creatorUid, icon: "📨", text: `Your application for "${a.campaignTitle}" was not selected this time.${notes[a.id]?.trim() ? " Reason: " + notes[a.id].trim() : ""} You may apply again or to other campaigns.`, href: "/dashboard/campaigns" })}>
                     Reject</button>
                 </div></>}
             </div>;
           })}
+          {loaded && q.trim() && apps.length > 0 && !apps.filter(match).length && <p className="adm308-muted">No applications match “{q}”.</p>}
           {loaded && !apps.length && <p className="adm308-muted">No applications yet.</p>}
         </div>}
 
@@ -400,9 +485,11 @@ export default function P() {
           {orders.filter(match).map((o) => {
             const camp = camps.find((c) => c.id === o.campaignId);
             const cap = camp ? camp.budget / Math.max(1, camp.creatorsNeeded || 1) : 0;
-            const views = Number(viewsIn[o.id] ?? o.countedViews ?? 0);
-            const suggested = camp && o.ratePerMillion ? accruedFor(views, o.ratePerMillion, cap) : 0;
-            const amt = amtIn[o.id] !== undefined && amtIn[o.id] !== "" ? Number(amtIn[o.id]) : suggested;
+            const views = viewsIn[o.id] !== undefined && viewsIn[o.id] !== "" ? Number(viewsIn[o.id]) : (o.countedViews || 0); // i309 cleared input keeps saved views, never zeroes them
+            const capCents309 = o.capCents309 && o.capCents309 > 0 ? o.capCents309 : Math.floor(cap * 100);
+            const suggested = o.ratePerMillion ? accruedFor(views, o.ratePerMillion, capCents309 > 0 ? capCents309 / 100 : cap) : 0;
+            const amt = amtIn[o.id] !== undefined && amtIn[o.id] !== "" ? Number(amtIn[o.id])
+              : suggested > 0 ? suggested : centsOf250(o) / 100; // i309 missing campaign/rate never zeroes a saved amount
             const paid = orderMoneyState98(o.status) === "paid";
             return <div className="adm308-card" key={o.id}>
               <b>{o.campaignTitle || o.title}</b> <span className={badgeCls(o.status)}>{o.status}</span>
@@ -410,8 +497,8 @@ export default function P() {
                 {camp ? ` · Cap $${cap.toFixed(2)}` : ""} · Counted views: {(o.countedViews || 0).toLocaleString("en-US")}
                 · Amount: {money308(centsOf250(o))}{o.deliveryDate ? ` · Due ${o.deliveryDate}` : ""}</div>
               {(o.proofLink || o.proof?.liveLink) && <div className="adm308-muted">
-                Proof: <a href={o.proof?.liveLink || o.proofLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>live post ↗</a>
-                {o.proof?.screenshotLink ? <> · <a href={o.proof.screenshotLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>screenshot ↗</a></> : null}
+                Proof: <a href={safeHref309(o.proof?.liveLink || o.proofLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>live post ↗</a>
+                {o.proof?.screenshotLink ? <> · <a href={safeHref309(o.proof.screenshotLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>screenshot ↗</a></> : null}
                 {o.proof ? <><br />Placement: {o.proof.placement} · Logo {o.proof.logoSeconds}s
                   · Disclosure {o.proof.disclosureShown ? "✔" : "✖"} · Pinned comment {o.proof.pinnedComment ? "✔" : "✖"}</> : null}
               </div>}
@@ -451,15 +538,16 @@ export default function P() {
                     value={notes[o.id] || ""} onChange={(e) => setNotes({ ...notes, [o.id]: e.target.value })}
                     placeholder="e.g. views checked on live link / logo too small, fix placement" /></label>
                 </div>
+                {!o.proofLink && !o.proof?.liveLink && <p className="adm308-muted">No proof submitted yet — approve/revision unlock after the promoter submits the live link. You can still save counted views.</p>}
                 <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy} onClick={() => act("order.proof.approve", o.id,
-                    () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true),
-                    { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/earnings" })}>
+                  <button className="btn btn-lime" disabled={!!busy || (!o.proofLink && !o.proof?.liveLink)} onClick={() => act("order.proof.approve", o.id,
+                    () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309),
+                    { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/earnings" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`)}>
                     ✔ Approve proof + views</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.views.update", o.id,
-                    () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", false))}>
+                    () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", false, capCents309))}>
                     Save views only</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.revision", o.id,
+                  <button className="btn btn-ghost" disabled={!!busy || (!o.proofLink && !o.proof?.liveLink)} onClick={() => act("order.revision", o.id,
                     () => requestRevision308(o.id, notes[o.id] || ""),
                     { uid: o.creatorUid, icon: "🔁", text: `Revision requested for "${o.campaignTitle || o.title}": ${notes[o.id] || ""}`, href: "/dashboard/orders" })}>
                     🔁 Request revision</button>
@@ -467,6 +555,7 @@ export default function P() {
               {paid && <p className="adm308-muted">Paid — views/amount locked.</p>}
             </div>;
           })}
+          {loaded && q.trim() && orders.length > 0 && !orders.filter(match).length && <p className="adm308-muted">No orders match “{q}”.</p>}
           {loaded && !orders.length && <p className="adm308-muted">No orders yet — select an application to create the first order.</p>}
         </div>}
 
@@ -490,19 +579,20 @@ export default function P() {
                 <br />Promoter: {u ? `${u.name} (@${u.username})` : p.ownerUid}
                 {p.reference ? ` · Ref ${p.reference}` : ""}{p.createdAt ? ` · ${p.createdAt.slice(0, 10)}` : ""}</div>
               {st === "pending" && <div className="adm308-acts">
-                <button className="btn btn-lime" disabled={!!busy} onClick={() => act("payout.paid", p.id,
+                <button className="btn btn-lime" disabled={!!busy} onClick={() => { if (!confirm309(`Mark ${money308(centsOf250(p))} to ${p.method} ${p.account} as PAID? Only do this after sending the money.`)) return; act("payout.paid", p.id,
                   () => updatePayoutStatus98(p.id, "paid"),
-                  { uid: p.ownerUid || "", icon: "💰", text: `Payout sent: ${money308(centsOf250(p))} to your ${p.method}.`, href: "/dashboard/earnings" })}>
+                  { uid: p.ownerUid || "", icon: "💰", text: `Payout sent: ${money308(centsOf250(p))} to your ${p.method}.`, href: "/dashboard/earnings" }, `${money308(centsOf250(p))} ${p.method} ${p.account}`); }}>
                   ✔ Mark paid</button>
                 <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("payout.processing", p.id,
                   () => updatePayoutStatus98(p.id, "processing"))}>Processing</button>
-                <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("payout.failed", p.id,
+                <button className="btn btn-ghost" disabled={!!busy} onClick={() => { if (!confirm309("Mark this payout FAILED? The amount returns to the promoter balance and this cannot be undone.")) return; act("payout.failed", p.id,
                   () => updatePayoutStatus98(p.id, "failed"),
-                  { uid: p.ownerUid || "", icon: "⚠️", text: `Your ${p.method} payout could not be completed and the amount returned to your balance. Check your payout details and request again.`, href: "/dashboard/earnings" })}>
+                  { uid: p.ownerUid || "", icon: "⚠️", text: `Your ${p.method} payout could not be completed and the amount returned to your balance. Check your payout details and request again.`, href: "/dashboard/earnings" }, `${money308(centsOf250(p))} ${p.method}`); }}>
                   Mark failed</button>
               </div>}
             </div>;
           })}
+          {loaded && q.trim() && payouts.length > 0 && !payouts.filter(match).length && <p className="adm308-muted">No payouts match “{q}”.</p>}
           {loaded && !payouts.length && <p className="adm308-muted">No payout requests yet.</p>}
         </div>}
 
@@ -515,7 +605,7 @@ export default function P() {
                 <div className="adm308-acts">
                   <button className="btn btn-lime" disabled={!!busy} onClick={() => act("verify.approve", u.uid,
                     () => setVerification(u.uid, true),
-                    { uid: u.uid, icon: "✔", text: "Your promoter profile is verified. Your badge is live and you can apply to campaigns.", href: "/dashboard/campaigns" })}>
+                    { uid: u.uid, icon: "✔", text: "Your promoter profile is verified ✔. You can apply to campaigns now.", href: "/dashboard/campaigns" })}>
                     ✔ Approve</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("verify.reject", u.uid,
                     () => setVerification(u.uid, false),
@@ -534,23 +624,25 @@ export default function P() {
                 <div className="adm308-muted">@{u.username} · {u.category} · {u.location} · {u.platforms.join(", ")}
                   {u.bio ? <><br />{u.bio}</> : null}
                   {Object.entries(u.socials).filter(([, v]) => v).map(([k, v]) => (
-                    <span key={k}> · <a href={v} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
+                    <span key={k}> · <a href={safeHref309(v)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
                 </div>
                 <div className="adm308-acts">
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act(
+                  <button className="btn btn-ghost" disabled={!!busy || (!u.publicVisible && !u.verified)} title={!u.publicVisible && !u.verified ? "Verify first" : undefined} onClick={() => act(
                     u.publicVisible ? "promoter.hide" : "promoter.show", u.uid,
                     () => setPublicVisible308(u.uid, !u.publicVisible))}>
                     {u.publicVisible ? "🙈 Hide from public" : "👀 Show publicly"}</button>
                   {!u.verified && <button className="btn btn-lime" disabled={!!busy} onClick={() => act("verify.approve", u.uid,
                     () => setVerification(u.uid, true),
                     { uid: u.uid, icon: "✔", text: "Your promoter profile is verified.", href: "/dashboard/campaigns" })}>✔ Verify</button>}
-                  {u.verified && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("verify.revoke", u.uid,
-                    () => setVerification(u.uid, false))}>Revoke verification</button>}
+                  {u.verified && <button className="btn btn-ghost" disabled={!!busy} onClick={() => { if (!confirm309(`Revoke verification for ${u.name}? Their profile will also be hidden.`)) return; act("verify.revoke", u.uid,
+                    () => setVerification(u.uid, false),
+                    { uid: u.uid, icon: "📨", text: "Your verification badge was removed. Complete your profile and channel links, then request verification again.", href: "/dashboard/profile" }); }}>Revoke verification</button>}
                   <button className="btn btn-ghost" onClick={() => { setNotifTo(u.uid); setTab("more"); }}>🔔 Notify</button>
                 </div>
               </div>
             ))}
-            {loaded && !users.length && <p className="adm308-muted">No promoter profiles yet.</p>}
+            {loaded && q.trim() && users.length > 0 && !users.filter(match).length && <p className="adm308-muted">No promoters match “{q}”.</p>}
+          {loaded && !users.length && <p className="adm308-muted">No promoter profiles yet.</p>}
           </div>
           <div className="panel"><h3>Account deletion requests</h3>
             {deletions.map((d) => (
@@ -593,7 +685,8 @@ export default function P() {
                 </div>
               </div>
             ))}
-            {loaded && !tickets.length && <p className="adm308-muted">No support tickets yet.</p>}
+            {loaded && q.trim() && tickets.length > 0 && !tickets.filter(match).length && <p className="adm308-muted">No tickets match “{q}”.</p>}
+          {loaded && !tickets.length && <p className="adm308-muted">No support tickets yet.</p>}
           </div>
           <div className="panel"><h3>✉️ Contact inbox</h3>
             {contact.filter(match).map((m) => (
@@ -602,7 +695,7 @@ export default function P() {
                 <div className="adm308-muted">{m.email}{m.reference ? ` · ref ${m.reference}` : ""}</div>
                 <p style={{ lineHeight: 1.6 }}>{m.message}</p>
                 <div className="adm308-acts">
-                  <a className="btn btn-ghost" href={`mailto:${m.email}`}>Reply by email</a>
+                  {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email) && <a className="btn btn-ghost" href={`mailto:${encodeURIComponent(m.email)}`}>Reply by email</a>}
                   {m.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
                     onClick={() => act("contact.closed", m.id, () => setContactStatus308(m.id, "closed"))}>Mark closed</button>}
                   {m.status === "closed" && <button className="btn btn-ghost" disabled={!!busy}
@@ -610,7 +703,8 @@ export default function P() {
                 </div>
               </div>
             ))}
-            {loaded && !contact.length && <p className="adm308-muted">No contact messages yet.</p>}
+            {loaded && q.trim() && contact.length > 0 && !contact.filter(match).length && <p className="adm308-muted">No contact messages match “{q}”.</p>}
+          {loaded && !contact.length && <p className="adm308-muted">No contact messages yet.</p>}
           </div>
         </>}
 
@@ -620,25 +714,26 @@ export default function P() {
               <div className="adm308-card" key={d.id}>
                 <b>{d.reason}</b> <span className={badgeCls(d.status)}>{d.status}</span>
                 <div className="adm308-muted">Order {d.orderId.slice(0, 12)} · {d.detail}
-                  {d.evidenceLink ? <> · <a href={d.evidenceLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>evidence ↗</a></> : null}</div>
+                  {d.evidenceLink ? <> · <a href={safeHref309(d.evidenceLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>evidence ↗</a></> : null}</div>
                 {d.status === "open" && <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy} onClick={() => act("dispute.release-promoter", d.id,
+                  <button className="btn btn-lime" disabled={!!busy} onClick={() => { if (!confirm309("Release the held earnings to the promoter?")) return; act("dispute.release-promoter", d.id,
                     () => resolveDispute308(d.id, d.orderId, true),
-                    { uid: d.raisedBy, icon: "⚖️", text: "Your dispute was resolved and the earnings were released to your balance.", href: "/dashboard/earnings" })}>
+                    { uid: d.raisedBy, icon: "⚖️", text: "Your dispute was resolved and the earnings were released to your balance.", href: "/dashboard/earnings" }); }}>
                     Release earnings to promoter</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("dispute.close-no-release", d.id,
                     () => resolveDispute308(d.id, d.orderId, false))}>Close without release</button>
                 </div>}
               </div>
             ))}
-            {loaded && !disputes.length && <p className="adm308-muted">No disputes. Held money freezes automatically when one opens.</p>}
+            {loaded && q.trim() && disputes.length > 0 && !disputes.filter(match).length && <p className="adm308-muted">No disputes match “{q}”.</p>}
+          {loaded && !disputes.length && <p className="adm308-muted">No disputes. Held money freezes automatically when one opens.</p>}
           </div>
           <div className="panel"><h3>🚩 Guest reports queue</h3>
             {reports.filter(match).map((r) => (
               <div className="adm308-card" key={r.id}>
                 <b>{r.reason}</b> <span className={badgeCls(r.status)}>{r.status}</span>
                 <div className="adm308-muted">{r.id} · {r.targetType}: {r.targetName || r.targetId} · {r.detail}
-                  {r.evidenceLink ? <> · <a href={r.evidenceLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>evidence ↗</a></> : null}
+                  {r.evidenceLink ? <> · <a href={safeHref309(r.evidenceLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>evidence ↗</a></> : null}
                   {r.blockRequested ? " · block requested" : ""}</div>
                 <div className="adm308-acts">
                   {["under-review", "action-taken", "dismissed"].map((s) => (
@@ -648,7 +743,8 @@ export default function P() {
                 </div>
               </div>
             ))}
-            {loaded && !reports.length && <p className="adm308-muted">No guest reports yet.</p>}
+            {loaded && q.trim() && reports.length > 0 && !reports.filter(match).length && <p className="adm308-muted">No reports match “{q}”.</p>}
+          {loaded && !reports.length && <p className="adm308-muted">No guest reports yet.</p>}
           </div>
           <div className="panel"><h3>⭐ Reviews moderation</h3>
             {reviews.filter(match).map((r) => (
@@ -657,11 +753,12 @@ export default function P() {
                 <div className="adm308-muted">@{r.creatorUsername} · {r.when}<br />{r.text}</div>
                 <div className="adm308-acts">
                   <button className="btn btn-ghost" disabled={!!busy}
-                    onClick={() => act("review.delete", r.id, () => deleteReview308(r.id))}>🗑 Delete review</button>
+                    onClick={() => { if (confirm309("Delete this review permanently?")) act("review.delete", r.id, () => deleteReview308(r.id)); }}>🗑 Delete review</button>
                 </div>
               </div>
             ))}
-            {loaded && !reviews.length && <p className="adm308-muted">No reviews yet.</p>}
+            {loaded && q.trim() && reviews.length > 0 && !reviews.filter(match).length && <p className="adm308-muted">No reviews match “{q}”.</p>}
+          {loaded && !reviews.length && <p className="adm308-muted">No reviews yet.</p>}
           </div>
           <div className="panel"><h3>🔔 Send notification to a promoter</h3>
             <div className="adm308-form">
@@ -685,15 +782,15 @@ export default function P() {
             <input className="input" placeholder="Banner text…" aria-label="Announcement text"
               value={ann.text} onChange={(e) => setAnn({ ...ann, text: e.target.value })} />
             <div className="adm308-acts">
-              <button className="btn btn-purple" disabled={!!busy} onClick={() => act("announcement.on", "siteConfig", async () => {
-                const v = { ...ann, on: true }; setAnn(v);
-                localStorage.setItem("bhuiyan-announcement", JSON.stringify(v));
-                await saveAnnouncement(true, v.text);
+              <button className="btn btn-purple" disabled={!!busy || !ann.text.trim()} onClick={() => act("announcement.on", "siteConfig", async () => {
+                const v = { on: true, text: ann.text.trim().slice(0, 300) };
+                await saveAnnouncement(true, v.text); // i309 remote first; local only after success
+                setAnn(v); try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
               })}>Turn on</button>
               <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("announcement.off", "siteConfig", async () => {
-                const v = { ...ann, on: false }; setAnn(v);
-                localStorage.setItem("bhuiyan-announcement", JSON.stringify(v));
+                const v = { ...ann, on: false };
                 await saveAnnouncement(false, v.text);
+                setAnn(v); try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
               })}>Turn off</button>
             </div>
             <p className="adm308-muted">Status: <b>{ann.on ? "ON" : "OFF"}</b>{ann.text ? ` · “${ann.text}”` : ""}</p>
@@ -714,7 +811,7 @@ export default function P() {
                 <button key={n} className={`pay ${tmpl === i ? "on" : ""}`} onClick={() => setTmpl(i)} aria-pressed={tmpl === i}>{n}</button>
               ))}
             </div>
-            <div style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 16, lineHeight: 1.7 }}>
+            <div style={{ border: "1px solid var(--border)", borderRadius: 14, padding: 16, lineHeight: 1.7 }}>
               <b>{["Subject: You're verified ✔ — Iftopia", "Subject: Proof submitted for your order", "Subject: Payout sent", "Subject: Dispute opened — held money frozen"][tmpl]}</b>
               <p className="adm308-muted">{["Hi {name}, your promoter profile is verified. Your badge is live and you can apply to campaigns. — Team Iftopia",
                 "Hi {name}, your proof was submitted. Iftopia will count verified views and approve or request a revision.",

@@ -28,13 +28,13 @@ function mapCreator(id: string, d: Record<string, unknown>): Creator {
 }
 function mapCampaign(id: string, d: Record<string, unknown>): Campaign {
   const s = (k: string, fb: string) => (typeof d[k] === "string" && d[k] ? (d[k] as string) : fb);
-  const n = (k: string, fb: number) => (typeof d[k] === "number" ? (d[k] as number) : fb);
+  const n = (k: string, fb: number) => (typeof d[k] === "number" && Number.isFinite(d[k] as number) ? Math.max(0, d[k] as number) : fb); // i309 NaN/Infinity/negative never poison KPIs/caps
   return {
     id, title: s("title", "Campaign"), brand: s("brand", "Brand"), category: s("category", "Comedy & Entertainment"),
-    budget: n("budget", 0), creatorsNeeded: n("creatorsNeeded", 1), applied: n("applied", 0),
-    selected: Number.isInteger(d.selectedCount239) ? Number(d.selectedCount239) : n("selected", 0), // i308 selected slots were dropped in mapping
-    ratePerMillion: typeof d.ratePerMillion === "number" ? d.ratePerMillion
-      : Number.isInteger(d.ratePerMillionCents) ? Number(d.ratePerMillionCents) / 100 : undefined, // i308 cents fallback
+    budget: n("budget", 0), creatorsNeeded: Math.max(1, Math.floor(n("creatorsNeeded", 1))), applied: n("applied", 0),
+    selected: Number.isInteger(d.selectedCount239) ? Math.max(0, Number(d.selectedCount239)) : n("selected", 0), // i308 selected slots were dropped in mapping
+    ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
+      : Number.isInteger(d.ratePerMillionCents) && Number(d.ratePerMillionCents) > 0 ? Number(d.ratePerMillionCents) / 100 : undefined, // i308 cents fallback
     deadline: s("deadline", "Open"), desc: s("desc", s("brief", "")), funded: d.funded === true,
     platform: s("platform", "Facebook"), status: s("status","live"), deadlineDate: s("deadlineDate",""), rights: d.rights ? normalizeRights(d.rights) : undefined, assetPack: normaliseAssetPack(d.assetPack),
   };
@@ -65,7 +65,7 @@ export async function fetchCampaigns(): Promise<{ items: Campaign[]; live: boole
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(100))));
-    const items = snap.docs.map((x) => mapCampaign(x.id, x.data())).filter((c) => !["draft","paused","hidden","cancelled","canceled"].includes(String(c.status||"live").toLowerCase())); // i251 draft containment, never public list
+    const items = snap.docs.map((x) => mapCampaign(x.id, x.data())).filter((c) => !["draft","paused","hidden","cancelled","canceled","closed","completed","expired"].includes(String(c.status||"live").toLowerCase())) // i309 closed/completed never public/applicable; // i251 draft containment, never public list
     if (items.length) return { items, live: true }; // i232 demo never mixed into live totals
     return { items: demoCampaigns, live: false }; // live list empty: samples labelled, funded view says no funded live (known empty)
   } catch { return { items: demoCampaigns, live: false, error270: true }; } // i270 unknown, not empty
@@ -77,7 +77,7 @@ export async function fetchCampaign(id: string): Promise<{ item: Campaign | null
     const { db } = await import("@/lib/firebase");
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await timeout(getDoc(doc(db, "campaigns", id)));
-    if (snap.exists()) { const item252 = mapCampaign(snap.id, snap.data()); if (["draft","hidden","paused","cancelled","canceled"].includes(String(item252.status||"live").toLowerCase())) return { item: null, live: false }; return { item: item252, live: true }; } // i252 draft detail containment, same as list
+    if (snap.exists()) { const item252 = mapCampaign(snap.id, snap.data()); if (["draft","hidden","paused","cancelled","canceled","closed","completed","expired"].includes(String(item252.status||"live").toLowerCase())) return { item: null, live: false }; return { item: item252, live: true }; } // i252 draft detail containment, same as list
   } catch { /* not found */ }
   return { item: null, live: false };
 }
@@ -101,6 +101,12 @@ export async function submitApplicationDoc(uid: string, f: Record<string, unknow
   const id = `app-${uid}-${campaignId}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 140);
   const ref = doc(db, "applications", id);
   await timeout(runTransaction(db, async (tx) => {
+    const campSnap309 = await tx.get(doc(db, "campaigns", campaignId)); // i309 apply only to a live, in-deadline campaign
+    if (!campSnap309.exists()) throw new Error("campaign-not-found");
+    const camp309 = campSnap309.data();
+    if (String(camp309.status || "live").toLowerCase() !== "live") throw new Error("campaign-not-open");
+    const dl309 = typeof camp309.deadlineDate === "string" ? camp309.deadlineDate : "";
+    if (dl309 && dl309 < new Date().toISOString().slice(0, 10)) throw new Error("campaign-deadline-passed");
     const snap = await tx.get(ref);
     if (snap.exists() && !/withdraw|reject|declin/i.test(String(snap.data().status || "")))
       throw new Error("duplicate-application");
@@ -296,8 +302,11 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     const camp = campSnap.data();
     if (["closed","expired","paused","completed","cancelled","canceled","draft","hidden"].includes(String(camp.status || "live"))) // i252 draft/hidden not selectable
       throw new Error("campaign-not-open");
-    const capacity = Number.isInteger(camp.creatorsNeeded) ? Number(camp.creatorsNeeded) : 0;
-    const selected = Number.isInteger(camp.selectedCount239) ? Number(camp.selectedCount239) : 0;
+    if (typeof camp.deadlineDate === "string" && camp.deadlineDate && camp.deadlineDate < new Date().toISOString().slice(0, 10))
+      throw new Error("campaign-deadline-passed"); // i309
+    const capacity = Number.isFinite(Number(camp.creatorsNeeded)) ? Math.floor(Number(camp.creatorsNeeded)) : 0;
+    const selected = Number.isInteger(camp.selectedCount239) ? Number(camp.selectedCount239)
+      : Number.isFinite(Number(camp.selected)) ? Math.floor(Number(camp.selected)) : 0; // i309 legacy selected counts too
     if (capacity <= 0 || selected >= capacity) throw new Error("campaign-full");
     const orderSnap = await tx.get(orderRef);
     if (orderSnap.exists()) throw new Error("order-already-exists");
@@ -306,23 +315,26 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     tx.set(orderRef, { applicationId, campaignId: String(app.campaignId), campaignTitle: String(app.campaignTitle || camp.title || "Campaign"),
       title: String(camp.title || app.campaignTitle || "Logo promotion order"), creatorUid: String(app.creatorUid),
       creatorName: String(app.creatorName || "Promoter"), status: "selected", amountCents: 0,
-      ratePerMillionCents239: Number.isInteger(camp.ratePerMillionCents) ? Number(camp.ratePerMillionCents) : 0,
-      countedViews: 0, proofLink: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      ratePerMillionCents239: Number.isInteger(camp.ratePerMillionCents) && Number(camp.ratePerMillionCents) > 0 ? Number(camp.ratePerMillionCents) : Number.isFinite(Number(camp.ratePerMillion)) ? Math.round(Number(camp.ratePerMillion) * 100) : 0, // i309 legacy decimal rate
+      countedViews: 0, proofLink: "", capCents309: capacity > 0 && Number.isFinite(Number(camp.budget)) ? Math.floor(Number(camp.budget) * 100 / capacity) : 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); // i309 per-slot cap snapshot
     tx.set(doc(db, "auditLogs", `audit-select-${applicationId}`.slice(0,140)),
       { actorUid: adminUid, actor: "admin", action: "application.select239", target: applicationId,
         detail: `order ${orderId} slot ${selected + 1}/${capacity}`, createdAt: serverTimestamp() });
   }), 8000);
   return orderId;
 }
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string };
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number };
 function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" ? d.ratePerMillion
-      : Number.isInteger(d.ratePerMillionCents239) ? Number(d.ratePerMillionCents239) / 100 : undefined, // i308 order stores cents239
-      countedViews: typeof d.countedViews === "number" ? d.countedViews : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests), campaignTitle: s("campaignTitle") || undefined,
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
+      : Number.isInteger(d.ratePerMillionCents239) && Number(d.ratePerMillionCents239) > 0 ? Number(d.ratePerMillionCents239) / 100 : undefined, // i308 order stores cents239
+      countedViews: typeof d.countedViews === "number" && Number.isFinite(d.countedViews) ? Math.max(0, d.countedViews) : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests), campaignTitle: s("campaignTitle") || undefined,
     adminNote: s("adminNote") || undefined, adminFlag: s("adminFlag") || undefined,
     cancelRequestStatus: s("cancelRequestStatus") || undefined,
-    viewLedger308: Array.isArray(d.viewLedger308) ? (d.viewLedger308 as { date: string; views: number; note: string }[]) : undefined };
+    capCents309: Number.isInteger(d.capCents309) ? Math.max(0, Number(d.capCents309)) : undefined,
+    viewLedger308: Array.isArray(d.viewLedger308) ? (d.viewLedger308 as Record<string, unknown>[])
+      .filter((l) => l && typeof l === "object")
+      .map((l) => ({ date: String(l.date || ""), views: Number.isFinite(Number(l.views)) ? Math.max(0, Math.floor(Number(l.views))) : 0, note: String(l.note || "") })) : undefined }; // i309 malformed ledger never crashes render
 }
 export async function fetchMyOrders(uid: string): Promise<OrderDoc[]> {
   try { // i236 creatorUid only; legacy brandUid never grants access
@@ -356,12 +368,10 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
 
 export type PendingUser = { uid: string; name: string; username: string; category: string; location: string; status: string };
 export async function fetchPendingUsers(): Promise<PendingUser[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "creators"), where("verificationStatus", "in", ["pending", "appeal_pending"]), limit(100)))); // i308 appeals join the queue
-    return snap.docs.map((x) => { const d = x.data(); return { uid: x.id, name: String(d.name || "Creator"), username: String(d.username || ""), category: String(d.category || ""), location: String(d.location || ""), status: d.verificationStatus === "appeal_pending" ? "Appeal pending" : "Pending review" }; });
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "creators"), where("verificationStatus", "in", ["pending", "appeal_pending"]), limit(100)))); // i308 appeals join the queue
+  return snap.docs.map((x) => { const d = x.data(); return { uid: x.id, name: String(d.name || "Creator"), username: String(d.username || ""), category: String(d.category || ""), location: String(d.location || ""), status: d.verificationStatus === "appeal_pending" ? "Appeal pending" : "Pending review" }; });
 }
 export async function setVerification(uid: string, approved: boolean) {
   const { db } = await import("@/lib/firebase");
@@ -378,12 +388,10 @@ export async function setVerification(uid: string, approved: boolean) {
 }
 export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string; category?: string; desc?: string; creatorsNeeded?: number; selected?: number; applied?: number; ratePerMillion?: number; platform?: string; deadlineDate?: string; funded?: boolean; assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap };
 export async function fetchAdminCampaigns(): Promise<AdminCampaign[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(100))));
-    return snap.docs.map((x) => { const d = x.data(); const m = mapCampaign(x.id, d); return { id: x.id, title: m.title, brand: m.brand, budget: m.budget, status: String(d.status || "draft"), category: m.category, desc: m.desc, creatorsNeeded: m.creatorsNeeded, selected: m.selected, applied: m.applied, ratePerMillion: m.ratePerMillion, platform: m.platform, deadlineDate: m.deadlineDate, funded: m.funded, assetPack: m.assetPack, rights: m.rights }; });
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(100))));
+  return snap.docs.map((x) => { const d = x.data(); const m = mapCampaign(x.id, d); return { id: x.id, title: m.title, brand: m.brand, budget: m.budget, status: String(d.status || "draft"), category: m.category, desc: m.desc, creatorsNeeded: m.creatorsNeeded, selected: m.selected, applied: m.applied, ratePerMillion: m.ratePerMillion, platform: m.platform, deadlineDate: m.deadlineDate, funded: m.funded, assetPack: m.assetPack, rights: m.rights }; });
 }
 export async function setCampaignStatus(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
@@ -491,7 +499,7 @@ export async function createTicketDoc(uid: string, f: Record<string, unknown>): 
   return addDocTo("tickets", { subject, category: String(f.category || "General").slice(0, 60),
     body, ownerUid: uid, status: "open", replies: [] });
 }
-async function queryTickets(field: string | null, uid: string): Promise<TicketDoc[]> {
+async function queryTickets(field: string | null, uid: string, throwOnError309 = false): Promise<TicketDoc[]> {
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
@@ -499,7 +507,7 @@ async function queryTickets(field: string | null, uid: string): Promise<TicketDo
       : query(collection(db, "tickets"), limit(100));
     const snap = await timeout(getDocs(q));
     return snap.docs.map((x) => mapTicket(x.id, x.data()));
-  } catch { return []; }
+  } catch (e) { if (throwOnError309) throw e; return []; } // i309 admin queue failure is not empty
 }
 export const fetchMyTickets = (uid: string) => queryTickets("ownerUid", uid);
 export async function fetchMyTickets98(uid: string): Promise<{ items: TicketDoc[]; ok: boolean }> {
@@ -510,7 +518,7 @@ export async function fetchMyTickets98(uid: string): Promise<{ items: TicketDoc[
     return { items: snap.docs.map((x) => mapTicket(x.id, x.data())), ok: true };
   } catch { return { items: [], ok: false }; } // i232 load error is not empty
 }
-export const fetchAdminTickets = () => queryTickets(null, "");
+export const fetchAdminTickets = () => queryTickets(null, "", true);
 export async function replyTicket(id: string, _from: string, text: string) {
   // i234 sender identity is derived from Firebase Auth, never caller text:
   // a promoter cannot spoof "Support"/admin, admin replies carry admin uid.
@@ -568,14 +576,12 @@ export async function createDisputeDoc(uid: string, f: Record<string, unknown>):
   return id;
 }
 export async function fetchAdminDisputes(): Promise<DisputeDoc[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "disputes"), limit(100))));
-    return snap.docs.map((x) => { const d = x.data(); const s = (k: string) => String(d[k] || "");
-      return { id: x.id, orderId: s("orderId"), reason: s("reason"), detail: s("detail"),
-        evidenceLink: s("evidenceLink"), status: s("status") || "open", raisedBy: s("raisedBy") }; });
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "disputes"), limit(100))));
+  return snap.docs.map((x) => { const d = x.data(); const s = (k: string) => String(d[k] || "");
+    return { id: x.id, orderId: s("orderId"), reason: s("reason"), detail: s("detail"),
+      evidenceLink: s("evidenceLink"), status: s("status") || "open", raisedBy: s("raisedBy") }; });
 }
 export async function setDisputeStatus(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
@@ -713,6 +719,7 @@ export async function updatePayoutStatus98(id: string, status: string) {
     // RE-reserve atomically, or the resurrected payout is unreserved.
     if (String(d.status || "").toLowerCase() === "paid" && status.toLowerCase() !== "paid")
       throw new Error("payout-terminal-paid268");
+    if (wasFailed && !nowFailed) throw new Error("payout-terminal-failed309"); // i309 failed is terminal: balance already returned, resurrecting can double-pay
     const release250 = !wasFailed && nowFailed && typeof d.ownerUid === "string";
     const rereserve268 = wasFailed && !nowFailed && typeof d.ownerUid === "string";
     const uRef = (release250 || rereserve268) ? doc(db, "users", d.ownerUid as string) : null;
@@ -841,12 +848,10 @@ export async function fetchReportStatus(ref: string): Promise<ReportDoc | null> 
   } catch { return null; }
 }
 export async function fetchAdminReports(): Promise<ReportDoc[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "reports"), limit(100))));
-    return snap.docs.map((x) => mapReport(x.id, x.data()));
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "reports"), limit(100))));
+  return snap.docs.map((x) => mapReport(x.id, x.data()));
 }
 export async function setReportStatus(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
@@ -1102,12 +1107,22 @@ const briefVersion308 = (f: CampaignForm308) =>
 function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
   const title = f.title.trim().slice(0, 160), brand = f.brand.trim().slice(0, 100);
   if (!title || !brand) throw new Error("campaign-title-brand-required");
-  if (!(f.budget > 0) || !(f.creatorsNeeded >= 1) || !(f.ratePerMillion > 0))
-    throw new Error("campaign-numbers-required"); // admin enters real budget/slots/rate
+  if (!Number.isFinite(f.budget) || !(f.budget > 0) || !Number.isInteger(f.creatorsNeeded) || f.creatorsNeeded < 1
+      || !Number.isFinite(f.ratePerMillion) || Math.round(f.ratePerMillion * 100) < 1)
+    throw new Error("campaign-numbers-required"); // admin enters real budget/slots/rate (i309 finite, whole slots, rate at least 1 cent)
+  const dl309 = (f.deadlineDate || "").slice(0, 10);
+  if (dl309 && !/^\d{4}-\d{2}-\d{2}$/.test(dl309)) throw new Error("campaign-deadline-invalid");
+  if (f.status === "live") { // i309 a live campaign must be complete and in date
+    if (!f.desc.trim()) throw new Error("campaign-brief-required-live");
+    if (!dl309 || dl309 < new Date().toISOString().slice(0, 10)) throw new Error("campaign-deadline-required-live");
+    if (!f.assetPack?.logoLink?.trim()) throw new Error("campaign-logo-required-live");
+  }
   const pack = normaliseAssetPack(f.assetPack);
+  if (f.assetPack && (f.assetPack.logoLink || f.assetPack.colour || f.assetPack.tagline || f.assetPack.donts) && !pack)
+    throw new Error("campaign-assetpack-invalid"); // i309 never silently drop/break the logo pack
   return {
     title, brand, category: f.category.slice(0, 80), desc: f.desc.trim().slice(0, 4000),
-    budget: f.budget, creatorsNeeded: Math.floor(f.creatorsNeeded),
+    budget: Math.round(f.budget * 100) / 100, creatorsNeeded: f.creatorsNeeded,
     ratePerMillion: f.ratePerMillion,
     ratePerMillionCents: Math.round(f.ratePerMillion * 100), // i308 both forms: selectApplication239 reads cents
     platform: f.platform.slice(0, 80), deadlineDate: f.deadlineDate.slice(0, 10),
@@ -1127,43 +1142,57 @@ export async function adminCreateCampaign308(f: CampaignForm308): Promise<string
   return ref.id;
 }
 export async function adminUpdateCampaign308(id: string, f: CampaignForm308, selectedCount: number) {
-  if (Math.floor(f.creatorsNeeded) < selectedCount)
-    throw new Error("slots-below-selected"); // i308 never shrink slots under already-selected promoters
   const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "campaigns", id), { ...campaignDoc308(f), updatedAt: serverTimestamp() }), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const data309 = campaignDoc308(f);
+  await timeout(runTransaction(db, async (tx) => { // i309 re-read selected count, never trust stale UI
+    const snap = await tx.get(doc(db, "campaigns", id));
+    if (!snap.exists()) throw new Error("campaign-not-found");
+    const d = snap.data();
+    const sel309 = Number.isInteger(d.selectedCount239) ? Number(d.selectedCount239)
+      : Number.isFinite(Number(d.selected)) ? Math.floor(Number(d.selected)) : selectedCount;
+    if (f.creatorsNeeded < sel309) throw new Error("slots-below-selected");
+    tx.update(doc(db, "campaigns", id), { ...data309, updatedAt: serverTimestamp() });
+  }), 8000);
 }
 // i308 applied count: promoters cannot write campaigns (admin-only rules),
 // so the counter cannot be incremented on apply. Admin UI computes the
 // real applied count from the applications list instead of trusting it.
 export async function fetchAdminApplications308(): Promise<AppDoc[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "applications"), limit(300))));
-    return snap.docs.map((x) => mapApp(x.id, x.data()));
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "applications"), limit(300))));
+  return snap.docs.map((x) => mapApp(x.id, x.data()));
 }
 export async function rejectApplication308(id: string, reason: string) {
   const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  // rejected promoter may reapply (submitApplicationDoc allows it)
-  await timeout(updateDoc(doc(db, "applications", id),
-    { status: "rejected", rejectionReason: reason.trim().slice(0, 500), updatedAt: serverTimestamp() }), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  // rejected promoter may reapply (submitApplicationDoc allows it);
+  // i309 only an applied application can be rejected (never a selected one)
+  await timeout(runTransaction(db, async (tx) => {
+    const snap = await tx.get(doc(db, "applications", id));
+    if (!snap.exists()) throw new Error("application-not-found");
+    if (snap.data().status !== "applied") throw new Error("application-not-rejectable");
+    tx.update(doc(db, "applications", id),
+      { status: "rejected", rejectionReason: reason.trim().slice(0, 500), updatedAt: serverTimestamp() });
+  }), 8000);
 }
 export async function shortlistApplication308(id: string, on: boolean) {
   const { db } = await import("@/lib/firebase");
   const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
   // flag only — status stays "applied" so selectApplication239 still works
-  await timeout(updateDoc(doc(db, "applications", id), { shortlisted308: on, updatedAt: serverTimestamp() }), 8000);
+  const { runTransaction } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i309 shortlist only while applied
+    const snap = await tx.get(doc(db, "applications", id));
+    if (!snap.exists() || snap.data().status !== "applied") throw new Error("application-not-shortlistable");
+    tx.update(doc(db, "applications", id), { shortlisted308: on, updatedAt: serverTimestamp() });
+  }), 8000);
 }
 export async function fetchAdminOrders308(): Promise<OrderDoc[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "orders"), limit(300))));
-    return snap.docs.map((x) => mapOrder(x.id, x.data()));
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "orders"), limit(300))));
+  return snap.docs.map((x) => mapOrder(x.id, x.data()));
 }
 export async function adminUpdateOrder308(id: string, patch: Record<string, unknown>) {
   const allowed = new Set(["status", "countedViews", "amountCents", "adminNote", "adminFlag",
@@ -1178,48 +1207,105 @@ export async function adminUpdateOrder308(id: string, patch: Record<string, unkn
 // i308 counted views + amount: admin confirms real counted views; amount
 // is integer cents, capped by caller at budget/creatorsNeeded. Ledger
 // entry appended every time; correction allowed only before paid.
-export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean) {
-  if (orderMoneyState98(order.status) === "paid") throw new Error("order-already-paid");
+export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean, capCents309 = 0) {
   if (!Number.isInteger(views) || views < 0 || !Number.isInteger(amountCents) || amountCents < 0)
     throw new Error("invalid-views-amount");
-  const ledger = [...(order.viewLedger308 || []),
-    { date: new Date().toISOString().slice(0, 10), views, note: note.trim().slice(0, 300) }].slice(-50);
-  await adminUpdateOrder308(order.id, {
-    countedViews: views, amountCents, viewLedger308: ledger,
-    ...(note.trim() ? { adminNote: note.trim().slice(0, 500) } : {}),
-    ...(approve ? { status: "approved", proofApprovedAt308: new Date().toISOString() } : {}),
-  });
+  if (amountCents > 0 && views === 0) throw new Error("amount-needs-views309"); // i309 no money for zero counted views
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i309 fresh state + ledger, never stale UI
+    const snap = await tx.get(doc(db, "orders", order.id));
+    if (!snap.exists()) throw new Error("order-not-found");
+    const d = snap.data();
+    const st309 = normStatus98(String(d.status || ""));
+    if (orderMoneyState98(st309) === "paid") throw new Error("order-already-paid");
+    if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(st309))
+      throw new Error("order-closed309");
+    if (st309.includes("disput")) throw new Error("order-in-dispute309"); // dispute freeze cannot be bypassed
+    if (approve && !["proof submitted", "proof_submitted", "submitted", "under review", "approved", "pending payment", "payment pending"].includes(st309))
+      throw new Error("proof-not-submitted309"); // approve only real submitted proof (or correction)
+    const cap309 = Number.isInteger(d.capCents309) && Number(d.capCents309) > 0 ? Number(d.capCents309) : capCents309;
+    if (cap309 > 0 && amountCents > cap309) throw new Error("amount-above-cap309"); // per-slot cap is a hard cap
+    const prevLedger = Array.isArray(d.viewLedger308) ? d.viewLedger308 : [];
+    const ledger = [...prevLedger,
+      { date: new Date().toISOString().slice(0, 10), views, note: note.trim().slice(0, 300) }].slice(-50);
+    tx.update(doc(db, "orders", order.id), {
+      countedViews: views, amountCents, viewLedger308: ledger,
+      ...(note.trim() ? { adminNote: note.trim().slice(0, 500) } : {}),
+      // i309 "pending payment" is the available/withdrawable state in
+      // Earnings+Wallet; plain "approved" there means still pending.
+      ...(approve ? { status: "pending payment", proofApprovedAt308: new Date().toISOString() } : {}),
+      updatedAt: serverTimestamp(),
+    });
+  }), 8000);
 }
 export async function requestRevision308(id: string, note: string) {
   if (!note.trim()) throw new Error("revision-note-required");
-  await adminUpdateOrder308(id, { status: "Revision requested", adminNote: note.trim().slice(0, 500) });
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i309 revision only from submitted proof
+    const snap = await tx.get(doc(db, "orders", id));
+    if (!snap.exists()) throw new Error("order-not-found");
+    const st309 = normStatus98(String(snap.data().status || ""));
+    if (!["proof submitted", "proof_submitted", "submitted", "under review", "revision requested"].includes(st309))
+      throw new Error("proof-not-submitted309");
+    tx.update(doc(db, "orders", id), { status: "Revision requested", adminNote: note.trim().slice(0, 500), updatedAt: serverTimestamp() });
+  }), 8000);
 }
 export async function decideExtension308(order: OrderDoc, index: number, confirm: boolean) {
-  const exts = order.extensions.map((e, i) => i === index ? { ...e, status: confirm ? "confirmed" as const : "declined" as const } : e);
-  await adminUpdateOrder308(order.id, {
-    extensionRequests: exts,
-    ...(confirm && exts[index] ? { deliveryDate: exts[index].newDate } : {}),
-  });
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i309 decide on fresh extensions, never clobber new requests
+    const snap = await tx.get(doc(db, "orders", order.id));
+    if (!snap.exists()) throw new Error("order-not-found");
+    const exts = normaliseExtensions(snap.data().extensionRequests);
+    if (!exts[index] || exts[index].status !== "requested") throw new Error("extension-not-pending309");
+    const next = exts.map((e, i) => i === index ? { ...e, status: confirm ? "confirmed" as const : "declined" as const } : e);
+    tx.update(doc(db, "orders", order.id), {
+      extensionRequests: next,
+      ...(confirm ? { deliveryDate: next[index].newDate } : {}),
+      updatedAt: serverTimestamp(),
+    });
+  }), 8000);
 }
 export async function decideCancel308(order: OrderDoc, approve: boolean) {
-  await adminUpdateOrder308(order.id, {
-    cancelRequestStatus: approve ? "approved" : "rejected",
-    ...(approve ? { status: "cancelled" } : {}),
-  });
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i309 cancel only a pending request, never available/paid money; slot freed
+    const snap = await tx.get(doc(db, "orders", order.id));
+    if (!snap.exists()) throw new Error("order-not-found");
+    const d = snap.data();
+    if (d.cancelRequestStatus !== "requested") throw new Error("cancel-not-pending309");
+    const money309 = orderMoneyState98(String(d.status || ""));
+    if (approve && (money309 === "paid" || money309 === "available")) throw new Error("order-money-released309");
+    const campRef309 = approve && typeof d.campaignId === "string" && d.campaignId ? doc(db, "campaigns", d.campaignId) : null;
+    const campSnap309 = campRef309 ? await tx.get(campRef309) : null;
+    const appRef309 = approve && typeof d.applicationId === "string" && d.applicationId ? doc(db, "applications", d.applicationId) : null;
+    const appSnap309 = appRef309 ? await tx.get(appRef309) : null;
+    tx.update(doc(db, "orders", order.id), {
+      cancelRequestStatus: approve ? "approved" : "rejected",
+      ...(approve ? { status: "cancelled" } : {}),
+      updatedAt: serverTimestamp(),
+    });
+    if (campRef309 && campSnap309?.exists()) {
+      const sel309 = Number.isInteger(campSnap309.data().selectedCount239) ? Number(campSnap309.data().selectedCount239) : 0;
+      tx.update(campRef309, { selectedCount239: Math.max(0, sel309 - 1), updatedAt: serverTimestamp() });
+    }
+    if (appRef309 && appSnap309?.exists() && appSnap309.data().status === "selected")
+      tx.update(appRef309, { status: "withdrawn", updatedAt: serverTimestamp() });
+  }), 8000);
 }
 export async function fetchAdminPayouts308(): Promise<PayoutDoc[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), limit(300))));
-    return snap.docs.map((x) => { const d = x.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined; return {
-      id: x.id, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined,
-      amount: centsOf250(d) / 100, method: String(d.method || ""), account: String(d.account || ""),
-      status: String(d.status || "requested"), ownerUid: String(d.ownerUid || ""),
-      createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
-      reference: typeof d.reference === "string" ? d.reference : undefined,
-      holderName: typeof d.holderName === "string" ? d.holderName : undefined }; });
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), limit(300))));
+  return snap.docs.map((x) => { const d = x.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined; return {
+    id: x.id, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined,
+    amount: centsOf250(d) / 100, method: String(d.method || ""), account: String(d.account || ""),
+    status: String(d.status || "requested"), ownerUid: String(d.ownerUid || ""),
+    createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
+    reference: typeof d.reference === "string" ? d.reference : undefined,
+    holderName: typeof d.holderName === "string" ? d.holderName : undefined }; });
 }
 // i308 admin notification producer (rules: notifications create is admin-only)
 export async function createNotification308(ownerUid: string, icon: string, text: string, href = "/dashboard") {
@@ -1236,23 +1322,25 @@ export type AdminUser308 = { uid: string; name: string; username: string; catego
   verified: boolean; verificationStatus: string; publicVisible: boolean; platforms: string[];
   socials: Record<string, string>; followers: string; bio: string };
 export async function fetchAdminUsers308(): Promise<AdminUser308[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "creators"), limit(300))));
-    return snap.docs.map((x) => { const d = x.data(); return {
-      uid: x.id, name: String(d.name || "Promoter"), username: String(d.username || ""),
-      category: String(d.category || ""), location: String(d.location || ""),
-      verified: d.verified === true, verificationStatus: String(d.verificationStatus || ""),
-      publicVisible: d.publicVisible === true,
-      platforms: Array.isArray(d.platforms) ? (d.platforms as string[]) : [],
-      socials: (d.socials && typeof d.socials === "object") ? (d.socials as Record<string, string>) : {},
-      followers: String(d.followers || "—"), bio: String(d.bio || "") }; });
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "creators"), limit(300))));
+  return snap.docs.map((x) => { const d = x.data(); return {
+    uid: x.id, name: String(d.name || "Promoter"), username: String(d.username || ""),
+    category: String(d.category || ""), location: String(d.location || ""),
+    verified: d.verified === true, verificationStatus: String(d.verificationStatus || ""),
+    publicVisible: d.publicVisible === true,
+    platforms: Array.isArray(d.platforms) ? (d.platforms as string[]) : [],
+    socials: (d.socials && typeof d.socials === "object") ? (d.socials as Record<string, string>) : {},
+    followers: String(d.followers || "—"), bio: String(d.bio || "") }; });
 }
 export async function setPublicVisible308(uid: string, visible: boolean) {
   const { db } = await import("@/lib/firebase");
-  const { doc, writeBatch } = await import("firebase/firestore");
+  const { doc, writeBatch, getDoc } = await import("firebase/firestore");
+  if (visible) { // i309 only verified promoters can be shown publicly
+    const snap = await timeout(getDoc(doc(db, "creators", uid)));
+    if (!snap.exists() || snap.data().verified !== true) throw new Error("promoter-not-verified309");
+  }
   const b = writeBatch(db);
   b.set(doc(db, "creators", uid), { publicVisible: visible }, { merge: true });
   b.set(doc(db, "users", uid), { publicVisible: visible }, { merge: true });
@@ -1260,32 +1348,34 @@ export async function setPublicVisible308(uid: string, visible: boolean) {
 }
 export type DeletionReq308 = { uid: string; reason: string; at: string; status: string };
 export async function fetchDeletionRequests308(): Promise<DeletionReq308[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "users"),
-      where("deletionRequest.status", "==", "requested"), limit(100))));
-    return snap.docs.map((x) => { const r = (x.data().deletionRequest || {}) as Record<string, unknown>;
-      return { uid: x.id, reason: String(r.reason || ""), at: String(r.at || ""), status: String(r.status || "") }; });
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "users"),
+    where("deletionRequest.status", "==", "requested"), limit(100))));
+  return snap.docs.map((x) => { const r = (x.data().deletionRequest || {}) as Record<string, unknown>;
+    return { uid: x.id, reason: String(r.reason || ""), at: String(r.at || ""), status: String(r.status || "") }; });
 }
 export async function markDeletionHandled308(uid: string) {
   // Auth-account deletion itself stays in Firebase console (no server here)
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc } = await import("firebase/firestore");
-  await timeout(setDoc(doc(db, "users", uid),
-    { deletionRequest: { status: "handled", handledAt: new Date().toISOString() } }, { merge: true }), 8000);
+  const { getDoc, writeBatch } = await import("firebase/firestore");
+  const snap309 = await timeout(getDoc(doc(db, "users", uid)));
+  const prev309 = (snap309.data()?.deletionRequest || {}) as Record<string, unknown>;
+  const b309 = writeBatch(db); // i309 keep reason/at, and unpublish the profile
+  b309.set(doc(db, "users", uid),
+    { deletionRequest: { ...prev309, status: "handled", handledAt: new Date().toISOString() }, publicVisible: false }, { merge: true });
+  b309.set(doc(db, "creators", uid), { publicVisible: false }, { merge: true });
+  await timeout(b309.commit(), 8000);
 }
 export type ContactMsg308 = { id: string; topic: string; email: string; reference: string; message: string; status: string; senderUid: string };
 export async function fetchAdminContactMessages308(): Promise<ContactMsg308[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "contactMessages"), limit(200))));
-    return snap.docs.map((x) => { const d = x.data(); return { id: x.id, topic: String(d.topic || ""),
-      email: String(d.email || ""), reference: String(d.reference || ""), message: String(d.message || ""),
-      status: String(d.status || "open"), senderUid: String(d.senderUid || "") }; });
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "contactMessages"), limit(200))));
+  return snap.docs.map((x) => { const d = x.data(); return { id: x.id, topic: String(d.topic || ""),
+    email: String(d.email || ""), reference: String(d.reference || ""), message: String(d.message || ""),
+    status: String(d.status || "open"), senderUid: String(d.senderUid || "") }; });
 }
 export async function setContactStatus308(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
@@ -1294,15 +1384,13 @@ export async function setContactStatus308(id: string, status: string) {
 }
 export type AdminReview308 = ReviewDoc & { creatorUsername: string };
 export async function fetchAdminReviews308(): Promise<AdminReview308[]> {
-  try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "reviews"), limit(200))));
-    return snap.docs.map((x) => { const d = x.data(); return { id: x.id,
-      name: String(d.brandName || d.name || "Review"), stars: typeof d.stars === "number" ? d.stars : 5,
-      text: String(d.text || ""), creatorUsername: String(d.creatorUsername || ""),
-      when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "" }; });
-  } catch { return []; }
+  const { db } = await import("@/lib/firebase");
+  const { collection, getDocs, query, limit } = await import("firebase/firestore");
+  const snap = await timeout(getDocs(query(collection(db, "reviews"), limit(200))));
+  return snap.docs.map((x) => { const d = x.data(); return { id: x.id,
+    name: String(d.brandName || d.name || "Review"), stars: typeof d.stars === "number" ? d.stars : 5,
+    text: String(d.text || ""), creatorUsername: String(d.creatorUsername || ""),
+    when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "" }; });
 }
 export async function deleteReview308(id: string) {
   const { db } = await import("@/lib/firebase");
@@ -1313,11 +1401,23 @@ export async function deleteReview308(id: string) {
 // release earnings to the promoter, or close without release)
 export async function resolveDispute308(disputeId: string, orderId: string, releaseToPromoter: boolean) {
   const { db } = await import("@/lib/firebase");
-  const { doc, writeBatch, serverTimestamp } = await import("firebase/firestore");
-  const b = writeBatch(db);
-  b.update(doc(db, "disputes", disputeId),
-    { status: releaseToPromoter ? "resolved-promoter" : "resolved-closed", updatedAt: serverTimestamp() });
-  if (orderId) b.update(doc(db, "orders", orderId),
-    { status: releaseToPromoter ? "approved" : "Dispute closed", updatedAt: serverTimestamp() });
-  await timeout(b.commit(), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i309 open disputes only, paid orders untouched
+    const dSnap = await tx.get(doc(db, "disputes", disputeId));
+    if (!dSnap.exists()) throw new Error("dispute-not-found");
+    if (String(dSnap.data().status || "") !== "open") throw new Error("dispute-already-resolved309");
+    const oRef = orderId ? doc(db, "orders", orderId) : null;
+    const oSnap = oRef ? await tx.get(oRef) : null;
+    if (oSnap?.exists() && orderMoneyState98(String(oSnap.data().status || "")) === "paid")
+      throw new Error("order-already-paid");
+    tx.update(doc(db, "disputes", disputeId),
+      { status: releaseToPromoter ? "resolved-promoter" : "resolved-closed", updatedAt: serverTimestamp() });
+    if (oRef && oSnap?.exists()) tx.update(oRef, {
+      // release = pending payment (available in Earnings/Wallet);
+      // close without release = cancelled (excluded, never frozen forever)
+      status: releaseToPromoter ? "pending payment" : "cancelled",
+      adminNote: releaseToPromoter ? "Dispute resolved: earnings released." : "Dispute closed without release.",
+      updatedAt: serverTimestamp(),
+    });
+  }), 8000);
 }

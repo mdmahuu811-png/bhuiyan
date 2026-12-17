@@ -1,6 +1,6 @@
 "use client";
 // Mascot AI chat (confirmed, replaces Messages/support entry):
-// chameleon avatar, answers bn/en/hi/ne from the server AI route
+// chameleon avatar, answers English/Bangla only (owner decision i307/i309) from the server AI route
 // (/api/iftopia-ai) when an API key is configured, with the built-in
 // smart FAQ engine below (scored intents, Banglish, typo-tolerant) as automatic fallback so the chat never breaks.
 import { useEffect, useRef, useState } from "react";
@@ -121,7 +121,7 @@ FAQ.push(
  hi:"My Applications में All, Pending, Approved और Rejected — हर एक अलग tab। Approved मतलब Iftopia ने आपको चुना; फिर काम My Orders में आएगा, वहाँ से proof दें।",
  ne:"My Applications मा All, Pending, Approved र Rejected — हरेक अलग tab। Approved भनेको Iftopia ले तपाईंलाई छान्यो; त्यसपछि काम My Orders मा आउँछ, त्यहाँबाट proof दिनुहोस्।"}},
 { href:"/dashboard/settings", keys:["language change","theme","dark","black theme","ভাষা বদল","ভাষা change","भाषा बदल","भाषा परिवर्तन"], a:{
- en:"Language and Theme live in Settings. Language order is English, Bangla, Hindi, Nepali. Theme is White for now — Black is shown disabled while it is being developed properly.",
+ en:"Language and Theme live in Settings. Language order is English and Bangla in this chat. Theme is White for now — Black is shown disabled while it is being developed properly.",
  bn:"Language আর Theme Settings-এ আছে। Language order English, Bangla, Hindi, Nepali। Theme এখন White — Black ঠিকমতো develop হওয়ার আগ পর্যন্ত disabled দেখানো আছে।",
  hi:"Language और Theme Settings में हैं। Language order English, Bangla, Hindi, Nepali है। Theme अभी White है — Black ठीक से develop होने तक disabled दिखाया गया है।",
  ne:"Language र Theme Settings मा छन्। Language order English, Bangla, Hindi, Nepali हो। Theme अहिले White हो — Black ठीकसँग develop नहुँदासम्म disabled देखाइएको छ।"}},
@@ -173,7 +173,7 @@ FAQ.push(
  bn:"Payout request-এর আগে My Wallet-এ ভুল নম্বর ঠিক করো: bKash, Nagad বা Binance destination edit করে সরাসরি Confirm করো, ঠিকটাকে default করো। নিজের নিয়ন্ত্রণে নেই এমন নম্বরে কখনো payout request করো না।",
  hi:"Payout request से पहले My Wallet में गलत नंबर ठीक करें: bKash, Nagad या Binance destination edit करके सीधे Confirm करें, सही को default करें। अपने नियंत्रण में न हो ऐसे नंबर पर payout request कभी न करें।",
  ne:"Payout request अघि My Wallet मा गलत नम्बर मिलाउनुहोस्: bKash, Nagad वा Binance destination edit गरेर सिधै Confirm गर्नुहोस्, ठीकलाई default गर्नुहोस्। आफ्नो नियन्त्रणमा नभएको नम्बरमा payout request कहिल्यै नगर्नुहोस्।"}},
-{ href:"/trust", keys:["scam","fake","password chaiche","otp chaiche","pin chaiche","প্রতারণা","धोखा","ठगी"], a:{
+{ href:"/trust", keys:["scam","fake","password chaiche","otp chaiche","pin chaiche","otp","pin","asked my password","share otp","share password","give otp","give your otp","share your password","joining money","join korte taka","প্রতারণা","धोखा","ठगी"], a:{ // i309 plain-English OTP/PIN requests hit safety first
  en:"Safety first: Iftopia never asks for your password, PIN or OTP in chat. If anyone asks, do not share it — stop, screenshot it, and report it through Help.",
  bn:"Safety আগে: Iftopia chat-এ কখনো password, PIN বা OTP চায় না। কেউ চাইলে দিও না — থামো, screenshot নাও, Help দিয়ে report করো।",
  hi:"Safety पहले: Iftopia chat में कभी password, PIN या OTP नहीं माँगता। कोई माँगे तो न दें — रुकें, screenshot लें, Help से report करें।",
@@ -192,8 +192,8 @@ qa307("/dashboard/campaigns",["bye","goodbye","allah hafez","বিদায়"
  "अभी के लिए अलविदा! Campaign, earnings और chat history saved रहेंगे — कभी भी वापस आएँ।",
  "अहिलेलाई बिदा! Campaign, earnings र chat history saved रहन्छ — जुनसुकै बेला फर्कनुहोस्।");
 qa307("/dashboard/iftopia",["who are you","your name","tumi ke","tomar nam","তুমি কে","তোমার নাম","तुम कौन","तपाईं को"],
- "I am Iftopia AI, your guide inside Iftopia. I help with campaigns, applying, proof, earnings, payout and profile — ask in Bangla, English, Hindi, Nepali or Banglish.",
- "আমি Iftopia AI, Iftopia-র ভেতরে তোমার গাইড। Campaign, apply, proof, earnings, payout আর profile নিয়ে সাহায্য করি — বাংলা, English, Hindi, Nepali বা Banglish-এ জিজ্ঞেস করো।",
+ "I am Iftopia AI, your guide inside Iftopia. I help with campaigns, applying, proof, earnings, payout and profile — ask in Bangla, English or Banglish.",
+ "আমি Iftopia AI, Iftopia-র ভেতরে তোমার গাইড। Campaign, apply, proof, earnings, payout আর profile নিয়ে সাহায্য করি — বাংলা, English বা Banglish-এ জিজ্ঞেস করো।",
  "मैं Iftopia AI हूँ, Iftopia के अंदर आपका गाइड। Campaign, apply, proof, earnings, payout और profile में मदद करता हूँ — Bangla, English, Hindi, Nepali या Banglish में पूछें।",
  "म Iftopia AI हुँ, Iftopia भित्र तपाईंको गाइड। Campaign, apply, proof, earnings, payout र profile मा मद्दत गर्छु — Bangla, English, Hindi, Nepali वा Banglish मा सोध्नुहोस्।");
 qa307("/login",["login hocche na","login problem","cant login","cannot login","sign in problem","লগইন হচ্ছে না","लॉगिन नहीं","लगइन भएन"],
@@ -331,7 +331,7 @@ qa307("/dashboard/notifications",["notification ashe na","notification nai","ন
  "উপরের bell আর Settings → Notification preferences দেখো। Browser notification বন্ধ করে থাকলে allow করো, তারপর status সরাসরি My Applications/My Orders-এ দেখো।",
  "ऊपर bell और Settings → Notification preferences देखें। Browser notification बंद किया हो तो allow करें, फिर status सीधे My Applications/My Orders में देखें।",
  "माथिको bell र Settings → Notification preferences हेर्नुहोस्। Browser notification बन्द गरेको भए allow गर्नुहोस्, त्यसपछि status सिधै My Applications/My Orders मा हेर्नुहोस्।");
-qa307("/dashboard/settings",["delete account","account delete korbo","অ্যাকাউন্ট মুছবো","account मिटाना","account मेटाउने"],
+qa307("/dashboard/settings",["delete account","profile delete","delete profile","account delete","account delete korbo","অ্যাকাউন্ট মুছবো","account मिटाना","account मेटाउने"],
  "Account deletion/data options live in Settings. Held money, open orders and dispute evidence cannot simply be deleted — finish or resolve those first, then follow Settings.",
  "Account deletion/data option Settings-এ আছে। Held money, open order আর dispute evidence সহজে মোছা যায় না — আগে সেগুলো শেষ/মীমাংসা করে তারপর Settings অনুসরণ করো।",
  "Account deletion/data option Settings में हैं। Held money, open order और dispute evidence आसानी से नहीं मिटते — पहले वे खत्म/सुलझाकर फिर Settings का पालन करें।",
@@ -427,7 +427,7 @@ qa307("/dashboard/iftopia",["where are you from","kotha theke ascho","তুম�
  "मैं Iftopia के अंदर ही रहता हूँ, इसी chat box में। जहाँ से Iftopia खोलें, campaign, proof, earnings और payout में मदद के लिए मैं यहीं हूँ।",
  "म Iftopia भित्रै बस्छु, यही chat box मा। जहाँबाट Iftopia खोल्नुहुन्छ, campaign, proof, earnings र payout मा मद्दत गर्न म यहीँ छु।");
 qa307("/dashboard/settings",["banglay bolo","bangla te bolo","speak bangla","in bangla","বাংলায় বলো","bangla mein bolo","nepali ma bola"],
- "Sure — ask in Bangla or Banglish and I will answer in Bangla. You can also change the site language in Settings: English, Bangla, Hindi, Nepali.",
+ "Sure — ask in Bangla or Banglish and I will answer in Bangla. You can also change the site language in Settings: English and Bangla in this chat.",
  "অবশ্যই — বাংলা বা Banglish-এ জিজ্ঞেস করো, বাংলাতেই উত্তর দেবো। সাইটের ভাষাও Settings থেকে বদলাতে পারো: English, Bangla, Hindi, Nepali।",
  "ज़रूर — Bangla या Banglish में पूछें, Bangla में ही जवाब दूँगा। Site की भाषा Settings से भी बदल सकते हैं: English, Bangla, Hindi, Nepali।",
  "अवश्य — Bangla वा Banglish मा सोध्नुहोस्, Bangla मै जवाफ दिन्छु। Site को भाषा Settings बाट पनि बदल्न सकिन्छ: English, Bangla, Hindi, Nepali।");
@@ -495,6 +495,7 @@ const SYN307: Record<string, string> = {
   bkashh: "bkash", nagadd: "nagad", binence: "binance", walet: "wallet",
   arning: "earnings", earning: "earnings", bhiew: "views", viu: "views",
   selcted: "selected", rejcted: "rejected", verifi: "verification", profail: "profile",
+  payments: "payout", payment: "payout", fees: "fee", balances: "earnings", balance: "earnings", loging: "login",
 };
 function normalize307(s: string): string {
   const clean = s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
@@ -527,7 +528,7 @@ function scoreFaq307(s: string): Scored307[] {
       if (!key) continue;
       let ks = 0;
       if (key.includes(" ")) {
-        if (norm.includes(key)) ks = 16 + Math.min(key.length, 24);
+        if ((" " + norm + " ").includes(" " + key + " ")) ks = 16 + Math.min(key.length, 24); // i309 word boundaries, no cross-word substring
         else {
           const kt = key.split(" ");
           const hit = kt.filter((t) => tokens.includes(t)).length;
@@ -536,16 +537,17 @@ function scoreFaq307(s: string): Scored307[] {
         }
       } else if (tokens.includes(key)) {
         ks = 8 + Math.min(key.length, 12);
-      } else if (key.length >= 4 && tokens.some((t) => t.startsWith(key) || key.startsWith(t) && t.length >= 5)) {
-        ks = 7 + Math.min(key.length, 10);
-      } else if (key.length >= 5 && tokens.some((t) => t.length >= 4 && editDist307(t, key) <= (key.length >= 8 ? 2 : 1))) {
-        ks = 6;
+      } else if (key.length >= 4 && tokens.some((t) => t.startsWith(key) && ["", "s", "es", "ing", "ed", "er", "ers"].includes(t.slice(key.length)))) {
+        ks = 7 + Math.min(key.length, 10); // i309 stem+suffix only: logout/workout/database no longer match
+      } else if (key.length >= 5 && tokens.some((t) => t.length >= 4 && t[0] === key[0] && editDist307(t, key) <= (key.length >= 8 ? 2 : 1))) {
+        ks = 6; // i309 typo must share first letter: learning/elected/apple-tier noise drops
       }
       if (ks > 0) keyScores.push(ks);
     }
     if (!keyScores.length) continue;
     keyScores.sort((a, b) => b - a);
-    const score = keyScores.slice(0, 3).reduce((a, b) => a + b, 0);
+    // i309 overlapping keys must not triple-count: best key + small bonus
+    const score = keyScores[0] + Math.min(8, (keyScores[1] || 0) * 0.3 + (keyScores[2] || 0) * 0.15);
     scored.push({ f, score });
   }
   return scored.sort((a, b) => b.score - a.score);
@@ -564,7 +566,8 @@ function lang307(s: string, fallback: Lang): Lang {
   // Owner decision: chat answers only in English and Bangla (Banglish ok).
   const low = s.toLowerCase();
   if (/[\u0980-\u09FF]/.test(s) || /\b(bangla|bengali)\b/.test(low)) return "bn";
-  if (/\b(ami|tumi|kivabe|korbo|chai|taka|hocche|keno|koto|dibo|pabo|nai|ache|hoise|korchi|lagbe|bujhi|dhonnobad|hoisi|vule|gesi|chaiche|ekjon|ekhon|kothay)\b/.test(low)) return "bn"; // Banglish
+  const banglish309 = (low.match(/\b(ami|amar|tumi|tomar|kivabe|korbo|korte|parbo|chai|hocche|keno|koto|dibo|pabo|nai|ache|hoise|korchi|lagbe|bujhi|dhonnobad|hoisi|vule|gesi|chaiche|ekjon|ekhon|kothay|koi|bhai|diye|valo|ta|ki|na|hobe|korun|bolen|janen)\b/g) || []).length;
+  if (/\b(kivabe|korbo|chaiche|dhonnobad|assalamu|kemon acho|taka pai nai)\b/.test(low) || banglish309 >= 2) return "bn"; // i309 Banglish needs real signal, one "taka" in English stays English
   return fallback === "bn" ? "bn" : "en"; // Hindi/Nepali/other -> simple English
 }
 export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose?: () => void }) {
@@ -586,6 +589,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const nearBottom303 = useRef(true); // don't yank the list while reading history
   const taRef206 = useRef<HTMLTextAreaElement | null>(null);
   const hydrated206 = useRef<string | null>(null); // i232 key that finished loading
+  const [loadedKey309, setLoadedKey309] = useState<string | null>(null); // i309 save only threads loaded for this key
   useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   const [video216, setVideo216] = useState<string | undefined>(undefined); // i216 lazy clip
   useEffect(() => { let live = true; import("@/lib/mascot-video216").then((m) => { if (live) setVideo216(m.IFTO179_VIDEO); }).catch(() => {}); return () => { live = false; }; }, []);
@@ -601,17 +605,23 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
       const clean212 = (Array.isArray(parsed) ? parsed : []).filter((th) =>
         th && typeof th.id === "string" && typeof th.title === "string" && Array.isArray(th.msgs))
         .map((th) => ({ ...th, updated: Number(th.updated) || 0,
-          msgs: th.msgs.filter((m) => m && typeof m.id === "string" && typeof m.text === "string" && (m.from === "me" || m.from === "mascot")) }))
+          msgs: th.msgs.filter((m) => m && typeof m.id === "string" && typeof m.text === "string" && (m.from === "me" || m.from === "mascot"))
+          .map((m) => ({ ...m, href: typeof m.href === "string" && m.href.startsWith("/") ? m.href : undefined,
+            attach208: typeof m.attach208 === "string" ? m.attach208.slice(0, 120) : undefined,
+            fb208: m.fb208 === "up" || m.fb208 === "down" ? m.fb208 : undefined })).slice(-120) })) // i309 corrupt fields never crash render
         .slice(0, 30);
       setThreads(clean212); setActiveId(clean212.length ? clean212[0].id : null); // i232 account switch clears prior view
     } catch { setThreads([]); setActiveId(null); /* private mode: chat still works, just not saved */ }
     hydrated206.current = chatKey232;
+    setLoadedKey309(chatKey232);
   }, [chatKey232]);
   useEffect(() => {
-    if (hydrated206.current !== chatKey232) return; // i232 mount save can never wipe saved history
+    if (hydrated206.current !== chatKey232 || loadedKey309 !== chatKey232) return; // i309 previous account threads never write into new key
     try { if (user && localStorage.getItem("bhuiyan-chat-sealed238") === user.uid) return; } catch {} // i238 delayed write after sign-out never recreates history
-    try { localStorage.setItem(chatKey232, JSON.stringify(threads.slice(0, 30))); } catch { /* quota/private */ }
-  }, [threads, chatKey232]);
+    try { // i309 cap messages per thread so quota failure never silently stops saving
+      localStorage.setItem(chatKey232, JSON.stringify(threads.slice(0, 30).map((th) => ({ ...th, msgs: th.msgs.slice(-120) }))));
+    } catch { try { localStorage.setItem(chatKey232, JSON.stringify(threads.slice(0, 10).map((th) => ({ ...th, msgs: th.msgs.slice(-40) })))); } catch { /* quota/private */ } }
+  }, [threads, chatKey232, loadedKey309, user]);
   const active206 = threads.find((th) => th.id === activeId) || null;
   const msgs = active206 ? active206.msgs : [];
   // i303: scroll the message list inside the box (never the page), after
@@ -622,6 +632,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     if (!nearBottom303.current && msgs[msgs.length - 1]?.from !== "me") return;
     requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; nearBottom303.current = true; });
   }, [msgs.length, typing, activeId]);
+  useEffect(() => { resetTransient309(); setQ(""); }, [chatKey232]); // i309 account switch clears draft/voice/attach
   useEffect(() => { // i206 multi-line composer auto-grows like Muse
     const ta = taRef206.current; if (!ta) return;
     ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, 140)}px`;
@@ -634,23 +645,27 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     const norm = normalize307(s);
     const scored = scoreFaq307(s);
     const top = scored[0];
-    if (top && top.score >= 8) {
-      const second = scored[1];
-      const multi = /\b(and|ar|ebong)\b/.test(norm) || (s.match(/\?/g) || []).length > 1 || norm.includes(" এবং ") || norm.includes(" और ");
-      if (second && second.score >= STRONG307 && second.f.href !== top.f.href && second.score >= top.score * 0.6 && multi)
-        return { id: `a${Date.now()}`, from: "mascot", text: [top.f.a[aLang], second.f.a[aLang]].join("\n\n"), href: top.f.href };
-      return { id: `a${Date.now()}`, from: "mascot", text: top.f.a[aLang], href: top.f.href };
+    const social309 = (f: QA) => f.keys.some((k) => ["hello", "hi", "thank", "thanks", "bye", "ok", "assalamu alaikum", "good morning", "good night", "please help", "help me please", "sahajjo koro"].includes(k));
+    const effTop = top && social309(top.f) && norm.split(" ").length > 4 ? (scored.find((x) => !social309(x.f) && x.score >= 8) || top) : top; // i309 "thank you, how do I apply" answers the question
+    if (effTop && effTop.score >= 8) {
+      const top = effTop;
+      const second = scored.find((x) => x.f !== top.f);
+      const multi = /\b(and|ar|ebong|also|plus)\b/.test(norm) || (s.match(/\?/g) || []).length > 1 || norm.includes("এবং") || norm.includes(",");
+      if (second && second.score >= 10 && second.score >= top.score * 0.45 && multi && !social309(second.f))
+        return { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: [top.f.a[aLang], second.f.a[aLang]].join("\n\n"), href: top.f.href };
+      return { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: top.f.a[aLang], href: top.f.href };
     }
     // Short follow-ups continue the previous topic with its next step.
-    if (prior.length && FOLLOW307.some((k) => norm === k || norm.startsWith(k + " "))) {
-      const lastHref = [...prior].reverse().find((m) => m.href)?.href;
+    if (prior.length && (FOLLOW307.some((k) => norm === k || norm.startsWith(k + " ")) || /^(what next|and then|ekhon ki|ekhon ki korbo|then what)\b/.test(norm))) {
+      const lastMsg309 = [...prior].reverse().find((m) => m.from === "mascot"); // i309 only the latest answer, never stale thread history
+      const lastHref = lastMsg309?.href;
       const next = lastHref ? NEXT307[lastHref] : undefined;
-      if (next) return { id: `a${Date.now()}`, from: "mascot", text: next[aLang], href: lastHref };
+      if (next) return { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: next[aLang], href: lastHref };
       const ctxHit = lastHref ? FAQ.find((f) => f.href === lastHref) : undefined;
-      if (ctxHit) return { id: `a${Date.now()}`, from: "mascot", text: L206[aLang].ctx + ctxHit.a[aLang], href: ctxHit.href };
+      if (ctxHit) return { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: L206[aLang].ctx + ctxHit.a[aLang], href: ctxHit.href };
     }
-    if (top && top.score >= 6) return { id: `a${Date.now()}`, from: "mascot", text: top.f.a[aLang], href: top.f.href };
-    return { id: `a${Date.now()}`, from: "mascot", text: FALLBACK[aLang], href: "/help" };
+    if (effTop && effTop.score >= 7) return { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: effTop.f.a[aLang], href: effTop.f.href }; // i309 edit-distance-only (6) never answers alone
+    return { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: FALLBACK[aLang], href: "/help" };
   }
   function reply206(threadId: string, s: string, prior: Msg206[]) {
     setTyping(true);
@@ -659,7 +674,8 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     // i307: strong FAQ match answers instantly offline (no AI call, no
     // quota). Weak/no match still tries the AI route for when a key exists.
     const strong307 = scoreFaq307(s)[0];
-    if (strong307 && strong307.score >= STRONG307) {
+    const socialStrong309 = strong307 && strong307.f.keys.some((k) => ["hello", "hi", "thank", "thanks", "bye", "ok", "please help", "help me please"].includes(k)) && normalize307(s).split(" ").length > 4;
+    if (strong307 && strong307.score >= STRONG307 && !socialStrong309) {
       timer206.current = setTimeout(() => {
         if (replySeqRef.current !== seq) return;
         patch206(threadId, (th) => ({ ...th, updated: Date.now(), msgs: [...th.msgs, answer206(s, prior)] }));
@@ -676,20 +692,22 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
         // Real AI first (server route holds the key). Any failure —
         // not configured, offline, timeout, upstream error — falls back
         // to the existing keyword-FAQ answer below.
+        let idToken309 = "";
+        try { const { auth } = await import("@/lib/firebase"); idToken309 = (await auth.currentUser?.getIdToken()) || ""; } catch { /* guest: FAQ fallback */ }
         const res = await fetch("/api/iftopia-ai", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(idToken309 ? { Authorization: `Bearer ${idToken309}` } : {}) },
           signal: ctrl?.signal,
           body: JSON.stringify({
             message: s.slice(0, 2000),
-            lang,
+            lang: lang307(s, lang), // i309 chat answers English/Bangla only
             history: prior.slice(-10).map((m) => ({ from: m.from, text: m.text.slice(0, 1000) })),
           }),
         });
         const data = (await res.json().catch(() => null)) as { ok?: boolean; text?: string } | null;
         if (!res.ok || !data?.ok || !data.text?.trim()) throw new Error("ai-unavailable");
         // Keep the FAQ's page shortcut button when the question matches one.
-        msg = { id: `a${Date.now()}`, from: "mascot", text: data.text.trim(), href: answer206(s, prior).href };
+        msg = { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: data.text.trim(), href: answer206(s, prior).href };
       } catch {
         msg = answer206(s, prior);
       } finally {
@@ -704,8 +722,10 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
       }, wait);
     })();
   }
+  const asking309 = useRef(false);
   function ask(text: string) {
-    const s = text.trim(); if (!s || typing) return;
+    const s = text.trim().slice(0, 2000); if (!s || typing || asking309.current) return; // i309 same-tick double submit + hard cap
+    asking309.current = true; setTimeout(() => { asking309.current = false; }, 600);
     let threadId = activeId;
     let prior = msgs;
     if (editing206 && active206) { // Muse edit-and-resend: branch from edited message
@@ -719,7 +739,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
       const th: Thread206 = { id: threadId, title: s.slice(0, 42), updated: Date.now(), msgs: [] };
       setThreads((all) => [th, ...all].slice(0, 30)); setActiveId(threadId); prior = [];
     }
-    const userMsg: Msg206 = { id: `u${Date.now()}`, from: "me", text: s, attach208: attach208 || undefined }; setAttach208("");
+    const userMsg: Msg206 = { id: `u${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "me", text: s, attach208: attach208 || undefined }; setAttach208("");
     const tid = threadId;
     setThreads((all) => all.map((th) => th.id === tid
       ? { ...th, title: th.msgs.length ? th.title : s.slice(0, 42), updated: Date.now(), msgs: [...prior, userMsg] } : th)
@@ -753,11 +773,21 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     const text = active206.msgs.map((x) => `${x.from === "me" ? "Me" : "Iftopia"}: ${x.text}`).join("\n\n");
     try { if (navigator.share) { await navigator.share({ title: active206.title, text }); return; } throw new Error("no-share"); }
     catch { try { await navigator.clipboard.writeText(text); setCopied206("share208"); setTimeout(() => setCopied206(""), 1600); } catch { /* clipboard blocked */ } } }
-  function newChat206() { stop206(); setActiveId(null); setQ(""); setEditing206(null); taRef206.current?.focus(); }
-  function delete206(id: string) {
-    setThreads((all) => all.filter((th) => th.id !== id));
-    if (activeId === id) setActiveId(null);
+  function resetTransient309() { // i309 voice/attach/edit never leak across threads/accounts
+    stop206(); setEditing206(null); setAttach208("");
+    try { recRef207.current?.stop(); } catch { /* already stopped */ }
   }
+  function newChat206() { resetTransient309(); setActiveId(null); setQ(""); if (window.matchMedia("(pointer:fine)").matches) taRef206.current?.focus(); }
+  function delete206(id: string) {
+    if (activeId === id) { resetTransient309(); setActiveId(null); }
+    setThreads((all) => all.filter((th) => th.id !== id));
+  }
+  useEffect(() => () => { // i309 unmount: no fetch/timer/speech/recognition outlives the page
+    replySeqRef.current++; abortAiRef.current?.abort();
+    if (timer206.current) clearTimeout(timer206.current);
+    try { recRef207.current?.stop(); } catch { /* noop */ }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, []);
   const [listening194, setListening194] = useState(false);
   const [voiceNote207, setVoiceNote207] = useState("");
   const [speaking207, setSpeaking207] = useState("");
@@ -788,7 +818,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
         const seg = e.results[i][0].transcript;
         if (e.results[i].isFinal) final207 += seg; else interim207 += seg;
       }
-      setQ(base207 + final207 + interim207);
+      setQ((base207 + final207 + interim207).slice(0, 2000)); // i309 voice respects the cap
     };
     rec.onend = () => { setListening194(false); recRef207.current = null; };
     rec.onerror = (e) => { setListening194(false); recRef207.current = null;
@@ -828,7 +858,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
                 ? <input className="ifto208-rename" defaultValue={th.title} autoFocus aria-label={L.rename208}
                     onBlur={(e) => { const v = e.target.value.trim(); if (v) patch206(th.id, (x) => ({ ...x, title: v.slice(0, 60) })); setRenaming208(null); }}
                     onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setRenaming208(null); }} />
-                : <button type="button" className="ifto206-thread-main" onClick={() => { stop206(); nearBottom303.current = true; setActiveId(th.id); }} aria-current={th.id === activeId ? "true" : undefined}>{th.title || L.untitled}</button>}
+                : <button type="button" className="ifto206-thread-main" onClick={() => { resetTransient309(); nearBottom303.current = true; setActiveId(th.id); }} aria-current={th.id === activeId ? "true" : undefined}>{th.title || L.untitled}</button>}
               <button type="button" className="ifto206-thread-del" aria-label={L.rename208} title={L.rename208} onClick={() => setRenaming208(th.id)}><LineIcon name="edit206" size={13} /></button>
               <button type="button" className="ifto206-thread-del" aria-label={L.del} title={L.del} onClick={() => delete206(th.id)}><LineIcon name="trash" size={14} /></button>
             </div>)}
@@ -868,7 +898,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
           <form className="ifto58-composer ifto199-composer ifto206-composer ifto207-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
             <textarea ref={taRef206} value={q} rows={1} maxLength={2000}
               onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(q); } }} // i309 Bangla IME composition Enter never sends half-typed text
               placeholder={t("ask58")} aria-label={t("ask58")} />
             {q.length > 1600 && <small className="ifto206-count">{q.length}/2000</small>}
             <input ref={file208} type="file" accept="image/*,.pdf" hidden aria-label={L.attach208}
