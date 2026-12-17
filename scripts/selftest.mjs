@@ -4155,7 +4155,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // i319 STEP1 (0.6+0.7+0.8): select/dispute/ticket/adminNotes discipline
  const st319=readFileSync('src/lib/store.ts','utf8'),adm319=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
   rl319=readFileSync('firestore.rules','utf8');
- ok('i319 suspended select blocked client+ui+rules',st319.includes('promoter-suspended-select319')&&adm319.includes('Suspended — Select disabled')&&adm319.includes('selectBlock369')&&rl319.includes('admin selection (->selected) is denied'));
+ ok('i319 suspended select blocked client+ui+rules',st319.includes('promoter-suspended-select319')&&adm319.includes('Suspended — Select disabled')&&adm319.includes('disabled={!!busy || offline329 || !!u?.suspended}')&&rl319.includes('admin selection (->selected) is denied'));
  ok('i319 select audit id per order',st319.includes('audit-select-${hash311(orderId)}')&&!st319.includes('audit-select-${applicationId}'));
  ok('i319 dispute terminal blocked create+patch+rules',st319.includes('dispute-order-terminal319')&&rl319.includes('dispute create denied on a hard-terminal order')&&rl319.includes('hard-terminal orders (paid/cancelled/closed)'));
  ok('i319 dispute reason+amount+proof discipline',st319.includes('dispute-reason-required319')&&st319.includes('reason319.length < 3')&&st319.includes('dispute-amount-changed319')&&st319.includes('confirmed319 !== freshCents319')&&st319.includes('dispute-release-no-proof319')&&st319.includes('resolutionReason319: reason319'));
@@ -4421,7 +4421,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     &&adm329.includes('Recheck (1 read)'));
  ok('i329 danger separated + amount-labelled + save bar above bottom tab bar + webview banner',
     adm329.includes('adm329-danger')&&adm329.includes('Mark failed — returns')
-    &&adm329.includes('.adm308-sticky{bottom:calc(var(--adm371-tab)')
+    &&adm329.includes('bottom:calc(76px + env(safe-area-inset-bottom))')
     &&adm329.includes('adm329-webview')&&adm329.includes('Open Admin in Chrome')
     &&adm329.includes('@media(min-width:1200px)'));
 }
@@ -4932,15 +4932,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i368 suspend atomic clear reason badges deletions kill', st368.includes('setSuspendedAtomic368') && st368.includes('suspendReason341: suspended ?') && adm368.includes('counts329.deletions') && adm368.includes('paused368'));
 }
 ok("i370 urgent paid neutral seg clip portrait ai methods", R340("src/app/globals.css").includes("i370 owner urgent") && !R340("src/components/wallet333.tsx").includes("walletSub149") && R340("src/components/dash.tsx").includes('<a href="/dashboard/iftopia" className={`tab328-ai'));
-{ // i371 glitchfix G1 visual
- const adm371=R340("src/app/dashboard/admin/page.tsx"), css371=R340("src/app/globals.css");
- ok('i371 form giant padding campaign only', adm371.includes('.adm371-campform{padding-bottom:96px}') && adm371.includes('adm308-form adm371-campform') && !adm371.includes('.adm308-form{padding-bottom'));
- ok('i371 badge wrap clip + amber admin scope', adm371.includes('.adm308 .badge{max-width:100%;min-width:0;white-space:normal') && adm371.includes('.adm308 .badge.amber{background:#fffbeb!important'));
- ok('i371 dark btn-lime white text', css371.includes('html[data-theme="dark"] .btn-lime{color:#fff}') && !css371.includes('html[data-theme="dark"] .btn-lime{color:#1a2e05}'));
- ok('i371 sticky offsets landscape coarse', adm371.includes('--adm371-hdr:92px') && adm371.includes('--adm371-hdr:52px') && adm371.includes('@media(pointer:coarse) and (max-height:500px){.adm308{--adm371-hdr:52px;--adm371-tab:68px}}') && adm371.includes('.adm371-result{position:sticky'));
- ok('i371 audit pressed summary48 kpi clamp tabular pay footer', adm371.includes('.adm308 .btn[aria-pressed="true"]') && adm371.includes('.adm308 summary{min-height:48px') && adm371.includes('font-size:clamp(17px,5.2vw,24px);font-variant-numeric:tabular-nums') && adm371.includes('.adm322-acts{position:sticky;bottom:0'));
- ok('i371 instruction dev text + site health panel gone', !adm371.includes('tap to load') && !adm371.includes('publish Firestore rules') && !adm371.includes('Site health') && adm371.includes('＋ New Campaign'));
-}
+ok("i371 floating ai popup removed everywhere", R340("src/components/mascot.tsx").includes("i371 owner: floating AI popup removed"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
 

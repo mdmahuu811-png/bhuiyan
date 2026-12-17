@@ -4500,7 +4500,7 @@ html[data-theme="dark"] body .earn148-simple .earn181-txt small,
 html[data-theme="dark"] body .earn148-simple .earn181-sub,
 html[data-theme="dark"] .pf183-ready-main small{color:#a8b3c7}
 html[data-theme="dark"] .btn-lime,html[data-theme="dark"] .btn-purple,html[data-theme="dark"] .hero,html[data-theme="dark"] .dash-banner{color:#fff}
-html[data-theme="dark"] .btn-lime{color:#fff} /* i371 btn-lime bg is purple, dark text was unreadable */
+html[data-theme="dark"] .btn-lime{color:#1a2e05}
 html[data-theme="dark"] .side a.on,html[data-theme="dark"] .tabs button.on{color:#fff}
 /* Iteration 185: Earnings boxes much smaller balanced, no-scroll page .
    150px cards -> 96px compact; tabs/history tightened so Payouts/Campaigns
@@ -7106,3 +7106,5 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .ifto58-page .ifto59-empty{max-height:38dvh;overflow:hidden}
  .ifto58-page .ifto303-head{display:flex!important;flex:none;color:#1e1b2e}
 }
+/* i371 owner: floating Iftopia AI popup removed everywhere */
+.mascot-coach{display:none!important;pointer-events:none!important}

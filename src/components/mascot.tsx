@@ -967,7 +967,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     </section>
   );
 }
-export function MascotCoach() { // i311 wrapper: dense routes skip effects entirely
+export function MascotCoach() { return null; // i371 owner: floating AI popup removed everywhere
   const pathname = usePathname();
   const dense311 = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin|dashboard\/messages|dashboard\/iftopia)/.test(pathname);
   if (dense311) return null;
