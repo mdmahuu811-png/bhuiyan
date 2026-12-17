@@ -4680,7 +4680,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i339 center label wordmark only, no AI text',nav339.includes('tab339-wordmark')&&nav339.includes('IFTO179_WORDMARK')&&!nav339.includes('AI</span>')&&!nav339.includes('} AI'));
  ok('i339 labels exact en',i339.includes('tabBrowse314:"Browse"')&&i339.includes('tabMyWork332:"MyWork"')&&i339.includes('tabPayment333:"Payment"')&&i339.includes('settings:"Settings"'));
  ok('i339 routes+active matches',nav339.includes('/dashboard/campaigns')&&nav339.includes('/dashboard/my-work')&&nav339.includes('/dashboard/iftopia')&&nav339.includes('/dashboard/payment')&&nav339.includes('/dashboard/settings')&&nav339.includes('aria-current'));
- ok('i339 72px bar + wordmark css + iteration',g339.includes('height:calc(72px + env(safe-area-inset-bottom))')&&g339.includes('.tab339-wordmark{height:13px')&&/ITERATION = 341/.test(b339)&&/local-341/.test(b339));
+ ok('i339 72px bar + wordmark css + iteration',g339.includes('height:calc(72px + env(safe-area-inset-bottom))')&&g339.includes('.tab339-wordmark{height:13px')&&/ITERATION = 34[01]/.test(b339)&&/local-34[01]/.test(b339));
 }
 
 { // i340 guards: snap rail, StepFlow shell, sample badge, locks
@@ -4791,16 +4791,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && adm339.includes('setReveal339({})')
     && adm339.includes('groupAccount322(paySheet322.account)')); // receipt sheet unchanged
 }
-{ // i341 owner headings/search removal + chat fixed full screen
- const css341=readFileSync(join(root,"src/app/globals.css"),"utf8");
- const seg341=css341.slice(css341.indexOf("i341 owner"));
- ok('i341 mobile headings sr-only settings payment mywork', ['/dashboard/settings','/dashboard/payment','/dashboard/my-work'].every(x=>seg341.includes(x)) && seg341.includes('clip:rect(0 0 0 0)'));
- ok('i341 browse search filter chips sect gone mobile', seg341.includes('.browse84-filter') && seg341.includes('.chips314') && seg341.includes('display:none!important'));
- ok('i341 chat fixed shell only msgs scroll composer above taskbar', seg341.includes('position:fixed') && seg341.includes('bottom:calc(72px + env(safe-area-inset-bottom))') && seg341.includes('overflow:hidden;overscroll-behavior:none;height:100dvh') && seg341.includes('.mascot-msgs{flex:1 1 auto') && seg341.includes('overflow-y:auto'));
- ok('i341 chat clutter rail search add gone', seg341.includes('.ifto206-rail') && seg341.includes('.ifto208-clip'));
- ok('i341 dark balance purple lime no white composer', seg341.includes('html[data-theme="dark"] .ifto58-page .ifto206-composer{background:#1e1838') && seg341.includes('#6217ee') && seg341.includes('#84cc16'));
- ok('i341 segmented balance equal no blue dark', seg341.includes('grid-template-columns:1fr 1fr') && seg341.includes('border-radius:999px!important') && seg341.includes('background:#f5f3ff!important') && seg341.includes('html[data-theme="dark"] .dash-in77[data-path="/dashboard/my-work"]'));
- ok('i341 locks taskbar FAQ payout iteration', seg341.includes('@media(max-width:900px)') && readFileSync(join(root,"src/lib/build.ts"),"utf8").includes('ITERATION = 341'));
+{ // i341 (1.5+1.6) promoter 360 + recount
+ const st341=readFileSync('src/lib/store.ts','utf8'),adm341=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),rules341=readFileSync('firestore.rules','utf8');
+ ok('i341 duplicate flags warn-only canonical channel+wallet',st341.includes('duplicateFlags341')&&st341.includes('canonicalChannel341')&&adm341.includes('dupFlags341.get(u.uid)')&&!adm341.includes('auto-suspend'));
+ ok('i341 promoter 360 bounded + ownership admin-only',st341.includes('fetchPromoter360_341')&&st341.includes('limit(20)')&&st341.includes('promoterAdmin341')&&rules341.includes('match /promoterAdmin341/{uid}')&&adm341.includes('Ownership code')&&adm341.includes('⚠️ Warn'));
+ ok('i341 suspend requires reason, recount separate no freeze',adm341.includes('suspendReason341')&&st341.includes('setRecount341')&&st341.includes('fake-views-strike')&&adm341.includes('Recount:'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

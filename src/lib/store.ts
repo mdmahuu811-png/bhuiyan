@@ -602,7 +602,7 @@ export async function selectApplication239(adminUid: string, applicationId: stri
   }), 8000);
   return orderId;
 }
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string; recount341?: { status: string; note: string; at: string } }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
 // i319 (0.8) adminNote/adminFlag are admin-only surface: promoter-facing
 // reads never carry them in the mapped object (internal notes now live in
 // the admin-only adminNotes collection; legacy order.adminNote values are
@@ -623,6 +623,7 @@ function mapOrder(id: string, d: Record<string, unknown>, admin319 = false): Ord
     expectedViews338: typeof d.expectedViews338 === "number" && d.expectedViews338 > 0
       ? Math.floor(d.expectedViews338) : undefined, // i338 (1.3)
     logoLink338: normaliseAssetPack(d.assetPack314)?.logoLink || undefined, // i338 logo snapshot thumb
+    recount341: (d.recount341 && typeof d.recount341 === "object") ? { status: String((d.recount341 as Record<string, unknown>).status || ""), note: String((d.recount341 as Record<string, unknown>).note || ""), at: String((d.recount341 as Record<string, unknown>).at || "") } : undefined,
     viewLedger308: Array.isArray(d.viewLedger308) ? (d.viewLedger308 as Record<string, unknown>[])
       .filter((l) => l && typeof l === "object")
       .map((l) => ({ date: String(l.date || ""), views: Number.isFinite(Number(l.views)) ? Math.max(0, Math.floor(Number(l.views))) : 0, note: String(l.note || "") })) : undefined }; // i309 malformed ledger never crashes render
@@ -1393,6 +1394,105 @@ export function oldestFirst339<T extends { createdAt?: string; id?: string }>(it
 }
 // i339-pure-end
 // i322 tolerant receipt read: malformed/legacy entries dropped, never crash.
+
+// i341 (1.5) Promoter 360 duplicate signals: warn-only, never
+// auto-suspend. Canonical channel/wallet identity across loaded users.
+export const canonicalChannel341 = (raw: unknown): string => {
+  const t = String(raw || "").trim().toLowerCase()
+    .replace(/^https?:\/\//, "").replace(/^www\./, "")
+    .replace(/[?#].*$/, "").replace(/\/+$/, "");
+  return t.length >= 4 ? t : "";
+};
+export function duplicateFlags341(users: { uid: string; socials?: Record<string, string>;
+  walletNums324?: Record<string, string> }[]): Map<string, string[]> {
+  const seen = new Map<string, string[]>(); const out = new Map<string, string[]>();
+  const push = (key: string, uid: string, label: string) => {
+    const prev = seen.get(key) || [];
+    if (prev.length && !prev.includes(uid)) {
+      for (const other of [...prev, uid]) {
+        const cur = out.get(other) || [];
+        if (!cur.includes(label)) out.set(other, [...cur, label]);
+      }
+    }
+    if (!prev.includes(uid)) seen.set(key, [...prev, uid]);
+  };
+  for (const u of users) {
+    for (const [k, v] of Object.entries(u.socials || {})) {
+      const c = canonicalChannel341(v);
+      if (c) push("ch:" + c, u.uid, `⚠️ Same channel (${k})`);
+    }
+    for (const [k, v] of Object.entries(u.walletNums324 || {})) {
+      const n = String(v || "").replace(/[^0-9a-z]/gi, "").toLowerCase();
+      if (n.length >= 6) push("wal:" + k + ":" + n, u.uid, `⚠️ Same ${k} destination`);
+    }
+  }
+  return out;
+}
+export type Promoter360_341 = { applications: { id: string; status: string; campaignId: string; createdAt?: string }[];
+  orders: { id: string; status: string; amountCents: number; countedViews: number; createdAt?: string }[];
+  payouts: { id: string; status: string; amountCents: number; method: string; createdAt?: string }[];
+  disputes: { id: string; status: string; createdAt?: string }[];
+  tickets: { id: string; status: string; subject: string; createdAt?: string }[];
+  admin: { ownershipCode341: string; ownershipVerified341: boolean; strikes341: number;
+    lastWarning341: string; suspendReason341: string } | null };
+// i341 (1.5) bounded 360: 20 newest per collection, admin-only doc.
+export async function fetchPromoter360_341(uid: string): Promise<Promoter360_341> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const q = async (col: string, field: string) => {
+    const snap = await timeout(fs.getDocs(fs.query(fs.collection(db, col),
+      fs.where(field, "==", uid), fs.limit(20))));
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) } as Record<string, unknown> & { id: string }));
+  };
+  const [apps, orders, payouts, disputes, tickets, adm] = await Promise.all([
+    q("applications", "creatorUid"), q("orders", "creatorUid"),
+    q("payoutRequests", "ownerUid"), q("disputes", "raisedBy"),
+    q("tickets", "ownerUid"),
+    timeout(fs.getDoc(fs.doc(db, "promoterAdmin341", uid))).catch(() => null),
+  ]);
+  const byNew = <T extends { createdAt?: string }>(x: T[]) =>
+    x.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  const ad = adm && adm.exists() ? adm.data() : null;
+  return {
+    applications: byNew(apps.map((d) => ({ id: d.id, status: String(d.status || ""),
+      campaignId: String(d.campaignId || ""), createdAt: isoOf311(d.createdAt) || undefined }))),
+    orders: byNew(orders.map((d) => ({ id: d.id, status: String(d.status || ""),
+      amountCents: centsOf250(d as { amountCents?: unknown; amount?: unknown }), countedViews: Number(d.countedViews) || 0,
+      createdAt: isoOf311(d.createdAt) || undefined }))),
+    payouts: byNew(payouts.map((d) => ({ id: d.id, status: String(d.status || ""),
+      amountCents: centsOf250(d as { amountCents?: unknown; amount?: unknown }), method: String(d.method || ""),
+      createdAt: isoOf311(d.createdAt) || undefined }))),
+    disputes: byNew(disputes.map((d) => ({ id: d.id, status: String(d.status || ""),
+      createdAt: isoOf311(d.createdAt) || undefined }))),
+    tickets: byNew(tickets.map((d) => ({ id: d.id, status: String(d.status || ""),
+      subject: String(d.subject || ""), createdAt: isoOf311(d.createdAt) || undefined }))),
+    admin: ad ? { ownershipCode341: String(ad.ownershipCode341 || ""),
+      ownershipVerified341: ad.ownershipVerified341 === true,
+      strikes341: Number.isInteger(ad.strikes341) ? Number(ad.strikes341) : 0,
+      lastWarning341: String(ad.lastWarning341 || ""),
+      suspendReason341: String(ad.suspendReason341 || "") } : null,
+  };
+}
+export async function setPromoterAdmin341(uid: string, patch: Record<string, unknown>) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(setDoc(doc(db, "promoterAdmin341", uid),
+    { uid, ...patch, updatedAt: serverTimestamp() }, { merge: true }), 8000);
+}
+export const newOwnershipCode341 = (): string =>
+  "IFT-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+// i341 (1.6) recount case: separate from dispute, never freezes money.
+// Stored on order (admin-write path); graduated fake-view outcome label.
+export const RECOUNT_OUTCOMES341 = ["recount-ok", "views-adjusted", "fake-views-warning", "fake-views-strike"] as const;
+export async function setRecount341(orderId: string, status: string, note: string) {
+  if (!["open", ...RECOUNT_OUTCOMES341].includes(status)) throw new Error("recount-status-invalid341");
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "orders", orderId),
+    { recount341: { status, note: note.slice(0, 500), at: new Date().toISOString() },
+      updatedAt: serverTimestamp() }), 8000);
+}
+
 export const mapReceipts322 = (v: unknown): PayoutReceipt322[] =>
   (Array.isArray(v) ? v : []).filter((r): r is Record<string, unknown> => !!r && typeof r === "object")
     .map((r) => ({ trxId: String(r.trxId || ""), paidAt: String(r.paidAt || ""),

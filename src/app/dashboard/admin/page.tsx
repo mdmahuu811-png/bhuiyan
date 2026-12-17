@@ -34,6 +34,7 @@ import {
   fetchAdminExpectedViews338,
   fetchAdminTriage339, sortTriage339, queueAge339, ageText339, // i339 (1.2)
   bulkSafe339, BULK_CAP339, oldestFirst339,
+  duplicateFlags341, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
   type TriageRow339, type TriageKind339, type BulkAction339,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
@@ -538,6 +539,14 @@ export default function P() {
     { loaded: false, loading: false, failed: [], approximate: false });
   const triageSeqRef339 = useRef(0);
   const [sel339, setSel339] = useState<Record<string, string[]>>({});
+  const [p360_341, setP360_341] = useState<Record<string, Promoter360_341 | "loading" | "error">>({});
+  const dupFlags341 = useMemo(() => duplicateFlags341(users), [users]); // i341 warn-only
+  const load360_341 = async (uid: string) => {
+    setP360_341((m) => ({ ...m, [uid]: "loading" }));
+    try { const d = await fetchPromoter360_341(uid);
+      setP360_341((m) => ({ ...m, [uid]: d })); }
+    catch { setP360_341((m) => ({ ...m, [uid]: "error" })); }
+  };
   const [exp339, setExp339] = useState<Record<string, boolean>>({});
   const [reveal339, setReveal339] = useState<Record<string, boolean>>({});
   const toggleSel339 = (queue: string, id: string, on: boolean) =>
@@ -1585,6 +1594,13 @@ export default function P() {
               </div>}
               {o.viewLedger308?.length ? <div className="adm308-muted">
                 View ledger: {o.viewLedger308.map((l) => `${l.date}: ${l.views.toLocaleString("en-US")}`).join(" · ")}</div> : null}
+              {o.recount341 && <div className="adm308-muted">Recount: <b>{o.recount341.status}</b>{o.recount341.note ? ` · ${o.recount341.note}` : ""} · {o.recount341.at.slice(0, 10)}</div>}
+              <div className="adm308-acts">
+                {["open", "recount-ok", "views-adjusted", "fake-views-warning", "fake-views-strike"].map((st) =>
+                  <button key={st} className="btn btn-ghost" disabled={!!busy || o.recount341?.status === st}
+                    onClick={() => { const note = st === "open" ? "" : (window.prompt(`Recount ${st} — note`) ?? ""); if (st !== "open" && note === null) return;
+                      act("order.recount." + st, o.id, () => setRecount341(o.id, st, note || ""), undefined, note || st); }}>{st}</button>)}
+              </div>
               {o.adminNote && <div className="adm308-muted">Admin note: {o.adminNote}</div>}
               {o.extensions.filter((e) => e.status === "requested").map((e) => {
                 const idx = o.extensions.indexOf(e);
@@ -1967,13 +1983,18 @@ export default function P() {
                   {Object.entries(u.socials).filter(([, v]) => v).map(([k, v]) => (
                     <span key={k}> · <a href={safeHref309(v)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
                 </div>
+                {(dupFlags341.get(u.uid) || []).map((f) => <span key={f} className="badge amber">{f}</span>)}
                 <div className="adm308-acts">
+                  <button className="btn btn-ghost" disabled={p360_341[u.uid] === "loading"}
+                    onClick={() => p360_341[u.uid] && p360_341[u.uid] !== "error"
+                      ? setP360_341((m) => { const n = { ...m }; delete n[u.uid]; return n; })
+                      : load360_341(u.uid)}>360°</button>
                   <button className="btn btn-ghost" disabled={!!busy || (!u.publicVisible && (!u.verified || u.suspended))} title={!u.publicVisible && u.suspended ? "Suspended — unsuspend first" : !u.publicVisible && !u.verified ? "Verify first" : undefined} onClick={() => act(
                     u.publicVisible ? "promoter.hide" : "promoter.show", u.uid,
                     () => setPublicVisible308(u.uid, !u.publicVisible))}>
                     {u.publicVisible ? "🙈 Hide from public" : "👀 Show publicly"}</button>
-                  {!u.suspended && u.uid !== user?.uid && <button className="btn adm329-danger" disabled={!!busy} onClick={() => { if (!confirm309(`Suspend ${u.name}? Their profile will be hidden and they cannot apply to new campaigns until unsuspended.`)) return; act("promoter.suspend", u.uid,
-                    () => setSuspended308(u.uid, true),
+                  {!u.suspended && u.uid !== user?.uid && <button className="btn adm329-danger" disabled={!!busy} onClick={() => { const reason341 = window.prompt(`Suspend ${u.name} — reason / কারণ`)?.trim(); if (!reason341) return; act("promoter.suspend", u.uid,
+                    async () => { await setSuspended308(u.uid, true); await setPromoterAdmin341(u.uid, { suspendReason341: reason341.slice(0, 500) }); },
                     { uid: u.uid, icon: "⛔", text: "Your promoter account has been suspended. You cannot apply to new campaigns right now. Contact support if you think this is a mistake.", href: "/dashboard/support" }); }}>⛔ Suspend</button>}
                   {u.suspended && <button className="btn btn-lime" disabled={!!busy} onClick={() => { if (!confirm309(`Unsuspend ${u.name}? They can apply to campaigns again. Their profile stays hidden until you show it publicly.`)) return; act("promoter.unsuspend", u.uid,
                     () => setSuspended308(u.uid, false),
@@ -1986,6 +2007,32 @@ export default function P() {
                     { uid: u.uid, icon: "📨", text: "Your verification badge was removed. Complete your profile and channel links, then request verification again.", href: "/dashboard/profile" }); }}>Revoke verification</button>}
                   <button className="btn btn-ghost" onClick={() => { setNotifTo(u.uid); goTab329("more"); }}>🔔 Notify</button>
                 </div>
+                {p360_341[u.uid] === "loading" && <p className="adm308-muted">…</p>}
+                {p360_341[u.uid] === "error" && <p className="adm308-muted">⚠️ 360° load failed / লোড হয়নি</p>}
+                {p360_341[u.uid] && p360_341[u.uid] !== "loading" && p360_341[u.uid] !== "error" && (() => {
+                  const d = p360_341[u.uid] as Promoter360_341; const adm = d.admin;
+                  const paid = d.payouts.reduce((a, x) => a + (x.status === "paid" ? x.amountCents : 0), 0);
+                  return <div className="adm308-muted" style={{ marginTop: 8, lineHeight: 1.7 }}>
+                    Applications {d.applications.length} · Orders {d.orders.length} · Payouts {d.payouts.length} ({money308(paid)} paid) · Disputes {d.disputes.length} · Tickets {d.tickets.length}
+                    {adm?.strikes341 ? <> · ⚠️ Strikes {adm.strikes341}</> : null}
+                    {adm?.lastWarning341 ? <><br />⚠️ {adm.lastWarning341}</> : null}
+                    {adm?.suspendReason341 ? <><br />⛔ {adm.suspendReason341}</> : null}
+                    <br />{adm?.ownershipVerified341 ? "✔ Channel ownership" : adm?.ownershipCode341 ? `Ownership code: ${adm.ownershipCode341}` : "Channel ownership: —"}
+                    <div className="adm308-acts">
+                      {!adm?.ownershipVerified341 && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("promoter.ownership-code", u.uid, async () => {
+                        const code = adm?.ownershipCode341 || newOwnershipCode341();
+                        await setPromoterAdmin341(u.uid, { ownershipCode341: code, ownershipVerified341: false });
+                        await load360_341(u.uid); }, { uid: u.uid, icon: "🔑", text: `Channel ownership check: put this code in your channel bio/about, then tell Support: ${adm?.ownershipCode341 || "see Support"}`, href: "/dashboard/support" })}>🔑 Ownership code</button>}
+                      {!adm?.ownershipVerified341 && adm?.ownershipCode341 && <button className="btn btn-lime" disabled={!!busy} onClick={() => { if (!confirm309(`Code ${adm.ownershipCode341} seen on ${u.name}'s channel?`)) return;
+                        act("promoter.ownership-verified", u.uid, async () => { await setPromoterAdmin341(u.uid, { ownershipVerified341: true }); await load360_341(u.uid); },
+                        { uid: u.uid, icon: "✔", text: "Channel ownership verified ✔", href: "/dashboard/profile" }); }}>✔ Code seen</button>}
+                      <button className="btn btn-ghost" disabled={!!busy} onClick={() => { const reason = window.prompt(`Warning / সতর্কবার্তা — ${u.name}`)?.trim(); if (!reason) return;
+                        act("promoter.warn", u.uid, async () => { await setPromoterAdmin341(u.uid, { strikes341: (adm?.strikes341 || 0) + 1, lastWarning341: reason.slice(0, 500) }); await load360_341(u.uid); },
+                        { uid: u.uid, icon: "⚠️", text: `Warning: ${reason}`, href: "/dashboard/support" }, reason); }}>⚠️ Warn</button>
+                    </div>
+                    {d.orders.slice(0, 5).map((o) => <div key={o.id}>Order {o.id.slice(0, 8)} · {o.status} · {money308(o.amountCents)} · {o.countedViews.toLocaleString("en-US")} views</div>)}
+                    {d.payouts.slice(0, 5).map((x) => <div key={x.id}>Payout {x.id.slice(0, 8)} · {x.status} · {money308(x.amountCents)} · {x.method}</div>)}
+                  </div>; })()}
               </div>
             ))}
             <Skeleton329 name="promoters" /><QueueFooter329 name="promoters" count={users.length} />
