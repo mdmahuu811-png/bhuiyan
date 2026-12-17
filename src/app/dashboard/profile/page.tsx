@@ -360,6 +360,9 @@ export default function P() {
                 <b>{pct}%</b></span>
               <span className="pf306-strength-txt"><b>{t("profileStrength306")}</b>
                 <small>{pct === 100 ? t("readyBrowse150") : nextStep150 ? t(nextStep150) : t("almostThere306")}</small>
+                {/* i342 gaps surface: 6px progress + step dots from existing checks/pct, display only, mobile CSS */}
+                <span className="gaps342" aria-hidden="true"><span className="gaps342-bar"><i style={{ width: pct + "%" }} /></span>
+                  <span className="gaps342-dots">{checks.map((c, i) => <i key={i} className={c ? "on" : checks.indexOf(false) === i ? "next" : ""} />)}</span></span>
                 {pct < 100 && <button type="button" className="pf306-complete" onClick={() => setEditUrl200(true)}>
                   {t("completeProfile306")} <LineIcon name="chevR" size={15} /></button>}</span>
             </span>

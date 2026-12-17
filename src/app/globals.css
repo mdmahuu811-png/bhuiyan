@@ -6281,3 +6281,133 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  html[data-theme="dark"] .dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74>button,html[data-theme="dark"] .dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74>button{color:#a8b3c7}
  html[data-theme="dark"] .dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74>button.on,html[data-theme="dark"] .dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74>button.on{background:#6217ee!important;color:#fff!important}
 }
+
+/* i342 onboarding gaps + mascot motion + token unify + dark audit.
+   Mobile <=900px only, desktop unchanged. Locks: #6217ee/#84cc16,
+   taskbar exact, segmented balanced, chat fixed, no heading/search
+   re-add, FAQ2/payout/USD/splash untouched. No invented data:
+   gaps342 renders existing profile checks/pct only. */
+.gaps342{display:none}
+@media(max-width:900px){
+ /* 1 onboarding: profile gaps card = one-next-thing emphasis */
+ .dash-in77 .pf306-id{border-radius:16px;padding:16px;gap:16px}
+ .dash-in77 .pf306-strength{width:100%;box-sizing:border-box;gap:14px;background:#f5f3ff;border:1px solid #ede9fe;border-radius:16px;padding:16px}
+ .dash-in77 .pf306-ring{width:64px;height:64px}
+ .dash-in77 .pf306-ring b{font-size:17px}
+ .dash-in77 .pf306-strength-txt{flex:1;min-width:0;max-width:none;gap:6px}
+ .dash-in77 .pf306-strength-txt b{font-size:15px}
+ .dash-in77 .pf306-strength-txt small{font-size:13px;line-height:1.4;color:#6217ee;font-weight:600}
+ .gaps342{display:grid;gap:8px;margin-top:2px}
+ .gaps342-bar{display:block;height:6px;border-radius:999px;background:#ede9fe;overflow:hidden}
+ .gaps342-bar i{display:block;height:100%;background:#6217ee;border-radius:999px;transition:width .5s ease}
+ .gaps342-dots{display:flex;gap:6px}
+ .gaps342-dots i{width:8px;height:8px;border-radius:50%;background:#ddd6fe}
+ .gaps342-dots i.on{background:#84cc16}
+ .gaps342-dots i.next{background:#fff;box-shadow:inset 0 0 0 2px #6217ee}
+ .dash-in77 .pf306-complete{justify-self:start;min-height:44px;padding:0 16px;border-radius:999px;background:#6217ee;color:#fff;font-size:14px}
+ .dash-in77 .pf306-complete:active{transform:scale(.98)}
+ .dash-in77 .pf306-edit{min-height:48px;border-radius:999px}
+ .dash-in77 .pf306-edit:active,.dash-in77 .pf306-copy:active,.dash-in77 .pf306-manage:active{transform:scale(.98)}
+ /* home checklist / Today queue / gaps surfaces (existing classes) */
+ .today329,.gaps330{border-radius:16px;padding:16px;gap:10px}
+ .today329 b,.gaps330 b{font-size:18px;line-height:1.25}
+ .today329 a,.today329 button{min-height:56px;gap:12px;font-size:15px;border-radius:12px;padding:0 8px;margin:0 -8px}
+ .today329 .tick329{width:24px;height:24px;background:#f5f3ff;color:#6217ee}
+ .today329 .done329{opacity:.62}
+ .today329 .done329 .tick329{background:#84cc16;color:#111}
+ .gaps330-bar{height:6px;background:#ede9fe}
+ .gaps330-bar i{background:#6217ee;transition:width .5s ease}
+ .gaps330 button{min-height:44px;padding:0 16px;border-radius:999px;background:#f5f3ff;color:#6217ee}
+ .feed328{gap:12px}
+ .feed328-spot{border-radius:16px;padding:16px;background:#6217ee}
+ .feed328-prog{gap:12px}
+ .feed328-prog a{border-radius:16px;padding:16px 8px}
+ .feed328-prog b{color:#6217ee}
+ .feed328-prog small{font-size:12px}
+ /* 3 token drift unify: card16/16, chip40, row72, h18, meta12 */
+ .dash-in77 .card74,.dash-in77 .pf73-card,.dash-in77 .panel{border-radius:16px;padding:16px}
+ .dash-in77 .card74{margin-bottom:12px}
+ .dash-in77 h2,.sect330 b,.pf306-chans-head h2{font-size:18px;line-height:1.25}
+ .chips314 button,.feed328-chips a,.chip-row button,.chips99 button{min-height:40px;padding:0 14px;font-size:13px;border-radius:999px}
+ .dash-in77 small,.dash-in77 .meta,.rail340-card small{font-size:12px}
+ html body .notif73-row,html body .apps85-row,html body .earn88-row,.wallet149-row,html body .st149-row{min-height:72px;padding:12px 16px}
+ .notif73-ico,.app76-tile{width:40px!important;height:40px!important;border-radius:12px!important}
+ /* blue-ish leftovers -> purple tint (mobile dashboard only) */
+ .dash-in77 .pf306-verified{background:#6217ee}
+ .dash-in77 .ai-pill-menu{background:#f5f3ff;color:#6217ee}
+ .bottomnav a:active,.bottomnav a.on,.app-bottomnav a:active,.app-bottomnav a.on{color:#6217ee!important}
+ .ifto58-page .ifto194-send-on{background:#6217ee!important}
+ /* 5 lists/profile grouped balance */
+ .dash-in77 .pf306-chans{border-radius:16px;padding:16px}
+ .dash-in77 .pf306-chans-head{margin-bottom:4px}
+ .dash-in77 .pf306-chan{min-height:72px;gap:12px;padding:12px 0;box-sizing:border-box;flex-wrap:nowrap}
+ .dash-in77 .pf306-chan-main{min-width:0}
+ .dash-in77 .pf306-status{flex:none;white-space:nowrap}
+ .dash-in77 .pf306-chan-main b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dash-in77 .pf306-fol{min-width:0}
+ .dash-in77 .pf306-fol small{display:none}
+ .dash-in77 .pf306-chan:active{transform:scale(.99)}
+ .dash-in77 .pf306-chan-ico{width:40px;height:40px;border-radius:12px;background:#f5f3ff}
+ .dash-in77 .pf306-chan-ico img{width:24px;height:24px}
+ .dash-in77 .pf306-chan-main b{font-size:15px}
+ .dash-in77 .pf306-chan-main small,.dash-in77 .pf306-fol small{font-size:12px}
+ .dash-in77 .pf306-fol{min-width:56px;text-align:right}
+ .dash-in77 .pf306-fol b{font-size:15px}
+ .dash-in77 .pf306-status{font-size:12px;padding:6px 10px;border-radius:999px;background:#f5f3ff;color:#6217ee}
+ .dash-in77 .pf306-status.on{background:#f7fee7;color:#3f6212}
+ .apps85-list,.wallet149-list,.th184-list,.notif73-list{border-radius:16px}
+ /* 4 dark audit: balanced dark purple, no white cards/flash */
+ html[data-theme="dark"] .dash-in77 .pf306-id,html[data-theme="dark"] .dash-in77 .pf306-chans,
+ html[data-theme="dark"] .today329,html[data-theme="dark"] .gaps330,
+ html[data-theme="dark"] .feed328-prog a,html[data-theme="dark"] .feed328-chips a,
+ html[data-theme="dark"] .rail340-card,html[data-theme="dark"] .apps85-list,
+ html[data-theme="dark"] .wallet149-list,html[data-theme="dark"] .th184-list,
+ html[data-theme="dark"] .notif73-list,html[data-theme="dark"] .dash-in77 .card74,
+ html[data-theme="dark"] .dash-in77 .pf73-card,html[data-theme="dark"] .dash-in77 .panel,
+ html[data-theme="dark"] .dash-in77 .empty74{background:#17142b;border-color:#2e2a45;color:#f1f5f9}
+ html[data-theme="dark"] .dash-in77 .pf306-strength{background:#1e1838;border-color:#3b2d6b}
+ html[data-theme="dark"] .dash-in77 .pf306-strength-txt small{color:#c4b5fd}
+ html[data-theme="dark"] .gaps342-bar,html[data-theme="dark"] .gaps330-bar,html[data-theme="dark"] .step340-bar{background:#2e2a45}
+ html[data-theme="dark"] .gaps342-dots i{background:#3b2d6b}
+ html[data-theme="dark"] .gaps342-dots i.on{background:#84cc16}
+ html[data-theme="dark"] .gaps342-dots i.next{background:#17142b;box-shadow:inset 0 0 0 2px #c4b5fd}
+ html[data-theme="dark"] .today329 .tick329{background:#241b3d;color:#c4b5fd}
+ html[data-theme="dark"] .today329 .done329 .tick329{background:#84cc16;color:#111}
+ html[data-theme="dark"] .today329 a,html[data-theme="dark"] .today329 button{color:#f1f5f9}
+ html[data-theme="dark"] .gaps330 button{background:#241b3d;color:#c4b5fd}
+ html[data-theme="dark"] .feed328-prog b,html[data-theme="dark"] .rail340-card span{color:#c4b5fd}
+ html[data-theme="dark"] .dash-in77 .pf306-chan{border-top-color:#2e2a45;color:#f1f5f9}
+ html[data-theme="dark"] .dash-in77 .pf306-chan-ico{background:#241b3d;border-color:#3b2d6b}
+ html[data-theme="dark"] .dash-in77 .pf306-status{background:#241b3d;color:#c4b5fd}
+ html[data-theme="dark"] .dash-in77 .pf306-status.on{background:#1d2a10;color:#bef264}
+ html[data-theme="dark"] .dash-in77 .pf306-tags i,html[data-theme="dark"] .dash-in77 .pf306-idrow i{background:#241b3d;color:#c4b5fd;border-color:#3b2d6b}
+ html[data-theme="dark"] .dash-in77 .pf306-track{stroke:#2e2a45}
+ html[data-theme="dark"] .dash-in77 .pf306-arc{stroke:#84cc16}
+ html[data-theme="dark"] html body .notif73-row,html[data-theme="dark"] html body .apps85-row,
+ html[data-theme="dark"] html body .earn88-row,html[data-theme="dark"] html body .st149-row{border-bottom-color:#2e2a45;color:#f1f5f9}
+ html[data-theme="dark"] .dash-in77 input:not([type=checkbox]):not([type=radio]):not([type=file]),
+ html[data-theme="dark"] .dash-in77 select,html[data-theme="dark"] .dash-in77 textarea{background:#1a1730;color:#f1f5f9;border-color:#2e2a45}
+ html[data-theme="dark"] .dash-in77 small,html[data-theme="dark"] .dash-in77 .meta{color:#a8b3c7}
+ html[data-theme="dark"] .skel314 i{background:#241b3d}
+ /* taskbar dark (geometry/labels exact, colors only) */
+ html[data-theme="dark"] .tab307.tab328{background:rgba(23,20,43,.97);border-top-color:#2e2a45;box-shadow:0 -10px 34px rgba(0,0,0,.45)}
+ html[data-theme="dark"] .tab328 a{color:#a8b3c7}
+ html[data-theme="dark"] .tab328 a.on{color:#c4b5fd}
+ html[data-theme="dark"] .tab328 a.on .tab328-ico{background:#241b3d;box-shadow:inset 0 0 0 1px rgba(196,181,253,.35)}
+ html[data-theme="dark"] .tab328-center{background:#1e1838;outline-color:#17142b;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+ html[data-theme="dark"] .tab328-ai.on .tab328-center{outline-color:#3b2d6b}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:900px){
+ /* 2 mascot motion refined: blink ~140ms + double-blink hint on
+    center tab img (container idle340 bob stays, mismatched period);
+    spotlight bob+blink combined so transforms never fight. */
+ @keyframes blink342{0%,90%,100%{transform:scaleY(1)}92.5%{transform:scaleY(.82)}95%{transform:scaleY(1)}96.5%{transform:scaleY(.88)}98%{transform:scaleY(1)}}
+ .tab328-center img{animation:blink342 5.6s ease-in-out infinite;transform-origin:50% 42%}
+ @keyframes bob342{0%,100%{transform:translateY(0) scale(1,1)}46%{transform:translateY(-3px) scale(1.011,1.011)}50%{transform:translateY(-3px) scale(1.011,.9)}54%{transform:translateY(-3px) scale(1.011,1.011)}}
+ .feed328-spot img{animation:bob342 4.2s ease-in-out infinite;transform-origin:50% 42%}
+}
+@media(prefers-reduced-motion:reduce){
+ .tab328-center,.tab328-center img,.feed328-spot img{animation:none!important}
+ .gaps342-bar i,.gaps330-bar i{transition:none}
+ .dash-in77 .pf306-complete:active,.dash-in77 .pf306-edit:active,.dash-in77 .pf306-chan:active{transform:none}
+}
