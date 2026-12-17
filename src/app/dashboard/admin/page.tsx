@@ -13,7 +13,7 @@ import {
   fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus,
   fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes,
   saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs,
-  fetchPublicHealth, selectApplication239, updatePayoutStatus98, payoutStatus98,
+  selectApplication239, updatePayoutStatus98, payoutStatus98,
   recordPayoutPayment322, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322,
   validateReceipt322, trxWarn322, bdtEcho322, groupAccount322, maskAccount322, maskTrx322,
   orderMoneyState98, orderMoneyState311, centsOf250,
@@ -65,7 +65,7 @@ const CSS308 = `
 .adm308-kpi span{color:var(--gray);font-size:13px}
 .adm308-muted{color:#475569;font-size:14px;line-height:1.6;overflow-wrap:anywhere} /* i311 empty-state contrast + payout summary wrap */
 html[data-theme="dark"] .adm308-muted{color:#b6c2d9}
-.adm308-form{padding-bottom:96px} /* i311 spacer above sticky create bar */
+.adm371-campform{padding-bottom:96px} /* i371 spacer only above campaign sticky save bar, not every form */
 .adm308-sticky{position:sticky;bottom:0;background:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:5;border-top:1px solid var(--border);box-shadow:0 -8px 20px rgba(42,16,101,.08)}
 .adm308-sticky .btn{width:100%;min-height:52px;font-size:16px}
 /* i308 desktop polish + dark theme: same pattern, prettier at every size */
@@ -98,7 +98,6 @@ html[data-theme="dark"] .adm308-card:hover{border-color:#4c3a7d;box-shadow:0 12p
 .adm308-err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:14px;padding:14px 16px;margin-bottom:14px;line-height:1.6}
 html[data-theme="dark"] .adm308-tabs{background:#12101f}
 html[data-theme="dark"] .adm308-err{background:#2a1215;border-color:#7f1d1d;color:#fecaca}
-@media(min-width:901px){.adm308-tabs{top:67px}}
 @media(min-width:1024px){.adm308-tabs{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}}
 @media(prefers-reduced-motion:reduce){.adm308-tab,.adm308-card{transition:none}.adm308-card:hover{transform:none}} /* i313 motion parity */
 /* i322 receipt sheet: bottom sheet mobile, centred modal desktop */
@@ -168,8 +167,7 @@ html[data-theme="dark"] .adm308 .btn.adm329-danger{background:#2a1215;color:#fca
 .adm329-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .adm329-meta .btn{min-height:48px}
 @media(max-width:900px){.adm308{scroll-padding-bottom:190px}
- .adm308-sticky{bottom:calc(76px + env(safe-area-inset-bottom))} /* i329 save bar never under bottom tab bar */
- .adm308-form{padding-bottom:170px}}
+ .adm371-campform{padding-bottom:170px}}
 @media(min-width:1200px){.adm308 .panel{padding:32px}.adm308-card{padding:24px}
  .adm308-kpi b{font-size:32px}.adm308-tab{min-height:52px;font-size:16px}}
 /* i338 (1.3+1.4) verdict strip, thumbnails, payout run — same card pattern */
@@ -223,6 +221,30 @@ html[data-theme="dark"] .adm339-triage-row{border-top-color:#2e2a45}
 html[data-theme="dark"] .adm339-triage-row:hover{background:#1e1a38}
 .adm339-reveal{min-height:44px;vertical-align:middle;margin-left:6px}
 
+/* i371 glitchfix G1 visual: sticky offsets per real header/tabbar,
+   badge wrap no clip, KPI clamp tabular, summary 48, pressed state,
+   pay-sheet sticky footer, amber badge admin scope (dash-in77 pastel
+   override must not wash out admin warning badges) */
+.adm308{--adm371-hdr:64px;--adm371-tab:76px;scroll-padding-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 140px)}
+@media(min-width:901px){.adm308{--adm371-hdr:92px;--adm371-tab:0px}}
+@media(pointer:coarse) and (max-height:500px){.adm308{--adm371-hdr:52px;--adm371-tab:68px}}
+.adm308-tabs{top:calc(var(--adm371-hdr) + env(safe-area-inset-top))}
+.adm371-result{position:sticky;top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 70px);z-index:7;margin-bottom:12px}
+.adm308-card{scroll-margin-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 140px)}
+.adm308-sticky{bottom:calc(var(--adm371-tab) + env(safe-area-inset-bottom))}
+.adm371-preview{position:sticky;bottom:calc(var(--adm371-tab) + env(safe-area-inset-bottom) + 8px);z-index:3}
+@media(pointer:coarse) and (max-height:500px){.adm308{scroll-padding-bottom:170px}.adm371-campform{padding-bottom:150px}}
+.adm308 .badge{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.35;align-items:center;justify-content:center}
+.adm308 .badge.amber{background:#fffbeb!important;color:#b45309!important}
+html[data-theme="dark"] .adm308 .badge.amber{background:#2a2110!important;color:#fcd34d!important}
+.adm308-kpi b{font-size:clamp(17px,5.2vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.25}
+@media(min-width:720px){.adm308-kpi b{font-size:clamp(20px,2.4vw,28px)}}
+@media(min-width:1200px){.adm308-kpi b{font-size:clamp(24px,2.2vw,32px)}}
+.adm308 summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;overflow-wrap:anywhere}
+.adm308 .btn[aria-pressed="true"]{background:linear-gradient(135deg,var(--purple,#6217ee),var(--purple-deep,#4c1d95));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(98,23,238,.25)}
+html[data-theme="dark"] .adm308 .btn[aria-pressed="true"]{background:linear-gradient(135deg,var(--purple,#6217ee),var(--purple-deep,#4c1d95));color:#fff}
+.adm322-acts{position:sticky;bottom:0;background:#fff;padding:12px 0 calc(4px + env(safe-area-inset-bottom));margin-top:18px;border-top:1px solid var(--border);z-index:2}
+html[data-theme="dark"] .adm322-acts{background:#17142b;border-top-color:#2e2a45}
 `;
 const TABS308 = [ // i329 (0.10) money-first order, badges show waiting counts
   ["overview", "🏠 Overview"], ["payouts", "💰 Payouts"], ["orders", "🎬 Orders & Proof"],
@@ -292,9 +314,9 @@ const ERR309: Record<string, string> = {
   "dispute-use-resolve319": "Use the dispute decision buttons (reason + amount required). / ডিসপিউটের সিদ্ধান্ত বাটন ব্যবহার করুন (কারণ + টাকা লাগবে)।",
   "ticket-status-admin-only319": "Only admin can mark a ticket answered/closed. / শুধু অ্যাডমিন টিকিট answered/closed করতে পারবেন।",
   "ticket-not-yours319": "That ticket belongs to another promoter. / এই টিকিট অন্য প্রমোটারের।",
-  "admin-note-rules-pending319": "Views/amount saved, but the internal note was NOT saved — publish the new Firestore rules (adminNotes) first. / ভিউ/টাকা সেভ হয়েছে, কিন্তু ভেতরের নোট সেভ হয়নি — আগে নতুন Firestore rules (adminNotes) পাবলিশ করুন।",
+  "admin-note-rules-pending319": "Views/amount saved, but the internal note was NOT saved (rules pending). / ভিউ/টাকা সেভ হয়েছে, কিন্তু ভেতরের নোট সেভ হয়নি।",
   "payout-receipt-required322": "Mark Paid needs the receipt sheet (TrxID + BDT + FX). / Mark Paid করতে রসিদ শিট লাগবে (TrxID + টাকা + FX রেট)।",
-  "payout-receipt-rules-pending322": "Payment NOT recorded — publish the new Firestore rules (i322 receipt) first, then retry. Money state unchanged. / পেমেন্ট রেকর্ড হয়নি — আগে নতুন Firestore rules (i322 রসিদ) পাবলিশ করুন, তারপর আবার চেষ্টা করুন। টাকার অবস্থা বদলায়নি।",
+  "payout-receipt-rules-pending322": "Payment NOT recorded (rules pending) — retry later. Money state unchanged. / পেমেন্ট রেকর্ড হয়নি — পরে আবার চেষ্টা করুন। টাকার অবস্থা বদলায়নি।",
   "payout-duplicate-trxid322": "This TrxID is already recorded on this payout — check the receipt history, do not pay again. / এই TrxID ইতিমধ্যে এই পেআউটে রেকর্ড আছে — রসিদ হিস্ট্রি দেখুন, আবার পেমেন্ট করবেন না।",
   "payout-overpay322": "Amount is more than the remaining balance of this request. / এই রিকোয়েস্টের বাকি টাকার চেয়ে পরিমাণ বেশি।",
   "payout-amount-invalid322": "Enter a valid USD amount above $0. / $0-এর বেশি সঠিক USD পরিমাণ লিখুন।",
@@ -330,7 +352,7 @@ const ERR309: Record<string, string> = {
   "funded-date334": "Received date must be a real date, not in the future. / টাকা পাওয়ার তারিখ সঠিক হতে হবে, ভবিষ্যতের তারিখ নয়।",
   "funded-method334": "Write how the brand money arrived (method, e.g. bank / Binance / bKash). / ব্র্যান্ডের টাকা কীভাবে এসেছে লিখুন (method, যেমন bank / Binance / bKash)।",
   "funded-reference334": "Reference is too long (max 120 characters). / Reference বেশি লম্বা (সর্বোচ্চ ১২০ অক্ষর)।",
-  "funded-record-rules-pending334": "Campaign saved, but the brand money record was NOT saved — publish the new Firestore rules (campaignFunding) first, then edit and save the record again. / Campaign সেভ হয়েছে, কিন্তু ব্র্যান্ডের টাকার রেকর্ড সেভ হয়নি — আগে নতুন Firestore rules (campaignFunding) পাবলিশ করুন, তারপর edit করে রেকর্ড আবার সেভ করুন।",
+  "funded-record-rules-pending334": "Campaign saved, but the brand money record was NOT saved (rules pending) — edit and save the record again. / Campaign সেভ হয়েছে, কিন্তু ব্র্যান্ডের টাকার রেকর্ড সেভ হয়নি — edit করে আবার সেভ করুন।",
   // i338 friendly bn/en errors (1.3 proof verdict)
   "views-decreased338": "Counted views cannot go below the saved count — lower the amount instead if money must come down. / Counted views সেভ করা সংখ্যার নিচে নামানো যাবে না — টাকা কমাতে হলে amount কমান।",
   "views-parse338": "Could not read those views — type e.g. ১.৫ লাখ, 1.5M, 15 lakh or 1,500,000. / এই views পড়া যাচ্ছে না — যেমন ১.৫ লাখ, 1.5M, 15 lakh বা 1,500,000 লিখুন।",
@@ -365,7 +387,7 @@ function Thumb338({ src, href, label }: { src: string; href: string; label: stri
           aria-label={`${label} — open full size`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt={label} loading="lazy" onError={() => setBroken338(true)} /></a>}
-    <span>{label} · tap to zoom / বড় দেখতে ট্যাপ</span>
+    <span>{label}</span>
   </div>;
 }
 const emptyForm308 = (): CampaignForm308 => ({
@@ -405,7 +427,6 @@ export default function P() {
   const [reviews, setReviews] = useState<AdminReview308[]>([]);
   const [deletions, setDeletions] = useState<DeletionReq308[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
-  const [health, setHealth] = useState<{ campaigns: boolean; promoters: boolean; announcement: boolean } | null>(null);
   const [ann, setAnn] = useState<{ on: boolean; text: string; expiresAt342?: string; target342?: string }>({ on: false, text: "", expiresAt342: "", target342: "all" });
   const [auditFilter342, setAuditFilter342] = useState("all");
   const [backupMsg368, setBackupMsg368] = useState(""); // i368 inline backup truth, never toast-only
@@ -719,8 +740,8 @@ export default function P() {
   const refresh = useCallback(async (tabOverride?: Tab308) => {
     const seq309 = ++refreshSeq309.current; // i309 older refresh never overwrites newer
     const active = tabOverride || tabRef329.current;
-    const [countsR, healthR, annR, killR, liabR, moneyR] = await Promise.allSettled([
-      fetchAdminCounts329(), fetchPublicHealth(), fetchAnnouncement(),
+    const [countsR, annR, killR, liabR, moneyR] = await Promise.allSettled([
+      fetchAdminCounts329(), fetchAnnouncement(),
       fetchKillSwitch324(), fetchLiability334(), fetchAdminMoney345()]); // i334+i345 aggregates
     if (refreshSeq309.current !== seq309) return;
     if (countsR.status === "fulfilled") setCounts329(countsR.value);
@@ -729,15 +750,13 @@ export default function P() {
     setStale355([liabR.status === "rejected" ? "liability" : "",
       moneyR.status === "rejected" ? "all-amounts" : "",
       countsR.status === "rejected" ? "counts" : ""].filter(Boolean)); // i355
-    if (healthR.status === "fulfilled") setHealth(healthR.value);
     if (annR.status === "fulfilled" && annR.value) setAnn(annR.value);
     if (killR.status === "fulfilled") setKill324(killR.value);
     const failed: string[] = [];
     if (countsR.status === "rejected") failed.push("counts");
-    if (healthR.status === "rejected") failed.push("site health");
     if (killR.status === "rejected") failed.push("kill switch");
     setLoadErr309((prev) => [...new Set([...prev.filter((x) =>
-      !["counts", "site health", "kill switch"].includes(x)), ...failed])]);
+      !["counts", "kill switch"].includes(x)), ...failed])]);
     // Other tabs go stale after a refresh/action; they reload on visit.
     const activeQueues329: Record<string, string[]> = {
       campaigns: ["campaigns", "applications", "orders"], applications: ["applications"],
@@ -830,7 +849,7 @@ export default function P() {
       setResult362({ ok: !notifyFailed309 && e.remoteOk362 !== false,
         text: "Done ✔ " + label
           + (notifyFailed309 ? " · ⚠️ promoter notification failed — tell them manually" : "")
-          + (e.remoteOk362 === false ? " · ⚠️ audit log remote save failed (local copy kept — publish Firestore rules) / audit সেভ হয়নি" : "") });
+          + (e.remoteOk362 === false ? " · ⚠️ audit log remote save failed (local copy kept) / audit সেভ হয়নি" : "") });
       if (/reject|revision/.test(label)) setNotes((m) => ({ ...m, [target]: "" })); // i313 extension/cancel never wipe a typed note
       if (label.startsWith("dispute.")) setDisputeReason319((m) => ({ ...m, [target]: "" })); // i319 reason consumed
       if (/proof\.approve|views\.update/.test(label)) {
@@ -1017,8 +1036,7 @@ export default function P() {
         {m.hasMore ? " (Truncated: more below — Load more / আরও আছে)" : ""}
         {lastUpdated329 ? ` · Last updated ${lastUpdated329} (Asia/Dhaka)` : ""}</p>}
       {m.indexPending329 && <p className="adm308-muted" style={{ margin: 0 }}>
-        ⚠️ Firestore index publish pending — order is approximate, nothing is hidden.
-        / Index পাবলিশ বাকি — ক্রম আনুমানিক, কিছু লুকানো নেই।</p>}
+        ⚠️ Order approximate / ক্রম আনুমানিক।</p>}
       {m.legacy329 && <p className="adm308-muted" style={{ margin: 0 }}>
         ⚠️ Some legacy records have no date/status — fallback list shows all.
         / কিছু পুরনো রেকর্ডে তারিখ/স্ট্যাটাস নেই — fallback-এ সব দেখানো হচ্ছে।</p>}
@@ -1132,7 +1150,7 @@ export default function P() {
         </div>
         {loadErr309.length > 0 && <div className="adm308-err" role="alert">
           ⚠️ Could not load: {loadErr309.join(", ")}. Those sections may be incomplete — this is a connection/permission problem, not an empty queue.
-          {loadErr309.includes("contact inbox") && <> Contact inbox specifically: the published Firebase rules likely predate the <b>contactMessages</b> admin-read rule in the repo — publish the current firestore.rules in Firebase Console. Other sections keep working.</>}
+          {loadErr309.includes("contact inbox") && <> </>}
           <div className="adm308-acts"><button className="btn btn-ghost" onClick={() => refresh()}>↻ Retry loading</button></div>
         </div>}
         {offline329 && <div className="adm329-offline" role="alert">
@@ -1185,8 +1203,7 @@ export default function P() {
           <button className="btn btn-ghost" onClick={() => refresh()}>↻ Refresh / রিফ্রেশ</button>
         </div>
         {result362 && <div role={result362.ok ? "status" : "alert"}
-          className={result362.ok ? "adm324-warn" : "adm308-err"}
-          style={{ position: "sticky", top: 124, zIndex: 7, marginBottom: 12 }}>
+          className={(result362.ok ? "adm324-warn" : "adm308-err") + " adm371-result"}>
           {result362.ok ? "✔" : "⛔"} {result362.text}
           <button type="button" className="btn btn-ghost" style={{ marginLeft: 8, minHeight: 44 }}
             aria-label="Dismiss result / বাদ দিন" onClick={() => setResult362(null)}>✖</button>
@@ -1228,7 +1245,7 @@ export default function P() {
               ⚠️ Triage could not load: {triageMeta339.failed.join(", ")}. Those queues may still have waiting items — open their tabs. This is a load problem, not an empty queue.
               / ট্রায়াজ লোড হয়নি: {triageMeta339.failed.join(", ")} — সেই ট্যাবগুলো খুলে দেখুন।</div>}
             {triageMeta339.approximate && <p className="adm308-muted">
-              ⚠️ Firestore index publish pending for a queue — its triage order is approximate, nothing is hidden. / Index পাবলিশ বাকি — ক্রম আনুমানিক, কিছু লুকানো নেই।</p>}
+              ⚠️ Triage order approximate / ক্রম আনুমানিক।</p>}
             {triageMeta339.loaded && !triage339.length && !triageMeta339.failed.length &&
               <p className="adm308-muted">🎉 Nothing waiting across the queues right now. / এখন কোনো কিউতে কিছু অপেক্ষা করছে না।</p>}
             {sortTriage339(triage339, Date.now()).slice(0, 12).map((r) => (
@@ -1277,11 +1294,11 @@ export default function P() {
               <p className="adm308-muted">
               {liab334 === null ? "Loading… / লোড হচ্ছে…"
                 : liab334.liability === null ? (liabFallback362 ? "Loaded queue হিসাব / Loaded-queue figures (aggregate unavailable)" : "⚠️ Liability could not load — “—” = unknown, not $0. / হিসাব লোড হয়নি — “—” মানে অজানা, $0 নয়।")
-                : "⚠️ Brand money record could not load — publish Firestore rules (campaignFunding). / ব্র্যান্ডের টাকার রেকর্ড লোড হয়নি — Firestore rules (campaignFunding) পাবলিশ করুন।"}
+                : "⚠️ Brand money record could not load. / ব্র্যান্ডের টাকার রেকর্ড লোড হয়নি।"}
               </p>}
           </div>
           <details className="panel"><summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
-            🧮 All amounts / সব হিসাব{money345?.owedTotal != null ? ` · Σ owed ${money308(money345.owedTotal)}` : ""} — tap / চাপুন</summary>
+            🧮 All amounts / সব হিসাব{money345?.owedTotal != null ? ` · Σ owed ${money308(money345.owedTotal)}` : ""}</summary>
             {stale355.length > 0 && <p className="adm324-warn" role="alert">⚠️ Stale / পুরনো হিসাব: {stale355.join(", ")} — refresh failed, numbers below may be old. / Refresh ব্যর্থ, নিচের হিসাব পুরনো হতে পারে।</p>}
             {([["Campaigns + brand money", [["Budget (all)", "budgetAll", 1], ["Budget live", "budgetLive", 1],
                 ["Budget paused", "budgetPaused", 1], ["Budget draft", "budgetDraft", 1], ["Budget closed", "budgetClosed", 1],
@@ -1312,14 +1329,9 @@ export default function P() {
                       ? "—" : isMoney ? money308(money345[key]!) : money345[key]!.toLocaleString("en-US")}</b><span>{label}</span></div>))}
                 </div></div>))}
           </details>
-          <div className="panel"><h3>Site health</h3>
-            <p className="adm308-muted">{health
-              ? `Campaigns ${health.campaigns ? "✔" : "✖"} · Promoters ${health.promoters ? "✔" : "✖"} · Announcement ${health.announcement ? "✔" : "—"}`
-              : "Checking…"}</p>
-            <div className="adm308-acts">
-              <button className="btn btn-purple" onClick={() => { if (!discardForm309()) return; newCampKey311(); setShowForm(true); setEditId(null); setForm(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; goTab329("campaigns"); }}>＋ New Campaign</button>
-              <button className="btn btn-ghost" onClick={() => refresh()}>↻ Refresh data</button>
-            </div>
+          <div className="adm308-acts">
+            <button className="btn btn-purple" onClick={() => { if (!discardForm309()) return; newCampKey311(); setShowForm(true); setEditId(null); setForm(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; goTab329("campaigns"); }}>＋ New Campaign</button>
+            <button className="btn btn-ghost" onClick={() => refresh()}>↻ Refresh data</button>
           </div>
         </>}
 
@@ -1358,9 +1370,9 @@ export default function P() {
                 <div className="adm308-wide adm324-cell">
                   <b>🏦 Brand money record / ব্র্যান্ডের টাকার রেকর্ড</b>
                   {!fundKnownRef334.current && <p className="adm324-warn" role="alert">
-                    ⚠️ Existing record could not load (Firestore rules publish pending?) — leaving these fields empty will NOT erase it.
+                    ⚠️ Existing record could not load — leaving these fields empty will NOT erase it.
                     / আগের রেকর্ড লোড হয়নি — খালি রাখলে মুছবে না।</p>}
-                  <div className="adm308-form" style={{ paddingBottom: 0 }}>
+                  <div className="adm308-form">
                     <label>Amount received (USD) / পাওয়া টাকা (USD)
                       <input className="input" type="number" inputMode="decimal" min="0" step="0.01"
                         value={form.fundedRecord334?.amountUsd || ""} placeholder="0.00"
@@ -1404,13 +1416,13 @@ export default function P() {
                 <label className="adm308-wide">Don&apos;ts<input className="input" value={form.assetPack?.donts || ""}
                   onChange={(e) => setForm({ ...form, assetPack: { ...(form.assetPack!), donts: e.target.value } })} placeholder="Never cover the logo, no competitor logos…" /></label>
               </div>
-              <div className="adm308-card" style={{ position: "sticky", bottom: 84, zIndex: 3 }}>
+              <div className="adm308-card adm371-preview">
                 <b>{money308(Math.round((form.budget || 0) * 100))}</b> · {form.creatorsNeeded || 0} slots · cap {form.creatorsNeeded ? money308(Math.floor(Math.round((form.budget || 0) * 100) / form.creatorsNeeded)) : "—"} · {money308(Math.round((form.ratePerMillion || 0) * 100))}/1M · {form.deadlineDate || "—"}
                 <div className="adm308-acts"><button type="button" className="btn btn-ghost" aria-pressed={preview342} onClick={() => setPreview342(!preview342)}>Preview / প্রিভিউ</button></div>
                 {preview342 && <div style={{ marginTop: 8 }}><b>{form.title || "—"}</b> · {form.brand || "—"}<br /><span className="adm308-muted">{form.category} · {form.platform} · {form.deadlineDate || "—"}</span><p style={{ lineHeight: 1.6 }}>{form.desc || "—"}</p>{form.assetPack?.logoLink && <a href={safeHref309(form.assetPack.logoLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>Logo ↗</a>}</div>}
               </div>
               <h4 style={{ marginTop: 16 }}>Usage rights</h4>
-              <div className="adm308-form">
+              <div className="adm308-form adm371-campform">
                 {RIGHT_ROWS.map((r) => (
                   <label key={r.key}>{r.label}<select className="input" value={form.rights?.[r.key] || "optional"}
                     onChange={(e) => setForm({ ...form, rights: { ...(form.rights as RightsMap), [r.key]: e.target.value as RightsMap[typeof r.key] } })}>
@@ -1430,7 +1442,7 @@ export default function P() {
               ? ` — loaded ${camps.length} of ${pageMeta329.campaigns.total ?? "?"} campaigns only (truncated, Load more for the rest) / শুধু লোড করা campaign-এর হিসাব`
               : " — all campaigns loaded / সব campaign লোড হয়েছে"}
             {camps.some((c) => c.fundingKnown334 === false)
-              ? " · ⚠️ some funding records could not load (rules publish pending), sum may be incomplete" : ""}
+              ? " · ⚠️ some funding records could not load, sum may be incomplete" : ""}
           </p>}
           {camps.filter(match).map((c) => (
             <div className={`adm308-card ${item329 === c.id ? "adm329-hit" : ""}`} id={`adm329-camp-${c.id}`} key={c.id}>
@@ -1456,7 +1468,7 @@ export default function P() {
                   ? <>🏦 Received {money308(c.funding334.amountCents)} · {c.funding334.receivedDate} · {c.funding334.method}
                       {c.funding334.reference ? ` · Ref ${c.funding334.reference}` : ""}<br /></>
                   : c.fundingKnown334 === false
-                    ? <>🏦 Funding record unknown — publish Firestore rules (campaignFunding)<br /></>
+                    ? <>🏦 Funding record unknown<br /></>
                     : <>🏦 No brand money record yet / এখনো টাকার রেকর্ড নেই<br /></>}
                 Slots {c.selected || 0}/{c.creatorsNeeded || 0} selected · {appliedCount.get(c.id) || 0} applied<br />
                 Cap / promoter {c.creatorsNeeded ? money308(Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded)) : "—"}
@@ -1599,7 +1611,7 @@ export default function P() {
                       const why334 = !truth334 ? "Funding status is unknown (campaign not loaded)."
                         : truth334.state === "partial" ? `Only partially funded: ${money308(truth334.recordedCents)} of ${money308(truth334.budgetCents)} recorded, short ${money308(truth334.shortfallCents)}.`
                         : truth334.state === "legacy" ? "Funded label only — no brand money record."
-                        : truth334.state === "unknown" ? "Funding record unknown (Firestore rules publish pending?)."
+                        : truth334.state === "unknown" ? "Funding record unknown."
                         : "This campaign is UNFUNDED — no brand money recorded.";
                       const typed334 = window.prompt(
                         `⚠️ ${why334}\nSelecting creates a real payout liability.\n`
@@ -1732,7 +1744,7 @@ export default function P() {
               {amtNoViews338 && <div className="adm308-err" role="alert">{ERR309["amount-needs-views309"]}</div>}
               {proofFrozen324(o.status) && <span className="badge amber">🔒 Proof frozen / প্রমাণ frozen</span>}
               {(o.proofVersions324 || []).length > 0 && <details className="adm308-muted" style={{ marginTop: 8 }}>
-                <summary style={{ cursor: "pointer", fontWeight: 800, minHeight: 44 }}>
+                <summary style={{ cursor: "pointer", fontWeight: 800, minHeight: 48 }}>
                   Previous proof versions ({o.proofVersions324!.length}) / আগের প্রমাণ সংস্করণ</summary>
                 {o.proofVersions324!.map((v, i) => <div key={i}>
                   v{i + 1}: <a href={safeHref309(v.link)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>link ↗</a>
@@ -2313,7 +2325,7 @@ export default function P() {
               loadQueue329("deletion requests", "deletion requests",
                 fetchDeletionRequests308, setDeletions, (d) => d.uid); }}>
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
-              Account deletion requests{counts329?.deletions ? ` (${counts329.deletions} waiting)` : ""} — tap to load / লোড করতে চাপুন</summary>
+              Account deletion requests{counts329?.deletions ? ` (${counts329.deletions} waiting)` : ""}</summary>
             {deletions.map((d) => { const dd369 = del360_369[d.uid];
               const ready369 = !!dd369 && dd369 !== "loading" && dd369 !== "error";
               const avail369 = ready369 ? (dd369 as Promoter360_341).orders
@@ -2527,7 +2539,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
               && !pageMeta329.reviews?.loaded)
               loadQueue329("reviews", "reviews", fetchAdminReviews308, setReviews, (r) => r.id); }}>
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
-              ⭐ Reviews moderation — tap to load / লোড করতে চাপুন</summary>
+              ⭐ Reviews moderation</summary>
             {reviews.filter(match).map((r) => (
               <div className={`adm308-card ${item329 === r.id ? "adm329-hit" : ""}`} id={`adm329-review-${r.id}`} key={r.id}>
                 <b>{"★".repeat(Math.max(1, Math.min(5, r.stars)))}</b> {r.name}
@@ -2613,7 +2625,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
               && !pageMeta329["audit log"]?.loaded)
               loadQueue329("audit log", "audit log", fetchAuditLogs, setAudit, (x) => x.id); }}>
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
-              🧾 Admin audit log — tap to load / লোড করতে চাপুন</summary>
+              🧾 Admin audit log</summary>
             {(() => { const rows369 = audit.filter((e) => (auditFilter342 === "all" || e.action.includes(auditFilter342))
                 && (!q.trim() || (e.action + " " + e.target + " " + (e.detail || "") + " " + e.actor)
                   .toLowerCase().includes(q.trim().toLowerCase()))); // i369 filter AND search, CSV = shown rows
@@ -2664,7 +2676,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 // i368 inline truth stays on screen (toast is a no-op)
                 setBackupMsg368(`💾 ${Object.entries(b.counts).map(([k, v]) => `${k} ${v}`).join(" · ")}`
                   + (b.truncated.length ? ` · ⚠️ Truncated at 500 / ৫০০-তে কাটা: ${b.truncated.join(", ")}` : "")
-                  + (b.failed.length ? ` · ⛔ Failed (publish Firestore rules?) / ব্যর্থ: ${b.failed.join(", ")}` : ""));
+                  + (b.failed.length ? ` · ⛔ Failed / ব্যর্থ: ${b.failed.join(", ")}` : ""));
               })}>💾 Backup JSON</button>
             </div>
           </div>
@@ -2676,7 +2688,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
             <h3>🧾 Record payment / পেমেন্ট রেকর্ড</h3>
             <p className="adm308-muted">{paySheet322.method} · {paySheet322.holderName || "—"} · Request {money308(centsOf250(paySheet322))}
               {payoutPaidCents322(paySheet322) > 0 && <> · Paid so far {money308(payoutPaidCents322(paySheet322))} · <b>Remaining {money308(payoutRemainingCents322(paySheet322))}</b></>}
-              <br />Send the money in the {paySheet322.method} app first, then fill this receipt. / আগে {paySheet322.method} অ্যাপে টাকা পাঠান, তারপর এই রসিদ পূরণ করুন।</p>
+              <br /></p>
             <div className="adm322-copy">
               <code>{groupAccount322(paySheet322.account)}</code>
               <button type="button" className="btn btn-ghost" aria-label={`Copy ${paySheet322.method} account number`}
@@ -2705,7 +2717,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   onChange={(e) => setPayForm322((f) => ({ ...f, bdt: e.target.value, bdtTouched: true }))} />
                 {bdtPaisa322 > 0 && <span className="adm322-echo">{bdtEcho322(bdtPaisa322)}
                   {payCents322 > 0 && <> · implied FX {(bdtPaisa322 / payCents322).toFixed(2)} ৳/$</>}</span>}
-                {!payForm322.bdtTouched && bdtPaisa322 > 0 && <span className="adm308-muted">Suggested from your FX rate — edit if the sent amount differs / FX রেট থেকে হিসাব — আলাদা হলে বদলে দিন</span>}
+                {!payForm322.bdtTouched && bdtPaisa322 > 0 && <span className="adm308-muted"></span>}
               </label>
               <label>TrxID / লেনদেন আইডি
                 <input type="text" autoCapitalize="characters" autoCorrect="off" value={payForm322.trx}
