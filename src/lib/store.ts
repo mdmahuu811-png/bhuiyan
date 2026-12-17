@@ -521,7 +521,8 @@ export async function updateApplicationStatus(id: string, status: string) {
 // i239 admin selection: slot reservation + selected + exactly one order +
 // two-way application/order link + audit in ONE transaction. Applying
 // never consumes a slot; concurrent selections serialize on campaign doc.
-export async function selectApplication239(adminUid: string, applicationId: string, opts311?: { overrideBrief311?: boolean }): Promise<string> {
+export async function selectApplication239(adminUid: string, applicationId: string,
+  opts311?: { overrideBrief311?: boolean; unfundedOverrideReason334?: string }): Promise<string> {
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const appRef = doc(db, "applications", applicationId);
@@ -541,6 +542,13 @@ export async function selectApplication239(adminUid: string, applicationId: stri
       throw new Error("campaign-not-open");
     if (typeof camp.deadlineDate === "string" && camp.deadlineDate && camp.deadlineDate < todayDhaka314())
       throw new Error("campaign-deadline-passed"); // i309
+    // i334 (1.1) unfunded/partial selection = warn + override with an
+    // audited reason (owner default: brand may pay late, never silent).
+    // The public funded flag is record-synced, so flag!=true here means
+    // not fully funded by recorded money; UI also prompts for legacy.
+    const unfundedReason334 = String(opts311?.unfundedOverrideReason334 || "").trim();
+    if (camp.funded !== true && unfundedReason334.length < 3)
+      throw new Error("unfunded-override-required334");
     const appBv311 = String(app.briefVersion || "");
     if (appBv311.startsWith("bv2-") && appBv311 !== briefVersionOfDoc311(camp) && !opts311?.overrideBrief311)
       throw new Error("brief-changed-since-application"); // i311 terms changed after apply; admin confirms override
@@ -584,7 +592,9 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     // audit doc, and auditLogs update is rules-denied, killing the whole tx.
     tx.set(doc(db, "auditLogs", `audit-select-${hash311(orderId)}`),
       { actorUid: adminUid, actor: "admin", action: "application.select239", target: applicationId,
-        detail: `order ${orderId} slot ${selected + 1}/${capacity}`, createdAt: serverTimestamp() });
+        detail: `order ${orderId} slot ${selected + 1}/${capacity}`
+          + (unfundedReason334 ? ` unfunded-override334: ${unfundedReason334.slice(0, 300)}` : ""),
+        createdAt: serverTimestamp() }); // i334 override reason audited in-tx
   }), 8000);
   return orderId;
 }
@@ -706,7 +716,25 @@ export async function setVerification(uid: string, approved: boolean) {
   b232.set(doc(db, "users", uid), patch, { merge: true });
   await timeout(b232.commit(), 8000);
 }
-export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string; category?: string; desc?: string; creatorsNeeded?: number; selected?: number; applied?: number; ratePerMillion?: number; platform?: string; deadlineDate?: string; funded?: boolean; assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap; briefVersion?: string; createdAt?: string; budgetCents?: number; rateCents?: number };
+export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string; category?: string; desc?: string; creatorsNeeded?: number; selected?: number; applied?: number; ratePerMillion?: number; platform?: string; deadlineDate?: string; funded?: boolean; assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap; briefVersion?: string; createdAt?: string; budgetCents?: number; rateCents?: number;
+  funding334?: FundedRecord334 | null; fundingKnown334?: boolean }; // i334 admin-only brand money record (campaignFunding/{id})
+// i334 brand money record lives in admin-only campaignFunding/{id},
+// NEVER on the public-readable campaign doc (method/reference would
+// leak to promoters). Reads = records that exist (documentId-in);
+// failure (rules not yet published) => known=false, chip says unknown,
+// never a fake Unfunded.
+async function attachFunding334(camps: AdminCampaign[]): Promise<AdminCampaign[]> {
+  if (!camps.length) return camps;
+  try {
+    const docs = await fetchDocsByIds329("campaignFunding", camps.map((c) => c.id), 50);
+    return camps.map((c) => { const d = docs.get(c.id);
+      return { ...c, fundingKnown334: true, funding334: d ? {
+        amountCents: Number.isInteger(d.amountCents) ? Math.max(0, Number(d.amountCents)) : 0,
+        receivedDate: String(d.receivedDate || "").slice(0, 10),
+        method: String(d.method || "").slice(0, 60),
+        reference: String(d.reference || "").slice(0, 120) } : null }; });
+  } catch { return camps.map((c) => ({ ...c, fundingKnown334: false, funding334: null })); }
+}
 function mapAdminCampaign329(id: string, d: Record<string, unknown>): AdminCampaign {
   const m = mapCampaign(id, d);
   return { id, title: m.title, brand: m.brand, budget: m.budget,
@@ -721,17 +749,18 @@ function mapAdminCampaign329(id: string, d: Record<string, unknown>): AdminCampa
 // then the rest oldest-first; 50/page cursor.
 export async function fetchAdminCampaigns(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<AdminCampaign>> {
-  return adminPage329({ col: "campaigns",
+  const page = await adminPage329({ col: "campaigns",
     actionable: { field: "status", values: ["draft", "paused"] },
     map: mapAdminCampaign329, key: (c) => c.id,
     sort: (a, b) => (a.status === "live" ? 0 : 1) - (b.status === "live" ? 0 : 1)
       || String(a.deadlineDate || "9999").localeCompare(String(b.deadlineDate || "9999"))
       || byCreatedAsc311(a, b) }, cursor329); // i311 live first within page, deadline asc
+  return { ...page, items: await attachFunding334(page.items) }; // i334 funded truth per card
 }
 // i329 (0.9) targeted campaign lookups for a queue page (cap 20 reads).
 export async function fetchAdminCampaignsByIds329(ids: string[]): Promise<AdminCampaign[]> {
   const docs = await fetchDocsByIds329("campaigns", ids, 20);
-  return [...docs.entries()].map(([id, d]) => mapAdminCampaign329(id, d));
+  return attachFunding334([...docs.entries()].map(([id, d]) => mapAdminCampaign329(id, d)));
 }
 export async function setCampaignStatus(id: string, status: string) {
   if (!["draft", "live", "paused", "closed", "completed", "cancelled"].includes(status))
@@ -1275,17 +1304,113 @@ export function mergeAdminPage329<T>(existing: T[], next: T[], key: (x: T) => st
 // Target: every tab ≤150,
 // overview (counts only) ≤30. Today before i329: ~2,618 (all queues).
 export const ADMIN_READ_MODEL329: Record<string, number> = {
-  overview: 15 + 3 + 1 + 1, // counts + health probes + announcement + kill switch
+  overview: 15 + 3 + 1 + 1 + 6, // counts + health + announcement + kill + i334 liability aggregates
   payouts: 50 + 30 + 50 + 2, // +1 count query per queue // page + promoter lookups (cap) + orders page for integrity display
   orders: 50 + 50 + 20 + 1, // page + adminNotes for page + campaign lookups (cap)
   applications: 50 + 30 + 20 + 1, // page + promoter lookups + campaign lookups (caps)
-  campaigns: 50 + 50 + 2, // page + applications page (applied counts)
+  campaigns: 50 + 50 + 2, // page + applications page; i334 funding lookup reads only records that exist
   promoters: 50 + 50 + 50, // verification + promoters + users merge; totals from counts, no extra count query
   support: 50 + 50 + 2, // tickets page + contact page
   more: 50 + 50 + 2, // disputes + reports first; reviews/audit/deletions lazy on open
 };
 export const ADMIN_READ_BUDGET329 = 150;
 // i329-pure-end
+// i334-pure-start (Phase 1.1 liability board + brand money record;
+// selftest extracts this block). Pure only: funded truth derived from
+// the recorded brand money vs budget (never the bare boolean alone),
+// record validation, and liability sums with NO double counting:
+// reserved (payout requested, unpaid remainder) is a slice of the
+// available gross, so available-unrequested = gross - reserved.
+export type FundedRecord334 = { amountCents: number; receivedDate: string;
+  method: string; reference: string };
+export type FundedState334 = "unfunded" | "partial" | "funded" | "legacy" | "unknown";
+export function fundedTruth334(input: { budgetCents?: unknown; fundedFlag?: unknown;
+  record?: FundedRecord334 | null; recordKnown?: boolean }):
+  { state: FundedState334; recordedCents: number; budgetCents: number;
+    shortfallCents: number; pct: number | null } {
+  const budgetCents = Number.isInteger(input.budgetCents)
+    ? Math.max(0, Number(input.budgetCents)) : 0;
+  if (input.recordKnown === false) // funding doc unreadable (rules pending)
+    return { state: "unknown", recordedCents: 0, budgetCents,
+      shortfallCents: budgetCents, pct: null };
+  const recordedCents = input.record && Number.isInteger(input.record.amountCents)
+    ? Math.max(0, input.record.amountCents) : 0;
+  if (recordedCents > 0) {
+    const state: FundedState334 = budgetCents > 0 && recordedCents < budgetCents
+      ? "partial" : "funded";
+    return { state, recordedCents, budgetCents,
+      shortfallCents: Math.max(0, budgetCents - recordedCents),
+      pct: budgetCents > 0 ? Math.min(999, Math.round(recordedCents * 1000 / budgetCents) / 10) : null };
+  }
+  // No money record: a bare legacy funded=true is labelled legacy,
+  // never presented as recorded brand money.
+  return { state: input.fundedFlag === true ? "legacy" : "unfunded",
+    recordedCents: 0, budgetCents, shortfallCents: budgetCents,
+    pct: budgetCents > 0 ? 0 : null };
+}
+// Record validation (client mirror of firestore.rules campaignFunding).
+// amount 0 + all-empty = clear the record. amount > 0 needs a real
+// received date (not future, Asia/Dhaka today passed in) + method.
+export function validateFundedRecord334(r: { amountCents: number;
+  receivedDate: string; method: string; reference: string }, todayDhaka: string): string[] {
+  const errs: string[] = [];
+  const date = String(r.receivedDate || "").slice(0, 10);
+  const method = String(r.method || "").trim(), reference = String(r.reference || "").trim();
+  if (!Number.isInteger(r.amountCents) || r.amountCents < 0 || r.amountCents > 1000000000)
+    errs.push("funded-amount334");
+  if (r.amountCents === 0 && (date || method || reference)) errs.push("funded-amount334");
+  if (r.amountCents > 0) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)
+        || new Date(date + "T00:00:00Z").toISOString().slice(0, 10) !== date
+        || date > todayDhaka) errs.push("funded-date334");
+    if (method.length < 2) errs.push("funded-method334");
+  }
+  if (method.length > 60) errs.push("funded-method334");
+  if (reference.length > 120) errs.push("funded-reference334");
+  return [...new Set(errs)];
+}
+export type Liability334 = { availableCents: number; pendingCents: number;
+  reservedCents: number; disputedCents: number; totalOwedCents: number;
+  overReservedCents: number };
+export function liability334(input: { availableGrossCents: number;
+  pendingCents: number; reservedCents: number; disputedCents?: number }): Liability334 {
+  const gross = Math.max(0, Math.round(input.availableGrossCents) || 0);
+  const pendingCents = Math.max(0, Math.round(input.pendingCents) || 0);
+  const reservedCents = Math.max(0, Math.round(input.reservedCents) || 0);
+  const disputedCents = Math.max(0, Math.round(input.disputedCents || 0) || 0);
+  const availableCents = Math.max(0, gross - reservedCents); // unrequested slice
+  return { availableCents, pendingCents, reservedCents, disputedCents,
+    // disputed is money at stake, NOT owed yet: excluded from the total.
+    totalOwedCents: availableCents + pendingCents + reservedCents,
+    overReservedCents: Math.max(0, reservedCents - gross) }; // data inconsistency, shown not hidden
+}
+// Same sums from loaded admin docs (orders + payouts). Available =
+// pending-payment/completed remainder (amount - paidCents311); pending
+// = approved-not-available remainder; reserved = pending/unknown
+// payout requests' unpaid remainder; paid/failed/excluded never owed.
+export function liabilityFromDocs334(
+  orders: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents311?: unknown }[],
+  payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[]):
+  Liability334 & { counts: { available: number; pending: number; reserved: number; disputed: number } } {
+  let gross = 0, pending = 0, disputed = 0;
+  const counts = { available: 0, pending: 0, reserved: 0, disputed: 0 };
+  for (const o of orders) {
+    const st = orderMoneyState311(String(o.status || ""));
+    const paid311 = Number.isInteger(o.paidCents311) ? Math.max(0, Number(o.paidCents311)) : 0;
+    const rest = Math.max(0, centsOf250(o as never) - paid311);
+    if (orderMoneyState98(String(o.status || "")) === "available") { gross += rest; counts.available++; }
+    else if (st === "pending") { pending += rest; counts.pending++; }
+    else if (st === "disputed") { disputed += rest; counts.disputed++; }
+  }
+  let reserved = 0;
+  for (const p of payouts) {
+    const st = payoutStatus98(String(p.status || ""));
+    if (st === "pending" || st === "unknown") { reserved += payoutRemainingCents322(p as never); counts.reserved++; }
+  }
+  return { ...liability334({ availableGrossCents: gross, pendingCents: pending,
+    reservedCents: reserved, disputedCents: disputed }), counts };
+}
+// i334-pure-end
 // i329 (0.9) ordered cursor pagination engine for every admin queue:
 // orderBy createdAt (oldest first = FIFO), 50/page, actionable segment
 // first where statuses are canonical (a pending payout can never hide
@@ -1435,6 +1560,102 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
   return { promoters, liveCamps, draftCamps, pendingApps, pendingProofs,
     pendingPayouts, pendingPayoutCents: sums.pending, paidCents: sums.paid,
     openTickets, openContact, openDisputes, openReports, pendingVerify, deletions };
+}
+// i334 (1.1) save/clear the brand money record + sync the public
+// funded flag from record-vs-budget truth, audit in the SAME tx
+// (flip and every record change). Clearing (amount 0, all empty)
+// deletes the record and un-funds. Rules-not-published surfaces as
+// funded-record-rules-pending334, never a silent half-save claim.
+export async function saveCampaignFunding334(adminUid: string, campaignId: string,
+  rec: FundedRecord334, nonce334: string):
+  Promise<{ state: FundedState334; recordedCents: number; flipped: boolean }> {
+  const errs = validateFundedRecord334(rec, todayDhaka314());
+  if (errs.length) throw new Error(errs[0]);
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  let out = { state: "unfunded" as FundedState334, recordedCents: 0, flipped: false };
+  try {
+    await timeout(runTransaction(db, async (tx) => {
+      const campSnap = await tx.get(doc(db, "campaigns", campaignId));
+      if (!campSnap.exists()) throw new Error("campaign-not-found");
+      const camp = campSnap.data();
+      const budgetCents = Number.isInteger(camp.budgetCents) ? Math.max(0, Number(camp.budgetCents))
+        : Math.round(Math.max(0, Number(camp.budget) || 0) * 100);
+      const truth = fundedTruth334({ budgetCents, fundedFlag: camp.funded,
+        record: rec.amountCents > 0 ? rec : null, recordKnown: true });
+      const newFunded = truth.state === "funded"; // partial/legacy never public-funded
+      const flipped = (camp.funded === true) !== newFunded;
+      if (rec.amountCents > 0)
+        tx.set(doc(db, "campaignFunding", campaignId), { campaignId,
+          amountCents: rec.amountCents, receivedDate: rec.receivedDate.slice(0, 10),
+          method: rec.method.trim().slice(0, 60), reference: rec.reference.trim().slice(0, 120),
+          updatedBy: String(adminUid || "admin").slice(0, 128), updatedAt: serverTimestamp() });
+      else tx.delete(doc(db, "campaignFunding", campaignId));
+      if (flipped) tx.update(doc(db, "campaigns", campaignId),
+        { funded: newFunded, updatedAt: serverTimestamp() });
+      tx.set(doc(db, "auditLogs", `audit-funded334-${hash311(campaignId + "|" + nonce334)}`),
+        { actorUid: adminUid, actor: "admin",
+          action: flipped ? "campaign.funded-flip334" : "campaign.funded-record334",
+          target: campaignId,
+          detail: `state ${truth.state} recorded ${rec.amountCents}c budget ${budgetCents}c`
+            + (rec.amountCents > 0 ? ` ${rec.method.trim().slice(0, 60)} ${rec.receivedDate.slice(0, 10)}` : " cleared"),
+          createdAt: serverTimestamp() }); // i334 reference stays out of audit detail
+      out = { state: truth.state, recordedCents: rec.amountCents, flipped };
+    }), 8000);
+  } catch (e) {
+    if (isPermissionDenied315(e)) throw new Error("funded-record-rules-pending334");
+    throw e;
+  }
+  return out;
+}
+// i334 (1.1) liability board figures via aggregation sums (1 read
+// each, true totals — not the loaded page). Recorded-cents fields
+// only: legacy amount-only docs are excluded and the UI says so.
+// Any failed aggregate is null -> tile shows "—", never fake zero.
+export type LiabilityBoard334 = { liability: Liability334 | null;
+  availableGrossCents: number | null; fundedRecordedCents: number | null;
+  fundedRecords: number | null; liveBudgetCents: number | null;
+  coverageCents: number | null };
+export async function fetchLiability334(): Promise<LiabilityBoard334> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const agg = async (col: string, statuses: string[] | null,
+    fields: string[]): Promise<Record<string, number> | null> => {
+    try {
+      const spec: Record<string, unknown> = { n334: fs.count() };
+      fields.forEach((f) => { spec[f] = fs.sum(f); });
+      const q = statuses
+        ? fs.query(fs.collection(db, col), fs.where("status", "in", statuses))
+        : fs.collection(db, col);
+      const s = await timeout(fs.getAggregateFromServer(q as never, spec as never));
+      const d = s.data() as Record<string, number>;
+      const out: Record<string, number> = { n334: Math.max(0, Math.round(d.n334 || 0)) };
+      fields.forEach((f) => { out[f] = Math.max(0, Math.round(d[f] || 0)); });
+      return out;
+    } catch { return null; } };
+  const [avail, pend, disp, reserved, funded, liveBudget] = await Promise.all([
+    agg("orders", ["pending payment", "payment pending", "completed", "complete"],
+      ["amountCents", "paidCents311"]),
+    agg("orders", ["approved", "proof approved"], ["amountCents", "paidCents311"]),
+    agg("orders", ["Dispute open", "disputed", "Dispute"], ["amountCents", "paidCents311"]),
+    agg("payoutRequests", ["requested", "processing", "pending", "approved", "scheduled"],
+      ["amountCents", "paidCents322"]),
+    agg("campaignFunding", null, ["amountCents"]),
+    agg("campaigns", ["live", "paused"], ["budgetCents"]),
+  ]);
+  const gross = avail ? Math.max(0, avail.amountCents - avail.paidCents311) : null;
+  const liability = gross !== null && pend && reserved
+    ? liability334({ availableGrossCents: gross,
+        pendingCents: Math.max(0, pend.amountCents - pend.paidCents311),
+        reservedCents: Math.max(0, reserved.amountCents - reserved.paidCents322),
+        disputedCents: disp ? Math.max(0, disp.amountCents - disp.paidCents311) : 0 })
+    : null;
+  const fundedRecordedCents = funded ? funded.amountCents : null;
+  return { liability, availableGrossCents: gross, fundedRecordedCents,
+    fundedRecords: funded ? funded.n334 : null,
+    liveBudgetCents: liveBudget ? liveBudget.budgetCents : null,
+    coverageCents: liability && fundedRecordedCents !== null
+      ? fundedRecordedCents - liability.totalOwedCents : null };
 }
 // i329 (0.10) unconfirmed-action recheck: exactly 1 document read.
 export async function fetchAdminDoc329(col: string, id: string):
@@ -2181,6 +2402,9 @@ export type CampaignForm308 = {
   budget: number; creatorsNeeded: number; ratePerMillion: number;
   platform: string; deadlineDate: string; funded: boolean; status: string;
   assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap;
+  // i334 brand money record (admin-only collection, never written to
+  // the campaign doc by campaignDoc308); amount as typed USD string.
+  fundedRecord334?: { amountUsd: string; receivedDate: string; method: string; reference: string };
 };
 const briefVersion308 = (f: CampaignForm308) => briefVersion311({ // i311 canonical bv2, same truncation as stored doc
   title: f.title.trim().slice(0, 160), brand: f.brand.trim().slice(0, 100),

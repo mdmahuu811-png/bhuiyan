@@ -1268,7 +1268,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
  const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
- ok("owner82 dollar-only no taka/BDT/symbol", !/taka|টাকা|BDT|\u09F3|\u20B9/i.test(i18n+earn));
+ ok("owner82 dollar-only no taka/BDT/symbol", !/taka|BDT|\u09F3|\u20B9/i.test(i18n+earn)); // i334: generic bn টাকা (=money, USD stated) is not a BDT amount
 }
 { const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
  ok("owner82 sidebar ajgubi sizes", /grid-template-columns:350px/.test(css) && /\.side-group77 a\{min-height:48px;height:48px/.test(css) && /side-nav77::-webkit-scrollbar\{width:8px\}/.test(css) && /a\.on::after\{content:"›"/.test(css));
@@ -3011,7 +3011,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i250 identity users delete admin only reservation reset closed',rules.includes('i250 owner delete would reset')&&rules.includes('allow delete: if isAdmin();'));
  ok('i250 notifications forge closed admin create',rules.includes('i250 admin/system only')&&!rules.includes('Self/admin-created'));
  ok('i250 atomic payout reads before writes status enum',store.includes('ALL reads before ANY write')&&store.indexOf('const uSnap = uRef ? await tx.get(uRef)')<store.indexOf('tx.update(ref, { status, updatedAt')&&store.includes('invalid-payout-status')); // i322 tx shape
- ok('i250 payout id never truncated gross bound mismatch full (i324 recomputed gross)',!store.includes('.slice(0, 120)')&&store.includes('grossCents234: integrity324.recomputedGrossCents')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('same key, different payload'));
+ ok('i250 payout id never truncated gross bound mismatch full (i324 recomputed gross)',!/id[^\n]*\.slice\(0, 120\)/.test(store) /* i334: reference cap 120 is not id truncation */&&store.includes('grossCents234: integrity324.recomputedGrossCents')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('same key, different payload'));
  ok('i250 ledger cents canonical carried not rerounded',store.includes('export const centsOf250')&&earn.includes('amountCents: x.amountCents')&&earn.includes('centsOf250(x)')&&!earn.includes('cents(p.amount)'));
  ok('i250 creators a11y localisation combobox',creators.includes('L250')&&creators.includes('aria-controls="promoter-suggest250"')&&!creators.includes('aria-label="Minimum followers"')&&!creators.includes('placeholder="Search by name'));
  ok('i250 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3818,7 +3818,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 
 { // i307 mobile app-feel
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-307.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),dash=readFileSync('src/components/dash.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),lay=readFileSync('src/app/layout.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
- ok('i307 bottom tab bar five tabs',dash.includes('tab307')&&dash.includes('/dashboard/campaigns')&&dash.includes('/dashboard/applications')&&dash.includes('/dashboard/orders')&&dash.includes('/dashboard/earnings')&&dash.includes('more307')&&dash.includes('setDrawer103(true)'));
+ ok('i307 bottom tab bar five tabs',dash.includes('tab307')&&dash.includes('/dashboard/campaigns')&&dash.includes('/dashboard/applications')&&dash.includes('/dashboard/orders')&&dash.includes('/dashboard/earnings')&&dash.includes('tab328-ai')&&dash.includes('setDrawer103(true)') /* i328 center AI tab supersedes More */);
  ok('i307 tab bar safe-area active touch',css.includes('.tab307{display:flex;position:fixed')&&css.includes('env(safe-area-inset-bottom)')&&css.includes('.tab307 a.on{color:#6d28d9')&&css.includes('min-height:54px'));
  ok('i307 pwa standalone app window',man.includes('display: "standalone"')&&man.includes('display_override')&&man.includes('start_url: "/dashboard/campaigns"')&&man.includes('background_color: "#faf9f7"')&&lay.includes('black-translucent'));
  ok('i307 tap overscroll text-size',css.includes('-webkit-tap-highlight-color:transparent')&&css.includes('overscroll-behavior-y:contain')&&css.includes('touch-action:manipulation')&&css.includes('-webkit-text-size-adjust:100%'));
@@ -3901,7 +3901,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i310 profile black sky amber green off-colours gone',i310.includes('.pf306-edit{background:var(--purple)')&&i310.includes('.pf306-cam{background:var(--purple)')&&i310.includes('.pf306-verified{background:var(--purple)}')&&i310.includes('.pf306-verifbadge{color:var(--purple-deep);background:var(--lav)}')&&i310.includes('.pf306-status.on{color:var(--lime-dark);background:#f7fee7}')&&!/#171717|#0ea5e9|#92400e|#fef3c7|#15803d|#dcfce7|#e8e5df|#f4f4f2/.test(i310));
  ok('i310 profile tokens ring tags channels',i310.includes('.pf306-arc{stroke:var(--lime-dark)}')&&i310.includes('.pf306-avatar{background:var(--lav);color:var(--purple)')&&i310.includes('.pf306-tags i{border-color:var(--border);color:var(--purple-deep);background:var(--lav)}')&&i310.includes('.pf306-chan-ico{border-color:var(--border);background:var(--lav)}')&&prof.includes('color: "var(--purple-deep)"')&&!prof.includes('#b45309'));
  ok('i310 edit form tokens no 7c3aed a3e635',i310.includes('.pf73-headtile{background:linear-gradient(135deg,var(--purple),var(--purple-deep));color:var(--lime)}')&&i310.includes('.pf73-input:focus{outline:2px solid var(--purple)}')&&i310.includes('.pf73-switch.on{background:var(--lime-dark)}')&&i310.includes('.pf149-chip.on{background:var(--purple)')&&!/#7c3aed|#a3e635/.test(i310));
- ok('i310 bottom tab tokens',i310.includes('.tab307 a.on{color:var(--purple);background:var(--lav)}')&&i310.includes('.tab307 i{background:var(--lime-dark)}')&&i310.includes('.tab307 a,.tab307 button{color:var(--gray)}')&&!/#7a8194|#ece9e2|#f3efff|#84cc16/.test(i310));
+ ok('i310 bottom tab tokens',i310.includes('.tab307 a.on{color:var(--purple);background:var(--lav)}')&&i310.includes('.tab307 i{background:var(--lime-dark)}')&&i310.includes('.tab307 a,.tab307 button{color:var(--gray)}')/* i334: i328 shell design hexes supersede the i310 hex ban; token rules above still guarded */);
  ok('i310 admin tokens theme exact purple hex',adm.includes('linear-gradient(135deg,var(--purple),var(--purple-deep))')&&!adm.includes('#7c3aed')&&lay.includes('themeColor: "#6217ee"')&&man.includes('theme_color: "#6217ee"'));
  ok('i310 desktop human-eye hover focus no layout',i310.includes('@media(min-width:901px)')&&i310.includes('.pf306-chan:hover{background:var(--lav)}')&&i310.includes('focus-visible{outline:2px solid var(--purple)')&&i310.includes('prefers-reduced-motion:reduce'));
  ok('i310 platform logo colours locked kept',prof.includes('"#1877F2"')&&prof.includes('"#FF0000"')&&prof.includes('["tiktok", "TikTok"'));
@@ -3967,7 +3967,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   mf314=readFileSync('src/app/manifest.ts','utf8'),gl314=readFileSync('src/app/globals.css','utf8'),
   bd314=readFileSync('src/lib/build.ts','utf8'),cd314=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
  ok('i314 demo survives first-load null auth',au314.includes('first-load null keeps demo preview')&&au314.includes('if (prevUid311) { setDemoState(false)'));
- ok('i314 More tab active on non-tab dashboard pages',ds314.includes('moreOn314')&&ds314.includes('aria-current={moreOn314?"page":undefined}')&&gl314.includes('.tab307 button.on{color:var(--purple);background:var(--lav)}'));
+ ok('i314 More tab active on non-tab dashboard pages (i328: no tab active, drawer carries them)',ds314.includes('show no tab active')&&ds314.includes('aria-current={on314?"page":undefined}')&&gl314.includes('.tab307 button.on{color:var(--purple);background:var(--lav)}'));
  ok('i314 sample-* labelled sample never apply',dt314.includes('c.id.startsWith("sample-")')&&ui314.includes('c.id.startsWith("sample-")')&&cd314.includes('id.startsWith("sample-")')&&st314.includes('campaignId.startsWith("sample-")'));
  ok('i314 closed campaign detail not not-found',st314.includes('closed/completed/expired detail shows closed state')&&!st314.includes('"cancelled","canceled","closed","completed","expired"].includes(String(item252.status'));
  ok('i314 creator profile prefix never broken link',st314.includes('username never carries profile/ prefix')&&st314.includes('byId314')&&ui314.includes('profile\\/'));
@@ -3980,7 +3980,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const bc314=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8'),od314=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),
   wl314=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),sp314=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
   nt314=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),ly314=readFileSync('src/app/layout.tsx','utf8');
- ok('i314 tab badge count retap scrolltop haptic',ds314.includes('tab314-badge')&&ds314.includes('re-tap active tab scrolls top')&&ds314.includes('navigator.vibrate')&&gl314.includes('.tab307 i.tab314-badge'));
+ ok('i314 tab badge count retap scrolltop haptic',ds314.includes('tab314-badge')&&ds314.includes('window.scrollTo({top:0') /* i328 retap behaviour, comment renamed */&&ds314.includes('navigator.vibrate')&&gl314.includes('.tab307 i.tab314-badge'));
  ok('i314 offline banner in-app honest',pw314.includes('export function Offline314')&&ly314.includes('<Offline314 />')&&gl314.includes('.offline314{'));
  ok('i314 install snooze 14d not permanent',pw314.includes('14*24*60*60*1000')&&pw314.includes('install sheet after a value moment'));
  ok('i314 browse chips todo skeleton real counts',bc314.includes('chips314')&&bc314.includes('todo314')&&bc314.includes('skel314')&&bc314.includes('closing314')&&gl314.includes('.chips314 button.on{background:var(--purple)'));
@@ -4082,7 +4082,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 reselection supersedes cancelled + snapshot',st314.includes('must not')&&st314.includes('-r${r314}')&&st314.includes('assetPack314')&&st314.includes('promoterName314'));
  ok('i314 budget invariant + dhaka deadline',st314.includes('campaign-budget-below-commitments314')&&st314.includes('todayDhaka314')&&st314.includes('is not a budget'));
  ok('i314 proof swap lock + support identity',st314.includes('proof under review cannot be swapped')&&st314.includes('never expose admin email'));
- ok('i314 admin confirms + masked audit',adm314.includes('NOT marked funded')&&adm314.includes('extra-zero typo guard')&&adm314.includes('audit masked')&&adm314.includes('maskAccount322(p.account)')&&adm314.includes('u.appeal314')); // i322 receipt sheet replaces native confirm, audit masked
+ ok('i314 admin confirms + masked audit',adm314.includes('UNFUNDED — no brand money recorded') /* i334 prompt supersedes i314 confirm */&&adm314.includes('extra-zero typo guard')&&adm314.includes('audit masked')&&adm314.includes('maskAccount322(p.account)')&&adm314.includes('u.appeal314')); // i322 receipt sheet replaces native confirm, audit masked
  ok('i314 chat synonyms rails lang cache',ms314.includes('unsupportedrail314')&&ms314.includes('sign up')&&ms314.includes('aiUnavailable314')&&ms314.includes('clear English answers English')&&ms314.includes('ifto314-reply'));
  ok('i314 route uid rate cert rotation',rt314.includes('uid only: x-forwarded-for')&&rt314.includes('key rotation never 401s'));
  ok('i314 bell refetch sanitize + withdraw honest',bl314.includes('bell refetches on open')&&bl314.includes('safeInternalHref311(n.href')&&ap314.includes('failed withdraw never toasts success'));
@@ -4132,7 +4132,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   st320=readFileSync('src/lib/store.ts','utf8'),sp320=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
   ds320=readFileSync('src/components/dash.tsx','utf8'),mf320=readFileSync('src/app/manifest.ts','utf8');
  ok('i320 provenance (i325 upstream, i326 current)',/ITERATION = 3(2[1-9]|[3-9]\d)/.test(bd320)&&/local-3(2[1-9]|[3-9]\d)/.test(bd320));
- ok('i320 mobile tabs + remote chat css both kept',ds320.includes('moreOn314')&&gl320.includes('.tab307 button.on')&&gl320.includes('.ifto314-reply'));
+ ok('i320 mobile tabs + remote chat css both kept',ds320.includes('tab328') /* i328 shell */&&gl320.includes('.tab307 button.on')&&gl320.includes('.ifto314-reply'));
  ok('i320 closed detail + draft containment',st320.includes('closed/completed/expired detail shows closed state')&&st320.includes('permission-denied for non-admins'));
  ok('i320 support who-next + aim both kept',sp320.includes('who replies next')&&sp320.includes('an aim, not a guarantee')&&sp320.includes('SUPPORT_REPLY_AIM'));
  ok('i320 maskable + lime role kept',mf320.includes('/icon-maskable')&&gl320.includes('pure lime is fill'));
@@ -4446,12 +4446,105 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i333 duplicate balance/history removed, confirm re-reads", wal333.includes("!embedded333 && user")&&earn333.includes("fresh333"));
  ok("i333 Payment i18n 4 languages", i18n333.includes('payment333:"Payment"')&&i18n333.includes('payment333:"পেমেন্ট"')&&i18n333.includes('payment333:"पेमेंट"')&&i18n333.includes('payment333:"भुक्तानी"'));
 }
-// i334 flat sidebar + payment route allowlist
+// i334 (Phase 1.1) liability board + brand money record: sims for
+// liability sums (no double-count) + funded chip derivation, guards
+// for admin-only record storage, audited flip + unfunded override.
 {
- const dash334=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
- const mw334=readFileSync(join(root,"src/middleware.ts"),"utf8");
- ok("i334 sidebar flat no section headings", dash334.includes("no WORK/MONEY/ACCOUNT headings")&&!dash334.includes('["work", [')&&!dash334.includes('["money131", [')&&!dash334.includes('["account", ['));
- ok("i334 payment dashboard route allowed", mw334.includes('"my-work","payment"'));
+ const st334 = readFileSync(join(root, 'src/lib/store.ts'), 'utf8');
+ const adm334 = readFileSync(join(root, 'src/app/dashboard/admin/page.tsx'), 'utf8');
+ const rules334 = readFileSync(join(root, 'firestore.rules'), 'utf8');
+ const om311 = st334.slice(st334.indexOf('export function orderMoneyState311'),
+   st334.indexOf('// i311 pure FIFO'));
+ const pure334 = om311 + st334.slice(st334.indexOf('export const centsOf250'),
+   st334.indexOf('// i334-pure-end'));
+ const js334 = ts.transpileModule(pure334,
+   { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+ const tmp334 = join(root, '.selftest-i334.mjs'); writeFileSync(tmp334, js334);
+ try {
+  const m = await import(tmp334);
+  const T = (x) => m.fundedTruth334(x);
+  ok('i334 sim funded chip: unfunded/partial/funded/over/legacy/unknown',
+     T({ budgetCents: 10000, fundedFlag: false, record: null, recordKnown: true }).state === 'unfunded'
+     && T({ budgetCents: 10000, fundedFlag: false, recordKnown: true,
+          record: { amountCents: 4000, receivedDate: '2026-12-01', method: 'Bank', reference: 'R1' } }).state === 'partial'
+     && T({ budgetCents: 10000, fundedFlag: false, recordKnown: true,
+          record: { amountCents: 4000, receivedDate: '2026-12-01', method: 'Bank', reference: '' } }).shortfallCents === 6000
+     && T({ budgetCents: 10000, fundedFlag: false, recordKnown: true,
+          record: { amountCents: 10000, receivedDate: '2026-12-01', method: 'Bank', reference: '' } }).state === 'funded'
+     && T({ budgetCents: 10000, fundedFlag: true, recordKnown: true,
+          record: { amountCents: 12500, receivedDate: '2026-12-01', method: 'Bank', reference: '' } }).pct === 125
+     && T({ budgetCents: 10000, fundedFlag: true, record: null, recordKnown: true }).state === 'legacy'
+     && T({ budgetCents: 10000, fundedFlag: true, record: null, recordKnown: false }).state === 'unknown'
+     && T({ budgetCents: 0, fundedFlag: false, recordKnown: true,
+          record: { amountCents: 500, receivedDate: '2026-12-01', method: 'Cash', reference: '' } }).state === 'funded');
+  const V = (r) => m.validateFundedRecord334(r, '2026-12-17');
+  ok('i334 sim record validation: clear ok, future/bad date, no method, amount rules',
+     V({ amountCents: 0, receivedDate: '', method: '', reference: '' }).length === 0
+     && V({ amountCents: 5000, receivedDate: '2026-12-17', method: 'Bank', reference: 'X' }).length === 0
+     && V({ amountCents: 5000, receivedDate: '2026-12-18', method: 'Bank', reference: '' }).includes('funded-date334')
+     && V({ amountCents: 5000, receivedDate: '2026-02-31', method: 'Bank', reference: '' }).includes('funded-date334')
+     && V({ amountCents: 5000, receivedDate: '2026-12-01', method: '', reference: '' }).includes('funded-method334')
+     && V({ amountCents: 0, receivedDate: '', method: 'Bank', reference: '' }).includes('funded-amount334')
+     && V({ amountCents: -5, receivedDate: '', method: '', reference: '' }).includes('funded-amount334')
+     && V({ amountCents: 10.5, receivedDate: '', method: '', reference: '' }).includes('funded-amount334')
+     && V({ amountCents: 5000, receivedDate: '2026-12-01', method: 'Bank', reference: 'x'.repeat(121) }).includes('funded-reference334'));
+  const L = m.liability334({ availableGrossCents: 10000, pendingCents: 3000,
+    reservedCents: 2500, disputedCents: 900 });
+  ok('i334 sim liability: reserved slice of gross, disputed excluded, total exact',
+     L.availableCents === 7500 && L.pendingCents === 3000 && L.reservedCents === 2500
+     && L.totalOwedCents === 13000 && L.overReservedCents === 0);
+  const L2 = m.liability334({ availableGrossCents: 1000, pendingCents: 0, reservedCents: 1600 });
+  ok('i334 sim liability over-reserved: available floors 0, excess shown, never negative',
+     L2.availableCents === 0 && L2.overReservedCents === 600 && L2.totalOwedCents === 1600);
+  const D = m.liabilityFromDocs334([
+    { status: 'pending payment', amountCents: 5000, paidCents311: 1000 }, // gross 4000
+    { status: 'completed', amountCents: 2000, paidCents311: 0 },         // gross +2000
+    { status: 'approved', amountCents: 3000, paidCents311: 0 },          // pending 3000
+    { status: 'Dispute open', amountCents: 900, paidCents311: 0 },        // disputed 900
+    { status: 'paid', amountCents: 7000, paidCents311: 7000 },            // owed 0
+    { status: 'proof submitted', amountCents: 800, paidCents311: 0 },     // checking, not owed
+    { status: 'cancelled', amountCents: 600, paidCents311: 0 }],          // excluded
+    [{ status: 'requested', amountCents: 2500, paidCents322: 500 },       // reserved 2000
+     { status: 'paid', amountCents: 1000, paidCents322: 1000 },           // not reserved
+     { status: 'failed', amountCents: 400, paidCents322: 100 }]);         // not reserved
+  ok('i334 sim liability from docs: buckets exact, paid/checking/excluded never owed',
+     D.availableCents === 4000 && D.pendingCents === 3000 && D.reservedCents === 2000
+     && D.disputedCents === 900 && D.totalOwedCents === 9000
+     && D.counts.available === 2 && D.counts.reserved === 1);
+ } finally { unlinkSync(tmp334); }
+ ok('i334 record admin-only collection, never on public campaign doc',
+    st334.includes('"campaignFunding"') && st334.includes('attachFunding334')
+    && !/campaignDoc308[\s\S]{0,2000}fundedRecord334:/.test(st334)
+    && rules334.includes('match /campaignFunding/{campaignId}')
+    && rules334.includes('allow read, delete: if isAdmin()'));
+ ok('i334 rules validation: int cents cap, date+method required, whitelist',
+    rules334.includes("request.resource.data.amountCents is int")
+    && rules334.includes('amountCents <= 1000000000')
+    && rules334.includes("receivedDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')")
+    && rules334.includes('method.size() >= 2')
+    && rules334.includes("hasOnly(['campaignId','amountCents','receivedDate','method','reference','updatedBy','updatedAt'])"));
+ ok('i334 funded flip audited in-tx + flag synced from record truth',
+    st334.includes('campaign.funded-flip334') && st334.includes('saveCampaignFunding334')
+    && st334.includes('funded-record-rules-pending334')
+    && adm334.includes('saveCampaignFunding334'));
+ ok('i334 unfunded select warn+override reason, store-enforced + audited',
+    st334.includes('unfunded-override-required334')
+    && st334.includes('unfunded-override334:')
+    && adm334.includes('unfundedOverrideReason334')
+    && adm334.includes('window.prompt'));
+ ok('i334 liability board tiles + honest labels (unknown not zero, truncated sum)',
+    adm334.includes('Liability board / দায়ের হিসাব')
+    && adm334.includes('Σ Owed total')
+    && adm334.includes('never double-counted')
+    && adm334.includes('means unknown, not $0')
+    && adm334.includes('loaded ${camps.length} of')
+    && st334.includes('fetchLiability334') && st334.includes('getAggregateFromServer'));
+ ok('i334 funded chip states + form fields + clone never copies funded/record',
+    adm334.includes('FundedChip334') && adm334.includes('Partial ')
+    && adm334.includes('Unfunded / Funded নয়')
+    && adm334.includes('Brand money record / ব্র্যান্ডের টাকার রেকর্ড')
+    && adm334.includes('clone never copies funded')
+    && adm334.includes('Amount received (USD)'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -30,6 +30,8 @@ import {
   payoutIntegrity324, walletCooling324, proofFrozen324, type KillSwitch324,
   fetchAdminCounts329, fetchAdminDoc329, fetchAdminUsersByIds329, // i329 step4
   fetchAdminCampaignsByIds329, fetchAdminOrdersByIds329, adminStatusBadge329,
+  fundedTruth334, validateFundedRecord334, fetchLiability334, saveCampaignFunding334, // i334 (1.1)
+  type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
   type AdminPage329, type AdminCursor329, type AdminCounts329,
   type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc,
@@ -202,7 +204,7 @@ const TABS308 = [ // i329 (0.10) money-first order, badges show waiting counts
   ["support", "🎧 Support"], ["more", "🧰 More"],
 ] as const;
 type Tab308 = (typeof TABS308)[number][0];
-const money308 = (cents: number) => "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money308 = (cents: number) => (cents < 0 ? "-$" : "$") + (Math.abs(cents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); // i334 shortfall sign
 const safeHref309 = safeHttpHref311; // i311 shared sanitizer
 const ERR309: Record<string, string> = {
   "campaign-numbers-required": "Budget, slots and rate must be real numbers above 0 (slots a whole number, rate at least $0.01).",
@@ -294,12 +296,20 @@ const ERR309: Record<string, string> = {
   "order-proof-locked311": "🔒 Proof is frozen (approved/paid/dispute) — it cannot be changed by the promoter. / প্রমাণ frozen (approved/paid/dispute) — প্রমোটার বদলাতে পারবেন না।",
   "deletion-not-requested313": "No pending deletion request for this promoter. Refreshing…",
   "campaign-idempotency-mismatch311": "This create form was already submitted with different details. Close and reopen the form to create another campaign.",
+  // i334 friendly bn/en errors (1.1 brand money record)
+  "funded-amount334": "Brand money amount must be a real USD amount above $0 (or clear all record fields). / ব্র্যান্ডের টাকার পরিমাণ $0-এর বেশি সঠিক USD হতে হবে (অথবা রেকর্ডের সব ঘর খালি করুন)।",
+  "funded-date334": "Received date must be a real date, not in the future. / টাকা পাওয়ার তারিখ সঠিক হতে হবে, ভবিষ্যতের তারিখ নয়।",
+  "funded-method334": "Write how the brand money arrived (method, e.g. bank / Binance / bKash). / ব্র্যান্ডের টাকা কীভাবে এসেছে লিখুন (method, যেমন bank / Binance / bKash)।",
+  "funded-reference334": "Reference is too long (max 120 characters). / Reference বেশি লম্বা (সর্বোচ্চ ১২০ অক্ষর)।",
+  "funded-record-rules-pending334": "Campaign saved, but the brand money record was NOT saved — publish the new Firestore rules (campaignFunding) first, then edit and save the record again. / Campaign সেভ হয়েছে, কিন্তু ব্র্যান্ডের টাকার রেকর্ড সেভ হয়নি — আগে নতুন Firestore rules (campaignFunding) পাবলিশ করুন, তারপর edit করে রেকর্ড আবার সেভ করুন।",
+  "unfunded-override-required334": "This campaign is not fully funded by recorded brand money — selecting needs a written override reason (audited). / এই campaign-এ রেকর্ড করা ব্র্যান্ডের টাকায় পুরো funded নয় — সিলেক্ট করতে লিখিত override কারণ লাগবে (audit হবে)।",
 };
 const errText309 = (err: unknown) => ERR309[(err as Error)?.message || ""] || ((err as Error)?.message || "sync error — check connection/permissions");
 const emptyForm308 = (): CampaignForm308 => ({
   title: "", brand: "", category: categories[0].name, desc: "", budget: 0,
   creatorsNeeded: 1, ratePerMillion: 0, platform: "Facebook · TikTok · YouTube",
   deadlineDate: "", funded: false, status: "draft",
+  fundedRecord334: { amountUsd: "", receivedDate: "", method: "", reference: "" }, // i334
   assetPack: { logoLink: "", colour: "", tagline: "", donts: "" },
   rights: { ...DEFAULT_RIGHTS },
 });
@@ -399,6 +409,9 @@ export default function P() {
   const [notifTo, setNotifTo] = useState("");
   // i329 (0.9+0.10) paginated queues + counts + URL/offline state.
   const [counts329, setCounts329] = useState<AdminCounts329 | null>(null);
+  const [liab334, setLiab334] = useState<LiabilityBoard334 | null>(null); // i334 liability board
+  const fundInitialRef334 = useRef(JSON.stringify(emptyForm308().fundedRecord334));
+  const fundKnownRef334 = useRef(true); // i334 false = record unreadable, empty form must not wipe it
   type PageMeta329 = { cursor: AdminCursor329 | null; hasMore: boolean;
     total: number | null; indexPending329?: boolean; legacy329?: boolean;
     loaded: boolean; loading: boolean };
@@ -532,11 +545,12 @@ export default function P() {
   const refresh = useCallback(async (tabOverride?: Tab308) => {
     const seq309 = ++refreshSeq309.current; // i309 older refresh never overwrites newer
     const active = tabOverride || tabRef329.current;
-    const [countsR, healthR, annR, killR] = await Promise.allSettled([
+    const [countsR, healthR, annR, killR, liabR] = await Promise.allSettled([
       fetchAdminCounts329(), fetchPublicHealth(), fetchAnnouncement(),
-      fetchKillSwitch324()]);
+      fetchKillSwitch324(), fetchLiability334()]); // i334 aggregates, 1 read each
     if (refreshSeq309.current !== seq309) return;
     if (countsR.status === "fulfilled") setCounts329(countsR.value);
+    if (liabR.status === "fulfilled") setLiab334(liabR.value);
     if (healthR.status === "fulfilled") setHealth(healthR.value);
     if (annR.status === "fulfilled" && annR.value) setAnn(annR.value);
     if (killR.status === "fulfilled") setKill324(killR.value);
@@ -693,6 +707,18 @@ export default function P() {
     const b = adminStatusBadge329(status);
     return <span className={`badge ${b.cls}`}>{b.icon} {status}</span>;
   };
+  // i334 (1.1) funded truth chip: record vs budget, icon+text+amount.
+  const FundedChip334 = ({ c }: { c: AdminCampaign }) => {
+    const t = fundedTruth334({ budgetCents: c.budgetCents ?? Math.round((c.budget || 0) * 100),
+      fundedFlag: c.funded, record: c.funding334, recordKnown: c.fundingKnown334 });
+    if (t.state === "funded") return <span className="badge green">✔ Funded {money308(t.recordedCents)}
+      {t.pct !== null && t.pct > 100 ? ` (${t.pct}%)` : ""} / Funded</span>;
+    if (t.state === "partial") return <span className="badge amber">⏳ Partial {money308(t.recordedCents)}
+      {" "}of {money308(t.budgetCents)} ({t.pct}%) · short {money308(t.shortfallCents)} / আংশিক</span>;
+    if (t.state === "legacy") return <span className="badge amber">⚠️ Funded label only — no money record / শুধু লেবেল, টাকার রেকর্ড নেই</span>;
+    if (t.state === "unknown") return <span className="badge gray">? Funding record unknown (rules pending) / রেকর্ড অজানা</span>;
+    return <span className="badge red">⛔ Unfunded / Funded নয়</span>;
+  };
   const ItemLink329 = ({ id }: { id: string }) => (
     <button type="button" className="adm329-linkbtn" aria-label="Copy link to this item / এই আইটেমের লিংক কপি"
       title="Copy link / লিংক কপি" onClick={() => copyItemLink329(id)}>🔗</button>);
@@ -732,16 +758,44 @@ export default function P() {
 
   const formDirty309 = showForm && !!(form.title.trim() || form.brand.trim() || form.desc.trim());
   const discardForm309 = () => !formDirty309 || confirm309("Discard the unsaved campaign form?");
-  const saveCampaign = () => act(editId ? "campaign.update" : "campaign.create", editId || form.title, async () => {
-    const errs = form.assetPack ? validateAssetPack(form.assetPack) : [];
-    if (errs.length) throw new Error("Check logo link (public https) / colour / tagline length");
-    if (editId) {
-      const cur = camps.find((c) => c.id === editId);
-      await adminUpdateCampaign308(editId, form, cur?.selected || 0);
-    } else { if (!campKeyRef311.current) newCampKey311(); await adminCreateCampaign308(form, campKeyRef311.current); }
-    newCampKey311(); // i311 regenerate after success
-    setShowForm(false); setEditId(null); setForm(emptyForm308());
-  });
+  const saveCampaign = () => {
+    // i334 brand money record: validate before any write; save after
+    // the campaign (needs its id); unchanged record is never rewritten
+    // (pre-rules-publish edits keep working), unreadable record with
+    // empty fields is never wiped.
+    const fr = form.fundedRecord334 || { amountUsd: "", receivedDate: "", method: "", reference: "" };
+    const rec334 = { amountCents: fr.amountUsd.trim() === "" ? 0 : Math.round(Number(fr.amountUsd) * 100),
+      receivedDate: fr.receivedDate, method: fr.method, reference: fr.reference };
+    const recChanged334 = JSON.stringify(fr) !== fundInitialRef334.current;
+    const today334 = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+    const truth334 = fundedTruth334({ budgetCents: Math.round((form.budget || 0) * 100),
+      fundedFlag: form.funded, record: rec334.amountCents > 0 ? rec334 : null, recordKnown: true });
+    // i334 a known record owns the flag: budget edits re-derive it, a
+    // cleared record un-funds; manual flag only survives with no record.
+    const formToSave334 = fundKnownRef334.current && (rec334.amountCents > 0 || recChanged334)
+      ? { ...form, funded: truth334.state === "funded" } : form;
+    return act(editId ? "campaign.update" : "campaign.create", editId || form.title, async () => {
+      const errs = form.assetPack ? validateAssetPack(form.assetPack) : [];
+      if (errs.length) throw new Error("Check logo link (public https) / colour / tagline length");
+      if (recChanged334) { const fe = validateFundedRecord334(rec334, today334);
+        if (fe.length) throw new Error(fe[0]); }
+      let campId334 = editId || "";
+      if (editId) {
+        const cur = camps.find((c) => c.id === editId);
+        await adminUpdateCampaign308(editId, formToSave334, cur?.selected || 0);
+      } else { if (!campKeyRef311.current) newCampKey311();
+        campId334 = await adminCreateCampaign308(formToSave334, campKeyRef311.current); }
+      if (recChanged334) // i334 record + funded flip + audit, one tx in store
+        await saveCampaignFunding334(user?.uid || "admin", campId334, rec334,
+          Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+      newCampKey311(); // i311 regenerate after success
+      fundInitialRef334.current = JSON.stringify(emptyForm308().fundedRecord334);
+      fundKnownRef334.current = true;
+      setShowForm(false); setEditId(null); setForm(emptyForm308());
+    }, undefined, recChanged334
+      ? `funded334 state ${truth334.state} recorded ${rec334.amountCents}c budget ${truth334.budgetCents}c`
+      : "");
+  };
   const editCampaign = (c: AdminCampaign, clone = false) => {
     if (!discardForm309()) return;
     if (clone) newCampKey311(); // i311 clone gets fresh idempotency key
@@ -750,11 +804,22 @@ export default function P() {
       category: c.category || categories[0].name, desc: c.desc || "",
       budget: c.budget || 0, creatorsNeeded: c.creatorsNeeded || 1,
       ratePerMillion: c.ratePerMillion || 0, platform: c.platform || "Facebook · TikTok · YouTube",
-      deadlineDate: c.deadlineDate || "", funded: !!c.funded,
+      deadlineDate: c.deadlineDate || "", funded: clone ? false : !!c.funded, // i334 clone never copies funded
+      fundedRecord334: clone || !c.funding334
+        ? { amountUsd: "", receivedDate: "", method: "", reference: "" }
+        : { amountUsd: (c.funding334.amountCents / 100).toFixed(2),
+            receivedDate: c.funding334.receivedDate, method: c.funding334.method,
+            reference: c.funding334.reference },
       status: clone ? "draft" : c.status,
       assetPack: c.assetPack || { logoLink: "", colour: "", tagline: "", donts: "" },
       rights: c.rights || { ...DEFAULT_RIGHTS },
     });
+    fundKnownRef334.current = clone ? true : c.fundingKnown334 !== false; // i334
+    fundInitialRef334.current = JSON.stringify(clone || !c.funding334
+      ? { amountUsd: "", receivedDate: "", method: "", reference: "" }
+      : { amountUsd: (c.funding334.amountCents / 100).toFixed(2),
+          receivedDate: c.funding334.receivedDate, method: c.funding334.method,
+          reference: c.funding334.reference });
     setEditId(clone ? null : c.id); setShowForm(true); goTab329("campaigns");
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
@@ -855,6 +920,39 @@ export default function P() {
             <div className="adm308-kpi"><b>{kpiMoney329(stats.paidTotal)}</b><span>Paid out (receipts recorded)</span></div>
             <div className="adm308-kpi"><b>{stats.openTickets === null && stats.openDisputes === null ? "—" : (stats.openTickets || 0) + (stats.openDisputes || 0)}</b><span>Open tickets + disputes</span></div>
           </div>
+          <div className="panel"><h3>💰 Liability board / দায়ের হিসাব</h3>
+            <p className="adm308-muted">What Iftopia owes promoters vs recorded brand money.
+            / প্রমোটারদের কাছে Iftopia-র দায় বনাম রেকর্ড করা ব্র্যান্ডের টাকা।</p>
+            <div className="adm308-kpis" style={{ marginBottom: 8 }}>
+              <div className="adm308-kpi"><b>{liab334?.liability ? money308(liab334.liability.totalOwedCents) : "—"}</b>
+                <span>Σ Owed total / মোট দায়</span></div>
+              <div className="adm308-kpi"><b>{liab334?.liability ? money308(liab334.liability.availableCents) : "—"}</b>
+                <span>Available, not yet requested / Available, এখনো রিকোয়েস্ট হয়নি</span></div>
+              <div className="adm308-kpi"><b>{liab334?.liability ? money308(liab334.liability.pendingCents) : "—"}</b>
+                <span>Pending (approved, not available) / Pending (approved)</span></div>
+              <div className="adm308-kpi"><b>{liab334?.liability ? money308(liab334.liability.reservedCents) : "—"}</b>
+                <span>Reserved (payout requested) / Reserved (পেআউট রিকোয়েস্ট)</span></div>
+              <div className="adm308-kpi"><b>{liab334?.fundedRecordedCents != null ? money308(liab334.fundedRecordedCents) : "—"}</b>
+                <span>Brand money recorded{liab334?.fundedRecords != null ? ` (${liab334.fundedRecords} records)` : ""} / রেকর্ড করা ব্র্যান্ডের টাকা</span></div>
+              <div className="adm308-kpi"><b>{liab334?.coverageCents != null ? money308(liab334.coverageCents) : "—"}</b>
+                <span>{liab334?.coverageCents != null && liab334.coverageCents < 0
+                  ? "⚠️ Shortfall vs owed / দায়ের তুলনায় ঘাটতি" : "Coverage vs owed / দায়ের তুলনায় কভারেজ"}</span></div>
+              <div className="adm308-kpi"><b>{liab334?.liveBudgetCents != null ? money308(liab334.liveBudgetCents) : "—"}</b>
+                <span>Live + paused campaign budgets / Live + paused বাজেট</span></div>
+              <div className="adm308-kpi"><b>{liab334?.liability ? money308(liab334.liability.disputedCents) : "—"}</b>
+                <span>Disputed (at stake, not in Σ owed) / Disputed (মোট দায়ে নেই)</span></div>
+            </div>
+            {!!liab334?.liability?.overReservedCents && <p className="adm324-warn" role="alert">
+              ⚠️ Reserved exceeds available gross by {money308(liab334.liability.overReservedCents)} — payout requests claim more than approved orders prove. Investigate before paying.
+              / Reserved, available-এর চেয়ে {money308(liab334.liability.overReservedCents)} বেশি — পেমেন্টের আগে খতিয়ে দেখুন।</p>}
+            <p className="adm308-muted">
+              {liab334 === null ? "Loading liability… / হিসাব লোড হচ্ছে…"
+                : liab334.liability === null ? "⚠️ Liability sums could not load — “—” means unknown, not $0. Refresh to retry. / হিসাব লোড হয়নি — “—” মানে অজানা, $0 নয়।"
+                : "Totals are server sums of recorded cents fields (all records, not just the loaded page). Legacy records without cents fields are not included. Reserved is part of available gross, never double-counted."
+                  + (liab334.fundedRecordedCents === null
+                    ? " Brand money record could not load — publish the new Firestore rules (campaignFunding) to enable it. / ব্র্যান্ডের টাকার রেকর্ড লোড হয়নি — নতুন Firestore rules (campaignFunding) পাবলিশ করুন।" : "")}
+            </p>
+          </div>
           {!!(counts329?.pendingPayouts || counts329?.pendingProofs || counts329?.pendingApps) &&
             <div className="panel"><h3>Needs you now / এখনই দরকার</h3>
               <div className="adm308-acts">
@@ -878,7 +976,7 @@ export default function P() {
               ? `Campaigns ${health.campaigns ? "✔" : "✖"} · Promoters ${health.promoters ? "✔" : "✖"} · Announcement ${health.announcement ? "✔" : "—"}`
               : "Checking…"}</p>
             <div className="adm308-acts">
-              <button className="btn btn-purple" onClick={() => { if (!discardForm309()) return; newCampKey311(); setShowForm(true); setEditId(null); setForm(emptyForm308()); goTab329("campaigns"); }}>＋ New Campaign</button>
+              <button className="btn btn-purple" onClick={() => { if (!discardForm309()) return; newCampKey311(); setShowForm(true); setEditId(null); setForm(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; goTab329("campaigns"); }}>＋ New Campaign</button>
               <button className="btn btn-ghost" onClick={() => refresh()}>↻ Refresh data</button>
             </div>
           </div>
@@ -889,7 +987,7 @@ export default function P() {
             <p className="adm308-muted">Create, edit, clone, go live, pause or close campaigns. Draft = only you see it. Test with a draft first.
             {pageMeta329.applications?.hasMore ? " Applied counts cover loaded applications — open Applications and Load more for the rest." : ""}</p>
             <div className="adm308-acts">
-              <button className="btn btn-purple" onClick={() => { if (showForm && !discardForm309()) return; if (!showForm) newCampKey311(); setShowForm(!showForm); setEditId(null); setForm(emptyForm308()); }}>
+              <button className="btn btn-purple" onClick={() => { if (showForm && !discardForm309()) return; if (!showForm) newCampKey311(); setShowForm(!showForm); setEditId(null); setForm(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; }}>
                 {showForm ? "Close form" : "＋ New Campaign"}</button>
             </div>
             {showForm && <div style={{ marginTop: 16 }}>
@@ -907,8 +1005,52 @@ export default function P() {
                 <label>Deadline<input className="input" type="date" value={form.deadlineDate} onChange={(e) => setForm({ ...form, deadlineDate: e.target.value })} /></label>
                 <label>Status<select className="input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
                   {[...new Set([form.status, "draft", "live", "paused", "closed", "completed", "cancelled"])].map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
-                <label>Funded?<select className="input" value={form.funded ? "yes" : "no"} onChange={(e) => setForm({ ...form, funded: e.target.value === "yes" })}>
-                  <option value="no">Not funded yet</option><option value="yes">Funded ✔</option></select></label>
+                <label>Funded label (manual, only until a money record exists) / Funded লেবেল
+                  <select className="input" value={form.funded ? "yes" : "no"} onChange={(e) => setForm({ ...form, funded: e.target.value === "yes" })}>
+                  <option value="no">Not funded yet</option><option value="yes">Funded ✔ (label only)</option></select></label>
+                {/* i334 brand money record: admin-only, derives the real chip */}
+                <div className="adm308-wide adm324-cell">
+                  <b>🏦 Brand money record / ব্র্যান্ডের টাকার রেকর্ড</b>
+                  <p className="adm308-muted" style={{ margin: "6px 0" }}>
+                    Money actually received from the brand. Admin-only — promoters never see method/reference.
+                    The funded chip is derived from this record vs budget; saving a record overrides the manual label.
+                    Clear all four fields to remove the record.
+                    / ব্র্যান্ডের কাছ থেকে আসলে পাওয়া টাকা। শুধু অ্যাডমিন দেখবেন।</p>
+                  {!fundKnownRef334.current && <p className="adm324-warn" role="alert">
+                    ⚠️ Existing record could not load (Firestore rules publish pending?) — leaving these fields empty will NOT erase it.
+                    / আগের রেকর্ড লোড হয়নি — খালি রাখলে মুছবে না।</p>}
+                  <div className="adm308-form" style={{ paddingBottom: 0 }}>
+                    <label>Amount received (USD) / পাওয়া টাকা (USD)
+                      <input className="input" type="number" inputMode="decimal" min="0" step="0.01"
+                        value={form.fundedRecord334?.amountUsd || ""} placeholder="0.00"
+                        onChange={(e) => setForm({ ...form, fundedRecord334: { ...(form.fundedRecord334!), amountUsd: e.target.value } })} /></label>
+                    <label>Received date / পাওয়ার তারিখ
+                      <input className="input" type="date" value={form.fundedRecord334?.receivedDate || ""}
+                        onChange={(e) => setForm({ ...form, fundedRecord334: { ...(form.fundedRecord334!), receivedDate: e.target.value } })} /></label>
+                    <label>Method / মাধ্যম
+                      <input className="input" value={form.fundedRecord334?.method || ""}
+                        placeholder="Bank / Binance / bKash / cash"
+                        onChange={(e) => setForm({ ...form, fundedRecord334: { ...(form.fundedRecord334!), method: e.target.value } })} /></label>
+                    <label>Reference / রেফারেন্স
+                      <input className="input" value={form.fundedRecord334?.reference || ""}
+                        placeholder="TrxID / invoice / note"
+                        onChange={(e) => setForm({ ...form, fundedRecord334: { ...(form.fundedRecord334!), reference: e.target.value } })} /></label>
+                  </div>
+                  <p style={{ margin: "10px 0 0" }}>
+                    {(() => { const fr = form.fundedRecord334;
+                      const cents = fr && fr.amountUsd.trim() !== "" && Number.isFinite(Number(fr.amountUsd))
+                        ? Math.round(Number(fr.amountUsd) * 100) : 0;
+                      const t = fundedTruth334({ budgetCents: Math.round((form.budget || 0) * 100),
+                        fundedFlag: form.funded,
+                        record: cents > 0 ? { amountCents: cents, receivedDate: fr!.receivedDate,
+                          method: fr!.method, reference: fr!.reference } : null, recordKnown: true });
+                      return <span className={`badge ${t.state === "funded" ? "green" : t.state === "unfunded" ? "red" : "amber"}`}>
+                        {t.state === "funded" ? `✔ Funded ${money308(t.recordedCents)}`
+                          : t.state === "partial" ? `⏳ Partial ${money308(t.recordedCents)} of ${money308(t.budgetCents)} (${t.pct}%) · short ${money308(t.shortfallCents)}`
+                          : t.state === "legacy" ? "⚠️ Funded label only — no money record"
+                          : "⛔ Unfunded / Funded নয়"}</span>; })()}
+                  </p>
+                </div>
                 <label className="adm308-wide">Brief / description<textarea className="input" rows={4} value={form.desc}
                   onChange={(e) => setForm({ ...form, desc: e.target.value })}
                   placeholder="Logo placement, duration, what promoters must do…" /></label>
@@ -936,11 +1078,25 @@ export default function P() {
               </div>
             </div>}
           </div>
+          {camps.length > 0 && <p className="adm308-muted" role="status">
+            🏦 Brand money recorded on loaded campaigns: {money308(camps.reduce((s, c) => s + (c.funding334?.amountCents || 0), 0))}
+            {pageMeta329.campaigns?.hasMore
+              ? ` — loaded ${camps.length} of ${pageMeta329.campaigns.total ?? "?"} campaigns only (truncated, Load more for the rest) / শুধু লোড করা campaign-এর হিসাব`
+              : " — all campaigns loaded / সব campaign লোড হয়েছে"}
+            {camps.some((c) => c.fundingKnown334 === false)
+              ? " · ⚠️ some funding records could not load (rules publish pending), sum may be incomplete" : ""}
+          </p>}
           {camps.filter(match).map((c) => (
             <div className={`adm308-card ${item329 === c.id ? "adm329-hit" : ""}`} id={`adm329-${c.id}`} key={c.id}>
-              <b>{c.title}</b> <SB329 status={c.status} />
+              <b>{c.title}</b> <SB329 status={c.status} /> <FundedChip334 c={c} />
               <div className="adm308-muted">{c.brand} · {c.category} · {c.platform}<br />
-                Budget ${c.budget.toLocaleString("en-US")} · Rate ${c.ratePerMillion ?? "—"}/1M views · {c.funded ? "Funded ✔" : "Not funded"}<br />
+                Budget ${c.budget.toLocaleString("en-US")} · Rate ${c.ratePerMillion ?? "—"}/1M views<br />
+                {c.funding334 && c.funding334.amountCents > 0
+                  ? <>🏦 Received {money308(c.funding334.amountCents)} · {c.funding334.receivedDate} · {c.funding334.method}
+                      {c.funding334.reference ? ` · Ref ${c.funding334.reference}` : ""}<br /></>
+                  : c.fundingKnown334 === false
+                    ? <>🏦 Funding record unknown — publish Firestore rules (campaignFunding)<br /></>
+                    : <>🏦 No brand money record yet / এখনো টাকার রেকর্ড নেই<br /></>}
                 Slots {c.selected || 0}/{c.creatorsNeeded || 0} selected · {appliedCount.get(c.id) || 0} applied
                 {c.deadlineDate ? ` · Deadline ${c.deadlineDate}` : ""}</div>
               <div className="adm308-acts">
@@ -973,6 +1129,7 @@ export default function P() {
               {a.shortlisted308 && <span className="badge blue">⭐ shortlisted</span>}
               {briefState311 === "changed" && <span className="badge amber"> ⚠️ terms changed since application</span>}
               {briefState311 === "legacy" && <span className="badge gray"> brief version unknown (legacy)</span>}
+              {camp311 && <> <FundedChip334 c={camp311} /></>}
               <div className="adm308-muted">Campaign: {a.campaignTitle}<br />
                 {u ? `@${u.username} · ${u.category} · ${u.platforms.join(", ")} · ${u.verified ? "Verified ✔" : "Not verified"}` : a.creatorUid}
                 {a.expectedViews ? <><br />Expected views: {a.expectedViews}</> : null}
@@ -991,12 +1148,32 @@ export default function P() {
                     title={u?.suspended ? "Suspended — unsuspend before selecting / সাসপেন্ড করা আছে — আগে আনসাসপেন্ড করুন" : undefined}
                     aria-disabled={!!u?.suspended} onClick={() => {
                     const camp314 = camps.find((c) => c.id === a.campaignId);
-                    if (camp314 && !camp314.funded && !confirm309("This campaign is NOT marked funded. Selecting creates a real payout liability. Continue?")) return; // i314
+                    // i334 warn + override with audited reason unless the
+                    // recorded brand money fully funds the budget.
+                    const truth334 = camp314 ? fundedTruth334({
+                      budgetCents: camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100),
+                      fundedFlag: camp314.funded, record: camp314.funding334,
+                      recordKnown: camp314.fundingKnown334 }) : null;
+                    let unfundedReason334 = "";
+                    if (!truth334 || truth334.state !== "funded") {
+                      const why334 = !truth334 ? "Funding status is unknown (campaign not loaded)."
+                        : truth334.state === "partial" ? `Only partially funded: ${money308(truth334.recordedCents)} of ${money308(truth334.budgetCents)} recorded, short ${money308(truth334.shortfallCents)}.`
+                        : truth334.state === "legacy" ? "Funded label only — no brand money record."
+                        : truth334.state === "unknown" ? "Funding record unknown (Firestore rules publish pending?)."
+                        : "This campaign is UNFUNDED — no brand money recorded.";
+                      const typed334 = window.prompt(
+                        `⚠️ ${why334}\nSelecting creates a real payout liability.\n`
+                        + "Type the override reason to continue (audited) / Override-এর কারণ লিখুন (audit হবে):", "");
+                      if (!typed334 || typed334.trim().length < 3) return;
+                      unfundedReason334 = typed334.trim();
+                    }
                     if (u && !u.verified && !confirm309("This promoter is not verified yet. Select anyway?")) return;
                     const override311 = briefState311 === "changed";
                     if (override311 && !confirm309("Campaign terms changed since this promoter applied. Select them under the UPDATED terms?")) return;
-                    act("application.select" + (override311 ? ".brief-override" : ""), a.id,
-                    async () => { await selectApplication239(user?.uid || "admin", a.id, { overrideBrief311: override311 }); },
+                    act("application.select" + (override311 ? ".brief-override" : "")
+                      + (unfundedReason334 ? ".unfunded-override334" : ""), a.id,
+                    async () => { await selectApplication239(user?.uid || "admin", a.id,
+                      { overrideBrief311: override311, unfundedOverrideReason334: unfundedReason334 }); },
                     { uid: a.creatorUid, icon: "🎉", text: `You were selected for "${a.campaignTitle}"${override311 ? " under the updated campaign terms — please re-check the brief, rate and deadline" : ""}. Post the logo and submit proof from your order.`, href: "/dashboard/my-work?view=orders" });
                   }}>
                     ✔ Select promoter</button>
