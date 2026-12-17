@@ -6761,3 +6761,24 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  html[data-theme="dark"] .dash-in77 .pf306-edit,html[data-theme="dark"] .dash-in77 .pf306-complete{background:#241b3d!important;color:#c4b5fd!important;border-color:#3b2f6e!important}
  html[data-theme="dark"] .dash-in77 .pf306-cam{background:#241b3d!important;color:#d9f99d!important;border-color:#3b2f6e!important}
 }
+
+/* i353 center Iftopia: whole circle+label one click target, label
+   balanced with other 12px tab labels, mascot alive (bob+blink+aura) */
+@media(max-width:900px){
+ .tab307.tab328{overflow:visible}
+ .tab328-ai{position:relative;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ .tab328-ai>*{pointer-events:none}
+ .tab328-ai::before{content:"";position:absolute;left:50%;top:-32px;width:68px;height:68px;transform:translateX(-50%);border-radius:50%}
+ .tab328-ai:active .tab328-center{transform:scale(.94)}
+ .tab328-ailabel{height:15px;margin-top:3px;align-items:flex-end}
+ .tab339-wordmark{height:14px;max-width:54px}
+ .tab328-ai.on .tab339-wordmark{filter:drop-shadow(0 1px 4px rgba(98,23,238,.35))}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:900px){
+ @keyframes live353{0%,100%{transform:translateY(0) scale(1,1)}42%{transform:translateY(-3px) scale(1.02,1.02)}48%{transform:translateY(-3px) scale(1.02,.86)}54%{transform:translateY(-3px) scale(1.02,1.02)}72%{transform:translateY(-1px) rotate(-1.2deg)}84%{transform:translateY(-1px) rotate(1.2deg)}}
+ .tab328-center img{animation:live353 4.8s ease-in-out infinite;transform-origin:50% 42%}
+ .tab328-center{animation:idle340 4.6s ease-in-out infinite}
+}
+@media(prefers-reduced-motion:reduce) and (max-width:900px){
+ .tab328-center,.tab328-center img,.tab328-center::after{animation:none!important}
+}
