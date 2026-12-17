@@ -5374,3 +5374,25 @@ html body .camp114 .camp84-desc.camp299-desc{display:-webkit-box!important;-webk
 .cat302 .cat302-card p{margin:0 0 10px}
 .cat302 .cat302-card .cat295-count{margin-top:auto!important;margin-bottom:0}
 @media(max-width:900px){.camp302-toolbar{flex-wrap:wrap}.camp302-toolbar .input{flex:1 1 100%}.camp302-toolbar select.input{flex:1 1 150px}.auth302 .auth298-side .login189-video{width:140px;height:140px}}
+
+/* i303 human-eye desktop78: pricing views orphan, hero balance,
+   sticky edge ghost pill fragments, whitespace, category icons.
+   Splash 4s owner keep, hero pill/headline exact text. */
+.pricing303 .plan .amt{max-width:13ch;margin-inline:auto;text-wrap:balance;overflow-wrap:normal;word-break:normal;font-size:clamp(27px,3vw,34px)}
+.pricing303 .sec-head h2,.pricing303 .page-hero h1{text-wrap:balance;max-width:760px;margin-inline:auto}
+.home303 h1{max-width:860px;text-wrap:balance;line-height:1.08}
+.home303 h1 em{display:block;text-wrap:balance}
+.home303 .hero-in{padding-top:40px;padding-bottom:44px}
+.home303 .hero-sub{margin-bottom:22px;text-wrap:balance}
+.camp303-toolbar{background:#fff!important;overflow:hidden;isolation:isolate;z-index:45!important;box-shadow:0 10px 28px rgba(76,29,149,.10),0 0 0 6px #faf9f7}
+.camp303-toolbar::before{content:"";position:absolute;inset:-8px -2px auto;height:8px;background:#faf9f7;z-index:-1}
+.chip303-wrap{overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}
+.camp302-pillsrow{position:relative;z-index:1;background:transparent}
+.sec.help303{padding-top:22px!important}
+.help303 .help299-searchwrap{margin-bottom:14px}
+.help303 .help299-pills{margin-bottom:18px!important}
+.auth303 .auth298-side{gap:8px;padding:28px!important}
+.auth303 .auth-form{padding-top:18px;padding-bottom:18px}
+.cat303 .cat302-card .cat-ic{width:60px;height:60px;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
+.cat303 .cat302-card{padding:22px!important}
+@media(max-width:900px){.home303 .hero-in{padding-top:32px;padding-bottom:36px}.auth303 .auth298-side{padding:22px!important}}

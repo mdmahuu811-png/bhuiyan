@@ -15,7 +15,7 @@ export default function Home() {
     <>
       <JsonLd data={faqLd(faqs.slice(0, 2))} />{/* i269 structured data = visible home FAQ 2 only, never invisible questions */}
       {/* HERO */}
-      <section className="hero home51 home54 home139 home144 home298 home302">
+      <section className="hero home51 home54 home139 home144 home298 home302 home303">
         <div className="wrap hero-in">
           {/* i122 signed-in welcome moved below hero, hero stays clean */}
           <span className="hero-badge home139-badge home298-badge">{t("heroBadge")}</span>

@@ -71,7 +71,7 @@ function List() {
       <section className="sec" style={{ paddingTop: 48 }} data-avoid-mascot220>{/* i224 mascot never overlaps campaigns text/cards */}
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
-          <div className="toolbar toolbar221 camp298-toolbar camp299-toolbar camp302-toolbar" data-avoid-mascot220>
+          <div className="toolbar toolbar221 camp298-toolbar camp299-toolbar camp302-toolbar camp303-toolbar" data-avoid-mascot220>
             <input className="input" maxLength={120} placeholder={t("campSearch234")} value={q} aria-label={t("campSearch234")}
               onChange={(e) => { setQ(e.target.value); setPage(1); }} />
             <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label={t("sort234")}>
@@ -85,7 +85,7 @@ function List() {
             onClick={() => { setQ(""); setCat(""); setFundedOnly(false); setSort("newest"); setPage(1); }}>{t("clear234")}</button>}
           </div>{/* i302 sticky = compact search row only; pills+results scroll away, cards never sliced under 235px bar */}
           <div className="camp302-pillsrow">
-            <div className="chipwrap224 camp299-pills"><div className="chip-row chip216 chip220 chip298-wrap" data-avoid-mascot220 role="group" aria-label={t("catScroll234")} onScroll={(e) => { const el = e.currentTarget; setPillCue224(el.scrollLeft + el.clientWidth < el.scrollWidth - 8); }}>
+            <div className="chipwrap224 camp299-pills"><div className="chip-row chip216 chip220 chip298-wrap chip303-wrap" data-avoid-mascot220 role="group" aria-label={t("catScroll234")} onScroll={(e) => { const el = e.currentTarget; setPillCue224(el.scrollLeft + el.clientWidth < el.scrollWidth - 8); }}>
             <button type="button" className={!cat ? "on" : ""} aria-pressed={!cat} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{catLabel240(c.name)}</button>)}
           </div>{pillCue224 && <span className="chipcue224" aria-hidden>›</span>}</div>

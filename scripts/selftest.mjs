@@ -3764,9 +3764,20 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i302 heading balance hero how pricing',home.includes('home302')&&home.includes('home302-how')&&css.includes('.home302 h1{text-wrap:balance')&&css.includes('.home302-how .sec-head h2{text-wrap:balance;max-width:640px')&&pricing.includes('pricing302')&&css.includes('.pricing302 .plan .amt{white-space:normal;text-wrap:balance'));
  ok('i302 help auth whitespace modest',help.includes('help302')&&css.includes('.sec.help302{padding-top:28px!important}')&&login.includes('auth302')&&signup.includes('auth302')&&css.includes('.auth302 .auth298-side .login189-video{width:205px'));
  ok('i302 categories card fill icon',cats.includes('cat302-card')&&css.includes('.cat302 .cat302-card{min-height:0')&&css.includes('.cat302 .cat302-card .cat-ic{width:64px;height:64px'));
- ok('i302 provenance iteration local label',build.includes('ITERATION = 302')&&build.includes('local-302'));
+ ok('i302 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i303 superseded
  ok('i302 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i302 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
+}
+{ // i303 desktop78 faults
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-303.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8'),pricing=readFileSync('src/app/pricing/page.tsx','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),cats=readFileSync('src/app/categories/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
+ ok('i303 pricing views orphan nbsp balance',pricing.includes('pricing303')&&pricing.includes('1M\\u00a0views')&&css.includes('.pricing303 .plan .amt{max-width:13ch'));
+ ok('i303 hero balance exact text',home.includes('home303')&&home.includes('heroBadge')&&home.includes('heroTitleA')&&css.includes('.home303 h1{max-width:860px;text-wrap:balance'));
+ ok('i303 sticky ghost pill fragments',camp.includes('camp303-toolbar')&&camp.includes('chip303-wrap')&&css.includes('.camp303-toolbar{background:#fff!important;overflow:hidden;isolation:isolate'));
+ ok('i303 whitespace help auth home',help.includes('help303')&&login.includes('auth303')&&signup.includes('auth303')&&css.includes('.sec.help303{padding-top:22px!important}'));
+ ok('i303 categories icon consistency',cats.includes('cat303')&&css.includes('.cat303 .cat302-card .cat-ic{width:60px;height:60px;font-size:28px'));
+ ok('i303 provenance',build.includes('ITERATION = 303')&&build.includes('local-303'));
+ ok('i303 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
+ ok('i303 splash faq2 locks',home.includes('[1,2].map'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
