@@ -141,8 +141,9 @@ export function AvailabilityCalendar({ seed = 1 }: { seed?: number }) {
 }
 // Toast system (event-based, no provider plumbing). Iteration 88:
 // error kind = red icon/role alert — validation never looks like success.
-export function toast(msg: string, kind: "ok" | "error" = "ok") { window.dispatchEvent(new CustomEvent("bhuiyan-toast", { detail: { msg, kind } })); }
-export function ToastHost() {
+export function toast(_msg: string, _kind: "ok" | "error" = "ok") { /* i354 owner: ALL toasts removed, UI state shows result inline */ }
+export function ToastHost() { return null; // i354 no toasts anywhere
+  // eslint-disable-next-line no-unreachable
   const [items, setItems] = useState<{ id: number; msg: string; kind: string }[]>([]);
   useEffect(() => {
     const h = (e: Event) => {

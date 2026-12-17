@@ -6782,3 +6782,27 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
 @media(prefers-reduced-motion:reduce) and (max-width:900px){
  .tab328-center,.tab328-center img,.tab328-center::after{animation:none!important}
 }
+
+/* i354 campaign mobile: ONLY apply form (pitch/platform/profile
+   link/expected views/delivery date/submit). No top info box, no
+   payment/rate/active, no brief/eligibility/lifecycle/details.
+   Desktop unchanged. Apply button stable, never moves up. */
+@media(max-width:900px){
+ .profile-grid.apply355>div:first-child{display:none!important}
+ .profile-grid.apply355{display:block!important}
+ .pay76-card{position:static!important;margin:0!important}
+ .pay76-card>h3:first-of-type,.pay76-amt,.pay76-card>.illus314,.pay76-card>.camp76-meta,.pay76-helper,.sticky314,.est107,.elig354,.step340{display:none!important}
+ .pay76-card>p{display:none!important}
+ .pay76-card form .btn{position:static!important;transform:none!important;min-height:52px}
+}
+/* i354 all toasts removed */
+.toasts,.toast{display:none!important}
+
+/* i355 Details and Apply separate pages */
+.details355 .pay76-card{display:none!important}
+.details355{display:block!important}
+.apply355>div:first-child{display:none!important}
+.apply355{display:block!important}
+.apply355 .pay76-card{position:static!important;margin:0 auto!important;max-width:640px}
+.apply355 .pay76-card>h3:first-of-type,.apply355 .pay76-amt,.apply355 .pay76-card>.illus314,.apply355 .pay76-card>.camp76-meta,.apply355 .pay76-helper,.apply355 .sticky314,.apply355 .est107,.apply355 .elig354,.apply355 .step340,.apply355 .pay76-card>p{display:none!important}
+.apply355 .pay76-card form .btn{position:static!important;transform:none!important;min-height:52px}

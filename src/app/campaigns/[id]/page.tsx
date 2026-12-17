@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineLabel, campaignDeadlineDays, type Campaign } from "@/lib/data";
 import { fetchCampaign, submitApplicationDoc, fetchMyApplications } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
@@ -96,16 +96,16 @@ const L273: Record<Lang, Record<string, string>> = {
 };
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const router = useRouter(); const { user, demo } = useAuth(); const { t, lang } = useLang(); const l = L273[lang];
+  const router = useRouter(); const pathname355 = usePathname(); const applyOnly355 = !!pathname355?.endsWith("/apply"); const { user, demo } = useAuth(); const { t, lang } = useLang(); const l = L273[lang];
   const [c, setC] = useState<Campaign | null>(null); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true);
-  const [f, setF] = useState({ pitch: "", price: "", platformLink: "", expectedViews: "", deliveryDate: "" });
+  const [f, setF] = useState({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" });
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   useEffect(() => { try { const d = JSON.parse(localStorage.getItem("bhuiyan-apply-draft314:" + id) || "null"); // i314 draft autosave restore, device only
     if (d && typeof d === "object") setF((v) => ({ ...v, pitch: String(d.pitch || ""), platformLink: String(d.platformLink || ""), expectedViews: String(d.expectedViews || ""), deliveryDate: String(d.deliveryDate || "") })); } catch {} }, [id]);
   useEffect(() => { try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate) localStorage.setItem("bhuiyan-apply-draft314:" + id, JSON.stringify(f)); } catch {} }, [f, id]); // i314 autosave on change
   useEffect(() => { if (done) try { localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} }, [done, id]); // i314 submitted draft cleared
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
-  const [eligOk, setEligOk] = useState(false);
+  const [eligOk, setEligOk] = useState(true); // i354 eligibility check removed by owner
   useEffect(() => { // i262 signed-in server state is authoritative: rejected/withdrawn can reapply, device mark never overrides it
     if (user) { fetchMyApplications(user.uid).then((mine) => setApplied(mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status)))).catch(() => {}); return; }
     try { const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
@@ -146,13 +146,13 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         const appId = await submitApplicationDoc(user.uid, {
           campaignId: id, campaignTitle: c!.title, pitch: f.pitch, // i236 promoter-only
           price: 0, platformLink: f.platformLink.trim(), // i273 rate is campaign-set, never promoter-declared; profile link actually stored
-          expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, briefVersion: briefVersion(c!),
+          expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, platform: f.platform, briefVersion: briefVersion(c!),
         });
         setDone(`${l.toastOk} (ref ${appId.slice(0, 8)}).`);
       } else setDone(l.doneDemo);
       try { const d = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; localStorage.setItem("bhuiyan-applied", JSON.stringify([...new Set([...d, id])]));
         const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[]; localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify(wd230.filter((x) => x !== id))); } catch {} // i230 fresh application clears withdrawn mark
-      setApplied(true); setConfirmOpen(false); toast(l.toastOk);
+      setApplied(true); setConfirmOpen(false); router.push("/dashboard/my-work?view=applications"); // i354 success -> My Applications, no toast
     } catch (e) { // i315 clear reason, never a bare save failure for known states
       const msg315 = (e as Error)?.message || "";
       const code315 = String((e as { code?: string })?.code || "");
@@ -170,7 +170,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
     [l.bDo, l.bDoV], [l.bDont, l.bDontV], [l.bVer, l.bVerV],
   ];
   return (
-    <div className="wrap profile-grid">
+    <div className={`wrap profile-grid ${applyOnly355 ? "apply355" : "details355"}`}>
       <div>
         <Link href="/campaigns" className="camp76-back"><LineIcon name="back" size={17} />{t("backCampaigns76")}</Link>
         <div className="camp76-card">
@@ -247,6 +247,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             {err && <div className="err">{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
               <textarea id="pitch" className="input" rows={3} required value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>
+            <div className="field"><label className="lbl" htmlFor="platform354">Platform</label>
+              <select id="platform354" className="input" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}><option>Facebook</option><option>TikTok</option><option>YouTube</option></select></div>
             <div className="field"><label className="lbl" htmlFor="plink">{l.plink}</label>
               <input id="plink" className="input" type="url" required value={f.platformLink} onChange={(e) => setF({ ...f, platformLink: e.target.value })} placeholder="https://facebook.com/yourpage" /></div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -256,7 +258,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             {+f.expectedViews > 0 && <p className="est107" aria-live="polite">{t("est107")}: <b>${Math.min(perCreator, (+f.expectedViews / 1000000) * campaignRate(c)).toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · {t("maxPer84")} ${perCreator.toLocaleString("en-US")}</p>}
             <div className="field"><label className="lbl" htmlFor="ddate">{l.ddate}</label>
               <input id="ddate" className="input" type="date" required value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
-            <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
+            <label className="elig354" style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>{l.eligOk}</span></label>
             {id.startsWith("demo-")

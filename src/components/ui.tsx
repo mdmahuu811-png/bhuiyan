@@ -18,8 +18,9 @@ import { HelpModal76 } from "@/components/inner76";
 const catKey63ui: Record<string,string> = {"Comedy & Entertainment":"catComedy63","Beauty & Fashion":"catBeauty63","Food & Cooking":"catFood63","Tech & Gadgets":"catTech63","Sports & Fitness":"catSports63","Education":"catEdu63","Village & Lifestyle":"catVillage63","Business & Finance":"catBiz63","Music & Dance":"catMusic63"};
 export function Logo() {
   const { t } = useLang();
+  const { user, demo } = useAuth(); // i354 logged-in logo -> My Profile, never public hero
   return (
-    <Link href="/" className="logo" aria-label={t("homeLabel")}>
+    <Link href={user || demo ? "/dashboard/profile" : "/"} className="logo" aria-label={t("homeLabel")}>
       <img className="logo-mascot" src={MASCOT_FINAL178} alt="" width={44} height={34} />
       {/* i191 rename: site name is now Iftopia, exact splash
           wordmark pattern (purple iFTOPIA, lime play on i, lime swoosh). */}
@@ -297,7 +298,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
           ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>
           : closed || slots === 0
             ? <button type="button" className="btn camp84-applied" disabled>{closed ? t("campaignClosed") : t("full84")}</button>
-            : <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-apply72"><LineIcon name="check" size={15} />{t("apply")}</Link>}
+            : <Link href={`/campaigns/${encodeURIComponent(c.id)}/apply`} className="btn btn-apply72"><LineIcon name="check" size={15} />{t("apply")}</Link>}
         {/* i111/i112 owner 100pct: no save heart, text-only buttons, Ajgubi card has neither */}
       </div>
     </article>
