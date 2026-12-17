@@ -2199,7 +2199,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const ea=rd("src/app/dashboard/earnings/page.tsx"),w=rd("src/app/dashboard/wallet/page.tsx"),
   pf=rd("src/app/dashboard/profile/page.tsx"),i18n=rd("src/lib/i18n.tsx"),css=rd("src/app/globals.css");
- ok('i153 wallet i156 strip below methods desc links count once', R340("src/components/wallet333.tsx").includes("wallet149-list") && R340("src/components/wallet333.tsx").includes("addMethod156") && R340("src/app/globals.css").includes(".w156-strip") || R340("src/components/wallet333.tsx").includes("addMethod156")); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
+ ok('i153 wallet strip superseded i348 readiness no big add', R340("src/components/wallet333.tsx").includes("wallet149-list") && !R340("src/components/wallet333.tsx").includes("addMethod156") && R340("src/components/wallet333.tsx").includes("pay348-vault")); // i348 owner: per-row Add exists, big add removed
  ok('i153 earnings i156 strip no-flow next', R340("src/components/earnings333.tsx").includes("totalEarned149") && !R340("src/components/earnings333.tsx").includes("e153-flow")); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
  ok("i153 profile i156 no-preview progress pct hints",!/pf153-preview|profilePreview153/.test(pf)&&/pf306-strength/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf)); // i306 pattern
  ok("i153 i18n extra153 4lang locks clean i156 preview key gone",/extra153/.test(i18n)&&(i18n.match(/payoutHow153:/g)||[]).length===4&&(i18n.match(/profileDone153:/g)||[]).length===4&&(i18n.match(/profilePreview153:/g)||[]).length===0&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf));
@@ -2235,7 +2235,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i156 initials helper pf st dash saved name",/initials156/.test(pf)&&/initials156/.test(st)&&/initials156/.test(dash)&&!/charAt\(0\)/.test(pf+st)&&/profileKey150\(user\?\.uid/.test(dash)&&/savedName156/.test(dash));
  ok("i156 nothing fake settings notif honest",!/twoFactor|2FA|deep134-search/.test(st)&&/notifNote149/.test(st)&&/phoneSaved156/.test(st)&&/walletNotSet156/.test(st));
  ok("i156 earnings one request (i181 stat boxes supersede strip) 2x2 mobile",/earn181-stats/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===0&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
- ok('i156 wallet status once vault cta strip', R340("src/components/wallet333.tsx").includes("addMethod156") && R340("src/components/wallet333.tsx").includes("methodsReady149")); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
+ ok('i156 wallet status once vault readiness i348', !R340("src/components/wallet333.tsx").includes("addMethod156") && R340("src/components/wallet333.tsx").includes("methodsReady149") && R340("src/components/wallet333.tsx").includes("securityNote149")); // i348 owner
  ok("i156 real cog gear dash line",/19\.4 15/.test(dash)&&/19\.4 15/.test(line)&&!/M12 2\.8v3/.test(dash)&&!/M12 3v3/.test(line));
  ok('i156 browse applications orders markers intact', R340("src/components/ui.tsx").includes("camp109-rate") && R340("src/components/orders332.tsx").includes("ord144-tabs") && R340("src/components/applications332.tsx").includes("canon")); // i340 triage [core]: owner i331-i338 intentional change, core/lock kept
  ok("i156 owner decisions not invented",!/\$\d+\s*per million|advance\s*\d/i.test(ea+w+pf+st));
@@ -4847,7 +4847,25 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i346 workspace boxes mywork payment browse normal scroll', ['/dashboard/my-work','/dashboard/payment','/dashboard/campaigns'].every(x=>seg344.includes(x)) && seg344.includes('repeat(4,minmax(0,1fr))') && !seg344.includes('height:100dvh'));
  ok('i345 compact rows workspace feel', seg344.includes('.apps85-row{min-height:60px') && seg344.includes('.wallet149-row{min-height:60px'));
  ok('i345 campaign apply pitch submit first screen', seg344.includes('.profile-grid:has(.pay76-card) .pay76-card{order:3') && seg344.includes('.camp76-card .camp76-sec{display:none!important}'));
- ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 346/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 348/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+}
+{ // i347 profile/settings/notifications motion bug sweep
+ const css347=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const seg347=css347.slice(css347.indexOf("i347 profile"));
+ ok('i347 profile card chan rows tags', seg347.includes('.pf306-id{border-radius:20px') && seg347.includes('.pf306-chan{min-height:60px') && seg347.includes('text-overflow:ellipsis'));
+ ok('i347 settings notif grouped sticky save', seg347.includes('.st75-card{border-radius:16px') && seg347.includes('.notif73-page{border-radius:16px') && seg347.includes('.pf73-save{position:sticky'));
+ ok('i347 motion rise press reduced off dark', seg347.includes('@keyframes rise347') && seg347.includes('scale(.98)') && seg347.includes('prefers-reduced-motion:reduce') && seg347.includes('#17142b'));
+ ok('i347 locks iteration taskbar chat seg kept', /ITERATION = 348/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
+}
+{ // i348 owner Payment/MyApplications boxes grading withdraw reason
+ const css348=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const seg348=css348.slice(css348.indexOf("i348 owner"));
+ const ea348=R340("src/components/earnings333.tsx"),w348=R340("src/components/wallet333.tsx"),ap348=R340("src/components/applications332.tsx"),or348=R340("src/components/orders332.tsx");
+ ok('i348 balance hero first reason button responds', ea348.includes("pay348-balance") && ea348.includes("pay348-why") && ea348.includes('toast(t("requestReason150"))') && seg348.includes(".earn148-simple .pay348-balance{order:-2}"));
+ ok('i348 pending paid total equal duplicate available hidden mobile', seg348.includes(".earn181-card:first-child{display:none!important}") && seg348.includes("repeat(3,minmax(0,1fr))") && seg348.includes("#6217ee") && seg348.includes("#84cc16"));
+ ok('i348 methods no big add readiness security per-row add kept', !w348.includes("addMethod156") && w348.includes("pay348-vault") && w348.includes("securityNote149") && w348.includes('t("add149")') && ["bKash","Nagad","Binance"].every(m=>R340("src/lib/routes.ts").includes(m)));
+ ok('i348 my applications grouped 3 equal orders untouched', ap348.includes("apps348-stats") && seg348.includes(".apps348-stats{display:grid!important") && !or348.includes("apps348"));
+ ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = 348/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
