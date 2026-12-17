@@ -2889,7 +2889,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i239 thread atomic append-only sender order',store.includes('participants immutable, message+metadata atomic')&&store.includes('senderUid === uid')&&rules.includes('messages append-only'));
  ok('i239 ticket append exactly one dispute deterministic',store.includes('append exactly one')&&store.includes('disp-${uid}-${orderId}')&&rules.includes("'disp-' + request.auth.uid"));
  ok('i239 selection slot order link audit transaction',store.includes('selectApplication239')&&store.includes('selectedCount239')&&store.includes('applicationId, campaignId')&&store.includes('audit-select-'));
- ok('i239 audit guard caps',rules.includes('audit guard')&&store.includes('caps match rules'));
+ ok('i239 audit guard caps',rules.includes('audit guard')&&store.includes('caps; i362'));
  ok('i239 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 240 rounds251-260 update bar localisation sitemap honesty
@@ -3879,7 +3879,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const adm308=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),st308=readFileSync('src/lib/store.ts','utf8');
  ok('i308 campaign create edit both rate forms slots guard',st308.includes('adminCreateCampaign308')&&st308.includes('adminUpdateCampaign308')&&st308.includes('ratePerMillionCents: Math.round')&&st308.includes('slots-below-selected')&&adm308.includes('New Campaign')&&adm308.includes('Clone'));
  ok('i308 applications select reject shortlist',adm308.includes('selectApplication239')&&st308.includes('rejectApplication308')&&st308.includes('shortlisted308')&&adm308.includes('Select promoter'));
- ok('i308 proof views amount ledger correction before paid',st308.includes('setCountedViews308')&&st308.includes('viewLedger308')&&st308.includes('order-already-paid')&&adm308.includes('Approve proof + views')&&adm308.includes('Request revision'));
+ ok('i308 proof views amount ledger correction before paid',st308.includes('setCountedViews308')&&st308.includes('viewLedger308')&&st308.includes('order-already-paid')&&adm308.includes('Approve {money308(amtCents338)}')&&adm308.includes('Request revision'));
  ok('i308 payouts paid failed csv account only in queue',adm308.includes('Mark paid')&&adm308.includes('Mark failed')&&adm308.includes('iftopia-payouts-')&&adm308.includes('(masked / masked আছে)')&&adm308.includes('👁 Reveal')); // i339 masked/reveal, no instruction copy
  ok('i308 notifications audit on actions',st308.includes('createNotification308')&&adm308.includes('logAudit')&&adm308.includes('Send notification to a promoter'));
  ok('i308 users appeals visibility deletion contact reviews',st308.includes('appeal_pending')&&st308.includes('setPublicVisible308')&&st308.includes('fetchDeletionRequests308')&&st308.includes('fetchAdminContactMessages308')&&st308.includes('deleteReview308'));
@@ -4331,7 +4331,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i324 admin declared vs recomputed + mismatch banner + cooling chips + sheet override',
     adm324.includes('Declared gross (request snapshot)')&&adm324.includes('Recomputed gross (orders)')
     &&adm324.includes('Integrity mismatch — payment HARD-BLOCKED, no override')
-    &&adm324.includes('Mark Paid disabled: integrity mismatch')
+    &&adm324.includes('Pay disabled /')
     &&adm324.includes('Wallet changed after this request')
     &&adm324.includes('Override reason (required, audited)')
     &&adm324.includes('adm324-grid'));
@@ -4820,7 +4820,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i343 backup bounded reconcile drift',st343.includes('exportAdminBackup343')&&st343.includes('reconcile343')&&adm343.includes('Backup JSON'));
  ok('i343 payout hold deletion settlement reserve',st343.includes('payoutHold343')&&st343.includes('deletion-balance343')&&adm343.includes('Payout hold'));
  ok('i343 lite mode auto slow/save-data',adm343.includes('adm343-lite')&&adm343.includes('saveData'));
- ok('i343 email hook queue admin-only sending off',st343.includes('queueMoneyEmail343')&&rules343.includes('match /mailQueue343/{id}')&&adm343.includes('Email queue'));
+ ok('i343 email hook queue admin-only sending off',st343.includes('queueMoneyEmail343')&&rules343.includes('match /mailQueue343/{id}')&&!adm343.includes('Email queue test')); // i361 test button deleted
 }
 { // i34[0-9] onboarding (built as i342 local, merged onto remote i342 admin) gaps + mascot motion + tokens + dark audit (mobile CSS-first)
  const css342=R340("src/app/globals.css"), pf342=R340("src/app/dashboard/profile/page.tsx"), b342=R340("src/lib/build.ts");
@@ -4838,7 +4838,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const st345=readFileSync('src/lib/store.ts','utf8'),adm345=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
  ok('i345 all amounts aggregate',st345.includes('fetchAdminMoney345')&&adm345.includes('All amounts / সব হিসাব'));
  ok('i345 committed cap remaining per campaign',adm345.includes('Committed')&&adm345.includes('Cap / promoter'));
- ok('i345 method totals promoter totals',adm345.includes('Pending by method / মাধ্যম অনুযায়ী বাকি')&&adm345.includes('Available {money308'));
+ ok('i345 method totals promoter totals',adm345.includes('bKash pending')&&adm345.includes('Available unrequested')); // i361 grouped
 }
 { // i346 (built i344 local) mobile workspace + apply-first + no floating AI
  const css344=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4893,6 +4893,25 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i356 no duplicate heading', !R340("src/app/dashboard/my-work/page.tsx").includes('<h1'));
  ok('i356 center splash live', R340("src/components/dash.tsx").includes('CenterMascot356'));
  ok('i358 iteration', /ITERATION = 367/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+}
+
+{ // i362 admin A-Z group B: preflight, proof correction, ledger, notes, inline result (merged i367)
+ const adm362=R340("src/app/dashboard/admin/page.tsx"), st362=R340("src/lib/store.ts");
+ ok('i362 payout preflight disables pay with reason', adm362.includes('preflightBlock362') && adm362.includes('Pay disabled /') && st362.includes('fetchPayoutPreflight362'));
+ ok('i362 proof correction liveLink guard dup', st362.includes('proof-not-frozen362') && st362.includes('liveLink: cleanLink324') && adm362.includes('dupCorr362'));
+ ok('i362 ledger sync surfaced + cells', st362.includes('ledger-sync-failed362') && adm362.includes('Ledger gross (anchor)') && adm362.includes('🧮 Ledger sync'));
+ ok('i362 internal note vs revision reason split', adm362.includes('revNotes362') && adm362.includes('Internal note (admin only'));
+ ok('i362 approve amount-labelled zero block', adm362.includes('Approve {money308(amtCents338)}') && st362.includes('approve-amount-zero362'));
+ ok('i362 receipt BDT FX mismatch confirm', adm362.includes('expectedBdt362') && adm362.includes('does not match'));
+ ok('i362 inline result line, audit failure separate', adm362.includes('result362') && adm362.includes('audit log remote save failed') && st362.includes('remoteOk362'));
+ ok('i367 iteration', /ITERATION = 367/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+}
+
+{ // i361 group A guards restored i367 (dropped in parallel selftest rewrites)
+ const adm361=R340("src/app/dashboard/admin/page.tsx"), st361=R340("src/lib/store.ts");
+ ok('i361 legacy triage/demo/email previews deleted', !adm361.includes('<AdminTriage') && !adm361.includes('DemoBadge') && !adm361.includes('Email template previews') && !adm361.includes('Email queue test'));
+ ok('i361 triage first grouped amounts', adm361.indexOf('Needs-me-now triage') < adm361.indexOf('Liability board') && adm361.includes('Available gross (incl. reserved)'));
+ ok('i361 kill-fee caps support-map offline transitions bulk-visible', st361.includes('CAMPAIGN_TRANSITIONS360') && adm361.includes('supportCamps360') && adm361.includes('apps.filter(match).filter((a) => // i360 visible-only'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
