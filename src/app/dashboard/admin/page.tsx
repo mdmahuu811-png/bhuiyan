@@ -34,7 +34,7 @@ import {
   fetchAdminExpectedViews338,
   fetchAdminTriage339, sortTriage339, queueAge339, ageText339, // i339 (1.2)
   bulkSafe339, BULK_CAP339, oldestFirst339,
-  duplicateFlags341, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
+  duplicateFlags341, exportAdminBackup343, reconcile343, queueMoneyEmail343, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
   type TriageRow339, type TriageKind339, type BulkAction339,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
@@ -309,6 +309,8 @@ const ERR309: Record<string, string> = {
   "invalid-views-amount": "Counted views and amount must be real numbers, 0 or above (views a whole number).",
   "dispute-order-mismatch313": "Dispute and order do not match — refresh and check before deciding.",
   // i319 friendly bn/en errors (English / বাংলা)
+  "payout-hold343": "⛔ Payout hold is ON for this promoter. / এই প্রমোটারের payout hold চালু।",
+  "deletion-balance343": "⛔ Balance / pending payout / open dispute first. / আগে balance/payout/dispute মেটান।",
   "promoter-suspended-select319": "This promoter is suspended — unsuspend them before selecting. / এই প্রমোটার সাসপেন্ড করা আছেন — সিলেক্ট করার আগে আনসাসপেন্ড করুন।",
   "dispute-reason-required319": "Write the decision reason first (at least 3 characters). / আগে সিদ্ধান্তের কারণ লিখুন (কমপক্ষে ৩ অক্ষর)।",
   "dispute-amount-confirm-required319": "Confirm the amount at stake before deciding. / সিদ্ধান্তের আগে টাকার পরিমাণ নিশ্চিত করুন।",
@@ -425,6 +427,7 @@ export default function P() {
   const [ann, setAnn] = useState<{ on: boolean; text: string; expiresAt342?: string; target342?: string }>({ on: false, text: "", expiresAt342: "", target342: "all" });
   const [auditFilter342, setAuditFilter342] = useState("all");
   const [preview342, setPreview342] = useState(false);
+  const [lite343, setLite343] = useState(false); // i343 (2.5) auto on slow/save-data below
   const [kill324, setKill324] = useState<KillSwitch324>({ applies: false, withdraws: false, payouts: false }); // i324 (2.3)
   const [corr324, setCorr324] = useState<Record<string, { link: string; reason: string }>>({}); // i324 proof correction
   const [tmpl, setTmpl] = useState(0);
@@ -753,6 +756,8 @@ export default function P() {
     return () => window.removeEventListener("popstate", onPop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin]);
+  useEffect(() => { const c = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (c?.saveData || ["slow-2g", "2g", "3g"].includes(c?.effectiveType || "")) setLite343(true); }, []);
   useEffect(() => { // i329 offline strip + webview banner state
     const sync = () => setOffline329(!navigator.onLine);
     sync(); setWebview329(isWebviewUa329(navigator.userAgent));
@@ -1076,8 +1081,11 @@ export default function P() {
   return (
     <DashShell title="Admin Control" sub="">
       <style>{CSS308}</style>
-      <div className="adm308">
-        <div style={{ marginBottom: 10 }}><DemoBadge live={loaded && !loadErr309.length} /></div>
+      <div className={`adm308 ${lite343 ? "adm343-lite" : ""}`}><style>{".adm343-lite *{animation:none!important;transition:none!important}.adm343-lite video{display:none!important}"}</style>
+        <div style={{ marginBottom: 10, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <DemoBadge live={loaded && !loadErr309.length} />
+          <button type="button" className="btn btn-ghost" aria-pressed={lite343} onClick={() => setLite343(!lite343)}>Lite {lite343 ? "✔" : ""}</button>
+        </div>
         {loadErr309.length > 0 && <div className="adm308-err" role="alert">
           ⚠️ Could not load: {loadErr309.join(", ")}. Those sections may be incomplete — this is a connection/permission problem, not an empty queue.
           {loadErr309.includes("contact inbox") && <> Contact inbox specifically: the published Firebase rules likely predate the <b>contactMessages</b> admin-read rule in the repo — publish the current firestore.rules in Firebase Console. Other sections keep working.</>}
@@ -2037,6 +2045,13 @@ export default function P() {
                       <button className="btn btn-ghost" disabled={!!busy} onClick={() => { const reason = window.prompt(`Warning / সতর্কবার্তা — ${u.name}`)?.trim(); if (!reason) return;
                         act("promoter.warn", u.uid, async () => { await setPromoterAdmin341(u.uid, { strikes341: (adm?.strikes341 || 0) + 1, lastWarning341: reason.slice(0, 500) }); await load360_341(u.uid); },
                         { uid: u.uid, icon: "⚠️", text: `Warning: ${reason}`, href: "/dashboard/support" }, reason); }}>⚠️ Warn</button>
+                      <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("promoter.payout-hold", u.uid, async () => {
+                        await setPromoterAdmin341(u.uid, { payoutHold343: !adm?.payoutHold343 }); await load360_341(u.uid); })}>
+                        {adm?.payoutHold343 ? "✔ Payout hold OFF" : "⛔ Payout hold"}</button>
+                      <button className="btn btn-ghost" disabled={!!busy} onClick={() => { const v = window.prompt("Reserve % (0-100)", String(adm?.reservePct343 || 0)); if (v === null) return;
+                        const n = Math.min(100, Math.max(0, Number(v) || 0));
+                        act("promoter.reserve", u.uid, async () => { await setPromoterAdmin341(u.uid, { reservePct343: n }); await load360_341(u.uid); }, undefined, `reserve ${n}%`); }}>
+                        Reserve {adm?.reservePct343 || 0}%</button>
                     </div>
                     {d.orders.slice(0, 5).map((o) => <div key={o.id}>Order {o.id.slice(0, 8)} · {o.status} · {money308(o.amountCents)} · {o.countedViews.toLocaleString("en-US")} views</div>)}
                     {d.payouts.slice(0, 5).map((x) => <div key={x.id}>Payout {x.id.slice(0, 8)} · {x.status} · {money308(x.amountCents)} · {x.method}</div>)}
@@ -2322,6 +2337,22 @@ export default function P() {
             <Skeleton329 name="audit log" /><QueueFooter329 name="audit log" count={audit.length} />
             {pageMeta329["audit log"]?.loaded && !audit.length && <p className="adm308-muted">No admin actions recorded yet.</p>}
           </details>
+          <div className="panel"><h3>💾 Backup · Reconciliation · Email queue</h3>
+            <div className="adm308-muted">{(() => { const r = reconcile343(payouts, orders);
+              return <>Loaded payouts gross {money308(r.gross)} · paid {money308(r.paid)} · held {money308(r.held)} · orders paid {money308(r.orderPaid)} · drift <b>{money308(r.drift)}</b></>; })()}</div>
+            <div className="adm308-acts">
+              <button className="btn btn-purple" disabled={!!busy} onClick={() => act("admin.backup", "backup", async () => {
+                const b = await exportAdminBackup343();
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(new Blob([JSON.stringify(b, null, 1)], { type: "application/json" }));
+                a.download = `iftopia-backup-${b.at.slice(0, 10)}.json`; a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+                if (b.truncated.length) toast(`⚠️ Truncated at 500: ${b.truncated.join(", ")}`, "error");
+              })}>💾 Backup JSON</button>
+              <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("admin.email-queue-test", "mailQueue343",
+                () => queueMoneyEmail343("test", user?.uid || "", "owner test hook"))}>✉️ Email queue test</button>
+            </div>
+          </div>
           <div className="panel"><h3>✉️ Email template previews</h3>
             <div className="adm308-acts" style={{ marginBottom: 12 }}>
               {["Verification approved", "Proof submitted", "Payout sent", "Dispute opened"].map((n, i) => (

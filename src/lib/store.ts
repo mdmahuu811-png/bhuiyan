@@ -1395,6 +1395,40 @@ export function oldestFirst339<T extends { createdAt?: string; id?: string }>(it
 // i339-pure-end
 // i322 tolerant receipt read: malformed/legacy entries dropped, never crash.
 
+
+// i343 (2.2) backup: bounded 500/collection, admin-read only rules.
+export async function exportAdminBackup343(): Promise<{ at: string; truncated: string[]; data: Record<string, unknown[]> }> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const cols = ["campaigns", "applications", "orders", "payoutRequests", "creators", "users",
+    "tickets", "disputes", "reports", "auditLogs", "campaignFunding", "promoterAdmin341"];
+  const data: Record<string, unknown[]> = {}; const truncated: string[] = [];
+  for (const col of cols) {
+    const snap = await timeout(fs.getDocs(fs.query(fs.collection(db, col), fs.limit(501))));
+    if (snap.size > 500) truncated.push(col);
+    data[col] = snap.docs.slice(0, 500).map((d) => ({ id: d.id, ...d.data() }));
+  }
+  return { at: new Date().toISOString(), truncated, data };
+}
+// i343 (2.2) reconciliation over loaded rows: paid vs paidCents vs held.
+export function reconcile343(payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[],
+  orders: { status: string; amountCents?: number; paidCents311?: number }[]) {
+  const gross = payouts.reduce((a, p) => a + centsOf250(p), 0);
+  const paid = payouts.reduce((a, p) => a + payoutPaidCents322(p), 0);
+  const held = payouts.reduce((a, p) => a + payoutHeldCents322(p), 0);
+  const orderPaid = orders.reduce((a, o) => a + (o.paidCents311 || 0), 0);
+  return { gross, paid, held, orderPaid, drift: paid - orderPaid };
+}
+// i343 (2.7) money-moment email hook: queue only, sending OFF until
+// owner provider/domain exists. Never blocks a money action.
+export async function queueMoneyEmail343(kind: string, uid: string, detail: string) {
+  const { db } = await import("@/lib/firebase");
+  const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(addDoc(collection(db, "mailQueue343"),
+    { kind: kind.slice(0, 40), uid, detail: detail.slice(0, 500), status: "queued-off343",
+      createdAt: serverTimestamp() }), 8000);
+}
+
 // i342 (1.8) support macros (labels only in UI) + contact->ticket.
 export const SUPPORT_MACROS342 = [
   "ধন্যবাদ! আমরা দেখছি, শীঘ্রই জানাচ্ছি। / Thanks, checking now.",
@@ -1448,7 +1482,7 @@ export type Promoter360_341 = { applications: { id: string; status: string; camp
   disputes: { id: string; status: string; createdAt?: string }[];
   tickets: { id: string; status: string; subject: string; createdAt?: string }[];
   admin: { ownershipCode341: string; ownershipVerified341: boolean; strikes341: number;
-    lastWarning341: string; suspendReason341: string } | null };
+    lastWarning341: string; suspendReason341: string; payoutHold343: boolean; reservePct343: number } | null };
 // i341 (1.5) bounded 360: 20 newest per collection, admin-only doc.
 export async function fetchPromoter360_341(uid: string): Promise<Promoter360_341> {
   const { db } = await import("@/lib/firebase");
@@ -1484,7 +1518,7 @@ export async function fetchPromoter360_341(uid: string): Promise<Promoter360_341
       ownershipVerified341: ad.ownershipVerified341 === true,
       strikes341: Number.isInteger(ad.strikes341) ? Number(ad.strikes341) : 0,
       lastWarning341: String(ad.lastWarning341 || ""),
-      suspendReason341: String(ad.suspendReason341 || "") } : null,
+      suspendReason341: String(ad.suspendReason341 || ""), payoutHold343: ad.payoutHold343 === true, reservePct343: Number(ad.reservePct343) || 0 } : null,
   };
 }
 export async function setPromoterAdmin341(uid: string, patch: Record<string, unknown>) {
@@ -2287,6 +2321,9 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
     await timeout(runTransaction(db, async (tx) => {
       const snap = await tx.get(ref); if (!snap.exists()) throw new Error("payout-not-found");
       const d = snap.data();
+      const holdSnap343 = d.ownerUid ? await tx.get(doc(db, "promoterAdmin341", String(d.ownerUid))).catch(() => null) : null;
+      if (holdSnap343?.exists() && holdSnap343.data().payoutHold343 === true)
+        throw new Error("payout-hold343"); // i343 (2.4) admin hold blocks payment
       const st = String(d.status || "").toLowerCase();
       if (st === "paid") throw new Error("payout-terminal-paid268");
       if (["failed", "returned", "rejected", "cancelled", "canceled"].includes(st))
@@ -3334,6 +3371,11 @@ export async function markDeletionHandled308(uid: string) {
   const prev309 = (snap309.data()?.deletionRequest || {}) as Record<string, unknown>;
   if (prev309.status === "handled") return; // i313 idempotent
   if (prev309.status !== "requested") throw new Error("deletion-not-requested313"); // i313 never hide a profile without a request
+  { const d360 = await fetchPromoter360_341(uid).catch(() => null); // i343 (2.4) settle first
+    if (d360 && (d360.payouts.some((x) => ["requested", "processing", "approved", "pending"].includes(x.status.toLowerCase()))
+      || d360.disputes.some((x) => x.status === "open")
+      || d360.orders.some((o) => orderMoneyState311(o.status) === "available" && o.amountCents > 0)))
+      throw new Error("deletion-balance343"); }
   const b309 = writeBatch(db); // i309 keep reason/at, and unpublish the profile
   b309.set(doc(db, "users", uid),
     { deletionRequest: { ...prev309, status: "handled", handledAt: new Date().toISOString() }, publicVisible: false }, { merge: true });
