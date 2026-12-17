@@ -170,6 +170,17 @@ const ERR309: Record<string, string> = {
   "ticket-not-found": "Ticket no longer exists. Refreshing…",
   "invalid-views-amount": "Counted views and amount must be real numbers, 0 or above (views a whole number).",
   "dispute-order-mismatch313": "Dispute and order do not match — refresh and check before deciding.",
+  // i319 friendly bn/en errors (English / বাংলা)
+  "promoter-suspended-select319": "This promoter is suspended — unsuspend them before selecting. / এই প্রমোটার সাসপেন্ড করা আছেন — সিলেক্ট করার আগে আনসাসপেন্ড করুন।",
+  "dispute-reason-required319": "Write the decision reason first (at least 3 characters). / আগে সিদ্ধান্তের কারণ লিখুন (কমপক্ষে ৩ অক্ষর)।",
+  "dispute-amount-confirm-required319": "Confirm the amount at stake before deciding. / সিদ্ধান্তের আগে টাকার পরিমাণ নিশ্চিত করুন।",
+  "dispute-amount-changed319": "The order amount changed since this screen loaded — refresh and confirm the new amount. / এই স্ক্রিন লোডের পর অর্ডারের টাকা বদলেছে — রিফ্রেশ করে নতুন পরিমাণ নিশ্চিত করুন।",
+  "dispute-release-no-proof319": "No proof on this order — earnings cannot be released without proof. / এই অর্ডারে প্রমাণ নেই — প্রমাণ ছাড়া টাকা ছাড়া যাবে না।",
+  "dispute-order-terminal319": "This order is already paid/closed — it cannot enter dispute again. / এই অর্ডার ইতিমধ্যে পেইড/বন্ধ — আবার ডিসপিউটে যাবে না।",
+  "dispute-use-resolve319": "Use the dispute decision buttons (reason + amount required). / ডিসপিউটের সিদ্ধান্ত বাটন ব্যবহার করুন (কারণ + টাকা লাগবে)।",
+  "ticket-status-admin-only319": "Only admin can mark a ticket answered/closed. / শুধু অ্যাডমিন টিকিট answered/closed করতে পারবেন।",
+  "ticket-not-yours319": "That ticket belongs to another promoter. / এই টিকিট অন্য প্রমোটারের।",
+  "admin-note-rules-pending319": "Views/amount saved, but the internal note was NOT saved — publish the new Firestore rules (adminNotes) first. / ভিউ/টাকা সেভ হয়েছে, কিন্তু ভেতরের নোট সেভ হয়নি — আগে নতুন Firestore rules (adminNotes) পাবলিশ করুন।",
   "deletion-not-requested313": "No pending deletion request for this promoter. Refreshing…",
   "campaign-idempotency-mismatch311": "This create form was already submitted with different details. Close and reopen the form to create another campaign.",
 };
@@ -215,6 +226,7 @@ export default function P() {
   const [viewsIn, setViewsIn] = useState<Record<string, string>>({});
   const [amtIn, setAmtIn] = useState<Record<string, string>>({});
   const [reply, setReply] = useState<Record<string, string>>({});
+  const [disputeReason319, setDisputeReason319] = useState<Record<string, string>>({}); // i319 required decision reason
   const [notifTo, setNotifTo] = useState("");
   const [trunc311, setTrunc311] = useState<string[]>([]);
   const [archiveOpen311, setArchiveOpen311] = useState(false); // i311 lazy archive panels
@@ -274,6 +286,7 @@ export default function P() {
       toast(notifyFailed309 ? "Done ✔ " + label + " (promoter notification failed — tell them manually)" : "Done ✔ " + label,
         notifyFailed309 ? "error" : undefined);
       if (/reject|revision/.test(label)) setNotes((m) => ({ ...m, [target]: "" })); // i313 extension/cancel never wipe a typed note
+      if (label.startsWith("dispute.")) setDisputeReason319((m) => ({ ...m, [target]: "" })); // i319 reason consumed
       if (/proof\.approve|views\.update/.test(label)) {
         setViewsIn((m) => { const n = { ...m }; delete n[target]; return n; });
         setAmtIn((m) => { const n = { ...m }; delete n[target]; return n; });
@@ -505,7 +518,9 @@ export default function P() {
                   aria-label="Reject reason" value={notes[a.id] || ""}
                   onChange={(e) => setNotes({ ...notes, [a.id]: e.target.value })} />
                 <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy} onClick={() => {
+                  <button className="btn btn-lime" disabled={!!busy || !!u?.suspended}
+                    title={u?.suspended ? "Suspended — unsuspend before selecting / সাসপেন্ড করা আছে — আগে আনসাসপেন্ড করুন" : undefined}
+                    aria-disabled={!!u?.suspended} onClick={() => {
                     const camp314 = camps.find((c) => c.id === a.campaignId);
                     if (camp314 && !camp314.funded && !confirm309("This campaign is NOT marked funded. Selecting creates a real payout liability. Continue?")) return; // i314
                     if (u && !u.verified && !confirm309("This promoter is not verified yet. Select anyway?")) return;
@@ -522,7 +537,9 @@ export default function P() {
                     () => rejectApplication308(a.id, notes[a.id] || ""),
                     { uid: a.creatorUid, icon: "📨", text: `Your application for "${a.campaignTitle}" was not selected this time.${notes[a.id]?.trim() ? " Reason: " + notes[a.id].trim() : ""} You may apply again or to other campaigns.`, href: "/dashboard/campaigns" })}>
                     Reject</button>
-                </div></>}
+                </div>
+                {u?.suspended && <p className="adm308-muted" style={{ marginTop: 8 }}>⛔ Select is disabled: this promoter is suspended. Unsuspend them in the Promoters tab before selecting. / সিলেক্ট বন্ধ আছে: এই প্রমোটার সাসপেন্ড করা। সিলেক্টের আগে Promoters ট্যাব থেকে আনসাসপেন্ড করুন।</p>}
+                </>}
             </div>;
           })}
           {loaded && q.trim() && apps.length > 0 && !apps.filter(match).length && <p className="adm308-muted">No applications match “{q}”.</p>}
@@ -797,21 +814,56 @@ export default function P() {
 
         {tab === "more" && <>
           <div className="panel"><h3>⚖️ Dispute queue</h3>
-            {disputes.filter(match).map((d) => (
-              <div className="adm308-card" key={d.id}>
+            <p className="adm308-muted">Every decision needs a written reason and the confirmed amount at stake — both outcomes notify the promoter. / প্রতিটি সিদ্ধান্তে লিখিত কারণ ও নিশ্চিত টাকার পরিমাণ লাগবে — দুই ক্ষেত্রেই প্রমোটার নোটিফিকেশন পাবেন।</p>
+            {disputes.filter(match).map((d) => {
+              const o319 = orders.find((x) => x.id === d.orderId);
+              const cents319 = o319 ? centsOf250(o319) : 0;
+              const proof319 = !!(o319 && (o319.proofLink || o319.proof?.liveLink));
+              const reason319 = (disputeReason319[d.id] || "").trim();
+              const reasonOk319 = reason319.length >= 3;
+              return <div className="adm308-card" key={d.id}>
                 <b>{d.reason}</b> <span className={badgeCls(d.status)}>{d.status}</span>
                 <div className="adm308-muted">Order {d.orderId.slice(0, 12)} · {d.detail}
                   {d.evidenceLink ? <> · <a href={safeHref309(d.evidenceLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>evidence ↗</a></> : null}</div>
-                {d.status === "open" && <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy} onClick={() => { if (!confirm309("Release the held earnings to the promoter?")) return; act("dispute.release-promoter", d.id,
-                    () => resolveDispute308(d.id, d.orderId, true),
-                    { uid: d.raisedBy, icon: "⚖️", text: "Your dispute was resolved and the earnings were released to your balance.", href: "/dashboard/earnings" }); }}>
-                    Release earnings to promoter</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("dispute.close-no-release", d.id,
-                    () => resolveDispute308(d.id, d.orderId, false))}>Close without release</button>
-                </div>}
-              </div>
-            ))}
+                <div className="adm308-muted" style={{ marginTop: 6 }}>
+                  {o319 ? <>Order state: <b>{o319.status}</b> · Amount at stake: <b>{money308(cents319)}</b>
+                    {(o319.paidCents311 || 0) > 0 ? <> · Already paid out: {money308(o319.paidCents311 || 0)}</> : null}
+                    {" "}· Proof: {proof319
+                      ? <a href={safeHref309(o319.proof?.liveLink || o319.proofLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>submitted ↗</a>
+                      : <b>none submitted</b>}
+                    {" "}· Counted views: {(o319.countedViews || 0).toLocaleString("en-US")}</>
+                    : <>Order not in the loaded list — refresh before deciding. Amount at stake unknown here.</>}
+                </div>
+                {d.status !== "open" && d.resolutionReason319 && <div className="adm308-muted" style={{ marginTop: 6 }}>
+                  Decision reason: {d.resolutionReason319}
+                  {d.resolvedAmountCents319 !== undefined ? <> · Amount decided: {money308(d.resolvedAmountCents319)}</> : null}</div>}
+                {d.status === "open" && <>
+                  <input className="input" style={{ marginTop: 10 }} required minLength={3}
+                    placeholder="Decision reason (required) / সিদ্ধান্তের কারণ (আবশ্যক)"
+                    aria-label="Dispute decision reason" value={disputeReason319[d.id] || ""}
+                    onChange={(e) => setDisputeReason319({ ...disputeReason319, [d.id]: e.target.value })} />
+                  {!reasonOk319 && <p className="adm308-muted" style={{ marginTop: 6 }}>Write the reason (at least 3 characters) to unlock both decisions. / দুটি সিদ্ধান্তই খুলতে কারণ লিখুন (কমপক্ষে ৩ অক্ষর)।</p>}
+                  <div className="adm308-acts">
+                    <button className="btn btn-lime" disabled={!!busy || !reasonOk319 || !o319 || !proof319}
+                      title={!proof319 ? "No proof submitted — release is blocked / প্রমাণ নেই — টাকা ছাড়া বন্ধ" : undefined}
+                      onClick={() => { if (!confirm309(`Release ${money308(cents319)} to the promoter?\nReason: ${reason319}`)) return; act("dispute.release-promoter", d.id,
+                      () => resolveDispute308(d.id, d.orderId, true, { reason319, confirmedAmountCents319: cents319 }),
+                      { uid: d.raisedBy, icon: "⚖️", text: `Your dispute was resolved and ${money308(cents319)} was released to your balance. Reason: ${reason319}`, href: "/dashboard/earnings" },
+                      `${money308(cents319)} · ${reason319}`); }}>
+                      Release {money308(cents319)} to promoter</button>
+                  </div>
+                  {!proof319 && o319 && <p className="adm308-muted" style={{ marginTop: 6 }}>Release is blocked: no proof submitted on this order. / টাকা ছাড়া বন্ধ আছে: এই অর্ডারে প্রমাণ জমা হয়নি।</p>}
+                  <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px dashed var(--line,#ddd)" }}>
+                    <p className="adm308-muted" style={{ margin: "0 0 8px" }}>Danger zone — closing cancels the order and frees the slot; the promoter is notified with your reason. / বিপদ এলাকা — বন্ধ করলে অর্ডার বাতিল ও স্লট খালি হবে; আপনার কারণসহ প্রমোটারকে জানানো হবে।</p>
+                    <button className="btn btn-ghost" style={{ marginTop: 12 }} disabled={!!busy || !reasonOk319 || !o319}
+                      onClick={() => { if (!confirm309(`Close this dispute WITHOUT releasing ${money308(cents319)}? The order will be cancelled.\nReason: ${reason319}`)) return; act("dispute.close-no-release", d.id,
+                      () => resolveDispute308(d.id, d.orderId, false, { reason319, confirmedAmountCents319: cents319 }),
+                      { uid: d.raisedBy, icon: "⚖️", text: `Your dispute was closed without release (${money308(cents319)} not released). Reason: ${reason319} Contact support if you think this is a mistake.`, href: "/dashboard/support" },
+                      `${money308(cents319)} · ${reason319}`); }}>Close without release</button>
+                  </div>
+                </>}
+              </div>;
+            })}
             {loaded && q.trim() && disputes.length > 0 && !disputes.filter(match).length && <p className="adm308-muted">No disputes match “{q}”.</p>}
           {loaded && !disputes.length && <p className="adm308-muted">No disputes. Held money freezes automatically when one opens.</p>}
           </div>

@@ -556,6 +556,10 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     }
     const orderRef = doc(db, "orders", orderId);
     const userSnap314 = await tx.get(doc(db, "users", String(app.creatorUid || "")));
+    // i319 (0.6) suspended promoter can never be selected, even if they
+    // applied before suspension; rules mirror this cross-doc check.
+    if (userSnap314.exists() && userSnap314.data().suspended === true)
+      throw new Error("promoter-suspended-select319");
     const promoterName314 = String(userSnap314.data()?.name || app.creatorName || "Promoter");
     const promoterUsername314 = String(userSnap314.data()?.username || "");
     tx.update(campRef, { selectedCount239: selected + 1, updatedAt: serverTimestamp() });
@@ -571,19 +575,27 @@ export async function selectApplication239(adminUid: string, applicationId: stri
       countedViews: 0, proofLink: "", brand311: String(camp.brand || ""), platform311: String(camp.platform || ""),
       briefVersion311: briefVersionOfDoc311(camp), paidCents311: 0,
       capCents309: capacity > 0 ? Math.floor((Number.isInteger(camp.budgetCents) ? Number(camp.budgetCents) : Math.round(Number(camp.budget || 0) * 100)) / capacity) : 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); // i311 snapshots + per-slot cap from integer cents
-    tx.set(doc(db, "auditLogs", `audit-select-${applicationId}`.slice(0,140)),
+    // i319 audit id keyed by ORDER, not application: reselection after a
+    // cancelled order (-rN) previously collided with the first selection's
+    // audit doc, and auditLogs update is rules-denied, killing the whole tx.
+    tx.set(doc(db, "auditLogs", `audit-select-${hash311(orderId)}`),
       { actorUid: adminUid, actor: "admin", action: "application.select239", target: applicationId,
         detail: `order ${orderId} slot ${selected + 1}/${capacity}`, createdAt: serverTimestamp() });
   }), 8000);
   return orderId;
 }
 export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string };
-function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
+// i319 (0.8) adminNote/adminFlag are admin-only surface: promoter-facing
+// reads never carry them in the mapped object (internal notes now live in
+// the admin-only adminNotes collection; legacy order.adminNote values are
+// promoter-visible outcome/revision text only — see resolveDispute308).
+function mapOrder(id: string, d: Record<string, unknown>, admin319 = false): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
   return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
       : Number.isInteger(d.ratePerMillionCents239) && Number(d.ratePerMillionCents239) > 0 ? Number(d.ratePerMillionCents239) / 100 : undefined, // i308 order stores cents239
       countedViews: typeof d.countedViews === "number" && Number.isFinite(d.countedViews) ? Math.max(0, d.countedViews) : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests), campaignTitle: s("campaignTitle") || undefined,
-    adminNote: s("adminNote") || undefined, adminFlag: s("adminFlag") || undefined,
+    adminNote: admin319 ? s("adminNote") || undefined : undefined,
+    adminFlag: admin319 ? s("adminFlag") || undefined : undefined, // i319
     cancelRequestStatus: s("cancelRequestStatus") || undefined,
     capCents309: Number.isInteger(d.capCents309) ? Math.max(0, Number(d.capCents309)) : undefined,
     paidCents311: Number.isInteger(d.paidCents311) ? Math.max(0, Number(d.paidCents311)) : 0,
@@ -624,6 +636,12 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
     const snap = await tx.get(doc(db, "orders", id));
     if (!snap.exists()) throw new Error("order-not-found");
     const cur311 = String(snap.data().status || "").trim().toLowerCase().replace(/[_-]+/g, " ");
+    // i319 (0.7) terminal order cannot be flipped back to Dispute open
+    // through the promoter patch path either (createDisputeDoc is the gate).
+    if (String(clean.status || "") === "Dispute open"
+        && ["paid", "payment sent", "payout sent", "cancelled", "canceled",
+            "rejected", "declined", "expired", "withdrawn", "refunded"].includes(cur311))
+      throw new Error("dispute-order-terminal319");
     const locked311 = ["approved", "proof approved", "pending payment", "payment pending", "paid", "payment sent", "payout sent", "completed", "complete"].includes(cur311)
       || (["proof submitted", "submitted", "under review"].includes(cur311)
           && ["proofLink", "proof"].some((k) => k in clean)
@@ -816,32 +834,53 @@ export async function fetchMyTickets98(uid: string): Promise<{ items: TicketDoc[
   } catch { return { items: [], ok: false }; } // i232 load error is not empty
 }
 export const fetchAdminTickets = () => queryTickets(null, "", true);
+// i319 (0.8) sole admin identity for support replies: verified owner
+// Gmail only (mirrors auth.tsx OWNER_ADMIN_EMAIL304 + rules isAdmin email
+// arm). Caller-supplied status/from can never mint a Support reply.
+export const OWNER_ADMIN_EMAIL319 = "mdmahuu811@gmail.com";
 export async function replyTicket(id: string, _from: string, text: string, status313?: string) {
-  // i234 sender identity is derived from Firebase Auth, never caller text:
-  // a promoter cannot spoof "Support"/admin, admin replies carry admin uid.
+  // i234 sender identity is derived from Firebase Auth, never caller text.
+  // i319 previously `from` keyed off caller-passed status313, so any
+  // promoter passing "answered" forged a Support reply in the client.
   if (status313 && !["open", "answered", "closed"].includes(status313))
     throw new Error("ticket-status-invalid313");
   const { auth, db } = await import("@/lib/firebase");
   const me = auth.currentUser; if (!me) throw new Error("not-signed-in");
+  const isSupport319 = me.emailVerified === true
+    && (me.email || "").trim().toLowerCase() === OWNER_ADMIN_EMAIL319;
+  if (!isSupport319 && status313 && status313 !== "open")
+    throw new Error("ticket-status-admin-only319"); // i319 answered/closed are admin transitions
   const clean239 = text.trim().slice(0, 4000);
   if (!clean239) throw new Error("empty-reply");
+  // i319 a display name like "Support"/"Admin"/"Iftopia" is not identity.
+  const rawName319 = (me.displayName || "").trim().slice(0, 80);
+  const from319 = isSupport319 ? "Support"
+    : (!rawName319 || /(support|admin|iftopia|official|staff|moderator)/i.test(rawName319) // i319 contains-based, mirrors rules
+      ? "Promoter" : rawName319);
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const ref239 = doc(db, "tickets", id);
   await timeout(runTransaction(db, async (tx) => { // i239 append exactly one, duplicate text still appends
     const snap = await tx.get(ref239); if (!snap.exists()) throw new Error("ticket-not-found");
+    if (!isSupport319 && String(snap.data().ownerUid || "") !== me.uid)
+      throw new Error("ticket-not-yours319"); // i319 friendly mirror of rules owner check
     const replies = Array.isArray(snap.data().replies) ? snap.data().replies : [];
     // i315 owner reply reopens a closed/answered ticket to "open" in the
     // same update (replies preserved); admin reply keeps its status313.
     const cur315 = String(snap.data().status || "open").toLowerCase();
-    const next315 = status313 || (["closed", "answered"].includes(cur315) ? "open" : cur315);
-    tx.update(ref239, { replies: [...replies, { from: status313 ? "Support" : (me.displayName || "Promoter"), fromUid: me.uid, // i314 never expose admin email to promoters
+    const next315 = isSupport319 && status313 ? status313
+      : (["closed", "answered"].includes(cur315) ? "open" : cur315);
+    tx.update(ref239, { replies: [...replies, { from: from319, fromUid: me.uid, // i314 never expose admin email to promoters
       text: clean239, at: new Date().toISOString() }],
       status: next315, updatedAt: serverTimestamp() }); // i313 reply+status atomic, retry never duplicates
   }), 8000);
 }
 export async function setTicketStatus(id: string, status: string) {
   if (!["open", "answered", "closed"].includes(status)) throw new Error("ticket-status-invalid313");
-  const { db } = await import("@/lib/firebase");
+  const { auth, db } = await import("@/lib/firebase");
+  const me319 = auth.currentUser; // i319 answered/closed are admin-only transitions
+  if (status !== "open" && !(me319?.emailVerified === true
+      && (me319.email || "").trim().toLowerCase() === OWNER_ADMIN_EMAIL319))
+    throw new Error("ticket-status-admin-only319");
   const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
   await timeout(updateDoc(doc(db, "tickets", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
@@ -862,7 +901,8 @@ export async function fetchReviewsForCreator(username: string): Promise<ReviewDo
   } catch { return []; }
 }
 
-export type DisputeDoc = { id: string; orderId: string; reason: string; detail: string; evidenceLink: string; status: string; raisedBy: string; createdAt?: string };
+export type DisputeDoc = { id: string; orderId: string; reason: string; detail: string; evidenceLink: string; status: string; raisedBy: string; createdAt?: string;
+  resolutionReason319?: string; resolvedAmountCents319?: number }; // i319 outcome discipline record
 export async function createDisputeDoc(uid: string, f: Record<string, unknown>): Promise<string> {
   const orderId = String(f.orderId || ""), reason = String(f.reason || "").trim().slice(0, 160),
     detail = String(f.detail || "").trim().slice(0, 4000);
@@ -878,11 +918,16 @@ export async function createDisputeDoc(uid: string, f: Record<string, unknown>):
     const oRef314 = doc(db, "orders", orderId);
     const oSnap314 = await tx.get(oRef314);
     if (!oSnap314.exists() || String(oSnap314.data().creatorUid || "") !== uid) throw new Error("dispute-order-not-yours314");
+    // i319 (0.7) terminal orders cannot re-enter dispute: paid money is
+    // already out, cancelled/closed orders already freed their slot.
+    // (completed/pending-payment = unpaid available money, still disputable.)
+    const oStatus319 = normStatus98(String(oSnap314.data().status || ""));
+    if (["paid", "payment sent", "payout sent", "cancelled", "canceled",
+         "rejected", "declined", "expired", "withdrawn", "refunded"].includes(oStatus319))
+      throw new Error("dispute-order-terminal319");
     tx.set(ref, { orderId, reason, detail, evidenceLink: String(f.evidenceLink || "").slice(0, 500),
       raisedBy: uid, status: "open", createdAt: serverTimestamp() });
-    const oStatus314 = String(oSnap314.data().status || "").toLowerCase();
-    if (!["cancelled", "canceled"].includes(oStatus314))
-      tx.update(oRef314, { status: "Dispute open", disputeId: id, updatedAt: serverTimestamp() });
+    tx.update(oRef314, { status: "Dispute open", disputeId: id, updatedAt: serverTimestamp() });
   }), 8000);
   return id;
 }
@@ -893,13 +938,16 @@ export async function fetchAdminDisputes(): Promise<DisputeDoc[]> {
   return trunc311(snap.docs.map((x) => { const d = x.data(); const s = (k: string) => String(d[k] || "");
     return { id: x.id, orderId: s("orderId"), reason: s("reason"), detail: s("detail"),
       evidenceLink: s("evidenceLink"), status: s("status") || "open", raisedBy: s("raisedBy"),
+      resolutionReason319: s("resolutionReason319") || undefined, // i319
+      resolvedAmountCents319: Number.isInteger(d.resolvedAmountCents319) ? Number(d.resolvedAmountCents319) : undefined,
       createdAt: isoOf311(d.createdAt) || undefined }; })
     .sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || byCreatedAsc311(a, b)), snap.docs.length, 100); // i311 open FIFO
 }
-export async function setDisputeStatus(id: string, status: string) {
-  const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "disputes", id), { status, updatedAt: serverTimestamp() }), 8000);
+// i319 (0.7) bare status setter removed: it bypassed every resolve guard
+// (open-only, money checks, slot-free, reason). resolveDispute308 is the
+// only dispute-outcome path. Export kept so stale imports fail loudly.
+export async function setDisputeStatus(_id: string, _status: string): Promise<never> {
+  throw new Error("dispute-use-resolve319");
 }
 
 // i250 shared ledger cents: integer amountCents is canonical; legacy
@@ -1585,7 +1633,16 @@ export async function fetchAdminOrders308(): Promise<OrderDoc[]> {
   const snap = await timeout(getDocs(query(collection(db, "orders"), limit(301))));
   const rank311 = (o: OrderDoc) => /proof submitted|submitted|under review/i.test(o.status) ? 0
     : orderMoneyState311(o.status) === "disputed" ? 1 : o.cancelRequestStatus === "requested" ? 2 : 3;
-  return trunc311(snap.docs.map((x) => mapOrder(x.id, x.data()))
+  const items319 = snap.docs.map((x) => mapOrder(x.id, x.data(), true)); // i319 admin read keeps adminNote/adminFlag
+  try { // i319 internal counted-views notes live in admin-only adminNotes;
+    // tolerant fallback: rules not yet published / read denied keeps the
+    // legacy order.adminNote already mapped above, never fails the queue.
+    const notes319 = await timeout(getDocs(query(collection(db, "adminNotes"), limit(301))));
+    const byId319 = new Map(notes319.docs.map((x) => [x.id,
+      String((x.data() as Record<string, unknown>).countedViewsNote319 || "")]));
+    for (const o of items319) { const n319 = byId319.get(o.id); if (n319) o.adminNote = n319; }
+  } catch { /* i319 tolerant fallback: legacy adminNote stands */ }
+  return trunc311(items319
     .sort((a, b) => rank311(a) - rank311(b) || byCreatedAsc311(a, b)), snap.docs.length, 300); // i311 proof queue FIFO
 }
 // i311 adminUpdateOrder308 deleted: dead unguarded writer, setCountedViews308 is the only amount path
@@ -1598,7 +1655,8 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
   if (amountCents > 0 && views === 0) throw new Error("amount-needs-views309"); // i309 no money for zero counted views
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
-  await timeout(runTransaction(db, async (tx) => { // i309 fresh state + ledger, never stale UI
+  const note319 = note.trim().slice(0, 500);
+  const run319 = (withNote319: boolean) => timeout(runTransaction(db, async (tx) => { // i309 fresh state + ledger, never stale UI
     const snap = await tx.get(doc(db, "orders", order.id));
     if (!snap.exists()) throw new Error("order-not-found");
     const d = snap.data();
@@ -1615,17 +1673,34 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     if (cap309 <= 0 && amountCents > 0 && !overrideCap311) throw new Error("cap-unknown311"); // i311 unknown cap is not unlimited
     if (cap309 > 0 && amountCents > cap309) throw new Error("amount-above-cap309"); // per-slot cap is a hard cap
     const prevLedger = Array.isArray(d.viewLedger308) ? d.viewLedger308 : [];
+    // i319 ledger sits on the promoter-readable order doc: its note is
+    // internal, so new entries carry no note text (legacy entries stand).
     const ledger = [...prevLedger,
-      { date: new Date().toISOString().slice(0, 10), views, note: note.trim().slice(0, 300) }].slice(-50);
+      { date: new Date().toISOString().slice(0, 10), views, note: "" }].slice(-50);
     tx.update(doc(db, "orders", order.id), {
       countedViews: views, amountCents, viewLedger308: ledger,
-      ...(note.trim() ? { adminNote: note.trim().slice(0, 500) } : {}),
       // i309 "pending payment" is the available/withdrawable state in
       // Earnings+Wallet; plain "approved" there means still pending.
       ...(approve ? { status: "pending payment", proofApprovedAt308: new Date().toISOString() } : {}),
       updatedAt: serverTimestamp(),
     });
+    // i319 (0.8) internal note moves to admin-only adminNotes/{orderId}
+    // in the SAME transaction — never on the promoter-readable order.
+    if (withNote319 && note319)
+      tx.set(doc(db, "adminNotes", order.id),
+        { orderId: order.id, countedViewsNote319: note319, updatedAt: serverTimestamp() },
+        { merge: true });
   }), 8000);
+  try { await run319(true); }
+  catch (e319) {
+    // i319 backward compat: until the adminNotes rules are published the
+    // note write is denied; money/views must not be blocked by note
+    // storage, so retry without the note anywhere and say so honestly.
+    const code319 = String((e319 as { code?: string })?.code || (e319 as Error)?.message || "");
+    if (!note319 || !/permission-denied|PERMISSION_DENIED/.test(code319)) throw e319;
+    await run319(false);
+    throw new Error("admin-note-rules-pending319"); // views saved, note NOT saved
+  }
 }
 export async function requestRevision308(id: string, note: string) {
   if (!note.trim()) throw new Error("revision-note-required");
@@ -1681,12 +1756,15 @@ export async function decideCancel308(order: OrderDoc, approve: boolean) {
       ...(approve ? { status: "cancelled" } : {}),
       updatedAt: serverTimestamp(),
     });
-    if (campRef309 && campSnap309?.exists()) {
-      const sel309 = Number.isInteger(campSnap309.data().selectedCount239) ? Number(campSnap309.data().selectedCount239) : 0;
-      tx.update(campRef309, { selectedCount239: Math.max(0, sel309 - 1), updatedAt: serverTimestamp() });
-    }
-    if (appRef309 && appSnap309?.exists() && appSnap309.data().status === "selected")
+    // i319 no double slot-free: decrement ONLY while the application is
+    // still selected (a prior cancel/dispute close already freed it).
+    if (appRef309 && appSnap309?.exists() && appSnap309.data().status === "selected") {
+      if (campRef309 && campSnap309?.exists()) {
+        const sel309 = Number.isInteger(campSnap309.data().selectedCount239) ? Number(campSnap309.data().selectedCount239) : 0;
+        tx.update(campRef309, { selectedCount239: Math.max(0, sel309 - 1), updatedAt: serverTimestamp() });
+      }
       tx.update(appRef309, { status: "withdrawn", updatedAt: serverTimestamp() });
+    }
   }), 8000);
 }
 export async function fetchAdminPayouts308(): Promise<PayoutDoc[]> {
@@ -1841,7 +1919,19 @@ export async function deleteReview308(id: string) {
 }
 // i308 dispute decision also updates the order (promoter-only model:
 // release earnings to the promoter, or close without release)
-export async function resolveDispute308(disputeId: string, orderId: string, releaseToPromoter: boolean) {
+// i319 (0.7) outcome discipline: a written reason (>= 3 chars) and the
+// admin-confirmed amount are REQUIRED for both outcomes; the confirmed
+// amount must match the FRESH order cents inside the transaction (stale
+// UI can never release/close a different amount than the admin saw), a
+// proof-less release is blocked, the outcome record is written on the
+// dispute, and the slot is freed at most once.
+export async function resolveDispute308(disputeId: string, orderId: string, releaseToPromoter: boolean,
+  opts319?: { reason319?: string; confirmedAmountCents319?: number }) {
+  const reason319 = String(opts319?.reason319 || "").trim().slice(0, 500);
+  if (reason319.length < 3) throw new Error("dispute-reason-required319");
+  const confirmed319 = opts319?.confirmedAmountCents319;
+  if (!Number.isInteger(confirmed319) || Number(confirmed319) < 0)
+    throw new Error("dispute-amount-confirm-required319");
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   await timeout(runTransaction(db, async (tx) => { // i309 open disputes only, paid orders untouched
@@ -1851,41 +1941,55 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     if (orderId && String(dSnap.data().orderId || "") !== orderId) throw new Error("dispute-order-mismatch313"); // i313 pair must match
     const oRef = orderId ? doc(db, "orders", orderId) : null;
     const oSnap = oRef ? await tx.get(oRef) : null;
+    const od319 = oSnap?.exists() ? oSnap.data() : null;
+    const freshCents319 = od319 ? centsOf250(od319) : 0;
+    if (confirmed319 !== freshCents319) throw new Error("dispute-amount-changed319"); // i319 confirm = fresh cents
     // i314 close-without-release frees slot + lets promoter reapply (like cancel)
-    const campRef314 = !releaseToPromoter && oSnap?.exists() && oSnap.data().campaignId
-      ? doc(db, "campaigns", String(oSnap.data().campaignId)) : null;
+    const campRef314 = !releaseToPromoter && od319?.campaignId
+      ? doc(db, "campaigns", String(od319.campaignId)) : null;
     const campSnap314 = campRef314 ? await tx.get(campRef314) : null;
-    const appRef314 = !releaseToPromoter && oSnap?.exists() && oSnap.data().applicationId
-      ? doc(db, "applications", String(oSnap.data().applicationId)) : null;
+    const appRef314 = !releaseToPromoter && od319?.applicationId
+      ? doc(db, "applications", String(od319.applicationId)) : null;
     const appSnap314 = appRef314 ? await tx.get(appRef314) : null;
-    if (oSnap?.exists() && orderMoneyState98(String(oSnap.data().status || "")) === "paid")
+    if (od319 && orderMoneyState98(String(od319.status || "")) === "paid")
       throw new Error("order-already-paid");
-    if (releaseToPromoter && oSnap?.exists()
-        && orderMoneyState98(String(oSnap.data().status || "")) === "excluded")
+    if (releaseToPromoter && od319
+        && orderMoneyState98(String(od319.status || "")) === "excluded")
       throw new Error("order-closed309"); // i313 release never resurrects a cancelled order
-    if (!releaseToPromoter && oSnap?.exists()) { // i311 close-without-release never erases paid/available money
-      const od311 = oSnap.data();
-      const paid311 = Number.isInteger(od311.paidCents311) ? Number(od311.paidCents311) : 0;
-      if (paid311 > 0 || (orderMoneyState311(String(od311.status || "")) === "available" && centsOf250(od311) > 0)
-          || (String(od311.status || "").toLowerCase().includes("disput") && centsOf250(od311) > 0 && paid311 > 0))
+    if (releaseToPromoter) { // i319 proof-less release blocked: no proof, no money out
+      const proof319 = (od319?.proof && typeof od319.proof === "object")
+        ? String((od319.proof as Record<string, unknown>).liveLink || "") : "";
+      if (!od319 || !(String(od319.proofLink || "").trim() || proof319.trim() || od319.proofApprovedAt308))
+        throw new Error("dispute-release-no-proof319");
+    }
+    if (!releaseToPromoter && od319) { // i311 close-without-release never erases paid/available money
+      const paid311 = Number.isInteger(od319.paidCents311) ? Number(od319.paidCents311) : 0;
+      if (paid311 > 0 || (orderMoneyState311(String(od319.status || "")) === "available" && centsOf250(od319) > 0)
+          || (String(od319.status || "").toLowerCase().includes("disput") && centsOf250(od319) > 0 && paid311 > 0))
         throw new Error("dispute-close-blocked311");
       // money available before dispute froze it: amount set + proof was approved
-      if (centsOf250(od311) > 0 && od311.proofApprovedAt308) throw new Error("dispute-close-blocked311");
+      if (centsOf250(od319) > 0 && od319.proofApprovedAt308) throw new Error("dispute-close-blocked311");
     }
     tx.update(doc(db, "disputes", disputeId),
-      { status: releaseToPromoter ? "resolved-promoter" : "resolved-closed", updatedAt: serverTimestamp() });
-    if (oRef && oSnap?.exists()) tx.update(oRef, {
+      { status: releaseToPromoter ? "resolved-promoter" : "resolved-closed",
+        resolutionReason319: reason319, resolvedAmountCents319: freshCents319, // i319 outcome record
+        updatedAt: serverTimestamp() });
+    if (oRef && od319) tx.update(oRef, {
       // release = pending payment (available in Earnings/Wallet);
       // close without release = cancelled (excluded, never frozen forever)
       status: releaseToPromoter ? "pending payment" : "cancelled",
-      adminNote: releaseToPromoter ? "Dispute resolved: earnings released." : "Dispute closed without release.",
+      adminNote: (releaseToPromoter ? "Dispute resolved: earnings released." : "Dispute closed without release.")
+        + " Reason: " + reason319, // i319 promoter-visible outcome text only
       updatedAt: serverTimestamp(),
     });
-    if (campRef314 && campSnap314?.exists()) {
-      const sel314 = Number.isInteger(campSnap314.data().selectedCount239) ? Number(campSnap314.data().selectedCount239) : 0;
-      tx.update(campRef314, { selectedCount239: Math.max(0, sel314 - 1), updatedAt: serverTimestamp() });
-    }
-    if (appRef314 && appSnap314?.exists() && appSnap314.data().status === "selected")
+    // i319 no double slot-free: decrement ONLY while the application is
+    // still selected (cancel/dispute-close may already have freed it).
+    if (appRef314 && appSnap314?.exists() && appSnap314.data().status === "selected") {
+      if (campRef314 && campSnap314?.exists()) {
+        const sel314 = Number.isInteger(campSnap314.data().selectedCount239) ? Number(campSnap314.data().selectedCount239) : 0;
+        tx.update(campRef314, { selectedCount239: Math.max(0, sel314 - 1), updatedAt: serverTimestamp() });
+      }
       tx.update(appRef314, { status: "withdrawn", updatedAt: serverTimestamp() });
+    }
   }), 8000);
 }

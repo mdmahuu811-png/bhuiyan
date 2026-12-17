@@ -209,7 +209,19 @@ service cloud.firestore {
         && !(get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live')
              in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled', 'draft', 'hidden']); // i253 paren restored (i252 comment had swallowed it)
       // i226 promoter may only withdraw own application; selection is admin.
-      allow update: if isAdmin()
+      // i319 (0.6) admin selection (->selected) is denied when the
+      // promoter is suspended or the campaign is not open, mirroring
+      // selectApplication239; other admin transitions stay allowed.
+      allow update: if (isAdmin()
+            && !(request.resource.data.get('status', '') == 'selected'
+                 && resource.data.get('status', '') != 'selected'
+                 && (!(resource.data.get('creatorUid', '') is string)
+                     || resource.data.get('creatorUid', '').size() == 0
+                     || isSuspended(resource.data.creatorUid)
+                     || !(resource.data.get('campaignId', '') is string)
+                     || !(exists(/databases/$(database)/documents/campaigns/$(resource.data.campaignId))
+                          && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live')
+                               in ['closed','expired','paused','completed','cancelled','canceled','draft','hidden']))))
         || (signedIn() && resource.data.creatorUid == request.auth.uid
             && resource.data.get('status', '') in ['applied','shortlisted','pending'] // i315 selected (or later) cannot withdraw; pending = legacy alias
             && request.resource.data.status == 'withdrawn'
@@ -247,17 +259,18 @@ service cloud.firestore {
                  .hasOnly(['status','proofLink','proof','disputeId','extensionRequests','revisionRequests','cancelRequestedAt','cancelRequestStatus','rights','rightsFrozenAt','updatedAt'])
             && request.resource.data.get('status', resource.data.status)
                  in [resource.data.status, 'Proof submitted', 'proof_submitted', 'Revision requested', 'Dispute open']
-            // i248 terminal orders cannot be reopened by the promoter;
-            // proof link is a capped string, never a declared state.
-            && (request.resource.data.get('status', resource.data.status) == resource.data.status
-                || !(resource.data.get('status', '') in ['completed','Completed','paid','Paid','cancelled','canceled','Cancelled','rejected','Rejected','refunded','Refunded'])
-                || request.resource.data.get('status', '') == 'Dispute open') // i267 terminal order may still open a dispute, nothing else
-            // i267 promoter cannot exit Dispute open (admin resolves); terminal
-            // orders accept only the dispute link, never proof/rights/cancel edits
+            // i319 (0.7) hard-terminal orders (paid/cancelled/closed)
+            // accept NO promoter update at all — the old i267 dispute
+            // exception is removed; paid money cannot re-enter dispute.
+            && !(resource.data.get('status', '') in ['paid','Paid','payment sent','payout sent','cancelled','canceled','Cancelled','rejected','Rejected','declined','expired','withdrawn','refunded','Refunded'])
+            // i319 completed = unpaid available money: the ONLY promoter
+            // update left is opening a dispute (status+link), nothing else.
+            && (!(resource.data.get('status', '') in ['completed','Completed','complete'])
+                || (request.resource.data.get('status', '') == 'Dispute open'
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','disputeId','updatedAt'])))
+            // i267 promoter cannot exit Dispute open (admin resolves)
             && (resource.data.get('status', '') != 'Dispute open'
                 || request.resource.data.get('status', resource.data.status) == resource.data.status)
-            && (!(resource.data.get('status', '') in ['completed','Completed','paid','Paid','cancelled','canceled','Cancelled','rejected','Rejected','refunded','Refunded'])
-                || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','disputeId','updatedAt']))
             && request.resource.data.get('proof', {}) is map
             && request.resource.data.get('rights', {}) is map
             && request.resource.data.get('cancelRequestedAt', '') is string && request.resource.data.get('cancelRequestedAt', '').size() <= 40
@@ -338,6 +351,16 @@ service cloud.firestore {
             && request.resource.data.replies.size() == resource.data.get('replies', []).size() + 1 && request.resource.data.replies.size() <= 200 // i256 reply array bounded, no unbounded doc bloat
             && request.resource.data.replies.hasAll(resource.data.get('replies', [])) // i315 append-only history
             && request.resource.data.replies[request.resource.data.replies.size() - 1].fromUid == request.auth.uid
+            // i319 (0.8) reply keys allowlist + last-reply 'from' can
+            // never impersonate Support/Admin/Iftopia (contains-based,
+            // mirrors replyTicket); Support identity is admin-only.
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].keys().hasOnly(['from','fromUid','text','at'])
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].get('from', '') is string
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].get('from', '').size() > 0
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].get('from', '').size() <= 80
+            && !request.resource.data.replies[request.resource.data.replies.size() - 1].get('from', '').lower().matches('.*(support|admin|iftopia|official|staff|moderator).*')
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].get('at', '') is string
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].get('at', '').size() <= 40
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text is string
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() > 0
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() <= 4000);
@@ -357,7 +380,19 @@ service cloud.firestore {
     match /disputes/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.raisedBy == request.auth.uid);
       // i234 raiser may add detail/evidence only; status is admin-only.
-      allow update: if isAdmin()
+      // i319 (0.7) admin status transition is open->resolved ONLY, and
+      // must carry resolutionReason319 (>=3) + resolvedAmountCents319
+      // (int >= 0); a resolved dispute is sealed against status flips.
+      allow update: if (isAdmin()
+            && (request.resource.data.get('status', resource.data.get('status', 'open'))
+                  == resource.data.get('status', 'open')
+                || (resource.data.get('status', '') == 'open'
+                    && request.resource.data.get('status', '') in ['resolved-promoter','resolved-closed']
+                    && request.resource.data.get('resolutionReason319', '') is string
+                    && request.resource.data.get('resolutionReason319', '').size() >= 3
+                    && request.resource.data.get('resolutionReason319', '').size() <= 500
+                    && request.resource.data.get('resolvedAmountCents319', -1) is int
+                    && request.resource.data.get('resolvedAmountCents319', -1) >= 0)))
         || (signedIn() && resource.data.raisedBy == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['detail', 'evidenceLink', 'updatedAt'])
             && request.resource.data.get('detail', '') is string && request.resource.data.get('detail', '').size() <= 4000 // i254 update caps match create
@@ -371,7 +406,12 @@ service cloud.firestore {
         && request.resource.data.evidenceLink is string && request.resource.data.evidenceLink.size() <= 500
         && request.resource.data.keys().hasOnly(['orderId', 'reason', 'detail', 'evidenceLink', 'raisedBy', 'status', 'createdAt'])
         && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderId))
-        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.creatorUid == request.auth.uid;
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.creatorUid == request.auth.uid
+        // i319 (0.7) dispute create denied on a hard-terminal order
+        // (paid/cancelled/closed); completed/pending-payment stay
+        // disputable, mirroring createDisputeDoc.
+        && !(get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.get('status', '')
+             in ['paid','Paid','payment sent','payout sent','cancelled','canceled','Cancelled','rejected','Rejected','declined','expired','withdrawn','refunded','Refunded']);
     }
     // Payout requests: owner creates/reads, admin processes.
     match /payoutRequests/{id} {
@@ -448,7 +488,8 @@ service cloud.firestore {
       allow list: if isAdmin();
       // i234 reporterUid must match auth when signed in ('guest' otherwise);
       // true rate limiting needs a server/Blaze — field caps + allowlist here.
-      allow create: if request.resource.data.status == 'open'
+      allow create: if id.matches('RPT-[A-Z0-9]{10}') // i319 receipt-ref format bound
+        && request.resource.data.status == 'open'
         && request.resource.data.reporterUid == (request.auth == null ? 'guest' : request.auth.uid)
         && request.resource.data.keys().hasOnly(['targetType', 'targetId', 'targetName', 'reason', 'detail', 'evidenceLink', 'contact', 'blockRequested', 'urgency', 'freezeRequested', 'reporterUid', 'status', 'createdAt'])
         && request.resource.data.targetType in ['promoter','campaign','order','other'] // i278 promoter-only, legacy creator rejected
@@ -471,12 +512,21 @@ service cloud.firestore {
     match /reportStatus/{id} {
       allow get: if true;
       allow list: if isAdmin();
-      allow create: if (request.resource.data.keys().hasOnly(['targetType', 'reason', 'status', 'createdAt'])
+      // i319 create is bound to the RPT- receipt format AND to a
+      // same-batch reports/{id} doc (getAfter/existsAfter): a lone
+      // reportStatus can no longer be minted without a real report,
+      // and its public targetType/reason must match the private doc.
+      allow create: if id.matches('RPT-[A-Z0-9]{10}')
+        && existsAfter(/databases/$(database)/documents/reports/$(id))
+        && ((request.resource.data.keys().hasOnly(['targetType', 'reason', 'status', 'createdAt'])
         && request.resource.data.targetType in ['promoter','campaign','order','other']
         && request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() < 200
-        && request.resource.data.status == 'open')
+        && request.resource.data.status == 'open'
+        && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('targetType', '') == request.resource.data.targetType
+        && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('reason', '') == request.resource.data.reason
+        && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('status', '') == 'open')
         || (isAdmin() && request.resource.data.keys().hasOnly(['status', 'updatedAt'])
-        && request.resource.data.status in ['open', 'under-review', 'action-taken', 'dismissed']);
+        && request.resource.data.status in ['open', 'under-review', 'action-taken', 'dismissed']));
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && request.resource.data.status in ['open', 'under-review', 'action-taken', 'dismissed'];
@@ -518,6 +568,18 @@ service cloud.firestore {
         && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160 && request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
         && request.resource.data.reference is string && request.resource.data.reference.size() <= 80
         && request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 4000;
+    }
+    // i319 (0.8) admin-only internal order notes (counted-views note).
+    // Promoters can never read/write these; the note no longer rides on
+    // the promoter-readable orders doc. Doc id = order id.
+    match /adminNotes/{orderId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['orderId','countedViewsNote319','updatedAt'])
+        && request.resource.data.get('orderId', orderId) == orderId
+        && request.resource.data.get('countedViewsNote319', '') is string
+        && request.resource.data.get('countedViewsNote319', '').size() <= 500;
+      allow delete: if isAdmin();
     }
     match /{document=**} { allow read, write: if false; }
   }

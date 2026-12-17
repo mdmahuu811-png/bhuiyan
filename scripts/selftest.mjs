@@ -2989,7 +2989,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  home=readFileSync('src/app/page.tsx','utf8');
  ok('i248 unverified cannot self-publish or seed reservation',(rules.match(/publicVisible', false\) != true/g)||[]).length>=3&&rules.includes("payoutReservedCents234', 0) == 0")&&rules.includes("resource.data.get('verified', false) == true"));
  ok('i248 application price never promoter-declared',rules.includes("get('price', 0) == 0")&&store.includes('price: 0, // i248'));
- ok('i248 terminal order cannot reopen proof capped',rules.includes("in ['completed','Completed','paid','Paid'")&&rules.includes("get('proofLink', '').size() <= 500"));
+ ok('i248 terminal order cannot reopen proof capped',rules.includes("in ['paid','Paid','payment sent','payout sent'")&&rules.includes("get('proofLink', '').size() <= 500"));
  ok('i248 saved search allowlist caps',rules.includes("hasOnly(['q','cats','plats','locs'")&&rules.includes("get('q', '').size() <= 160"));
  ok('i248 route manifest reserved demo unknown',manifest.includes('reserved')&&manifest.includes('/creators')&&manifest.includes('soft-404 unproven')&&manifest.includes('never PASS'));
  ok('i248 evidence matrix authoritative owner-pending',matrix.includes('server (Firestore rules / admin) owns authoritative')&&matrix.includes('OWNER-PENDING')&&matrix.includes('NOT RUN')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(matrix));
@@ -3869,7 +3869,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i308 payouts paid failed csv account only in queue',adm308.includes('Mark paid')&&adm308.includes('Mark failed')&&adm308.includes('iftopia-payouts.csv')&&adm308.includes('shown only in this queue'));
  ok('i308 notifications audit on actions',st308.includes('createNotification308')&&adm308.includes('logAudit')&&adm308.includes('Send notification to a promoter'));
  ok('i308 users appeals visibility deletion contact reviews',st308.includes('appeal_pending')&&st308.includes('setPublicVisible308')&&st308.includes('fetchDeletionRequests308')&&st308.includes('fetchAdminContactMessages308')&&st308.includes('deleteReview308'));
- ok('i308 dispute updates order promoter wording',st308.includes('resolveDispute308')&&adm308.includes('Release earnings to promoter')&&!adm308.includes('Refund brand')&&!adm308.includes('Release to creator'));
+ ok('i308 dispute updates order promoter wording',st308.includes('resolveDispute308')&&adm308.includes('to promoter</button>')&&adm308.includes('Release {money308(cents319)}')&&!adm308.includes('Refund brand')&&!adm308.includes('Release to creator'));
  ok('i308 mapping fixes selected rate cents',st308.includes('selectedCount239')&&st308.includes('Number(d.ratePerMillionCents239) / 100'));
  ok('i308 mobile first no hscroll stacked cards big taps 16px inputs',adm308.includes('overflow-x:clip')&&adm308.includes('adm308-tabs')&&adm308.includes('overflow-x:auto')&&adm308.includes('font-size:16px!important')&&adm308.includes('min-height:48px')&&adm308.includes('grid-template-columns:minmax(0,1fr)')&&adm308.includes('@media(min-width:720px)')&&adm308.includes('adm308-sticky')&&!adm308.includes('<table'));
  ok('i308 desktop polish dark theme brand palette',adm308.includes('desktop polish + dark theme')&&adm308.includes('linear-gradient(135deg,var(--purple)')&&adm308.includes('@media(min-width:1024px)')&&adm308.includes('html[data-theme="dark"] .adm308-card'));
@@ -4137,6 +4137,24 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i320 support who-next + aim both kept',sp320.includes('who replies next')&&sp320.includes('an aim, not a guarantee')&&sp320.includes('SUPPORT_REPLY_AIM'));
  ok('i320 maskable + lime role kept',mf320.includes('/icon-maskable')&&gl320.includes('pure lime is fill'));
  ok('i320 i318 sidebar signout button alignment kept',gl320.includes('.side-signout button{display:flex;align-items:center')&&gl320.includes('.mobile-nav button{display:flex;align-items:center'));
+}
+{ // i319 STEP1 (0.6+0.7+0.8): select/dispute/ticket/adminNotes discipline
+ const st319=readFileSync('src/lib/store.ts','utf8'),adm319=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+  rl319=readFileSync('firestore.rules','utf8');
+ ok('i319 suspended select blocked client+ui+rules',st319.includes('promoter-suspended-select319')&&adm319.includes('Select is disabled: this promoter is suspended')&&adm319.includes('disabled={!!busy || !!u?.suspended}')&&rl319.includes('admin selection (->selected) is denied'));
+ ok('i319 select audit id per order',st319.includes('audit-select-${hash311(orderId)}')&&!st319.includes('audit-select-${applicationId}'));
+ ok('i319 dispute terminal blocked create+patch+rules',st319.includes('dispute-order-terminal319')&&rl319.includes('dispute create denied on a hard-terminal order')&&rl319.includes('hard-terminal orders (paid/cancelled/closed)'));
+ ok('i319 dispute reason+amount+proof discipline',st319.includes('dispute-reason-required319')&&st319.includes('reason319.length < 3')&&st319.includes('dispute-amount-changed319')&&st319.includes('confirmed319 !== freshCents319')&&st319.includes('dispute-release-no-proof319')&&st319.includes('resolutionReason319: reason319'));
+ ok('i319 dispute mapping + sealed setter',st319.includes('resolvedAmountCents319: Number.isInteger(d.resolvedAmountCents319)')&&st319.includes('dispute-use-resolve319'));
+ ok('i319 no double slot-free dispute+cancel',st319.includes('no double slot-free: decrement ONLY while the application is')&&st319.split('status === "selected") {').length>=3);
+ ok('i319 dispute ui state amount proof reason notify both danger',adm319.includes('Amount at stake:')&&adm319.includes('Order state:')&&adm319.includes('none submitted')&&adm319.includes('disputeReason319')&&adm319.includes('confirmedAmountCents319: cents319')&&adm319.includes('closed without release')&&adm319.includes('marginTop: 16')&&adm319.includes('Danger zone'));
+ ok('i319 ticket support identity owner-gmail only',st319.includes('OWNER_ADMIN_EMAIL319 = "mdmahuu811@gmail.com"')&&st319.includes('ticket-status-admin-only319')&&st319.includes('ticket-not-yours319')&&!st319.includes('from: status313 ? "Support"'));
+ ok('i319 ticket reply rules anti-impersonation allowlist',rl319.includes("keys().hasOnly(['from','fromUid','text','at'])")&&rl319.includes('support|admin|iftopia|official|staff|moderator')&&st319.includes('/(support|admin|iftopia|official|staff|moderator)/i'));
+ ok('i319 adminNotes admin-only + note moves atomically + tolerant merge',rl319.includes('match /adminNotes/{orderId}')&&st319.includes('doc(db, "adminNotes", order.id)')&&st319.includes('countedViewsNote319: note319')&&st319.includes('tolerant fallback: legacy adminNote stands')&&st319.includes('admin-note-rules-pending319')&&!st319.includes('...(note.trim() ? { adminNote:'));
+ ok('i319 mapOrder admin flag strips promoter reads',st319.includes('admin319 = false')&&st319.includes('mapOrder(x.id, x.data(), true)')&&st319.includes('adminFlag: admin319 ?'));
+ ok('i319 reportStatus id+same-batch bound',rl319.includes("id.matches('RPT-[A-Z0-9]{10}')")&&rl319.includes('existsAfter(/databases/$(database)/documents/reports/$(id))')&&rl319.includes('same-batch reports/{id} doc'));
+ ok('i319 dispute rules open-resolved reason sealed',rl319.includes("in ['resolved-promoter','resolved-closed']")&&rl319.includes("get('resolutionReason319', '').size() >= 3")&&rl319.includes('resolved dispute is sealed'));
+ ok('i319 friendly bn/en errors',adm319.includes('promoter-suspended-select319')&&adm319.includes('dispute-release-no-proof319')&&adm319.includes('প্রমাণ ছাড়া টাকা ছাড়া যাবে না'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
