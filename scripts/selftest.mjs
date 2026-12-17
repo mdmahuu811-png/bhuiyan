@@ -3703,7 +3703,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i297 reserved promoters plus legacy slugs',ops.includes('"promoters"')&&slugs297.every(slug=>ops.includes(`"${slug}"`))&&ops.includes('"checkout"')&&ops.includes('"creator-rules"'));
  ok('i297 creator-rules canonical parity redirect target',cr.includes('langAlternates("/promoter-rules")')&&!cr.includes('langAlternates("/creator-rules")')&&pr.includes('langAlternates("/promoter-rules")'));
  const vis297=['src/app/dashboard/notifications/page.tsx','src/app/dashboard/admin/page.tsx','src/app/dashboard/orders/[id]/roi/page.tsx','src/components/widgets.tsx'].map(f=>readFileSync(f,'utf8')).join(' ');
- ok('i297 visible creator hire wording promoter',vis297.includes('All promoters')&&vis297.includes('Promoter verified')&&vis297.includes('Promoter result')&&!vis297.includes('before you hire'));
+ ok('i297 visible creator hire wording promoter',vis297.includes('All promoters')&&vis297.includes('Verification queue')&&vis297.includes('Promoter result')&&!vis297.includes('before you hire')); // i339 instruction copy removed
  ok('i297 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i298 superseded label
  ok('i297 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i297 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
@@ -3880,7 +3880,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i308 campaign create edit both rate forms slots guard',st308.includes('adminCreateCampaign308')&&st308.includes('adminUpdateCampaign308')&&st308.includes('ratePerMillionCents: Math.round')&&st308.includes('slots-below-selected')&&adm308.includes('New Campaign')&&adm308.includes('Clone'));
  ok('i308 applications select reject shortlist',adm308.includes('selectApplication239')&&st308.includes('rejectApplication308')&&st308.includes('shortlisted308')&&adm308.includes('Select promoter'));
  ok('i308 proof views amount ledger correction before paid',st308.includes('setCountedViews308')&&st308.includes('viewLedger308')&&st308.includes('order-already-paid')&&adm308.includes('Approve proof + views')&&adm308.includes('Request revision'));
- ok('i308 payouts paid failed csv account only in queue',adm308.includes('Mark paid')&&adm308.includes('Mark failed')&&adm308.includes('iftopia-payouts-')&&adm308.includes('shown only in this queue'));
+ ok('i308 payouts paid failed csv account only in queue',adm308.includes('Mark paid')&&adm308.includes('Mark failed')&&adm308.includes('iftopia-payouts-')&&adm308.includes('(masked / masked আছে)')&&adm308.includes('👁 Reveal')); // i339 masked/reveal, no instruction copy
  ok('i308 notifications audit on actions',st308.includes('createNotification308')&&adm308.includes('logAudit')&&adm308.includes('Send notification to a promoter'));
  ok('i308 users appeals visibility deletion contact reviews',st308.includes('appeal_pending')&&st308.includes('setPublicVisible308')&&st308.includes('fetchDeletionRequests308')&&st308.includes('fetchAdminContactMessages308')&&st308.includes('deleteReview308'));
  ok('i308 dispute updates order promoter wording',st308.includes('resolveDispute308')&&adm308.includes('to promoter</button>')&&adm308.includes('Release {money308(cents319)}')&&!adm308.includes('Refund brand')&&!adm308.includes('Release to creator'));
@@ -4155,7 +4155,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // i319 STEP1 (0.6+0.7+0.8): select/dispute/ticket/adminNotes discipline
  const st319=readFileSync('src/lib/store.ts','utf8'),adm319=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
   rl319=readFileSync('firestore.rules','utf8');
- ok('i319 suspended select blocked client+ui+rules',st319.includes('promoter-suspended-select319')&&adm319.includes('Select is disabled: this promoter is suspended')&&adm319.includes('disabled={!!busy || offline329 || !!u?.suspended}')&&rl319.includes('admin selection (->selected) is denied'));
+ ok('i319 suspended select blocked client+ui+rules',st319.includes('promoter-suspended-select319')&&adm319.includes('Suspended — Select disabled')&&adm319.includes('disabled={!!busy || offline329 || !!u?.suspended}')&&rl319.includes('admin selection (->selected) is denied'));
  ok('i319 select audit id per order',st319.includes('audit-select-${hash311(orderId)}')&&!st319.includes('audit-select-${applicationId}'));
  ok('i319 dispute terminal blocked create+patch+rules',st319.includes('dispute-order-terminal319')&&rl319.includes('dispute create denied on a hard-terminal order')&&rl319.includes('hard-terminal orders (paid/cancelled/closed)'));
  ok('i319 dispute reason+amount+proof discipline',st319.includes('dispute-reason-required319')&&st319.includes('reason319.length < 3')&&st319.includes('dispute-amount-changed319')&&st319.includes('confirmed319 !== freshCents319')&&st319.includes('dispute-release-no-proof319')&&st319.includes('resolutionReason319: reason319'));
@@ -4550,8 +4550,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i334 liability board tiles + honest labels (unknown not zero, truncated sum)',
     adm334.includes('Liability board / দায়ের হিসাব')
     && adm334.includes('Σ Owed total')
-    && adm334.includes('never double-counted')
-    && adm334.includes('means unknown, not $0')
+    && adm334.includes('Reserved (payout requested)')
+    && adm334.includes('unknown, not $0')
     && adm334.includes('loaded ${camps.length} of')
     && st334.includes('fetchLiability334') && st334.includes('getAggregateFromServer'));
  ok('i334 funded chip states + form fields + clone never copies funded/record',
@@ -4665,7 +4665,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && adm338.includes('display only') && adm338.includes('verdictBlock338'));
  ok('i338 admin run: grouped, checklist gates receipt sheet, progress, masked CSV filter',
     adm338.includes('Payout run / পেআউট রান') && adm338.includes('chkDone338')
-    && adm338.includes('cannot be skipped') && adm338.includes('runDone338}/{runIds338.length}')
+    && adm338.includes('!chkDone338') && adm338.includes('runDone338}/{runIds338.length}')
     && adm338.includes('payoutCsv338(payouts, csvFilter338)')
     && adm338.includes('openPaySheet322(p)') && adm338.includes('recordPayoutPayment322'));
 }
@@ -4692,6 +4692,104 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i340 exact purple lime rail step mascot reduced-motion', css340.includes("#6217ee") && css340.includes("#84cc16") && css340.includes("idle340") && css340.includes("prefers-reduced-motion:reduce"));
  ok('i340 locks FAQ2 payout3 USD taskbar', home340.includes("items={[1,2]") && R340("src/lib/routes.ts").includes('methods: ["bKash", "Nagad", "Binance"]') && R340("src/lib/i18n.tsx").includes('tabMyWork332:"MyWork"'));
  ok('i340 desktop burger no mobile drawer', ui340.includes("window.innerWidth <= 900"));
+}
+{ // i339 PHASE 1.2: needs-me-now triage + queue age/SLA + safe bulk
+ const st339=readFileSync('src/lib/store.ts','utf8'),adm339=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ // Real pure-function sim: extract centsOf250..i339-pure-end, transpile, run.
+ const pure339 = st339.slice(st339.indexOf('export const centsOf250'), st339.indexOf('// i339-pure-end'));
+ const js339 = ts.transpileModule(pure339, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+ const tmp339 = join(root, '.selftest-i339.mjs'); writeFileSync(tmp339, js339);
+ try {
+  const m = await import(tmp339);
+  const now339 = Date.parse('2026-12-17T12:00:00Z');
+  const ago339 = (h) => new Date(now339 - h * 3600e3).toISOString();
+  // Age bands vs SLA aim, exact boundaries (payout aim 48h, dispute 24h)
+  ok('i339 sim age bands fresh/waiting/overdue/critical boundaries',
+     m.queueAge339('payout', ago339(23), now339).band==='fresh'
+     && m.queueAge339('payout', ago339(24), now339).band==='waiting'
+     && m.queueAge339('payout', ago339(47), now339).band==='waiting'
+     && m.queueAge339('payout', ago339(48), now339).band==='overdue'
+     && m.queueAge339('payout', ago339(95), now339).band==='overdue'
+     && m.queueAge339('payout', ago339(96), now339).band==='critical'
+     && m.queueAge339('dispute', ago339(24), now339).band==='overdue'
+     && m.queueAge339('application', ago339(24), now339).band==='fresh');
+  ok('i339 sim undated/junk age is unknown, future stamp is age 0, never guessed',
+     m.queueAge339('ticket', undefined, now339).band==='unknown'
+     && m.queueAge339('ticket', 'not-a-date', now339).ageMs===null
+     && m.queueAge339('ticket', ago339(-5), now339).ageMs===0
+     && m.ageText339(null)==='unknown' && m.ageText339(12*60e3)==='12m'
+     && m.ageText339(5*3600e3)==='5h' && m.ageText339(76*3600e3)==='3d 4h'
+     && m.ageText339(9*24*3600e3)==='9d');
+  // Age x money sort: old dispute > old small payout > fresh huge payout
+  // > fresh ticket; undated scores at SLA (visible, never top); $0 queues
+  // still rank by age; deterministic ties; input never mutated.
+  const rows339 = [
+    {kind:'ticket',id:'t1',tab:'support',title:'fresh ticket',detail:'',status:'open',createdAt:ago339(1),moneyCents:null},
+    {kind:'payout',id:'p-big',tab:'payouts',title:'fresh big',detail:'',status:'requested',createdAt:ago339(2),moneyCents:99900},
+    {kind:'payout',id:'p-old',tab:'payouts',title:'old small',detail:'',status:'requested',createdAt:ago339(200),moneyCents:500},
+    {kind:'dispute',id:'d1',tab:'more',title:'old dispute',detail:'',status:'open',createdAt:ago339(100),moneyCents:2000},
+    {kind:'application',id:'a-undated',tab:'applications',title:'undated',detail:'',status:'applied',moneyCents:null},
+    {kind:'application',id:'a-old',tab:'applications',title:'old app',detail:'',status:'applied',createdAt:ago339(300),moneyCents:null}];
+  const sorted339 = m.sortTriage339(rows339, now339).map(r=>r.id);
+  ok('i339 sim triage sort age x money, undated at SLA, $0 by age',
+     sorted339.join(',')==='p-old,d1,a-old,p-big,a-undated,t1'
+     && rows339[0].id==='t1'); // non-mutating
+  ok('i339 sim triage money factor log scale, score monotonic in age+money',
+     m.triageScore339({kind:'payout',id:'x',tab:'payouts',title:'',detail:'',status:'requested',createdAt:ago339(48),moneyCents:9900},now339)
+       > m.triageScore339({kind:'payout',id:'y',tab:'payouts',title:'',detail:'',status:'requested',createdAt:ago339(48),moneyCents:0},now339)
+     && m.triageScore339({kind:'payout',id:'x',tab:'payouts',title:'',detail:'',status:'requested',createdAt:ago339(96),moneyCents:0},now339)
+       > m.triageScore339({kind:'payout',id:'y',tab:'payouts',title:'',detail:'',status:'requested',createdAt:ago339(48),moneyCents:0},now339));
+  // Safe bulk allowlist is EXACT: verify/shortlist/processing only.
+  ok('i339 sim bulk allowlist exact, money/select/approve never bulk',
+     m.bulkSafe339('verify')===true && m.bulkSafe339('shortlist')===true
+     && m.bulkSafe339('processing')===true
+     && ['paid','mark-paid','record-payment','select','approve','approve-proof',
+         'reject','failed','mark-failed','suspend','close','delete','release',
+         'verify-all','',null,undefined,42].every(a=>m.bulkSafe339(a)===false)
+     && m.BULK_SAFE339.join(',')==='verify,shortlist,processing'
+     && m.BULK_CAP339===25);
+  ok('i339 sim oldest-first, undated last, non-mutating',
+     m.oldestFirst339([{id:'b',createdAt:ago339(1)},{id:'a',createdAt:ago339(50)},{id:'c'}])
+       .map(x=>x.id).join(',')==='a,b,c');
+ } finally { unlinkSync(tmp339); }
+ // Source guards: triage feed bounded + honest failure, bulk wiring only
+ // to the three safe store calls, masked-by-default account + reveal.
+ ok('i339 store triage feed bounded oldest-actionable, failed named, money recorded-only',
+    st339.includes('fetchAdminTriage339') && st339.includes('limit: 12')
+    && st339.includes('fs.orderBy("createdAt", "asc")')
+    && st339.includes('failed.push(cfgs339[i].label)')
+    && st339.includes('payoutRemainingCents322(p)')
+    && st339.includes('moneyCents: null'));
+ ok('i339 admin triage panel age x money, tap-to-open, SLA internal-aim wording',
+    adm339.includes('Needs-me-now triage') && adm339.includes('sortTriage339(triage339')
+    && adm339.includes('goItem339(r.tab as Tab308, r.id)')
+    && adm339.includes('not a promise to promoters')
+    && adm339.includes('not an empty queue'));
+ const bulk339 = adm339.slice(adm339.indexOf('async function bulkAct339'),
+   adm339.indexOf('const AGE_BAND339'));
+ ok('i339 bulk executor allowlist-gated, capped, audited, no money/select path',
+    bulk339.includes('bulkSafe339(action)') && bulk339.includes('BULK_CAP339')
+    && bulk339.includes('logAudit') && !bulk339.includes('recordPayoutPayment322')
+    && !bulk339.includes('selectApplication239') && !bulk339.includes('setCountedViews308'));
+ ok('i339 bulk buttons wire only shortlist/verify/processing store calls',
+    adm339.includes('bulkAct339("shortlist", "applications"')
+    && adm339.includes('(id) => shortlistApplication308(id, true)')
+    && adm339.includes('bulkAct339("verify", "verification"')
+    && adm339.includes('(id) => setVerification(id, true)')
+    && adm339.includes('bulkAct339("processing", "payouts"')
+    && adm339.includes('(id) => updatePayoutStatus98(id, "processing")')
+    && adm339.includes('(mark-paid) is NEVER bulk'));
+ ok('i339 age stripes/chips on waiting queues, compact tap-expand rows',
+    adm339.includes('adm339-stripe-critical') && adm339.includes('AgeChip339 kind="payout"')
+    && adm339.includes('AgeChip339 kind="application"') && adm339.includes('AgeChip339 kind="proof"')
+    && adm339.includes('AgeChip339 kind="dispute"') && adm339.includes('AgeChip339 kind="ticket"')
+    && adm339.includes('aria-expanded={open339}')
+    && adm339.includes('oldestFirst339(apps.filter'));
+ ok('i339 payout account masked by default, deliberate audited reveal, re-mask on refresh',
+    adm339.includes('maskAccount322(p.account)} (masked / masked আছে)')
+    && adm339.includes('payout.account-reveal339')
+    && adm339.includes('setReveal339({})')
+    && adm339.includes('groupAccount322(paySheet322.account)')); // receipt sheet unchanged
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

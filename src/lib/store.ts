@@ -1317,6 +1317,81 @@ export function payoutRunSummary338(payouts: PayoutRunRow338[],
     `Total remaining: ${usd338(total338)}`].join("\n");
 }
 // i338-pure-end
+// i339-pure-start (1.2 needs-me-now triage + queue age/SLA + safe bulk;
+// selftest extracts centsOf250..i339-pure-end). Pure only. SLA hours are
+// an INTERNAL working aim for the owner queue, never a promise shown to
+// promoters. Age comes from the record's createdAt; an undated legacy
+// record says "age unknown" — an age is never guessed or invented.
+export type TriageKind339 = "payout" | "proof" | "application" | "dispute"
+  | "ticket" | "verification" | "report" | "contact";
+export const TRIAGE_SLA_HOURS339: Record<TriageKind339, number> = {
+  dispute: 24, ticket: 24, report: 24, payout: 48, proof: 48,
+  contact: 48, application: 72, verification: 72 };
+const TRIAGE_WEIGHT339: Record<TriageKind339, number> = {
+  dispute: 3, payout: 3, proof: 2, report: 2, ticket: 1.5,
+  contact: 1.25, application: 1, verification: 1 };
+export type AgeBand339 = "fresh" | "waiting" | "overdue" | "critical" | "unknown";
+// Band vs the kind's SLA aim: <½ SLA fresh, <SLA waiting, <2×SLA
+// overdue, ≥2×SLA critical. A future stamp (clock skew) is age 0.
+export function queueAge339(kind: TriageKind339, createdAt: string | undefined,
+  nowMs: number): { ageMs: number | null; band: AgeBand339; slaHours: number } {
+  const slaHours = TRIAGE_SLA_HOURS339[kind];
+  const at = createdAt ? Date.parse(createdAt) : NaN;
+  if (!Number.isFinite(at)) return { ageMs: null, band: "unknown", slaHours };
+  const ageMs = Math.max(0, nowMs - at);
+  const slaMs = slaHours * 3600e3;
+  const band: AgeBand339 = ageMs < slaMs / 2 ? "fresh"
+    : ageMs < slaMs ? "waiting" : ageMs < slaMs * 2 ? "overdue" : "critical";
+  return { ageMs, band, slaHours };
+}
+// Compact age: 12m / 5h / 3d 4h / 9d. Unknown stays unknown.
+export function ageText339(ageMs: number | null): string {
+  if (ageMs === null || !Number.isFinite(ageMs)) return "unknown";
+  const mins = Math.floor(Math.max(0, ageMs) / 60e3);
+  if (mins < 60) return `${mins}m`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h`;
+  const days = Math.floor(hours / 24), restH = hours % 24;
+  return restH ? `${days}d ${restH}h` : `${days}d`;
+}
+export type TriageRow339 = { kind: TriageKind339; id: string; tab: string;
+  title: string; detail: string; status: string; createdAt?: string;
+  moneyCents: number | null }; // null = no recorded money figure, never invented
+// Age × money score: kind weight × (1 + age hours + money-as-age),
+// where recorded money adds 12h per 10× dollars ($9→+12h, $99→+24h,
+// $999→+36h). An old small item, a fresh big payout and a $0 ticket
+// all surface in a sane order; nothing is buried forever. Undated
+// rows score as exactly at their SLA aim: visible, never top.
+export function triageScore339(row: TriageRow339, nowMs: number): number {
+  const { ageMs, slaHours } = queueAge339(row.kind, row.createdAt, nowMs);
+  const ageHours = ageMs === null ? slaHours : ageMs / 3600e3;
+  const moneyHours = 12 * Math.log10(1 + Math.max(0, row.moneyCents || 0) / 100);
+  return TRIAGE_WEIGHT339[row.kind] * (1 + ageHours + moneyHours);
+}
+// Deterministic: score desc, then oldest first (undated last), kind, id.
+// Non-mutating — the caller's array order is never changed.
+export function sortTriage339(rows: TriageRow339[], nowMs: number): TriageRow339[] {
+  return [...rows].sort((a, b) => triageScore339(b, nowMs) - triageScore339(a, nowMs)
+    || String(a.createdAt || "9999").localeCompare(String(b.createdAt || "9999"))
+    || a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
+}
+// Safe bulk allowlist (owner default): verify / shortlist / processing
+// ONLY. NEVER bulk mark-paid or record-payment, select, approve-proof,
+// reject, mark-failed, suspend, dispute outcome or close — those stay
+// one-by-one with their own confirm/reason/receipt sheet.
+export const BULK_SAFE339 = ["verify", "shortlist", "processing"] as const;
+export type BulkAction339 = (typeof BULK_SAFE339)[number];
+export const bulkSafe339 = (action: unknown): action is BulkAction339 =>
+  (BULK_SAFE339 as readonly unknown[]).includes(action);
+export const BULK_CAP339 = 25; // one bulk run never touches more than this
+// Oldest-first display order; undated legacy records go last (their age
+// is unknown, not zero), id breaks ties. Non-mutating.
+export function oldestFirst339<T extends { createdAt?: string; id?: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) =>
+    String(a.createdAt || "9999").localeCompare(String(b.createdAt || "9999"))
+    || String(a.id || "").localeCompare(String(b.id || "")));
+}
+// i339-pure-end
 // i322 tolerant receipt read: malformed/legacy entries dropped, never crash.
 export const mapReceipts322 = (v: unknown): PayoutReceipt322[] =>
   (Array.isArray(v) ? v : []).filter((r): r is Record<string, unknown> => !!r && typeof r === "object")
@@ -1730,6 +1805,122 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
   return { promoters, liveCamps, draftCamps, pendingApps, pendingProofs,
     pendingPayouts, pendingPayoutCents: sums.pending, paidCents: sums.paid,
     openTickets, openContact, openDisputes, openReports, pendingVerify, deletions };
+}
+// i339 (1.2) needs-me-now triage feed: the OLDEST actionable items of
+// every waiting queue, bounded (≤58 docs + ≤6 dispute orders) so
+// Overview stays inside the 0.9 read budget — never whole queues.
+// Money is recorded figures only (payout remainder, order/dispute
+// amount); queues with no recorded figure carry null, never a guess.
+// A queue whose composite index is not published yet falls back to an
+// unordered bounded read flagged approximate; a failed queue is named
+// in `failed`, never shown as empty. Undated legacy records cannot
+// join an ordered read — they stay visible in their own tab (the UI
+// says so) and the count badges still include them.
+export type AdminTriage339 = { rows: TriageRow339[]; failed: string[];
+  approximate: boolean };
+export async function fetchAdminTriage339(): Promise<AdminTriage339> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  let approximate = false;
+  type Cfg339 = { label: string; col: string; field: string;
+    values: string[]; limit: number;
+    map: (id: string, d: Record<string, unknown>) => TriageRow339 };
+  const cfgs339: Cfg339[] = [
+    { label: "payouts", col: "payoutRequests", field: "status",
+      values: ["requested", "processing", "pending", "approved", "scheduled"],
+      limit: 12, map: (id, d) => { const p = mapPayout329(id, d); return {
+        kind: "payout", id, tab: "payouts", title: `${p.method || "Payout"} payout`,
+        detail: p.holderName || "holder name not recorded",
+        status: p.status, createdAt: p.createdAt,
+        moneyCents: payoutRemainingCents322(p) }; } },
+    { label: "proofs", col: "orders", field: "status",
+      values: ["proof_submitted", "Proof submitted", "submitted", "under review"],
+      limit: 8, map: (id, d) => { const o = mapOrder(id, d, true);
+        const cents = centsOf250(o); return {
+        kind: "proof", id, tab: "orders",
+        title: o.campaignTitle || o.title || "Order",
+        detail: `${o.withName || "promoter"}${o.countedViews
+          ? ` · counted views ${o.countedViews.toLocaleString("en-US")}` : ""}`,
+        status: o.status, createdAt: o.createdAt,
+        moneyCents: cents > 0 ? cents : null }; } },
+    { label: "applications", col: "applications", field: "status",
+      values: ["applied"], limit: 8, map: (id, d) => { const a = mapApp(id, d); return {
+        kind: "application", id, tab: "applications",
+        title: a.creatorName || "Promoter", detail: a.campaignTitle
+          + (a.expectedViews ? ` · expected views ${a.expectedViews}` : "")
+          + (a.shortlisted308 ? " · ⭐ shortlisted" : ""),
+        status: a.status, createdAt: a.createdAt, moneyCents: null }; } },
+    { label: "disputes", col: "disputes", field: "status",
+      values: ["open"], limit: 6, map: (id, d) => { const x = mapDispute329(id, d); return {
+        kind: "dispute", id, tab: "more", title: x.reason || "Dispute",
+        detail: x.detail.slice(0, 120), status: x.status,
+        createdAt: x.createdAt, moneyCents: null }; } },
+    { label: "tickets", col: "tickets", field: "status",
+      values: ["open"], limit: 6, map: (id, d) => { const t = mapTicket(id, d); return {
+        kind: "ticket", id, tab: "support", title: t.subject,
+        detail: t.category, status: t.status, createdAt: t.createdAt,
+        moneyCents: null }; } },
+    { label: "verification", col: "creators", field: "verificationStatus",
+      values: ["pending", "appeal_pending"], limit: 6,
+      map: (id, d) => { const u = mapPending329(id, d); return {
+        kind: "verification", id, tab: "promoters", title: u.name,
+        detail: `@${u.username} · ${u.category} · ${u.location}`,
+        status: u.status, createdAt: u.createdAt, moneyCents: null }; } },
+    { label: "reports", col: "reports", field: "status",
+      values: ["open", "under-review"], limit: 6,
+      map: (id, d) => { const r = mapReport(id, d); return {
+        kind: "report", id, tab: "more", title: r.reason || "Report",
+        detail: (r.targetName || r.targetId)
+          + (r.urgency && r.urgency !== "normal" ? ` · ⚠️ ${r.urgency}` : "")
+          + (r.freezeRequested ? " · ❄ freeze requested" : ""),
+        status: r.status, createdAt: r.createdAt, moneyCents: null }; } },
+    { label: "contact inbox", col: "contactMessages", field: "status",
+      values: ["open"], limit: 6, map: (id, d) => ({
+        kind: "contact", id, tab: "support",
+        title: String(d.topic || "Contact message"), detail: "contact inbox",
+        status: String(d.status || "open"),
+        createdAt: isoOf311(d.createdAt) || undefined, moneyCents: null }) },
+  ];
+  const run339 = async (cfg: Cfg339): Promise<TriageRow339[]> => {
+    const base339 = () => fs.query(fs.collection(db, cfg.col),
+      fs.where(cfg.field, "in", cfg.values));
+    try {
+      const snap = await timeout(fs.getDocs(fs.query(base339(),
+        fs.orderBy("createdAt", "asc"), fs.limit(cfg.limit))));
+      return snap.docs.map((x) => cfg.map(x.id, x.data() as Record<string, unknown>));
+    } catch (e) {
+      const code = String((e as { code?: string })?.code
+        || (e as Error)?.message || "");
+      if (!/failed-precondition|index/i.test(code)) throw e;
+      approximate = true; // index publish pending: bounded, flagged, nothing hidden
+      const snap = await timeout(fs.getDocs(fs.query(base339(), fs.limit(cfg.limit))));
+      return snap.docs.map((x) => cfg.map(x.id, x.data() as Record<string, unknown>));
+    }
+  };
+  const settled339 = await Promise.allSettled(cfgs339.map(run339));
+  const rows: TriageRow339[] = [], failed: string[] = [];
+  settled339.forEach((r, i) => {
+    if (r.status === "fulfilled") rows.push(...r.value);
+    else failed.push(cfgs339[i].label);
+  });
+  // Dispute money at stake = its order's recorded amount (≤6 reads);
+  // failure leaves null ("unknown"), never a guessed figure.
+  const disputeIds339 = rows.filter((r) => r.kind === "dispute").map((r) => r.id);
+  if (disputeIds339.length) {
+    try {
+      const disputeDocs339 = await fetchDocsByIds329("disputes", disputeIds339, 6);
+      const orderIds339 = [...disputeDocs339.values()]
+        .map((d) => String(d.orderId || "")).filter(Boolean);
+      const orders339 = await fetchAdminOrdersByIds329(orderIds339);
+      const byOrder339 = new Map(orders339.map((o) => [o.id, centsOf250(o)]));
+      for (const row of rows) if (row.kind === "dispute") {
+        const oid = String(disputeDocs339.get(row.id)?.orderId || "");
+        const cents = byOrder339.get(oid);
+        if (cents !== undefined && cents > 0) row.moneyCents = cents;
+      }
+    } catch { /* money stays unknown; the dispute row itself still shows */ }
+  }
+  return { rows, failed, approximate };
 }
 // i334 (1.1) save/clear the brand money record + sync the public
 // funded flag from record-vs-budget truth, audit in the SAME tx
