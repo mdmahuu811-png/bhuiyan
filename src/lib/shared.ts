@@ -15,7 +15,7 @@ export const FIREBASE_SHARED = {
   storageBucket: "bhuiyan-96435.firebasestorage.app",
   messagingSenderId: "848478264574",
 } as const;
-export const COLLECTIONS = ["users","creators","campaigns","applications","orders","reviews","tickets","disputes","reports","auditLogs","siteConfig","adminClaims"] as const;
+export const COLLECTIONS = ["users","creators","campaigns","applications","orders","reviews","tickets","disputes","reports","auditLogs","siteConfig"] // i324 adminClaims collection removed (deny-all in rules) as const;
 // One tab system, two shells: web route <-> Expo screen name.
 export const TABS = [
   { id: "home", web: "/", app: "Home" },

@@ -3,15 +3,39 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
-    // Admin: owner account (verified email, i304) OR users/{uid}.role
-    // set manually in the console (never by clients). No application flow.
+    // i324 (2.3) Admin: the verified owner Gmail ONLY. The
+    // users/{uid}.role == 'admin' fallback is REMOVED — a role field
+    // grants nothing, there are no helper roles and no application
+    // flow. A compromised promoter account can never mint an admin.
     function isAdmin() {
-      return signedIn() && (
-        (request.auth.token.get('email', '') == 'mdmahuu811@gmail.com'
-          && request.auth.token.get('email_verified', false) == true)
-        || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
-      );
+      return signedIn()
+        && request.auth.token.get('email', '') == 'mdmahuu811@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+    // i324 (2.3) kill switch flags (siteConfig/killSwitch324).
+    function killPaused324(key) {
+      return exists(/databases/$(database)/documents/siteConfig/killSwitch324)
+        && get(/databases/$(database)/documents/siteConfig/killSwitch324).data.get(key, false) == true;
+    }
+    // i324 (0.5) wallet cooling: changed <48h ago and not the
+    // first-ever wallet (changeCount > 1). Server-stamped fields only.
+    function walletCooling324(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('walletChangeCount324', 0) is int
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('walletChangeCount324', 0) > 1
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('walletChangedAt324', request.time - duration.value(49, 'h')) is timestamp
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('walletChangedAt324', request.time - duration.value(49, 'h')) + duration.value(48, 'h') > request.time;
+    }
+    function walletNums324(data) {
+      return (data.get('payoutWallet177', {}) is map)
+        ? data.get('payoutWallet177', {}).get('nums', {}) : {};
+    }
+    function walletHolders324(data) {
+      return (data.get('payoutWallet177', {}) is map)
+        ? data.get('payoutWallet177', {}).get('holders', {}) : {};
+    }
+    function hadWallet324(data) {
+      return walletNums324(data).size() > 0 || data.get('payoutMethods', []).size() > 0;
     }
     // i315 reserved handles: single source (was inlined in creators +
     // creatorProfiles create/update). Keep in sync with the client list.
@@ -60,19 +84,43 @@ service cloud.firestore {
         && request.resource.data.get('publicVisible', false) != true // i248 visibility is server/admin-granted after verification
         && request.resource.data.get('suspended', false) != true // i315 suspension is admin-set only
         && request.resource.data.get('payoutReservedCents234', 0) == 0 // i248 reservation never client-seeded
+        && !request.resource.data.keys().hasAny(['walletChangedAt324','walletFirstAt324','walletChangeCount324']) // i324 cooling stamps never client-seeded
         && request.resource.data.get('contactPhone', '') is string && request.resource.data.get('contactPhone', '').size() <= 20 // i268 phone cap
         && request.resource.data.get('termsVersion281', '') is string && request.resource.data.get('termsVersion281', '').size() <= 40 // i281 acceptance version cap
         && (request.resource.data.get('username', '') == '' || ownsUsername(uid, request.resource.data.username)) // i315 users copy of handle must be registry-owned (same-batch claim ok)
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']);
       // Owner may request verification (pending/appeal_pending) but can
       // never set role/verified or approve own verificationStatus.
-      allow update: if (isAdmin() && request.resource.data.get('role', 'creator') in ['creator','admin']) // i239 closed role enum
+      allow update: if (isAdmin() && request.resource.data.get('role', 'creator') == 'creator') // i324 role=admin can never be written; owner Gmail is the only admin
         || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified','suspended']) // i315 owner cannot lift own suspension
             && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
             && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248 unverified cannot self-publish
             && !(request.resource.data.get('publicVisible', false) == true && resource.data.get('suspended', false) == true) // i315 suspended cannot (re-)publish; set publicVisible false in the same update to edit
             && request.resource.data.get('payoutReservedCents234', 0) is int
-            && request.resource.data.get('payoutReservedCents234', 0) >= resource.data.get('payoutReservedCents234', 0) // i236 monotonic, owner cannot lower reservation
+            && request.resource.data.get('payoutReservedCents234', 0) >= 0 // i324 counter is recomputed exact by payout txs; any drift hard-blocks payment (0.1), inflating it gains nothing
+            // i324 (0.5) wallet stamps: server-time only, count +1 only
+            // (legacy wallet without a count starts at 2, never exempt),
+            // first-stamp immutable, destination change requires the
+            // stamp in the SAME write and a non-suspended account.
+            && (!('walletChangedAt324' in request.resource.data.diff(resource.data).affectedKeys())
+                || request.resource.data.walletChangedAt324 == request.time)
+            && (!('walletFirstAt324' in resource.data)
+                || request.resource.data.get('walletFirstAt324', resource.data.walletFirstAt324) == resource.data.walletFirstAt324)
+            && (!('walletFirstAt324' in request.resource.data.diff(resource.data).affectedKeys())
+                || request.resource.data.walletFirstAt324 == request.time)
+            && (!('walletChangeCount324' in request.resource.data.diff(resource.data).affectedKeys())
+                || (request.resource.data.walletChangeCount324 is int
+                    && (('walletChangeCount324' in resource.data
+                          && request.resource.data.walletChangeCount324 == resource.data.walletChangeCount324 + 1)
+                        || (!('walletChangeCount324' in resource.data) && !hadWallet324(resource.data)
+                          && request.resource.data.walletChangeCount324 == 1)
+                        || (!('walletChangeCount324' in resource.data) && hadWallet324(resource.data)
+                          && request.resource.data.walletChangeCount324 == 2))))
+            && (!(walletNums324(request.resource.data) != walletNums324(resource.data)
+                  || walletHolders324(request.resource.data) != walletHolders324(resource.data)
+                  || request.resource.data.get('payoutMethods', []) != resource.data.get('payoutMethods', []))
+                || (request.resource.data.get('walletChangedAt324', request.time - duration.value(1, 'h')) == request.time
+                    && resource.data.get('suspended', false) != true)) // i324 suspended cannot change wallet
             && request.resource.data.get('contactPhone', '') is string && request.resource.data.get('contactPhone', '').size() <= 20 // i268 phone cap
             && request.resource.data.get('termsVersion281', '') is string && request.resource.data.get('termsVersion281', '').size() <= 40
             && (!('termsVersion281' in resource.data) || request.resource.data.get('termsVersion281', '') == resource.data.termsVersion281) // i281 acceptance record immutable once set
@@ -204,6 +252,7 @@ service cloud.firestore {
     match /applications/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
       allow create: if signedIn() && request.resource.data.creatorUid == request.auth.uid
+        && !killPaused324('applies') // i324 (2.3) owner paused new applications
         && !isSuspended(request.auth.uid) // i315 suspended promoters cannot apply
         && request.resource.data.status == 'applied'
         && request.resource.data.get('price', 0) == 0 // i248 rate is Iftopia-set per million, never promoter-declared
@@ -270,7 +319,7 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (signedIn() && resource.data.creatorUid == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['status','proofLink','proof','disputeId','extensionRequests','revisionRequests','cancelRequestedAt','cancelRequestStatus','rights','rightsFrozenAt','updatedAt'])
+                 .hasOnly(['status','proofLink','proof','proofVersions324','disputeId','extensionRequests','revisionRequests','cancelRequestedAt','cancelRequestStatus','rights','rightsFrozenAt','updatedAt']) // i324 proof version append rides the submission
             && request.resource.data.get('status', resource.data.status)
                  in [resource.data.status, 'Proof submitted', 'proof_submitted', 'Revision requested', 'Dispute open']
             // i319 (0.7) hard-terminal orders (paid/cancelled/closed)
@@ -282,6 +331,20 @@ service cloud.firestore {
             && (!(resource.data.get('status', '') in ['completed','Completed','complete'])
                 || (request.resource.data.get('status', '') == 'Dispute open'
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','disputeId','updatedAt'])))
+            // i324 (0.2) proof freeze: approved/pending-payment/paid/
+            // completed/dispute orders accept ONLY dispute-open from
+            // the promoter — proofLink/proof/versions are immutable
+            // (admin correction only, audited). Under-review proof
+            // cannot be swapped either; revision reopens it.
+            && (!(resource.data.get('status', '') in ['approved','proof approved','pending payment','payment pending','paid','Paid','payment sent','payout sent','completed','Completed','complete','Dispute open','dispute open'])
+                || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','disputeId','updatedAt']))
+            && (!(resource.data.get('status', '') in ['proof submitted','Proof submitted','submitted','under review'])
+                || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['proofLink','proof','proofVersions324'])
+                || request.resource.data.get('status', '') == 'Revision requested')
+            && request.resource.data.get('proofVersions324', []) is list
+            && request.resource.data.get('proofVersions324', []).size() <= 20
+            && (!('proofVersions324' in request.resource.data.diff(resource.data).affectedKeys())
+                || request.resource.data.proofVersions324.size() >= resource.data.get('proofVersions324', []).size()) // i324 history never shrinks
             // i267 promoter cannot exit Dispute open (admin resolves)
             && (resource.data.get('status', '') != 'Dispute open'
                 || request.resource.data.get('status', resource.data.status) == resource.data.status)
@@ -434,6 +497,9 @@ service cloud.firestore {
       // i234 canonical integer cents ONLY (decimal amount field banned),
       // doc id bound to owner + idempotency key, field allowlist.
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && !isSuspended(request.auth.uid) // i324 (0.5) suspended cannot withdraw
+        && !killPaused324('withdraws') // i324 (2.3) owner paused withdraws
+        && !walletCooling324(request.auth.uid) // i324 (0.5) 48h wallet cooling, first wallet exempt
         && request.resource.data.status == 'requested'
         && request.resource.data.method in ['bKash','Nagad','Binance']
         && !('amount' in request.resource.data)
@@ -456,13 +522,14 @@ service cloud.firestore {
                && request.resource.data.get('holderName', '').size() >= 2))
         && request.resource.data.get('holderName', '') is string && request.resource.data.get('holderName', '').size() <= 80
         && request.resource.data.get('reference', '') is string && request.resource.data.get('reference', '').size() <= 40 // i239
-        // i253 reservation is mandatory in the SAME transaction/batch:
-        // a direct create that skips the counter increment is denied,
-        // and the reserved total can never exceed the gross snapshot.
+        // i324 (0.1) reservation counter must move in the SAME
+        // transaction to a value covering this request and never
+        // above the (recomputed) gross snapshot; the client writes
+        // the exact recomputed held+amount, and any drift between
+        // counter and payout docs hard-blocks payment at record time.
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0) is int
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
-             >= (exists(/databases/$(database)/documents/users/$(request.auth.uid))
-                 ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0) : 0)
-                + request.resource.data.amountCents
+             >= request.resource.data.amountCents
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
              <= request.resource.data.grossCents234;
       // i322 (0.3+0.4) admin update, two shapes only:
@@ -506,23 +573,22 @@ service cloud.firestore {
                resource.data.get('method', ''),
                request.resource.data.get('paidCents322', 0) - resource.data.get('paidCents322', 0))));
     }
-    // Site config (announcement banner): public read, admin write only.
+    // Site config (announcement banner + i324 kill switch): public
+    // read, admin write only; kill switch shape is closed booleans.
     match /siteConfig/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && (id != 'killSwitch324'
+            || (request.resource.data.keys().hasOnly(['applies','withdraws','payouts','updatedAt'])
+                && request.resource.data.get('applies', false) is bool
+                && request.resource.data.get('withdraws', false) is bool
+                && request.resource.data.get('payouts', false) is bool));
     }
-    // Admin bootstrap claims: user requests own claim; admin decides.
-    // A claim never grants admin by itself (role stays admin/console-only).
+    // i324 (2.3) adminClaims grant path REMOVED: deny-all. No admin
+    // application/request/approval exists; the verified owner Gmail
+    // is the sole admin (isAdmin above). Legacy docs grant nothing.
     match /adminClaims/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow create, update: if isAdmin()
-        || (isOwner(uid) && request.resource.data.status == 'pending'
-            && !('role' in request.resource.data)
-            && request.resource.data.keys().hasOnly(['uid','email','name','status','requestedAt']) // i250 allowlist+caps
-            && request.resource.data.get('uid', uid) == uid
-            && request.resource.data.get('email', '') is string && request.resource.data.get('email', '').size() <= 160
-            && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120);
-      allow delete: if isAdmin();
+      allow read, write: if false;
     }
     // Guest reports (iteration 9): anyone may file (no account needed).
     // Doc id is a long random receipt reference — keep it private; status

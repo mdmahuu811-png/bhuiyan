@@ -1,8 +1,10 @@
 "use client";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 export type Role = "creator" | "admin"; // i236 promoter-only, legacy brand docs read as creator
-// i304 owner account: this verified Gmail is the sole admin (login = admin),
-// in addition to the Firestore role="admin" path. No application process.
+// i324 (2.3) owner account: this verified Gmail is the SOLE admin
+// (login = admin). The Firestore role="admin" fallback is REMOVED —
+// a role field on any account grants nothing. No application process,
+// no helper roles, nobody else. Mirrors rules isAdmin + isOwnerAdmin324.
 const OWNER_ADMIN_EMAIL304 = "mdmahuu811@gmail.com";
 const isOwnerAdmin304 = (email: string | null, verified: boolean) =>
   verified && (email || "").trim().toLowerCase() === OWNER_ADMIN_EMAIL304;
@@ -48,9 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const release212 = setTimeout(() => setLoading(false), 9000);
     (async () => {
       try {
-        const { auth, db } = await import("@/lib/firebase");
+        const { auth } = await import("@/lib/firebase"); // i324 no Firestore role read
         const { onAuthStateChanged } = await import("firebase/auth");
-        const { doc, getDoc } = await import("firebase/firestore");
         // i174 deep-link race: wait for persisted session restore
         // before any null decision, else signed-in user opening
         // /dashboard/wallet directly got bounced to /login.
@@ -67,14 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const owner304 = isOwnerAdmin304(u.email, u.emailVerified);
           setRole(owner304 ? "admin" : "creator"); // i252 never carry previous account role across a switch; i304 owner email applies to current user only
           setUser({ uid: u.uid, email: u.email, name: u.displayName || u.email || "Member", photoURL: u.photoURL, emailVerified: u.emailVerified, providers: u.providerData.map((x) => x.providerId) }); // i149 real sign-in method
-          for (let attempt309 = 0; attempt309 < 2; attempt309++) { // i309 one retry: a slow profile read must not demote an admin for the session
-            try {
-              const snap = await Promise.race([getDoc(doc(db, "users", u.uid)), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))]);
-              const r = (snap as { data: () => Record<string, unknown> | undefined }).data()?.role;
-              if (myGen252 === gen252) setRole(r === "admin" || owner304 ? "admin" : "creator"); // i236/i252 stale fetch discarded; i304 owner email stays admin
-              break;
-            } catch { if (attempt309 === 0) await new Promise((r) => setTimeout(r, 1500)); }
-          }
+          // i324 role is decided ONLY by the verified owner Gmail above;
+          // users/{uid}.role is never read and never grants admin.
           if (myGen252 === gen252) setLoading(false);
         });
       } catch { setLoading(false); }

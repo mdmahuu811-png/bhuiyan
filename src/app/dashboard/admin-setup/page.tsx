@@ -1,8 +1,8 @@
 "use client"; import Link from "next/link";
 import { DashShell } from "@/components/dash"; import { useAuth } from "@/lib/auth";
 // i304 owner-only admin: no application/request process on the site.
-// Admin is the owner's account only (Firestore role="admin"); logging in
-// with that account is what grants admin access.
+// i324 Admin is the owner's verified Gmail only; logging in with that
+// account is what grants admin access. No role field, no application.
 export default function P(){const{user,role,loading}=useAuth();
 return(<DashShell title="🛡 Admin" sub="Admin access is owner-only. There is no application process on this site.">
 <div className="panel" style={{marginBottom:18}}><h3>Your account</h3>

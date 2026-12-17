@@ -221,6 +221,9 @@ export async function submitApplicationDoc(uid: string, f: Record<string, unknow
     if (dl309 && dl309 < todayDhaka314()) throw new Error("campaign-deadline-passed");
     const me315 = await tx.get(doc(db, "users", uid)); // i315 suspended promoters cannot apply (rules enforce too; this gives a friendly error under both rule sets)
     if (me315.exists() && me315.data().suspended === true) throw new Error("account-suspended315");
+    const kill324 = await tx.get(doc(db, "siteConfig", "killSwitch324")); // i324 (2.3) fresh kill-switch read
+    if (kill324.exists() && normaliseKillSwitch324(kill324.data()).applies)
+      throw new Error("kill-switch-applies324"); // owner paused new applications
     const snap = await tx.get(ref);
     if (snap.exists() && !/withdraw|reject|declin/i.test(String(snap.data().status || "")))
       throw new Error("duplicate-application");
@@ -339,7 +342,8 @@ export async function usernameTakenByOther98(username: string, uid?: string): Pr
 }
 
 type Fs315 = typeof import("firebase/firestore");
-export type OwnerWriteCtx315 = { prevUsername: string; effectiveUsername: string; suspended: boolean };
+export type OwnerWriteCtx315 = { prevUsername: string; effectiveUsername: string; suspended: boolean;
+  userData324: Record<string, unknown> }; // i324 fresh users doc inside the tx (wallet stamp)
 // i315 one owner write path for creators/users: claims/releases the
 // username registry in the SAME transaction as the profile write, so
 // getAfter in the new rules sees it. opts.username undefined = keep the
@@ -377,7 +381,7 @@ async function ownerWrite315(uid: string,
     if (old315?.exists() && String(old315.data().uid || "") === uid)
       tx.delete(fs.doc(db, "usernames", prevUsername)); // i315 release on rename/clear
     write(tx, fs, db, { prevUsername, effectiveUsername,
-      suspended: uData.suspended === true });
+      suspended: uData.suspended === true, userData324: uData }); // i324
   }), 8000);
   try { await attempt315(true); }
   catch (e) {
@@ -584,7 +588,7 @@ export async function selectApplication239(adminUid: string, applicationId: stri
   }), 8000);
   return orderId;
 }
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string };
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[] }; // i324 (0.2) version history
 // i319 (0.8) adminNote/adminFlag are admin-only surface: promoter-facing
 // reads never carry them in the mapped object (internal notes now live in
 // the admin-only adminNotes collection; legacy order.adminNote values are
@@ -601,6 +605,7 @@ function mapOrder(id: string, d: Record<string, unknown>, admin319 = false): Ord
     paidCents311: Number.isInteger(d.paidCents311) ? Math.max(0, Number(d.paidCents311)) : 0,
     lastPayoutId311: s("lastPayoutId311") || undefined, brand311: s("brand311") || undefined,
     platform311: s("platform311") || undefined, createdAt: isoOf311(d.createdAt) || undefined,
+    proofVersions324: mapProofVersions324(d.proofVersions324), // i324 tolerant
     viewLedger308: Array.isArray(d.viewLedger308) ? (d.viewLedger308 as Record<string, unknown>[])
       .filter((l) => l && typeof l === "object")
       .map((l) => ({ date: String(l.date || ""), views: Number.isFinite(Number(l.views)) ? Math.max(0, Math.floor(Number(l.views))) : 0, note: String(l.note || "") })) : undefined }; // i309 malformed ledger never crashes render
@@ -630,7 +635,7 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
   if ("status" in clean && !["Proof submitted","proof_submitted","Revision requested","Dispute open"].includes(String(clean.status)))
     throw new Error("order-status-not-promoter-settable");
   if (!Object.keys(clean).length) throw new Error("order-patch-not-allowed");
-  const { db } = await import("@/lib/firebase");
+  const { auth, db } = await import("@/lib/firebase"); // i324 version author = signed-in uid
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   await timeout(runTransaction(db, async (tx) => { // i311 proof/rights lock store-side, fresh status
     const snap = await tx.get(doc(db, "orders", id));
@@ -642,14 +647,33 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
         && ["paid", "payment sent", "payout sent", "cancelled", "canceled",
             "rejected", "declined", "expired", "withdrawn", "refunded"].includes(cur311))
       throw new Error("dispute-order-terminal319");
-    const locked311 = ["approved", "proof approved", "pending payment", "payment pending", "paid", "payment sent", "payout sent", "completed", "complete"].includes(cur311)
+    // i324 (0.2) proof freeze: approved/pending-payment/paid/completed
+    // AND dispute-open are frozen for the promoter (proofFrozen324);
+    // only opening a dispute (status+disputeId) stays allowed.
+    const locked311 = proofFrozen324(cur311)
       || (["proof submitted", "submitted", "under review"].includes(cur311)
           && ["proofLink", "proof"].some((k) => k in clean)
           && String(clean.status || "") !== "Revision requested"); // i314 proof under review cannot be swapped; revision reopens it
     const proofTouch311 = ["proofLink", "proof", "rights", "rightsFrozenAt"].some((k) => k in clean)
       || ("status" in clean && String(clean.status) !== "Dispute open"); // i311 pass2: no status escape from locked states
-    if (locked311 && proofTouch311) throw new Error("order-proof-locked311");
-    tx.update(doc(db, "orders", id), { ...stripUndefined311(clean), updatedAt: serverTimestamp() });
+    if (locked311 && proofTouch311) throw new Error("order-proof-locked311"); // i324 frozen proof, friendly bn/en in UI
+    // i324 (0.2) every proof submission appends a version (link,
+    // screenshot, at, by) in the SAME transaction — history can never
+    // be silently swapped; identical resubmit adds no duplicate.
+    const proofPatch324 = (clean.proof && typeof clean.proof === "object")
+      ? clean.proof as Record<string, unknown> : null;
+    const nextLink324 = typeof clean.proofLink === "string" ? clean.proofLink
+      : proofPatch324 ? String(proofPatch324.liveLink || "") : null;
+    const nextShot324 = proofPatch324 ? String(proofPatch324.screenshotLink || "") : null;
+    const versions324 = (nextLink324 !== null || nextShot324 !== null)
+      ? appendProofVersion324(snap.data().proofVersions324, {
+          link: nextLink324 || String(snap.data().proofLink || ""),
+          screenshot: nextShot324 ?? String((snap.data().proof as Record<string, unknown> | undefined)?.screenshotLink || ""),
+          at: new Date().toISOString(), by: auth.currentUser?.uid || "promoter" })
+      : null;
+    tx.update(doc(db, "orders", id), { ...stripUndefined311(clean),
+      ...(versions324 ? { proofVersions324: versions324 } : {}),
+      updatedAt: serverTimestamp() });
   }), 8000);
 }
 
@@ -958,7 +982,7 @@ export const centsOf250 = (d: { amountCents?: unknown; amount?: unknown }): numb
 export type PayoutReceipt322 = { trxId: string; paidAt: string; bdtPaisa: number; fxRate: number;
   method: string; usdCents: number; nameMatch: boolean; accountLast3: string }; // i322 (0.3) one sent payment
 export type PayoutDoc = { id: string; amount: number; amountCents?: number; method: string; account: string; status: string; createdAt?: string; reference?: string; holderName?: string; ownerUid?: string;
-  paidCents322?: number; receipts322?: PayoutReceipt322[] }; // i152 no fee field: gross is the amount; i322 paid-so-far + receipts
+  paidCents322?: number; receipts322?: PayoutReceipt322[]; grossCents234?: number }; // i324 declared snapshot (recomputed at create); i152 no fee field: gross is the amount; i322 paid-so-far + receipts
 // Iteration 98 strict status enums (AI Studio/Duck brainstorm): exact
 // normalised tokens only — "unpaid" is not paid, "incomplete" is not
 // completed, "not selected" is not selected. One money definition:
@@ -1064,6 +1088,100 @@ export const mapReceipts322 = (v: unknown): PayoutReceipt322[] =>
       method: String(r.method || ""), usdCents: Number.isInteger(r.usdCents) ? Number(r.usdCents) : 0,
       nameMatch: r.nameMatch === true, accountLast3: String(r.accountLast3 || "") }))
     .filter((r) => r.trxId && r.usdCents > 0);
+// i324-pure-start (0.1 integrity + 0.2 proof freeze + 0.5 wallet cooling
+// + 2.3 owner-only admin + kill switch; selftest extracts this block).
+// Client-declared gross is DEAD: gross/held/available are always
+// recomputed from the promoter's own orders + payout docs. A declared
+// snapshot above the recomputed gross, a reservation counter that does
+// not equal recomputed held, or a remainder above recomputed available
+// is a hard mismatch — Mark Paid blocks, NO override (owner default).
+export const WALLET_COOLING_MS324 = 48 * 3600 * 1000; // i324 (0.5) 48h
+export type KillSwitch324 = { applies: boolean; withdraws: boolean; payouts: boolean };
+export const normaliseKillSwitch324 = (v: unknown): KillSwitch324 => {
+  const d = (v && typeof v === "object") ? v as Record<string, unknown> : {};
+  return { applies: d.applies === true, withdraws: d.withdraws === true, payouts: d.payouts === true };
+};
+// i324 (2.3) sole admin identity: verified owner Gmail ONLY. A
+// Firestore role="admin" field grants nothing anywhere any more.
+export const isOwnerAdmin324 = (email: unknown, verified: unknown): boolean =>
+  verified === true && String(email || "").trim().toLowerCase() === "mdmahuu811@gmail.com";
+export function walletCooling324(input: { changedAtMs?: number | null; firstAtMs?: number | null;
+  changeCount?: number | null; nowMs: number }):
+  { cooling: boolean; firstWallet: boolean; ageMs: number | null; remainingMs: number } {
+  const changed = typeof input.changedAtMs === "number" && Number.isFinite(input.changedAtMs)
+    ? input.changedAtMs : null;
+  if (changed === null) return { cooling: false, firstWallet: false, ageMs: null, remainingMs: 0 };
+  // First-ever wallet is exempt (owner default): change #1, or the
+  // first stamp is the change stamp (legacy docs without a counter).
+  const firstWallet = typeof input.changeCount === "number" && Number.isFinite(input.changeCount)
+    ? input.changeCount <= 1
+    : typeof input.firstAtMs === "number" && Number.isFinite(input.firstAtMs)
+      && changed <= input.firstAtMs + 1000;
+  const ageMs = Math.max(0, input.nowMs - changed); // future stamp = age 0, still cooling
+  const cooling = !firstWallet && ageMs < WALLET_COOLING_MS324;
+  return { cooling, firstWallet, ageMs, remainingMs: cooling ? WALLET_COOLING_MS324 - ageMs : 0 };
+}
+// i324 (0.2) proof freezes once money is decided: approved onward,
+// dispute included (evidence). Revision-requested reopens it.
+export function proofFrozen324(status: string): boolean {
+  const v = String(status || "").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  return ["approved", "proof approved", "pending payment", "payment pending", "paid",
+    "payment sent", "payout sent", "completed", "complete"].includes(v) || v.includes("disput");
+}
+export type ProofVersion324 = { link: string; screenshot: string; at: string; by: string };
+export const mapProofVersions324 = (v: unknown): ProofVersion324[] =>
+  (Array.isArray(v) ? v : []).filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
+    .map((x) => ({ link: String(x.link || "").slice(0, 500), screenshot: String(x.screenshot || "").slice(0, 500),
+      at: String(x.at || "").slice(0, 40), by: String(x.by || "").slice(0, 80) }))
+    .filter((x) => x.link || x.screenshot).slice(-20); // i324 tolerant read, capped
+export function appendProofVersion324(prev: unknown, v: ProofVersion324): ProofVersion324[] {
+  const list = mapProofVersions324(prev);
+  const clean: ProofVersion324 = { link: v.link.trim().slice(0, 500),
+    screenshot: v.screenshot.trim().slice(0, 500), at: v.at.slice(0, 40), by: v.by.slice(0, 80) };
+  if (!clean.link && !clean.screenshot) return list;
+  const last = list[list.length - 1];
+  if (last && last.link === clean.link && last.screenshot === clean.screenshot) return list; // resubmit same = no new version
+  return [...list, clean].slice(-20);
+}
+// i324 wallet identity compare: any destination/holder change counts.
+export function walletRecordChanged324(prev: Record<string, string>, next: Record<string, string>): boolean {
+  const keys = new Set([...Object.keys(prev), ...Object.keys(next)]);
+  for (const k of keys) if ((prev[k] || "") !== (next[k] || "")) return true;
+  return false;
+}
+export type PayoutIntegrity324 = { declaredGrossCents: number | null; recomputedGrossCents: number;
+  heldCents: number; availableCents: number; counterCents: number | null;
+  counterDriftCents: number | null; mismatch: boolean; reasons: string[] };
+export function payoutIntegrity324(input: { declaredGrossCents?: unknown; counterCents?: unknown;
+  orders: { status?: unknown; amountCents?: unknown; amount?: unknown }[];
+  payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[];
+  thisRemainingCents?: number }): PayoutIntegrity324 {
+  // Available gross mirrors orderMoneyState311 "available" exactly.
+  const availStatus324 = ["completed", "complete", "pending payment", "payment pending",
+    "paid", "payment sent", "payout sent"];
+  const recomputedGrossCents = input.orders
+    .filter((o) => availStatus324.includes(String(o.status || "").trim().toLowerCase()
+      .replace(/[_-]+/g, " ").replace(/\s+/g, " ")))
+    .reduce((s, o) => s + centsOf250(o as never), 0);
+  const heldCents = input.payouts.reduce((s, p) => s + payoutHeldCents322(p as never), 0);
+  const thisRemaining = Number.isInteger(input.thisRemainingCents)
+    ? Math.max(0, Number(input.thisRemainingCents)) : 0;
+  const availableCents = Math.max(0, recomputedGrossCents - heldCents + thisRemaining);
+  const declaredGrossCents = Number.isInteger(input.declaredGrossCents)
+    ? Math.max(0, Number(input.declaredGrossCents)) : null;
+  const counterCents = Number.isInteger(input.counterCents)
+    ? Math.max(0, Number(input.counterCents)) : null;
+  const reasons: string[] = [];
+  if (declaredGrossCents !== null && declaredGrossCents > recomputedGrossCents)
+    reasons.push("declared-gross324"); // snapshot claims more gross than orders prove
+  if (counterCents !== null && counterCents !== heldCents)
+    reasons.push("counter-drift324"); // reservation counter inflated/deflated vs payout docs
+  if (thisRemaining > availableCents) reasons.push("remaining-exceeds-available324");
+  return { declaredGrossCents, recomputedGrossCents, heldCents, availableCents, counterCents,
+    counterDriftCents: counterCents === null ? null : counterCents - heldCents,
+    mismatch: reasons.length > 0, reasons };
+}
+// i324-pure-end
 // Iteration 98 stale-vs-zero: a failed load is NOT an empty account.
 export async function fetchMyApplications98(uid: string): Promise<{ items: AppDoc[]; ok: boolean; truncated?: boolean }> {
   try {
@@ -1085,29 +1203,30 @@ export async function fetchMyOrders98(uid: string): Promise<{ items: OrderDoc[];
 // id from a per-open request key — double click / retry creates ONE doc.
 export async function createPayoutDocIdempotent98(uid: string, key: string, f: Record<string, unknown>):
   Promise<{ id: string; existed: boolean; doc?: PayoutDoc }> {
-  // i234 atomic reservation: ONE Firestore transaction reads the payout
-  // doc + users/{uid} reservation counter and writes both, so concurrent
-  // tabs/devices serialize — duplicate key = one doc, and the reserved
-  // total can never pass the reconciled gross passed from Earnings.
-  // Canonical money is integer amountCents ONLY (no decimal amount field;
-  // legacy docs still read via amount fallback). True server-authoritative
-  // balance still needs Cloud Functions (Blaze) — counter is honest-client
-  // concurrency protection, admin verifies before paying.
-  const { validDest150, holderOk150, normDest150 } = await import("@/lib/wallet150");
+  // i324 (0.1) client-declared gross is DEAD: caller gross/held fields
+  // are ignored for every decision. ONE transaction re-reads the
+  // promoter's orders + payout docs + user doc + kill switch and
+  // recomputes gross/held/available fresh (payoutIntegrity324), so a
+  // forged amount, inflated counter or double-withdraw cannot pass:
+  // amount must fit recomputed available, and the reservation counter
+  // is rewritten to the exact recomputed held + amount (self-healing,
+  // never inflatable). Canonical money is integer amountCents ONLY.
+  // i324 (0.5) suspended promoters cannot withdraw; a wallet changed
+  // <48h ago (first-ever wallet exempt) cools the withdraw; the
+  // destination must match the saved wallet for that method.
+  const { validDest150, holderOk150, normDest150, sanitizeWallet177 } = await import("@/lib/wallet150");
   const method234 = String(f.method || "");
   const amountCents234 = Number.isInteger(f.amountCents) ? Number(f.amountCents)
     : Math.round(Number(f.amount) * 100);
   const account234 = normDest150(method234, String(f.account || ""));
   if (!["bKash", "Nagad", "Binance"].includes(method234) || !Number.isInteger(amountCents234) || amountCents234 <= 0
       || !validDest150(method234, account234)
-      || (method234 !== "Binance" && !holderOk150(f.holderName)))
+      || (method234 !== "Binance" && !holderOk150(f.holderName))
+      || !/^[A-Za-z0-9_-]{16,80}$/.test(key))
     throw new Error("invalid-payout-request");
-  const grossCents234 = Number.isInteger(f.grossCents234) ? Number(f.grossCents234) : null;
-  if (grossCents234 === null || grossCents234 < 0 || !/^[A-Za-z0-9_-]{16,80}$/.test(key))
-    throw new Error("invalid-payout-request"); // i239 gross snapshot mandatory, never unlimited
-  const heldCents234 = Number.isInteger(f.heldCents234) ? Number(f.heldCents234) : 0;
   const { db } = await import("@/lib/firebase");
-  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const { doc, runTransaction, serverTimestamp, collection, query, where, limit } =
+    await import("firebase/firestore");
   const id = `pay-${uid}-${key}`; // i250 never truncate: rules bind id to uid+key exactly
   if (!/^[A-Za-z0-9_-]+$/.test(uid) || id.length > 200) throw new Error("invalid-payout-request");
   const ref = doc(db, "payoutRequests", id);
@@ -1118,30 +1237,55 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
     if (snap.exists()) { const d = snap.data();
       if (d.amountCents !== amountCents234 || d.method !== method234 || d.account !== account234 || d.ownerUid !== uid
           || (d.holderName || "") !== (typeof f.holderName === "string" ? f.holderName.slice(0, 80) : "")
-          || (d.reference || "") !== (typeof f.reference === "string" ? f.reference.slice(0, 40) : "")
-          || (Number.isInteger(d.grossCents234) && d.grossCents234 !== grossCents234)) // i250 full payload mismatch
-        throw new Error("payout-idempotency-mismatch"); // i239 same key, different payload
+          || (d.reference || "") !== (typeof f.reference === "string" ? f.reference.slice(0, 40) : ""))
+        throw new Error("payout-idempotency-mismatch"); // i239 same key, different payload (gross is recomputed, never caller-bound)
       const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
       const cents234 = Number.isInteger(d.amountCents) ? Number(d.amountCents) : Math.round(Number(d.amount || 0) * 100);
       existedDoc = { id, amount: cents234 / 100, amountCents: cents234, method: String(d.method || ""),
         account: String(d.account || ""), status: String(d.status || "requested"),
         createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
         reference: typeof d.reference === "string" ? d.reference : undefined,
-        holderName: typeof d.holderName === "string" ? d.holderName : undefined };
+        holderName: typeof d.holderName === "string" ? d.holderName : undefined,
+        grossCents234: Number.isInteger(d.grossCents234) ? Number(d.grossCents234) : undefined };
       return; }
+    // i324 ALL reads before ANY write, all fresh inside the transaction.
     const uSnap = await tx.get(userRef);
-    const counter = uSnap.exists() && Number.isInteger(uSnap.data().payoutReservedCents234)
-      ? Number(uSnap.data().payoutReservedCents234) : heldCents234;
-    // Counter above the caller's held snapshot = a concurrent reservation
-    // the caller had not seen; reserve on top of the higher figure.
-    const base = Math.max(counter, heldCents234);
-    if (base + amountCents234 > grossCents234)
-      throw new Error("insufficient-available");
+    const killSnap324 = await tx.get(doc(db, "siteConfig", "killSwitch324"));
+    const txGet324 = tx.get as unknown as (q: unknown) =>
+      Promise<{ docs: { id: string; data: () => Record<string, unknown> }[]; size: number }>;
+    const oSnap324 = await txGet324(query(collection(db, "orders"), where("creatorUid", "==", uid), limit(1000)));
+    const pSnap324 = await txGet324(query(collection(db, "payoutRequests"), where("ownerUid", "==", uid), limit(1000)));
+    if (oSnap324.size >= 1000 || pSnap324.size >= 1000)
+      throw new Error("payout-integrity-unverifiable324"); // truncated ledger is never spendable
+    const u324 = uSnap.exists() ? uSnap.data() : {};
+    if (u324.suspended === true) throw new Error("promoter-suspended-withdraw324"); // i324 (0.5)
+    if (killSnap324.exists() && normaliseKillSwitch324(killSnap324.data()).withdraws)
+      throw new Error("kill-switch-withdraw324"); // i324 (2.3) owner paused withdraws
+    const tsMs324 = (v: unknown): number | null => {
+      const t = v as { toMillis?: () => number } | string | undefined;
+      if (typeof t === "string") { const n = Date.parse(t); return Number.isNaN(n) ? null : n; }
+      try { return t?.toMillis ? t.toMillis() : null; } catch { return null; } };
+    const cooling324 = walletCooling324({ changedAtMs: tsMs324(u324.walletChangedAt324),
+      firstAtMs: tsMs324(u324.walletFirstAt324),
+      changeCount: Number.isInteger(u324.walletChangeCount324) ? Number(u324.walletChangeCount324) : null,
+      nowMs: Date.now() });
+    if (cooling324.cooling) throw new Error("wallet-cooling324"); // i324 (0.5) 48h, first wallet exempt
+    const saved324 = sanitizeWallet177(u324.payoutWallet177);
+    const savedNum324 = saved324.nums[method234] || "";
+    if (savedNum324 && normDest150(method234, savedNum324) !== account234)
+      throw new Error("wallet-account-mismatch324"); // drain guard: pay only the saved wallet
+    const integrity324 = payoutIntegrity324({
+      orders: oSnap324.docs.map((x) => x.data()), payouts: pSnap324.docs.map((x) => x.data()) });
+    if (amountCents234 > integrity324.availableCents)
+      throw new Error("insufficient-available"); // i324 recomputed available is the only truth
     tx.set(ref, { amountCents: amountCents234, method: method234, account: account234,
       ...(typeof f.holderName === "string" && f.holderName ? { holderName: f.holderName.slice(0, 80) } : {}),
       ...(typeof f.reference === "string" && f.reference ? { reference: f.reference.slice(0, 40) } : {}),
-      ownerUid: uid, status: "requested", idempotencyKey: key, grossCents234, createdAt: serverTimestamp() }); // i250 gross snapshot stored
-    tx.set(userRef, { payoutReservedCents234: base + amountCents234 }, { merge: true });
+      ownerUid: uid, status: "requested", idempotencyKey: key,
+      grossCents234: integrity324.recomputedGrossCents, // i324 recomputed snapshot, never client-declared
+      createdAt: serverTimestamp() });
+    tx.set(userRef, { payoutReservedCents234: integrity324.heldCents + amountCents234 },
+      { merge: true }); // i324 counter = exact recomputed held + amount
   }), 8000);
   return existedDoc ? { id, existed: true, doc: existedDoc } : { id, existed: false };
 }
@@ -1150,8 +1294,13 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
 // mandatory, paidCents322 accumulates, status flips to paid ONLY when
 // cumulative == gross, remainder stays payable. Allocation to orders is
 // for the delta only, in the same transaction.
-export async function recordPayoutPayment322(id: string, input: ReceiptInput322) {
-  const { db } = await import("@/lib/firebase");
+export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
+  opts324?: { walletOverrideReason324?: string }) {
+  // i324 (0.1) integrity mismatch = hard block, NO override exists.
+  // i324 (0.5) wallet cooling blocks unless the owner overrides with a
+  // written reason, audited in the SAME transaction. Suspended owner
+  // and kill-switch payouts pause also block recording a payment.
+  const { auth, db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp, collection, query, where, limit } = await import("firebase/firestore");
   const ref = doc(db, "payoutRequests", id);
   const receipt: PayoutReceipt322 = { trxId: input.trxId.trim(), paidAt: input.paidAt,
@@ -1176,7 +1325,36 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322)
       if (oldReceipts.length >= 20) throw new Error("payout-receipts-full322");
       const owner = typeof d.ownerUid === "string" ? d.ownerUid : "";
       if (!owner) throw new Error("payout-allocation-stale");
-      const oSnap = await (tx.get as unknown as (q: unknown) => Promise<{ docs: { id: string; data: () => Record<string, unknown> }[] }>)(query(collection(db, "orders"), where("creatorUid", "==", owner), limit(500)));
+      // i324 ALL reads before ANY write: orders + payouts + user + kill.
+      const txGet324 = tx.get as unknown as (q: unknown) =>
+        Promise<{ docs: { id: string; data: () => Record<string, unknown> }[]; size: number }>;
+      const oSnap = await txGet324(query(collection(db, "orders"), where("creatorUid", "==", owner), limit(1000)));
+      const pSnap324 = await txGet324(query(collection(db, "payoutRequests"), where("ownerUid", "==", owner), limit(1000)));
+      const uSnap324 = await tx.get(doc(db, "users", owner));
+      const killSnap324 = await tx.get(doc(db, "siteConfig", "killSwitch324"));
+      if (oSnap.size >= 1000 || pSnap324.size >= 1000)
+        throw new Error("payout-integrity-unverifiable324"); // truncated ledger never pays
+      if (killSnap324.exists() && normaliseKillSwitch324(killSnap324.data()).payouts)
+        throw new Error("kill-switch-payouts324"); // i324 (2.3) owner paused payouts
+      const u324 = uSnap324.exists() ? uSnap324.data() : {};
+      if (u324.suspended === true) throw new Error("promoter-suspended-payout324"); // i324 unsuspend to pay
+      const integrity324 = payoutIntegrity324({ declaredGrossCents: d.grossCents234,
+        counterCents: u324.payoutReservedCents234,
+        orders: oSnap.docs.map((x) => x.data()), payouts: pSnap324.docs.map((x) => x.data()),
+        thisRemainingCents: gross - already });
+      if (integrity324.mismatch) throw new Error("payout-integrity-mismatch324"); // i324 hard block, no override
+      const tsMs324 = (v: unknown): number | null => {
+        const t = v as { toMillis?: () => number } | string | undefined;
+        if (typeof t === "string") { const n = Date.parse(t); return Number.isNaN(n) ? null : n; }
+        try { return t?.toMillis ? t.toMillis() : null; } catch { return null; } };
+      const cooling324 = walletCooling324({ changedAtMs: tsMs324(u324.walletChangedAt324),
+        firstAtMs: tsMs324(u324.walletFirstAt324),
+        changeCount: Number.isInteger(u324.walletChangeCount324) ? Number(u324.walletChangeCount324) : null,
+        nowMs: Date.now() });
+      const overrideReason324 = String(opts324?.walletOverrideReason324 || "").trim().slice(0, 300);
+      if (cooling324.cooling && overrideReason324.length < 3)
+        throw new Error("wallet-cooling324"); // i324 (0.5) override needs a written reason
+      const coolingOverride324 = cooling324.cooling && overrideReason324.length >= 3;
       const rows = oSnap.docs.map((x) => { const od = x.data(); return {
         id: x.id, status: String(od.status || ""), amountCents: centsOf250(od),
         paidCents311: Number.isInteger(od.paidCents311) ? Number(od.paidCents311) : 0,
@@ -1186,6 +1364,13 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322)
       tx.update(ref, { status: plan.completes ? "paid" : "processing", // i322 paid only when paidCents == gross
         paidCents322: plan.newPaidCents, receipts322: [...oldReceipts, receipt],
         updatedAt: serverTimestamp() });
+      if (!Number.isInteger(u324.payoutReservedCents234)) // i324 legacy counter seeded exact
+        tx.set(doc(db, "users", owner), { payoutReservedCents234: integrity324.heldCents }, { merge: true });
+      if (coolingOverride324) // i324 override audit in the SAME transaction
+        tx.set(doc(db, "auditLogs", `audit-wallet-override324-${hash311(id + "|" + receipt.trxId)}`),
+          { actorUid: auth.currentUser?.uid || "admin", actor: "admin",
+            action: "payout.wallet-cooling-override324", target: id.slice(0, 160),
+            detail: overrideReason324.slice(0, 500), createdAt: serverTimestamp() });
       for (const a of res.alloc)
         tx.update(doc(db, "orders", a.id), { paidCents311: a.newPaidCents,
           lastPayoutId311: id, status: a.fullyPaid ? "paid" : "pending payment",
@@ -1207,7 +1392,7 @@ export async function updatePayoutStatus98(id: string, status: string) {
   // the i322 rules publish, rules deny the same write server-side.
   if (status.toLowerCase() === "paid") throw new Error("payout-receipt-required322");
   const { db } = await import("@/lib/firebase");
-  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const { doc, runTransaction, serverTimestamp, collection, query, where, limit } = await import("firebase/firestore");
   const ref = doc(db, "payoutRequests", id);
   if (!["requested","processing","approved","failed","returned","rejected","cancelled","canceled"].includes(status.toLowerCase()))
     throw new Error("invalid-payout-status"); // i250 closed status enum (paid removed i322)
@@ -1223,14 +1408,17 @@ export async function updatePayoutStatus98(id: string, status: string) {
     if (wasFailed && !nowFailed) throw new Error("payout-terminal-failed309"); // i309 balance already returned, resurrecting can double-pay
     const release250 = !wasFailed && nowFailed && typeof d.ownerUid === "string";
     const uRef = release250 ? doc(db, "users", d.ownerUid as string) : null;
-    const uSnap = uRef ? await tx.get(uRef) : null;
+    // i324 (0.1) counter is rewritten to the EXACT recomputed held
+    // after this failure (failed partial holds only the sent part,
+    // i322 0.4) — a drifted/inflated counter heals here, never carries.
+    const pSnap324 = release250 ? await (tx.get as unknown as (q: unknown) =>
+      Promise<{ docs: { id: string; data: () => Record<string, unknown> }[]; size: number }>)(
+      query(collection(db, "payoutRequests"), where("ownerUid", "==", d.ownerUid), limit(1000))) : null;
     tx.update(ref, { status, updatedAt: serverTimestamp() });
-    if (uRef && release250) {
-      // i322 (0.4) failed partial refunds ONLY the unpaid remainder;
-      // the sent part stays reserved/held forever (never re-available).
-      const refund322 = failedRefundCents322(centsOf250(d), payoutPaidCents322(d as never));
-      const counter = uSnap?.exists() && Number.isInteger(uSnap.data().payoutReservedCents234) ? Number(uSnap.data().payoutReservedCents234) : 0;
-      tx.set(uRef, { payoutReservedCents234: Math.max(0, counter - refund322) }, { merge: true });
+    if (uRef && release250 && pSnap324) {
+      const heldAfter324 = pSnap324.docs.reduce((sum, x) => sum + payoutHeldCents322(
+        (x.id === id ? { ...x.data(), status } : x.data()) as never), 0);
+      tx.set(uRef, { payoutReservedCents234: heldAfter324 }, { merge: true });
     }
   }), 8000);
 }
@@ -1252,34 +1440,50 @@ export async function saveAnnouncement(on:boolean, text:string) {
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
   await timeout(setDoc(doc(db,"siteConfig","announcement"),{on,text,updatedAt:serverTimestamp()},{merge:true}),8000);
 }
-// Admin bootstrap: a signed-in user may only REQUEST admin (adminClaims/{uid}).
-// Nobody can self-assign role=admin; an existing admin (or one console field
-// for the very first admin, done by Muse) approves. Approving writes role.
-export async function requestAdminClaim(uid:string,email:string,name:string){
+// i324 (2.3) adminClaims grant path REMOVED: there is no admin
+// application, request or approval anywhere. The sole admin is the
+// verified owner Gmail (isOwnerAdmin324 / rules isAdmin). Any legacy
+// adminClaims docs are deny-all in rules and grant nothing.
+// i324 (2.3) kill switch: owner pauses applies / withdraws / payouts
+// separately (siteConfig/killSwitch324, public read, admin write).
+// Every money/apply transaction re-reads it fresh — a stale UI can
+// never slip past a pause. Missing doc = all open (tolerant deploy).
+export async function fetchKillSwitch324(): Promise<KillSwitch324> {
+  const { db } = await import("@/lib/firebase");
+  const { doc, getDoc } = await import("firebase/firestore");
+  const snap = await timeout(getDoc(doc(db, "siteConfig", "killSwitch324")), 4000);
+  return normaliseKillSwitch324(snap.exists() ? snap.data() : null);
+}
+export async function saveKillSwitch324(next: KillSwitch324) {
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(setDoc(doc(db,"adminClaims",uid),{uid,email,name,status:"pending",requestedAt:serverTimestamp()},{merge:true}),8000);
+  await timeout(setDoc(doc(db, "siteConfig", "killSwitch324"),
+    { ...normaliseKillSwitch324(next), updatedAt: serverTimestamp() }, { merge: true }), 8000);
 }
-export async function fetchMyAdminClaim(uid:string):Promise<string>{
-  try{ const { db } = await import("@/lib/firebase");
-    const { doc, getDoc } = await import("firebase/firestore");
-    const s=await timeout(getDoc(doc(db,"adminClaims",uid)),4000);
-    return s.exists()?String(s.data().status||"pending"):"none";
-  }catch{ return "unknown"; }
-}
-export type AdminClaim={uid:string;email:string;name:string;status:string};
-export async function fetchAdminClaims():Promise<AdminClaim[]>{
-  try{ const { db } = await import("@/lib/firebase");
-    const { collection,getDocs,query,limit } = await import("firebase/firestore");
-    const snap=await timeout(getDocs(query(collection(db,"adminClaims"),limit(50))));
-    return snap.docs.map(x=>{const d=x.data();return{uid:x.id,email:String(d.email||""),name:String(d.name||""),status:String(d.status||"pending")}});
-  }catch{ return []; }
-}
-export async function decideAdminClaim(uid:string,approve:boolean){
-  const { db } = await import("@/lib/firebase");
-  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(setDoc(doc(db,"adminClaims",uid),{status:approve?"approved":"rejected",decidedAt:serverTimestamp()},{merge:true}),8000);
-  if(approve) await timeout(setDoc(doc(db,"users",uid),{role:"admin"},{merge:true}),8000);
+// i324 (0.2) admin-only proof correction on a FROZEN order: reason is
+// mandatory, the corrected link appends a version (by="admin") and the
+// admin page act() helper writes the audit entry. Promoters can never
+// call this — rules orders update is admin-or-owner-scoped and the
+// owner scope excludes proofVersions324/frozen proof fields.
+export async function adminCorrectProof324(orderId: string, link: string, reason: string) {
+  const cleanLink324 = link.trim().slice(0, 500);
+  if (!/^https:\/\/[^\s]+$/.test(cleanLink324)) throw new Error("proof-correction-link324");
+  if (reason.trim().length < 3) throw new Error("proof-correction-reason324");
+  const { auth, db } = await import("@/lib/firebase");
+  const me324 = auth.currentUser;
+  if (!isOwnerAdmin324(me324?.email, me324?.emailVerified)) throw new Error("admin-only324");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => {
+    const snap = await tx.get(doc(db, "orders", orderId));
+    if (!snap.exists()) throw new Error("order-not-found");
+    const d = snap.data();
+    const versions324 = appendProofVersion324(d.proofVersions324, {
+      link: cleanLink324,
+      screenshot: String((d.proof as Record<string, unknown> | undefined)?.screenshotLink || ""),
+      at: new Date().toISOString(), by: "admin" });
+    tx.update(doc(db, "orders", orderId), { proofLink: cleanLink324,
+      proofVersions324: versions324, updatedAt: serverTimestamp() });
+  }), 8000);
 }
 // Public health probe used by /status self-test: campaigns+reviews are
 // public-read in rules; private collections must stay denied to guests.
@@ -1497,8 +1701,47 @@ import { normalisePayoutMethods, type PayoutMethod } from "@/lib/account";
 export async function fetchMyPayoutMethods(uid: string): Promise<PayoutMethod[]> {
   return normalisePayoutMethods((await myUserDoc(uid)).payoutMethods);
 }
+// i324 (0.5) ONE wallet write path: compares the fresh server wallet
+// inside the transaction; a real destination/holder change stamps
+// walletChangedAt324 with serverTimestamp (never client-settable to a
+// past time — rules require == request.time), increments
+// walletChangeCount324, and sets walletFirstAt324 only for the
+// first-ever wallet (cooling-exempt). Suspended accounts cannot
+// change wallet. No-change writes never re-stamp (sync is not a change).
+async function walletWrite324(uid: string,
+  build324: (cur: Record<string, unknown>) => { patch: Record<string, unknown>; changed: boolean },
+  opts324?: { sync324?: boolean }): Promise<boolean> {
+  const { serverTimestamp } = await import("firebase/firestore");
+  let wrote324 = false;
+  await ownerWrite315(uid, {}, (tx, fs, db, ctx) => {
+    const cur = ctx.userData324;
+    const { patch, changed } = build324(cur);
+    if (!changed && opts324?.sync324) return; // sync no-op writes nothing
+    if (changed && ctx.suspended) {
+      if (opts324?.sync324) return; // suspended sync keeps server wallet, never throws on page load
+      throw new Error("account-suspended-wallet324"); // i324 (0.5)
+    }
+    const stamp324: Record<string, unknown> = {};
+    if (changed) {
+      const hadWallet324 = !!cur.walletFirstAt324
+        || Object.keys(sanitizeWallet177(cur.payoutWallet177).nums).length > 0
+        || (Array.isArray(cur.payoutMethods) && cur.payoutMethods.length > 0);
+      const prevCount324 = Number.isInteger(cur.walletChangeCount324)
+        ? Number(cur.walletChangeCount324) : null;
+      stamp324.walletChangedAt324 = serverTimestamp();
+      stamp324.walletChangeCount324 = !hadWallet324 ? 1
+        : prevCount324 !== null ? prevCount324 + 1 : 2; // legacy wallet = not first
+      if (!hadWallet324) stamp324.walletFirstAt324 = serverTimestamp();
+    }
+    tx.set(fs.doc(db, "users", uid), stripUndefined311({ ...patch, ...stamp324 }), { merge: true });
+    wrote324 = true;
+  });
+  return wrote324;
+}
 export async function saveMyPayoutMethods(uid: string, list: PayoutMethod[]) {
-  await patchMyUserDoc(uid, { payoutMethods: normalisePayoutMethods(list) });
+  const next324 = normalisePayoutMethods(list);
+  await walletWrite324(uid, (cur) => ({ patch: { payoutMethods: next324 },
+    changed: JSON.stringify(normalisePayoutMethods(cur.payoutMethods)) !== JSON.stringify(next324) }));
 }
 
 // Iteration 16 addendum (Qwen): verification appeal + brand verification
@@ -1539,16 +1782,32 @@ export async function syncPayoutWallet177(uid: string, local: Wallet150): Promis
   const d = await myUserDoc(uid);
   const server = sanitizeWallet177(d.payoutWallet177);
   const merged = mergeWallet177(local, server);
-  if (JSON.stringify(merged) !== JSON.stringify(server))
-    await patchMyUserDoc(uid, { payoutWallet177: merged });
-  return merged;
+  if (JSON.stringify(merged) === JSON.stringify(server)) return merged;
+  // i324 (0.5) sync that really changes a destination stamps cooling;
+  // a suspended account's sync writes nothing and keeps the server copy.
+  const wrote324 = await walletWrite324(uid, (cur) => {
+    const curWallet324 = sanitizeWallet177(cur.payoutWallet177);
+    const merged324 = mergeWallet177(local, curWallet324); // fresh merge inside tx
+    return { patch: { payoutWallet177: merged324 },
+      changed: walletRecordChanged324({ ...curWallet324.nums, ...curWallet324.holders },
+        { ...merged324.nums, ...merged324.holders }) };
+  }, { sync324: true });
+  return wrote324 ? merged : server;
 }
 export async function savePayoutWallet177(uid: string, next: Wallet150): Promise<Wallet150> {
   // Read-merge-write: a save from a stale tab/device cannot drop a
   // method added elsewhere (tombstones still win by timestamp).
+  // i324 (0.5) a real destination/holder change stamps the 48h cooling
+  // clock server-side; suspended accounts cannot change wallet.
   const d = await myUserDoc(uid);
   const merged = mergeWallet177(next, sanitizeWallet177(d.payoutWallet177));
-  await patchMyUserDoc(uid, { payoutWallet177: merged });
+  await walletWrite324(uid, (cur) => {
+    const curWallet324 = sanitizeWallet177(cur.payoutWallet177);
+    const merged324 = mergeWallet177(next, curWallet324);
+    return { patch: { payoutWallet177: merged324 },
+      changed: walletRecordChanged324({ ...curWallet324.nums, ...curWallet324.holders },
+        { ...merged324.nums, ...merged324.holders }) };
+  });
   return merged;
 }
 export async function fetchMyPayouts98(uid: string): Promise<{ items: PayoutDoc[]; ok: boolean; truncated?: boolean }> {
@@ -1564,6 +1823,7 @@ export async function fetchMyPayouts98(uid: string): Promise<{ items: PayoutDoc[
       reference: typeof d.reference === "string" ? d.reference : undefined,
       holderName: typeof d.holderName === "string" ? d.holderName : undefined,
       paidCents322: Number.isInteger(d.paidCents322) ? Number(d.paidCents322) : undefined, // i322 partial truth
+      grossCents234: Number.isInteger(d.grossCents234) ? Number(d.grossCents234) : undefined, // i324
       receipts322: mapReceipts322(d.receipts322) }; }) };
   } catch { return { items: [], ok: false }; }
 }
@@ -1902,6 +2162,7 @@ export async function fetchAdminPayouts308(): Promise<PayoutDoc[]> {
     reference: typeof d.reference === "string" ? d.reference : undefined,
     holderName: typeof d.holderName === "string" ? d.holderName : undefined,
     paidCents322: Number.isInteger(d.paidCents322) ? Number(d.paidCents322) : undefined, // i322
+    grossCents234: Number.isInteger(d.grossCents234) ? Number(d.grossCents234) : undefined, // i324 declared snapshot
     receipts322: mapReceipts322(d.receipts322) }; })
     .sort((a, b) => { const pa = payoutStatus98(a.status), pb = payoutStatus98(b.status); // i311 pending oldest, paid newest
       const rank = (x: string) => x === "pending" ? 0 : x === "unknown" ? 1 : x === "paid" ? 2 : 3;
@@ -1928,22 +2189,34 @@ export async function createNotification308(ownerUid: string, icon: string, text
 export type AdminUser308 = { uid: string; name: string; username: string; category: string; location: string;
   verified: boolean; verificationStatus: string; publicVisible: boolean; platforms: string[];
   socials: Record<string, string>; followers: string; bio: string; createdAt?: string;
-  suspended: boolean }; // i315 users.suspended, merged below
+  suspended: boolean; // i315 users.suspended, merged below
+  walletChangedAt324?: string; walletFirstAt324?: string; walletChangeCount324?: number;
+  payoutReservedCents234?: number; walletNums324?: Record<string, string> }; // i324 (0.1+0.5) admin flags
 export async function fetchAdminUsers308(): Promise<AdminUser308[]> {
   const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-  // i315 suspended lives on users/{uid}; one extra equality query merges
-  // it onto the creators list (failure stays loud, never fake-unsuspended).
-  const [snap, susp315] = await Promise.all([
+  const { collection, getDocs, query, limit } = await import("firebase/firestore");
+  // i315 suspended lives on users/{uid}; i324 wallet stamp/counter too.
+  // One users read merges them onto the creators list (failure stays
+  // loud, never fake-unsuspended / fake-no-cooling).
+  const [snap, usersSnap324] = await Promise.all([
     timeout(getDocs(query(collection(db, "creators"), limit(301)))),
-    timeout(getDocs(query(collection(db, "users"), where("suspended", "==", true), limit(301)))),
+    timeout(getDocs(query(collection(db, "users"), limit(301)))),
   ]);
-  const suspendedUids315 = new Set(susp315.docs.map((x) => x.id));
+  const userByUid324 = new Map(usersSnap324.docs.map((x) => [x.id, x.data()]));
+  const suspendedUids315 = new Set(usersSnap324.docs
+    .filter((x) => x.data().suspended === true).map((x) => x.id));
   return trunc311(snap.docs.map((x) => { const d = x.data(); return {
     uid: x.id, name: String(d.name || "Promoter"), username: String(d.username || ""),
     category: String(d.category || ""), location: String(d.location || ""),
     verified: d.verified === true, verificationStatus: String(d.verificationStatus || ""),
     publicVisible: d.publicVisible === true, suspended: suspendedUids315.has(x.id),
+    walletChangedAt324: isoOf311(userByUid324.get(x.id)?.walletChangedAt324) || undefined, // i324
+    walletFirstAt324: isoOf311(userByUid324.get(x.id)?.walletFirstAt324) || undefined,
+    walletChangeCount324: Number.isInteger(userByUid324.get(x.id)?.walletChangeCount324)
+      ? Number(userByUid324.get(x.id)?.walletChangeCount324) : undefined,
+    payoutReservedCents234: Number.isInteger(userByUid324.get(x.id)?.payoutReservedCents234)
+      ? Number(userByUid324.get(x.id)?.payoutReservedCents234) : undefined,
+    walletNums324: sanitizeWallet177(userByUid324.get(x.id)?.payoutWallet177).nums,
     platforms: Array.isArray(d.platforms) ? (d.platforms as string[]) : [],
     socials: (d.socials && typeof d.socials === "object") ? (d.socials as Record<string, string>) : {},
     followers: String(d.followers || "—"), bio: String(d.bio || ""),

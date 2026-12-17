@@ -26,6 +26,8 @@ import {
   setPublicVisible308, setSuspended308, fetchDeletionRequests308, markDeletionHandled308,
   fetchAdminContactMessages308, setContactStatus308, fetchAdminReviews308, fetchAnnouncement,
   deleteReview308, resolveDispute308,
+  fetchKillSwitch324, saveKillSwitch324, adminCorrectProof324, // i324 step3
+  payoutIntegrity324, walletCooling324, proofFrozen324, type KillSwitch324,
   type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc,
   type ReportDoc, type AuditEntry, type AppDoc, type OrderDoc, type PayoutDoc,
   type AdminUser308, type DeletionReq308, type ContactMsg308, type AdminReview308,
@@ -139,6 +141,20 @@ html[data-theme="dark"] .adm322-warn{color:#fbbf24}
 .adm322-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .adm322-acts .btn{flex:1 1 150px;min-height:54px;font-size:16px}
 .adm322-acts .btn:disabled{opacity:.45}
+/* i324 integrity/cooling/frozen/kill: same card pattern, mobile stacked */
+.adm324-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;padding:12px 14px;margin-top:10px;line-height:1.6;font-size:14px}
+html[data-theme="dark"] .adm324-warn{background:#2a2110;border-color:#92600e;color:#fde68a}
+.adm324-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+@media(min-width:720px){.adm324-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.adm324-cell{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+html[data-theme="dark"] .adm324-cell{border-color:#2e2a45}
+.adm324-cell b{display:block;font-size:17px}
+.adm324-cell span{color:#475569;font-size:13px}
+html[data-theme="dark"] .adm324-cell span{color:#b6c2d9}
+.adm324-danger{border:2px solid #fecaca}
+html[data-theme="dark"] .adm324-danger{border-color:#7f1d1d}
+.adm324-killrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line,#e5e7eb)}
+.adm324-killrow .btn{min-height:52px;flex:0 1 220px}
 
 `;
 const TABS308 = [
@@ -221,6 +237,21 @@ const ERR309: Record<string, string> = {
   "receipt-method-mismatch322": "Receipt method must match the requested method. / রসিদের মেথড রিকোয়েস্টের মেথডের সঙ্গে মিলতে হবে।",
   "receipt-method322": "Method must be bKash, Nagad or Binance. / মেথড bKash, Nagad বা Binance হতে হবে।",
   "payout-receipts-full322": "Too many partial payments on this request — contact support path / investigate. / এই রিকোয়েস্টে অনেকগুলো আংশিক পেমেন্ট হয়ে গেছে — খতিয়ে দেখুন।",
+  // i324 friendly bn/en errors (step3)
+  "payout-integrity-mismatch324": "⛔ Payout integrity mismatch — declared gross / reservation counter does not match the recomputed orders+payouts. Payment is HARD-BLOCKED, no override. Investigate, or mark failed so the promoter can re-request. / পেআউটের হিসাব মিলছে না — ঘোষিত gross / রিজার্ভেশন কাউন্টার পুনঃহিসাবের সঙ্গে মেলে না। পেমেন্ট সম্পূর্ণ বন্ধ, কোনো override নেই। খতিয়ে দেখুন, অথবা failed করে দিন যাতে প্রমোটার আবার রিকোয়েস্ট করতে পারেন।",
+  "payout-integrity-unverifiable324": "Ledger too large to recompute safely — payment blocked until checked. / হিসাব যাচাই করা যাচ্ছে না — যাচাই না হওয়া পর্যন্ত পেমেন্ট বন্ধ।",
+  "wallet-cooling324": "🧊 Wallet changed less than 48 hours ago — withdraw/payment is cooling. Wait, or override with a written reason (audited). / ওয়ালেট ৪৮ ঘণ্টার মধ্যে বদলেছে — উত্তোলন/পেমেন্ট cooling-এ আছে। অপেক্ষা করুন, অথবা লিখিত কারণ দিয়ে override করুন (audit হবে)।",
+  "wallet-account-mismatch324": "Payout account does not match the saved wallet for this method. / পেআউট অ্যাকাউন্ট সংরক্ষিত ওয়ালেটের সঙ্গে মিলছে না।",
+  "promoter-suspended-withdraw324": "Suspended account cannot withdraw. / সাসপেন্ড করা অ্যাকাউন্ট উত্তোলন করতে পারে না।",
+  "promoter-suspended-payout324": "This promoter is suspended — payment blocked. Unsuspend first if the money should go out. / এই প্রমোটার সাসপেন্ড করা — পেমেন্ট বন্ধ। টাকা পাঠাতে হলে আগে আনসাসপেন্ড করুন।",
+  "account-suspended-wallet324": "Suspended account cannot change wallet. / সাসপেন্ড করা অ্যাকাউন্ট ওয়ালেট বদলাতে পারে না।",
+  "kill-switch-applies324": "⛔ Kill switch: new applications are paused by the owner. / Kill switch: মালিক নতুন আবেদন বন্ধ রেখেছেন।",
+  "kill-switch-withdraw324": "⛔ Kill switch: withdraws are paused by the owner. / Kill switch: মালিক উত্তোলন বন্ধ রেখেছেন।",
+  "kill-switch-payouts324": "⛔ Kill switch: payouts are paused — turn it off in More → Danger zone to record a payment. / Kill switch: পেআউট বন্ধ আছে — পেমেন্ট রেকর্ড করতে More → Danger zone থেকে বন্ধ করুন।",
+  "proof-correction-link324": "Correction link must be a public https link. / সংশোধনের লিংক public https হতে হবে।",
+  "proof-correction-reason324": "Write the correction reason first (at least 3 characters). / আগে সংশোধনের কারণ লিখুন (কমপক্ষে ৩ অক্ষর)।",
+  "admin-only324": "Owner admin only. / শুধু মালিক অ্যাডমিন।",
+  "order-proof-locked311": "🔒 Proof is frozen (approved/paid/dispute) — it cannot be changed by the promoter. / প্রমাণ frozen (approved/paid/dispute) — প্রমোটার বদলাতে পারবেন না।",
   "deletion-not-requested313": "No pending deletion request for this promoter. Refreshing…",
   "campaign-idempotency-mismatch311": "This create form was already submitted with different details. Close and reopen the form to create another campaign.",
 };
@@ -258,6 +289,8 @@ export default function P() {
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [health, setHealth] = useState<{ campaigns: boolean; promoters: boolean; announcement: boolean } | null>(null);
   const [ann, setAnn] = useState({ on: false, text: "" });
+  const [kill324, setKill324] = useState<KillSwitch324>({ applies: false, withdraws: false, payouts: false }); // i324 (2.3)
+  const [corr324, setCorr324] = useState<Record<string, { link: string; reason: string }>>({}); // i324 proof correction
   const [tmpl, setTmpl] = useState(0);
   const [form, setForm] = useState<CampaignForm308>(emptyForm308());
   const [editId, setEditId] = useState<string | null>(null);
@@ -271,13 +304,24 @@ export default function P() {
   // figures owner-entered (FX/BDT never invented or pre-filled).
   const [paySheet322, setPaySheet322] = useState<PayoutDoc | null>(null);
   const [payForm322, setPayForm322] = useState({ usd: "", fx: "", bdt: "", bdtTouched: false,
-    trx: "", paidAt: "", nameMatch: false, last3: "" });
+    trx: "", paidAt: "", nameMatch: false, last3: "", override324: "" }); // i324 cooling override reason
   const openPaySheet322 = (p: PayoutDoc) => {
     const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
     setPayForm322({ usd: (payoutRemainingCents322(p) / 100).toFixed(2), fx: "", bdt: "",
-      bdtTouched: false, trx: "", paidAt: now.toISOString().slice(0, 16), nameMatch: false, last3: "" });
+      bdtTouched: false, trx: "", paidAt: now.toISOString().slice(0, 16), nameMatch: false, last3: "", override324: "" });
     setPaySheet322(p);
   };
+  // i324 (0.5) wallet age/cooling from the loaded promoter stamp;
+  // the store transaction re-checks fresh — this is display + gating.
+  const coolingOf324 = (ownerUid?: string) => {
+    const u = users.find((x) => x.uid === ownerUid);
+    return walletCooling324({ changedAtMs: u?.walletChangedAt324 ? Date.parse(u.walletChangedAt324) : null,
+      firstAtMs: u?.walletFirstAt324 ? Date.parse(u.walletFirstAt324) : null,
+      changeCount: u?.walletChangeCount324 ?? null, nowMs: Date.now() });
+  };
+  const ageText324 = (ms: number | null) => ms === null ? "unknown"
+    : ms < 3600e3 ? `${Math.max(0, Math.floor(ms / 60e3))}m ago`
+    : ms < 48 * 3600e3 ? `${Math.floor(ms / 3600e3)}h ago` : `${Math.floor(ms / 86400e3)}d ago`;
   const payCents322 = Math.round((Number(payForm322.usd) || 0) * 100);
   const fxNum322 = Number(payForm322.fx) || 0;
   const bdtPaisa322 = Math.round((Number(payForm322.bdt) || 0) * 100);
@@ -286,7 +330,10 @@ export default function P() {
       bdtPaisa: bdtPaisa322, fxRate: fxNum322, method: paySheet322.method,
       usdCents: payCents322, nameMatch: payForm322.nameMatch, accountLast3: payForm322.last3 },
     { method: paySheet322.method, account: paySheet322.account })
-    .concat(payCents322 > payoutRemainingCents322(paySheet322) ? ["payout-overpay322"] : []) : [];
+    .concat(payCents322 > payoutRemainingCents322(paySheet322) ? ["payout-overpay322"] : [])
+    .concat(coolingOf324(paySheet322.ownerUid).cooling && payForm322.override324.trim().length < 3
+      ? ["wallet-cooling324"] : []) // i324 override reason mandatory while cooling
+    .concat(kill324.payouts ? ["kill-switch-payouts324"] : []) : []; // i324 kill switch
   const submitPaySheet322 = async () => {
     const p = paySheet322; if (!p || sheetErrs322.length) return;
     const remaining = payoutRemainingCents322(p);
@@ -296,7 +343,8 @@ export default function P() {
       await recordPayoutPayment322(p.id, { trxId: payForm322.trx.trim(),
         paidAt: new Date(payForm322.paidAt).toISOString(), bdtPaisa: bdtPaisa322,
         fxRate: fxNum322, method: p.method, usdCents: payCents322,
-        nameMatch: true, accountLast3: payForm322.last3.trim() });
+        nameMatch: true, accountLast3: payForm322.last3.trim() },
+        { walletOverrideReason324: payForm322.override324.trim() }); // i324 audited override
       done322 = true;
     }, { uid: p.ownerUid || "", icon: "💰",
       text: completes ? `Payout sent: ${money308(payCents322)} to your ${p.method}. TrxID ${payForm322.trx.trim()}.`
@@ -330,6 +378,7 @@ export default function P() {
       ["audit log", fetchAuditLogs, setAudit as (v: never) => void],
       ["site health", fetchPublicHealth, setHealth as (v: never) => void],
       ["announcement", fetchAnnouncement, ((v: { on: boolean; text: string } | null) => { if (v) setAnn(v); }) as (v: never) => void],
+      ["kill switch", fetchKillSwitch324, setKill324 as (v: never) => void], // i324
     ];
     const results309 = await Promise.allSettled(jobs309.map(([, fn]) => fn()));
     if (refreshSeq309.current !== seq309) return;
@@ -652,6 +701,34 @@ export default function P() {
                 {o.proof ? <><br />Placement: {o.proof.placement} · Logo {o.proof.logoSeconds}s
                   · Disclosure {o.proof.disclosureShown ? "✔" : "✖"} · Pinned comment {o.proof.pinnedComment ? "✔" : "✖"}</> : null}
               </div>}
+              {proofFrozen324(o.status) && <span className="badge amber">🔒 Proof frozen / প্রমাণ frozen</span>}
+              {(o.proofVersions324 || []).length > 0 && <details className="adm308-muted" style={{ marginTop: 8 }}>
+                <summary style={{ cursor: "pointer", fontWeight: 800, minHeight: 44 }}>
+                  Previous proof versions ({o.proofVersions324!.length}) / আগের প্রমাণ সংস্করণ</summary>
+                {o.proofVersions324!.map((v, i) => <div key={i}>
+                  v{i + 1}: <a href={safeHref309(v.link)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>link ↗</a>
+                  {v.screenshot ? <> · <a href={safeHref309(v.screenshot)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>screenshot ↗</a></> : null}
+                  {` · ${v.at.slice(0, 16).replace("T", " ")} · by ${v.by === "admin" ? "admin" : "promoter"}`}</div>)}
+              </details>}
+              {proofFrozen324(o.status) && <div className="adm308-form" style={{ marginTop: 8 }}>
+                <label>Admin proof correction link (https) / সংশোধনের লিংক
+                  <input className="input" value={corr324[o.id]?.link || ""} placeholder="https://…"
+                    aria-label="Admin proof correction link"
+                    onChange={(e) => setCorr324({ ...corr324, [o.id]: { link: e.target.value, reason: corr324[o.id]?.reason || "" } })} /></label>
+                <label>Correction reason (audited) / কারণ (audit হবে)
+                  <input className="input" value={corr324[o.id]?.reason || ""}
+                    aria-label="Proof correction reason"
+                    onChange={(e) => setCorr324({ ...corr324, [o.id]: { link: corr324[o.id]?.link || "", reason: e.target.value } })} /></label>
+                <div className="adm308-acts">
+                  <button className="btn btn-ghost" disabled={!!busy || !(corr324[o.id]?.link || "").trim()
+                    || (corr324[o.id]?.reason || "").trim().length < 3}
+                    onClick={() => { if (!confirm309("Correct the frozen proof link? The old version stays in history and this is audited.")) return;
+                      act("order.proof.correct324", o.id,
+                        () => adminCorrectProof324(o.id, corr324[o.id].link, corr324[o.id].reason),
+                        undefined, corr324[o.id].reason.trim().slice(0, 300)); }}>
+                    🔒 Correct frozen proof / frozen প্রমাণ সংশোধন</button>
+                </div>
+              </div>}
               {o.viewLedger308?.length ? <div className="adm308-muted">
                 View ledger: {o.viewLedger308.map((l) => `${l.date}: ${l.views.toLocaleString("en-US")}`).join(" · ")}</div> : null}
               {o.adminNote && <div className="adm308-muted">Admin note: {o.adminNote}</div>}
@@ -737,28 +814,64 @@ export default function P() {
             const st = payoutStatus98(p.status);
             const u = users.find((x) => x.uid === p.ownerUid);
             const paid322 = payoutPaidCents322(p), remain322 = payoutRemainingCents322(p);
-            // i311 pre-pay check from loaded orders+payouts (shared classifier)
-            const gross311 = orders.filter((o) => o.creatorUid === p.ownerUid && orderMoneyState311(o.status) === "available")
-              .reduce((sum, o) => sum + centsOf250(o), 0);
-            const held311 = payouts.filter((x) => x.ownerUid === p.ownerUid)
-              .reduce((sum, x) => sum + payoutHeldCents322(x), 0); // i322 failed-partial holds sent part only
-            const avail311 = Math.max(0, gross311 - held311 + (st === "pending" ? remain322 : 0)); // i322 remainder headroom
-            const over311 = st === "pending" && remain322 > avail311 && !trunc311.includes("orders") && !trunc311.includes("payouts"); // i313 truncated gross never blocks; allocation tx is the real lock
+            // i324 (0.1) declared vs recomputed integrity from loaded
+            // orders+payouts+counter; truncated queues never hard-block
+            // the button (the store transaction recomputes fresh).
+            const integ324 = payoutIntegrity324({ declaredGrossCents: p.grossCents234,
+              counterCents: u?.payoutReservedCents234,
+              orders: orders.filter((o) => o.creatorUid === p.ownerUid),
+              payouts: payouts.filter((x) => x.ownerUid === p.ownerUid),
+              thisRemainingCents: st === "pending" ? remain322 : 0 });
+            const gross311 = integ324.recomputedGrossCents, held311 = integ324.heldCents;
+            const avail311 = integ324.availableCents;
+            const truncated324 = trunc311.includes("orders") || trunc311.includes("payouts");
+            const mismatch324 = st === "pending" && integ324.mismatch && !truncated324; // i324 hard block, no override
+            const over311 = mismatch324;
+            const cool324 = coolingOf324(p.ownerUid); // i324 (0.5)
+            const changedBeforeWithdraw324 = !!(u?.walletChangedAt324 && p.createdAt
+              && u.walletChangedAt324 > p.createdAt);
+            const savedNum324 = u?.walletNums324?.[p.method] || "";
+            const accountDiffers324 = !!savedNum324
+              && savedNum324.replace(/\s+/g, "") !== p.account.replace(/\s+/g, "");
             return <div className="adm308-card" key={p.id}>
               <b>{money308(centsOf250(p))}</b> <span className={badgeCls(p.status)}>{p.status}</span>
               {paid322 > 0 && st !== "paid" && <span className="badge amber">আংশিক পেইড · Partially paid</span>}
+              {u?.suspended && <span className="badge amber">⛔ Suspended / সাসপেন্ড</span>}
+              {cool324.cooling && <span className="badge amber">🧊 Wallet changed {ageText324(cool324.ageMs)} — cooling 48h / ওয়ালেট বদলেছে, cooling চলছে</span>}
+              {!cool324.cooling && u?.walletChangedAt324 && <span className="badge">Wallet changed {ageText324(cool324.ageMs)}</span>}
+              {changedBeforeWithdraw324 && <span className="badge amber">⚠️ Wallet changed after this request / রিকোয়েস্টের পর ওয়ালেট বদলেছে</span>}
+              {accountDiffers324 && <span className="badge amber">⚠️ Account differs from current saved wallet / সংরক্ষিত ওয়ালেট থেকে আলাদা</span>}
               <div className="adm308-muted">{p.method} · {groupAccount322(p.account)}{p.holderName ? ` · ${p.holderName}` : ""}
                 <br />Promoter: {u ? `${u.name} (@${u.username})` : p.ownerUid}
                 {p.reference ? ` · Ref ${p.reference}` : ""}{p.createdAt ? ` · ${p.createdAt.slice(0, 10)}` : ""}
                 {paid322 > 0 && <><br /><b>Paid so far / এখন পর্যন্ত পেইড: {money308(paid322)} · Remaining / বাকি: {money308(remain322)}</b></>}
-                <br />Promoter gross (available orders): {money308(gross311)} · held+paid payouts: {money308(held311)} · recomputed available for the remainder: {money308(avail311)}
-                {over311 && <><br /><b style={{ color: "#b91c1c" }}>⚠️ Remaining exceeds recomputed available balance — payment disabled. Investigate or mark failed.</b></>}
+              </div>
+              <div className="adm324-grid">
+                <div className="adm324-cell"><span>Declared gross (request snapshot) / ঘোষিত gross</span>
+                  <b>{integ324.declaredGrossCents === null ? "— (legacy)" : money308(integ324.declaredGrossCents)}</b></div>
+                <div className="adm324-cell"><span>Recomputed gross (orders) / পুনঃহিসাব gross</span>
+                  <b>{money308(gross311)}</b></div>
+                <div className="adm324-cell"><span>Held+paid payouts · counter {integ324.counterCents === null ? "—" : money308(integ324.counterCents)}</span>
+                  <b>{money308(held311)}</b></div>
+                <div className="adm324-cell"><span>Recomputed available for remainder / বাকির জন্য available</span>
+                  <b>{money308(avail311)}</b></div>
+              </div>
+              {mismatch324 && <div className="adm308-err" role="alert" style={{ marginTop: 10 }}>
+                ⛔ <b>Integrity mismatch — payment HARD-BLOCKED, no override.</b> {integ324.reasons.join(" · ")}
+                {integ324.counterDriftCents !== null && integ324.counterDriftCents !== 0
+                  ? ` · counter drift ${money308(Math.abs(integ324.counterDriftCents))}` : ""}
+                <br />Investigate, or mark failed so the promoter can re-request. / হিসাব মিলছে না — পেমেন্ট সম্পূর্ণ বন্ধ, override নেই। খতিয়ে দেখুন অথবা failed করুন।</div>}
+              {st === "pending" && integ324.mismatch && truncated324 &&
+                <div className="adm324-warn">⚠️ Queue truncated — integrity rechecked inside the payment transaction. / কিউ truncated — পেমেন্টের সময় আবার যাচাই হবে।</div>}
+              <div className="adm308-muted">
                 {(p.receipts322 || []).map((r, i) => <span key={i}><br />🧾 Receipt {i + 1}: TrxID {r.trxId} · {money308(r.usdCents)} · {bdtEcho322(r.bdtPaisa)} @ FX {r.fxRate} · {r.method} · {r.paidAt.slice(0, 16).replace("T", " ")}</span>)}
                 {st === "paid" && !(p.receipts322 || []).length && <><br />🧾 Receipt not recorded (paid before the receipt system) / রসিদ রেকর্ড নেই (রসিদ সিস্টেমের আগে পেইড)</>}
               </div>
               {st === "pending" && <div className="adm308-acts">
-                <button className="btn btn-lime" disabled={!!busy || over311} onClick={() => openPaySheet322(p)}>
+                <button className="btn btn-lime" disabled={!!busy || over311 || kill324.payouts} onClick={() => openPaySheet322(p)}>
                   ✔ {paid322 > 0 ? `Pay remaining ${money308(remain322)} / বাকি পেমেন্ট` : `Record payment ${money308(remain322)} / পেমেন্ট রেকর্ড`}</button>
+                {mismatch324 && <span className="adm308-muted">⛔ Mark Paid disabled: integrity mismatch (no override) / হিসাব মিলছে না বলে বন্ধ</span>}
+                {kill324.payouts && <span className="adm308-muted">⛔ Kill switch: payouts paused / পেআউট বন্ধ আছে</span>}
                 {p.status.toLowerCase() !== "processing" && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("payout.processing", p.id,
                   () => updatePayoutStatus98(p.id, "processing"))}>Processing</button>}
                 <button className="btn btn-ghost" disabled={!!busy} onClick={() => { if (!confirm309(paid322 > 0
@@ -810,6 +923,9 @@ export default function P() {
               <div className="adm308-card" key={u.uid}>
                 <b>{u.name}</b> {u.verified && <span className="badge green">✔ verified</span>}
                 {u.suspended && <span className="badge amber">⛔ Suspended</span>}
+                {coolingOf324(u.uid).cooling && <span className="badge amber">🧊 Wallet cooling 48h (changed {ageText324(coolingOf324(u.uid).ageMs)})</span>}
+                {!coolingOf324(u.uid).cooling && u.walletChangedAt324 &&
+                  <span className="badge">Wallet changed {ageText324(coolingOf324(u.uid).ageMs)}</span>}
                 <span className={badgeCls(u.publicVisible ? "approved" : "pending")}>{u.publicVisible ? "public" : "hidden"}</span>
                 <div className="adm308-muted">@{u.username} · {u.category} · {u.location} · {u.platforms.join(", ")}
                   {u.bio ? <><br />{u.bio}</> : null}
@@ -1010,6 +1126,24 @@ export default function P() {
                 })}>Send notification</button>
             </div>
           </div>
+          <div className="panel adm324-danger"><h3>⛔ Danger zone — kill switch / জরুরি বন্ধ</h3>
+            <p className="adm308-muted">Owner-only emergency pauses. Each switch is checked fresh inside the apply / withdraw / payout transaction. Admin is your verified Gmail only — no helper roles, no admin application. / মালিকের জরুরি বন্ধ। প্রতিটি সুইচ transaction-এর ভিতরে যাচাই হয়। অ্যাডমিন শুধু আপনার verified Gmail — অন্য কেউ নয়।</p>
+            {([["applies", "New applications / নতুন আবেদন", "Promoters cannot apply to campaigns"],
+               ["withdraws", "Withdraw requests / উত্তোলন রিকোয়েস্ট", "Promoters cannot request a payout"],
+               ["payouts", "Record payouts / পেআউট রেকর্ড", "You cannot record a payment"]] as const).map(([k, label, desc]) => (
+              <div className="adm324-killrow" key={k}>
+                <div><b>{label}</b> <span className={kill324[k] ? "badge amber" : "badge green"}>
+                  {kill324[k] ? "⛔ PAUSED / বন্ধ" : "✔ Open / চালু"}</span>
+                  <div className="adm308-muted">{desc}</div></div>
+                <button className={kill324[k] ? "btn btn-lime" : "btn btn-ghost"} disabled={!!busy}
+                  aria-pressed={kill324[k]}
+                  onClick={() => { const next324 = { ...kill324, [k]: !kill324[k] };
+                    if (!kill324[k] && !confirm309(`PAUSE ${label}? This takes effect immediately.`)) return;
+                    act(`kill.${k}.${next324[k] ? "pause" : "open"}324`, "siteConfig",
+                      async () => { await saveKillSwitch324(next324); setKill324(next324); }); }}>
+                  {kill324[k] ? "✔ Reopen / আবার চালু" : "⛔ Pause / বন্ধ করুন"}</button>
+              </div>))}
+          </div>
           <div className="panel"><h3>📣 Announcement banner</h3>
             <p className="adm308-muted">Shows for everyone on the site.</p>
             <input className="input" placeholder="Banner text…" aria-label="Announcement text"
@@ -1114,6 +1248,17 @@ export default function P() {
                   onChange={(e) => setPayForm322((f) => ({ ...f, last3: e.target.value }))} />
               </label>
             </div>
+            {kill324.payouts && <div className="adm308-err" role="alert" style={{ marginTop: 12 }}>
+              ⛔ Kill switch: payouts are paused. Reopen in More → Danger zone first. / পেআউট বন্ধ আছে — আগে More → Danger zone থেকে চালু করুন।</div>}
+            {coolingOf324(paySheet322.ownerUid).cooling && <div className="adm324-warn" role="alert">
+              🧊 <b>Wallet changed {ageText324(coolingOf324(paySheet322.ownerUid).ageMs)} — 48h cooling.</b>
+              Payment is blocked unless you override with a written reason (audited). / ওয়ালেট সম্প্রতি বদলেছে — কারণ লিখে override না করলে পেমেন্ট বন্ধ।
+              <label style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10, fontWeight: 700 }}>
+                Override reason (required, audited) / Override-এর কারণ (বাধ্যতামূলক, audit হবে)
+                <input className="input" value={payForm322.override324} aria-label="Wallet cooling override reason"
+                  placeholder="e.g. promoter confirmed on call / ফোনে নিশ্চিত করেছেন"
+                  onChange={(e) => setPayForm322((f) => ({ ...f, override324: e.target.value }))} />
+              </label></div>}
             <label className="adm322-check">
               <input type="checkbox" checked={payForm322.nameMatch}
                 onChange={(e) => setPayForm322((f) => ({ ...f, nameMatch: e.target.checked }))} />

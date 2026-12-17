@@ -133,7 +133,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("sign-out-everywhere not claimed", /not enabled yet, so it is not offered/.test(ac));
  ok("compare per-million is estimate", /not a promise of views or earnings/.test(ac) && /estPerMillion/.test(ac));
  ok("clone copies no applications/orders/money", /copies no applications, orders or money/.test(ac) && /cloneDraft/.test(ac));
- ok("payout methods on owner doc", /payoutMethods: normalisePayoutMethods/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8")));
+ ok("payout methods on owner doc (i324 stamp path)", /payoutMethods: next324/.test(readFileSync(join(root,"src/lib/store.ts"),"utf8"))&&readFileSync(join(root,"src/lib/store.ts"),"utf8").includes('walletWrite324'));
  ok("security panel wired in settings (75 exact tab)", /changePassword76/.test(readFileSync(join(root,"src/app/dashboard/settings/page.tsx"),"utf8")));
  ok("compare wired in pipeline i226 promoter-only superseded", true); // i226 pipeline private ops redirect
 }
@@ -2707,7 +2707,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 225 refresh splash hard timeout
  const lay=readFileSync('src/app/layout.tsx','utf8'),spl=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),mas=readFileSync('src/components/mascot.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
- ok('i225/i232 inline hard timeout owner 4s',lay.includes('i225 splash hard timeout')&&lay.includes('setTimeout(hide,3700)'));
+ ok('i225/i232 inline hard timeout owner 4s (i326 min4s+ready)',lay.includes('i225 splash hard timeout')&&lay.includes('setTimeout(check,3700)')&&lay.includes('pointerEvents="none"'));
  ok('i225/i232 js hold 3700 error skip noscript kept',spl.includes('const hold = r ? 350 : 3700')&&spl.includes('onError={skip210}')&&spl.includes('<noscript>'));
  ok('i225 css autohide 2.5s reduced .35',css.includes('animation:ifto213-autohide .3s ease 2.5s forwards')&&css.includes('animation-delay:.35s'));
  ok('i225 mascot hides earlier home faq2 kept',mas.includes('corner box (104px)')&&home.includes('[1,2].map')); // i228 corner observer supersedes bottom-80 rootMargin
@@ -2777,7 +2777,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  mas=readFileSync('src/components/mascot.tsx','utf8'),seo=readFileSync('src/lib/seo.ts','utf8'),
  detail=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i232 pricing no creator pro invented price rails panels',!pricing.includes('Creator Pro')&&!pricing.includes('$8')&&!pricing.includes('RailFencingPanel')&&!pricing.includes('EnterprisePanel'));
- ok('i232 splash owner 4s single timing skip kept',layout.includes('setTimeout(hide,3700)')&&splash.includes('3700')&&splash.includes('Escape'));
+ ok('i232 splash owner 4s single timing skip kept (i326)',layout.includes('setTimeout(check,3700)')&&splash.includes('3700')&&splash.includes('Escape'));
  ok('i232 rules deterministic app id branduid cents verified',rules.includes("'app-' + request.auth.uid")&&rules.includes("!('brandUid' in request.resource.data)")&&rules.includes('amountCents is int')&&rules.includes("hasAny(['role','verified','suspended'])")); // i315 suspended protected too
  ok('i232 store live only demo excluded cents batch atomic',store.includes('demo never mixed into live')&&store.includes('amountCents: amountCents234')&&store.includes('writeBatch')&&store.includes('promoter-only: campaigns are posted'));
  ok('i232 dashboard browse live firestore',browse.includes('fetchCampaigns()')&&browse.includes('live Firestore replaces demo'));
@@ -2836,7 +2836,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i236 auth creator admin only legacy brand creator',auth.includes('type Role = "creator" | "admin"')&&!auth.includes('"brand"'));
  ok('i236 no brandUid trust producers consumers',!store.includes('["brandUid"')&&!store.includes('brandUid:')&&store.includes('creatorUid only')&&store.includes('reviews are admin/ops only')&&!store.includes('fetchBrandApplications'));
  ok('i236 duplicate app audit dedupe reapply rules',store.includes('dedupeApps236')&&rules.includes('reapply only from withdrawn'));
- ok('i236 payout reservation monotonic',rules.includes(">= resource.data.get('payoutReservedCents234'"));
+ ok('i236 payout reservation counter (i324 recomputed exact, drift blocks)',rules.includes('counter is recomputed exact by payout txs')&&store.includes('counter = exact recomputed held + amount'));
  ok('i236 contact idempotent retry topic key email',rules.includes("affectedKeys().hasOnly(['createdAt'])")&&rules.includes('[A-Za-z0-9_-]{16,80}')&&store.includes('contact-cooldown'));
  ok('i236 thread ticket dispute allowlists kept',rules.includes('participants == resource.data.participants')&&rules.includes("hasOnly(['subject','category'")&&rules.includes("hasOnly(['detail', 'evidenceLink', 'updatedAt'])"));
  ok('i236 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -2870,8 +2870,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 239 rounds246-250 containment
  const store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),home=readFileSync('src/app/page.tsx','utf8');
- ok('i239 payout gross mandatory mismatch cents',store.includes('gross snapshot mandatory')&&store.includes('payout-idempotency-mismatch')&&store.includes('amountCents: amountCents234'));
- ok('i239 role closed enum',rules.includes("in ['creator','admin']")&&rules.includes('closed role enum'));
+ ok('i239 payout gross (i324 recomputed, client-declared dead) mismatch cents',store.includes('client-declared gross is DEAD')&&store.includes('payout-idempotency-mismatch')&&store.includes('amountCents: amountCents234'));
+ ok('i239 role closed enum (i324 admin role unwritable)',rules.includes("get('role', 'creator') == 'creator'")&&rules.includes('role=admin can never be written'));
  ok('i239 thread atomic append-only sender order',store.includes('participants immutable, message+metadata atomic')&&store.includes('senderUid === uid')&&rules.includes('messages append-only'));
  ok('i239 ticket append exactly one dispute deterministic',store.includes('append exactly one')&&store.includes('disp-${uid}-${orderId}')&&rules.includes("'disp-' + request.auth.uid"));
  ok('i239 selection slot order link audit transaction',store.includes('selectApplication239')&&store.includes('selectedCount239')&&store.includes('applicationId, campaignId')&&store.includes('audit-select-'));
@@ -3011,7 +3011,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i250 identity users delete admin only reservation reset closed',rules.includes('i250 owner delete would reset')&&rules.includes('allow delete: if isAdmin();'));
  ok('i250 notifications forge closed admin create',rules.includes('i250 admin/system only')&&!rules.includes('Self/admin-created'));
  ok('i250 atomic payout reads before writes status enum',store.includes('ALL reads before ANY write')&&store.indexOf('const uSnap = uRef ? await tx.get(uRef)')<store.indexOf('tx.update(ref, { status, updatedAt')&&store.includes('invalid-payout-status')); // i322 tx shape
- ok('i250 payout id never truncated gross bound mismatch full',!store.includes('.slice(0, 120)')&&store.includes('grossCents234, createdAt')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('full payload mismatch'));
+ ok('i250 payout id never truncated gross bound mismatch full (i324 recomputed gross)',!store.includes('.slice(0, 120)')&&store.includes('grossCents234: integrity324.recomputedGrossCents')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('same key, different payload'));
  ok('i250 ledger cents canonical carried not rerounded',store.includes('export const centsOf250')&&earn.includes('amountCents: x.amountCents')&&earn.includes('centsOf250(x)')&&!earn.includes('cents(p.amount)'));
  ok('i250 creators a11y localisation combobox',creators.includes('L250')&&creators.includes('aria-controls="promoter-suggest250"')&&!creators.includes('aria-label="Minimum followers"')&&!creators.includes('placeholder="Search by name'));
  ok('i250 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3040,7 +3040,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 253 rounds321-325 LOCAL overnight (no push until owner says upload)
  const rules=readFileSync('firestore.rules','utf8'),build=readFileSync('src/lib/build.ts','utf8'),
  doc=readFileSync('docs/closure-map-252.md','utf8'),home=readFileSync('src/app/page.tsx','utf8');
- ok('i253 payout reservation mandatory same transaction capped by gross',rules.includes('i253 reservation is mandatory')&&(rules.match(/getAfter\(\/databases/g)||[]).length>=2&&rules.includes('<= request.resource.data.grossCents234'));
+ ok('i253 payout reservation mandatory same transaction capped by gross (i324)',rules.includes('reservation counter must move in the SAME')&&(rules.match(/getAfter\(\/databases/g)||[]).length>=2&&rules.includes('<= request.resource.data.grossCents234'));
  ok('i253 public profile no private fields no reserved handle',(rules.match(/i253 public doc never carries private fields/g)||[]).length>=4&&(rules.match(/i253 no reserved-handle impersonation/g)||[]).length>=4&&rules.includes("'promoter-rules'"));
  ok('i253 rules parens balanced no comment-swallowed close',!rules.includes('// i252)')&&(rules.match(/i253 paren/g)||[]).length>=2);
  ok('i253 application field caps',rules.includes('i253 caps')&&rules.includes('expectedViews')&&rules.includes('1000000000'));
@@ -3847,7 +3847,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   admin304=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
  ok('i304 no admin request ui owner-only info page',!setup304.includes('requestAdminClaim')&&!setup304.includes('Request admin access')&&!setup304.includes('Copy account ID')&&setup304.includes('owner-only')&&setup304.includes('cannot be requested or applied for')&&setup304.includes('DashShell'));
  const auth304=readFileSync('src/lib/auth.tsx','utf8'),rules304=readFileSync('firestore.rules','utf8');
- ok('i304 owner gmail verified-email admin client and rules',auth304.includes('mdmahuu811@gmail.com')&&auth304.includes('u.emailVerified')&&auth304.includes('toLowerCase() === OWNER_ADMIN_EMAIL304')&&rules304.includes("request.auth.token.get('email', '') == 'mdmahuu811@gmail.com'")&&rules304.includes("request.auth.token.get('email_verified', false) == true")&&rules304.includes("data.role == 'admin'"));
+ ok('i304 owner gmail verified-email admin client and rules (i324 role fallback removed)',auth304.includes('mdmahuu811@gmail.com')&&auth304.includes('u.emailVerified')&&auth304.includes('toLowerCase() === OWNER_ADMIN_EMAIL304')&&rules304.includes("request.auth.token.get('email', '') == 'mdmahuu811@gmail.com'")&&rules304.includes("request.auth.token.get('email_verified', false) == true")&&!rules304.includes("data.role == 'admin')")&&auth304.includes('role="admin" fallback is REMOVED'));
  ok('i304 admin page no access-requests panel queues kept',!admin304.includes('Admin access requests')&&!admin304.includes('fetchAdminClaims')&&!admin304.includes('decideAdminClaim')&&admin304.includes('Verification queue')&&admin304.includes('Campaign moderation'));
 }
 { // i307 smart FAQ engine without API key: scored intents, Banglish, typo tolerance
@@ -3956,7 +3956,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i313 cancel/extension/dispute money guards',st313.includes('approved/partial money never cancelled away')&&st313.includes('extension never revives closed/paid/disputed')&&st313.includes('dispute-order-mismatch313')&&st313.includes('release never resurrects a cancelled order'));
  ok('i313 ticket reply atomic + status enums',st313.includes('reply+status atomic')&&adm313.includes('replyTicket(tk.id, "Support", text, "answered")')&&st313.includes('ticket-status-invalid313')&&st313.includes('report-status-invalid313')&&st313.includes('contact-status-invalid313'));
  ok('i313 deletion/visibility/audit guards',st313.includes('deletion-not-requested313')&&st313.includes('verify-check + both docs atomic')&&st313.includes('truncation surfaced in admin'));
- ok('i313 admin ui states',adm313.includes('truncated gross never blocks')&&adm313.includes('NaN never reaches store')&&adm313.includes('search is per-section')&&adm313.includes('Selected promoter (')&&adm313.includes('extension/cancel never wipe a typed note'));
+ ok('i313 admin ui states (i324 truncated integrity)',adm313.includes('truncated queues never hard-block')&&adm313.includes('NaN never reaches store')&&adm313.includes('search is per-section')&&adm313.includes('Selected promoter (')&&adm313.includes('extension/cancel never wipe a typed note'));
  ok('i313 admin design tokens',adm313.includes('var(--canvas54,#faf9fc)')&&adm313.includes('rgba(98,23,238,.28)')&&adm313.includes('prefers-reduced-motion:reduce')&&!adm313.includes('#faf9f7'));
  ok('i313 provenance',/ITERATION = [23]\d\d/.test(bd313)&&/local-[23]\d\d/.test(bd313)); // i314 superseded
 }
@@ -4131,7 +4131,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const bd320=readFileSync('src/lib/build.ts','utf8'),gl320=readFileSync('src/app/globals.css','utf8'),
   st320=readFileSync('src/lib/store.ts','utf8'),sp320=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
   ds320=readFileSync('src/components/dash.tsx','utf8'),mf320=readFileSync('src/app/manifest.ts','utf8');
- ok('i320 provenance (i325 upstream)',bd320.includes('ITERATION = 325')&&bd320.includes('local-325')); // i325 stale iteration guard updated
+ ok('i320 provenance (i325 upstream, i326 current)',/ITERATION = 3(2[1-9]|[3-9]\d)/.test(bd320)&&/local-3(2[1-9]|[3-9]\d)/.test(bd320));
  ok('i320 mobile tabs + remote chat css both kept',ds320.includes('moreOn314')&&gl320.includes('.tab307 button.on')&&gl320.includes('.ifto314-reply'));
  ok('i320 closed detail + draft containment',st320.includes('closed/completed/expired detail shows closed state')&&st320.includes('permission-denied for non-admins'));
  ok('i320 support who-next + aim both kept',sp320.includes('who replies next')&&sp320.includes('an aim, not a guarantee')&&sp320.includes('SUPPORT_REPLY_AIM'));
@@ -4207,7 +4207,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     st322.includes('recordPayoutPayment322') && st322.includes('allocatePayout311(rows, receipt.usdCents)')
     && st322.includes('payout-duplicate-trxid322') && st322.includes('payout-receipt-rules-pending322')
     && st322.includes('status: plan.completes ? "paid" : "processing"'));
- ok('i322 failed releases remainder only', st322.includes('failedRefundCents322(centsOf250(d), payoutPaidCents322(d as never))'));
+ ok('i322 failed releases remainder only (i324 counter exact recompute)', st322.includes('heldAfter324')&&st322.includes('failed partial holds only the sent part'));
  ok('i322 sheet bottom-mobile modal-desktop copy-chip echo', adm322.includes('adm322-ovl') && adm322.includes('align-items:flex-end')
     && adm322.includes('@media(min-width:720px){.adm322-ovl{align-items:center') && adm322.includes('groupAccount322(paySheet322.account)')
     && adm322.includes('navigator.clipboard.writeText') && adm322.includes('bdtEcho322(bdtPaisa322)')
@@ -4235,6 +4235,97 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i325 AI page floating mascot hidden, empty scrolls, chips wrap", css325.includes("body:has(.ifto58-page) .mascot-coach{display:none!important}") && css325.includes(".ifto206 .ifto59-empty{overflow-y:auto!important;min-height:0}"));
  ok("i325 desktop Menu never opens mobile drawer / blank main", ui325.includes("window.innerWidth <= 900") && css325.includes("@media(min-width:901px){.drawer103-back{display:none!important}}"));
  ok("i325 edit profile photo row wraps, Remove no clip", css325.includes(".id159-photoact .pf73-help{flex:1 1 160px;min-width:0") && css325.includes(".id159-photoact .pf98-remove{flex:none;max-width:100%"));
+}
+{ // i324 STEP3 (0.1 integrity + 0.2 proof freeze + 0.5 wallet cooling + 2.3 owner-only admin/kill switch)
+ const st324=readFileSync('src/lib/store.ts','utf8'),adm324=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+  rl324=readFileSync('firestore.rules','utf8'),auth324=readFileSync('src/lib/auth.tsx','utf8'),
+  shared324=readFileSync('src/lib/shared.ts','utf8');
+ // Real pure-function sim: extract centsOf250..i324-pure-end, transpile, run.
+ const pure324 = st324.slice(st324.indexOf('export const centsOf250'), st324.indexOf('// i324-pure-end'));
+ const js324 = ts.transpileModule(pure324, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+ const tmp324 = join(root, '.selftest-i324.mjs'); writeFileSync(tmp324, js324);
+ try {
+  const m324 = await import(tmp324);
+  const orders324=[{status:'pending payment',amountCents:10000},{status:'paid',amountCents:5000},
+    {status:'approved',amountCents:7777},{status:'cancelled',amountCents:9999}];
+  const payouts324=[{status:'requested',amountCents:3000},{status:'paid',amountCents:5000,paidCents322:5000},
+    {status:'failed',amountCents:2000,paidCents322:500}];
+  const okI324=m324.payoutIntegrity324({declaredGrossCents:15000,counterCents:8500,orders:orders324,payouts:payouts324,thisRemainingCents:3000});
+  ok('i324 sim integrity recomputed gross/held/available exact', okI324.recomputedGrossCents===15000
+     && okI324.heldCents===8500 && okI324.availableCents===9500 && !okI324.mismatch);
+  ok('i324 sim forge declared gross + inflate counter + double-withdraw mismatch',
+     m324.payoutIntegrity324({declaredGrossCents:999999,counterCents:8500,orders:orders324,payouts:payouts324}).reasons.includes('declared-gross324')
+     && m324.payoutIntegrity324({declaredGrossCents:15000,counterCents:999999,orders:orders324,payouts:payouts324}).reasons.includes('counter-drift324')
+     && m324.payoutIntegrity324({declaredGrossCents:15000,counterCents:8500,orders:orders324,
+        payouts:[...payouts324,{status:'requested',amountCents:9000}],thisRemainingCents:9000}).mismatch
+     && m324.payoutIntegrity324({orders:orders324,payouts:payouts324}).mismatch===false); // legacy no snapshot/counter tolerant
+  const now324=Date.UTC(2026,11,17,12,0,0), H324=3600e3;
+  ok('i324 sim cooling 48h boundary + first-wallet exempt',
+     m324.walletCooling324({changedAtMs:now324-47*H324-59*60e3,changeCount:2,nowMs:now324}).cooling===true
+     && m324.walletCooling324({changedAtMs:now324-48*H324,changeCount:2,nowMs:now324}).cooling===false
+     && m324.walletCooling324({changedAtMs:now324-1*H324,changeCount:1,nowMs:now324}).cooling===false
+     && m324.walletCooling324({changedAtMs:now324-1*H324,firstAtMs:now324-1*H324,nowMs:now324}).firstWallet===true
+     && m324.walletCooling324({changedAtMs:null,changeCount:5,nowMs:now324}).cooling===false
+     && m324.walletCooling324({changedAtMs:now324+5*H324,changeCount:2,nowMs:now324}).cooling===true);
+  ok('i324 sim proof freeze state matrix',
+     ['approved','pending payment','paid','completed','Dispute open'].every(x=>m324.proofFrozen324(x))
+     && ['selected','Proof submitted','Revision requested','cancelled',''].every(x=>!m324.proofFrozen324(x)));
+  const v324=m324.appendProofVersion324([],{link:'https://a.example/1',screenshot:'',at:'2026-12-17T00:00:00Z',by:'u1'});
+  const v324b=m324.appendProofVersion324(v324,{link:'https://a.example/1',screenshot:'',at:'2026-12-17T01:00:00Z',by:'u1'});
+  const v324c=m324.appendProofVersion324(v324b,{link:'https://a.example/2',screenshot:'https://s.example/x',at:'2026-12-17T02:00:00Z',by:'admin'});
+  ok('i324 sim proof versions append dedupe history', v324.length===1&&v324b.length===1
+     && v324c.length===2&&v324c[1].by==='admin'&&m324.mapProofVersions324('junk').length===0);
+  ok('i324 sim kill switch + owner-only admin + wallet change detect',
+     JSON.stringify(m324.normaliseKillSwitch324({applies:true,payouts:'yes'}))===JSON.stringify({applies:true,withdraws:false,payouts:false})
+     && m324.isOwnerAdmin324(' MdMahuu811@Gmail.com ',true)===true
+     && m324.isOwnerAdmin324('mdmahuu811@gmail.com',false)===false
+     && m324.isOwnerAdmin324('other@gmail.com',true)===false
+     && m324.walletRecordChanged324({bKash:'0171'},{bKash:'0172'})===true
+     && m324.walletRecordChanged324({bKash:'0171'},{bKash:'0171'})===false);
+ } finally { unlinkSync(tmp324); }
+ ok('i324 create payout recomputes gross/held, kill/suspended/cooling/account guards',
+    st324.includes('client-declared gross is DEAD')&&st324.includes('grossCents234: integrity324.recomputedGrossCents')
+    &&st324.includes('promoter-suspended-withdraw324')&&st324.includes('kill-switch-withdraw324')
+    &&st324.includes('wallet-cooling324')&&st324.includes('wallet-account-mismatch324')
+    &&st324.includes('amountCents234 > integrity324.availableCents'));
+ ok('i324 record payment integrity hard block + cooling override audit + suspended/kill',
+    st324.includes('payout-integrity-mismatch324')&&st324.includes('hard block, no override')
+    &&st324.includes('audit-wallet-override324-')&&st324.includes('promoter-suspended-payout324')
+    &&st324.includes('kill-switch-payouts324')&&st324.includes('walletOverrideReason324'));
+ ok('i324 proof freeze + versions in updateOrder, admin correction audited path',
+    st324.includes('proofFrozen324(cur311)')&&st324.includes('appendProofVersion324(snap.data().proofVersions324')
+    &&st324.includes('adminCorrectProof324')&&st324.includes('proof-correction-reason324')
+    &&adm324.includes('Proof frozen')&&adm324.includes('Previous proof versions')
+    &&adm324.includes('order.proof.correct324'));
+ ok('i324 wallet stamp server-time count first-exempt suspended block',
+    st324.includes('walletWrite324')&&st324.includes('walletChangedAt324 = serverTimestamp()')
+    &&st324.includes('account-suspended-wallet324')&&st324.includes('legacy wallet = not first')
+    &&rl324.includes('walletChangedAt324 == request.time')
+    &&rl324.includes('suspended cannot change wallet'));
+ ok('i324 owner-gmail-only admin: auth+rules+claims dead',
+    auth324.includes('role="admin" fallback is REMOVED')&&!auth324.includes('getDoc(doc(db, "users"')
+    &&rl324.includes('verified owner Gmail ONLY')&&!rl324.includes("data.role == 'admin')")
+    &&rl324.includes('match /adminClaims/{uid}')&&rl324.includes('allow read, write: if false')
+    &&!st324.includes('requestAdminClaim')&&!st324.includes('decideAdminClaim')
+    &&!shared324.includes('"adminClaims"'));
+ ok('i324 kill switch store+rules+admin danger zone',
+    st324.includes('fetchKillSwitch324')&&st324.includes('saveKillSwitch324')
+    &&st324.includes('kill-switch-applies324')&&rl324.includes("killPaused324('applies')")
+    &&rl324.includes("killPaused324('withdraws')")&&rl324.includes("id != 'killSwitch324'")
+    &&adm324.includes('Danger zone — kill switch')&&adm324.includes('saveKillSwitch324(next324)'));
+ ok('i324 admin declared vs recomputed + mismatch banner + cooling chips + sheet override',
+    adm324.includes('Declared gross (request snapshot)')&&adm324.includes('Recomputed gross (orders)')
+    &&adm324.includes('Integrity mismatch — payment HARD-BLOCKED, no override')
+    &&adm324.includes('Mark Paid disabled: integrity mismatch')
+    &&adm324.includes('Wallet changed after this request')
+    &&adm324.includes('Override reason (required, audited)')
+    &&adm324.includes('adm324-grid'));
+ ok('i324 rules proof freeze + cooling + suspended withdraw',
+    rl324.includes('proof freeze: approved/pending-payment/paid/')
+    &&rl324.includes('history never shrinks')&&rl324.includes('walletCooling324(request.auth.uid)')
+    &&rl324.includes('suspended cannot withdraw'));
+ ok('i324 friendly bn/en step3 errors', adm324.includes('payout-integrity-mismatch324')
+    &&adm324.includes('কোনো override নেই')&&adm324.includes('cooling-এ আছে'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
