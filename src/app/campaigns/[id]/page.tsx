@@ -254,7 +254,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>{l.eligOk}</span></label>
             {id.startsWith("demo-")
-              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true">{t("apply")} ({t("sample63")})</button>
+              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true" aria-label={`${t("apply")} (${t("sample63")})`}>{`${t("apply")} (${t("sample63")})`}</button>
               : applied
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled><LineIcon name="check" size={18} />{t("applied76")}</button>
               : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}

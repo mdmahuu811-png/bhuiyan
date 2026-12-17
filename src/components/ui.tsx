@@ -150,10 +150,10 @@ export function Header() {
         ))}
         {user ? (<>
           <Link href="/dashboard/campaigns">{t("dashboard")} · {user.name}</Link>
-          <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}>{t("logout")}</a>
+          <button type="button" onClick={() => logout()}>{t("logout")}</button>{/* i317 real button, no dead # link */}
         </>) : demo ? (<>
           <Link href="/dashboard/campaigns">{t("dashboard")} · Demo</Link>
-          <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}>{t("exitDemo")}</a>
+          <button type="button" onClick={() => logout()}>{t("exitDemo")}</button>
         </>) : (<>
           <Link href={`/login${nextQ}`}>{t("login")}</Link>
           <Link href={`/signup${nextQ}`} style={{ color: "var(--purple)" }}>{t("getStarted")}</Link>
@@ -296,7 +296,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>
         {/* i294 badge is the one Sample label; button names the blocked action */}
         {sample217
-          ? <button type="button" className="btn camp84-applied" disabled aria-disabled="true">{t("apply")} ({t("sample63")})</button>
+          ? <button type="button" className="btn camp84-applied" disabled aria-disabled="true" aria-label={`${t("apply")} (${t("sample63")})`}>{`${t("apply")} (${t("sample63")})`}</button>
           : applied
           ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>
           : closed || slots === 0
@@ -315,9 +315,9 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
     <div className="ifto211-faq" style={{ maxWidth: 860, margin: "0 auto" }}>
       {items.map((f, i) => (
         <div key={f.q} className="faq-item">
-          <button type="button" id={`${base211}-q${i}`} aria-controls={`${base211}-a${i}`} onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
+          <h3 style={{ margin: 0, fontSize: "inherit" }}><button type="button" id={`${base211}-q${i}`} aria-controls={`${base211}-a${i}`} onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
             {f.q}<span aria-hidden="true">{open === i ? "−" : "+"}</span>
-          </button>
+          </button></h3>{/* i317 accordion button inside heading for screen-reader navigation */}
           {open === i && <div className="ans" id={`${base211}-a${i}`} role="region" aria-labelledby={`${base211}-q${i}`}>{f.a}</div>}
         </div>
       ))}

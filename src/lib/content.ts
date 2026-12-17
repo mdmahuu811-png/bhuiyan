@@ -71,7 +71,7 @@ export const helpArticles: HelpArticle[] = [
   { slug:"account-settings", cat:"Account Settings", titleEn:"Password, notifications and account deletion", titleBn:"পাসওয়ার্ড, নোটিফিকেশন ও অ্যাকাউন্ট মুছা",
     bodyEn:["Reset your password from the login page. Manage notification channels in Settings.","Account deletion is handled by support so earnings and orders are never lost by mistake — contact support, and finish or cancel ongoing orders first."],
     bodyBn:["লগইন পেজ থেকে পাসওয়ার্ড রিসেট করুন। নোটিফিকেশন সেটিংসে বদলান।","অ্যাকাউন্ট মুছা support-এর মাধ্যমে হয়, যাতে আয় ও অর্ডার ভুলে হারিয়ে না যায় — support-এ যোগাযোগ করুন, চলমান অর্ডার আগে শেষ/বাতিল করুন।"] },
-  { slug:"referral", cat:"Getting Started", titleEn:"Referral programme preview", titleBn:"Referral programme preview",
+  { slug:"referral", cat:"Getting Started", titleEn:"Referral programme preview", titleBn:"Referral programme preview (প্রিভিউ)",
     bodyEn:["The referral programme is a preview only: rewards are not live, no amount is promised, and who invited whom is not recorded yet. Sharing your invite link creates no reward or eligibility.","When referral rewards go live, the exact rules will be published here first. Until then, promoters earn only from campaigns: apply, submit live-link proof, and get paid per million counted views."],
     bodyBn:["Referral programme এখন preview মাত্র: reward live নয়, কোনো amount-এর প্রতিশ্রুতি নেই, আর কে কাকে invite করেছে তা এখনো record হয় না। Invite link share করলে কোনো reward বা eligibility তৈরি হয় না।","Referral reward live হলে সঠিক নিয়ম আগে এখানেই প্রকাশ করা হবে। ততদিন promoter-রা শুধু campaign থেকে আয় করেন: আবেদন, live-link proof জমা, প্রতি মিলিয়ন counted views-এ payment।"] },
 ];
@@ -109,7 +109,7 @@ const helpHiNe: Record<string, { titleHi: string; titleNe: string; bodyHi: strin
     bodyHi: ["लॉगिन पेज से पासवर्ड रीसेट करें। सूचना चैनल Settings में बदलें।", "खाता हटाना support के माध्यम से होता है ताकि कमाई और ऑर्डर गलती से न खोएँ — support से संपर्क करें, पहले चल रहे ऑर्डर पूरे या रद्द करें।"],
     bodyNe: ["लग इन पेजबाट पासवर्ड रिसेट गर्नुहोस्। सूचना च्यानल Settings मा बदल्नुहोस्।", "खाता मेटाइ support मार्फत हुन्छ ताकि कमाइ र अर्डर गल्तीले नहराओस् — support सँग सम्पर्क गर्नुहोस्, पहिले चलिरहेका अर्डर पूरा वा रद्द गर्नुहोस्।"] },
   "referral": {
-    titleHi: "Referral programme preview", titleNe: "Referral programme preview",
+    titleHi: "Referral programme preview (पूर्वावलोकन)", titleNe: "Referral programme preview (पूर्वावलोकन)",
     bodyHi: ["Referral programme अभी preview मात्र है: rewards live नहीं हैं, किसी amount का वादा नहीं है, और किसने किसे invite किया यह अभी record नहीं होता। Invite link share करने से कोई reward या eligibility नहीं बनती।", "Referral rewards live होने पर सही नियम पहले यहीं प्रकाशित होंगे। तब तक promoter केवल campaign से कमाते हैं: आवेदन, live-link proof जमा, और प्रति मिलियन counted views पर payment।"],
     bodyNe: ["Referral programme अहिले preview मात्र हो: rewards live छैनन्, कुनै amount को वाचा छैन, र कसले कसलाई invite गर्‍यो भन्ने अहिले record हुँदैन। Invite link share गर्दा कुनै reward वा eligibility बन्दैन।", "Referral rewards live भएपछि सही नियम पहिले यहीँ प्रकाशित हुनेछ। त्यतिबेलासम्म promoter ले campaign बाट मात्र कमाउँछन्: आवेदन, live-link proof बुझाउने, र प्रति मिलियन counted views मा payment।"] },
 };

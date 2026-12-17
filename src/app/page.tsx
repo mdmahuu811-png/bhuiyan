@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { campaigns, faqs } from "@/lib/data";
+import { campaigns } from "@/lib/data";
 import { Faq } from "@/components/ui";
 import { JsonLd } from "@/components/seo";
 import { faqLd } from "@/lib/seo";
@@ -13,7 +13,7 @@ export default function Home() {
   const steps = creatorSteps; // i119 promoter-only
   return (
     <>
-      <JsonLd data={faqLd(faqs.slice(0, 2))} />{/* i269 structured data = visible home FAQ 2 only, never invisible questions */}
+      <JsonLd data={faqLd([1,2].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) })))} />{/* i317 structured data = the exact visible localised home FAQ 2, one source */}
       {/* HERO */}
       <section className="hero home51 home54 home139 home144 home298 home302 home303 home304 home305">
         <div className="wrap hero-in">

@@ -110,11 +110,14 @@ export const campaignDeadlineLabel = (c: Pick<Campaign, "deadline" | "deadlineDa
   return deadlineLabel95(new Date(Date.now() + Math.max(0, days === 999 ? 0 : days) * 86400000));
 };
 
+// i317 mirror of the visible localised FAQ (i18n faq1-5q63/a63, English);
+// homepage JSON-LD now reads the visible text directly, this array is
+// kept only as the English reference and must never drift from it.
 export const faqs = [
   { q: "How does logo promotion work?", a: "Iftopia posts each campaign, promoters apply, and selected promoters place the logo in their videos. Views are counted from the live post link and paid per million counted views in US dollars." },
-  { q: "How do promoters get paid?", a: "Earnings move Pending to Available, then you request payout from My Wallet in US dollars ($) to bKash, Nagad or Binance. The exact amount is shown before you confirm." },
+  { q: "How do promoters get paid?", a: "Earnings move from Pending to Available, then you request payout from My Wallet in US dollars ($) to bKash, Nagad or Binance. The amount you request is shown before you confirm — no fee, minimum or timeline is promised here." },
   { q: "Who posts campaigns?", a: "Companies contact Iftopia personally and Iftopia posts every campaign. There are no company accounts on the site." },
-  { q: "How do I become a verified promoter?", a: "Complete your profile and add your Facebook, TikTok or YouTube channel links, then submit for verification." },
+  { q: "How do I become a verified promoter?", a: "Complete your profile and add your Facebook, TikTok or YouTube channel links, then submit for verification. Completing your profile alone neither verifies nor publishes you, and approval alone does not publish your profile." },
   { q: "Which platforms are supported?", a: "Facebook, TikTok and YouTube promoters can join and apply to campaigns." },
 ];
 

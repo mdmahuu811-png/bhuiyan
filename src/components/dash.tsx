@@ -174,7 +174,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
           </div>
         ))}
         </nav>
-        <div className="side-signout"><a href="#" onClick={(e) => { e.preventDefault(); logout(); }}><SideIcon71 name="logout" />{demo && !user ? t("exitDemo") : t("logout")}</a></div>
+        <div className="side-signout"><button type="button" onClick={() => logout()}><SideIcon71 name="logout" />{demo && !user ? t("exitDemo") : t("logout")}</button></div>{/* i317 real button, no dead # link */}
       </aside>
       {drawer103 && <div className="drawer103-back" onClick={() => setDrawer103(false)} aria-hidden="true" />}
       <aside id="dash-drawer103" role="dialog" aria-modal="true" className={`drawer103 drawer116${drawer103 ? " open" : ""}`} aria-label={t("drawer105")} aria-hidden={!drawer103} {...(!drawer103 ? { inert: true } : {})}>{/* i116: stray // text removed, was visible in drawer; i104 inert kept */}

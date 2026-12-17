@@ -48,7 +48,7 @@ export default function ForgotPasswordPage() {
           <input id="fp-email" className="input" type="email" required autoComplete="email" maxLength={160}
             aria-invalid={!!err} aria-describedby={err ? "fp-err286" : undefined} value={email} onChange={(e) => { setEmail(e.target.value); setArm271(false); setMsg(""); setErr(""); }} placeholder="you@example.com" /></div>
         {arm271 && <div className="ok" role="status">{d.confirm} {email.trim()}? <button type="submit" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} disabled={busy}>{d.yes}</button> <button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => setArm271(false)}>{d.cancel}</button></div>}
-        <button className="btn btn-lime" style={{ width: "100%", minHeight: 52, background: "#6C00FF", color: "#ffffff" }} disabled={busy}>
+        <button className="btn btn-lime" style={{ width: "100%", minHeight: 52, background: "var(--purple)", color: "#ffffff" }} disabled={busy}>
           {busy ? d.sending : d.send}</button>
       </form>
       <p style={{ marginTop: 18 }}><Link href="/login" style={{ color: "var(--purple)", fontWeight: 700 }}>{d.back}</Link></p>

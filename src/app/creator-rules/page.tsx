@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { TERMS_PREVIEW_VERSION } from "@/lib/legal"; // i317 shared preview version marker
 export const metadata: Metadata = { title: "Promoter Rules — Iftopia", description: "Rules for promoters: honest stats, proof, deadlines, no bought views, payout in US dollars." };
 export default function CreatorRules() {
   return (
     <div className="prose">
       <h1>Promoter Rules</h1>
-      <p><em>Last updated: December 2026 (preview — final legal terms are being prepared with counsel). The full text below is in English; the Bangla, Hindi and Nepali texts are summaries only. Breaking these rules can remove your verified badge or account, with the reason shown to you.</em></p>
+      <p><em>Last updated: December 2026 (preview version {TERMS_PREVIEW_VERSION} — final legal terms are being prepared with counsel). The full text below is in English; the Bangla, Hindi and Nepali texts are summaries only. Breaking these rules can remove your verified badge or account, with the reason shown to you.</em></p>
       <h2>Honest profile</h2>
       <p>Use your real Facebook, TikTok or YouTube channel links and real follower and average-view numbers. Bought followers, bought views, or someone else&apos;s content means removal. Bought, automated or manipulated views include bots, view farms, paid fake engagement and repeated self-viewing loops — only genuine audience views can be counted.</p>
       <h2>Deliver what the campaign asks</h2>

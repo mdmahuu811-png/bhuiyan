@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { createTicketDoc, fetchMyTickets98, replyTicket, type TicketDoc } from "@/lib/store";
 import { DemoBadge, toast } from "@/components/widgets";
+import { SUPPORT_REPLY_AIM } from "@/lib/legal"; // i317 one support-aim source
 
 const demoTickets: TicketDoc[] = [
   { id: "demo-t1", subject: "Verification review status", category: "Verification", status: "open", body: "How long does verification take? (demo)", ownerUid: "", replies: [{ from: "Support", text: "Usually 1–2 working days after a complete profile. (demo)" }] },
@@ -52,7 +53,7 @@ export default function P() {
     }
   }
   return (
-    <DashShell title={`🎧 ${t("supportTickets")}`} sub="Orders, payments, verification or safety — one thread per problem, answered here. We aim to reply within 24–48 hours on working days — an aim, not a guarantee.">
+    <DashShell title={`🎧 ${t("supportTickets")}`} sub={`Orders, payments, verification or safety — one thread per problem, answered here. We aim to reply within ${SUPPORT_REPLY_AIM} — an aim, not a guarantee.`}>
       <div style={{ marginBottom: 14 }}><DemoBadge live={live} /></div>
       {/* i311 SupportMacrosPanel removed from promoter view (admin archive only) */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(320px,100%),1fr))", gap: 22, alignItems: "start" }}>

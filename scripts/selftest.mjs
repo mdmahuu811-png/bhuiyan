@@ -3213,7 +3213,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-266.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
  acct=readFileSync('src/components/account.tsx','utf8'),notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),
  ui=readFileSync('src/components/ui.tsx','utf8'),rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8');
- ok('i266 profile metric provenance visible private fields banned',ui.includes('metricStateSample')&&ui.includes('metricStateReported')&&ui.includes('completion != verification')&&rules.includes("hasAny(['email','phone','payoutWallet177'"));
+ ok('i266 profile metric provenance visible private fields banned',ui.includes('metricStateSample')&&ui.includes('metricStateReported')&&ui.includes('completion != verification')&&rules.includes("hasAny(['email','phone','contactPhone'"));
  ok('i266 payout remove confirm default promotes snapshot kept',acct.includes('confirmRemove266')&&acct.includes('never zero-default')&&store.includes('account: account234'));
  ok('i266 chat every signout clears uid keys seal',acct.includes('bhuiyan-iftopia-chats206-')&&acct.includes('bhuiyan-chat-sealed238')&&acct.includes('every sign-out path clears'));
  ok('i266 notifications rollback 4lang no false read',notif.includes('prev266')&&notif.includes('rollback never false read')&&notif.includes('আবার unread')&&!notif.includes('Marked on screen only'));
@@ -3259,7 +3259,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i269 blog bn promoter model no held hire district order-room',!content.includes('হেল্ড পেমেন্ট সুরক্ষা')&&!content.includes('হায়ার করার আগে')&&!content.includes('ডিরেক্টরিতে আগে জেলা')&&!content.includes('অর্ডার রুমে')&&!content.includes('ব্র্যান্ড অগ্রিম জমা')&&content.includes('Pending থেকে Available হয়')&&!content.includes('verified views'));
  ok('i269 blog slug migration redirects sitemap clean held',nc.includes('/blog/niches-cheapest-reach')&&nc.includes('/blog/pending-to-available-explained')&&!sm.includes('cheapest')&&!sm.includes('held-payments')&&content.includes('niches-strong-reach'));
  ok('i269 categories promoter metadata demo detail noindex unknown honest',catLay.includes('logo-promotion promoters by category')&&!catLay.includes('logo-promotion creators')&&catSlug.includes('index: false')&&catSlug.includes('Category not found | Iftopia')&&!sm.includes('categories/'));
- ok('i269 home faq2 visible promoter truth jsonld visible only',home.includes('[1,2].map')&&home.includes('faqLd(faqs.slice(0, 2))')&&i18n.includes('Iftopia posts each campaign, promoters apply')&&!i18n.includes('minimum withdrawal amount')&&i18n.includes('Promoter-রা payment কীভাবে পায়')&&i18n.includes('Promoter को payment कैसे')&&i18n.includes('Promoter ले payment कसरी'));
+ ok('i269 home faq2 visible promoter truth jsonld visible only',home.includes('[1,2].map')&&home.includes('faqLd([1,2].map')&&i18n.includes('Iftopia posts each campaign, promoters apply')&&!i18n.includes('minimum withdrawal amount')&&i18n.includes('Promoter-রা payment কীভাবে পায়')&&i18n.includes('Promoter को payment कैसे')&&i18n.includes('Promoter ले payment कसरी'));
  ok('i269 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
  ok('i269 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i269 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3306,7 +3306,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i272 blog localised hi ne desc search count date empty clear',blog.includes('L272')&&blog.includes('descHi')&&blog.includes('titleHi')&&blog.includes('Intl.DateTimeFormat')&&blog.includes('setTag("All")')&&blog.includes('কোনো আর্টিকেল')&&blog.includes('कोई लेख')&&blog.includes('कुनै लेख')&&!blog.includes('English + বাংলা'));
  ok('i272 blog claims qualified counted views desc hi ne',content.includes('Verification checklist: what reviewers look for')&&!content.includes('Get verified faster')&&content.includes('can earn strong organic reach')&&content.includes('reach is never guaranteed')&&!content.includes('ভেরিফায়েড ভিউ')&&content.includes('descHi:')&&content.includes('descNe:'));
  ok('i272 blog article share honest localised related',post.includes('shareMsg272')&&post.includes('AbortError')&&post.includes('সম্পর্কিত আর্টিকেল')&&post.includes('संबंधित लेख')&&post.includes('सम्बन्धित लेख')&&!post.includes('>Share article</button>'));
- ok('i272 terms hi ne language note preview no acceptance claim',terms.includes('lang="hi"')&&terms.includes('lang="ne"')&&terms.includes('Hindi सारांश अभी उपलब्ध नहीं')&&terms.includes('Nepali सारांश अहिले उपलब्ध छैन')&&terms.includes('Preview version: 2026-12-preview')&&terms.includes('not final legal acceptance'));
+ ok('i272 terms hi ne language note preview no acceptance claim',terms.includes('lang="hi"')&&terms.includes('lang="ne"')&&terms.includes('Hindi सारांश अभी उपलब्ध नहीं')&&terms.includes('Nepali सारांश अहिले उपलब्ध छैन')&&terms.includes('Preview version: {TERMS_PREVIEW_VERSION}')&&terms.includes('not final legal acceptance'));
  ok('i272 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
  ok('i272 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i272 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3441,7 +3441,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i281 promoter rules preview summaries appeal brief-governs',rulesPage.includes('summaries only')&&rulesPage.includes('reason shown to you')&&rulesPage.includes('If you disagree with a decision')&&rulesPage.includes('brief shown before you apply governs')&&rulesPage.includes('screenshots support the record but never replace the live link')&&rulesPage.includes('No decision timeline is promised'));
  ok('i281 refund failed payout correction pending-not-paid',refund.includes('If a payout request fails')&&refund.includes('shows back in Available')&&refund.includes('recalculated from the corrected counted views')&&refund.includes('Pending earnings are not paid money yet')&&refund.includes('no on-site deposit to refund'));
  ok('i281 terms acceptance truth preview not final',terms.includes('Viewing this page records nothing')&&terms.includes('accepted this preview version and when')&&terms.includes('not acceptance of final legal terms')&&terms.includes('fresh acceptance may be asked')&&!terms.includes('No acceptance of final legal terms is recorded from this preview page'));
- ok('i281 signup records acceptance once both paths',signup.includes('termsVersion281: "2026-12-preview"')&&signup.includes('termsAcceptedAt281: serverTimestamp()')&&signup.includes('original acceptance never overwritten')&&signup.includes('...accept281'));
+ ok('i281 signup records acceptance once both paths',signup.includes('termsVersion281: TERMS_PREVIEW_VERSION')&&signup.includes('termsAcceptedAt281: serverTimestamp()')&&signup.includes('original acceptance never overwritten')&&signup.includes('...accept281'));
  ok('i281 rules acceptance cap immutable',rules.includes("get('termsVersion281', '').size() <= 40")&&rules.includes('acceptance record immutable once set')&&rules.includes("!('termsAcceptedAt281' in resource.data)"));
  ok('i281 blog metadata jsonld visible only no verified claim',blogLayout.includes('publishedTime: p.date')&&blogLayout.includes('BlogPosting')&&blogLayout.includes('structured data = visible article only')&&!content.includes('verified views')&&content.includes('reach is never guaranteed')&&content.includes('No checklist guarantees approval'));
  ok('i281 footer earnings cancellations held',i18n.includes('"refund":"Earnings & Cancellations"')&&i18n.includes('"refund":"আয় ও বাতিল"'));
@@ -3517,7 +3517,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  about=readFileSync('src/app/about/page.tsx','utf8'),status=readFileSync('src/app/status/page.tsx','utf8'),
  ops=readFileSync('src/components/ops18.tsx','utf8'),opsLib=readFileSync('src/lib/ops18.ts','utf8');
  ok('i286 signup payout truth consent links version errors localised',signup.includes('requested from My Wallet once earnings are Available')&&!signup.includes('display only in preview')&&signup.includes('e.stopPropagation()')&&signup.includes('2026-12-preview is recorded')&&signup.includes('L286.dup')&&signup.includes('setShow(false)')&&signup.includes('unameState === L286.unameTaken'));
- ok('i286 forgot inline localised validation button contrast',forgot.includes('noValidate')&&forgot.includes('d.invalid')&&forgot.includes('fp-err286')&&forgot.includes('background: "#6C00FF", color: "#ffffff"')&&forgot.includes('never asks for your password'));
+ ok('i286 forgot inline localised validation button contrast',forgot.includes('noValidate')&&forgot.includes('d.invalid')&&forgot.includes('fp-err286')&&forgot.includes('background: "var(--purple)", color: "#ffffff"')&&forgot.includes('never asks for your password'));
  ok('i286 about no verified-views promise reply aim',!about.includes('verified views')&&!about.includes('all 64 districts')&&about.includes('aim, not a guarantee')&&about.includes('requested from My Wallet')&&about.includes('never verified'));
  ok('i286 status preview checklist read-only 0/8',status.includes('"Live preview"')&&!status.includes('"Enabled"')&&ops.includes('read only on this public page')&&ops.includes('const done = 0')&&opsLib.includes('advance terms (owner decision, not promised)'));
  ok('i286 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
@@ -3559,7 +3559,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  terms=readFileSync('src/app/terms/page.tsx','utf8'),blog=readFileSync('src/app/blog/[slug]/page.tsx','utf8'),
  content=readFileSync('src/lib/content.ts','utf8'),cat=readFileSync('src/app/categories/[slug]/page.tsx','utf8'),
  cfg=readFileSync('next.config.mjs','utf8'),sitemap=readFileSync('src/app/sitemap.ts','utf8');
- ok('i289 terms version id bangla parity',terms.includes('2026-12-preview')&&terms.includes('Account তৈরি free')&&terms.includes('কোনো payout timeline, minimum বা fee-এর প্রতিশ্রুতি নেই')&&terms.includes('count ঠিক হলে earning আবার হিসাব হয়')&&terms.includes('promoter-only')===false&&terms.includes('no company or brand accounts'));
+ ok('i289 terms version id bangla parity',terms.includes('TERMS_PREVIEW_VERSION')&&terms.includes('Account তৈরি free')&&terms.includes('কোনো payout timeline, minimum বা fee-এর প্রতিশ্রুতি নেই')&&terms.includes('count ঠিক হলে earning আবার হিসাব হয়')&&terms.includes('promoter-only')===false&&terms.includes('no company or brand accounts'));
  ok('i289 blog share cancelled fallback feedback',blog.includes('Share cancelled')&&blog.includes('শেয়ার বাতিল হয়েছে')&&blog.includes('execCommand("copy")')&&blog.includes('role="status"')&&!blog.includes('name !== "AbortError"'));
  ok('i289 counted views defined four languages',content.includes('Counted views means genuine audience views')&&content.includes('কেনা, bot বা manipulated views গোনা হয় না')&&content.includes('ख़रीदे, bot या manipulated views नहीं गिने जाते')&&content.includes('किनिएका, bot वा manipulated views गनिँदैनन्'));
  ok('i289 category empty sample heading removed mixed disclosure',cat.includes('loading || camps.length > 0')&&cat.includes('loading || inCat.length > 0')&&cat.includes('whichever source is demo is labelled demo'));
@@ -3618,7 +3618,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),forgot=readFileSync('src/app/forgot-password/page.tsx','utf8'),
  off=readFileSync('src/app/offline/page.tsx','utf8'),calc=readFileSync('src/components/calc.tsx','utf8');
  ok('i293 help pills left fade cue short placeholder',help.includes('help293-chips')&&!help.includes('justifyContent: "center", marginBottom: 40')&&css.includes('.help293-chips{justify-content:flex-start')&&css.includes('mask-image:linear-gradient(90deg,#000 92%,transparent)')&&i18n.includes('helpSearch237:"Search help…"')&&!i18n.includes('Search help articles…'));
- ok('i293 legal one compact note no italic wall',terms.includes('legal293-note')&&priv.includes('legal293-note')&&!terms.includes('<p lang="hi"><em>')&&terms.includes('2026-12-preview')&&css.includes('.legal293-note{background:#f5f3ff'));
+ ok('i293 legal one compact note no italic wall',terms.includes('legal293-note')&&priv.includes('legal293-note')&&!terms.includes('<p lang="hi"><em>')&&terms.includes('TERMS_PREVIEW_VERSION')&&css.includes('.legal293-note{background:#f5f3ff'));
  ok('i293 auth logo back-home login signup forgot',login.includes('auth293-home')&&signup.includes('auth293-home')&&forgot.includes('auth293-home')&&css.includes('.auth293-home{display:inline-flex'));
  ok('i293 offline reload own button row',off.includes('offline293')&&!off.includes('{d.back} <button')&&css.includes('.offline293{display:flex;flex-direction:column'));
  ok('i293 calculator single estimate when total equals rate',calc.includes('totalCents234 === Math.round(rate * 100)')&&calc.includes('one estimate shown'));
@@ -3637,7 +3637,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  det=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
  ok('i294 creators search bar never sticky over cards',css.includes('.search51{position:static!important}')&&css.includes('.creators294-chips{scroll-padding-inline:16px')); // i298 duplicate chips removed, sidebar owns category
  ok('i294 promoter sample once numbers not checked',i18n.includes('metricStateSample:"Numbers not checked"')&&!i18n.includes('Sample — not checked')&&ui.includes('metricStateSample'));
- ok('i294 campaign badge one sample button apply sample',ui.includes('{t("apply")} ({t("sample63")})')&&det.includes('{t("apply")} ({t("sample63")})'));
+ ok('i294 campaign badge one sample button apply sample',ui.includes('aria-label={`${t("apply")} (${t("sample63")})`}')&&det.includes('aria-label={`${t("apply")} (${t("sample63")})`}'));
  ok('i294 blog gradient icon pattern cover never blank',blog.includes('blog294-cover')&&blog.includes('blog294-icon')&&!blog.includes('height: 180, background: "#f5f3ff"')&&css.includes('.blog294-cover{height:150px')&&css.includes('radial-gradient(rgba(255,255,255,.28)'));
  ok('i294 help pills inline slim all same shape',help.includes('help294-pills')&&css.includes('.help294-pills button{display:inline-flex')&&css.includes('.help294-pills button:first-child{min-width:76px}'));
  ok('i294 get help dialog portal centred scroll',inner.includes('createPortal')&&inner.includes('document.body')&&css.includes('.modal76{max-height:calc(100dvh - 24px);overflow:hidden}'));
@@ -3996,7 +3996,23 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i316 footer promoters not marketplace',i18n316.includes('"footMarket":"Promoters"')&&!i18n316.includes("logo-promotion marketplace"));
  ok('i316 funded no deposit no escrow',camp316.includes('no company deposit is held')&&camp316.includes('no escrow is offered'));
  ok('i316 reserved parity promoters verify',ops316.includes('"verify", "verified", "premium", "pro", "promoter-rules"')&&rl316.includes("'creators','promoters',"));
- ok('i316 provenance manifest',bd316.includes('ITERATION = 316')&&bd316.includes('local-316')&&doc316.includes('OWNER-PENDING')&&doc316.includes('NO-GO'));
+ ok('i316 provenance manifest',/ITERATION = [23]\d\d/.test(bd316)&&/local-[23]\d\d/.test(bd316)&&doc316.includes('OWNER-PENDING')&&doc316.includes('NO-GO'));
+}
+{ // i317 big batch: FAQ one source, legal version source, consent fail visible, privacy fields, dead links
+ const pg317=readFileSync('src/app/page.tsx','utf8'),dt317=readFileSync('src/lib/data.ts','utf8'),
+  su317=readFileSync('src/app/signup/page.tsx','utf8'),lg317=readFileSync('src/lib/legal.ts','utf8'),
+  ui317=readFileSync('src/components/ui.tsx','utf8'),ds317=readFileSync('src/components/dash.tsx','utf8'),
+  rl317=readFileSync('firestore.rules','utf8'),i18n317=readFileSync('src/lib/i18n.tsx','utf8'),
+  bd317=readFileSync('src/lib/build.ts','utf8'),doc317=readFileSync('docs/candidate-manifest-317.md','utf8');
+ ok('i317 home jsonld visible faq source',pg317.includes('faqLd([1,2].map')&&!pg317.includes('faqs.slice'));
+ ok('i317 data faqs aligned no drift',dt317.includes('no fee, minimum or timeline is promised here')&&dt317.includes('neither verifies nor publishes'));
+ ok('i317 legal version single source',lg317.includes('TERMS_PREVIEW_VERSION')&&su317.includes('termsVersion281: TERMS_PREVIEW_VERSION'));
+ ok('i317 consent save failure visible',su317.includes('consent record could not be saved')&&su317.includes('return false'));
+ ok('i317 faq heading wrap apply sample aria',ui317.includes('<h3 style={{ margin: 0')&&ui317.includes('aria-label={`${t("apply")} (${t("sample63")})`}'));
+ ok('i317 no dead hash logout links',!ui317.includes('href="#"')&&!ds317.includes('href="#"'));
+ ok('i317 public doc private money fields blocked',rl317.includes("'payoutReservedCents234','termsVersion281'")&&rl317.includes("'contactPhone'"));
+ ok('i317 support aim not guarantee',i18n317.includes('an aim, not a guarantee')&&!i18n317.includes('message Support in Messages'));
+ ok('i317 provenance manifest',bd317.includes('ITERATION = 317')&&bd317.includes('local-317')&&doc317.includes('OWNER-PENDING')&&doc317.includes('NO-GO'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -10,6 +10,7 @@ import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
 import { usernameTaken, usernameRegistryOwner315 } from "@/lib/store";
 import { isReservedUsername } from "@/lib/ops18";
+import { TERMS_PREVIEW_VERSION } from "@/lib/legal"; // i317 one legal version source
 import { PasswordMeter } from "@/components/ops18";
 import { IFTO201_VIDEO, IFTO201_POSTER } from "@/lib/mascot-login201";
 import { MascotVideo300 } from "@/components/mascot-video300"; // i300 no native play overlay // i299 same mascot as login
@@ -65,7 +66,7 @@ function Inner() {
       // i311 Google sign-in of an EXISTING promoter must never reset
       // verification/profileComplete/createdAt/publicVisible/role.
       const existing311 = !!(prev281?.exists() || prevCreator311?.exists());
-      const accept281 = prev281?.exists() && prev281.data().termsVersion281 ? {} : { termsVersion281: "2026-12-preview", termsAcceptedAt281: serverTimestamp() };
+      const accept281 = prev281?.exists() && prev281.data().termsVersion281 ? {} : { termsVersion281: TERMS_PREVIEW_VERSION, termsAcceptedAt281: serverTimestamp() };
       // i315 username registry: claim usernames/{handle} in the SAME batch
       // as users/creators (new rules require it via getAfter). A handle
       // already registered to someone else is dropped so the profile
@@ -112,7 +113,7 @@ function Inner() {
                 platformLinks: links, languages: langs, publicVisible: false, hue: 261,
                 tagline: "Logo promotion promoter.", createdAt: serverTimestamp() }, { merge: true });
           }); // i315 also claims a legacy handle on Google sign-in
-        return;
+        return true; // i317 existing profile preserved = success
       }
       await commit315((b) => {
         b.set(doc(db, "users", uid), {
@@ -128,7 +129,8 @@ function Inner() {
           }, { merge: true });
         }
       });
-    } catch { /* profile completes in onboarding if rules not deployed yet */ }
+      return true;
+    } catch { return false; } // i317 consent/profile write failure is never silent
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
@@ -143,7 +145,8 @@ function Inner() {
       const { createUserWithEmailAndPassword, updateProfile } = await import("firebase/auth");
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(cred.user, { displayName: name });
-      await saveProfile(cred.user.uid, name, email);
+      const saved317 = await saveProfile(cred.user.uid, name, email);
+      if (!saved317) { setErr(bn ? "অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু profile/consent record save হয়নি — আবার log in করে profile complete করুন।" : "Account created, but your profile and consent record could not be saved — please log in again and complete your profile."); return; } // i317 fail visibly, never claim consent recorded
       toast(bn ? "অ্যাকাউন্ট তৈরি হয়েছে!" : "Account created!");
       router.push(next);
     } catch (ex: unknown) {
@@ -159,7 +162,8 @@ function Inner() {
       const { auth } = await import("@/lib/firebase");
       const { GoogleAuthProvider, signInWithPopup } = await import("firebase/auth");
       const cred = await signInWithPopup(auth, new GoogleAuthProvider());
-      await saveProfile(cred.user.uid, cred.user.displayName || name || "Member", cred.user.email || email);
+      const savedG317 = await saveProfile(cred.user.uid, cred.user.displayName || name || "Member", cred.user.email || email);
+      if (!savedG317) { setErr(bn ? "Sign-in হয়েছে, কিন্তু profile/consent record save হয়নি — আবার চেষ্টা করুন।" : "Signed in, but your profile and consent record could not be saved — please try again."); return; } // i317
       router.push(next);
     } catch { setErr(L286.google); }
     finally { setBusy(false); }

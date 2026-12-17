@@ -79,7 +79,7 @@ service cloud.firestore {
         && request.resource.data.get('ownerUid', uid) == uid && request.resource.data.get('uid', uid) == uid // i315 identity fields bound to doc id
         && request.resource.data.get('publicVisible', false) != true // i248
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
-        && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
+        && !request.resource.data.keys().hasAny(['email','phone','contactPhone','payoutWallet177','payoutWallet','account','holderName','password','earnings','balance','availableCents','pendingCents','paidCents','payoutReservedCents234','termsVersion281','termsAcceptedAt281','ageAttested','ageAttestedAt']) // i253 public doc never carries private fields
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
         && request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 1000
         && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 200
@@ -96,7 +96,7 @@ service cloud.firestore {
             && !(request.resource.data.get('publicVisible', false) == true && isSuspended(uid)) // i315 suspended cannot (re-)publish
             && request.resource.data.get('ownerUid', uid) == uid && request.resource.data.get('uid', uid) == uid // i315 identity fields bound to doc id
             && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
-            && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
+            && !request.resource.data.keys().hasAny(['email','phone','contactPhone','payoutWallet177','payoutWallet','account','holderName','password','earnings','balance','availableCents','pendingCents','paidCents','payoutReservedCents234','termsVersion281','termsAcceptedAt281','ageAttested','ageAttestedAt']) // i253 public doc never carries private fields
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
         && request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 1000
         && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 200
@@ -117,7 +117,7 @@ service cloud.firestore {
         && request.resource.data.get('ownerUid', uid) == uid && request.resource.data.get('uid', uid) == uid // i315 identity fields bound to doc id
         && request.resource.data.get('publicVisible', false) != true // i248
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
-        && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
+        && !request.resource.data.keys().hasAny(['email','phone','contactPhone','payoutWallet177','payoutWallet','account','holderName','password','earnings','balance','availableCents','pendingCents','paidCents','payoutReservedCents234','termsVersion281','termsAcceptedAt281','ageAttested','ageAttestedAt']) // i253 public doc never carries private fields
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
         && request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 1000
         && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 200
@@ -132,7 +132,7 @@ service cloud.firestore {
         && !(request.resource.data.get('publicVisible', false) == true && isSuspended(uid)) // i315 suspended cannot (re-)publish
         && request.resource.data.get('ownerUid', uid) == uid && request.resource.data.get('uid', uid) == uid // i315 identity fields bound to doc id
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
-        && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
+        && !request.resource.data.keys().hasAny(['email','phone','contactPhone','payoutWallet177','payoutWallet','account','holderName','password','earnings','balance','availableCents','pendingCents','paidCents','payoutReservedCents234','termsVersion281','termsAcceptedAt281','ageAttested','ageAttestedAt']) // i253 public doc never carries private fields
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
         && request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 1000
         && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 200
