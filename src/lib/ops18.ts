@@ -105,7 +105,8 @@ export const RESERVED_USERNAMES = new Set([
   "robots", "manifest", "favicon", "null", "undefined", "me", "you",
   "ai", "campaign", "creator", "brand", "earn", "payout", "apply", "join", // i218 round39 future-route namespaces
   "forgot-password", "reset-password", "home", "search", // i232 recovery routes never profiles
-  "explore", "discover", "promoters", // i297 directory redirect route reserved like creators "verify", "verified", "premium", "pro", "promoter-rules", // i244 comment-swallowed names restored
+  "explore", "discover", "promoters", // i297 directory redirect route reserved like creators
+  "verify", "verified", "premium", "pro", "promoter-rules", // i316 comment-swallowed names actually restored (parity with firestore.rules)
 ]);
 export const isReservedUsername = (u: string) =>
   RESERVED_USERNAMES.has(u.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""));
