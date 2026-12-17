@@ -7070,3 +7070,39 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .apps348-stats .stat74 i,.earn181-card i{background:#f1ebfe!important;color:#6217ee!important}
  html[data-theme="dark"] .apps348-stats .stat74 i,html[data-theme="dark"] .earn181-card i{background:#2a2145!important;color:#c4b5fd!important}
 }
+
+/* i370 owner urgent: boxes/badge untouched. Paid icon neutral,
+   Not-verified/completion hidden mobile, segmented clip fix,
+   portrait chat + Browse overlap, Methods duplicate vault gone */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .earn181-card .stat74-tile,.apps348-stats .stat74-tile{background:transparent!important;color:#6217ee!important;box-shadow:none!important}
+ .earn181-card .stat74-tile svg,.apps348-stats .stat74-tile svg{color:#6217ee!important}
+ html[data-theme="dark"] .earn181-card .stat74-tile,html[data-theme="dark"] .apps348-stats .stat74-tile{color:#c4b5fd!important}
+ html[data-theme="dark"] .earn181-card .stat74-tile svg,html[data-theme="dark"] .apps348-stats .stat74-tile svg{color:#c4b5fd!important}
+ .pf306-verif-none{display:none!important}
+ .pf306-strength,.side-prog133,.side-pct133{display:none!important}
+ .wallet150-vault{display:none!important}
+ /* segmented: track fits pill, both states centered, no clip.
+    Root: e156 track 40px + button 44px overflow hidden. */
+ html body .earn148-simple .e156-tabs .seg74,html body .apps128-tabs .seg74{height:52px!important;min-height:52px!important;padding:4px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;overflow:visible!important;width:100%!important;max-width:100%!important;min-width:0!important}
+ html body .earn148-simple .e156-tabs .seg74 button,html body .apps128-tabs .seg74 button{flex:1 1 0!important;height:44px!important;min-height:44px!important;align-self:center!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px;line-height:1!important}
+ /* My Work All/Pending/Approved = new-tab feel like Payout/Campaign */
+ .apps85-list{animation:i370tab .22s ease both}
+ @keyframes i370tab{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+ /* portrait Payment section never half-cut / overlapped */
+ .dash-in77[data-path="/dashboard/payment"] .earn88-tabs,.dash-in77[data-path="/dashboard/payment"] .earn88-history{position:relative;overflow:visible!important;height:auto!important;max-height:none!important;clear:both}
+ .dash-in77[data-path="/dashboard/payment"] .earn148-simple>*{flex-shrink:0}
+ /* Browse portrait: header/tab never overlap content */
+ .dash-in77[data-path="/dashboard/campaigns"]{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ .dash-in77[data-path="/dashboard/campaigns"] .rail340{margin-top:4px}
+ /* portrait AI: shell in normal flow height, never blank */
+ body:has(.ifto58-page){height:auto!important;overflow:hidden}
+ .ifto58-page .mascot-chat.ifto206-full{top:0!important;bottom:calc(64px + env(safe-area-inset-bottom))!important;height:auto!important;min-height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;max-height:none!important}
+}
+@media(prefers-reduced-motion:reduce){.apps85-list{animation:none}}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .ifto58-page .ifto206-wrap{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0}
+ .ifto58-page .ifto206-main{flex:1 1 auto;min-height:0}
+ .ifto58-page .ifto59-empty{max-height:38dvh;overflow:hidden}
+ .ifto58-page .ifto303-head{display:flex!important;flex:none;color:#1e1b2e}
+}

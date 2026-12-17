@@ -609,9 +609,9 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const sectionRef311 = useRef<HTMLElement | null>(null);
   const hydrated206 = useRef<string | null>(null); // i232 key that finished loading
   const [loadedKey309, setLoadedKey309] = useState<string | null>(null); // i309 save only threads loaded for this key
-  useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); const mq361=window.matchMedia("(max-width:900px) and (orientation:portrait)"); const f361=()=>setPortrait361(mq361.matches); f361(); mq361.addEventListener?.("change",f361); return ()=>mq361.removeEventListener?.("change",f361); }, []); // i361 portrait AI blank: no chat video decode portrait
+  useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); const mq361=window.matchMedia("(max-width:900px) and (orientation:portrait), (pointer:coarse)"); const f361=()=>setPortrait361(mq361.matches); f361(); mq361.addEventListener?.("change",f361); return ()=>mq361.removeEventListener?.("change",f361); }, []); // i361 portrait AI blank: no chat video decode portrait
   const [video216, setVideo216] = useState<string | undefined>(undefined); // i216 lazy clip
-  const wantVideo311 = !portrait361 && !threads.some((th) => th.id === activeId && th.msgs.length > 0); // i311 import only when empty state shows
+  const wantVideo311 = !portrait361 && typeof window!=="undefined" && !window.matchMedia("(pointer:coarse)").matches && !threads.some((th) => th.id === activeId && th.msgs.length > 0); // i311 import only when empty state shows
   useEffect(() => { if (!wantVideo311 || video216) return; let live = true;
     import("@/lib/mascot-video216").then((m) => { if (live) setVideo216(m.IFTO179_VIDEO); }).catch(() => {});
     return () => { live = false; }; }, [wantVideo311, video216]);
