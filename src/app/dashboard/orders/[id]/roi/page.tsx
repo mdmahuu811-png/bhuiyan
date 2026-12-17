@@ -31,7 +31,7 @@ export default function P({ params }: { params: Promise<{ id: string }> }) {
   const roi = roiCalc(effSpend, effViews);
   const entries = [...proof.entries].sort((a, b) => a.date.localeCompare(b.date));
   return (
-    <DashShell title={"📈 " + t("roiReport") + " · " + id.slice(0, 12)} sub={title + " — with " + withName}>
+    <DashShell title={t("roiReport") + " · " + id.slice(0, 12)} sub={title + " — with " + withName}>
       <div style={{ marginBottom: 14 }}><DemoBadge live={!!real} /></div>
       <div className="panel" style={{ maxWidth: 820 }}>
         <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>

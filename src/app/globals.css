@@ -5973,3 +5973,127 @@ main a,main button,.hdr a,.hdr button{touch-action:manipulation}
 .money328{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .money328 span{background:var(--lav,#f5f3ff);border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:8px 14px;font-size:13.5px;color:var(--ink,#111827)}
 .brief328{color:var(--gray);font-size:14px;line-height:1.65;max-width:896px;margin:0 0 16px}
+/* i329 MINO-PATTERN batch (structure/px only, Iftopia purple/lime):
+   72px bottom tab, center raised mascot circle, active 56x32 pill,
+   12px labels, feed spotlight/progress/chips, card tokens 16/24,
+   grouped list rows, chat composer/chips. Mobile <=768 only;
+   desktop untouched. Install prompt NOT resurrected (i321 owner
+   removed install prompt UI; SW/manifest kept). */
+.feed328{display:none}
+@media(max-width:768px){
+ .tab307.tab328{height:calc(72px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);align-items:stretch;overflow:visible}
+ .tab328 a{flex:1 1 0;min-height:72px;gap:4px;padding:6px 2px;border-radius:0;background:none!important;box-shadow:none!important}
+ .tab328 a.on{color:var(--purple)}
+ .tab328 .side-icon71{width:24px;height:24px}
+ .tab328 span{font-size:12px;font-weight:500;line-height:1}
+ .tab328 a.on>span:last-of-type{font-weight:700}
+ .tab328-ico{display:flex;align-items:center;justify-content:center;width:56px;max-width:100%;height:32px;border-radius:999px;transition:background .18s ease}
+ .tab328 a.on .tab328-ico{background:var(--lav);box-shadow:inset 0 0 0 1px rgba(98,23,238,.18)}
+ .tab328 a:active{transform:scale(.95)}
+ .tab328-ai{justify-content:flex-end!important;padding-bottom:8px!important}
+ .tab328-center{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin-top:-28px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(98,23,238,.28);outline:4px solid #fff;transition:transform .18s ease}
+ .tab328-center img{width:48px;height:48px;border-radius:50%;object-fit:cover;display:block}
+ .tab328-ai.on .tab328-center{transform:scale(1.05);outline-color:var(--lav)}
+ .tab328-ailabel{color:var(--purple);font-weight:700!important}
+ .tab328 i.tab314-badge{top:6px;right:calc(50% - 26px)}
+ .dash-main{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ .mascot-coach,.toasts,.cookie{bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ /* home feed */
+ .feed328{display:grid;gap:12px;margin-bottom:16px}
+ .feed328-spot{display:flex;gap:14px;align-items:center;background:var(--purple);color:#fff;border-radius:24px;padding:16px;box-shadow:0 8px 24px -12px rgba(98,23,238,.45)}
+ .feed328-spot img{width:72px;height:72px;object-fit:contain;flex:none}
+ .feed328-spot b{display:block;font-size:20px;line-height:1.2}
+ .feed328-spot small{display:block;margin-top:4px;font-size:13px;line-height:1.45;opacity:.92}
+ .feed328-prog{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+ .feed328-prog a{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px 10px;text-align:center;text-decoration:none;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.04)}
+ .feed328-prog a:active{transform:scale(.98)}
+ .feed328-prog b{display:block;font-size:22px;color:var(--purple);font-variant-numeric:tabular-nums}
+ .feed328-prog small{font-size:12px;color:var(--gray);font-weight:600}
+ .feed328-chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:2px;scrollbar-width:none}
+ .feed328-chips::-webkit-scrollbar{display:none}
+ .feed328-chips a{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:#fff;color:var(--ink);font-size:13px;font-weight:600;text-decoration:none}
+ .feed328-chips a:active{transform:scale(.98)}
+ /* card tokens + chips */
+ .dash-in77 .card74{border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+ .dash-in77 .grid74{gap:12px}
+ .chips314 button{min-height:40px;padding:0 14px;font-size:13px;border-radius:999px}
+ /* grouped divide-y list system */
+ .notif73-list{gap:0;padding:0;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff}
+ html body .notif73-row{min-height:72px;align-items:center;padding:12px 28px 12px 16px;border-radius:0;border-bottom:1px solid var(--border)}
+ .notif73-row:last-child{border-bottom:0}
+ .notif73-ico{width:36px!important;height:36px!important;flex:none}
+ .wallet149-row{min-height:72px;border-radius:16px;padding:16px}
+ .dash-in77 .panel{border-radius:16px}
+ /* chat spec */
+ .ifto206-composer{border-radius:24px!important}
+ .mascot-chips button{min-height:36px;padding:0 14px;font-size:14px}
+ .ifto58 .mascot-msg{border-radius:20px 20px 20px 6px}
+ .ifto58 .mascot-msg.me{border-radius:20px 20px 6px 20px}
+ /* CTA + empty states */
+ .dash-in77 .btn{min-height:48px}
+ .empty74,.dash-in77 .empty{padding:28px 16px}
+}
+@media(max-width:430px){.tab328 span{font-size:11px}.feed328-spot img{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){.tab328 a:active,.tab328-ai.on .tab328-center{transform:none}}
+
+/* i329 deep top-10 (Mino pattern, mobile-scoped, locks intact) */
+@media(max-width:768px){
+ /* 1 floating AI duplicate: center tab exists on dashboard */
+ body:has(.dash) .mascot-coach{display:none!important}
+ .toasts,.cookie{bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ /* 3 Browse declutter: feed spotlight carries title/sub on mobile */
+ .browse107-head{display:none!important}
+ .bn314{font-size:12.5px;margin:8px 2px}
+ /* 4 press grading */
+ .dash-in77 .card74:active,.dash-in77 .btn:active{transform:scale(.98)}
+ .notif73-row:active,.wallet149-row:active,.pf306-chan:active{transform:scale(.99)}
+ /* 6 empty/skeleton/error standard */
+ .dash-in77 .empty74{border:1.5px dashed #dbe3ee;border-radius:16px;padding:32px 16px}
+ .load98-err{border-radius:16px;padding:12px 14px}
+ /* 7 header consistency */
+ .dash-in77 h1{font-size:24px!important;line-height:1.2}
+ /* 8 chat: bubble 85%, composer textarea no iOS zoom, no double header */
+ .ifto206 .mascot-msg,.ifto206 .ifto206-row.me .mascot-msg{max-width:85%}
+ .ifto206-composer textarea{font-size:16px!important}
+ body:has(.ifto58-page) .dash-in77>div:first-child{display:none!important}
+ /* 9 profile snapshot rows */
+ .pf306-chan{min-height:64px;border-radius:16px}
+ /* 10 today queue + checklist */
+ .today329{display:grid;gap:8px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+ .today329 b{font-size:15px}
+ .today329 a,.today329 button{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+ .today329 a:active,.today329 button:active{transform:scale(.99)}
+ .today329 .tick329{flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--lav);color:var(--purple);font-size:12px;font-weight:800}
+ .today329 .done329 .tick329{background:var(--lime);color:#111}
+}
+@media(max-width:900px) and (min-width:769px){
+ /* 2 dead zone: sidebar hidden <=900, so tab bar + 672 column here too */
+ .tab307.tab328{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(255,255,255,.97);border-top:1px solid var(--border);box-shadow:0 -10px 34px rgba(15,23,42,.09);height:calc(72px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);align-items:stretch;overflow:visible}
+ .tab328 a{position:relative;flex:1 1 0;min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--gray);text-decoration:none;padding:6px 2px}
+ .tab328 a.on{color:var(--purple)}
+ .tab328 .side-icon71{width:24px;height:24px}
+ .tab328 span{font-size:12px;font-weight:500;line-height:1}
+ .tab328-ico{display:flex;align-items:center;justify-content:center;width:56px;max-width:100%;height:32px;border-radius:999px}
+ .tab328 a.on .tab328-ico{background:var(--lav)}
+ .tab328 a:active{transform:scale(.95)}
+ .tab328-ai{justify-content:flex-end!important;padding-bottom:8px!important}
+ .tab328-center{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin-top:-28px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(98,23,238,.28);outline:4px solid #fff}
+ .tab328-center img{width:48px;height:48px;border-radius:50%;object-fit:cover;display:block}
+ .tab328-ailabel{color:var(--purple);font-weight:700!important}
+ .dash-main{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ .dash-in77{max-width:672px;margin:0 auto}
+ .feed328{display:grid;gap:12px;margin-bottom:16px}
+ body:has(.dash) .mascot-coach{display:none!important}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:900px){
+ /* 4 entrance stagger + 5 aura pulse (purple lock color) */
+ @keyframes rise329{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ .feed328>*{animation:rise329 .32s ease both}
+ .feed328>*:nth-child(2){animation-delay:.06s}.feed328>*:nth-child(3){animation-delay:.12s}.feed328>*:nth-child(4){animation-delay:.18s}
+ .dash-in77 .grid74>*{animation:rise329 .32s ease both}
+ .dash-in77 .grid74>*:nth-child(2){animation-delay:.06s}.dash-in77 .grid74>*:nth-child(3){animation-delay:.12s}.dash-in77 .grid74>*:nth-child(4){animation-delay:.18s}
+ @keyframes aura329{0%,100%{box-shadow:0 4px 14px rgba(98,23,238,.28)}50%{box-shadow:0 4px 22px rgba(98,23,238,.5)}}
+ .tab328-center{animation:aura329 5s ease-in-out infinite}
+ .feed328-spot img{filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+}
+@media(prefers-reduced-motion:reduce){.tab328-center{animation:none}.feed328>*,.dash-in77 .grid74>*{animation:none}}

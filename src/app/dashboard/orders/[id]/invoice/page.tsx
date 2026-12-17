@@ -5,7 +5,7 @@ const demo=demoOrders.find(x=>x.id===id);const[real,setReal]=useState<OrderDoc|n
 useEffect(()=>{if(!demo)fetchOrder(id).then(setReal)},[id,demo]);
 const title=real?real.title:demo?demo.title:"Order";const withName=real?real.withName:demo?demo.with:"";
 const amount=real?real.amount:demo?demo.amount:0;const status=real?real.status:demo?demo.status:"—";
-return(<DashShell title="🧾 Invoice / receipt" sub="Printable record. Use your browser print dialog to save as PDF.">
+return(<DashShell title="Invoice / receipt" sub="Printable record. Use your browser print dialog to save as PDF.">
 <div style={{marginBottom:14}}><DemoBadge live={!!real}/></div>
 <div className="panel" style={{maxWidth:760}}>
 <div style={{display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:12}}><b style={{fontSize:24}}>bhui<span style={{color:"var(--purple)"}}>yan</span></b><span className="badge">{real?"Live order":"Demo receipt — no money moved"}</span></div>

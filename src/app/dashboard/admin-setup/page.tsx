@@ -4,7 +4,7 @@ import { DashShell } from "@/components/dash"; import { useAuth } from "@/lib/au
 // i324 Admin is the owner's verified Gmail only; logging in with that
 // account is what grants admin access. No role field, no application.
 export default function P(){const{user,role,loading}=useAuth();
-return(<DashShell title="🛡 Admin" sub="Admin access is owner-only. There is no application process on this site.">
+return(<DashShell title="Admin" sub="Admin access is owner-only. There is no application process on this site.">
 <div className="panel" style={{marginBottom:18}}><h3>Your account</h3>
 {loading?<p style={{color:"var(--gray)"}}>Checking your account…</p>:user?<><div className="row"><span style={{color:"var(--gray)",fontWeight:700}}>Name</span><b>{user.name}</b></div>
 <div className="row"><span style={{color:"var(--gray)",fontWeight:700}}>Email</span><b>{user.email||"—"}</b></div>

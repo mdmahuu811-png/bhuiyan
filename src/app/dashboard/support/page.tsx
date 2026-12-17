@@ -55,7 +55,7 @@ export default function P() {
     }
   }
   return (
-    <DashShell title={`🎧 ${t("supportTickets")}`} sub={`Orders, payments, verification or safety — one thread per problem, answered here. Your case shows who replies next; replies appear in this thread. We aim to reply within ${SUPPORT_REPLY_AIM} — an aim, not a guarantee.`}>
+    <DashShell title={t("supportTickets")} sub={`Orders, payments, verification or safety — one thread per problem, answered here. Your case shows who replies next; replies appear in this thread. We aim to reply within ${SUPPORT_REPLY_AIM} — an aim, not a guarantee.`}>
       <div style={{ marginBottom: 14 }}><DemoBadge live={live} /></div>
       <p className="scam314" role="note">🛡 Iftopia will never ask for your bKash/Nagad PIN or OTP, and never asks you to pay to release payout. We only contact you inside Iftopia.</p>
       {/* i311 SupportMacrosPanel removed from promoter view (admin archive only) */}

@@ -14,13 +14,14 @@ import { Empty74, Search74 } from "@/components/ajgubi74";
 import { Drop76 } from "@/components/inner76";
 import { profileKey150 } from "@/lib/wallet150";
 import { track314 } from "@/lib/analytics"; // i314 pass2 round16 consent-safe stub
+import { MASCOT_FINAL178 } from "@/lib/mascot-url224"; // i328 feed spotlight mascot
 
 export default function P() {
   const { user } = useAuth(); const { t } = useLang();
   const [q, setQ] = useState(""); const [cat, setCat] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
   const [appliedIds, setAppliedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]); const [savedOnly107, setSavedOnly107] = useState(false); // i107 slim saved toggle, no tab clutter
-  const [qualify314, setQualify314] = useState(false); const [myPlats314, setMyPlats314] = useState<string[]>([]);
+  const [qualify314, setQualify314] = useState(false); const [hideCheck329, setHideCheck329] = useState(false); const [myPlats314, setMyPlats314] = useState<string[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]); const [live264, setLive264] = useState<boolean | null>(null); // i264 live Firestore replaces demo; never seed demo as if live
   const [real, setReal] = useState<AppDoc[] | null>(null); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => { track314("campaign_list_viewed", { route_template: "/dashboard/campaigns" }); }, []); // i314 pass2: no-op unless cookies accepted
@@ -38,6 +39,7 @@ export default function P() {
       setMyPlats314([["Facebook", chans.facebook?.url || d.facebook], ["TikTok", chans.tiktok?.url || d.tiktok], ["YouTube", chans.youtube?.url || d.youtube]]
         .filter(([, u]) => /(facebook\.com|fb\.com|tiktok\.com|youtube\.com|youtu\.be)\//.test(String(u || ""))).map(([n]) => n as string)); } catch {}
     const withdrawn100 = new Set(arr100("bhuiyan-withdrawn98"));
+    try{ setHideCheck329(localStorage.getItem("bhuiyan-check329")==="1"); }catch{}
     setAppliedIds(arr100("bhuiyan-applied").filter((id) => !withdrawn100.has(id)));
   }, []);
   useEffect(() => { let alive232 = true; fetchCampaigns().then((r) => { if (alive232) { setCampaigns(r.items); setLive264(r.live); } }).catch(() => { if (alive232) { setCampaigns(demoCampaigns232); setLive264(false); } }); return () => { alive232 = false; }; }, []); // i264 loading/sample states explicit, failure never silent demo
@@ -70,6 +72,41 @@ export default function P() {
     window.addEventListener("scroll", on314, { passive: true }); return () => window.removeEventListener("scroll", on314); }, []);
   return (
     <DashShell title={t("browseCampaigns")} sub={t("sub108")} headCls="browse107-head browse112-head browse113-head browse114-head browse115-head browse121-head browse122-head browse123-head browse124-head">
+      {/* i328 Mino-pattern mobile home feed: spotlight + real-count
+          progress + quick chips. Mobile only (CSS), desktop simple
+          browse unchanged. Real counts only, no invented numbers. */}
+      <section className="feed328" aria-label={t("browseCampaigns")}>
+        <div className="feed328-spot">
+          <img src={MASCOT_FINAL178} alt="" width={72} height={72} />
+          <span><b>{t("browseCampaigns")}</b><small>{t("sub108")}</small></span>
+        </div>
+        <div className="feed328-prog">
+          <Link href="/dashboard/applications"><b>{appliedSet.size}</b><small>{t("tabApplied314")}</small></Link>
+          <Link href="/dashboard/saved"><b>{savedCount107}</b><small>{t("todoSaved314").replace("{n}","").trim()}</small></Link>
+          <Link href="/dashboard/earnings"><b>$</b><small>{t("tabEarnings314")}</small></Link>
+        </div>
+        {(closing314 > 0 || appliedSet.size > 0 || myPlats314.length === 0) && (
+          <div className="today329" aria-label={t("needsYou314")}>
+            <b>{t("needsYou314")}</b>
+            {myPlats314.length === 0 && <Link href="/dashboard/profile"><span className="tick329">1</span>{t("qualifyNone314")} →</Link>}
+            {closing314 > 0 && <button type="button" onClick={() => setSort("deadline")}><span className="tick329">!</span>{t("todoClosing314").replace("{n}", String(closing314))} →</button>}
+            {appliedSet.size > 0 && <Link href="/dashboard/applications"><span className="tick329">✓</span>{t("todoApplied314").replace("{n}", String(appliedSet.size))} →</Link>}
+          </div>)}
+        {!hideCheck329 && appliedSet.size === 0 && (
+          <div className="today329" aria-label={t("needsYou314")}>
+            <b>{t("browseCampaigns")}</b>
+            <Link href="/dashboard/profile" className={myPlats314.length ? "done329" : ""}><span className="tick329">{myPlats314.length ? "✓" : "1"}</span>{t("viewProfile131")} →</Link>
+            <Link href="/dashboard/wallet"><span className="tick329">2</span>{t("myWallet131")} →</Link>
+            <button type="button" onClick={() => { setHideCheck329(true); try{localStorage.setItem("bhuiyan-check329","1")}catch{} }}><span className="tick329">×</span>{t("notNow")}</button>
+          </div>)}
+        <nav className="feed328-chips" aria-label={t("more307")}>
+          <Link href="/dashboard/orders">{t("tabOrders314")}</Link>
+          <Link href="/dashboard/wallet">{t("myWallet131")}</Link>
+          <Link href="/dashboard/profile">{t("viewProfile131")}</Link>
+          <Link href="/dashboard/notifications">{t("notifications")}</Link>
+          <Link href="/dashboard/settings">{t("settings")}</Link>
+        </nav>
+      </section>
       <section className="card74 browse84-filter browse106-filter browse111-filter browse112-filter browse113-filter browse114-filter browse115-filter browse122-filter browse123-filter browse124-filter">
         <div className="filter74">
           <Search74 value={q} onChange={setQ} placeholder={t("searchCamp74")} label={t("searchCamp74")} />
@@ -99,9 +136,6 @@ export default function P() {
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {live264 === null && <div className="grid74" role="status" aria-busy="true" aria-label={t("loadingEarn156")}>{[0,1,2,3].map((i) => <div key={i} className="skel314" aria-hidden="true"><i className="w40" /><i className="w70" /><i /><i className="w40" /></div>)}</div>}
       {live264 === false && <p className="load98-err" role="note">{t("demoMode")} — {t("sampleNoSlot264")}</p>}
-      <p className="bn314" role="note">{t("calm314")}</p>
-      <p className="bn314" role="note">{t("sortWhy314")} {t("newStart314")}</p>
-      <p className="bn314" role="note">{t("trust314")}</p>
       {live264 === null ? null : shown.length
         ? <div className="grid74">{shown.map((c) => (
             <CampaignCard key={c.id} c={c} saved={savedIds.includes(c.id)} applied={appliedSet.has(c.id)} onSave={() => toggleSave(c.id)} />
@@ -109,6 +143,9 @@ export default function P() {
         : <><Empty74 icon="search" title={savedOnly107 && !savedCount107 ? t("savedEmpty74") : t("noRows74")} sub={savedOnly107 && !savedCount107 ? t("savedEmptySub74") : t("noRowsSub84")} />
             {qualify314 && <p className="bn314" role="status">{t("qualifyNone314")}</p>}
             <p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={clearFilters}>{t("clear84")}</button></p></>}
+      <p className="bn314" role="note">{t("calm314")}</p>
+      <p className="bn314" role="note">{t("sortWhy314")} {t("newStart314")}</p>
+      <p className="bn314" role="note">{t("trust314")}</p>
     </DashShell>
   );
 }
