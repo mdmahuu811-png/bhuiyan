@@ -5906,3 +5906,12 @@ html[data-theme="dark"] .side-signout button .side-icon71{color:#fda4af}
 .mascot-coach{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;background:transparent}
 @media(max-width:760px){.mascot-coach{bottom:calc(92px + env(safe-area-inset-bottom))}}
 .ifto207-composer .ifto194-mic.on{background:#fee2e2!important;color:#dc2626;animation:ifto207pulse 1.2s ease-in-out infinite}
+
+/* i323 phone login tap fix: no invisible overlay may ever sit over auth.
+   Splash/floating/cookie/install remnants are display+pointer-events dead
+   on login/signup; auth form and its buttons are topmost and tappable. */
+body:has(.auth51) .ifto170-gate,body:has(.auth51) .mascot-coach,body:has(.auth51) .cookie,body:has(.auth51) .pwa234,body:has(.auth51) .pwa314-ios{display:none!important;pointer-events:none!important}
+.auth51{position:relative;z-index:5}
+.auth51 .auth-form{position:relative;z-index:6;pointer-events:auto}
+.auth51 button,.auth51 input,.auth51 a{touch-action:manipulation;pointer-events:auto}
+.mascot219-hide{pointer-events:none!important}
