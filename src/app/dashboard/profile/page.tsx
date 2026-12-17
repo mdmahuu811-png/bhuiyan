@@ -319,63 +319,68 @@ export default function P() {
       <form onSubmit={save} className="pf73 pf89 pf146-simple">
         {/* i159 Binance identity: photo + username + Iftopia ID + verified, balanced one row. Collabstr creator: niche/channel below. */}
         {/* i160 natural profile: own vibe, no Fiverr/Binance/Google copy. Real data only. */}
-        <div className="id159-card pf160-hero">
-          <div className="pf160-top">
-            <span className="pf160-ava-wrap">
-              <span className="id159-avatar pf160-avatar">{f.avatarUrl && !imgErr150
-                ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} width={136} height={136} decoding="async" onError={() => setImgErr150(true)} /> /* i265 reserved box, no avatar CLS */
-                : initials156(f.name || user?.name)}</span>
-              <label className="pf160-cam" title={t("changePhoto73")} aria-label={t("changePhoto73")}><LineIcon name="camera" size={16} />
-                <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}
-                  onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} /></label>
+        {/* i306 owner-done exact pattern: identity card + Connected channels.
+            Locks adapted: Facebook/TikTok/YouTube only, real followers only,
+            no custom URL/district/preview, Edit combined tab unchanged. */}
+        <div className="pf306-id">
+          <span className="pf306-ava-wrap">
+            <span className="pf306-avatar">{f.avatarUrl && !imgErr150
+              ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} width={148} height={148} decoding="async" onError={() => setImgErr150(true)} />
+              : initials156(f.name || user?.name)}</span>
+            <label className="pf306-cam" title={t("changePhoto73")} aria-label={t("changePhoto73")}><LineIcon name="edit206" size={17} />
+              <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}
+                onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} /></label>
+          </span>
+          <span className="pf306-main">
+            <b className="pf306-name">{f.name.trim() || user?.name || t("promoterProfile73")}
+              {verifState150 === "verified" && <span className="pf306-verified" title={verifLabel} aria-label={verifLabel}>✓</span>}
+              {verifState150 !== "verified" && <span className="pf306-verifbadge">{verifLabel}</span>}</b>
+            {uid && <span className="pf306-idrow"><i>{t("bhuiyanId159")}: IF-{uid.slice(0, 8).toUpperCase()}</i>
+              <button type="button" className="pf306-copy" onClick={async () => { try { await navigator.clipboard.writeText("IF-" + uid.slice(0, 8).toUpperCase()); setCopied159(true); } catch {} }}>
+                <LineIcon name="copy206" size={16} />{copied159 ? t("copied159") : t("copy159")}</button>
+              <small>· {t("promoter159")}</small></span>}
+            {f.bio.trim() && <p className="pf306-bio">{f.bio.trim()}</p>}
+            {(f.cats.length > 0 || f.langs.length > 0) && <span className="pf306-tags">
+              {f.cats.map((c) => <i key={c}>{t("cat149_" + CATS.indexOf(c))}</i>)}
+              {f.langs.map((c) => <i key={c}>{LANGCHIPS.find(([x]) => x === c)?.[1]}</i>)}
+            </span>}
+          </span>
+          <span className="pf306-side">
+            <button type="button" className="pf306-edit" onClick={() => setEditUrl200(true)}>
+              <LineIcon name="edit206" size={17} />{t("editProfile160")}</button>
+            <span className="pf306-strength">
+              <span className="pf306-ring" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}
+                aria-label={t("profileStrength306") + " " + pct + "%"}>
+                <svg viewBox="0 0 96 96" aria-hidden><circle cx="48" cy="48" r="42" className="pf306-track" />
+                  <circle cx="48" cy="48" r="42" className="pf306-arc" strokeDasharray={`${pct * 2.639} 263.9`} /></svg>
+                <b>{pct}%</b></span>
+              <span className="pf306-strength-txt"><b>{t("profileStrength306")}</b>
+                <small>{pct === 100 ? t("readyBrowse150") : nextStep150 ? t(nextStep150) : t("almostThere306")}</small>
+                {pct < 100 && <button type="button" className="pf306-complete" onClick={() => setEditUrl200(true)}>
+                  {t("completeProfile306")} <LineIcon name="chevR" size={15} /></button>}</span>
             </span>
-            <span className="id159-main">
-              <b className="id159-name">{f.name.trim() || user?.name || t("promoterProfile73")}
-                <span className={`badge ${verifState150 === "verified" ? "green" : verifState150 === "rejected" ? "gray" : "amber"}`}>{verifLabel}</span></b>
-              <small>@{(f.name.trim() || user?.name || "promoter").toLowerCase().replace(/[^a-z0-9]+/g, "") || "promoter"} · {t("promoter159")}{primary ? ` · ${primary[0].toUpperCase() + primary.slice(1)}` : ""}</small>
-              {uid && <small className="id159-id">{t("bhuiyanId159")}: IF-{uid.slice(0, 8).toUpperCase()}
-                <button type="button" className="st90-link" onClick={async () => { try { await navigator.clipboard.writeText("IF-" + uid.slice(0, 8).toUpperCase()); setCopied159(true); } catch {} }}>{copied159 ? t("copied159") : t("copy159")}</button></small>}
-              {f.bio.trim() ? <p className="pf160-bio">{f.bio.trim()}</p>
-                : null}
-              {(f.cats.length > 0 || f.langs.length > 0) && <span className="pf160-tags">
-                {f.cats.map((c) => <i key={c}>{t("cat149_" + CATS.indexOf(c))}</i>)}
-                {f.langs.map((c) => <i key={c} className="pf160-lang">{LANGCHIPS.find(([x]) => x === c)?.[1]}</i>)}
-              </span>}
-            </span>
-            <span className="pf160-actions">
-              <button type="button" className="btn btn-purple pf160-edit" onClick={() => setEditUrl200(true)}>{t("editProfile160")}</button>
-              <Link className="btn btn-ghost pf160-edit" href="/dashboard/campaigns">{t("browse149")}</Link>
-            </span>
-          </div>
-          {/* i183  4 stat boxes removed; one living readiness strip —
-              completion ring + next step, channels inline, no box grid. */}
-          <div className="pf183-ready" role="status">
-            <span className="pf183-ring" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}
-              aria-label={t("profileDone153").replace("{n}", String(pct))}>
-              <svg viewBox="0 0 44 44" aria-hidden><circle cx="22" cy="22" r="19" className="pf183-track" />
-                <circle cx="22" cy="22" r="19" className="pf183-arc" strokeDasharray={`${pct * 1.194} 119.4`} /></svg>
-              <b>{pct}%</b></span>
-            <span className="pf183-ready-main"><b>{t("profileDone153").replace("{n}", String(pct))}</b>
-              <small>{nextStep150 ? t(nextStep150) : t("readyBrowse150")}</small></span>
-            <span className="pf183-ready-chans">{validChans.length}/3 {t("channels160")}{primary ? ` · ${primary[0].toUpperCase() + primary.slice(1)} ${t("primary149")}` : ""}</span>
-          </div>
-          <div className="pf160-chans">
-            {SOCIALS.map(([k, label, glyph]) => {
-              const ok = linkState149(k, f.channels[k].url) === "ok";
-              const fol = fmtFol160(f.channels[k].followers);
-              return ok ? (
-                <a key={k} className="pf160-chan" href={normLink149(f.channels[k].url)} target="_blank" rel="noopener noreferrer">
-                  <img src={glyph} alt="" width={24} height={24} />
-                  <span><b>{label}{primary === k ? ` · ${t("primary149")}` : ""}</b>
-                  <small>{handle150(k, f.channels[k].url)}{fol ? ` · ${fol} ${t("followers160")}` : ""}</small></span>
-                  <LineIcon name="share" size={15} /></a>
-              ) : (
-                <button type="button" key={k} className="pf160-chan pf160-chan-empty" onClick={() => setEditUrl200(true)}>
-                  <img src={glyph} alt="" width={24} height={24} />
-                  <span><b>{label}</b><small>+ {t("addChannel160")}</small></span></button>
-              ); })}
-          </div>
+          </span>
         </div>
+        <section className="pf306-chans" aria-label={t("connectedChannels306")}>
+          <div className="pf306-chans-head"><h2>{t("connectedChannels306")}</h2>
+            <button type="button" className="pf306-manage" onClick={() => setEditUrl200(true)}>
+              {t("manageAll306")} <LineIcon name="chevR" size={16} /></button></div>
+          {SOCIALS.map(([k, label, glyph]) => {
+            const ok = linkState149(k, f.channels[k].url) === "ok";
+            const fol = fmtFol160(f.channels[k].followers);
+            const inner = <>
+              <span className="pf306-chan-ico"><img src={glyph} alt="" width={34} height={34} /></span>
+              <span className="pf306-chan-main"><b>{label}{primary === k ? ` · ${t("primary149")}` : ""}</b>
+                <small>{ok ? handle150(k, f.channels[k].url) : t("addChannel160")}</small>
+                {ok && <small className="pf306-chan-url">● {normLink149(f.channels[k].url).replace("https://", "")}</small>}</span>
+              <span className="pf306-fol"><b>{ok && fol ? fol : "—"}</b><small>{t("followers160")}</small></span>
+              <span className={`pf306-status${ok ? " on" : ""}`}>● {ok ? t("connected306") : t("notAdded149")}</span>
+              <LineIcon name="chevR" size={19} /></>;
+            return ok
+              ? <a key={k} className="pf306-chan" href={normLink149(f.channels[k].url)} target="_blank" rel="noopener noreferrer">{inner}</a>
+              : <button type="button" key={k} className="pf306-chan" onClick={() => setEditUrl200(true)}>{inner}</button>;
+          })}
+        </section>
         {loadFail150 && <div className="st90-errbox" role="alert">{t("loadFail150")}{" "}
           <button type="button" className="st90-link" onClick={() => setLoadRetry151(loadRetry151 + 1)}>{t("retryLoad150")}</button></div>}
         {msg && <div className="ok" role="status">{msg}</div>}

@@ -1377,6 +1377,15 @@ const extra160: Record<string, Record<string,string>> = {
 };
 for (const l of Object.keys(extra160)) Object.assign(dict[l as Lang], extra160[l]);
 
+// Iteration 306: owner-done exact profile pattern labels.
+const extra306: Record<string, Record<string,string>> = {
+ en:{connectedChannels306:"Connected channels",manageAll306:"Manage all",connected306:"Connected",profileStrength306:"Profile strength",almostThere306:"Almost there",completeProfile306:"Complete profile"},
+ bn:{connectedChannels306:"Connected channels",manageAll306:"সব manage করুন",connected306:"Connected",profileStrength306:"Profile strength",almostThere306:"প্রায় হয়ে গেছে",completeProfile306:"Profile complete করুন"},
+ hi:{connectedChannels306:"Connected channels",manageAll306:"सभी manage करें",connected306:"Connected",profileStrength306:"Profile strength",almostThere306:"लगभग पूरा",completeProfile306:"Profile complete करें"},
+ ne:{connectedChannels306:"Connected channels",manageAll306:"सबै manage गर्नुहोस्",connected306:"Connected",profileStrength306:"Profile strength",almostThere306:"झण्डै पूरा",completeProfile306:"Profile complete गर्नुहोस्"},
+};
+for (const l of Object.keys(extra306)) Object.assign(dict[l as Lang], extra306[l]);
+
 // Iteration 172: Settings legal rows (Mino profile pattern) + light-red sign out.
 const extra172: Record<string, Record<string,string>> = {
  en:{privacy172:"Privacy Policy",privacySub172:"How your data is used",terms172:"Terms of Service",termsSub172:"Rules for using Iftopia"},

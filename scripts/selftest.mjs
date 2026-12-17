@@ -2187,7 +2187,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   pf=rd("src/app/dashboard/profile/page.tsx"),i18n=rd("src/lib/i18n.tsx"),css=rd("src/app/globals.css");
  ok("i153 wallet i156 strip below methods desc links count once",/w156-strip/.test(w)&&!/readyOf153/.test(w)&&/bkashDesc156/.test(w)&&/w153-links/.test(w)&&/payoutHow153/.test(w)&&/howStrip156/.test(w)&&w.indexOf("wallet149-list")<w.indexOf("w156-strip"));
  ok("i153 earnings i156 strip no-flow next",/totalEarned149/.test(ea)&&!/e153-flow/.test(ea)&&/e153-next/.test(ea)&&/nextMethod153/.test(ea)&&/nextPending153/.test(ea)&&/repeat\(4/.test(css));
- ok("i153 profile i156 no-preview progress pct hints",!/pf153-preview|profilePreview153/.test(pf)&&/pf183-ready/.test(pf)&&/profileDone153/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf));
+ ok("i153 profile i156 no-preview progress pct hints",!/pf153-preview|profilePreview153/.test(pf)&&/pf306-strength/.test(pf)&&/catHint153/.test(pf)&&/nameHint153/.test(pf)); // i306 pattern
  ok("i153 i18n extra153 4lang locks clean i156 preview key gone",/extra153/.test(i18n)&&(i18n.match(/payoutHow153:/g)||[]).length===4&&(i18n.match(/profileDone153:/g)||[]).length===4&&(i18n.match(/profilePreview153:/g)||[]).length===0&&!/Rocket|UPI|Bank account|monthly|টাকা/.test(ea+w+pf));
 }
 { // Iteration 154 side-space Earnings/Wallet/Profile = Browse width, Settings 896
@@ -2211,7 +2211,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   pay=rd("src/components/pay75.tsx"),line=rd("src/components/line-icon.tsx"),ui=rd("src/components/ui.tsx"),
   apps=rd("src/app/dashboard/applications/page.tsx"),ord=rd("src/app/dashboard/orders/page.tsx");
  const i156=css.slice(css.lastIndexOf("Iteration 156"));
- ok("i156 no preview flow banner progress once",!/pf153-preview|e153-flow|st149-rec/.test(pf+ea+st)&&(pf.match(/pf183-ready"/g)||[]).length===1&&/aria-valuenow=\{pct\}/.test(pf));
+ ok("i156 no preview flow banner progress once",!/pf153-preview|e153-flow|st149-rec/.test(pf+ea+st)&&(pf.match(/pf306-ring"/g)||[]).length===1&&/aria-valuenow=\{pct\}/.test(pf)); // i306
  ok("i156 dollar only scoped icon coin browse kept",!/[\u09F3\u20B9]/.test(pf+ea+w+st)&&!/taka|BDT/i.test(pf+ea+w+st)&&/dollar:/.test(line)&&/chevR:/.test(line)&&/name="coin"/.test(ui)&&!/"coin"/.test(ea+w));
  ok("i156 payout exactly three wide logos",pay.includes('["bKash", "Nagad", "Binance"]')&&!/Rocket|UPI|Upay|OKX|Bank account/.test(pf+ea+w+st)&&/w = 84, h = 40/.test(pay)&&/w=\{76\} h=\{36\}/.test(pay)&&/w=\{84\} h=\{40\}/.test(w)&&/w=\{64\} h=\{32\}/.test(ea)&&/w=\{64\} h=\{32\}/.test(st));
  ok("i156 no re-adds profile",!/Rating|totalReach73|pf135-cover|cover73|district76|thana76|customUrl75|previewProfile73|pf73-reach/.test(pf));
@@ -2239,7 +2239,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 159 guards
  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),w=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),ea=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
- ok('i159 binance identity username id photo',/id159-card/.test(pf)&&/bhuiyanId159/.test(pf)&&/bhuiyanId159/.test(st)&&/copied159/.test(pf)&&!/pf73-avatar/.test(pf));
+ ok('i159 binance identity username id photo',/pf306-id/.test(pf)&&/bhuiyanId159/.test(pf)&&/bhuiyanId159/.test(st)&&/copied159/.test(pf)&&!/pf73-avatar/.test(pf)); // i306
  ok('i159 wallet real balance history hide',/w159-balance/.test(w)&&/fetchMyOrders98/.test(w)&&/w159-history/.test(w)&&/hideBal159/.test(w));
  ok('i159 earnings reason method settings signout neutral (i170: default line removed)',/id159-signout/.test(st)&&!/twoFactor|2FA/.test(st));
  ok('i159 i18n 4lang',["bhuiyanId159","walletBalance159","signOut159"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4));
@@ -2247,7 +2247,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 160 guards: natural profile, widths locked
  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
  const i160=css.slice(css.lastIndexOf('Iteration 160'));
- ok('i160 natural profile hero real data',/pf160-hero/.test(pf)&&!/pf160-stats/.test(pf)&&/pf183-ring/.test(pf)&&/pf160-chans/.test(pf)&&/fmtFol160/.test(pf)&&!/Rating|pf153-preview|pf73-reach/.test(pf));
+ ok('i160 natural profile hero real data',/pf306-id/.test(pf)&&!/pf160-stats/.test(pf)&&/pf306-ring/.test(pf)&&/pf306-chans/.test(pf)&&/fmtFol160/.test(pf)&&!/Rating|pf153-preview|pf73-reach/.test(pf)); // i306
  ok('i160 profile 1176 settings 896',i160.includes('.pf146-simple{max-width:1176px')&&i160.includes('.st146-onepage{max-width:896px'));
  ok('i160 i18n 4lang order',["editProfile160","channels160","addChannel160"].every(k=>(i18n.match(new RegExp(k+":","g"))||[]).length===4)&&i18n.indexOf("en:{editProfile160")<i18n.indexOf("bn:{editProfile160")&&i18n.indexOf("bn:{editProfile160")<i18n.indexOf("hi:{editProfile160")&&i18n.indexOf("hi:{editProfile160")<i18n.indexOf("ne:{editProfile160"));
 }
@@ -2259,7 +2259,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 162 no cover band, natural lime toggle, nested drill-down settings
  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),st=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  const i162=css.slice(css.lastIndexOf('Iteration 162'));
- ok('i162 profile no gradient cover band',!/pf160-band/.test(pf)&&/pf160-hero/.test(pf));
+ ok('i162 profile no gradient cover band',!/pf160-band/.test(pf)&&/pf306-id/.test(pf)); // i306
  ok('i162 toggle natural app lime not purple',i162.includes('.pf73-switch.on{background:#65a30d}')&&!/pf73-switch\.on\{background:#6d28d9\}/.test(i162));
  ok('i162 settings nested drill-down depth3',/view162/.test(st)&&/st162-menu/.test(st)&&/st162-back/.test(st)&&/setView162\("password"\)/.test(st)&&/st146-account/.test(st)&&/st146-notifications/.test(st)&&/st146-security/.test(st));
 }
@@ -2413,7 +2413,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 183 Profile impressive, 4 boxes removed
  const pf=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  const i183=css.slice(css.lastIndexOf('Iteration 183'));
- ok('i183 four stat boxes gone, readiness ring strip',!/pf160-stats/.test(pf)&&/pf183-ready/.test(pf)&&/pf183-ring/.test(pf)&&/aria-valuenow=\{pct\}/.test(pf));
+ ok('i183 four stat boxes gone, readiness ring strip',!/pf160-stats/.test(pf)&&/pf306-strength/.test(pf)&&/pf306-ring/.test(pf)&&/aria-valuenow=\{pct\}/.test(pf)); // i306
  ok('i183 soft tint hero gradient ring avatar big channel cards',i183.includes('radial-gradient')&&i183.includes('linear-gradient(135deg,#6d28d9,#84cc16)')&&i183.includes('.pf160-chan img{width:34px'));
  ok('i183 no cover band no rating portfolio reach',!/pf160-band|Rating|Portfolio|pf73-reach/.test(pf));
 }
@@ -3202,7 +3202,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  sm=readFileSync('src/app/sitemap.ts','utf8'),off=readFileSync('src/app/offline/layout.tsx','utf8'),
  prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),seo=readFileSync('src/lib/seo.ts','utf8');
  ok('i265 skip target focusable lang escape focus return',lay.includes('id="main" tabIndex={-1}')&&ui.includes('lang82-menu265')&&ui.includes('Escape returns focus')&&ui.includes('"bn-BD"'));
- ok('i265 avatar reserved box no CLS',prof.includes('width={136} height={136} decoding="async"'));
+ ok('i265 avatar reserved box no CLS',prof.includes('width={148} height={148} decoding="async"')); // i306
  ok('i265 seo sitemap clean offline no root canonical',!sm.includes('"/creators"')&&!sm.includes('categories/')&&off.includes('canonical: "/offline"')&&off.includes('index: false')&&seo.includes('/campaigns?q={search_term_string}'));
  ok('i265 sw owned caches only dashboard api never cached',sw.includes('k.startsWith("iftopia-")')&&sw.includes('startsWith("/api/")')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('SKIP_WAITING'));
  ok('i265 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
@@ -3799,9 +3799,22 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i305 home whitespace tighten more',home.includes('home305-sec')&&home.includes('home305-close')&&css.includes('.home305-how,.home305-price,.home305-close{padding-top:36px!important'));
  ok('i305 category empty bottoms reduce',cats.includes('cat305')&&css.includes('.cat305 .cat302-card{padding:18px!important'));
  ok('i305 hero pill truly fit exact text',home.includes('home305-badge')&&home.includes('heroBadge')&&home.includes('heroTitleA')&&css.includes('.home305-badge{width:fit-content!important;max-width:calc(100% - 24px)!important;height:auto!important;min-height:0!important;padding:5px 12px!important'));
- ok('i305 provenance',build.includes('ITERATION = 305')&&build.includes('local-305'));
+ ok('i305 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i306 superseded
  ok('i305 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i305 splash faq2 locks',home.includes('[1,2].map'));
 }
+{ // i306 owner-done exact profile pattern
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-306.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i306 identity card exact pattern',prof.includes('pf306-id')&&prof.includes('pf306-avatar')&&prof.includes('pf306-cam')&&prof.includes('pf306-verified')&&prof.includes('pf306-idrow')&&prof.includes('pf306-bio')&&css.includes('.pf306-avatar{width:148px;height:148px'));
+ ok('i306 strength ring complete edit',prof.includes('pf306-strength')&&prof.includes('profileStrength306')&&prof.includes('completeProfile306')&&prof.includes('setEditUrl200(true)')&&css.includes('.pf306-ring{position:relative;width:96px;height:96px'));
+ ok('i306 connected channels manage rows',prof.includes('pf306-chans')&&prof.includes('connectedChannels306')&&prof.includes('manageAll306')&&prof.includes('pf306-chan')&&prof.includes('connected306')&&css.includes('.pf306-chan-ico{width:64px;height:64px'));
+ ok('i306 locks fb tiktok youtube real followers',prof.includes('["facebook", "Facebook"')&&prof.includes('["tiktok", "TikTok"')&&prof.includes('["youtube", "YouTube"')&&!prof.includes('Instagram')&&prof.includes('ok && fol ? fol : "—"'));
+ ok('i306 no custom url district preview',!prof.includes('iftopia.com/')&&!prof.includes('Public profile preview')&&!prof.includes('Dubai'));
+ ok('i306 i18n four languages',i18n.includes('extra306')&&i18n.includes('connectedChannels306:"Connected channels"'));
+ ok('i306 provenance',build.includes('ITERATION = 306')&&build.includes('local-306'));
+ ok('i306 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
+ ok('i306 splash faq2 locks',home.includes('[1,2].map'));
+}
+
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
