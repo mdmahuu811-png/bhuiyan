@@ -24,7 +24,7 @@ export function PwaInstall() {
       const ios314 = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const standalone314 = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
       const snooze314 = Date.now() - (+(localStorage.getItem("bhuiyan-ios-install314") || "0")) < 14*24*60*60*1000; // i314 dismiss snoozes 14d, never permanent
-      if (ios314 && !standalone314 && localStorage.getItem("bhuiyan-cookie-choice") && !snooze314) {
+      if (false && ios314 && !standalone314 && !snooze314) { // i321 owner: no install prompt UI
         const tm = setTimeout(() => setIosHint314(true), 2500); return () => clearTimeout(tm);
       }
     } catch { /* hint is optional */ }
@@ -56,7 +56,7 @@ export function PwaInstall() {
     (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate = () => { accepted = true; };
     const on = (e: Event) => { e.preventDefault(); setDeferred(e as BIP); // i314 install sheet after a value moment, not on landing: cookie settled + 8s, dismiss snoozes 14d
       const snoozed314 = Date.now() - (+(localStorage.getItem("bhuiyan-pwa-dismissed") || "0")) < 14*24*60*60*1000;
-      if (!snoozed314) setTimeout(() => { try { if (localStorage.getItem("bhuiyan-cookie-choice")) setShow(true); } catch {} }, 8000); };
+      /* i321 owner: install prompt UI removed, SW/manifest kept */ };
     window.addEventListener("beforeinstallprompt", on);
     return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); };
   }, []);

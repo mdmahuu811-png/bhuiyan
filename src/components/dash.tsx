@@ -170,7 +170,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
             {g && <h5>{t(g)}</h5>}
             {items.map(([icon, label, href, match]) => (
               label === "ifto82"
-                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><img className="side-ifto82" src={MASCOT_FINAL178} alt="" width={26} height={26} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
+                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><img className="side-ifto82" src={MASCOT_FINAL178} alt="" width={32} height={32} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
                 : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}{badge131[label] && badge131[label]!=="0" ? <span className="side-badge131">{badge131[label]}</span> : null}</Link>
             ))}
           </div>
@@ -190,7 +190,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
             {g && <h5>{t(g)}</h5>}
             {items.map(([icon, label, href, match]) => (
               label === "ifto82"
-                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={() => setDrawer103(false)} aria-current={isOn(href, match) ? "page" : undefined}><img className="side-ifto82" src={MASCOT_FINAL178} alt="" width={26} height={26} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
+                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={() => setDrawer103(false)} aria-current={isOn(href, match) ? "page" : undefined}><img className="side-ifto82" src={MASCOT_FINAL178} alt="" width={32} height={32} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
                 : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined} onClick={() => setDrawer103(false)}><SideIcon71 name={icon} />{t(label)}{badge131[label] && badge131[label]!=="0" ? <span className="side-badge131">{badge131[label]}</span> : null}</Link>
             ))}
           </div>

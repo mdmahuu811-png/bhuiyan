@@ -3,7 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
-import { AnnouncementBanner, CookieConsent, ToastHost } from "@/components/widgets";
+import { AnnouncementBanner, ToastHost } from "@/components/widgets";
 import { Header, Footer, AppBottomNav } from "@/components/ui";
 import { PwaInstall, Offline314 } from "@/components/pwa";
 import { MascotCoach } from "@/components/mascot";
@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             other tabs stay in sync. Old "system" migrates once to the
             resolved device value so nothing flips. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var k="bhuiyan-theme";function ap(){var p=localStorage.getItem(k);if(p==="system"){p=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";try{localStorage.setItem(k,p)}catch(e){}}p="light"/*i188 black disabled*/;var e=document.documentElement;e.dataset.theme=p;e.dataset.themePref=p;e.style.colorScheme=p}ap();window.addEventListener("storage",function(ev){if(ev.key===k)ap()})}catch(e){}})();` }} />
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var n=(performance.getEntriesByType("navigation")[0]||{}).type;var recent=Date.now()-(+localStorage.getItem("iftopia-splash224")||0)<1800000;if(n!=="reload"&&(sessionStorage.getItem("iftopia-splash219")||recent))document.documentElement.classList.add("splash-done219");sessionStorage.setItem("iftopia-splash219","1");localStorage.setItem("iftopia-splash224",String(Date.now()))}catch(e){}})();` }} />{/* i224 splash entry/refresh only; recent-splash guard stops repeat navigation replay across tabs/sessions */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var n=(performance.getEntriesByType("navigation")[0]||{}).type;if(n!=="reload"&&sessionStorage.getItem("iftopia-splash321"))document.documentElement.classList.add("splash-done219");sessionStorage.setItem("iftopia-splash321","1")}catch(e){}})();` }} />{/* i321 Mino splash: first entry + every refresh 4s; in-app navigation no replay; old 30min guard removed (splash was absent) */}
         <SplashGate170 />
         {/* i225 splash hard timeout: plain inline script, runs at parse
             time before React hydration, so a slow/failed hydration or
@@ -66,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AnnouncementBanner /><Header /><Offline314 /><PwaInstall />{/* i241 update notice in-flow above main */}
           <main id="main" tabIndex={-1}>{/* i265 skip-link target focusable: keyboard focus actually moves to main */}{children}</main>
           <Footer /><AppBottomNav />
-          <CookieConsent /><ToastHost /><MascotCoach />{/* I67: header opens overlay, no floating duplicate */}
+          <ToastHost />{/* i321 owner: cookie banner removed entirely */}<MascotCoach />{/* I67: header opens overlay, no floating duplicate */}
         </AuthProvider></LangProvider>
       </body>
     </html>

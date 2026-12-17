@@ -5892,3 +5892,17 @@ html[data-theme="dark"] .side-signout button{background:#2a1420;color:#fda4af}
 html[data-theme="dark"] .side-signout button .side-icon71{color:#fda4af}
 /* i318 same i317 a->button change in header mobile menu */
 .mobile-nav button{display:flex;align-items:center;width:100%;min-height:44px;padding:10px 4px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+
+/* i321 Mino mascot pattern + owner removals */
+.cookie,.pwa234{display:none!important}
+.ifto179-gate:not(.ifto210-route) .ifto179-video{width:min(330px,78vw,52dvh)}
+.ifto206 .ifto59-empty{overflow:visible;justify-content:flex-start;padding-top:14px}
+.ifto206 .ifto59-stage img,.ifto206 .ifto59-stage video{width:140px;height:140px;object-fit:contain}
+.ifto321-greet{font-size:19px;font-weight:700;text-align:center;margin:6px 0 0}
+.ifto321-chips{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;max-width:560px;margin:0 auto;width:100%}
+.ifto321-typing{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;text-align:center;color:var(--gray,#475569);font-weight:650}
+.ifto321-typing img,.ifto321-typing video{width:110px;height:110px;object-fit:contain;background:transparent}
+.side-ifto82{width:32px!important;height:32px!important;object-fit:contain;flex:none}
+.mascot-coach{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;background:transparent}
+@media(max-width:760px){.mascot-coach{bottom:calc(92px + env(safe-area-inset-bottom))}}
+.ifto207-composer .ifto194-mic.on{background:#fee2e2!important;color:#dc2626;animation:ifto207pulse 1.2s ease-in-out infinite}

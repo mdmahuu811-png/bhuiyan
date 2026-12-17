@@ -594,6 +594,8 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const [threads, setThreads] = useState<Thread206[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
+  const [status321, setStatus321] = useState(0); // i321 Mino rotating typing status
+  useEffect(() => { if (!typing) { setStatus321(0); return; } const iv = setInterval(() => setStatus321((v) => v + 1), 1400); return () => clearInterval(iv); }, [typing]);
   const [copied206, setCopied206] = useState("");
   const [editing206, setEditing206] = useState<string | null>(null);
   const pathname = usePathname();
@@ -912,9 +914,8 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
         </aside>}
         <div className="ifto206-main">
           {msgs.length === 0 && <div className="ifto59-empty">
-            <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={190} height={190} /> : <MascotVideo300 src={video216} poster={IFTO179_POSTER} width={190} height={190} />}</span>
-            <span className="ifto303-pill">Iftopia AI</span>
-            <p>{t("hello58")}</p>
+            <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={140} height={140} /> : <MascotVideo300 src={video216} poster={IFTO179_POSTER} width={140} height={140} />}</span>
+            <p className="ifto321-greet">{t("hello58")}</p>
           </div>}
           <div className="mascot-msgs" role="log" aria-live="polite" ref={msgsRef206} onScroll={(e) => { const el = e.currentTarget; nearBottom303.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120; }}>
             {msgs.map((m) => m.from === "me"
@@ -930,9 +931,9 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
                       <button type="button" className={m.fb208 === "up" ? "on208" : ""} aria-label={L.good208} title={L.good208} aria-pressed={m.fb208 === "up"} onClick={() => feedback208(m.id, "up")}><LineIcon name="thumb208" size={14} /></button>
                       <button type="button" className={m.fb208 === "down" ? "on208" : ""} aria-label={L.bad208} title={L.bad208} aria-pressed={m.fb208 === "down"} onClick={() => feedback208(m.id, "down")}><LineIcon name="thumbDown208" size={14} /></button>
                     </span></div></div>)}
-            {typing && <div className="mascot-msg ifto194-typing" role="status" aria-label={lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : "Iftopia is typing"}><img src={MASCOT_FINAL178} alt="" width={26} height={26} /><span>{lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : "Iftopia is typing"}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
+            {typing && <div className="ifto321-typing" role="status" aria-label={lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : "Iftopia is typing"}>{reduce180 ? <img src={IFTO179_POSTER} alt="" width={110} height={110} /> : <MascotVideo300 src={video216} poster={IFTO179_POSTER} width={110} height={110} />}<span>{(lang === "bn" ? ["ভাবতেছি…", "তোমার campaign দেখতেছি…", "উত্তর সাজাইতেছি…"] : ["Thinking…", "Checking your campaigns…", "Writing your answer…"])[status321 % 3]}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
           </div>
-          {msgs.length === 0 && <div className="mascot-chips ifto59-suggest">
+          {msgs.length === 0 && <div className="mascot-chips ifto59-suggest ifto321-chips">
             {chips.slice(0, 4).map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
           </div>}
           {follow206.length > 0 && <div className="mascot-chips ifto206-follow">
@@ -975,7 +976,7 @@ function MascotCoachInner311({ pathname }: { pathname: string | null }) {
   // সব phone-এ), live alpha video শুধু যেখানে সত্যিই transparent চলে
   // (Chrome/Android/desktop), Safari/iOS-এ কখনো না.
   const [live205, setLive205] = useState(false);
-  const [nearFoot219, setNearFoot219] = useState(true); // i228 start hidden until corner checked, no overlap flash
+  const [nearFoot219, setNearFoot219] = useState(false); // i321 Mino floating mascot must exist: start visible
   // i228 audit: avoid-zones were only footer/home+campaigns sections, so
   // PageHero intros (campaigns intro word, narrow view) and every other
   // public/dashboard page's bottom-right text/controls sat under the
@@ -985,11 +986,11 @@ function MascotCoachInner311({ pathname }: { pathname: string | null }) {
   // something actually enters its corner, and reappears in clear space.
   useEffect(() => {
     if (!("IntersectionObserver" in window)) { setNearFoot219(false); return; }
-    const SEL228 = "footer,.page-hero,[data-avoid-mascot220],.cookie,.toasts,main h1,main h2,main h3,main p,main li,main td,main th,main label,main summary,main small,main strong,main b,main button,main a,main input,main select,main textarea,main [role='button']";
+    const SEL228 = "footer,.toasts,[role='dialog']"; // i321 only real corner blockers hide it (all-text watch hid it permanently)
     let io: IntersectionObserver | null = null; const seen = new Set<Element>(); const watched = new Set<Element>();
     const build228 = () => {
       io?.disconnect(); seen.clear(); watched.clear();
-      const top228 = Math.max(0, window.innerHeight - 104), left228 = Math.max(0, window.innerWidth - 104);
+      const top228 = Math.max(0, window.innerHeight - 84), left228 = Math.max(0, window.innerWidth - 84);
       io = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); setNearFoot219(seen.size > 0); }, { rootMargin: `-${top228}px 0px 0px -${left228}px` });
       document.querySelectorAll(SEL228).forEach((el) => { if (!el.closest(".mascot-coach")) { watched.add(el); io!.observe(el); } });
       if (!watched.size) setNearFoot219(false);
