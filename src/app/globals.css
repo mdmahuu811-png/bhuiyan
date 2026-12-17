@@ -6411,3 +6411,86 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .gaps342-bar i,.gaps330-bar i{transition:none}
  .dash-in77 .pf306-complete:active,.dash-in77 .pf306-edit:active,.dash-in77 .pf306-chan:active{transform:none}
 }
+
+/* i344 owner mobile workspace (Mino pattern, human-eye):
+   My Work / Payment / Browse compact workspace boxes, normal
+   scroll allowed (owner: scroll fix later, do not force). Campaign
+   detail: Apply + Your pitch + submit in first screen. Floating
+   small AI logo gone on mobile (center taskbar Iftopia stays).
+   Mobile <=900px only, desktop unchanged. Locks: taskbar exact,
+   no heading/search, segmented balanced, chat fixed, #6217ee/#84cc16. */
+@media(max-width:900px){
+ .mascot-coach{display:none!important;pointer-events:none!important}
+ .dash-in77[data-path="/dashboard/my-work"],.dash-in77[data-path="/dashboard/payment"],.dash-in77[data-path="/dashboard/campaigns"]{padding-top:4px}
+ .dash-in77[data-path="/dashboard/my-work"]>.tabs74,.dash-in77[data-path="/dashboard/payment"]>.tabs74{margin:0 0 8px}
+ /* compact workspace boxes: stats one row of 4 mini tiles */
+ .dash-in77[data-path="/dashboard/my-work"] .stats74,.dash-in77[data-path="/dashboard/payment"] .stats74{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:0 0 8px!important}
+ .dash-in77[data-path="/dashboard/my-work"] .stat74,.dash-in77[data-path="/dashboard/payment"] .stat74{padding:8px 6px!important;border-radius:14px!important;min-height:0!important}
+ .dash-in77[data-path="/dashboard/my-work"] .stat74-tile,.dash-in77[data-path="/dashboard/payment"] .stat74-tile{width:26px!important;height:26px!important;border-radius:8px!important}
+ .dash-in77[data-path="/dashboard/my-work"] .stat74 b,.dash-in77[data-path="/dashboard/payment"] .stat74 b{font-size:15px!important;line-height:1.15}
+ .dash-in77[data-path="/dashboard/my-work"] .stat74 small,.dash-in77[data-path="/dashboard/payment"] .stat74 small{font-size:10.5px!important;line-height:1.2}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-card{height:auto!important;min-height:64px!important;max-height:none!important}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-top{flex-direction:column;align-items:flex-start!important;gap:4px!important}
+ .dash-in77[data-path="/dashboard/my-work"] .stat74{flex-direction:column;align-items:flex-start!important;gap:2px!important;justify-content:center}
+ .dash-in77[data-path="/dashboard/my-work"] .tabs74{margin:0 0 8px!important}
+ .dash-in77[data-path="/dashboard/my-work"] .seg74 button{min-height:40px;padding:6px 12px;font-size:13.5px}
+ .dash-in77[data-path="/dashboard/payment"] .e153-next{margin:0 0 8px!important;padding:10px 12px!important;border-radius:16px}
+ .dash-in77[data-path="/dashboard/payment"] .earn88-tabs{margin:0 0 8px!important}
+ .dash-in77[data-path="/dashboard/payment"] .card74{margin-bottom:0!important;padding:10px 12px!important}
+ .dash-in77[data-path="/dashboard/payment"] .wallet150-vault{padding:10px 12px!important;margin-bottom:8px!important;border-radius:16px}
+ .dash-in77[data-path="/dashboard/payment"] .wallet149-list{margin-top:0!important}
+ html body .dash-in77[data-path="/dashboard/my-work"] .apps85-row{min-height:60px;padding:10px 12px}
+ html body .dash-in77[data-path="/dashboard/payment"] .earn88-row{min-height:60px;padding:10px 4px}
+ .dash-in77[data-path="/dashboard/payment"] .wallet149-row{min-height:60px;padding:10px 12px!important}
+ /* Browse workspace: rail compact, cards compact, cards compact */
+ .dash-in77[data-path="/dashboard/campaigns"] .rail340{margin:0 0 8px!important;padding-bottom:2px}
+ .dash-in77[data-path="/dashboard/campaigns"] .rail340-card{min-height:84px;padding:10px 12px!important}
+ .dash-in77[data-path="/dashboard/campaigns"] .grid74{gap:8px!important}
+ .dash-in77[data-path="/dashboard/campaigns"] .camp{padding:12px!important;border-radius:16px!important}
+ .dash-in77[data-path="/dashboard/campaigns"] .camp h3{font-size:16px!important;margin:6px 0 2px!important;line-height:1.25}
+ .dash-in77[data-path="/dashboard/campaigns"] .camp84-desc{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 6px!important;font-size:13px!important}
+ .dash-in77[data-path="/dashboard/campaigns"] .camp109-row{margin:2px 0!important;font-size:13px!important}
+ .dash-in77[data-path="/dashboard/campaigns"] .camp-cta72{margin-top:8px!important}
+ .dash-in77[data-path="/dashboard/campaigns"] .camp-cta72 .btn{min-height:44px!important}
+ /* worldwide/JP pattern clone (structure only, Iftopia colors):
+    Mercari dense clean card + status chip, PayPay balance header
+    tile, CrowdWorks/Timee gig status rows, LINE grouped rows,
+    SmartNews snap rail. Bug sweep: no clip/overlap/dead tap. */
+ .dash-in77[data-path="/dashboard/campaigns"] .camp84-badge{border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700}
+ .dash-in77[data-path="/dashboard/payment"] .e153-next{background:#6217ee;color:#fff;border:0}
+ .dash-in77[data-path="/dashboard/payment"] .e153-next small{color:#ede9fe}
+ .dash-in77[data-path="/dashboard/payment"] .e153-next .btn{background-color:#84cc16;color:#111!important;border:0;font-weight:800}
+ .dash-in77[data-path="/dashboard/my-work"] .badge{border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+ .dash-in77[data-path="/dashboard/my-work"] .apps85-row,.dash-in77[data-path="/dashboard/payment"] .wallet149-row{overflow:hidden}
+ .pay76-card form .btn{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 8px 20px rgba(98,23,238,.35)}
+ html[data-theme="dark"] .dash-in77[data-path="/dashboard/payment"] .e153-next{background:linear-gradient(135deg,#4c1d95,#6217ee);color:#fff}
+ /* Campaign detail apply-first: essentials, then Apply/pitch/submit */
+ .profile-grid:has(.pay76-card){display:flex!important;flex-direction:column;gap:10px;padding-top:10px}
+ .profile-grid:has(.pay76-card)>div:first-child{display:contents}
+ .profile-grid:has(.pay76-card) .camp76-back{order:1}
+ .profile-grid:has(.pay76-card) .camp76-card{order:2;padding:14px!important;border-radius:16px!important}
+ .profile-grid:has(.pay76-card) .pay76-card{order:3;position:static!important;padding:14px!important;border-radius:16px!important;margin:0!important}
+ .profile-grid:has(.pay76-card) .tiles{order:4}
+ .profile-grid:has(.pay76-card) .progress{order:5}
+ .profile-grid:has(.pay76-card) .panel{order:6}
+ .profile-grid:has(.pay76-card) .fold49{order:7}
+ .camp76-card h1{font-size:22px!important;margin:8px 0 4px!important;line-height:1.2}
+ .camp76-card .camp76-desc{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0 0!important;font-size:14px!important;line-height:1.45!important}
+ .camp76-card .camp76-sec{display:none!important}
+ .camp76-card .camp76-meta{margin:4px 0 0!important;gap:8px!important;font-size:13px!important}
+ .pay76-card h3{margin:0 0 6px!important;font-size:17px}
+ .pay76-amt{font-size:26px!important;line-height:1.1}
+ .pay76-card .illus314{display:none!important}
+ .pay76-card .field{margin-bottom:8px!important}
+ .pay76-card textarea.input{min-height:64px!important;height:64px!important}
+ .pay76-card .input{min-height:48px;font-size:16px}
+ .pay76-card form .btn{min-height:50px;width:100%}
+ .tiles{gap:8px!important}
+ .tile{padding:10px!important;border-radius:14px!important}
+ .panel{padding:14px!important;border-radius:16px!important;margin-bottom:10px!important}
+}
+@media(max-width:360px){
+ .dash-in77[data-path="/dashboard/my-work"] .stat74 b,.dash-in77[data-path="/dashboard/payment"] .stat74 b{font-size:13.5px!important}
+ .dash-in77[data-path="/dashboard/my-work"] .stat74-tile,.dash-in77[data-path="/dashboard/payment"] .stat74-tile{display:none!important}
+ .camp76-card h1{font-size:20px!important}
+}

@@ -4838,5 +4838,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i345 committed cap remaining per campaign',adm345.includes('Committed')&&adm345.includes('Cap / promoter'));
  ok('i345 method totals promoter totals',adm345.includes('By method / মাধ্যম অনুযায়ী')&&adm345.includes('Available {money308'));
 }
+{ // i346 (built i344 local) mobile workspace + apply-first + no floating AI
+ const css344=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const seg344=css344.slice(css344.indexOf("i344 owner"));
+ ok('i346 floating small AI logo gone mobile', seg344.includes('.mascot-coach{display:none!important'));
+ ok('i346 workspace boxes mywork payment browse normal scroll', ['/dashboard/my-work','/dashboard/payment','/dashboard/campaigns'].every(x=>seg344.includes(x)) && seg344.includes('repeat(4,minmax(0,1fr))') && !seg344.includes('height:100dvh'));
+ ok('i345 compact rows workspace feel', seg344.includes('.apps85-row{min-height:60px') && seg344.includes('.wallet149-row{min-height:60px'));
+ ok('i345 campaign apply pitch submit first screen', seg344.includes('.profile-grid:has(.pay76-card) .pay76-card{order:3') && seg344.includes('.camp76-card .camp76-sec{display:none!important}'));
+ ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 346/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
