@@ -5692,3 +5692,14 @@ html[data-theme="dark"] .ifto206 .ifto303-id small{color:#a8b3c7}
  .pf73-card:hover{border-color:#ddd6fe;box-shadow:0 12px 32px rgba(42,16,101,.08)}
 }
 @media(prefers-reduced-motion:reduce){.pf306-edit,.pf306-cam,.pf306-id,.pf306-chans,.pf73-card{transition:none}.pf306-edit:hover,.pf306-cam:hover{transform:none}}
+
+/* i311 owner chat clean: no blue boxes on input click, no small AI /
+   Online / knowledge lines, formal clean reply, link inline one line */
+.ifto206-composer:focus-within{outline:none!important;border-color:#ddd6fe;box-shadow:0 18px 40px rgba(80,40,160,.16)}
+.ifto206-composer textarea:focus,.ifto206-composer textarea:focus-visible{outline:none!important;box-shadow:none!important}
+.ifto206-composer button:focus-visible{outline:none!important;box-shadow:0 0 0 2px var(--lav)}
+.ifto58-composer .ifto194-send-on{background:var(--purple)!important;color:#fff}
+.ifto303-id{display:flex;align-items:center}
+.ifto206 .mascot-msg.ifto311-reply{white-space:normal;line-height:1.65;font-size:14.5px;color:var(--ink)}
+.ifto206-action{display:inline;margin:0 0 0 8px;padding:0;border-radius:0;background:none;color:var(--purple-deep)!important;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.ifto206-action:hover{color:var(--purple)!important}

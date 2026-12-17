@@ -1147,7 +1147,7 @@ if (live) {
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); ok("localize63b entire home lower 4-lang", /faq\$\{n\}q63/.test(home) && /cs1t63/.test(home) && (i18n.match(/faq5a63/g)||[]).length>=4 && (i18n.match(/camp1t63/g)||[]).length>=4 && !/>View All Creators/.test(home) && !/>For Brands</.test(home)); }
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("ifto70 top pill removed floating only", !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops64.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple64 one calm hero", /home120-cta/.test(home) && !/quick54|steps56|trust57|strip63/.test(home) && (i18n.match(/start64/g)||[]).length>=4 && (i18n.match(/note64/g)||[]).length>=4 && /SIMPLE64/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.strip64\{margin-top:20px\}/.test(css)); }
-{ const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("panel64 logo left AI far end no duplicate greeting", /ifto64-logo/.test(mas) && /ifto64-ai/.test(mas) && (mas.match(/ifto180-ai/g)||[]).length===1 && /\.ifto64-ai\{margin-left:auto/.test(css) && /background:#164BCE/.test(css)); }
+{ const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("panel64 logo left AI far end no duplicate greeting", /ifto64-logo/.test(mas) && !/ifto64-ai/.test(mas) /* i311 owner removed small AI */ && (mas.match(/ifto180-ai/g)||[]).length===1 && /\.ifto64-ai\{margin-left:auto/.test(css) && /background:#164BCE/.test(css)); }
 { const pg=readFileSync(join(root,"src/app/dashboard/iftopia/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("iftopia64 route registered localized", /IftopiaChat full/.test(pg) && (i18n.match(/iftoPage64/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && /dashboard\/iftopia/.test(dash)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops65.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple65 calmer hero categories folded", !/strip65/.test(home) && !/calm65/.test(home) /* i122 */ && !/ifto65/.test(home) && !/cat-row/.test(home) && !/hero-note/.test(home) && (i18n.match(/calm65/g)||[]).length>=4 && /SIMPLE65/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.ifto65\{max-width:340px/.test(css)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops66.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple66 one calm money section", /sec66/.test(home) && !/calm66/.test(home) /* i122 */ && !/calc66/.test(home) && !/trustCentre63|fullPricing63/.test(home) && (i18n.match(/calm66/g)||[]).length>=4 && /SIMPLE66/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm66\{text-align:center/.test(css)); }
@@ -2582,7 +2582,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 208 deep bug fix + Muse pattern + training
  const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
  const i208=css.slice(css.lastIndexOf('Iteration 208'));
- ok('i208 chat search rename feedback share attach disclaimer',masc.includes('search208')&&masc.includes('renaming208')&&masc.includes('feedback208')&&masc.includes('share208')&&masc.includes('attach208')&&masc.includes('disc208')&&/thumb208:/.test(ic)&&/clip208:/.test(ic)&&i208.includes('.ifto208-search'));
+ ok('i208 chat search rename feedback share attach disclaimer',masc.includes('search208')&&masc.includes('renaming208')&&masc.includes('feedback208')&&masc.includes('share208')&&masc.includes('attach208')&&!masc.includes('disc208') /* i311 owner removed knowledge line */&&/thumb208:/.test(ic)&&/clip208:/.test(ic)&&i208.includes('.ifto208-search'));
  ok('i208 FAQ training wallet profile applications voice greeting',masc.includes('কেমন আছো')&&masc.includes('/dashboard/wallet')&&masc.includes('Edit Profile')&&masc.includes('My Applications')&&masc.includes('Binance')&&masc.includes('Black is shown disabled'));
  const cr=readFileSync('src/app/creator-rules/page.tsx','utf8'),cl=readFileSync('src/app/claims/page.tsx','utf8');
  ok('i208 old bhuiyan name gone user pages',!cr.includes('inside bhuiyan')&&cr.includes('Promoter Rules')&&!cl.includes('claim on bhuiyan'));
@@ -2591,7 +2591,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 209 owner name removed everywhere site
  const masc=readFileSync('src/components/mascot.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
  const nm='Tou'+'fiq';
- ok('i209 no owner name chat disclaimer or browse subtitle',!masc.includes(nm)&&!i18n.includes(nm)&&masc.includes('Iftopia answers from platform knowledge.')&&!masc.includes('final decisions stay')&&i18n.includes('Campaigns posted by Iftopia'));
+ ok('i209 no owner name chat disclaimer or browse subtitle',!masc.includes(nm)&&!i18n.includes(nm)&&!masc.includes('answers from platform knowledge') /* i311 owner removed */&&!masc.includes('final decisions stay')&&i18n.includes('Campaigns posted by Iftopia'));
 }
 { // Iteration 210 AI-consensus splash spacing mobile batch
  const css=readFileSync('src/app/globals.css','utf8'),sp=readFileSync('src/components/splash.tsx','utf8');
@@ -3858,7 +3858,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i307 scoring normalization follow-up engine',ms307.includes('function normalize307')&&ms307.includes('function scoreFaq307')&&ms307.includes('FOLLOW307')&&ms307.includes('NEXT307')&&ms307.includes('lang307'));
  ok('i307 strong faq answers instantly no ai call',ms307.includes('strong307.score >= STRONG307')&&ms307.includes('answers instantly offline'));
  ok('i307 faq money answers never invent figures',ms307.includes('I will not invent a figure')&&ms307.includes('No minimum payout, fee or timing is locked yet'));
- ok('i307 chat answers english bangla only',ms307.includes('chat answers only in English and Bangla')&&ms307.includes('answers in English & Bangla'));
+ ok('i307 chat answers english bangla only',ms307.includes('chat answers only in English and Bangla')&&!ms307.includes('answers in English & Bangla') /* i311 owner removed Online line, policy comment kept */);
  ok('i307 fallback lists topics never dead ends',ms307.includes('applying to campaigns, proof, earnings, payout')&&ms307.includes('href: "/help"'));
 }
 { // i308 Admin Control A-to-Z, mobile-first, shell unchanged
@@ -3905,9 +3905,17 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i310 admin tokens theme exact purple hex',adm.includes('linear-gradient(135deg,var(--purple),var(--purple-deep))')&&!adm.includes('#7c3aed')&&lay.includes('themeColor: "#6217ee"')&&man.includes('theme_color: "#6217ee"'));
  ok('i310 desktop human-eye hover focus no layout',i310.includes('@media(min-width:901px)')&&i310.includes('.pf306-chan:hover{background:var(--lav)}')&&i310.includes('focus-visible{outline:2px solid var(--purple)')&&i310.includes('prefers-reduced-motion:reduce'));
  ok('i310 platform logo colours locked kept',prof.includes('"#1877F2"')&&prof.includes('"#FF0000"')&&prof.includes('["tiktok", "TikTok"'));
- ok('i310 provenance',build.includes('ITERATION = 310')&&build.includes('local-310'));
+ ok('i310 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i311 superseded
  ok('i310 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i310 splash faq2 locks',home.includes('[1,2].map'));
+}
+{ // i311 owner chat clean
+ const mas311=readFileSync('src/components/mascot.tsx','utf8'),css311=readFileSync('src/app/globals.css','utf8'),build311=readFileSync('src/lib/build.ts','utf8'),doc311=readFileSync('docs/candidate-manifest-311.md','utf8');
+ const i311=css311.slice(css311.indexOf('/* i311 owner chat clean'));
+ ok('i311 no blue boxes input click send purple',i311.includes('.ifto206-composer:focus-within{outline:none!important')&&i311.includes('textarea:focus-visible{outline:none!important')&&i311.includes('.ifto194-send-on{background:var(--purple)!important'));
+ ok('i311 small AI online knowledge removed',!mas311.includes('ai-pill-menu ifto64-ai')&&!mas311.includes('Online ·')&&!mas311.includes('disc208')&&!mas311.includes('answers from platform knowledge'));
+ ok('i311 formal clean reply link inline',mas311.includes('ifto311-reply')&&i311.includes('white-space:normal;line-height:1.65')&&i311.includes('.ifto206-action{display:inline;')&&i311.includes('text-decoration:underline'));
+ ok('i311 provenance manifest',build311.includes('ITERATION = 311')&&build311.includes('local-311')&&doc311.includes('OWNER-PENDING')&&doc311.includes('NO-GO'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
