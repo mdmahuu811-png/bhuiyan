@@ -2559,7 +2559,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // batch guards: receipt localisation (17:04) + mascot aria localisation
  const earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),masc=readFileSync('src/components/mascot.tsx','utf8');
  ok('batch receipt localised guard',earn.includes('t("demoNoPayment")')&&earn.includes('t("receipt97")')&&earn.includes('t("paymentMethod")')&&earn.includes('t("statusPaid149")')&&!/Demo preview — no real payment|Payment method:|Requested:/.test(earn));
- ok('batch mascot aria localised en bn hi ne',!/aria-label="Close"|aria-label="Iftopia typing"/.test(masc)&&masc.includes('বন্ধ করো')&&masc.includes('वॉइस से बोलें')&&masc.includes('भ्वाइसमा बोल्नुहोस्'));
+ ok('batch mascot aria localised en bn',masc.includes('বন্ধ করো')&&masc.includes('ভয়েসে বলো')&&masc.includes('chat answers only in English and Bangla')); // i307 owner: chat en/bn only
 }
 { // Iteration 206 Iftopia chat Muse pattern history multiline copy call disabled
  const masc=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),ic=readFileSync('src/components/line-icon.tsx','utf8');
@@ -2568,7 +2568,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i206 multiline composer enter send shift newline autogrow',masc.includes('<textarea')&&masc.includes('e.shiftKey')&&masc.includes('Math.min(ta.scrollHeight, 140)')&&i206.includes('.ifto206-composer textarea'));
  ok('i206 copy retry edit stop actions',masc.includes('copy206')&&masc.includes('navigator.clipboard.writeText')&&masc.includes('retry206')&&masc.includes('editing206')&&masc.includes('stop206')&&/copy206:/.test(ic));
  ok('i206 call superseded i207 removed',!masc.includes('ifto206-call')&&!masc.includes('Call — under review'));
- ok('i206 context multi-part specific action follow chips',masc.includes('answer206')&&masc.includes('slice(0, 2)')&&masc.includes('ACTION206')&&masc.includes('ifto206-follow')&&!/mascotRelated/.test(masc));
+ ok('i206 context multi-part specific action follow chips',masc.includes('answer206')&&masc.includes('second.score >= STRONG307')&&masc.includes('ACTION206')&&masc.includes('ifto206-follow')&&!/mascotRelated/.test(masc));
 }
 
 { // Iteration 207 remove Call + voice upgrade/balance + read aloud
@@ -3835,6 +3835,17 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const auth304=readFileSync('src/lib/auth.tsx','utf8'),rules304=readFileSync('firestore.rules','utf8');
  ok('i304 owner gmail verified-email admin client and rules',auth304.includes('mdmahuu811@gmail.com')&&auth304.includes('u.emailVerified')&&auth304.includes('toLowerCase() === OWNER_ADMIN_EMAIL304')&&rules304.includes("request.auth.token.get('email', '') == 'mdmahuu811@gmail.com'")&&rules304.includes("request.auth.token.get('email_verified', false) == true")&&rules304.includes("data.role == 'admin'"));
  ok('i304 admin page no access-requests panel queues kept',!admin304.includes('Admin access requests')&&!admin304.includes('fetchAdminClaims')&&!admin304.includes('decideAdminClaim')&&admin304.includes('Verification queue')&&admin304.includes('Campaign moderation'));
+}
+{ // i307 smart FAQ engine without API key: scored intents, Banglish, typo tolerance
+ const ms307=readFileSync('src/components/mascot.tsx','utf8');
+ const faqCount307=(ms307.match(/^qa307\(/gm)||[]).length+(ms307.match(/keys:/g)||[]).length-1;
+ ok('i307 faq coverage expanded',faqCount307>=70&&ms307.includes('sample campaign')&&ms307.includes('registration fee')&&ms307.includes('proof dibo kivabe'));
+ ok('i307 banglish and misspelling keys',ms307.includes('apply korbo kivabe')&&ms307.includes('taka tulbo')&&ms307.includes('login hocche na')&&ms307.includes('campain: "campaign"')&&ms307.includes('editDist307'));
+ ok('i307 scoring normalization follow-up engine',ms307.includes('function normalize307')&&ms307.includes('function scoreFaq307')&&ms307.includes('FOLLOW307')&&ms307.includes('NEXT307')&&ms307.includes('lang307'));
+ ok('i307 strong faq answers instantly no ai call',ms307.includes('strong307.score >= STRONG307')&&ms307.includes('answers instantly offline'));
+ ok('i307 faq money answers never invent figures',ms307.includes('I will not invent a figure')&&ms307.includes('No minimum payout, fee or timing is locked yet'));
+ ok('i307 chat answers english bangla only',ms307.includes('chat answers only in English and Bangla')&&ms307.includes('answers in English & Bangla'));
+ ok('i307 fallback lists topics never dead ends',ms307.includes('applying to campaigns, proof, earnings, payout')&&ms307.includes('href: "/help"'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

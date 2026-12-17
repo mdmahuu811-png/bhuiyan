@@ -2,7 +2,7 @@
 // Mascot AI chat (confirmed, replaces Messages/support entry):
 // chameleon avatar, answers bn/en/hi/ne from the server AI route
 // (/api/iftopia-ai) when an API key is configured, with the built-in
-// keyword-FAQ below as automatic fallback so the chat never breaks.
+// smart FAQ engine below (scored intents, Banglish, typo-tolerant) as automatic fallback so the chat never breaks.
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -95,7 +95,7 @@ FAQ.push({ href: "/trust", keys: ["demo and what is real", "কোনটা demo
 
 // i208 training: more real Iftopia questions answered in 4 languages
 FAQ.push(
-{ href:"/dashboard/campaigns", keys:["hello","hey","how are you","কেমন আছো","কেমন আছ","नमस्ते","कैसे हो","नमस्कार","कस्तो छ"], a:{
+{ href:"/dashboard/campaigns", keys:["hello","hi","hey","hii","helo","how are you","kemon acho","কেমন আছো","কেমন আছ","नमस्ते","कैसे हो","नमस्कार","कस्तो छ"], a:{
  en:"Hello! I am well, thank you. Ask me about campaigns, proof, earnings, payout or your profile — I answer in your language.",
  bn:"হ্যালো! আমি ভালো আছি, ধন্যবাদ। Campaign, proof, earnings, payout বা profile নিয়ে জিজ্ঞেস করো — তোমার ভাষাতেই উত্তর দিবো।",
  hi:"नमस्ते! मैं ठीक हूँ, धन्यवाद। Campaign, proof, earnings, payout या profile के बारे में पूछें — आपकी भाषा में जवाब दूँगा।",
@@ -130,7 +130,7 @@ FAQ.push(
  bn:"Settings স্তরে স্তরে খোলে: Account, Notification preferences, Security — Change password Security-র ভিতরে আরো গভীরে। উপরের bell-এ notification দেখায়, ছোট আর পাতলা করে।",
  hi:"Settings परतों में खुलता है: Account, Notification preferences, Security — Change password Security के अंदर और गहरा है। ऊपर bell में notification दिखते हैं, छोटे और पतले।",
  ne:"Settings तह-तहमा खुल्छ: Account, Notification preferences, Security — Change password Security भित्र अझ गहिरो छ। माथिको bell मा notification देखिन्छ, सानो र पातलो।"}},
-{ href:"/dashboard/wallet", keys:["binance uid","uid","minimum payout","minimum","সর্বনিম্ন","न्यूनतम"], a:{
+{ href:"/dashboard/wallet", keys:["binance","binance uid","uid","minimum payout","minimum","সর্বনিম্ন","न्यूनतम"], a:{
  en:"For Binance, save your UID as the destination in My Wallet. No minimum payout, fee or timing is locked yet — I will not invent one; the campaign terms and your payout status show the real figures.",
  bn:"Binance-এর জন্য My Wallet-এ UID destination হিসেবে save করো। Minimum payout, fee বা timing এখনো lock হয়নি — আমি বানিয়ে বলবো না; campaign terms আর payout status-এ আসল হিসাব দেখাবে।",
  hi:"Binance के लिए My Wallet में UID destination के रूप में save करें। Minimum payout, fee या timing अभी तय नहीं है — मैं बनाकर नहीं कहूँगा; campaign terms और payout status में असली आँकड़े दिखेंगे।",
@@ -179,11 +179,278 @@ FAQ.push(
  hi:"Safety पहले: Iftopia chat में कभी password, PIN या OTP नहीं माँगता। कोई माँगे तो न दें — रुकें, screenshot लें, Help से report करें।",
  ne:"Safety पहिले: Iftopia ले chat मा कहिल्यै password, PIN वा OTP माग्दैन। कसैले मागे नदिनुहोस् — रोक्नुहोस्, screenshot लिनुहोस्, Help बाट report गर्नुहोस्।"}},
 );
+// i307 smart FAQ expansion: full promoter journey, Banglish + misspellings
+const qa307 = (href: string, keys: string[], en: string, bn: string, hi: string, ne: string) => FAQ.push({ href, keys, a: { en, bn, hi, ne } });
+qa307("/dashboard/campaigns",["thank","thanks","dhonnobad","dhanyabad","ধন্যবাদ","शुक्रिया","धन्यवाद","धन्यवाद छ"],
+ "You are welcome! Next, browse campaigns and apply to one that fits your audience.",
+ "স্বাগতম! এরপর campaign দেখে audience-এর সাথে মেলে এমন একটায় apply করো।",
+ "आपका स्वागत है! आगे campaign देखें और audience से मेल खाने वाले में apply करें।",
+ "स्वागत छ! त्यसपछि campaign हेरेर audience सँग मिल्ने एउटामा apply गर्नुहोस्।");
+qa307("/dashboard/campaigns",["bye","goodbye","allah hafez","বিদায়","अलविदा","बिदा"],
+ "Goodbye for now! Your campaigns, earnings and chat history stay saved — come back anytime.",
+ "এখনকার মতো বিদায়! Campaign, earnings আর chat history saved থাকবে — যেকোনো সময় ফিরে এসো।",
+ "अभी के लिए अलविदा! Campaign, earnings और chat history saved रहेंगे — कभी भी वापस आएँ।",
+ "अहिलेलाई बिदा! Campaign, earnings र chat history saved रहन्छ — जुनसुकै बेला फर्कनुहोस्।");
+qa307("/dashboard/iftopia",["who are you","your name","tumi ke","tomar nam","তুমি কে","তোমার নাম","तुम कौन","तपाईं को"],
+ "I am Iftopia AI, your guide inside Iftopia. I help with campaigns, applying, proof, earnings, payout and profile — ask in Bangla, English, Hindi, Nepali or Banglish.",
+ "আমি Iftopia AI, Iftopia-র ভেতরে তোমার গাইড। Campaign, apply, proof, earnings, payout আর profile নিয়ে সাহায্য করি — বাংলা, English, Hindi, Nepali বা Banglish-এ জিজ্ঞেস করো।",
+ "मैं Iftopia AI हूँ, Iftopia के अंदर आपका गाइड। Campaign, apply, proof, earnings, payout और profile में मदद करता हूँ — Bangla, English, Hindi, Nepali या Banglish में पूछें।",
+ "म Iftopia AI हुँ, Iftopia भित्र तपाईंको गाइड। Campaign, apply, proof, earnings, payout र profile मा मद्दत गर्छु — Bangla, English, Hindi, Nepali वा Banglish मा सोध्नुहोस्।");
+qa307("/login",["login hocche na","login problem","cant login","cannot login","sign in problem","লগইন হচ্ছে না","लॉगिन नहीं","लगइन भएन"],
+ "Check the email and password, then try again from Login. If Google sign-in was used before, use the same Google account. Still stuck? Use forgot password, then open Help.",
+ "Email আর password মিলিয়ে Login থেকে আবার চেষ্টা করো। আগে Google দিয়ে ঢুকে থাকলে একই Google account ব্যবহার করো। তবু না হলে forgot password ব্যবহার করে Help খোলো।",
+ "Email और password मिलाकर Login से फिर कोशिश करें। पहले Google से आए थे तो वही Google account इस्तेमाल करें। फिर भी न हो तो forgot password इस्तेमाल करके Help खोलें।",
+ "Email र password मिलाएर Login बाट फेरि प्रयास गर्नुहोस्। पहिले Google बाट आउनुभएको भए त्यही Google account प्रयोग गर्नुहोस्। अझै नभए forgot password प्रयोग गरेर Help खोल्नुहोस्।");
+qa307("/forgot-password",["forgot password","password vule","password bhule","reset password","পাসওয়ার্ড ভুলে","पासवर्ड भूल","पासवर्ड बिर्से"],
+ "Tap forgot password on the login page and follow the email link to set a new password. Never share the reset link, password or OTP with anyone.",
+ "Login page-এ forgot password চাপো, email-এর link দিয়ে নতুন password বসাও। Reset link, password বা OTP কারো সাথে share করো না।",
+ "Login page पर forgot password दबाएँ, email link से नया password बनाएँ। Reset link, password या OTP किसी से share न करें।",
+ "Login page मा forgot password थिच्नुहोस्, email link बाट नयाँ password बनाउनुहोस्। Reset link, password वा OTP कसैसँग share नगर्नुहोस्।");
+qa307("/dashboard/profile",["followers koto lagbe","follower requirement","minimum followers","কত follower","कितने follower","कति follower"],
+ "No single follower number is locked for every campaign. Add your real channels and follower counts in Profile, then check each campaign's requirements before applying.",
+ "সব campaign-এর জন্য একটা follower সংখ্যা lock করা নেই। Profile-এ আসল channel আর follower সংখ্যা দাও, apply করার আগে প্রতিটা campaign-এর শর্ত দেখো।",
+ "हर campaign के लिए एक follower संख्या तय नहीं है। Profile में असली channel और follower संख्या दें, apply से पहले हर campaign की शर्त देखें।",
+ "हरेक campaign का लागि एउटै follower संख्या तय छैन। Profile मा वास्तविक channel र follower संख्या दिनुहोस्, apply अघि हरेक campaign को सर्त हेर्नुहोस्।");
+qa307("/dashboard/profile",["profile complete","profile %","profile koto","প্রোফাইল সম্পূর্ণ","profile पूरा","profile पूरा"],
+ "Finish Profile section by section: identity, bio, photo and My Channels with real public links. A complete profile helps selection and verification.",
+ "Profile একটা একটা section করে শেষ করো: identity, bio, photo আর My Channels-এ আসল public link। সম্পূর্ণ profile selection আর verification-এ সাহায্য করে।",
+ "Profile एक-एक section करके पूरी करें: identity, bio, photo और My Channels में असली public link। पूरी profile selection और verification में मदद करती है।",
+ "Profile एक-एक section गरेर पूरा गर्नुहोस्: identity, bio, photo र My Channels मा वास्तविक public link। पूरा profile ले selection र verification मा मद्दत गर्छ।");
+qa307("/get-started",["verification pending","verify hote koto din","verification kotodin","ভেরিফাই হতে কত","सत्यापन कब","प्रमाणीकरण कहिले"],
+ "Verification is reviewed by Iftopia; no fixed timeline is promised. Keep profile and channel links real and public, and check your profile status — apply only when a campaign fits.",
+ "Verification Iftopia review করে; নির্দিষ্ট সময়ের প্রতিশ্রুতি নেই। Profile আর channel link আসল ও public রাখো, profile status দেখো — মানানসই campaign এলেই apply করো।",
+ "Verification Iftopia review करता है; तय समय का वादा नहीं है। Profile और channel link असली व public रखें, profile status देखें — मेल खाने वाला campaign आए तभी apply करें।",
+ "Verification Iftopia ले review गर्छ; तय समयको वाचा छैन। Profile र channel link वास्तविक र public राख्नुहोस्, profile status हेर्नुहोस् — मिल्ने campaign आए मात्र apply गर्नुहोस्।");
+qa307("/dashboard/profile",["verification rejected","verify reject","ভেরিফাই বাতিল","सत्यापन अस्वीकृत","प्रमाणीकरण अस्वीकृत"],
+ "Fix what may have failed: real identity details, public channel links and a work sample, then submit again from Profile. If it still fails, ask through Help with what you changed.",
+ "যা ভুল হতে পারে ঠিক করো: আসল identity তথ্য, public channel link আর work sample দিয়ে Profile থেকে আবার জমা দাও। তবু না হলে কী বদলেছো জানিয়ে Help-এ জিজ্ঞেস করো।",
+ "जो गलत हो सकता है ठीक करें: असली identity जानकारी, public channel link और work sample देकर Profile से फिर भेजें। फिर भी न हो तो क्या बदला बताकर Help में पूछें।",
+ "गलत हुन सक्ने कुरा मिलाउनुहोस्: वास्तविक identity जानकारी, public channel link र work sample दिएर Profile बाट फेरि पठाउनुहोस्। अझै नभए के बदल्नुभयो भनेर Help मा सोध्नुहोस्।");
+qa307("/dashboard/campaigns",["sample campaign","demo campaign","sample ki","স্যাম্পল","नमूना campaign","नमुना campaign"],
+ "Sample campaigns are examples only — they are labelled Sample, Apply stays disabled, and they never pay. Wait for a real active campaign, then apply from Browse Campaigns.",
+ "Sample campaign শুধু উদাহরণ — Sample লেখা থাকে, Apply বন্ধ থাকে, এতে payment হয় না। আসল active campaign এলে Browse Campaigns থেকে apply করো।",
+ "Sample campaign केवल उदाहरण हैं — Sample लिखा रहता है, Apply बंद रहता है, इनमें payment नहीं होता। असली active campaign आए तो Browse Campaigns से apply करें।",
+ "Sample campaign उदाहरण मात्र हुन् — Sample लेखिएको हुन्छ, Apply बन्द रहन्छ, यसमा payment हुँदैन। वास्तविक active campaign आए Browse Campaigns बाट apply गर्नुहोस्।");
+qa307("/dashboard/campaigns",["campaign nai","no campaign","campaign kokhon asbe","ক্যাম্পেইন নেই","campaign नहीं है","campaign छैन"],
+ "No fitting campaign right now does not mean none will come. Keep profile and channels ready, check Browse Campaigns again later, and turn notifications on in Settings.",
+ "এখন মানানসই campaign নেই মানে আর আসবে না তা নয়। Profile আর channel তৈরি রাখো, পরে আবার Browse Campaigns দেখো, Settings-এ notification চালু রাখো।",
+ "अभी मेल खाने वाला campaign नहीं है मतलब आगे नहीं आएगा ऐसा नहीं। Profile और channel तैयार रखें, बाद में फिर Browse Campaigns देखें, Settings में notification चालू रखें।",
+ "अहिले मिल्ने campaign छैन भनेको पछि आउँदैन भन्ने होइन। Profile र channel तयार राख्नुहोस्, पछि फेरि Browse Campaigns हेर्नुहोस्, Settings मा notification चालू राख्नुहोस्।");
+qa307("/dashboard/campaigns",["slot full","slots full","slot sesh","স্লট শেষ","slot खत्म","slot सकियो"],
+ "If slots are full, that campaign cannot take more promoters. Do not pay anyone for a slot — check Browse Campaigns for the next fitting campaign.",
+ "Slot শেষ হলে ওই campaign আর promoter নিতে পারে না। Slot-এর জন্য কাউকে টাকা দিও না — পরের মানানসই campaign Browse Campaigns-এ দেখো।",
+ "Slot खत्म हो तो वह campaign और promoter नहीं ले सकता। Slot के लिए किसी को पैसे न दें — अगला मेल खाने वाला campaign Browse Campaigns में देखें।",
+ "Slot सकिए त्यो campaign ले थप promoter लिन सक्दैन। Slot का लागि कसैलाई पैसा नदिनुहोस् — अर्को मिल्ने campaign Browse Campaigns मा हेर्नुहोस्।");
+qa307("/dashboard/applications",["reapply","apply again","abar apply","আবার apply","फिर apply","फेरि apply"],
+ "You can apply again after an application is withdrawn or rejected, if the campaign is still open. One live application per campaign — check My Applications first.",
+ "Application withdrawn বা rejected হলে, campaign খোলা থাকলে আবার apply করা যায়। এক campaign-এ একটাই live application — আগে My Applications দেখো।",
+ "Application withdrawn या rejected हो तो, campaign खुला हो तो फिर apply कर सकते हैं। एक campaign में एक ही live application — पहले My Applications देखें।",
+ "Application withdrawn वा rejected भए, campaign खुला भए फेरि apply गर्न सकिन्छ। एउटा campaign मा एउटै live application — पहिले My Applications हेर्नुहोस्।");
+qa307("/dashboard/applications",["withdraw application","apply cancel","application batil","আবেদন বাতিল","आवेदन रद्द","आवेदन रद्द गर्न"],
+ "Open My Applications and withdraw your own pending application there. After withdrawing, you may apply again if the campaign is still open.",
+ "My Applications খুলে নিজের pending application withdraw করো। Withdraw-এর পর campaign খোলা থাকলে আবার apply করা যাবে।",
+ "My Applications खोलकर अपनी pending application withdraw करें। Withdraw के बाद campaign खुला हो तो फिर apply कर सकते हैं।",
+ "My Applications खोलेर आफ्नो pending application withdraw गर्नुहोस्। Withdraw पछि campaign खुला भए फेरि apply गर्न सकिन्छ।");
+qa307("/dashboard/orders",["selected hoisi","selected hoyechi","ami selected","সিলেক্ট হয়েছি","selected हो गया","selected भएँ"],
+ "Congratulations! Open My Orders — your active order has the logo and brief. Post with the logo visible, then submit the live post link as proof from that order.",
+ "অভিনন্দন! My Orders খোলো — active order-এ logo আর brief আছে। Logo দেখা যায় এমনভাবে post করে ওই order থেকে live post link proof দাও।",
+ "बधाई हो! My Orders खोलें — active order में logo और brief है। Logo दिखे ऐसे post करके उसी order से live post link proof दें।",
+ "बधाई छ! My Orders खोल्नुहोस् — active order मा logo र brief छ। Logo देखिने गरी post गरेर त्यही order बाट live post link proof दिनुहोस्।");
+qa307("/dashboard/orders",["logo kothay pabo","logo download","logo pai nai","লোগো কোথায়","logo कहाँ","logo कहाँ पाउने"],
+ "Your logo comes with the selected order in My Orders. If the order is active but no logo/brief shows, note the order and ask through Help — do not post with a wrong logo.",
+ "Logo selected order-এর সাথে My Orders-এ আসে। Order active কিন্তু logo/brief না দেখালে order টা নোট করে Help-এ জানাও — ভুল logo দিয়ে post করো না।",
+ "Logo selected order के साथ My Orders में आता है। Order active हो पर logo/brief न दिखे तो order नोट करके Help में बताएँ — गलत logo से post न करें।",
+ "Logo selected order सँग My Orders मा आउँछ। Order active भए पनि logo/brief नदेखिए order नोट गरेर Help मा भन्नुहोस् — गलत logo ले post नगर्नुहोस्।");
+qa307("/dashboard/orders",["logo kivabe bosabo","logo placement","logo lagabo","লোগো বসাবো","logo लगाना","logo राख्ने"],
+ "Follow the order brief: keep the logo clearly visible in your video/post for the agreed window, and do not cover or crop it out. Then submit the live link as proof.",
+ "Order brief মানো: ঠিক করা সময় জুড়ে ভিডিও/post-এ logo পরিষ্কার দেখা যেতে হবে, ঢেকে বা কেটে ফেলো না। তারপর live link proof দাও।",
+ "Order brief मानें: तय समय तक video/post में logo साफ दिखना चाहिए, ढकें या काटें नहीं। फिर live link proof दें।",
+ "Order brief मान्नुहोस्: तय समयभरि video/post मा logo स्पष्ट देखिनुपर्छ, नछोप्नुहोस् नकाट्नुहोस्। त्यसपछि live link proof दिनुहोस्।");
+qa307("/dashboard/orders",["post delete","delete post","post muche","পোস্ট মুছে","post हटाना","post मेटाउने"],
+ "Do not delete the post during the agreed keep-live window — counted views need the live post. If something is wrong, message through the order/Help before deleting.",
+ "ঠিক করা keep-live সময়ে post মুছো না — counted views-এর জন্য live post লাগে। কিছু ভুল হলে মোছার আগে order/Help দিয়ে জানাও।",
+ "तय keep-live समय में post न हटाएँ — counted views के लिए live post चाहिए। कुछ गलत हो तो हटाने से पहले order/Help से बताएँ।",
+ "तय keep-live समयमा post नमेटाउनुहोस् — counted views का लागि live post चाहिन्छ। केही गलत भए मेटाउनुअघि order/Help बाट भन्नुहोस्।");
+qa307("/dashboard/orders",["proof link vul","wrong proof","proof edit","ভুল proof","गलत proof","गलत proof link"],
+ "Open the order in My Orders and correct/resubmit the live post link if the order allows it. Use the exact public post link, not your profile or channel link.",
+ "My Orders-এ order খুলে সুযোগ থাকলে live post link ঠিক করে আবার জমা দাও। Profile/channel link নয়, ঠিক public post link টাই দাও।",
+ "My Orders में order खोलकर मौका हो तो live post link ठीक करके फिर भेजें। Profile/channel link नहीं, ठीक public post link ही दें।",
+ "My Orders मा order खोलेर मौका भए live post link मिलाएर फेरि पठाउनुहोस्। Profile/channel link होइन, ठीक public post link नै दिनुहोस्।");
+qa307("/dashboard/orders",["proof rejected","proof batil","proof reject hoise","proof বাতিল","proof अस्वीकृत","proof अस्वीकृत भयो"],
+ "Read the revision/rejection note on the order, fix exactly that — logo visibility, live link or brief — then resubmit proof from My Orders. If you disagree, raise a dispute with evidence.",
+ "Order-এর revision/rejection note পড়ো, ঠিক সেটাই ঠিক করো — logo দেখা, live link বা brief — তারপর My Orders থেকে আবার proof দাও। একমত না হলে প্রমাণসহ dispute খোলো।",
+ "Order का revision/rejection note पढ़ें, ठीक वही ठीक करें — logo दिखना, live link या brief — फिर My Orders से proof फिर भेजें। सहमत न हों तो प्रमाण सहित dispute खोलें।",
+ "Order को revision/rejection note पढ्नुहोस्, ठीक त्यही मिलाउनुहोस् — logo देखिनु, live link वा brief — त्यसपछि My Orders बाट proof फेरि पठाउनुहोस्। सहमत नभए प्रमाणसहित dispute खोल्नुहोस्।");
+qa307("/view-verification",["views count hocche na","view kom","views not counting","ভিউ কম","views कम","view कम"],
+ "Counted views are verified from the live post and invalid views are removed, so counted can be lower than the platform number. Keep the post live and public, then check Earnings/order status.",
+ "Counted views live post থেকে verify হয় আর invalid views বাদ যায়, তাই platform সংখ্যার চেয়ে কম হতে পারে। Post live ও public রাখো, তারপর Earnings/order status দেখো।",
+ "Counted views live post से verify होते हैं और invalid views हटते हैं, इसलिए platform संख्या से कम हो सकते हैं। Post live व public रखें, फिर Earnings/order status देखें।",
+ "Counted views live post बाट verify हुन्छ र invalid views हट्छ, त्यसैले platform संख्याभन्दा कम हुन सक्छ। Post live र public राख्नुहोस्, त्यसपछि Earnings/order status हेर्नुहोस्।");
+qa307("/view-verification",["fake views","bot views","view kinbo","ভুয়া ভিউ","नकली views","नक्कली view"],
+ "Never buy or bot views — invalid views are removed from counted views and can harm your account. Grow views from your real audience and keep the post live.",
+ "Views কিনো না বা bot ব্যবহার করো না — invalid views counted থেকে বাদ যায় আর account-এর ক্ষতি হতে পারে। আসল audience থেকে views বাড়াও, post live রাখো।",
+ "Views न खरीदें न bot इस्तेमाल करें — invalid views counted से हटते हैं और account को नुकसान हो सकता है। असली audience से views बढ़ाएँ, post live रखें।",
+ "Views नकिन्नुहोस् न bot प्रयोग गर्नुहोस् — invalid views counted बाट हट्छ र account लाई हानि हुन सक्छ। वास्तविक audience बाट views बढाउनुहोस्, post live राख्नुहोस्।");
+qa307("/dashboard/earnings",["pending keno","taka pending","earnings pending","পেন্ডিং কেন","pending क्यों","pending किन"],
+ "Pending means proof/views are still being checked or a decision is open. It moves to Available after approval — check the order in My Orders and Earnings for the current state.",
+ "Pending মানে proof/views এখনো check হচ্ছে বা সিদ্ধান্ত বাকি। Approve হলে Available-এ যাবে — বর্তমান অবস্থা My Orders আর Earnings-এ দেখো।",
+ "Pending मतलब proof/views अभी check हो रहे हैं या निर्णय बाकी है। Approve होने पर Available में जाएगा — वर्तमान स्थिति My Orders और Earnings में देखें।",
+ "Pending भनेको proof/views अझै check हुँदैछ वा निर्णय बाँकी छ। Approve भएपछि Available मा जान्छ — वर्तमान अवस्था My Orders र Earnings मा हेर्नुहोस्।");
+qa307("/dashboard/wallet",["payout kivabe tulbo","taka tulbo","taka uthabo","টাকা তুলবো","पैसे निकालना","पैसा झिक्ने"],
+ "When Earnings shows Available above $0, open My Wallet, choose your saved bKash, Nagad or Binance destination, and request payout there. Add the destination first if none is saved.",
+ "Earnings-এ Available $0-এর বেশি দেখালে My Wallet খোলো, saved bKash, Nagad বা Binance destination বেছে payout request করো। Destination save করা না থাকলে আগে যোগ করো।",
+ "Earnings में Available $0 से ज़्यादा दिखे तो My Wallet खोलें, saved bKash, Nagad या Binance destination चुनकर payout request करें। Destination save न हो तो पहले जोड़ें।",
+ "Earnings मा Available $0 भन्दा बढी देखिए My Wallet खोल्नुहोस्, saved bKash, Nagad वा Binance destination छानेर payout request गर्नुहोस्। Destination save नभए पहिले थप्नुहोस्।");
+qa307("/dashboard/wallet",["payout delayed","payout pai nai","taka pai nai","payout আসে নাই","payout नहीं आया","payout आएन"],
+ "Check Earnings/My Wallet payout status first and confirm the destination number/UID is yours. No fixed payout timing is promised; if status shows paid but nothing arrived, contact Help with the payout reference.",
+ "আগে Earnings/My Wallet-এ payout status দেখো আর destination নম্বর/UID তোমার কিনা মিলাও। নির্দিষ্ট payout সময়ের প্রতিশ্রুতি নেই; status paid কিন্তু টাকা না এলে payout reference দিয়ে Help-এ জানাও।",
+ "पहले Earnings/My Wallet में payout status देखें और destination नंबर/UID आपका है या नहीं मिलाएँ। तय payout समय का वादा नहीं है; status paid हो पर पैसे न आएँ तो payout reference देकर Help में बताएँ।",
+ "पहिले Earnings/My Wallet मा payout status हेर्नुहोस् र destination नम्बर/UID तपाईंको हो कि मिलाउनुहोस्। तय payout समयको वाचा छैन; status paid भए पनि पैसा नआए payout reference दिएर Help मा भन्नुहोस्।");
+qa307("/dashboard/wallet",["payout failed","payout fail","পেআউট ব্যর্থ","payout विफल","payout असफल"],
+ "A failed payout returns to Available so you can request again. Fix the destination in My Wallet first — correct bKash/Nagad number or Binance UID — then request again.",
+ "Failed payout Available-এ ফিরে আসে, আবার request করা যায়। আগে My Wallet-এ destination ঠিক করো — সঠিক bKash/Nagad নম্বর বা Binance UID — তারপর আবার request করো।",
+ "Failed payout Available में लौट आता है, फिर request कर सकते हैं। पहले My Wallet में destination ठीक करें — सही bKash/Nagad नंबर या Binance UID — फिर request करें।",
+ "Failed payout Available मा फर्कन्छ, फेरि request गर्न सकिन्छ। पहिले My Wallet मा destination मिलाउनुहोस् — सही bKash/Nagad नम्बर वा Binance UID — त्यसपछि फेरि request गर्नुहोस्।");
+qa307("/dashboard/wallet",["bkash payout","bkash e payout","bkash number add","bkash add korbo","বিকাশ নম্বর","bKash जोड़ना","bKash थप्ने"],
+ "Open My Wallet, add bKash with your own number, and Confirm directly — no OTP step. Set it as default if that is where you want payout.",
+ "My Wallet খুলে নিজের নম্বর দিয়ে bKash যোগ করে সরাসরি Confirm করো — OTP ধাপ নেই। ওখানেই payout চাইলে default করে রাখো।",
+ "My Wallet खोलकर अपने नंबर से bKash जोड़कर सीधे Confirm करें — OTP चरण नहीं है। वहीं payout चाहिए तो default कर रखें।",
+ "My Wallet खोलेर आफ्नो नम्बरले bKash थपेर सिधै Confirm गर्नुहोस् — OTP चरण छैन। त्यहीँ payout चाहियो भने default गरेर राख्नुहोस्।");
+qa307("/dashboard/wallet",["nagad","nagad number add","nagad add","নগদ নম্বর","Nagad जोड़ना","Nagad थप्ने"],
+ "Open My Wallet, add Nagad with your own number, and Confirm directly — no OTP step. Set it as default if that is where you want payout.",
+ "My Wallet খুলে নিজের নম্বর দিয়ে Nagad যোগ করে সরাসরি Confirm করো — OTP ধাপ নেই। ওখানেই payout চাইলে default করে রাখো।",
+ "My Wallet खोलकर अपने नंबर से Nagad जोड़कर सीधे Confirm करें — OTP चरण नहीं है। वहीं payout चाहिए तो default कर रखें।",
+ "My Wallet खोलेर आफ्नो नम्बरले Nagad थपेर सिधै Confirm गर्नुहोस् — OTP चरण छैन। त्यहीँ payout चाहियो भने default गरेर राख्नुहोस्।");
+qa307("/dashboard/earnings",["dollar rate","currency","usd","ডলার","डॉलर","डलर"],
+ "Earnings and campaign rates are in US dollars ($). If your payout method converts currency, that conversion is handled by the provider — check the received amount there.",
+ "Earnings আর campaign rate US dollar ($)-এ হয়। Payout method currency বদলালে সেই conversion provider করে — পাওয়া অঙ্কটা ওখানেই মিলিয়ে দেখো।",
+ "Earnings और campaign rate US dollar ($) में होते हैं। Payout method currency बदले तो conversion provider करता है — मिली राशि वहीं मिलाकर देखें।",
+ "Earnings र campaign rate US dollar ($)-मा हुन्छन्। Payout method ले currency बदले conversion provider ले गर्छ — पाएको रकम त्यहीँ मिलाएर हेर्नुहोस्।");
+qa307("/dashboard/notifications",["notification ashe na","notification nai","নোটিফিকেশন আসে না","notification नहीं आ रहा","notification आएन"],
+ "Check the bell at the top and Settings → Notification preferences. Also allow browser notifications if you turned them off, then check My Applications/My Orders directly for status.",
+ "উপরের bell আর Settings → Notification preferences দেখো। Browser notification বন্ধ করে থাকলে allow করো, তারপর status সরাসরি My Applications/My Orders-এ দেখো।",
+ "ऊपर bell और Settings → Notification preferences देखें। Browser notification बंद किया हो तो allow करें, फिर status सीधे My Applications/My Orders में देखें।",
+ "माथिको bell र Settings → Notification preferences हेर्नुहोस्। Browser notification बन्द गरेको भए allow गर्नुहोस्, त्यसपछि status सिधै My Applications/My Orders मा हेर्नुहोस्।");
+qa307("/dashboard/settings",["delete account","account delete korbo","অ্যাকাউন্ট মুছবো","account मिटाना","account मेटाउने"],
+ "Account deletion/data options live in Settings. Held money, open orders and dispute evidence cannot simply be deleted — finish or resolve those first, then follow Settings.",
+ "Account deletion/data option Settings-এ আছে। Held money, open order আর dispute evidence সহজে মোছা যায় না — আগে সেগুলো শেষ/মীমাংসা করে তারপর Settings অনুসরণ করো।",
+ "Account deletion/data option Settings में हैं। Held money, open order और dispute evidence आसानी से नहीं मिटते — पहले वे खत्म/सुलझाकर फिर Settings का पालन करें।",
+ "Account deletion/data option Settings मा छन्। Held money, open order र dispute evidence सजिलै मेटिँदैन — पहिले ती सकाएर/मिलाएर त्यसपछि Settings पालना गर्नुहोस्।");
+qa307("/help",["company campaign","brand campaign","amar company","কোম্পানির campaign","company campaign चलाना","company को campaign"],
+ "Companies deal with Iftopia personally outside the site — there are no brand accounts. A company should contact Iftopia directly; promoters only apply to campaigns Iftopia posts.",
+ "Company সাইটের বাইরে সরাসরি Iftopia-এর সাথে কথা বলে — brand account নেই। Company-কে সরাসরি Iftopia-র সাথে যোগাযোগ করতে হবে; promoter শুধু Iftopia-র দেওয়া campaign-এ apply করে।",
+ "Company साइट के बाहर सीधे Iftopia से बात करती है — brand account नहीं है। Company को सीधे Iftopia से संपर्क करना होगा; promoter केवल Iftopia के दिए campaign में apply करता है।",
+ "Company ले साइटबाहिर सिधै Iftopia सँग कुरा गर्छ — brand account छैन। Company ले सिधै Iftopia सँग सम्पर्क गर्नुपर्छ; promoter ले Iftopia ले दिएको campaign मा मात्र apply गर्छ।");
+qa307("/trust",["registration fee","joining fee","taka diye join","যোগ দিতে টাকা","join करने के पैसे","join गर्न पैसा"],
+ "Do not pay anyone to join or to get a campaign slot. Promoter signup is through Get Started; if someone asks for joining money, stop and report it through Help.",
+ "যোগ দিতে বা campaign slot পেতে কাউকে টাকা দিও না। Promoter signup Get Started দিয়ে; কেউ joining-এর টাকা চাইলে থামো আর Help দিয়ে report করো।",
+ "Join करने या campaign slot पाने के लिए किसी को पैसे न दें। Promoter signup Get Started से होता है; कोई joining के पैसे माँगे तो रुकें और Help से report करें।",
+ "Join गर्न वा campaign slot पाउन कसैलाई पैसा नदिनुहोस्। Promoter signup Get Started बाट हुन्छ; कसैले joining को पैसा मागे रोक्नुहोस् र Help बाट report गर्नुहोस्।");
+qa307("/dashboard/settings",["multiple account","two account","duita account","দুইটা account","दो account","दुई account"],
+ "Use one account that is truly yours, with your real channels. Multiple or borrowed accounts can cause verification and payout problems — keep everything in your main account.",
+ "নিজের আসল একটা account ব্যবহার করো, আসল channelসহ। একাধিক বা ধার করা account verification আর payout-এ সমস্যা করতে পারে — সবকিছু মূল account-এই রাখো।",
+ "अपना असली एक account इस्तेमाल करें, असली channel सहित। कई या उधार के account verification और payout में समस्या कर सकते हैं — सब कुछ मुख्य account में रखें।",
+ "आफ्नो वास्तविक एउटा account प्रयोग गर्नुहोस्, वास्तविक channel सहित। धेरै वा सापटी account ले verification र payout मा समस्या गर्न सक्छ — सबै मुख्य account मै राख्नुहोस्।");
+qa307("/terms",["age requirement","boyosh koto","age limit","বয়স কত","उम्र कितनी","उमेर कति"],
+ "I will not invent an age rule here — check Terms for eligibility before signup, and use only an account and payout destination that are legally yours.",
+ "বয়সের নিয়ম আমি বানিয়ে বলবো না — signup-এর আগে Terms-এ eligibility দেখো, আর শুধু আইনত তোমার নিজের account ও payout destination ব্যবহার করো।",
+ "उम्र का नियम मैं बनाकर नहीं कहूँगा — signup से पहले Terms में eligibility देखें, और केवल कानूनी रूप से अपने account व payout destination इस्तेमाल करें।",
+ "उमेरको नियम म बनाएर भन्दिनँ — signup अघि Terms मा eligibility हेर्नुहोस्, र कानुनी रूपमा आफ्नै account र payout destination मात्र प्रयोग गर्नुहोस्।");
+qa307("/help",["human support","real person","manush er sathe","মানুষের সাথে","इंसान से बात","मान्छेसँग कुरा"],
+ "Ask me first — most campaign, proof and payout questions I can answer here. If it needs a person, open Help/support with your order or payout reference so they can find it fast.",
+ "আগে আমাকে জিজ্ঞেস করো — বেশিরভাগ campaign, proof আর payout প্রশ্নের উত্তর এখানেই দিতে পারি। মানুষ লাগলে order/payout reference দিয়ে Help/support খোলো, তাহলে দ্রুত খুঁজে পাবে।",
+ "पहले मुझसे पूछें — ज़्यादातर campaign, proof और payout सवालों का जवाब यहीं दे सकता हूँ। इंसान चाहिए तो order/payout reference देकर Help/support खोलें, ताकि जल्दी मिले।",
+ "पहिले मलाई सोध्नुहोस् — धेरैजसो campaign, proof र payout प्रश्नको जवाफ यहीँ दिन सक्छु। मान्छे चाहियो भने order/payout reference दिएर Help/support खोल्नुहोस्, छिटो भेटिन्छ।");
+qa307("/referral",["referral","invite friend","bondhu invite","রেফারেল","referral कैसे","referral कसरी"],
+ "Open the Referral page to see your invite details and current terms. I will not invent a referral reward — whatever that page shows is the real offer.",
+ "Referral page খুলে invite-এর বিবরণ আর বর্তমান শর্ত দেখো। Referral reward আমি বানিয়ে বলবো না — ওই page-এ যা দেখায় সেটাই আসল offer।",
+ "Referral page खोलकर invite विवरण और वर्तमान शर्तें देखें। Referral reward मैं बनाकर नहीं कहूँगा — उस page पर जो दिखे वही असली offer है।",
+ "Referral page खोलेर invite विवरण र वर्तमान सर्त हेर्नुहोस्। Referral reward म बनाएर भन्दिनँ — त्यो page मा जे देखिन्छ त्यही वास्तविक offer हो।");
+qa307("/dashboard/saved",["saved campaign","save korechi","সেভ করা campaign","saved campaign कहाँ","saved campaign कहाँ"],
+ "Saved campaigns live in Saved in your dashboard. Open one from there and apply while it is still open — saving alone does not reserve a slot.",
+ "Saved campaign ড্যাশবোর্ডের Saved-এ থাকে। ওখান থেকে খুলে campaign খোলা থাকতেই apply করো — শুধু save করলে slot reserve হয় না।",
+ "Saved campaign dashboard के Saved में रहते हैं। वहाँ से खोलकर campaign खुला रहते apply करें — केवल save करने से slot reserve नहीं होता।",
+ "Saved campaign dashboard को Saved मा हुन्छन्। त्यहाँबाट खोलेर campaign खुला छँदै apply गर्नुहोस् — save मात्र गरे slot reserve हुँदैन।");
+qa307("/dashboard/profile",["profile link share","username link","amar profile link","প্রোফাইল লিংক","profile link साझा","profile link साझा गर्ने"],
+ "Your public profile link is on your Profile page — share that exact link. Keep channels and work sample updated so visitors see your real audience.",
+ "Public profile link তোমার Profile page-এ আছে — ঠিক ওই link টাই share করো। Channel আর work sample update রাখো যাতে visitor আসল audience দেখে।",
+ "Public profile link आपके Profile page पर है — ठीक वही link share करें। Channel और work sample update रखें ताकि visitor असली audience देखे।",
+ "Public profile link तपाईंको Profile page मा छ — ठीक त्यही link share गर्नुहोस्। Channel र work sample update राख्नुहोस् ताकि visitor ले वास्तविक audience देखोस्।");
+qa307("/dashboard/settings",["change email","email bodlabo","ইমেইল বদল","email बदलना","email बदल्ने"],
+ "Email/account changes live in Settings → Account/Security. Use an email only you control, and never share password or OTP while changing it.",
+ "Email/account বদল Settings → Account/Security-তে আছে। শুধু তোমার নিয়ন্ত্রণে থাকা email ব্যবহার করো, বদলানোর সময় password/OTP কারো সাথে share করো না।",
+ "Email/account बदलाव Settings → Account/Security में हैं। केवल अपने नियंत्रण वाला email इस्तेमाल करें, बदलते समय password/OTP किसी से share न करें।",
+ "Email/account परिवर्तन Settings → Account/Security मा छन्। आफ्नो नियन्त्रणमा भएको email मात्र प्रयोग गर्नुहोस्, बदल्दा password/OTP कसैसँग share नगर्नुहोस्।");
+qa307("/dashboard/campaigns",["apply korbo kivabe","kivabe apply","apply korte chai","apply করবো","apply कैसे करूँ","apply कसरी गर्ने"],
+ "Open Browse Campaigns, pick a campaign that fits your audience, check its dollar rate and brief, then Apply with your real platform link. Track the result in My Applications.",
+ "Browse Campaigns খোলো, audience-এর সাথে মেলে এমন campaign বেছে dollar rate আর brief দেখো, তারপর আসল platform link দিয়ে Apply করো। ফলাফল My Applications-এ দেখো।",
+ "Browse Campaigns खोलें, audience से मेल खाने वाला campaign चुनकर dollar rate और brief देखें, फिर असली platform link से Apply करें। परिणाम My Applications में देखें।",
+ "Browse Campaigns खोल्नुहोस्, audience सँग मिल्ने campaign छानेर dollar rate र brief हेर्नुहोस्, त्यसपछि वास्तविक platform link ले Apply गर्नुहोस्। नतिजा My Applications मा हेर्नुहोस्।");
+qa307("/dashboard/orders",["proof dibo kivabe","kivabe proof","proof dite chai","proof দিবো","proof कैसे दूँ","proof कसरी दिने"],
+ "After selection, post with the logo visible, copy the live public post link, open the active order in My Orders and submit that link as proof. Then watch order/Earnings status.",
+ "Selected হওয়ার পর logo দেখা যায় এমনভাবে post করো, live public post link copy করো, My Orders-এ active order খুলে ওই link proof হিসেবে জমা দাও। তারপর order/Earnings status দেখো।",
+ "Selected होने के बाद logo दिखे ऐसे post करें, live public post link copy करें, My Orders में active order खोलकर वही link proof के रूप में भेजें। फिर order/Earnings status देखें।",
+ "Selected भएपछि logo देखिने गरी post गर्नुहोस्, live public post link copy गर्नुहोस्, My Orders मा active order खोलेर त्यही link proof को रूपमा पठाउनुहोस्। त्यसपछि order/Earnings status हेर्नुहोस्।");
+qa307("/calculator",["koto taka pabo","koto pabo","rate koto","কত টাকা পাবো","कितने पैसे मिलेंगे","कति पैसा पाउँछु"],
+ "That depends on the campaign's agreed dollar rate per million counted views — I will not invent a figure. Check the rate on the campaign, then use the calculator with that rate and your expected counted views.",
+ "এটা campaign-এর ঠিক করা প্রতি million counted views-এর dollar rate-এর উপর নির্ভর করে — আমি অঙ্ক বানিয়ে বলবো না। Campaign-এ rate দেখো, তারপর calculator-এ ওই rate আর সম্ভাব্য counted views দিয়ে হিসাব করো।",
+ "यह campaign की तय प्रति million counted views dollar rate पर निर्भर है — मैं आँकड़ा बनाकर नहीं कहूँगा। Campaign में rate देखें, फिर calculator में वही rate और संभावित counted views से हिसाब करें।",
+ "यो campaign को तय प्रति million counted views dollar rate मा निर्भर छ — म आँकडा बनाएर भन्दिनँ। Campaign मा rate हेर्नुहोस्, त्यसपछि calculator मा त्यही rate र सम्भावित counted views ले हिसाब गर्नुहोस्।");
+qa307("/dashboard/campaigns",["assalamu alaikum","assalamualaikum","salam","আসসালামু আলাইকুম","সালাম","अस्सलामु अलैकुम","सलाम"],
+ "Wa alaikum assalam! Welcome to Iftopia. Ask me about campaigns, applying, proof, earnings or payout — in your own language.",
+ "ওয়ালাইকুম আসসালাম! Iftopia-তে স্বাগতম। Campaign, apply, proof, earnings বা payout নিয়ে নিজের ভাষায় জিজ্ঞেস করো।",
+ "व अलैकुम अस्सलाम! Iftopia में स्वागत है। Campaign, apply, proof, earnings या payout के बारे में अपनी भाषा में पूछें।",
+ "व अलैकुम अस्सलाम! Iftopia मा स्वागत छ। Campaign, apply, proof, earnings वा payout बारे आफ्नै भाषामा सोध्नुहोस्।");
+qa307("/dashboard/campaigns",["good morning","shuvo sokal","শুভ সকাল","सुप्रभात","शुभ प्रभात"],
+ "Good morning! Ready when you are — browse campaigns, check applications, or ask me anything about Iftopia.",
+ "শুভ সকাল! আমি তৈরি — campaign দেখো, application দেখো, বা Iftopia নিয়ে যেকোনো প্রশ্ন করো।",
+ "सुप्रभात! मैं तैयार हूँ — campaign देखें, application देखें, या Iftopia के बारे में कुछ भी पूछें।",
+ "शुभ प्रभात! म तयार छु — campaign हेर्नुहोस्, application हेर्नुहोस्, वा Iftopia बारे जे पनि सोध्नुहोस्।");
+qa307("/dashboard/campaigns",["good night","shuvo ratri","শুভ রাত্রি","शुभ रात्रि","शुभ रात्री"],
+ "Good night! Your campaigns, earnings and chat history stay saved. Come back anytime — I will be here.",
+ "শুভ রাত্রি! Campaign, earnings আর chat history saved থাকবে। যেকোনো সময় ফিরে এসো — আমি এখানেই আছি।",
+ "शुभ रात्रि! Campaign, earnings और chat history saved रहेंगे। कभी भी वापस आएँ — मैं यहीं हूँ।",
+ "शुभ रात्री! Campaign, earnings र chat history saved रहन्छ। जुनसुकै बेला फर्कनुहोस् — म यहीँ छु।");
+qa307("/dashboard/iftopia",["what can you do","ki korte paro","tumi ki paro","তুমি কী পারো","क्या कर सकते हो","के गर्न सक्छौ"],
+ "I can explain campaigns, applying, selection, logo posting, proof, view counting, earnings, wallet and payout, verification, profile, settings and support — in Bangla, English, Hindi, Nepali or Banglish. Try asking one.",
+ "আমি campaign, apply, selection, logo post, proof, view counting, earnings, wallet ও payout, verification, profile, settings আর support বুঝিয়ে দিতে পারি — বাংলা, English, Hindi, Nepali বা Banglish-এ। একটা জিজ্ঞেস করে দেখো।",
+ "मैं campaign, apply, selection, logo post, proof, view counting, earnings, wallet व payout, verification, profile, settings और support समझा सकता हूँ — Bangla, English, Hindi, Nepali या Banglish में। एक पूछकर देखें।",
+ "म campaign, apply, selection, logo post, proof, view counting, earnings, wallet र payout, verification, profile, settings र support बुझाउन सक्छु — Bangla, English, Hindi, Nepali वा Banglish मा। एउटा सोधेर हेर्नुहोस्।");
+qa307("/dashboard/iftopia",["are you human","are you real","real ai","tumi ki manush","তুমি কি মানুষ","क्या तुम इंसान हो","तिमी मान्छे हौ"],
+ "I am Iftopia AI, a trained assistant inside Iftopia — not a human. I answer from Iftopia platform knowledge; for account-specific decisions, check your dashboard or Help.",
+ "আমি Iftopia AI, Iftopia-র ভেতরের trained assistant — মানুষ নই। Iftopia platform knowledge থেকে উত্তর দিই; account-এর সিদ্ধান্তের জন্য dashboard বা Help দেখো।",
+ "मैं Iftopia AI हूँ, Iftopia के अंदर trained assistant — इंसान नहीं। Iftopia platform knowledge से जवाब देता हूँ; account फैसलों के लिए dashboard या Help देखें।",
+ "म Iftopia AI हुँ, Iftopia भित्रको trained assistant — मान्छे होइन। Iftopia platform knowledge बाट जवाफ दिन्छु; account निर्णयका लागि dashboard वा Help हेर्नुहोस्।");
+qa307("/dashboard/iftopia",["where are you from","kotha theke ascho","তুমি কোথা থেকে","कहाँ से हो","कहाँबाट हौ"],
+ "I live inside Iftopia, right in this chat box. Wherever you open Iftopia, I am here to help with campaigns, proof, earnings and payout.",
+ "আমি Iftopia-র ভেতরেই থাকি, এই চ্যাট বক্সেই। যেখান থেকে Iftopia খুলবে, campaign, proof, earnings আর payout নিয়ে সাহায্য করতে আমি এখানেই আছি।",
+ "मैं Iftopia के अंदर ही रहता हूँ, इसी chat box में। जहाँ से Iftopia खोलें, campaign, proof, earnings और payout में मदद के लिए मैं यहीं हूँ।",
+ "म Iftopia भित्रै बस्छु, यही chat box मा। जहाँबाट Iftopia खोल्नुहुन्छ, campaign, proof, earnings र payout मा मद्दत गर्न म यहीँ छु।");
+qa307("/dashboard/settings",["banglay bolo","bangla te bolo","speak bangla","in bangla","বাংলায় বলো","bangla mein bolo","nepali ma bola"],
+ "Sure — ask in Bangla or Banglish and I will answer in Bangla. You can also change the site language in Settings: English, Bangla, Hindi, Nepali.",
+ "অবশ্যই — বাংলা বা Banglish-এ জিজ্ঞেস করো, বাংলাতেই উত্তর দেবো। সাইটের ভাষাও Settings থেকে বদলাতে পারো: English, Bangla, Hindi, Nepali।",
+ "ज़रूर — Bangla या Banglish में पूछें, Bangla में ही जवाब दूँगा। Site की भाषा Settings से भी बदल सकते हैं: English, Bangla, Hindi, Nepali।",
+ "अवश्य — Bangla वा Banglish मा सोध्नुहोस्, Bangla मै जवाफ दिन्छु। Site को भाषा Settings बाट पनि बदल्न सकिन्छ: English, Bangla, Hindi, Nepali।");
+qa307("/dashboard/campaigns",["ki khobor","whats up","what is up","কী খবর","क्या हाल है","के छ खबर"],
+ "All good here! Campaigns, applications, proof and earnings — tell me which one you want to check or learn about.",
+ "সব ভালো! Campaign, application, proof আর earnings — কোনটা দেখতে বা জানতে চাও বলো।",
+ "सब ठीक है! Campaign, application, proof और earnings — बताएँ कौन सा देखना या जानना चाहते हैं।",
+ "सब ठीक छ! Campaign, application, proof र earnings — कुन हेर्न वा जान्न चाहनुहुन्छ भन्नुहोस्।");
+qa307("/help",["help me please","please help","sahajjo koro","সাহায্য করো","मदद करो","मद्दत गर"],
+ "Of course. Tell me the topic — campaign apply, proof, earnings, payout, verification or profile — or open Help for the full guide in your language.",
+ "অবশ্যই। বিষয়টা বলো — campaign apply, proof, earnings, payout, verification বা profile — অথবা পুরো guide-এর জন্য Help খোলো নিজের ভাষায়।",
+ "ज़रूर। विषय बताएँ — campaign apply, proof, earnings, payout, verification या profile — या पूरी guide के लिए Help खोलें अपनी भाषा में।",
+ "अवश्य। विषय भन्नुहोस् — campaign apply, proof, earnings, payout, verification वा profile — वा पूरा guide का लागि Help खोल्नुहोस् आफ्नै भाषामा।");
+qa307("/dashboard/campaigns",["ok","okay","accha","thik ache","আচ্ছা","ठीक है","हुन्छ"],
+ "Great. Next step: browse campaigns and apply to one that fits, or ask me about proof, earnings or payout.",
+ "দারুণ। পরের ধাপ: campaign দেখে মানানসই একটায় apply করো, বা proof, earnings, payout নিয়ে জিজ্ঞেস করো।",
+ "बढ़िया। अगला कदम: campaign देखकर मेल खाने वाले में apply करें, या proof, earnings, payout के बारे में पूछें।",
+ "राम्रो। अर्को कदम: campaign हेरेर मिल्ने एउटामा apply गर्नुहोस्, वा proof, earnings, payout बारे सोध्नुहोस्।");
 const FALLBACK: Record<Lang, string> = {
-  en: "I do not have that answer yet — try asking in different words.",
-  bn: "এই উত্তরটা আমার কাছে এখনো নেই — অন্য কথায় জিজ্ঞেস করে দেখো।",
-  hi: "यह जवाब मेरे पास अभी नहीं है — दूसरे शब्दों में पूछकर देखें।",
-  ne: "यो जवाफ मसँग अहिले छैन — अर्को शब्दमा सोधेर हेर्नुहोस्।",
+  en: "I could not match that exactly, but I can help with: applying to campaigns, proof, earnings, payout (bKash/Nagad/Binance), verification, profile and support. Ask about one of those, or open Help.",
+  bn: "ঠিক মেলাতে পারিনি, তবে এসব বিষয়ে সাহায্য করতে পারি: campaign-এ apply, proof, earnings, payout (bKash/Nagad/Binance), verification, profile আর support। এর একটা নিয়ে জিজ্ঞেস করো, অথবা Help খোলো।",
+  hi: "ठीक से मेल नहीं खाया, लेकिन इनमें मदद कर सकता हूँ: campaign में apply, proof, earnings, payout (bKash/Nagad/Binance), verification, profile और support। इनमें से एक पूछें, या Help खोलें।",
+  ne: "ठीकसँग मेल खाएन, तर यीमा मद्दत गर्न सक्छु: campaign मा apply, proof, earnings, payout (bKash/Nagad/Binance), verification, profile र support। एउटा सोध्नुहोस्, वा Help खोल्नुहोस्।",
 };
 type Msg206 = { id: string; from: "me" | "mascot"; text: string; href?: string; fb208?: "up" | "down"; attach208?: string };
 type Thread206 = { id: string; title: string; updated: number; msgs: Msg206[] };
@@ -210,12 +477,100 @@ const ACTION206: Record<string, Record<Lang, string>> = {
   "/dashboard/settings": { en: "Open Settings", bn: "Settings খোলো", hi: "Settings खोलें", ne: "Settings खोल्नुहोस्" },
   "/help": { en: "Open Help", bn: "Help খোলো", hi: "Help खोलें", ne: "Help खोल्नुहोस्" },
   "/dashboard/iftopia": { en: "Iftopia chat", bn: "Iftopia chat", hi: "Iftopia chat", ne: "Iftopia chat" },
+  "/dashboard/orders": { en: "Open My Orders", bn: "My Orders খোলো", hi: "My Orders खोलें", ne: "My Orders खोल्नुहोस्" },
+  "/dashboard/notifications": { en: "Notifications", bn: "Notification দেখো", hi: "Notification देखें", ne: "Notification हेर्नुहोस्" },
+  "/dashboard/saved": { en: "Saved campaigns", bn: "Saved campaign দেখো", hi: "Saved campaign देखें", ne: "Saved campaign हेर्नुहोस्" },
+  "/referral": { en: "Referral", bn: "Referral দেখো", hi: "Referral देखें", ne: "Referral हेर्नुहोस्" },
+  "/terms": { en: "Terms", bn: "Terms দেখো", hi: "Terms देखें", ne: "Terms हेर्नुहोस्" },
+  "/login": { en: "Log in", bn: "Login করো", hi: "Login करें", ne: "Login गर्नुहोस्" },
+  "/forgot-password": { en: "Reset password", bn: "Password reset করো", hi: "Password reset करें", ne: "Password reset गर्नुहोस्" },
   "/trust": { en: "Trust & safety", bn: "Trust ও safety", hi: "Trust और safety", ne: "Trust र safety" },
 };
+// i307 smart FAQ engine: normalize + synonym/intent scoring + typo tolerance
+// + follow-up context. Pure functions so behaviour is predictable offline.
+const SYN307: Record<string, string> = {
+  campain: "campaign", campen: "campaign", kampain: "campaign", kampaign: "campaign",
+  aply: "apply", applai: "apply", abedon: "apply", pruf: "proof", pruff: "proof",
+  pyout: "payout", pement: "payment", tk: "taka", poysa: "taka", paisa: "taka",
+  bkashh: "bkash", nagadd: "nagad", binence: "binance", walet: "wallet",
+  arning: "earnings", earning: "earnings", bhiew: "views", viu: "views",
+  selcted: "selected", rejcted: "rejected", verifi: "verification", profail: "profile",
+};
+function normalize307(s: string): string {
+  const clean = s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  if (!clean) return clean;
+  return clean.split(" ").map((w) => SYN307[w] || w).join(" ");
+}
+function editDist307(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const dp: number[] = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = dp[0]; dp[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cur = dp[j];
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+  }
+  return dp[b.length];
+}
+type Scored307 = { f: QA; score: number };
+function scoreFaq307(s: string): Scored307[] {
+  const norm = normalize307(s);
+  if (!norm) return [];
+  const tokens = norm.split(" ");
+  const scored: Scored307[] = [];
+  for (const f of FAQ) {
+    const keyScores: number[] = [];
+    for (const rawKey of f.keys) {
+      const key = normalize307(rawKey);
+      if (!key) continue;
+      let ks = 0;
+      if (key.includes(" ")) {
+        if (norm.includes(key)) ks = 16 + Math.min(key.length, 24);
+        else {
+          const kt = key.split(" ");
+          const hit = kt.filter((t) => tokens.includes(t)).length;
+          if (hit === kt.length) ks = 12 + kt.length * 2;
+          else if (hit >= 2) ks = hit * 3;
+        }
+      } else if (tokens.includes(key)) {
+        ks = 8 + Math.min(key.length, 12);
+      } else if (key.length >= 4 && tokens.some((t) => t.startsWith(key) || key.startsWith(t) && t.length >= 5)) {
+        ks = 7 + Math.min(key.length, 10);
+      } else if (key.length >= 5 && tokens.some((t) => t.length >= 4 && editDist307(t, key) <= (key.length >= 8 ? 2 : 1))) {
+        ks = 6;
+      }
+      if (ks > 0) keyScores.push(ks);
+    }
+    if (!keyScores.length) continue;
+    keyScores.sort((a, b) => b - a);
+    const score = keyScores.slice(0, 3).reduce((a, b) => a + b, 0);
+    scored.push({ f, score });
+  }
+  return scored.sort((a, b) => b.score - a.score);
+}
+const STRONG307 = 13; // strong FAQ match answers instantly, no AI call
+const FOLLOW307 = ["then", "tarpor", "erpor", "next", "how long", "koto din", "kotodin", "ar ki", "তারপর", "এরপর", "কতদিন", "কত দিন", "फिर", "कितने दिन", "त्यसपछि", "कति दिन", "ani"];
+const NEXT307: Record<string, Record<Lang, string>> = {
+  "/dashboard/campaigns": { en: "Next: open the campaign, check the dollar rate and brief, then Apply with your real platform link. Track it in My Applications.", bn: "এরপর: campaign খুলে dollar rate আর brief দেখো, তারপর আসল platform link দিয়ে Apply করো। My Applications-এ অবস্থা দেখো।", hi: "आगे: campaign खोलकर dollar rate और brief देखें, फिर असली platform link से Apply करें। स्थिति My Applications में देखें।", ne: "त्यसपछि: campaign खोलेर dollar rate र brief हेर्नुहोस्, त्यसपछि वास्तविक platform link ले Apply गर्नुहोस्। अवस्था My Applications मा हेर्नुहोस्।" },
+  "/dashboard/applications": { en: "Next: check the status tab in My Applications. If Approved, open My Orders, post with the logo visible and submit the live link as proof.", bn: "এরপর: My Applications-এ status tab দেখো। Approved হলে My Orders খুলে logo দেখা যায় এমনভাবে post করে live link proof দাও।", hi: "आगे: My Applications में status tab देखें। Approved हो तो My Orders खोलकर logo दिखे ऐसे post करें और live link proof दें।", ne: "त्यसपछि: My Applications मा status tab हेर्नुहोस्। Approved भए My Orders खोलेर logo देखिने गरी post गर्नुहोस् र live link proof दिनुहोस्।" },
+  "/dashboard/orders": { en: "Next: keep the post live and public for the agreed window. Counted views are checked, then Earnings shows Pending moving to Available after approval.", bn: "এরপর: ঠিক করা সময় post live ও public রাখো। Counted views check হবে, তারপর Earnings-এ Pending থেকে approve হয়ে Available হবে।", hi: "आगे: तय समय तक post live व public रखें। Counted views check होंगे, फिर Earnings में Pending से approve होकर Available होगा।", ne: "त्यसपछि: तय समयसम्म post live र public राख्नुहोस्। Counted views check हुन्छ, त्यसपछि Earnings मा Pending बाट approve भएर Available हुन्छ।" },
+  "/dashboard/earnings": { en: "Next: when Available is above $0, open My Wallet, choose your saved bKash, Nagad or Binance destination and request payout there.", bn: "এরপর: Available $0-এর বেশি হলে My Wallet খুলে saved bKash, Nagad বা Binance destination বেছে payout request করো।", hi: "आगे: Available $0 से ज़्यादा हो तो My Wallet खोलकर saved bKash, Nagad या Binance destination चुनकर payout request करें।", ne: "त्यसपछि: Available $0 भन्दा बढी भए My Wallet खोलेर saved bKash, Nagad वा Binance destination छानेर payout request गर्नुहोस्।" },
+  "/dashboard/wallet": { en: "Next: confirm the destination is yours and set as default, then request payout from My Wallet and watch the payout status there.", bn: "এরপর: destination তোমার কিনা আর default করা আছে কিনা মিলাও, তারপর My Wallet থেকে payout request করে status দেখো।", hi: "आगे: destination आपका है और default है या नहीं मिलाएँ, फिर My Wallet से payout request करके status देखें।", ne: "त्यसपछि: destination तपाईंको हो र default छ कि मिलाउनुहोस्, त्यसपछि My Wallet बाट payout request गरेर status हेर्नुहोस्।" },
+  "/dashboard/profile": { en: "Next: finish Profile and My Channels with real public links, then apply to a fitting campaign from Browse Campaigns.", bn: "এরপর: Profile আর My Channels আসল public link দিয়ে শেষ করো, তারপর Browse Campaigns থেকে মানানসই campaign-এ apply করো।", hi: "आगे: Profile और My Channels असली public link से पूरी करें, फिर Browse Campaigns से मेल खाने वाले campaign में apply करें।", ne: "त्यसपछि: Profile र My Channels वास्तविक public link ले पूरा गर्नुहोस्, त्यसपछि Browse Campaigns बाट मिल्ने campaign मा apply गर्नुहोस्।" },
+};
+function lang307(s: string, fallback: Lang): Lang {
+  // Owner decision: chat answers only in English and Bangla (Banglish ok).
+  const low = s.toLowerCase();
+  if (/[\u0980-\u09FF]/.test(s) || /\b(bangla|bengali)\b/.test(low)) return "bn";
+  if (/\b(ami|tumi|kivabe|korbo|chai|taka|hocche|keno|koto|dibo|pabo|nai|ache|hoise|korchi|lagbe|bujhi|dhonnobad|hoisi|vule|gesi|chaiche|ekjon|ekhon|kothay)\b/.test(low)) return "bn"; // Banglish
+  return fallback === "bn" ? "bn" : "en"; // Hindi/Nepali/other -> simple English
+}
 export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose?: () => void }) {
   const { t, lang } = useLang(); const { user } = useAuth();
   const chatKey232 = `${CHATS206}-${user?.uid ?? "guest"}`; // i232 next account never sees prior chats
-  const L = L206[lang];
+  const L = L206[lang === "bn" ? "bn" : "en"]; // chat UI en/bn only
   const [q, setQ] = useState("");
   const [threads, setThreads] = useState<Thread206[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -275,21 +630,43 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     setThreads((all) => all.map((th) => th.id === id ? fn(th) : th).sort((a, b) => b.updated - a.updated));
   }
   function answer206(s: string, prior: Msg206[]): Msg206 {
-    const low = s.toLowerCase();
-    // Answer in the language asked in (Bangla script / "in Bangla" etc.)
-    const aLang: Lang = /[\u0980-\u09FF]/.test(s) || /\b(bangla|bengali)\b|বাংলা/.test(low) ? "bn"
-      : /[\u0900-\u097F]/.test(s) ? (lang === "ne" ? "ne" : "hi") : lang;
-    const hits = FAQ.filter((f) => f.keys.some((k) => low.includes(k))).slice(0, 2); // multi-part questions get both parts
-    if (hits.length) return { id: `a${Date.now()}`, from: "mascot", text: hits.map((h) => h.a[aLang]).join("\n\n"), href: hits[0].href };
-    const lastHref = [...prior].reverse().find((m) => m.href)?.href; // follow-up keeps prior context
-    const ctxHit = lastHref ? FAQ.find((f) => f.href === lastHref) : undefined;
-    if (ctxHit) return { id: `a${Date.now()}`, from: "mascot", text: L206[aLang].ctx + ctxHit.a[aLang], href: ctxHit.href };
-    return { id: `a${Date.now()}`, from: "mascot", text: FALLBACK[aLang] };
+    const aLang = lang307(s, lang);
+    const norm = normalize307(s);
+    const scored = scoreFaq307(s);
+    const top = scored[0];
+    if (top && top.score >= 8) {
+      const second = scored[1];
+      const multi = /\b(and|ar|ebong)\b/.test(norm) || (s.match(/\?/g) || []).length > 1 || norm.includes(" এবং ") || norm.includes(" और ");
+      if (second && second.score >= STRONG307 && second.f.href !== top.f.href && second.score >= top.score * 0.6 && multi)
+        return { id: `a${Date.now()}`, from: "mascot", text: [top.f.a[aLang], second.f.a[aLang]].join("\n\n"), href: top.f.href };
+      return { id: `a${Date.now()}`, from: "mascot", text: top.f.a[aLang], href: top.f.href };
+    }
+    // Short follow-ups continue the previous topic with its next step.
+    if (prior.length && FOLLOW307.some((k) => norm === k || norm.startsWith(k + " "))) {
+      const lastHref = [...prior].reverse().find((m) => m.href)?.href;
+      const next = lastHref ? NEXT307[lastHref] : undefined;
+      if (next) return { id: `a${Date.now()}`, from: "mascot", text: next[aLang], href: lastHref };
+      const ctxHit = lastHref ? FAQ.find((f) => f.href === lastHref) : undefined;
+      if (ctxHit) return { id: `a${Date.now()}`, from: "mascot", text: L206[aLang].ctx + ctxHit.a[aLang], href: ctxHit.href };
+    }
+    if (top && top.score >= 6) return { id: `a${Date.now()}`, from: "mascot", text: top.f.a[aLang], href: top.f.href };
+    return { id: `a${Date.now()}`, from: "mascot", text: FALLBACK[aLang], href: "/help" };
   }
   function reply206(threadId: string, s: string, prior: Msg206[]) {
     setTyping(true);
     const seq = ++replySeqRef.current;
     const started = Date.now();
+    // i307: strong FAQ match answers instantly offline (no AI call, no
+    // quota). Weak/no match still tries the AI route for when a key exists.
+    const strong307 = scoreFaq307(s)[0];
+    if (strong307 && strong307.score >= STRONG307) {
+      timer206.current = setTimeout(() => {
+        if (replySeqRef.current !== seq) return;
+        patch206(threadId, (th) => ({ ...th, updated: Date.now(), msgs: [...th.msgs, answer206(s, prior)] }));
+        setTyping(false);
+      }, 450);
+      return;
+    }
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     abortAiRef.current = ctrl;
     const timeout = ctrl ? setTimeout(() => ctrl.abort(), 25000) : null;
@@ -403,7 +780,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     const rec = new SR(); recRef207.current = rec;
     const base207 = q ? `${q.trimEnd()} ` : "";
     let final207 = "";
-    rec.lang = lang === "bn" ? "bn-BD" : lang === "hi" ? "hi-IN" : lang === "ne" ? "ne-NP" : "en-US";
+    rec.lang = lang === "bn" ? "bn-BD" : "en-US";
     rec.interimResults = true; rec.continuous = true;
     rec.onresult = (e) => {
       let interim207 = "";
@@ -424,7 +801,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     if (speaking207 === m.id) { window.speechSynthesis.cancel(); setSpeaking207(""); return; }
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(m.text);
-    u.lang = /[\u0980-\u09FF]/.test(m.text) ? "bn-BD" : /[\u0900-\u097F]/.test(m.text) ? (lang === "ne" ? "ne-NP" : "hi-IN") : "en-US";
+    u.lang = /[\u0980-\u09FF]/.test(m.text) ? "bn-BD" : "en-US";
     u.onend = () => setSpeaking207(""); u.onerror = () => setSpeaking207("");
     setSpeaking207(m.id); window.speechSynthesis.speak(u);
   }
@@ -438,9 +815,9 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   return (
     <section className={`mascot-chat mascot51 mascot54 ifto58 ifto59 ifto206${full ? " ifto58-full ifto206-full" : ""}`} aria-label={t("mascotChat")}>
       <header className="ifto64-head ifto303-head"><span className="ifto64-logo ifto180-logo ifto303-avatar"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
-        <span className="ifto303-id"><b>Iftopia AI</b><small><i className="ifto303-dot" aria-hidden />{lang === "bn" ? "Online · তোমার ভাষায় উত্তর দেয়" : lang === "hi" ? "Online · आपकी भाषा में जवाब" : lang === "ne" ? "Online · तपाईंको भाषामा जवाफ" : "Online · answers in your language"}</small></span>
+        <span className="ifto303-id"><b>Iftopia AI</b><small><i className="ifto303-dot" aria-hidden />{lang === "bn" ? "Online · তোমার ভাষায় উত্তর দেয়" : "Online · answers in English & Bangla"}</small></span>
         <span className="hdr-ifto-end"><span className="ai-pill-menu ifto64-ai">AI</span></span>
-        {onClose && <button type="button" aria-label={lang === "bn" ? "বন্ধ করো" : lang === "hi" ? "बंद करें" : lang === "ne" ? "बन्द गर्नुहोस्" : "Close"} onClick={onClose}>✕</button>}</header>
+        {onClose && <button type="button" aria-label={lang === "bn" ? "বন্ধ করো" : "Close"} onClick={onClose}>✕</button>}</header>
       <div className="ifto206-wrap">
         {full && <aside className="ifto206-rail" aria-label={L.history}>
           <button type="button" className="ifto206-new" onClick={newChat206}><LineIcon name="plus206" size={16} />{L.newChat}</button>
@@ -478,7 +855,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
                       <button type="button" className={m.fb208 === "up" ? "on208" : ""} aria-label={L.good208} title={L.good208} aria-pressed={m.fb208 === "up"} onClick={() => feedback208(m.id, "up")}><LineIcon name="thumb208" size={14} /></button>
                       <button type="button" className={m.fb208 === "down" ? "on208" : ""} aria-label={L.bad208} title={L.bad208} aria-pressed={m.fb208 === "down"} onClick={() => feedback208(m.id, "down")}><LineIcon name="thumbDown208" size={14} /></button>
                     </span></div></div>)}
-            {typing && <div className="mascot-msg ifto194-typing" role="status" aria-label={lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : lang === "hi" ? "Iftopia उत्तर टाइप कर रहा है" : lang === "ne" ? "Iftopia उत्तर टाइप गर्दैछ" : "Iftopia is typing"}><img src={MASCOT_FINAL178} alt="" width={26} height={26} /><span>{lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : lang === "hi" ? "Iftopia उत्तर टाइप कर रहा है" : lang === "ne" ? "Iftopia उत्तर टाइप गर्दैछ" : "Iftopia is typing"}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
+            {typing && <div className="mascot-msg ifto194-typing" role="status" aria-label={lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : "Iftopia is typing"}><img src={MASCOT_FINAL178} alt="" width={26} height={26} /><span>{lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : "Iftopia is typing"}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
           </div>
           {msgs.length === 0 && <div className="mascot-chips ifto59-suggest">
             {chips.slice(0, 4).map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
@@ -497,7 +874,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
             <input ref={file208} type="file" accept="image/*,.pdf" hidden aria-label={L.attach208}
               onChange={(e) => { const f = e.target.files?.[0]; if (f) setAttach208(f.name); e.target.value = ""; }} />
             <button type="button" className="ifto208-clip" aria-label={L.attach208} title={L.attach208} onClick={() => file208.current?.click()}><LineIcon name="clip208" size={18} /></button>
-            <button type="button" className={`ifto194-mic${listening194 ? " on" : ""}`} aria-label={lang === "bn" ? "ভয়েসে বলো" : lang === "hi" ? "वॉइस से बोलें" : lang === "ne" ? "भ्वाइसमा बोल्नुहोस्" : "Voice input"} aria-pressed={listening194} onClick={voice194}><LineIcon name="mic" size={20} /></button>
+            <button type="button" className={`ifto194-mic${listening194 ? " on" : ""}`} aria-label={lang === "bn" ? "ভয়েসে বলো" : "Voice input"} aria-pressed={listening194} onClick={voice194}><LineIcon name="mic" size={20} /></button>
             {typing
               ? <button type="button" className="ifto194-send-on ifto206-stop" aria-label={L.stop} title={L.stop} onClick={stop206}><LineIcon name="stop207" size={15} /></button>
               : <button type="submit" className={q.trim() ? "ifto194-send-on" : "ifto194-send-off"} aria-label={t("mascotSend")} disabled={!q.trim()}><LineIcon name="send207" size={18} /></button>}
