@@ -100,7 +100,7 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
         <Link className="apps117-back" href="/dashboard/campaigns" aria-label={t("browseCampaigns")}>&larr;</Link>
         <span className="apps117-spacer" aria-hidden="true" />
       </div>}
-      <div className="stats74 apps200-compact apps128-stats apps85-stats apps117-stats apps118-stats apps119-stats apps121-stats apps122-stats apps123-stats apps124-stats apps125-stats apps126-stats">
+      <div className="stats74 apps348-stats apps200-compact apps128-stats apps85-stats apps117-stats apps118-stats apps119-stats apps121-stats apps122-stats apps123-stats apps124-stats apps125-stats apps126-stats">
         <Stat74 i={2} icon="briefcase" value={live && real === null ? "…" : String(apps.length)} label={t("totalApps119")} />
         <span className="stat76-amber"><Stat74 i={1} icon="clock" value={live && real === null ? "…" : String(apps.filter((a) => bucket(a.canon) === "pending").length)} label={t("pending74")} /></span>
         <span className="stat76-green"><Stat74 i={0} icon="check" value={live && real === null ? "…" : String(apps.filter((a) => ["active","paid"].includes(bucket(a.canon))).length)} label={t("approved119")} /></span>

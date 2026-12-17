@@ -6531,3 +6531,76 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .dash-in77 .card74,.dash-in77 .camp,.dash-in77 .apps85-list,.dash-in77 .pf306-id,.dash-in77 .st75-card{animation:none!important}
  .dash-in77 .btn:active,.dash-in77 .apps85-row:active{transform:none}
 }
+
+/* i348 owner: Payment Overview/Methods + My Applications boxes and
+   color grading redesign (PayPay balance header + Mercari chip +
+   LINE grouped structure only; Iftopia purple #6217ee / lime
+   #84cc16 grading, no pastel mint/cream/lav mix). Mobile <=900
+   only; My Orders untouched. */
+@media(max-width:900px){
+ .earn148-simple{display:flex;flex-direction:column}
+ .earn148-simple .pay348-balance{order:-2}
+ .earn148-simple .earn181-stats{order:-1}
+ /* balance hero: deep purple grade, lime CTA, reason visible */
+ .dash-in77[data-path="/dashboard/payment"] .pay348-balance{background:linear-gradient(135deg,#3b0a8f 0%,#6217ee 62%,#4c1d95 100%)!important;color:#fff;border:0!important;border-radius:20px!important;padding:16px!important;margin:0 0 10px!important;box-shadow:0 10px 24px rgba(98,23,238,.28);flex-wrap:nowrap!important;align-items:center}
+ .pay348-balmain{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+ .pay348-balmain small{color:#ddd6fe!important;font-size:12px;font-weight:700;letter-spacing:.02em;margin:0!important}
+ .pay348-balmain b{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+ .pay348-why{color:#ede9fe!important;font-weight:600!important;line-height:1.4;margin-top:5px!important;max-width:34ch}
+ .dash-in77[data-path="/dashboard/payment"] .pay348-req{background-color:#84cc16!important;color:#111!important;border:0!important;border-radius:999px!important;min-height:48px!important;padding:0 18px!important;font-weight:800;flex:none;box-shadow:0 6px 16px rgba(132,204,22,.35)}
+ .dash-in77[data-path="/dashboard/payment"] .pay348-req[aria-disabled="true"]{background-color:rgba(255,255,255,.22)!important;color:#fff!important;box-shadow:none}
+ /* Available duplicate tile hidden mobile: Pending/Paid/Total
+    three equal balanced tiles, one grading family */
+ .dash-in77[data-path="/dashboard/payment"] .earn181-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:0 0 10px!important}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-card:first-child{display:none!important}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-card{background:#fff!important;border:1px solid #e9e4fb!important;border-radius:16px!important;padding:12px 10px!important;min-height:78px!important;box-shadow:0 2px 10px rgba(98,23,238,.06)}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-top{flex-direction:column;align-items:flex-start!important;gap:6px!important}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-card .stat74-tile{background:#f1ebfe!important;color:#6217ee!important;width:30px!important;height:30px!important;border-radius:10px!important;display:grid!important;place-items:center}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-card:nth-child(3) .stat74-tile{background:#ecfccb!important;color:#3f6212!important}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-txt b{font-size:17px!important;color:#1e1b2e}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-txt small{font-size:11px!important;color:#6d6785;font-weight:600;line-height:1.25}
+ /* Methods: compact readiness vault, grouped rows, one grading */
+ .dash-in77[data-path="/dashboard/payment"] .pay348-vault{background:linear-gradient(135deg,#f5f0ff,#eef7dc)!important;border:1px solid #ddd0fb!important;border-radius:18px!important;padding:14px!important;margin:0 0 10px!important;gap:10px!important;flex-wrap:nowrap!important;align-items:center}
+ .pay348-vaulttxt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+ .pay348-vaulttxt b{font-size:14.5px;line-height:1.35;color:#241b3a}
+ .pay348-vaulttxt small,.pay348-vaultsub{display:block;color:#5b5470!important;font-size:12px;line-height:1.45}
+ .dash-in77[data-path="/dashboard/payment"] .wallet149-list{display:flex;flex-direction:column;gap:8px}
+ .dash-in77[data-path="/dashboard/payment"] .wallet149-row{background:#fff!important;border:1px solid #e9e4fb!important;border-radius:16px!important;padding:12px!important;box-shadow:0 2px 10px rgba(98,23,238,.05)}
+ .dash-in77[data-path="/dashboard/payment"] .pay348-defrow{border-color:#84cc16!important;box-shadow:0 0 0 1px #84cc16 inset}
+ .dash-in77[data-path="/dashboard/payment"] .wallet149-actions .btn{border-radius:999px!important;min-height:40px}
+ /* My Applications: one grouped 3-equal summary card (Total /
+    Pending / Approved), dividers, purple/lime grading.
+    Scoped to applications stats only; My Orders untouched. */
+ .dash-in77[data-path="/dashboard/my-work"] .apps348-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;background:#fff;border:1px solid #e9e4fb;border-radius:18px;padding:6px 0;margin:0 0 10px!important;box-shadow:0 2px 12px rgba(98,23,238,.07);overflow:hidden}
+ .apps348-stats>span{display:contents}
+ .apps348-stats .stat74{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;padding:10px 8px!important;flex-direction:column!important;align-items:center!important;justify-content:center;gap:3px!important;text-align:center;position:relative}
+ .apps348-stats .stat74+.stat74::before,.apps348-stats>*+* .stat74::before{content:"";position:absolute;left:0;top:14%;height:72%;width:1px;background:#e9e4fb}
+ .apps348-stats .stat74-tile{background:#f1ebfe!important;color:#6217ee!important;width:32px!important;height:32px!important;border-radius:11px!important;display:grid!important;place-items:center}
+ .apps348-stats .stat76-amber .stat74-tile{background:#f1ebfe!important;color:#6217ee!important}
+ .apps348-stats .stat76-green .stat74-tile{background:#ecfccb!important;color:#3f6212!important}
+ .apps348-stats .stat74-txt{display:flex;flex-direction:column;align-items:center;gap:0}
+ .apps348-stats .stat74 b{font-size:20px!important;line-height:1.15;color:#1e1b2e!important}
+ .apps348-stats .stat74 small{font-size:11.5px!important;color:#6d6785;font-weight:700;line-height:1.25}
+ /* dark grading balanced */
+ html[data-theme="dark"] .dash-in77[data-path="/dashboard/payment"] .earn181-card,html[data-theme="dark"] .dash-in77[data-path="/dashboard/payment"] .wallet149-row,html[data-theme="dark"] .apps348-stats{background:#17142b!important;border-color:#2e2752!important}
+ html[data-theme="dark"] .dash-in77[data-path="/dashboard/payment"] .pay348-vault{background:linear-gradient(135deg,#221a45,#1d2b12)!important;border-color:#3b2f6e!important}
+ html[data-theme="dark"] .pay348-vaulttxt b{color:#f3f0ff}
+ html[data-theme="dark"] .pay348-vaulttxt small,html[data-theme="dark"] .pay348-vaultsub{color:#b7b0d6!important}
+ html[data-theme="dark"] .earn181-txt b,html[data-theme="dark"] .apps348-stats .stat74 b{color:#f3f0ff!important}
+ html[data-theme="dark"] .earn181-txt small,html[data-theme="dark"] .apps348-stats .stat74 small{color:#a79fc4}
+ html[data-theme="dark"] .apps348-stats .stat74+.stat74::before,html[data-theme="dark"] .apps348-stats>*+* .stat74::before{background:#2e2752}
+ html[data-theme="dark"] .dash-in77[data-path="/dashboard/payment"] .earn181-card .stat74-tile,html[data-theme="dark"] .apps348-stats .stat74-tile{background:#2a2150!important;color:#c4b5fd!important}
+}
+@media(max-width:360px){
+ .pay348-balmain b{font-size:25px}
+ .dash-in77[data-path="/dashboard/payment"] .pay348-req{padding:0 13px!important;font-size:13.5px}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-txt b{font-size:15px!important}
+ .apps348-stats .stat74 b{font-size:18px!important}
+}
+
+@media(max-width:900px){
+ .dash-in77[data-path="/dashboard/payment"] .pay348-vault{flex-direction:column;align-items:flex-start!important;gap:8px!important}
+ .pay348-vault .wallet150-logos{display:flex;gap:6px;flex-wrap:wrap}
+ .pay348-vault .wallet150-logos img{max-width:58px;height:auto}
+ .dash-in77[data-path="/dashboard/payment"] .wallet149-rowmain{flex-wrap:wrap;gap:8px}
+}

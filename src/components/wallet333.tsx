@@ -9,7 +9,7 @@ import Link from "next/link";
 import { DashShell } from "@/components/dash";
 import { useLang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
-import { PAY75, PayLogo75, PAY75_TINT } from "@/components/pay75";
+import { PAY75, PayLogo75 } from "@/components/pay75";
 import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
 import { fetchMyOrders98, fetchMyPayouts98, payoutStatus98, centsOf250, orderMoneyState311, payoutPaidCents322, payoutHeldCents322, syncPayoutWallet177, savePayoutWallet177, type PayoutDoc } from "@/lib/store";
@@ -140,19 +140,21 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
         </span>
       </section>}
       {/* Vault hero: strip + count + Request merged into one tinted card */}
-      <div className="wallet150-vault" style={defReady ? { borderColor: PAY75_TINT[effDef152].border, background: PAY75_TINT[effDef152].bg } : undefined}>
+      <div className="wallet150-vault pay348-vault">
         {defReady ? <>
           <PayLogo75 method={effDef152} w={84} h={40} />
           <span style={{ flex: 1, minWidth: 180 }}>
             <b>{t("defaultDest149")} · {effDef152} <span className="w156-vaultmask">{mask131(effDef152, w.nums[effDef152])}</span></b>
-            <small style={{ display: "block", color: "#64748b" }}>{w.holders[effDef152] || t(binanceClass150(w.nums[effDef152]) === "email" ? "binanceEmail151" : "binanceUid149")} · {t("methodsReady149").replace("{n}", String(readyCount))}</small>
+            <small className="pay348-vaultsub">{w.holders[effDef152] || t(binanceClass150(w.nums[effDef152]) === "email" ? "binanceEmail151" : "binanceUid149")} · {t("methodsReady149").replace("{n}", String(readyCount))}</small>
+            <small className="pay348-vaultsub">{t("securityNote149")}</small>
           </span>
           {/* i166: duplicate Request removed — balance hero owns the one CTA */}
         </> : <>
+          {/* i348 owner: no big Add Payout Method (per-row Add exists);
+              compact readiness + security summary instead */}
           <span className="wallet150-logos">{PAY75.map((m) => <PayLogo75 key={m} method={m} w={64} h={32} />)}</span>
-          <span style={{ flex: 1, minWidth: 180 }}><b>{t("vaultEmpty150")}</b></span>
-          <button type="button" className="btn btn-purple btn74"
-            onClick={() => openEdit(PAY75.find((m) => !ready150(m, w)) || "bKash")}>{t("addMethod156")}</button>
+          <span className="pay348-vaulttxt"><b>{t("vaultEmpty150")}</b>
+            <small>{t("methodsReady149").replace("{n}", String(readyCount))} · {t("securityNote149")}</small></span>
         </>}
       </div>
       <div className="wallet149-list" style={{ marginTop: 14 }}>
@@ -161,7 +163,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
           const isDef = w.def === m && ready;
           const needsName = valid && m !== "Binance" && !holderOk150(w.holders[m]);
           return (
-            <section key={m} id={"wallet-row-" + m} className="wallet149-row" style={isDef ? { borderColor: PAY75_TINT[m].border } : undefined}>
+            <section key={m} id={"wallet-row-" + m} className={`wallet149-row${isDef ? " pay348-defrow" : ""}`}>
               <div className="wallet149-rowmain">
                 <PayLogo75 method={m} w={84} h={40} />
                 <span style={{ flex: 1, minWidth: 160 }}><b>{m}</b>
