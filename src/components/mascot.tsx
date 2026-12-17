@@ -1012,9 +1012,9 @@ function MascotCoachInner311({ pathname }: { pathname: string | null }) {
   // (like Wallet/Earnings/Orders), never a popup.
   return (
     <div className={`mascot-coach${nearFoot219 ? " mascot219-hide" : ""}`} aria-hidden={nearFoot219 || undefined}>
-      <Link href="/dashboard/iftopia" tabIndex={nearFoot219 ? -1 : undefined} className="ifto-float68 ifto180-float ifto187-float ifto194-float ifto205-float" aria-label={`${t("float68")}, AI`} title={t("float68")}>{live205
+      <Link href="/dashboard/iftopia" tabIndex={nearFoot219 ? -1 : undefined} className="ifto-float68 ifto180-float ifto187-float ifto194-float ifto205-float" aria-label={t("float68")} title={t("float68")}>{live205
         ? <MascotVideo300 src={IFTO196_FLOAT} poster={MASCOT_FINAL178} width={42} height={42} />
-        : <img src={MASCOT_FINAL178} alt="" aria-hidden width={42} height={42} />}<span className="ifto180-ai" aria-hidden>AI</span></Link>
+        : <img src={MASCOT_FINAL178} alt="" aria-hidden width={42} height={42} />}{/* i347 owner: floating mascot clean, no AI text badge */}</Link>
     </div>
   );
 }

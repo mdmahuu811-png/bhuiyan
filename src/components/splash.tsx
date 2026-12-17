@@ -71,7 +71,7 @@ export function SplashGate170() {
           <MascotVideo300 className="ifto176-video ifto179-video" src={src} poster={IFTO179_POSTER} onError={skip210} width={640} height={640} />
         )}
         <img className="ifto179-wordmark" src={IFTO179_WORDMARK} alt="Iftopia" width={870} height={275} />
-        {!reduce && <span className="splash314-bar" aria-hidden="true"><i /></span>}
+        {/* i347 owner: no loading line under mascot — mascot + wordmark only */}
       </div>
     </>
   );
