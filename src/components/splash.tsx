@@ -38,15 +38,26 @@ export function SplashGate170() {
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (saveData314) setReduce(true); // i314 pass5 poster still on save-data/2g (hold below stays 4s)
     setReduce(r);
-    // i225: fade at 2.5s, gone by 2.8s max (was 2.8s hold + fade,
-    // and this timer only starts after hydration, so refresh splash
-    // blocked ~5s). Inline hard-timeout in layout is the backstop.
+    // i326 owner Mino pattern: splash stays VISIBLE while the page is
+    // loading — minimum ~4s AND until the page is ready/interactive,
+    // then it fades and leaves the DOM entirely (gone -> null), so no
+    // invisible layer can ever sit over the page eating taps. If
+    // loading hangs, the splash stays visible (never an invisible
+    // blocker); tap/Escape still skips.
     const hold = r ? 350 : 3700; // i232 owner-approved 4s splash (fade 3.7, gone 4.0)
-    const t1 = setTimeout(() => setFading(true), hold);
-    const t2 = setTimeout(() => setGone(true), hold + 300);
+    const born326 = performance.now();
+    let t1 = 0, t2 = 0, poll326 = 0;
+    const leave326 = () => { setFading(true); t2 = window.setTimeout(() => setGone(true), 300); };
+    const ready326 = () => document.readyState === "complete" || (document.readyState === "interactive" && !!document.querySelector("main"));
+    const check326 = () => {
+      if (performance.now() - born326 >= hold && ready326()) { leave326(); return; }
+      poll326 = window.setTimeout(check326, 200);
+    };
+    t1 = window.setTimeout(check326, hold);
+    window.addEventListener("load", check326);
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") skip210(); };
     window.addEventListener("keydown", onKey);
-    return () => { live216 = false; clearTimeout(t1); clearTimeout(t2); window.removeEventListener("keydown", onKey); };
+    return () => { live216 = false; clearTimeout(t1); clearTimeout(t2); clearTimeout(poll326); window.removeEventListener("load", check326); window.removeEventListener("keydown", onKey); };
   }, []);
   if (gone) return null;
   return (

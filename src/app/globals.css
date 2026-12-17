@@ -5942,3 +5942,18 @@ body:has(.ifto58-page) .mascot-coach{display:none!important}
 .id159-photoact{min-width:0;box-sizing:border-box}
 .id159-photoact .pf73-help{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
 .id159-photoact .pf73-changephoto,.id159-photoact .pf98-remove{flex:none;max-width:100%;box-sizing:border-box;white-space:normal;text-align:center}
+
+/* i326 owner phone frozen-page fix + Mino splash pattern.
+   Splash stays VISIBLE while loading (min ~4s AND page ready, JS in
+   layout/splash.tsx) — the old CSS autohide animation could fade the
+   gate to invisible while it still sat fixed inset:0 over the page.
+   No CSS-only fade now; once JS fades it, pointer-events die at once
+   and React removes it from the DOM. Floating mascot container and
+   toasts never eat taps outside their own button/card. */
+.ifto170-gate.ifto176-gate{animation:none!important}
+.ifto170-gate.ifto170-fade{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.mascot-coach{pointer-events:none}
+.mascot-coach a,.mascot-coach button{pointer-events:auto}
+.toasts{pointer-events:none}
+.toasts>*{pointer-events:auto}
+main a,main button,.hdr a,.hdr button{touch-action:manipulation}
