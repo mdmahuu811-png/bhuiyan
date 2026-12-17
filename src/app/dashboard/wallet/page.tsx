@@ -13,7 +13,7 @@ import { useAuth } from "@/lib/auth";
 import { PAY75, PayLogo75, PAY75_TINT } from "@/components/pay75";
 import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
-import { fetchMyOrders98, fetchMyPayouts98, payoutStatus98, centsOf250, orderMoneyState311, syncPayoutWallet177, savePayoutWallet177, type PayoutDoc } from "@/lib/store";
+import { fetchMyOrders98, fetchMyPayouts98, payoutStatus98, centsOf250, orderMoneyState311, payoutPaidCents322, payoutHeldCents322, syncPayoutWallet177, savePayoutWallet177, type PayoutDoc } from "@/lib/store";
 import { loadWallet150, persistWallet150, ready150, validDest150, holderOk150,
   binanceClass150, normBD150 as normBD149, normDest150, mask150, group150,
   emptyWallet150, type Wallet150 } from "@/lib/wallet150";
@@ -71,8 +71,8 @@ export default function WalletPage() {
         .reduce((a,x)=>a+centsOf250(x),0);
       const pendC = o.items.filter((x) => x.creatorUid === user.uid && orderMoneyState311(String(x.status||"")) === "pending")
         .reduce((a,x)=>a+centsOf250(x),0);
-      const heldC = pays311.filter((x)=>["pending","unknown","paid"].includes(payoutStatus98(x.status))).reduce((a,x)=>a+centsOf250(x),0);
-      const paidC = pays311.filter((x)=>payoutStatus98(x.status)==="paid").reduce((a,x)=>a+centsOf250(x),0);
+      const heldC = pays311.reduce((a,x)=>a+payoutHeldCents322(x),0); // i322 failed-partial holds sent part
+      const paidC = pays311.reduce((a,x)=>a+payoutPaidCents322(x),0); // i322 partials sent count as paid
       setBal159({ avail: Math.max(0, grossC-heldC)/100, pending: pendC/100, paid: paidC/100 });
       setHist159([...pays311].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).slice(0,3));
     }).catch(()=>{ if (alive) setBalErr275(true); }); // i275

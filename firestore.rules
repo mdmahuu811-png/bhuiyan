@@ -18,6 +18,20 @@ service cloud.firestore {
     function reservedUsername(name) {
       return name in ['about','accessibility','blog','calculator','campaigns','categories','checkout','claims','contact','creator-rules','creators','promoters','dashboard','faq','get-sponsor','get-started','help','hire-creator','login','offline','pricing','privacy','referral','refund-policy','report','signup','status','terms','trust','view-verification','work-with-bhuiyan','icon','apple-icon','opengraph-image','admin','admin-setup','administrator','support','system','api','www','root','official','team','staff','moderator','mod','helpdesk','iftopia','bhuiyan','security','billing','payments','payouts','wallet','settings','profile','messages','notifications','orders','packages','applications','pipeline','earnings','analytics','saved','sitemap','robots','manifest','favicon','null','undefined','me','you','ai','campaign','creator','brand','earn','payout','apply','join','forgot-password','reset-password','home','search','explore','discover','verify','verified','premium','pro','promoter-rules'];
     }
+    // i322 (0.3+0.4) payout receipt: last receipt must be complete and
+    // its usdCents must equal the paidCents322 delta of this write.
+    function receiptOk322(r, method, delta) {
+      return r is map
+        && r.keys().hasOnly(['trxId','paidAt','bdtPaisa','fxRate','method','usdCents','nameMatch','accountLast3'])
+        && r.get('trxId', '') is string && r.get('trxId', '').size() >= 8 && r.get('trxId', '').size() <= 80
+        && r.get('paidAt', '') is string && r.get('paidAt', '').size() >= 10 && r.get('paidAt', '').size() <= 40
+        && r.get('bdtPaisa', 0) is int && r.get('bdtPaisa', 0) > 0
+        && r.get('fxRate', 0) is number && r.get('fxRate', 0) > 0 && r.get('fxRate', 0) < 100000
+        && r.get('method', '') == method
+        && r.get('usdCents', 0) is int && r.get('usdCents', 0) == delta && delta > 0
+        && r.get('nameMatch', false) == true
+        && r.get('accountLast3', '') is string && r.get('accountLast3', '').size() == 3;
+    }
     // i315 suspension: admin-set flag on users/{uid}.suspended.
     function isSuspended(uid) {
       return exists(/databases/$(database)/documents/users/$(uid))
@@ -451,11 +465,46 @@ service cloud.firestore {
                 + request.resource.data.amountCents
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
              <= request.resource.data.grossCents234;
-      // i268 admin transition writes status/updatedAt ONLY (amount,
-      // destination, owner immutable after create) + closed status enum.
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
-        && request.resource.data.status in ['requested','processing','approved','paid','failed','returned','rejected','cancelled','canceled'];
+      // i322 (0.3+0.4) admin update, two shapes only:
+      // A) non-money status move (status/updatedAt): never INTO paid
+      //    (bare mark-paid denied — old client cannot corrupt), never
+      //    OUT of paid/failed (both terminal).
+      // B) record a payment: paidCents322 monotonic, <= gross, exactly
+      //    one new valid receipt whose usdCents == the delta, and
+      //    status 'paid' IFF paidCents322 == gross (else 'processing',
+      //    remainder stays payable; never mark-full-after-partial).
+      allow update: if isAdmin() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+          && request.resource.data.status in ['requested','processing','approved','failed','returned','rejected','cancelled','canceled']
+          && !(resource.data.get('status', '') in ['paid','Paid','payment sent','payout sent'])
+          && (!(resource.data.get('status', '') in ['failed','returned','rejected','cancelled','canceled'])
+              || request.resource.data.status in ['failed','returned','rejected','cancelled','canceled']))
+        || (request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status','updatedAt','paidCents322','receipts322'])
+          && resource.data.get('status', '') in ['requested','processing','approved','pending','scheduled','in progress'] // i322 legacy pending variants payable
+          && request.resource.data.get('paidCents322', 0) is int
+          && request.resource.data.get('paidCents322', 0) > resource.data.get('paidCents322', 0)
+          && request.resource.data.get('paidCents322', 0)
+               <= (resource.data.get('amountCents', 0) is int && resource.data.get('amountCents', 0) > 0
+                   ? resource.data.get('amountCents', 0)
+                   : resource.data.get('amount', 0) * 100 + 1)
+          && ((request.resource.data.status == 'paid'
+                && (resource.data.get('amountCents', 0) is int && resource.data.get('amountCents', 0) > 0
+                    ? request.resource.data.get('paidCents322', 0) == resource.data.get('amountCents', 0)
+                    : request.resource.data.get('paidCents322', 0) >= resource.data.get('amount', 0) * 100 - 1))
+              || (request.resource.data.status == 'processing'
+                  && request.resource.data.get('paidCents322', 0)
+                       < (resource.data.get('amountCents', 0) is int && resource.data.get('amountCents', 0) > 0
+                          ? resource.data.get('amountCents', 0)
+                          : resource.data.get('amount', 0) * 100 - 1)))
+          && request.resource.data.get('receipts322', []) is list
+          && request.resource.data.get('receipts322', []).size()
+               == resource.data.get('receipts322', []).size() + 1
+          && request.resource.data.get('receipts322', []).size() <= 20
+          && receiptOk322(
+               request.resource.data.receipts322[request.resource.data.receipts322.size() - 1],
+               resource.data.get('method', ''),
+               request.resource.data.get('paidCents322', 0) - resource.data.get('paidCents322', 0))));
     }
     // Site config (announcement banner): public read, admin write only.
     match /siteConfig/{id} {

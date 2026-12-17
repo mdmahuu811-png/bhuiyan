@@ -16,6 +16,8 @@ import {
   fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes,
   saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs,
   fetchPublicHealth, selectApplication239, updatePayoutStatus98, payoutStatus98,
+  recordPayoutPayment322, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322,
+  validateReceipt322, trxWarn322, bdtEcho322, groupAccount322, maskAccount322, maskTrx322,
   orderMoneyState98, orderMoneyState311, centsOf250,
   adminCreateCampaign308, adminUpdateCampaign308, fetchAdminApplications308,
   rejectApplication308, shortlistApplication308, fetchAdminOrders308,
@@ -115,6 +117,29 @@ html[data-theme="dark"] .adm308-err{background:#2a1215;border-color:#7f1d1d;colo
 @media(min-width:901px){.adm308-tabs{top:67px}}
 @media(min-width:1024px){.adm308-tabs{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}}
 @media(prefers-reduced-motion:reduce){.adm308-tab,.adm308-card{transition:none}.adm308-card:hover{transform:none}} /* i313 motion parity */
+/* i322 receipt sheet: bottom sheet mobile, centred modal desktop */
+.adm322-ovl{position:fixed;inset:0;z-index:90;background:rgba(24,10,54,.55);display:flex;align-items:flex-end;justify-content:center}
+.adm322-sheet{background:#fff;color:inherit;width:100%;max-width:560px;max-height:94dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(42,16,101,.3)}
+@media(min-width:720px){.adm322-ovl{align-items:center;padding:24px}.adm322-sheet{border-radius:22px;max-height:92dvh}}
+html[data-theme="dark"] .adm322-sheet{background:#17142b;color:#f1f5f9}
+.adm322-sheet h3{margin:0 0 4px;font-size:20px}
+.adm322-copy{display:flex;gap:8px;align-items:stretch;margin:12px 0}
+.adm322-copy code{flex:1;display:flex;align-items:center;font-size:18px;font-weight:800;letter-spacing:.04em;background:var(--canvas54,#faf9fc);border:1px dashed var(--purple,#6217ee);border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}
+html[data-theme="dark"] .adm322-copy code{background:#12101f}
+.adm322-copy .btn{min-height:52px;flex:0 0 auto}
+.adm322-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+@media(min-width:560px){.adm322-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.adm322-wide{grid-column:1/-1}}
+.adm322-grid label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.adm322-grid input{min-height:52px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:transparent;color:inherit}
+.adm322-check{display:flex;gap:12px;align-items:flex-start;font-weight:700;font-size:15px;line-height:1.5;margin-top:14px;cursor:pointer}
+.adm322-check input{width:26px;height:26px;flex:0 0 auto;accent-color:var(--purple,#6217ee)}
+.adm322-warn{color:#b45309;font-weight:700;font-size:14px;line-height:1.5}
+html[data-theme="dark"] .adm322-warn{color:#fbbf24}
+.adm322-echo{font-size:17px;font-weight:800}
+.adm322-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.adm322-acts .btn{flex:1 1 150px;min-height:54px;font-size:16px}
+.adm322-acts .btn:disabled{opacity:.45}
+
 `;
 const TABS308 = [
   ["overview", "🏠 Overview"], ["campaigns", "📣 Campaigns"], ["applications", "📨 Applications"],
@@ -181,6 +206,21 @@ const ERR309: Record<string, string> = {
   "ticket-status-admin-only319": "Only admin can mark a ticket answered/closed. / শুধু অ্যাডমিন টিকিট answered/closed করতে পারবেন।",
   "ticket-not-yours319": "That ticket belongs to another promoter. / এই টিকিট অন্য প্রমোটারের।",
   "admin-note-rules-pending319": "Views/amount saved, but the internal note was NOT saved — publish the new Firestore rules (adminNotes) first. / ভিউ/টাকা সেভ হয়েছে, কিন্তু ভেতরের নোট সেভ হয়নি — আগে নতুন Firestore rules (adminNotes) পাবলিশ করুন।",
+  "payout-receipt-required322": "Mark Paid needs the receipt sheet (TrxID + BDT + FX). / Mark Paid করতে রসিদ শিট লাগবে (TrxID + টাকা + FX রেট)।",
+  "payout-receipt-rules-pending322": "Payment NOT recorded — publish the new Firestore rules (i322 receipt) first, then retry. Money state unchanged. / পেমেন্ট রেকর্ড হয়নি — আগে নতুন Firestore rules (i322 রসিদ) পাবলিশ করুন, তারপর আবার চেষ্টা করুন। টাকার অবস্থা বদলায়নি।",
+  "payout-duplicate-trxid322": "This TrxID is already recorded on this payout — check the receipt history, do not pay again. / এই TrxID ইতিমধ্যে এই পেআউটে রেকর্ড আছে — রসিদ হিস্ট্রি দেখুন, আবার পেমেন্ট করবেন না।",
+  "payout-overpay322": "Amount is more than the remaining balance of this request. / এই রিকোয়েস্টের বাকি টাকার চেয়ে পরিমাণ বেশি।",
+  "payout-amount-invalid322": "Enter a valid USD amount above $0. / $0-এর বেশি সঠিক USD পরিমাণ লিখুন।",
+  "payout-not-payable322": "This payout is no longer payable. Refreshing… / এই পেআউট আর পেমেন্ট করা যাবে না। রিফ্রেশ হচ্ছে…",
+  "receipt-trxid322": "TrxID is required (at least 8 characters). / TrxID লাগবে (কমপক্ষে ৮ অক্ষর)।",
+  "receipt-paidat322": "Paid date/time is invalid. / পেমেন্টের তারিখ/সময় ঠিক নেই।",
+  "receipt-bdt322": "Enter the BDT amount actually sent. / আসলে যত টাকা পাঠিয়েছেন তা লিখুন।",
+  "receipt-fx322": "Enter the FX rate you actually got (৳ per $1). / আসলে যে FX রেট পেয়েছেন তা লিখুন (প্রতি $1 = কত ৳)।",
+  "receipt-namematch322": "Tick the name-match check first. / আগে নাম-মিল চেকবক্সে টিক দিন।",
+  "receipt-last3-322": "Last 3 digits do not match the account — re-check before paying. / শেষ ৩ ডিজিট অ্যাকাউন্টের সঙ্গে মিলছে না — পেমেন্টের আগে আবার দেখুন।",
+  "receipt-method-mismatch322": "Receipt method must match the requested method. / রসিদের মেথড রিকোয়েস্টের মেথডের সঙ্গে মিলতে হবে।",
+  "receipt-method322": "Method must be bKash, Nagad or Binance. / মেথড bKash, Nagad বা Binance হতে হবে।",
+  "payout-receipts-full322": "Too many partial payments on this request — contact support path / investigate. / এই রিকোয়েস্টে অনেকগুলো আংশিক পেমেন্ট হয়ে গেছে — খতিয়ে দেখুন।",
   "deletion-not-requested313": "No pending deletion request for this promoter. Refreshing…",
   "campaign-idempotency-mismatch311": "This create form was already submitted with different details. Close and reopen the form to create another campaign.",
 };
@@ -227,6 +267,44 @@ export default function P() {
   const [amtIn, setAmtIn] = useState<Record<string, string>>({});
   const [reply, setReply] = useState<Record<string, string>>({});
   const [disputeReason319, setDisputeReason319] = useState<Record<string, string>>({}); // i319 required decision reason
+  // i322 (0.3+0.4) receipt sheet state: one payout at a time, all
+  // figures owner-entered (FX/BDT never invented or pre-filled).
+  const [paySheet322, setPaySheet322] = useState<PayoutDoc | null>(null);
+  const [payForm322, setPayForm322] = useState({ usd: "", fx: "", bdt: "", bdtTouched: false,
+    trx: "", paidAt: "", nameMatch: false, last3: "" });
+  const openPaySheet322 = (p: PayoutDoc) => {
+    const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    setPayForm322({ usd: (payoutRemainingCents322(p) / 100).toFixed(2), fx: "", bdt: "",
+      bdtTouched: false, trx: "", paidAt: now.toISOString().slice(0, 16), nameMatch: false, last3: "" });
+    setPaySheet322(p);
+  };
+  const payCents322 = Math.round((Number(payForm322.usd) || 0) * 100);
+  const fxNum322 = Number(payForm322.fx) || 0;
+  const bdtPaisa322 = Math.round((Number(payForm322.bdt) || 0) * 100);
+  const sheetErrs322 = paySheet322 ? validateReceipt322(
+    { trxId: payForm322.trx, paidAt: payForm322.paidAt ? new Date(payForm322.paidAt).toISOString() : "",
+      bdtPaisa: bdtPaisa322, fxRate: fxNum322, method: paySheet322.method,
+      usdCents: payCents322, nameMatch: payForm322.nameMatch, accountLast3: payForm322.last3 },
+    { method: paySheet322.method, account: paySheet322.account })
+    .concat(payCents322 > payoutRemainingCents322(paySheet322) ? ["payout-overpay322"] : []) : [];
+  const submitPaySheet322 = async () => {
+    const p = paySheet322; if (!p || sheetErrs322.length) return;
+    const remaining = payoutRemainingCents322(p);
+    const completes = payCents322 === remaining;
+    let done322 = false;
+    await act(completes ? "payout.paid" : "payout.partial", p.id, async () => {
+      await recordPayoutPayment322(p.id, { trxId: payForm322.trx.trim(),
+        paidAt: new Date(payForm322.paidAt).toISOString(), bdtPaisa: bdtPaisa322,
+        fxRate: fxNum322, method: p.method, usdCents: payCents322,
+        nameMatch: true, accountLast3: payForm322.last3.trim() });
+      done322 = true;
+    }, { uid: p.ownerUid || "", icon: "💰",
+      text: completes ? `Payout sent: ${money308(payCents322)} to your ${p.method}. TrxID ${payForm322.trx.trim()}.`
+        : `Partial payout sent: ${money308(payCents322)} to your ${p.method}. Remaining ${money308(remaining - payCents322)} is still payable. TrxID ${payForm322.trx.trim()}.`,
+      href: "/dashboard/earnings" },
+      `${money308(payCents322)} ${p.method} ${maskAccount322(p.account)} Trx ${maskTrx322(payForm322.trx)} ${bdtEcho322(bdtPaisa322)} @${fxNum322}`); // i322 audit masked
+    if (done322) setPaySheet322(null);
+  };
   const [notifTo, setNotifTo] = useState("");
   const [trunc311, setTrunc311] = useState<string[]>([]);
   const [archiveOpen311, setArchiveOpen311] = useState(false); // i311 lazy archive panels
@@ -312,8 +390,7 @@ export default function P() {
     pendingApps: apps.filter((a) => a.status === "applied").length,
     pendingProofs: orders.filter((o) => /proof submitted|proof_submitted|submitted|under review/i.test(o.status)).length,
     pendingPayouts: payouts.filter((p) => payoutStatus98(p.status) === "pending"),
-    paidTotal: payouts.filter((p) => payoutStatus98(p.status) === "paid")
-      .reduce((s, p) => s + centsOf250(p), 0),
+    paidTotal: payouts.reduce((s, p) => s + payoutPaidCents322(p), 0), // i322 partials sent count too
     openTickets: tickets.filter((t) => t.status === "open").length,
     openDisputes: disputes.filter((d) => d.status === "open").length,
   }), [users, camps, apps, orders, payouts, tickets, disputes]);
@@ -354,9 +431,14 @@ export default function P() {
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const downloadCsv308 = () => {
-    const rows = [["id", "promoterUid", "method", "account", "holder", "amountUSD", "status", "createdAt"],
-      ...payouts.map((p) => [p.id, p.ownerUid || "", p.method, p.account, p.holderName || "",
-        (centsOf250(p) / 100).toFixed(2), p.status, p.createdAt || ""])];
+    // i322 CSV masked: account + TrxID never leave in full.
+    const rows = [["id", "promoterUid", "method", "accountMasked", "holder", "amountUSD", "paidUSD", "remainingUSD", "status", "createdAt", "receiptsTrxMasked", "bdtTotal", "lastPaidAt"],
+      ...payouts.map((p) => [p.id, p.ownerUid || "", p.method, maskAccount322(p.account), p.holderName || "",
+        (centsOf250(p) / 100).toFixed(2), (payoutPaidCents322(p) / 100).toFixed(2),
+        (payoutRemainingCents322(p) / 100).toFixed(2), p.status, p.createdAt || "",
+        (p.receipts322 || []).map((r) => maskTrx322(r.trxId)).join(" "),
+        ((p.receipts322 || []).reduce((sum, r) => sum + r.bdtPaisa, 0) / 100).toFixed(2),
+        (p.receipts322 || []).length ? p.receipts322![p.receipts322!.length - 1].paidAt : ""])];
     const cell309 = (c: string) => `"${(/^[=+\-@\t\r]/.test(String(c)) ? "'" + String(c) : String(c)).replace(/"/g, '""')}"`; // i309 spreadsheet formula-injection guard
     const csv = "\uFEFF" + rows.map((r) => r.map(cell309).join(",")).join("\n"); // BOM: Bengali names open correctly in Excel
     const a = document.createElement("a");
@@ -395,7 +477,7 @@ export default function P() {
             <div className="adm308-kpi"><b>{stats.pendingApps}</b><span>Applications waiting</span></div>
             <div className="adm308-kpi"><b>{stats.pendingProofs}</b><span>Proofs to review</span></div>
             <div className="adm308-kpi"><b>{stats.pendingPayouts.length}</b><span>Payouts waiting</span></div>
-            <div className="adm308-kpi"><b>{money308(stats.pendingPayouts.reduce((s, p) => s + centsOf250(p), 0))}</b><span>Payout pending total</span></div>
+            <div className="adm308-kpi"><b>{money308(stats.pendingPayouts.reduce((s, p) => s + payoutRemainingCents322(p), 0))}</b><span>Payout pending total</span></div>
             <div className="adm308-kpi"><b>{money308(stats.paidTotal)}</b><span>Total paid out</span></div>
             <div className="adm308-kpi"><b>{stats.openTickets + stats.openDisputes}</b><span>Open tickets + disputes</span></div>
           </div>
@@ -641,10 +723,10 @@ export default function P() {
         </div>}
 
         {tab === "payouts" && <div className="panel"><h3>Payout requests</h3>
-          <p className="adm308-muted">Pay by bKash / Nagad / Binance outside the site, then mark paid here. Failed returns the amount to the promoter&apos;s balance. Account details are shown only in this queue — keep them private.</p>
+          <p className="adm308-muted">Pay by bKash / Nagad / Binance outside the site, then record the payment with its TrxID receipt here — full or partial. Failed returns only the unpaid remainder to the promoter&apos;s balance. / বাইরে পেমেন্ট করে TrxID রসিদসহ এখানে রেকর্ড করুন — পুরো বা আংশিক। Account details are shown only in this queue — keep them private.</p>
           <div className="adm308-kpis">
             <div className="adm308-kpi"><b>{stats.pendingPayouts.length}</b><span>Waiting</span></div>
-            <div className="adm308-kpi"><b>{money308(stats.pendingPayouts.reduce((s, p) => s + centsOf250(p), 0))}</b><span>Pending total</span></div>
+            <div className="adm308-kpi"><b>{money308(stats.pendingPayouts.reduce((s, p) => s + payoutRemainingCents322(p), 0))}</b><span>Pending total</span></div>
             <div className="adm308-kpi"><b>{money308(stats.paidTotal)}</b><span>Total paid</span></div>
             <div className="adm308-kpi"><b>{payouts.length}</b><span>All requests</span></div>
           </div>
@@ -654,30 +736,39 @@ export default function P() {
           {payouts.filter(match).map((p) => {
             const st = payoutStatus98(p.status);
             const u = users.find((x) => x.uid === p.ownerUid);
+            const paid322 = payoutPaidCents322(p), remain322 = payoutRemainingCents322(p);
             // i311 pre-pay check from loaded orders+payouts (shared classifier)
             const gross311 = orders.filter((o) => o.creatorUid === p.ownerUid && orderMoneyState311(o.status) === "available")
               .reduce((sum, o) => sum + centsOf250(o), 0);
-            const held311 = payouts.filter((x) => x.ownerUid === p.ownerUid && ["pending", "unknown", "paid"].includes(payoutStatus98(x.status)))
-              .reduce((sum, x) => sum + centsOf250(x), 0);
-            const avail311 = Math.max(0, gross311 - held311 + (st === "pending" ? centsOf250(p) : 0));
-            const over311 = st === "pending" && centsOf250(p) > avail311 && !trunc311.includes("orders") && !trunc311.includes("payouts"); // i313 truncated gross never blocks; allocation tx is the real lock
+            const held311 = payouts.filter((x) => x.ownerUid === p.ownerUid)
+              .reduce((sum, x) => sum + payoutHeldCents322(x), 0); // i322 failed-partial holds sent part only
+            const avail311 = Math.max(0, gross311 - held311 + (st === "pending" ? remain322 : 0)); // i322 remainder headroom
+            const over311 = st === "pending" && remain322 > avail311 && !trunc311.includes("orders") && !trunc311.includes("payouts"); // i313 truncated gross never blocks; allocation tx is the real lock
             return <div className="adm308-card" key={p.id}>
               <b>{money308(centsOf250(p))}</b> <span className={badgeCls(p.status)}>{p.status}</span>
-              <div className="adm308-muted">{p.method} · {p.account}{p.holderName ? ` · ${p.holderName}` : ""}
+              {paid322 > 0 && st !== "paid" && <span className="badge amber">আংশিক পেইড · Partially paid</span>}
+              <div className="adm308-muted">{p.method} · {groupAccount322(p.account)}{p.holderName ? ` · ${p.holderName}` : ""}
                 <br />Promoter: {u ? `${u.name} (@${u.username})` : p.ownerUid}
                 {p.reference ? ` · Ref ${p.reference}` : ""}{p.createdAt ? ` · ${p.createdAt.slice(0, 10)}` : ""}
-                <br />Promoter gross (available orders): {money308(gross311)} · pending+paid payouts: {money308(held311)} · recomputed available for this request: {money308(avail311)}
-                {over311 && <><br /><b style={{ color: "#b91c1c" }}>⚠️ Request exceeds recomputed available balance — Mark Paid disabled. Investigate or mark failed.</b></>}</div>
+                {paid322 > 0 && <><br /><b>Paid so far / এখন পর্যন্ত পেইড: {money308(paid322)} · Remaining / বাকি: {money308(remain322)}</b></>}
+                <br />Promoter gross (available orders): {money308(gross311)} · held+paid payouts: {money308(held311)} · recomputed available for the remainder: {money308(avail311)}
+                {over311 && <><br /><b style={{ color: "#b91c1c" }}>⚠️ Remaining exceeds recomputed available balance — payment disabled. Investigate or mark failed.</b></>}
+                {(p.receipts322 || []).map((r, i) => <span key={i}><br />🧾 Receipt {i + 1}: TrxID {r.trxId} · {money308(r.usdCents)} · {bdtEcho322(r.bdtPaisa)} @ FX {r.fxRate} · {r.method} · {r.paidAt.slice(0, 16).replace("T", " ")}</span>)}
+                {st === "paid" && !(p.receipts322 || []).length && <><br />🧾 Receipt not recorded (paid before the receipt system) / রসিদ রেকর্ড নেই (রসিদ সিস্টেমের আগে পেইড)</>}
+              </div>
               {st === "pending" && <div className="adm308-acts">
-                <button className="btn btn-lime" disabled={!!busy || over311} onClick={() => { if (!confirm309(`Mark ${money308(centsOf250(p))} to ${p.method} ${p.account} as PAID? Only do this after sending the money.`)) return; act("payout.paid", p.id,
-                  () => updatePayoutStatus98(p.id, "paid"),
-                  { uid: p.ownerUid || "", icon: "💰", text: `Payout sent: ${money308(centsOf250(p))} to your ${p.method}.`, href: "/dashboard/earnings" }, `${money308(centsOf250(p))} ${p.method} •••${p.account.slice(-3)}`); }}> // i314 audit never stores full account
-                  ✔ Mark paid</button>
+                <button className="btn btn-lime" disabled={!!busy || over311} onClick={() => openPaySheet322(p)}>
+                  ✔ {paid322 > 0 ? `Pay remaining ${money308(remain322)} / বাকি পেমেন্ট` : `Record payment ${money308(remain322)} / পেমেন্ট রেকর্ড`}</button>
                 {p.status.toLowerCase() !== "processing" && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("payout.processing", p.id,
                   () => updatePayoutStatus98(p.id, "processing"))}>Processing</button>}
-                <button className="btn btn-ghost" disabled={!!busy} onClick={() => { if (!confirm309("Mark this payout FAILED? The amount returns to the promoter balance and this cannot be undone.")) return; act("payout.failed", p.id,
+                <button className="btn btn-ghost" disabled={!!busy} onClick={() => { if (!confirm309(paid322 > 0
+                    ? `Mark FAILED? Only the unpaid remainder ${money308(remain322)} returns to the promoter balance. ${money308(paid322)} already sent stays paid. This cannot be undone.`
+                    : "Mark this payout FAILED? The amount returns to the promoter balance and this cannot be undone.")) return; act("payout.failed", p.id,
                   () => updatePayoutStatus98(p.id, "failed"),
-                  { uid: p.ownerUid || "", icon: "⚠️", text: `Your ${p.method} payout could not be completed and the amount returned to your balance. Check your payout details and request again.`, href: "/dashboard/earnings" }, `${money308(centsOf250(p))} ${p.method}`); }}>
+                  { uid: p.ownerUid || "", icon: "⚠️", text: paid322 > 0
+                      ? `Your ${p.method} payout could not be completed in full. ${money308(paid322)} was already sent; the remaining ${money308(remain322)} returned to your balance.`
+                      : `Your ${p.method} payout could not be completed and the amount returned to your balance. Check your payout details and request again.`, href: "/dashboard/earnings" },
+                  `${money308(remain322)} returned ${p.method}${paid322 > 0 ? ` (${money308(paid322)} already sent)` : ""}`); }}>
                   Mark failed</button>
               </div>}
             </div>;
@@ -968,6 +1059,79 @@ export default function P() {
             <Ref47Panel /><Pro47Panel /><Price47Panel /><Chat47Panel /><Priv46Panel /><Analytics46Panel /><Chat46Panel /><Notif45Panel /><Support45Panel /><Admin45Panel /><Chat45Panel /><Payout44Panel /><Dispute44Panel /><Verify44Panel /><Chat44Panel /><Checkout43Panel /><Chat43Panel /><Perp43Panel /><Arena43Panel /><Dash42Panel /><Order42Panel /><Browse42Panel /><Arena42Panel /><Data41Panel /><Settings41Panel /><Auth41Panel /><Poe41Panel /><Creator40Panel /><Camp40Panel /><Onboard40Panel /><Mobile40Panel /><Pro39Panel /><Price39Panel /><Search39Panel /><Adm38Panel /><Sec38Panel /><Dash38Panel /><Notif37Panel /><Supp37Panel /><Masc37Panel /><Ver36Panel /><Brand36Panel /><Mist36Panel /><Disp35Panel /><Share35Panel /><Mist35Panel /><Pay34Panel /><Proof34Panel /><Splash34Panel /><Mist34Panel /><Fund33Panel /><Order33Panel /><Icon33Panel /><Qwen33Panel /><Mist33Panel /><Camp32Panel /><Word32Panel /><Read32Panel /><Mist32Panel /><Wordmark31Panel /><Camp31Panel /><Entry31Panel /><Duck31Panel /><Dash30Panel /><Trust30Panel /><Seo30Panel /><Onboard30Panel /><Checkout29Panel /><Glossary29Panel /><Lang28Panel /><Order28Panel /><Header27Panel /><Campaign27Panel /><Search26Panel /><Asset26Panel /><Mino25Panel /><Trust25Panel /><Fork24Panel /><Simple24Panel /><GateE23Panel /><Trust23Panel /><Seo23Panel /><SliceD22Panel /><At24Panel /><Mobile22Panel /><SliceC21Panel /><I18nCoverage21Panel /><Vendor21Panel /><Remediation20Panel /><SliceAB20Panel /><Grok20Panel /><StatesDispute20Panel /><GoNoGoPanel /><SliceCPanel /><SliceDEPanel /><EnterprisePanel /><RegionalPanel /><Year2Panel /><GrowthImplPanel /><ConsolidationPanel /><AdminOpsPanel /><LaunchPanel /><SupportMacrosPanel /></>}
           </details>
         </>}
+        {paySheet322 && <div className="adm322-ovl" role="dialog" aria-modal="true"
+            aria-label="Record payout payment with receipt"
+            onClick={(e) => { if (e.target === e.currentTarget && !busy) setPaySheet322(null); }}>
+          <div className="adm322-sheet">
+            <h3>🧾 Record payment / পেমেন্ট রেকর্ড</h3>
+            <p className="adm308-muted">{paySheet322.method} · {paySheet322.holderName || "—"} · Request {money308(centsOf250(paySheet322))}
+              {payoutPaidCents322(paySheet322) > 0 && <> · Paid so far {money308(payoutPaidCents322(paySheet322))} · <b>Remaining {money308(payoutRemainingCents322(paySheet322))}</b></>}
+              <br />Send the money in the {paySheet322.method} app first, then fill this receipt. / আগে {paySheet322.method} অ্যাপে টাকা পাঠান, তারপর এই রসিদ পূরণ করুন।</p>
+            <div className="adm322-copy">
+              <code>{groupAccount322(paySheet322.account)}</code>
+              <button type="button" className="btn btn-ghost" aria-label={`Copy ${paySheet322.method} account number`}
+                onClick={async () => { try { await navigator.clipboard.writeText(paySheet322.account.replace(/\s+/g, "")); toast("Account copied ✔ / অ্যাকাউন্ট কপি হয়েছে"); }
+                  catch { toast("Copy failed — long-press the number / কপি হয়নি — নম্বরে চেপে ধরুন", "error"); } }}>📋 Copy</button>
+            </div>
+            <div className="adm322-grid">
+              <label>USD amount sent / পাঠানো USD
+                <input inputMode="decimal" type="number" min="0" step="0.01" value={payForm322.usd}
+                  aria-label="USD amount sent"
+                  onChange={(e) => { const usd = e.target.value;
+                    setPayForm322((f) => ({ ...f, usd,
+                      bdt: f.bdtTouched ? f.bdt : (fxNum322 > 0 && Number(usd) > 0 ? (Number(usd) * fxNum322).toFixed(2) : f.bdt) })); }} />
+                <span className="adm308-muted">Remaining {money308(payoutRemainingCents322(paySheet322))} — less = partial payment / কম হলে আংশিক পেমেন্ট</span>
+              </label>
+              <label>FX rate ৳ per $1 / FX রেট
+                <input inputMode="decimal" type="number" min="0" step="0.01" value={payForm322.fx}
+                  aria-label="FX rate taka per dollar" placeholder="Rate you actually got / আসল রেট"
+                  onChange={(e) => { const fx = e.target.value;
+                    setPayForm322((f) => ({ ...f, fx,
+                      bdt: f.bdtTouched ? f.bdt : (Number(fx) > 0 && Number(f.usd) > 0 ? (Number(f.usd) * Number(fx)).toFixed(2) : f.bdt) })); }} />
+              </label>
+              <label>BDT amount sent / পাঠানো টাকা (৳)
+                <input inputMode="decimal" type="number" min="0" step="0.01" value={payForm322.bdt}
+                  aria-label="BDT amount sent"
+                  onChange={(e) => setPayForm322((f) => ({ ...f, bdt: e.target.value, bdtTouched: true }))} />
+                {bdtPaisa322 > 0 && <span className="adm322-echo">{bdtEcho322(bdtPaisa322)}
+                  {payCents322 > 0 && <> · implied FX {(bdtPaisa322 / payCents322).toFixed(2)} ৳/$</>}</span>}
+                {!payForm322.bdtTouched && bdtPaisa322 > 0 && <span className="adm308-muted">Suggested from your FX rate — edit if the sent amount differs / FX রেট থেকে হিসাব — আলাদা হলে বদলে দিন</span>}
+              </label>
+              <label>TrxID / লেনদেন আইডি
+                <input type="text" autoCapitalize="characters" autoCorrect="off" value={payForm322.trx}
+                  aria-label="Transaction ID" placeholder={paySheet322.method === "Binance" ? "Tx hash / order ID" : "e.g. from SMS / app history"}
+                  onChange={(e) => setPayForm322((f) => ({ ...f, trx: e.target.value }))} />
+                {payForm322.trx.trim().length >= 8 && trxWarn322(paySheet322.method, payForm322.trx) &&
+                  <span className="adm322-warn">⚠️ Format looks unusual for {paySheet322.method} ({paySheet322.method === "Binance" ? "free-text, min 8" : "8–12 letters/numbers"}) — double-check, you can still save. / ফরম্যাট অস্বাভাবিক — যাচাই করুন, তবু সেভ করা যাবে।</span>}
+              </label>
+              <label>Paid date &amp; time / পেমেন্টের সময়
+                <input type="datetime-local" value={payForm322.paidAt} aria-label="Paid date and time"
+                  onChange={(e) => setPayForm322((f) => ({ ...f, paidAt: e.target.value }))} />
+              </label>
+              <label>Re-enter last 3 of account / অ্যাকাউন্টের শেষ ৩ ডিজিট
+                <input type="text" inputMode="text" maxLength={3} value={payForm322.last3}
+                  aria-label="Re-enter last 3 characters of account"
+                  onChange={(e) => setPayForm322((f) => ({ ...f, last3: e.target.value }))} />
+              </label>
+            </div>
+            <label className="adm322-check">
+              <input type="checkbox" checked={payForm322.nameMatch}
+                onChange={(e) => setPayForm322((f) => ({ ...f, nameMatch: e.target.checked }))} />
+              <span>{paySheet322.method === "Binance"
+                ? "UID / email matched in the Binance app before sending / পাঠানোর আগে Binance অ্যাপে UID/ইমেইল মিলিয়েছি"
+                : `Holder name matched in the ${paySheet322.method} app before sending / পাঠানোর আগে ${paySheet322.method} অ্যাপে নাম মিলিয়েছি`}</span>
+            </label>
+            {sheetErrs322.length > 0 && (payForm322.trx.trim() !== "" || payForm322.fx !== "" || payForm322.last3 !== "") &&
+              <p className="adm322-warn" role="alert">{errText309(new Error(sheetErrs322[0]))}</p>}
+            <div className="adm322-acts">
+              <button type="button" className="btn btn-ghost" disabled={!!busy} onClick={() => setPaySheet322(null)}>Cancel / বাতিল</button>
+              <button type="button" className="btn btn-lime" disabled={!!busy || sheetErrs322.length > 0} onClick={submitPaySheet322}>
+                ✔ {payCents322 === payoutRemainingCents322(paySheet322)
+                  ? `Save receipt · Mark paid ${money308(payCents322)}`
+                  : `Save receipt · Partial ${money308(payCents322)} of ${money308(payoutRemainingCents322(paySheet322))}`}</button>
+            </div>
+          </div>
+        </div>}
       </div>
     </DashShell>
   );

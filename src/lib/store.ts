@@ -955,7 +955,10 @@ export async function setDisputeStatus(_id: string, _status: string): Promise<ne
 export const centsOf250 = (d: { amountCents?: unknown; amount?: unknown }): number =>
   Number.isInteger(d.amountCents) ? Math.max(0, Number(d.amountCents))
   : Math.round(Math.max(0, Number.isFinite(Number(d.amount)) ? Number(d.amount) : 0) * 100);
-export type PayoutDoc = { id: string; amount: number; amountCents?: number; method: string; account: string; status: string; createdAt?: string; reference?: string; holderName?: string; ownerUid?: string }; // i152 no fee field: no invented fee, gross is the amount
+export type PayoutReceipt322 = { trxId: string; paidAt: string; bdtPaisa: number; fxRate: number;
+  method: string; usdCents: number; nameMatch: boolean; accountLast3: string }; // i322 (0.3) one sent payment
+export type PayoutDoc = { id: string; amount: number; amountCents?: number; method: string; account: string; status: string; createdAt?: string; reference?: string; holderName?: string; ownerUid?: string;
+  paidCents322?: number; receipts322?: PayoutReceipt322[] }; // i152 no fee field: gross is the amount; i322 paid-so-far + receipts
 // Iteration 98 strict status enums (AI Studio/Duck brainstorm): exact
 // normalised tokens only — "unpaid" is not paid, "incomplete" is not
 // completed, "not selected" is not selected. One money definition:
@@ -980,6 +983,87 @@ export function payoutStatus98(status: string): PayoutState98 {
   if (["failed", "failure", "returned", "rejected", "declined", "cancelled", "canceled"].includes(v)) return "failed";
   return "unknown";
 }
+// i322-pure-start (0.3+0.4 receipt + partial-pay; selftest extracts this block)
+// Legacy tolerant: no paidCents322 field = paid status means full gross
+// was sent (pre-receipt era), anything else means nothing sent yet.
+export function payoutPaidCents322(p: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }): number {
+  const gross = centsOf250(p);
+  if (Number.isInteger(p.paidCents322)) return Math.min(gross, Math.max(0, Number(p.paidCents322)));
+  return payoutStatus98(String(p.status || "")) === "paid" ? gross : 0;
+}
+export const payoutRemainingCents322 = (p: Parameters<typeof payoutPaidCents322>[0]): number =>
+  Math.max(0, centsOf250(p) - payoutPaidCents322(p));
+// Money that must stay out of "available": pending/unknown hold the full
+// request, paid holds full gross, failed holds ONLY the part already
+// sent (0.4: failed partial refunds only the unpaid remainder).
+export function payoutHeldCents322(p: Parameters<typeof payoutPaidCents322>[0]): number {
+  const st = payoutStatus98(String(p.status || ""));
+  if (st === "failed") return payoutPaidCents322(p);
+  return centsOf250(p); // pending / unknown / paid: full request held
+}
+export const failedRefundCents322 = (grossCents: number, paidCents: number): number =>
+  Math.max(0, grossCents - Math.max(0, paidCents)); // i322 remainder only
+export function planPartialPay322(grossCents: number, alreadyPaidCents: number, payCents: number):
+  { newPaidCents: number; remainingCents: number; completes: boolean } {
+  if (!Number.isInteger(grossCents) || grossCents <= 0 || !Number.isInteger(alreadyPaidCents)
+      || alreadyPaidCents < 0 || alreadyPaidCents >= grossCents)
+    throw new Error("payout-not-payable322");
+  if (!Number.isInteger(payCents) || payCents <= 0) throw new Error("payout-amount-invalid322");
+  if (payCents > grossCents - alreadyPaidCents) throw new Error("payout-overpay322"); // never mark-full-after-partial / overpay
+  const newPaidCents = alreadyPaidCents + payCents;
+  return { newPaidCents, remainingCents: grossCents - newPaidCents, completes: newPaidCents === grossCents };
+}
+// TrxID format: warn-not-block (owner default). bKash/Nagad alphanumeric
+// 8-12, Binance free-text (tx hash / UID) at least 8.
+export const trxWarn322 = (method: string, trxId: string): boolean => {
+  const t = trxId.trim();
+  return method === "Binance" ? t.length < 8 : !/^[A-Za-z0-9]{8,12}$/.test(t);
+};
+export type ReceiptInput322 = { trxId: string; paidAt: string; bdtPaisa: number; fxRate: number;
+  method: string; usdCents: number; nameMatch: boolean; accountLast3: string };
+export function validateReceipt322(r: ReceiptInput322, ctx: { method: string; account: string }): string[] {
+  const errs: string[] = []; // error codes, UI maps to bn/en
+  if (!["bKash", "Nagad", "Binance"].includes(r.method)) errs.push("receipt-method322");
+  else if (r.method !== ctx.method) errs.push("receipt-method-mismatch322"); // paid rail must be the requested rail
+  if (r.trxId.trim().length < 8 || r.trxId.trim().length > 80) errs.push("receipt-trxid322");
+  const at = Date.parse(r.paidAt);
+  if (!r.paidAt || Number.isNaN(at) || at > Date.now() + 24 * 3600 * 1000) errs.push("receipt-paidat322");
+  if (!Number.isInteger(r.bdtPaisa) || r.bdtPaisa <= 0) errs.push("receipt-bdt322");
+  if (!Number.isFinite(r.fxRate) || r.fxRate <= 0 || r.fxRate >= 100000) errs.push("receipt-fx322");
+  if (!Number.isInteger(r.usdCents) || r.usdCents <= 0) errs.push("payout-amount-invalid322");
+  if (r.nameMatch !== true) errs.push("receipt-namematch322");
+  const tail = ctx.account.replace(/\s+/g, "").slice(-3);
+  if (!tail || r.accountLast3.trim() !== tail) errs.push("receipt-last3-322");
+  return errs;
+}
+// ৳ echo with lakh grouping (en-IN): ৳1,23,456.50 — display only.
+export const bdtEcho322 = (paisa: number): string =>
+  "৳" + (Math.max(0, paisa) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Account grouped for reading aloud / copy-check: BD wallet 01XXX-XXX-XXX,
+// other digit strings in 4s, email/UID left as-is.
+export function groupAccount322(account: string): string {
+  const a = account.replace(/\s+/g, "");
+  if (/^01[3-9]\d{8}$/.test(a)) return `${a.slice(0, 5)}-${a.slice(5, 8)}-${a.slice(8)}`;
+  if (/^\d{7,}$/.test(a)) return a.replace(/(\d{4})(?=\d)/g, "$1-");
+  return a;
+}
+export function maskAccount322(account: string): string { // i322 CSV/history masking
+  const a = account.replace(/\s+/g, "");
+  if (a.includes("@")) { const [u, d] = a.split("@"); return `${(u || "").slice(0, 1)}•••@${d || ""}`; }
+  return a.length <= 3 ? "•••" : `•••${a.slice(-3)}`;
+}
+export const maskTrx322 = (trxId: string): string =>
+  trxId.trim().length <= 4 ? "••••" : `••••${trxId.trim().slice(-4)}`;
+// i322-pure-end
+// i322 tolerant receipt read: malformed/legacy entries dropped, never crash.
+export const mapReceipts322 = (v: unknown): PayoutReceipt322[] =>
+  (Array.isArray(v) ? v : []).filter((r): r is Record<string, unknown> => !!r && typeof r === "object")
+    .map((r) => ({ trxId: String(r.trxId || ""), paidAt: String(r.paidAt || ""),
+      bdtPaisa: Number.isInteger(r.bdtPaisa) ? Number(r.bdtPaisa) : 0,
+      fxRate: Number.isFinite(Number(r.fxRate)) ? Number(r.fxRate) : 0,
+      method: String(r.method || ""), usdCents: Number.isInteger(r.usdCents) ? Number(r.usdCents) : 0,
+      nameMatch: r.nameMatch === true, accountLast3: String(r.accountLast3 || "") }))
+    .filter((r) => r.trxId && r.usdCents > 0);
 // Iteration 98 stale-vs-zero: a failed load is NOT an empty account.
 export async function fetchMyApplications98(uid: string): Promise<{ items: AppDoc[]; ok: boolean; truncated?: boolean }> {
   try {
@@ -1061,55 +1145,92 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
   }), 8000);
   return existedDoc ? { id, existed: true, doc: existedDoc } : { id, existed: false };
 }
-export async function updatePayoutStatus98(id: string, status: string) {
-  // i234 failed transition releases the reservation counter atomically.
+// i322 (0.3+0.4) THE only way money is marked sent: a receipt (TrxID +
+// paidAt + BDT + FX snapshot + method + name-match + last-3 re-entry) is
+// mandatory, paidCents322 accumulates, status flips to paid ONLY when
+// cumulative == gross, remainder stays payable. Allocation to orders is
+// for the delta only, in the same transaction.
+export async function recordPayoutPayment322(id: string, input: ReceiptInput322) {
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp, collection, query, where, limit } = await import("firebase/firestore");
   const ref = doc(db, "payoutRequests", id);
-  if (!["requested","processing","approved","paid","failed","returned","rejected","cancelled","canceled"].includes(status.toLowerCase()))
-    throw new Error("invalid-payout-status"); // i250 closed status enum
+  const receipt: PayoutReceipt322 = { trxId: input.trxId.trim(), paidAt: input.paidAt,
+    bdtPaisa: input.bdtPaisa, fxRate: input.fxRate, method: input.method,
+    usdCents: input.usdCents, nameMatch: true, accountLast3: input.accountLast3.trim() };
+  try {
+    await timeout(runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref); if (!snap.exists()) throw new Error("payout-not-found");
+      const d = snap.data();
+      const st = String(d.status || "").toLowerCase();
+      if (st === "paid") throw new Error("payout-terminal-paid268");
+      if (["failed", "returned", "rejected", "cancelled", "canceled"].includes(st))
+        throw new Error("payout-terminal-failed309");
+      const errs = validateReceipt322(receipt, { method: String(d.method || ""), account: String(d.account || "") });
+      if (errs.length) throw new Error(errs[0]);
+      const gross = centsOf250(d);
+      const already = payoutPaidCents322(d as never);
+      const plan = planPartialPay322(gross, already, receipt.usdCents); // overpay / full-after-partial impossible
+      const oldReceipts = Array.isArray(d.receipts322) ? (d.receipts322 as PayoutReceipt322[]) : [];
+      if (oldReceipts.some((r) => String(r?.trxId || "").trim().toLowerCase() === receipt.trxId.toLowerCase()))
+        throw new Error("payout-duplicate-trxid322"); // retry after timeout never double-allocates
+      if (oldReceipts.length >= 20) throw new Error("payout-receipts-full322");
+      const owner = typeof d.ownerUid === "string" ? d.ownerUid : "";
+      if (!owner) throw new Error("payout-allocation-stale");
+      const oSnap = await (tx.get as unknown as (q: unknown) => Promise<{ docs: { id: string; data: () => Record<string, unknown> }[] }>)(query(collection(db, "orders"), where("creatorUid", "==", owner), limit(500)));
+      const rows = oSnap.docs.map((x) => { const od = x.data(); return {
+        id: x.id, status: String(od.status || ""), amountCents: centsOf250(od),
+        paidCents311: Number.isInteger(od.paidCents311) ? Number(od.paidCents311) : 0,
+        createdAt: isoOf311(od.createdAt) }; });
+      const res = allocatePayout311(rows, receipt.usdCents); // delta only
+      if (res.totalRemaining < receipt.usdCents) throw new Error("payout-allocation-stale");
+      tx.update(ref, { status: plan.completes ? "paid" : "processing", // i322 paid only when paidCents == gross
+        paidCents322: plan.newPaidCents, receipts322: [...oldReceipts, receipt],
+        updatedAt: serverTimestamp() });
+      for (const a of res.alloc)
+        tx.update(doc(db, "orders", a.id), { paidCents311: a.newPaidCents,
+          lastPayoutId311: id, status: a.fullyPaid ? "paid" : "pending payment",
+          updatedAt: serverTimestamp() });
+    }), 8000);
+  } catch (e) {
+    // i322 tolerant deploy window: new client + not-yet-published rules =
+    // clean denial, nothing written (atomic tx). Tell owner what to do.
+    if ((e as { code?: string })?.code === "permission-denied")
+      throw new Error("payout-receipt-rules-pending322");
+    throw e;
+  }
+}
+export async function updatePayoutStatus98(id: string, status: string) {
+  // i234 failed transition releases the reservation counter atomically.
+  // i322 (0.3) bare mark-paid is SEALED: money-sent goes through
+  // recordPayoutPayment322 with a mandatory receipt. An old cached
+  // client calling paid here fails cleanly and writes nothing; after
+  // the i322 rules publish, rules deny the same write server-side.
+  if (status.toLowerCase() === "paid") throw new Error("payout-receipt-required322");
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const ref = doc(db, "payoutRequests", id);
+  if (!["requested","processing","approved","failed","returned","rejected","cancelled","canceled"].includes(status.toLowerCase()))
+    throw new Error("invalid-payout-status"); // i250 closed status enum (paid removed i322)
   await timeout(runTransaction(db, async (tx) => {
-    // i250 ALL reads before ANY write (Firestore transaction rule; the
-    // old order read users/ after updating payout = guaranteed failure).
+    // i250 ALL reads before ANY write (Firestore transaction rule).
     const snap = await tx.get(ref); if (!snap.exists()) throw new Error("payout-not-found");
     const d = snap.data();
     const wasFailed = ["failed", "returned", "rejected", "cancelled", "canceled"].includes(String(d.status || "").toLowerCase());
     const nowFailed = ["failed", "returned", "rejected", "cancelled", "canceled"].includes(status.toLowerCase());
-    // i268 paid is terminal: leaving paid would release the reservation
-    // after money already went out (double-spend). Failed -> active must
-    // RE-reserve atomically, or the resurrected payout is unreserved.
-    if (String(d.status || "").toLowerCase() === "paid" && status.toLowerCase() !== "paid")
+    // i268/i322 paid is terminal (receipt-sealed); failed is terminal.
+    if (String(d.status || "").toLowerCase() === "paid")
       throw new Error("payout-terminal-paid268");
-    if (wasFailed && !nowFailed) throw new Error("payout-terminal-failed309"); // i309 failed is terminal: balance already returned, resurrecting can double-pay
-    if (String(d.status || "").toLowerCase() === "paid" && status.toLowerCase() === "paid") return; // i311 idempotent, never double-allocate
-    // i311 allocation-at-paid: payout doc gets status/updatedAt ONLY
-    // (rules allowlist); allocation lands on orders paidCents311.
-    let alloc311: ReturnType<typeof allocatePayout311>["alloc"] = [];
-    if (status.toLowerCase() === "paid") {
-      const owner311 = typeof d.ownerUid === "string" ? d.ownerUid : "";
-      const cents311 = centsOf250(d);
-      if (!owner311 || cents311 <= 0) throw new Error("payout-allocation-stale");
-      const oSnap311 = await (tx.get as unknown as (q: unknown) => Promise<{ docs: { id: string; data: () => Record<string, unknown> }[] }>)(query(collection(db, "orders"), where("creatorUid", "==", owner311), limit(500))); // i311 tx query read
-      const rows311 = oSnap311.docs.map((x) => { const od = x.data(); return {
-        id: x.id, status: String(od.status || ""), amountCents: centsOf250(od),
-        paidCents311: Number.isInteger(od.paidCents311) ? Number(od.paidCents311) : 0,
-        createdAt: isoOf311(od.createdAt) }; });
-      const res311 = allocatePayout311(rows311, cents311);
-      if (res311.totalRemaining < cents311) throw new Error("payout-allocation-stale"); // balance does not cover: do NOT mark paid
-      alloc311 = res311.alloc;
-    }
+    if (wasFailed && !nowFailed) throw new Error("payout-terminal-failed309"); // i309 balance already returned, resurrecting can double-pay
     const release250 = !wasFailed && nowFailed && typeof d.ownerUid === "string";
-    const rereserve268 = wasFailed && !nowFailed && typeof d.ownerUid === "string";
-    const uRef = (release250 || rereserve268) ? doc(db, "users", d.ownerUid as string) : null;
+    const uRef = release250 ? doc(db, "users", d.ownerUid as string) : null;
     const uSnap = uRef ? await tx.get(uRef) : null;
     tx.update(ref, { status, updatedAt: serverTimestamp() });
-    for (const a311 of alloc311) // i311 fully covered -> paid; partial stays pending payment
-      tx.update(doc(db, "orders", a311.id), { paidCents311: a311.newPaidCents,
-        lastPayoutId311: id, status: a311.fullyPaid ? "paid" : "pending payment",
-        updatedAt: serverTimestamp() });
-    if (uRef && (release250 || rereserve268)) {
+    if (uRef && release250) {
+      // i322 (0.4) failed partial refunds ONLY the unpaid remainder;
+      // the sent part stays reserved/held forever (never re-available).
+      const refund322 = failedRefundCents322(centsOf250(d), payoutPaidCents322(d as never));
       const counter = uSnap?.exists() && Number.isInteger(uSnap.data().payoutReservedCents234) ? Number(uSnap.data().payoutReservedCents234) : 0;
-      tx.set(uRef, { payoutReservedCents234: release250 ? Math.max(0, counter - centsOf250(d)) : counter + centsOf250(d) }, { merge: true });
+      tx.set(uRef, { payoutReservedCents234: Math.max(0, counter - refund322) }, { merge: true });
     }
   }), 8000);
 }
@@ -1441,7 +1562,9 @@ export async function fetchMyPayouts98(uid: string): Promise<{ items: PayoutDoc[
       method: String(d.method || ""), account: String(d.account || ""), status: String(d.status || "requested"),
       createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
       reference: typeof d.reference === "string" ? d.reference : undefined,
-      holderName: typeof d.holderName === "string" ? d.holderName : undefined }; }) };
+      holderName: typeof d.holderName === "string" ? d.holderName : undefined,
+      paidCents322: Number.isInteger(d.paidCents322) ? Number(d.paidCents322) : undefined, // i322 partial truth
+      receipts322: mapReceipts322(d.receipts322) }; }) };
   } catch { return { items: [], ok: false }; }
 }
 
@@ -1777,7 +1900,9 @@ export async function fetchAdminPayouts308(): Promise<PayoutDoc[]> {
     status: String(d.status || "requested"), ownerUid: String(d.ownerUid || ""),
     createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
     reference: typeof d.reference === "string" ? d.reference : undefined,
-    holderName: typeof d.holderName === "string" ? d.holderName : undefined }; })
+    holderName: typeof d.holderName === "string" ? d.holderName : undefined,
+    paidCents322: Number.isInteger(d.paidCents322) ? Number(d.paidCents322) : undefined, // i322
+    receipts322: mapReceipts322(d.receipts322) }; })
     .sort((a, b) => { const pa = payoutStatus98(a.status), pb = payoutStatus98(b.status); // i311 pending oldest, paid newest
       const rank = (x: string) => x === "pending" ? 0 : x === "unknown" ? 1 : x === "paid" ? 2 : 3;
       if (rank(pa) !== rank(pb)) return rank(pa) - rank(pb);

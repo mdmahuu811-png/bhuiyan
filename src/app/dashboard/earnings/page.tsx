@@ -12,7 +12,7 @@ import { DashShell } from "@/components/dash";
 import { demoOrders } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyOrders98, createPayoutDocIdempotent98, payoutStatus98, fetchMyPayouts98, normStatus98, syncPayoutWallet177, centsOf250, orderMoneyState311, type PayoutDoc } from "@/lib/store";
+import { fetchMyOrders98, createPayoutDocIdempotent98, payoutStatus98, fetchMyPayouts98, normStatus98, syncPayoutWallet177, centsOf250, orderMoneyState311, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322, type PayoutDoc } from "@/lib/store";
 import { loadWallet150, persistWallet150, ready150, validDest150, normDest150, mask150, group150, parseAmt150, emptyWallet150, type Wallet150 } from "@/lib/wallet150";
 import { DemoBadge, toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
@@ -113,10 +113,10 @@ export default function P() {
   const pendingOkC = sumC(rows.filter((r) => campState149(r.status) === "pending").map(rowC250));
   const availGrossC = sumC(rows.filter((r) => campState149(r.status) === "available").map(rowC250));
   // Unknown-status payout money is HELD in reserved, never free again.
-  const reserved98 = sumC(payouts103.filter((p) => ["pending", "unknown"].includes(payoutStatus98(p.status))).map(payC250));
+  const reserved98 = sumC(payouts103.filter((p) => ["pending", "unknown"].includes(payoutStatus98(p.status))).map(payoutRemainingCents322)); // i322 partial sent part is paid, not reserved
   const unknownHeld247 = sumC(payouts103.filter((p) => payoutStatus98(p.status) === "unknown").map(payC250)); // i247 unknown money visible aggregate, not silently lumped
   const unknownOrder267 = sumC(rows.filter((r) => campState149(r.status) === "unknown").map(rowC250)); // i267 unknown-status order money visible, never hidden or counted as earnings
-  const paidC = sumC(payouts103.filter((p) => payoutStatus98(p.status) === "paid").map(payC250));
+  const paidC = sumC(payouts103.map(payoutPaidCents322)); // i322 includes partials + failed-partial sent part (never re-available)
   const availLeft98 = Math.max(0, availGrossC - reserved98 - paidC) / 100; // paid never re-available
   const deficit150 = reserved98 + paidC > availGrossC;
   const pendingC = checkingC + pendingOkC;
@@ -173,8 +173,7 @@ export default function P() {
         if (!o2.ok || !p2.ok || o2.truncated || p2.truncated) { toast(t("loadErr98"), "error"); setReload98((n) => n + 1); return false; }
         const gross2 = o2.items.filter((x) => x.creatorUid === user.uid && campState149(String(x.status || "")) === "available")
           .reduce((a, x) => a + centsOf250(x), 0);
-        const held2 = p2.items.filter((p) => ["pending", "unknown", "paid"].includes(payoutStatus98(p.status)))
-          .reduce((a, p) => a + centsOf250(p), 0);
+        const held2 = p2.items.reduce((a, p) => a + payoutHeldCents322(p), 0); // i322 failed-partial holds sent part
         if (amtNum > Math.max(0, gross2 - held2) / 100) { toast(t("insufficient76"), "error"); setReload98((n) => n + 1); return false; }
         setPayouts(p2.items);
         // i311 key = per-open reqKey only (account never in doc id);
