@@ -6991,3 +6991,18 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  html[data-theme="dark"] body:has(.ifto58-page){background:#17122b}
  html[data-theme="dark"] .ifto58-page .mascot-chat.ifto206-full{background:#17122b!important}
 }
+
+/* i363 pdf-brief: dvh/svh, safe-area landscape, keyboard/rotate
+   lifecycle, 320-430, dark/reduced-motion (viewport-fit=cover
+   already in layout, white-screen recovery in error.tsx,
+   visualViewport keyboard in mascot.tsx) */
+@media(max-width:900px),(orientation:landscape) and (max-height:500px){
+ body:has(.ifto58-page){height:100svh;height:100dvh}
+ .ifto58-page .mascot-chat.ifto206-full{max-height:calc(100svh - 72px - env(safe-area-inset-bottom));max-height:calc(100dvh - 72px - env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+ .tab307.tab328{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}
+ .dash-main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-card,.apps348-stats .stat74{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:360px){.dash-in77[data-path="/dashboard/payment"] .earn181-txt b{font-size:14.5px!important}.apps348-stats .stat74 b{font-size:16px!important}}
+@media(min-width:391px) and (max-width:430px){.dash-in77[data-path="/dashboard/payment"] .earn181-stats,.apps348-stats{gap:10px!important}}
+@media(prefers-reduced-motion:reduce){.tab328-center,.tab328-center img,.mascot-coach{animation:none!important;transition:none!important}}
