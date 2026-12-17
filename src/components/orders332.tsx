@@ -39,9 +39,8 @@ const canon = (s: string): Canon => {
 // Iteration 97: revision/disputed get their own tabs instead of
 // hiding inside Active; money sums below still count them as held.
 const bucket = (c: Canon) =>
-  c === "paid" ? "completed" : c === "pendingPay" ? "pendingpay"
-  : c === "cancelled" ? "cancelled" : c === "revision" ? "revision"
-  : c === "disputed" ? "disputed" : "active";
+  c === "paid" ? "completed" : c === "pendingPay" ? "pendingpay" : "active";
+// i338 owner: Active/Pending/Completed only — revision/disputed/cancelled records stay inside Active, never lost
 const money = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function OrdersView332({ embedded332 = false }: { embedded332?: boolean } = {}) {
@@ -52,7 +51,7 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
   // the view AND the URL (?tab=pending/completed/revision/disputed),
   // deep link + back/forward land on that same tab, and a stale ?q=
   // search can never make every tab look like the same tab again.
-  const TABS181 = ["active", "pendingpay", "completed", "revision", "disputed", "cancelled"];
+  const TABS181 = ["active", "pendingpay", "completed"]; // i338
   const openTab181 = (id: string) => {
     if (!TABS181.includes(id)) return;
     setQ(""); setOpen(""); setTab(id);
@@ -64,7 +63,7 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
   const [open, setOpen] = useState(""); const [sending98, setSending98] = useState(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0); const [truncated247, setTruncated247] = useState(false);
   useEffect(() => { if (!user) return; let alive106 = true; fetchMyOrders98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); setTruncated247(!!r.truncated); }); /* i247 */ return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
   useEffect(() => {
-    const read181 = () => { const sp = new URLSearchParams(window.location.search); const tb = sp.get(embedded332 ? "otab" : "tab") || (embedded332 ? sp.get("tab") : null); if (tb && TABS181.includes(tb)) setTab(tb); const q98 = sp.get("q"); setQ(q98 || ""); };
+    const read181 = () => { const sp = new URLSearchParams(window.location.search); const tb = sp.get(embedded332 ? "otab" : "tab") || (embedded332 ? sp.get("tab") : null); if (tb && ["revision","disputed","cancelled"].includes(tb)) setTab("active"); else if (tb && TABS181.includes(tb)) setTab(tb); const q98 = sp.get("q"); setQ(q98 || ""); };
     read181(); window.addEventListener("popstate", read181); return () => window.removeEventListener("popstate", read181);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [receipt314, setReceipt314] = useState<Record<string, string>>({});
@@ -115,11 +114,11 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
       {(() => { const first118 = work.find((x) => x.canon === "inProgress" || x.canon === "revision"); return (
         <Link className="btn btn-purple ord118-record ord119-record" href={first118 ? `/dashboard/orders/${encodeURIComponent(first118.id)}` : "/dashboard/campaigns"}>
           <LineIcon name="upload" size={18} />{t("recordProof118")}</Link>); })()}
-      {((count("revision") > 0 && tab !== "revision") || (count("disputed") > 0 && tab !== "disputed")) && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => openTab181(count("revision") ? "revision" : "disputed")}>{t("view99")} →</button></p>}
+      {(() => { const need338 = work.filter((x) => x.canon === "revision" || x.canon === "disputed").length; return need338 > 0 && tab !== "active" ? <p className="need99" role="status">{t("needAction99").replace("{n}", String(need338))} <button type="button" onClick={() => openTab181("active")}>{t("view99")} →</button></p> : null; })()}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {truncated247 && <p className="load98-err" role="status">{t("truncated247")}</p>}
       <nav className="ord144-tabs" role="tablist" aria-label={t("myOrders")} style={{display:"flex",width:512,maxWidth:"100%",height:42,padding:5,gap:3,background:"#f1f5f9",border:"1px solid #e8edf3",borderRadius:12,boxSizing:"border-box",overflow:"hidden"}}>
-        {[{id:"active",label:t("tabActive181")},{id:"pendingpay",label:t("tabPending181")},{id:"completed",label:t("tabCompleted181")},{id:"revision",label:t("tabRevision181")},{id:"disputed",label:t("tabDispute181")},...(count("cancelled")?[{id:"cancelled",label:t("tabCancelled181")}]:[])].map(x=>(
+        {[{id:"active",label:t("tabActive181")},{id:"pendingpay",label:t("tabPending181")},{id:"completed",label:t("tabCompleted181")}].map(x=>(
           <button key={x.id} type="button" role="tab" id={`ord181-tab-${x.id}`} aria-controls="ord181-panel" aria-selected={tab===x.id} onClick={()=>openTab181(x.id)} style={{flex:"1 1 0",minWidth:0,height:32,minHeight:32,border:0,borderRadius:8,background:tab===x.id?"#6d28d9":"transparent",color:tab===x.id?"#fff":"#475569",fontSize:11,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",padding:"0 2px",cursor:"pointer"}}>{x.label} ({count(x.id)})</button>))}
       </nav>
       <div id="ord181-panel" role="tabpanel" aria-labelledby={`ord181-tab-${tab}`} key={tab}>

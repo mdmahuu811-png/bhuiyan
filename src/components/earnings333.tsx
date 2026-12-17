@@ -285,10 +285,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
           ? <Link className="btn btn-purple btn74" href="/dashboard/payment?view=methods">{t("requestPayout76")}</Link>
           : <button type="button" className="btn btn-purple btn74" disabled={!showMoney || availLeft98 <= 0} onClick={() => openPayout()}>{t("requestPayout76")}</button>}
       </div>
-      <div className="e153-next" style={{marginTop:10}}>
-        <span><b>bKash · Nagad · Binance</b></span>
-        <Link className="btn btn-ghost btn74" href="/dashboard/payment?view=methods">{t("methods333")}</Link>
-      </div>
+      {/* i338 owner: methods row removed from Overview; Methods tab remains */}
       {/* i264 unknown money never hidden behind other states */}{showMoney && (reserved98 > 0 || checkingC > 0 || disputedC > 0 || unknownHeld247 > 0 || unknownOrder267 > 0) && <p className="earn149-total">{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}{unknownHeld247 > 0 && <> · {t("unknownHeld247").replace("{a}", fmtC(unknownHeld247))}</>}{unknownOrder267 > 0 && <> · {t("unknownOrder267").replace("{a}", fmtC(unknownOrder267))}</>}
         {checkingC > 0 && <> · {t("checkingNotInTotal151").replace("{a}", fmtC(checkingC))}</>}
         {disputedC > 0 && <> · {t("disputedNotInTotal152").replace("{a}", fmtC(disputedC))}</>}</p>}

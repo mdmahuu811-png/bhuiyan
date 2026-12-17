@@ -55,10 +55,10 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
   const [real, setReal] = useState<AppDoc[] | null>(null);
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]); const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0); const [truncated247, setTruncated247] = useState(false); const [orderKeys332, setOrderKeys332] = useState<string[]>([]);
   // i200  All/Pending/Approved/Rejected each opens its OWN tab (view + ?tab= URL, deep-link/back-forward), like My Orders i181.
-  const TABS200 = ["all","pending","active","rejected"];
+  const TABS200 = ["all","pending","active"]; // i338 owner: All/Pending/Approved only, rejected records stay in All
   const openTab200 = (id: string) => { if (!TABS200.includes(id)) return; setOpen(""); setTab(id);
     try { const u = new URL(window.location.href); u.searchParams.set(embedded332 ? "atab" : "tab", id); window.history.pushState(null, "", u); } catch {} };
-  useEffect(() => { const read200 = () => { const sp200 = new URLSearchParams(window.location.search); const tb = sp200.get(embedded332 ? "atab" : "tab") || (embedded332 ? sp200.get("tab") : null); if (tb && TABS200.includes(tb)) setTab(tb); };
+  useEffect(() => { const read200 = () => { const sp200 = new URLSearchParams(window.location.search); const tb = sp200.get(embedded332 ? "atab" : "tab") || (embedded332 ? sp200.get("tab") : null); if (tb === "rejected") setTab("all"); else if (tb && TABS200.includes(tb)) setTab(tb); };
     read200(); window.addEventListener("popstate", read200); return () => window.removeEventListener("popstate", read200); }, []); // eslint-disable-line react-hooks/exhaustive-deps const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   const [liveCamps311, setLiveCamps311] = useState<Campaign[]>([]);
   useEffect(() => { if (!embedded332) return; if (!user) { setOrderKeys332(demoOrders.map((o) => o.campaignId)); return; } let alive332 = true; fetchMyOrders98(user.uid).then((r) => { if (alive332 && r.ok) setOrderKeys332(r.items.flatMap((o) => [o.id, o.campaignId || ""])); }); return () => { alive332 = false; }; }, [user, embedded332]); // i332 dedupe
@@ -113,7 +113,6 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
         { id: "all", label: t("all74"), icon: "upload", count: apps.length },
         { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
         { id: "active", label: t("approved119"), icon: "upload", count: activeCount },
-        { id: "rejected", label: t("rejected74"), icon: "x", count: apps.filter((a) => bucket(a.canon) === "rejected").length },
       ]} /></div>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <section className="apps85-list">
