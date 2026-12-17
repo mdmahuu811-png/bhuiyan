@@ -1679,3 +1679,11 @@ const extra332: Record<string, Record<string,string>> = {
  ne:{myWork332:"मेरो काम",tabMyWork332:"मेरो काम"},
 };
 for (const l of Object.keys(extra332)) Object.assign(dict[l as Lang], extra332[l]);
+// i333 Payment merge (Earnings + My Wallet, owner lock name Payment)
+const extra333: Record<string, Record<string,string>> = {
+ en:{payment333:"Payment",tabPayment333:"Payment",overview333:"Overview",methods333:"Methods"},
+ bn:{payment333:"পেমেন্ট",tabPayment333:"পেমেন্ট",overview333:"সারসংক্ষেপ",methods333:"পদ্ধতি"},
+ hi:{payment333:"पेमेंट",tabPayment333:"पेमेंट",overview333:"सारांश",methods333:"तरीके"},
+ ne:{payment333:"भुक्तानी",tabPayment333:"भुक्तानी",overview333:"सारांश",methods333:"विधिहरू"},
+};
+for (const l of Object.keys(extra333)) Object.assign(dict[l as Lang], extra333[l]);

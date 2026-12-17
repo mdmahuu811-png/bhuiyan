@@ -392,7 +392,7 @@ export default function P() {
     }, { uid: p.ownerUid || "", icon: "💰",
       text: completes ? `Payout sent: ${money308(payCents322)} to your ${p.method}. TrxID ${payForm322.trx.trim()}.`
         : `Partial payout sent: ${money308(payCents322)} to your ${p.method}. Remaining ${money308(remaining - payCents322)} is still payable. TrxID ${payForm322.trx.trim()}.`,
-      href: "/dashboard/earnings" },
+      href: "/dashboard/payment" },
       `${money308(payCents322)} ${p.method} ${maskAccount322(p.account)} Trx ${maskTrx322(payForm322.trx)} ${bdtEcho322(bdtPaisa322)} @${fxNum322}`); // i322 audit masked
     if (done322) setPaySheet322(null);
   };
@@ -1114,7 +1114,7 @@ export default function P() {
                     if (capOverride311 && !confirm309("Per-promoter cap is UNKNOWN for this order. Approve this amount anyway (override)?")) return;
                     act("order.proof.approve" + (capOverride311 ? ".cap-override" : ""), o.id,
                     () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311),
-                    { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/earnings" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`); }}>
+                    { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/payment" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`); }}>
                     ✔ Approve proof + views</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
                     if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313
@@ -1221,7 +1221,7 @@ export default function P() {
                   () => updatePayoutStatus98(p.id, "failed"),
                   { uid: p.ownerUid || "", icon: "⚠️", text: paid322 > 0
                       ? `Your ${p.method} payout could not be completed in full. ${money308(paid322)} was already sent; the remaining ${money308(remain322)} returned to your balance.`
-                      : `Your ${p.method} payout could not be completed and the amount returned to your balance. Check your payout details and request again.`, href: "/dashboard/earnings" },
+                      : `Your ${p.method} payout could not be completed and the amount returned to your balance. Check your payout details and request again.`, href: "/dashboard/payment" },
                   `${money308(remain322)} returned ${p.method}${paid322 > 0 ? ` (${money308(paid322)} already sent)` : ""}`); }}>
                   ⚠️ Mark failed — returns {money308(remain322)} / failed করুন</button>
               </div>}
@@ -1407,7 +1407,7 @@ export default function P() {
                       title={!proof319 ? "No proof submitted — release is blocked / প্রমাণ নেই — টাকা ছাড়া বন্ধ" : undefined}
                       onClick={() => { if (!confirm309(`Release ${money308(cents319)} to the promoter?\nReason: ${reason319}`)) return; act("dispute.release-promoter", d.id,
                       () => resolveDispute308(d.id, d.orderId, true, { reason319, confirmedAmountCents319: cents319 }),
-                      { uid: d.raisedBy, icon: "⚖️", text: `Your dispute was resolved and ${money308(cents319)} was released to your balance. Reason: ${reason319}`, href: "/dashboard/earnings" },
+                      { uid: d.raisedBy, icon: "⚖️", text: `Your dispute was resolved and ${money308(cents319)} was released to your balance. Reason: ${reason319}`, href: "/dashboard/payment" },
                       `${money308(cents319)} · ${reason319}`); }}>
                       Release {money308(cents319)} to promoter</button>
                   </div>

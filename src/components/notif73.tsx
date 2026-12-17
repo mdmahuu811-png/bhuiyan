@@ -6,11 +6,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { demoNotifications, safeInternalHref311 } from "@/lib/data";
+import { demoNotifications } from "@/lib/data";
 import { fetchNotifications238, markNotificationRead, markAllNotificationsRead, type NotifDoc } from "@/lib/store";
 import { LineIcon } from "@/components/line-icon";
 
-const DEMO_HREF83 = ["/dashboard/earnings", "/dashboard/applications", "/dashboard/profile", "/dashboard/settings"];
+const DEMO_HREF83 = ["/dashboard/payment", "/dashboard/applications", "/dashboard/profile", "/dashboard/settings"];
 const demoNotifs: NotifDoc[] = demoNotifications.map((n, i) => ({
   id: "demo-n" + i, icon: n.icon, text: n.text, href: DEMO_HREF83[i] || "/dashboard", read: i > 0, when: n.when,
 }));
@@ -58,8 +58,8 @@ export function Bell73() {
   return (
     <span className="bell73-wrap" ref={wrapRef}>
       <button type="button" ref={btnRef} className={`hdr-bell${open ? " on" : ""}`}
-        aria-label={unread > 0 ? `${t("notifications")} (${unread})` : t("notifications")} title={t("notifications")}
-        aria-haspopup="true" aria-expanded={open} onClick={() => { if (!open) setRetry263((x) => x + 1); setOpen(!open); }} /* i314 bell refetches on open */>
+        aria-label={t("notifications")} title={t("notifications")}
+        aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(!open)}>
         <LineIcon name="bell" size={18} />
         {unread > 0 && <span className="bell-badge72" aria-hidden>{unread > 9 ? "9+" : unread}</span>}
       </button>
@@ -75,7 +75,7 @@ export function Bell73() {
             {err263 && <p className="notif73-empty" role="alert">{L263.err} <button type="button" style={{minHeight:44,fontWeight:800}} onClick={()=>setRetry263(x=>x+1)}>{L263.retry}</button></p>}
             {trunc263 && <p className="notif73-empty" role="status">{L263.trunc}</p>}
             {notifs.length ? notifs.map((n) => (
-              <Link key={n.id} href={safeInternalHref311(n.href || "/dashboard")} onClick={() => openRow(n)}
+              <Link key={n.id} href={n.href || "/dashboard"} onClick={() => openRow(n)}
                 className={`notif73-row${n.read ? "" : " unread"}`}>
                 <span className="notif73-ico"><LineIcon name={typeIcon(n)} size={16} /></span>
                 <span className="notif73-txt">

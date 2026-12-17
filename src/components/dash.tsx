@@ -140,7 +140,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
   const badge131: Record<string,string> = demo && !user ? {
     // i332 badge counts action-needed only (proof due / revision / dispute), never pending applications
     myWork332: String(demoOrders.filter((o)=>["In progress","Revision requested","Disputed","Dispute"].includes(o.status)).length),
-    myWallet131: "$88",
+    payment333: "$88",
   } : {}; // i141 badge never demo counts for real user
   const groups: [string|null, SideItem[]][] = [
     ["work", [
@@ -148,8 +148,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
       ["briefcase","myWork332","/dashboard/my-work",["/dashboard/my-work","/dashboard/applications","/dashboard/orders"]], // i332 Applications+Orders merged
     ]],
     ["money131", [
-      ["chart","earnings77","/dashboard/earnings",["/dashboard/earnings"]],
-      ["wallet","myWallet131","/dashboard/wallet",["/dashboard/wallet"]],
+      ["wallet","payment333","/dashboard/payment",["/dashboard/payment","/dashboard/earnings","/dashboard/wallet"]], // i333 Earnings+Wallet merged = Payment
     ]],
     ["account", [
       ["sparkles","ifto82","/dashboard/iftopia",["/dashboard/iftopia"]],
@@ -202,7 +201,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
       </aside>
       <nav className="tab307 tab328" aria-label="App">
         {/* i328 Mino-spec bottom tab: Browse / My Work / Iftopia AI
-            (center raised mascot circle) / Earnings. More
+            (center raised mascot circle) / Payment. More
             (profile/settings/notifications/support/admin/wallet)
             stays reachable via the topbar burger drawer + sidebar. */}
         {([["search","tabBrowse314","/dashboard/campaigns",["/dashboard/campaigns","/campaigns"]],["briefcase","tabMyWork332","/dashboard/my-work",["/dashboard/my-work","/dashboard/applications","/dashboard/orders"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>{ const on314=isOn(href,match); const n314=badge131[badgeKey314[label]||label]; return (
@@ -212,7 +211,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
         <Link href="/dashboard/iftopia" className={`tab328-ai${isOn("/dashboard/iftopia",["/dashboard/iftopia"])?" on":""}`} aria-current={isOn("/dashboard/iftopia",["/dashboard/iftopia"])?"page":undefined} aria-label={`${t("ifto82")} AI`}
           onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} if(isOn("/dashboard/iftopia",["/dashboard/iftopia"])){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} }}>
           <span className="tab328-center"><img src={MASCOT_FINAL178} alt="" width={48} height={48} /></span><span className="tab328-ailabel">{t("ifto82")} AI</span></Link>
-        {([["chart","tabEarnings314","/dashboard/earnings",["/dashboard/earnings","/dashboard/wallet"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>{ const on314=isOn(href,match); const n314=badge131[badgeKey314[label]||label]; return (
+        {([["wallet","tabPayment333","/dashboard/payment",["/dashboard/payment","/dashboard/earnings","/dashboard/wallet"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>{ const on314=isOn(href,match); const n314=badge131[badgeKey314[label]||label]; return (
           <Link key={label} href={href} className={on314?"on":""} aria-current={on314?"page":undefined} aria-label={n314&&n314!=="0"?`${t(label)} (${n314})`:undefined}
             onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} if(on314){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} }}>
             <span className="tab328-ico"><SideIcon71 name={icon}/></span><span>{t(label)}</span>{n314&&n314!=="0"?<i className="tab314-badge" aria-hidden>{n314}</i>:null}</Link>); })}

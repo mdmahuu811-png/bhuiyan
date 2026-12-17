@@ -4411,7 +4411,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 
 // i331 rounds760-765 deep-compare guards
 {
- const earn331=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+ const earn331=readFileSync(join(root,"src/components/earnings333.tsx"),"utf8");
  const ord331=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
  const help331=readFileSync(join(root,"src/app/help/page.tsx"),"utf8");
  const css331=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4432,6 +4432,19 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i332 sidebar+mobile one My Work item", dash332.includes('"myWork332","/dashboard/my-work"')&&dash332.includes('"tabMyWork332","/dashboard/my-work"')&&!dash332.includes('"myApplications","/dashboard/applications"'));
  ok("i332 badge action-needed only", dash332.includes("action-needed only")&&dash332.includes("Revision requested"));
  ok("i332 old routes redirect, dedupe selected", app332.includes("my-work?")&&ord332.includes("my-work?")&&app332.includes("orderKeys332"));
+}
+// i333 Payment merge guards
+{
+ const pay333=readFileSync(join(root,"src/app/dashboard/payment/page.tsx"),"utf8");
+ const dash333=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ const earn333=readFileSync(join(root,"src/components/earnings333.tsx"),"utf8")+readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+ const wal333=readFileSync(join(root,"src/components/wallet333.tsx"),"utf8")+readFileSync(join(root,"src/app/dashboard/wallet/page.tsx"),"utf8");
+ const i18n333=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ ok("i333 Payment Overview|Methods segmented", pay333.includes("EarningsView333")&&pay333.includes("WalletView333")&&pay333.includes('view=methods')||pay333.includes('"methods"'));
+ ok("i333 sidebar+mobile one Payment item", dash333.includes('"payment333","/dashboard/payment"')&&dash333.includes('"tabPayment333","/dashboard/payment"')&&!dash333.includes('"earnings77","/dashboard/earnings"'));
+ ok("i333 old routes redirect payout preserved", earn333.includes("/dashboard/payment")&&earn333.includes('payout')&&wal333.includes("/dashboard/payment?view=methods"));
+ ok("i333 duplicate balance/history removed, confirm re-reads", wal333.includes("!embedded333 && user")&&earn333.includes("fresh333"));
+ ok("i333 Payment i18n 4 languages", i18n333.includes('payment333:"Payment"')&&i18n333.includes('payment333:"পেমেন্ট"')&&i18n333.includes('payment333:"पेमेंट"')&&i18n333.includes('payment333:"भुक्तानी"'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

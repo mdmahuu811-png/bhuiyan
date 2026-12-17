@@ -28,7 +28,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "Browse campaigns", short_name: "Campaigns", description: "Logo-promotion campaigns promoters can apply to", url: "/campaigns" },
       // Signed-out taps land on the labelled login gate, never private data.
       { name: "My Work", short_name: "My Work", description: "Your applications and orders (log in required)", url: "/dashboard/my-work" },
-      { name: "Earnings", short_name: "Earnings", description: "Your promoter earnings (log in required)", url: "/dashboard/earnings" },
+      { name: "Payment", short_name: "Payment", description: "Your promoter payment (log in required)", url: "/dashboard/payment" },
       { name: "Views calculator", short_name: "Calculator", description: "Estimate promoter earnings per million counted views", url: "/calculator" },
     ],
   };

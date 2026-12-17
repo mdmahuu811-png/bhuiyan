@@ -26,7 +26,7 @@ const FAQ: QA[] = [
     bn: "প্রোফাইল সম্পূর্ণ করো, আসল প্ল্যাটফর্ম + পোর্টফোলিও লিংক দাও, তারপর রিভিউতে জমা দাও। ভেরিফিকেশন, সম্পূর্ণতা আর দৃশ্যমানতা তিনটি আলাদা অবস্থা।",
     hi: "प्रोफ़ाइल पूरी करें, असली प्लेटफ़ॉर्म + पोर्टफ़ोलियो लिंक दें, फिर समीक्षा के लिए भेजें। सत्यापन, पूर्णता और दृश्यता तीन अलग स्थितियाँ हैं।",
     ne: "प्रोफाइल पूरा गर्नुहोस्, वास्तविक प्लेटफर्म + पोर्टफोलियो लिङ्क दिनुहोस्, त्यसपछि समीक्षाका लागि पठाउनुहोस्। प्रमाणीकरण, पूर्णता र दृश्यता तीन फरक अवस्था हुन्।" } },
-  { href: "/dashboard/earnings", keys: ["payout", "withdraw", "bkash", "nagad", "পেআউট", "তুল", "निकासी", "झिक"], a: {
+  { href: "/dashboard/payment", keys: ["payout", "withdraw", "bkash", "nagad", "পেআউট", "তুল", "निकासी", "झिक"], a: {
     en: "Approved earnings move to your wallet; withdraw to bKash, Nagad or Binance from Earnings. Payout is only to bKash, Nagad or Binance.",
     bn: "অনুমোদিত আয় ওয়ালেটে যায়; Earnings থেকে bKash, Nagad বা Binance-এ তোলো। সব rail দেখানো আছে; প্রাপ্যতা অর্ডারের সময় নিশ্চিত হয়।",
     hi: "स्वीकृत कमाई वॉलेट में जाती है; Earnings से bKash, Nagad या Binance में निकालें। सभी रेल दिखाए गए हैं; उपलब्धता ऑर्डर पर तय होती है।",
@@ -101,12 +101,12 @@ FAQ.push(
  bn:"হ্যালো! আমি Iftopia AI, একজন assistant — মানুষ নই। Help প্রশ্নের উত্তর দিতে পারি, কিন্তু dispute-এর সিদ্ধান্ত বা money move করতে পারি না; সেজন্য Support ব্যবহার করো, একজন মানুষ তোমার thread-এ reply দেবে। Campaign, proof, earnings, payout বা profile নিয়ে জিজ্ঞেস করো।",
  hi:"नमस्ते! मैं ठीक हूँ, धन्यवाद। Campaign, proof, earnings, payout या profile के बारे में पूछें — आपकी भाषा में जवाब दूँगा।",
  ne:"नमस्कार! म ठीक छु, धन्यवाद। Campaign, proof, earnings, payout वा profile बारे सोध्नुहोस् — तपाईंको भाषामै जवाफ दिन्छु।"}},
-{ href:"/dashboard/wallet", keys:["wallet","ওয়ালেট","वालेट","वालेटमा"], a:{
+{ href:"/dashboard/payment?view=methods", keys:["wallet","ওয়ালেট","वालेट","वालेटमा"], a:{
  en:"My Wallet holds your payout destinations — only bKash, Nagad and Binance. Add one, confirm directly (no OTP), set the default, and request payout there when Available is above $0.",
  bn:"My Wallet-এ payout destination থাকে — শুধু bKash, Nagad আর Binance। একটা যোগ করে সরাসরি Confirm করো (OTP নেই), default ঠিক করো, Available $0-এর বেশি হলে ওখান থেকেই payout request করো।",
  hi:"My Wallet में payout destination रहते हैं — केवल bKash, Nagad और Binance। एक जोड़कर सीधे Confirm करें (OTP नहीं), default तय करें, Available $0 से ज़्यादा हो तो वहीं से payout request करें।",
  ne:"My Wallet मा payout destination हुन्छन् — केवल bKash, Nagad र Binance। एउटा थपेर सिधै Confirm गर्नुहोस् (OTP छैन), default तय गर्नुहोस्, Available $0 भन्दा बढी भए त्यहीँबाट payout request गर्नुहोस्।"}},
-{ href:"/dashboard/earnings", keys:["earnings","available balance","pending balance","আয় কত","कमाई","कमाइ कति"], a:{
+{ href:"/dashboard/payment", keys:["earnings","available balance","pending balance","আয় কত","कमाई","कमाइ कति"], a:{
  en:"Earnings shows Available, Pending, Paid out and Total in US dollars ($). Pending means views are still being checked; Available can be requested from My Wallet.",
  bn:"Earnings-এ Available, Pending, Paid out আর Total US dollar ($)-এ দেখায়। Pending মানে views এখনো check হচ্ছে; Available হলে My Wallet থেকে request করা যায়।",
  hi:"Earnings में Available, Pending, Paid out और Total US dollar ($) में दिखते हैं। Pending मतलब views अभी check हो रहे हैं; Available हो तो My Wallet से request करें।",
@@ -131,7 +131,7 @@ FAQ.push(
  bn:"Settings স্তরে স্তরে খোলে: Account, Notification preferences, Security — Change password Security-র ভিতরে আরো গভীরে। উপরের bell-এ notification দেখায়, ছোট আর পাতলা করে।",
  hi:"Settings परतों में खुलता है: Account, Notification preferences, Security — Change password Security के अंदर और गहरा है। ऊपर bell में notification दिखते हैं, छोटे और पतले।",
  ne:"Settings तह-तहमा खुल्छ: Account, Notification preferences, Security — Change password Security भित्र अझ गहिरो छ। माथिको bell मा notification देखिन्छ, सानो र पातलो।"}},
-{ href:"/dashboard/wallet", keys:["binance","binance uid","uid","minimum payout","minimum","সর্বনিম্ন","न्यूनतम"], a:{
+{ href:"/dashboard/payment?view=methods", keys:["binance","binance uid","uid","minimum payout","minimum","সর্বনিম্ন","न्यूनतम"], a:{
  en:"For Binance, save your UID as the destination in My Wallet. No minimum payout, fee or timing is locked yet — I will not invent one; the campaign terms and your payout status show the real figures.",
  bn:"Binance-এর জন্য My Wallet-এ UID destination হিসেবে save করো। Minimum payout, fee বা timing এখনো lock হয়নি — আমি বানিয়ে বলবো না; campaign terms আর payout status-এ আসল হিসাব দেখাবে।",
  hi:"Binance के लिए My Wallet में UID destination के रूप में save करें। Minimum payout, fee या timing अभी तय नहीं है — मैं बनाकर नहीं कहूँगा; campaign terms और payout status में असली आँकड़े दिखेंगे।",
@@ -169,7 +169,7 @@ FAQ.push(
  bn:"উপরের ছোট bell চাপলে notification খোলে; unread থাকলেই Mark all read আসে। কী notification পাবা Settings → Notification preferences থেকে ঠিক করো।",
  hi:"ऊपर छोटा bell दबाने से notification खुलते हैं; unread हो तभी Mark all read आता है। क्या मिलेगा Settings → Notification preferences से तय करें।",
  ne:"माथिको सानो bell थिचे notification खुल्छ; unread भए मात्र Mark all read आउँछ। के पाउने Settings → Notification preferences बाट तय गर्नुहोस्।"}},
-{ href:"/dashboard/wallet", keys:["change payout","default payout","wrong number","ভুল নম্বর","payout বদল","गलत नंबर","गलत नम्बर"], a:{
+{ href:"/dashboard/payment?view=methods", keys:["change payout","default payout","wrong number","ভুল নম্বর","payout বদল","गलत नंबर","गलत नम्बर"], a:{
  en:"Fix a wrong payout number in My Wallet before requesting: edit the bKash, Nagad or Binance destination, confirm directly, and set the correct one as default. Never request payout to a number you do not control.",
  bn:"Payout request-এর আগে My Wallet-এ ভুল নম্বর ঠিক করো: bKash, Nagad বা Binance destination edit করে সরাসরি Confirm করো, ঠিকটাকে default করো। নিজের নিয়ন্ত্রণে নেই এমন নম্বরে কখনো payout request করো না।",
  hi:"Payout request से पहले My Wallet में गलत नंबर ठीक करें: bKash, Nagad या Binance destination edit करके सीधे Confirm करें, सही को default करें। अपने नियंत्रण में न हो ऐसे नंबर पर payout request कभी न करें।",
@@ -292,37 +292,37 @@ qa307("/view-verification",["fake views","bot views","view kinbo","ভুয়�
  "Views কিনো না বা bot ব্যবহার করো না — invalid views counted থেকে বাদ যায় আর account-এর ক্ষতি হতে পারে। আসল audience থেকে views বাড়াও, post live রাখো।",
  "Views न खरीदें न bot इस्तेमाल करें — invalid views counted से हटते हैं और account को नुकसान हो सकता है। असली audience से views बढ़ाएँ, post live रखें।",
  "Views नकिन्नुहोस् न bot प्रयोग गर्नुहोस् — invalid views counted बाट हट्छ र account लाई हानि हुन सक्छ। वास्तविक audience बाट views बढाउनुहोस्, post live राख्नुहोस्।");
-qa307("/dashboard/earnings",["pending keno","taka pending","earnings pending","পেন্ডিং কেন","pending क्यों","pending किन"],
+qa307("/dashboard/payment",["pending keno","taka pending","earnings pending","পেন্ডিং কেন","pending क्यों","pending किन"],
  "Pending means proof/views are still being checked or a decision is open. It moves to Available after approval — check the order in My Orders and Earnings for the current state.",
  "Pending মানে proof/views এখনো check হচ্ছে বা সিদ্ধান্ত বাকি। Approve হলে Available-এ যাবে — বর্তমান অবস্থা My Orders আর Earnings-এ দেখো।",
  "Pending मतलब proof/views अभी check हो रहे हैं या निर्णय बाकी है। Approve होने पर Available में जाएगा — वर्तमान स्थिति My Orders और Earnings में देखें।",
  "Pending भनेको proof/views अझै check हुँदैछ वा निर्णय बाँकी छ। Approve भएपछि Available मा जान्छ — वर्तमान अवस्था My Orders र Earnings मा हेर्नुहोस्।");
-qa307("/dashboard/wallet",["payout kivabe tulbo","taka tulbo","taka uthabo","টাকা তুলবো","पैसे निकालना","पैसा झिक्ने"],
+qa307("/dashboard/payment?view=methods",["payout kivabe tulbo","taka tulbo","taka uthabo","টাকা তুলবো","पैसे निकालना","पैसा झिक्ने"],
  "When Earnings shows Available above $0, open My Wallet, choose your saved bKash, Nagad or Binance destination, and request payout there. Add the destination first if none is saved.",
  "Earnings-এ Available $0-এর বেশি দেখালে My Wallet খোলো, saved bKash, Nagad বা Binance destination বেছে payout request করো। Destination save করা না থাকলে আগে যোগ করো।",
  "Earnings में Available $0 से ज़्यादा दिखे तो My Wallet खोलें, saved bKash, Nagad या Binance destination चुनकर payout request करें। Destination save न हो तो पहले जोड़ें।",
  "Earnings मा Available $0 भन्दा बढी देखिए My Wallet खोल्नुहोस्, saved bKash, Nagad वा Binance destination छानेर payout request गर्नुहोस्। Destination save नभए पहिले थप्नुहोस्।");
-qa307("/dashboard/wallet",["payout delayed","payout pai nai","taka pai nai","payout আসে নাই","payout नहीं आया","payout आएन"],
+qa307("/dashboard/payment?view=methods",["payout delayed","payout pai nai","taka pai nai","payout আসে নাই","payout नहीं आया","payout आएन"],
  "Check Earnings/My Wallet payout status first and confirm the destination number/UID is yours. No fixed payout timing is promised; if status shows paid but nothing arrived, contact Help with the payout reference.",
  "আগে Earnings/My Wallet-এ payout status দেখো আর destination নম্বর/UID তোমার কিনা মিলাও। নির্দিষ্ট payout সময়ের প্রতিশ্রুতি নেই; status paid কিন্তু টাকা না এলে payout reference দিয়ে Help-এ জানাও।",
  "पहले Earnings/My Wallet में payout status देखें और destination नंबर/UID आपका है या नहीं मिलाएँ। तय payout समय का वादा नहीं है; status paid हो पर पैसे न आएँ तो payout reference देकर Help में बताएँ।",
  "पहिले Earnings/My Wallet मा payout status हेर्नुहोस् र destination नम्बर/UID तपाईंको हो कि मिलाउनुहोस्। तय payout समयको वाचा छैन; status paid भए पनि पैसा नआए payout reference दिएर Help मा भन्नुहोस्।");
-qa307("/dashboard/wallet",["payout failed","payout fail","পেআউট ব্যর্থ","payout विफल","payout असफल"],
+qa307("/dashboard/payment?view=methods",["payout failed","payout fail","পেআউট ব্যর্থ","payout विफल","payout असफल"],
  "A failed payout returns to Available so you can request again. Fix the destination in My Wallet first — correct bKash/Nagad number or Binance UID — then request again.",
  "Failed payout Available-এ ফিরে আসে, আবার request করা যায়। আগে My Wallet-এ destination ঠিক করো — সঠিক bKash/Nagad নম্বর বা Binance UID — তারপর আবার request করো।",
  "Failed payout Available में लौट आता है, फिर request कर सकते हैं। पहले My Wallet में destination ठीक करें — सही bKash/Nagad नंबर या Binance UID — फिर request करें।",
  "Failed payout Available मा फर्कन्छ, फेरि request गर्न सकिन्छ। पहिले My Wallet मा destination मिलाउनुहोस् — सही bKash/Nagad नम्बर वा Binance UID — त्यसपछि फेरि request गर्नुहोस्।");
-qa307("/dashboard/wallet",["bkash payout","bkash e payout","bkash number add","bkash add korbo","বিকাশ নম্বর","bKash जोड़ना","bKash थप्ने"],
+qa307("/dashboard/payment?view=methods",["bkash payout","bkash e payout","bkash number add","bkash add korbo","বিকাশ নম্বর","bKash जोड़ना","bKash थप्ने"],
  "Open My Wallet, add bKash with your own number, and Confirm directly — no OTP step. Set it as default if that is where you want payout.",
  "My Wallet খুলে নিজের নম্বর দিয়ে bKash যোগ করে সরাসরি Confirm করো — OTP ধাপ নেই। ওখানেই payout চাইলে default করে রাখো।",
  "My Wallet खोलकर अपने नंबर से bKash जोड़कर सीधे Confirm करें — OTP चरण नहीं है। वहीं payout चाहिए तो default कर रखें।",
  "My Wallet खोलेर आफ्नो नम्बरले bKash थपेर सिधै Confirm गर्नुहोस् — OTP चरण छैन। त्यहीँ payout चाहियो भने default गरेर राख्नुहोस्।");
-qa307("/dashboard/wallet",["nagad","nagad number add","nagad add","নগদ নম্বর","Nagad जोड़ना","Nagad थप्ने"],
+qa307("/dashboard/payment?view=methods",["nagad","nagad number add","nagad add","নগদ নম্বর","Nagad जोड़ना","Nagad थप्ने"],
  "Open My Wallet, add Nagad with your own number, and Confirm directly — no OTP step. Set it as default if that is where you want payout.",
  "My Wallet খুলে নিজের নম্বর দিয়ে Nagad যোগ করে সরাসরি Confirm করো — OTP ধাপ নেই। ওখানেই payout চাইলে default করে রাখো।",
  "My Wallet खोलकर अपने नंबर से Nagad जोड़कर सीधे Confirm करें — OTP चरण नहीं है। वहीं payout चाहिए तो default कर रखें।",
  "My Wallet खोलेर आफ्नो नम्बरले Nagad थपेर सिधै Confirm गर्नुहोस् — OTP चरण छैन। त्यहीँ payout चाहियो भने default गरेर राख्नुहोस्।");
-qa307("/dashboard/earnings",["dollar rate","currency","usd","ডলার","डॉलर","डलर"],
+qa307("/dashboard/payment",["dollar rate","currency","usd","ডলার","डॉलर","डलर"],
  "Earnings and campaign rates are in US dollars ($). If your payout method converts currency, that conversion is handled by the provider — check the received amount there.",
  "Earnings আর campaign rate US dollar ($)-এ হয়। Payout method currency বদলালে সেই conversion provider করে — পাওয়া অঙ্কটা ওখানেই মিলিয়ে দেখো।",
  "Earnings और campaign rate US dollar ($) में होते हैं। Payout method currency बदले तो conversion provider करता है — मिली राशि वहीं मिलाकर देखें।",
@@ -465,14 +465,14 @@ const L206: Record<Lang, Record<string, string>> = {
 const ACTION206: Record<string, Record<Lang, string>> = {
   "/calculator": { en: "Open calculator", bn: "Calculator খোলো", hi: "Calculator खोलें", ne: "Calculator खोल्नुहोस्" },
   "/get-started": { en: "Get started", bn: "শুরু করো", hi: "शुरू करें", ne: "सुरु गर्नुहोस्" },
-  "/dashboard/earnings": { en: "Open Earnings", bn: "Earnings খোলো", hi: "Earnings खोलें", ne: "Earnings खोल्नुहोस्" },
+  "/dashboard/payment": { en: "Open Payment", bn: "Payment খোলো", hi: "Payment खोलें", ne: "Payment खोल्नुहोस्" },
   "/dashboard/campaigns": { en: "Browse campaigns", bn: "Campaign দেখো", hi: "Campaign देखें", ne: "Campaign हेर्नुहोस्" },
   "/view-verification": { en: "How proof is checked", bn: "Proof কীভাবে check হয়", hi: "Proof कैसे check होता है", ne: "Proof कसरी check हुन्छ" },
   "/dashboard": { en: "Open dashboard", bn: "Dashboard খোলো", hi: "Dashboard खोलें", ne: "Dashboard खोल्नुहोस्" },
   "/privacy": { en: "Privacy policy", bn: "Privacy policy", hi: "Privacy policy", ne: "Privacy policy" },
   "/pricing": { en: "See pricing", bn: "Pricing দেখো", hi: "Pricing देखें", ne: "Pricing हेर्नुहोस्" },
   "/refund-policy": { en: "Earnings & Cancellations", bn: "আয় ও বাতিল", hi: "कमाई और रद्दीकरण", ne: "आम्दानी र रद्दीकरण" },
-  "/dashboard/wallet": { en: "Open My Wallet", bn: "My Wallet খোলো", hi: "My Wallet खोलें", ne: "My Wallet खोल्नुहोस्" },
+  "/dashboard/payment?view=methods": { en: "Open Payment", bn: "Payment খোলো", hi: "Payment खोलें", ne: "Payment खोल्नुहोस्" },
   "/dashboard/profile": { en: "Open Profile", bn: "Profile খোলো", hi: "Profile खोलें", ne: "Profile खोल्नुहोस्" },
   "/dashboard/applications": { en: "My Applications", bn: "My Applications", hi: "My Applications", ne: "My Applications" },
   "/dashboard/settings": { en: "Open Settings", bn: "Settings খোলো", hi: "Settings खोलें", ne: "Settings खोल्नुहोस्" },
@@ -487,7 +487,7 @@ const ACTION206: Record<string, Record<Lang, string>> = {
   "/forgot-password": { en: "Reset password", bn: "Password reset করো", hi: "Password reset करें", ne: "Password reset गर्नुहोस्" },
   "/trust": { en: "Trust & safety", bn: "Trust ও safety", hi: "Trust और safety", ne: "Trust र safety" },
 };
-FAQ.push({ href: "/dashboard/wallet", keys: ["unsupportedrail314"], a: {
+FAQ.push({ href: "/dashboard/payment?view=methods", keys: ["unsupportedrail314"], a: {
   en: "Iftopia pays only by bKash, Nagad or Binance — Rocket, Payoneer, Wise and bank transfer are not supported. Add one of the three in My Wallet before requesting payout.",
   bn: "Iftopia শুধু bKash, Nagad বা Binance-এ payout দেয় — Rocket, Payoneer, Wise বা bank transfer চলবে না। Payout চাওয়ার আগে My Wallet-এ এই তিনটার একটা যোগ করো।",
   hi: "Iftopia pays only by bKash, Nagad or Binance.", ne: "Iftopia pays only by bKash, Nagad or Binance." } });
@@ -573,8 +573,8 @@ const NEXT307: Record<string, Record<Lang, string>> = {
   "/dashboard/campaigns": { en: "Next: open the campaign, check the dollar rate and brief, then Apply with your real platform link. Track it in My Applications.", bn: "এরপর: campaign খুলে dollar rate আর brief দেখো, তারপর আসল platform link দিয়ে Apply করো। My Applications-এ অবস্থা দেখো।", hi: "आगे: campaign खोलकर dollar rate और brief देखें, फिर असली platform link से Apply करें। स्थिति My Applications में देखें।", ne: "त्यसपछि: campaign खोलेर dollar rate र brief हेर्नुहोस्, त्यसपछि वास्तविक platform link ले Apply गर्नुहोस्। अवस्था My Applications मा हेर्नुहोस्।" },
   "/dashboard/applications": { en: "Next: check the status tab in My Applications. If Approved, open My Orders, post with the logo visible and submit the live link as proof.", bn: "এরপর: My Applications-এ status tab দেখো। Approved হলে My Orders খুলে logo দেখা যায় এমনভাবে post করে live link proof দাও।", hi: "आगे: My Applications में status tab देखें। Approved हो तो My Orders खोलकर logo दिखे ऐसे post करें और live link proof दें।", ne: "त्यसपछि: My Applications मा status tab हेर्नुहोस्। Approved भए My Orders खोलेर logo देखिने गरी post गर्नुहोस् र live link proof दिनुहोस्।" },
   "/dashboard/orders": { en: "Next: keep the post live and public for the agreed window. Counted views are checked, then Earnings shows Pending moving to Available after approval.", bn: "এরপর: ঠিক করা সময় post live ও public রাখো। Counted views check হবে, তারপর Earnings-এ Pending থেকে approve হয়ে Available হবে।", hi: "आगे: तय समय तक post live व public रखें। Counted views check होंगे, फिर Earnings में Pending से approve होकर Available होगा।", ne: "त्यसपछि: तय समयसम्म post live र public राख्नुहोस्। Counted views check हुन्छ, त्यसपछि Earnings मा Pending बाट approve भएर Available हुन्छ।" },
-  "/dashboard/earnings": { en: "Next: when Available is above $0, open My Wallet, choose your saved bKash, Nagad or Binance destination and request payout there.", bn: "এরপর: Available $0-এর বেশি হলে My Wallet খুলে saved bKash, Nagad বা Binance destination বেছে payout request করো।", hi: "आगे: Available $0 से ज़्यादा हो तो My Wallet खोलकर saved bKash, Nagad या Binance destination चुनकर payout request करें।", ne: "त्यसपछि: Available $0 भन्दा बढी भए My Wallet खोलेर saved bKash, Nagad वा Binance destination छानेर payout request गर्नुहोस्।" },
-  "/dashboard/wallet": { en: "Next: confirm the destination is yours and set as default, then request payout from My Wallet and watch the payout status there.", bn: "এরপর: destination তোমার কিনা আর default করা আছে কিনা মিলাও, তারপর My Wallet থেকে payout request করে status দেখো।", hi: "आगे: destination आपका है और default है या नहीं मिलाएँ, फिर My Wallet से payout request करके status देखें।", ne: "त्यसपछि: destination तपाईंको हो र default छ कि मिलाउनुहोस्, त्यसपछि My Wallet बाट payout request गरेर status हेर्नुहोस्।" },
+  "/dashboard/payment": { en: "Next: when Available is above $0, open My Wallet, choose your saved bKash, Nagad or Binance destination and request payout there.", bn: "এরপর: Available $0-এর বেশি হলে My Wallet খুলে saved bKash, Nagad বা Binance destination বেছে payout request করো।", hi: "आगे: Available $0 से ज़्यादा हो तो My Wallet खोलकर saved bKash, Nagad या Binance destination चुनकर payout request करें।", ne: "त्यसपछि: Available $0 भन्दा बढी भए My Wallet खोलेर saved bKash, Nagad वा Binance destination छानेर payout request गर्नुहोस्।" },
+  "/dashboard/payment?view=methods": { en: "Next: confirm the destination is yours and set as default, then request payout from My Wallet and watch the payout status there.", bn: "এরপর: destination তোমার কিনা আর default করা আছে কিনা মিলাও, তারপর My Wallet থেকে payout request করে status দেখো।", hi: "आगे: destination आपका है और default है या नहीं मिलाएँ, फिर My Wallet से payout request करके status देखें।", ne: "त्यसपछि: destination तपाईंको हो र default छ कि मिलाउनुहोस्, त्यसपछि My Wallet बाट payout request गरेर status हेर्नुहोस्।" },
   "/dashboard/profile": { en: "Next: finish Profile and My Channels with real public links, then apply to a fitting campaign from Browse Campaigns.", bn: "এরপর: Profile আর My Channels আসল public link দিয়ে শেষ করো, তারপর Browse Campaigns থেকে মানানসই campaign-এ apply করো।", hi: "आगे: Profile और My Channels असली public link से पूरी करें, फिर Browse Campaigns से मेल खाने वाले campaign में apply करें।", ne: "त्यसपछि: Profile र My Channels वास्तविक public link ले पूरा गर्नुहोस्, त्यसपछि Browse Campaigns बाट मिल्ने campaign मा apply गर्नुहोस्।" },
 };
 function lang307(s: string, fallback: Lang): Lang {

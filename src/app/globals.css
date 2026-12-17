@@ -1952,7 +1952,7 @@ a.apps85-title:hover{color:#6d28d9;text-decoration:underline}
 .earn88-stats .stat74{min-height:132px;padding:24px;box-sizing:border-box}
 .dash-in77[data-path="/dashboard/profile"] h1,.pf89 .pf73-headtxt h2{font-size:34px!important;line-height:40px}
 .dash-in77[data-path="/dashboard/settings"] h1{font-size:36px!important;line-height:42px}
-.dash-in77[data-path="/dashboard/campaigns"] h1,.dash-in77[data-path="/dashboard/earnings"] h1,.dash-in77[data-path="/dashboard/orders"] h1{font-size:36px!important;line-height:42px}
+.dash-in77[data-path="/dashboard/campaigns"] h1,.dash-in77[data-path="/dashboard/payment"] h1,.dash-in77[data-path="/dashboard/orders"] h1{font-size:36px!important;line-height:42px}
 @media(max-width:640px){.ord87-tabs .seg74{width:100%;overflow-x:auto}.earn88-stats .stat74{min-height:0;padding:18px}}
 
 /* Iteration 93 screenshot-compare third pass vs Ajgubi measured PX

@@ -85,15 +85,10 @@ const nameGuard150 = (name: string) => bioGuard149(name) || /\d{5,}/.test(normDi
 
 export default function P() {
   const { user, loading } = useAuth(); const { t, lang } = useLang(); // i152
-  const L315 = { en: { suspended: "⛔ Your account is suspended. Your profile is hidden and you cannot apply to new campaigns. Contact support if you think this is a mistake.", unameTaken: "Your username is already registered to another account, so the profile could not be saved. Please contact support." },
-    bn: { suspended: "⛔ আপনার account suspended। Profile hidden আছে এবং নতুন campaign-এ apply করতে পারবেন না। ভুল মনে হলে support-এ যোগাযোগ করুন।", unameTaken: "আপনার username অন্য account-এ registered, তাই profile save হয়নি। Support-এ যোগাযোগ করুন।" },
-    hi: { suspended: "⛔ आपका account suspended है। Profile hidden है और नए campaign में apply नहीं कर सकते। ग़लती लगे तो support से संपर्क करें।", unameTaken: "आपका username दूसरे account पर registered है, इसलिए profile save नहीं हुआ। Support से संपर्क करें।" },
-    ne: { suspended: "⛔ तपाईंको account suspended छ। Profile hidden छ र नयाँ campaign मा apply गर्न सक्नुहुन्न। गल्ती लागे support मा सम्पर्क गर्नुहोस्।", unameTaken: "तपाईंको username अर्को account मा registered छ, त्यसैले profile save भएन। Support मा सम्पर्क गर्नुहोस्।" } }[lang]; // i315
   const uid = user?.uid || null;
   const [f, setF] = useState<Form149>(blank149);
   const [snap, setSnap] = useState<string>(JSON.stringify(blank149()));
   const [verif, setVerif] = useState("Not submitted"); const [visible, setVisible] = useState<boolean | null>(null);
-  const [suspended315, setSuspended315] = useState(false); // i315 users.suspended banner
   const [loaded150, setLoaded150] = useState(false); const [loadFail150, setLoadFail150] = useState(false);
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
   const [savedAt, setSavedAt] = useState(""); const [chipHint, setChipHint] = useState<{ g: string; m: string }>({ g: "", m: "" });
@@ -176,7 +171,6 @@ export default function P() {
       if (!d) { setVisible(false); return; }
       setEverSaved151(true);
       setVerif(d.verified === true ? "Verified" : String(d.verificationStatus || "Not submitted"));
-      setSuspended315(d.suspended315 === true); // i315
       setVisible(typeof d.publicVisible === "boolean" ? d.publicVisible : false);
       if (dirty105.current) return;
       setF((cur) => {
@@ -307,7 +301,7 @@ export default function P() {
       cacheLocal152(); // i152 cache only after server success — failed save never looks saved
       setEverSaved151(true); setF(clean); setSnap(JSON.stringify(clean));
       setSavedAt(time152()); setMsg(t("savedAccount73")); setEditUrl200(false);
-    } catch (e) { setErr((e as Error)?.message === "username-taken315" ? L315.unameTaken : t("saveFail98")); } // i315 friendly taken error
+    } catch { setErr(t("saveFail98")); }
     finally { setBusy(false); }
   }
   const section = (icon: string, title: string, sub: string, body: React.ReactNode) => (
@@ -335,7 +329,7 @@ export default function P() {
         {!edit200 && <div className="pf306-id">
           <span className="pf306-ava-wrap">
             <span className="pf306-avatar">{f.avatarUrl && !imgErr150
-              ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} width={148} height={148} loading="lazy" decoding="async" onError={() => setImgErr150(true)} />
+              ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} width={148} height={148} decoding="async" onError={() => setImgErr150(true)} />
               : initials156(f.name || user?.name)}</span>
             <label className="pf306-cam" title={t("changePhoto73")} aria-label={t("changePhoto73")}><LineIcon name="edit206" size={17} />
               <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}
@@ -371,11 +365,6 @@ export default function P() {
             </span>
           </span>
         </div>}
-        {!edit200 && pct < 100 && <div className="gaps330" role="status">
-          <span className="gaps330-bar" aria-hidden="true"><i style={{ width: pct + "%" }} /></span>
-          <b>{checks.filter(Boolean).length}/5 · {t("profileStrength306")}</b>
-          <button type="button" onClick={() => setEditUrl200(true)}>{nextStep150 ? t(nextStep150) : t("completeProfile306")} →</button>
-        </div>}
         {!edit200 && <section className="pf306-chans" aria-label={t("connectedChannels306")}>
           <div className="pf306-chans-head"><h2>{t("connectedChannels306")}</h2>
             <button type="button" className="pf306-manage" onClick={() => setEditUrl200(true)}>
@@ -384,7 +373,7 @@ export default function P() {
             const ok = linkState149(k, f.channels[k].url) === "ok";
             const fol = fmtFol160(f.channels[k].followers);
             const inner = <>
-              <span className="pf306-chan-ico"><img src={glyph} alt="" width={34} height={34} loading="lazy" decoding="async" /></span>
+              <span className="pf306-chan-ico"><img src={glyph} alt="" width={34} height={34} /></span>
               <span className="pf306-chan-main"><b>{label}{primary === k ? ` · ${t("primary149")}` : ""}</b>
                 <small>{ok ? handle150(k, f.channels[k].url) : t("addChannel160")}</small>
                 {ok && <small className="pf306-chan-url">● {normLink149(f.channels[k].url).replace("https://", "")}</small>}</span>
@@ -396,8 +385,6 @@ export default function P() {
               : <button type="button" key={k} className="pf306-chan" onClick={() => setEditUrl200(true)}>{inner}</button>;
           })}
         </section>}
-        {suspended315 && <div className="st90-errbox" role="alert">{L315.suspended}{" "}
-          <Link href="/dashboard/support" style={{ fontWeight: 800 }}>Support →</Link></div>}
         {loadFail150 && <div className="st90-errbox" role="alert">{t("loadFail150")}{" "}
           <button type="button" className="st90-link" onClick={() => setLoadRetry151(loadRetry151 + 1)}>{t("retryLoad150")}</button></div>}
         {msg && <div className="ok" role="status">{msg}</div>}
@@ -464,7 +451,7 @@ export default function P() {
             return (
             <div className="pf149-chan" key={k}>
               <div className="pf149-chanrow">
-                <span className="pf73-brandtile pf158-logo" aria-hidden><img src={glyph} alt="" width={28} height={28} loading="lazy" decoding="async" /></span>
+                <span className="pf73-brandtile pf158-logo" aria-hidden><img src={glyph} alt="" width={28} height={28} /></span>
                 <span style={{ minWidth: 96 }}><b>{label}</b><br />
                   <span className={`badge ${st === "ok" ? "pf150-added" : "gray"}`}>{st === "ok" ? t("added149") : t("notAdded149")}</span></span>
                 <input id={"pf-chan-" + k} className="pf73-input pf137-plat" aria-label={label + " " + t("profileUrl73")} placeholder={t("profileUrl73")}
@@ -511,9 +498,9 @@ export default function P() {
                   catch { setErr(t("verifFail150")); } finally { setVerifBusy150(false); } }}>
                 {verifState150 === "rejected" ? t("reRequestVerif150") : t("requestVerif150")}</button>}
           </div>
-          <Link className="pf149-quietrow" href="/dashboard/wallet">
+          <Link className="pf149-quietrow" href="/dashboard/payment?view=methods">
             <LineIcon name="wallet" size={20} />
-            <span style={{ flex: 1 }}><b>{t("myWallet131")}</b>
+            <span style={{ flex: 1 }}><b>{t("payment333")}</b>
               <small>{walletReady150 === null ? t("loading150") : walletReady150 ? t("walletReady150") : t("walletNotReady150")}</small></span>
             <LineIcon name="chevR" size={18} /></Link>
         </section>}

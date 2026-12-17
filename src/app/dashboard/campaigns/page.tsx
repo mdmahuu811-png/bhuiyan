@@ -83,7 +83,7 @@ export default function P() {
         <div className="feed328-prog">
           <Link href="/dashboard/my-work?view=applications"><b>{appliedSet.size}</b><small>{t("tabApplied314")}</small></Link>
           <Link href="/dashboard/saved"><b>{savedCount107}</b><small>{t("todoSaved314").replace("{n}","").trim()}</small></Link>
-          <Link href="/dashboard/earnings"><b>$</b><small>{t("tabEarnings314")}</small></Link>
+          <Link href="/dashboard/payment"><b>$</b><small>{t("payment333")}</small></Link>
         </div>
         {(closing314 > 0 || appliedSet.size > 0 || myPlats314.length === 0) && (
           <div className="today329" aria-label={t("needsYou314")}>
@@ -96,12 +96,12 @@ export default function P() {
           <div className="today329" aria-label={t("needsYou314")}>
             <b>{t("browseCampaigns")}</b>
             <Link href="/dashboard/profile" className={myPlats314.length ? "done329" : ""}><span className="tick329">{myPlats314.length ? "✓" : "1"}</span>{t("viewProfile131")} →</Link>
-            <Link href="/dashboard/wallet"><span className="tick329">2</span>{t("myWallet131")} →</Link>
+            <Link href="/dashboard/payment?view=methods"><span className="tick329">2</span>{t("payment333")} →</Link>
             <button type="button" onClick={() => { setHideCheck329(true); try{localStorage.setItem("bhuiyan-check329","1")}catch{} }}><span className="tick329">×</span>{t("notNow")}</button>
           </div>)}
         <nav className="feed328-chips" aria-label={t("more307")}>
           <Link href="/dashboard/my-work?view=orders">{t("tabOrders314")}</Link>
-          <Link href="/dashboard/wallet">{t("myWallet131")}</Link>
+          <Link href="/dashboard/payment?view=methods">{t("payment333")}</Link>
           <Link href="/dashboard/profile">{t("viewProfile131")}</Link>
           <Link href="/dashboard/notifications">{t("notifications")}</Link>
           <Link href="/dashboard/settings">{t("settings")}</Link>
