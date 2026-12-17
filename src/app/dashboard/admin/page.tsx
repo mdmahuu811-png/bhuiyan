@@ -46,36 +46,6 @@ import {
   type AdminUser308, type DeletionReq308, type ContactMsg308, type AdminReview308,
   type CampaignForm308,
 } from "@/lib/store";
-import { AdminOpsPanel, LaunchPanel, SupportMacrosPanel, GoNoGoPanel, GrowthImplPanel, ConsolidationPanel } from "@/components/ops18";
-import { EnterprisePanel, RegionalPanel, Year2Panel, SliceCPanel, SliceDEPanel } from "@/components/ops19";
-import { SliceAB20Panel, Grok20Panel, StatesDispute20Panel, Remediation20Panel } from "@/components/ops20";
-import { SliceC21Panel, I18nCoverage21Panel, Vendor21Panel } from "@/components/ops21";
-import { SliceD22Panel, At24Panel, Mobile22Panel } from "@/components/ops22";
-import { GateE23Panel, Trust23Panel, Seo23Panel } from "@/components/ops23";
-import { Fork24Panel, Simple24Panel } from "@/components/ops24";
-import { Mino25Panel, Trust25Panel } from "@/components/ops25";
-import { Search26Panel, Asset26Panel } from "@/components/ops26";
-import { Header27Panel, Campaign27Panel } from "@/components/ops27";
-import { Lang28Panel, Order28Panel } from "@/components/ops28";
-import { Checkout29Panel, Glossary29Panel } from "@/components/ops29";
-import { Dash30Panel, Trust30Panel, Seo30Panel, Onboard30Panel } from "@/components/ops30";
-import { Wordmark31Panel, Camp31Panel, Entry31Panel, Duck31Panel } from "@/components/ops31";
-import { Camp32Panel, Word32Panel, Read32Panel, Mist32Panel } from "@/components/ops32";
-import { Fund33Panel, Order33Panel, Icon33Panel, Qwen33Panel, Mist33Panel } from "@/components/ops33";
-import { Pay34Panel, Proof34Panel, Splash34Panel, Mist34Panel } from "@/components/ops34";
-import { Disp35Panel, Share35Panel, Mist35Panel } from "@/components/ops35";
-import { Ver36Panel, Brand36Panel, Mist36Panel } from "@/components/ops36";
-import { Notif37Panel, Supp37Panel, Masc37Panel } from "@/components/ops37";
-import { Adm38Panel, Sec38Panel, Dash38Panel } from "@/components/ops38";
-import { Pro39Panel, Price39Panel, Search39Panel } from "@/components/ops39";
-import { Creator40Panel, Camp40Panel, Onboard40Panel, Mobile40Panel } from "@/components/ops40";
-import { Data41Panel, Settings41Panel, Auth41Panel, Poe41Panel } from "@/components/ops41";
-import { Dash42Panel, Order42Panel, Browse42Panel, Arena42Panel } from "@/components/ops42";
-import { Checkout43Panel, Chat43Panel, Perp43Panel, Arena43Panel } from "@/components/ops43";
-import { Payout44Panel, Dispute44Panel, Verify44Panel, Chat44Panel } from "@/components/ops44";
-import { Notif45Panel, Support45Panel, Admin45Panel, Chat45Panel } from "@/components/ops45";
-import { Priv46Panel, Analytics46Panel, Chat46Panel } from "@/components/ops46";
-import { Ref47Panel, Pro47Panel, Price47Panel, Chat47Panel } from "@/components/ops47";
 
 const CSS308 = `
 .adm308{max-width:100%;overflow-x:clip;scroll-padding-bottom:140px} /* i309 clip preserves sticky; i311 sticky bar never covers fields */
@@ -539,7 +509,6 @@ export default function P() {
   const trunc311 = Object.entries(pageMeta329)
     .filter(([, m]) => m.hasMore).map(([n]) => n); // i313 truncated queues never hard-block
   const tabReady329 = loadedTabs329.includes(tab);
-  const [archiveOpen311, setArchiveOpen311] = useState(false); // i311 lazy archive panels
   // i339 (1.2) triage feed + safe-bulk selection + compact-row expand
   // + payout account reveal (masked by default, reveal is deliberate).
   const [triage339, setTriage339] = useState<TriageRow339[]>([]);
@@ -633,6 +602,8 @@ export default function P() {
     if (tabId === "campaigns") {
       reg("campaigns", (a) => loadQueue329("campaigns", "campaigns",
         fetchAdminCampaigns, setCamps, (c) => c.id, a));
+      reg("orders", (a) => loadQueue329("orders", "orders",
+        fetchAdminOrders308, setOrders, (o) => o.id, a)); // i356 per-campaign order money
       reg("applications", (a) => loadQueue329("applications", "applications",
         fetchAdminApplications308, setApps, (x) => x.id, a,
         async (items) => { await supportUsers329(items.map((x) => x.creatorUid));
@@ -670,7 +641,8 @@ export default function P() {
         (c) => fetchAdminUsers308(c, counts329?.promoters), setUsers, (u) => u.uid, a));
     } else if (tabId === "support") {
       reg("tickets", (a) => loadQueue329("tickets", "tickets",
-        fetchAdminTickets, setTickets, (t) => t.id, a));
+        fetchAdminTickets, setTickets, (t) => t.id, a,
+        async (items) => { await supportUsers329(items.map((t) => t.ownerUid)); })); // i356 promoter names
       reg("contact inbox", (a) => loadQueue329("contact inbox", "contact inbox",
         fetchAdminContactMessages308, setContact, (m) => m.id, a));
     } else if (tabId === "more") {
@@ -716,7 +688,7 @@ export default function P() {
       !["counts", "site health", "kill switch"].includes(x)), ...failed])]);
     // Other tabs go stale after a refresh/action; they reload on visit.
     const activeQueues329: Record<string, string[]> = {
-      campaigns: ["campaigns", "applications"], applications: ["applications"],
+      campaigns: ["campaigns", "applications", "orders"], applications: ["applications"],
       orders: ["orders"], payouts: ["payouts", "orders"],
       promoters: ["verification queue", "promoters", "deletion requests"],
       support: ["tickets", "contact inbox"],
@@ -1401,7 +1373,11 @@ export default function P() {
                 Cap / promoter {c.creatorsNeeded ? money308(Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded)) : "—"}
                 {" "}· Committed {c.creatorsNeeded ? money308(Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded) * (c.selected || 0)) : "—"}
                 {" "}· Budget left {money308((c.budgetCents ?? Math.round(c.budget * 100)) - (c.creatorsNeeded ? Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded) * (c.selected || 0) : 0))}
-                {" "}· Kill-fee {(c as { killFeePct342?: number }).killFeePct342 || 0}%
+                {" "}· Kill-fee {(c as { killFeePct342?: number }).killFeePct342 || 0}%<br />
+                {(() => { const co356 = orders.filter((o) => o.campaignId === c.id);
+                  const amt356 = co356.reduce((x, o) => x + centsOf250(o), 0);
+                  const paid356 = co356.reduce((x, o) => x + (o.paidCents311 || 0), 0);
+                  return <>Orders {co356.length} · Order amount {money308(amt356)} · Paid {money308(paid356)} · Remaining {money308(Math.max(0, amt356 - paid356))}{pageMeta329.orders?.hasMore ? " (loaded orders only)" : ""}</>; })()}
                 {c.deadlineDate ? ` · Deadline ${c.deadlineDate}` : ""}</div>
               <div className="adm308-acts">
                 <button className="btn btn-ghost" onClick={() => editCampaign(c)}>✏️ Edit</button>
@@ -1469,7 +1445,8 @@ export default function P() {
                   {camp311 && <> <FundedChip334 c={camp311} /></>}
                   <br /><span className="adm308-muted">{a.campaignTitle}
                     {a.expectedViews ? ` · expected views ${a.expectedViews}` : ""}
-                    {a.createdAt ? ` · applied ${a.createdAt.slice(0, 10)}` : ""}</span>
+                    {a.createdAt ? ` · applied ${a.createdAt.slice(0, 10)}` : ""}
+                    {camp311 ? <><br />Budget {money308(camp311.budgetCents ?? Math.round(camp311.budget * 100))} · Rate {money308(Math.round((camp311.ratePerMillion || 0) * 100))}/1M · Cap {camp311.creatorsNeeded ? money308(Math.floor((camp311.budgetCents ?? Math.round(camp311.budget * 100)) / camp311.creatorsNeeded)) : "—"} · Slots {camp311.selected || 0}/{camp311.creatorsNeeded || 0}{camp311.funding334?.amountCents ? ` · Received ${money308(camp311.funding334.amountCents)}` : ""}</> : null}</span>
                 </span>
                 <button type="button" className="btn btn-ghost adm339-expand"
                   aria-expanded={open339}
@@ -1659,7 +1636,7 @@ export default function P() {
               <div className="adm308-acts">
                 {["open", "recount-ok", "views-adjusted", "fake-views-warning", "fake-views-strike"].map((st) =>
                   <button key={st} className="btn btn-ghost" disabled={!!busy || o.recount341?.status === st}
-                    onClick={() => { const note = st === "open" ? "" : (window.prompt(`Recount ${st} — note`) ?? ""); if (st !== "open" && note === null) return;
+                    onClick={() => { const note = st === "open" ? "" : window.prompt(`Recount ${st} — note`); if (note === null) return; // i356 cancel = no penalty
                       act("order.recount." + st, o.id, () => setRecount341(o.id, st, note || ""), undefined, note || st); }}>{st}</button>)}
               </div>
               {o.adminNote && <div className="adm308-muted">Admin note: {o.adminNote}</div>}
@@ -2083,10 +2060,11 @@ export default function P() {
                     {adm?.suspendReason341 ? <><br />⛔ {adm.suspendReason341}</> : null}
                     <br />{adm?.ownershipVerified341 ? "✔ Channel ownership" : adm?.ownershipCode341 ? `Ownership code: ${adm.ownershipCode341}` : "Channel ownership: —"}
                     <div className="adm308-acts">
-                      {!adm?.ownershipVerified341 && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("promoter.ownership-code", u.uid, async () => {
-                        const code = adm?.ownershipCode341 || newOwnershipCode341();
-                        await setPromoterAdmin341(u.uid, { ownershipCode341: code, ownershipVerified341: false });
-                        await load360_341(u.uid); }, { uid: u.uid, icon: "🔑", text: `Channel ownership check: put this code in your channel bio/about, then tell Support: ${adm?.ownershipCode341 || "see Support"}`, href: "/dashboard/support" })}>🔑 Ownership code</button>}
+                      {!adm?.ownershipVerified341 && <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
+                        const code356 = adm?.ownershipCode341 || newOwnershipCode341(); // i356 code generated BEFORE notify
+                        act("promoter.ownership-code", u.uid, async () => {
+                        await setPromoterAdmin341(u.uid, { ownershipCode341: code356, ownershipVerified341: false });
+                        await load360_341(u.uid); }, { uid: u.uid, icon: "🔑", text: `Channel ownership check: put this code in your channel bio/about, then tell Support: ${code356}`, href: "/dashboard/support" }); }}>🔑 Ownership code</button>}
                       {!adm?.ownershipVerified341 && adm?.ownershipCode341 && <button className="btn btn-lime" disabled={!!busy} onClick={() => { if (!confirm309(`Code ${adm.ownershipCode341} seen on ${u.name}'s channel?`)) return;
                         act("promoter.ownership-verified", u.uid, async () => { await setPromoterAdmin341(u.uid, { ownershipVerified341: true }); await load360_341(u.uid); },
                         { uid: u.uid, icon: "✔", text: "Channel ownership verified ✔", href: "/dashboard/profile" }); }}>✔ Code seen</button>}
@@ -2098,10 +2076,6 @@ export default function P() {
                       <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("promoter.payout-hold", u.uid, async () => {
                         await setPromoterAdmin341(u.uid, { payoutHold343: !adm?.payoutHold343 }); await load360_341(u.uid); })}>
                         {adm?.payoutHold343 ? "✔ Payout hold OFF" : "⛔ Payout hold"}</button>
-                      <button className="btn btn-ghost" disabled={!!busy} onClick={() => { const v = window.prompt("Reserve % (0-100)", String(adm?.reservePct343 || 0)); if (v === null) return;
-                        const n = Math.min(100, Math.max(0, Number(v) || 0));
-                        act("promoter.reserve", u.uid, async () => { await setPromoterAdmin341(u.uid, { reservePct343: n }); await load360_341(u.uid); }, undefined, `reserve ${n}%`); }}>
-                        Reserve {adm?.reservePct343 || 0}%</button>
                     </div>
                     {d.orders.slice(0, 5).map((o) => <div key={o.id}>Order {o.id.slice(0, 8)} · {o.status} · {money308(o.amountCents)} · {o.countedViews.toLocaleString("en-US")} views</div>)}
                     {d.payouts.slice(0, 5).map((x) => <div key={x.id}>Payout {x.id.slice(0, 8)} · {x.status} · {money308(x.amountCents)} · {x.method}</div>)}
@@ -2147,7 +2121,7 @@ export default function P() {
                   <span className="adm339-row-main">
                     <b>{tk.subject}</b> <SB329 status={tk.status} /><ItemLink329 id={tk.id} />
                     {tk.status === "open" && <> <AgeChip339 kind="ticket" createdAt={tk.createdAt} /></>}
-                    <br /><span className="adm308-muted">{tk.category} · ref {tk.id.slice(0, 8)}
+                    <br /><span className="adm308-muted">{users.find((x) => x.uid === tk.ownerUid)?.name || tk.ownerUid.slice(0, 8)} · {tk.category} · ref {tk.id.slice(0, 8)}
                       {tk.createdAt ? ` · ${tk.createdAt.slice(0, 10)}` : ""}</span>
                   </span>
                   <button type="button" className="btn btn-ghost adm339-expand"
@@ -2378,7 +2352,7 @@ export default function P() {
               <button className="btn btn-ghost" onClick={() => { const rows = audit.filter((e) => auditFilter342 === "all" || e.action.includes(auditFilter342));
                 const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map((e) => [e.when || "", e.action, e.target, e.detail || ""].join(",")).join("\n")], { type: "text/csv" }));
                 a.download = "iftopia-audit.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }}>CSV</button></div>
-            {audit.filter((e) => auditFilter342 === "all" || e.action.includes(auditFilter342) || e.target.toLowerCase().includes(q.toLowerCase())).map((e) => (
+            {audit.filter((e) => (auditFilter342 === "all" || e.action.includes(auditFilter342)) && (!q.trim() || (e.action + " " + e.target + " " + (e.detail || "")).toLowerCase().includes(q.trim().toLowerCase()))).map((e) => ( // i356 filter AND search
               <div className={`adm308-card ${item329 === e.id ? "adm329-hit" : ""}`} id={`adm329-${e.id}`} key={e.id}>
                 <b>{e.action}</b> · {e.target}{e.detail ? ` · ${e.detail}` : ""}
                 <div className="adm308-muted">{e.actor} · {e.when ? new Date(e.when).toLocaleString("en-GB") : ""}</div>
@@ -2389,7 +2363,11 @@ export default function P() {
           </details>
           <div className="panel"><h3>💾 Backup · Reconciliation · Email queue</h3>
             <div className="adm308-muted">{(() => { const r = reconcile343(payouts, orders);
-              return <>Loaded payouts gross {money308(r.gross)} · paid {money308(r.paid)} · held {money308(r.held)} · orders paid {money308(r.orderPaid)} · drift <b>{money308(r.drift)}</b></>; })()}</div>
+              const full356 = money345?.payoutPaid != null && money345?.ordersPaid != null;
+              return <>{full356
+                ? <>All payouts paid {money308(money345!.payoutPaid!)} · orders paid {money308(money345!.ordersPaid!)} · drift <b>{money308(money345!.payoutPaid! - money345!.ordersPaid!)}</b><br /></>
+                : <>⚠️ Full totals unavailable — loaded rows only (partial) / আংশিক হিসাব<br /></>}
+                Loaded payouts ({payouts.length}) gross {money308(r.gross)} · paid {money308(r.paid)} · held {money308(r.held)} · loaded orders ({orders.length}) paid {money308(r.orderPaid)}</>; })()}</div>
             <div className="adm308-acts">
               <button className="btn btn-purple" disabled={!!busy} onClick={() => act("admin.backup", "backup", async () => {
                 const b = await exportAdminBackup343();
@@ -2418,11 +2396,6 @@ export default function P() {
               <p className="adm308-muted">Preview only — no email is sent from here.</p>
             </div>
           </div>
-          <details className="panel" onToggle={(e) => setArchiveOpen311((e.target as HTMLDetailsElement).open)}>
-            <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>🗂 Preview panels archive (old checklists — not live queues)</summary>
-            {archiveOpen311 && <>
-            <Ref47Panel /><Pro47Panel /><Price47Panel /><Chat47Panel /><Priv46Panel /><Analytics46Panel /><Chat46Panel /><Notif45Panel /><Support45Panel /><Admin45Panel /><Chat45Panel /><Payout44Panel /><Dispute44Panel /><Verify44Panel /><Chat44Panel /><Checkout43Panel /><Chat43Panel /><Perp43Panel /><Arena43Panel /><Dash42Panel /><Order42Panel /><Browse42Panel /><Arena42Panel /><Data41Panel /><Settings41Panel /><Auth41Panel /><Poe41Panel /><Creator40Panel /><Camp40Panel /><Onboard40Panel /><Mobile40Panel /><Pro39Panel /><Price39Panel /><Search39Panel /><Adm38Panel /><Sec38Panel /><Dash38Panel /><Notif37Panel /><Supp37Panel /><Masc37Panel /><Ver36Panel /><Brand36Panel /><Mist36Panel /><Disp35Panel /><Share35Panel /><Mist35Panel /><Pay34Panel /><Proof34Panel /><Splash34Panel /><Mist34Panel /><Fund33Panel /><Order33Panel /><Icon33Panel /><Qwen33Panel /><Mist33Panel /><Camp32Panel /><Word32Panel /><Read32Panel /><Mist32Panel /><Wordmark31Panel /><Camp31Panel /><Entry31Panel /><Duck31Panel /><Dash30Panel /><Trust30Panel /><Seo30Panel /><Onboard30Panel /><Checkout29Panel /><Glossary29Panel /><Lang28Panel /><Order28Panel /><Header27Panel /><Campaign27Panel /><Search26Panel /><Asset26Panel /><Mino25Panel /><Trust25Panel /><Fork24Panel /><Simple24Panel /><GateE23Panel /><Trust23Panel /><Seo23Panel /><SliceD22Panel /><At24Panel /><Mobile22Panel /><SliceC21Panel /><I18nCoverage21Panel /><Vendor21Panel /><Remediation20Panel /><SliceAB20Panel /><Grok20Panel /><StatesDispute20Panel /><GoNoGoPanel /><SliceCPanel /><SliceDEPanel /><EnterprisePanel /><RegionalPanel /><Year2Panel /><GrowthImplPanel /><ConsolidationPanel /><AdminOpsPanel /><LaunchPanel /><SupportMacrosPanel /></>}
-          </details>
         </>}
         {paySheet322 && <div className="adm322-ovl" role="dialog" aria-modal="true"
             aria-label="Record payout payment with receipt"
