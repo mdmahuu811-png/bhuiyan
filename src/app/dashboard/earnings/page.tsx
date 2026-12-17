@@ -267,6 +267,11 @@ export default function P() {
       {/* i181  Earnings boxes like My Applications stat boxes
           (separate white cards, icon tile, big value, label) — not one
           joined strip. Request stays inside Available, pinned bottom. */}
+      {showMoney && <section className="clock314" aria-label={t("moneyClock314")}><b>{t("moneyClock314")}</b>
+        <ol>{[[t("checking149"), fmtC(checkingC)], [t("pendingBal74"), fmtC(pendingOkC)], [t("availableBalance76"), fmt(availLeft98)], [t("statusPaid149"), fmtC(paidC)]].map(([l, v], i) => (
+          <li key={l} className={i === 2 ? "now" : ""}><i aria-hidden="true" /><span>{l}</span><strong>{v}</strong></li>))}</ol></section>}
+      {showMoney && <p className="stmt314" role="note">{t("stmt314")} {t("hold314")} <Link href="/dashboard/support?cat=Payments&subject=Earnings%20line%20question">{t("lineHelp314")} →</Link></p>}
+      {showMoney && <p className="stmt314" role="note">{t("valid314")} {t("prov314")}</p>}
       <div className="stats74 earn181-stats">
         {stats118.map(([icon, value, label, sub], i) => (
           <div className={`stat74 earn181-card${i === 0 ? " earn150-available" : ""}`} key={label}>

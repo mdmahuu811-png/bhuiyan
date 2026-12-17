@@ -335,7 +335,7 @@ export default function P() {
         {!edit200 && <div className="pf306-id">
           <span className="pf306-ava-wrap">
             <span className="pf306-avatar">{f.avatarUrl && !imgErr150
-              ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} width={148} height={148} decoding="async" onError={() => setImgErr150(true)} />
+              ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} width={148} height={148} loading="lazy" decoding="async" onError={() => setImgErr150(true)} />
               : initials156(f.name || user?.name)}</span>
             <label className="pf306-cam" title={t("changePhoto73")} aria-label={t("changePhoto73")}><LineIcon name="edit206" size={17} />
               <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}
@@ -379,7 +379,7 @@ export default function P() {
             const ok = linkState149(k, f.channels[k].url) === "ok";
             const fol = fmtFol160(f.channels[k].followers);
             const inner = <>
-              <span className="pf306-chan-ico"><img src={glyph} alt="" width={34} height={34} /></span>
+              <span className="pf306-chan-ico"><img src={glyph} alt="" width={34} height={34} loading="lazy" decoding="async" /></span>
               <span className="pf306-chan-main"><b>{label}{primary === k ? ` · ${t("primary149")}` : ""}</b>
                 <small>{ok ? handle150(k, f.channels[k].url) : t("addChannel160")}</small>
                 {ok && <small className="pf306-chan-url">● {normLink149(f.channels[k].url).replace("https://", "")}</small>}</span>
@@ -459,7 +459,7 @@ export default function P() {
             return (
             <div className="pf149-chan" key={k}>
               <div className="pf149-chanrow">
-                <span className="pf73-brandtile pf158-logo" aria-hidden><img src={glyph} alt="" width={28} height={28} /></span>
+                <span className="pf73-brandtile pf158-logo" aria-hidden><img src={glyph} alt="" width={28} height={28} loading="lazy" decoding="async" /></span>
                 <span style={{ minWidth: 96 }}><b>{label}</b><br />
                   <span className={`badge ${st === "ok" ? "pf150-added" : "gray"}`}>{st === "ok" ? t("added149") : t("notAdded149")}</span></span>
                 <input id={"pf-chan-" + k} className="pf73-input pf137-plat" aria-label={label + " " + t("profileUrl73")} placeholder={t("profileUrl73")}

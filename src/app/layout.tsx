@@ -5,7 +5,7 @@ import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
 import { AnnouncementBanner, CookieConsent, ToastHost } from "@/components/widgets";
 import { Header, Footer, AppBottomNav } from "@/components/ui";
-import { PwaInstall } from "@/components/pwa";
+import { PwaInstall, Offline314 } from "@/components/pwa";
 import { MascotCoach } from "@/components/mascot";
 import { SplashGate170 } from "@/components/splash";
 import { JsonLd } from "@/components/seo";
@@ -27,6 +27,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: "/icon", type: "image/png", sizes: "512x512" }], apple: [{ url: "/apple-icon", type: "image/png", sizes: "180x180" }] }, // i194 mascot favicon
   appleWebApp: { capable: true, statusBarStyle: "black-translucent" /* i307 standalone app status bar over safe-area header */, title: "Iftopia" },
   metadataBase: new URL("https://goiftopia.vercel.app"),
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } }, // i314 pass2 round18 large OG preview; private routes override with noindex
   alternates: langAlternates("/"),
   openGraph: { title: "Iftopia — Logo Promotion for Promoters", description: "Facebook, TikTok and YouTube promoters apply to logo-promotion campaigns and earn in US dollars per million counted views." /* i223 promoter-only OG, no brand-hire claim */, type: "website", url: "/", siteName: "Iftopia", locale: "en_US" },
   twitter: { card: "summary_large_image", title: "Iftopia — Logo Promotion for Promoters", description: "Facebook, TikTok and YouTube promoters apply to logo-promotion campaigns and earn in US dollars per million counted views." /* i223 promoter-only OG, no brand-hire claim */ },
@@ -62,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={websiteLd} />
         <LangProvider><AuthProvider>
           <a href="#main" className="skip-link">Skip to content</a>
-          <AnnouncementBanner /><Header /><PwaInstall />{/* i241 update notice in-flow above main */}
+          <AnnouncementBanner /><Header /><Offline314 /><PwaInstall />{/* i241 update notice in-flow above main */}
           <main id="main" tabIndex={-1}>{/* i265 skip-link target focusable: keyboard focus actually moves to main */}{children}</main>
           <Footer /><AppBottomNav />
           <CookieConsent /><ToastHost /><MascotCoach />{/* I67: header opens overlay, no floating duplicate */}

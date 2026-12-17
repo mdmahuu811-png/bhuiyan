@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-url224"; // i216 video lazy, not initial payload
 import { MascotVideo300 } from "@/components/mascot-video300"; // i300 no native play overlay, real autoplay
-const video300Early = typeof window === "undefined" ? null : import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO).catch(() => undefined); // i300 start clip fetch at module load so it plays inside the 4s splash on phone
+const saveData314 = typeof navigator !== "undefined" && !!((navigator as any).connection?.saveData || /^(slow-)?2g$/.test((navigator as any).connection?.effectiveType || "")); // i314 pass5 low-end/data-saver: poster only, no video chunk fetch
+const video300Early = typeof window === "undefined" || saveData314 ? null : import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO).catch(() => undefined); // i300 start clip fetch at module load so it plays inside the 4s splash on phone
 
 // Iteration 179 (2026-12-16): splash exactly his reference
 // image — sharp video, exact iFTOPIA wordmark below (see
@@ -17,6 +19,7 @@ const video300Early = typeof window === "undefined" ? null : import("@/lib/masco
 // still only, short hold. Video bg is warm off-white #fbf8ef and
 // the gate uses the same colour, so no rectangle edge shows.
 export function SplashGate170() {
+  const router314 = useRouter(); // i314 preload behind the locked 4s splash: home is instant after
   const [gone, setGone] = useState(false);
   const [fading, setFading] = useState(false);
   const [reduce, setReduce] = useState(false);
@@ -30,8 +33,10 @@ export function SplashGate170() {
   const skip210 = () => { setFading(true); setTimeout(() => setGone(true), 160); };
   useEffect(() => {
     if (document.documentElement.classList.contains("splash-done219")) { setGone(true); return; } // i222 later navigation: no splash, no 693KB video import
-    let live216 = true; (video300Early ?? import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO)).then((v) => { if (live216 && v) setSrc(v); }).catch(() => {}); // i300 early clip
+    let live216 = true; if (!saveData314) (video300Early ?? import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO)).then((v) => { if (live216 && v) setSrc(v); }).catch(() => {}); // i300 early clip; i314 pass5 save-data skips fetch
+    try { router314.prefetch("/dashboard/campaigns"); router314.prefetch("/campaigns"); } catch {} // i314 real preload, no fake %
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (saveData314) setReduce(true); // i314 pass5 poster still on save-data/2g (hold below stays 4s)
     setReduce(r);
     // i225: fade at 2.5s, gone by 2.8s max (was 2.8s hold + fade,
     // and this timer only starts after hydration, so refresh splash
@@ -55,6 +60,7 @@ export function SplashGate170() {
           <MascotVideo300 className="ifto176-video ifto179-video" src={src} poster={IFTO179_POSTER} onError={skip210} width={640} height={640} />
         )}
         <img className="ifto179-wordmark" src={IFTO179_WORDMARK} alt="Iftopia" width={870} height={275} />
+        {!reduce && <span className="splash314-bar" aria-hidden="true"><i /></span>}
       </div>
     </>
   );

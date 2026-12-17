@@ -25,7 +25,8 @@ export default function HelpPage() {
   const topicFaq238: Record<string, number[]> = { "Getting Started": [4, 5], "For Promoters": [2, 3],
     "Campaigns": [3, 1], "Payments & Payouts": [2], "Trust & Safety": [1], "Account Settings": [4] };
   const faqItems238 = [1, 2, 3, 4, 5].map((n) => ({ n, q: t(`faq${n}q63`), a: t(`faq${n}a63`) }));
-  const q272 = q.trim().toLowerCase(); // i272 trimmed; search covers bodies too
+  const syn314: Record<string, string> = { bikash: "bkash", nogod: "nagad", "ashe nai": "payout", "payment ashe": "payout", "view kom": "counted", "proof disi": "proof", "apply korsi": "application" }; // i314 Banglish help synonyms
+  const q272 = syn314[q.trim().toLowerCase()] || q.trim().toLowerCase(); // i272 trimmed; search covers bodies too
   const shown = faqItems238.filter((f) => (!q272 || `${f.q} ${f.a}`.toLowerCase().includes(q272))
     && (!topic233 || (topicFaq238[topic233] || []).includes(f.n)));
   const articles233 = helpArticles.filter((a) => { const f = a as HelpArticleFull;

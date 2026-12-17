@@ -100,6 +100,10 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const [c, setC] = useState<Campaign | null>(null); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true);
   const [f, setF] = useState({ pitch: "", price: "", platformLink: "", expectedViews: "", deliveryDate: "" });
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  useEffect(() => { try { const d = JSON.parse(localStorage.getItem("bhuiyan-apply-draft314:" + id) || "null"); // i314 draft autosave restore, device only
+    if (d && typeof d === "object") setF((v) => ({ ...v, pitch: String(d.pitch || ""), platformLink: String(d.platformLink || ""), expectedViews: String(d.expectedViews || ""), deliveryDate: String(d.deliveryDate || "") })); } catch {} }, [id]);
+  useEffect(() => { try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate) localStorage.setItem("bhuiyan-apply-draft314:" + id, JSON.stringify(f)); } catch {} }, [f, id]); // i314 autosave on change
+  useEffect(() => { if (done) try { localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} }, [done, id]); // i314 submitted draft cleared
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
   const [eligOk, setEligOk] = useState(false);
   useEffect(() => { // i262 signed-in server state is authoritative: rejected/withdrawn can reapply, device mark never overrides it
@@ -108,10 +112,10 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       if ((JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]).includes(id) && !wd230.includes(id)) setApplied(true); } catch {} }, [id, user]);
   useEffect(() => { fetchCampaign(id).then(({ item, live }) => { setC(item); setLive(live); }).finally(() => setLoading(false)); }, [id]);
   if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /></div>;
-  if (!c) return <div className="wrap empty"><h1>{l.notFound}</h1><Link className="btn btn-purple" href="/campaigns">{l.all}</Link></div>;
+  if (!c) return <div className="wrap empty"><h1>{id.startsWith("sample-") ? l.errSample : l.notFound}</h1><Link className="btn btn-purple" href="/campaigns">{l.all}</Link></div>; // i314 sample detail never dead-ends as not found
   const perCreator = campaignMaxCap(c);
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
-  const slotsLeft = slotsRemaining(c); const sample221 = id.startsWith("demo-"); // i221 sample detail never live/funded/max/slots
+  const slotsLeft = slotsRemaining(c); const sample221 = id.startsWith("demo-") || id.startsWith("sample-"); // i314 sample-* detail labelled Sample, apply disabled
   const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
   async function apply(e: React.FormEvent) {
     e.preventDefault(); setErr("");
@@ -194,6 +198,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           <div className="camp76-req">
             <span><LineIcon name="check" size={18} />{l.guide1}</span>
             <span><LineIcon name="check" size={18} />{l.guide2}</span>
+            <span><LineIcon name="check" size={18} />{t("place314")}</span>
+            <span><LineIcon name="check" size={18} />{t("brief314")}</span>
           </div></section>
         <section className="camp76-sec"><h3>{t("aboutBrand76")}</h3>
           <p style={{ color: "var(--gray)", lineHeight: 1.7, margin: 0 }}>
@@ -225,10 +231,12 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
 <div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>
 </details>{/* i245 escrow/held pipeline removed */}
       </div>
-      <aside className="pay76-card sticky-card">
+      <aside className="pay76-card sticky-card" id="apply314">
         <h3 style={{ marginTop: 0 }}>{t("payment76")}</h3>
         <div className="pay76-amt">{sample221 ? `$${campaignRate(c).toLocaleString("en-US")}` : `$${perCreator.toLocaleString("en-US")}`}</div>{/* i295 sample amount is the rate, badge carries Sample */}
         <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b> · {t("perPromoter76")} {!sample221 && <> · {`${t("totalBudget76")} $${c.budget.toLocaleString("en-US")}`}</>}</p>
+        <p className="illus314" role="note">{t("lakh314")}</p>
+        <p className="illus314" role="note">{t("illus314").replace("{x}", (campaignRate(c) / 10).toLocaleString("en-US", { maximumFractionDigits: 2 }))}</p>
         <div className="camp76-meta" style={{ margin: "0 0 18px" }}>
           {!sample221 && <span><LineIcon name="users" size={16} />{slotsLeft} {t("slotsRemaining94")}</span>}
           {!sample221 && <span><LineIcon name="clock" size={16} />{t("ends94")} {campaignDeadlineLabel(c)}</span>}
@@ -278,6 +286,12 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             </Modal76>
           </fieldset></form>)}
         {!sample221 && <p className="pay76-helper"><LineIcon name="shield" size={17} />{t("heldHelper76")}</p>}{/* i295 sample notice once only, in the disabled form */}
+        {/* i314 sticky mobile action bar (Airbnb pattern): rate left, Apply scrolls to the real form */}
+        <div className="sticky314"><span><b>${campaignRate(c).toLocaleString("en-US")}</b><small>{t("perMillion")}{sample221 ? ` · ${t("sample63")}` : ""}</small></span>
+          {done || applied
+            ? <Link className="btn btn-purple" href="/dashboard/applications">{l.myApps}</Link>
+            : expired ? <span className="btn btn-purple" aria-disabled="true" style={{ opacity: .55, pointerEvents: "none" }}>{l.closedBtn}</span>
+            : <a className="btn btn-purple" href="#apply314">{t("apply")}</a>}</div>
       </aside>
     </div>
   );

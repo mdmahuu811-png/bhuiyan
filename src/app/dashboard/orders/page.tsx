@@ -22,6 +22,7 @@ import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74 } from "@/components/ajgubi74";
 import { Skeleton76 } from "@/components/inner76";
+import { parseProofLink314 } from "@/lib/prooflink314"; // i314 pass4 platform link parser
 
 type Canon = "inProgress" | "proofSubmitted" | "revision" | "pendingPay" | "paid" | "cancelled" | "disputed";
 // Iteration 98 strict enum: "unpaid"/"incomplete" never read as paid.
@@ -44,7 +45,7 @@ const bucket = (c: Canon) =>
 const money = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function P() {
-  const { user } = useAuth(); const { t } = useLang();
+  const { user } = useAuth(); const { t, lang } = useLang();
   const [real, setReal] = useState<OrderDoc[] | null>(null);
   const [tab, setTab] = useState("active");
   // i181  every My Orders tab opens its OWN tab — click switches
@@ -66,6 +67,9 @@ export default function P() {
     const read181 = () => { const sp = new URLSearchParams(window.location.search); const tb = sp.get("tab"); if (tb && TABS181.includes(tb)) setTab(tb); const q98 = sp.get("q"); setQ(q98 || ""); };
     read181(); window.addEventListener("popstate", read181); return () => window.removeEventListener("popstate", read181);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [receipt314, setReceipt314] = useState<Record<string, string>>({});
+  const [checks314, setChecks314] = useState<Record<string, boolean[]>>({}); // i314 pass3 round25 5-toggle pre-submit check
+  useEffect(() => { try { const d = JSON.parse(localStorage.getItem("bhuiyan-proof-draft314") || "{}"); if (d && typeof d === "object") setLinks(Object.fromEntries(Object.entries(d).filter(([, x]) => typeof x === "string")) as Record<string, string>); } catch {} }, []); // i314 proof draft restore, device only
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-proof87") || "{}"); setSent(v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === "string")) as Record<string, string> : {}); } catch {} }, []); // i100 storage guard
   const live = !!user;
   const campOf = (id?: string, brand?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.brand === brand);
@@ -120,6 +124,7 @@ export default function P() {
         {[{id:"active",label:t("tabActive181")},{id:"pendingpay",label:t("tabPending181")},{id:"completed",label:t("tabCompleted181")},{id:"revision",label:t("tabRevision181")},{id:"disputed",label:t("tabDispute181")},...(count("cancelled")?[{id:"cancelled",label:t("tabCancelled181")}]:[])].map(x=>(
           <button key={x.id} type="button" role="tab" id={`ord181-tab-${x.id}`} aria-controls="ord181-panel" aria-selected={tab===x.id} onClick={()=>openTab181(x.id)} style={{flex:"1 1 0",minWidth:0,height:32,minHeight:32,border:0,borderRadius:8,background:tab===x.id?"#6d28d9":"transparent",color:tab===x.id?"#fff":"#475569",fontSize:11,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",padding:"0 2px",cursor:"pointer"}}>{x.label} ({count(x.id)})</button>))}
       </nav>
+      {lang === "en" && <p className="bn314" lang="bn">{t("bnHelper314")}</p>}
       <div id="ord181-panel" role="tabpanel" aria-labelledby={`ord181-tab-${tab}`} key={tab}>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <><div className="ord141-tablehead" aria-hidden="true"><span>Campaign</span><span>Due</span><span>Earned</span><span>Status</span></div><section className="apps85-list ord141-list">
@@ -141,19 +146,39 @@ export default function P() {
                   ? ` (${x.days >= 0 ? `${x.days} ${t("daysLeft87")}` : t("overdue87")})` : ""}</span>}
               </span>
               <small className="apps85-next">{t("nextStep85")}: {t(`next87_${x.canon}`)}</small>
+              {receipt314[x.id] && <small className="ord87-wait" role="status">✓ {t("proofReceipt314")} · {receipt314[x.id]} (Asia/Dhaka) <button type="button" className="share314" onClick={async () => { const url314 = window.location.origin + (x.campaignId ? `/campaigns/${encodeURIComponent(x.campaignId)}` : "/campaigns"); const text314 = t("shareText314").replace("{title}", x.title); try { if (navigator.share) await navigator.share({ title: "Iftopia", text: text314, url: url314 }); else { await navigator.clipboard.writeText(text314 + " " + url314); toast(t("shareReceipt314")); } } catch {} }}>{t("shareReceipt314")} ↗</button> · {t("receiptPrivate314")}</small>}
               {x.canon === "proofSubmitted" && <small className="ord87-wait"><LineIcon name="clock" size={15} />{t("proofWaiting87")}
                 {/^https:\/\//.test(x.proof) && <> · <a href={x.proof} target="_blank" rel="noreferrer">{t("viewProof87")} ↗</a></>}</small>}
               {x.canon === "revision" && <small className="ord87-rev">{t("revision87")}</small>}
               {canProof && (<>
                 <small className="proof95-hint">{t("proofStep1_95")} · {t("proofStep2_95")} · {t("proofStep3_95")}</small>
+                <span className="pre314" role="group" aria-label={t("preCheck314")}><b>{t("preCheck314")}</b>
+                  {["pre1_314","pre2_314","pre3_314","pre4_314","pre5_314"].map((k314, i314) => { const on314 = !!(checks314[x.id] || [])[i314]; return (
+                    <button key={k314} type="button" aria-pressed={on314} className={on314 ? "on" : ""} onClick={() => { const next314 = [...(checks314[x.id] || [false,false,false,false,false])]; next314[i314] = !next314[i314]; setChecks314({ ...checks314, [x.id]: next314 }); }}>{on314 ? "✓ " : "○ "}{t(k314)}</button>); })}
+                  <small>{/facebook/i.test(x.platform || "") ? t("safeFb314") : /tiktok/i.test(x.platform || "") ? t("safeTt314") : /youtube/i.test(x.platform || "") ? t("safeYt314") : t("safeZone314")}</small>
+                  {(() => { const p314 = parseProofLink314(links[x.id] || ""); return p314 ? <small role="status">✓ {t("linkOk314").replace("{p}", p314.platform)}</small> : null; })()}
+                  <small>{/youtube/i.test(x.platform || "") ? t("tierAuto314") : t("tierManual314")}</small>
+                  <small>{t("aiLabel314")} {t("aiDecl314")}</small>
+                  <small>{t("brandDo314")}</small>
+                  <small>{t("rights314")}</small>
+                  <small>{t("draft314")} {t("queued314")}</small>
+                  <small>{t("safety314")}</small>
+                  <small>{t("rev314")}</small>
+                </span>
                 <span className="filter74 ord87-proof">
                   <span className="search74"><LineIcon name="send" size={17} />
-                    <input value={links[x.id] || ""} disabled={!!sending98} /* i106 one proof send at a time, state never overwritten */ onChange={(e) => setLinks({ ...links, [x.id]: e.target.value })}
+                    <input type="url" inputMode="url" autoComplete="off" enterKeyHint="send" value={links[x.id] || ""} disabled={!!sending98} /* i106 one proof send at a time, state never overwritten */ onChange={(e) => { const next314 = { ...links, [x.id]: e.target.value }; setLinks(next314); try { localStorage.setItem("bhuiyan-proof-draft314", JSON.stringify(next314)); } catch {} }}
                       placeholder={t("proofLink74")} aria-label={t("proofLink74")} /></span>
+                  <button type="button" className="btn btn-ghost btn74" onClick={async () => { try { const txt314 = await navigator.clipboard.readText(); if (txt314) { const next314 = { ...links, [x.id]: txt314.trim() }; setLinks(next314); try { localStorage.setItem("bhuiyan-proof-draft314", JSON.stringify(next314)); } catch {} } } catch { toast(t("proofLink74"), "error"); } }}>{t("paste314")}</button>
                   <button type="button" className="btn btn-purple btn74" disabled={!!sending98} onClick={async () => {
                     if (sending98) return; // i106 concurrent proof sends never clobber Sending state // i98 idempotent: one send per click burst
-                    const link = (links[x.id] || "").trim();
+                    if (!((checks314[x.id] || []).filter(Boolean).length === 5)) { toast(t("preBlock314"), "error"); return; } // i314 pass3 all 5 checks before proof submit
+                    const parsed314 = parseProofLink314(links[x.id] || ""); // i314 pass4: clipboard-noise + share/vm/shorts shapes
+                    const link = parsed314 ? parsed314.canonical : (links[x.id] || "").trim();
                     if (!/^https:\/\/\S+\.\S+/.test(link)) { toast(t("httpsOnly100"), "error"); return; } // i100: http proof was accepted but never viewable
+                    const plat314 = ["Facebook", "TikTok", "YouTube"].find((pn) => (x.platform || "").includes(pn)); // i314 submit-time platform check
+                    if (plat314 && (!parsed314 || parsed314.platform !== plat314)) { toast(t("proofWrongPlat314").replaceAll("{p}", plat314), "error"); return; }
+                    if (parsed314 && shown.some((o) => o.id !== x.id && parseProofLink314(o.proof || "")?.id === parsed314.id && parseProofLink314(o.proof || "")?.platform === parsed314.platform)) { toast(t("dupProof314"), "error"); return; } // i314 pass4 one post counts once
                     setSending98(x.id);
                     if (live) {
                       try { await updateOrder(x.id, { proofLink: link, status: "proof_submitted" }); }
@@ -163,7 +188,9 @@ export default function P() {
                       const next = { ...sent, [x.id]: link }; setSent(next);
                       try { localStorage.setItem("bhuiyan-proof87", JSON.stringify(next)); } catch {}
                     }
-                    setSending98(""); toast(t("proofSent74"));
+                    setSending98(""); setReceipt314({ ...receipt314, [x.id]: new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) }); // i314 receipt timestamp, BD time
+                    try { const d314 = { ...links }; delete d314[x.id]; localStorage.setItem("bhuiyan-proof-draft314", JSON.stringify(d314)); } catch {}
+                    toast(t("proofSent74"));
                   }}><LineIcon name="upload" size={17} />{sending98 === x.id ? t("sending98") : x.canon === "revision" ? t("resubmit87") : t("submitProof74")}</button>
                 </span></>)}
               {open === x.id && <span className="apps85-detail">
@@ -171,10 +198,13 @@ export default function P() {
                 {steps.map((s, i) => <small key={s} className={stageIdx >= i ? "ord87-done" : ""}>
                   {stageIdx >= i ? "✓" : "○"} {t(`st87_${s}`)}</small>)}
                 {x.canon === "disputed" && <small className="ord87-rev">⚠ {t("st87_disputed")}</small>}
+                <small>{t("evidence314")} {t("evidencePack314")}</small>
                 <small>
                   <Link href={`/dashboard/orders/${encodeURIComponent(x.id)}`}>{t("openOrder87")} →</Link>{" · "}
                   <Link href={`/dashboard/orders/${encodeURIComponent(x.id)}/invoice`}>{t("invoice87")}</Link>{" · "}
-                  <Link href={`/dashboard/orders/${encodeURIComponent(x.id)}#dispute`}>{t("dispute87")}</Link>
+                  <Link href={`/dashboard/orders/${encodeURIComponent(x.id)}#dispute`}>{t("dispute87")}</Link>{" · "}
+                  <Link href={`/dashboard/support?cat=Orders&subject=${encodeURIComponent(x.title + " (" + x.id + ")")}`}>{t("helpOrder314")}</Link>{" · "}
+                  <Link href={`/dashboard/support?cat=Orders&subject=${encodeURIComponent("Report misuse / fake Iftopia — " + x.title + " (" + x.id + ")")}`}>{t("reportMisuse314")}</Link>
                 </small>
               </span>}
             </span>

@@ -217,14 +217,14 @@ export function CreatorCard({ c }: { c: Creator }) {
   }
   return (
     <article className="card creator" style={{ position: "relative" }}>
-      <Link href={`/${c.username ?? c.id}`} className="card-stretch" aria-label={`View ${c.name}`} />
+      <Link href={`/${encodeURIComponent(String(c.username ?? c.id).replace(/^\/+/, "").replace(/^profile\//, "").split("/").filter(Boolean).pop() ?? c.id)}`} className="card-stretch" aria-label={`View ${c.name}`} />{/* i314 stored username may carry profile/ prefix; card must land on /[username] */}
       {!demo243 && <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")}><LineIcon name="heart" size={20} filled={saved} /></button>}
       <div className="creator-cover"
         style={{ background: "#f5f3ff" }}>
         <div className="avatar" style={{ background: "#6d28d9" }}>{initials}</div>
       </div>
       <div className="creator-body">
-        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{demo243 ? <span className="badge gray">{t("sample63")}</span> : c.verified && <span className="verified" title={t("verifiedPromoter241")}><LineIcon name="check" size={14} /></span>}</h3>
+        <h3><Link href={`/${encodeURIComponent(String(c.username ?? c.id).replace(/^\/+/, "").replace(/^profile\//, "").split("/").filter(Boolean).pop() ?? c.id)}`}>{c.name}</Link>{demo243 ? <span className="badge gray">{t("sample63")}</span> : c.verified && <span className="verified" title={t("verifiedPromoter241")}><LineIcon name="check" size={14} /></span>}</h3>
         <div className="meta meta72"><span><LineIcon name="tag" size={16} />{t(catKey63ui[c.category] ?? c.category)}</span><span><LineIcon name="pin" size={16} />{c.location}</span></div>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta meta72" title={t("metricsNote")}>
@@ -268,7 +268,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   // desc, rate/max/budget/slots, deadline, Details + Apply + heart.
   // Eligibility/estimator live on the Details page, not on the card.
   const closed = isCampaignClosed(c);
-  const sample217 = c.id.startsWith("demo-"); // i217 sample never Active/Apply
+  const sample217 = c.id.startsWith("demo-") || c.id.startsWith("sample-"); // i314 sample-* live docs labelled Sample, Apply disabled
   const maxPer = campaignMaxCap(c);
   const slotsRaw109 = slotsRemaining(c);
   const slots = Number.isFinite(slotsRaw109) ? Math.max(0, Math.trunc(slotsRaw109)) : 0; // i109 NaN slots never renders / never looks open

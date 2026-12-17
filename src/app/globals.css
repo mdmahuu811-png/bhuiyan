@@ -5719,6 +5719,155 @@ html[data-theme="dark"] .ifto206 .ifto303-id small{color:#a8b3c7}
 }
 @media(max-width:640px){.toolbar221,.camp298-toolbar{flex-wrap:wrap}.toolbar221 .input{flex:1 1 140px;min-width:0}}
 
+/* i314 MOBILE APP-FEEL batch: human-eye 320/375/390/430 fixes.
+   Mobile only (<=768px), desktop untouched, exact purple/lime tokens. */
+@media(max-width:768px){
+ /* More tab active state matches link tabs (profile/edit/settings/…) */
+ .tab307 button.on{color:var(--purple);background:var(--lav)}
+ /* public pages have no bottom tab: 72px body reserve was a dead gap
+    under the footer. Dashboard keeps dash-main 86px+safe reserve;
+    cookie/PWA prompts reserve their own space when shown. */
+ body{padding-bottom:env(safe-area-inset-bottom)}
+ /* touch targets measured <44px at 375px: logo, card actions,
+    category chips, footer + auth inline links */
+ .logo{min-height:44px;display:inline-flex;align-items:center}
+ .camp84-cta .btn,.camp-cta72 .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+ .chip-row button,.home133-cats a{min-height:48px}
+ .footer a,.footer-cookie{min-height:44px;display:inline-flex;align-items:center}
+ /* iOS Add-to-Home-Screen hint: above tab bar/mascot zone, safe-area */
+ .pwa314-ios{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:76;max-width:440px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 50px rgba(42,16,101,.20);padding:14px;display:flex;gap:12px;align-items:center}
+}
+@media(min-width:769px){.pwa314-ios{display:none}}
+@media(max-width:768px){
+ /* i314 measured at 375px: card actions were capped 41px by older
+    high-specificity layers; dashboard segmented/search controls 32-42px */
+ .camp109.camp110.camp111.camp112.camp113 .camp84-cta .btn{height:48px;min-height:48px;max-height:none}
+ .dash-main button{min-height:44px!important}
+ .dash-main input:not([type="checkbox"]):not([type="radio"]),.dash-main select{min-height:48px}
+ .pf149-chip{min-height:44px}
+ .demo-banner a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+ .auth .sub a,.auth-form a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-width:768px){html body .earn148-simple .e156-tabs .seg74 button{height:44px!important;min-height:44px!important}} /* i314 earnings segmented tabs 32px -> 44px */
+
+/* i314 WORLDWIDE best-app patterns layer (research 2026-12-17):
+   M3 tab badge, filter chips, to-do strip, skeleton cards, sticky
+   action bar, sheet-style modal, toast above tab bar, offline banner.
+   Mobile only (<=768px) except offline banner (in-flow, all sizes);
+   desktop layout untouched, exact purple/lime tokens. */
+.offline314{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;background:var(--purple-dark);color:#fff;padding:10px 16px;font-size:14px;text-align:center}
+.chips314,.todo314,.sticky314{display:none}
+@media(max-width:768px){
+ /* tab badge count pill (was dot only) + filled active pill */
+ .tab307 i.tab314-badge{top:4px;right:calc(50% - 24px);width:auto;height:auto;min-width:18px;padding:1px 5px;border-radius:999px;background:var(--lime);color:var(--purple-dark);border:2px solid #fff;font-size:10px;font-weight:800;font-style:normal;line-height:1.3;text-align:center}
+ .tab307 a.on,.tab307 button.on{box-shadow:inset 0 0 0 1px #ddd6fe}
+ /* browse filter chips replace platform dropdown on phone */
+ .browse314-platdrop{display:none}
+ .chips314{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .chips314::-webkit-scrollbar{display:none}
+ .chips314 button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+ .chips314 button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+ /* to-do strip: real counts only */
+ .todo314{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+ .todo314::-webkit-scrollbar{display:none}
+ .todo314 a,.todo314 button{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--lav);color:var(--purple-deep);font:inherit;font-weight:800;font-size:13.5px;border:1px solid #ddd6fe;text-decoration:none;cursor:pointer}
+ /* layout-matched skeleton cards while campaigns load */
+ .skel314{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:12px;min-height:190px;align-content:start}
+ .skel314 i{display:block;height:16px;border-radius:8px;background:linear-gradient(100deg,#f1f5f9 40%,#e2e8f0 50%,#f1f5f9 60%);background-size:200% 100%;animation:sh 1.4s infinite}
+ .skel314 i.w40{width:40%}.skel314 i.w70{width:70%}
+ /* campaign detail sticky action bar above safe area */
+ .sticky314{display:flex;align-items:center;justify-content:space-between;gap:14px;position:fixed;left:0;right:0;bottom:0;z-index:79;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);box-shadow:0 -10px 34px rgba(42,16,101,.12);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+ .sticky314 b{font-size:20px;color:var(--ink)}
+ .sticky314 small{display:block;color:var(--gray);font-size:12px;font-weight:700}
+ .sticky314 .btn{min-height:48px;display:inline-flex;align-items:center;padding:10px 26px}
+ .profile-grid{padding-bottom:84px}
+ /* toast/snackbar sits above tab bar, never under it */
+ .toasts{bottom:calc(92px + env(safe-area-inset-bottom))}
+ /* modal becomes bottom sheet on phone */
+ .modal76-back{align-items:flex-end;padding:0}
+ .modal76{width:100%;max-height:92dvh;border-radius:20px 20px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+ .modal76::before{content:"";display:block;width:44px;height:5px;border-radius:999px;background:var(--border);margin:0 auto 12px}
+ .modal76-x{min-width:44px;min-height:44px}
+ /* orders pipeline tabs: readable, 44px, scrollable instead of squeezed */
+ .ord144-tabs{width:100%!important;height:auto!important;overflow-x:auto!important;scrollbar-width:none}
+ .ord144-tabs::-webkit-scrollbar{display:none}
+ .ord144-tabs button{flex:1 0 auto!important;height:44px!important;min-height:44px!important;font-size:12.5px!important;padding:0 12px!important}
+ /* Bangla helper + support-in-context lines */
+ .bn314,.help314{color:var(--gray);font-size:13.5px;line-height:1.6;margin:10px 0}
+ .help314 a{font-weight:800;color:var(--purple);display:inline-flex;align-items:center;min-height:44px}
+ /* gentle page transition, transform/opacity only */
+ .dash-in77{animation:i314in .22s ease both}
+ @keyframes i314in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.dash-in77{animation:none}.skel314 i{animation:none}}
+/* i314 round-2: money clock strip + splash preload sweep (4s lock kept) */
+.clock314{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:0 0 16px}
+.clock314>b{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--purple-deep)}
+.clock314 ol{display:flex;gap:6px;list-style:none;margin:12px 0 0;padding:0}
+.clock314 li{flex:1 1 0;min-width:0;display:grid;gap:3px;justify-items:start}
+.clock314 li i{width:100%;height:5px;border-radius:999px;background:var(--lav)}
+.clock314 li.now i{background:var(--lime)}
+.clock314 li span{font-size:11.5px;font-weight:700;color:var(--gray);overflow-wrap:anywhere}
+.clock314 li strong{font-size:14px;color:var(--ink)}
+.splash314-bar{display:block;width:min(220px,60vw);height:5px;border-radius:999px;background:rgba(98,23,238,.14);overflow:hidden;margin:18px auto 0}
+.splash314-bar i{display:block;height:100%;width:40%;border-radius:999px;background:var(--lime);animation:splash314 3.7s cubic-bezier(.2,0,0,1) both}
+@keyframes splash314{from{transform:translateX(-60%)}to{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.splash314-bar i{animation:none;width:100%}}
+.scam314{color:var(--gray);font-size:13px;line-height:1.6;margin:12px 0 0}
+@media(max-width:768px){
+ /* i314 round-4 card anatomy: $/1M is the largest number, purple */
+ .camp109-rate{font-size:22px!important;color:var(--purple);letter-spacing:-.01em}
+ .skel314{min-height:230px} /* closer to real card geometry, less CLS */
+}
+
+/* i314 pass2 round20 fee transparency note (wallet) */
+.fee314{color:var(--gray);font-size:13px;line-height:1.6;margin:10px 0 0;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff}
+
+/* i314 pass3 rounds23-28: pre-submit checks, counting tier, share receipt */
+.pre314{display:grid;gap:8px;margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:14px;background:#fff}
+.pre314>b{font-size:13.5px;color:var(--purple-deep)}
+.pre314 button{min-height:48px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.pre314 button.on{background:var(--lav);border-color:var(--purple);color:var(--purple-deep)}
+.pre314 small{color:var(--gray);font-size:12.5px;line-height:1.55}
+.tier314{color:var(--gray);font-size:13px;line-height:1.6;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff;margin:0 0 14px}
+.share314{min-height:44px;padding:6px 10px;border:0;background:none;color:var(--purple);font:inherit;font-weight:800;cursor:pointer}
+.diaspora314{overflow-wrap:anywhere}
+
+/* i314 pass4 rounds29-36: decision-card illustrative line, needs-you label */
+.illus314{color:var(--gray);font-size:13px;line-height:1.6;margin:0 0 14px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff;overflow-wrap:anywhere}
+.needs314{color:var(--purple-deep);font-size:13.5px;align-self:center}
+@media(max-width:768px){.illus314{font-size:13px}.needs314{min-height:44px;display:inline-flex;align-items:center}}
+
+/* i314 pass5 rounds37-50: focus never hidden behind tab bar (WCAG 2.2 focus-not-obscured),
+   purple focus ring (lime alone fails contrast), receipt/report links wrap at 320px. Mobile only. */
+@media(max-width:768px){
+ html{scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+ a,button,input,select,textarea,summary,[tabindex]{scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom))}
+ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--purple)!important;outline-offset:2px}
+ .pre314 small{overflow-wrap:anywhere}
+ .ord87-wait{overflow-wrap:anywhere}
+}
+
+/* i314 pass6 rounds51-60: Bangla typography floor, tabular USD, statement guide.
+   Lime audit: pure lime is fill/dark-bg only (badge dark text, hero/auth
+   on purple, plan-hot on purple); lime-dark text on light. Mobile only. */
+.stmt314{color:var(--gray);font-size:13.5px;line-height:1.65;margin:0 0 16px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff;overflow-wrap:anywhere}
+.stmt314 a{font-weight:800;color:var(--purple);display:inline-flex;align-items:center;min-height:44px}
+.clock314 strong,.earn88-amt,.camp109-rate,.sticky314 b{font-variant-numeric:tabular-nums}
+@media(max-width:768px){
+ body{font-family:var(--font-jakarta,'Plus Jakarta Sans'),'Hind Siliguri','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif}
+ :lang(bn),:lang(hi),:lang(ne){letter-spacing:0!important;line-height:1.7}
+ :lang(bn) .clock314>b,:lang(hi) .clock314>b,:lang(ne) .clock314>b{text-transform:none;letter-spacing:0}
+ .stmt314{font-size:14px}
+ .tab307 a,.tab307 button{overflow-wrap:anywhere;word-break:normal}
+}
+
+/* i314 pass10 rounds91-100 purple/lime role audit: pure lime is fill or
+   dark/purple-bg accent only, never small text on white; lime fills carry dark
+   text; purple fills carry white text; note text stays gray/purple and wraps. */
+.lang82-opt.sel{color:#111827}
+.bn314,.fee314{overflow-wrap:anywhere}
+@media(max-width:768px){.bn314,.fee314{font-size:14px;line-height:1.65}}
 /* i314 chat/mobile/a11y fixes */
 .ifto314-reply{white-space:pre-wrap;overflow-wrap:anywhere}
 .mascot219-hide{visibility:hidden}

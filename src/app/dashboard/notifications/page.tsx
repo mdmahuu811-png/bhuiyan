@@ -73,6 +73,8 @@ export default function P() {
     if (alertsLive) { try { await deleteSavedSearch(id); toast("Alert removed"); } catch { toast("Removed on screen only — cloud sync failed."); } }
   }
   const unread = notifs.filter((n) => !n.read).length;
+  useEffect(() => { try { const nav = navigator as unknown as { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> }; // i314 icon badge = unread inbox, cleared at zero
+    if (unread > 0) nav.setAppBadge?.(unread); else nav.clearAppBadge?.(); } catch {} }, [unread]);
   return (
     <DashShell title={t("notifications")} sub={L275.sub}>
       <div style={{ marginBottom: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
@@ -119,6 +121,8 @@ export default function P() {
         )}
         {demo && !user && <p style={{ color: "var(--gray)", fontSize: 13 }}>Demo preview — log in so alerts follow your account.</p>}
       </div>
+      <p style={{color:"var(--gray)",fontSize:14}}>{t("notifChoice314")}</p>
+      <p style={{color:"var(--gray)",fontSize:14}}>{t("notifPriv314")}</p>
       <p style={{color:"var(--gray)",fontSize:14}}>{t("prefsMoved73")} <Link href="/dashboard/profile">{t("profile")}</Link></p>
     </DashShell>
   );

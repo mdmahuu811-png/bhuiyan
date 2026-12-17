@@ -205,6 +205,7 @@ function Inner() {
           <button className="btn btn-lime" style={{ width: "100%" }}>Continue →</button>
           <div className="divider">OR</div>
           <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}><span className="g298" aria-hidden="true">G</span>Continue with Google</button>
+          <p className="scam314" role="note">🛡 {t("secScamWarn")}</p>
         </>) : (<>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("creatorSignupNote")}</p>
           <div className="field"><label className="lbl" htmlFor="username">Username (your public profile link)</label>

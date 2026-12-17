@@ -3202,7 +3202,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  sm=readFileSync('src/app/sitemap.ts','utf8'),off=readFileSync('src/app/offline/layout.tsx','utf8'),
  prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),seo=readFileSync('src/lib/seo.ts','utf8');
  ok('i265 skip target focusable lang escape focus return',lay.includes('id="main" tabIndex={-1}')&&ui.includes('lang82-menu265')&&ui.includes('Escape returns focus')&&ui.includes('"bn-BD"'));
- ok('i265 avatar reserved box no CLS',prof.includes('width={148} height={148} decoding="async"')); // i306
+ ok('i265 avatar reserved box no CLS',prof.includes('width={148} height={148} loading="lazy" decoding="async"')); // i306
  ok('i265 seo sitemap clean offline no root canonical',!sm.includes('"/creators"')&&!sm.includes('categories/')&&off.includes('canonical: "/offline"')&&off.includes('index: false')&&seo.includes('/campaigns?q={search_term_string}'));
  ok('i265 sw owned caches only dashboard api never cached',sw.includes('k.startsWith("iftopia-")')&&sw.includes('startsWith("/api/")')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('SKIP_WAITING'));
  ok('i265 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
@@ -3227,7 +3227,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  support=readFileSync('src/app/dashboard/support/page.tsx','utf8'),contact=readFileSync('src/app/contact/page.tsx','utf8'),
  earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
  ok('i267 contact topic rules match UI other not partnership',contact.includes('"Other"].map')&&contact.includes('value={v}')&&rules.includes("'Report a problem','Other']")&&!rules.includes("'Partnership']"));
- ok('i267 ticket empty denied producer+rules no email promise',store.includes('empty-ticket')&&rules.includes('body.size() > 0')&&support.includes('replies appear here in this thread')&&!support.includes('reply here and by email')&&support.includes('an aim, not a guarantee'));
+ ok('i267 ticket empty denied producer+rules no email promise',store.includes('empty-ticket')&&rules.includes('body.size() > 0')&&support.includes('replies appear here in this thread')&&!support.includes('reply here and by email')&&support.includes('who replies next')&&support.includes('an aim, not a guarantee'));
  ok('i267 ticket reply append first reply immutable',rules.includes('replies.hasAll')); // i315 ALL previous replies preserved, stronger than first-only
  ok('i267 orders dispute exit blocked terminal dispute-only proof rights map',rules.includes("!= 'Dispute open'")&&rules.includes("hasOnly(['status','disputeId','updatedAt'])")&&rules.includes("get('proof', {}) is map")&&rules.includes("get('cancelRequestedAt', '').size() <= 40"));
  ok('i267 applications briefVersion string hash reapply caps mirror create',rules.includes("get('briefVersion', '') is string")&&!rules.includes("get('briefVersion', 0) is number")&&rules.includes('reapply caps mirror create'));
@@ -3413,7 +3413,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i279 referral note localised 4lang no reward',i18n.includes('Sharing the link creates no reward or eligibility')&&i18n.includes('কোনো রিওয়ার্ড বা যোগ্যতা তৈরি হয় না')&&i18n.includes('कोई इनाम या पात्रता नहीं बनती')&&i18n.includes('कुनै इनाम वा योग्यता बन्दैन'));
  ok('i279 offline truth localised no saved-pages claim',offline.includes('not received by Iftopia')&&offline.includes('আপনি অফলাইনে আছেন')&&offline.includes('आप ऑफ़लाइन हैं')&&offline.includes('तपाईं अफलाइन हुनुहुन्छ')&&!offline.includes('Saved pages still work')&&!offline.includes('live creators')&&offlineLayout.includes('index: false')&&offlineLayout.includes('canonical: "/offline"'));
  ok('i279 install offline strings honest 4lang',!i18n.includes('works offline for saved pages')&&!i18n.includes('Saved pages still work')&&i18n.includes('Live campaigns and your dashboard need a connection'));
- ok('i279 manifest icon sizes truthful shortcuts described',manifest.includes('sizes: "512x512", type: "image/png", purpose: "any"')&&!manifest.includes('"192x192"')&&!manifest.includes('"48x48"')&&!manifest.includes('purpose: "maskable"')&&manifest.includes('log in required')&&manifest.includes('Logo Promotion for Promoters'));
+ ok('i279 manifest icon sizes truthful shortcuts described',manifest.includes('sizes: "512x512", type: "image/png", purpose: "any"')&&!manifest.includes('"192x192"')&&!manifest.includes('"48x48"')&&manifest.includes('src: "/icon-maskable", sizes: "512x512", type: "image/png", purpose: "maskable"')&&manifest.includes('log in required')&&manifest.includes('Logo Promotion for Promoters')); // i314 maskable only via padded /icon-maskable route
  ok('i279 robots claims referral offline crawlable noindex readable',claimsLayout.includes('index: false')&&robots.includes('never access control')&&!robots.includes('"/claims"')&&!robots.includes('"/referral"')&&!robots.includes('"/offline"')&&robots.includes('"/report"'));
  ok('i279 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
  ok('i279 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
@@ -3958,7 +3958,120 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i313 deletion/visibility/audit guards',st313.includes('deletion-not-requested313')&&st313.includes('verify-check + both docs atomic')&&st313.includes('truncation surfaced in admin'));
  ok('i313 admin ui states',adm313.includes('truncated gross never blocks')&&adm313.includes('NaN never reaches store')&&adm313.includes('search is per-section')&&adm313.includes('Selected promoter (')&&adm313.includes('extension/cancel never wipe a typed note'));
  ok('i313 admin design tokens',adm313.includes('var(--canvas54,#faf9fc)')&&adm313.includes('rgba(98,23,238,.28)')&&adm313.includes('prefers-reduced-motion:reduce')&&!adm313.includes('#faf9f7'));
- ok('i313 provenance',/ITERATION = [23]\d\d/.test(bd313)); // i314 superseded
+ ok('i313 provenance',/ITERATION = [23]\d\d/.test(bd313)&&/local-[23]\d\d/.test(bd313)); // i314 superseded
+}
+{ // i314 mobile app-feel batch
+ const au314=readFileSync('src/lib/auth.tsx','utf8'),ds314=readFileSync('src/components/dash.tsx','utf8'),
+  st314=readFileSync('src/lib/store.ts','utf8'),ui314=readFileSync('src/components/ui.tsx','utf8'),
+  dt314=readFileSync('src/lib/data.ts','utf8'),pw314=readFileSync('src/components/pwa.tsx','utf8'),
+  mf314=readFileSync('src/app/manifest.ts','utf8'),gl314=readFileSync('src/app/globals.css','utf8'),
+  bd314=readFileSync('src/lib/build.ts','utf8'),cd314=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
+ ok('i314 demo survives first-load null auth',au314.includes('first-load null keeps demo preview')&&au314.includes('if (prevUid311) { setDemoState(false)'));
+ ok('i314 More tab active on non-tab dashboard pages',ds314.includes('moreOn314')&&ds314.includes('aria-current={moreOn314?"page":undefined}')&&gl314.includes('.tab307 button.on{color:var(--purple);background:var(--lav)}'));
+ ok('i314 sample-* labelled sample never apply',dt314.includes('c.id.startsWith("sample-")')&&ui314.includes('c.id.startsWith("sample-")')&&cd314.includes('id.startsWith("sample-")')&&st314.includes('campaignId.startsWith("sample-")'));
+ ok('i314 closed campaign detail not not-found',st314.includes('closed/completed/expired detail shows closed state')&&!st314.includes('"cancelled","canceled","closed","completed","expired"].includes(String(item252.status'));
+ ok('i314 creator profile prefix never broken link',st314.includes('username never carries profile/ prefix')&&st314.includes('byId314')&&ui314.includes('profile\\/'));
+ ok('i314 ios install hint browser-only dismissible',pw314.includes('bhuiyan-ios-install314')&&pw314.includes('display-mode: standalone')&&pw314.includes('pwa314-ios')&&gl314.includes('.pwa314-ios{position:fixed'));
+ ok('i314 maskable icon padded purple tile',mf314.includes('/icon-maskable')&&mf314.includes('purpose: "maskable"'));
+ ok('i314 mobile touch targets and footer gap',gl314.includes('.camp84-cta .btn,.camp-cta72 .btn{min-height:48px')&&gl314.includes('body{padding-bottom:env(safe-area-inset-bottom)}'));
+ ok('i314 short tab labels no truncation',ds314.includes('tabBrowse314')&&readFileSync('src/lib/i18n.tsx','utf8').includes('extra314'));
+ ok('i314 provenance',/ITERATION = [23]\d\d/.test(bd314)&&/local-[23]\d\d/.test(bd314)); // i320 superseded label
+ // i314 worldwide best-app patterns (research 2026-12-17)
+ const bc314=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8'),od314=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),
+  wl314=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),sp314=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
+  nt314=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),ly314=readFileSync('src/app/layout.tsx','utf8');
+ ok('i314 tab badge count retap scrolltop haptic',ds314.includes('tab314-badge')&&ds314.includes('re-tap active tab scrolls top')&&ds314.includes('navigator.vibrate')&&gl314.includes('.tab307 i.tab314-badge'));
+ ok('i314 offline banner in-app honest',pw314.includes('export function Offline314')&&ly314.includes('<Offline314 />')&&gl314.includes('.offline314{'));
+ ok('i314 install snooze 14d not permanent',pw314.includes('14*24*60*60*1000')&&pw314.includes('install sheet after a value moment'));
+ ok('i314 browse chips todo skeleton real counts',bc314.includes('chips314')&&bc314.includes('todo314')&&bc314.includes('skel314')&&bc314.includes('closing314')&&gl314.includes('.chips314 button.on{background:var(--purple)'));
+ ok('i314 sample detail no dead end',cd314.includes('errSample : l.notFound'));
+ ok('i314 campaign sticky action bar',cd314.includes('sticky314')&&cd314.includes('id="apply314"')&&gl314.includes('.sticky314{display:flex'));
+ ok('i314 orders proof url keyboard support context bn helper',od314.includes('inputMode="url"')&&od314.includes('helpOrder314')&&od314.includes('bn314'));
+ ok('i314 wallet support context bn helper',wl314.includes('helpPay314')&&wl314.includes('cat=Payments'));
+ ok('i314 support prefill from context',sp314.includes('support-in-context prefill')&&sp314.includes('cats.includes(cat)'));
+ ok('i314 notification app badge unread',nt314.includes('setAppBadge')&&nt314.includes('clearAppBadge'));
+ ok('i314 money clock existing states amounts only',readFileSync('src/app/dashboard/earnings/page.tsx','utf8').includes('clock314')&&readFileSync('src/app/dashboard/earnings/page.tsx','utf8').includes('moneyClock314'));
+ ok('i314 splash preload theatre 4s lock',readFileSync('src/components/splash.tsx','utf8').includes('splash314-bar')&&readFileSync('src/components/splash.tsx','utf8').includes('router314.prefetch')&&readFileSync('src/components/splash.tsx','utf8').includes('hold = r ? 350 : 3700'));
+ ok('i314 anti-scam pin line signup wallet',readFileSync('src/app/signup/page.tsx','utf8').includes('scam314')&&readFileSync('src/app/dashboard/wallet/page.tsx','utf8').includes('secScamWarn'));
+ ok('i314 apply draft autosave restore clear',cd314.includes('bhuiyan-apply-draft314')&&cd314.includes('submitted draft cleared'));
+ ok('i314 browse qualify url scroll banglish',bc314.includes('qualify314')&&bc314.includes('bhuiyan-browse-scroll314')&&bc314.includes('alias314')&&bc314.includes('URL state'));
+ ok('i314 card rate largest mobile',gl314.includes('.camp109-rate{font-size:22px!important;color:var(--purple)'));
+ ok('i314 proof platform check paste draft receipt',od314.includes('proofWrongPlat314')&&od314.includes('bhuiyan-proof-draft314')&&od314.includes('proofReceipt314')&&od314.includes('clipboard.readText'));
+ ok('i314 counted estimated labels detail',readFileSync('src/app/dashboard/orders/[id]/page.tsx','utf8').includes('countedEst314'));
+ ok('i314 ai disclosure money limit handoff',readFileSync('src/components/mascot.tsx','utf8').includes('not a human')&&readFileSync('src/components/mascot.tsx','utf8').includes('cannot decide disputes or move money'));
+ ok('i314 support who owes reply no sla promise',sp314.includes('Waiting on Iftopia')&&sp314.includes('Case #')&&!sp314.includes('24–48'));
+ ok('i314 help banglish synonyms',readFileSync('src/app/help/page.tsx','utf8').includes('syn314'));
+ ok('i314 pass2 private auth noindex meta',readFileSync('src/app/dashboard/layout.tsx','utf8').includes('index: false, follow: false')&&readFileSync('src/app/forgot-password/layout.tsx','utf8').includes('index: false'));
+ ok('i314 pass2 security headers oac upgrade',readFileSync('next.config.mjs','utf8').includes('Origin-Agent-Cluster')&&readFileSync('next.config.mjs','utf8').includes('upgrade-insecure-requests'));
+ ok('i314 pass2 og large preview root robots',ly314.includes('max-image-preview')&&ly314.includes('googleBot'));
+ ok('i314 pass2 analytics consent pii stub',readFileSync('src/lib/analytics.ts','utf8').includes('bhuiyan-cookie-choice')&&readFileSync('src/lib/analytics.ts','utf8').includes('FORBIDDEN314')&&bc314.includes('track314("campaign_list_viewed"'));
+ ok('i314 pass2 fee transparency no invented numbers',wl314.includes('fee314')&&wl314.includes('never a hidden deduction')&&gl314.includes('.fee314{'));
+ ok('i314 pass2 legal 18plus disclosure label',readFileSync('src/app/terms/page.tsx','utf8').includes('aged 18 or over')&&readFileSync('src/app/terms/page.tsx','utf8').includes('বিজ্ঞাপন')&&readFileSync('src/app/terms/page.tsx','utf8').includes('TERMS_PREVIEW_VERSION'));
+ ok('i314 pass2 no-deposit never-otp pledge',readFileSync('src/lib/i18n.tsx','utf8').includes('any deposit/registration fee'));
+ ok('i314 pass3 proof 5-toggle precheck safezone block',od314.includes('pre314')&&od314.includes('preBlock314')&&od314.includes('safeZone314')&&od314.includes('filter(Boolean).length === 5'));
+ ok('i314 pass3 counting tier labels no cadence',od314.includes('tierAuto314')&&od314.includes('tierManual314')&&readFileSync('src/app/dashboard/orders/[id]/page.tsx','utf8').includes('tier314'));
+ ok('i314 pass3 share receipt no earnings claim',od314.includes('shareReceipt314')&&od314.includes('navigator.share')&&readFileSync('src/lib/i18n.tsx','utf8').includes('per million counted views'));
+ ok('i314 pass3 diaspora copy usd contact',readFileSync('src/app/pricing/page.tsx','utf8').includes('diaspora314')&&readFileSync('src/app/pricing/page.tsx','utf8').includes('per million counted views'));
+ ok('i314 pass3 avatar lazy noncritical',readFileSync('src/app/dashboard/profile/page.tsx','utf8').includes('loading="lazy"')&&readFileSync('src/app/dashboard/settings/page.tsx','utf8').includes('loading="lazy"'));
+ ok('i314 pass3 precheck css touch target',gl314.includes('.pre314 button{min-height:48px')&&gl314.includes('.share314{min-height:44px'));
+ ok('i314 sheet toast orders-tabs mobile css',gl314.includes('.modal76{width:100%')&&gl314.includes('.toasts{bottom:calc(92px')&&gl314.includes('.ord144-tabs button{flex:1 0 auto!important;height:44px!important'));
+ const pl314=readFileSync('src/lib/prooflink314.ts','utf8');
+ ok('i314 pass4 proof link parser shapes',pl314.includes('share\\/[rvp]')&&pl314.includes('vm|vt')&&pl314.includes('shorts|live|embed')&&pl314.includes('extractUrl314'));
+ ok('i314 pass4 dup proof one post once',od314.includes('dupProof314')&&od314.includes('parseProofLink314'));
+ ok('i314 pass4 safezone per platform',od314.includes('safeFb314')&&od314.includes('safeTt314')&&od314.includes('safeYt314')&&readFileSync('src/app/dashboard/orders/[id]/page.tsx','utf8').includes('parseProofLink314'));
+ ok('i314 pass4 illustrative not guarantee',cd314.includes('illus314')&&readFileSync('src/lib/i18n.tsx','utf8').includes('not a guarantee'));
+ ok('i314 pass4 closed sticky cta disabled',cd314.includes('pointerEvents: "none"')&&cd314.includes('l.closedBtn'));
+ ok('i314 pass4 needs you home label',bc314.includes('needsYou314')&&gl314.includes('.needs314{'));
+ // i314 pass5 rounds37-50
+ const i18n5=readFileSync('src/lib/i18n.tsx','utf8'),sp5=readFileSync('src/components/splash.tsx','utf8');
+ ok('i314 pass5 ai label brand do-dont proof flow',od314.includes('aiLabel314')&&od314.includes('brandDo314')&&i18n5.includes('extra314p5')&&i18n5.includes('Never clone another'));
+ ok('i314 pass5 report misuse support prefill',od314.includes('reportMisuse314')&&od314.includes('Report misuse / fake Iftopia'));
+ ok('i314 pass5 receipt amount payout hidden',od314.includes('receiptPrivate314')&&!i18n5.split('shareText314')[1].split('}')[0].includes('$'));
+ ok('i314 pass5 splash save-data poster 4s lock',sp5.includes('saveData314')&&sp5.includes('effectiveType')&&sp5.includes('3700'));
+ ok('i314 pass5 focus not obscured purple ring mobile',gl314.includes('scroll-padding-bottom:calc(104px')&&gl314.includes('scroll-margin-bottom:calc(104px'));
+ ok('i314 pass5 offline live region paste never blocked',pw314.includes('aria-live="polite"')&&!od314.includes('onPaste'));
+ // i314 pass6 rounds51-60
+ const earn6=readFileSync('src/app/dashboard/earnings/page.tsx','utf8');
+ ok('i314 pass6 statement states guide 4lang',earn6.includes('stmt314')&&i18n5.includes('extra314p6')&&i18n5.includes('Checking = views still being verified'));
+ ok('i314 pass6 hold reason no invented timeline',i18n5.includes('hold314')&&i18n5.includes('has not been removed')&&!i18n5.split('extra314p6')[1].split('extra172')[0].match(/\d+\s*(day|hour|%)/));
+ ok('i314 pass6 per-line help support prefill',earn6.includes('lineHelp314')&&earn6.includes('cat=Payments'));
+ ok('i314 pass6 bangla typography mobile',gl314.includes(':lang(bn),:lang(hi),:lang(ne){letter-spacing:0!important')&&gl314.includes('Noto Sans Bengali'));
+ ok('i314 pass6 tabular usd amounts',gl314.includes('font-variant-numeric:tabular-nums')&&gl314.includes('.earn88-amt'));
+ ok('i314 pass6 lime fill dark text audit',gl314.includes('background:var(--lime);color:var(--purple-dark)')&&gl314.includes('.stmt314 a{font-weight:800;color:var(--purple)'));
+ // i314 pass7 rounds61-70
+ const set7=readFileSync('src/app/dashboard/settings/page.tsx','utf8'), notif7=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'), camp7=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8');
+ ok('i314 pass7 logo rights scope proof flow',od314.includes('rights314')&&i18n5.includes('extra314p7')&&i18n5.includes('only in this campaign post'));
+ ok('i314 pass7 dispute evidence guidance',od314.includes('evidence314')&&i18n5.includes('never delete the post while a dispute is open'));
+ ok('i314 pass7 notification choice separate switches',set7.includes('notifChoice314')&&notif7.includes('notifChoice314')&&i18n5.includes('never affects your orders or payment updates'));
+ ok('i314 pass7 calm browse anti-fomo',camp7.includes('calm314')&&i18n5.includes('nothing here is guaranteed'));
+ ok('i314 pass7 no countdown guarantee copy',!camp7.match(/countdown|hurry|spots left/i)&&!i18n5.split('extra314p7')[1].split('extra172')[0].match(/\d+\s*(day|hour|%|week)/));
+ ok('i314 pass7 rights 4lang present',(i18n5.match(/rights314:/g)||[]).length===4&&(i18n5.match(/notifChoice314:/g)||[]).length===4);
+ // i314 pass8 rounds71-80
+ const cd8=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
+ ok('i314 pass8 logo placement guidance',cd8.includes('place314')&&i18n5.includes('extra314p8')&&i18n5.includes('top corner early')&&i18n5.includes('end card'));
+ ok('i314 pass8 brief must can cannot',cd8.includes('brief314')&&i18n5.includes('Must: logo visible')&&i18n5.includes('Cannot: change the logo'));
+ ok('i314 pass8 lakh gloss headline unit kept',cd8.includes('lakh314')&&cd8.includes('perMillion')&&i18n5.includes('1 million counted views = 10 lakh'));
+ ok('i314 pass8 sort why matches code',camp7.includes('sortWhy314')&&i18n5.includes('campaigns closing sooner come first')&&camp7.includes('days(a) - days(b)'));
+ ok('i314 pass8 draft saved not sent',od314.includes('draft314')&&i18n5.includes('not sent until you tap Submit proof'));
+ ok('i314 pass8 community safety never pin fee',od314.includes('safety314')&&i18n5.includes('never ask for your PIN, OTP, or a fee')&&(i18n5.match(/place314:/g)||[]).length===4&&(i18n5.match(/safety314:/g)||[]).length===4);
+ // i314 pass9 rounds81-90
+ const earn9=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'), prof9=readFileSync('src/app/dashboard/profile/page.tsx','utf8');
+ ok('i314 pass9 revision guidance consolidated',od314.includes('rev314')&&i18n5.includes('extra314p9')&&i18n5.includes('one consolidated list of changes')&&i18n5.includes('new deliverable'));
+ ok('i314 pass9 valid view definition no accusation',earn9.includes('valid314')&&i18n5.includes('Bought or bot views are not counted')&&i18n5.includes('not an accusation'));
+ ok('i314 pass9 notification privacy minimal',notif7.includes('notifPriv314')&&i18n5.includes('never show your amount, PIN or OTP'));
+ ok('i314 pass9 taxonomy banglish aliases',camp7.includes('poshak: "fashion"')&&camp7.includes('mobile: "gadget"')&&camp7.includes('gram: "village"')&&camp7.includes('bebsha: "business"'));
+ ok('i314 pass9 provenance state labels',earn9.includes('prov314')&&i18n5.includes('estimate is never shown as final money'));
+ ok('i314 pass9 lazy glyphs 4lang',prof9.includes('width={34} height={34} loading="lazy"')&&prof9.includes('width={28} height={28} loading="lazy"')&&(i18n5.match(/rev314:/g)||[]).length===4&&(i18n5.match(/valid314:/g)||[]).length===4);
+ // i314 pass10 rounds91-100 final
+ const wal10=readFileSync('src/app/dashboard/wallet/page.tsx','utf8');
+ ok('i314 pass10 ai declaration three signals',od314.includes('aiDecl314')&&i18n5.includes('extra314p10')&&i18n5.includes('three separate things')&&i18n5.includes('synthetic presenter'));
+ ok('i314 pass10 offline queued not sent',od314.includes('queued314')&&i18n5.includes('not sent yet')&&i18n5.includes('only when you see the receipt'));
+ ok('i314 pass10 coldstart sample honesty free apply',camp7.includes('trust314')&&i18n5.includes('never take a real slot')&&i18n5.includes('never charges a fee to apply'));
+ ok('i314 pass10 net first usd confirm no bdt',wal10.includes('net314')&&i18n5.includes('final US dollar amount')&&!i18n5.split('extra314p10')[1].split('extra177')[0].match(/BDT|taka|\u09f3/i));
+ ok('i314 pass10 digit rule english digits',wal10.includes('digit314')&&i18n5.includes('English digits (0-9)'));
+ ok('i314 pass10 new creator start',camp7.includes('newStart314')&&i18n5.includes('First campaign?'));
+ ok('i314 pass10 dispute evidence pack',od314.includes('evidencePack314')&&i18n5.includes('Dispute evidence pack')&&i18n5.includes('Keep the post public'));
+ ok('i314 pass10 lime role audit 4lang',gl314.includes('pure lime is fill')&&gl314.includes('.lang82-opt.sel{color:#111827}')&&(i18n5.match(/aiDecl314:/g)||[]).length===4&&(i18n5.match(/trust314:/g)||[]).length===4&&(i18n5.match(/evidencePack314:/g)||[]).length===4);
 }
 { // i314 deep brainstorm check: dispute freeze, reselection, budget invariant, chat
  const st314=readFileSync('src/lib/store.ts','utf8'),adm314=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
@@ -4012,7 +4125,18 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i317 no dead hash logout links',!ui317.includes('href="#"')&&!ds317.includes('href="#"'));
  ok('i317 public doc private money fields blocked',rl317.includes("'payoutReservedCents234','termsVersion281'")&&rl317.includes("'contactPhone'"));
  ok('i317 support aim not guarantee',i18n317.includes('an aim, not a guarantee')&&!i18n317.includes('message Support in Messages'));
- ok('i317 provenance manifest',bd317.includes('ITERATION = 317')&&bd317.includes('local-317')&&doc317.includes('OWNER-PENDING')&&doc317.includes('NO-GO'));
+ ok('i317 provenance manifest',/ITERATION = [23]\d\d/.test(bd317)&&/local-[23]\d\d/.test(bd317)&&doc317.includes('OWNER-PENDING')&&doc317.includes('NO-GO'));
+}
+{ // i320 merge: i314 mobile batch on i318, both preserved
+ const bd320=readFileSync('src/lib/build.ts','utf8'),gl320=readFileSync('src/app/globals.css','utf8'),
+  st320=readFileSync('src/lib/store.ts','utf8'),sp320=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
+  ds320=readFileSync('src/components/dash.tsx','utf8'),mf320=readFileSync('src/app/manifest.ts','utf8');
+ ok('i320 provenance',bd320.includes('ITERATION = 320')&&bd320.includes('local-320'));
+ ok('i320 mobile tabs + remote chat css both kept',ds320.includes('moreOn314')&&gl320.includes('.tab307 button.on')&&gl320.includes('.ifto314-reply'));
+ ok('i320 closed detail + draft containment',st320.includes('closed/completed/expired detail shows closed state')&&st320.includes('permission-denied for non-admins'));
+ ok('i320 support who-next + aim both kept',sp320.includes('who replies next')&&sp320.includes('an aim, not a guarantee')&&sp320.includes('SUPPORT_REPLY_AIM'));
+ ok('i320 maskable + lime role kept',mf320.includes('/icon-maskable')&&gl320.includes('pure lime is fill'));
+ ok('i320 i318 sidebar signout button alignment kept',gl320.includes('.side-signout button{display:flex;align-items:center')&&gl320.includes('.mobile-nav button{display:flex;align-items:center'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

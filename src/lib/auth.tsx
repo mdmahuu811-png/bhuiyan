@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         unsub = onAuthStateChanged(auth, async (u) => {
           const myGen252 = ++gen252;
           if (!u) { if (prevUid311) clearDeviceAccountState(prevUid311); prevUid311 = null; // i311 sign-out clears device state (not first-load null)
-            setUser(null); setRole("creator"); setLoading(false); setDemoState(false); try { sessionStorage.removeItem("bhuiyan-demo"); } catch {} return; } // i309 demo never carries across accounts
+            setUser(null); setRole("creator"); setLoading(false); if (prevUid311) { setDemoState(false); try { sessionStorage.removeItem("bhuiyan-demo"); } catch {} } return; } // i314 first-load null keeps demo preview; i309 demo cleared only on real sign-out/account switch
           if (prevUid311 && prevUid311 !== u.uid) clearDeviceAccountState(prevUid311); // i311 uid A->B
           prevUid311 = u.uid;
           try { if (localStorage.getItem("bhuiyan-chat-sealed238") === u.uid)

@@ -135,6 +135,8 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
   // Messages, no Custom Requests (owner removed both 20:37).
   type SideItem=[string,string,string,string[]];
   // i131 owner lock: WORK / MONEY / ACCOUNT; Profile via user card.
+  const badgeKey314: Record<string,string> = { tabApplied314: "myApplications", tabOrders314: "myOrders" };
+  const moreOn314 = !["/dashboard/campaigns","/dashboard/applications","/dashboard/orders","/dashboard/my-work","/dashboard/earnings","/dashboard/wallet"].some((m)=>path===m||path.startsWith(m+"/")); // i314 every dashboard page shows one active tab
   const badge131: Record<string,string> = demo && !user ? {
     myApplications: String(demoApplications.filter((a)=>["Shortlisted","Applied","Under review"].includes(a.status)).length),
     myOrders: String(demoOrders.filter((o)=>["In progress","Revision requested"].includes(o.status)).length),
@@ -200,10 +202,11 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
         </div>
       </aside>
       <nav className="tab307" aria-label="App">
-        {([["search","browseCampaigns","/dashboard/campaigns",["/dashboard/campaigns","/campaigns"]],["briefcase","myApplications","/dashboard/applications",["/dashboard/applications"]],["bag","myOrders","/dashboard/orders",["/dashboard/orders","/dashboard/my-work"]],["chart","earnings77","/dashboard/earnings",["/dashboard/earnings","/dashboard/wallet"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>(
-          <Link key={label} href={href} className={isOn(href,match)?"on":""} aria-current={isOn(href,match)?"page":undefined}><SideIcon71 name={icon}/><span>{t(label)}</span>{badge131[label]&&badge131[label]!=="0"?<i aria-hidden/>:null}</Link>
-        ))}
-        <button type="button" onClick={()=>setDrawer103(true)} aria-label={t("drawer105")}><SideIcon71 name="grid"/><span>{t("more307")}</span></button>
+        {([["search","tabBrowse314","/dashboard/campaigns",["/dashboard/campaigns","/campaigns"]],["briefcase","tabApplied314","/dashboard/applications",["/dashboard/applications"]],["bag","tabOrders314","/dashboard/orders",["/dashboard/orders","/dashboard/my-work"]],["chart","tabEarnings314","/dashboard/earnings",["/dashboard/earnings","/dashboard/wallet"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>{ const on314=isOn(href,match); const n314=badge131[badgeKey314[label]||label]; return (
+          <Link key={label} href={href} className={on314?"on":""} aria-current={on314?"page":undefined} aria-label={n314&&n314!=="0"?`${t(label)} (${n314})`:undefined}
+            onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} /* i314 haptic tick, Android only, silent elsewhere */ if(on314){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} /* i314 re-tap active tab scrolls top (M3) */ }}>
+            <SideIcon71 name={icon}/><span>{t(label)}</span>{n314&&n314!=="0"?<i className="tab314-badge" aria-hidden>{n314}</i>:null}</Link>); })}
+        {/* i314 More carries active state on profile/edit/settings/notifications/support/chat/admin */}<button type="button" onClick={()=>setDrawer103(true)} aria-label={t("drawer105")} className={moreOn314?"on":""} aria-current={moreOn314?"page":undefined}><SideIcon71 name="grid"/><span>{t("more307")}</span></button>
       </nav>
       <div className="dash-main"><div data-path={path} className={/\/dashboard\/(settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(full274)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}

@@ -1,13 +1,34 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useLang } from "@/lib/i18n";
+import { useLang, type Lang } from "@/lib/i18n";
+// i314 iOS Safari never fires beforeinstallprompt: small dismissible
+// Add-to-Home-Screen hint, only in browser (never standalone), only
+// after cookie choice so it never stacks on the cookie banner.
+const L314: Record<Lang, { title: string; body: string; close: string }> = {
+  en: { title: "Install Iftopia", body: "Tap Share, then Add to Home Screen — opens full-screen like an app.", close: "Not now" },
+  bn: { title: "Iftopia install করুন", body: "Share চাপুন, তারপর Add to Home Screen — app-এর মতো full-screen খুলবে।", close: "এখন নয়" },
+  hi: { title: "Iftopia install करें", body: "Share दबाएँ, फिर Add to Home Screen — app की तरह full-screen खुलेगा।", close: "अभी नहीं" },
+  ne: { title: "Iftopia install गर्नुहोस्", body: "Share थिच्नुहोस्, त्यसपछि Add to Home Screen — app जस्तै full-screen खुल्छ।", close: "अहिले होइन" },
+};
 const updateDismissed241 = () => { try { return sessionStorage.getItem("iftopia-update-later241") === "1" || Date.now() - (+(localStorage.getItem("iftopia-update-later241-at") || "0")) < 12 * 60 * 60 * 1000; } catch { return false; } };
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 export function PwaInstall() {
-  const { t } = useLang();
+  const { t, lang } = useLang(); const l314 = L314[lang] || L314.en;
   const [deferred, setDeferred] = useState<BIP | null>(null);
   const [show, setShow] = useState(false); const close232 = useRef<HTMLButtonElement | null>(null);
   const [updateReady, setUpdateReady] = useState<ServiceWorker | null>(null);
+  const [iosHint314, setIosHint314] = useState(false);
+  useEffect(() => { // i314 iOS-only, browser-only, cookie settled, not dismissed
+    try {
+      const ua = navigator.userAgent;
+      const ios314 = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const standalone314 = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+      const snooze314 = Date.now() - (+(localStorage.getItem("bhuiyan-ios-install314") || "0")) < 14*24*60*60*1000; // i314 dismiss snoozes 14d, never permanent
+      if (ios314 && !standalone314 && localStorage.getItem("bhuiyan-cookie-choice") && !snooze314) {
+        const tm = setTimeout(() => setIosHint314(true), 2500); return () => clearTimeout(tm);
+      }
+    } catch { /* hint is optional */ }
+  }, []);
   useEffect(() => {
     // i235 SW update lifecycle: updateViaCache none + periodic/visibility
     // update checks; waiting worker shows banner; reload only when user
@@ -33,7 +54,9 @@ export function PwaInstall() {
       });
     }
     (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate = () => { accepted = true; };
-    const on = (e: Event) => { e.preventDefault(); setDeferred(e as BIP); if (!localStorage.getItem("bhuiyan-pwa-dismissed")) setShow(true); };
+    const on = (e: Event) => { e.preventDefault(); setDeferred(e as BIP); // i314 install sheet after a value moment, not on landing: cookie settled + 8s, dismiss snoozes 14d
+      const snoozed314 = Date.now() - (+(localStorage.getItem("bhuiyan-pwa-dismissed") || "0")) < 14*24*60*60*1000;
+      if (!snoozed314) setTimeout(() => { try { if (localStorage.getItem("bhuiyan-cookie-choice")) setShow(true); } catch {} }, 8000); };
     window.addEventListener("beforeinstallprompt", on);
     return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); };
   }, []);
@@ -46,13 +69,20 @@ export function PwaInstall() {
     return () => document.body.classList.remove("pwa-open234");
   }, [show]);
   useEffect(() => { if (!show) return; close232.current?.focus(); // i232 dialog focus + Escape
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { localStorage.setItem("bhuiyan-pwa-dismissed", "1"); setShow(false); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { localStorage.setItem("bhuiyan-pwa-dismissed", String(Date.now())); setShow(false); } };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [show]);
   if (updateReady) return (
     <div role="status" aria-label={t("updateReady240")} style={{ position: "relative", overflowWrap: "anywhere", maxWidth: 896, margin: "8px auto 0", width: "calc(100% - 16px)", background: "#fff", border: "1px solid var(--border)", borderRadius: 10, padding: "6px 10px", display: "flex", gap: 8, alignItems: "center" }}> {/* i241 in-flow bar above main, never covers controls */}
       <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 13 }}>{t("updateReady240")}</b><div style={{ color: "var(--gray)", fontSize: 12.5, lineHeight: 1.35 }}>{t("updateSub240")}</div></div>
       <button className="btn btn-lime" style={{ padding: "10px 16px", minHeight: 44 }} onClick={() => { (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate?.(); updateReady.postMessage({ type: "SKIP_WAITING" }); }}>{t("reload240")}</button>
       <button className="btn btn-ghost" style={{ padding: "10px 12px", minHeight: 44 }} onClick={() => { try { sessionStorage.setItem("iftopia-update-later241", "1"); localStorage.setItem("iftopia-update-later241-at", String(Date.now())); } catch {} setUpdateReady(null); }}>{t("later240")}</button>
+    </div>);
+  if (iosHint314 && !show) return (
+    <div className="pwa314-ios" role="dialog" aria-label={l314.title}>
+      <img src="/icon.svg" alt="" width={44} height={44} loading="lazy" style={{ borderRadius: 12, flex: "none" }} />
+      <div style={{ flex: 1, minWidth: 0 }}><b>{l314.title}</b><div style={{ color: "var(--gray)", fontSize: 13.5, lineHeight: 1.4 }}>{l314.body}</div></div>
+      <button type="button" className="btn btn-ghost" style={{ minWidth: 44, minHeight: 44, flex: "none" }} aria-label={l314.close}
+        onClick={() => { try { localStorage.setItem("bhuiyan-ios-install314", String(Date.now())); } catch {} setIosHint314(false); }}>✕</button>
     </div>);
   if (!show || !deferred) return null;
   return (
@@ -61,7 +91,18 @@ export function PwaInstall() {
       <img src="/icon.svg" alt="" width={48} height={48} loading="lazy" style={{ borderRadius: 12 }} />
       <div style={{ flex: 1 }}><b>{t("installApp")}</b><div style={{ color: "var(--gray)", fontSize: 14 }}>{t("installSub")}</div></div>
       <button className="btn btn-lime" style={{ padding: "10px 18px" }} onClick={async () => { await deferred.prompt(); setShow(false); }}>{t("install")}</button>
-      <button ref={close232} className="btn btn-ghost" style={{ padding: "10px 14px", minWidth: 44, minHeight: 44 }} aria-label={t("notNow")} onClick={() => { localStorage.setItem("bhuiyan-pwa-dismissed", "1"); setShow(false); }}>✕</button>
+      <button ref={close232} className="btn btn-ghost" style={{ padding: "10px 14px", minWidth: 44, minHeight: 44 }} aria-label={t("notNow")} onClick={() => { localStorage.setItem("bhuiyan-pwa-dismissed", String(Date.now())); setShow(false); }}>✕</button>
     </div>
   );
+}
+
+// i314 offline state in-app (worldwide must-have): honest banner while
+// offline, never cached money shown as live; disappears on reconnect.
+export function Offline314() {
+  const { t } = useLang(); const [off314, setOff314] = useState(false);
+  useEffect(() => { const f = () => setOff314(!navigator.onLine); f();
+    window.addEventListener("online", f); window.addEventListener("offline", f);
+    return () => { window.removeEventListener("online", f); window.removeEventListener("offline", f); }; }, []);
+  if (!off314) return null;
+  return <div className="offline314" role="status" aria-live="polite"><b>{t("offline")}</b><span>{t("offlineSub")}</span></div>;
 }

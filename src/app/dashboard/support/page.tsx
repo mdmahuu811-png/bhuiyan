@@ -19,6 +19,8 @@ export default function P() {
   const [tickets, setTickets] = useState<TicketDoc[]>([]); const [ticketsLoading311, setTicketsLoading311] = useState(true); // i311 demo only guest
   const [live, setLive] = useState(false); const [loadErr232, setLoadErr232] = useState(false);
   const [f, setF] = useState({ subject: "", category: "General", body: "" });
+  useEffect(() => { try { const sp = new URLSearchParams(window.location.search); const cat = sp.get("cat"); const subj = sp.get("subject"); // i314 support-in-context prefill, user still writes/sends
+    if (cat && cats.includes(cat) || subj) setF((v) => ({ ...v, category: cat && cats.includes(cat) ? cat : v.category, subject: subj ? subj.slice(0, 120) : v.subject })); } catch {} }, []);
   const [replyText, setReplyText] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   useEffect(() => { // i311 alive-guard + uid reset, demo only guest
@@ -53,8 +55,9 @@ export default function P() {
     }
   }
   return (
-    <DashShell title={`🎧 ${t("supportTickets")}`} sub={`Orders, payments, verification or safety — one thread per problem, answered here. We aim to reply within ${SUPPORT_REPLY_AIM} — an aim, not a guarantee.`}>
+    <DashShell title={`🎧 ${t("supportTickets")}`} sub={`Orders, payments, verification or safety — one thread per problem, answered here. Your case shows who replies next; replies appear in this thread. We aim to reply within ${SUPPORT_REPLY_AIM} — an aim, not a guarantee.`}>
       <div style={{ marginBottom: 14 }}><DemoBadge live={live} /></div>
+      <p className="scam314" role="note">🛡 Iftopia will never ask for your bKash/Nagad PIN or OTP, and never asks you to pay to release payout. We only contact you inside Iftopia.</p>
       {/* i311 SupportMacrosPanel removed from promoter view (admin archive only) */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(320px,100%),1fr))", gap: 22, alignItems: "start" }}>
         <form className="panel" onSubmit={submit}>
@@ -81,7 +84,7 @@ export default function P() {
               <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
                 <b>{tk.subject}</b><span className={badgeCls(tk.status)}>{tk.status}</span>
               </div>
-              <p style={{ color: "var(--gray)", fontSize: 13, margin: "4px 0" }}>{tk.category} · ref {tk.id.slice(0, 8)}</p>
+              <p style={{ color: "var(--gray)", fontSize: 13, margin: "4px 0" }}>{tk.category} · Case #{tk.id.slice(0, 8)} · <span className="badge amber">{tk.replies.length && tk.replies[tk.replies.length - 1].from !== "You" ? "Waiting on you" : "Waiting on Iftopia"}</span></p>
               <p style={{ lineHeight: 1.65, margin: "6px 0" }}>{tk.body}</p>
               {tk.replies.map((r, i) => (
                 <div key={i} className="ok" style={{ marginTop: 8 }}><b>{r.from}:</b> {r.text}</div>

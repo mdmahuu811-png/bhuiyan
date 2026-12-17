@@ -141,6 +141,9 @@ export default function WalletPage() {
               <small id="w166-reqwhy" role="status">{bal159 && bal159.avail > 0 ? t("nextMethod153") : t("requestReason150")}</small></span>}
         </span>
       </section>}
+      <p className="scam314" role="note">🛡 {t("secScamWarn")}</p>
+      <p className="fee314" role="note">{lang === "bn" ? "স্বচ্ছতা: payout-এর পরিমাণ US dollar-এ দেখানো হয়। কোনো fee বা minimum কখনো থাকলে confirm করার আগেই এখানে লাইন ধরে দেখানো হবে — লুকানো কাটা নয়।" : "Transparency: payout amounts are shown in US dollars. If a fee or minimum ever applies, it will be shown line by line here before you confirm — never a hidden deduction."} {t("net314")} {t("digit314")}</p>{/* i314 pass2 round20 fee transparency template, no invented fee/minimum */}
+      <p className="help314">{lang === "en" && <span lang="bn">{t("bnHelper314")} </span>}<Link href="/dashboard/support?cat=Payments">{t("helpPay314")} →</Link></p>
       {/* Vault hero: strip + count + Request merged into one tinted card */}
       <div className="wallet150-vault" style={defReady ? { borderColor: PAY75_TINT[effDef152].border, background: PAY75_TINT[effDef152].bg } : undefined}>
         {defReady ? <>

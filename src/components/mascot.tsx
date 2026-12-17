@@ -97,8 +97,8 @@ FAQ.push({ href: "/trust", keys: ["demo and what is real", "কোনটা demo
 // i208 training: more real Iftopia questions answered in 4 languages
 FAQ.push(
 { href:"/dashboard/campaigns", keys:["hello","hi","hey","hii","helo","how are you","kemon acho","কেমন আছো","কেমন আছ","नमस्ते","कैसे हो","नमस्कार","कस्तो छ"], a:{
- en:"Hello! I am well, thank you. Ask me about campaigns, proof, earnings, payout or your profile — I answer in your language.",
- bn:"হ্যালো! আমি ভালো আছি, ধন্যবাদ। Campaign, proof, earnings, payout বা profile নিয়ে জিজ্ঞেস করো — তোমার ভাষাতেই উত্তর দিবো।",
+ en:"Hello! I am Iftopia AI, an assistant — not a human. I can answer help questions, but I cannot decide disputes or move money; for that, use Support and a person will reply in your thread. Ask me about campaigns, proof, earnings, payout or your profile.",
+ bn:"হ্যালো! আমি Iftopia AI, একজন assistant — মানুষ নই। Help প্রশ্নের উত্তর দিতে পারি, কিন্তু dispute-এর সিদ্ধান্ত বা money move করতে পারি না; সেজন্য Support ব্যবহার করো, একজন মানুষ তোমার thread-এ reply দেবে। Campaign, proof, earnings, payout বা profile নিয়ে জিজ্ঞেস করো।",
  hi:"नमस्ते! मैं ठीक हूँ, धन्यवाद। Campaign, proof, earnings, payout या profile के बारे में पूछें — आपकी भाषा में जवाब दूँगा।",
  ne:"नमस्कार! म ठीक छु, धन्यवाद। Campaign, proof, earnings, payout वा profile बारे सोध्नुहोस् — तपाईंको भाषामै जवाफ दिन्छु।"}},
 { href:"/dashboard/wallet", keys:["wallet","ওয়ালেট","वालेट","वालेटमा"], a:{

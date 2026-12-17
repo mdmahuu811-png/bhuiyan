@@ -22,6 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
       // i202  transparent mascot only everywhere, no cream tile.
       { src: "/apple-icon", sizes: "180x180", type: "image/png", purpose: "any" },
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "/icon-maskable", sizes: "512x512", type: "image/png", purpose: "maskable" }, // i314 padded purple tile, mascot inside maskable safe zone
     ],
     shortcuts: [
       { name: "Browse campaigns", short_name: "Campaigns", description: "Logo-promotion campaigns promoters can apply to", url: "/campaigns" },

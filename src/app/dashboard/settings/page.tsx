@@ -265,7 +265,7 @@ export default function P() {
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
       <div className="st75 st90 st118 st146-onepage">
         <Link className="st149-identity" href="/dashboard/profile" aria-label={t("viewProfile149")}>
-          <span className="st149-avatar">{photo ? <img src={photo} alt="" width={64} height={64} decoding="async" onError={() => setAvatarErr152(true)} /> : initials156(name, demo && !user ? "D" : "P")}</span>
+          <span className="st149-avatar">{photo ? <img src={photo} alt="" width={64} height={64} loading="lazy" decoding="async" onError={() => setAvatarErr152(true)} /> : initials156(name, demo && !user ? "D" : "P")}</span>
           <span style={{ flex: 1, minWidth: 0 }}><b className="st156-name">{name || t("account149")}</b>
             <small style={{ display: "block", color: "#64748b" }}>{username311 ? `@${username311} · ` : ""}{demo || !user ? t("demoAcct149") : role === "admin" ? "Admin" : t("promoter159")}{user && emailVer === false ? ` · ${t("notVerified90")}` : ""}</small>
             {uid && <small className="id159-id" style={{ display: "block" }}>{t("bhuiyanId159")}: IF-{uid.slice(0, 8).toUpperCase()}</small>}</span>
@@ -348,6 +348,7 @@ export default function P() {
                 {toggleRow("application", t("applicationUpdates73"), t("applicationUpdatesSub73"), "receipt")}
                 {toggleRow("payment", t("paymentNotif75"), t("paymentNotifSub75"), "dollar")}
               </div>}
+          <p className="pf73-help">{t("notifChoice314")}</p>
           <p className="pf73-help">{t("notifNote149")}</p>
         </>, "st146-notifications", statusText150
           ? <span className="st149-status" role="status" style={saveState === "fail" ? { color: "#dc2626" } : undefined}>{statusText150}</span>

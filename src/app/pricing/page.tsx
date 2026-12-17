@@ -73,6 +73,10 @@ export default function PricingPage() {
             <h3>{l.howT}</h3>
             <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>{l.howB}</p>
           </div>
+          <div className="panel diaspora314" style={{ maxWidth: 860, margin: "24px auto 0" }}>
+            <h3>{lang === "bn" ? "বিদেশ থেকে Bangladesh audience-এর জন্য campaign?" : "Running a campaign for a Bangladesh audience from abroad?"}</h3>
+            <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>{lang === "bn" ? "Diaspora ও foreign brand-রা Iftopia-র Bangladesh promoter-দের দিয়েই logo promotion চালাতে পারে — হিসাব US dollar-এ per million counted views, proof live link থেকে যাচাই হয়। Campaign শুরু করতে contact করুন।" : "Diaspora and foreign brands can reach Bangladesh audiences through Iftopia promoters — priced in US dollars per million counted views, with proof verified from the live post link. Contact us to start a campaign."} <Link href="/contact" style={{ fontWeight: 800 }}>Contact →</Link></p>
+          </div>
           <div className="sec-head pricing295-faqhead" style={{ marginTop: 48 }}><h2>{l.faqT}</h2></div>
           <Faq items={[{ q: l.q1, a: l.a1 }, { q: l.q2, a: l.a2 }, { q: l.q3, a: l.a3 }]} />
         </div>

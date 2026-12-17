@@ -7,6 +7,7 @@ import { OrderNextAction } from "@/components/lifecycle"; import { CancelRequest
 import { RevisionPanel, DeliveryPanel, DirectRouteWarning, ProofStandardChecklist, DisputePreview, EvidencePanel, CountedViewsPanel, AutoApprovalPanel, RevisionEscalationNote, NoShowNote } from "@/components/delivery"; import type { RevisionRequest, ExtensionRequest } from "@/lib/delivery";
 import { OrderGuardsPanel, DirectWaiverNote, ProofExtrasPanel } from "@/components/ops18";
 import { DEFAULT_RIGHTS, type RightsMap } from "@/lib/proof";
+import { parseProofLink314 } from "@/lib/prooflink314"; // i314 pass4
 export default function P({params}:{params:Promise<{id:string}>}){const{id}=use(params);
 const{user}=useAuth();const{t}=useLang();
 const demo=demoOrders.find(x=>x.id===id);const[real,setReal]=useState<OrderDoc|null>(null);
@@ -55,14 +56,15 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <div className="tiles"><div className="tile"><b>${amount.toLocaleString("en-US")}</b><span>Pending until proof and counted views are reviewed</span></div>
 <div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile tile95"><b>{dl87?deadlineLabel95(dl87):"—"}</b><span>Deadline</span></div>
 {rate87!==null&&<div className="tile"><b>${rate87} per 1M counted views</b><span>Rate</span></div>}
-{counted87!==null&&<div className="tile"><b>{counted87.toLocaleString("en-US")}</b><span>Counted views</span></div>}
-{accrued87!==null&&<div className="tile"><b>${accrued87.toFixed(2)}</b><span>Accrued so far (capped at ${cap87})</span></div>}</div>
+{counted87!==null&&<div className="tile"><b>{counted87.toLocaleString("en-US")}</b><span>{t("countedEst314")}</span></div>}
+{accrued87!==null&&<div className="tile"><b>${accrued87.toFixed(2)}</b><span>{t("accruedEst314")} · cap ${cap87}</span></div>}</div>
 <div className="stepsbar" aria-label={t("orderProgress")}>{["Funded","In progress","Proof submitted","Approved","Paid"].map(s=>(
 <span key={s} className={["Funded","In progress",stage].includes(s)||s===stage?"on":""} aria-current={s===stage?"step":undefined}>{s}</span>))}</div>
 <details className="fold49"><summary>🧭 Status timeline</summary><div className="panel" style={{marginBottom:18}}>
 {timeline.map(([h,sub,done])=>(<div className="check" key={h} style={{opacity:done?1:.5}}>
 <span className={`dot ${done?"done":""}`}>{done?"✓":""}</span><span><b>{h}</b><br/><small style={{color:"var(--gray)"}}>{sub}</small></span></div>))}
 </div></details>
+<p className="tier314" role="note">{t("tierAuto314")} {t("tierManual314")}</p>
 <OrderNextAction stage={stage}/>
 <div className="panel proof95" id="proof"><h3>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</h3>
 {proofState87==="waiting"?<><p style={{color:"var(--gray)",lineHeight:1.7}}>{t("proofWaiting87")}</p>
@@ -71,7 +73,8 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 :<>{proofState87==="revision"&&<p className="ord87-rev">{t("revision87")}</p>}
 <div className="proof95-check" aria-label={t("proofCheck95")}><span>{t("proofStep1_95")}</span><span>{t("proofStep2_95")}</span><span>{t("proofStep3_95")}</span></div>{dl87&&<p className="proof95-by">⏰ {t("proofBy95")} <b>{deadlineLabel95(dl87)}</b></p>}<p style={{color:"var(--gray)",lineHeight:1.7}}>Paste the live post link. Views are verified from the link itself — screenshots alone are never enough. <Link href="/view-verification" style={{fontWeight:700}}>How view verification works →</Link></p>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:240}} placeholder="https://facebook.com/…/videos/…" value={link} onChange={e=>setLink(e.target.value)} aria-label={t("livePostLink")}/>
-<button className="btn btn-purple" onClick={()=>/^https?:\/\/\S+\.\S+/.test(link.trim())?transition("Proof submitted",{proofLink:link.trim()}):toast("Paste a valid live post link first (https://…).")}>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</button></div></>}
+<button className="btn btn-purple" onClick={()=>{const p314=/^https?:\/\/\S+\.\S+/.test(link.trim())||link.includes("http")?parseProofLink314(link):null;return p314?transition("Proof submitted",{proofLink:p314.canonical}):toast(t("proofWrongPlat314").replaceAll("{p}","Facebook/TikTok/YouTube"))}}>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</button></div>
+{(()=>{const p314=parseProofLink314(link);return p314?<p role="status" style={{color:"var(--gray)",fontSize:13}}>✓ {t("linkOk314").replace("{p}",p314.platform)} · {p314.platform==="Facebook"?t("safeFb314"):p314.platform==="TikTok"?t("safeTt314"):t("safeYt314")}</p>:null})()}</>}
 </div>
 <details className="fold49"><summary>{t("details50")}</summary>
 <NoShowNote status={stage} dueDate={real?.deliveryDate} hasProof={!!link}/><DeliveryPanel dueDate={real?.deliveryDate} status={stage} extensions={extensions} demo={!real} onExtend={real?async(e)=>{const next=[...extensions,e];await updateOrder(real.id,{extensionRequests:next});setExtensions(next)}:async(e)=>{setExtensions([...extensions,e])}}/>

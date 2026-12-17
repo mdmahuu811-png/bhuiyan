@@ -112,7 +112,7 @@ function mapCreator(id: string, d: Record<string, unknown>): Creator {
   const s = (k: string, fb: string) => (typeof d[k] === "string" && d[k] ? (d[k] as string) : fb);
   const n = (k: string, fb: number) => (typeof d[k] === "number" ? (d[k] as number) : fb);
   return {
-    id, username: s("username", id), name: s("name", "Creator"), category: s("category", "Comedy & Entertainment"),
+    id, username: s("username", id).replace(/^\/+/, "").replace(/^profile\//, "").split("/").filter(Boolean).pop() || id, name: s("name", "Creator"), category: s("category", "Comedy & Entertainment"), // i314 username never carries profile/ prefix into card hrefs
     location: s("location", "Dhaka"), followers: s("followers", "—"), reach: s("reach", "—"),
     fromPrice: n("fromPrice", 1000), rating: n("rating", 0), jobs: n("jobs", 0),
     platforms: Array.isArray(d.platforms) ? (d.platforms as string[]) : ["Facebook"],
@@ -158,6 +158,11 @@ export async function fetchCreator(username: string): Promise<{ item: Creator | 
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "creators"), where("username", "==", username), where("publicVisible", "==", true), limit(1)))); // i268 rules are not filters: unconstrained list is denied, public profile query must constrain publicVisible
     if (!snap.empty) return { item: mapCreator(snap.docs[0].id, snap.docs[0].data()), live: true };
+    // i314 card may link by doc id when stored username was profile/<id>:
+    // resolve the public doc directly instead of Page not found.
+    const { doc, getDoc } = await import("firebase/firestore");
+    const byId314 = await timeout(getDoc(doc(db, "creators", username)));
+    if (byId314.exists() && byId314.data().publicVisible === true) return { item: mapCreator(byId314.id, byId314.data()), live: true };
   } catch { return { item: demo, live: false, error291: !demo }; } // i291 query failure/timeout is unavailable, never proof of not-found
   return { item: demo, live: false };
 }
@@ -184,8 +189,8 @@ export async function fetchCampaign(id: string): Promise<{ item: Campaign | null
     const { db } = await import("@/lib/firebase");
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await timeout(getDoc(doc(db, "campaigns", id)));
-    if (snap.exists()) { const item252 = mapCampaign(snap.id, snap.data()); if (["draft","hidden","paused","cancelled","canceled","closed","completed","expired"].includes(String(item252.status||"live").toLowerCase())) return { item: null, live: false }; return { item: item252, live: true }; } // i252 draft detail containment, same as list
-  } catch { /* i315 draft/hidden/cancelled get is permission-denied for non-admins under new rules: same graceful not-found, never a crash */ }
+    if (snap.exists()) { const item252 = mapCampaign(snap.id, snap.data()); if (["draft","hidden","paused","cancelled","canceled"].includes(String(item252.status||"live").toLowerCase())) return { item: null, live: false }; return { item: item252, live: true }; } // i314 closed/completed/expired detail shows closed state, never Campaign not found for a listed card; i252 draft containment stays
+  } catch { /* i315 draft/hidden/cancelled get is permission-denied for non-admins under new rules: same graceful not-found, never a crash; i320 finished campaigns stay readable per rules so detail shows closed state */ }
   return { item: null, live: false };
 }
 
@@ -202,7 +207,7 @@ export const createCampaignDoc = (_uid: string, _f: Record<string, unknown>): Pr
 // tabs/devices cannot create two live applications for one campaign.
 export async function submitApplicationDoc(uid: string, f: Record<string, unknown>): Promise<string> {
   const campaignId = String(f.campaignId || "");
-  if (!campaignId || campaignId.startsWith("demo-")) throw new Error("sample-or-missing-campaign");
+  if (!campaignId || campaignId.startsWith("demo-") || campaignId.startsWith("sample-")) throw new Error("sample-or-missing-campaign"); // i314 sample-* never applicable
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const id = `app-${uid}-${campaignId}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 140);
