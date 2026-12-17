@@ -2640,11 +2640,19 @@ export async function adminCorrectProof324(orderId: string, link: string, reason
     const snap = await tx.get(doc(db, "orders", orderId));
     if (!snap.exists()) throw new Error("order-not-found");
     const d = snap.data();
+    if (!proofFrozen324(String(d.status || "")))
+      throw new Error("proof-not-frozen362"); // i362 correction only on frozen proof
+    const curLink362 = String((d.proof as Record<string, unknown> | undefined)?.liveLink || d.proofLink || "");
+    if (curLink362.trim() === cleanLink324)
+      throw new Error("proof-correction-same362"); // i362 no-op correction is an error, not a version
     const versions324 = appendProofVersion324(d.proofVersions324, {
       link: cleanLink324,
       screenshot: String((d.proof as Record<string, unknown> | undefined)?.screenshotLink || ""),
       at: new Date().toISOString(), by: "admin" });
+    const proofObj362 = (d.proof && typeof d.proof === "object")
+      ? { ...(d.proof as Record<string, unknown>), liveLink: cleanLink324 } : undefined;
     tx.update(doc(db, "orders", orderId), { proofLink: cleanLink324,
+      ...(proofObj362 ? { proof: proofObj362 } : {}), // i362 liveLink corrected too (UI reads it first)
       proofVersions324: versions324, updatedAt: serverTimestamp() });
   }), 8000);
 }
@@ -2741,7 +2749,7 @@ export async function setReportStatus(id: string, status: string) {
 }
 // Audit log: every admin action is recorded who/when/what. Local copy always;
 // Firestore `auditLogs` best-effort (admin-only create/read in rules file).
-export type AuditEntry = { id: string; actor: string; action: string; target: string; detail: string; when: string };
+export type AuditEntry = { id: string; actor: string; action: string; target: string; detail: string; when: string; remoteOk362?: boolean }; // i362 remote audit save truth
 const AUDIT_KEY = "bhuiyan-audit";
 export function localAudit(): AuditEntry[] {
   try { return JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]") as AuditEntry[]; } catch { return []; }
@@ -2749,7 +2757,8 @@ export function localAudit(): AuditEntry[] {
 export async function logAudit(actorUid: string, actor: string, action: string, target: string, detail = "") {
   const entry: AuditEntry = { id: "a" + Date.now().toString(36), actor, action, target, detail, when: new Date().toISOString() };
   try { localStorage.setItem(AUDIT_KEY, JSON.stringify([entry, ...localAudit()].slice(0, 200))); } catch { /* device full */ }
-  try { await addDocTo("auditLogs", { actorUid, actor: actor.slice(0,80), action: action.slice(0,80), target: target.slice(0,160), detail: detail.slice(0,500) }); } catch { /* local copy kept; rules redeploy pending */ } // i239 caps match rules
+  try { await addDocTo("auditLogs", { actorUid, actor: actor.slice(0,80), action: action.slice(0,80), target: target.slice(0,160), detail: detail.slice(0,500) });
+    entry.remoteOk362 = true; } catch { entry.remoteOk362 = false; /* local copy kept; caller surfaces it */ } // i239 caps; i362 failure separate
   return entry;
 }
 function mapAudit329(id: string, d: Record<string, unknown>): AuditEntry {
@@ -3254,6 +3263,7 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
   if (!Number.isInteger(views) || views < 0 || !Number.isInteger(amountCents) || amountCents < 0)
     throw new Error("invalid-views-amount");
   if (amountCents > 0 && views === 0) throw new Error("amount-needs-views309"); // i309 no money for zero counted views
+  if (approve && amountCents <= 0) throw new Error("approve-amount-zero362"); // i362 approve never releases $0
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const note319 = note.trim().slice(0, 500);
@@ -3296,7 +3306,10 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
         { merge: true });
   }), 8000);
   try { await run319(true);
-    if (approve && order.creatorUid) await syncPayoutLedger353(order.creatorUid).catch(() => null); // i353 re-anchor gross on approval
+    if (approve && order.creatorUid) { // i362 sync failure surfaced, never swallowed
+      try { await syncPayoutLedger353(order.creatorUid); }
+      catch { throw new Error("ledger-sync-failed362"); } // views/amount saved, ledger anchor stale
+    }
   }
   catch (e319) {
     // i319 backward compat: until the adminNotes rules are published the
@@ -3469,6 +3482,27 @@ export async function fetchAdminUsersByIds329(uids: string[]): Promise<AdminUser
     fetchDocsByIds329("users", uids, 50),
   ]);
   return [...creators.entries()].map(([uid, d]) => mapAdminUser329(uid, d, users.get(uid)));
+}
+// i362 payout preflight support: hold flags + ledger anchors for the
+// pending owners on this page (cap 50 each, chunked). Failure = ok:false
+// (unknown shown honestly, never a fake "no hold").
+export async function fetchPayoutPreflight362(uids: string[]):
+  Promise<{ ok: boolean; holds: Record<string, boolean>;
+    ledgers: Record<string, { grossCents: number; heldCents: number } | null> }> {
+  try {
+    const [adm, led] = await Promise.all([
+      fetchDocsByIds329("promoterAdmin341", uids, 50),
+      fetchDocsByIds329("payoutLedger353", uids, 50)]);
+    const holds: Record<string, boolean> = {};
+    const ledgers: Record<string, { grossCents: number; heldCents: number } | null> = {};
+    for (const uid of [...new Set(uids.filter(Boolean))]) {
+      holds[uid] = adm.get(uid)?.payoutHold343 === true;
+      const l = led.get(uid);
+      ledgers[uid] = l ? { grossCents: Number.isInteger(l.grossCents353) ? Number(l.grossCents353) : 0,
+        heldCents: Number.isInteger(l.heldCents353) ? Number(l.heldCents353) : 0 } : null;
+    }
+    return { ok: true, holds, ledgers };
+  } catch { return { ok: false, holds: {}, ledgers: {} }; }
 }
 export async function setPublicVisible308(uid: string, visible: boolean) {
   const { db } = await import("@/lib/firebase");

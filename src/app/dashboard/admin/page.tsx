@@ -27,7 +27,7 @@ import {
   fetchKillSwitch324, saveKillSwitch324, adminCorrectProof324, // i324 step3
   payoutIntegrity324, walletCooling324, proofFrozen324, type KillSwitch324,
   fetchAdminCounts329, fetchAdminDoc329, fetchAdminUsersByIds329, // i329 step4
-  fetchAdminCampaignsByIds329, fetchAdminOrdersByIds329, adminStatusBadge329,
+  fetchAdminCampaignsByIds329, fetchAdminOrdersByIds329, adminStatusBadge329, fetchPayoutPreflight362,
   fundedTruth334, validateFundedRecord334, fetchLiability334, saveCampaignFunding334, liabilityFromDocs334, // i334 (1.1) + i362 fallback
   parseViews338, viewsEcho338, viewsOverExpected338, duplicateProof338, // i338 (1.3)
   canonicalProofUrl338, payoutRunGroups338, payoutCsv338, payoutRunSummary338, // i338 (1.4)
@@ -333,6 +333,10 @@ const ERR309: Record<string, string> = {
   // i338 friendly bn/en errors (1.3 proof verdict)
   "views-decreased338": "Counted views cannot go below the saved count — lower the amount instead if money must come down. / Counted views সেভ করা সংখ্যার নিচে নামানো যাবে না — টাকা কমাতে হলে amount কমান।",
   "views-parse338": "Could not read those views — type e.g. ১.৫ লাখ, 1.5M, 15 lakh or 1,500,000. / এই views পড়া যাচ্ছে না — যেমন ১.৫ লাখ, 1.5M, 15 lakh বা 1,500,000 লিখুন।",
+  "approve-amount-zero362": "Approve is blocked at $0.00 — enter counted views and a real amount first. / $0-তে approve বন্ধ — আগে views ও টাকা লিখুন।",
+  "ledger-sync-failed362": "Views/amount SAVED, but payout ledger sync failed — tap 🧮 Ledger sync on the payout/promoter before paying. / Views/টাকা সেভ হয়েছে, কিন্তু ledger sync হয়নি — পেমেন্টের আগে Ledger sync করুন।",
+  "proof-not-frozen362": "Proof is not frozen yet — promoter can still change it; correction is only for frozen proof. / প্রমাণ এখনো frozen নয়।",
+  "proof-correction-same362": "That is already the current proof link — nothing to correct. / এটাই বর্তমান প্রমাণ লিংক।",
   "unfunded-override-required334": "This campaign is not fully funded by recorded brand money — selecting needs a written override reason (audited). / এই campaign-এ রেকর্ড করা ব্র্যান্ডের টাকায় পুরো funded নয় — সিলেক্ট করতে লিখিত override কারণ লাগবে (audit হবে)।",
 };
 const errText309 = (err: unknown) => ERR309[(err as Error)?.message || ""] || ((err as Error)?.message || "sync error — check connection/permissions");
@@ -375,6 +379,9 @@ export default function P() {
   const [tab, setTab] = useState<Tab308>("overview");
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState("");
+  // i362 inline result/error line: toast() is a global no-op (owner
+  // removed toasts), so admin results MUST show here, sticky + dismiss.
+  const [result362, setResult362] = useState<{ ok: boolean; text: string } | null>(null);
   const [offline329, setOffline329] = useState(false); // i329 (0.10)
   const [webview329, setWebview329] = useState(false);
   const busyRef309 = useRef(false); // i309 synchronous double-click guard
@@ -405,6 +412,7 @@ export default function P() {
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [revNotes362, setRevNotes362] = useState<Record<string, string>>({}); // i362 revision reason (promoter sees) ≠ internal note
   const [viewsIn, setViewsIn] = useState<Record<string, string>>({});
   const [fxIn338, setFxIn338] = useState<Record<string, string>>({}); // i338 (1.3) display-only taka echo rate, admin-entered, never saved
   // i338 (1.4) payout run mode: snapshot of pending ids at run start,
@@ -414,8 +422,9 @@ export default function P() {
   const [check338, setCheck338] = useState<Record<string, { copied?: boolean; name?: boolean; amount?: boolean }>>({});
   const [csvFilter338, setCsvFilter338] = useState({ status: "all", method: "all" });
   const copyText338 = async (text: string, what: string) => {
-    try { await navigator.clipboard.writeText(text); toast(`${what} copied ✔ / কপি হয়েছে`); }
-    catch { toast(`Copy failed — long-press to copy manually / কপি হয়নি — নিজে কপি করুন: ${text}`, "error"); }
+    try { await navigator.clipboard.writeText(text);
+      setResult362({ ok: true, text: `${what} copied ✔ / কপি হয়েছে` }); }
+    catch { setResult362({ ok: false, text: `Copy failed — long-press to copy manually / কপি হয়নি — নিজে কপি করুন: ${text}` }); }
   };
   const [amtIn, setAmtIn] = useState<Record<string, string>>({});
   const [reply, setReply] = useState<Record<string, string>>({});
@@ -423,6 +432,9 @@ export default function P() {
   // i322 (0.3+0.4) receipt sheet state: one payout at a time, all
   // figures owner-entered (FX/BDT never invented or pre-filled).
   const [paySheet322, setPaySheet322] = useState<PayoutDoc | null>(null);
+  const [preflight362, setPreflight362] = useState<{ ok: boolean;
+    holds: Record<string, boolean>;
+    ledgers: Record<string, { grossCents: number; heldCents: number } | null> } | null>(null); // i362
   const [payForm322, setPayForm322] = useState({ usd: "", fx: "", bdt: "", bdtTouched: false,
     trx: "", paidAt: "", nameMatch: false, last3: "", override324: "" }); // i324 cooling override reason
   const openPaySheet322 = (p: PayoutDoc) => {
@@ -454,9 +466,17 @@ export default function P() {
     .concat(coolingOf324(paySheet322.ownerUid).cooling && payForm322.override324.trim().length < 3
       ? ["wallet-cooling324"] : []) // i324 override reason mandatory while cooling
     .concat(kill324.payouts ? ["kill-switch-payouts324"] : [])
+    .concat(preflight362?.holds[paySheet322.ownerUid || ""] ? ["payout-hold343"] : []) // i362 preflight in sheet too
+    .concat(users.find((x) => x.uid === paySheet322.ownerUid)?.suspended ? ["promoter-suspended-payout324"] : [])
     .concat(offline329 ? ["offline329"] : []) : []; // i324 kill switch; i329 offline lock
   const submitPaySheet322 = async () => {
     const p = paySheet322; if (!p || sheetErrs322.length) return;
+    // i362 BDT vs USD×FX mismatch (>1%) needs an explicit confirm:
+    // a mistyped FX/BDT must never silently become the receipt truth.
+    const expectedBdt362 = Math.round(payCents322 * fxNum322);
+    if (fxNum322 > 0 && bdtPaisa322 > 0 && expectedBdt362 > 0
+        && Math.abs(bdtPaisa322 - expectedBdt362) / expectedBdt362 > 0.01
+        && !window.confirm(`⚠️ BDT ${bdtEcho322(bdtPaisa322)} does not match ${money308(payCents322)} × FX ${fxNum322} = ${bdtEcho322(expectedBdt362)} (implied FX ${(bdtPaisa322 / payCents322).toFixed(2)}). Save this receipt anyway? / টাকা FX হিসাবের সঙ্গে মিলছে না — তবু সেভ করবেন?`)) return;
     const remaining = payoutRemainingCents322(p);
     const completes = payCents322 === remaining;
     let done322 = false;
@@ -632,9 +652,11 @@ export default function P() {
     } else if (tabId === "payouts") {
       reg("payouts", (a) => loadQueue329("payouts", "payouts",
         fetchAdminPayouts308, setPayouts, (x) => x.id, a,
-        async (items) => supportUsers329(
-          items.filter((x) => payoutStatus98(x.status) === "pending")
-            .map((x) => x.ownerUid || ""))));
+        async (items) => { const owners362 = items
+            .filter((x) => payoutStatus98(x.status) === "pending")
+            .map((x) => x.ownerUid || "");
+          await supportUsers329(owners362);
+          setPreflight362(await fetchPayoutPreflight362(owners362)); })); // i362 hold+ledger preflight
       if (!pageMetaRef329.current.orders?.loaded)
         reg("orders", (a) => loadQueue329("orders", "orders",
           fetchAdminOrders308, setOrders, (o) => o.id, a)); // integrity display
@@ -763,7 +785,7 @@ export default function P() {
     notify?: { uid: string; icon: string; text: string; href?: string }, detail309 = "") {
     if (busyRef309.current) return; // i309 same-tick double click cannot duplicate writes
     if (offline329) { // i360 offline locks EVERY money/state action, not just payout/proof/dispute
-      toast("Failed: " + ERR309["offline329"], "error"); return; }
+      setResult362({ ok: false, text: "Failed: " + ERR309["offline329"] }); return; }
     busyRef309.current = true;
     setBusy(label + target);
     try {
@@ -776,8 +798,12 @@ export default function P() {
       } catch { notifyFailed309 = true; } }
       const e = await logAudit(user?.uid || "admin", user?.name || "Admin", label, target, detail309);
       setAudit((prev) => [e, ...prev.filter((x) => x.id !== e.id)]);
-      toast(notifyFailed309 ? "Done ✔ " + label + " (promoter notification failed — tell them manually)" : "Done ✔ " + label,
-        notifyFailed309 ? "error" : undefined);
+      // i362 result inline; audit-remote failure reported SEPARATELY
+      // from the action result (action done, audit only local).
+      setResult362({ ok: !notifyFailed309 && e.remoteOk362 !== false,
+        text: "Done ✔ " + label
+          + (notifyFailed309 ? " · ⚠️ promoter notification failed — tell them manually" : "")
+          + (e.remoteOk362 === false ? " · ⚠️ audit log remote save failed (local copy kept — publish Firestore rules) / audit সেভ হয়নি" : "") });
       if (/reject|revision/.test(label)) setNotes((m) => ({ ...m, [target]: "" })); // i313 extension/cancel never wipe a typed note
       if (label.startsWith("dispute.")) setDisputeReason319((m) => ({ ...m, [target]: "" })); // i319 reason consumed
       if (/proof\.approve|views\.update/.test(label)) {
@@ -786,7 +812,7 @@ export default function P() {
       }
       await refresh();
     } catch (err) {
-      toast("Failed: " + errText309(err), "error");
+      setResult362({ ok: false, text: "Failed: " + errText309(err) }); // i362 inline error
       if ((err as Error)?.message === "firestore-timeout")
         setUnconfirmed329({ label, target, result: "",
           at: new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Dhaka" }) }); // i329 mid-write timeout: may have saved
@@ -815,12 +841,12 @@ export default function P() {
     runOne: (id: string) => Promise<void>,
     notifyOne?: (id: string) => { uid: string; icon: string; text: string; href?: string }) {
     if (!bulkSafe339(action)) { // unreachable by type; runtime belt-and-braces
-      toast("Failed: bulk is only for verify/shortlist/processing / Bulk শুধু verify/shortlist/processing-এর জন্য", "error");
+      setResult362({ ok: false, text: "Failed: bulk is only for verify/shortlist/processing / Bulk শুধু verify/shortlist/processing-এর জন্য" });
       return;
     }
     if (busyRef309.current || !items.length) return;
     if (offline329) { // i360 bulk state actions locked offline too
-      toast("Failed: " + ERR309["offline329"], "error"); return; }
+      setResult362({ ok: false, text: "Failed: " + ERR309["offline329"] }); return; }
     const capped339 = items.slice(0, BULK_CAP339);
     const names339 = capped339.slice(0, 8).map((x) => x.label).join(", ")
       + (capped339.length > 8 ? ` +${capped339.length - 8} more` : "");
@@ -829,7 +855,7 @@ export default function P() {
         ? `\nOnly the first ${BULK_CAP339} (oldest selected) run now; the rest stay selected in the queue.` : "")
       + `\n/ ${capped339.length}টি আইটেমে bulk ${action} করবেন?`)) return;
     busyRef309.current = true; setBusy("bulk339" + queue);
-    let ok339 = 0; const failed339: string[] = [];
+    let ok339 = 0; let auditFail362 = 0; const failed339: string[] = []; // i362
     try {
       for (const item of capped339) {
         try {
@@ -842,15 +868,17 @@ export default function P() {
           const e = await logAudit(user?.uid || "admin", user?.name || "Admin",
             `bulk.${action}339`, item.id, `bulk ${action} (${capped339.length} items)`);
           setAudit((prev) => [e, ...prev.filter((x) => x.id !== e.id)]);
+          if (e.remoteOk362 === false) auditFail362++; // i362 separate
           ok339++;
         } catch (err) { failed339.push(`${item.label}: ${errText309(err)}`); }
       }
     } finally { busyRef309.current = false; setBusy(""); }
     setSel339((m) => ({ ...m, [queue]: [] }));
-    toast(failed339.length
-      ? `Bulk ${action}: ${ok339} done, ${failed339.length} failed — ${failed339.slice(0, 3).join(" · ")}${failed339.length > 3 ? " …" : ""}`
-      : `Done ✔ Bulk ${action}: ${ok339} item(s) / ${ok339}টি হয়ে গেছে`,
-      failed339.length ? "error" : undefined);
+    setResult362({ ok: !failed339.length && !auditFail362, // i362 inline
+      text: (failed339.length
+        ? `Bulk ${action}: ${ok339} done, ${failed339.length} failed — ${failed339.slice(0, 3).join(" · ")}${failed339.length > 3 ? " …" : ""}`
+        : `Done ✔ Bulk ${action}: ${ok339} item(s) / ${ok339}টি হয়ে গেছে`)
+        + (auditFail362 ? ` · ⚠️ audit remote save failed ×${auditFail362} (local copies kept)` : "") });
     await refresh();
   }
   // i339 (1.2) age chip + stripe: icon + text + colour together, SLA is
@@ -1126,6 +1154,13 @@ export default function P() {
             {lastUpdated329 ? `Last updated / সর্বশেষ আপডেট: ${lastUpdated329} (Asia/Dhaka)` : "Loading counts… / হিসাব লোড হচ্ছে…"}</span>
           <button className="btn btn-ghost" onClick={() => refresh()}>↻ Refresh / রিফ্রেশ</button>
         </div>
+        {result362 && <div role={result362.ok ? "status" : "alert"}
+          className={result362.ok ? "adm324-warn" : "adm308-err"}
+          style={{ position: "sticky", top: 124, zIndex: 7, marginBottom: 12 }}>
+          {result362.ok ? "✔" : "⛔"} {result362.text}
+          <button type="button" className="btn btn-ghost" style={{ marginLeft: 8, minHeight: 44 }}
+            aria-label="Dismiss result / বাদ দিন" onClick={() => setResult362(null)}>✖</button>
+        </div>}
         <input className="input" type="search" enterKeyHint="search" style={{ marginBottom: 14 }} placeholder="🔎 Search this section…"
           aria-label="Search admin queues" value={q} onChange={(e) => setQ(e.target.value)} />
         {q.trim() && trunc311.length > 0 && <p className="adm308-muted">
@@ -1624,7 +1659,11 @@ export default function P() {
                 <div className="adm308-acts">
                   <button className="btn btn-ghost" disabled={!!busy || !(corr324[o.id]?.link || "").trim()
                     || (corr324[o.id]?.reason || "").trim().length < 3}
-                    onClick={() => { if (!confirm309("Correct the frozen proof link? The old version stays in history and this is audited.")) return;
+                    onClick={() => { const dupCorr362 = orders.filter((x) => x.id !== o.id
+                        && canonicalProofUrl338(x.proof?.liveLink || x.proofLink || "")
+                          === canonicalProofUrl338(corr324[o.id].link.trim()));
+                      if (dupCorr362.length && !confirm309(`⚠️ This correction link is already the proof on ${dupCorr362.length} other loaded order(s): ${dupCorr362.map((x) => x.id).join(", ")}. One post must not be paid twice. Correct anyway? / এই লিংক অন্য অর্ডারের প্রমাণ — তবু সংশোধন করবেন?`)) return; // i362 dup guard
+                      if (!confirm309("Correct the frozen proof link? The old version stays in history and this is audited.")) return;
                       act("order.proof.correct324", o.id,
                         () => adminCorrectProof324(o.id, corr324[o.id].link, corr324[o.id].reason),
                         undefined, corr324[o.id].reason.trim().slice(0, 300)); }}>
@@ -1686,13 +1725,17 @@ export default function P() {
                     <span className="adm308-muted">{fx338 > 0
                       ? `≈ ${bdtEcho322(Math.round(amt * fx338 * 100))} at your rate — display only, receipt FX is entered at payout`
                       : "—"}</span></label>
-                  <label className="adm308-wide">Note / revision reason<input className="input"
+                  <label className="adm308-wide">Internal note (admin only, promoter never sees) / ভেতরের নোট<input className="input"
                     value={notes[o.id] || ""} onChange={(e) => setNotes({ ...notes, [o.id]: e.target.value })}
-                    placeholder="e.g. views checked on live link / logo too small, fix placement" /></label>
+                    placeholder="e.g. views checked on live link" /></label>
+                  <label className="adm308-wide">Revision reason (promoter sees this) / revision কারণ<input className="input"
+                    value={revNotes362[o.id] || ""} onChange={(e) => setRevNotes362({ ...revNotes362, [o.id]: e.target.value })}
+                    placeholder="e.g. logo too small, fix placement" /></label>
                 </div>
                 {!o.proofLink && !o.proof?.liveLink && <p className="adm308-muted">No proof submitted yet. / এখনো প্রমাণ জমা হয়নি।</p>}
+                {amtCents338 <= 0 && (o.proofLink || o.proof?.liveLink) && <p className="adm308-muted">⛔ Approve blocked: amount is $0.00 — enter counted views / amount first. / টাকা $0 — আগে views/amount লিখুন।</p>}
                 <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy || offline329 || verdictBlock338 || (!o.proofLink && !o.proof?.liveLink)} title={offline329 ? ERR309["offline329"] : undefined} onClick={() => {
+                  <button className="btn btn-lime" disabled={!!busy || offline329 || verdictBlock338 || amtCents338 <= 0 || (!o.proofLink && !o.proof?.liveLink)} title={offline329 ? ERR309["offline329"] : amtCents338 <= 0 ? ERR309["approve-amount-zero362"] : undefined} onClick={() => {
                     if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313 NaN never reaches store
                     if (dup338.length && !confirm309(`⚠️ Same proof link is on ${dup338.length} other order(s). Approve anyway? One post must not be paid twice. / একই প্রমাণ লিংক অন্য অর্ডারে আছে — তবু approve করবেন?`)) return; // i338 duplicate guard
                     if (overExpected338 && !confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. You re-checked the live post? Approve anyway? / ভিউ আশার ৩ গুণের বেশি — লাইভ পোস্ট আবার দেখেছেন?`)) return; // i338 >3x guard
@@ -1703,7 +1746,7 @@ export default function P() {
                     act("order.proof.approve" + (capOverride311 ? ".cap-override" : ""), o.id,
                     () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311),
                     { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/payment" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`); }}>
-                    ✔ Approve proof + views</button>
+                    ✔ Approve {money308(amtCents338)} · {viewsEcho338(views)} views</button>
                   <button className="btn btn-ghost" disabled={!!busy || verdictBlock338} onClick={() => {
                     if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313
                     if (overExpected338 && !confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. Save anyway? / ভিউ আশার ৩ গুণের বেশি — তবু সেভ করবেন?`)) return; // i338 >3x guard
@@ -1715,9 +1758,11 @@ export default function P() {
                     () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", false, capCents309, capOverride311));
                   }}>
                     Save views only</button>
-                  <button className="btn btn-ghost" disabled={!!busy || (!o.proofLink && !o.proof?.liveLink)} onClick={() => act("order.revision", o.id,
-                    () => requestRevision308(o.id, notes[o.id] || ""),
-                    { uid: o.creatorUid, icon: "🔁", text: `Revision requested for "${o.campaignTitle || o.title}": ${notes[o.id] || ""}`, href: "/dashboard/my-work?view=orders" })}>
+                  <button className="btn btn-ghost" disabled={!!busy || offline329 || (!o.proofLink && !o.proof?.liveLink) || (revNotes362[o.id] || "").trim().length < 3}
+                    title={(revNotes362[o.id] || "").trim().length < 3 ? "Write the revision reason first (promoter sees it) / আগে revision কারণ লিখুন" : undefined}
+                    onClick={() => act("order.revision", o.id,
+                    () => requestRevision308(o.id, revNotes362[o.id] || ""),
+                    { uid: o.creatorUid, icon: "🔁", text: `Revision requested for "${o.campaignTitle || o.title}": ${revNotes362[o.id] || ""}`, href: "/dashboard/my-work?view=orders" })}>
                     🔁 Request revision</button>
                 </div></>}
               {paid && <p className="adm308-muted">Paid — views/amount locked.</p>}
@@ -1828,6 +1873,18 @@ export default function P() {
             const chk338 = check338[p.id] || {};
             const chkDone338 = !run338 || !!(chk338.copied && chk338.name && chk338.amount);
             const group338 = runGroups338.find((g) => g.method === (p.method || "Unknown"));
+            // i362 preflight: hold / suspended / integrity disable Pay
+            // WITH the reason on the card; cooling warns (override in
+            // sheet); unknown preflight is shown, never faked clean.
+            const hold362 = preflight362?.holds[p.ownerUid || ""];
+            const ledger362 = preflight362?.ledgers[p.ownerUid || ""];
+            const preflightBlock362: string[] = st !== "pending" ? [] : [
+              ...(hold362 ? ["⛔ Payout hold ON / payout hold চালু"] : []),
+              ...(u?.suspended ? ["⛔ Promoter suspended / সাসপেন্ড করা"] : []),
+              ...(mismatch324 ? ["⛔ Integrity mismatch / হিসাব মিলছে না"] : []),
+              ...(kill324.payouts ? ["⛔ Kill switch: payouts paused / পেআউট বন্ধ"] : []),
+              ...(offline329 ? ["📴 Offline / অফলাইন"] : []),
+              ...(run338 && !chkDone338 ? ["⏳ Run checklist ticks pending / checklist বাকি"] : [])];
             const showGroup338 = run338 && (idx338 === 0
               || (displayPayouts338[idx338 - 1].method || "Unknown") !== (p.method || "Unknown"));
             return <div key={p.id}>
@@ -1880,7 +1937,18 @@ export default function P() {
                   <b>{money308(held311)}</b></div>
                 <div className="adm324-cell"><span>Recomputed available for remainder / বাকির জন্য available</span>
                   <b>{money308(avail311)}</b></div>
+                <div className="adm324-cell"><span>Ledger gross (anchor) / ledger gross</span>
+                  <b>{!preflight362 ? "…" : !preflight362.ok ? "unknown" : ledger362 ? money308(ledger362.grossCents) : "— none"}</b></div>
+                <div className="adm324-cell"><span>Ledger held (anchor) / ledger held</span>
+                  <b>{!preflight362 ? "…" : !preflight362.ok ? "unknown" : ledger362 ? money308(ledger362.heldCents) : "— none"}</b></div>
               </div>
+              {st === "pending" && preflight362 && !preflight362.ok &&
+                <div className="adm324-warn">⚠️ Preflight (hold/ledger) could not load — unknown, not clean. Payment transaction still re-checks hold/integrity. / Preflight লোড হয়নি — অজানা।</div>}
+              {preflightBlock362.length > 0 &&
+                <div className="adm308-err" role="alert" style={{ marginTop: 10 }}>
+                  Pay disabled / পেমেন্ট বন্ধ: {preflightBlock362.join(" · ")}</div>}
+              {st === "pending" && cool324.cooling &&
+                <div className="adm324-warn">🧊 Cooling 48h — Pay opens the sheet, override reason required there. / Cooling চলছে — sheet-এ override কারণ লাগবে।</div>}
               {mismatch324 && <div className="adm308-err" role="alert" style={{ marginTop: 10 }}>
                 ⛔ <b>Integrity mismatch — payment HARD-BLOCKED, no override.</b> {integ324.reasons.join(" · ")}
                 {integ324.counterDriftCents !== null && integ324.counterDriftCents !== 0
@@ -1913,10 +1981,12 @@ export default function P() {
                   Amount checked: {money308(remain322)} remaining / টাকার পরিমাণ মিলিয়েছি</label>
               </div>}
               {st === "pending" && <div className="adm308-acts">
-                <button className="btn btn-lime" disabled={!!busy || over311 || kill324.payouts || offline329 || !chkDone338} title={offline329 ? ERR309["offline329"] : undefined} onClick={() => openPaySheet322(p)}>
+                <button className="btn btn-lime" disabled={!!busy || preflightBlock362.length > 0} title={preflightBlock362.join(" · ") || undefined} onClick={() => openPaySheet322(p)}>
                   ✔ {paid322 > 0 ? `Pay remaining ${money308(remain322)} / বাকি পেমেন্ট` : `Record payment ${money308(remain322)} / পেমেন্ট রেকর্ড`}</button>
-                {mismatch324 && <span className="adm308-muted">⛔ Mark Paid disabled: integrity mismatch (no override) / হিসাব মিলছে না বলে বন্ধ</span>}
-                {kill324.payouts && <span className="adm308-muted">⛔ Kill switch: payouts paused / পেআউট বন্ধ আছে</span>}
+                <button className="btn btn-ghost" disabled={!!busy || offline329 || !p.ownerUid}
+                  onClick={() => act("promoter.ledger-sync353", p.ownerUid || "", async () => {
+                    await syncPayoutLedger353(p.ownerUid || "");
+                    setPreflight362(await fetchPayoutPreflight362([p.ownerUid || ""])); })}>🧮 Ledger sync</button>
                 {p.status.toLowerCase() !== "processing" && <button className="btn btn-ghost" disabled={!!busy || offline329} onClick={() => act("payout.processing", p.id,
                   () => updatePayoutStatus98(p.id, "processing"))}>Processing</button>}
                 <button className="btn adm329-danger" style={{ flexBasis: "100%", marginTop: 12 }}
