@@ -5257,3 +5257,48 @@ html,body{overflow-x:clip!important}
 @media(max-width:900px){.auth295-skel{grid-template-columns:minmax(0,1fr)!important}.auth295-side{padding:28px 20px 8px}.auth295-side img{width:84px;height:auto}}
 @media(prefers-reduced-motion:no-preference){.auth295-bar,.auth295-field,.auth295-btn{animation:auth295-pulse 1.4s ease-in-out infinite}}
 @keyframes auth295-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* i298 deep human-eye desktop 68% BIG visual batch: hero pill fit +
+   headline break, glow stain gone, campaigns sticky filters, pill rows
+   wrap (never clipped), Sample/disabled unmistakable, creators sidebar
+   fits viewport, promoter/blog covers filled, help wrap+fill, Get Help
+   textarea/dropzone, referral shrink, active nav purple, auth fill.
+   Locks kept: splash 4s, home FAQ 2, hero pill+headline text. */
+html body .home298-badge{width:auto!important;max-width:min(92vw,520px)!important;height:auto!important;min-height:35px;padding:7px 18px!important}
+html body .home298 h1 em{display:block}
+html body .hero.home298{background:linear-gradient(180deg,#ffffff 0%,#faf7ff 62%,#f3efff 100%)!important}
+html body .hero.home298::before,html body .hero.home298::after{display:none!important;content:none!important}
+.nav a.on,.nav a[aria-current="page"]{color:var(--purple)!important;font-weight:800}
+.camp298-toolbar{position:sticky;top:76px;z-index:30;background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(76,29,149,.08)}
+.chip298-wrap,.help298-pills{flex-wrap:wrap!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}
+.chipwrap224 .chipcue224{display:none!important}
+.camp217-sample{background:#6d28d9!important;color:#fff!important;font-weight:800;letter-spacing:.02em}
+button.camp84-applied:disabled{background:#e5e7eb!important;color:#6b7280!important;border:1.5px dashed #9ca3af!important;cursor:not-allowed!important;box-shadow:none!important;opacity:1}
+.directory .filters295{scrollbar-width:thin;scrollbar-color:#c4b5fd transparent}
+.directory .filters295::-webkit-scrollbar{width:6px}
+.directory .filters295::-webkit-scrollbar-thumb{background:#c4b5fd;border-radius:3px}
+@media(min-width:1025px){.directory .filters295{max-height:calc(100dvh - 104px)}}
+.creator-cover{height:92px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:12px!important;background-image:linear-gradient(135deg,#ede9fe,#ddd6fe 55%,#d9f99d)!important}
+.creator .avatar{width:60px;height:60px;font-size:22px}
+.blog298-langs{color:var(--purple);font-weight:700;font-size:13px;margin:18px 0 0}
+.blog298-card{display:flex;flex-direction:column;height:100%}
+.blog294-cover{display:flex;align-items:center;justify-content:center}
+.blog294-icon{position:static!important;width:72px;height:72px;border-radius:20px}
+.blog294-cover .chip{position:absolute;left:16px;bottom:14px}
+.blog298-body{display:flex;flex-direction:column;flex:1}
+.blog298-read{margin-top:auto;padding-top:10px}
+.help298-card{display:flex;flex-direction:column;height:100%;min-height:150px;box-sizing:border-box}
+.help298-card p{margin-top:auto}
+.help298-area{min-height:118px!important;resize:vertical}
+.help298-drop{padding:14px!important;min-height:0!important}
+.modal76 .btn-purple:disabled{background:#e5e7eb!important;color:#6b7280!important;cursor:not-allowed}
+.ref298-wrap .ref294-panel{padding:20px}
+.cat298-card{min-height:190px;padding:22px!important}
+.cat298-card .cat-ic{width:54px;height:54px;display:flex;align-items:center;justify-content:center;background:#ede9fe;border-radius:16px;font-size:26px}
+.auth298-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:40px 32px}
+.auth298-side .login189-video{width:230px;height:230px}
+.auth298-side h1 em{color:#bef264!important}
+.auth298-check{margin-top:3px;flex:none;width:18px;height:18px;accent-color:#6d28d9}
+.auth122-check{align-items:flex-start!important}
+.g298{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #e5e7eb;font-weight:900;font-size:14px;margin-right:9px;color:#4285f4;vertical-align:-5px}
+@media(max-width:900px){.camp298-toolbar{top:64px}.auth298-side .login189-video{width:150px;height:150px}}

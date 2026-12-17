@@ -849,7 +849,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("simple49 blueprint", /SIMPLE49/.test(o) && /lists first/.test(o) && /next step/.test(o) && /nothing removed/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o));
  ok("simple49 helper", /simple49/.test(o) && /false-claim-blocked/.test(o));
  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
- ok("creators chips + folded guides", /chip-row/.test(cr) && /fold49/.test(cr) && /RankingNote/.test(cr));
+ ok("creators chips + folded guides", /filters295/.test(cr) && /fold49/.test(cr) && /RankingNote/.test(cr)); // i298 duplicate chips removed, sidebar filters own category
  const camp = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
  ok("campaigns list first guides folded", /chip-row/.test(camp) && camp.indexOf("CampaignCard") < camp.indexOf("RefGuide47") && /fold49/.test(camp));
  const prof = readFileSync(join(root, "src/app/[username]/page.tsx"), "utf8");
@@ -3635,7 +3635,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  creators=readFileSync('src/app/creators/page.tsx','utf8'),blog=readFileSync('src/app/blog/page.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),
  inner=readFileSync('src/components/inner76.tsx','utf8'),ops=readFileSync('src/components/ops.tsx','utf8'),ref=readFileSync('src/app/referral/page.tsx','utf8'),
  det=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
- ok('i294 creators search bar never sticky over cards',css.includes('.search51{position:static!important}')&&creators.includes('creators294-chips')&&css.includes('.creators294-chips{scroll-padding-inline:16px'));
+ ok('i294 creators search bar never sticky over cards',css.includes('.search51{position:static!important}')&&css.includes('.creators294-chips{scroll-padding-inline:16px')); // i298 duplicate chips removed, sidebar owns category
  ok('i294 promoter sample once numbers not checked',i18n.includes('metricStateSample:"Numbers not checked"')&&!i18n.includes('Sample — not checked')&&ui.includes('metricStateSample'));
  ok('i294 campaign badge one sample button apply sample',ui.includes('{t("apply")} ({t("sample63")})')&&det.includes('{t("apply")} ({t("sample63")})'));
  ok('i294 blog gradient icon pattern cover never blank',blog.includes('blog294-cover')&&blog.includes('blog294-icon')&&!blog.includes('height: 180, background: "#f5f3ff"')&&css.includes('.blog294-cover{height:150px')&&css.includes('radial-gradient(rgba(255,255,255,.28)'));
@@ -3690,9 +3690,27 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i297 creator-rules canonical parity redirect target',cr.includes('langAlternates("/promoter-rules")')&&!cr.includes('langAlternates("/creator-rules")')&&pr.includes('langAlternates("/promoter-rules")'));
  const vis297=['src/app/dashboard/notifications/page.tsx','src/app/dashboard/admin/page.tsx','src/app/dashboard/orders/[id]/roi/page.tsx','src/components/widgets.tsx'].map(f=>readFileSync(f,'utf8')).join(' ');
  ok('i297 visible creator hire wording promoter',vis297.includes('All promoters')&&vis297.includes('Promoter verified')&&vis297.includes('Promoter result')&&!vis297.includes('before you hire'));
- ok('i297 provenance iteration local label',build.includes('ITERATION = 297')&&build.includes('local-297'));
+ ok('i297 provenance iteration local label',/ITERATION = 29\d/.test(build)&&/local-29\d/.test(build)); // i298 superseded label
  ok('i297 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i297 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
+}
+{ // Iteration 298 deep human-eye desktop 68% visual batch LOCAL (live i297; no push)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-298.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ css=readFileSync('src/app/globals.css','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),creators=readFileSync('src/app/creators/page.tsx','utf8'),
+ blog=readFileSync('src/app/blog/page.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),inner=readFileSync('src/components/inner76.tsx','utf8'),
+ ref=readFileSync('src/app/referral/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),
+ cats=readFileSync('src/app/categories/page.tsx','utf8');
+ ok('i298 hero pill fit headline break glow gone',home.includes('home298-badge')&&css.includes('.home298-badge{width:auto!important')&&css.includes('.home298 h1 em{display:block}')&&css.includes('.hero.home298::before'));
+ ok('i298 campaigns sticky toolbar pills wrap cue gone',camp.includes('camp298-toolbar')&&css.includes('.camp298-toolbar{position:sticky')&&css.includes('.chip298-wrap,.help298-pills{flex-wrap:wrap!important')&&css.includes('.chipcue224{display:none!important}'));
+ ok('i298 sample badge strong disabled unmistakable',css.includes('.camp217-sample{background:#6d28d9!important')&&css.includes('button.camp84-applied:disabled')&&css.includes('cursor:not-allowed!important'));
+ ok('i298 creators no duplicate chips sidebar thin scrollbar cover shrink',!creators.includes('creators294-chips')&&css.includes('.filters295::-webkit-scrollbar{width:6px}')&&css.includes('.creator-cover{height:92px!important'));
+ ok('i298 blog lang once cover centred read aligned',blog.includes('blog298-langs')&&(blog.match(/English · বাংলা · हिन्दी · नेपाली/g)||[]).length===1&&css.includes('.blog294-icon{position:static!important')&&css.includes('.blog298-read{margin-top:auto'));
+ ok('i298 help pills wrap cards fill gethelp textarea drop',help.includes('help298-pills')&&help.includes('help298-card')&&inner.includes('help298-area')&&inner.includes('help298-drop')&&css.includes('.help298-area{min-height:118px!important'));
+ ok('i298 referral shrink active nav purple categories fill',ref.includes('maxWidth: 680')&&css.includes('.nav a.on,.nav a[aria-current="page"]{color:var(--purple)!important')&&cats.includes('cat298-card')&&css.includes('.cat298-card{min-height:190px'));
+ ok('i298 auth side fill google G checkbox contrast',login.includes('auth298-side')&&signup.includes('auth298-side')&&login.includes('g298')&&signup.includes('g298')&&signup.includes('auth298-check')&&css.includes('.auth298-side h1 em{color:#bef264!important}'));
+ ok('i298 provenance iteration local label',build.includes('ITERATION = 298')&&build.includes('local-298'));
+ ok('i298 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i298 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

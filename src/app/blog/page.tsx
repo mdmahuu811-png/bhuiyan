@@ -53,22 +53,22 @@ export default function BlogPage() {
               onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }} aria-label={L.search} maxLength={120} />
             {tags.map((x) => <button key={x} type="button" className={`btn ${tag === x ? "btn-purple" : "btn-ghost"}`} aria-pressed={tag === x} onClick={() => setTag(x)}>{x === "All" ? L.all : L[tagKey272[x]] ?? x}</button>)}
           </div>
+          <p className="blog298-langs">English · বাংলা · हिन्दी · नेपाली</p>{/* i298 language list once, not repeated on every card */}
           <p style={{ color: "var(--gray)" }} aria-live="polite">{(shown.length === 1 ? L.one : L.many).replace("{n}", String(shown.length))}</p>
           {shown.length ? (
             <div className="grid3">
               {shown.map((p) => (
-                <article key={p.slug} className="card" style={{ overflow: "hidden", position: "relative" }}>
+                <article key={p.slug} className="card blog298-card" style={{ overflow: "hidden", position: "relative" }}>
                   <Link href={`/blog/${p.slug}`} className="card-stretch" aria-label={titleOf(p)} />
                   <div className={`blog294-cover tag-${p.tag.replace(/[^a-z]/gi, "").toLowerCase()}`}>{/* i294 gradient icon pattern cover, never blank panel */}
                     <span className="blog294-icon" aria-hidden="true"><LineIcon name={p.tag === "Campaigns" ? "megaphone" : p.tag === "Growth" ? "chart" : p.tag === "Platform" ? "globe" : "sparkles"} size={30} /></span>
                     <span className="chip" style={{ background: "#ede9fe", color: "#6d28d9" }}>{L[tagKey272[p.tag]] ?? p.tag}</span>{" "}
-                    <span className="chip">English · বাংলা · हिन्दी · नेपाली</span>
                   </div>
-                  <div style={{ padding: 24 }}>
+                  <div className="blog298-body" style={{ padding: 24 }}>
                     <h3 style={{ margin: "0 0 10px", fontSize: 19, lineHeight: 1.4 }}>{titleOf(p)}</h3>
                     <p style={{ color: "var(--gray)", lineHeight: 1.6, margin: "0 0 14px" }}>{descOf(p)}</p>
                     <p style={{ color: "var(--gray)", fontSize: 13, margin: "0 0 12px" }}>{`${p.author} · ${dateOf(p)} · ${readOf(p)}`}</p>
-                    <span style={{ color: "var(--purple)", fontWeight: 700 }}>{L.read}</span>
+                    <span className="blog298-read" style={{ color: "var(--purple)", fontWeight: 700 }}>{L.read}</span>
                   </div>
                 </article>))}
             </div>) : (

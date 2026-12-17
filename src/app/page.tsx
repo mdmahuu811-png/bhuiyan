@@ -15,10 +15,10 @@ export default function Home() {
     <>
       <JsonLd data={faqLd(faqs.slice(0, 2))} />{/* i269 structured data = visible home FAQ 2 only, never invisible questions */}
       {/* HERO */}
-      <section className="hero home51 home54 home139 home144">
+      <section className="hero home51 home54 home139 home144 home298">
         <div className="wrap hero-in">
           {/* i122 signed-in welcome moved below hero, hero stays clean */}
-          <span className="hero-badge home139-badge">{t("heroBadge")}</span>
+          <span className="hero-badge home139-badge home298-badge">{t("heroBadge")}</span>
           <h1 aria-label={`${t("heroTitleA")} ${t("heroTitleB")}`}>{t("heroTitleA")}{" "}<em>{t("heroTitleB")}</em></h1> {/* i221 hero221 accessible spacing */} {/* i211 spacing never swallowed */}
           <p className="hero-sub">{t("heroSub")}</p>
           <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>

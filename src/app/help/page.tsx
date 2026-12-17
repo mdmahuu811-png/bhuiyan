@@ -43,7 +43,7 @@ export default function HelpPage() {
               aria-label={t("helpSearchLabel237")} />
           </div>
           <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")}</p>
-          <div className="chip-row help293-chips help294-pills" style={{ marginBottom: 40 }}>{/* i293 pills start at left with fade scroll cue, never cut both sides */}
+          <div className="chip-row help293-chips help294-pills help298-pills" style={{ marginBottom: 40 }}>{/* i293 pills start at left with fade scroll cue, never cut both sides */}
             <button type="button" className={!topic233 ? "on" : ""} aria-pressed={!topic233} onClick={() => setTopic233("")}>{t("all49")}</button>
             {cats.map(([icon, title]) => (
               <button key={title} type="button" className={topic233 === title ? "on" : ""} aria-pressed={topic233 === title} onClick={() => setTopic233(topic233 === title ? "" : title)}><LineIcon name={icon} size={16} /> {catLabel237[title] ?? title}</button>
@@ -55,7 +55,7 @@ export default function HelpPage() {
           {!bothEmpty272 && <><div className="sec-head"><h2>{t("helpArticles237")}</h2></div>{/* i290 no empty articles heading; comment in braces, never rendered */}
           <div className="grid3" style={{ marginBottom: 64 }}>
             {articles233.map((a) => (
-              <Link key={a.slug} href={`/help/${a.slug}`} className="card cat">
+              <Link key={a.slug} href={`/help/${a.slug}`} className="card cat help298-card">
                 <span className="chip">{catLabel237[a.cat] ?? a.cat}</span>
                 <h3 style={{ marginTop: 14 }}>{artTitle237(a as HelpArticleFull)}</h3>
                 <p>{t("helpRead237")}</p>

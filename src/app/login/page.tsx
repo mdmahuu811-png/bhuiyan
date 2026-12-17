@@ -59,7 +59,7 @@ function Inner() {
   }
   return (
     <div className="auth auth51">
-      <div className="auth-side auth189-side">
+      <div className="auth-side auth189-side auth298-side">
         <span className="login189-stage"><video className="login189-video" src={IFTO201_VIDEO} poster={IFTO201_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={170} height={170} /></span><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
@@ -85,7 +85,7 @@ function Inner() {
         {resetArm257 && <div className="ok" role="status">{L285.resetAsk(email.trim())} <button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={forgot} disabled={busy}>{L285.yes}</button> <button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => setResetArm257(false)}>{L285.cancel}</button></div>}
         <button className="btn btn-purple" style={{ width: "100%" }} disabled={busy}>{busy ? <><img src="/api/img224/mascot?v=234" alt="" width={22} height={18} style={{ verticalAlign: -4, marginRight: 8 }} />{L285.wait}</> : t("login")}</button>
         <div className="divider">{L285.or}</div>
-        <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>{L285.google}</button>
+        <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}><span className="g298" aria-hidden="true">G</span>{L285.google}</button>
       </form>
     </div>
   );

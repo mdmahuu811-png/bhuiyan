@@ -153,10 +153,7 @@ function Directory() {
               <option value="followers">{t("mostFollowers241")}</option>
             </select>
           </div>
-          <div className="chip-row creators294-chips" role="group" aria-label={t("category241")}>{/* i294 right fade cue, Sports never silently clipped */}
-            <button type="button" className={!cats.length ? "on" : ""} onClick={() => { setCats([]); setPage(1); }}>{t("all49")}</button>
-            {categories.map((c) => <button key={c.name} type="button" className={cats.includes(c.name) ? "on" : ""} aria-pressed={cats.includes(c.name)} onClick={() => toggle(cats, setCats, c.name)}>{t(CATKEY273[c.name] ?? c.name)}</button>)}
-          </div>
+          {/* i298 duplicate category chips removed: sidebar Filters owns category (desktop+mobile), one filter only */}
           <p style={{ color: "var(--gray)", marginTop: 0, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
             {loading ? t("loadingPromoters241") : results.length === 0 ? L250.zero : results.length === 1 ? L250.one : `${t("showing")} ${(safePage - 1) * PAGE + 1}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${L250.res}`}
             {!loading && <DemoBadge live={live} />}

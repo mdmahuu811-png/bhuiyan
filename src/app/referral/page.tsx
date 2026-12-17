@@ -15,7 +15,7 @@ export default function P() {
   const { lang } = useLang(); const d = L287[lang] || L287.en;
   return (<>
     <PageHero title={d.title} sub={d.sub} />
-    <section className="sec"><div className="wrap" style={{ maxWidth: 860 }}>
+    <section className="sec"><div className="wrap ref298-wrap" style={{ maxWidth: 680 }}>
       {/* i292 one not-live disclosure in hero sub; internal guard panels removed from public page */}
       <ReferralPanel />
       <div className="ref294-actions" style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>

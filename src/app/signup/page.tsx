@@ -106,7 +106,7 @@ function Inner() {
   }
   return (
     <div className="auth auth201">
-      <div className="auth-side">
+      <div className="auth-side auth298-side">
         <h1>{L271.join} <em>Iftopia</em> {L271.today}</h1>
         <p>{L271.sub}</p>
         <ul><li>{L271.free}</li><li>{L271.pend}</li><li>{L271.pay}</li><li>{L271.langs}</li></ul>
@@ -132,14 +132,14 @@ function Inner() {
             </div></div>
           <div className="auth122-terms auth123-checks auth124-checks auth125-checks auth126-checks">
           <label className="auth122-check auth124-check auth125-check auth126-check">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 4 }} />
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="auth298-check" />
             <span>I agree to the <Link href="/terms" onClick={(e) => e.stopPropagation()} style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link>, <Link href="/privacy" onClick={(e) => e.stopPropagation()} style={{ color: "var(--purple)", fontWeight: 700 }}>Privacy Policy</Link>, <Link href="/refund-policy" onClick={(e) => e.stopPropagation()} style={{ color: "var(--purple)", fontWeight: 700 }}>Earnings &amp; Cancellations</Link> and <Link href="/promoter-rules" onClick={(e) => e.stopPropagation()} style={{ color: "var(--purple)", fontWeight: 700 }}>Promoter Rules</Link>.{" "}<span>{t("ageAttest")}</span></span>
           </label>
           <p style={{ color: "var(--gray)", fontSize: 12, margin: "6px 0 0" }}>{L271.ageNote} {L286.ver}</p>
           </div>{/* i125 one terms row only; i271 age self-declaration disclosed on its own line */}
           <button className="btn btn-lime" style={{ width: "100%" }}>Continue →</button>
           <div className="divider">OR</div>
-          <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>
+          <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}><span className="g298" aria-hidden="true">G</span>Continue with Google</button>
         </>) : (<>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("creatorSignupNote")}</p>
           <div className="field"><label className="lbl" htmlFor="username">Username (your public profile link)</label>

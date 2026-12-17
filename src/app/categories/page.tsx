@@ -22,7 +22,7 @@ export default function CategoriesPage() {
         <div className="wrap">
           <div className="grid4">
             {categories.map((c) => (
-              <Link key={c.name} href={`/categories/${slugify(c.name)}`} className="card cat cat295-card">
+              <Link key={c.name} href={`/categories/${slugify(c.name)}`} className="card cat cat295-card cat298-card">
                 <div className="cat-ic" aria-hidden="true">{c.icon}</div>
                 <h3>{t(CATKEY273[c.name] ?? c.name)}</h3>
                 <p>{catDesc273(c, lang)}</p>

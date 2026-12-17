@@ -174,10 +174,10 @@ export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => v
           <div className="pf73-field"><label className="pf73-lbl" htmlFor="help-subject">{t("subject76")} *</label>
             <input id="help-subject" className="pf73-input" value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
           <div className="pf73-field"><label className="pf73-lbl" htmlFor="help-message">{t("message76")} *</label>
-            <textarea id="help-message" className="pf73-input pf73-area" rows={4} value={message} onChange={(e) => setMessage(e.target.value)} /></div>
+            <textarea id="help-message" className="pf73-input pf73-area help298-area" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} /></div>
           {!valid && (subject || message) ? <p className="ov83-hint" role="status">{t("ticketNeed83")}</p> : null}
           <label className="pf73-lbl">{t("attachments76")}</label>
-          <label className="dropzone76">
+          <label className="dropzone76 help298-drop">
             <LineIcon name="upload" size={26} /><span>{files.length ? files.join(", ") : t("uploadFiles76")}</span>
             <input type="file" multiple hidden aria-label={t("attachments76")}
               onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5).map((f) => f.name))} />
