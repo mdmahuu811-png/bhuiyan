@@ -3811,9 +3811,23 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i306 locks fb tiktok youtube real followers',prof.includes('["facebook", "Facebook"')&&prof.includes('["tiktok", "TikTok"')&&prof.includes('["youtube", "YouTube"')&&!prof.includes('Instagram')&&prof.includes('ok && fol ? fol : "—"'));
  ok('i306 no custom url district preview',!prof.includes('iftopia.com/')&&!prof.includes('Public profile preview')&&!prof.includes('Dubai'));
  ok('i306 i18n four languages',i18n.includes('extra306')&&i18n.includes('connectedChannels306:"Connected channels"'));
- ok('i306 provenance',build.includes('ITERATION = 306')&&build.includes('local-306'));
+ ok('i306 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i307 superseded
  ok('i306 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i306 splash faq2 locks',home.includes('[1,2].map'));
+}
+
+{ // i307 mobile app-feel
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-307.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),dash=readFileSync('src/components/dash.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),lay=readFileSync('src/app/layout.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i307 bottom tab bar five tabs',dash.includes('tab307')&&dash.includes('/dashboard/campaigns')&&dash.includes('/dashboard/applications')&&dash.includes('/dashboard/orders')&&dash.includes('/dashboard/earnings')&&dash.includes('more307')&&dash.includes('setDrawer103(true)'));
+ ok('i307 tab bar safe-area active touch',css.includes('.tab307{display:flex;position:fixed')&&css.includes('env(safe-area-inset-bottom)')&&css.includes('.tab307 a.on{color:#6d28d9')&&css.includes('min-height:54px'));
+ ok('i307 pwa standalone app window',man.includes('display: "standalone"')&&man.includes('display_override')&&man.includes('start_url: "/dashboard/campaigns"')&&man.includes('background_color: "#faf9f7"')&&lay.includes('black-translucent'));
+ ok('i307 tap overscroll text-size',css.includes('-webkit-tap-highlight-color:transparent')&&css.includes('overscroll-behavior-y:contain')&&css.includes('touch-action:manipulation')&&css.includes('-webkit-text-size-adjust:100%'));
+ ok('i307 no h-scroll touch48 no-ios-zoom',css.includes('overflow-x:clip')&&css.includes('button,a.btn,.btn,input,select,textarea{min-height:48px}')&&css.includes('input,select,textarea{font-size:16px!important}'));
+ ok('i307 mascot above tab bar transition',css.includes('.mascot-coach{bottom:calc(92px + env(safe-area-inset-bottom))!important')&&css.includes('@keyframes app307-in')&&css.includes('prefers-reduced-motion:reduce'));
+ ok('i307 i18n more four languages',i18n.includes('extra307')&&i18n.includes('more307:"More"')&&i18n.includes('more307:"আরো"'));
+ ok('i307 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i309 superseded
+ ok('i307 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
+ ok('i307 splash faq2 locks',home.includes('[1,2].map'));
 }
 
 { // i303 real AI backend: server route holds keys, chat falls back to FAQ, layout untouched
@@ -3860,6 +3874,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i308 mobile first no hscroll stacked cards big taps 16px inputs',adm308.includes('overflow-x:hidden')&&adm308.includes('adm308-tabs')&&adm308.includes('overflow-x:auto')&&adm308.includes('font-size:16px!important')&&adm308.includes('min-height:48px')&&adm308.includes('grid-template-columns:1fr')&&adm308.includes('@media(min-width:720px)')&&adm308.includes('adm308-sticky')&&!adm308.includes('<table'));
  ok('i308 desktop polish dark theme brand palette',adm308.includes('desktop polish + dark theme')&&adm308.includes('linear-gradient(135deg,var(--purple)')&&adm308.includes('@media(min-width:1024px)')&&adm308.includes('html[data-theme="dark"] .adm308-card'));
  ok('i308 ops previews collapsed real queues first',adm308.includes('Preview panels archive')&&adm308.includes('<details'));
+}
+{ // i309 merge admin+mobile + profile edit separate page
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-309.md','utf8'),prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),edit309=readFileSync('src/app/dashboard/profile/edit/page.tsx','utf8'),adm=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),dash=readFileSync('src/components/dash.tsx','utf8');
+ ok('i309 profile edit separate dashboard page',edit309.includes('export { default } from "../page"')&&prof.includes('/dashboard/profile/edit')&&prof.includes('endsWith("/profile/edit")')&&prof.includes('{!edit200 && <div className="pf306-id">')&&prof.includes('{!edit200 && <section className="pf306-chans"'));
+ ok('i309 admin kept mobile kept',adm.includes('adm308-tabs')&&dash.includes('tab307'));
+ ok('i309 provenance',build.includes('ITERATION = 309')&&build.includes('local-309'));
+ ok('i309 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -199,6 +199,12 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
           <button type="button" onClick={() => { setDrawer103(false); logout(); }}><SideIcon71 name="logout" />{demo && !user ? t("exitDemo") : t("logout")}</button>
         </div>
       </aside>
+      <nav className="tab307" aria-label="App">
+        {([["search","browseCampaigns","/dashboard/campaigns",["/dashboard/campaigns","/campaigns"]],["briefcase","myApplications","/dashboard/applications",["/dashboard/applications"]],["bag","myOrders","/dashboard/orders",["/dashboard/orders","/dashboard/my-work"]],["chart","earnings77","/dashboard/earnings",["/dashboard/earnings","/dashboard/wallet"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>(
+          <Link key={label} href={href} className={isOn(href,match)?"on":""} aria-current={isOn(href,match)?"page":undefined}><SideIcon71 name={icon}/><span>{t(label)}</span>{badge131[label]&&badge131[label]!=="0"?<i aria-hidden/>:null}</Link>
+        ))}
+        <button type="button" onClick={()=>setDrawer103(true)} aria-label={t("drawer105")}><SideIcon71 name="grid"/><span>{t("more307")}</span></button>
+      </nav>
       <div className="dash-main"><div data-path={path} className={/\/dashboard\/(settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
         {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(full274)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div className={headCls} style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>

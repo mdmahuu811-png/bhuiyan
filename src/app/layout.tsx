@@ -25,7 +25,7 @@ export const viewport: Viewport = { themeColor: "#6d28d9", width: "device-width"
 export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: { icon: [{ url: "/icon", type: "image/png", sizes: "512x512" }], apple: [{ url: "/apple-icon", type: "image/png", sizes: "180x180" }] }, // i194 mascot favicon
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Iftopia" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent" /* i307 standalone app status bar over safe-area header */, title: "Iftopia" },
   metadataBase: new URL("https://goiftopia.vercel.app"),
   alternates: langAlternates("/"),
   openGraph: { title: "Iftopia — Logo Promotion for Promoters", description: "Facebook, TikTok and YouTube promoters apply to logo-promotion campaigns and earn in US dollars per million counted views." /* i223 promoter-only OG, no brand-hire claim */, type: "website", url: "/", siteName: "Iftopia", locale: "en_US" },

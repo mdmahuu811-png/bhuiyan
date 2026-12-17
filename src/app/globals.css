@@ -5477,6 +5477,41 @@ html body .camp114 .camp84-desc.camp299-desc{display:-webkit-box!important;-webk
 .pf306-status.on{color:#15803d;background:#dcfce7}
 @media(max-width:900px){.pf306-id{flex-wrap:wrap;padding:26px}.pf306-side{justify-items:start}.pf306-chans{padding:24px 26px 8px}}
 @media(max-width:640px){.pf306-id{gap:18px;padding:20px}.pf306-avatar{width:104px;height:104px;font-size:36px}.pf306-name{font-size:27px}.pf306-bio{font-size:15px}.pf306-side{width:100%}.pf306-strength{gap:12px}.pf306-ring{width:76px;height:76px}.pf306-chans{padding:20px 18px 6px}.pf306-chan{gap:12px;padding:16px 0;flex-wrap:wrap}.pf306-chan-ico{width:52px;height:52px}.pf306-chan-main b{font-size:17px}.pf306-fol{min-width:64px}.pf306-fol b{font-size:17px}.pf306-status{padding:6px 10px;font-size:13px}}
+
+/* i307 MOBILE APP-FEEL: phone browser = highly-developed app.
+   Mino+Ajgubi mobile pattern; desktop untouched (<=900/768 only
+   except harmless tap/overscroll defaults). */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
+a,button,[role="button"],summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tab307{display:none}
+@media(max-width:768px){
+ html,body{overflow-x:clip;max-width:100%}
+ img,video,svg{max-width:100%}
+ .hdr{padding-top:env(safe-area-inset-top)}
+ /* bottom tab bar: Browse Applications Orders Earnings More */
+ .tab307{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #ece9e2;box-shadow:0 -10px 34px rgba(15,23,42,.09);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .tab307 a,.tab307 button{position:relative;flex:1 1 0;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;font:inherit;color:#7a8194;border-radius:14px;cursor:pointer;text-decoration:none;padding:4px 2px}
+ .tab307 .side-icon71{width:23px;height:23px}
+ .tab307 span{font-size:10.5px;font-weight:700;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .tab307 a.on{color:#6d28d9;background:#f3efff}
+ .tab307 a:active,.tab307 button:active{transform:scale(.96)}
+ .tab307 i{position:absolute;top:7px;right:calc(50% - 17px);width:8px;height:8px;border-radius:50%;background:#84cc16;border:2px solid #fff}
+ .dash-main{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ /* floating mascot floats above tab bar, never covers it/content */
+ .mascot-coach{bottom:calc(92px + env(safe-area-inset-bottom))!important;right:max(10px,env(safe-area-inset-right))!important}
+ .toasts,.cookie{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+ /* touch targets + no iOS input zoom */
+ button,a.btn,.btn,input,select,textarea{min-height:48px}
+ input,select,textarea{font-size:16px!important}
+ /* app page transition, no layout shift */
+ .dash-in77{animation:app307-in .22s ease-out}
+ @keyframes app307-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+ .btn:active,button:active{transform:scale(.98)}
+}
+@media(max-width:430px){.tab307 span{font-size:10px}.dash-in77 h1{font-size:28px!important}}
+@media(prefers-reduced-motion:reduce){.dash-in77{animation:none}.tab307 a:active,.btn:active{transform:none}}
 /* i303 stable chat box: fixed height inside the content area, messages
    scroll inside the box, composer pinned at the box bottom. Chat-box
    selectors only — dashboard shell/sidebar/layout untouched. Before this,

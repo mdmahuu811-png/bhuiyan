@@ -4,11 +4,13 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Iftopia — Logo Promotion for Promoters",
     short_name: "Iftopia",
     description: "Promoters apply to logo-promotion campaigns and earn US dollars per million counted views.",
-    start_url: "/",
+    id: "/",
+    start_url: "/dashboard/campaigns", // i307 installed app opens like an app, login gate when signed out
     scope: "/",
     display: "standalone",
+    display_override: ["standalone", "minimal-ui"], // i307 app window, never browser chrome first
     orientation: "portrait",
-    background_color: "#ffffff",
+    background_color: "#faf9f7", // i307 splash matches in-app splash cream
     theme_color: "#6d28d9",
     lang: "en",
     categories: ["business", "productivity"], // i234 promoter, not shopping
@@ -25,6 +27,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "Browse campaigns", short_name: "Campaigns", description: "Logo-promotion campaigns promoters can apply to", url: "/campaigns" },
       // Signed-out taps land on the labelled login gate, never private data.
       { name: "My Applications", short_name: "Applications", description: "Your campaign applications (log in required)", url: "/dashboard/applications" },
+      { name: "Earnings", short_name: "Earnings", description: "Your promoter earnings (log in required)", url: "/dashboard/earnings" },
       { name: "Views calculator", short_name: "Calculator", description: "Estimate promoter earnings per million counted views", url: "/calculator" },
     ],
   };

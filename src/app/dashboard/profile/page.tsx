@@ -98,9 +98,13 @@ export default function P() {
   const [walletReady150, setWalletReady150] = useState<boolean | null>(null);
   const [everSaved151, setEverSaved151] = useState(false);
   // i200  Edit Profile opens ONE combined edit tab (Identity+About/My Channels together, not separate pages); confirm returns to profile showing saved data.
+  // i309 owner: Edit Profile is a SEPARATE dashboard page (/dashboard/profile/edit),
+  // never a scroll-down section on the profile page. ?edit=1 legacy redirects there.
   const [edit200, setEdit200] = useState(false);
-  const setEditUrl200 = (on:boolean) => { setEdit200(on); try { const u=new URL(window.location.href); if(on) u.searchParams.set("edit","1"); else u.searchParams.delete("edit"); window.history.pushState(null,"",u); } catch {} };
-  useEffect(() => { const read200=()=>setEdit200(new URLSearchParams(window.location.search).get("edit")==="1"); read200(); window.addEventListener("popstate",read200); return ()=>window.removeEventListener("popstate",read200); }, []); const [loadRetry151, setLoadRetry151] = useState(0);
+  const setEditUrl200 = (on:boolean) => { window.location.href = on ? "/dashboard/profile/edit" : "/dashboard/profile"; };
+  useEffect(() => { const isEdit309 = window.location.pathname.replace(/\/$/,"").endsWith("/profile/edit");
+    if (!isEdit309 && new URLSearchParams(window.location.search).get("edit")==="1") { window.location.replace("/dashboard/profile/edit"); return; }
+    setEdit200(isEdit309); if (isEdit309) window.scrollTo(0,0); }, []); const [loadRetry151, setLoadRetry151] = useState(0);
   useEffect(() => { // i151 wallet row never stale after My Wallet in another tab
     const refresh = () => { const w = loadWallet150(uid); setWalletReady150(PAY75.some((m) => ready150(m, w))); };
     window.addEventListener("focus", refresh);
@@ -322,7 +326,7 @@ export default function P() {
         {/* i306 owner-done exact pattern: identity card + Connected channels.
             Locks adapted: Facebook/TikTok/YouTube only, real followers only,
             no custom URL/district/preview, Edit combined tab unchanged. */}
-        <div className="pf306-id">
+        {!edit200 && <div className="pf306-id">
           <span className="pf306-ava-wrap">
             <span className="pf306-avatar">{f.avatarUrl && !imgErr150
               ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} width={148} height={148} decoding="async" onError={() => setImgErr150(true)} />
@@ -360,8 +364,8 @@ export default function P() {
                   {t("completeProfile306")} <LineIcon name="chevR" size={15} /></button>}</span>
             </span>
           </span>
-        </div>
-        <section className="pf306-chans" aria-label={t("connectedChannels306")}>
+        </div>}
+        {!edit200 && <section className="pf306-chans" aria-label={t("connectedChannels306")}>
           <div className="pf306-chans-head"><h2>{t("connectedChannels306")}</h2>
             <button type="button" className="pf306-manage" onClick={() => setEditUrl200(true)}>
               {t("manageAll306")} <LineIcon name="chevR" size={16} /></button></div>
@@ -380,14 +384,14 @@ export default function P() {
               ? <a key={k} className="pf306-chan" href={normLink149(f.channels[k].url)} target="_blank" rel="noopener noreferrer">{inner}</a>
               : <button type="button" key={k} className="pf306-chan" onClick={() => setEditUrl200(true)}>{inner}</button>;
           })}
-        </section>
+        </section>}
         {loadFail150 && <div className="st90-errbox" role="alert">{t("loadFail150")}{" "}
           <button type="button" className="st90-link" onClick={() => setLoadRetry151(loadRetry151 + 1)}>{t("retryLoad150")}</button></div>}
         {msg && <div className="ok" role="status">{msg}</div>}
         {err && <div className="st90-errbox" role="alert">{err}</div>}
         {/* i156: preview card deleted (duplicate avatar/name/%); one slim
             progress row, live pct once, next step right. Hidden at 100% clean. */}
-        {pct === 100 && !dirty &&
+        {!edit200 && pct === 100 && !dirty &&
           <p className="pf150-next" role="status">{t("readyBrowse150")} <Link href="/dashboard/campaigns">{t("browse149")} →</Link></p>}
 
         {edit200 && <div className="pf200-edit" role="region" aria-label={t("editProfile160")}>

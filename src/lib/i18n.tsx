@@ -1385,6 +1385,10 @@ const extra306: Record<string, Record<string,string>> = {
  ne:{connectedChannels306:"Connected channels",manageAll306:"सबै manage गर्नुहोस्",connected306:"Connected",profileStrength306:"Profile strength",almostThere306:"झण्डै पूरा",completeProfile306:"Profile complete गर्नुहोस्"},
 };
 for (const l of Object.keys(extra306)) Object.assign(dict[l as Lang], extra306[l]);
+const extra307: Record<string, Record<string,string>> = {
+ en:{more307:"More"}, bn:{more307:"আরো"}, hi:{more307:"और"}, ne:{more307:"थप"},
+};
+for (const l of Object.keys(extra307)) Object.assign(dict[l as Lang], extra307[l]);
 
 // Iteration 172: Settings legal rows (Mino profile pattern) + light-red sign out.
 const extra172: Record<string, Record<string,string>> = {
