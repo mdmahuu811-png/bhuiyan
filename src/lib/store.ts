@@ -1567,9 +1567,21 @@ export const SUPPORT_MACROS342 = [
   "Payment method নম্বরটা মিলিয়ে জানান। / Please confirm your wallet number.",
 ] as const;
 export async function contactToTicket342(m: { id: string; topic: string; message: string; senderUid: string }) {
-  if (!m.senderUid) throw new Error("contact-no-account342");
-  const id = await createTicketDoc(m.senderUid, { subject: (m.topic || "Contact").slice(0, 119),
-    body: m.message.slice(0, 4000), category: "contact" });
+  // i371 guest contact has no account: a ticket owned by "guest" is an
+  // orphan nobody can read/reply to — block it, email reply only.
+  if (!m.senderUid || m.senderUid === "guest") throw new Error("contact-guest371");
+  const subject = (m.topic || "Contact").trim().slice(0, 119) || "Contact";
+  const body = m.message.trim().slice(0, 4000);
+  if (!body) throw new Error("empty-ticket");
+  const { db } = await import("@/lib/firebase");
+  const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const id = `ct-${m.id}`.slice(0, 200); // i371 deterministic: retry never duplicates
+  const ref = doc(db, "tickets", id);
+  const existing = await timeout(getDoc(ref));
+  if (!existing.exists())
+    await timeout(setDoc(ref, { subject, category: "contact", body,
+      ownerUid: m.senderUid, status: "open", replies: [],
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
   await setContactStatus308(m.id, "closed");
   return id;
 }
@@ -1619,9 +1631,17 @@ export async function fetchPromoter360_341(uid: string): Promise<Promoter360_341
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
   const q = async (col: string, field: string) => {
-    const snap = await timeout(fs.getDocs(fs.query(fs.collection(db, col),
-      fs.where(field, "==", uid), fs.limit(20))));
-    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) } as Record<string, unknown> & { id: string }));
+    // i371 newest 20 by createdAt desc (composite indexes in repo);
+    // until indexes publish, fall back to unordered + client sort.
+    try {
+      const snap = await timeout(fs.getDocs(fs.query(fs.collection(db, col),
+        fs.where(field, "==", uid), fs.orderBy("createdAt", "desc"), fs.limit(20))));
+      return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) } as Record<string, unknown> & { id: string }));
+    } catch {
+      const snap = await timeout(fs.getDocs(fs.query(fs.collection(db, col),
+        fs.where(field, "==", uid), fs.limit(20))));
+      return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) } as Record<string, unknown> & { id: string }));
+    }
   };
   const [apps, orders, payouts, disputes, tickets, adm] = await Promise.all([
     q("applications", "creatorUid"), q("orders", "creatorUid"),
@@ -2608,16 +2628,23 @@ export async function updatePayoutStatus98(id: string, status: string) {
     // i324 (0.1) counter is rewritten to the EXACT recomputed held
     // after this failure (failed partial holds only the sent part,
     // i322 0.4) — a drifted/inflated counter heals here, never carries.
-    const pSnap324 = release250 ? await (tx.get as unknown as (q: unknown) =>
-      Promise<{ docs: { id: string; data: () => Record<string, unknown> }[]; size: number }>)(
+    const txGet371 = tx.get as unknown as (q: unknown) =>
+      Promise<{ docs: { id: string; data: () => Record<string, unknown> }[]; size: number }>;
+    const pSnap324 = release250 ? await txGet371(
       query(collection(db, "payoutRequests"), where("ownerUid", "==", d.ownerUid), limit(1000))) : null;
+    const oSnap371 = release250 ? await txGet371( // i371 ledger gross recomputed, full shape
+      query(collection(db, "orders"), where("creatorUid", "==", d.ownerUid), limit(1000))) : null;
     tx.update(ref, { status, updatedAt: serverTimestamp() });
     if (uRef && release250 && pSnap324) {
       const heldAfter324 = pSnap324.docs.reduce((sum, x) => sum + payoutHeldCents322(
         (x.id === id ? { ...x.data(), status } : x.data()) as never), 0);
       tx.set(uRef, { payoutReservedCents234: heldAfter324 }, { merge: true });
+      const integ371 = payoutIntegrity324({ orders: (oSnap371?.docs || []).map((x) => x.data()),
+        payouts: pSnap324.docs.map((x) => x.id === id ? { ...x.data(), status } : x.data()) });
       tx.set(doc(db, "payoutLedger353", String(d.ownerUid)),
-        { heldCents353: heldAfter324, updatedAt: serverTimestamp() }, { merge: true }); // i353 held released
+        { uid: String(d.ownerUid), grossCents353: integ371.recomputedGrossCents,
+          heldCents353: heldAfter324, updatedAt: serverTimestamp() },
+        { merge: true }); // i371 legacy ledger gets FULL shape, never held-only
     }
   }), 8000);
 }
@@ -3330,6 +3357,19 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     if (views < prevViews338) throw new Error("views-decreased338"); // i338 (1.3) counted views monotonic — lower the amount instead, never rewrite counted history
     const paidCents311 = Number.isInteger(d.paidCents311) ? Number(d.paidCents311) : 0;
     if (amountCents < paidCents311) throw new Error("amount-below-paid311"); // i311 already-paid money cannot be un-earned
+    // i371 approved amount freezes once pending payment / reserved for
+    // a payout request: changing it would break the declared gross /
+    // reservation the promoter already withdrew against.
+    if (amountCents !== centsOf250(d)
+        && ["pending payment", "payment pending"].includes(st309))
+      throw new Error("amount-frozen371");
+    if (amountCents !== centsOf250(d) && typeof d.creatorUid === "string" && d.creatorUid) {
+      const uSnap371 = await tx.get(doc(db, "users", d.creatorUid));
+      const reserved371 = uSnap371.exists()
+        && Number.isInteger(uSnap371.data().payoutReservedCents234)
+        ? Number(uSnap371.data().payoutReservedCents234) : 0;
+      if (reserved371 > 0) throw new Error("amount-frozen371");
+    }
     const cap309 = Number.isInteger(d.capCents309) && Number(d.capCents309) > 0 ? Number(d.capCents309) : capCents309;
     if (cap309 <= 0 && amountCents > 0 && !overrideCap311) throw new Error("cap-unknown311"); // i311 unknown cap is not unlimited
     if (cap309 > 0 && amountCents > cap309) throw new Error("amount-above-cap309"); // per-slot cap is a hard cap

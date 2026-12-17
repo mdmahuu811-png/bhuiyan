@@ -6,7 +6,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DashShell } from "@/components/dash";
 import { categories, accruedFor, safeHttpHref311 } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
-import { toast } from "@/components/widgets";
 import { RIGHT_ROWS, DEFAULT_RIGHTS, type RightsMap } from "@/lib/proof";
 import { validateAssetPack } from "@/lib/control";
 import {
@@ -363,6 +362,8 @@ const ERR309: Record<string, string> = {
   "announcement-expiry-past368": "Expiry date is in the past — pick today or a future date, or clear expiry. / মেয়াদের তারিখ পেরিয়ে গেছে — আজ বা ভবিষ্যতের তারিখ দিন, অথবা মেয়াদ খালি রাখুন।",
   "announcement-expiry-invalid368": "Expiry date is invalid. / মেয়াদের তারিখ ঠিক নেই।",
   "dispute-release-zero368": "Release is blocked at $0.00 — close without release instead. / $0 ছাড়া যাবে না — release ছাড়া close করুন।",
+  "amount-frozen371": "⛔ Amount is frozen — this order is pending payment / reserved for a payout request. Use dispute/correction path, not amount edit. / টাকা frozen — pending payment/reserved অবস্থায় amount বদলানো যাবে না।",
+  "contact-guest371": "Guest contact has no account — reply by email, no ticket can be created. / Guest-এর অ্যাকাউন্ট নেই — ইমেইলে উত্তর দিন।",
   "unfunded-override-required334": "This campaign is not fully funded by recorded brand money — selecting needs a written override reason (audited). / এই campaign-এ রেকর্ড করা ব্র্যান্ডের টাকায় পুরো funded নয় — সিলেক্ট করতে লিখিত override কারণ লাগবে (audit হবে)।",
 };
 const errText309 = (err: unknown) => ERR309[(err as Error)?.message || ""] || ((err as Error)?.message || "sync error — check connection/permissions");
@@ -539,6 +540,7 @@ export default function P() {
     setPageMeta329State(pageMetaRef329.current);
   };
   const [loadedTabs329, setLoadedTabs329] = useState<string[]>([]);
+  const [lookupFail371, setLookupFail371] = useState<string[]>([]); // i371 supporting-lookup failures, never swallowed
   const loadedTabsRef329 = useRef<Set<string>>(new Set());
   const loadersRef329 = useRef<Record<string, () => Promise<void>>>({});
   const queueSeqRef329 = useRef<Record<string, number>>({});
@@ -624,7 +626,9 @@ export default function P() {
         indexPending329: page.indexPending329, legacy329: page.legacy329,
         loaded: true, loading: false } }));
       setLoadErr309((prev) => prev.filter((x) => x !== label));
-      if (after) { try { await after(page.items); } catch { /* supporting lookup only */ } }
+      if (after) { try { await after(page.items);
+          setLookupFail371((prev) => prev.filter((x) => x !== label)); }
+        catch { setLookupFail371((prev) => prev.includes(label) ? prev : [...prev, label]); } } // i371 banner + blind actions disabled
     } catch {
       if (queueSeqRef329.current[name] !== seq) return;
       setPageMeta329((m) => ({ ...m, [name]: { cursor: m[name]?.cursor ?? null,
@@ -647,17 +651,18 @@ export default function P() {
   };
   const campOf360 = (id?: string) => camps.find((c) => c.id === id)
     || (id ? supportCamps360[id] : undefined);
-  function loadTab329(tabId: Tab308, force = false) {
-    if (!force && loadedTabsRef329.current.has(tabId)) return;
+  function loadTab329(tabId: Tab308, force = false): Promise<void> {
+    if (!force && loadedTabsRef329.current.has(tabId)) return Promise.resolve();
     loadedTabsRef329.current.add(tabId);
     setLoadedTabs329([...loadedTabsRef329.current]);
+    const runs371: Promise<void>[] = []; // i371 refresh awaits loaders
     const reg = (name: string, run: (append: boolean) => Promise<void>) => {
-      loadersRef329.current[name] = () => run(true); return run(false);
+      loadersRef329.current[name] = () => run(true); runs371.push(run(false));
     };
     if (tabId === "overview") { // i339 (1.2) bounded triage feed only
       const seq339 = ++triageSeqRef339.current;
       setTriageMeta339((m) => ({ ...m, loading: true }));
-      fetchAdminTriage339().then((r) => {
+      runs371.push(fetchAdminTriage339().then((r) => {
         if (triageSeqRef339.current !== seq339) return; // newer load wins
         setTriage339(r.rows);
         setTriageMeta339({ loaded: true, loading: false,
@@ -666,7 +671,7 @@ export default function P() {
         if (triageSeqRef339.current !== seq339) return;
         setTriageMeta339({ loaded: true, loading: false,
           failed: ["all queues"], approximate: false }); // never fake-empty
-      });
+      }));
     }
     if (tabId === "campaigns") {
       reg("campaigns", (a) => loadQueue329("campaigns", "campaigns",
@@ -736,6 +741,7 @@ export default function P() {
       loadersRef329.current["deletion requests"] = () =>
         loadQueue329("deletion requests", "deletion requests",
           fetchDeletionRequests308, setDeletions, (d) => d.uid, true);
+    return Promise.allSettled(runs371).then(() => undefined); // i371
   }
   const refresh = useCallback(async (tabOverride?: Tab308) => {
     const seq309 = ++refreshSeq309.current; // i309 older refresh never overwrites newer
@@ -765,12 +771,17 @@ export default function P() {
       support: ["tickets", "contact inbox"],
       more: ["disputes", "reports", "reviews", "audit log"], overview: [] };
     setPageMeta329((m) => Object.fromEntries(Object.entries(m).map(([n, v]) =>
-      [n, (activeQueues329[active] || []).includes(n) ? v : { ...v, loaded: false }])));
+      [n, (activeQueues329[active] || []).includes(n)
+        && !["reviews", "audit log", "deletion requests"].includes(n) // i371 lazy panels always reload on open
+        ? v : { ...v, loaded: false }])));
     loadedTabsRef329.current = new Set([active]);
     setLoadedTabs329([active]);
     setReveal339({}); // i339 accounts re-mask on every refresh
-    setSel339({}); // i339 bulk selection never survives a data refresh
-    loadTab329(active, true);
+    setSel339({}); // i339 bulk selection never survives a data refresh (bulk retain re-applies after)
+    setP360_341({}); setDel360_369({}); setVerifyDoc369({}); // i371 360/verify caches never stale
+    setSupportCamps360({}); setPreflight362(null); setLookupFail371([]);
+    await loadTab329(active, true); // i371 last-updated only after queues actually loaded
+    if (refreshSeq309.current !== seq309) return;
     setLastUpdated329(new Date().toLocaleTimeString("en-GB",
       { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit" }));
     setLoaded(true);
@@ -788,8 +799,8 @@ export default function P() {
     const url = `${window.location.pathname}?tab=${tabRef329.current}&item=${encodeURIComponent(id)}`;
     try { window.history.pushState(null, "", url); } catch {}
     try { await navigator.clipboard.writeText(window.location.origin + url);
-      toast("Link copied ✔ / লিংক কপি হয়েছে"); }
-    catch { toast("Link is in the address bar / লিংক ঠিকানার বারে আছে"); }
+      setResult362({ ok: true, text: "Link copied ✔ / লিংক কপি হয়েছে" }); }
+    catch { setResult362({ ok: false, text: "Copy failed — link is in the address bar / লিংক ঠিকানার বারে আছে" }); }
   };
   useEffect(() => {
     if (!isAdmin) return;
@@ -901,7 +912,7 @@ export default function P() {
         ? `\nOnly the first ${BULK_CAP339} (oldest selected) run now; the rest stay selected in the queue.` : "")
       + `\n/ ${capped339.length}টি আইটেমে bulk ${action} করবেন?`)) return;
     busyRef309.current = true; setBusy("bulk339" + queue);
-    let ok339 = 0; let auditFail362 = 0; const failed339: string[] = []; // i362
+    let ok339 = 0; let auditFail362 = 0; const failed339: string[] = []; const failedIds371: string[] = []; // i362+i371
     try {
       for (const item of capped339) {
         try {
@@ -916,16 +927,18 @@ export default function P() {
           setAudit((prev) => [e, ...prev.filter((x) => x.id !== e.id)]);
           if (e.remoteOk362 === false) auditFail362++; // i362 separate
           ok339++;
-        } catch (err) { failed339.push(`${item.label}: ${errText309(err)}`); }
+        } catch (err) { failed339.push(`${item.label}: ${errText309(err)}`); failedIds371.push(item.id); }
       }
     } finally { busyRef309.current = false; setBusy(""); }
-    setSel339((m) => ({ ...m, [queue]: [] }));
+    const retained371 = [...items.slice(BULK_CAP339).map((x) => x.id), ...failedIds371]; // i371 >25 + failed stay selected
     setResult362({ ok: !failed339.length && !auditFail362, // i362 inline
       text: (failed339.length
         ? `Bulk ${action}: ${ok339} done, ${failed339.length} failed — ${failed339.slice(0, 3).join(" · ")}${failed339.length > 3 ? " …" : ""}`
         : `Done ✔ Bulk ${action}: ${ok339} item(s) / ${ok339}টি হয়ে গেছে`)
+        + (retained371.length ? ` · ${retained371.length} retained selected / সিলেক্ট থাকল` : "")
         + (auditFail362 ? ` · ⚠️ audit remote save failed ×${auditFail362} (local copies kept)` : "") });
     await refresh();
+    if (retained371.length) setSel339((m) => ({ ...m, [queue]: retained371 })); // i371 after refresh clear
   }
   // i339 (1.2) age chip + stripe: icon + text + colour together, SLA is
   // an internal aim (never a promise to promoters), unknown stays unknown.
@@ -1153,6 +1166,9 @@ export default function P() {
           {loadErr309.includes("contact inbox") && <> </>}
           <div className="adm308-acts"><button className="btn btn-ghost" onClick={() => refresh()}>↻ Retry loading</button></div>
         </div>}
+        {lookupFail371.length > 0 && <div className="adm308-err" role="alert">
+          ⚠️ Lookup failed: {lookupFail371.join(", ")} — names/holds/campaigns may be missing; blind money/bulk actions are disabled. Refresh. / Lookup ব্যর্থ — Refresh করুন।
+          <div className="adm308-acts"><button className="btn btn-ghost" onClick={() => refresh()}>↻ Refresh / রিফ্রেশ</button></div></div>}
         {offline329 && <div className="adm329-offline" role="alert">
           📴 Offline — money buttons are locked until the connection returns. Do not pay from stale numbers.
           / অফলাইন — সংযোগ ফিরে না আসা পর্যন্ত টাকার বাটন বন্ধ। পুরনো হিসাব দেখে পেমেন্ট করবেন না।</div>}
@@ -1161,8 +1177,8 @@ export default function P() {
           / অ্যাপ ব্রাউজার ধরা পড়েছে — সাইন-ইন, কপি ও CSV এখানে ব্যর্থ হতে পারে। টাকার কাজ Chrome-এ করুন।
           <div className="adm308-acts"><button className="btn btn-ghost" onClick={async () => {
             try { await navigator.clipboard.writeText(window.location.href);
-              toast("Admin link copied ✔ / অ্যাডমিন লিংক কপি হয়েছে"); }
-            catch { toast("Copy failed — long-press the address bar / কপি হয়নি", "error"); } }}>
+              setResult362({ ok: true, text: "Admin link copied ✔ / অ্যাডমিন লিংক কপি হয়েছে" }); }
+            catch { setResult362({ ok: false, text: "Copy failed — long-press the address bar / কপি হয়নি" }); } }}>
             📋 Copy admin link / লিংক কপি</button></div></div>}
         {unconfirmed329 && <div className="adm329-unconfirmed" role="alert">
           <b>⚠️ Unconfirmed action / অনিশ্চিত কাজ:</b> {unconfirmed329.label} · {unconfirmed329.target}
@@ -1513,7 +1529,7 @@ export default function P() {
                   onClick={() => setSel339((m) => ({ ...m,
                     applications: eligible339.slice(0, BULK_CAP339).map((a) => a.id) }))}>
                   Select oldest {Math.min(BULK_CAP339, eligible339.length)} / পুরনো {Math.min(BULK_CAP339, eligible339.length)}টি সিলেক্ট</button>
-                <button className="btn btn-purple" disabled={!!busy || !chosen339.length}
+                <button className="btn btn-purple" disabled={!!busy || !chosen339.length || lookupFail371.includes("applications")}
                   onClick={() => bulkAct339("shortlist", "applications",
                     chosen339.map((a) => ({ id: a.id,
                       label: `${users.find((x) => x.uid === a.creatorUid)?.name || a.creatorName || "Promoter"} — ${a.campaignTitle}` })),
@@ -1840,7 +1856,7 @@ export default function P() {
                 {amtCents338 <= 0 && (o.proofLink || o.proof?.liveLink) && <p className="adm308-muted">⛔ Approve blocked: amount is $0.00 — enter counted views / amount first. / টাকা $0 — আগে views/amount লিখুন।</p>}
                 <div className="adm308-acts">
                   <button className="btn btn-lime" disabled={!!busy || offline329 || verdictBlock338 || amtCents338 <= 0 || (!o.proofLink && !o.proof?.liveLink)} title={offline329 ? ERR309["offline329"] : amtCents338 <= 0 ? ERR309["approve-amount-zero362"] : undefined} onClick={() => {
-                    if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313 NaN never reaches store
+                    if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { setResult362({ ok: false, text: "Failed: " + ERR309["invalid-views-amount"] }); return; } // i313 NaN never reaches store
                     if (dup338.length && !confirm309(`⚠️ Same proof link is on ${dup338.length} other order(s). Approve anyway? One post must not be paid twice. / একই প্রমাণ লিংক অন্য অর্ডারে আছে — তবু approve করবেন?`)) return; // i338 duplicate guard
                     if (overExpected338 && !confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. You re-checked the live post? Approve anyway? / ভিউ আশার ৩ গুণের বেশি — লাইভ পোস্ট আবার দেখেছেন?`)) return; // i338 >3x guard
                     if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
@@ -1852,7 +1868,7 @@ export default function P() {
                     { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/payment" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`); }}>
                     ✔ Approve {money308(amtCents338)} · {viewsEcho338(views)} views</button>
                   <button className="btn btn-ghost" disabled={!!busy || verdictBlock338} onClick={() => {
-                    if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313
+                    if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { setResult362({ ok: false, text: "Failed: " + ERR309["invalid-views-amount"] }); return; } // i313
                     if (overExpected338 && !confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. Save anyway? / ভিউ আশার ৩ গুণের বেশি — তবু সেভ করবেন?`)) return; // i338 >3x guard
                     if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
                     if (suggested > 0 && Math.abs(amt - suggested) > Math.max(0.01, suggested * 0.1) && !confirm309(`Amount $${amt.toFixed(2)} differs from views×rate suggestion $${suggested.toFixed(2)}. Continue?`)) return; // i314 extra-zero typo guard
@@ -1941,7 +1957,7 @@ export default function P() {
           {/* i339 (1.2) safe bulk: processing ONLY — recording payment
               (mark-paid) is NEVER bulk; every payment keeps its own
               TrxID receipt sheet, one by one. */}
-          {!run338 && (() => { const eligible339 = oldestFirst339(payouts.filter((p) =>
+          {!run338 && (() => { const eligible339 = oldestFirst339(payouts.filter(match).filter((p) => // i371 search-hidden never bulk-eligible
               payoutStatus98(p.status) === "pending"
               && p.status.toLowerCase() !== "processing"));
             const chosen339 = eligible339.filter((p) => (sel339.payouts || []).includes(p.id));
@@ -2002,6 +2018,7 @@ export default function P() {
               ...(mismatch324 ? ["⛔ Integrity mismatch / হিসাব মিলছে না"] : []),
               ...(kill324.payouts ? ["⛔ Kill switch: payouts paused / পেআউট বন্ধ"] : []),
               ...(offline329 ? ["📴 Offline / অফলাইন"] : []),
+              ...(lookupFail371.includes("payouts") ? ["⚠️ Lookup failed — refresh / Lookup ব্যর্থ"] : []), // i371 no blind pay
               ...(run338 && !chkDone338 ? ["⏳ Run checklist ticks pending / checklist বাকি"] : [])];
             const showGroup338 = run338 && (idx338 === 0
               || (displayPayouts338[idx338 - 1].method || "Unknown") !== (p.method || "Unknown"));
@@ -2128,7 +2145,7 @@ export default function P() {
         {tab === "promoters" && <>
           <div className="panel"><h3>Verification queue</h3>
             {/* i339 (1.2) safe bulk: verify ONLY — reject/revoke stay one-by-one */}
-            {(() => { const eligible339 = oldestFirst339(pending.filter((u) => { // i369 known doc only, never self
+            {(() => { const eligible339 = oldestFirst339(pending.filter(match).filter((u) => { // i369 known doc only, never self; i371 search-filtered
                 const full369 = users.find((x) => x.uid === u.uid);
                 return !!full369 && !full369.suspended && u.uid !== user?.uid; }));
               const unknown369 = pending.filter((u) => !users.find((x) => x.uid === u.uid)
@@ -2155,7 +2172,7 @@ export default function P() {
                     onClick={() => setSel339((m) => ({ ...m,
                       verification: eligible339.slice(0, BULK_CAP339).map((u) => u.uid) }))}>
                     Select oldest {Math.min(BULK_CAP339, eligible339.length)} / পুরনো {Math.min(BULK_CAP339, eligible339.length)}টি সিলেক্ট</button>
-                  <button className="btn btn-lime" disabled={!!busy || !chosen339.length}
+                  <button className="btn btn-lime" disabled={!!busy || !chosen339.length || lookupFail371.includes("verification queue")}
                     onClick={() => bulkAct339("verify", "verification",
                       chosen339.map((u) => ({ id: u.uid, label: `${u.name} (@${u.username})` })),
                       (id) => setVerification(id, true),
@@ -2321,7 +2338,7 @@ export default function P() {
           {tabReady329 && pageMeta329.promoters?.loaded && !users.length && <p className="adm308-muted">No promoter profiles yet.</p>}
           </div>
           <details className="panel" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open
-              && !pageMeta329["deletion requests"]?.loaded)
+              ) // i371 lazy panel reloads fresh on every open
               loadQueue329("deletion requests", "deletion requests",
                 fetchDeletionRequests308, setDeletions, (d) => d.uid); }}>
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
@@ -2437,8 +2454,9 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 <p style={{ lineHeight: 1.6 }}>{m.message}</p>
                 <div className="adm308-acts">
                   {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email) && <a className="btn btn-ghost" href={`mailto:${encodeURIComponent(m.email)}`}>Reply by email</a>}
-                  {m.senderUid && m.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
+                  {m.senderUid && m.senderUid !== "guest" && m.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
                     onClick={() => act("contact.to-ticket", m.id, async () => { await contactToTicket342(m); })}>🎧 Ticket</button>}
+                  {(!m.senderUid || m.senderUid === "guest") && <span className="badge amber">Guest — email only / Guest, ইমেইল</span>}
                   {m.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
                     onClick={() => act("contact.closed", m.id, () => setContactStatus308(m.id, "closed"))}>Mark closed</button>}
                   {m.status === "closed" && <button className="btn btn-ghost" disabled={!!busy}
@@ -2536,7 +2554,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
           {tabReady329 && pageMeta329.reports?.loaded && !reports.length && <p className="adm308-muted">No guest reports yet.</p>}
           </div>
           <details className="panel" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open
-              && !pageMeta329.reviews?.loaded)
+              ) // i371 lazy panel reloads fresh on every open
               loadQueue329("reviews", "reviews", fetchAdminReviews308, setReviews, (r) => r.id); }}>
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
               ⭐ Reviews moderation</summary>
@@ -2622,7 +2640,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
               {" "}· Target: {ann.target342 || "all"} · Expiry: {ann.expiresAt342 || "—"}</p>
           </div>
           <details className="panel" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open
-              && !pageMeta329["audit log"]?.loaded)
+              ) // i371 lazy panel reloads fresh on every open
               loadQueue329("audit log", "audit log", fetchAuditLogs, setAudit, (x) => x.id); }}>
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
               🧾 Admin audit log</summary>
@@ -2692,8 +2710,8 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
             <div className="adm322-copy">
               <code>{groupAccount322(paySheet322.account)}</code>
               <button type="button" className="btn btn-ghost" aria-label={`Copy ${paySheet322.method} account number`}
-                onClick={async () => { try { await navigator.clipboard.writeText(paySheet322.account.replace(/\s+/g, "")); toast("Account copied ✔ / অ্যাকাউন্ট কপি হয়েছে"); }
-                  catch { toast("Copy failed — long-press the number / কপি হয়নি — নম্বরে চেপে ধরুন", "error"); } }}>📋 Copy</button>
+                onClick={async () => { try { await navigator.clipboard.writeText(paySheet322.account.replace(/\s+/g, "")); setResult362({ ok: true, text: "Account copied ✔ / অ্যাকাউন্ট কপি হয়েছে" }); }
+                  catch { setResult362({ ok: false, text: "Copy failed — long-press the number / কপি হয়নি — নম্বরে চেপে ধরুন" }); } }}>📋 Copy</button>
             </div>
             <div className="adm322-grid">
               <label>USD amount sent / পাঠানো USD
