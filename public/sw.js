@@ -1,10 +1,10 @@
-// Iftopia SW v10 (i280): named caches, essential shell awaited, optional
+// Iftopia SW v11 (i373): named caches, essential shell awaited, optional
 // assets best-effort, update waits for user (SKIP_WAITING message) so a
 // dirty form is never reloaded under the user. Navigations network-first.
 // i280 private routes are explicitly excluded in code below, not just in
 // this comment: their HTML/data is never written to any cache.
-const SHELL_CACHE = "iftopia-shell-v10";
-const RUNTIME_CACHE = "iftopia-runtime-v10";
+const SHELL_CACHE = "iftopia-shell-v11";
+const RUNTIME_CACHE = "iftopia-runtime-v11";
 const ESSENTIAL = ["/offline"];
 const OPTIONAL = ["/icon.svg"];
 const MAX_ENTRIES = 80, IMG_TTL = 7 * 24 * 3600 * 1000;
@@ -39,7 +39,17 @@ self.addEventListener("fetch", (e) => {
   }
   if (request.mode === "navigate") { e.respondWith(fetch(request).catch(async () => (await caches.match("/offline")) || Response.error())); return; }
   if (url.pathname.startsWith("/_next/static/")) {
-    e.respondWith(fetch(request).then(async (r) => { if (r.ok && !r.headers.get("set-cookie")) await putStamped(await caches.open(RUNTIME_CACHE), request, r); // i280 never cache a response that sets cookies return r; }).catch(() => caches.match(request)));
+    // i373 hashed immutable assets: cache-first. Old code had
+    // `return r` inside a // comment, so respondWith resolved
+    // undefined and repeat-visit JS/CSS could fail/blank.
+    e.respondWith((async () => {
+      const cache = await caches.open(RUNTIME_CACHE);
+      const hit = await cache.match(request);
+      if (hit) return hit;
+      const r = await fetch(request);
+      if (r.ok && !r.headers.get("set-cookie")) await putStamped(cache, request, r);
+      return r;
+    })().catch(() => caches.match(request)));
     return;
   }
   e.respondWith((async () => {

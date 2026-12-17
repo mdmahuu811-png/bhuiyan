@@ -7130,3 +7130,11 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .ifto58-page .ifto59-empty{padding-top:4px}
  .ifto58-page .mascot-chat.ifto206-full{min-height:calc(100dvh - 72px - env(safe-area-inset-bottom))!important}
 }
+
+/* i373 polish: instant taps (no double-tap zoom delay, no grey
+   tap flash), visible keyboard focus. Boxes/badge untouched. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ html{-webkit-tap-highlight-color:transparent}
+ a,button,[role="button"],input,select,textarea,label{touch-action:manipulation}
+}
+:focus-visible{outline:2px solid #6217ee;outline-offset:2px}
