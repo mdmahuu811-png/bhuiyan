@@ -1411,7 +1411,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i92 canonical cap browse=apps=orders", /campaignMaxCap/.test(data) && /budget: 2500/.test(data) && /budget: 1140/.test(data) && /budget: 625/.test(data) && /campaignMaxCap\(c\)/.test(ui) && /campaignMaxCap\(c\)/.test(ap) && /campaignMaxCap\(c\)/.test(ol) && /maxCap92/.test(ap) && /maxCap92/.test(ol));
  ok("i92 accrued capped at cap", /accruedFor/.test(data) && /Math\.min\(cap/.test(data) && /accruedFor\(x\.counted, x\.rate, x\.cap\)/.test(ol));
  ok("i92 active count same definition", /activeOrderCount/.test(data) && /isActiveOrderStatus/.test(data)); // i94 stat=tab one definition below
- ok("i92 rate phrase per 1M counted views", /perMillion:"per 1M counted views"/.test(i18n) && !/per 1M views \(est\.\)/.test(i18n) && /t\("perMillion"\)/.test(ap) && /t\("perMillion"\)/.test(ol) && /t\("perMillion"\)/.test(ea) && !/verified views/.test(data));
+ ok("i92 rate phrase per 1M counted views", /perMillion:"per 1M counted\\u00a0views"/.test(i18n) && !/per 1M views \(est\.\)/.test(i18n) && /t\("perMillion"\)/.test(ap) && /t\("perMillion"\)/.test(ol) && /t\("perMillion"\)/.test(ea) && !/verified views/.test(data));
  ok("i92 px orders tabs620 earnings132 h1", /\.ord87-tabs \.seg74\{width:620px/.test(css) && /earn88-stats \.stat74\{min-height:132px/.test(css) && /data-path="\/dashboard\/settings"\] h1\{font-size:36px/.test(css));
  ok("i92 i18n four langs order", (i18n.match(/maxCap92:/g)||[]).length===4 && /extra92/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n));
 }
@@ -3503,7 +3503,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  contact=readFileSync('src/app/contact/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),
  rules=readFileSync('firestore.rules','utf8');
  ok('i285 calculator amount semantics template zero-rate invalid',calc.includes('amtNote285')&&calc.includes('not money you pay, deposit, or are guaranteed')&&calc.includes('M ${t("calcEst241")}')&&calc.includes('+rateStr > 0')&&calc.includes('aria-valuetext={fmt(budget)}')&&i18n.includes('split is agreed privately per campaign'));
- ok('i285 home faq2 steps promoter title no upgrade tier',home.includes('[1,2].map')&&i18n.includes('Mobile app launch — tech promoters')&&i18n.includes('Free to join — paid per million counted views')&&i18n.includes('completing your profile alone does not verify you')&&!i18n.includes('The exact amount is shown before you confirm'));
+ ok('i285 home faq2 steps promoter title no upgrade tier',home.includes('[1,2].map')&&i18n.includes('Mobile app launch — tech promoters')&&i18n.includes('Free to join — paid per million counted\\u00a0views')&&i18n.includes('completing your profile alone does not verify you')&&!i18n.includes('The exact amount is shown before you confirm'));
  ok('i285 contact no partnership hours truth counter again',!contact.includes('Partnership')&&!contact.includes('order room')&&!contact.includes('on working days')&&contact.includes('support hours are being finalised')&&contact.includes('Replies: English or Bangla for now')&&contact.includes('${msg.length} / 4000')&&contact.includes('again285')&&contact.includes('doneRef285')&&rules.includes("'General question','Order / payment problem','Verification','Report a problem','Other'"));
  ok('i285 login remember off-default localised hide-on-submit',login.includes('useState(false)')&&login.includes('bhuiyan-remember120')&&login.includes('never your password')&&login.includes('L285')&&login.includes('Google बाट जारी राख्नुहोस्')&&login.includes('setShow(false)')&&login.includes('aria-pressed={show}')&&!login.includes('bn ?'));
  ok('i285 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
@@ -3775,9 +3775,21 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i303 sticky ghost pill fragments',camp.includes('camp303-toolbar')&&camp.includes('chip303-wrap')&&css.includes('.camp303-toolbar{background:#fff!important;overflow:hidden;isolation:isolate'));
  ok('i303 whitespace help auth home',help.includes('help303')&&login.includes('auth303')&&signup.includes('auth303')&&css.includes('.sec.help303{padding-top:22px!important}'));
  ok('i303 categories icon consistency',cats.includes('cat303')&&css.includes('.cat303 .cat302-card .cat-ic{width:60px;height:60px;font-size:28px'));
- ok('i303 provenance',build.includes('ITERATION = 303')&&build.includes('local-303'));
+ ok('i303 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i304 superseded
  ok('i303 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i303 splash faq2 locks',home.includes('[1,2].map'));
+}
+
+{ // i304 desktop79 faults
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-304.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
+ ok('i304 home heading nbsp counted views',home.includes('home304-price')&&i18n.includes('counted\\u00a0views')&&css.includes('.home304-price .sec-head h2{text-wrap:balance'));
+ ok('i304 hero pill fit exact text',home.includes('home304-badge')&&home.includes('heroBadge')&&css.includes('.home304-badge{width:fit-content!important;padding:6px 14px!important'));
+ ok('i304 home whitespace tighten',home.includes('home304-sec')&&home.includes('home304-close')&&css.includes('.home304-how,.home304-price,.home304-close{padding-top:44px!important'));
+ ok('i304 help search icon gap',help.includes('help304-searchicon')&&css.includes('.help304 .help293-search{padding-left:46px!important}'));
+ ok('i304 auth sparse modest',login.includes('auth304')&&signup.includes('auth304')&&css.includes('.auth304 .auth298-side{gap:6px;padding:24px!important}'));
+ ok('i304 provenance',build.includes('ITERATION = 304')&&build.includes('local-304'));
+ ok('i304 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
+ ok('i304 splash faq2 locks',home.includes('[1,2].map'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

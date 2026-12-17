@@ -107,7 +107,7 @@ function Inner() {
     finally { setBusy(false); }
   }
   return (
-    <div className="auth auth201 auth302 auth303">
+    <div className="auth auth201 auth302 auth303 auth304">
       <div className="auth-side auth298-side auth299-side">
         <span className="login189-stage"><MascotVideo300 className="login189-video" src={IFTO201_VIDEO} poster={IFTO201_POSTER} width={170} height={170} /></span>{/* i299 signup mascot matches login */}
         <h1>{L271.join} <em>Iftopia</em> {L271.today}</h1>

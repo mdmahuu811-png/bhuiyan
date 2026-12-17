@@ -5396,3 +5396,19 @@ html body .camp114 .camp84-desc.camp299-desc{display:-webkit-box!important;-webk
 .cat303 .cat302-card .cat-ic{width:60px;height:60px;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
 .cat303 .cat302-card{padding:22px!important}
 @media(max-width:900px){.home303 .hero-in{padding-top:32px;padding-bottom:36px}.auth303 .auth298-side{padding:22px!important}}
+
+/* i304 desktop79: home heading orphan, hero pill fit, section whitespace, help search icon, auth sparse */
+.home304-badge{width:fit-content!important;padding:6px 14px!important;margin-inline:auto}
+.home304-how .sec-head h2,.home304-price .sec-head h2{text-wrap:balance;max-width:680px;margin-inline:auto}
+.home304-sec{padding-top:36px!important;padding-bottom:40px!important}
+.home304-sec .home125-trust{margin-bottom:22px}
+.home304-how,.home304-price,.home304-close{padding-top:44px!important;padding-bottom:44px!important}
+.home304-price .home125-price{margin-top:14px}
+.home304-close .close67{margin-top:22px}
+.sec.help304{padding-top:18px!important}
+.help304-searchwrap{position:relative;margin-bottom:10px}
+.help304-searchicon{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--gray);pointer-events:none;z-index:1}
+.help304 .help293-search{padding-left:46px!important}
+.auth304 .auth298-side{gap:6px;padding:24px!important}
+.auth304 .auth-form{padding-top:14px;padding-bottom:14px}
+@media(max-width:900px){.home304-how,.home304-price,.home304-close{padding-top:34px!important;padding-bottom:34px!important}.auth304 .auth298-side{padding:18px!important}}
