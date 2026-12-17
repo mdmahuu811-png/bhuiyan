@@ -59,7 +59,7 @@ export default function P({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <h3 style={{ marginTop: 22 }}>👁 {t("viewLedger")} (source of the view numbers)</h3>
         {entries.length === 0
-          ? <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>No dated ledger entries yet. Add view counts in the <Link href={`/dashboard/orders/${id}`} style={{ fontWeight: 800 }}>order room Logo Proof pack</Link>, or enter totals below for a preview.</p>
+          ? <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>No dated ledger entries yet. Add view counts in the <Link href={`/dashboard/orders/${id}`} style={{ fontWeight: 800 }}>order Logo Proof pack</Link>, or enter totals below for a preview.</p>
           : entries.map((e, i) => (
             <div className="row" key={i}><span>{e.date} · {e.source}</span><b>{e.views.toLocaleString("en-US")} views</b></div>))}
         {proof.liveLink && <p style={{ color: "var(--gray)", fontSize: 14 }}>Live post: <a href={proof.liveLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{proof.liveLink}</a>
@@ -75,11 +75,11 @@ export default function P({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <p style={{ color: "var(--gray)", lineHeight: 1.7, fontSize: 14 }}>
           Cost per view is simple division of the numbers above — it does not promise future views or sales.
-          Payable views follow the order terms (rate, cap and threshold in the order room) and evidence review.
+          Payable views follow the order terms (rate, cap and threshold in your order) and evidence review.
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button className="btn btn-purple" onClick={() => window.print()}>🖨 Print / save PDF</button>
-          <Link href={`/dashboard/orders/${id}`} className="btn btn-ghost">← Back to order room</Link>
+          <Link href={`/dashboard/orders/${id}`} className="btn btn-ghost">← Back to your order</Link>
           <Link href={`/dashboard/orders/${id}/invoice`} className="btn btn-ghost">🧾 Invoice / receipt</Link>
         </div>
       </div>

@@ -31,7 +31,7 @@ export default function P() {
     setBusy(true);
     const local: TicketDoc = { id: "local-" + Date.now(), subject: f.subject, category: f.category, status: "open", body: f.body, ownerUid: user?.uid ?? "", replies: [] };
     try {
-      if (user) { local.id = await createTicketDoc(user.uid, { subject: f.subject, category: f.category, body: f.body }); setLive(true); toast("Ticket sent — we reply here and by email."); }
+      if (user) { local.id = await createTicketDoc(user.uid, { subject: f.subject, category: f.category, body: f.body }); setLive(true); toast("Ticket sent — replies appear here in this thread.") /* i267 no unproven email-reply promise */; }
       else toast("Ticket noted in demo preview. Log in to send for real.");
       setTickets([local, ...tickets]); setF({ subject: "", category: "General", body: "" });
     } catch { toast("Could not save ticket (Firestore permissions may block it). Draft kept below."); setTickets([local, ...tickets]); }
@@ -47,7 +47,7 @@ export default function P() {
     }
   }
   return (
-    <DashShell title={`🎧 ${t("supportTickets")}`} sub="Orders, payments, verification or safety — one thread per problem, answered here. Typical reply within 24 hours on working days.">
+    <DashShell title={`🎧 ${t("supportTickets")}`} sub="Orders, payments, verification or safety — one thread per problem, answered here. We aim to reply within 24–48 hours on working days — an aim, not a guarantee.">
       <div style={{ marginBottom: 14 }}><DemoBadge live={live} /></div>
       <SupportMacrosPanel />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(320px,100%),1fr))", gap: 22, alignItems: "start" }}>

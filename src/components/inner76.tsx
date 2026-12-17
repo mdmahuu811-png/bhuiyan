@@ -103,7 +103,11 @@ export function Skeleton76({ rows = 3 }: { rows?: number }) {
 }
 
 export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const L258 = { en:{guest:"You are not signed in. A ticket needs sign-in to reach Iftopia and receive a reply — without sign-in it is saved only on this device and no reply can reach you.",attach:"File names only — files are not uploaded here. Do not add passwords or payout details."},
+    bn:{guest:"আপনি sign in করেননি। Ticket Iftopia-র কাছে পৌঁছাতে ও reply পেতে sign-in লাগবে — sign-in ছাড়া এটি শুধু এই device-এ save থাকবে, কোনো reply পৌঁছাবে না।",attach:"শুধু file-এর নাম — এখানে file upload হয় না। Password বা payout detail দেবেন না।"},
+    hi:{guest:"आप sign in नहीं हैं। Ticket Iftopia तक पहुँचने और reply पाने के लिए sign-in चाहिए — बिना sign-in यह केवल इस device पर save रहेगा और कोई reply नहीं पहुँचेगा।",attach:"केवल file के नाम — यहाँ file upload नहीं होती। Password या payout detail न दें।"},
+    ne:{guest:"तपाईं sign in गर्नुभएको छैन। Ticket Iftopia सम्म पुग्न र reply पाउन sign-in चाहिन्छ — sign-in बिना यो यही device मा मात्र save रहन्छ र कुनै reply पुग्दैन।",attach:"File का नाम मात्र — यहाँ file upload हुँदैन। Password वा payout detail नदिनुहोस्।"} }[lang] || {guest:"You are not signed in. A ticket needs sign-in to reach Iftopia and receive a reply — without sign-in it is saved only on this device and no reply can reach you.",attach:"File names only — files are not uploaded here. Do not add passwords or payout details."}; // i258 guest ticket honesty
   const { user } = useAuth();
   const [tab, setTab] = useState("new");
   const [cat, setCat] = useState("general");
@@ -159,6 +163,7 @@ export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => v
       </div>
       {tab === "new" ? (
         <div className="form76">
+          {!user && <p className="ov83-hint" role="status" style={{ marginTop: 0 }}>{L258.guest}</p>}
           <label className="pf73-lbl">{t("category76")}</label>
           <Drop76 label={t("category76")} value={cat} onChange={setCat} options={[
             { value: "general", label: t("generalQ76") },
@@ -177,7 +182,7 @@ export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => v
             <input type="file" multiple hidden aria-label={t("attachments76")}
               onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5).map((f) => f.name))} />
           </label>
-          {files.length > 0 && <p className="ov83-hint">{t("attachNote83")}</p>}
+          <p className="ov83-hint">{L258.attach}</p>
         </div>
       ) : tickets.length ? (
         <div className="ov83-tickets">
@@ -219,7 +224,7 @@ export function PortfolioAddModal76({ open, onClose, onAdd }: {
           <textarea id="pw-desc" className="pf73-input pf73-area" rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} /></div>
         <label className="pf73-lbl">{t("platform76")}</label>
         <Drop76 label={t("platform76")} value={platform} onChange={setPlatform}
-          options={["Facebook", "YouTube", "Instagram", "TikTok"].map((p) => ({ value: p, label: p }))} />
+          options={["Facebook", "YouTube", "TikTok"].map((p) => ({ value: p, label: p }))} />
         <div className="pf73-field"><label className="pf73-lbl" htmlFor="pw-url">{t("contentUrl76")} *</label>
           <span className="pf73-inwrap"><LineIcon name="share" size={17} />
             <input id="pw-url" className="pf73-input" type="url" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} /></span></div>

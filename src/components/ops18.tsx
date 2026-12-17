@@ -20,7 +20,7 @@ const small = { ...gray, fontSize: 13 } as const;
 function Panel({ title, badge, children }: { title: string; badge?: string; children: React.ReactNode }) {
   return (
     <section className="panel" aria-label={title} style={{ marginBottom: 18 }}>
-      <h3>{badge ? title.replace(/\s*[-—·(]?\s*(preview|প্রিভিউ|पूर्वावलोकन)\)?\s*$/i, "") : title} {badge && <span className="badge gray">{badge}</span>}</h3>
+      <h3>{badge ? title.replace(/\s*[-—·(]?\s*(preview|প্রিভিউ|पूर्वावलोकन)\)?\s*$/i, "") : title}{badge ? <>{" "}<span className="badge gray">{badge}</span></> : null}</h3>
       {children}
     </section>
   );
@@ -162,15 +162,14 @@ export function AdminOpsPanel() {
 }
 export function LaunchPanel() {
   const { t } = useLang();
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
-  const done = LAUNCH_CHECKLIST.filter((_, i) => checked[i]).length;
+  const done = 0; // i286 no item is evidenced done on this public page
   return (
     <>
       <Panel title={`🚀 ${t("launchTitle")}`} badge={`${done}/${LAUNCH_CHECKLIST.length}`}>
-        {LAUNCH_CHECKLIST.map((item, i) => (
-          <label key={item} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 0", cursor: "pointer", lineHeight: 1.6 }}>
-            <input type="checkbox" checked={!!checked[i]} onChange={(e) => setChecked({ ...checked, [i]: e.target.checked })}
-              style={{ width: 20, height: 20, marginTop: 2 }} />
+        {LAUNCH_CHECKLIST.map((item) => (
+          <label key={item} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 0", lineHeight: 1.6 }}>
+            <input type="checkbox" checked={false} disabled aria-label="Owner launch checklist item — read only on this public page"
+              style={{ width: 20, height: 20, marginTop: 2 }} />{/* i286 public page cannot tick the owner checklist; 0/8 stays honest */}
             <span>{item}</span>
           </label>
         ))}

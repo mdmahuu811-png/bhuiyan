@@ -105,13 +105,16 @@ export function mailQueuePreview(prefs: NotifPrefs): { kind: string; queued: boo
 /** Claim registry: every public claim type, what evidence backs it, and the
  *  states it can be in. No live claim entries are listed until real orders
  *  exist — the registry defines meaning, it does not invent history. */
+// i278 rounds446-450 promoter-only registry: no brand-verification, no
+// paid-plan, no deposit/escrow claim — none of those exist in this model,
+// so the registry must not define them as if they did.
 export const CLAIM_TYPES = [
-  { claim: "Verified creator", evidence: "Admin reviewed account ownership + profile", states: "pending → verified / rejected; rechecked on dispute" },
-  { claim: "Metrics checked", evidence: "Per-platform followers/avg views seen on the live account, with date", states: "reported → checked (dated) → stale after 90 days" },
-  { claim: "Held payment", evidence: "Deposit recorded under the order terms; route registry version shown", states: "held → releasable → released / refunded / frozen in dispute" },
-  { claim: "Verified views", evidence: "Dated view counts from the live post link in the view ledger", states: "counted → payable per order terms; screenshots alone never enough" },
-  { claim: "Brand verified", evidence: "Business details reviewed by admin", states: "pending → verified / rejected" },
-  { claim: "Pro", evidence: "Paid plan active (more portfolio/packages)", states: "active / expired — never a quality or safety claim" },
+  { claim: "Verified promoter", evidence: "Admin reviewed the promoter account and channel links; profile completion alone never verifies", states: "pending → verified / rejected; public badge only while the profile is set public; rejection unpublishes" },
+  { claim: "Metrics checked", evidence: "Per-platform followers/avg views seen on the live channel, with the check date shown", states: "promoter-reported (not checked yet) → checked (dated); older checks keep their date so staleness is visible" },
+  { claim: "Pending earnings", evidence: "Counted views and proof review recorded on the order; amounts in US dollars", states: "Pending → Available → payout requested → paid / failed; no deposit or escrow is claimed" },
+  { claim: "Counted views", evidence: "Dated view counts taken from the submitted live post link", states: "counted → earnings per campaign rate; screenshots support the live link, they are not the count" },
+  { claim: "Sample campaign / profile", evidence: "Labelled Sample wherever it appears", states: "sample only — never verified, never funded; viewing or applying to a sample never reserves a slot" },
+  { claim: "Payout method", evidence: "Saved in My Wallet, shown masked, one marked default", states: "bKash / Nagad / Binance only; adding a method is not a payment and no fee or timing is promised here" },
 ];
 
 /** Referral design only: invite link exists, reward economics are an owner
@@ -120,4 +123,4 @@ export function referralCode(username: string): string {
   return "ref-" + (username || "guest").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 20);
 }
 export const REFERRAL_NOTE =
-  "Referral rewards are not live yet and no reward amount is promised. The invite link below records who invited whom so rewards can be applied fairly if/when the owner launches the programme. Never pay anyone for a referral code.";
+  "Referral rewards are not live yet and no reward amount is promised. Invite attribution is not recorded yet, so sharing this link creates no reward, balance or eligibility. Never pay anyone for a referral code.";

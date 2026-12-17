@@ -13,7 +13,7 @@ export default function Home() {
   const steps = creatorSteps; // i119 promoter-only
   return (
     <>
-      <JsonLd data={faqLd(faqs)} />
+      <JsonLd data={faqLd(faqs.slice(0, 2))} />{/* i269 structured data = visible home FAQ 2 only, never invisible questions */}
       {/* HERO */}
       <section className="hero home51 home54 home139 home144">
         <div className="wrap hero-in">

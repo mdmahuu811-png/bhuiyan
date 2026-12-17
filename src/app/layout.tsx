@@ -28,9 +28,9 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Iftopia" },
   metadataBase: new URL("https://bhuiyan-peach.vercel.app"),
   alternates: langAlternates("/"),
-  openGraph: { title: "Iftopia — Logo Promotion Marketplace", description: "Facebook, TikTok and YouTube promoters apply to logo-promotion campaigns and earn in US dollars per million counted views." /* i223 promoter-only OG, no brand-hire claim */, type: "website", url: "/", siteName: "Iftopia", locale: "en_US" },
-  twitter: { card: "summary_large_image", title: "Iftopia — Logo Promotion Marketplace", description: "Facebook, TikTok and YouTube promoters apply to logo-promotion campaigns and earn in US dollars per million counted views." /* i223 promoter-only OG, no brand-hire claim */ },
-  title: "Iftopia — Logo Promotion Marketplace Bangladesh",
+  openGraph: { title: "Iftopia — Logo Promotion for Promoters", description: "Facebook, TikTok and YouTube promoters apply to logo-promotion campaigns and earn in US dollars per million counted views." /* i223 promoter-only OG, no brand-hire claim */, type: "website", url: "/", siteName: "Iftopia", locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "Iftopia — Logo Promotion for Promoters", description: "Facebook, TikTok and YouTube promoters apply to logo-promotion campaigns and earn in US dollars per million counted views." /* i223 promoter-only OG, no brand-hire claim */ },
+  title: "Iftopia — Logo Promotion for Promoters Bangladesh",
   description:
     "Facebook, TikTok and YouTube promoters in Bangladesh apply to logo-promotion campaigns on Iftopia and earn in US dollars per million counted views, at the rate shown on each campaign." /* i223 promoter-only description */,
 };
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LangProvider><AuthProvider>
           <a href="#main" className="skip-link">Skip to content</a>
           <AnnouncementBanner /><Header /><PwaInstall />{/* i241 update notice in-flow above main */}
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1}>{/* i265 skip-link target focusable: keyboard focus actually moves to main */}{children}</main>
           <Footer /><AppBottomNav />
           <CookieConsent /><ToastHost /><MascotCoach />{/* I67: header opens overlay, no floating duplicate */}
         </AuthProvider></LangProvider>

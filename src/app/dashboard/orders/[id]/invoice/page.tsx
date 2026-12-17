@@ -9,9 +9,9 @@ return(<DashShell title="🧾 Invoice / receipt" sub="Printable record. Use your
 <div style={{marginBottom:14}}><DemoBadge live={!!real}/></div>
 <div className="panel" style={{maxWidth:760}}>
 <div style={{display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:12}}><b style={{fontSize:24}}>bhui<span style={{color:"var(--purple)"}}>yan</span></b><span className="badge">{real?"Live order":"Demo receipt — no money moved"}</span></div>
-{[["Invoice / order ref",id],["Item",title],["Counterparty",withName],["Status",status],["Amount","$"+amount.toLocaleString("en-US")],["Payment state",real?"As shown in order room":"Demo — no real payment taken"]].map(([k,v])=>(
+{[["Invoice / order ref",id],["Item",title],["Counterparty",withName],["Status",status],["Amount","$"+amount.toLocaleString("en-US")],["Payment state",real?"As shown in your order":"Demo — no real payment taken"]].map(([k,v])=>(
 <div className="row" key={k}><span style={{color:"var(--gray)",fontWeight:700}}>{k}</span><b>{v}</b></div>))}
-<p style={{color:"var(--gray)",lineHeight:1.7,fontSize:14}}>Held-payment release, refund and dispute outcomes follow the order terms and evidence review. Taxes/fees, if any, are itemised here in the live system before payment is confirmed.</p>
+<p style={{color:"var(--gray)",lineHeight:1.7,fontSize:14}}>Earnings, cancellation and dispute outcomes follow the order terms and evidence review. Taxes/fees, if any, are itemised here in the live system before payment is confirmed.</p>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button className="btn btn-purple" onClick={()=>window.print()}>🖨 Print / save PDF</button>
-<Link href={`/dashboard/orders/${id}`} className="btn btn-ghost">← Back to order room</Link></div>
+<Link href={`/dashboard/orders/${id}`} className="btn btn-ghost">← Back to your order</Link></div>
 </div></DashShell>)}

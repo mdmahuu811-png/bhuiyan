@@ -12,6 +12,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setDemo = (v: boolean) => { setDemoState(v); v ? sessionStorage.setItem("bhuiyan-demo", "1") : sessionStorage.removeItem("bhuiyan-demo"); };
   useEffect(() => {
     let unsub = () => {};
+    let gen252 = 0; // i252 account-switch: stale in-flight role fetch must never apply to the next account
     // i212: auth must never hang forever (logged-out dashboard sat
     // on loading / crashed instead of reaching the login gate).
     // If Firebase restore has not settled in 9s, release loading so
@@ -28,14 +29,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // /dashboard/wallet directly got bounced to /login.
         try { await Promise.race([(auth as { authStateReady?: () => Promise<void> }).authStateReady?.() ?? Promise.resolve(), new Promise((r) => setTimeout(r, 4000))]); } catch {}
         unsub = onAuthStateChanged(auth, async (u) => {
-          if (!u) { setUser(null); setLoading(false); return; }
+          const myGen252 = ++gen252;
+          if (!u) { setUser(null); setRole("creator"); setLoading(false); return; }
+          setRole("creator"); // i252 never carry previous account role across a switch
           setUser({ uid: u.uid, email: u.email, name: u.displayName || u.email || "Member", photoURL: u.photoURL, emailVerified: u.emailVerified, providers: u.providerData.map((x) => x.providerId) }); // i149 real sign-in method
           try {
             const snap = await Promise.race([getDoc(doc(db, "users", u.uid)), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))]);
             const r = (snap as { data: () => Record<string, unknown> | undefined }).data()?.role;
-            setRole(r === "admin" ? "admin" : "creator"); // i236 never trust legacy brand role
+            if (myGen252 === gen252) setRole(r === "admin" ? "admin" : "creator"); // i236/i252 stale fetch discarded
           } catch { /* role defaults to creator until profile doc readable */ }
-          setLoading(false);
+          if (myGen252 === gen252) setLoading(false);
         });
       } catch { setLoading(false); }
     })();
@@ -49,7 +52,11 @@ export const useAuth = () => useContext(Ctx);
  // the guest marketing home. Only meaningful deep links are preserved.
 const GENERIC_NEXT56 = new Set(["", "/", "/login", "/signup", "/get-started", "/dashboard"]);
 export const safeNext = (n: string | null, fallback = "/dashboard/campaigns") => {
-  if (!n) return fallback;
+  if (!n || n.length > 512) return fallback; // i274 bounded next
   const path = n.split(/[?#]/)[0];
-  return n.startsWith("/") && !n.startsWith("//") && !GENERIC_NEXT56.has(path) ? n : fallback;
+  // i271 open-redirect hardening: backslash, control/space and encoded
+  // slash forms can be normalised by browsers into protocol-relative URLs.
+  let decoded271 = path; try { decoded271 = decodeURIComponent(path); } catch { return fallback; }
+  const bad271 = /[\\\s\u0000-\u001f]/.test(n) || /[\\\s\u0000-\u001f]/.test(decoded271) || decoded271.startsWith("//") || decoded271.startsWith("/\\"); // i274 encoded backslash/control checked after decoding too
+  return n.startsWith("/") && !n.startsWith("//") && !bad271 && !GENERIC_NEXT56.has(path) && !GENERIC_NEXT56.has(decoded271) ? n : fallback;
 };

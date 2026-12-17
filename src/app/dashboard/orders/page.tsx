@@ -60,8 +60,8 @@ export default function P() {
   const [q, setQ] = useState(""); const [sort, setSort] = useState("new");
   const [links, setLinks] = useState<Record<string, string>>({});
   const [sent, setSent] = useState<Record<string, string>>({});
-  const [open, setOpen] = useState(""); const [sending98, setSending98] = useState(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
-  useEffect(() => { if (!user) return; let alive106 = true; fetchMyOrders98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
+  const [open, setOpen] = useState(""); const [sending98, setSending98] = useState(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0); const [truncated247, setTruncated247] = useState(false);
+  useEffect(() => { if (!user) return; let alive106 = true; fetchMyOrders98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); setTruncated247(!!r.truncated); }); /* i247 */ return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
   useEffect(() => {
     const read181 = () => { const sp = new URLSearchParams(window.location.search); const tb = sp.get("tab"); if (tb && TABS181.includes(tb)) setTab(tb); const q98 = sp.get("q"); setQ(q98 || ""); };
     read181(); window.addEventListener("popstate", read181); return () => window.removeEventListener("popstate", read181);
@@ -115,6 +115,7 @@ export default function P() {
           <LineIcon name="upload" size={18} />{t("recordProof118")}</Link>); })()}
       {((count("revision") > 0 && tab !== "revision") || (count("disputed") > 0 && tab !== "disputed")) && <p className="need99" role="status">{t("needAction99").replace("{n}", String(count("revision") + count("disputed")))} <button type="button" onClick={() => openTab181(count("revision") ? "revision" : "disputed")}>{t("view99")} →</button></p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
+      {truncated247 && <p className="load98-err" role="status">{t("truncated247")}</p>}
       <nav className="ord144-tabs" role="tablist" aria-label={t("myOrders")} style={{display:"flex",width:512,maxWidth:"100%",height:42,padding:5,gap:3,background:"#f1f5f9",border:"1px solid #e8edf3",borderRadius:12,boxSizing:"border-box",overflow:"hidden"}}>
         {[{id:"active",label:t("tabActive181")},{id:"pendingpay",label:t("tabPending181")},{id:"completed",label:t("tabCompleted181")},{id:"revision",label:t("tabRevision181")},{id:"disputed",label:t("tabDispute181")},...(count("cancelled")?[{id:"cancelled",label:t("tabCancelled181")}]:[])].map(x=>(
           <button key={x.id} type="button" role="tab" id={`ord181-tab-${x.id}`} aria-controls="ord181-panel" aria-selected={tab===x.id} onClick={()=>openTab181(x.id)} style={{flex:"1 1 0",minWidth:0,height:32,minHeight:32,border:0,borderRadius:8,background:tab===x.id?"#6d28d9":"transparent",color:tab===x.id?"#fff":"#475569",fontSize:11,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",padding:"0 2px",cursor:"pointer"}}>{x.label} ({count(x.id)})</button>))}

@@ -4,20 +4,25 @@ import { LineIcon } from "@/components/line-icon";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/auth";
+import { destNotice257 } from "@/lib/dest257";
 import { useLang } from "@/lib/i18n";
 import { IFTO201_VIDEO, IFTO201_POSTER } from "@/lib/mascot-login201"; // i201 phone white fringe + ground strip removed
 import { toast } from "@/components/widgets";
 
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
-  const next = safeNext(params.get("next"));
+  const rawNext274 = params.get("next"); const next = safeNext(rawNext274); const showDest274 = !!rawNext274 && safeNext(rawNext274) === rawNext274; // i274 label only a validated preserved destination
   const { t, lang } = useLang(); // i120 demo-account button removed
   const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false); const [remember120, setRemember120] = useState(true); const [err, setErr] = useState(""); const [ok, setOk] = useState(""); const [busy, setBusy] = useState(false);
-  const bn = lang === "bn";
+  const [resetArm257, setResetArm257] = useState(false);
+  const [show, setShow] = useState(false); const [remember120, setRemember120] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState(""); const [busy, setBusy] = useState(false); // i271 remember never pre-ticked on shared device
+  const L285 = ({ en:{account:"Account",newHere:"New here?",create:"Create an account",email:"Email",password:"Password",pwPh:"Your password",wait:"Please wait…",or:"OR",google:"Continue with Google",badLogin:"Could not log in. Check your email and password, or sign up if you are new.",badGoogle:"Google login did not complete. Please try again.",needEmail:"Enter your email first, then tap reset.",resetAsk:(e:string)=>`Send a password reset link to ${e}?`,yes:"Yes, send it",cancel:"Cancel"},
+    bn:{account:"অ্যাকাউন্ট",newHere:"নতুন এখানে?",create:"অ্যাকাউন্ট তৈরি করুন",email:"ইমেইল",password:"পাসওয়ার্ড",pwPh:"আপনার পাসওয়ার্ড",wait:"অপেক্ষা করুন…",or:"অথবা",google:"Google দিয়ে চালিয়ে যান",badLogin:"লগইন হয়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন, নতুন হলে সাইন আপ করুন।",badGoogle:"Google লগইন সম্পূর্ণ হয়নি। আবার চেষ্টা করুন।",needEmail:"আগে আপনার ইমেইল লিখুন, তারপর রিসেট চাপুন।",resetAsk:(e:string)=>`রিসেট লিংক পাঠাবো এই ইমেইলে: ${e}?`,yes:"হ্যাঁ, পাঠান",cancel:"বাতিল"},
+    hi:{account:"खाता",newHere:"यहाँ नए हैं?",create:"खाता बनाएँ",email:"ईमेल",password:"पासवर्ड",pwPh:"आपका पासवर्ड",wait:"कृपया प्रतीक्षा करें…",or:"या",google:"Google से जारी रखें",badLogin:"लॉग इन नहीं हुआ। अपना ईमेल और पासवर्ड जाँचें, या नए हैं तो साइन अप करें।",badGoogle:"Google लॉग इन पूरा नहीं हुआ। फिर कोशिश करें।",needEmail:"पहले अपना ईमेल लिखें, फिर रीसेट दबाएँ।",resetAsk:(e:string)=>`इस ईमेल पर पासवर्ड रीसेट लिंक भेजें: ${e}?`,yes:"हाँ, भेजें",cancel:"रद्द करें"},
+    ne:{account:"खाता",newHere:"यहाँ नयाँ हुनुहुन्छ?",create:"खाता बनाउनुहोस्",email:"इमेल",password:"पासवर्ड",pwPh:"तपाईंको पासवर्ड",wait:"कृपया पर्खनुहोस्…",or:"वा",google:"Google बाट जारी राख्नुहोस्",badLogin:"लग इन भएन। आफ्नो इमेल र पासवर्ड जाँच्नुहोस्, वा नयाँ हुनुहुन्छ भने साइन अप गर्नुहोस्।",badGoogle:"Google लग इन पूरा भएन। फेरि प्रयास गर्नुहोस्।",needEmail:"पहिले आफ्नो इमेल लेख्नुहोस्, त्यसपछि रिसेट थिच्नुहोस्।",resetAsk:(e:string)=>`यो इमेलमा पासवर्ड रिसेट लिङ्क पठाउने: ${e}?`,yes:"हो, पठाउनुहोस्",cancel:"रद्द गर्नुहोस्"}} as Record<string,any>)[lang]; // i285 login shell localised en/bn/hi/ne (was en/bn only)
   useEffect(() => { try { const v = localStorage.getItem("bhuiyan-remember120"); if (v) { setEmail(v); setRemember120(true); } } catch {} }, []); // i120 remember-me restores email only, never password
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setErr(""); setBusy(true);
+    e.preventDefault(); setErr(""); setShow(false); setBusy(true); // i285 password never stays visible through submit
     try {
       const { auth } = await import("@/lib/firebase");
       const { signInWithEmailAndPassword } = await import("firebase/auth");
@@ -25,29 +30,31 @@ function Inner() {
       try { remember120 ? localStorage.setItem("bhuiyan-remember120", email.trim()) : localStorage.removeItem("bhuiyan-remember120"); } catch {}
       // i188  no Welcome back notification on login
       router.push(next);
-    } catch { setErr(bn ? "লগইন হয়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন, নতুন হলে সাইন আপ করুন।" : "Could not log in. Check your email and password, or sign up if you are new."); }
+    } catch { setErr(L285.badLogin); }
     finally { setBusy(false); }
   }
   async function google() {
-    setErr(""); setBusy(true);
+    setErr(""); setShow(false); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
       const { GoogleAuthProvider, signInWithPopup } = await import("firebase/auth");
       await signInWithPopup(auth, new GoogleAuthProvider());
       router.push(next);
-    } catch { setErr(bn ? "Google লগইন সম্পূর্ণ হয়নি। আবার চেষ্টা করুন।" : "Google login did not complete. Please try again."); }
+    } catch { setErr(L285.badGoogle); }
     finally { setBusy(false); }
   }
-  async function forgot() {
-    if (!email) { setErr(bn ? "আগে আপনার ইমেইল লিখুন, তারপর রিসেট চাপুন।" : "Enter your email first, then tap reset."); return; }
-    setErr(""); setBusy(true);
+  const resetNeutral257 = { en: "If an account matches that email, password reset instructions will be sent. Check your inbox and spam folder.", bn: "ওই ইমেইলের অ্যাকাউন্ট থাকলে পাসওয়ার্ড রিসেটের নির্দেশ পাঠানো হবে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।", hi: "यदि उस ईमेल से खाता मिलता है, तो पासवर्ड रीसेट निर्देश भेजे जाएँगे। इनबॉक्स और स्पैम फ़ोल्डर देखें।", ne: "त्यो इमेलसँग खाता मिलेमा पासवर्ड रिसेट निर्देशन पठाइनेछ। इनबक्स र स्प्याम फोल्डर हेर्नुहोस्।" }[lang] || "If an account matches that email, password reset instructions will be sent. Check your inbox and spam folder.";
+  async function forgot() { // i257 two-step confirm, enumeration-safe neutral result either way
+    if (!email.trim()) { setErr(L285.needEmail); return; }
+    if (!resetArm257) { setErr(""); setOk(""); setResetArm257(true); return; }
+    setResetArm257(false); setErr(""); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
       const { sendPasswordResetEmail } = await import("firebase/auth");
       await sendPasswordResetEmail(auth, email.trim());
-      setOk(bn ? "পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে — ইনবক্স দেখুন।" : "Password reset email sent — check your inbox.");
-    } catch { setErr(bn ? "রিসেট ইমেইল পাঠানো যায়নি। ইমেইল যাচাই করুন।" : "Could not send reset email. Check the address."); }
-    finally { setBusy(false); }
+    } catch { /* neutral below: never reveal whether the account exists */ }
+    setOk(resetNeutral257);
+    setBusy(false);
   }
   return (
     <div className="auth auth51">
@@ -55,16 +62,16 @@ function Inner() {
         <span className="login189-stage"><video className="login189-video" src={IFTO201_VIDEO} poster={IFTO201_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={170} height={170} /></span><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
-        <nav className="auth119-tabs" aria-label="Account"><span aria-current="page" className="on">{t("login")}</span><Link href={`/signup?next=${encodeURIComponent(next)}`}>{t("signup119")}</Link></nav>{/* i227 links are navigation, not tabs (no tabpanel/keyboard tab pattern) */}
+        <nav className="auth119-tabs" aria-label={L285.account}><span aria-current="page" className="on">{t("login")}</span><Link href={`/signup?next=${encodeURIComponent(next)}`}>{t("signup119")}</Link></nav>{/* i227 links are navigation, not tabs (no tabpanel/keyboard tab pattern) */}
         <h2>{t("login")}</h2>
-        <p className="sub">New here? <Link href={`/signup?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>Create an account</Link></p>
-        {params.get("next") && <div className="ok">↩ {t("loginToContinue")}</div>}
+        <p className="sub">{L285.newHere} <Link href={`/signup?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>{L285.create}</Link></p>
+        {showDest274 && <div className="ok" role="status">↩ {destNotice257(next, lang, "login")}</div>}
         {err && <div className="err" role="alert">{err}</div>}{ok && <div className="ok">{ok}</div>}
-        <div className="field"><label className="lbl" htmlFor="email">Email</label>
-          <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
-        <div className="field"><label className="lbl" htmlFor="password">Password</label>
+        <div className="field"><label className="lbl" htmlFor="email">{L285.email}</label>
+          <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setResetArm257(false); }} placeholder="you@example.com" /></div>
+        <div className="field"><label className="lbl" htmlFor="password">{L285.password}</label>
           <div className="pw82">
-            <input id="password" className="input" type={show ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
+            <input id="password" className="input" type={show ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={L285.pwPh} />
             <button type="button" className="pw82-eye" aria-pressed={show} aria-label={show ? t("hidePassword") : t("showPassword")} onClick={() => setShow(!show)}><LineIcon name="eye" size={18} /></button>
           </div>
         </div>
@@ -72,9 +79,11 @@ function Inner() {
           <label className="login120-remember"><input type="checkbox" checked={remember120} onChange={(e) => setRemember120(e.target.checked)} /> {t("remember120")}</label>
           <button type="button" className="login122-forgot" onClick={forgot} disabled={busy}>{t("forgot")}</button>
         </div>{/* i122 remember + forgot in one row */}
-        <button className="btn btn-purple" style={{ width: "100%" }} disabled={busy}>{busy ? <><img src="/api/img224/mascot?v=234" alt="" width={22} height={18} style={{ verticalAlign: -4, marginRight: 8 }} />Please wait…</> : t("login")}</button>
-        <div className="divider">OR</div>
-        <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>
+        <p style={{ color: "var(--gray)", fontSize: 12, margin: "2px 0 0" }}>{({ en: "Remember me saves only your email on this device — never your password. Turn it off on a shared device.", bn: "Remember me শুধু এই device-এ আপনার ইমেইল রাখে — পাসওয়ার্ড কখনো নয়। Shared device-এ বন্ধ রাখুন।", hi: "Remember me केवल इस device पर आपका ईमेल रखता है — पासवर्ड कभी नहीं। Shared device पर बंद रखें।", ne: "Remember me ले यस device मा तपाईंको इमेल मात्र राख्छ — पासवर्ड कहिल्यै होइन। Shared device मा बन्द राख्नुहोस्।" } as Record<string, string>)[lang] || "Remember me saves only your email on this device — never your password. Turn it off on a shared device."}</p>
+        {resetArm257 && <div className="ok" role="status">{L285.resetAsk(email.trim())} <button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={forgot} disabled={busy}>{L285.yes}</button> <button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => setResetArm257(false)}>{L285.cancel}</button></div>}
+        <button className="btn btn-purple" style={{ width: "100%" }} disabled={busy}>{busy ? <><img src="/api/img224/mascot?v=234" alt="" width={22} height={18} style={{ verticalAlign: -4, marginRight: 8 }} />{L285.wait}</> : t("login")}</button>
+        <div className="divider">{L285.or}</div>
+        <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>{L285.google}</button>
       </form>
     </div>
   );

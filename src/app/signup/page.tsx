@@ -3,8 +3,9 @@ import Link from "next/link";
 import { LineIcon } from "@/components/line-icon";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { categories, districts, thanas, slugify } from "@/lib/data";
+import { categories, slugify } from "@/lib/data";
 import { safeNext } from "@/lib/auth";
+import { destNotice257 } from "@/lib/dest257";
 import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
 import { usernameTaken } from "@/lib/store";
@@ -13,16 +14,23 @@ import { PasswordMeter } from "@/components/ops18";
 
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
-  const next = safeNext(params.get("next"));
+  const rawNext274 = params.get("next"); const next = safeNext(rawNext274); const showDest274 = !!rawNext274 && safeNext(rawNext274) === rawNext274; // i274 label only a validated preserved destination
   const { t, lang } = useLang(); const bn = lang === "bn";
+  const L271 = { en: { join: "Join", today: "today", sub: "Iftopia posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.", free: "Free to join — no card needed", pend: "Earnings move from Pending to Available after proof and counted-views review", pay: "Payout in USD ($) via bKash, Nagad or Binance — requested from My Wallet once earnings are Available", langs: "English, Bangla, Hindi and Nepali", consent: "Please accept the Terms and Privacy Policy first.", ageNote: "Age statement is a self-declaration only — it is not an ID check." },
+    bn: { join: "আজই", today: "যোগ দিন", sub: "Iftopia প্রতিটি ক্যাম্পেইন পোস্ট করে। Promoter-রা আবেদন করে, কাজ করে, proof জমা দেয় এবং প্রতি মিলিয়ন counted views-এ payment পায়।", free: "যোগ দেওয়া ফ্রি — কার্ড লাগবে না", pend: "Proof ও counted-views যাচাইয়ের পর আয় Pending থেকে Available হয়", pay: "USD ($)-তে bKash, Nagad বা Binance payout — আয় Available হলে My Wallet থেকে request", langs: "English, বাংলা, हिन्दी ও नेपाली", consent: "আগে Terms ও Privacy Policy-তে সম্মতি দিন।", ageNote: "বয়সের বিবৃতি শুধু নিজের ঘোষণা — এটি পরিচয়পত্র যাচাই নয়।" },
+    hi: { join: "आज ही", today: "जुड़ें", sub: "Iftopia हर कैंपेन पोस्ट करता है। Promoter आवेदन करते हैं, काम करते हैं, proof जमा करते हैं और प्रति मिलियन counted views पर payment पाते हैं।", free: "जुड़ना मुफ़्त — कार्ड नहीं चाहिए", pend: "Proof और counted-views जाँच के बाद कमाई Pending से Available होती है", pay: "USD ($) में bKash, Nagad या Binance payout — कमाई Available होने पर My Wallet से request", langs: "English, বাংলা, हिन्दी और नेपाली", consent: "पहले Terms और Privacy Policy स्वीकार करें।", ageNote: "आयु कथन केवल स्व-घोषणा है — यह ID जाँच नहीं है।" },
+    ne: { join: "आजै", today: "जोडिनुहोस्", sub: "Iftopia ले हरेक क्याम्पेन पोस्ट गर्छ। Promoter ले आवेदन गर्छन्, काम गर्छन्, proof बुझाउँछन् र प्रति मिलियन counted views मा payment पाउँछन्।", free: "जोडिनु निःशुल्क — कार्ड चाहिँदैन", pend: "Proof र counted-views जाँचपछि आम्दानी Pending बाट Available हुन्छ", pay: "USD ($) मा bKash, Nagad वा Binance payout — आम्दानी Available भएपछि My Wallet बाट request", langs: "English, বাংলা, हिन्दी र नेपाली", consent: "पहिले Terms र Privacy Policy स्वीकार गर्नुहोस्।", ageNote: "उमेर कथन स्व-घोषणा मात्र हो — यो ID जाँच होइन।" } }[lang] || { join: "Join", today: "today", sub: "Iftopia posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.", free: "Free to join — no card needed", pend: "Earnings move from Pending to Available after proof and counted-views review", pay: "Payout in USD ($) via bKash, Nagad or Binance — requested from My Wallet once earnings are Available", langs: "English, Bangla, Hindi and Nepali", consent: "Please accept the Terms and Privacy Policy first.", ageNote: "Age statement is a self-declaration only — it is not an ID check." };
+  const L286 = { en: { dup: "Could not create your account. If this email already has an account, log in instead.", weak: "Password is too weak — use at least 8 characters (preview policy, final policy owner-open).", generic: "Could not create your account. Please check your details and try again.", google: "Google signup did not complete. Please try again.", unameOk: "Username available", unameTaken: "Username taken, try another", unameUnknown: "Availability check unavailable — you can still continue", ver: "Preview terms version 2026-12-preview is recorded with the time when your account is created; final legal text is still counsel-pending." },
+    bn: { dup: "অ্যাকাউন্ট তৈরি করা যায়নি। এই ইমেইলে অ্যাকাউন্ট থাকলে log in করুন।", weak: "Password দুর্বল — কমপক্ষে 8 character ব্যবহার করুন (preview policy, final policy owner-open)।", generic: "অ্যাকাউন্ট তৈরি করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।", google: "Google signup সম্পূর্ণ হয়নি। আবার চেষ্টা করুন।", unameOk: "Username পাওয়া যাবে", unameTaken: "Username নেওয়া হয়ে গেছে, অন্যটি চেষ্টা করুন", unameUnknown: "Availability যাচাই করা যায়নি — তবুও continue করতে পারবেন", ver: "অ্যাকাউন্ট তৈরির সময় preview terms version 2026-12-preview ও সময় record হয়; final legal text এখনো counsel-pending।" },
+    hi: { dup: "खाता नहीं बन सका। यदि इस ईमेल से खाता है, तो log in करें।", weak: "Password कमज़ोर है — कम से कम 8 characters उपयोग करें (preview policy, final policy owner-open)।", generic: "खाता नहीं बन सका। विवरण जाँचकर फिर कोशिश करें।", google: "Google signup पूरा नहीं हुआ। फिर कोशिश करें।", unameOk: "Username उपलब्ध है", unameTaken: "Username लिया गया है, दूसरा आज़माएँ", unameUnknown: "Availability जाँच उपलब्ध नहीं — फिर भी continue कर सकते हैं", ver: "खाता बनते समय preview terms version 2026-12-preview और समय record होता है; final legal text अभी counsel-pending है।" },
+    ne: { dup: "खाता बनाउन सकिएन। यो इमेलमा खाता भए log in गर्नुहोस्।", weak: "Password कमजोर छ — कम्तीमा 8 characters प्रयोग गर्नुहोस् (preview policy, final policy owner-open)।", generic: "खाता बनाउन सकिएन। विवरण जाँचेर फेरि प्रयास गर्नुहोस्।", google: "Google signup पूरा भएन। फेरि प्रयास गर्नुहोस्।", unameOk: "Username उपलब्ध छ", unameTaken: "Username लिइसकिएको छ, अर्को प्रयास गर्नुहोस्", unameUnknown: "Availability जाँच उपलब्ध छैन — तैपनि continue गर्न सक्नुहुन्छ", ver: "खाता बन्दा preview terms version 2026-12-preview र समय record हुन्छ; final legal text अझै counsel-pending छ।" } }[lang] || { dup: "Could not create your account. If this email already has an account, log in instead.", weak: "Password is too weak — use at least 8 characters (preview policy, final policy owner-open).", generic: "Could not create your account. Please check your details and try again.", google: "Google signup did not complete. Please try again.", unameOk: "Username available", unameTaken: "Username taken, try another", unameUnknown: "Availability check unavailable — you can still continue", ver: "Preview terms version 2026-12-preview is recorded with the time when your account is created; final legal text is still counsel-pending." };
   const [step, setStep] = useState(1);
   const role = "creator" as const; // promoter-only (owner lock)
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [show, setShow] = useState(false); const [consent, setConsent] = useState(false); // i125 ONE terms checkbox only, age attestation inside its text
   const [username, setUsername] = useState(""); const [unameState, setUnameState] = useState("");
   const [category, setCategory] = useState(categories[0].name);
-  const [district, setDistrict] = useState("Dhaka"); const [thana, setThana] = useState(thanas.Dhaka[0]);
-  const [links, setLinks] = useState({ facebook: "", tiktok: "", youtube: "", instagram: "" });
+  const [links, setLinks] = useState({ facebook: "", tiktok: "", youtube: "" }); // i271 FB/TikTok/YouTube only, no Instagram key stored
   const [langs, setLangs] = useState<string[]>(["Bangla"]);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
 
@@ -34,34 +42,41 @@ function Inner() {
     const id = setTimeout(async () => {
       const taken = await usernameTaken(username);
       if (!alive122) return;
-      setUnameState(taken === null ? "Availability check unavailable — you can still continue" : taken ? "Username taken, try another" : "Username available");
+      setUnameState(taken === null ? L286.unameUnknown : taken ? L286.unameTaken : L286.unameOk);
     }, 600);
     return () => { alive122 = false; clearTimeout(id); };
   }, [username]);
 
   async function saveProfile(uid: string, displayName: string, mail: string) {
+    const uname268 = username.toLowerCase().replace(/[^a-z0-9_]/g, ""); // i268 both email+Google paths store rules-valid handle only
+    const handle268 = /^[a-z0-9_]{3,30}$/.test(uname268) && !isReservedUsername(uname268) ? uname268 : "";
     try {
       const { db } = await import("@/lib/firebase");
-      const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+      const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
+      const prev281 = await getDoc(doc(db, "users", uid)).catch(() => null); // i281 original acceptance never overwritten
+      const accept281 = prev281?.exists() && prev281.data().termsVersion281 ? {} : { termsVersion281: "2026-12-preview", termsAcceptedAt281: serverTimestamp() };
       await setDoc(doc(db, "users", uid), {
-        name: displayName, email: mail, role, username, category, district, thana,
+        name: displayName, email: mail, role, username: handle268, category, // i271 District/Thana removed (simplify lock), never collected at signup
         platformLinks: links, languages: langs, verified: false, verificationStatus: "not_submitted",
-        profileComplete: 45, ageAttested: true, ageAttestedAt: serverTimestamp(), createdAt: serverTimestamp(),
+        profileComplete: 45, ageAttested: true, ageAttestedAt: serverTimestamp(), createdAt: serverTimestamp(), ...accept281, // i281 consent version+time recorded (both email and Google paths are consent-gated)
       }, { merge: true });
-      if (username) {
+      if (handle268) {
         await setDoc(doc(db, "creators", uid), {
-          username, name: displayName, category, location: district, thana, platforms: Object.entries(links).filter(([, v]) => v).map(([k]) => k[0].toUpperCase() + k.slice(1)),
-          platformLinks: links, languages: langs, verified: false, publicVisible: false, fromPrice: 1000, hue: 261,
-          tagline: "Logo promotion creator.", createdAt: serverTimestamp(),
+          username: handle268, name: displayName, category, platforms: Object.entries(links).filter(([, v]) => v).map(([k]) => k[0].toUpperCase() + k.slice(1)),
+          platformLinks: links, languages: langs, verified: false, publicVisible: false, hue: 261, // i271 no seeded fromPrice/package price
+          tagline: "Logo promotion promoter.", createdAt: serverTimestamp(),
         }, { merge: true });
       }
     } catch { /* profile completes in onboarding if rules not deployed yet */ }
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
-    if (step === 1) { if (!consent) { setErr(bn ? "শর্তাবলীতে সম্মতি দিন।" : "Please accept the Terms and Privacy Policy."); return; } setStep(2); return; }
-    if (isReservedUsername(username)) { setErr(t("reservedName")); return; }
-    setBusy(true);
+    if (step === 1) { if (!consent) { setErr(L271.consent); return; } setShow(false); setStep(2); return; } // i286 password hidden again on step change
+    const uname268 = username.toLowerCase().replace(/[^a-z0-9_]/g, ""); // i268 stored handle must match rules regex, never raw typed text
+    if (uname268 && !/^[a-z0-9_]{3,30}$/.test(uname268)) { setErr(t("usernameBad90")); return; }
+    if (isReservedUsername(uname268)) { setErr(t("reservedName")); return; }
+    setUsername(uname268);
+    setShow(false); setBusy(true); // i286 never stays visible through submit
     try {
       const { auth } = await import("@/lib/firebase");
       const { createUserWithEmailAndPassword, updateProfile } = await import("firebase/auth");
@@ -72,37 +87,35 @@ function Inner() {
       router.push(next);
     } catch (ex: unknown) {
       const code = (ex as { code?: string })?.code ?? "";
-      setErr(code.includes("email-already-in-use") ? "This email already has an account. Please log in instead."
-        : code.includes("weak-password") ? "Password is too weak — use at least 8 characters (preview policy, final policy owner-open)."
-        : "Could not create your account. Please check your details and try again.");
+      setErr(code.includes("email-already-in-use") ? L286.dup : code.includes("weak-password") ? L286.weak : L286.generic);
     } finally { setBusy(false); }
   }
   async function google() {
-    if (!consent) { setErr(bn ? "শর্তাবলীতে সম্মতি দিন।" : "Please accept the Terms and Privacy Policy first."); return; }
+    if (!consent) { setErr(L271.consent); return; }
    
-    setErr(""); setBusy(true);
+    setErr(""); setShow(false); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
       const { GoogleAuthProvider, signInWithPopup } = await import("firebase/auth");
       const cred = await signInWithPopup(auth, new GoogleAuthProvider());
       await saveProfile(cred.user.uid, cred.user.displayName || name || "Member", cred.user.email || email);
       router.push(next);
-    } catch { setErr("Google signup did not complete. Please try again."); }
+    } catch { setErr(L286.google); }
     finally { setBusy(false); }
   }
   return (
     <div className="auth auth201">
       <div className="auth-side">
-        <h1>Join <em>Iftopia</em> today</h1>
-        <p>Iftopia posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.</p>
-        <ul><li>Free to join — no card needed</li><li>Payment held under the order terms until approval</li><li>bKash, Nagad, Binance shown — display only in preview</li><li>English, Bangla, Hindi and Nepali</li></ul>
+        <h1>{L271.join} <em>Iftopia</em> {L271.today}</h1>
+        <p>{L271.sub}</p>
+        <ul><li>{L271.free}</li><li>{L271.pend}</li><li>{L271.pay}</li><li>{L271.langs}</li></ul>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
         <nav className="auth119-tabs" aria-label="Account"><Link href={`/login?next=${encodeURIComponent(next)}`}>{t("login")}</Link><span aria-current="page" className="on">{t("signup119")}</span></nav>{/* i227 navigation, not tabs */}{/* i119 no promoter/company role toggle, promoter-only */}
         <h2>Create your account</h2>
         <p className="sub">Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>{t("login")}</Link></p>
         {/* i120 step indicator removed, Ajgubi simple; no role toggle anywhere */}
-        {params.get("next") && <div className="ok" role="status">↩ {t("loginToContinue")} <b>{next}</b></div>}
+        {showDest274 && <div className="ok" role="status">↩ {destNotice257(next, lang, "signup")}</div>}
         {err && <div className="err" role="alert">{err}</div>}
         {step === 1 ? (<>
           <div className="field"><label className="lbl" htmlFor="name">Full name</label>
@@ -118,9 +131,10 @@ function Inner() {
           <div className="auth122-terms auth123-checks auth124-checks auth125-checks auth126-checks">
           <label className="auth122-check auth124-check auth125-check auth126-check">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 4 }} />
-            <span>I agree to the <Link href="/terms" style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link>, <Link href="/privacy" style={{ color: "var(--purple)", fontWeight: 700 }}>Privacy Policy</Link>, <Link href="/refund-policy" style={{ color: "var(--purple)", fontWeight: 700 }}>Refund Policy</Link> and <Link href="/promoter-rules" style={{ color: "var(--purple)", fontWeight: 700 }}>Promoter Rules</Link>. {t("ageAttest")}</span>
+            <span>I agree to the <Link href="/terms" onClick={(e) => e.stopPropagation()} style={{ color: "var(--purple)", fontWeight: 700 }}>Terms of Service</Link>, <Link href="/privacy" onClick={(e) => e.stopPropagation()} style={{ color: "var(--purple)", fontWeight: 700 }}>Privacy Policy</Link>, <Link href="/refund-policy" onClick={(e) => e.stopPropagation()} style={{ color: "var(--purple)", fontWeight: 700 }}>Earnings &amp; Cancellations</Link> and <Link href="/promoter-rules" onClick={(e) => e.stopPropagation()} style={{ color: "var(--purple)", fontWeight: 700 }}>Promoter Rules</Link>.{" "}<span>{t("ageAttest")}</span></span>
           </label>
-          </div>{/* i125 one terms row only, no separate rows */}
+          <p style={{ color: "var(--gray)", fontSize: 12, margin: "6px 0 0" }}>{L271.ageNote} {L286.ver}</p>
+          </div>{/* i125 one terms row only; i271 age self-declaration disclosed on its own line */}
           <button className="btn btn-lime" style={{ width: "100%" }}>Continue →</button>
           <div className="divider">OR</div>
           <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}>Continue with Google</button>
@@ -129,16 +143,10 @@ function Inner() {
           <div className="field"><label className="lbl" htmlFor="username">Username (your public profile link)</label>
             <input id="username" className="input" required pattern="[a-z0-9_]{3,30}" value={username}
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} placeholder="yourname" />
-            <small style={{ color: unameState.includes("taken") ? "#b91c1c" : "var(--gray)" }}>Iftopia…/{username || "yourname"} {unameState && `· ${unameState}`}</small></div>
+            <small style={{ color: unameState === L286.unameTaken ? "#b91c1c" : "var(--gray)" }}>Iftopia…/{username || "yourname"} {unameState && `· ${unameState}`}</small></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
             <div className="field"><label className="lbl" htmlFor="cat">Category</label>
               <select id="cat" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((c) => <option key={c.name}>{c.name}</option>)}</select></div>
-            <div className="field"><label className="lbl" htmlFor="district">District</label>
-              <select id="district" className="input" value={district} onChange={(e) => { setDistrict(e.target.value); setThana((thanas[e.target.value] ?? ["Sadar"])[0]); }}>
-                {districts.map((d) => <option key={d}>{d}</option>)}</select></div>
-            <div className="field"><label className="lbl" htmlFor="thana">Thana / Upazila</label>
-              <select id="thana" className="input" value={thana} onChange={(e) => setThana(e.target.value)}>
-                {(thanas[district] ?? ["Sadar", "Other"]).map((x) => <option key={x}>{x}</option>)}</select></div>
           </div>
           <details className="fold49"><summary>{t("optionalLinks49")}</summary>
           {(["facebook", "tiktok", "youtube"] as const).map((k) => ( // i232 FB/TikTok/YouTube only
@@ -153,7 +161,7 @@ function Inner() {
             </div></div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>← Back</button>
-            <button className="btn btn-lime" style={{ flex: 1 }} disabled={busy || unameState.includes("taken")}>
+            <button className="btn btn-lime" style={{ flex: 1 }} disabled={busy || unameState === L286.unameTaken}>
               {busy ? <><img src="/api/img224/mascot?v=234" alt="" width={22} height={18} style={{ verticalAlign: -4, marginRight: 8 }} />Creating account…</> : "Join as a promoter"}</button>
           </div>
         </>)}

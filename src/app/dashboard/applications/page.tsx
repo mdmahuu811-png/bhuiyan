@@ -47,14 +47,14 @@ const money = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toL
 export default function P() {
   const { user } = useAuth(); const { t } = useLang();
   const [real, setReal] = useState<AppDoc[] | null>(null);
-  const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]); const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
+  const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]); const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0); const [truncated247, setTruncated247] = useState(false);
   // i200  All/Pending/Approved/Rejected each opens its OWN tab (view + ?tab= URL, deep-link/back-forward), like My Orders i181.
   const TABS200 = ["all","pending","active","rejected"];
   const openTab200 = (id: string) => { if (!TABS200.includes(id)) return; setOpen(""); setTab(id);
     try { const u = new URL(window.location.href); u.searchParams.set("tab", id); window.history.pushState(null, "", u); } catch {} };
   useEffect(() => { const read200 = () => { const tb = new URLSearchParams(window.location.search).get("tab"); if (tb && TABS200.includes(tb)) setTab(tb); };
     read200(); window.addEventListener("popstate", read200); return () => window.removeEventListener("popstate", read200); }, []); // eslint-disable-line react-hooks/exhaustive-deps const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
-  useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
+  useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); setTruncated247(!!r.truncated); }); /* i247 truncation shown */ return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites
   // Iteration 98: demo withdraw survives reload.
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]"); setOff(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []); } catch {} }, []); // i100 storage guard
   const live = !!user; // real account: empty stays empty, demo rows only in demo preview
@@ -95,6 +95,7 @@ export default function P() {
         <span className="stat76-green"><Stat74 i={0} icon="check" value={live && real === null ? "…" : String(apps.filter((a) => ["active","paid"].includes(bucket(a.canon))).length)} label={t("approved119")} /></span>
       </div>
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
+      {truncated247 && <p className="load98-err" role="status">{t("truncated247")}</p>}
       {/* i119 search/platform/sort clutter removed, Ajgubi simple */}
       <div className="tabs74 apps128-tabs apps85-tabs apps117-tabs apps118-tabs apps119-tabs apps120-tabs apps121-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={openTab200} tabs={[
         { id: "all", label: t("all74"), icon: "upload", count: apps.length },

@@ -31,28 +31,28 @@ async function transition(status:string,patch:Record<string,unknown>={}){setStag
 async function submitReview(){
  if(!reviewText.trim()){toast("Write a short review first.");return}
  setReviewed(true);
- if(user&&real){try{await createReviewDoc(user.uid,{creatorUsername:real.creatorUsername||"",creatorUid:real.creatorUid,orderId:real.id,brandName:user.name,stars,text:reviewText});toast("Review published on the creator profile ⭐")}
+ if(user&&real){try{await createReviewDoc(user.uid,{creatorUsername:real.creatorUsername||"",creatorUid:real.creatorUid,orderId:real.id,brandName:user.name,stars,text:reviewText});toast("Feedback saved ⭐")}
  catch{toast("Review shown on screen only — cloud sync failed (check connection / permissions).")}}
  else toast("Review noted in demo preview. Log in on a real order to publish.")}
 async function submitDispute(){
  if(!disp.detail.trim()){toast("Describe what happened first.");return}
- setDisputeState("open");setStage("Dispute open — held money frozen");
+ setDisputeState("open");setStage("Dispute open — earning stays Pending");
  if(user){try{const did=await createDisputeDoc(user.uid,{orderId:id,reason:disp.reason,detail:disp.detail,evidenceLink:disp.evidenceLink});
    if(real)await updateOrder(real.id,{status:"Dispute open",disputeId:did});
-   toast("Dispute opened — held money is frozen while admin reviews evidence.")}
+   toast("Dispute opened — the earning stays Pending while evidence is reviewed.")}
  catch{toast("Dispute shown on screen only — cloud sync failed (check connection / permissions).")}}
  else toast("Dispute noted in demo preview. Log in to open for real.")}
 const timeline:[string,string,boolean][]=[
- ["Funded","Campaign money held by Iftopia for this order",true],
+ ["Selected","Campaign posted by Iftopia; rate shown before you applied",true],
  ["In progress","Creator prepares logo placement",/progress|proof|approved|completed|paid|dispute/i.test(stage)],
  ["Proof submitted","Live post link shared in this room",/proof|approved|completed|paid/i.test(stage)],
  ["Views verified","Checked from the live link, not screenshots",/approved|completed|paid/i.test(stage)],
  ["Approved & released","Earnings move to your Earnings balance",completed],
- ...(disputeState?[["Dispute open","Held money frozen · both sides submit evidence · admin decides",true] as [string,string,boolean]]:[]),
+ ...(disputeState?[["Dispute open","Earning stays Pending · submit evidence · human review decides",true] as [string,string,boolean]]:[]),
 ];
 return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — with "+withName}>
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
-<div className="tiles"><div className="tile"><b>${amount.toLocaleString("en-US")}</b><span>Held by platform (order terms)</span></div>
+<div className="tiles"><div className="tile"><b>${amount.toLocaleString("en-US")}</b><span>Pending until proof and counted views are reviewed</span></div>
 <div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile tile95"><b>{dl87?deadlineLabel95(dl87):"—"}</b><span>Deadline</span></div>
 {rate87!==null&&<div className="tile"><b>${rate87} per 1M counted views</b><span>Rate</span></div>}
 {counted87!==null&&<div className="tile"><b>{counted87.toLocaleString("en-US")}</b><span>Counted views</span></div>}
@@ -92,7 +92,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <Link href={`/dashboard/orders/${id}/roi`} className="btn btn-ghost">📈 ROI report</Link>
 <ReportBlock targetType="order" targetId={id} targetName={title}/>
 <button className="btn btn-ghost" onClick={()=>setShowDispute(!showDispute)} aria-expanded={showDispute}>⚖️ {t("raiseDispute")}</button></div>
-<p style={{color:"var(--gray)",fontSize:14}}>Disputes freeze held money while both sides submit evidence.</p>
+<p style={{color:"var(--gray)",fontSize:14}}>A dispute keeps the related earning Pending while evidence is reviewed.</p>
 {showDispute&&(<div style={{borderTop:"1px solid var(--line)",paddingTop:16,marginTop:8}}>
 <label className="lbl">Reason</label>
 <select className="input" value={disp.reason} onChange={e=>setDisp({...disp,reason:e.target.value})} aria-label="Dispute reason">
@@ -101,8 +101,8 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <textarea className="input" rows={4} value={disp.detail} onChange={e=>setDisp({...disp,detail:e.target.value})} placeholder="Dates, agreed placement, what the live post shows…" aria-label="Dispute details"/>
 <label className="lbl" style={{marginTop:14}}>Evidence link (live post / screenshot)</label>
 <input className="input" value={disp.evidenceLink} onChange={e=>setDisp({...disp,evidenceLink:e.target.value})} placeholder="https://…" aria-label="Evidence link"/>
-<DisputePreview amount={amount}/><button className="btn btn-purple" style={{marginTop:16}} onClick={submitDispute}>⚖️ Open dispute — freeze held money</button>
-{disputeState&&<div className="ok" style={{marginTop:14}} role="status">⚖️ Dispute {disputeState}. Admin reviews evidence from both sides; held money stays frozen until decided. Track it via <Link href="/dashboard/support" style={{fontWeight:800}}>Support</Link>.</div>}
+<DisputePreview amount={amount}/><button className="btn btn-purple" style={{marginTop:16}} onClick={submitDispute}>⚖️ Open dispute — keep earning Pending</button>
+{disputeState&&<div className="ok" style={{marginTop:14}} role="status">⚖️ Dispute {disputeState}. Admin reviews evidence from both sides; the earning stays Pending until decided. Track it via <Link href="/dashboard/support" style={{fontWeight:800}}>Support</Link>.</div>}
 </div>)}</div>
 <div className="panel"><h3>⭐ {t("writeReview")}</h3>
 {completed?(reviewed?<div className="ok" role="status">⭐ Thanks — your {stars}-star review helps Iftopia improve campaigns.</div>:<>

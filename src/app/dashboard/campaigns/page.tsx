@@ -17,7 +17,7 @@ export default function P() {
   const [q, setQ] = useState(""); const [cat, setCat] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
   const [appliedIds, setAppliedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]); const [savedOnly107, setSavedOnly107] = useState(false); // i107 slim saved toggle, no tab clutter
-  const [campaigns, setCampaigns] = useState<Campaign[]>(demoCampaigns232); // i232 live Firestore replaces demo seed
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]); const [live264, setLive264] = useState<boolean | null>(null); // i264 live Firestore replaces demo; never seed demo as if live
   const [real, setReal] = useState<AppDoc[] | null>(null); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => {
     const arr100 = (k: string) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x))] : []; } catch { return []; } };
@@ -25,7 +25,7 @@ export default function P() {
     const withdrawn100 = new Set(arr100("bhuiyan-withdrawn98"));
     setAppliedIds(arr100("bhuiyan-applied").filter((id) => !withdrawn100.has(id)));
   }, []);
-  useEffect(() => { let alive232 = true; fetchCampaigns().then((r) => { if (alive232) setCampaigns(r.items); }).catch(() => {}); return () => { alive232 = false; }; }, []); // i232 browse was local demo array only
+  useEffect(() => { let alive232 = true; fetchCampaigns().then((r) => { if (alive232) { setCampaigns(r.items); setLive264(r.live); } }).catch(() => { if (alive232) { setCampaigns(demoCampaigns232); setLive264(false); } }); return () => { alive232 = false; }; }, []); // i264 loading/sample states explicit, failure never silent demo
   useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites newer account/reload
   function toggleSave(id: string) { // i107 functional update: rapid heart taps never lose a save
     setSavedIds((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
@@ -56,6 +56,8 @@ export default function P() {
       </section>
       {/* i111 owner 100pct match: no results/sort/saved row, Ajgubi has none */}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
+      {live264 === null && <p className="load98-line" role="status">{t("loadingEarn156")}</p>}
+      {live264 === false && <p className="load98-err" role="note">{t("demoMode")} — {t("sampleNoSlot264")}</p>}
       {shown.length
         ? <div className="grid74">{shown.map((c) => (
             <CampaignCard key={c.id} c={c} saved={savedIds.includes(c.id)} applied={appliedSet.has(c.id)} onSave={() => toggleSave(c.id)} />

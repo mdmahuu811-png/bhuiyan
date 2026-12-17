@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 export const runtime = "edge";
-export const alt = "Iftopia — Logo Promotion Marketplace Bangladesh";
+export const alt = "Iftopia — Logo Promotion for Promoters";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export default function OgImage() {
@@ -13,7 +13,7 @@ export default function OgImage() {
           <span style={{ color: "#c4b5fd" }}>Bhui</span><span style={{ color: "#a3e635" }}>yan</span>
         </div>
         <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.15, marginTop: 36 }}>Your logo in videos your audience already watches</div>
-        <div style={{ fontSize: 30, color: "#e9d5ff", marginTop: 24 }}>Hire verified creators · Pay per million verified views · Held-payment process</div>
+        <div style={{ fontSize: 30, color: "#e9d5ff", marginTop: 24 }}>Promoters apply to campaigns · Earn per million counted views · USD payout</div>
       </div>
     ), size);
 }

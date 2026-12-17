@@ -52,20 +52,20 @@ export async function fetchCreator(username: string): Promise<{ item: Creator | 
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "creators"), where("username", "==", username), limit(1))));
+    const snap = await timeout(getDocs(query(collection(db, "creators"), where("username", "==", username), where("publicVisible", "==", true), limit(1)))); // i268 rules are not filters: unconstrained list is denied, public profile query must constrain publicVisible
     if (!snap.empty) return { item: mapCreator(snap.docs[0].id, snap.docs[0].data()), live: true };
   } catch { /* demo fallback */ }
   return { item: demo, live: false };
 }
-export async function fetchCampaigns(): Promise<{ items: Campaign[]; live: boolean }> {
+export async function fetchCampaigns(): Promise<{ items: Campaign[]; live: boolean; error270?: boolean }> { // i270 failure vs empty-live distinct, never claim none exist on error
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(100))));
-    const items = snap.docs.map((x) => mapCampaign(x.id, x.data()));
+    const items = snap.docs.map((x) => mapCampaign(x.id, x.data())).filter((c) => !["draft","paused","hidden","cancelled","canceled"].includes(String(c.status||"live").toLowerCase())); // i251 draft containment, never public list
     if (items.length) return { items, live: true }; // i232 demo never mixed into live totals
-  } catch { /* demo fallback */ }
-  return { items: demoCampaigns, live: false };
+    return { items: demoCampaigns, live: false }; // live list empty: samples labelled, funded view says no funded live (known empty)
+  } catch { return { items: demoCampaigns, live: false, error270: true }; } // i270 unknown, not empty
 }
 export async function fetchCampaign(id: string): Promise<{ item: Campaign | null; live: boolean }> {
   const demo = demoCampaigns.find((c) => c.id === id) || null;
@@ -74,7 +74,7 @@ export async function fetchCampaign(id: string): Promise<{ item: Campaign | null
     const { db } = await import("@/lib/firebase");
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await timeout(getDoc(doc(db, "campaigns", id)));
-    if (snap.exists()) return { item: mapCampaign(snap.id, snap.data()), live: true };
+    if (snap.exists()) { const item252 = mapCampaign(snap.id, snap.data()); if (["draft","hidden","paused","cancelled","canceled"].includes(String(item252.status||"live").toLowerCase())) return { item: null, live: false }; return { item: item252, live: true }; } // i252 draft detail containment, same as list
   } catch { /* not found */ }
   return { item: null, live: false };
 }
@@ -103,7 +103,8 @@ export async function submitApplicationDoc(uid: string, f: Record<string, unknow
       throw new Error("duplicate-application");
     // i236 allowlist producer: legacy brandUid/caller extras never stored
     tx.set(ref, { campaignId, campaignTitle: String(f.campaignTitle || "Campaign").slice(0,160),
-      pitch: String(f.pitch || "").slice(0,2000), price: typeof f.price === "number" ? f.price : 0,
+      pitch: String(f.pitch || "").slice(0,2000), price: 0, // i248 rate is Iftopia-set per million counted views; promoter never declares a price
+      platformLink: String(f.platformLink || "").slice(0,300), // i273 required form link actually stored, capped
       expectedViews: typeof f.expectedViews === "number" ? f.expectedViews : 0,
       deliveryDate: String(f.deliveryDate || "").slice(0,40), briefVersion: String(f.briefVersion || "").slice(0,80),
       creatorUid: uid, status: "applied",
@@ -196,15 +197,21 @@ export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: b
     primaryPlatform: typeof (f as Record<string, unknown>).primaryPlatform === "string" ? (f as Record<string, unknown>).primaryPlatform : "",
     channels: (f as Record<string, unknown>).channels && typeof (f as Record<string, unknown>).channels === "object" ? (f as Record<string, unknown>).channels : {},
   };
-  if (f.username !== undefined) creatorDoc.username = f.username.toLowerCase().replace(/[^a-z0-9_]/g, "");
+  if (f.username !== undefined) { const un268 = f.username.toLowerCase().replace(/[^a-z0-9_]/g, "");
+    if (un268 && !/^[a-z0-9_]{3,30}$/.test(un268)) throw new Error("invalid-username268");
+    const { isReservedUsername } = await import("@/lib/ops18");
+    if (un268 && isReservedUsername(un268)) throw new Error("reserved-username268"); // i268 producer never claims reserved handle
+    creatorDoc.username = un268; }
   if (f.district !== undefined) creatorDoc.location = f.district;
   if (f.tagline !== undefined) creatorDoc.tagline = f.tagline;
   if (f.portfolio !== undefined) creatorDoc.portfolio = normalisePortfolio(f.portfolio);
   if (visible !== null) creatorDoc.publicVisible = visible;
-  await timeout(setDoc(doc(db, "creators", uid), creatorDoc, { merge: true }), 8000);
   const userDoc: Record<string, unknown> = { profile: f, profileComplete: pct };
   if (visible !== null) userDoc.publicVisible = visible;
-  await timeout(setDoc(doc(db, "users", uid), userDoc, { merge: true }), 8000);
+  const { writeBatch } = await import("firebase/firestore"); const b247 = writeBatch(db); // i247 atomic: creators+users never diverge on partial failure
+  b247.set(doc(db, "creators", uid), creatorDoc, { merge: true });
+  b247.set(doc(db, "users", uid), userDoc, { merge: true });
+  await timeout(b247.commit(), 8000);
 }
 export async function fetchMyCreator(uid: string): Promise<Record<string, unknown> | null> {
   try {
@@ -229,8 +236,10 @@ export async function savePackages(uid: string, rawPkgs: PkgForm[]) {
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
   const fromPrice = pkgs.length ? Math.min(...pkgs.map((p) => p.price || 0)) : 0;
-  await timeout(setDoc(doc(db, "creators", uid), { packages: pkgs, fromPrice, updatedAt: serverTimestamp() }, { merge: true }), 8000);
-  await timeout(setDoc(doc(db, "users", uid), { packages: pkgs }, { merge: true }), 8000);
+  const { writeBatch } = await import("firebase/firestore"); const b247p = writeBatch(db); // i247 atomic packages
+  b247p.set(doc(db, "creators", uid), { packages: pkgs, fromPrice, updatedAt: serverTimestamp() }, { merge: true });
+  b247p.set(doc(db, "users", uid), { packages: pkgs }, { merge: true });
+  await timeout(b247p.commit(), 8000);
 }
 
 // i236 duplicate audit guard: legacy duplicate docs for one campaign
@@ -282,7 +291,7 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     const campSnap = await tx.get(campRef);
     if (!campSnap.exists()) throw new Error("campaign-not-found");
     const camp = campSnap.data();
-    if (["closed","expired","paused","completed","cancelled","canceled"].includes(String(camp.status || "live")))
+    if (["closed","expired","paused","completed","cancelled","canceled","draft","hidden"].includes(String(camp.status || "live"))) // i252 draft/hidden not selectable
       throw new Error("campaign-not-open");
     const capacity = Number.isInteger(camp.creatorsNeeded) ? Number(camp.creatorsNeeded) : 0;
     const selected = Number.isInteger(camp.selectedCount239) ? Number(camp.selectedCount239) : 0;
@@ -349,7 +358,11 @@ export async function fetchPendingUsers(): Promise<PendingUser[]> {
 export async function setVerification(uid: string, approved: boolean) {
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  const patch = { verified: approved, verificationStatus: approved ? "approved" : "rejected", verificationReviewedAt: serverTimestamp() };
+  // i268 rejection/revocation also unpublishes: a rejected promoter must
+  // not stay publicVisible from an earlier approval. Approval alone does
+  // not auto-publish (visibility stays a separate state).
+  const patch = { verified: approved, verificationStatus: approved ? "approved" : "rejected", verificationReviewedAt: serverTimestamp(),
+    ...(approved ? {} : { publicVisible: false }) };
   const { writeBatch } = await import("firebase/firestore"); const b232 = writeBatch(db); // i232 atomic, never half-verified
   b232.set(doc(db, "creators", uid), patch, { merge: true });
   b232.set(doc(db, "users", uid), patch, { merge: true });
@@ -462,10 +475,14 @@ function mapTicket(id: string, d: Record<string, unknown>): TicketDoc {
     body: s("body"), ownerUid: s("ownerUid"),
     replies: Array.isArray(d.replies) ? (d.replies as { from: string; text: string }[]) : [] };
 }
-export const createTicketDoc = (uid: string, f: Record<string, unknown>) =>
+export async function createTicketDoc(uid: string, f: Record<string, unknown>): Promise<string> {
   // i234 allowlist only: caller can never set status/replies/owner.
-  addDocTo("tickets", { subject: String(f.subject || "").slice(0, 160), category: String(f.category || "General").slice(0, 60),
-    body: String(f.body || "").slice(0, 4000), ownerUid: uid, status: "open", replies: [] });
+  // i267 empty subject/body rejected here and in rules, never saved blank.
+  const subject = String(f.subject || "").trim().slice(0, 160), body = String(f.body || "").trim().slice(0, 4000);
+  if (!subject || !body) throw new Error("empty-ticket");
+  return addDocTo("tickets", { subject, category: String(f.category || "General").slice(0, 60),
+    body, ownerUid: uid, status: "open", replies: [] });
+}
 async function queryTickets(field: string | null, uid: string): Promise<TicketDoc[]> {
   try {
     const { db } = await import("@/lib/firebase");
@@ -558,6 +575,11 @@ export async function setDisputeStatus(id: string, status: string) {
   await timeout(updateDoc(doc(db, "disputes", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 
+// i250 shared ledger cents: integer amountCents is canonical; legacy
+// decimal amount converts ONCE here, never re-rounded per page.
+export const centsOf250 = (d: { amountCents?: unknown; amount?: unknown }): number =>
+  Number.isInteger(d.amountCents) ? Math.max(0, Number(d.amountCents))
+  : Math.round(Math.max(0, Number.isFinite(Number(d.amount)) ? Number(d.amount) : 0) * 100);
 export type PayoutDoc = { id: string; amount: number; amountCents?: number; method: string; account: string; status: string; createdAt?: string; reference?: string; holderName?: string }; // i152 no fee field: no invented fee, gross is the amount
 // Iteration 98 strict status enums (AI Studio/Duck brainstorm): exact
 // normalised tokens only — "unpaid" is not paid, "incomplete" is not
@@ -627,14 +649,18 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
   const heldCents234 = Number.isInteger(f.heldCents234) ? Number(f.heldCents234) : 0;
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
-  const id = `pay-${uid}-${key}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 120);
+  const id = `pay-${uid}-${key}`; // i250 never truncate: rules bind id to uid+key exactly
+  if (!/^[A-Za-z0-9_-]+$/.test(uid) || id.length > 200) throw new Error("invalid-payout-request");
   const ref = doc(db, "payoutRequests", id);
   const userRef = doc(db, "users", uid);
   let existedDoc: PayoutDoc | undefined;
   await timeout(runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
     if (snap.exists()) { const d = snap.data();
-      if (d.amountCents !== amountCents234 || d.method !== method234 || d.account !== account234 || d.ownerUid !== uid)
+      if (d.amountCents !== amountCents234 || d.method !== method234 || d.account !== account234 || d.ownerUid !== uid
+          || (d.holderName || "") !== (typeof f.holderName === "string" ? f.holderName.slice(0, 80) : "")
+          || (d.reference || "") !== (typeof f.reference === "string" ? f.reference.slice(0, 40) : "")
+          || (Number.isInteger(d.grossCents234) && d.grossCents234 !== grossCents234)) // i250 full payload mismatch
         throw new Error("payout-idempotency-mismatch"); // i239 same key, different payload
       const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
       const cents234 = Number.isInteger(d.amountCents) ? Number(d.amountCents) : Math.round(Number(d.amount || 0) * 100);
@@ -655,7 +681,7 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
     tx.set(ref, { amountCents: amountCents234, method: method234, account: account234,
       ...(typeof f.holderName === "string" && f.holderName ? { holderName: f.holderName.slice(0, 80) } : {}),
       ...(typeof f.reference === "string" && f.reference ? { reference: f.reference.slice(0, 40) } : {}),
-      ownerUid: uid, status: "requested", idempotencyKey: key, createdAt: serverTimestamp() });
+      ownerUid: uid, status: "requested", idempotencyKey: key, grossCents234, createdAt: serverTimestamp() }); // i250 gross snapshot stored
     tx.set(userRef, { payoutReservedCents234: base + amountCents234 }, { merge: true });
   }), 8000);
   return existedDoc ? { id, existed: true, doc: existedDoc } : { id, existed: false };
@@ -665,17 +691,28 @@ export async function updatePayoutStatus98(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const ref = doc(db, "payoutRequests", id);
+  if (!["requested","processing","approved","paid","failed","returned","rejected","cancelled","canceled"].includes(status.toLowerCase()))
+    throw new Error("invalid-payout-status"); // i250 closed status enum
   await timeout(runTransaction(db, async (tx) => {
+    // i250 ALL reads before ANY write (Firestore transaction rule; the
+    // old order read users/ after updating payout = guaranteed failure).
     const snap = await tx.get(ref); if (!snap.exists()) throw new Error("payout-not-found");
     const d = snap.data();
     const wasFailed = ["failed", "returned", "rejected", "cancelled", "canceled"].includes(String(d.status || "").toLowerCase());
     const nowFailed = ["failed", "returned", "rejected", "cancelled", "canceled"].includes(status.toLowerCase());
+    // i268 paid is terminal: leaving paid would release the reservation
+    // after money already went out (double-spend). Failed -> active must
+    // RE-reserve atomically, or the resurrected payout is unreserved.
+    if (String(d.status || "").toLowerCase() === "paid" && status.toLowerCase() !== "paid")
+      throw new Error("payout-terminal-paid268");
+    const release250 = !wasFailed && nowFailed && typeof d.ownerUid === "string";
+    const rereserve268 = wasFailed && !nowFailed && typeof d.ownerUid === "string";
+    const uRef = (release250 || rereserve268) ? doc(db, "users", d.ownerUid as string) : null;
+    const uSnap = uRef ? await tx.get(uRef) : null;
     tx.update(ref, { status, updatedAt: serverTimestamp() });
-    if (!wasFailed && nowFailed && typeof d.ownerUid === "string") {
-      const cents234 = Number.isInteger(d.amountCents) ? Number(d.amountCents) : Math.round(Number(d.amount || 0) * 100);
-      const uRef = doc(db, "users", d.ownerUid); const uSnap = await tx.get(uRef);
-      const counter = uSnap.exists() && Number.isInteger(uSnap.data().payoutReservedCents234) ? Number(uSnap.data().payoutReservedCents234) : 0;
-      tx.set(uRef, { payoutReservedCents234: Math.max(0, counter - cents234) }, { merge: true });
+    if (uRef && (release250 || rereserve268)) {
+      const counter = uSnap?.exists() && Number.isInteger(uSnap.data().payoutReservedCents234) ? Number(uSnap.data().payoutReservedCents234) : 0;
+      tx.set(uRef, { payoutReservedCents234: release250 ? Math.max(0, counter - centsOf250(d)) : counter + centsOf250(d) }, { merge: true });
     }
   }), 8000);
 }
@@ -728,15 +765,21 @@ export async function decideAdminClaim(uid:string,approve:boolean){
 }
 // Public health probe used by /status self-test: campaigns+reviews are
 // public-read in rules; private collections must stay denied to guests.
-export async function fetchPublicHealth():Promise<{campaigns:boolean;reviews:boolean;announcement:boolean}>{
+export async function fetchPublicHealth():Promise<{campaigns:boolean;promoters:boolean;announcement:boolean}>{
   const probe=async(col:string)=>{ try{
     const { db } = await import("@/lib/firebase");
     const { collection,getDocs,query,limit } = await import("firebase/firestore");
     await timeout(getDocs(query(collection(db,col),limit(1))),5000); return true;
   }catch{ return false; } };
-  const [campaigns,reviews]=await Promise.all([probe("campaigns"),probe("reviews")]);
+  // i278 promoters probe must constrain publicVisible (rules are not filters)
+  const promoters=await (async()=>{ try{
+    const { db } = await import("@/lib/firebase");
+    const { collection,getDocs,query,where,limit } = await import("firebase/firestore");
+    await timeout(getDocs(query(collection(db,"creators"),where("publicVisible","==",true),limit(1))),5000); return true;
+  }catch{ return false; } })();
+  const campaigns=await probe("campaigns");
   const announcement=(await fetchAnnouncement())!==null;
-  return {campaigns,reviews,announcement};
+  return {campaigns,promoters,announcement};
 }
 
 // ---- Iteration 9: guest reports, admin audit log ----
@@ -762,23 +805,30 @@ export function newReportRef(): string {
 }
 export async function createReportDoc(ref: string, _reporterUid: string, f: Record<string, unknown>) {
   const { auth, db } = await import("@/lib/firebase");
-  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const { doc, writeBatch, serverTimestamp } = await import("firebase/firestore");
   // i234 signed-in reporterUid comes from Auth (unspoofable); guest = "guest".
   const reporterUid = auth.currentUser?.uid || "guest";
-  const clean = { targetType: String(f.targetType || "other"), targetId: String(f.targetId || "").slice(0, 160),
+  const clean = { targetType: ["promoter","campaign","order","other"].includes(String(f.targetType)) ? String(f.targetType) : "other", // i278 promoter-only allowlist, legacy creator never stored targetId: String(f.targetId || "").slice(0, 160),
     targetName: String(f.targetName || "").slice(0, 160), reason: String(f.reason || "").slice(0, 199),
     detail: String(f.detail || "").slice(0, 3999), evidenceLink: String(f.evidenceLink || "").slice(0, 500),
     contact: String(f.contact || "").slice(0, 160), blockRequested: f.blockRequested === true,
-    urgency: ["low", "normal", "high"].includes(String(f.urgency)) ? String(f.urgency) : "normal",
+    urgency: ["normal", "urgent_money", "urgent_safety"].includes(String(f.urgency)) ? String(f.urgency) : "normal", // i278 producer values preserved, rules match
     freezeRequested: f.freezeRequested === true };
-  await timeout(setDoc(doc(db, "reports", ref), { ...clean, reporterUid, status: "open", createdAt: serverTimestamp() }), 8000);
+  // i287 privacy split: full report (detail/contact/evidence) is private;
+  // only a minimal status doc is readable by receipt-reference holders.
+  const batch = writeBatch(db);
+  batch.set(doc(db, "reports", ref), { ...clean, reporterUid, status: "open", createdAt: serverTimestamp() });
+  batch.set(doc(db, "reportStatus", ref), { targetType: clean.targetType, reason: clean.reason, status: "open", createdAt: serverTimestamp() });
+  await timeout(batch.commit(), 8000);
   return ref;
 }
 export async function fetchReportStatus(ref: string): Promise<ReportDoc | null> {
   try {
     const { db } = await import("@/lib/firebase");
     const { doc, getDoc } = await import("firebase/firestore");
-    const snap = await timeout(getDoc(doc(db, "reports", ref.trim().toUpperCase())), 5000);
+    const id = ref.trim().toUpperCase();
+    if (!/^RPT-[A-Z0-9]{10}$/.test(id)) return null; // i287 never probe arbitrary doc ids
+    const snap = await timeout(getDoc(doc(db, "reportStatus", id)), 5000);
     return snap.exists() ? mapReport(snap.id, snap.data()) : null;
   } catch { return null; }
 }
@@ -792,8 +842,11 @@ export async function fetchAdminReports(): Promise<ReportDoc[]> {
 }
 export async function setReportStatus(id: string, status: string) {
   const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "reports", id), { status, updatedAt: serverTimestamp() }), 8000);
+  const { doc, writeBatch, serverTimestamp } = await import("firebase/firestore");
+  const batch = writeBatch(db); // i287 keep private report + public status in step
+  batch.update(doc(db, "reports", id), { status, updatedAt: serverTimestamp() });
+  batch.set(doc(db, "reportStatus", id), { status, updatedAt: serverTimestamp() }, { merge: true });
+  await timeout(batch.commit(), 8000);
 }
 // Audit log: every admin action is recorded who/when/what. Local copy always;
 // Firestore `auditLogs` best-effort (admin-only create/read in rules file).
@@ -921,6 +974,7 @@ export async function saveMyPayoutMethods(uid: string, list: PayoutMethod[]) {
 // Iteration 16 addendum (Qwen): verification appeal + brand verification
 // request on the owner's users/{uid} doc (deployed rules permit).
 export async function requestVerificationAppeal(uid: string, reason: string) {
+  if (reason.trim().length < 10) throw new Error("appeal-reason-too-short268"); // i268 evidence-bearing appeal only
   await patchMyUserDoc(uid, {
     verificationStatus: "appeal_pending",
     verificationAppeal: { reason: reason.trim().slice(0, 500), at: new Date().toISOString() },
@@ -938,6 +992,11 @@ export async function fetchContactPhone149(uid: string): Promise<string> {
   const d = await myUserDoc(uid); return typeof d.contactPhone === "string" ? d.contactPhone : "";
 }
 export async function saveContactPhone149(uid: string, phone: string) {
+  // i268 producer validates too (UI check alone is bypassable): empty
+  // clears, otherwise BD 01[3-9]xxxxxxxx or +intl 7-15 digits. Saved is
+  // not verified — no OTP claim anywhere.
+  if (phone && !/^01[3-9]\d{8}$/.test(phone) && !/^\+\d{7,15}$/.test(phone))
+    throw new Error("invalid-contact-phone268");
   await patchMyUserDoc(uid, { contactPhone: phone });
 }
 // i177 payout wallet account sync (Binance/Fiverr bar: methods follow
@@ -986,7 +1045,8 @@ export async function fetchMyCreator150(uid: string): Promise<{ data: Record<str
     const data = { ...snap.data() };
     // i152 verification may live on users/{uid} (partial write / appeal):
     // surface the most advanced status, never re-offer a pending request.
-    const rank = (v: unknown) => v === "verified" || v === true ? 3 : /pending|review|appeal/i.test(String(v || "")) ? 2 : /reject|declin/i.test(String(v || "")) ? 1 : 0;
+    // i268 approved is terminal-good, never outranked by pending
+    const rank = (v: unknown) => v === "verified" || v === "approved" || v === true ? 3 : /pending|review|appeal/i.test(String(v || "")) ? 2 : /reject|declin/i.test(String(v || "")) ? 1 : 0;
     const uStatus = u.exists() ? u.data().verificationStatus : undefined;
     if (rank(uStatus) > rank(data.verificationStatus) && data.verified !== true) data.verificationStatus = uStatus;
     return { data, ok: true };

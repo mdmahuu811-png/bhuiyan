@@ -1,5 +1,5 @@
 import { PageHero } from "@/components/ui"; import ViewsCalculator from "@/components/calc"; import { EarningsEstimator } from "@/components/estimators"; import Link from "next/link"; import { MascotHint } from "@/components/mascot";
-export const metadata={title:"Per-Million-Views Calculator — Iftopia",description:"See how logo-promotion pricing per million verified views works."};
-export default function P(){return(<><PageHero title="Views calculator" sub="Transparent maths: sample rate per million counted views, exact to the cent. Each campaign shows its own rate."/>
+export const metadata={title:"Per-Million-Views Calculator — Iftopia",description:"See how logo-promotion pricing per million counted views works."};
+export default function P(){return(<><PageHero title="Views calculator" sub="Illustrative maths only: the sample rate is an example, not a platform rate or a guarantee. Each campaign shows its own rate before you apply."/>
 <section className="sec"><div className="wrap"><MascotHint textKey="mascotTip1"/><ViewsCalculator/><div style={{marginTop:28}}><EarningsEstimator/></div>
 <div style={{textAlign:"center",marginTop:36}}><Link href="/campaigns" className="btn btn-purple">Browse campaigns →</Link></div></div></section></>)}

@@ -5,71 +5,146 @@ import { useRouter } from "next/navigation";
 import { campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineLabel, campaignDeadlineDays, type Campaign } from "@/lib/data";
 import { fetchCampaign, submitApplicationDoc, fetchMyApplications } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
-import { DemoBadge, EscrowPipeline, ShareButtons, toast } from "@/components/widgets";
+import { DemoBadge, ShareButtons, toast } from "@/components/widgets";
 import { RightsMatrix, ReportBlock } from "@/components/proof";
 import { CampaignLifecycle } from "@/components/lifecycle";
 import { CloneCampaignButton } from "@/components/account";
 import { AssetPackView } from "@/components/control";
 import { briefVersion, campaignStage, stageAcceptsApplications } from "@/lib/lifecycle";
 import { MatchHonestyPanel } from "@/components/ops18";
-import { useLang } from "@/lib/i18n";
+import { useLang, type Lang } from "@/lib/i18n";
 import { LineIcon } from "@/components/line-icon";
 import { Modal76, Skeleton76 } from "@/components/inner76";
 
+
+// i273 campaign detail main strings localised en/bn/hi/ne (was English-only
+// requirements/brief/eligibility/apply form); sample stays visibly disabled.
+const CATKEY273: Record<string, string> = { "Comedy & Entertainment": "catComedy63", "Beauty & Fashion": "catBeauty63", "Food & Cooking": "catFood63", "Tech & Gadgets": "catTech63", "Sports & Fitness": "catSports63", "Education": "catEdu63", "Village & Lifestyle": "catVillage63", "Business & Finance": "catBiz63", "Music & Dance": "catMusic63" };
+const L273: Record<Lang, Record<string, string>> = {
+  en: { notFound: "Campaign not found", all: "All campaigns", closed: "This campaign is closed — applications are no longer accepted.", browseOpen: "Browse open campaigns →", orSave: "or save a search to be alerted about similar ones.",
+    needed: "promoters needed", reqPublic: "Public account in this category", reqProof: "Logo visible in frame, proof with live link and screenshot", reqPay: "Payment in US dollars ($) per 1M counted views",
+    guide1: "Place the logo inside your regular content, in your own style", guide2: "No competitor logo in the same video, no bought views",
+    aboutTail: "campaign posted by Iftopia. Promoters apply, work, submit proof and get paid in dollars.",
+    totalBudget: "Total budget", slotsFilled: "Slots filled", briefH: "Structured brief", eligH: "Eligibility checklist",
+    elig1: "Public account in this category", elig2: "Complete profile with real channel links helps review — selection is confirmed per campaign, and applying does not reserve a slot",
+    elig3: "Able to post within the campaign window and submit the live link", elig4: "No competitor logo in the same video",
+    applyH: "Apply to this campaign", pitch: "Your pitch", pitchPh: "My audience, average views, how I will place the logo…", plink: "Platform profile link", views: "Expected views", ddate: "Delivery date",
+    eligOk: "I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.",
+    closedBtn: "Campaign closed", submitting: "Submitting…", myApps: "My Applications →",
+    bLogo: "Logo file", bLogoV: "PNG with transparent background, supplied by Iftopia after selection", bPlace: "Placement", bPlaceV: "Bottom-right corner, inside safe area, never covering faces or subtitles",
+    bSec: "Seconds on screen", bSecV: "Minimum 8 seconds, or as the campaign brief states", bMen: "Mention", bMenV: "One natural verbal mention where the campaign brief asks for it",
+    bDo: "Do", bDoV: "Place inside regular content · keep your own style · submit live link same day", bDont: "Don't", bDontV: "No forced ad break · no competitor logos in same video · no bought views",
+    bVer: "Verification method", bVerV: "Views checked from the live post link + screenshot of logo in frame",
+    errSample: "This is a sample campaign — applications open when a real campaign is posted.", errElig: "Confirm the eligibility checklist first — it protects your application from instant rejection.",
+    errDupDevice: "You already applied to this campaign on this device — one application per promoter per campaign.",
+    errDup: "You already applied to this campaign — one application per promoter per campaign. Track it in My Applications.",
+    errSave: "Could not save to the server. Your draft stays here — please retry after login.", doneDemo: "Application saved in demo preview. Log in to submit for real.", toastOk: "Application submitted successfully!" },
+  bn: { notFound: "Campaign পাওয়া যায়নি", all: "সব campaign", closed: "এই campaign বন্ধ — আর application নেওয়া হচ্ছে না।", browseOpen: "খোলা campaign দেখুন →", orSave: "অথবা একই রকম campaign-এর alert পেতে search save করুন।",
+    needed: "জন promoter দরকার", reqPublic: "এই category-তে public account", reqProof: "Frame-এ logo দেখা যাবে, proof live link ও screenshot", reqPay: "প্রতি 1M counted views-এ US dollar ($)-এ payment",
+    guide1: "Regular content-এর ভিতরে নিজের style-এ logo বসান", guide2: "একই video-তে competitor logo নয়, কেনা views নয়",
+    aboutTail: "Iftopia-র পোস্ট করা campaign। Promoter-রা আবেদন করে, কাজ করে, proof জমা দেয় আর dollar-এ payment পায়।",
+    totalBudget: "মোট budget", slotsFilled: "Slot পূর্ণ", briefH: "Structured brief", eligH: "Eligibility checklist",
+    elig1: "এই category-তে public account", elig2: "আসল channel link সহ complete profile review-তে সাহায্য করে — selection প্রতি campaign-এ confirm হয়, আবেদন করলেই slot reserve হয় না",
+    elig3: "Campaign window-এর মধ্যে post করে live link জমা দিতে পারবেন", elig4: "একই video-তে competitor logo নয়",
+    applyH: "এই campaign-এ আবেদন করুন", pitch: "আপনার pitch", pitchPh: "আমার audience, গড় views, কীভাবে logo বসাব…", plink: "Platform profile link", views: "প্রত্যাশিত views", ddate: "Delivery date",
+    eligOk: "আমি eligibility checklist পূরণ করি, এটি আমার নিজের account, আর আমি বুঝি selected ও confirmed না হওয়া পর্যন্ত slot reserve হয় না।",
+    closedBtn: "Campaign বন্ধ", submitting: "জমা হচ্ছে…", myApps: "আমার আবেদন →",
+    bLogo: "Logo file", bLogoV: "Transparent background সহ PNG, selection-এর পর Iftopia দেবে", bPlace: "Placement", bPlaceV: "নিচের ডান corner, safe area-র ভিতরে, মুখ বা subtitle ঢাকবে না",
+    bSec: "Screen-এ seconds", bSecV: "কমপক্ষে 8 seconds, অথবা campaign brief যা বলে", bMen: "Mention", bMenV: "Campaign brief চাইলে একবার natural verbal mention",
+    bDo: "করুন", bDoV: "Regular content-এর ভিতরে বসান · নিজের style রাখুন · একই দিনে live link জমা দিন", bDont: "করবেন না", bDontV: "জোর করে ad break নয় · একই video-তে competitor logo নয় · কেনা views নয়",
+    bVer: "Verification পদ্ধতি", bVerV: "Live post link থেকে views যাচাই + frame-এ logo-র screenshot",
+    errSample: "এটি নমুনা campaign — আসল campaign post হলে application খুলবে।", errElig: "আগে eligibility checklist confirm করুন — এটি আপনার আবেদনকে instant rejection থেকে বাঁচায়।",
+    errDupDevice: "আপনি এই device থেকে এই campaign-এ ইতিমধ্যে আবেদন করেছেন — প্রতি promoter প্রতি campaign-এ একটি আবেদন।",
+    errDup: "আপনি এই campaign-এ ইতিমধ্যে আবেদন করেছেন — প্রতি promoter প্রতি campaign-এ একটি আবেদন। আমার আবেদনে track করুন।",
+    errSave: "Server-এ save হয়নি। আপনার draft এখানেই আছে — login-এর পর আবার চেষ্টা করুন।", doneDemo: "Demo preview-তে আবেদন save হয়েছে। আসলে জমা দিতে login করুন।", toastOk: "আবেদন সফলভাবে জমা হয়েছে!" },
+  hi: { notFound: "Campaign नहीं मिला", all: "सभी campaign", closed: "यह campaign बंद है — अब application नहीं लिए जा रहे।", browseOpen: "खुले campaign देखें →", orSave: "या मिलते-जुलते campaign के alert के लिए search save करें।",
+    needed: "promoter चाहिए", reqPublic: "इस category में public account", reqProof: "Frame में logo दिखे, proof live link व screenshot", reqPay: "प्रति 1M counted views पर US dollar ($) में payment",
+    guide1: "Regular content के अंदर अपने style में logo लगाएँ", guide2: "एक ही video में competitor logo नहीं, खरीदे views नहीं",
+    aboutTail: "Iftopia का पोस्ट किया campaign। Promoter आवेदन करते हैं, काम करते हैं, proof देते हैं और dollar में payment पाते हैं।",
+    totalBudget: "कुल budget", slotsFilled: "Slot भरे", briefH: "Structured brief", eligH: "Eligibility checklist",
+    elig1: "इस category में public account", elig2: "असली channel link वाला complete profile review में मदद करता है — selection हर campaign में confirm होता है, आवेदन से slot reserve नहीं होता",
+    elig3: "Campaign window में post करके live link दे सकें", elig4: "एक ही video में competitor logo नहीं",
+    applyH: "इस campaign में आवेदन करें", pitch: "आपकी pitch", pitchPh: "मेरा audience, औसत views, logo कैसे लगाऊँगा…", plink: "Platform profile link", views: "अपेक्षित views", ddate: "Delivery date",
+    eligOk: "मैं eligibility checklist पूरी करता हूँ, यह मेरा अपना account है, और मैं समझता हूँ कि selected व confirmed होने तक slot reserve नहीं होता।",
+    closedBtn: "Campaign बंद", submitting: "जमा हो रहा है…", myApps: "मेरे आवेदन →",
+    bLogo: "Logo file", bLogoV: "Transparent background वाला PNG, selection के बाद Iftopia देगा", bPlace: "Placement", bPlaceV: "नीचे दायाँ corner, safe area के अंदर, चेहरा या subtitle न ढके",
+    bSec: "Screen पर seconds", bSecV: "कम से कम 8 seconds, या campaign brief जो कहे", bMen: "Mention", bMenV: "Campaign brief माँगे तो एक natural verbal mention",
+    bDo: "करें", bDoV: "Regular content के अंदर लगाएँ · अपना style रखें · उसी दिन live link दें", bDont: "न करें", bDontV: "ज़बरदस्ती ad break नहीं · एक ही video में competitor logo नहीं · खरीदे views नहीं",
+    bVer: "Verification तरीका", bVerV: "Live post link से views जाँच + frame में logo का screenshot",
+    errSample: "यह नमूना campaign है — असली campaign post होने पर application खुलेगा।", errElig: "पहले eligibility checklist confirm करें — यह आपके आवेदन को instant rejection से बचाता है।",
+    errDupDevice: "आप इस device से इस campaign में पहले ही आवेदन कर चुके हैं — प्रति promoter प्रति campaign एक आवेदन।",
+    errDup: "आप इस campaign में पहले ही आवेदन कर चुके हैं — प्रति promoter प्रति campaign एक आवेदन। मेरे आवेदन में track करें।",
+    errSave: "Server पर save नहीं हुआ। आपका draft यहीं है — login के बाद फिर कोशिश करें।", doneDemo: "Demo preview में आवेदन save हुआ। असली जमा के लिए login करें।", toastOk: "आवेदन सफलतापूर्वक जमा हुआ!" },
+  ne: { notFound: "Campaign भेटिएन", all: "सबै campaign", closed: "यो campaign बन्द छ — अब application लिइँदैन।", browseOpen: "खुला campaign हेर्नुहोस् →", orSave: "वा उस्तै campaign को alert का लागि search save गर्नुहोस्।",
+    needed: "promoter चाहिन्छ", reqPublic: "यस category मा public account", reqProof: "Frame मा logo देखियोस्, proof live link र screenshot", reqPay: "प्रति 1M counted views मा US dollar ($) मा payment",
+    guide1: "Regular content भित्र आफ्नै style मा logo राख्नुहोस्", guide2: "एउटै video मा competitor logo होइन, किनेका views होइन",
+    aboutTail: "Iftopia ले पोस्ट गरेको campaign। Promoter ले आवेदन गर्छन्, काम गर्छन्, proof दिन्छन् र dollar मा payment पाउँछन्।",
+    totalBudget: "कुल budget", slotsFilled: "Slot भरिए", briefH: "Structured brief", eligH: "Eligibility checklist",
+    elig1: "यस category मा public account", elig2: "वास्तविक channel link सहित complete profile ले review मा मद्दत गर्छ — selection हरेक campaign मा confirm हुन्छ, आवेदन गर्दैमा slot reserve हुँदैन",
+    elig3: "Campaign window भित्र post गरेर live link दिन सक्ने", elig4: "एउटै video मा competitor logo होइन",
+    applyH: "यस campaign मा आवेदन गर्नुहोस्", pitch: "तपाईंको pitch", pitchPh: "मेरो audience, औसत views, logo कसरी राख्छु…", plink: "Platform profile link", views: "अपेक्षित views", ddate: "Delivery date",
+    eligOk: "म eligibility checklist पूरा गर्छु, यो मेरो आफ्नै account हो, र selected व confirmed नभएसम्म slot reserve हुँदैन भन्ने बुझ्छु।",
+    closedBtn: "Campaign बन्द", submitting: "पेश हुँदैछ…", myApps: "मेरा आवेदनहरू →",
+    bLogo: "Logo file", bLogoV: "Transparent background सहित PNG, selection पछि Iftopia ले दिनेछ", bPlace: "Placement", bPlaceV: "तल दायाँ corner, safe area भित्र, अनुहार वा subtitle नढाक्ने",
+    bSec: "Screen मा seconds", bSecV: "कम्तीमा 8 seconds, वा campaign brief ले भने अनुसार", bMen: "Mention", bMenV: "Campaign brief ले मागेमा एक natural verbal mention",
+    bDo: "गर्नुहोस्", bDoV: "Regular content भित्र राख्नुहोस् · आफ्नै style राख्नुहोस् · त्यही दिन live link दिनुहोस्", bDont: "नगर्नुहोस्", bDontV: "जबरजस्ती ad break होइन · एउटै video मा competitor logo होइन · किनेका views होइन",
+    bVer: "Verification तरिका", bVerV: "Live post link बाट views जाँच + frame मा logo को screenshot",
+    errSample: "यो नमुना campaign हो — वास्तविक campaign post भएपछि application खुल्नेछ।", errElig: "पहिले eligibility checklist confirm गर्नुहोस् — यसले तपाईंको आवेदनलाई instant rejection बाट बचाउँछ।",
+    errDupDevice: "तपाईंले यस device बाट यस campaign मा पहिले नै आवेदन गर्नुभएको छ — प्रति promoter प्रति campaign एउटा आवेदन।",
+    errDup: "तपाईंले यस campaign मा पहिले नै आवेदन गर्नुभएको छ — प्रति promoter प्रति campaign एउटा आवेदन। मेरा आवेदनहरूमा track गर्नुहोस्।",
+    errSave: "Server मा save भएन। तपाईंको draft यहीँ छ — login पछि फेरि प्रयास गर्नुहोस्।", doneDemo: "Demo preview मा आवेदन save भयो। वास्तविक पेशका लागि login गर्नुहोस्।", toastOk: "आवेदन सफलतापूर्वक पेश भयो!" },
+};
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const router = useRouter(); const { user, demo } = useAuth(); const { t } = useLang();
+  const router = useRouter(); const { user, demo } = useAuth(); const { t, lang } = useLang(); const l = L273[lang];
   const [c, setC] = useState<Campaign | null>(null); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true);
   const [f, setF] = useState({ pitch: "", price: "", platformLink: "", expectedViews: "", deliveryDate: "" });
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
   const [eligOk, setEligOk] = useState(false);
-  useEffect(() => { try { const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[]; // i230 withdrawn campaign is applyable again
-      if ((JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]).includes(id) && !wd230.includes(id)) setApplied(true); } catch {}
-    if (user) fetchMyApplications(user.uid).then((mine) => { if (mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status))) setApplied(true); }).catch(() => {}); }, [id, user]);
+  useEffect(() => { // i262 signed-in server state is authoritative: rejected/withdrawn can reapply, device mark never overrides it
+    if (user) { fetchMyApplications(user.uid).then((mine) => setApplied(mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status)))).catch(() => {}); return; }
+    try { const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
+      if ((JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]).includes(id) && !wd230.includes(id)) setApplied(true); } catch {} }, [id, user]);
   useEffect(() => { fetchCampaign(id).then(({ item, live }) => { setC(item); setLive(live); }).finally(() => setLoading(false)); }, [id]);
   if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /></div>;
-  if (!c) return <div className="wrap empty"><h1>Campaign not found</h1><Link className="btn btn-purple" href="/campaigns">All campaigns</Link></div>;
+  if (!c) return <div className="wrap empty"><h1>{l.notFound}</h1><Link className="btn btn-purple" href="/campaigns">{l.all}</Link></div>;
   const perCreator = campaignMaxCap(c);
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
   const slotsLeft = slotsRemaining(c); const sample221 = id.startsWith("demo-"); // i221 sample detail never live/funded/max/slots
   const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
   async function apply(e: React.FormEvent) {
     e.preventDefault(); setErr("");
-    if (id.startsWith("demo-")) { setErr("This is a sample campaign — applications open when a real campaign is posted."); return; } // i217 demo never accepts applications
-    if (!eligOk) { setErr("Confirm the eligibility checklist first — it protects your application from instant rejection."); return; }
-    try { const doneIds = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[];
-      const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[]; // i230 reapply after withdraw
-      if (doneIds.includes(id) && !wd230.includes(id)) { setErr("You already applied to this campaign on this device — one application per creator per campaign."); return; } } catch {}
-    if (!user && !demo) { router.push(`/signup?role=creator&next=${encodeURIComponent(`/campaigns/${id}`)}`); return; }
+    if (id.startsWith("demo-")) { setErr(l.errSample); return; } // i217 demo never accepts applications
+    if (!eligOk) { setErr(l.errElig); return; }
+    if (!user) try { const doneIds = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; // i262 device pre-check only signed-out; signed-in server decides duplicate/reapply
+      const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
+      if (doneIds.includes(id) && !wd230.includes(id)) { setErr(l.errDupDevice); return; } } catch {}
+    if (!user && !demo) { router.push(`/signup?next=${encodeURIComponent(`/campaigns/${id}`)}`); return; } // i273 no legacy role param
     setBusy(true);
     try {
       if (user) {
         const mine = await fetchMyApplications(user.uid);
         if (mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status))) {
-          setErr("You already applied to this campaign — one application per promoter per campaign. Track it in My Applications.");
+          setErr(l.errDup);
           setApplied(true); setConfirmOpen(false); return;
         }
         const appId = await submitApplicationDoc(user.uid, {
           campaignId: id, campaignTitle: c!.title, pitch: f.pitch, // i236 promoter-only
-          price: perCreator, // i232 fixed campaign rate, no quote/bidding platformLink: f.platformLink, expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, briefVersion: briefVersion(c!),
+          price: 0, platformLink: f.platformLink.trim(), // i273 rate is campaign-set, never promoter-declared; profile link actually stored
+          expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, briefVersion: briefVersion(c!),
         });
-        setDone(`Application submitted (ref ${appId.slice(0, 8)}). Track it in My Applications.`);
-      } else setDone("Application saved in demo preview. Log in to submit for real.");
+        setDone(`${l.toastOk} (ref ${appId.slice(0, 8)}).`);
+      } else setDone(l.doneDemo);
       try { const d = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; localStorage.setItem("bhuiyan-applied", JSON.stringify([...new Set([...d, id])]));
         const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[]; localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify(wd230.filter((x) => x !== id))); } catch {} // i230 fresh application clears withdrawn mark
-      setApplied(true); setConfirmOpen(false); toast("Application submitted successfully!");
-    } catch { setErr("Could not save to the server (Firestore permissions may block it). Your draft stays here — please retry after login."); }
+      setApplied(true); setConfirmOpen(false); toast(l.toastOk);
+    } catch { setErr(l.errSave); }
     finally { setBusy(false); }
   }
   const brief: [string, string][] = [
-    ["Logo file", "PNG with transparent background, supplied by Iftopia after selection"],
-    ["Placement", "Bottom-right corner, inside safe area, never covering faces or subtitles"],
-    ["Seconds on screen", "Minimum 8 seconds, or as the campaign brief states"],
-    ["Mention", "One natural verbal mention where the campaign brief asks for it"],
-    ["Do", "Place inside regular content · keep your own style · submit live link same day"],
-    ["Don't", "No forced ad break · no competitor logos in same video · no bought views"],
-    ["Verification method", "Views checked from the live post link + screenshot of logo in frame"],
+    [l.bLogo, l.bLogoV], [l.bPlace, l.bPlaceV], [l.bSec, l.bSecV], [l.bMen, l.bMenV],
+    [l.bDo, l.bDoV], [l.bDont, l.bDontV], [l.bVer, l.bVerV],
   ];
   return (
     <div className="wrap profile-grid">
@@ -77,50 +152,50 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <Link href="/campaigns" className="camp76-back"><LineIcon name="back" size={17} />{t("backCampaigns76")}</Link>
         <div className="camp76-card">
         <span className={sample221 ? "badge gray camp221-sample" : "badge green"}>{sample221 ? t("sample63") : t("active74")}</span>{" "}
-        <span className="chip">{c.category}</span>{" "}
-        {sample221 ? <span className="badge gray">{t("sample63")}</span> : c.funded ? <span className="badge green">{t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>}{" "}
+        <span className="chip">{t(CATKEY273[c.category] ?? c.category)}</span>{" "}
+        {!sample221 && (c.funded ? <span className="badge green">{t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>)}{" "}
         <DemoBadge live={live} />
         <h1 style={{ fontSize: "clamp(28px,4vw,36px)", margin: "14px 0 8px" }}>{c.title}</h1>
-        {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ This campaign is closed — applications are no longer accepted. <Link href="/campaigns" style={{fontWeight:800}}>Browse open campaigns →</Link> or save a search to be alerted about similar ones.</div>}
+        {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ {l.closed} <Link href="/campaigns" style={{fontWeight:800}}>{l.browseOpen}</Link> {l.orSave}</div>}
         {!sample221 && <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>}
         <div className="camp76-meta">
           <span><LineIcon name="briefcase" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</span>
-          {!sample221 && <span><LineIcon name="users" size={17} />{c.creatorsNeeded} promoters needed</span>}
+          {!sample221 && <span><LineIcon name="users" size={17} />{`${c.creatorsNeeded} ${l.needed}`}</span>}
           {!sample221 && <span><LineIcon name="clock" size={17} />{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")})</span>}
           <span><LineIcon name="calendar" size={17} />{t("dollarNote76")}</span>
         </div>
         <p className="camp76-desc">{c.desc}</p>
         <section className="camp76-sec"><h3>{t("requirements76")}</h3>
           <div className="camp76-req">
-            <span><LineIcon name="check" size={18} />Public {c.platform ?? "Facebook / TikTok / YouTube"} account in {c.category}</span>
-            <span><LineIcon name="check" size={18} />Logo visible in frame, proof with live link and screenshot</span>
-            <span><LineIcon name="check" size={18} />Payment in US dollars ($) per 1M counted views</span>
+            <span><LineIcon name="check" size={18} />{`${c.platform ?? "Facebook / TikTok / YouTube"} · ${l.reqPublic}`}</span>
+            <span><LineIcon name="check" size={18} />{l.reqProof}</span>
+            <span><LineIcon name="check" size={18} />{l.reqPay}</span>
           </div></section>
         <section className="camp76-sec"><h3>{t("guidelines76")}</h3>
           <div className="camp76-req">
-            <span><LineIcon name="check" size={18} />Place the logo inside your regular content, in your own style</span>
-            <span><LineIcon name="check" size={18} />No competitor logo in the same video, no bought views</span>
+            <span><LineIcon name="check" size={18} />{l.guide1}</span>
+            <span><LineIcon name="check" size={18} />{l.guide2}</span>
           </div></section>
         <section className="camp76-sec"><h3>{t("aboutBrand76")}</h3>
           <p style={{ color: "var(--gray)", lineHeight: 1.7, margin: 0 }}>
-            <LineIcon name="building" size={18} /> {c.brand} — campaign posted by Iftopia. Promoters apply, work, submit proof and get paid in dollars.</p>
+            <LineIcon name="building" size={18} /> {`${c.brand} — ${l.aboutTail}`}</p>
         </section>
         </div>
         <div className="tiles">
-          {(sample221 ? [["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], [t("sample63"), t("sample63")]] : [["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], ["$" + c.budget.toLocaleString("en-US"), "Total budget"], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), t("slotsRemaining94")]]).map(([b, s]) => (
+          {(sample221 ? [["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], [t("sample63"), t("sample63")]] : [["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], ["$" + c.budget.toLocaleString("en-US"), l.totalBudget], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), t("slotsRemaining94")]]).map(([b, s]) => (
             <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
         </div>
-        {!sample221 && <><div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Slots filled"><i style={{ width: `${pct}%` }} /></div>
+        {!sample221 && <><div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={l.slotsFilled}><i style={{ width: `${pct}%` }} /></div>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{c.applied} {t("applicationsReceived94")} · {c.selected ?? 0} {t("selected94")} of {c.creatorsNeeded} ({pct}%) · {slotsLeft} {t("slotsRemaining94")}</p></>}
-        <section className="panel" style={{ marginBottom: 22 }}><h3>Structured brief</h3>
+        <section className="panel" style={{ marginBottom: 22 }}><h3>{l.briefH}</h3>
           {brief.map(([k, v]) => <div className="row" key={k}><b style={{ minWidth: 170 }}>{k}</b><span style={{ color: "var(--gray)", flex: 1, lineHeight: 1.6 }}>{v}</span></div>)}
         </section>
-        <section className="panel" style={{ marginBottom: 22 }}><h3>Eligibility checklist</h3>
+        <section className="panel" style={{ marginBottom: 22 }}><h3>{l.eligH}</h3>
           <ul style={{ color: "var(--gray)", lineHeight: 1.9, paddingLeft: 20, margin: 0 }}>
-            <li>Public {c.platform ?? "Facebook/TikTok/YouTube"} account in {c.category}</li>
-            <li>Verified profile preferred — complete profiles are reviewed first</li>
-            <li>Able to post within the campaign window and submit the live link</li>
-            <li>No competitor logo in the same video</li>
+            <li>{`${c.platform ?? "Facebook/TikTok/YouTube"} · ${l.elig1}`}</li>
+            <li>{l.elig2}</li>
+            <li>{l.elig3}</li>
+            <li>{l.elig4}</li>
           </ul></section>
         <details className="fold49"><summary>{t("details50")}</summary>
         <MatchHonestyPanel signedIn={!!user}/>
@@ -129,7 +204,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <AssetPackView pack={c.assetPack}/>
         <RightsMatrix value={c.rights}/>
 <div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>
-<EscrowPipeline /></details>
+</details>{/* i245 escrow/held pipeline removed */}
       </div>
       <aside className="pay76-card sticky-card">
         <h3 style={{ marginTop: 0 }}>{t("payment76")}</h3>
@@ -139,25 +214,26 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           {!sample221 && <span><LineIcon name="users" size={16} />{slotsLeft} {t("slotsRemaining94")}</span>}
           {!sample221 && <span><LineIcon name="clock" size={16} />{t("ends94")} {campaignDeadlineLabel(c)}</span>}
         </div>
-        <h3>Apply to this campaign</h3>
+        <h3>{l.applyH}</h3>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? t("sampleNote242") : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
-        {done ? <div className="ok">{done} <Link href="/dashboard/applications" style={{ fontWeight: 800 }}>My Applications →</Link></div> : (
-          <form onSubmit={apply}><fieldset disabled={sample221} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample form read-only */}
+        {done ? <div className="ok">{done} <Link href="/dashboard/applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
+          <form onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
+            {sample221 && <p id="sample-form-note258" role="status" style={{ color: "var(--gray)", fontSize: 13.5, lineHeight: 1.6, margin: "0 0 12px" }}>{t("sampleNote242")}</p>}
             {err && <div className="err">{err}</div>}
-            <div className="field"><label className="lbl" htmlFor="pitch">Your pitch</label>
-              <textarea id="pitch" className="input" rows={3} required value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder="My audience, average views, how I will place the logo…" /></div>
-            <div className="field"><label className="lbl" htmlFor="plink">Platform profile link</label>
+            <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
+              <textarea id="pitch" className="input" rows={3} required value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>
+            <div className="field"><label className="lbl" htmlFor="plink">{l.plink}</label>
               <input id="plink" className="input" type="url" required value={f.platformLink} onChange={(e) => setF({ ...f, platformLink: e.target.value })} placeholder="https://facebook.com/yourpage" /></div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-              <div className="field"><label className="lbl" htmlFor="views">Expected views</label>
+              <div className="field"><label className="lbl" htmlFor="views">{l.views}</label>
                 <input id="views" className="input" type="number" min={0} required value={f.expectedViews} onChange={(e) => setF({ ...f, expectedViews: e.target.value })} placeholder="150000" /></div>
             </div>
             {+f.expectedViews > 0 && <p className="est107" aria-live="polite">{t("est107")}: <b>${Math.min(perCreator, (+f.expectedViews / 1000000) * campaignRate(c)).toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · {t("maxPer84")} ${perCreator.toLocaleString("en-US")}</p>}
-            <div className="field"><label className="lbl" htmlFor="ddate">Delivery date</label>
+            <div className="field"><label className="lbl" htmlFor="ddate">{l.ddate}</label>
               <input id="ddate" className="input" type="date" required value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
             <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
-              <span>I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.</span></label>
+              <span>{l.eligOk}</span></label>
             {id.startsWith("demo-")
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true">{t("sample63")}</button>
               : applied
@@ -170,7 +246,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
                     if (!f.deliveryDate) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
                     if (!eligOk) { setErr(t("applyElig84")); return; }
                     setErr(""); setConfirmOpen(true);
-                  }}>{expired ? "Campaign closed" : busy ? "Submitting…" : t("apply")}</button>}
+                  }}>{expired ? l.closedBtn : busy ? l.submitting : t("apply")}</button>}
             <Modal76 open={confirmOpen} onClose={() => setConfirmOpen(false)} title={t("confirmApply76")} sub={t("confirmApplySub76")}
               footer={<>
                 <button type="button" className="btn btn-ghost btn74" onClick={() => setConfirmOpen(false)}>{t("cancel76")}</button>

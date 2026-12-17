@@ -10,7 +10,7 @@ const cats = [
   ["sparkles", "Getting Started", "Accounts, profiles and verification"],
   ["clapper", "For Promoters", "Applications, proof and earnings"],
   ["megaphone", "Campaigns", "Browse, apply and proof"],
-  ["wallet", "Payments & Payouts", "Held money, wallet and withdrawals"],
+  ["wallet", "Payments & Payouts", "Pending to Available, wallet and payouts"],
   ["shield", "Trust & Safety", "Reporting, disputes and rules"],
   ["gear", "Account Settings", "Password, notifications and privacy"],
 ];
@@ -25,18 +25,21 @@ export default function HelpPage() {
   const topicFaq238: Record<string, number[]> = { "Getting Started": [4, 5], "For Promoters": [2, 3],
     "Campaigns": [3, 1], "Payments & Payouts": [2], "Trust & Safety": [1], "Account Settings": [4] };
   const faqItems238 = [1, 2, 3, 4, 5].map((n) => ({ n, q: t(`faq${n}q63`), a: t(`faq${n}a63`) }));
-  const shown = faqItems238.filter((f) => (!q || `${f.q} ${f.a}`.toLowerCase().includes(q.toLowerCase()))
+  const q272 = q.trim().toLowerCase(); // i272 trimmed; search covers bodies too
+  const shown = faqItems238.filter((f) => (!q272 || `${f.q} ${f.a}`.toLowerCase().includes(q272))
     && (!topic233 || (topicFaq238[topic233] || []).includes(f.n)));
-  const articles233 = helpArticles.filter((a) => (!q || `${a.titleEn} ${a.titleBn} ${(a as HelpArticleFull).titleHi ?? ""} ${(a as HelpArticleFull).titleNe ?? ""} ${a.cat}`.toLowerCase().includes(q.toLowerCase()))
-    && (!topic233 || a.cat === topic233 || (topic233 === "For Promoters" && a.cat === "For Creators")));
+  const articles233 = helpArticles.filter((a) => { const f = a as HelpArticleFull;
+    return (!q272 || `${a.titleEn} ${a.titleBn} ${f.titleHi ?? ""} ${f.titleNe ?? ""} ${a.cat} ${a.bodyEn.join(" ")} ${a.bodyBn.join(" ")} ${(f.bodyHi ?? []).join(" ")} ${(f.bodyNe ?? []).join(" ")}`.toLowerCase().includes(q272))
+    && (!topic233 || a.cat === topic233 || (topic233 === "For Promoters" && a.cat === "For Creators")); });
+  const bothEmpty272 = !articles233.length && !shown.length; // i272 one honest empty, never two stacked no-match lines
   return (
     <>
       <PageHero title={t("helpTitle237")} sub={t("helpSub237")} />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <div style={{ maxWidth: 680, margin: "0 auto 48px" }}>
-            <input className="input" style={{ padding: "16px 20px", fontSize: 16, borderRadius: 14 }}
-              placeholder={t("helpSearch237")} value={q} onChange={(e) => setQ(e.target.value)}
+            <input type="search" className="input" style={{ padding: "16px 20px", fontSize: 16, borderRadius: 14 }} onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }}
+              placeholder={t("helpSearch237")} value={q} maxLength={120} onChange={(e) => setQ(e.target.value)}
               aria-label={t("helpSearchLabel237")} />
           </div>
           <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")}</p>
@@ -47,8 +50,9 @@ export default function HelpPage() {
             ))}
           </div>
           <p style={{ textAlign: "center", color: "var(--gray)" }} aria-live="polite">{`${articles233.length} ${articles233.length===1?t("helpArtOne237"):t("helpArtMany237")} · ${shown.length} ${shown.length===1?t("helpAnsOne237"):t("helpAnsMany237")}`}
-            {(q || topic233) && <> · <button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => { setQ(""); setTopic233(""); }}>{t("helpClear237")}</button></>}</p>
-          <div className="sec-head"><h2>{t("helpArticles237")}</h2></div>
+            {(q || topic233) && !bothEmpty272 && <> // i283 one Clear recovery only, in the empty panel
+            {" "}<button type="button" className="btn btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => { setQ(""); setTopic233(""); }}>{t("helpClear237")}</button></>}</p>
+          {!bothEmpty272 && <><div className="sec-head"><h2>{t("helpArticles237")}</h2></div> // i283 no empty articles heading above the no-match panel
           <div className="grid3" style={{ marginBottom: 64 }}>
             {articles233.map((a) => (
               <Link key={a.slug} href={`/help/${a.slug}`} className="card cat">
@@ -56,7 +60,15 @@ export default function HelpPage() {
                 <h3 style={{ marginTop: 14 }}>{artTitle237(a as HelpArticleFull)}</h3>
                 <p>{t("helpRead237")}</p>
               </Link>))}
-          </div>
+          </div></>}
+          {bothEmpty272 ? (
+            <div className="panel empty" role="status">
+              <h3>{t("helpNoArt237")}</h3>
+              <p style={{ color: "var(--gray)" }}>{t("helpNoAns237")}</p>
+              <p><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { setQ(""); setTopic233(""); }}>{t("helpClear237")}</button>{" "}
+              <Link href="/contact" className="btn btn-purple" style={{ minHeight: 44 }}>{t("helpContact237")}</Link></p>
+            </div>
+          ) : (<>
           {!articles233.length && <p style={{ textAlign: "center", color: "var(--gray)", marginBottom: 48 }}>{t("helpNoArt237")}</p>}
           <div className="sec-head"><h2>{t("helpFaq237")}</h2></div>
           {shown.length ? <Faq items={shown} /> : (
@@ -64,6 +76,7 @@ export default function HelpPage() {
               {t("helpNoAns237")} <Link href="/contact" style={{ fontWeight: 800 }}>{t("helpContact237")}</Link>.
             </p>
           )}
+          </>)}
         </div>
       </section>
     </>

@@ -16,25 +16,33 @@ import { LineIcon } from "@/components/line-icon";
 const demoNotifs: NotifDoc[] = demoNotifications.map((n, i) => ({ id: "demo-n" + i, icon: n.icon, text: n.text, href: "/dashboard", read: false, when: n.when }));
 
 export default function P() {
-  const { user, demo } = useAuth(); const { t } = useLang();
-  const [notifs, setNotifs] = useState<NotifDoc[]>(demoNotifs);
-  const [live, setLive] = useState(false);
-  const [loadErr238, setLoadErr238] = useState(false); const [retry238, setRetry238] = useState(0);
+  const { user, demo } = useAuth(); const { t, lang } = useLang();
+  const L275 = { en:{sub:"Orders, verification, payouts and saved-search matches.",unread:"unread",loading:"Loading your notifications…",empty:"No notifications yet — order, verification and payout updates will appear here.",push:"Push delivery is not switched on yet — check this page and the bell for updates."}, bn:{sub:"অর্ডার, যাচাই, payout আর saved-search match।",unread:"unread",loading:"আপনার নোটিফিকেশন লোড হচ্ছে…",empty:"এখনো কোনো নোটিফিকেশন নেই — অর্ডার, যাচাই আর payout update এখানে আসবে।",push:"Push delivery এখনো চালু হয়নি — update-এর জন্য এই page আর bell দেখুন।"}, hi:{sub:"ऑर्डर, सत्यापन, payout और saved-search match।",unread:"unread",loading:"आपकी सूचनाएँ लोड हो रही हैं…",empty:"अभी कोई सूचना नहीं — ऑर्डर, सत्यापन और payout update यहाँ आएँगे।",push:"Push delivery अभी चालू नहीं है — update के लिए यह page और bell देखें।"}, ne:{sub:"अर्डर, प्रमाणीकरण, payout र saved-search match।",unread:"unread",loading:"तपाईंका सूचना लोड हुँदैछ…",empty:"अहिलेसम्म कुनै सूचना छैन — अर्डर, प्रमाणीकरण र payout update यहाँ आउनेछन्।",push:"Push delivery अझै चालु छैन — update का लागि यो page र bell हेर्नुहोस्।"} }[lang] || {sub:"Orders, verification, payouts and saved-search matches.",unread:"unread",loading:"Loading your notifications…",empty:"No notifications yet — order, verification and payout updates will appear here.",push:"Push delivery is not switched on yet — check this page and the bell for updates."}; // i275 localised guard-page strings
+  const L266 = { en:"Could not save — restored as unread. Please try again.", bn:"Save হয়নি — আবার unread করা হয়েছে। আবার চেষ্টা করুন।", hi:"Save नहीं हुआ — फिर unread कर दिया। फिर कोशिश करें।", ne:"Save भएन — फेरि unread गरियो। फेरि प्रयास गर्नुहोस्।" }[lang] || "Could not save — restored as unread. Please try again."; // i266 rollback never false read
+  const [notifs, setNotifs] = useState<NotifDoc[]>([]); // i275 never seed demo rows: signed-in/error states must not show sample notifications as real
+  const [live, setLive] = useState(false); const [loading275, setLoading275] = useState(true);
+  const [loadErr238, setLoadErr238] = useState(false); const [retry238, setRetry238] = useState(0); const [truncated247, setTruncated247] = useState(false);
   const [alerts, setAlerts] = useState<{ s: SavedSearch; creators: number; campaigns: number }[]>([]);
   const [alertsLive, setAlertsLive] = useState(false);
   useEffect(() => {
-    if (!user) return;
+    // i275 account switch/sign-out: previous account rows never linger
+    setNotifs([]); setLive(false); setTruncated247(false); setAlerts([]); setAlertsLive(false);
+    if (!user) { setNotifs(demo ? demoNotifs : []); setLoading275(false); return; }
+    setLoading275(true); let alive275 = true;
     fetchNotifications238(user.uid).then((r) => { // i238 error != empty, live empty stays empty (no demo)
-      if (!r.ok) { setLoadErr238(true); return; }
-      setLoadErr238(false); setNotifs(r.items); setLive(true); });
+      if (!alive275) return; setLoading275(false);
+      if (!r.ok) { setLoadErr238(true); setNotifs([]); return; } // i275 failure is not demo data
+      setLoadErr238(false); setNotifs(r.items); setLive(true); setTruncated247(!!r.truncated); }).catch(() => { if (alive275) { setLoading275(false); setLoadErr238(true); setNotifs([]); } }); /* i247/i275 */
     (async () => {
       const [saved, cr, ca] = await Promise.all([fetchSavedSearches(user.uid), fetchCreators(), fetchCampaigns()]);
+      if (!alive275) return; // i275 stale account alerts discarded
       if (saved.length) {
         setAlertsLive(true);
         setAlerts(saved.map((s) => { const m = matchSavedSearch(s, cr.items, ca.items); return { s, creators: m.creators.length, campaigns: m.campaigns.length }; }));
       }
     })();
-  }, [user, retry238]);
+    return () => { alive275 = false; };
+  }, [user, demo, retry238]);
   // Device-saved searches (logged out / rules undeployed) still match client-side.
   useEffect(() => {
     if (user) return;
@@ -49,13 +57,15 @@ export default function P() {
     } catch { /* none */ }
   }, [user]);
   async function markOne(n: NotifDoc) {
+    const prev266 = notifs;
     setNotifs(notifs.map((x) => x.id === n.id ? { ...x, read: true } : x));
-    if (live) { try { await markNotificationRead(n.id); } catch { toast("Marked on screen only — cloud sync failed."); } }
+    if (live) { try { await markNotificationRead(n.id); } catch { setNotifs(prev266); toast(L266, "error"); } } // i266 rollback
   }
   async function markAll() {
+    const prev266 = notifs;
     const unread = notifs.filter((n) => !n.read).map((n) => n.id);
     setNotifs(notifs.map((n) => ({ ...n, read: true })));
-    if (live && unread.length) { try { await markAllNotificationsRead(unread); toast(t("markAll73")); } catch { toast("Marked on screen only — cloud sync failed."); } }
+    if (live && unread.length) { try { await markAllNotificationsRead(unread); toast(t("markAll73")); } catch { setNotifs(prev266); toast(L266, "error"); } } // i266 rollback, retry-safe
   }
   async function removeAlert(id: string) {
     setAlerts(alerts.filter((a) => a.s.id !== id));
@@ -63,14 +73,15 @@ export default function P() {
   }
   const unread = notifs.filter((n) => !n.read).length;
   return (
-    <DashShell title={t("notifications")} sub="Orders, verification, payouts and saved-search matches.">
+    <DashShell title={t("notifications")} sub={L275.sub}>
       <div style={{ marginBottom: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <DemoBadge live={live} />{unread > 0 && <span className="badge amber">{unread} unread</span>}
+        <DemoBadge live={live} />{unread > 0 && <span className="badge amber">{unread} {L275.unread}</span>}{truncated247 && <span className="badge gray" role="status">{t("truncated247")}</span>}
         {loadErr238 && <span className="badge gray" role="alert">{t("loadErr98")} <button type="button" style={{ minHeight: 44, fontWeight: 800 }} onClick={() => setRetry238((x) => x + 1)}>{t("retry97")}</button></span>}
       </div>
       <div className="panel notif73-page">
         <div className="notif73-head"><b>{t("notifications")}</b>
-          <button type="button" className="notif73-markall" onClick={markAll}><LineIcon name="checkcheck" size={16} />{t("markAll73")}</button></div>
+          {unread > 0 && <button type="button" className="notif73-markall" onClick={markAll}><LineIcon name="checkcheck" size={16} />{t("markAll73")}</button>}</div>
+        {loading275 && user ? <p role="status" aria-busy="true" style={{ padding: 16, color: "var(--gray)" }}>{L275.loading}</p> : !notifs.length && !loadErr238 ? <p role="status" style={{ padding: 16, color: "var(--gray)" }}>{L275.empty}</p> : null}
         {notifs.map((n) => (
           <Link key={n.id} href={n.href} onClick={() => markOne(n)} className={`notif73-row${n.read ? "" : " unread"}`}>
             <span className="notif73-ico"><LineIcon name="bell" size={18} /></span>
@@ -83,7 +94,7 @@ export default function P() {
         <h3 className="notif73-savedh"><LineIcon name="bell" size={19} /> {t("savedAlerts")} {alertsLive ? "" : "(this device / demo data)"}</h3>
         <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>
           Matches are checked on this page against current creators and campaigns
-          {alertsLive ? " from your saved alerts" : ""}. Instant push alerts switch on with the live backend.
+          {alertsLive ? " from your saved alerts" : ""}. {L275.push}
         </p>
         {alerts.length ? alerts.map(({ s, creators, campaigns }) => (
           <div className="row" key={s.id}>

@@ -323,7 +323,7 @@ export default function P() {
           <div className="pf160-top">
             <span className="pf160-ava-wrap">
               <span className="id159-avatar pf160-avatar">{f.avatarUrl && !imgErr150
-                ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} onError={() => setImgErr150(true)} />
+                ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} width={136} height={136} decoding="async" onError={() => setImgErr150(true)} /> /* i265 reserved box, no avatar CLS */
                 : initials156(f.name || user?.name)}</span>
               <label className="pf160-cam" title={t("changePhoto73")} aria-label={t("changePhoto73")}><LineIcon name="camera" size={16} />
                 <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}

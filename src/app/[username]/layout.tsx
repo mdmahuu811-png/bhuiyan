@@ -7,7 +7,7 @@ import { isReservedUsername } from "@/lib/ops18";
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
   const c = creators.find((x) => x.username === username);
-  const title = c ? `${c.name} — ${c.category} promoter | Iftopia` : isReservedUsername(username) ? "Page not found | Iftopia" : `@${username} | Iftopia`; // i227 reserved never a profile title
+  const title = c ? `${c.name} — ${c.category} promoter | Iftopia` : isReservedUsername(username) ? "Page not found | Iftopia" : "Promoter profile | Iftopia" // i244 unknown never @slug title; // i227 reserved never a profile title
   const description = c ? `${c.tagline} ${c.followers} followers from ${c.location}. Promoter applying to Iftopia campaigns, paid per million counted views.` : "Promoter profile on Iftopia.";
   return { title, description, alternates: langAlternates(`/${username}`), robots: c ? { index: false, follow: true } : { index: false, follow: false }, // I23: demo/sample profile noindex until real consented supply
     openGraph: { title, description, type: "profile", url: `/${username}` },

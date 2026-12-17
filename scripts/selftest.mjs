@@ -89,7 +89,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("triage disputes/reports first", /dispute: 1, report: 1, ticket: 2/.test(lc) && /[Ii]nternal ordering only/.test(lc));
  const content = readFileSync(join(root, "src/lib/content.ts"), "utf8");
  for (const slug of ["create-account","verification","apply-campaign","create-campaign","payouts","disputes","account-settings",
-           "per-million-views-pricing","niches-cheapest-reach","get-verified-faster","choosing-creators-by-district","held-payments-explained"])
+           "per-million-views-pricing","niches-strong-reach","get-verified-faster","choosing-creators-by-district","pending-to-available-explained"])
   ok(`hi/ne body for ${slug}`, content.includes(`"${slug}": {`));
 }
 
@@ -240,10 +240,10 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("flags kill switch + strikes preview", /kill_switch/.test(o) && /flag is an allegation, not a verdict/.test(o));
  ok("launch checklist owner Go/No-Go", /Go \/ No-Go is an owner call/.test(o));
  ok("analytics consent preview, thresholds owner-open", /consent model/.test(o) && /owner-open examples, not commitments/.test(o));
- ok("referral self-referral guard, no amount", /self-referral blocked/.test(o) && /No amount is promised/.test(o));
+ ok("referral self-referral guard planned i279, no amount", /not enforced yet/.test(o) && /no amount is promised/.test(o));
  ok("support macros BN+EN", /SUPPORT_MACROS/.test(o) && /bn:/.test(o));
  ok("hi/ne legal preview not disabled", /languages are never disabled/.test(o));
- ok("seo schema honesty, no noindex unasked", /no invented ratings/.test(o) && /no noindex/.test(o));
+ ok("seo schema honesty, sample never indexed as live i278", /no invented ratings/.test(o) && /never indexed as live supply/.test(o));
  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
  ok("campaign card simple106 no elig button", !/% match/.test(ui) && !/camp84-eligbtn/.test(ui) && /camp106/.test(ui));
  const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
@@ -364,7 +364,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  const o = readFileSync(join(root,"src/lib/ops19.ts"),"utf8");
  ok("language mixed-surface inventory", /LANG_INVENTORY/.test(o) && /Partially mixed surfaces/.test(o));
  ok("non-escrow + security-vs-consent + proofHash hold + displayed matrix", /never called escrow/.test(o) && /Security ≠ consent/.test(o) && /never auto-rejects/.test(o) && /Displayed ≠ enabled matrix/.test(o));
- ok("pipeline non-escrow copy", /not escrow, not a trust account/.test(readFileSync(join(root,"src/components/widgets.tsx"),"utf8")));
+ ok("pipeline non-escrow copy", /No company deposit is held or refunded/.test(readFileSync(join(root,"src/components/widgets.tsx"),"utf8")));
 }
 
 // 3u) Owner P0: get-started, stats, claims, sample fencing, hygiene.
@@ -414,7 +414,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("at24 entry downgrade + randomised + multi-layer kill", /AT24_22/.test(o) && /cannot start merely because Slice C/.test(o) && /Randomised bad actors/.test(o) && /Multi-layer kill/.test(o) && /fails closed/.test(o));
  ok("duck mobile + perplexity data-saver parity", /DUCK_MOBILE22/.test(o) && /44px/.test(o) && /PERPLEXITY22/.test(o) && /never removes or shortens trust/.test(o) && /explicit setting always wins/.test(o));
  ok("qwen day-0 gate 8 items + mascot chosen", /QWEN22/.test(o) && /requester_id !== approver_id/.test(o) && /pending_manual_review/.test(o) && /chameleon chosen for Iftopia/.test(o));
- ok("mascot hero + empty states + 404", /home120-cta/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/not-found.tsx"),"utf8")) && /data:image\/webp;base64/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")));
+ ok("mascot hero + empty states + 404", /home120-cta/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/components/not-found276.tsx"),"utf8")) && /data:image\/webp;base64/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")));
  ok("ops22 wired in admin", /SliceD22Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
@@ -856,7 +856,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("profile calm fold, no message buttons", /profile-hero49/.test(prof) && !/dashboard\/messages/.test(prof) && !/Hire /.test(prof)); // i234 promoter-only
  const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
  const su = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
- ok("signup light honest rails", /optionalLinks49/.test(su) && /display only in preview/.test(su) && !/Withdraw to bKash/.test(su));
+ ok("signup light honest rails", /optionalLinks49/.test(su) && /requested from My Wallet once earnings are Available/.test(su) && !/Withdraw to bKash/.test(su));
  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
  ok("simple49 css", /Iteration 49/.test(css) && /\.chip-row/.test(css) && /\.fold49/.test(css));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -877,7 +877,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  const help = readFileSync(join(root, "src/app/help/page.tsx"), "utf8");
  ok("help search chips fold", /help50/.test(help) && /chip-row/.test(help) && !/PaymentRoutes/.test(help)); // i234 brand routes panel removed
  const pr = readFileSync(join(root, "src/app/pricing/page.tsx"), "utf8");
- ok("pricing plans first fold", /price50/.test(pr) && /ViewsCalculator/.test(pr) && !/FeeTaxPanel|PaymentRoutes|EscrowPipeline/.test(pr)); // i234 promoter-only
+ ok("pricing plans first fold", /pricing126-plans/.test(pr) && /ViewsCalculator/.test(pr) && !/FeeTaxPanel|PaymentRoutes|EscrowPipeline/.test(pr)); // i234 promoter-only
  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
  ok("footer declutter more fold", /footer123-grid/.test(ui) && !/footer-more/.test(ui));
  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
@@ -1236,7 +1236,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("home80 promoter steps pricing search", !/howCamp80/.test(home) && /price125/.test(home) && /href="\/campaigns"/.test(home) && !/forBrands63/.test(home));
  ok("signup80 no brand role", !/brand/i.test(signup) && /Join as a promoter/.test(signup));
  ok("campaigns80 no brand CTA", !/Are you a brand|Create a campaign/.test(camps) && /campSub234/.test(camps)); // i234 localised sub
- ok("about80 promoter payment3", /posted by Bhuiyan|posts each campaign/.test(about) && /bKash, Nagad and Binance/.test(about) && !/Upay|OKX|Rocket|UPI|Bank account/.test(about));
+ ok("about80 promoter payment3", /posted by Bhuiyan|posts each campaign/.test(about) && /bKash, Nagad or Binance/.test(about) && !/Upay|OKX|Rocket|UPI|Bank account/.test(about));
  ok("profile80 line icons no emoji", /big80/.test(prof) && !/[\u{1F300}-\u{1FAFF}]/u.test(prof));
  ok("i18n80 keys 4-lang", (i18n.match(/howCamp80/g)||[]).length>=4 && (i18n.match(/promoterEarn80/g)||[]).length>=4);
 }
@@ -1288,7 +1288,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const apps=readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
  const earn=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
  const prof=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
- ok("bell83 real empty no demo", /setNotifs\(rows\); setLive\(true\)/.test(notif) && /unread > 0 && <button[^>]*notif73-markall/.test(notif)); // i163 mark-all hidden at 0 unread
+ ok("bell83 real empty no demo", /setNotifs\(r\.items\); setLive\(true\)/.test(notif) && /unread > 0 && <button[^>]*notif73-markall/.test(notif)); // i163 mark-all hidden at 0 unread
  ok("help83 ticket saved validated", /createTicketDoc/.test(inner) && /ticketNeed83/.test(inner) && /bhuiyan-tickets83/.test(inner));
  ok("ifto83 promoter-only answers", !/Creator or Brand|Brands create a campaign/.test(mascot) && /no brand account/.test(mascot));
  ok("flow83 apply duplicate server check", /fetchMyApplications\(user\.uid\)/.test(camp) && /already applied/.test(camp));
@@ -2059,7 +2059,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),sw=rd("public/sw.js"),err=rd("src/app/error.tsx"),i18n=rd("src/lib/i18n.tsx");
  const i142=css.slice(css.lastIndexOf("Iteration 142"));
- ok("i142 sw v7 network-first no dash cache",/iftopia-shell-v9/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
+ ok("i142 sw v7 network-first no dash cache",/iftopia-shell-v10/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
  ok("i142 error chunk auto-recover loading",/chunk-reload142/.test(err)&&/caches\.delete/.test(err));
  ok("i142 orders isolated512 csv144 specificity",/ord144-tabs/.test(ord)&&!/tabs74 ord87-tabs/.test(ord)&&/ord142-tabs>\.seg74\{width:512px!important/.test(i142)&&/earn142-csv/.test(ctl)&&/earn88-export \.btn\.earn142-csv\{width:144px!important/.test(i142));
  ok("i142 collabstr fit screening i18n purpose",/fit142/.test(apps)&&/screen142/.test(apps)&&(i18n.match(/home142:/g)||[]).length===4&&!/Bank Transfer/.test(apps));
@@ -2068,7 +2068,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const dash=rd("src/components/dash.tsx"), sw=rd("public/sw.js"), err=rd("src/app/error.tsx");
  ok("i143 hooks before early return", dash.indexOf("const [pct141")>0 && dash.indexOf("const [pct141") < dash.indexOf("if (loading) return"));
- ok("i143 sw v7 error log", /iftopia-shell-v9/.test(sw) && /bhuiyan143/.test(err));
+ ok("i143 sw v7 error log", /iftopia-shell-v10/.test(sw) && /bhuiyan143/.test(err));
 }
 { // Iteration 144
  const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -2144,7 +2144,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ok("i150 remove-all no resurrection",Object.keys(M.loadWallet150(null).nums).length===0);
   delete globalThis.localStorage;
  } finally { unlinkSync(tmp); }
- ok("i150 earnings retry new doc unknown held deficit existed",/openPayout\(\{ amount: p\.amount \}\)/.test(ea)&&!/updatePayoutStatus98/.test(ea)&&/\["pending", "unknown"\]/.test(ea)&&/deficit150/.test(ea)&&/r\.existed && r\.doc/.test(ea)&&/holderName/.test(ea)&&/limit\(500\)|truncated150/.test(ea));
+ ok("i150 earnings retry new doc unknown held deficit existed",/openPayout\(\{ amount: centsOf250\(p\) \/ 100 \}\)/.test(ea)&&!/updatePayoutStatus98/.test(ea)&&/\["pending", "unknown"\]/.test(ea)&&/deficit150/.test(ea)&&/r\.existed && r\.doc/.test(ea)&&/holderName/.test(ea)&&/limit\(500\)|truncated150/.test(ea));
  ok("i150 profile no-wipe scoped verif nextstep",!/username: ""|district: ""|instagram: ""|tagline: ""/.test(pf)&&/profileKey150\(uid\)/.test(pf)&&/requestVerification/.test(pf)&&/nextStep150/.test(pf)&&/f\.username !== undefined/.test(store)&&/platforms, \/\/ i152/.test(store));
  ok("i150 settings gate serialize dedupe",/if \(loading\) return/.test(st)&&/toggleQueue150/.test(st)&&/cache ONLY after server success/.test(st)&&!/st98-passbar/.test(st)&&(st.match(/resend149/g)||[]).length===1);
  ok("i150 wallet vault ready150 dash no fake check",/wallet150-vault/.test(w)&&/ready150\(m, w\)/.test(w)&&!/side-verified131/.test(dash));
@@ -2371,7 +2371,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const fin=readFileSync(join(root,'src/lib/mascot-final178.ts'),'utf8');
  const css=readFileSync(join(root,'src/app/globals.css'),'utf8');
  const i178=css.slice(css.lastIndexOf('Iteration 178'));
- const places=['src/components/ui.tsx','src/components/dash.tsx','src/components/mascot.tsx','src/app/login/page.tsx','src/app/creators/page.tsx','src/app/campaigns/page.tsx','src/app/not-found.tsx','src/app/get-started/page.tsx'];
+ const places=['src/components/ui.tsx','src/components/dash.tsx','src/components/mascot.tsx','src/app/login/page.tsx','src/app/creators/page.tsx','src/app/campaigns/page.tsx','src/components/not-found276.tsx','src/app/get-started/page.tsx'];
  ok('i178 final mascot transparent embedded',fin.includes('data:image/webp;base64,')&&fin.length<90000);
  ok('i178 final mascot everywhere (login superseded i189 live video)',places.every(f=>{const x=readFileSync(join(root,f),'utf8');return x.includes('MASCOT_FINAL178')||x.includes('IFTO179_VIDEO')||x.includes('IFTO193_VIDEO')||x.includes('IFTO194_VIDEO')||x.includes('IFTO196_VIDEO')||x.includes('IFTO201_VIDEO')}));
  ok('i178 no border box (i179 edge-only mask)',i178.includes('border:0!important')&&i178.includes('box-shadow:none!important')&&i178.includes('mask-composite:intersect'));
@@ -2463,7 +2463,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const i190=css.slice(css.lastIndexOf('Iteration 190'));
  ok('i190 login bg = signup gradient exact',i190.includes('.auth189-side{background:linear-gradient(160deg,#2a1065,hsl(261,86%,45%) 70%,#9333ea)!important}'));
  ok('i190 login mascot live smaller (superseded i194 170)',/width=\{170\}/.test(login)&&i190.includes('.login189-video{width:min(180px,44vw)}'));
- ok('i190 signup mascot removed i194',!/signup190-stage/.test(signup)&&!/IFTO179_VIDEO/.test(signup)&&signup.includes('Join <em>'));
+ ok('i190 signup mascot removed i194',!/signup190-stage/.test(signup)&&!/IFTO179_VIDEO/.test(signup)&&signup.includes('{L271.join} <em>Iftopia</em>'));
 }
 { // Iteration 191 rename Bhuiyan->Iftopia + login purple no white stage
  const css=readFileSync('src/app/globals.css','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),
@@ -2783,7 +2783,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i232 dashboard browse live firestore',browse.includes('fetchCampaigns()')&&browse.includes('live Firestore replaces demo'));
  ok('i232 chat account scoped hydration copy honest',mas.includes('chatKey232')&&mas.includes('mount save can never wipe')&&mas.includes('never claim Copied'));
  ok('i232 seo x-default absolute search campaigns',seo.includes('"x-default": `${SITE}${p}`')&&seo.includes('/campaigns?q='));
- ok('i232 sample form readonly no quote fixed rate',detail.includes('fieldset disabled={sample221}')&&!detail.includes('quoteUsd76')&&detail.includes('price: perCreator'));
+ ok('i232 sample form readonly no quote fixed rate',detail.includes('fieldset disabled={sample221}')&&!detail.includes('quoteUsd76')&&detail.includes('price: 0, platformLink')); // i273 price zero, link stored
  ok('i232 forgot password real route reserved',readFileSync('src/app/forgot-password/page.tsx','utf8').includes('sendPasswordResetEmail')&&readFileSync('src/lib/ops18.ts','utf8').includes('"forgot-password"'));
  ok('i232 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -2813,7 +2813,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i234 campaigns localised grammar sort visible only',camp.includes('campTitle234')&&camp.includes('result234')&&!camp.includes('Highest budget'));
  ok('i234 footer language header lock dictionary warn',ui.includes('<LangSelect82 wide />')&&i18n.includes('missing ${lang}:${k}')&&i18n.includes('extra234'));
  ok('i234 applications equal icon fits splash 4s overlay priority',css.includes('grid-template-columns:repeat(3,minmax(0,1fr))!important')&&css.includes('.apps200-compact .stat74-tile{width:44px')&&css.includes('animation:ifto213-autohide .3s ease 3.7s forwards')&&css.includes('body:has(.nav-more-menu)'));
- ok('i234 calculator sample rate exact cents',calc.includes('?? 20')&&calc.includes('totalCents234'));
+ ok('i234 calculator sample rate exact cents',calc.includes('?? "20"')&&calc.includes('totalCents234'));
  ok('i234 splash faq2 locks kept',home.includes('[1,2].map'));
  ok('i234 internal nav mascot real-loading no delay',(()=>{const l=readFileSync('src/app/loading.tsx','utf8'),d=readFileSync('src/app/dashboard/loading.tsx','utf8');return l.includes('ifto224-route')&&d.includes('ifto224-route')&&!l.includes('setTimeout')&&!d.includes('setTimeout')})());
 }
@@ -2824,7 +2824,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ver=readFileSync('src/app/api/version/route.ts','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i235 version no-store build identity',ver.includes('no-store')&&ver.includes('BUILD_ID')&&cfg.includes('/api/version'));
  ok('i235 cache headers sw static',cfg.includes('Service-Worker-Allowed')&&cfg.includes('immutable')&&cfg.includes('no-cache, no-store'));
- ok('i235 sw named essential optional skip-waiting',sw.includes('iftopia-shell-v9')&&sw.includes('Promise.allSettled')&&sw.includes('SKIP_WAITING')&&!sw.includes('.then(() => self.skipWaiting())'));
+ ok('i235 sw named essential optional skip-waiting',sw.includes('iftopia-shell-v10')&&sw.includes('Promise.allSettled')&&sw.includes('SKIP_WAITING')&&!sw.includes('.then(() => self.skipWaiting())'));
  ok('i235 pwa update lifecycle dirty guard banner',pwa.includes('updateViaCache: "none"')&&pwa.includes('controllerchange')&&pwa.includes('updateReady240')&&pwa.includes('visibilitychange'));
  ok('i235 contact real persistence idempotent preserve failure',store.includes('contactMessages')&&store.includes('cm-${f.idempotencyKey}')&&contact.includes('submitContactMessage')&&contact.includes('your text is kept')&&!contact.includes('(demo)'));
  ok('i235 contact rules admin read validated create',rules.includes('match /contactMessages/{id}')&&rules.includes("senderUid == (request.auth == null ? 'guest'"));
@@ -2916,11 +2916,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  pricing=readFileSync('src/app/pricing/page.tsx','utf8'),calc=readFileSync('src/components/calc.tsx','utf8'),
  i18n=readFileSync('src/lib/i18n.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  ok('i242 sample no deadline held wording',camp.includes('sampleNote242')&&i18n.includes('no deadline, no money held')&&i18n.includes('Pending \u2192 Available after proof'));
- ok('i242 category promoters count concat',cat.includes('>Promoters</h2>')&&cat.includes('promoter${inCat.length===1')&&cat.includes('`No campaigns in ${cat.name} right now`')&&!cat.includes('Join as a creator'));
+ ok('i242 category promoters count concat',cat.includes('countLine273')&&cat.includes('noCamp273')&&cat.includes('L273')&&!cat.includes('Join as a creator')); // i273 localised templates
  ok('i242 blog no deposit cheapest creator-tips',!content.includes('deposits an advance')&&!content.includes('cheapest reach')&&!content.includes('Creator Tips')&&content.includes('Promoter Tips')&&content.includes('Pending to Available'));
  ok('i242 blog concat cta contrast',blog.includes('marginRight: 8')&&blog.includes('color: "#fff"')&&css.includes('.cta h2{color:#fff'));
  ok('i242 reserved 404 header footer help promoter',mw.includes('status: 404')&&mw.includes('Help Centre')&&mw.includes('Browse promoter profiles')&&mw.includes('<footer')&&!mw.includes('Creator not found'));
- ok('i242 not-found promoter help',nf.includes('>Promoters</Link>')&&nf.includes('Help Centre'));
+ ok('i242 not-found promoter help',readFileSync('src/components/not-found276.tsx','utf8').includes('prom: "Promoters"')&&readFileSync('src/components/not-found276.tsx','utf8').includes('Help Centre')); // i276 localised component
  ok('i242 pricing no cost budget held fee',!pricing.includes('Held-payment')&&!pricing.includes('exact fee')&&calc.includes('calcTabViews241')&&!calc.includes('Views \u2192 Cost'));
  ok('i242 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -2936,5 +2936,623 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i243 blog metadata cta hi-ne related',!blogL.includes('held payments')&&blogL.includes('Pending to Available')&&blog.includes('titleHi')&&blog.includes('titleNe'));
  ok('i243 splash faq2 locks kept',home.includes('[1,2].map'));
 }
+{ // Iteration 244 rounds276-280 LOCAL overnight batch (no push until owner says upload)
+ const ops=readFileSync('src/lib/ops18.ts','utf8'),sm=readFileSync('src/app/sitemap.ts','utf8'),
+ ul=readFileSync('src/app/[username]/layout.tsx','utf8'),content=readFileSync('src/lib/content.ts','utf8'),
+ cfg=readFileSync('next.config.mjs','utf8'),og=readFileSync('src/app/opengraph-image.tsx','utf8'),
+ pricing=readFileSync('src/app/pricing/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i244 reserved verify restored',ops.includes('"verify", "verified", "premium", "pro", "promoter-rules"'));
+ ok('i244 unknown title no slug',!ul.includes('@${username}')&&ul.includes('Promoter profile | Iftopia'));
+ ok('i244 sitemap no creators demo-category',!sm.includes('"/creators"')&&!sm.includes('/categories/${'));
+ ok('i244 blog slug claims renamed redirects',!content.includes('cheapest-reach')&&!content.includes('held-payments')&&cfg.includes('/blog/niches-strong-reach')&&cfg.includes('/blog/pending-to-available-explained'));
+ ok('i244 og no hire held',!og.includes('Hire verified')&&!og.includes('Held-payment')&&og.includes('per million counted views'));
+ ok('i244 pricing amount forever already fixed',!pricing.includes('"forever"')&&pricing.includes('no joining fee'));
+ ok('i244 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 245 rounds281-285 LOCAL overnight (no push until owner says upload)
+ const creators=readFileSync('src/app/creators/page.tsx','utf8'),trust=readFileSync('src/app/trust/page.tsx','utf8'),
+ vv=readFileSync('src/app/view-verification/page.tsx','utf8'),priv=readFileSync('src/app/privacy/page.tsx','utf8'),
+ camp=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),money=readFileSync('src/components/money.tsx','utf8'),
+ signup=readFileSync('src/app/signup/page.tsx','utf8'),layout=readFileSync('src/app/layout.tsx','utf8'),
+ sm=readFileSync('src/app/sitemap.ts','utf8'),ops=readFileSync('src/lib/ops18.ts','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i245 demo never verified-filter error honest',creators.includes('(live && c.verified)')&&!creators.includes('Showing demo data'));
+ ok('i245 finance pending-available no held brand',!trust.includes('Held payments')&&trust.includes('Pending to Available')&&!vv.includes('brand approves')&&!vv.includes('held money')&&!signup.includes('Payment held'));
+ ok('i245 privacy promoter-only',!priv.includes('creator/brand')&&!priv.includes('packages, ratings')&&priv.includes('payout numbers are never shown'));
+ ok('i245 sample no escrow pipeline order panel pending',!camp.includes('<EscrowPipeline')&&money.includes('Pending \u2192 Available')&&!money.includes('refundOutcomeForStage(stage)'));
+ ok('i245 identity no marketplace sitemap reserved kept',!layout.includes('Marketplace')&&!sm.includes('"/creators"')&&ops.includes('"verify"'));
+ ok('i245 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 246 rounds286-290 LOCAL overnight (no push until owner says upload)
+ const doc=readFileSync('docs/acceptance-fin-246.md','utf8'),sm=readFileSync('src/app/sitemap.ts','utf8'),
+ ops=readFileSync('src/lib/ops18.ts','utf8'),mw=readFileSync('src/middleware.ts','utf8'),
+ home=readFileSync('src/app/page.tsx','utf8');
+ ok('i246 unknown never pass no averaging',doc.includes('never PASS')&&doc.includes('never be averaged into PASS')&&doc.includes('NOT RUN'));
+ ok('i246 FIN packet owner-pending no invented policy',['FIN-001','FIN-002','FIN-003','FIN-004','FIN-005','FIN-006'].every(f=>doc.includes(f))&&doc.includes('OWNER-PENDING')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i246 route guards reserved 404',ops.includes('"verify", "verified", "premium", "pro", "promoter-rules"')&&mw.includes('status: 404'));
+ ok('i246 sitemap guards',sm.includes('"/promoter-rules"')&&!sm.includes('"/creators"')&&!sm.includes('/categories/${')&&!sm.includes('"/signup"')&&!sm.includes('"/referral"'));
+ ok('i246 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 247 rounds291-295 LOCAL overnight (no push until owner says upload)
+ const store=readFileSync('src/lib/store.ts','utf8'),apps=readFileSync('src/app/dashboard/applications/page.tsx','utf8'),
+ ord=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),
+ earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),
+ i18n=readFileSync('src/lib/i18n.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i247 profile packages atomic batch',store.includes('b247.set(doc(db, "creators"')&&store.includes('b247.set(doc(db, "users"')&&store.includes('b247p.set(doc(db, "creators"'));
+ ok('i247 truncation shown apps orders notif',[apps,ord,notif].every(x=>x.includes('truncated247')&&x.includes('t("truncated247")'))&&(i18n.match(/truncated247:/g)||[]).length>=4);
+ ok('i247 unknown money visible aggregate',earn.includes('unknownHeld247')&&earn.includes('t("unknownHeld247")')&&(i18n.match(/unknownHeld247:/g)||[]).length>=4);
+ ok('i247 chat contrast touch focus',css.includes('.ifto206-thread-del{border:0;background:none;color:#64748b')&&css.includes('.ifto206-actions button:focus-visible')&&!css.includes('.ifto206-actions button{border:0;background:none;color:#94a3b8'));
+ ok('i247 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 248 rounds296-300 LOCAL overnight (no push until owner says upload)
+ const rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ manifest=readFileSync('docs/route-manifest-248.md','utf8'),matrix=readFileSync('docs/evidence-matrix-248.md','utf8'),
+ home=readFileSync('src/app/page.tsx','utf8');
+ ok('i248 unverified cannot self-publish or seed reservation',(rules.match(/publicVisible', false\) != true/g)||[]).length>=3&&rules.includes("payoutReservedCents234', 0) == 0")&&rules.includes("resource.data.get('verified', false) == true"));
+ ok('i248 application price never promoter-declared',rules.includes("get('price', 0) == 0")&&store.includes('price: 0, // i248'));
+ ok('i248 terminal order cannot reopen proof capped',rules.includes("in ['completed','Completed','paid','Paid'")&&rules.includes("get('proofLink', '').size() <= 500"));
+ ok('i248 saved search allowlist caps',rules.includes("hasOnly(['q','cats','plats','locs'")&&rules.includes("get('q', '').size() <= 160"));
+ ok('i248 route manifest reserved demo unknown',manifest.includes('reserved')&&manifest.includes('/creators')&&manifest.includes('soft-404 unproven')&&manifest.includes('never PASS'));
+ ok('i248 evidence matrix authoritative owner-pending',matrix.includes('server (Firestore rules / admin) owns authoritative')&&matrix.includes('OWNER-PENDING')&&matrix.includes('NOT RUN')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(matrix));
+ ok('i248 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 249 rounds301-305 LOCAL overnight (no push until owner says upload)
+ const est=readFileSync('src/components/estimators.tsx','utf8'),calc=readFileSync('src/components/calc.tsx','utf8'),
+ i18n=readFileSync('src/lib/i18n.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i249 $20 illustrative only 4lang no split claim',(est.match(/illustrative/g)||[]).length>=4&&(i18n.match(/\$20[^"]*illustrative/g)||[]).length>=4&&est.includes('not a platform rate or a split'));
+ ok('i249 estimator localisation parity no english-only',(est.match(/avgPromoter:/g)||[]).length>=4&&!est.includes('Avg views per promoter video</label>')&&!est.includes('Join as a promoter \u2192</Link>'));
+ ok('i249 calc a11y pressed group labelled rate',calc.includes('aria-pressed')&&!calc.includes('role="tab"')&&calc.includes('htmlFor="calc-rate249"')&&!calc.includes('aria-label="Rate per million views"'));
+ ok('i249 mobile 320 calc ios-zoom',css.includes('@media(max-width:480px){.calc{padding:24px 18px')&&css.includes('input,select,textarea{font-size:16px}'));
+ ok('i249 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 250 rounds306-310 LOCAL overnight (no push until owner says upload)
+ const rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
+ creators=readFileSync('src/app/creators/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i250 identity users delete admin only reservation reset closed',rules.includes('i250 owner delete would reset')&&rules.includes('allow delete: if isAdmin();'));
+ ok('i250 notifications forge closed admin create',rules.includes('i250 admin/system only')&&!rules.includes('Self/admin-created'));
+ ok('i250 atomic payout reads before writes status enum',store.includes('ALL reads before ANY write')&&store.indexOf('const uSnap = uRef ? await tx.get(uRef)')<store.indexOf('tx.update(ref, { status')&&store.includes('invalid-payout-status'));
+ ok('i250 payout id never truncated gross bound mismatch full',!store.includes('.slice(0, 120)')&&store.includes('grossCents234, createdAt')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('full payload mismatch'));
+ ok('i250 ledger cents canonical carried not rerounded',store.includes('export const centsOf250')&&earn.includes('amountCents: x.amountCents')&&earn.includes('centsOf250(x)')&&!earn.includes('cents(p.amount)'));
+ ok('i250 creators a11y localisation combobox',creators.includes('L250')&&creators.includes('aria-controls="promoter-suggest250"')&&!creators.includes('aria-label="Minimum followers"')&&!creators.includes('placeholder="Search by name'));
+ ok('i250 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 251 rounds311-315 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),ver=readFileSync('src/app/api/version/route.ts','utf8'),
+ rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ mw=readFileSync('src/middleware.ts','utf8'),doc=readFileSync('docs/recovery-release-251.md','utf8'),
+ home=readFileSync('src/app/page.tsx','utf8');
+ ok('i251 traceability revision environment label',/ITERATION = 2\d\d/.test(build)&&ver.includes('environment:')&&ver.includes('local never proves live'));
+ ok('i251 profile delete-recreate reset closed',(rules.match(/i251 .*delete/g)||[]).length>=2&&!rules.includes('allow delete: if isOwner(uid);'));
+ ok('i251 draft campaign containment',store.includes('i251 draft containment')&&store.includes('"draft","paused","hidden"'));
+ ok('i251 reserved 404 no-store nosniff',mw.includes('status: 404')&&mw.includes('"Cache-Control": "no-store"')&&mw.includes('nosniff'));
+ ok('i251 recovery freeze rollback owner-pending no-go',doc.includes('Freeze first')&&doc.includes('never second-submit')&&doc.includes('OWNER-PENDING')&&doc.includes('NO-GO')&&doc.includes('NOT RUN')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i251 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 252 rounds316-320 LOCAL overnight (no push until owner says upload)
+ const auth=readFileSync('src/lib/auth.tsx','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ store=readFileSync('src/lib/store.ts','utf8'),doc=readFileSync('docs/closure-map-252.md','utf8'),
+ home=readFileSync('src/app/page.tsx','utf8');
+ ok('i252 account-switch stale role fetch discarded',auth.includes('gen252')&&auth.includes('myGen252 === gen252')&&auth.includes('never carry previous account role'));
+ ok('i252 draft campaign detail+apply containment',store.includes('item252')&&store.includes('"draft","hidden"].includes')&&(rules.match(/'draft', 'hidden'\]\)/g)||[]).length>=2);
+ ok('i252 closure map owner-pending not-run no invented figures',doc.includes('never PASS')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i252 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 253 rounds321-325 LOCAL overnight (no push until owner says upload)
+ const rules=readFileSync('firestore.rules','utf8'),build=readFileSync('src/lib/build.ts','utf8'),
+ doc=readFileSync('docs/closure-map-252.md','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i253 payout reservation mandatory same transaction capped by gross',rules.includes('i253 reservation is mandatory')&&(rules.match(/getAfter\(\/databases/g)||[]).length>=2&&rules.includes('<= request.resource.data.grossCents234'));
+ ok('i253 public profile no private fields no reserved handle',(rules.match(/i253 public doc never carries private fields/g)||[]).length>=4&&(rules.match(/i253 no reserved-handle impersonation/g)||[]).length>=4&&rules.includes("'promoter-rules'"));
+ ok('i253 rules parens balanced no comment-swallowed close',!rules.includes('// i252)')&&(rules.match(/i253 paren/g)||[]).length>=2);
+ ok('i253 application field caps',rules.includes('i253 caps')&&rules.includes('expectedViews')&&rules.includes('1000000000'));
+ ok('i253 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i253 closure rounds321-325 owner-pending not-run',doc.includes('321')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i253 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 254 rounds326-330 LOCAL overnight (no push until owner says upload)
+ const rules=readFileSync('firestore.rules','utf8'),build=readFileSync('src/lib/build.ts','utf8'),
+ doc=readFileSync('docs/candidate-manifest-254.md','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i254 update caps match create threads disputes savedsearch',((rules.match(/i254 update caps match create/g)||[]).length>=3));
+ ok('i254 notification bool order request arrays capped',rules.includes('i254 no forged state types')&&rules.includes('i254 request arrays capped'));
+ ok('i254 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i254 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i254 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 255 rounds331-335 LOCAL overnight (no push until owner says upload)
+ const rules=readFileSync('firestore.rules','utf8'),build=readFileSync('src/lib/build.ts','utf8'),
+ doc=readFileSync('docs/candidate-manifest-255.md','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i255 payout destination format holder binance not phone',rules.includes('i255 destination format')&&rules.includes("01[3-9][0-9]{8}")&&rules.includes('[0-9]{6,20}'));
+ ok('i255 guest report contact caps bounded key',rules.includes('i255 guest-report caps')&&rules.includes('i255 bounded key')&&rules.includes("['normal', 'urgent_money', 'urgent_safety']"));
+ ok('i255 public profile caps all paths',(rules.match(/i255 public caps/g)||[]).length>=4&&rules.includes('profileComplete'));
+ ok('i255 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i255 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i255 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 256 rounds336-340 LOCAL overnight (no push until owner says upload)
+ const rules=readFileSync('firestore.rules','utf8'),build=readFileSync('src/lib/build.ts','utf8'),
+ kit=readFileSync('docs/owner-return-kit-256.md','utf8'),doc=readFileSync('docs/candidate-manifest-256.md','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ ok('i256 order string caps cancel enum',rules.includes('i256 order string caps')&&rules.includes("['', 'requested']"));
+ ok('i256 ticket replies bounded',rules.includes('i256 reply array bounded')&&rules.includes('replies.size() <= 200'));
+ ok('i256 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i256 owner return kit upload gate decisions',kit.includes('OWNER-PENDING')&&kit.includes('NOT RUN')&&kit.includes('says upload')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(kit));
+ ok('i256 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i256 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 257 rounds341-345 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-257.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),
+ dest=readFileSync('src/lib/dest257.ts','utf8'),gs=readFileSync('src/app/get-started/page.tsx','utf8'),
+ ob=readFileSync('src/components/onboard53.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ camp=readFileSync('src/app/campaigns/page.tsx','utf8');
+ ok('i257 human destination label never raw next',dest.includes('destNotice257')&&login.includes('destNotice257(next, lang, "login")')&&signup.includes('destNotice257(next, lang, "signup")')&&!signup.includes('<b>{next}</b>'));
+ ok('i257 reset two-step enumeration-safe neutral',login.includes('resetArm257')&&login.includes('If an account matches that email')&&login.includes('spam folder')&&!login.includes('Password reset email sent'));
+ ok('i257 get-started promoter CTA mascot not pushing',gs.includes('Create promoter account')&&gs.includes('maxWidth: 220'));
+ ok('i257 labelled progress promoter-only checklist no advance claim',ob.includes('onboard53-steps284')&&i18n.includes('Join as a promoter')&&!i18n.includes('Brand, creator, or just look around')&&!i18n.includes('Rates and advance are being finalised'));
+ ok('i257 funded empty distinct demo badge hidden',camp.includes('No funded live campaigns match')&&camp.includes('!fundedOnly && <DemoBadge'));
+ ok('i257 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i257 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i257 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 258 rounds346-350 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-258.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ calc=readFileSync('src/app/calculator/page.tsx','utf8'),calcC=readFileSync('src/components/calc.tsx','utf8'),
+ est=readFileSync('src/components/estimators.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ creators=readFileSync('src/app/creators/page.tsx','utf8'),data=readFileSync('src/lib/data.ts','utf8'),
+ camp=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),help=readFileSync('src/components/inner76.tsx','utf8'),
+ css=readFileSync('src/app/globals.css','utf8');
+ ok('i258 calculator illustrative no exact-cent guarantee labelled loading',calc.includes('Illustrative maths only')&&!calc.includes('exact to the cent')&&calcC.includes('aria-busy="true"')&&calcC.includes('never a blank purple panel'));
+ ok('i258 estimator promoter earnings not gross creator amount',est.includes('estimated promoter earnings')&&!est.includes('gross campaign value')&&i18n.includes('Estimated promoter earnings at the rate you enter')&&!i18n.includes('Gross value before any agreed creator amount'));
+ ok('i258 demo never verified filter disabled note empty',!data.includes('verified: true')&&creators.includes('disabled={!loading && !live && !verifiedOnly}')&&creators.includes('Sample profiles are never verified')&&creators.includes('L258.vempty'));
+ ok('i258 sample form visibly disabled neutral eligibility',camp.includes('sample-disabled258')&&camp.includes('applying does not reserve a slot')&&!camp.includes('Verified profile preferred')&&css.includes('.sample-disabled258 .input'));
+ ok('i258 get-help guest honesty attach name-only modal unclipped',help.includes('no reply can reach you')&&help.includes('File names only')&&css.includes('max-height:calc(100dvh - 24px)'));
+ ok('i258 homepage steps promoter-only no packages brands hire',i18n.includes('campaigns posted by Iftopia and apply')&&!i18n.includes('portfolio and packages')&&!i18n.includes('badge brands trust')&&!i18n.includes('brands to hire you directly'));
+ ok('i258 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i258 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i258 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 259 rounds351-355 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-259.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ i18n=readFileSync('src/lib/i18n.tsx','utf8'),about=readFileSync('src/app/about/page.tsx','utf8'),
+ data=readFileSync('src/lib/data.ts','utf8'),cats=readFileSync('src/app/categories/page.tsx','utf8'),
+ blog=readFileSync('src/app/blog/page.tsx','utf8'),slug=readFileSync('src/app/blog/[slug]/page.tsx','utf8'),
+ contact=readFileSync('src/app/contact/page.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),
+ terms=readFileSync('src/app/terms/page.tsx','utf8'),pwa=readFileSync('src/components/pwa.tsx','utf8'),
+ mascot=readFileSync('src/components/mascot.tsx','utf8');
+ ok('i259 footer label matches Earnings & Cancellations destination 4lang',i18n.includes('"refund":"Earnings & Cancellations"')&&i18n.includes('"refund":"আয় ও বাতিল"')&&mascot.includes('"/refund-policy": { en: "Earnings & Cancellations"'));
+ ok('i259 about claims qualified no verified-views human-support promise',about.includes('counted views reviewed from the live post link')&&about.includes('replies are in English or Bangla')&&!about.includes('verified views from live links')&&!about.includes('human support when'));
+ ok('i259 categories promoter wording no reach outcome count spaced',data.includes('education promoters')&&!data.includes('study creators')&&!data.includes('huge organic reach')&&cats.includes('demo ${'));
+ ok('i259 blog DOM spacing count author date templates',blog.includes('(shown.length === 1 ? L.one : L.many)')&&blog.includes('${p.author} · ${dateOf(p)}')&&slug.includes('${p.author} · ${date272(p.date)}'));
+ ok('i259 contact hours honest reply vs interface order not order-room',contact.includes('Support hours are being finalised — no fixed hours')&&contact.includes('Replies: English or Bangla')&&contact.includes('Open your order in My Orders')&&!contact.includes('Sat–Thu')&&!contact.includes('order room first'));
+ ok('i259 help count no trailing dot separator',help.includes('{" "}<button')&&!help.includes('<> · <button'));
+ ok('i259 terms legal language scope disclosed counsel preview',terms.includes('Hindi and Nepali summaries are not available yet')&&terms.includes('not final legal acceptance'));
+ ok('i259 update bar secondary slim no shadow',pwa.includes('borderRadius: 10, padding: "6px 10px"')&&!pwa.includes('boxShadow: "0 10px 30px'));
+ ok('i259 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i259 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i259 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 260 rounds356-360 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-260.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ data=readFileSync('src/lib/data.ts','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ inner=readFileSync('src/components/inner76.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),
+ gs=readFileSync('src/app/get-started/page.tsx','utf8'),ob=readFileSync('src/components/onboard53.tsx','utf8'),
+ creators=readFileSync('src/app/creators/page.tsx','utf8'),camp=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
+ ok('i260 promoter platforms only demo faq onboarding options',!data.includes('"Instagram"')&&i18n.includes('Facebook, TikTok and YouTube promoters can join')&&i18n.includes('stepD3:"Facebook, TikTok or YouTube"')&&inner.includes('options={["Facebook", "YouTube", "TikTok"].map'));
+ ok('i260 onboarding CTA labelled progress no brand advance (i257 held)',gs.includes('Create promoter account')&&ob.includes('onboard53-steps284')&&!i18n.includes('Brand, creator, or just look around'));
+ ok('i260 verified demo filter sample disabled (i258 held)',creators.includes('Sample profiles are never verified')&&camp.includes('sample-disabled258'));
+ ok('i260 mobile pill focus room 48px bottom taps',css.includes('scroll-padding-inline:12px')&&css.includes('.app-bottomnav a,.bottomnav a{min-height:48px'));
+ ok('i260 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i260 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i260 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 261 rounds361-365 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-261.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ est=readFileSync('src/components/estimators.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ signup=readFileSync('src/app/signup/page.tsx','utf8'),dest=readFileSync('src/lib/dest257.ts','utf8'),
+ store=readFileSync('src/lib/store.ts','utf8'),ops=readFileSync('src/lib/ops18.ts','utf8'),mw=readFileSync('src/middleware.ts','utf8');
+ ok('i261 calculator no literal placeholder gross-as-earnings',est.includes('Avg views per promoter video')&&!est.includes('avgPromoter:"{l.avgPromoter}"')&&i18n.includes('"earnGrossLabel": "Estimated earnings at your rate"')&&i18n.includes('illustrative example, not a platform rate'));
+ ok('i261 signup pending-available no held claim label matches destination',signup.includes('Earnings move from Pending to Available')&&signup.includes('Earnings &amp; Cancellations')&&!signup.includes('Refund Policy')&&!signup.toLowerCase().includes('payment held'));
+ ok('i261 signup age sentence spaced own span one checkbox',signup.includes('.{" "}<span>{t("ageAttest")}</span>'));
+ ok('i261 profile destination label atomic save held',dest.includes('profile: "your profile"')&&store.includes('i247 atomic: creators+users'));
+ ok('i261 verify reserved real 404 explanation held',ops.includes('"verify"')&&mw.includes('status: 404')&&mw.includes('never a promoter profile'));
+ ok('i261 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i261 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i261 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 262 rounds366-370 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-262.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ rules=readFileSync('firestore.rules','utf8'),fp=readFileSync('src/app/forgot-password/page.tsx','utf8'),
+ wallet=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),camp=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),
+ ops=readFileSync('src/lib/ops18.ts','utf8'),mw=readFileSync('src/middleware.ts','utf8');
+ ok('i262 reserved rules list matches ops registry',rules.includes("'wallet'")&&rules.includes("'search'")&&rules.includes("'official'")&&rules.includes("'forgot-password'")&&ops.includes('"verify"')&&mw.includes('status: 404'));
+ ok('i262 recovery enumeration-safe neutral cooldown',fp.includes('If an account matches that email')&&fp.includes('cool262')&&!fp.includes('Could not send the reset email'));
+ ok('i262 wallet integer cents shared ledger',wallet.includes('centsOf250(x)')&&wallet.includes('grossC-heldC')&&!wallet.includes('Number(x.amount)'));
+ ok('i262 applications server authoritative reapply',camp.includes('signed-in server state is authoritative')&&camp.includes('if (!user) try'));
+ ok('i262 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i262 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i262 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 263 rounds371-375 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-263.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ dest=readFileSync('src/lib/dest257.ts','utf8'),bell=readFileSync('src/components/notif73.tsx','utf8'),
+ notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ inv=readFileSync('src/app/dashboard/orders/[id]/invoice/page.tsx','utf8'),mascot=readFileSync('src/components/mascot.tsx','utf8');
+ ok('i263 notifications destination label 4 languages',dest.includes('notifications: "your notifications"')&&dest.includes('আপনার নোটিফিকেশন')&&dest.includes('notifications: "notifications"'));
+ ok('i263 bell error truncated rollback never false read',bell.includes('fetchNotifications238')&&bell.includes('not an empty inbox')&&bell.includes('setNotifs(prev263)')&&bell.includes('trunc263'));
+ ok('i263 notifications markall only unread no push promise',notif.includes('{unread > 0 && <button')&&notif.includes('Push delivery is not switched on yet')&&!notif.includes('Instant push alerts switch on'));
+ ok('i263 settings language device-local dark disabled phone not verified',i18n.includes('Saved on this device')&&i18n.includes('not yet synced to your account')&&i18n.includes('Coming later — disabled for now')&&i18n.includes('Saving it does not verify it'));
+ ok('i263 orders support no order-room held claim',inv.includes('Back to your order')&&!inv.includes('order room')&&mascot.includes('Open your order in My Orders')&&mascot.includes('earnings stay Pending'));
+ ok('i263 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i263 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i263 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 264 rounds376-380 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-264.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),camp=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8'),
+ admin=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),rules=readFileSync('firestore.rules','utf8');
+ ok('i264 unknown money never hidden',earn.includes('unknownHeld247 > 0 || unknownOrder267 > 0) &&')&&earn.includes('unknown money never hidden'));
+ ok('i264 dashboard campaigns loading sample explicit',camp.includes('live264 === null')&&camp.includes('live264 === false')&&camp.includes('sampleNoSlot264')&&!camp.includes('useState<Campaign[]>(demoCampaigns232)'));
+ ok('i264 admin non-admin no demo queue',admin.includes('No admin access')&&admin.includes('non-admin never sees demo queue')&&rules.includes("get('role', 'creator') == 'creator'"));
+ ok('i264 language never raw key sample note 4lang',i18n.includes('missingText264')&&i18n.includes('never leak raw key')&&i18n.includes('নমুনা দেখলে')&&i18n.includes('नमूना देखने')&&i18n.includes('नमुना हेर्दा'));
+ ok('i264 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i264 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i264 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 265 rounds381-385 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-265.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ lay=readFileSync('src/app/layout.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),sw=readFileSync('public/sw.js','utf8'),
+ sm=readFileSync('src/app/sitemap.ts','utf8'),off=readFileSync('src/app/offline/layout.tsx','utf8'),
+ prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),seo=readFileSync('src/lib/seo.ts','utf8');
+ ok('i265 skip target focusable lang escape focus return',lay.includes('id="main" tabIndex={-1}')&&ui.includes('lang82-menu265')&&ui.includes('Escape returns focus')&&ui.includes('"bn-BD"'));
+ ok('i265 avatar reserved box no CLS',prof.includes('width={136} height={136} decoding="async"'));
+ ok('i265 seo sitemap clean offline no root canonical',!sm.includes('"/creators"')&&!sm.includes('categories/')&&off.includes('canonical: "/offline"')&&off.includes('index: false')&&seo.includes('/campaigns?q={search_term_string}'));
+ ok('i265 sw owned caches only dashboard api never cached',sw.includes('k.startsWith("iftopia-")')&&sw.includes('startsWith("/api/")')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('SKIP_WAITING'));
+ ok('i265 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i265 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i265 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 266 rounds386-390 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-266.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ acct=readFileSync('src/components/account.tsx','utf8'),notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),
+ ui=readFileSync('src/components/ui.tsx','utf8'),rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8');
+ ok('i266 profile metric provenance visible private fields banned',ui.includes('metricStateSample')&&ui.includes('metricStateReported')&&ui.includes('completion != verification')&&rules.includes("hasAny(['email','phone','payoutWallet177'"));
+ ok('i266 payout remove confirm default promotes snapshot kept',acct.includes('confirmRemove266')&&acct.includes('never zero-default')&&store.includes('account: account234'));
+ ok('i266 chat every signout clears uid keys seal',acct.includes('bhuiyan-iftopia-chats206-')&&acct.includes('bhuiyan-chat-sealed238')&&acct.includes('every sign-out path clears'));
+ ok('i266 notifications rollback 4lang no false read',notif.includes('prev266')&&notif.includes('rollback never false read')&&notif.includes('আবার unread')&&!notif.includes('Marked on screen only'));
+ ok('i266 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i266 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i266 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 267 rounds391-395 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-267.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ support=readFileSync('src/app/dashboard/support/page.tsx','utf8'),contact=readFileSync('src/app/contact/page.tsx','utf8'),
+ earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ ok('i267 contact topic rules match UI other not partnership',contact.includes('"Other"].map')&&contact.includes('value={v}')&&rules.includes("'Report a problem','Other']")&&!rules.includes("'Partnership']"));
+ ok('i267 ticket empty denied producer+rules no email promise',store.includes('empty-ticket')&&rules.includes('body.size() > 0')&&support.includes('replies appear here in this thread')&&!support.includes('reply here and by email')&&support.includes('an aim, not a guarantee'));
+ ok('i267 ticket reply append first reply immutable',rules.includes('replies[0] == resource.data.replies[0]'));
+ ok('i267 orders dispute exit blocked terminal dispute-only proof rights map',rules.includes("!= 'Dispute open'")&&rules.includes("hasOnly(['status','disputeId','updatedAt'])")&&rules.includes("get('proof', {}) is map")&&rules.includes("get('cancelRequestedAt', '').size() <= 40"));
+ ok('i267 applications briefVersion string hash reapply caps mirror create',rules.includes("get('briefVersion', '') is string")&&!rules.includes("get('briefVersion', 0) is number")&&rules.includes('reapply caps mirror create'));
+ ok('i267 earnings unknown order money visible canonical cents display',earn.includes('unknownOrder267')&&earn.includes('fmtC(centsOf250(p))')&&!earn.includes('fmt(p.amount)')&&i18n.includes('unknownOrder267:"{a} on orders with an unknown status')&&i18n.includes('অজানা অবস্থার অর্ডারে')&&i18n.includes('अज्ञात स्थिति वाले ऑर्डर')&&i18n.includes('अज्ञात अवस्थाका अर्डरमा'));
+ ok('i267 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i267 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i267 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 268 rounds396-400 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-268.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ mw=readFileSync('src/middleware.ts','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
+ ok('i268 payout paid terminal failed resurrect re-reserves',store.includes('payout-terminal-paid268')&&store.includes('rereserve268')&&store.includes('counter + centsOf250(d)'));
+ ok('i268 payout update rules status-only closed enum',rules.includes("hasOnly(['status','updatedAt'])")&&rules.includes("'cancelled','canceled']"));
+ ok('i268 phone producer format rules cap saved not verified',store.includes('invalid-contact-phone268')&&rules.includes("get('contactPhone', '').size() <= 20"));
+ ok('i268 verification reject unpublishes approved rank appeal evidence',store.includes('publicVisible: false')&&store.includes('v === "approved"')&&store.includes('appeal-reason-too-short268'));
+ ok('i268 reserved encoded 404 public query constrained handle normalized',mw.includes('decodeURIComponent(seg268)')&&store.includes('where("publicVisible", "==", true), limit(1)')&&store.includes('reserved-username268')&&signup.includes('handle268')&&signup.includes('usernameBad90'));
+ ok('i268 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i268 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i268 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 269 rounds401-405 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-269.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ priv=readFileSync('src/app/privacy/page.tsx','utf8'),ref=readFileSync('src/app/refund-policy/page.tsx','utf8'),
+ content=readFileSync('src/lib/content.ts','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ catLay=readFileSync('src/app/categories/layout.tsx','utf8'),catSlug=readFileSync('src/app/categories/[slug]/layout.tsx','utf8'),
+ sm=readFileSync('src/app/sitemap.ts','utf8'),nc=readFileSync('next.config.mjs','utf8');
+ ok('i269 legal language disclosure parity no on-request contradiction',!priv.includes('available on request')&&priv.includes('Hindi and Nepali summaries are not available yet')&&ref.includes('Hindi and Nepali summaries are not available yet')&&priv.includes('being prepared with counsel'));
+ ok('i269 blog bn promoter model no held hire district order-room',!content.includes('হেল্ড পেমেন্ট সুরক্ষা')&&!content.includes('হায়ার করার আগে')&&!content.includes('ডিরেক্টরিতে আগে জেলা')&&!content.includes('অর্ডার রুমে')&&!content.includes('ব্র্যান্ড অগ্রিম জমা')&&content.includes('Pending থেকে Available হয়')&&!content.includes('verified views'));
+ ok('i269 blog slug migration redirects sitemap clean held',nc.includes('/blog/niches-cheapest-reach')&&nc.includes('/blog/pending-to-available-explained')&&!sm.includes('cheapest')&&!sm.includes('held-payments')&&content.includes('niches-strong-reach'));
+ ok('i269 categories promoter metadata demo detail noindex unknown honest',catLay.includes('logo-promotion promoters by category')&&!catLay.includes('logo-promotion creators')&&catSlug.includes('index: false')&&catSlug.includes('Category not found | Iftopia')&&!sm.includes('categories/'));
+ ok('i269 home faq2 visible promoter truth jsonld visible only',home.includes('[1,2].map')&&home.includes('faqLd(faqs.slice(0, 2))')&&i18n.includes('Iftopia posts each campaign, promoters apply')&&!i18n.includes('minimum withdrawal amount')&&i18n.includes('Promoter-রা payment কীভাবে পায়')&&i18n.includes('Promoter को payment कैसे')&&i18n.includes('Promoter ले payment कसरी'));
+ ok('i269 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i269 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i269 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 270 rounds406-410 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-270.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ store=readFileSync('src/lib/store.ts','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),
+ pricing=readFileSync('src/app/pricing/page.tsx','utf8'),priceLay=readFileSync('src/app/pricing/layout.tsx','utf8'),
+ calc=readFileSync('src/components/calc.tsx','utf8'),calcLay=readFileSync('src/app/calculator/layout.tsx','utf8'),
+ est=readFileSync('src/components/estimators.tsx','utf8'),gs=readFileSync('src/app/get-started/page.tsx','utf8'),
+ gsLay=readFileSync('src/app/get-started/layout.tsx','utf8'),onb=readFileSync('src/components/onboard53.tsx','utf8');
+ ok('i270 funded failure unknown not none definition visible',store.includes('error270')&&camp.includes('loadErr270')&&camp.includes('does not mean no funded campaigns exist')&&camp.includes('Funded means Iftopia has marked')&&camp.includes('কোনো funded live')&&camp.includes('कोई funded live')&&camp.includes('कुनै funded live'));
+ ok('i270 pricing localised fee scope no role param metadata layout',pricing.includes('L270')&&pricing.includes('যোগ দেওয়া ফ্রি')&&pricing.includes('जुड़ना मुफ़्त')&&pricing.includes('जोडिनु निःशुल्क')&&pricing.includes('none is promised here')&&!pricing.includes('role=creator')&&priceLay.includes('Pricing — Iftopia'));
+ ok('i270 calculator clamped shared link typed metadata earnings',calc.includes('clamp270')&&calc.includes('max={10000}')&&est.includes('Math.max(0, +e.target.value')&&!calcLay.includes('views to cost')&&calcLay.includes('Illustrative maths only'));
+ ok('i270 get-started localised cta progress label metadata layout',gs.includes('L270')&&gs.includes('Promoter account তৈরি করুন')&&gs.includes('Promoter account बनाएँ')&&gs.includes('Promoter account बनाउनुहोस्')&&gsLay.includes('Get started — Iftopia')&&onb.includes('ধাপ ${step + 1}')&&onb.includes('प्रमोटर'));
+ ok('i270 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i270 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i270 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 271 rounds411-415 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-271.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ signup=readFileSync('src/app/signup/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),
+ forgot=readFileSync('src/app/forgot-password/page.tsx','utf8'),contact=readFileSync('src/app/contact/page.tsx','utf8'),
+ auth=readFileSync('src/lib/auth.tsx','utf8'),dest=readFileSync('src/lib/dest257.ts','utf8');
+ ok('i271 signup localised side consent age-note no district thana instagram fromprice',signup.includes('L271')&&signup.includes('আজই')&&signup.includes('आज ही')&&signup.includes('आजै')&&signup.includes('ageNote')&&signup.includes('Earnings &amp; Cancellations')&&!signup.includes('htmlFor="district"')&&!signup.includes('htmlFor="thana"')&&!signup.includes('instagram: ""')&&!signup.includes('fromPrice: 1000')&&signup.includes('Pending to Available'));
+ ok('i271 login remember off shared-device email-only destination label',login.includes('useState(false); const [err')&&login.includes('never your password')&&login.includes('Shared device')&&login.includes('destNotice257')&&dest.includes('your wallet'));
+ ok('i271 safeNext open-redirect hardening',auth.includes('bad271')&&auth.includes('decodeURIComponent(path)')&&auth.includes('decoded271.startsWith("//")'));
+ ok('i271 forgot localised two-step neutral cooldown',forgot.includes('L271')&&forgot.includes('পাসওয়ার্ড ভুলে গেছেন')&&forgot.includes('पासवर्ड भूल गए')&&forgot.includes('पासवर्ड बिर्सनुभयो')&&forgot.includes('arm271')&&forgot.includes('cool262')&&forgot.includes('maxLength={160}'));
+ ok('i271 contact localised honest aim bounds topic values rules',contact.includes('L271')&&contact.includes('যোগাযোগ করুন')&&contact.includes('संपर्क करें')&&contact.includes('सम्पर्क गर्नुहोस्')&&contact.includes('an aim, not a guarantee')&&!contact.includes('We will reply to your email')&&contact.includes('maxLength={160}')&&contact.includes('maxLength={80}')&&contact.includes('value={v}')&&!contact.includes('order room')&&!contact.includes('Saturday'));
+ ok('i271 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i271 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i271 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 272 rounds416-420 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-272.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ help=readFileSync('src/app/help/page.tsx','utf8'),helpArt=readFileSync('src/app/help/[slug]/page.tsx','utf8'),
+ faq=readFileSync('src/app/faq/page.tsx','utf8'),blog=readFileSync('src/app/blog/page.tsx','utf8'),
+ post=readFileSync('src/app/blog/[slug]/page.tsx','utf8'),terms=readFileSync('src/app/terms/page.tsx','utf8'),
+ content=readFileSync('src/lib/content.ts','utf8');
+ ok('i272 help search bodies combined empty escape',help.includes('q272')&&help.includes('bodyEn.join')&&help.includes('bothEmpty272')&&help.includes('type="search"')&&help.includes('Escape'));
+ ok('i272 help content truth no portfolio rating quote order-room held',!content.includes('portfolio')&&!content.includes('lower your rating')&&!content.includes('quote and delivery')&&!content.includes('ऑर्डर रूम')&&!content.includes('अर्डर रुम')&&content.includes('handled by support so earnings')&&content.includes('selection does'));
+ ok('i272 help article back category contact localised',helpArt.includes('back272')&&helpArt.includes('catKey272')&&helpArt.includes('contact272')&&helpArt.includes('सहायता केंद्र')&&helpArt.includes('सहायता केन्द्र'));
+ ok('i272 faq localised five home two lock',faq.includes('L272')&&faq.includes('সাহায্য কেন্দ্র')&&faq.includes('सहायता केंद्र')&&faq.includes('[1, 2, 3, 4, 5]')&&home.includes('[1,2].map')&&!faq.includes('>Help Centre</Link>'));
+ ok('i272 blog localised hi ne desc search count date empty clear',blog.includes('L272')&&blog.includes('descHi')&&blog.includes('titleHi')&&blog.includes('Intl.DateTimeFormat')&&blog.includes('setTag("All")')&&blog.includes('কোনো আর্টিকেল')&&blog.includes('कोई लेख')&&blog.includes('कुनै लेख')&&!blog.includes('English + বাংলা'));
+ ok('i272 blog claims qualified counted views desc hi ne',content.includes('Verification checklist: what reviewers look for')&&!content.includes('Get verified faster')&&content.includes('can earn strong organic reach')&&content.includes('reach is never guaranteed')&&!content.includes('ভেরিফায়েড ভিউ')&&content.includes('descHi:')&&content.includes('descNe:'));
+ ok('i272 blog article share honest localised related',post.includes('shareMsg272')&&post.includes('AbortError')&&post.includes('সম্পর্কিত আর্টিকেল')&&post.includes('संबंधित लेख')&&post.includes('सम्बन्धित लेख')&&!post.includes('>Share article</button>'));
+ ok('i272 terms hi ne language note preview no acceptance claim',terms.includes('lang="hi"')&&terms.includes('lang="ne"')&&terms.includes('Hindi सारांश अभी उपलब्ध नहीं')&&terms.includes('Nepali सारांश अहिले उपलब्ध छैन')&&terms.includes('Preview version: December 2026')&&terms.includes('not final legal acceptance'));
+ ok('i272 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i272 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i272 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 273 rounds421-425 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-273.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ about=readFileSync('src/app/about/page.tsx','utf8'),cats=readFileSync('src/app/categories/page.tsx','utf8'),
+ catDetail=readFileSync('src/app/categories/[slug]/page.tsx','utf8'),creators=readFileSync('src/app/creators/page.tsx','utf8'),
+ camp=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),data=readFileSync('src/lib/data.ts','utf8'),
+ store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8');
+ ok('i273 about localised coverage qualified pending-available',about.includes('L273')&&about.includes('Iftopia সম্পর্কে')&&about.includes('Iftopia के बारे में')&&about.includes('Iftopia बारे')&&about.includes('do not claim coverage of every district')&&!about.includes('all 64 districts')&&about.includes('Pending to Available'));
+ ok('i273 categories localised desc count template no fake supply',cats.includes('L273')&&cats.includes('catDesc273')&&cats.includes('count273')&&data.includes('descBn')&&data.includes('descHi')&&data.includes('descNe')&&!data.includes('count: 48')&&!data.includes('viral shorts')&&!data.includes('riding every trend'));
+ ok('i273 category detail localised no legacy role',catDetail.includes('L273')&&catDetail.includes('ক্যাটাগরি পাওয়া যায়নি')&&catDetail.includes('श्रेणी नहीं मिली')&&catDetail.includes('श्रेणी भेटिएन')&&!catDetail.includes('role=creator')&&catDetail.includes('href="/signup"'));
+ ok('i273 demo claims neutral taglines',!data.includes('massive rural reach')&&!data.includes('students trust')&&!data.includes('travel fast')&&!data.includes('viewers actually watch')&&!data.includes('your brand in every kitchen'));
+ ok('i273 creators no invisible district budget filter labels localised',!creators.includes('allDistricts')&&!creators.includes('params.get("district")')&&!creators.includes('params.get("budget")')&&creators.includes('CATKEY273')&&creators.includes('live && c.verified'));
+ ok('i273 sample campaign localised single sample badge disabled fieldset',camp.includes('L273')&&camp.includes('এই campaign-এ আবেদন করুন')&&camp.includes('इस campaign में आवेदन करें')&&camp.includes('यस campaign मा आवेदन गर्नुहोस्')&&camp.includes('fieldset disabled={sample221}')&&camp.includes('sample-disabled258')&&!camp.includes('role=creator'));
+ ok('i273 platformLink stored rules capped price zero',camp.includes('price: 0, platformLink: f.platformLink.trim()')&&store.includes('platformLink: String(f.platformLink')&&rules.includes("'platformLink','expectedViews'")&&rules.includes("get('platformLink', '').size() <= 300"));
+ ok('i273 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i273 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i273 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 274 rounds426-430 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-274.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ dash=readFileSync('src/components/dash.tsx','utf8'),dest=readFileSync('src/lib/dest257.ts','utf8'),
+ auth=readFileSync('src/lib/auth.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
+ ok('i274 guard gate destination label localised no demo promise',dash.includes('destNotice257(full274, lang, "login")')&&dash.includes('L274')&&dash.includes('sign-in করা promoter')&&!dash.includes('preview with demo data')&&!dash.includes('Dashboard is for members'));
+ ok('i274 guard next preserves query tab payout edit',dash.includes('window.location.pathname + window.location.search')&&dash.includes('encodeURIComponent(full274)'));
+ ok('i274 loading skeleton destination named announced',dash.includes('role="status" aria-busy="true"')&&dash.includes('destLabel257(full274, lang)'));
+ ok('i274 dest exact segment no username mislabel',dest.includes('SEG274')&&dest.includes('seg[0] === "dashboard"')&&!dest.includes('path.includes("/wallet")')&&dest.includes('support: "সাপোর্ট"'));
+ ok('i274 safeNext encoded backslash control generic bounded',auth.includes('n.length > 512')&&auth.includes('test(decoded271)')&&auth.includes('GENERIC_NEXT56.has(decoded271)'));
+ ok('i274 login signup notice only validated preserved next',login.includes('showDest274')&&signup.includes('showDest274')&&login.includes('safeNext(rawNext274) === rawNext274'));
+ ok('i274 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i274 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i274 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 275 rounds431-435 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-275.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ dash=readFileSync('src/components/dash.tsx','utf8'),dest=readFileSync('src/lib/dest257.ts','utf8'),
+ wallet=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8');
+ ok('i275 guard labels wallet profile settings notifications held',dest.includes('wallet: "your wallet"')&&dest.includes('profile: "your profile"')&&dest.includes('settings: "your settings"')&&dest.includes('notifications: "your notifications"')&&dash.includes('destNotice257(full274, lang, "login")'));
+ ok('i275 notifications no demo seed signed-in error account-switch',notif.includes('useState<NotifDoc[]>([])')&&!notif.includes('useState<NotifDoc[]>(demoNotifs)')&&notif.includes('failure is not demo data')&&notif.includes('previous account rows never linger')&&notif.includes('alive275'));
+ ok('i275 notifications loading empty localised push honest',notif.includes('L275')&&notif.includes('আপনার নোটিফিকেশন লোড হচ্ছে')&&notif.includes('role="status" aria-busy="true"')&&notif.includes('Push delivery is not switched on yet'));
+ ok('i275 wallet balance failure visible retry account-switch reset',wallet.includes('balErr275')&&wallet.includes('failure != zero balance')&&wallet.includes('previous balance/history never linger')&&wallet.includes('setBalRetry275')&&!wallet.includes('catch(()=>{})'));
+ ok('i275 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i275 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i275 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 276 rounds436-440 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-276.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ dash=readFileSync('src/components/dash.tsx','utf8'),dest=readFileSync('src/lib/dest257.ts','utf8'),
+ mw=readFileSync('src/middleware.ts','utf8'),nf=readFileSync('src/app/not-found.tsx','utf8'),nfc=readFileSync('src/components/not-found276.tsx','utf8'),
+ prof=readFileSync('src/app/[username]/page.tsx','utf8');
+ ok('i276 chat guard label held messages alias truthful',dest.includes('iftopia: "Iftopia chat"')&&dest.includes('messages: "campaigns"')&&dash.includes('destNotice257(full274, lang, "login")'));
+ ok('i276 unknown dashboard real 404 noindex known untouched',mw.includes('DASH276')&&mw.includes('unknown dashboard segment: real HTTP 404')&&mw.includes('status: 404')&&mw.includes('"iftopia"'));
+ ok('i276 not-found specific title noindex localised recovery',nf.includes('Page not found | Iftopia')&&nf.includes('index: false')&&nfc.includes('পেজ পাওয়া যায়নি')&&nfc.includes('पेज नहीं मिला')&&nfc.includes('पृष्ठ भेटिएन'));
+ ok('i276 unknown promoter named loading localised recent safe',prof.includes('L276')&&prof.includes('promoter প্রোফাইল লোড হচ্ছে')&&prof.includes('role="status" aria-busy="true" aria-label={L276.loading}')&&prof.includes('unknown/reserved never pollutes recent')&&prof.includes('corrupt saved list never crashes'));
+ ok('i276 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i276 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i276 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 277 rounds441-445 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-277.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ mw=readFileSync('src/middleware.ts','utf8'),ops=readFileSync('src/lib/ops18.ts','utf8'),rules=readFileSync('firestore.rules','utf8');
+ ok('i277 reserved support admin verify search registry rules parity',['"support"','"admin"','"verify"','"search"'].every(n=>ops.includes(n))&&["'support'","'admin'","'verify'","'search'"].every(n=>rules.includes(n)));
+ ok('i277 reserved any depth real 404 noindex',mw.includes('reserved names 404 at any depth')&&mw.includes('seg.length >= 1')&&mw.includes('status: 404')&&mw.includes('X-Robots-Tag'));
+ ok('i277 tailored explanation support admin verify search',mw.includes('WHY277')&&mw.includes('Support lives in the Help Centre')&&mw.includes('no public admin page')&&mw.includes('no public verify page')&&mw.includes('Search lives inside Campaigns and Promoters'));
+ ok('i277 real routes untouched payout truth',mw.includes('REAL227')&&mw.includes('Payout: bKash')&&mw.includes('per million counted views'));
+ ok('i277 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i277 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i277 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 278 rounds446-450 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-278.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ checkout=readFileSync('src/app/checkout/page.tsx','utf8'),checkoutLayout=readFileSync('src/app/checkout/layout.tsx','utf8'),
+ status=readFileSync('src/app/status/page.tsx','utf8'),health=readFileSync('src/components/health.tsx','utf8'),
+ report=readFileSync('src/app/report/page.tsx','utf8'),ops=readFileSync('src/lib/ops.ts','utf8'),
+ ops18=readFileSync('src/lib/ops18.ts','utf8'),ops18c=readFileSync('src/components/ops18.tsx','utf8'),
+ store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ robots=readFileSync('src/app/robots.ts','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ ok('i278 checkout explained localised no silent redirect no charge',checkout.includes('There is no checkout on Iftopia')&&checkout.includes('Iftopia-তে কোনো checkout নেই')&&checkout.includes('कोई checkout नहीं है')&&checkout.includes('कुनै checkout छैन')&&checkout.includes('Nothing is charged')&&!checkout.includes('redirect(')&&checkoutLayout.includes('index: false'));
+ ok('i278 status honest preview rules redeploy not proven',status.includes('Live preview')&&status.includes('console redeploy')&&status.includes('does not prove either is done')&&!status.includes('"Enabled"')&&!status.includes('redeployed 2026-12-14'));
+ ok('i278 health scope timestamp promoters probe no private proof',health.includes('Checked at')&&health.includes('does not prove campaign funding')&&health.includes('Public promoter profiles read')&&health.includes('not something this probe proves')&&store.includes('where("publicVisible","==",true)')&&!health.includes('reviews'));
+ ok('i278 report promoter-only legacy creator normalised',report.includes('"A promoter"')&&report.includes('q.get("type") === "creator" ? "promoter"')&&report.includes('Browse promoters')||report.includes('d278.browse'));
+ ok('i278 report block device-only receipt bearer privacy localised',report.includes('device block — it does not ban anyone')&&report.includes('anyone holding it can check')&&report.includes('রসিদ রেফারেন্স গোপন রাখুন')&&report.includes('रसीद संदर्भ निजी रखें')&&report.includes('रसिद सन्दर्भ निजी राख्नुहोस्'));
+ ok('i278 report freeze request only pending earnings 4lang',i18n.includes('request for authorised review only')&&i18n.includes('সিদ্ধান্ত না হওয়া পর্যন্ত সংশ্লিষ্ট আয় Pending থাকে')&&!i18n.includes('freeze or refund held money'));
+ ok('i278 report urgency producer rules match target allowlist',store.includes('"urgent_money", "urgent_safety"')&&rules.includes("'normal', 'urgent_money', 'urgent_safety'")&&rules.includes("'promoter','campaign','order','other'")&&store.includes('legacy creator never stored'));
+ ok('i278 claims promoter-only no brand pro held deposit',ops.includes('Verified promoter')&&ops.includes('Pending earnings')&&ops.includes('Counted views')&&ops.includes('Sample campaign / profile')&&!ops.includes('Brand verified')&&!ops.includes('claim: "Pro"')&&!ops.includes('Held payment'));
+ ok('i278 launch funnel seo promoter truth panel spacing',ops18.includes('bKash, Nagad and Binance only')&&ops18.includes('first selected campaign application (promoter)')&&ops18.includes('no localised URLs or hreflang are claimed')&&!ops18.includes('first funded order (brand)')&&ops18c.includes('{" "}<span className="badge gray">'));
+ ok('i278 robots report disallowed',robots.includes('"/report"')&&robots.includes('"/checkout"')&&robots.includes('"/status"'));
+ ok('i278 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i278 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i278 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 279 rounds451-455 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-279.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ referral=readFileSync('src/app/referral/page.tsx','utf8'),offline=readFileSync('src/app/offline/page.tsx','utf8'),
+ offlineLayout=readFileSync('src/app/offline/layout.tsx','utf8'),manifest=readFileSync('src/app/manifest.ts','utf8'),
+ robots=readFileSync('src/app/robots.ts','utf8'),claimsLayout=readFileSync('src/app/claims/layout.tsx','utf8'),
+ ops=readFileSync('src/lib/ops.ts','utf8'),ops18=readFileSync('src/lib/ops18.ts','utf8'),
+ ops26=readFileSync('src/lib/ops26.ts','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ signup=readFileSync('src/app/signup/page.tsx','utf8');
+ ok('i279 referral attribution not recorded truth',referral.includes('not recorded yet')&&ops.includes('attribution is not recorded yet')&&!referral.includes('records who invited')&&!ops.includes('records who invited')&&!signup.includes('searchParams.get("ref")'));
+ ok('i279 referral guards planned not enforced',ops18.includes('not enforced yet')&&ops18.includes('Nothing is blocked')&&!ops18.includes('self-referral blocked')&&ops26.includes('planned, not enforced')&&ops18.includes('attribution not recorded'));
+ ok('i279 referral note localised 4lang no reward',i18n.includes('Sharing the link creates no reward or eligibility')&&i18n.includes('কোনো রিওয়ার্ড বা যোগ্যতা তৈরি হয় না')&&i18n.includes('कोई इनाम या पात्रता नहीं बनती')&&i18n.includes('कुनै इनाम वा योग्यता बन्दैन'));
+ ok('i279 offline truth localised no saved-pages claim',offline.includes('not received by Iftopia')&&offline.includes('আপনি অফলাইনে আছেন')&&offline.includes('आप ऑफ़लाइन हैं')&&offline.includes('तपाईं अफलाइन हुनुहुन्छ')&&!offline.includes('Saved pages still work')&&!offline.includes('live creators')&&offlineLayout.includes('index: false')&&offlineLayout.includes('canonical: "/offline"'));
+ ok('i279 install offline strings honest 4lang',!i18n.includes('works offline for saved pages')&&!i18n.includes('Saved pages still work')&&i18n.includes('Live campaigns and your dashboard need a connection'));
+ ok('i279 manifest icon sizes truthful shortcuts described',manifest.includes('sizes: "512x512", type: "image/png", purpose: "any"')&&!manifest.includes('"192x192"')&&!manifest.includes('"48x48"')&&!manifest.includes('purpose: "maskable"')&&manifest.includes('log in required')&&manifest.includes('Logo Promotion for Promoters'));
+ ok('i279 robots claims referral offline crawlable noindex readable',claimsLayout.includes('index: false')&&robots.includes('never access control')&&!robots.includes('"/claims"')&&!robots.includes('"/referral"')&&!robots.includes('"/offline"')&&robots.includes('"/report"'));
+ ok('i279 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i279 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i279 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 280 rounds456-460 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-280.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ sitemap=readFileSync('src/app/sitemap.ts','utf8'),sw=readFileSync('public/sw.js','utf8'),
+ a11y=readFileSync('src/app/accessibility/page.tsx','utf8'),privacy=readFileSync('src/app/privacy/page.tsx','utf8'),
+ content=readFileSync('src/lib/content.ts','utf8'),nextCfg=readFileSync('next.config.mjs','utf8');
+ ok('i280 sitemap no demo creators categories or old slugs',!sitemap.includes('"/creators"')&&!sitemap.includes('/categories/')&&!content.includes('niches-cheapest-reach')&&!content.includes('held-payments-explained')&&nextCfg.includes('/blog/niches-cheapest-reach')&&nextCfg.includes('permanent: true')&&!sitemap.includes('alternates: {'));
+ ok('i280 sw v10 explicit private exclusion no cookie cache',sw.includes('iftopia-shell-v10')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('"/checkout"')&&sw.includes('"/report"')&&sw.includes('never cached or replayed')&&sw.includes('set-cookie')&&sw.includes('SKIP_WAITING'));
+ ok('i280 accessibility honest no conformance offline contrast audit',a11y.includes('not a conformance claim')&&a11y.includes('No formal WCAG audit')&&a11y.includes('only the saved offline page')&&!a11y.includes('offline for saved pages')&&!a11y.includes('portfolio tiles')&&a11y.includes('contrast audit is not finished')&&a11y.includes('not a guarantee'));
+ ok('i280 privacy promoter retention deletion counsel-pending',privacy.includes('handled through support')&&privacy.includes('not an instant erase')&&privacy.includes('retention periods are part of the final policy')&&privacy.includes('no period is promised')&&!privacy.includes('packages and ratings are public')&&!privacy.includes('marketplace matching')&&privacy.includes('আবেদন, প্রুফ ও সাপোর্ট'));
+ ok('i280 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i280 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i280 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 281 rounds461-465 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-281.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ rulesPage=readFileSync('src/app/creator-rules/page.tsx','utf8'),refund=readFileSync('src/app/refund-policy/page.tsx','utf8'),
+ terms=readFileSync('src/app/terms/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),
+ rules=readFileSync('firestore.rules','utf8'),blogLayout=readFileSync('src/app/blog/[slug]/layout.tsx','utf8'),
+ content=readFileSync('src/lib/content.ts','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ ok('i281 promoter rules preview summaries appeal brief-governs',rulesPage.includes('summaries only')&&rulesPage.includes('reason shown to you')&&rulesPage.includes('If you disagree with a decision')&&rulesPage.includes('brief shown before you apply governs')&&rulesPage.includes('screenshots support the record but never replace the live link')&&rulesPage.includes('No decision timeline is promised'));
+ ok('i281 refund failed payout correction pending-not-paid',refund.includes('If a payout request fails')&&refund.includes('shows back in Available')&&refund.includes('recalculated from the corrected counted views')&&refund.includes('Pending earnings are not paid money yet')&&refund.includes('no on-site deposit to refund'));
+ ok('i281 terms acceptance truth preview not final',terms.includes('Viewing this page records nothing')&&terms.includes('accepted this preview version and when')&&terms.includes('not acceptance of final legal terms')&&terms.includes('fresh acceptance may be asked')&&!terms.includes('No acceptance of final legal terms is recorded from this preview page'));
+ ok('i281 signup records acceptance once both paths',signup.includes('termsVersion281: "2026-12-preview"')&&signup.includes('termsAcceptedAt281: serverTimestamp()')&&signup.includes('original acceptance never overwritten')&&signup.includes('...accept281'));
+ ok('i281 rules acceptance cap immutable',rules.includes("get('termsVersion281', '').size() <= 40")&&rules.includes('acceptance record immutable once set')&&rules.includes("!('termsAcceptedAt281' in resource.data)"));
+ ok('i281 blog metadata jsonld visible only no verified claim',blogLayout.includes('publishedTime: p.date')&&blogLayout.includes('BlogPosting')&&blogLayout.includes('structured data = visible article only')&&!content.includes('verified views')&&content.includes('reach is never guaranteed')&&content.includes('No checklist guarantees approval'));
+ ok('i281 footer earnings cancellations held',i18n.includes('"refund":"Earnings & Cancellations"')&&i18n.includes('"refund":"আয় ও বাতিল"'));
+ ok('i281 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i281 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i281 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 282 rounds466-470 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-282.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ cat=readFileSync('src/app/categories/[slug]/page.tsx','utf8'),sitemap=readFileSync('src/app/sitemap.ts','utf8'),
+ nextCfg=readFileSync('next.config.mjs','utf8'),content=readFileSync('src/lib/content.ts','utf8'),
+ profile=readFileSync('src/app/[username]/page.tsx','utf8'),mediaKit=readFileSync('src/app/[username]/media-kit/page.tsx','utf8'),
+ proof=readFileSync('src/components/proof.tsx','utf8'),camps=readFileSync('src/app/campaigns/page.tsx','utf8');
+ ok('i282 category separate live sources empty scope',cat.includes('liveP282')&&cat.includes('liveC282')&&!cat.includes('a.live || b.live')&&cat.includes('No sample campaigns in')&&cat.includes('does not say whether live campaigns exist')&&cat.includes('Live campaigns could not load')&&cat.includes('Sample promoters'));
+ ok('i282 help sitemap slugs exist legacy redirect',sitemap.includes('helpArticles.map')&&!sitemap.includes('a.slug !== "create-campaign"')&&nextCfg.includes('/help/how-it-works')&&nextCfg.includes('destination: "/help"'));
+ ok('i282 verification completion never public 4lang',content.includes('completing your profile alone neither verifies you nor makes you public')&&content.includes('Only a verified promoter can be shown publicly')&&!content.includes('finish every profile section to become publicly visible')&&content.includes('profile complete করলেই verified বা public হওয়া যায় না'));
+ ok('i282 demo profile sample badge no verification state',profile.includes('Sample profile — not a real promoter')&&profile.includes('!live ? <span className="badge amber">{L282.sample}</span>')&&profile.includes('Sample followers')&&profile.includes('not checked, not real reach'));
+ ok('i282 demo save share report mediakit off',profile.includes('no save/share for a sample person')&&profile.includes('{live && <div style={{marginBottom:22}}><ReportBlock targetType="promoter"')&&profile.includes('Media kits are for real promoter profiles')&&proof.includes('"promoter" | "campaign"'));
+ ok('i282 media kit tick sample metrics truth',mediaKit.includes('live && c.verified')&&mediaKit.includes('Sample followers')&&mediaKit.includes('not checked and not real reach'));
+ ok('i282 campaigns url state validated',camps.includes('categories.some((c) => c.name === params.get("cat"))')&&camps.includes('["newest", "rate", "slots"].includes')&&camps.includes('Number.isFinite(n)')&&camps.includes('maxLength={120}'));
+ ok('i282 campaigns empty scope clear inside',camps.includes('No sample campaigns match')&&camps.includes('does not prove no live campaigns exist')&&camps.includes('recovery inside the empty state itself'));
+ ok('i282 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i282 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i282 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 283 rounds471-475 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-283.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ help=readFileSync('src/app/help/page.tsx','utf8'),creators=readFileSync('src/app/creators/page.tsx','utf8'),
+ blog=readFileSync('src/app/blog/page.tsx','utf8'),calc=readFileSync('src/components/calc.tsx','utf8'),
+ i18n=readFileSync('src/lib/i18n.tsx','utf8');
+ ok('i283 help one clear no empty heading capped query',help.includes('!bothEmpty272 && <>')&&help.includes('no empty articles heading')&&help.includes('maxLength={120}')&&help.includes('bothEmpty272'));
+ ok('i283 promoter heading scope no alert promise',i18n.includes('No promoters match those filters')&&i18n.includes('does not prove no promoters exist')&&!i18n.includes('No creators match those filters')&&!i18n.includes('alert you when matching creators join'));
+ ok('i283 creators url validated verified untrapped one clear',creators.includes('categories.some((k) => k.name === x)')&&creators.includes('platforms.includes(x)')&&creators.includes('num283')&&creators.includes('!live && !verifiedOnly')&&creators.includes('results.length > 0 && <button')&&creators.includes('maxLength={120}'));
+ ok('i283 blog zero scope clear held capped',blog.includes('articles still exist under All')&&blog.includes('L.scope')&&blog.includes('maxLength={120}')&&blog.includes('{n} articles'));
+ ok('i283 calculator subcent invalid never rounded share off',calc.includes('rateValid283')&&calc.includes('sub-cent rates are not rounded')&&calc.includes('aria-invalid={!rateValid283}')&&calc.includes('disabled={!rateValid283}')&&calc.includes('step="0.01"')&&calc.includes('not a payout rounding policy')&&!calc.includes('exact to the cent'));
+ ok('i283 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i283 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i283 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+{ // Iteration 284 rounds476-480 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-284.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ onboard=readFileSync('src/components/onboard53.tsx','utf8'),getStarted=readFileSync('src/app/get-started/page.tsx','utf8'),
+ css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ campaigns=readFileSync('src/app/campaigns/page.tsx','utf8'),data=readFileSync('src/lib/data.ts','utf8'),
+ ui=readFileSync('src/components/ui.tsx','utf8'),categories=readFileSync('src/app/categories/page.tsx','utf8');
+ ok('i284 get-started visible steps aria-current bars not controls cta held',onboard.includes('onboard53-steps284')&&onboard.includes('aria-current={i === step ? "step"')&&onboard.includes('pointerEvents: "none"')&&onboard.includes('"First goal"')&&getStarted.includes('Create promoter account')&&css.includes('.fold49>summary:focus-visible'));
+ ok('i284 faq amount basis verification truth no exact promise',i18n.includes('The amount you request is shown before you confirm')&&!i18n.includes('The exact amount is shown before you confirm')&&i18n.includes('Completing your profile alone neither verifies nor publishes you')&&ui.includes('aria-expanded={open === i}'));
+ ok('i284 campaign sort deterministic ties no dead sorts promoter wording',campaigns.includes('a.id.localeCompare(b.id)')&&!campaigns.includes('sort === "budget"')&&!campaigns.includes('sort === "per-creator"')&&data.includes('Mobile app launch — tech promoters')&&!data.includes('tech creators'));
+ ok('i284 creator card footer wraps localised earns',ui.includes('flexWrap: "wrap", gap: 12')&&ui.includes('flex: "1 1 140px"')&&ui.includes('Earns per million counted views on Iftopia campaigns')&&ui.includes('প্রতি million counted views-এ আয় করে'));
+ ok('i284 categories demo disclosure reconciles counts',categories.includes('not real promoters, real reach or a view promise')&&categories.includes("that category's demo count")&&categories.includes('count273'));
+ ok('i284 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i284 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i284 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+
+{ // Iteration 285 rounds481-485 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-285.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ calc=readFileSync('src/components/calc.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ contact=readFileSync('src/app/contact/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),
+ rules=readFileSync('firestore.rules','utf8');
+ ok('i285 calculator amount semantics template zero-rate invalid',calc.includes('amtNote285')&&calc.includes('not money you pay, deposit, or are guaranteed')&&calc.includes('M ${t("calcEst241")}')&&calc.includes('+rateStr > 0')&&calc.includes('aria-valuetext={fmt(budget)}')&&i18n.includes('split is agreed privately per campaign'));
+ ok('i285 home faq2 steps promoter title no upgrade tier',home.includes('[1,2].map')&&i18n.includes('Mobile app launch — tech promoters')&&i18n.includes('Free to join — paid per million counted views')&&i18n.includes('completing your profile alone does not verify you')&&!i18n.includes('The exact amount is shown before you confirm'));
+ ok('i285 contact no partnership hours truth counter again',!contact.includes('Partnership')&&!contact.includes('order room')&&!contact.includes('on working days')&&contact.includes('support hours are being finalised')&&contact.includes('Replies: English or Bangla for now')&&contact.includes('${msg.length} / 4000')&&contact.includes('again285')&&contact.includes('doneRef285')&&rules.includes("'General question','Order / payment problem','Verification','Report a problem','Other'"));
+ ok('i285 login remember off-default localised hide-on-submit',login.includes('useState(false)')&&login.includes('bhuiyan-remember120')&&login.includes('never your password')&&login.includes('L285')&&login.includes('Google बाट जारी राख्नुहोस्')&&login.includes('setShow(false)')&&login.includes('aria-pressed={show}')&&!login.includes('bn ?'));
+ ok('i285 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i285 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i285 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+
+{ // Iteration 286 rounds486-490 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-286.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ signup=readFileSync('src/app/signup/page.tsx','utf8'),forgot=readFileSync('src/app/forgot-password/page.tsx','utf8'),
+ about=readFileSync('src/app/about/page.tsx','utf8'),status=readFileSync('src/app/status/page.tsx','utf8'),
+ ops=readFileSync('src/components/ops18.tsx','utf8'),opsLib=readFileSync('src/lib/ops18.ts','utf8');
+ ok('i286 signup payout truth consent links version errors localised',signup.includes('requested from My Wallet once earnings are Available')&&!signup.includes('display only in preview')&&signup.includes('e.stopPropagation()')&&signup.includes('2026-12-preview is recorded')&&signup.includes('L286.dup')&&signup.includes('setShow(false)')&&signup.includes('unameState === L286.unameTaken'));
+ ok('i286 forgot inline localised validation button contrast',forgot.includes('noValidate')&&forgot.includes('d.invalid')&&forgot.includes('fp-err286')&&forgot.includes('background: "#6C00FF", color: "#ffffff"')&&forgot.includes('never asks for your password'));
+ ok('i286 about no verified-views promise reply aim',!about.includes('verified views')&&!about.includes('all 64 districts')&&about.includes('aim, not a guarantee')&&about.includes('requested from My Wallet')&&about.includes('never verified'));
+ ok('i286 status preview checklist read-only 0/8',status.includes('"Live preview"')&&!status.includes('"Enabled"')&&ops.includes('read only on this public page')&&ops.includes('const done = 0')&&opsLib.includes('advance terms (owner decision, not promised)'));
+ ok('i286 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i286 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i286 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+
+{ // Iteration 287 rounds491-495 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-287.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ report=readFileSync('src/app/report/page.tsx','utf8'),store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ referral=readFileSync('src/app/referral/page.tsx','utf8'),dest=readFileSync('src/lib/dest257.ts','utf8'),
+ offline=readFileSync('src/app/offline/page.tsx','utf8'),claims=readFileSync('src/app/claims/page.tsx','utf8'),
+ trust=readFileSync('src/app/trust/page.tsx','utf8'),opsLib=readFileSync('src/lib/ops.ts','utf8');
+ ok('i287 report privacy split status doc only',store.includes('reportStatus')&&store.includes('RPT-[A-Z0-9]{10}')&&rules.includes('match /reportStatus/{id}')&&rules.includes('resource.data.reporterUid == request.auth.uid')&&!rules.includes('match /reports/{id} {\n      allow get: if true'));
+ ok('i287 report block-id allegation caps',report.includes('d287.blockId')&&report.includes('not a finding')&&report.includes('maxLength={3999}')&&report.includes('role="alert"'));
+ ok('i287 referral dest label localised preview truth',dest.includes('the referral programme')&&dest.includes('seg[0] === "referral"')&&referral.includes('L287')&&referral.includes('attribution is not recorded')===false&&referral.includes('who invited whom is not recorded'));
+ ok('i287 offline back-online links need connection',offline.includes('navigator.onLine')&&offline.includes('will bring you back to this page')&&offline.includes('not received by Iftopia'));
+ ok('i287 claims no internal seo trust counted promoter',!claims.includes('SeoPanel')&&trust.includes('Counted views')&&trust.includes('Verified promoters')&&!trust.includes('Verified views')&&opsLib.includes('Verified promoter')&&!opsLib.includes('Brand verified'));
+ ok('i287 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
+ ok('i287 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i287 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+
+{ // Iteration 288 rounds496-500 LOCAL overnight (no push until owner says upload)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-288.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ a11y=readFileSync('src/app/accessibility/page.tsx','utf8'),privacy=readFileSync('src/app/privacy/page.tsx','utf8'),
+ rulesPage=readFileSync('src/app/creator-rules/page.tsx','utf8'),refund=readFileSync('src/app/refund-policy/page.tsx','utf8');
+ ok('i288 accessibility heading order language device honesty',a11y.includes('<h2>What we do</h2>')&&!a11y.includes('<h3>')&&a11y.includes('this statement itself is currently in English only')&&a11y.includes('zoom and reflow testing, are still incomplete')&&a11y.includes('support tickets need you to log in first')&&a11y.includes('not a conformance claim'));
+ ok('i288 privacy verified-public deletion backups correction',privacy.includes('only once you are verified')&&privacy.includes('does not publish it by itself')&&privacy.includes('Copies in backups or logs may remain')&&privacy.includes('not promised as an instant erase everywhere')&&privacy.includes('ask support to correct')&&privacy.includes('backup বা log-এর কপি'));
+ ok('i288 promoter rules manipulated views correction summaries',rulesPage.includes('bots, view farms, paid fake engagement')&&rulesPage.includes('only genuine audience views can be counted')&&rulesPage.includes('badge or earnings taken away in error are restored')&&rulesPage.includes('ভুল প্রমাণিত হলে সিদ্ধান্ত ঠিক করা হয়')&&rulesPage.includes('गलती साबित हो तो फैसला ठीक किया जाता है')&&rulesPage.includes('गल्ती प्रमाणित भए निर्णय सच्याइन्छ'));
+ ok('i288 refund post-cancel counted views bangla parity',refund.includes('does not by itself erase counted views')&&refund.includes('unless the proof or views are found invalid')&&refund.includes('Pending earning এখনো paid টাকা নয়')&&refund.includes('Payout request fail হলে')&&refund.includes('no on-site deposit to refund'));
+ ok('i288 provenance iteration local label',build.includes('ITERATION = 288')&&build.includes('local-288'));
+ ok('i288 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i288 splash faq2 locks kept',home.includes('[1,2].map'));
+}
+
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

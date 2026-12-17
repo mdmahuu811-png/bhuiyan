@@ -58,6 +58,7 @@ async function ticketReply(tk:TicketDoc){const text=(adminReply[tk.id]||"").trim
 async function dispute(id:string,status:string){setDispState({...dispState,[id]:status});
  try{await setDisputeStatus(id,status);await auditLog("dispute."+status,id);toast("Dispute "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
 const waiting=live?pending!.filter(u=>!state[u.uid]).length:queue.filter(c=>!state[c.id]).length;
+if(!isAdmin)return(<DashShell title="Admin" sub="Admin access only."><div className="panel"><h3>No admin access</h3><p style={{color:"var(--gray)",lineHeight:1.7}}>This account is not an admin, so no queues or actions are shown. Admin role is granted only through the protected setup process — nobody can grant it to themselves from the website.</p></div></DashShell>); // i264 non-admin never sees demo queue/actions
 return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Review pending creators and moderate campaigns. Approve only after checking socials and portfolio.":"Demo queue — in production only admin accounts see real data. Your role: "+role}>
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
 <div className="kpis"><div className="kpi"><b>{waiting}</b><span>Waiting review</span></div>

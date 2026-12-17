@@ -143,7 +143,7 @@ export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
 
 /** Guest report entry point (no account needed) + device block list. */
 export function ReportBlock({ targetType, targetId, targetName }: {
-  targetType: "creator" | "campaign" | "order" | "other"; targetId: string; targetName: string;
+  targetType: "promoter" | "campaign" | "order" | "other"; targetId: string; targetName: string; // i282 promoter-only, matches report allowlist
 }) {
   const { t } = useLang();
   const [blocked, setBlocked] = useState(false);

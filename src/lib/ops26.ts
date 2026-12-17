@@ -15,7 +15,7 @@ export const SEARCH26 = [
 export const REFERRAL26 = [
   "Perplexity R203 referral consent: invites only to people the sender knows, sent by the sender (e.g. WhatsApp wa.me share link the user taps) — Iftopia never imports address books, never messages recipients itself, recipient consent respected; Ajgubi referral pattern unverified (fetches failed), not copied as fact",
   "Disclosure: any referral perk is a material connection — invite copy must disclose it plainly in bn/en/hi/ne (good-practice reference only, not Bangladesh legal advice; counsel-final owner-open)",
-  "No reward promised: rewards not live, amount/trigger/cap owner-open; self-referral and duplicate-account guards stay; link records who invited whom only",
+  "No reward promised: rewards not live, amount/trigger/cap owner-open; self-referral and duplicate-account guards are planned, not enforced; attribution is not recorded yet",
 ] as const;
 export const ASSET26 = [
   "Qwen mascot asset production (locked purple/lime chameleon, no species/colour change): master artwork per pose (12-pose pack), transparent cutouts, fixed aspect ratios (no CLS), size tiers T0 32-44 / T1 72-96 / T2 200-240 / T3 260-300px, lazy below fold, route image budget data<=2 home<=4 chat<=5",

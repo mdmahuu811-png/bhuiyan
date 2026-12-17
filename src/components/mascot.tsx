@@ -30,7 +30,7 @@ const FAQ: QA[] = [
     hi: "स्वीकृत कमाई वॉलेट में जाती है; Earnings से bKash, Nagad या Binance में निकालें। सभी रेल दिखाए गए हैं; उपलब्धता ऑर्डर पर तय होती है।",
     ne: "स्वीकृत कमाइ वालेटमा जान्छ; Earnings बाट bKash, Nagad वा Binance मा झिक्नुहोस्। सबै रेल देखाइएका छन्; उपलब्धता अर्डरमा तय हुन्छ।" } },
   { href: "/refund-policy", keys: ["dispute", "refund", "বিরোধ", "রিফান্ড", "विवाद", "रिफ़ंड"], a: {
-    en: "Open the order room first — live link + clear message solves most issues. Still stuck? Raise a dispute with evidence; held money freezes until a decision. Escalate below if urgent.",
+    en: "Open your order in My Orders first — the live post link and a clear message solve most issues. Still stuck? Raise a dispute with evidence; earnings stay Pending until a decision. Escalate below if urgent.",
     bn: "আগে অর্ডার রুম খোলো — লাইভ লিংক + স্পষ্ট মেসেজে বেশিরভাগ মিটে যায়। না মিটলে প্রমাণসহ বিরোধ খোলো; সিদ্ধান্ত না হওয়া পর্যন্ত অর্থ freeze থাকে।",
     hi: "पहले ऑर्डर रूम खोलें — लाइव लिंक + स्पष्ट संदेश से ज़्यादातर मामले सुलझते हैं। न सुलझे तो प्रमाण सहित विवाद खोलें; निर्णय तक राशि रुकी रहती है।",
     ne: "पहिले अर्डर रुम खोल्नुहोस् — लाइभ लिङ्क + स्पष्ट सन्देशले धेरैजसो मिल्छ। नमिले प्रमाणसहित विवाद खोल्नुहोस्; निर्णय नहुँदासम्म रकम रोकिन्छ।" } },
@@ -202,7 +202,7 @@ const ACTION206: Record<string, Record<Lang, string>> = {
   "/dashboard": { en: "Open dashboard", bn: "Dashboard খোলো", hi: "Dashboard खोलें", ne: "Dashboard खोल्नुहोस्" },
   "/privacy": { en: "Privacy policy", bn: "Privacy policy", hi: "Privacy policy", ne: "Privacy policy" },
   "/pricing": { en: "See pricing", bn: "Pricing দেখো", hi: "Pricing देखें", ne: "Pricing हेर्नुहोस्" },
-  "/refund-policy": { en: "Refund policy", bn: "Refund policy", hi: "Refund policy", ne: "Refund policy" },
+  "/refund-policy": { en: "Earnings & Cancellations", bn: "আয় ও বাতিল", hi: "कमाई और रद्दीकरण", ne: "आम्दानी र रद्दीकरण" },
   "/dashboard/wallet": { en: "Open My Wallet", bn: "My Wallet খোলো", hi: "My Wallet खोलें", ne: "My Wallet खोल्नुहोस्" },
   "/dashboard/profile": { en: "Open Profile", bn: "Profile খোলো", hi: "Profile खोलें", ne: "Profile खोल्नुहोस्" },
   "/dashboard/applications": { en: "My Applications", bn: "My Applications", hi: "My Applications", ne: "My Applications" },

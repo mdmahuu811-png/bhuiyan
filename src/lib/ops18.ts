@@ -104,7 +104,8 @@ export const RESERVED_USERNAMES = new Set([
   "applications", "pipeline", "earnings", "analytics", "saved", "sitemap",
   "robots", "manifest", "favicon", "null", "undefined", "me", "you",
   "ai", "campaign", "creator", "brand", "earn", "payout", "apply", "join", // i218 round39 future-route namespaces
-  "forgot-password", "reset-password", "home", "search", // i232 recovery routes never profiles "explore", "discover", "verify", "verified", "premium", "pro",
+  "forgot-password", "reset-password", "home", "search", // i232 recovery routes never profiles
+  "explore", "discover", "verify", "verified", "premium", "pro", "promoter-rules", // i244 comment-swallowed names restored
 ]);
 export const isReservedUsername = (u: string) =>
   RESERVED_USERNAMES.has(u.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""));
@@ -243,7 +244,7 @@ export const FEATURE_FLAGS = [
   { id: "checkout_live", label: "Live checkout / deposits", state: "off — demo checkout only" },
   { id: "payout_live", label: "Live payouts", state: "off — requests recorded, manual preview" },
   { id: "direct_route", label: "Direct route display", state: "on — fenced with waiver copy" },
-  { id: "referral_rewards", label: "Referral rewards", state: "off — invite recording only" },
+  { id: "referral_rewards", label: "Referral rewards", state: "off — preview link only, attribution not recorded" },
   { id: "auto_approval", label: "Auto-approval / auto-release", state: "off — safeguards preview only" },
   { id: "kill_switch", label: "Kill switch", state: "one switch pauses deposits + payouts + publishing; orders stay readable" },
 ] as const;
@@ -262,19 +263,19 @@ export const SLA_NOTE =
 
 // ---------- Launch / analytics / incident / support ops ----------
 export const LAUNCH_CHECKLIST = [
-  "Owner decisions locked: name/domain, rate display, advance %, contact",
+  "Owner decisions locked: name/domain, rate display, advance terms (owner decision, not promised), contact",
   "First admin set; RBAC + 2FA on finance/admin; dual control rehearsed",
-  "Rails: display all, enable only confirmed ones, manual-review queue staffed",
+  "Payout methods: bKash, Nagad and Binance only; manual payout review staffed",
   "Fee/VAT/TDS + invoice wording signed off (counsel)",
-  "Terms/privacy/refund/creator-rules final in Bangla + English; hi/ne labelled preview until certified",
+  "Terms/privacy/earnings-and-cancellations/promoter-rules final in Bangla + English; hi/ne labelled preview until certified",
   "Firestore rules audit + backup/restore test done",
   "Status page + incident templates + support macros approved",
   "Go / No-Go is an owner call — this checklist informs it, never replaces it",
 ] as const;
 export const FUNNEL_DEFS = [
   { step: "Visit → signup", def: "Unique visitors who create an account (consent-gated analytics)." },
-  { step: "Signup → verified", def: "Accounts reaching approved verification, by role." },
-  { step: "Verified → first order", def: "Activation: first funded order (brand) or first selected application (creator)." },
+  { step: "Signup → verified", def: "Promoter accounts reaching approved verification." },
+  { step: "Verified → first selection", def: "Activation: first selected campaign application (promoter)." },
   { step: "Order → proof → approval", def: "Delivery funnel with revision/dispute leakage named." },
   { step: "Cohort D7 / D30", def: "Share of a signup cohort still active at day 7 / 30 — definition preview, targets owner-open." },
   { step: "NPS / CSAT", def: "Post-order and post-ticket surveys; small samples labelled, never inflated." },
@@ -295,7 +296,7 @@ export const INCIDENT_NOTE =
 export const PLAN_30 = [
   "Days 1–7: watch verification/payout queues daily, fix top support macros, no new features",
   "Days 8–14: first cohort D7 read, dispute/revision pattern review, rail reject analysis",
-  "Days 15–21: creator activation push, SEO/content from real search terms, CSAT review",
+  "Days 15–21: promoter activation push, SEO/content from real search terms, CSAT review",
   "Days 22–30: D30 cohort, unit-economics review with real numbers, owner Go/No-Go on phase 2",
 ] as const;
 export const SUPPORT_MACROS = [
@@ -305,9 +306,10 @@ export const SUPPORT_MACROS = [
   { id: "never_otp", en: "We will never ask for your PIN, OTP or password. Anyone asking is not us — report it.", bn: "আমরা কখনো আপনার PIN, OTP বা পাসওয়ার্ড চাইব না। কেউ চাইলে সে আমরা নই — রিপোর্ট করুন।" },
 ] as const;
 export const REFERRAL_GUARDS =
-  "Referral fraud guards preview: self-referral blocked (same account/device/payout " +
-  "identity), duplicate accounts collapsed, reward only on a high-value trigger " +
-  "(owner-open: credit vs cash, signup vs first order, caps). No amount is promised.";
+  "Planned referral fraud guards (preview, not enforced yet): self-referral and " +
+  "duplicate-account checks would need server-side enforcement before any reward " +
+  "could launch (owner-open: credit vs cash, trigger, caps). Nothing is blocked, " +
+  "recorded or rewarded today, and no amount is promised.";
 export const LEGAL_LANG_NOTE =
   "Legal language parity: Bangla + English are the governing texts; Hindi/Nepali " +
   "legal pages stay available as labelled previews until certified translation — " +
@@ -320,17 +322,16 @@ export const A11Y_NOTE =
   "budget for low-end Android stays owner-open.";
 
 export const SEO_NOTE =
-  "SEO honesty preview: meta/OG/Twitter, canonical + hreflang (bn-BD/en/hi-IN/ne-NP), " +
+  "SEO honesty preview: meta/OG/Twitter and per-route canonical are checked; language is a client preference, so no localised URLs or hreflang are claimed. " +
   "sitemap and robots are checked each iteration; schema only repeats facts shown on " +
   "the page (no invented ratings, prices or authors). Hindi/Nepali content is real but " +
   "thinner than Bangla/English — labelled, never machine-padded. E-E-A-T author lines " +
-  "are preview until real authors are named. Campaign pages stay indexable (no noindex " +
-  "without an owner call) but private order/dashboard data is never in the sitemap; " +
+  "are preview until real authors are named. Sample campaigns/profiles and demo category counts are never indexed as live supply, and private order/dashboard data is never in the sitemap; " +
   "claims on any page must trace to the claim registry.";
 export const SEO_CHECKS = [
-  "Title/description/OG/Twitter per route; canonical + hreflang x-default",
+  "Title/description/OG/Twitter per route; canonical per route, no hreflang without localised URLs",
   "Sitemap: public routes only, honest lastmod, no dashboard/order URLs",
-  "Robots: dashboard + checkout disallowed, sitemap linked",
+  "Robots: dashboard, checkout, status and report disallowed; sitemap linked",
   "Schema: Organization/WebSite/FAQ/Breadcrumb only — no fake rating/review/offer",
   "Internal links: every claim links to /claims, /trust or /view-verification",
   "hi/ne thin content labelled preview; author bylines preview until named",

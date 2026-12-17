@@ -13,7 +13,13 @@ export function Onboard53() {
   const goals = [["/campaigns", t("goalEarn53")], ["/signup", t("goalJoin53")], ["/creators", t("goalLook53")]];
   return (
     <section className="onboard53" aria-label={t("onboard53")}>
-      <div className="onboard53-dots" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
+      {/* i284 visible step names + aria-current; bars are indicators, never controls */}
+      <ol className="onboard53-steps284" aria-label={({ en: `Step ${step + 1} of 3`, bn: `ধাপ ${step + 1} / 3`, hi: `चरण ${step + 1} / 3`, ne: `चरण ${step + 1} / 3` }[lang])} style={{ display: "flex", gap: 18, justifyContent: "center", flexWrap: "wrap", listStyle: "none", margin: 0, padding: 0, pointerEvents: "none" }}>
+        {({ en: ["Language", "Promoter", "First goal"], bn: ["ভাষা", "প্রমোটার", "প্রথম লক্ষ্য"], hi: ["भाषा", "प्रमोटर", "पहला लक्ष्य"], ne: ["भाषा", "प्रमोटर", "पहिलो लक्ष्य"] }[lang]).map((label, i) => (
+          <li key={label} aria-current={i === step ? "step" : undefined} style={{ display: "grid", justifyItems: "center", gap: 6, fontSize: 13, fontWeight: i === step ? 800 : 600, color: i === step ? "var(--purple-deep)" : "var(--gray)" }}>
+            <i aria-hidden="true" style={{ width: 34, height: 6, borderRadius: 999, background: i <= step ? "var(--purple)" : "#e9e4f5" }} />{label}
+          </li>))}
+      </ol>
       {step === 0 && (<>
         <h2>{t("lang52")}</h2>
         <div className="onboard53-row" role="group" aria-label={t("lang52")}>
@@ -26,7 +32,7 @@ export function Onboard53() {
       {step === 1 && (<>
         <h2>{t("role53")}</h2>
         <div className="onboard53-row">
-          <button type="button" onClick={() => setStep(2)}>🎬 Promoter</button>
+          <button type="button" onClick={() => setStep(2)}>🎬 {{ en: "Promoter", bn: "প্রমোটার", hi: "प्रमोटर", ne: "प्रमोटर" }[lang]}</button>
         </div>
       </>)}
       {step === 2 && (<>

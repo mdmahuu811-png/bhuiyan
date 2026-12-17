@@ -37,7 +37,7 @@ export function PaymentRoutes({ compact = false }: { compact?: boolean }) {
           {r.warning && <div className="err" style={{ marginTop: 12 }}>{r.warning}</div>}
         </div>
       ))}
-      <p style={{ ...gray, fontSize: 13 }}>Held payment is not a guarantee of views or sales. Release, refund and dispute outcomes follow the order terms and evidence review.</p>
+      <p style={{ ...gray, fontSize: 13 }}>Earnings are not a guarantee of views or sales. Pending to Available follows proof, counted views and evidence review.</p>
     </section>
   );
 }
@@ -72,31 +72,18 @@ export function ReceiptPreview({ title, price, advancePct, method, refCode }: {
         [t("paymentMethod"), method], ["Route", t("routeHeld")],
         ...(refCode ? [["Order ref", refCode] as [string, string]] : []),
       ].map(([k, v]) => <div className="row" key={k}><span style={{ color: "var(--gray)", fontWeight: 700 }}>{k}</span><b>{v}</b></div>)}
-      <p style={{ ...gray, fontSize: 13 }}>This preview is not a payment receipt — no money has moved. A real receipt is issued when a live deposit is confirmed.</p>
+      <p style={{ ...gray, fontSize: 13 }}>This preview is not a payment receipt — no money has moved. A real receipt is issued for a real payout.</p>
     </section>
   );
 }
 
-/** Held-funds breakdown + refund panel for an order amount/stage. */
+/** i245 Pending -> Available panel (no held/escrow/refund claim). */
 export function HeldFundsPanel({ amount, stage }: { amount: number; stage: string }) {
-  const { t } = useLang();
-  const b = heldBreakdown(amount, stage);
-  const rows: [string, number][] = [
-    [t("heldAmt"), b.held], [t("releasableAmt"), b.releasable],
-    [t("disputedAmt"), b.disputed], [t("refundedAmt"), b.refunded], [t("releasedAmt"), b.released],
-  ];
   return (
-    <section className="panel" aria-label={t("heldFunds")} style={{ marginBottom: 18 }}>
-      <h3>🔒 {t("heldFunds")}</h3>
-      {rows.map(([k, v]) => (
-        <div className="row" key={k} style={{ opacity: v ? 1 : 0.55 }}><span>{k}</span><b>{fmt(v)}</b></div>
-      ))}
-      <div className="row"><span style={{ fontWeight: 800 }}>Total</span><b>{fmt(rows.reduce((a, [, v]) => a + v, 0))}</b></div>
-      <h3 style={{ marginTop: 20 }}>↩ {t("refundPanel")}</h3>
-      <p style={gray}><b>Current stage:</b> {stage}. {refundOutcomeForStage(stage)}.</p>
-      {PAYMENT_ROUTES[0].refundByStage.map((s) => (
-        <div className="row" key={s.stage}><span>{s.stage}</span><span style={{ textAlign: "right", maxWidth: "60%", color: "var(--gray)" }}>{s.outcome}</span></div>
-      ))}
+    <section className="panel" aria-label="Pending to Available" style={{ marginBottom: 18 }}>
+      <h3>Pending → Available</h3>
+      <div className="row"><span>Amount for this work</span><b>{fmt(amount)}</b></div>
+      <p style={gray}><b>Current stage:</b> {stage}. Earnings become Available after proof and counted views are reviewed; a dispute keeps the related earning Pending. No company deposit is held or refunded on this website.</p>
     </section>
   );
 }

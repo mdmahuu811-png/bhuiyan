@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
+import { destLabel257, destNotice257 } from "@/lib/dest257"; // i274 guard destination labels
 import { useLang } from "@/lib/i18n";
 import { toast } from "@/components/widgets";
 import { isDemoBlockedAction } from "@/lib/control";
@@ -49,9 +50,11 @@ function SideIcon71({ name }: { name: string }) {
 export function DashShell({ title, sub, actions, headCls, children }: { title: string; sub?: string; actions?: React.ReactNode; headCls?: string; children: React.ReactNode }) {
   const path = usePathname(); const router = useRouter();
   const { user, role, loading, demo, setDemo } = useAuth();
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const [full274, setFull274] = useState(path); // i274 deep-link query (tab, payout, edit) survives the guard
+  useEffect(() => { setFull274(window.location.pathname + window.location.search); }, [path]);
     useEffect(() => {
-    if (!loading && !user && !demo) router.replace(`/login?next=${encodeURIComponent(path)}`);
+    if (!loading && !user && !demo) router.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`); // i274 next keeps query, not path only
   }, [loading, user, demo, path, router]);
   // Sandbox gate: in demo preview, block write actions that imply a
   // real session. Navigation and device-only previews stay available.
@@ -117,13 +120,14 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
     window.addEventListener("keydown", key103);
     return () => { document.body.style.overflow = prev103; window.removeEventListener("keydown", key103); };
   }, [drawer103]);
-  if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /><p style={{ color: "var(--gray)" }}>{t("loading79")}</p></div>;
+  const L274 = { en: { loading: "Loading", gate: "This part of Iftopia is for signed-in promoters. Log in or create a free promoter account and you will come straight back here." }, bn: { loading: "লোড হচ্ছে", gate: "Iftopia-র এই অংশ sign-in করা promoter-দের জন্য। লগইন করুন বা ফ্রি promoter অ্যাকাউন্ট তৈরি করুন — সরাসরি এখানেই ফিরে আসবেন।" }, hi: { loading: "लोड हो रहा है", gate: "Iftopia का यह भाग sign-in किए promoters के लिए है। लॉग इन करें या मुफ़्त promoter खाता बनाएँ — सीधे यहीं वापस आएँगे।" }, ne: { loading: "लोड हुँदैछ", gate: "Iftopia को यो भाग sign-in गरेका promoters का लागि हो। लग इन गर्नुहोस् वा निःशुल्क promoter खाता बनाउनुहोस् — सिधै यहीँ फर्किनुहुनेछ।" } }[lang] || { loading: "Loading", gate: "This part of Iftopia is for signed-in promoters. Log in or create a free promoter account and you will come straight back here." };
+  if (loading) return <div className="wrap" style={{ padding: 60 }} role="status" aria-busy="true" aria-label={`${L274.loading} ${destLabel257(full274, lang)}`}><Skeleton76 rows={3} /><p style={{ color: "var(--gray)" }}>{L274.loading} {destLabel257(full274, lang)}…</p></div>; // i274 skeleton named by destination, announced once
   if (!user && !demo) return (
-    <div className="wrap empty"><div className="big big72"><LineIcon name="shield" size={34} /></div><h1>{t("loginToContinue")}</h1>
-      <p>Dashboard is for members. Log in, create a free account, or preview with demo data.</p>
+    <div className="wrap empty"><div className="big big72"><LineIcon name="shield" size={34} /></div><h1>{destNotice257(full274, lang, "login")}</h1>
+      <p>{L274.gate}</p>
       <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-        <Link className="btn btn-purple" href={`/login?next=${encodeURIComponent(path)}`}>{t("login")}</Link>
-        <Link className="btn btn-ghost" href={`/signup?next=${encodeURIComponent(path)}`}>{t("getStarted")}</Link>
+        <Link className="btn btn-purple" href={`/login?next=${encodeURIComponent(full274)}`}>{t("login")}</Link>
+        <Link className="btn btn-ghost" href={`/signup?next=${encodeURIComponent(full274)}`}>{t("getStarted")}</Link>
       </div></div>
   );
   // Iteration 77 (owner final): Ajgubi separate sections/items.
@@ -196,7 +200,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
         </div>
       </aside>
       <div className="dash-main"><div data-path={path} className={/\/dashboard\/(settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
-        {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(path)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
+        {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(full274)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div className={headCls} style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <span style={{ minWidth: 0 }}>
             {title && <h1 style={{ margin: "0 0 6px", fontSize: 34 }}>{title}</h1>}

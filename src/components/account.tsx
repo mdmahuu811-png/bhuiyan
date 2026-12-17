@@ -26,6 +26,7 @@ export function PayoutMethodsPanel() {
   const [method, setMethod] = useState("bKash");
   const [holder, setHolder] = useState(""); const [account, setAccount] = useState("");
   const [errs, setErrs] = useState<string[]>([]); const [synced, setSynced] = useState(false);
+  const [confirmRemove266, setConfirmRemove266] = useState(""); // i266 destination removal is two-step, never one tap
   useEffect(() => {
     try { setList(normalisePayoutMethods(JSON.parse(localStorage.getItem(DEVICE_KEY) || "[]"))); } catch { /* fresh device */ }
     if (user) fetchMyPayoutMethods(user.uid).then((rows) => { if (rows.length) { setList(rows); setSynced(true); } }).catch(() => {});
@@ -60,9 +61,13 @@ export function PayoutMethodsPanel() {
           <span style={{ display: "flex", gap: 8 }}>
             {!m.isDefault && <button className="btn btn-ghost" style={{ padding: "6px 12px", fontSize: 13 }}
               onClick={() => persist(withDefault(list, m.id))}>{t("payMakeDefault")}</button>}
-            <button className="btn btn-ghost" style={{ padding: "6px 12px", fontSize: 13 }}
-              aria-label={t("payRemove") + " " + m.method + " " + m.masked}
-              onClick={() => persist(list.filter((x) => x.id !== m.id))}>{t("payRemove")}</button>
+            {confirmRemove266 === m.id
+              ? <button className="btn btn-ghost" style={{ padding: "6px 12px", fontSize: 13, color: "#b91c1c" }}
+                  aria-label={t("payRemove") + " " + m.method + " " + m.masked}
+                  onClick={() => { const rest = list.filter((x) => x.id !== m.id); persist(rest.length && !rest.some((x) => x.isDefault) ? withDefault(rest, rest[0].id) : rest); setConfirmRemove266(""); }}>{t("payRemove")}?</button> // i266 removing default promotes next, never zero-default
+              : <button className="btn btn-ghost" style={{ padding: "6px 12px", fontSize: 13 }}
+                  aria-label={t("payRemove") + " " + m.method + " " + m.masked}
+                  onClick={() => setConfirmRemove266(m.id)}>{t("payRemove")}</button>}
           </span>
         </div>
       ))}
@@ -100,7 +105,10 @@ export function SecurityPanel() {
     try {
       const { auth } = await import("@/lib/firebase");
       const { signOut } = await import("firebase/auth");
-      await signOut(auth); toast(t("secSignedOut"));
+      await signOut(auth);
+      ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+      try { Object.keys(localStorage).filter((k) => k.startsWith("bhuiyan-iftopia-chats206-")).forEach((k) => localStorage.removeItem(k)); if (user) localStorage.setItem("bhuiyan-chat-sealed238", user.uid); } catch {} // i266 every sign-out path clears UID chat keys + seal, shared device safe
+      toast(t("secSignedOut"));
     } catch { toast(t("secResetFail")); }
   }
   return (

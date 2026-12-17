@@ -11,13 +11,30 @@ import { createReportDoc, fetchReportStatus, newReportRef, type ReportDoc } from
 import { toast } from "@/components/widgets";
 import { REPORT_URGENCY, validateReportExtra } from "@/lib/delivery";
 
+// i278 rounds446-450: block is device-only, receipt ref is a bearer
+// reference (anyone holding it can check status) — say so plainly.
+const L278: Record<string, { block: string; priv: string; browse: string }> = {
+  en: { block: "Also hide this on my device only (device block — it does not ban anyone or decide the report)", priv: "Keep your receipt reference private: anyone holding it can check this report's status. Contact details are optional and only for follow-up.", browse: "Browse promoters" },
+  bn: { block: "এটি শুধু আমার ডিভাইসে লুকান (ডিভাইস ব্লক — এতে কেউ নিষিদ্ধ হয় না, রিপোর্টের সিদ্ধান্তও হয় না)", priv: "রসিদ রেফারেন্স গোপন রাখুন: যার কাছে এটি থাকবে সে এই রিপোর্টের স্ট্যাটাস দেখতে পারবে। যোগাযোগের তথ্য ঐচ্ছিক, শুধু ফলো-আপের জন্য।", browse: "Promoter দেখুন" },
+  hi: { block: "इसे केवल मेरे डिवाइस पर छिपाएँ (डिवाइस ब्लॉक — इससे कोई प्रतिबंधित नहीं होता, रिपोर्ट का निर्णय भी नहीं होता)", priv: "रसीद संदर्भ निजी रखें: जिसके पास यह होगा वह इस रिपोर्ट की स्थिति देख सकेगा। संपर्क विवरण वैकल्पिक है, केवल फ़ॉलो-अप के लिए।", browse: "Promoter देखें" },
+  ne: { block: "यसलाई मेरो डिभाइसमा मात्र लुकाउनुहोस् (डिभाइस ब्लक — यसले कसैलाई प्रतिबन्ध लगाउँदैन, रिपोर्टको निर्णय पनि गर्दैन)", priv: "रसिद सन्दर्भ निजी राख्नुहोस्: जससँग यो हुन्छ उसले यस रिपोर्टको स्थिति हेर्न सक्छ। सम्पर्क विवरण वैकल्पिक हो, फलो-अपका लागि मात्र।", browse: "Promoter हेर्नुहोस्" },
+};
+// i287: reason is an allegation, not a finding; block needs a target ID or
+// it silently did nothing; field caps shown in UI match producer/rules.
+const L287: Record<string, { alleg: string; blockId: string; detail: string }> = {
+  en: { alleg: "Choosing a reason records your allegation — it is not a finding against anyone. A human reviews the evidence before any action.", blockId: "To hide it on this device, add the promoter / campaign / order ID first — without an ID there is nothing to hide.", detail: "Describe what happened first." },
+  bn: { alleg: "কারণ বেছে নেওয়া মানে আপনার অভিযোগ রেকর্ড করা — এটি কারো বিরুদ্ধে সিদ্ধান্ত নয়। কোনো ব্যবস্থার আগে মানুষ প্রমাণ যাচাই করে।", blockId: "এই ডিভাইসে লুকাতে আগে promoter / campaign / order ID দিন — ID ছাড়া লুকানোর কিছু নেই।", detail: "আগে কী হয়েছে বর্ণনা করুন।" },
+  hi: { alleg: "कारण चुनना आपका आरोप दर्ज करता है — यह किसी के विरुद्ध निष्कर्ष नहीं है। किसी कार्रवाई से पहले इंसान प्रमाण जाँचता है।", blockId: "इस डिवाइस पर छिपाने के लिए पहले promoter / campaign / order ID दें — ID के बिना छिपाने को कुछ नहीं।", detail: "पहले बताएँ क्या हुआ।" },
+  ne: { alleg: "कारण छान्नु तपाईंको आरोप रेकर्ड गर्नु हो — यो कसैविरुद्धको निष्कर्ष होइन। कुनै कारबाहीअघि मानिसले प्रमाण जाँच्छ।", blockId: "यस डिभाइसमा लुकाउन पहिले promoter / campaign / order ID दिनुहोस् — ID बिना लुकाउने केही छैन।", detail: "पहिले के भयो वर्णन गर्नुहोस्।" },
+};
 const REASONS = ["Fake / bought views", "Logo not shown as agreed", "Scam or off-platform payment ask",
   "Abusive or unsafe content", "Copyright / stolen content", "Spam", "Other"];
 
 function Inner() {
-  const q = useSearchParams(); const { user } = useAuth(); const { t } = useLang();
+  const q = useSearchParams(); const { user } = useAuth(); const { t, lang } = useLang(); const d278 = L278[lang] || L278.en; const d287 = L287[lang] || L287.en;
   const [f, setF] = useState({
-    targetType: q.get("type") || "other", targetId: q.get("target") || "",
+    // i278 legacy ?type=creator normalises to promoter
+    targetType: (["promoter","campaign","order"].includes(q.get("type") || "") ? q.get("type")! : q.get("type") === "creator" ? "promoter" : "other"), targetId: q.get("target") || "",
     targetName: q.get("name") || "", reason: REASONS[0], detail: "",
     evidenceLink: "", contact: "", block: false, urgency: "normal", freeze: false,
   });
@@ -29,7 +46,8 @@ function Inner() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
-    if (!f.detail.trim()) { setErr("Describe what happened first."); return; }
+    if (!f.detail.trim()) { setErr(d287.detail); return; }
+    if (f.block && !f.targetId.trim()) { setErr(d287.blockId); return; }
     const extraErrs = validateReportExtra(f.targetId, f.urgency, f.evidenceLink);
     if (extraErrs.length) { setErr(t(extraErrs[0])); return; }
     setBusy(true);
@@ -73,35 +91,36 @@ function Inner() {
     <div className="wrap" style={{ maxWidth: 760, padding: "48px 20px" }}>
       <h1 style={{ marginTop: 0 }}>{t("reportTitle")}</h1>
       <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>{t("reportNote")}</p>
+      <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6 }}>{d278.priv}</p>
       {receipt ? (
         <div className="panel">
           <div className="ok" role="status">✅ {t("reportReceipt")}: <b style={{ fontSize: 20 }}>{receipt}</b></div>
           <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>
             {synced ? "Saved to the moderation queue. Admin reviews evidence and updates the status."
               : "Kept safely on this device. Server sync starts after the latest security rules are redeployed — your reference stays valid, and this page can still show its status from this device."}
-            {f.block && f.targetId ? " This account/campaign is also blocked on this device." : ""}
+            {f.block && f.targetId ? " It is also hidden on this device only." : ""}
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button className="btn btn-purple" onClick={async () => {
               try { await navigator.clipboard.writeText(receipt); toast("Reference copied ✓"); }
               catch { toast("Copy failed — note the reference manually."); }
             }}>Copy reference</button>
-            <Link className="btn btn-ghost" href="/creators">Browse creators</Link>
+            <Link className="btn btn-ghost" href="/creators">{d278.browse}</Link>
             <Link className="btn btn-ghost" href="/help">Help Centre</Link>
           </div>
         </div>
       ) : (
         <form className="panel" onSubmit={submit}>
-          {err && <div className="err">{err}</div>}
+          {err && <div className="err" role="alert">{err}</div>}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
             <div className="field"><label className="lbl" htmlFor="rt">Reporting</label>
               <select id="rt" className="input" value={f.targetType} onChange={(e) => setF({ ...f, targetType: e.target.value })}>
-                {[["creator", "A creator"], ["campaign", "A campaign"], ["order", "An order"], ["other", "Something else"]].map(([v, l]) =>
+                {[["promoter", "A promoter"], ["campaign", "A campaign"], ["order", "An order"], ["other", "Something else"]].map(([v, l]) =>
                   <option key={v} value={v}>{l}</option>)}
               </select></div>
             <div className="field"><label className="lbl" htmlFor="rn">Name / title (if known)</label>
-              <input id="rn" className="input" value={f.targetName} onChange={(e) => setF({ ...f, targetName: e.target.value })}
-                placeholder="Creator, campaign or order name" /></div>
+              <input id="rn" className="input" maxLength={160} value={f.targetName} onChange={(e) => setF({ ...f, targetName: e.target.value })}
+                placeholder="Promoter, campaign or order name" /></div>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
             <div className="field"><label className="lbl" htmlFor="rid">{t("repTargetId")}</label>
@@ -117,24 +136,25 @@ function Inner() {
               {REASONS.map((r) => <option key={r}>{r}</option>)}
             </select></div>
           <div className="field"><label className="lbl" htmlFor="rd">{t("reportDetail")}</label>
-            <textarea id="rd" className="input" rows={5} required value={f.detail}
+            <textarea id="rd" className="input" rows={5} required maxLength={3999} value={f.detail}
               onChange={(e) => setF({ ...f, detail: e.target.value })}
               placeholder="Dates, links, what was agreed and what actually happened…" /></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
             <div className="field"><label className="lbl" htmlFor="re">Evidence link (optional)</label>
-              <input id="re" className="input" placeholder="https://…" value={f.evidenceLink}
+              <input id="re" className="input" maxLength={500} placeholder="https://…" value={f.evidenceLink}
                 onChange={(e) => setF({ ...f, evidenceLink: e.target.value })} /></div>
             <div className="field"><label className="lbl" htmlFor="rc">{t("reportContact")}</label>
-              <input id="rc" className="input" value={f.contact} onChange={(e) => setF({ ...f, contact: e.target.value })}
+              <input id="rc" className="input" maxLength={160} value={f.contact} onChange={(e) => setF({ ...f, contact: e.target.value })}
                 placeholder="Email or phone (optional)" /></div>
           </div>
           <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.6, cursor: "pointer", margin: "8px 0 16px" }}>
             <input type="checkbox" checked={f.block} onChange={(e) => setF({ ...f, block: e.target.checked })} style={{ marginTop: 4 }} />
-            <span>Also block this {f.targetType} on my device</span></label>
+            <span>{d278.block}</span></label>
           <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.6, cursor: "pointer", margin: "8px 0 6px" }}>
             <input type="checkbox" checked={f.freeze} onChange={(e) => setF({ ...f, freeze: e.target.checked })} style={{ marginTop: 4 }} />
             <span>{t("repFreeze")}</span></label>
           <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6, marginTop: 0 }}>{t("repFreezeNote")}</p>
+          <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6 }}>{d287.alleg}</p>
           <button className="btn btn-purple" disabled={busy}>{busy ? "Submitting…" : "" + t("reportSubmit")}</button>
           <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.6 }}>
             Urgent safety issue? Also use the platform&apos;s own report tools (Facebook/TikTok/YouTube) — we cannot remove posts from other platforms.

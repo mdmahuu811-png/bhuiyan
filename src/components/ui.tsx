@@ -38,20 +38,20 @@ export function LangSelect82({ wide = false }: { wide?: boolean }) {
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest(".lang82")) setOpen(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); document.querySelector<HTMLButtonElement>(".lang82.open .lang82-btn")?.focus(); } }; // i265 Escape returns focus to the language button, never lost to body
     document.addEventListener("click", close); document.addEventListener("keydown", key);
     return () => { document.removeEventListener("click", close); document.removeEventListener("keydown", key); };
   }, [open]);
   const cur = LANGS.find((l) => l.code === lang) || LANGS[0];
   return (
     <span className={`lang82${wide ? " lang82-wide" : ""}${open ? " open" : ""}`}>
-      <button type="button" className="lang82-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={t("langLabel")} onClick={() => setOpen(!open)}>
+      <button type="button" className="lang82-btn" aria-haspopup="listbox" aria-expanded={open} aria-controls="lang82-menu265" aria-label={t("langLabel")} onClick={() => setOpen(!open)}>
         <LineIcon name="globe" size={17} /><span>{cur.label}</span><span className="lang82-chev"><LineIcon name="chevron" size={15} /></span>
       </button>
       {open && (
-        <span className="lang82-menu" role="listbox" aria-label={t("langLabel")}>
+        <span className="lang82-menu" id="lang82-menu265" role="listbox" aria-label={t("langLabel")}>
           {LANGS.map((l) => (
-            <button key={l.code} type="button" role="option" aria-selected={lang === l.code}
+            <button key={l.code} type="button" role="option" lang={l.code === "bn" ? "bn-BD" : l.code === "hi" ? "hi-IN" : l.code === "ne" ? "ne-NP" : "en"} aria-selected={lang === l.code}
               className={`lang82-opt${lang === l.code ? " sel" : ""}`}
               onClick={() => { setLang(l.code); setOpen(false); }}>
               <span>{l.label}</span>{lang === l.code && <LineIcon name="check" size={16} />}
@@ -200,7 +200,7 @@ export function Footer() {
 }
 
 export function CreatorCard({ c }: { c: Creator }) {
-  const { t } = useLang(); const demo243 = c.id.startsWith("demo-"); // i243 demo never verified/saveable trust
+  const { t, lang } = useLang(); const demo243 = c.id.startsWith("demo-"); // i243 demo never verified/saveable trust
   const initials = c.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("") || "?"; // i104 double-space name never blanks avatar
   const ppm = pricePerMillion(c);
   const [saved, setSaved] = useState(false);
@@ -229,9 +229,11 @@ export function CreatorCard({ c }: { c: Creator }) {
           <span><LineIcon name="users" size={16} /><b style={{ color: "var(--ink)" }}>{c.followers}</b> {t("followersLbl")}</span>
 {c.avgViews ? <span><LineIcon name="play" size={16} /><b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
         </div>
-        <div className="creator-foot">
-          <div className="price rate55"><span style={{ fontSize: 13, color: "var(--gray)" }}>Earns per million counted views on Iftopia campaigns</span></div>
-          <Link href={`/${c.username ?? c.id}`} className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14 }}>{t("viewHire")}</Link>
+        <div style={{ color: "var(--gray)", fontSize: 11.5 }}>{demo243 ? t("metricStateSample") : t("metricStateReported")}</div> {/* i266 metric provenance visible, completion != verification */}
+        {/* i284 footer wraps in flow — View profile can never overlap the earns text */}
+        <div className="creator-foot" style={{ flexWrap: "wrap", gap: 12 }}>
+          <div className="price rate55" style={{ flex: "1 1 140px", minWidth: 0 }}><span style={{ fontSize: 13, color: "var(--gray)", overflowWrap: "anywhere" }}>{{ en: "Earns per million counted views on Iftopia campaigns", bn: "Iftopia campaign-এ প্রতি million counted views-এ আয় করে", hi: "Iftopia campaign में प्रति million counted views कमाता है", ne: "Iftopia campaign मा प्रति million counted views आम्दानी गर्छ" }[lang]}</span></div>
+          <Link href={`/${c.username ?? c.id}`} className="btn btn-purple" style={{ padding: "9px 18px", fontSize: 14, flex: "none", minHeight: 44 }}>{t("viewHire")}</Link>
         </div>
       </div>
     </article>

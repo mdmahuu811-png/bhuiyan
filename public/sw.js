@@ -1,9 +1,10 @@
-// Iftopia SW v9 (i235): named caches, essential shell awaited, optional
+// Iftopia SW v10 (i280): named caches, essential shell awaited, optional
 // assets best-effort, update waits for user (SKIP_WAITING message) so a
-// dirty form is never reloaded under the user. Navigations network-first,
-// dashboard never cached.
-const SHELL_CACHE = "iftopia-shell-v9";
-const RUNTIME_CACHE = "iftopia-runtime-v9";
+// dirty form is never reloaded under the user. Navigations network-first.
+// i280 private routes are explicitly excluded in code below, not just in
+// this comment: their HTML/data is never written to any cache.
+const SHELL_CACHE = "iftopia-shell-v10";
+const RUNTIME_CACHE = "iftopia-runtime-v10";
 const ESSENTIAL = ["/offline"];
 const OPTIONAL = ["/icon.svg"];
 const MAX_ENTRIES = 80, IMG_TTL = 7 * 24 * 3600 * 1000;
@@ -20,16 +21,25 @@ self.addEventListener("install", (e) => { e.waitUntil((async () => {
 })()); });
 self.addEventListener("message", (e) => { if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys()
-  .then((ks) => Promise.all(ks.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k))))
+  .then((ks) => Promise.all(ks.filter((k) => k.startsWith("iftopia-") && k !== SHELL_CACHE && k !== RUNTIME_CACHE) /* i265 delete only own versioned caches */.map((k) => caches.delete(k))))
   .then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const { request } = e;
   if (request.method !== "GET" || !request.url.startsWith(self.location.origin)) return;
   const url = new URL(request.url);
-  if (url.pathname === "/api/version" || url.pathname === "/sw.js") return; // never cache identity/SW
+  if (url.pathname.startsWith("/api/") || url.pathname === "/sw.js") return; // i265 never cache identity/API/SW
+  // i280 explicit private exclusion: account, money, report and auth routes
+  // are network-only. A navigation may fall back to the saved offline page,
+  // but the private response itself is never cached or replayed, so one
+  // account's pages can never be served to another from this cache.
+  const PRIVATE280 = ["/dashboard", "/checkout", "/report", "/claims", "/referral", "/login", "/signup", "/status", "/forgot-password"];
+  if (PRIVATE280.some((p) => url.pathname === p || url.pathname.startsWith(p + "/"))) {
+    if (request.mode === "navigate") e.respondWith(fetch(request).catch(async () => (await caches.match("/offline")) || Response.error()));
+    return;
+  }
   if (request.mode === "navigate") { e.respondWith(fetch(request).catch(async () => (await caches.match("/offline")) || Response.error())); return; }
   if (url.pathname.startsWith("/_next/static/")) {
-    e.respondWith(fetch(request).then(async (r) => { if (r.ok) await putStamped(await caches.open(RUNTIME_CACHE), request, r); return r; }).catch(() => caches.match(request)));
+    e.respondWith(fetch(request).then(async (r) => { if (r.ok && !r.headers.get("set-cookie")) await putStamped(await caches.open(RUNTIME_CACHE), request, r); // i280 never cache a response that sets cookies return r; }).catch(() => caches.match(request)));
     return;
   }
   e.respondWith((async () => {

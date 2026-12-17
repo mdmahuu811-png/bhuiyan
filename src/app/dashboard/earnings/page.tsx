@@ -12,7 +12,7 @@ import { DashShell } from "@/components/dash";
 import { demoOrders } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
-import { fetchMyOrders98, createPayoutDocIdempotent98, payoutStatus98, fetchMyPayouts98, normStatus98, syncPayoutWallet177, type PayoutDoc } from "@/lib/store";
+import { fetchMyOrders98, createPayoutDocIdempotent98, payoutStatus98, fetchMyPayouts98, normStatus98, syncPayoutWallet177, centsOf250, type PayoutDoc } from "@/lib/store";
 import { loadWallet150, persistWallet150, ready150, validDest150, normDest150, mask150, group150, parseAmt150, emptyWallet150, type Wallet150 } from "@/lib/wallet150";
 import { DemoBadge, toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
@@ -26,7 +26,7 @@ const demoPayouts: PayoutDoc[] = [
 const mask88 = (a: string) => { const s = (a || "").replace(/\s/g, ""); return s.length <= 3 ? "•••" : "•••" + s.slice(-3); };
 const parseAmt102 = parseAmt150; // i150 Math.round cents, never floor
 const cents = (n: number) => Math.round((Number.isFinite(n) ? Math.max(0, n) : 0) * 100);
-type Camp149 = { id: string; title: string; status: string; amount: number; rate?: number; counted?: number; date?: string };
+type Camp149 = { id: string; title: string; status: string; amount: number; amountCents?: number; rate?: number; counted?: number; date?: string };
 type State149 = "checking" | "pending" | "available" | "excluded" | "disputed" | "unknown"; // i152 unknown never inflates Pending
 function campState149(status: string): State149 {
   const v = normStatus98(status || "");
@@ -98,7 +98,7 @@ export default function P() {
       setRows(o.items.filter((x) => x.creatorUid === user.uid) // i152 creator-only: brand/creator-less orders are not earnings
         .map((x) => ({
           id: String(x.id || ""), title: typeof x.title === "string" ? x.title : "Iftopia",
-          status: typeof x.status === "string" ? x.status : "", amount: Number.isFinite(x.amount) ? Math.max(0, x.amount) : 0,
+          status: typeof x.status === "string" ? x.status : "", amount: Number.isFinite(x.amount) ? Math.max(0, x.amount) : 0, amountCents: x.amountCents,
           rate: Number.isFinite(x.ratePerMillion) ? Math.max(0, x.ratePerMillion as number) : undefined,
           counted: Number.isFinite(x.countedViews) ? Math.max(0, x.countedViews as number) : undefined,
           date: typeof x.deliveryDate === "string" ? x.deliveryDate : undefined }))
@@ -113,13 +113,16 @@ export default function P() {
   const sumC = (list: number[]) => list.reduce((a, b) => a + b, 0);
   const displayAmt152 = (r: Camp149) => campState149(r.status) === "checking"
     ? (!r.counted ? 0 : (formula149(r) ?? r.amount)) : r.amount; // i152 one amount for card + row
+  const rowC250 = (r: Camp149) => centsOf250(r); const payC250 = (p: PayoutDoc) => centsOf250(p);
   const checkingC = sumC(rows.filter((r) => campState149(r.status) === "checking").map((r) => cents(displayAmt152(r))));
-  const disputedC = sumC(rows.filter((r) => campState149(r.status) === "disputed").map((r) => cents(r.amount)));
-  const pendingOkC = sumC(rows.filter((r) => campState149(r.status) === "pending").map((r) => cents(r.amount)));
-  const availGrossC = sumC(rows.filter((r) => campState149(r.status) === "available").map((r) => cents(r.amount)));
+  const disputedC = sumC(rows.filter((r) => campState149(r.status) === "disputed").map(rowC250));
+  const pendingOkC = sumC(rows.filter((r) => campState149(r.status) === "pending").map(rowC250));
+  const availGrossC = sumC(rows.filter((r) => campState149(r.status) === "available").map(rowC250));
   // Unknown-status payout money is HELD in reserved, never free again.
-  const reserved98 = sumC(payouts103.filter((p) => ["pending", "unknown"].includes(payoutStatus98(p.status))).map((p) => cents(p.amount)));
-  const paidC = sumC(payouts103.filter((p) => payoutStatus98(p.status) === "paid").map((p) => cents(p.amount)));
+  const reserved98 = sumC(payouts103.filter((p) => ["pending", "unknown"].includes(payoutStatus98(p.status))).map(payC250));
+  const unknownHeld247 = sumC(payouts103.filter((p) => payoutStatus98(p.status) === "unknown").map(payC250)); // i247 unknown money visible aggregate, not silently lumped
+  const unknownOrder267 = sumC(rows.filter((r) => campState149(r.status) === "unknown").map(rowC250)); // i267 unknown-status order money visible, never hidden or counted as earnings
+  const paidC = sumC(payouts103.filter((p) => payoutStatus98(p.status) === "paid").map(payC250));
   const availLeft98 = Math.max(0, availGrossC - reserved98 - paidC) / 100; // paid never re-available
   const deficit150 = reserved98 + paidC > availGrossC;
   const pendingC = checkingC + pendingOkC;
@@ -164,9 +167,9 @@ export default function P() {
         if (uidRef152.current !== submitUid152) return false;
         if (!o2.ok || !p2.ok || o2.truncated || p2.truncated) { toast(t("loadErr98"), "error"); setReload98((n) => n + 1); return false; }
         const gross2 = o2.items.filter((x) => x.creatorUid === user.uid && campState149(String(x.status || "")) === "available")
-          .reduce((a, x) => a + cents(Number.isFinite(x.amount) ? Math.max(0, x.amount) : 0), 0);
+          .reduce((a, x) => a + centsOf250(x), 0);
         const held2 = p2.items.filter((p) => ["pending", "unknown", "paid"].includes(payoutStatus98(p.status)))
-          .reduce((a, p) => a + cents(p.amount), 0);
+          .reduce((a, p) => a + centsOf250(p), 0);
         if (amtNum > Math.max(0, gross2 - held2) / 100) { toast(t("insufficient76"), "error"); setReload98((n) => n + 1); return false; }
         setPayouts(p2.items);
         // i230 duplicate tabs: key derives from reconciled ledger snapshot
@@ -276,7 +279,7 @@ export default function P() {
         <div className="e153-next"><span><b>{t("nextStep153")}</b><small>{availLeft98 > 0 ? t("nextMethod153") : t("nextPending153")}</small></span>
         {availLeft98 > 0 ? <Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("goWallet149")}</Link>
         : <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("campaigns")}>{t("campaigns")}</button>}</div>}
-      {showMoney && (reserved98 > 0 || checkingC > 0 || disputedC > 0) && <p className="earn149-total">{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}
+      {/* i264 unknown money never hidden behind other states */}{showMoney && (reserved98 > 0 || checkingC > 0 || disputedC > 0 || unknownHeld247 > 0 || unknownOrder267 > 0) && <p className="earn149-total">{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}{unknownHeld247 > 0 && <> · {t("unknownHeld247").replace("{a}", fmtC(unknownHeld247))}</>}{unknownOrder267 > 0 && <> · {t("unknownOrder267").replace("{a}", fmtC(unknownOrder267))}</>}
         {checkingC > 0 && <> · {t("checkingNotInTotal151").replace("{a}", fmtC(checkingC))}</>}
         {disputedC > 0 && <> · {t("disputedNotInTotal152").replace("{a}", fmtC(disputedC))}</>}</p>}
       {showMoney && truncated150 && <p className="earn149-reason">{t("truncated150")}</p>}
@@ -297,18 +300,18 @@ export default function P() {
               return (
               <div className="row74 earn88-row" key={p.id}>
                 {known152 ? <PayLogo75 method={pMethod} w={64} h={32} /> : <LineIcon name="wallet" size={30} />}
-                <span className="earn88-main"><b>{fmt(p.amount)} → {p.method} {known152 ? mask150(pMethod, p.account) : mask88(p.account)}</b>
+                <span className="earn88-main"><b>{fmtC(centsOf250(p))} → {p.method} {known152 ? mask150(pMethod, p.account) : mask88(p.account)}</b>
                   <small>{fmtDate88(p.createdAt)} · {t("ref88")} {p.reference || p.id.slice(0, 8)}{p.holderName ? ` · ${p.holderName}` : ""}</small>
                   {timeline(p)}
 </span>
                 {st === "failed"
                   ? <span className="earn97-failed">
                       <button type="button" className="btn btn-ghost earn97-mini" disabled={availLeft98 <= 0}
-                        onClick={() => openPayout({ amount: p.amount })}>{t("retryPayout150")}</button>
+                        onClick={() => openPayout({ amount: centsOf250(p) / 100 })}>{t("retryPayout150")}</button>
                       <Link href="/dashboard/support">{t("reportMissing97")}</Link></span>
                   : null}
                 {st === "paid" && <button type="button" className="btn btn-ghost earn97-mini" onClick={() => {
-                  const txt = `${user ? "" : `${t("demoNoPayment")}\n`}Iftopia ${t("receipt97")}\n${t("ref88")}: ${p.reference || p.id}\n${t("amount149")}: ${fmt(p.amount)}\n${t("paymentMethod")}: ${p.method} ${known152 ? mask150(pMethod, p.account) : mask88(p.account)}${p.holderName ? `\n${t("holder149")}: ${p.holderName}` : ""}\n${t("requestedDate150")}: ${fmtDate88(p.createdAt)}\n${t("status74")}: ${t("statusPaid149")}`; // batch: receipt body localised, existing keys only
+                  const txt = `${user ? "" : `${t("demoNoPayment")}\n`}Iftopia ${t("receipt97")}\n${t("ref88")}: ${p.reference || p.id}\n${t("amount149")}: ${fmtC(centsOf250(p))}\n${t("paymentMethod")}: ${p.method} ${known152 ? mask150(pMethod, p.account) : mask88(p.account)}${p.holderName ? `\n${t("holder149")}: ${p.holderName}` : ""}\n${t("requestedDate150")}: ${fmtDate88(p.createdAt)}\n${t("status74")}: ${t("statusPaid149")}`; // batch: receipt body localised, existing keys only
                   const a = document.createElement("a");
                   a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
                   a.download = `iftopia-receipt-${String(p.reference || p.id).replace(/[^a-z0-9_-]+/gi, "-")}.txt`; a.click();

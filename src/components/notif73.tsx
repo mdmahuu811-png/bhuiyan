@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { demoNotifications } from "@/lib/data";
-import { fetchNotifications, markNotificationRead, markAllNotificationsRead, type NotifDoc } from "@/lib/store";
+import { fetchNotifications238, markNotificationRead, markAllNotificationsRead, type NotifDoc } from "@/lib/store";
 import { LineIcon } from "@/components/line-icon";
 
 const DEMO_HREF83 = ["/dashboard/earnings", "/dashboard/applications", "/dashboard/profile", "/dashboard/settings"];
@@ -21,7 +21,7 @@ const typeIcon = (n: NotifDoc) =>
   : /proof|approved/i.test(n.text) ? "check" : "bell";
 
 export function Bell73() {
-  const { user, demo } = useAuth(); const { t } = useLang();
+  const { user, demo } = useAuth(); const { t, lang } = useLang(); const [err263,setErr263]=useState(false); const [trunc263,setTrunc263]=useState(false); const [retry263,setRetry263]=useState(0); const L263=({en:{err:"Notifications could not load — this is not an empty inbox.",retry:"Retry",trunc:"Showing the most recent notifications only — older ones may exist.",fail:"Could not mark read — please retry."},bn:{err:"নোটিফিকেশন লোড হয়নি — এটা খালি ইনবক্স নয়।",retry:"আবার চেষ্টা",trunc:"শুধু সাম্প্রতিক নোটিফিকেশন দেখানো হচ্ছে — পুরোনো থাকতে পারে।",fail:"পড়া হিসেবে চিহ্ন দেওয়া যায়নি — আবার চেষ্টা করুন।"},hi:{err:"सूचनाएँ लोड नहीं हुईं — यह खाली इनबॉक्स नहीं है।",retry:"फिर कोशिश",trunc:"केवल हाल की सूचनाएँ दिख रही हैं — पुरानी हो सकती हैं।",fail:"पढ़ा हुआ चिह्नित नहीं हुआ — फिर कोशिश करें।"},ne:{err:"सूचना लोड भएन — यो खाली इनबक्स होइन।",retry:"फेरि प्रयास",trunc:"हालका सूचना मात्र देखाइएको छ — पुराना हुन सक्छन्।",fail:"पढिएको चिन्ह लगाउन सकिएन — फेरि प्रयास गर्नुहोस्।"}} as any)[lang]||{err:"Notifications could not load — this is not an empty inbox.",retry:"Retry",trunc:"Showing the most recent notifications only — older ones may exist.",fail:"Could not mark read — please retry."}; // i263 bell error != empty
   const [open, setOpen] = useState(false);
   const [notifs, setNotifs] = useState<NotifDoc[]>([]); // i173: never flash demo badge before auth resolves
   const [live, setLive] = useState(false);
@@ -31,10 +31,10 @@ export function Bell73() {
     if (!user) { setNotifs(demo ? demoNotifs : []); setLive(false); return; }
     // Real account: show only real notifications — empty stays empty,
     // never demo rows (Iteration 83 Overview functional fix).
-    fetchNotifications(user.uid)
-      .then((rows) => { setNotifs(rows); setLive(true); })
-      .catch(() => { setNotifs([]); setLive(true); });
-  }, [user, demo]);
+    fetchNotifications238(user.uid).then((r) => { // i263 error/truncation honest in bell too
+      if (!r.ok) { setErr263(true); setLive(true); return; }
+      setErr263(false); setNotifs(r.items); setLive(true); setTrunc263(!!r.truncated); });
+  }, [user, demo, retry263]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } };
@@ -45,14 +45,14 @@ export function Bell73() {
   const unread = notifs.filter((n) => !n.read).length;
   async function markAll() {
     const ids = notifs.filter((n) => !n.read).map((n) => n.id);
-    setNotifs(notifs.map((n) => ({ ...n, read: true })));
-    if (live && ids.length) { try { await markAllNotificationsRead(ids); } catch { /* screen state kept */ } }
+    const prev263 = notifs; setNotifs(notifs.map((n) => ({ ...n, read: true })));
+    if (live && ids.length) { try { await markAllNotificationsRead(ids); } catch { setNotifs(prev263); setErr263(true); } } // i263 rollback, never false read
   }
   async function openRow(n: NotifDoc) {
     setOpen(false);
     if (!n.read) {
-      setNotifs(notifs.map((x) => x.id === n.id ? { ...x, read: true } : x));
-      if (live) { try { await markNotificationRead(n.id); } catch { /* screen state kept */ } }
+      const prev263 = notifs; setNotifs(notifs.map((x) => x.id === n.id ? { ...x, read: true } : x));
+      if (live) { try { await markNotificationRead(n.id); } catch { setNotifs(prev263); } } // i263 rollback
     }
   }
   return (
@@ -72,6 +72,8 @@ export function Bell73() {
             </button>}
           </div>
           <div className="notif73-list">
+            {err263 && <p className="notif73-empty" role="alert">{L263.err} <button type="button" style={{minHeight:44,fontWeight:800}} onClick={()=>setRetry263(x=>x+1)}>{L263.retry}</button></p>}
+            {trunc263 && <p className="notif73-empty" role="status">{L263.trunc}</p>}
             {notifs.length ? notifs.map((n) => (
               <Link key={n.id} href={n.href || "/dashboard"} onClick={() => openRow(n)}
                 className={`notif73-row${n.read ? "" : " unread"}`}>

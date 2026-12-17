@@ -2,43 +2,80 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PageHero } from "@/components/ui";
-import { posts } from "@/lib/content";
-import { useLang } from "@/lib/i18n";
+import { posts, type Post } from "@/lib/content";
+import { useLang, type Lang } from "@/lib/i18n";
 import { LineIcon } from "@/components/line-icon";
 
+// i272 blog shell localised en/bn/hi/ne (was English-only with Bangla
+// titles only): Hindi/Nepali titles and descriptions now show, search
+// covers title/description/tag in all four languages, the count is one
+// localised template (never "6articles"), dates and read time follow
+// the interface language, and the empty state offers a clear reset.
+const L272: Record<Lang, Record<string, string>> = {
+  en: { title: "Blog", sub: "Guides for promoters growing with logo promotion in Bangladesh. English, বাংলা, हिन्दी, नेपाली.",
+    search: "Search articles…", all: "All", one: "{n} article", many: "{n} articles", read: "Read article →",
+    none: "No articles match", scope: "No match for this search and category — articles still exist under All.", clear: "Clear search and filters", min: "{n} min read",
+    tagTips: "Promoter Tips", tagCamp: "Campaigns", tagGrowth: "Growth", tagPlat: "Platform" },
+  bn: { title: "ব্লগ", sub: "বাংলাদেশে লোগো প্রমোশনে এগিয়ে যাওয়া promoter-দের গাইড। English, বাংলা, हिन्दी, नेपाली।",
+    search: "আর্টিকেল খুঁজুন…", all: "সব", one: "{n}টি আর্টিকেল", many: "{n}টি আর্টিকেল", read: "আর্টিকেল পড়ুন →",
+    none: "কোনো আর্টিকেল মিলল না", scope: "এই খোঁজ ও ক্যাটাগরিতে মিল নেই — All-এ আর্টিকেল আছে।", clear: "খোঁজ ও ফিল্টার মুছুন", min: "{n} মিনিট পড়া",
+    tagTips: "Promoter টিপস", tagCamp: "Campaign", tagGrowth: "গ্রোথ", tagPlat: "প্ল্যাটফর্ম" },
+  hi: { title: "ब्लॉग", sub: "बांग्लादेश में लोगो प्रमोशन से बढ़ने वाले promoter के लिए गाइड। English, বাংলা, हिन्दी, नेपाली।",
+    search: "लेख खोजें…", all: "सभी", one: "{n} लेख", many: "{n} लेख", read: "लेख पढ़ें →",
+    none: "कोई लेख नहीं मिला", scope: "इस खोज और श्रेणी में कोई मेल नहीं — All में लेख हैं।", clear: "खोज और फ़िल्टर साफ़ करें", min: "{n} मिनट पढ़ना",
+    tagTips: "Promoter टिप्स", tagCamp: "Campaign", tagGrowth: "ग्रोथ", tagPlat: "प्लेटफ़ॉर्म" },
+  ne: { title: "ब्लग", sub: "बङ्गलादेशमा लोगो प्रमोसनबाट अगाडि बढ्ने promoter का लागि गाइड। English, বাংলা, हिन्दी, नेपाली।",
+    search: "लेख खोज्नुहोस्…", all: "सबै", one: "{n} लेख", many: "{n} लेख", read: "लेख पढ्नुहोस् →",
+    none: "कुनै लेख मिलेन", scope: "यो खोज र श्रेणीमा मेल छैन — All मा लेख छन्।", clear: "खोज र फिल्टर हटाउनुहोस्", min: "{n} मिनेट पढाइ",
+    tagTips: "Promoter टिप्स", tagCamp: "Campaign", tagGrowth: "ग्रोथ", tagPlat: "प्लेटफर्म" },
+};
+const tagKey272: Record<string, string> = { "Promoter Tips": "tagTips", Campaigns: "tagCamp", Growth: "tagGrowth", Platform: "tagPlat" };
+const locale272: Record<Lang, string> = { en: "en-GB", bn: "bn-BD", hi: "hi-IN", ne: "ne-NP" };
+
 export default function BlogPage() {
-  const { lang } = useLang(); const bn = lang === "bn";
+  const { lang } = useLang(); const L = L272[lang];
   const [tag, setTag] = useState("All"); const [q, setQ] = useState("");
   const tags = ["All", ...new Set(posts.map((p) => p.tag))];
+  const q272 = q.trim().toLowerCase();
   const shown = posts.filter((p) => (tag === "All" || p.tag === tag) &&
-    (!q || `${p.titleEn} ${p.titleBn}`.toLowerCase().includes(q.toLowerCase())));
+    (!q272 || `${p.titleEn} ${p.titleBn} ${p.titleHi ?? ""} ${p.titleNe ?? ""} ${p.descEn} ${p.descBn} ${p.descHi ?? ""} ${p.descNe ?? ""} ${p.tag}`.toLowerCase().includes(q272)));
+  const titleOf = (p: Post) => lang === "bn" ? p.titleBn : lang === "hi" && p.titleHi ? p.titleHi : lang === "ne" && p.titleNe ? p.titleNe : p.titleEn;
+  const descOf = (p: Post) => lang === "bn" ? p.descBn : lang === "hi" && p.descHi ? p.descHi : lang === "ne" && p.descNe ? p.descNe : p.descEn;
+  const dateOf = (p: Post) => new Intl.DateTimeFormat(locale272[lang], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${p.date}T00:00:00Z`));
+  const readOf = (p: Post) => L.min.replace("{n}", String(parseInt(p.read, 10) || 0));
   return (
     <>
-      <PageHero title="Blog" sub="Guides for promoters growing with logo promotion in Bangladesh. English ও বাংলা." />
+      <PageHero title={L.title} sub={L.sub} />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <div className="toolbar">
-            <input className="input" placeholder="Search articles…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search articles" />
-            {tags.map((x) => <button key={x} className={`btn ${tag === x ? "btn-purple" : "btn-ghost"}`} aria-pressed={tag === x} onClick={() => setTag(x)}>{x}</button>)}
+            <input type="search" className="input" placeholder={L.search} value={q} onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }} aria-label={L.search} maxLength={120} />
+            {tags.map((x) => <button key={x} type="button" className={`btn ${tag === x ? "btn-purple" : "btn-ghost"}`} aria-pressed={tag === x} onClick={() => setTag(x)}>{x === "All" ? L.all : L[tagKey272[x]] ?? x}</button>)}
           </div>
-          <p style={{ color: "var(--gray)" }} aria-live="polite">{shown.length} articles</p>
+          <p style={{ color: "var(--gray)" }} aria-live="polite">{(shown.length === 1 ? L.one : L.many).replace("{n}", String(shown.length))}</p>
           {shown.length ? (
             <div className="grid3">
               {shown.map((p) => (
                 <article key={p.slug} className="card" style={{ overflow: "hidden", position: "relative" }}>
-                  <Link href={`/blog/${p.slug}`} className="card-stretch" aria-label={bn ? p.titleBn : p.titleEn} />
+                  <Link href={`/blog/${p.slug}`} className="card-stretch" aria-label={titleOf(p)} />
                   <div style={{ height: 180, background: "#f5f3ff", display: "flex", alignItems: "flex-end", padding: 18, gap: 8 }}>
-                    <span className="chip" style={{ background: "#ede9fe", color: "#6d28d9" }}>{p.tag}</span>
-                    <span className="chip">English + বাংলা</span>
+                    <span className="chip" style={{ background: "#ede9fe", color: "#6d28d9" }}>{L[tagKey272[p.tag]] ?? p.tag}</span>{" "}
+                    <span className="chip">English · বাংলা · हिन्दी · नेपाली</span>
                   </div>
                   <div style={{ padding: 24 }}>
-                    <h3 style={{ margin: "0 0 10px", fontSize: 19, lineHeight: 1.4 }}>{bn ? p.titleBn : p.titleEn}</h3>
-                    <p style={{ color: "var(--gray)", lineHeight: 1.6, margin: "0 0 14px" }}>{bn ? p.descBn : p.descEn}</p>
-                    <p style={{ color: "var(--gray)", fontSize: 13, margin: "0 0 12px" }}>{p.author} · {p.date} · {p.read}</p>
-                    <span style={{ color: "var(--purple)", fontWeight: 700 }}>Read article →</span>
+                    <h3 style={{ margin: "0 0 10px", fontSize: 19, lineHeight: 1.4 }}>{titleOf(p)}</h3>
+                    <p style={{ color: "var(--gray)", lineHeight: 1.6, margin: "0 0 14px" }}>{descOf(p)}</p>
+                    <p style={{ color: "var(--gray)", fontSize: 13, margin: "0 0 12px" }}>{`${p.author} · ${dateOf(p)} · ${readOf(p)}`}</p>
+                    <span style={{ color: "var(--purple)", fontWeight: 700 }}>{L.read}</span>
                   </div>
                 </article>))}
-            </div>) : <div className="panel empty"><div className="big big72"><LineIcon name="search" size={34} /></div><h3>No articles match</h3></div>}
+            </div>) : (
+            <div className="panel empty" role="status">
+              <div className="big big72"><LineIcon name="search" size={34} /></div>
+              <h3>{L.none}</h3><p style={{ color: "var(--gray)" }}>{L.scope}</p> // i283 zero names its scope, never implies no articles exist
+              <p><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { setQ(""); setTag("All"); }}>{L.clear}</button></p>
+            </div>)}
         </div>
       </section>
     </>

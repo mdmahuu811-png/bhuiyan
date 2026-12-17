@@ -17,38 +17,95 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.get('role', 'creator') == 'creator'
         && request.resource.data.get('verified', false) != true
+        && request.resource.data.get('publicVisible', false) != true // i248 visibility is server/admin-granted after verification
+        && request.resource.data.get('payoutReservedCents234', 0) == 0 // i248 reservation never client-seeded
+        && request.resource.data.get('contactPhone', '') is string && request.resource.data.get('contactPhone', '').size() <= 20 // i268 phone cap
+        && request.resource.data.get('termsVersion281', '') is string && request.resource.data.get('termsVersion281', '').size() <= 40 // i281 acceptance version cap
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']);
       // Owner may request verification (pending/appeal_pending) but can
       // never set role/verified or approve own verificationStatus.
       allow update: if (isAdmin() && request.resource.data.get('role', 'creator') in ['creator','admin']) // i239 closed role enum
         || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified'])
             && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
+            && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248 unverified cannot self-publish
             && request.resource.data.get('payoutReservedCents234', 0) is int
-            && request.resource.data.get('payoutReservedCents234', 0) >= resource.data.get('payoutReservedCents234', 0)); // i236 monotonic, owner cannot lower reservation
-      allow delete: if isOwner(uid);
+            && request.resource.data.get('payoutReservedCents234', 0) >= resource.data.get('payoutReservedCents234', 0) // i236 monotonic, owner cannot lower reservation
+            && request.resource.data.get('contactPhone', '') is string && request.resource.data.get('contactPhone', '').size() <= 20 // i268 phone cap
+            && request.resource.data.get('termsVersion281', '') is string && request.resource.data.get('termsVersion281', '').size() <= 40
+            && (!('termsVersion281' in resource.data) || request.resource.data.get('termsVersion281', '') == resource.data.termsVersion281) // i281 acceptance record immutable once set
+            && (!('termsAcceptedAt281' in resource.data) || request.resource.data.get('termsAcceptedAt281', resource.data.termsAcceptedAt281) == resource.data.termsAcceptedAt281));
+      // i250 owner delete would reset payoutReservedCents234 on recreate
+      // (double-payout path); account deletion is admin/console only.
+      allow delete: if isAdmin();
     }
     // Public creator profiles: anyone reads published, owner writes.
     match /creators/{uid} {
       allow get: if isOwner(uid) || isAdmin() || (resource != null && resource.data.publicVisible == true);
       allow list: if resource.data.publicVisible == true || isAdmin();
       allow create: if isOwner(uid) && request.resource.data.get('verified', false) != true
-        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']);
+        && request.resource.data.get('publicVisible', false) != true // i248
+        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
+        && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
+        && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
+        && request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 1000
+        && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 200
+        && request.resource.data.get('profileComplete', 0) is number && request.resource.data.get('profileComplete', 0) >= 0 && request.resource.data.get('profileComplete', 0) <= 100
+        && request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000
+        && (request.resource.data.get('username', '') == ''
+            || (request.resource.data.username is string && request.resource.data.username.matches('[a-z0-9_]{3,30}')
+                && !(request.resource.data.username in ['about','accessibility','blog','calculator','campaigns','categories','checkout','claims','contact','creator-rules','creators','dashboard','faq','get-sponsor','get-started','help','hire-creator','login','offline','pricing','privacy','referral','refund-policy','report','signup','status','terms','trust','view-verification','work-with-bhuiyan','icon','apple-icon','opengraph-image','admin','admin-setup','administrator','support','system','api','www','root','official','team','staff','moderator','mod','helpdesk','iftopia','bhuiyan','security','billing','payments','payouts','wallet','settings','profile','messages','notifications','orders','packages','applications','pipeline','earnings','analytics','saved','sitemap','robots','manifest','favicon','null','undefined','me','you','ai','campaign','creator','brand','earn','payout','apply','join','forgot-password','reset-password','home','search','explore','discover','verify','verified','premium','pro','promoter-rules']))); // i253 no reserved-handle impersonation; i262 list = full ops18 registry;
       // Owner edits own profile but cannot self-verify; admin sets verified.
       allow update: if isAdmin()
         || (isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys())
-            && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']));
-      allow delete: if isOwner(uid) || isAdmin();
+            && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248
+            && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
+            && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
+        && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
+        && request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 1000
+        && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 200
+        && request.resource.data.get('profileComplete', 0) is number && request.resource.data.get('profileComplete', 0) >= 0 && request.resource.data.get('profileComplete', 0) <= 100
+        && request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000
+            && (request.resource.data.get('username', '') == ''
+            || (request.resource.data.username is string && request.resource.data.username.matches('[a-z0-9_]{3,30}')
+                    && !(request.resource.data.username in ['about','accessibility','blog','calculator','campaigns','categories','checkout','claims','contact','creator-rules','creators','dashboard','faq','get-sponsor','get-started','help','hire-creator','login','offline','pricing','privacy','referral','refund-policy','report','signup','status','terms','trust','view-verification','work-with-bhuiyan','icon','apple-icon','opengraph-image','admin','admin-setup','administrator','support','system','api','www','root','official','team','staff','moderator','mod','helpdesk','iftopia','bhuiyan','security','billing','payments','payouts','wallet','settings','profile','messages','notifications','orders','packages','applications','pipeline','earnings','analytics','saved','sitemap','robots','manifest','favicon','null','undefined','me','you','ai','campaign','creator','brand','earn','payout','apply','join','forgot-password','reset-password','home','search','explore','discover','verify','verified','premium','pro','promoter-rules'])))); // i253 no reserved-handle impersonation; i262 list = full ops18 registry
+      allow delete: if isAdmin(); // i251 no producer; owner delete+recreate reset closed
     }
     match /creatorProfiles/{uid} {
       allow read: if resource.data.publicVisible == true || isOwner(uid);
       allow create: if isOwner(uid) && request.resource.data.get('verified', false) != true
-        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']);
+        && request.resource.data.get('publicVisible', false) != true // i248
+        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
+        && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
+        && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
+        && request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 1000
+        && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 200
+        && request.resource.data.get('profileComplete', 0) is number && request.resource.data.get('profileComplete', 0) >= 0 && request.resource.data.get('profileComplete', 0) <= 100
+        && request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000
+        && (request.resource.data.get('username', '') == ''
+            || (request.resource.data.username is string && request.resource.data.username.matches('[a-z0-9_]{3,30}')
+                && !(request.resource.data.username in ['about','accessibility','blog','calculator','campaigns','categories','checkout','claims','contact','creator-rules','creators','dashboard','faq','get-sponsor','get-started','help','hire-creator','login','offline','pricing','privacy','referral','refund-policy','report','signup','status','terms','trust','view-verification','work-with-bhuiyan','icon','apple-icon','opengraph-image','admin','admin-setup','administrator','support','system','api','www','root','official','team','staff','moderator','mod','helpdesk','iftopia','bhuiyan','security','billing','payments','payouts','wallet','settings','profile','messages','notifications','orders','packages','applications','pipeline','earnings','analytics','saved','sitemap','robots','manifest','favicon','null','undefined','me','you','ai','campaign','creator','brand','earn','payout','apply','join','forgot-password','reset-password','home','search','explore','discover','verify','verified','premium','pro','promoter-rules']))); // i253 no reserved-handle impersonation; i262 list = full ops18 registry;
       allow update: if isAdmin() || (isOwner(uid) && !('verified' in request.resource.data.diff(resource.data).affectedKeys())
-        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']));
-      allow delete: if isOwner(uid);
+        && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248
+        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
+        && !request.resource.data.keys().hasAny(['email','phone','payoutWallet177','payoutWallet','account','holderName','password']) // i253 public doc never carries private fields
+        && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
+        && request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 1000
+        && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 200
+        && request.resource.data.get('profileComplete', 0) is number && request.resource.data.get('profileComplete', 0) >= 0 && request.resource.data.get('profileComplete', 0) <= 100
+        && request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000
+        && (request.resource.data.get('username', '') == ''
+            || (request.resource.data.username is string && request.resource.data.username.matches('[a-z0-9_]{3,30}')
+                && !(request.resource.data.username in ['about','accessibility','blog','calculator','campaigns','categories','checkout','claims','contact','creator-rules','creators','dashboard','faq','get-sponsor','get-started','help','hire-creator','login','offline','pricing','privacy','referral','refund-policy','report','signup','status','terms','trust','view-verification','work-with-bhuiyan','icon','apple-icon','opengraph-image','admin','admin-setup','administrator','support','system','api','www','root','official','team','staff','moderator','mod','helpdesk','iftopia','bhuiyan','security','billing','payments','payouts','wallet','settings','profile','messages','notifications','orders','packages','applications','pipeline','earnings','analytics','saved','sitemap','robots','manifest','favicon','null','undefined','me','you','ai','campaign','creator','brand','earn','payout','apply','join','forgot-password','reset-password','home','search','explore','discover','verify','verified','premium','pro','promoter-rules'])))); // i253 no reserved-handle impersonation; i262 list = full ops18 registry
+      allow delete: if isAdmin(); // i251 delete+recreate reset closed
     }
     // Campaigns: public read, signed-in brand creates own, owner edits.
     match /campaigns/{id} {
+      // i252 NOTE: read stays public until every campaign carries an
+      // explicit status field — rules are not filters, so denying draft
+      // docs here would fail the whole public list query if one draft
+      // exists. Client containment (list+detail) + application denylist
+      // below cover the UI/apply paths; raw-read tightening is queued
+      // behind the status-field migration (closure map 252).
       allow read: if true;
       // i226 promoter-only: campaigns are posted by Iftopia admin only.
       allow create, update, delete: if isAdmin();
@@ -58,15 +115,22 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
       allow create: if signedIn() && request.resource.data.creatorUid == request.auth.uid
         && request.resource.data.status == 'applied'
+        && request.resource.data.get('price', 0) == 0 // i248 rate is Iftopia-set per million, never promoter-declared
+        && request.resource.data.get('pitch', '') is string && request.resource.data.get('pitch', '').size() <= 2000
+        && request.resource.data.get('campaignTitle', '') is string && request.resource.data.get('campaignTitle', '').size() <= 200 // i253 caps
+        && request.resource.data.get('expectedViews', 0) is number && request.resource.data.get('expectedViews', 0) >= 0 && request.resource.data.get('expectedViews', 0) <= 1000000000
+        && request.resource.data.get('deliveryDate', '') is string && request.resource.data.get('deliveryDate', '').size() <= 40
+        && request.resource.data.get('briefVersion', '') is string && request.resource.data.get('briefVersion', '').size() <= 80
+        && request.resource.data.get('platformLink', '') is string && request.resource.data.get('platformLink', '').size() <= 300 // i273 profile link capped, stored not discarded // i267 briefVersion is producer string hash, not number
         && request.resource.data.campaignId is string
         && !request.resource.data.campaignId.matches('demo-.*')
         && id == 'app-' + request.auth.uid + '-' + request.resource.data.campaignId // i232 deterministic id, one per promoter+campaign
         && !('brandUid' in request.resource.data) // i236 brandUid field banned
-        && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','platformLink','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt'])
         // i234 campaign must exist and be open (not closed/expired/paused)
         && exists(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId))
         && !(get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live')
-             in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled']);
+             in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled', 'draft', 'hidden']); // i253 paren restored (i252 comment had swallowed it)
       // i226 promoter may only withdraw own application; selection is admin.
       allow update: if isAdmin()
         || (signedIn() && resource.data.creatorUid == request.auth.uid
@@ -81,10 +145,17 @@ service cloud.firestore {
             && request.resource.data.campaignId == resource.data.campaignId
             && id == 'app-' + request.auth.uid + '-' + resource.data.campaignId
             && !('brandUid' in request.resource.data)
-            && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt'])
+            && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','platformLink','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt'])
+            && request.resource.data.get('price', 0) == 0 // i267 reapply caps mirror create, no price/pitch smuggling
+            && request.resource.data.get('pitch', '') is string && request.resource.data.get('pitch', '').size() <= 2000
+            && request.resource.data.get('campaignTitle', '') is string && request.resource.data.get('campaignTitle', '').size() <= 200
+            && request.resource.data.get('expectedViews', 0) is number && request.resource.data.get('expectedViews', 0) >= 0 && request.resource.data.get('expectedViews', 0) <= 1000000000
+            && request.resource.data.get('deliveryDate', '') is string && request.resource.data.get('deliveryDate', '').size() <= 40
+            && request.resource.data.get('briefVersion', '') is string && request.resource.data.get('briefVersion', '').size() <= 80
+        && request.resource.data.get('platformLink', '') is string && request.resource.data.get('platformLink', '').size() <= 300 // i273 profile link capped, stored not discarded
             && exists(/databases/$(database)/documents/campaigns/$(resource.data.campaignId))
             && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live')
-                 in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled']));
+                 in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled', 'draft', 'hidden'])); // i253 parens restored
     }
     match /orders/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
@@ -96,7 +167,28 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['status','proofLink','proof','disputeId','extensionRequests','revisionRequests','cancelRequestedAt','cancelRequestStatus','rights','rightsFrozenAt','updatedAt'])
             && request.resource.data.get('status', resource.data.status)
-                 in [resource.data.status, 'Proof submitted', 'proof_submitted', 'Revision requested', 'Dispute open']);
+                 in [resource.data.status, 'Proof submitted', 'proof_submitted', 'Revision requested', 'Dispute open']
+            // i248 terminal orders cannot be reopened by the promoter;
+            // proof link is a capped string, never a declared state.
+            && (request.resource.data.get('status', resource.data.status) == resource.data.status
+                || !(resource.data.get('status', '') in ['completed','Completed','paid','Paid','cancelled','canceled','Cancelled','rejected','Rejected','refunded','Refunded'])
+                || request.resource.data.get('status', '') == 'Dispute open') // i267 terminal order may still open a dispute, nothing else
+            // i267 promoter cannot exit Dispute open (admin resolves); terminal
+            // orders accept only the dispute link, never proof/rights/cancel edits
+            && (resource.data.get('status', '') != 'Dispute open'
+                || request.resource.data.get('status', resource.data.status) == resource.data.status)
+            && (!(resource.data.get('status', '') in ['completed','Completed','paid','Paid','cancelled','canceled','Cancelled','rejected','Rejected','refunded','Refunded'])
+                || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','disputeId','updatedAt']))
+            && request.resource.data.get('proof', {}) is map
+            && request.resource.data.get('rights', {}) is map
+            && request.resource.data.get('cancelRequestedAt', '') is string && request.resource.data.get('cancelRequestedAt', '').size() <= 40
+            && request.resource.data.get('proofLink', '') is string
+            && request.resource.data.get('proofLink', '').size() <= 500
+            && request.resource.data.get('extensionRequests', []).size() <= 20 // i254 request arrays capped
+            && request.resource.data.get('revisionRequests', []).size() <= 20
+            && request.resource.data.get('disputeId', '') is string && request.resource.data.get('disputeId', '').size() <= 160 // i256 order string caps match producer
+            && request.resource.data.get('cancelRequestStatus', '') in ['', 'requested']
+            && request.resource.data.get('rightsFrozenAt', '') is string && request.resource.data.get('rightsFrozenAt', '').size() <= 40);
     }
     // Messages: thread participants only.
     match /threads/{threadId} {
@@ -105,7 +197,9 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid in resource.data.participants
         && request.resource.data.participants == resource.data.participants
         && request.resource.data.get('ownerUid', '') == resource.data.get('ownerUid', '')
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'lastMessage', 'updatedAt']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'lastMessage', 'updatedAt'])
+        && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 160 // i254 update caps match create
+        && request.resource.data.get('lastMessage', '') is string && request.resource.data.get('lastMessage', '').size() <= 4000;
       allow create: if signedIn() && request.resource.data.participants == [request.auth.uid]
         && request.resource.data.get('ownerUid', request.auth.uid) == request.auth.uid
         && request.resource.data.keys().hasOnly(['ownerUid','participants','name','lastMessage','updatedAt'])
@@ -124,15 +218,27 @@ service cloud.firestore {
     match /savedSearches/{id} {
       allow read, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
       allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
-        && request.resource.data.ownerUid == resource.data.ownerUid; // i234 owner immutable
-      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+        && request.resource.data.ownerUid == resource.data.ownerUid // i234 owner immutable
+        && request.resource.data.keys().hasOnly(['q','cats','plats','locs','maxBudget','minFollowers','minViews','kind','ownerUid','createdAt']) // i248 allowlist
+        && request.resource.data.get('q', '') is string && request.resource.data.get('q', '').size() <= 160 // i254 update caps match create
+        && request.resource.data.get('cats', []).size() <= 20
+        && request.resource.data.get('plats', []).size() <= 10
+        && request.resource.data.get('locs', []).size() <= 20;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['q','cats','plats','locs','maxBudget','minFollowers','minViews','kind','ownerUid','createdAt'])
+        && request.resource.data.get('q', '') is string && request.resource.data.get('q', '').size() <= 160
+        && request.resource.data.get('cats', []).size() <= 20
+        && request.resource.data.get('plats', []).size() <= 10
+        && request.resource.data.get('locs', []).size() <= 20; // i248 caps
     }
     match /notifications/{id} {
       allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
       allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'seen', 'readAt', 'updatedAt']); // i234 mark-read only
-      // Self/admin-created only until Cloud Functions (Blaze) send system notices.
-      allow create: if isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'seen', 'readAt', 'updatedAt']) // i234 mark-read only
+        && request.resource.data.get('read', false) is bool && request.resource.data.get('seen', false) is bool; // i254 no forged state types
+      // i250 admin/system only: no client producer exists, self-create
+      // would let a promoter forge a fake payout/verification notice.
+      allow create: if isAdmin();
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
     }
     // Support tickets: owner + admin.
@@ -143,17 +249,18 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (signedIn() && resource.data.ownerUid == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies', 'updatedAt'])
-            && request.resource.data.replies.size() == resource.data.replies.size() + 1
+            && request.resource.data.replies.size() == resource.data.replies.size() + 1 && request.resource.data.replies.size() <= 200 // i256 reply array bounded, no unbounded doc bloat
             && request.resource.data.replies[request.resource.data.replies.size() - 1].fromUid == request.auth.uid
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text is string
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() > 0
-            && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() <= 4000);
+            && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() <= 4000
+            && (resource.data.replies.size() == 0 || request.resource.data.replies[0] == resource.data.replies[0])); // i267 append never rewrites first reply
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.status == 'open' && request.resource.data.replies.size() == 0
         && request.resource.data.keys().hasOnly(['subject','category','body','ownerUid','status','replies','createdAt'])
         && request.resource.data.get('category','General') is string && request.resource.data.get('category','General').size() <= 60
         && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 160
-        && request.resource.data.body is string && request.resource.data.body.size() <= 4000;
+        && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 4000; // i267 empty ticket body denied
     }
     // Reviews: public read (shown on creator profiles), brand writes own.
     match /reviews/{id} {
@@ -166,7 +273,9 @@ service cloud.firestore {
       // i234 raiser may add detail/evidence only; status is admin-only.
       allow update: if isAdmin()
         || (signedIn() && resource.data.raisedBy == request.auth.uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['detail', 'evidenceLink', 'updatedAt']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['detail', 'evidenceLink', 'updatedAt'])
+            && request.resource.data.get('detail', '') is string && request.resource.data.get('detail', '').size() <= 4000 // i254 update caps match create
+            && request.resource.data.get('evidenceLink', '') is string && request.resource.data.get('evidenceLink', '').size() <= 500);
       // Order must exist and belong to the raiser (no dispute on others' orders).
       allow create: if signedIn() && request.resource.data.raisedBy == request.auth.uid
         && request.resource.data.status == 'open'
@@ -189,14 +298,38 @@ service cloud.firestore {
         && request.resource.data.method in ['bKash','Nagad','Binance']
         && !('amount' in request.resource.data)
         && request.resource.data.amountCents is int && request.resource.data.amountCents > 0
+        && request.resource.data.grossCents234 is int && request.resource.data.grossCents234 >= request.resource.data.amountCents // i250 gross snapshot bound
         && request.resource.data.idempotencyKey is string && request.resource.data.idempotencyKey.matches('[A-Za-z0-9_-]{16,80}')
         && id == 'pay-' + request.auth.uid + '-' + request.resource.data.idempotencyKey
-        && request.resource.data.keys().hasOnly(['amountCents', 'method', 'account', 'holderName', 'reference', 'ownerUid', 'status', 'idempotencyKey', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['amountCents', 'method', 'account', 'holderName', 'reference', 'ownerUid', 'status', 'idempotencyKey', 'grossCents234', 'createdAt'])
         && request.resource.data.account is string
         && request.resource.data.account.size() >= 6 && request.resource.data.account.size() <= 80
+        // i255 destination format matches producer (wallet150): BD wallet
+        // is 01[3-9]xxxxxxxx with a holder name; Binance is email or
+        // numeric UID, never a BD phone number.
+        && (request.resource.data.method == 'Binance'
+            ? (request.resource.data.account.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+               || (request.resource.data.account.matches('[0-9]{6,20}')
+                   && !request.resource.data.account.matches('01[3-9][0-9]{8}')))
+            : (request.resource.data.account.matches('01[3-9][0-9]{8}')
+               && request.resource.data.get('holderName', '') is string
+               && request.resource.data.get('holderName', '').size() >= 2))
         && request.resource.data.get('holderName', '') is string && request.resource.data.get('holderName', '').size() <= 80
-        && request.resource.data.get('reference', '') is string && request.resource.data.get('reference', '').size() <= 40; // i239
-      allow update: if isAdmin();
+        && request.resource.data.get('reference', '') is string && request.resource.data.get('reference', '').size() <= 40 // i239
+        // i253 reservation is mandatory in the SAME transaction/batch:
+        // a direct create that skips the counter increment is denied,
+        // and the reserved total can never exceed the gross snapshot.
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
+             >= (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+                 ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0) : 0)
+                + request.resource.data.amountCents
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
+             <= request.resource.data.grossCents234;
+      // i268 admin transition writes status/updatedAt ONLY (amount,
+      // destination, owner immutable after create) + closed status enum.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['requested','processing','approved','paid','failed','returned','rejected','cancelled','canceled'];
     }
     // Site config (announcement banner): public read, admin write only.
     match /siteConfig/{id} {
@@ -209,7 +342,11 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isAdmin();
       allow create, update: if isAdmin()
         || (isOwner(uid) && request.resource.data.status == 'pending'
-            && !('role' in request.resource.data));
+            && !('role' in request.resource.data)
+            && request.resource.data.keys().hasOnly(['uid','email','name','status','requestedAt']) // i250 allowlist+caps
+            && request.resource.data.get('uid', uid) == uid
+            && request.resource.data.get('email', '') is string && request.resource.data.get('email', '').size() <= 160
+            && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120);
       allow delete: if isAdmin();
     }
     // Guest reports (iteration 9): anyone may file (no account needed).
@@ -218,19 +355,46 @@ service cloud.firestore {
     // NOTE: added 2026-12-14 iteration 9 — REDEPLOY rules in Firebase
     // console before server report sync works (UI keeps honest local copy).
     match /reports/{id} {
-      allow get: if true;
+      // i287 full report is private: admin, or the signed-in reporter.
+      // Guest status lookup uses the minimal reportStatus doc below, so
+      // detail/contact/evidence never leave with a receipt reference.
+      allow get: if isAdmin() || (request.auth != null && resource.data.reporterUid == request.auth.uid);
       allow list: if isAdmin();
       // i234 reporterUid must match auth when signed in ('guest' otherwise);
       // true rate limiting needs a server/Blaze — field caps + allowlist here.
       allow create: if request.resource.data.status == 'open'
         && request.resource.data.reporterUid == (request.auth == null ? 'guest' : request.auth.uid)
         && request.resource.data.keys().hasOnly(['targetType', 'targetId', 'targetName', 'reason', 'detail', 'evidenceLink', 'contact', 'blockRequested', 'urgency', 'freezeRequested', 'reporterUid', 'status', 'createdAt'])
-        && request.resource.data.targetType in ['creator','campaign','order','other']
+        && request.resource.data.targetType in ['promoter','campaign','order','other'] // i278 promoter-only, legacy creator rejected
         && request.resource.data.reason is string
         && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() < 200
         && request.resource.data.detail is string
-        && request.resource.data.detail.size() > 0 && request.resource.data.detail.size() < 4000;
+        && request.resource.data.detail.size() > 0 && request.resource.data.detail.size() < 4000
+        // i255 guest-report caps match producer (no uncapped bloat)
+        && request.resource.data.get('targetId', '') is string && request.resource.data.get('targetId', '').size() <= 160
+        && request.resource.data.get('targetName', '') is string && request.resource.data.get('targetName', '').size() <= 160
+        && request.resource.data.get('evidenceLink', '') is string && request.resource.data.get('evidenceLink', '').size() <= 500
+        && request.resource.data.get('contact', '') is string && request.resource.data.get('contact', '').size() <= 160
+        && request.resource.data.get('blockRequested', false) is bool
+        && request.resource.data.get('freezeRequested', false) is bool
+        && request.resource.data.get('urgency', 'normal') in ['normal', 'urgent_money', 'urgent_safety'] // i278 rules match producer (was low/normal/high: urgent reports were denied);
       allow update, delete: if isAdmin();
+    }
+    // i287 minimal public report status: bearer receipt reference only,
+    // no detail/contact/evidence/target fields ever stored here.
+    match /reportStatus/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if (request.resource.data.keys().hasOnly(['targetType', 'reason', 'status', 'createdAt'])
+        && request.resource.data.targetType in ['promoter','campaign','order','other']
+        && request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() < 200
+        && request.resource.data.status == 'open')
+        || (isAdmin() && request.resource.data.keys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['open', 'under-review', 'action-taken', 'dismissed']);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['open', 'under-review', 'action-taken', 'dismissed'];
+      allow delete: if isAdmin();
     }
     // Admin audit log (iteration 9): admins append who/when/what; entries
     // are immutable from clients (no update/delete). REDEPLOY needed (above).
@@ -238,6 +402,7 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create: if isAdmin() && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.keys().hasOnly(['actorUid','actor','action','target','detail','createdAt'])
+        && request.resource.data.get('actor', '') is string && request.resource.data.get('actor', '').size() <= 120 // i255 actor cap
         && request.resource.data.action is string && request.resource.data.action.size() <= 80
         && request.resource.data.target is string && request.resource.data.target.size() <= 160
         && request.resource.data.detail is string && request.resource.data.detail.size() <= 500; // i239 audit guard
@@ -260,9 +425,10 @@ service cloud.firestore {
       allow create: if request.resource.data.status == 'open'
         && request.resource.data.senderUid == (request.auth == null ? 'guest' : request.auth.uid)
         && request.resource.data.idempotencyKey is string
+        && request.resource.data.idempotencyKey.matches('[A-Za-z0-9_-]{12,80}') // i255 bounded key
         && id == 'cm-' + request.resource.data.idempotencyKey
         && request.resource.data.keys().hasOnly(['topic','email','reference','message','status','senderUid','idempotencyKey','createdAt'])
-        && request.resource.data.topic in ['General question','Order / payment problem','Verification','Report a problem','Partnership']
+        && request.resource.data.topic in ['General question','Order / payment problem','Verification','Report a problem','Other'] // i267 topic list matches contact UI; Partnership removed i259
         && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160 && request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
         && request.resource.data.reference is string && request.resource.data.reference.size() <= 80
         && request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 4000;

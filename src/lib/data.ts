@@ -9,28 +9,31 @@ export type Creator = {
 };
 
 export const creators: Creator[] = [
-  { id: "demo-1", username: "rahimuddin", name: "Rahim Uddin", category: "Comedy & Entertainment", location: "Dhaka", followers: "1.2M", reach: "4.8M", fromPrice: 25, rating: 4.9, jobs: 86, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 261, avgViews: 420000, tagline: "Short comedy videos with natural logo placement for local brands." },
-  { id: "demo-2", username: "fatemaakter", name: "Fatema Akter", category: "Beauty & Fashion", location: "Chattogram", followers: "860K", reach: "2.9M", fromPrice: 20, rating: 4.8, jobs: 64, platforms: ["Facebook", "Instagram", "TikTok"], verified: true, hue: 320, avgViews: 260000, tagline: "Beauty routines and fashion hauls your customers actually watch." },
-  { id: "demo-3", username: "tanvirhasan", name: "Tanvir Hasan", category: "Tech & Gadgets", location: "Dhaka", followers: "540K", reach: "1.7M", fromPrice: 15, rating: 4.9, jobs: 52, platforms: ["YouTube", "Facebook"], verified: true, hue: 210, avgViews: 150000, tagline: "Honest gadget reviews in Bangla, logo on every video." },
-  { id: "demo-4", username: "sharminsultana", name: "Sharmin Sultana", category: "Food & Cooking", location: "Khulna", followers: "720K", reach: "2.4M", fromPrice: 15, rating: 4.7, jobs: 71, platforms: ["Facebook", "YouTube", "TikTok"], verified: false, hue: 24, avgViews: 210000, tagline: "Home-style recipes with your brand in every kitchen scene." },
-  { id: "demo-5", username: "arifulislam", name: "Ariful Islam", category: "Sports & Fitness", location: "Sylhet", followers: "390K", reach: "1.1M", fromPrice: 12, rating: 4.8, jobs: 38, platforms: ["TikTok", "Facebook", "Instagram"], verified: true, hue: 150, avgViews: 98000, tagline: "Cricket and fitness clips that travel fast across BD feeds." },
-  { id: "demo-6", username: "nusratjahan", name: "Nusrat Jahan", category: "Education", location: "Rajshahi", followers: "610K", reach: "1.9M", fromPrice: 14, rating: 5.0, jobs: 47, platforms: ["YouTube", "Facebook"], verified: true, hue: 280, avgViews: 170000, tagline: "Study tips students trust — clean, family-safe promotion." },
-  { id: "demo-7", username: "kamalhossain", name: "Kamal Hossain", category: "Village & Lifestyle", location: "Barishal", followers: "2.1M", reach: "7.6M", fromPrice: 35, rating: 4.9, jobs: 112, platforms: ["Facebook", "TikTok", "YouTube"], verified: true, hue: 90, avgViews: 680000, tagline: "Village life stories with massive rural reach." },
-  { id: "demo-8", username: "priyadas", name: "Priya Das", category: "Music & Dance", location: "Dhaka", followers: "980K", reach: "3.3M", fromPrice: 22, rating: 4.8, jobs: 59, platforms: ["TikTok", "Instagram", "YouTube"], verified: false, hue: 345, avgViews: 300000, tagline: "Trending dance and cover songs, logo front and centre." },
-  { id: "demo-9", username: "mehedirabbi", name: "Mehedi Rabbi", category: "Business & Finance", location: "Dhaka", followers: "310K", reach: "940K", fromPrice: 18, rating: 4.9, jobs: 33, platforms: ["YouTube", "Facebook"], verified: true, hue: 190, avgViews: 84000, tagline: "Small-business advice for owners who buy." },
+  { id: "demo-1", username: "rahimuddin", name: "Rahim Uddin", category: "Comedy & Entertainment", location: "Dhaka", followers: "1.2M", reach: "4.8M", fromPrice: 25, rating: 4.9, jobs: 86, platforms: ["Facebook", "TikTok", "YouTube"], verified: false, hue: 261, avgViews: 420000, tagline: "Short comedy videos with natural logo placement." },
+  { id: "demo-2", username: "fatemaakter", name: "Fatema Akter", category: "Beauty & Fashion", location: "Chattogram", followers: "860K", reach: "2.9M", fromPrice: 20, rating: 4.8, jobs: 64, platforms: ["Facebook", "TikTok"], verified: false, hue: 320, avgViews: 260000, tagline: "Beauty routines and fashion hauls." },
+  { id: "demo-3", username: "tanvirhasan", name: "Tanvir Hasan", category: "Tech & Gadgets", location: "Dhaka", followers: "540K", reach: "1.7M", fromPrice: 15, rating: 4.9, jobs: 52, platforms: ["YouTube", "Facebook"], verified: false, hue: 210, avgViews: 150000, tagline: "Honest gadget reviews in Bangla, logo on every video." },
+  { id: "demo-4", username: "sharminsultana", name: "Sharmin Sultana", category: "Food & Cooking", location: "Khulna", followers: "720K", reach: "2.4M", fromPrice: 15, rating: 4.7, jobs: 71, platforms: ["Facebook", "YouTube", "TikTok"], verified: false, hue: 24, avgViews: 210000, tagline: "Home-style recipes and kitchen videos." },
+  { id: "demo-5", username: "arifulislam", name: "Ariful Islam", category: "Sports & Fitness", location: "Sylhet", followers: "390K", reach: "1.1M", fromPrice: 12, rating: 4.8, jobs: 38, platforms: ["TikTok", "Facebook"], verified: false, hue: 150, avgViews: 98000, tagline: "Cricket and fitness clips." },
+  { id: "demo-6", username: "nusratjahan", name: "Nusrat Jahan", category: "Education", location: "Rajshahi", followers: "610K", reach: "1.9M", fromPrice: 14, rating: 5.0, jobs: 47, platforms: ["YouTube", "Facebook"], verified: false, hue: 280, avgViews: 170000, tagline: "Study tips and education videos." },
+  { id: "demo-7", username: "kamalhossain", name: "Kamal Hossain", category: "Village & Lifestyle", location: "Barishal", followers: "2.1M", reach: "7.6M", fromPrice: 35, rating: 4.9, jobs: 112, platforms: ["Facebook", "TikTok", "YouTube"], verified: false, hue: 90, avgViews: 680000, tagline: "Village life stories and lifestyle videos." },
+  { id: "demo-8", username: "priyadas", name: "Priya Das", category: "Music & Dance", location: "Dhaka", followers: "980K", reach: "3.3M", fromPrice: 22, rating: 4.8, jobs: 59, platforms: ["TikTok", "YouTube"], verified: false, hue: 345, avgViews: 300000, tagline: "Trending dance and cover songs, logo front and centre." },
+  { id: "demo-9", username: "mehedirabbi", name: "Mehedi Rabbi", category: "Business & Finance", location: "Dhaka", followers: "310K", reach: "940K", fromPrice: 18, rating: 4.9, jobs: 33, platforms: ["YouTube", "Facebook"], verified: false, hue: 190, avgViews: 84000, tagline: "Small-business advice in simple Bangla." },
 ];
 
+// i273 category descriptions localised; claims neutral (no viral/trend/reach outcome)
 export const categories = [
-  { icon: "🎭", name: "Comedy & Entertainment", count: 48, desc: "Funny skits and viral shorts." },
-  { icon: "💄", name: "Beauty & Fashion", count: 36, desc: "Makeup, skincare and fashion content." },
-  { icon: "🍛", name: "Food & Cooking", count: 29, desc: "Recipes and restaurant content." },
-  { icon: "📱", name: "Tech & Gadgets", count: 24, desc: "Reviews and unboxings for phones, apps and gadgets." },
-  { icon: "🏏", name: "Sports & Fitness", count: 21, desc: "Cricket, football and fitness audiences across BD." },
-  { icon: "📚", name: "Education", count: 19, desc: "Teachers and study creators students trust." },
-  { icon: "🌾", name: "Village & Lifestyle", count: 27, desc: "Rural life content with huge organic reach." },
-  { icon: "💼", name: "Business & Finance", count: 14, desc: "Business, finance and entrepreneurship content." },
-  { icon: "🎵", name: "Music & Dance", count: 22, desc: "Singers and dancers riding every trend." },
+  { icon: "🎭", name: "Comedy & Entertainment", desc: "Funny skits and short comedy videos.", descBn: "মজার skit ও ছোট comedy video।", descHi: "मज़ेदार skit और छोटे comedy video।", descNe: "रमाइला skit र छोटा comedy video।" },
+  { icon: "💄", name: "Beauty & Fashion", desc: "Makeup, skincare and fashion content.", descBn: "Makeup, skincare ও fashion content।", descHi: "Makeup, skincare और fashion content।", descNe: "Makeup, skincare र fashion content।" },
+  { icon: "🍛", name: "Food & Cooking", desc: "Recipes and restaurant content.", descBn: "Recipe ও restaurant content।", descHi: "Recipe और restaurant content।", descNe: "Recipe र restaurant content।" },
+  { icon: "📱", name: "Tech & Gadgets", desc: "Reviews and unboxings for phones, apps and gadgets.", descBn: "Phone, app ও gadget-এর review ও unboxing।", descHi: "Phone, app और gadget के review व unboxing।", descNe: "Phone, app र gadget का review र unboxing।" },
+  { icon: "🏏", name: "Sports & Fitness", desc: "Cricket, football and fitness content.", descBn: "Cricket, football ও fitness content।", descHi: "Cricket, football और fitness content।", descNe: "Cricket, football र fitness content।" },
+  { icon: "📚", name: "Education", desc: "Teachers and education promoters.", descBn: "শিক্ষক ও education promoter।", descHi: "शिक्षक और education promoter।", descNe: "शिक्षक र education promoter।" },
+  { icon: "🌾", name: "Village & Lifestyle", desc: "Rural life and lifestyle content.", descBn: "গ্রামীণ জীবন ও lifestyle content।", descHi: "ग्रामीण जीवन और lifestyle content।", descNe: "ग्रामीण जीवन र lifestyle content।" },
+  { icon: "💼", name: "Business & Finance", desc: "Business, finance and entrepreneurship content.", descBn: "Business, finance ও entrepreneurship content।", descHi: "Business, finance और entrepreneurship content।", descNe: "Business, finance र entrepreneurship content।" },
+  { icon: "🎵", name: "Music & Dance", desc: "Singers and dancers.", descBn: "গায়ক ও নৃত্যশিল্পী।", descHi: "गायक और नर्तक।", descNe: "गायक र नर्तक।" },
 ];
+export const catDesc273 = (c: (typeof categories)[number], lang: string) =>
+  lang === "bn" ? c.descBn : lang === "hi" ? c.descHi : lang === "ne" ? c.descNe : c.desc;
 
 export type Campaign = {
   id: string; title: string; brand: string; category: string; budget: number;
@@ -40,8 +43,8 @@ export type Campaign = {
 // Demo campaigns — sample numbers only, owner rates not locked yet.
 export const campaigns: Campaign[] = [
   { id: "demo-c1", title: "Logo promotion for a new tea brand", brand: "Tea brand", category: "Food & Cooking", budget: 2500, ratePerMillion: 20, creatorsNeeded: 50, applied: 37, selected: 21, deadline: "7 days left", deadlineDays: 7, desc: "Place our logo in your regular videos for 30 days. Payment per 1M counted views, proof with live link and screenshot.", funded: true, platform: "Facebook · TikTok · YouTube" },
-  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Fashion brand", category: "Beauty & Fashion", budget: 1140, ratePerMillion: 20, creatorsNeeded: 30, applied: 18, selected: 12, deadline: "12 days left", deadlineDays: 12, platform: "Facebook · TikTok", desc: "Fashion and beauty creators wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
-  { id: "demo-c3", title: "Mobile app launch — tech creators", brand: "Mobile app", category: "Tech & Gadgets", budget: 625, ratePerMillion: 32, creatorsNeeded: 25, applied: 9, selected: 4, deadline: "20 days left", deadlineDays: 20, platform: "YouTube · Facebook", desc: "Tech reviewers to feature our app logo and a short mention in upcoming videos.", funded: false },
+  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Fashion brand", category: "Beauty & Fashion", budget: 1140, ratePerMillion: 20, creatorsNeeded: 30, applied: 18, selected: 12, deadline: "12 days left", deadlineDays: 12, platform: "Facebook · TikTok", desc: "Fashion and beauty promoters wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
+  { id: "demo-c3", title: "Mobile app launch — tech promoters", brand: "Mobile app", category: "Tech & Gadgets", budget: 625, ratePerMillion: 32, creatorsNeeded: 25, applied: 9, selected: 4, deadline: "20 days left", deadlineDays: 20, platform: "YouTube · Facebook", desc: "Tech promoters to feature our app logo and a short mention in upcoming videos.", funded: false },
 ];
 
 // Canonical money (Iteration 92): ONE definition everywhere —
@@ -109,7 +112,7 @@ export const demoOrders=[
 export const demoApplications=[
  {id:"APP-201",campaignId:"demo-c1",campaign:"Logo promotion for a new tea brand",status:"Shortlisted",price:50,when:"Yesterday",pitch:"Daily tea-time videos, logo bottom-right in every post."},
  {id:"APP-202",campaignId:"demo-c2",campaign:"Eid campaign — fashion page promotion",status:"Selected",price:38,when:"2 days ago",pitch:"Eid outfit videos with logo placement and pinned comment."},
- {id:"APP-203",campaignId:"demo-c3",campaign:"Mobile app launch — tech creators",status:"Paid",price:25,when:"3 days ago",pitch:"App review video with logo and short mention."},
+ {id:"APP-203",campaignId:"demo-c3",campaign:"Mobile app launch — tech promoters",status:"Paid",price:25,when:"3 days ago",pitch:"App review video with logo and short mention."},
 ];
 export const demoThreads=[
  {id:"t1",name:"Tea brand",last:"Please share the live link once posted 🙏",when:"10:24 AM",unread:2},

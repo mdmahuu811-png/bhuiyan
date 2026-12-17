@@ -20,15 +20,15 @@ export default function MediaKit({ params }: { params: Promise<{ username: strin
       </div>
       <section className="panel" style={{ background: `linear-gradient(135deg,hsl(${c.hue},80%,30%),hsl(${(c.hue + 60) % 360},85%,46%))`, color: "#fff", marginBottom: 22 }}>
         <span className="badge">{t("mediaKit")}</span> <DemoBadge live={live} />
-        <h1 style={{ fontSize: 42, margin: "14px 0 8px" }}>{c.name} {c.verified && "✔"}</h1>
+        <h1 style={{ fontSize: 42, margin: "14px 0 8px" }}>{c.name} {live && c.verified && "✔"}{/* i282 sample never wears the tick */}</h1>
         <p style={{ lineHeight: 1.65, maxWidth: 640 }}>{c.tagline}</p>
         <p><b>{c.category}</b> · 📍 {c.location} · {c.platforms.join(" · ")}</p>
       </section>
       <div className="tiles">
-        {[["👥 " + c.followers, "Followers"], ["▶ " + (c.avgViews ? Math.round(c.avgViews / 1000) + "K" : "—"), "Avg views / video"], [c.platforms.join(" · "), "Channels"], [c.category, "Category"]].map(([b, s]) => (
+        {[["👥 " + c.followers, live ? "Followers" : "Sample followers"], ["▶ " + (c.avgViews ? Math.round(c.avgViews / 1000) + "K" : "—"), live ? "Avg views / video" : "Sample avg views / video"], [c.platforms.join(" · "), "Channels"], [c.category, "Category"]].map(([b, s]) => (
           <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
       </div>
-      <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.65 }}>{t("metricsNote")}</p>
+      <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.65 }}>{live ? t("metricsNote") : "Sample profile — these numbers are examples only, not checked and not real reach. Media kits are for real promoter profiles."}</p>
       <section className="panel" style={{ marginBottom: 22 }}><h3>Campaign pay</h3><p style={{ color: "var(--gray)", lineHeight: 1.7 }}>Promoters earn per million counted views on campaigns posted by Iftopia. Each campaign shows its own rate in US dollars ($); profiles are not for hire and there are no packages.</p></section>
       <section className="panel" style={{ marginBottom: 22, display: "flex", gap: 28, flexWrap: "wrap", alignItems: "center" }}>
         <QrCode path={`/${c.username}`} label={`${c.name}'s profile`} />
