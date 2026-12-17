@@ -7,3 +7,5 @@ Owner removals:
 - Floating mascot: small "AI" text badge/popup removed; clean transparent mascot only, no AI label (src/components/mascot.tsx, ifto180-ai span removed, aria-label cleaned).
 
 Files: src/components/splash.tsx, src/components/mascot.tsx, src/lib/build.ts, docs/candidate-manifest-347.md.
+
+Note: landed on top of parallel i348; iteration bumped to 349 in follow-up batch.
