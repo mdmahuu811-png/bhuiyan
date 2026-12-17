@@ -243,6 +243,11 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <h3>{l.applyH}</h3>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
+          <>{/* i340 StepFlow apply shell: progress from existing fields only, draft autosave i314 unchanged, no submit/money logic change */}
+          <div className="step340" role="progressbar" aria-valuemin={0} aria-valuemax={5} aria-valuenow={[f.pitch.trim().length>=10, /^https?:\/\/\S+\.\S+/.test(f.platformLink.trim()), +f.expectedViews>0, !!f.deliveryDate, eligOk].filter(Boolean).length} aria-label={l.applyH}>
+            <div className="step340-bar"><i style={{ width: `${[f.pitch.trim().length>=10, /^https?:\/\/\S+\.\S+/.test(f.platformLink.trim()), +f.expectedViews>0, !!f.deliveryDate, eligOk].filter(Boolean).length * 20}%` }} /></div>
+            <div className="step340-dots" aria-hidden="true">{[f.pitch.trim().length>=10, /^https?:\/\/\S+\.\S+/.test(f.platformLink.trim()), +f.expectedViews>0, !!f.deliveryDate, eligOk].map((done340, i340) => <i key={i340} className={done340 ? "on" : ""} />)}</div>
+          </div>
           <form onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
             {err && <div className="err">{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
@@ -259,8 +264,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>{l.eligOk}</span></label>
-            {id.startsWith("demo-")
-              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true" aria-label={t("apply")}>{t("apply")}</button>
+            {sample221
+              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true" aria-label={`${t("apply")} (${t("sample63")})`}>{t("apply")}</button>
               : applied
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled><LineIcon name="check" size={18} />{t("applied76")}</button>
               : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}
@@ -281,7 +286,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
                 <span><small style={{ color: "#64748b" }}>{t("payment76")}</small>
                   <b>${perCreator.toLocaleString("en-US")}</b></span></div>
             </Modal76>
-          </fieldset></form>)}
+          </fieldset></form></>)}
         {!sample221 && <p className="pay76-helper"><LineIcon name="shield" size={17} />{t("heldHelper76")}</p>}{/* i295 sample notice once only, in the disabled form */}
         {/* i314 sticky mobile action bar (Airbnb pattern): rate left, Apply scrolls to the real form */}
         <div className="sticky314"><span><b>${campaignRate(c).toLocaleString("en-US")}</b><small>{t("perMillion")}</small></span>

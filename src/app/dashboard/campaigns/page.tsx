@@ -97,6 +97,15 @@ export default function P() {
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {live264 === null && <div className="grid74" role="status" aria-busy="true" aria-label={t("loadingEarn156")}>{[0,1,2,3].map((i) => <div key={i} className="skel314" aria-hidden="true"><i className="w40" /><i className="w70" /><i /><i className="w40" /></div>)}</div>}
       <div className="sect330"><b>{t("browseCampaigns")}</b><small>{shown.length}</small></div>
+      {/* i340 campaign snap rail: real shown campaigns only (sample/demo excluded), same data as grid, mobile only */}
+      {live264 !== null && shown.filter((c) => !c.id.startsWith("demo-") && !c.id.startsWith("sample-")).length > 1 && (
+        <div className="rail340" role="region" aria-label={t("browseCampaigns")}>
+          {shown.filter((c) => !c.id.startsWith("demo-") && !c.id.startsWith("sample-")).slice(0, 8).map((c) => (
+            <Link key={c.id} href={`/campaigns/${encodeURIComponent(c.id)}`} className="rail340-card">
+              <small>{c.platform}</small><b>{c.title}</b>
+              <span>${Number.isFinite(c.ratePerMillion) ? c.ratePerMillion : 0} {t("perMillion")}</span>
+            </Link>))}
+        </div>)}
       {live264 === null ? null : shown.length
         ? <div className="grid74">{shown.map((c) => (
             <CampaignCard key={c.id} c={c} saved={savedIds.includes(c.id)} applied={appliedSet.has(c.id)} onSave={() => toggleSave(c.id)} />

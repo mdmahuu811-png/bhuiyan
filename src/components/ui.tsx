@@ -141,7 +141,7 @@ export function Header() {
             <Link href={`/signup${nextQ}`} className="btn btn-purple" style={{ padding: "12px 22px" }}>{t("getStarted")}</Link>
           </>)}
           {!auth121 && (user || demo) && <>{!pathname?.startsWith("/dashboard") && <><Link href="/dashboard/campaigns" className="btn btn-purple hdr128-dash">{t("dashboard")}</Link><Link href="/dashboard/profile" className="hdr128-avatar" aria-label={t("promoterProfile73")}>{(user?.name || "D").split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 1).join("")}</Link></>}<Bell73 /></>} {/* i129 dashboard header no Dashboard/avatar extra */}
-          <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls={pathname?.startsWith("/dashboard") && (user || demo) ? "dash-drawer103" : "site-menu"} onClick={() => { if (pathname?.startsWith("/dashboard") && (user || demo)) window.dispatchEvent(new Event("bhuiyan:drawer103")); else setOpen(!open); }}><LineIcon name={open ? "x" : "menu"} size={21} /></button>
+          <button className="burger" aria-label={t("menuLabel")} aria-expanded={open} aria-controls={pathname?.startsWith("/dashboard") && (user || demo) ? "dash-drawer103" : "site-menu"} onClick={() => { if (pathname?.startsWith("/dashboard") && (user || demo) && window.innerWidth <= 900) window.dispatchEvent(new Event("bhuiyan:drawer103")); else setOpen(!open); }}><LineIcon name={open ? "x" : "menu"} size={21} /></button>
         </div>
       </div>
       {open && <nav id="site-menu" aria-label={t("menuLabel")} className="mobile-nav ifto211-nav open ifto216-nav">
@@ -265,7 +265,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   // desc, rate/max/budget/slots, deadline, Details + Apply + heart.
   // Eligibility/estimator live on the Details page, not on the card.
   const closed = isCampaignClosed(c);
-  const sample217 = c.id.startsWith("demo-"); // i217 sample never Active/Apply
+  const sample217 = c.id.startsWith("demo-") || c.id.startsWith("sample-"); // i217/i340 sample never Active/Apply
   const maxPer = campaignMaxCap(c);
   const slotsRaw109 = slotsRemaining(c);
   const slots = Number.isFinite(slotsRaw109) ? Math.max(0, Math.trunc(slotsRaw109)) : 0; // i109 NaN slots never renders / never looks open
@@ -277,7 +277,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
     <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126" style={{ position: "relative" }}>
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
-        <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
+        <span className={sample217 ? "badge amber camp84-badge camp217-sample" : closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{sample217 ? t("sample63") : closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
       </div>
       <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       {/* i108 brand meta line dropped */}
@@ -292,7 +292,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>
         {/* i294 badge is the one Sample label; button names the blocked action */}
         {sample217
-          ? <button type="button" className="btn camp84-applied" disabled aria-label={t("apply")}>{t("apply")}</button>
+          ? <button type="button" className="btn camp84-applied" disabled aria-label={`${t("apply")} (${t("sample63")})`}>{t("apply")}</button>
           : applied
           ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>
           : closed || slots === 0
