@@ -51,7 +51,7 @@ export default function PricingPage() {
   return (
     <>
       <PageHero title={l.title} sub={l.sub} />
-      <section className="sec pricing126 pricing213 pricing216 pricing295" style={{ paddingTop: 40 }}>
+      <section className="sec pricing126 pricing213 pricing216 pricing295 pricing302" style={{ paddingTop: 40 }}>
         <div className="wrap">
           <div className="grid3 pricing126-plans">
             {plans.map((p) => (

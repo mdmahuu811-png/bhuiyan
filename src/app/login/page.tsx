@@ -59,7 +59,7 @@ function Inner() {
     setBusy(false);
   }
   return (
-    <div className="auth auth51 auth299">
+    <div className="auth auth51 auth299 auth302">
       <div className="auth-side auth189-side auth298-side">
         <span className="login189-stage"><MascotVideo300 className="login189-video" src={IFTO201_VIDEO} poster={IFTO201_POSTER} width={170} height={170} /></span><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>

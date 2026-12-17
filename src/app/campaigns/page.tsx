@@ -71,7 +71,7 @@ function List() {
       <section className="sec" style={{ paddingTop: 48 }} data-avoid-mascot220>{/* i224 mascot never overlaps campaigns text/cards */}
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
-          <div className="toolbar toolbar221 camp298-toolbar camp299-toolbar" data-avoid-mascot220>
+          <div className="toolbar toolbar221 camp298-toolbar camp299-toolbar camp302-toolbar" data-avoid-mascot220>
             <input className="input" maxLength={120} placeholder={t("campSearch234")} value={q} aria-label={t("campSearch234")}
               onChange={(e) => { setQ(e.target.value); setPage(1); }} />
             <select className="input" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label={t("sort234")}>
@@ -81,17 +81,19 @@ function List() {
             <label style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 700 }}>
               <input type="checkbox" style={{ width: 20, height: 20, flex: "none" }} checked={fundedOnly} onChange={(e) => { setFundedOnly(e.target.checked); setPage(1); }} /> {t("fundedOnlyLbl")}
             </label>
+            {(q || cat || fundedOnly || sort !== "newest") && <button type="button" className="btn btn-ghost camp302-clear" style={{ padding: "8px 16px", minHeight: 44 }}
+            onClick={() => { setQ(""); setCat(""); setFundedOnly(false); setSort("newest"); setPage(1); }}>{t("clear234")}</button>}
+          </div>{/* i302 sticky = compact search row only; pills+results scroll away, cards never sliced under 235px bar */}
+          <div className="camp302-pillsrow">
             <div className="chipwrap224 camp299-pills"><div className="chip-row chip216 chip220 chip298-wrap" data-avoid-mascot220 role="group" aria-label={t("catScroll234")} onScroll={(e) => { const el = e.currentTarget; setPillCue224(el.scrollLeft + el.clientWidth < el.scrollWidth - 8); }}>
             <button type="button" className={!cat ? "on" : ""} aria-pressed={!cat} onClick={() => { setCat(""); setPage(1); }}>{t("all49")}</button>
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{catLabel240(c.name)}</button>)}
           </div>{pillCue224 && <span className="chipcue224" aria-hidden>›</span>}</div>
-          {(q || cat || fundedOnly || sort !== "newest") && <p><button type="button" className="btn btn-ghost" style={{ padding: "8px 16px", minHeight: 44 }}
-            onClick={() => { setQ(""); setCat(""); setFundedOnly(false); setSort("newest"); setPage(1); }}>{t("clear234")}</button></p>}
           <p className="camp299-results" aria-live="polite">
             {loading && !results.length ? t("loadingCamp234") : results.length === 0 ? `0 ${t("results234")}` : results.length === 1 ? `1 ${t("result234")}` : `${t("showing")} ${(safePage - 1) * PAGE + 1}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${t("results234")}`}
             {!loading && !fundedOnly && <DemoBadge live={live} />}{/* i257 demo badge never sits on a live-only funded view */}
           </p>
-          </div>{/* i299 sticky toolbar owns pills+results, never half-covers them */}
+          </div>{/* i302 pills+results static below compact sticky row */}
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("demoSegNote")} {t("slotNote")}</p>
           {fundedOnly && <p role="note" style={{ color: "var(--gray)", fontSize: 14 }}>{({ en: "Funded means Iftopia has marked this live campaign funded — sample campaigns are never funded, and viewing one never reserves a slot.", bn: "Funded মানে Iftopia এই live campaign-কে funded হিসেবে চিহ্নিত করেছে — নমুনা campaign কখনো funded নয়, আর দেখলেই slot reserve হয় না।", hi: "Funded का मतलब है Iftopia ने इस live campaign को funded चिह्नित किया है — नमूना campaign कभी funded नहीं होते, और देखने से slot reserve नहीं होता।", ne: "Funded भनेको Iftopia ले यो live campaign लाई funded चिन्ह लगाएको हो — नमुना campaign कहिल्यै funded हुँदैनन्, र हेर्दैमा slot reserve हुँदैन।" }[lang])}</p>}{/* i270 funded definition visible */}
           <p className="rate-note55">{t("simple55Note")}</p>

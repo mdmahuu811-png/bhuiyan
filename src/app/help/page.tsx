@@ -35,7 +35,7 @@ export default function HelpPage() {
   return (
     <>
       <PageHero title={t("helpTitle237")} sub={t("helpSub237")} />
-      <section className="sec" style={{ paddingTop: 48 }}>
+      <section className="sec help302" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <div className="help299-searchwrap">
             <input type="search" className="input help293-search" style={{ padding: "16px 20px", fontSize: 16, borderRadius: 14 }} onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }}

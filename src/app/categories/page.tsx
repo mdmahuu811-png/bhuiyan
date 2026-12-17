@@ -18,11 +18,11 @@ export default function CategoriesPage() {
   return (
     <>
       <PageHero title={l.title} sub={l.sub} />
-      <section className="sec cat52" style={{ paddingTop: 36 }}>
+      <section className="sec cat52 cat302" style={{ paddingTop: 36 }}>
         <div className="wrap">
           <div className="grid3 cat299-grid">
             {categories.map((c) => (
-              <Link key={c.name} href={`/categories/${slugify(c.name)}`} className="card cat cat295-card cat298-card">
+              <Link key={c.name} href={`/categories/${slugify(c.name)}`} className="card cat cat295-card cat298-card cat302-card">
                 <div className="cat-ic" aria-hidden="true">{c.icon}</div>
                 <h3>{t(CATKEY273[c.name] ?? c.name)}</h3>
                 <p>{catDesc273(c, lang)}</p>

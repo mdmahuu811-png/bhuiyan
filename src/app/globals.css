@@ -5342,3 +5342,35 @@ button.camp84-applied:disabled{background:#e5e7eb!important;color:#6b7280!import
 .ifto180-stage .mv300-wrap,.ifto205-float .mv300-wrap{z-index:1}
 .ifto205-float .mv300-poster,.ifto205-float .mv300-video{width:42px;height:42px;object-fit:contain;background:transparent}
 @media(max-width:640px){.ifto205-float .mv300-poster,.ifto205-float .mv300-video{width:40px;height:40px}}
+
+/* i302 human-eye desktop74: sticky campaigns bar was ~235px tall and
+   sliced cards / crowded New here. Sticky now compact search+sort+funded
+   row only (~68px); pills+results static below and scroll away.
+   Card desc ellipsis: camp114 display:block/clip out-specified camp299
+   clamp, so clamp never applied — fixed with higher specificity.
+   Heading balance (hero text exact, pill/headline locks kept), help/auth
+   whitespace modestly reduced, categories card filled. */
+.camp302-toolbar{padding:10px 12px!important;margin-bottom:14px;flex-wrap:nowrap;gap:10px}
+.camp302-toolbar .input,.camp302-toolbar select.input{height:46px!important;min-height:46px!important}
+.camp302-toolbar label{white-space:nowrap}
+.camp302-clear{flex:none}
+.camp302-pillsrow{margin:0 0 16px}
+.camp302-pillsrow .camp299-results{margin-top:10px}
+html body .camp114 .camp84-desc.camp299-desc{display:-webkit-box!important;-webkit-line-clamp:2!important;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;text-overflow:ellipsis!important;max-height:none!important;min-height:2.9em}
+.home302 h1{text-wrap:balance;max-width:920px;margin-inline:auto}
+.home302-how .sec-head h2{text-wrap:balance;max-width:640px;margin-inline:auto}
+.page-hero h1,.page-hero p{text-wrap:balance}
+.pricing302 .plan .amt{white-space:normal;text-wrap:balance;line-height:1.15}
+.pricing302 .plan h3,.pricing302 .sec-head h2{text-wrap:balance}
+.sec.help302{padding-top:28px!important}
+.help302 .help299-searchwrap{margin-bottom:18px}
+.help302 .help299-pills{margin-bottom:24px!important}
+.auth302 .auth298-side{gap:10px;padding:32px!important}
+.auth302 .auth298-side .login189-video{width:205px;height:205px}
+.auth302 .auth298-side h1{text-wrap:balance;max-width:430px;margin:0}
+.cat302 .cat302-card{min-height:0;padding:24px!important}
+.cat302 .cat302-card .cat-ic{width:64px;height:64px;font-size:30px;border-radius:18px;margin-bottom:14px}
+.cat302 .cat302-card h3{margin:0 0 8px;text-wrap:balance}
+.cat302 .cat302-card p{margin:0 0 10px}
+.cat302 .cat302-card .cat295-count{margin-top:auto!important;margin-bottom:0}
+@media(max-width:900px){.camp302-toolbar{flex-wrap:wrap}.camp302-toolbar .input{flex:1 1 100%}.camp302-toolbar select.input{flex:1 1 150px}.auth302 .auth298-side .login189-video{width:140px;height:140px}}

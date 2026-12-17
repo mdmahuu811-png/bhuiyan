@@ -3750,9 +3750,23 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i301 main link goiftopia everywhere no old peach link',seo.includes('SITE = "https://goiftopia.vercel.app"')&&layout.includes('https://goiftopia.vercel.app')&&robots.includes('https://goiftopia.vercel.app/sitemap.xml')&&(widgets.match(/goiftopia\.vercel\.app/g)||[]).length===2&&(i18n.match(/goiftopia\.vercel\.app/g)||[]).length===4&&!scan301.join(' ').includes('bhuiyan-peach')&&!scan301.join(' ').includes('getiftopia'));
  ok('i301 public download names iftopia',deals.includes('iftopia-my-data.json')&&control.includes('iftopia-statement')&&!deals.includes('bhuiyan-my-data')&&!control.includes('bhuiyan-statement'));
  ok('i301 internal firebase id and localstorage keys kept',fb.includes('bhuiyan-96435')&&shared.includes('bhuiyan-96435')&&i18n.includes('bhuiyan-lang'));
- ok('i301 provenance iteration local label',build.includes('ITERATION = 301')&&build.includes('local-301'));
+ ok('i301 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i302 superseded label
  ok('i301 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i301 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
+}
+{ // i302 human-eye desktop74: compact sticky, desc ellipsis specificity, heading balance, whitespace, categories fill
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-302.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),
+ camp=readFileSync('src/app/campaigns/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),pricing=readFileSync('src/app/pricing/page.tsx','utf8'),
+ help=readFileSync('src/app/help/page.tsx','utf8'),cats=readFileSync('src/app/categories/page.tsx','utf8'),
+ login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
+ ok('i302 sticky compact row pills results static',camp.includes('camp302-toolbar')&&camp.includes('camp302-pillsrow')&&camp.indexOf('camp302-pillsrow')>camp.indexOf('camp302-clear')&&css.includes('.camp302-toolbar{padding:10px 12px!important'));
+ ok('i302 card desc ellipsis beats camp114 clip',css.includes('html body .camp114 .camp84-desc.camp299-desc{display:-webkit-box!important;-webkit-line-clamp:2!important'));
+ ok('i302 heading balance hero how pricing',home.includes('home302')&&home.includes('home302-how')&&css.includes('.home302 h1{text-wrap:balance')&&css.includes('.home302-how .sec-head h2{text-wrap:balance;max-width:640px')&&pricing.includes('pricing302')&&css.includes('.pricing302 .plan .amt{white-space:normal;text-wrap:balance'));
+ ok('i302 help auth whitespace modest',help.includes('help302')&&css.includes('.sec.help302{padding-top:28px!important}')&&login.includes('auth302')&&signup.includes('auth302')&&css.includes('.auth302 .auth298-side .login189-video{width:205px'));
+ ok('i302 categories card fill icon',cats.includes('cat302-card')&&css.includes('.cat302 .cat302-card{min-height:0')&&css.includes('.cat302 .cat302-card .cat-ic{width:64px;height:64px'));
+ ok('i302 provenance iteration local label',build.includes('ITERATION = 302')&&build.includes('local-302'));
+ ok('i302 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i302 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
