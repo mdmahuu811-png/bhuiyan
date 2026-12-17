@@ -333,7 +333,7 @@ service cloud.firestore {
         && request.resource.data.get('platformLink', '') is string && request.resource.data.get('platformLink', '').size() <= 300 // i273 profile link capped, stored not discarded
             && exists(/databases/$(database)/documents/campaigns/$(resource.data.campaignId))
             && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live')
-                 in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled', 'draft', 'hidden'])); // i253 parens restored
+                 in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled', 'draft', 'hidden']))); // i347 paren fixed to match published rules
     }
     match /orders/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
