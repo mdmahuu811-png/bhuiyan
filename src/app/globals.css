@@ -5150,3 +5150,58 @@ body.pwa-update240 main{padding-bottom:calc(104px + env(safe-area-inset-bottom))
 .chip-row{scroll-padding-inline:12px}
 .chip-row .chip:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
 @media(max-width:760px){.app-bottomnav a,.bottomnav a{min-height:48px;display:flex;align-items:center;justify-content:center}}
+
+/* i292 owner 540px deep-check: sort select giant box was flex-basis:220px
+   becoming height in column toolbar; sticky search/filter covered cards;
+   mascot over text; Sample repeats; blog chips; footer logo/cookie;
+   hero buttons tall wrap; referral link; branded 404. */
+.btn:disabled,.btn[disabled]{color:#5b21b6!important;opacity:1}
+.camp124-desc,.camp114 .camp84-desc{text-overflow:ellipsis}
+.footer .logo{display:flex!important;align-items:center;gap:10px;width:fit-content}
+.footer-cookie{color:#6d28d9!important;min-height:44px;font-size:14px}
+.blog292{flex-direction:row!important;flex-wrap:wrap;align-items:center}
+.blog292 .input{flex:1 1 100%;min-width:0}
+.blog292 .btn{flex:0 1 auto;width:auto;min-height:44px;padding:10px 18px;white-space:nowrap}
+.ref292-link{flex:1 1 100%;min-width:0;width:100%;font-size:13px!important;text-overflow:clip}
+.nf292{text-align:center}
+.nf292-brand{font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin:0 0 8px}
+.nf292 .empty-mascot{max-width:min(320px,80vw);height:auto}
+@media(max-width:900px){
+ .toolbar select.input{flex:none!important;width:100%;height:52px;min-height:52px;max-height:52px}
+ .search51{position:static!important}
+ .filters{position:static!important}
+}
+@media(max-width:640px){
+ .mascot-coach{right:8px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
+ .ifto194-float{width:44px!important;height:44px!important}
+ .ifto194-float video,.ifto194-float img{width:36px!important;height:36px!important}
+ main{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+ .home120-cta.home121-cta{flex-wrap:nowrap!important;gap:10px!important;max-width:100%!important}
+ .home120-cta .btn{flex:1 1 0!important;width:auto!important;height:auto!important;min-height:52px!important;white-space:normal!important;text-align:center;line-height:1.2;padding:8px 10px!important;justify-content:center}
+ .blog292 .btn{padding:10px 14px;font-size:14px}
+ .footer-grid{grid-template-columns:1fr 1fr!important}
+}
+
+/* i293 deep-check continued: help pills scroll cue, compact legal note,
+   auth back-home chrome, offline reload row, equal home steps, AI badge
+   attached to its label instead of detached far right. */
+.help293-chips{justify-content:flex-start;scroll-padding-inline:16px;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.help293-chips button:first-child{margin-left:2px}
+.legal293-note{background:#f5f3ff;border:1px solid #ede9fe;border-radius:14px;padding:14px 18px;margin:0 0 8px;font-size:14px;line-height:1.65;color:#475569}
+.legal293-note p{margin:0 0 6px}.legal293-note p:last-child{margin:0}
+.auth293-home{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--purple);text-decoration:none;min-height:44px;margin-bottom:6px}
+.auth293-home img{object-fit:contain}
+.offline293{display:flex;flex-direction:column;align-items:center;gap:12px;margin:18px 0}
+.offline293 p{margin:0}.offline293 .btn{min-height:48px;padding:12px 28px}
+.home293-steps{grid-auto-rows:1fr}.home293-steps .step{height:100%}
+.home293-how{padding-bottom:48px}
+.home293-close{padding-bottom:44px!important}
+.side-ifto82-ai{margin-left:8px!important}
+.side-group77 a.on .side-ifto82-ai{margin-left:8px!important}
+@media(max-width:640px){
+ .help293-search{padding:14px 16px!important}
+ .home293-steps{grid-auto-rows:auto}.home293-steps .step{height:auto}
+ .home293-how{padding-bottom:28px}
+ .home293-close{padding-bottom:32px!important}
+ .legal293-note{padding:12px 14px;font-size:13.5px}
+}

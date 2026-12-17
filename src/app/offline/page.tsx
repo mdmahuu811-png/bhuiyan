@@ -20,7 +20,7 @@ export default function P() {
     return () => { window.removeEventListener("online", f); window.removeEventListener("offline", f); }; }, []);
   return (<div className="wrap empty"><div className="big big72"><LineIcon name="globe" size={34} /></div><h1>{d.h}</h1>
     <p role="status">{d.p}</p>
-    {online && <p role="status">{d.back} <button className="btn btn-lime" onClick={() => window.location.reload()}>{d.retry}</button></p>}
+    {online && <div className="offline293" role="status"><p>{d.back}</p><button className="btn btn-lime" onClick={() => window.location.reload()}>{d.retry}</button></div>}{/* i293 reload is its own button row, never inline mid-sentence */}
     <p style={{ color: "var(--gray)", fontSize: 13 }}>{d.need}</p>
     <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
       <Link className="btn btn-purple" href="/">{d.home}</Link>

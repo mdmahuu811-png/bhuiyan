@@ -58,7 +58,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
       </div>
       <div aria-live="polite" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 16 }}>
         <div><span style={{ color: "#d8b4fe", fontSize: 13, fontWeight: 700 }}>{t("calcTotalLabel")}</span><b style={{ display: "block", fontSize: 32 }}>{rateValid283 ? fmt(totalCents234 / 100) : "—"}</b></div>
-        <div><span style={{ color: "var(--lime)", fontSize: 13, fontWeight: 700 }}>{t("ratePerMillion")}</span><b style={{ display: "block", fontSize: 32 }}>{rateValid283 ? fmt(rate) : "—"}</b></div>
+        {!(rateValid283 && totalCents234 === Math.round(rate * 100)) && <div><span style={{ color: "var(--lime)", fontSize: 13, fontWeight: 700 }}>{t("ratePerMillion")}</span><b style={{ display: "block", fontSize: 32 }}>{rateValid283 ? fmt(rate) : "—"}</b></div>}{/* i293 at exactly 1M views total equals rate — one estimate shown, never $20.00 beside $20.00 */}
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 18 }}>
         <button className="btn btn-white" onClick={share} disabled={!rateValid283} aria-disabled={!rateValid283}><LineIcon name={copied ? "check" : "share"} size={17} />{copied ? t("copied") : t("shareCalc")}</button>

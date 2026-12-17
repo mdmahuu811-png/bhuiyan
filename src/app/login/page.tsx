@@ -62,6 +62,7 @@ function Inner() {
         <span className="login189-stage"><video className="login189-video" src={IFTO201_VIDEO} poster={IFTO201_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={170} height={170} /></span><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
+        <Link href="/" className="auth293-home"><img src="/api/img224/mascot?v=234" alt="" width={26} height={22} />Iftopia<span aria-hidden>←</span></Link>{/* i293 logo/back-home chrome, auth never isolated */}
         <nav className="auth119-tabs" aria-label={L285.account}><span aria-current="page" className="on">{t("login")}</span><Link href={`/signup?next=${encodeURIComponent(next)}`}>{t("signup119")}</Link></nav>{/* i227 links are navigation, not tabs (no tabpanel/keyboard tab pattern) */}
         <h2>{t("login")}</h2>
         <p className="sub">{L285.newHere} <Link href={`/signup?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>{L285.create}</Link></p>

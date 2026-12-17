@@ -286,8 +286,9 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <p className="camp84-desc camp124-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
       {/* i110 stats rows wrap safely inside card padding, never clipped at right edge; fmt107 guard never $NaN */}
       <div className="camp109-stats">
-        <p className="camp109-row"><span><LineIcon name="coin" size={14} /><b className="camp109-rate">${fmt107(campaignRate(c))}</b> {t("perMillion")}</span>{sample217 ? <span className="camp221-preview">{t("sample63")}</span> : <span>{t("max109")} <b>${fmt107(maxPer)}</b></span>}</p>
-        {/* i115 stats 3 items: budget63 total budget lives on Details only, card row2 = slots + deadline */}<p className="camp109-row camp112-row2 camp113-row2 camp114-row2 camp115-row2 camp124-row2">{sample217 ? <span className="camp221-preview">{t("sample63")}</span> : <span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span>}<span><LineIcon name="clock" size={14} />{sample217 ? t("sample63") : endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>
+        <p className="camp109-row"><span><LineIcon name="coin" size={14} /><b className="camp109-rate">${fmt107(campaignRate(c))}</b> {t("perMillion")}</span>{!sample217 && <span>{t("max109")} <b>${fmt107(maxPer)}</b></span>}</p>
+        {/* i292 one prominent Sample disclosure (top badge) + disabled button; no repeats in stats rows */}
+        {!sample217 && <p className="camp109-row camp112-row2 camp113-row2 camp114-row2 camp115-row2 camp124-row2"><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>}
       </div>
       <div className="camp-cta72 camp84-cta">
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>

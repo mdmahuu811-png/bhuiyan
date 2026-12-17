@@ -38,12 +38,12 @@ export default function HelpPage() {
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <div style={{ maxWidth: 680, margin: "0 auto 48px" }}>
-            <input type="search" className="input" style={{ padding: "16px 20px", fontSize: 16, borderRadius: 14 }} onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }}
+            <input type="search" className="input help293-search" style={{ padding: "16px 20px", fontSize: 16, borderRadius: 14 }} onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }}
               placeholder={t("helpSearch237")} value={q} maxLength={120} onChange={(e) => setQ(e.target.value)}
               aria-label={t("helpSearchLabel237")} />
           </div>
           <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")}</p>
-          <div className="chip-row" style={{ justifyContent: "center", marginBottom: 40 }}>
+          <div className="chip-row help293-chips" style={{ marginBottom: 40 }}>{/* i293 pills start at left with fade scroll cue, never cut both sides */}
             <button type="button" className={!topic233 ? "on" : ""} aria-pressed={!topic233} onClick={() => setTopic233("")}>{t("all49")}</button>
             {cats.map(([icon, title]) => (
               <button key={title} type="button" className={topic233 === title ? "on" : ""} aria-pressed={topic233 === title} onClick={() => setTopic233(topic233 === title ? "" : title)}><LineIcon name={icon} size={16} /> {catLabel237[title] ?? title}</button>

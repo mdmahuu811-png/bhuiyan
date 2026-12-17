@@ -48,7 +48,7 @@ export default function BlogPage() {
       <PageHero title={L.title} sub={L.sub} />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
-          <div className="toolbar">
+          <div className="toolbar blog292">
             <input type="search" className="input" placeholder={L.search} value={q} onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }} aria-label={L.search} maxLength={120} />
             {tags.map((x) => <button key={x} type="button" className={`btn ${tag === x ? "btn-purple" : "btn-ghost"}`} aria-pressed={tag === x} onClick={() => setTag(x)}>{x === "All" ? L.all : L[tagKey272[x]] ?? x}</button>)}

@@ -4,8 +4,6 @@
 import { PageHero } from "@/components/ui";
 import Link from "next/link";
 import { ReferralPanel } from "@/components/ops";
-import { ReferralGuardsPanel } from "@/components/ops18";
-import { ReferralConsent26 } from "@/components/ops26";
 import { useLang } from "@/lib/i18n";
 const L287: Record<string, { title: string; sub: string; profiles: string; join: string }> = {
   en: { title: "Referral programme", sub: "Preview only — rewards are not live, no amount is promised, and who invited whom is not recorded yet. Sharing the link creates no reward or eligibility.", profiles: "Promoter profiles →", join: "Join as a promoter →" },
@@ -18,9 +16,8 @@ export default function P() {
   return (<>
     <PageHero title={d.title} sub={d.sub} />
     <section className="sec"><div className="wrap" style={{ maxWidth: 860 }}>
+      {/* i292 one not-live disclosure in hero sub; internal guard panels removed from public page */}
       <ReferralPanel />
-      <ReferralGuardsPanel />
-      <ReferralConsent26 />
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
         <Link href="/creators" className="btn btn-ghost">{d.profiles}</Link>
         <Link href="/signup" className="btn btn-lime">{d.join}</Link>

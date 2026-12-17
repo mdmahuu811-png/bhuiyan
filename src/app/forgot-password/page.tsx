@@ -38,6 +38,7 @@ export default function ForgotPasswordPage() {
   }
   return (
     <section className="sec"><div className="wrap" style={{ maxWidth: 520 }}>
+      <Link href="/" className="auth293-home"><img src="/api/img224/mascot?v=234" alt="" width={26} height={22} />Iftopia<span aria-hidden>←</span></Link>{/* i293 same logo/back-home chrome as login/signup */}
       <h1>{d.h}</h1>
       <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>{d.sub}</p>
       {msg && <div className="ok" role="status">{msg}</div>}

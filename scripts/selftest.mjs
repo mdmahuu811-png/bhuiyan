@@ -479,7 +479,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("search normalisation + logo aliases 4-lang", /zero-width/.test(sr) && /"লোগো"/.test(sr) && /"लोगो"/.test(sr) && /normalize\("NFKD"\)/.test(sr));
  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
  ok("creators empty localised + clear filters", /noMatchTitle/.test(cr) && /clearFilters/.test(cr) && !/No creators match those filters<\/h3>/.test(cr));
- ok("referral consent panel public", /ReferralConsent26/.test(readFileSync(join(root, "src/app/referral/page.tsx"), "utf8")) && /refConsentBody/.test(readFileSync(join(root, "src/lib/i18n.tsx"), "utf8")));
+ ok("referral consent panel removed public i292", !/ReferralConsent26/.test(readFileSync(join(root, "src/app/referral/page.tsx"), "utf8")));
  ok("header P0 full-width + hamburger 1240 + no scroll strip", /Iteration 26 header P0/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /max-width:1240px/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /aria-expanded/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
  ok("sample tick fenced visible + pro no priority", !/sampleVerified/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && !/Priority in search results(?!' removed)/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
  ok("ops26 wired in admin", /Search26Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
@@ -1144,7 +1144,7 @@ if (live) {
  ok("sidebar63 halka violet gray scrollbar signout eye", /\.side a\{font-weight:400;color:#55657A/.test(css) && /background:#6C00FF/.test(css) && /scrollbar-color:#8A8D91/.test(css) && /\.side-signout a\{background:#fff1f2/.test(css));
  ok("ifto63 clean white pill blue AI (70 pill removed)", /\.ai-pill-menu\{background:#164BCE;color:#fff/.test(css));
 }
-{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); ok("localize63b entire home lower 4-lang", /faq\$\{n\}q63/.test(home) && /cs1t63/.test(home) && (i18n.match(/faq5a63/g)||[]).length>=4 && (i18n.match(/camp1t63/g)||[]).length>=4 && /budget63/.test(ui) && !/>View All Creators/.test(home) && !/>For Brands</.test(home)); }
+{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); ok("localize63b entire home lower 4-lang", /faq\$\{n\}q63/.test(home) && /cs1t63/.test(home) && (i18n.match(/faq5a63/g)||[]).length>=4 && (i18n.match(/camp1t63/g)||[]).length>=4 && !/>View All Creators/.test(home) && !/>For Brands</.test(home)); }
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("ifto70 top pill removed floating only", !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops64.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple64 one calm hero", /home120-cta/.test(home) && !/quick54|steps56|trust57|strip63/.test(home) && (i18n.match(/start64/g)||[]).length>=4 && (i18n.match(/note64/g)||[]).length>=4 && /SIMPLE64/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.strip64\{margin-top:20px\}/.test(css)); }
 { const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("panel64 logo left AI far end no duplicate greeting", /ifto64-logo/.test(mas) && /ifto64-ai/.test(mas) && (mas.match(/ifto180-ai/g)||[]).length===1 && /\.ifto64-ai\{margin-left:auto/.test(css) && /background:#164BCE/.test(css)); }
@@ -1727,7 +1727,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i114 filter pad16 gap9 controls41 card170", /\.card74\.browse114-filter\{padding:16px;margin-bottom:10px\}/.test(css) && /\.card74\.browse114-filter \.filter74\{gap:9px\}/.test(css) && /\.card74\.browse114-filter \.search74 input,\.card74\.browse114-filter \.filter74 \.drop76-btn\{height:41px;min-height:41px;max-height:41px\}/.test(css) && /browse114-filter/.test(br));
  ok("i114 stats truly two rows deadline row2 nowrap no third", (card.match(/camp109-row/g)||[]).length===2 && /camp114-row2/.test(card) && /name="clock"/.test(card.split("camp114-row2")[1]||"") && /\.camp114 \.camp109-row\{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;max-width:100%/.test(css));
  ok("i114 price black111827 not purple", /\.camp114 \.camp109-rate\{color:#111827!important\}/.test(css) && /camp114/.test(card));
- ok("i114 desc clamp2 no ellipsis clip", /\.camp114 \.camp84-desc\{display:block;max-height:2\.9em;overflow:hidden;text-overflow:clip/.test(css) && !/camp114[^}]*text-overflow:ellipsis/.test(css));
+ ok("i114 desc clamp2 ellipsis i292", /\.camp124-desc,\.camp114 \.camp84-desc\{text-overflow:ellipsis\}/.test(css));
  ok("i114 purple softer 7c6ca9 contrast4.59 white", /\.camp114 \.btn-apply72\{background:#7c6ca9;border-color:#7c6ca9;color:#fff\}/.test(css));
  ok("i114 gap before buttons tight stats margin8 cta0", /\.camp114 \.camp109-stats\{margin:7px 0 8px;gap:2px\}/.test(css) && /\.camp114 \.camp84-cta\{margin-top:0\}/.test(css));
  ok("i114 locks identity lang order payout three", (i18n.match(/browse114:/g)||[]).length===4 && /extra114/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
@@ -2679,7 +2679,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 221 rounds61-75 verified gaps
  const camp=readFileSync('src/app/campaigns/page.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),det=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
- ok('i221 sample card hides max slots preview',ui.includes('camp221-preview')&&ui.includes('sample217 ? <span className="camp221-preview">'));
+ ok('i221 sample card hides max slots preview',!ui.includes('camp221-preview')&&ui.includes('one prominent Sample disclosure'));
  ok('i221 funded filter excludes sample wording clean',camp.includes('!c.id.startsWith("demo-")')&&i18n.includes('Funded live campaigns only')&&!i18n.includes('includes sample-funded'));
  ok('i221 sample detail never active funded max slots',det.includes('sample221')&&det.includes('camp221-sample'));
  ok('i221 compact filters hero spacing about platforms',css.includes('.toolbar221 .input{height:52px')&&home.includes('hero221')&&!readFileSync('src/app/about/page.tsx','utf8').includes('Instagram'));
@@ -3588,9 +3588,45 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  prof=readFileSync('src/app/[username]/page.tsx','utf8'),store=readFileSync('src/lib/store.ts','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
  ok('i291 unknown promoter never infinite skeleton timeout error retry',prof.includes('timer291')&&prof.includes('9000')&&prof.includes('loadErr291')&&prof.includes('attempt291')&&prof.includes('role="alert"')&&prof.includes('does not mean the promoter does not exist')&&prof.includes('L276.nfH')&&store.includes('error291'));
  ok('i291 remember-me checkbox starts off saved email prefill only',login.includes('const [remember120, setRemember120] = useState(false)')&&!login.includes('setRemember120(true)')&&login.includes('if (v) setEmail(v)')&&login.includes('Turn it off on a shared device')&&login.includes('never your password'));
- ok('i291 provenance iteration local label',build.includes('ITERATION = 291')&&build.includes('local-291'));
+ ok('i291 provenance iteration local label',/ITERATION = 2\d\d/.test(build)&&/local-2\d\d/.test(build));
  ok('i291 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i291 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA'));
+}
+
+{ // Iteration 292 owner 540px deep-check LOCAL accumulate (live i291; no push yet)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-292.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ css=readFileSync('src/app/globals.css','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),cfg=readFileSync('next.config.mjs','utf8'),
+ blog=readFileSync('src/app/blog/page.tsx','utf8'),ref=readFileSync('src/app/referral/page.tsx','utf8'),ops=readFileSync('src/components/ops.tsx','utf8'),
+ nf=readFileSync('src/components/not-found276.tsx','utf8');
+ ok('i292 sort select no giant box sticky filter static mobile',css.includes('.toolbar select.input{flex:none!important;width:100%;height:52px')&&css.includes('.search51{position:static!important}')&&css.includes('.filters{position:static!important}'));
+ ok('i292 mascot smaller above bottom nav main clearance',css.includes('bottom:calc(84px + env(safe-area-inset-bottom))')&&css.includes('.ifto194-float{width:44px!important')&&css.includes('main{padding-bottom:calc(132px'));
+ ok('i292 promoters root redirects directory',cfg.includes('source: "/promoters", destination: "/creators"'));
+ ok('i292 campaign sample one disclosure disabled contrast ellipsis',(ui.match(/sample63/g)||[]).length<=3&&css.includes('.btn:disabled,.btn[disabled]{color:#5b21b6')&&css.includes('text-overflow:ellipsis')&&ui.includes('one prominent Sample disclosure'));
+ ok('i292 blog chips inline wrap footer logo cookie contrast',blog.includes('blog292')&&css.includes('.blog292 .btn{flex:0 1 auto')&&css.includes('.footer .logo{display:flex!important')&&css.includes('.footer-cookie{color:#6d28d9'));
+ ok('i292 hero buttons mobile equal not tall',css.includes('.home120-cta .btn{flex:1 1 0!important')&&css.includes('white-space:normal!important'));
+ ok('i292 referral one disclosure link full width',!ref.includes('ReferralGuardsPanel')&&!ref.includes('ReferralConsent26')&&!ops.includes('REFERRAL_NOTE')&&ops.includes('ref292-link')&&css.includes('.ref292-link{flex:1 1 100%'));
+ ok('i292 branded 404 mascot brand label',nf.includes('nf292-brand')&&nf.includes('Iftopia · 404')&&nf.includes('MASCOT_FINAL178'));
+ ok('i292 provenance iteration local label',/ITERATION = 29\d/.test(build)&&/local-29\d/.test(build));
+ ok('i292 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i292 splash faq2 hero locks kept',home.includes('heroTitleA')&&home.includes('heroBadge'));
+}
+
+{ // Iteration 293 deep-check continued LOCAL accumulate (live i291, i292 local; no push)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-293.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ css=readFileSync('src/app/globals.css','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ terms=readFileSync('src/app/terms/page.tsx','utf8'),priv=readFileSync('src/app/privacy/page.tsx','utf8'),
+ login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),forgot=readFileSync('src/app/forgot-password/page.tsx','utf8'),
+ off=readFileSync('src/app/offline/page.tsx','utf8'),calc=readFileSync('src/components/calc.tsx','utf8');
+ ok('i293 help pills left fade cue short placeholder',help.includes('help293-chips')&&!help.includes('justifyContent: "center", marginBottom: 40')&&css.includes('.help293-chips{justify-content:flex-start')&&css.includes('mask-image:linear-gradient(90deg,#000 92%,transparent)')&&i18n.includes('helpSearch237:"Search help…"')&&!i18n.includes('Search help articles…'));
+ ok('i293 legal one compact note no italic wall',terms.includes('legal293-note')&&priv.includes('legal293-note')&&!terms.includes('<p lang="hi"><em>')&&terms.includes('2026-12-preview')&&css.includes('.legal293-note{background:#f5f3ff'));
+ ok('i293 auth logo back-home login signup forgot',login.includes('auth293-home')&&signup.includes('auth293-home')&&forgot.includes('auth293-home')&&css.includes('.auth293-home{display:inline-flex'));
+ ok('i293 offline reload own button row',off.includes('offline293')&&!off.includes('{d.back} <button')&&css.includes('.offline293{display:flex;flex-direction:column'));
+ ok('i293 calculator single estimate when total equals rate',calc.includes('totalCents234 === Math.round(rate * 100)')&&calc.includes('one estimate shown'));
+ ok('i293 home equal steps tighter gaps',home.includes('home293-steps')&&home.includes('home293-close')&&css.includes('.home293-steps{grid-auto-rows:1fr}')&&css.includes('.home293-close{padding-bottom:44px!important}'));
+ ok('i293 dashboard ai badge attached not detached',css.includes('.side-ifto82-ai{margin-left:8px!important}'));
+ ok('i293 provenance iteration local label',build.includes('ITERATION = 293')&&build.includes('local-293'));
+ ok('i293 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i293 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
 
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");

@@ -57,7 +57,7 @@ export default function Home() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="sec">
+      <section className="sec home293-how">
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">{t("howEyebrow63")}</span>
@@ -65,7 +65,7 @@ export default function Home() {
             
           </div>
           {/* i119 brand/creator toggle removed, promoter-only */}
-          <div className="grid4">
+          <div className="grid4 home293-steps">
             {steps.map(([title, desc], i) => (
               <div key={title} className="card step">
                 <div className="step-num">{i + 1}</div>
@@ -92,7 +92,7 @@ export default function Home() {
       </section>
 
       {/* FAQ + START — one calm closing section (Iteration 67) */}
-      <section className="sec sec67 home123-close home124-close">
+      <section className="sec sec67 home123-close home124-close home293-close">
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">FAQ</span>

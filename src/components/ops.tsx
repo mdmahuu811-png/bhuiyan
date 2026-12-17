@@ -10,7 +10,7 @@ import { paymentMethods } from "@/lib/data";
 import {
   metricRows, metricFreshness, COMBINED_REACH_NOTE, CONTACT_POLICY,
   topUpMath, TOPUP_MIN, defaultNotifPrefs, normaliseNotifPrefs,
-  mailQueuePreview, CLAIM_TYPES, referralCode, REFERRAL_NOTE,
+  mailQueuePreview, CLAIM_TYPES, referralCode,
   fmtNum, fmtDate, type NotifPrefs,
 } from "@/lib/ops";
 import { toast } from "@/components/widgets";
@@ -185,14 +185,13 @@ export function ReferralPanel() {
   }
   return (
     <section className="panel" aria-label={t("referral")}>
-      <h3>🤝 {t("referral")} <span className="badge amber">preview</span></h3>
-      <p style={gray}>{t("referralNote")}</p>
-      <p style={{ ...gray, fontSize: 14 }}>{REFERRAL_NOTE}</p>
+      <h3>🤝 {t("referral")}</h3>
+      {/* i292 not-live disclosure lives once in referral hero sub, never repeated here */}
       {user ? (
         <>
           <label className="lbl">{t("referralYourLink")}</label>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <input className="input" readOnly value={link} style={{ flex: 1, minWidth: 240 }} aria-label={t("referralYourLink")} />
+            <input className="input ref292-link" readOnly value={link} aria-label={t("referralYourLink")} onFocus={(e) => e.target.select()} />
             <button className="btn btn-purple" onClick={copy}>{copied ? "✔ " + t("copied") : t("referralCopy")}</button>
           </div>
         </>

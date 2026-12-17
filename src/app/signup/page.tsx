@@ -111,6 +111,7 @@ function Inner() {
         <ul><li>{L271.free}</li><li>{L271.pend}</li><li>{L271.pay}</li><li>{L271.langs}</li></ul>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
+        <Link href="/" className="auth293-home"><img src="/api/img224/mascot?v=234" alt="" width={26} height={22} />Iftopia<span aria-hidden>←</span></Link>{/* i293 logo/back-home chrome, auth never isolated */}
         <nav className="auth119-tabs" aria-label="Account"><Link href={`/login?next=${encodeURIComponent(next)}`}>{t("login")}</Link><span aria-current="page" className="on">{t("signup119")}</span></nav>{/* i227 navigation, not tabs */}{/* i119 no promoter/company role toggle, promoter-only */}
         <h2>Create your account</h2>
         <p className="sub">Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>{t("login")}</Link></p>

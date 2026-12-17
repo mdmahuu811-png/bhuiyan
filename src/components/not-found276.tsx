@@ -12,7 +12,7 @@ const L276: Record<string, { h: string; p: string; home: string; prom: string; h
 export function NotFound276() {
   const { lang } = useLang();
   const d = L276[lang] || L276.en;
-  return (<div className="wrap empty" style={{ padding: "100px 24px" }}><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt={d.alt} width={560} height={373} />
+  return (<div className="wrap empty nf292" style={{ padding: "64px 24px" }}><p className="nf292-brand">Iftopia · 404</p><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt={d.alt} width={560} height={373} />
     <h1>{d.h}</h1><p>{d.p}</p>
     <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}><Link className="btn btn-purple" href="/">{d.home}</Link>
     <Link className="btn btn-ghost" href="/creators">{d.prom}</Link><Link className="btn btn-ghost" href="/help">{d.help}</Link><Link className="btn btn-ghost" href="/campaigns">{d.camp}</Link></div></div>);

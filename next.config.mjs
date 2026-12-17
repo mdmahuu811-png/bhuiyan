@@ -11,6 +11,7 @@ const nextConfig = {
   async redirects() { return [{ source: "/creator-rules", destination: "/promoter-rules", permanent: true },
     { source: "/blog/niches-cheapest-reach", destination: "/blog/niches-strong-reach", permanent: true }, // i244 slug claim
     { source: "/blog/held-payments-explained", destination: "/blog/pending-to-available-explained", permanent: true }, // i244
+    { source: "/promoters", destination: "/creators", permanent: true }, // i292 directory root, never promoter-not-found
     { source: "/help/how-it-works", destination: "/help", permanent: true }]; }, // i282 legacy sitemap-listed help URL, no such article: land on Help Centre, never a generic not-found
   async headers() {
     return [
