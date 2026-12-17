@@ -22,7 +22,7 @@ import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74, Stat74 } from "@/components/ajgubi74";
 import { Skeleton76 } from "@/components/inner76";
 
-type Canon = "applied" | "underReview" | "shortlisted" | "selected" | "completed" | "paid" | "rejected" | "withdrawn" | "expired" | "cancelled";
+type Canon = "applied" | "underReview" | "shortlisted" | "selected" | "proofSubmitted" | "revision" | "pendingPay" | "completed" | "paid" | "rejected" | "withdrawn" | "expired" | "cancelled";
 // Iteration 98 strict enum: "not selected" ≠ selected, "unpaid" ≠ paid.
 const canon = (s: string): Canon => {
   const v = normStatus98(s);
@@ -32,7 +32,10 @@ const canon = (s: string): Canon => {
   if (["cancelled", "canceled", "cancel"].includes(v)) return "cancelled";
   if (["paid", "payment sent", "payout sent"].includes(v)) return "paid";
   if (["completed", "complete", "proof approved"].includes(v)) return "completed";
-  if (["selected", "approved", "accepted", "accept", "in progress", "proof submitted", "revision requested", "pending payment"].includes(v)) return "selected";
+  if (["pending payment", "payment pending"].includes(v)) return "pendingPay";
+  if (["revision", "revision requested"].includes(v)) return "revision";
+  if (["proof submitted", "proof received"].includes(v)) return "proofSubmitted";
+  if (["selected", "approved", "accepted", "accept", "in progress"].includes(v)) return "selected";
   if (["shortlisted", "shortlist"].includes(v)) return "shortlisted";
   if (["under review", "in review", "reviewing"].includes(v)) return "underReview";
   return "applied";
@@ -41,7 +44,7 @@ const canon = (s: string): Canon => {
 // the Rejected bucket — each now has its own tab (cancelled with expired).
 // i128 Ajgubi 4 tabs All/Pending/Approved/Rejected
 const bucket = (c: Canon) =>
-  c === "paid" || c === "completed" || c === "shortlisted" || c === "selected" ? "active"
+  ["paid","completed","shortlisted","selected","proofSubmitted","revision","pendingPay"].includes(c) ? "active"
   : c === "applied" || c === "underReview" ? "pending" : "rejected";
 const money = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -83,9 +86,9 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
         const c = campOf(a.campaignId, a.campaign);
         return { id: a.id, campaignId: a.campaignId, title: a.campaign, status: off.includes(a.id) ? "withdrawn" : a.status, budget: c ? campaignMaxCap(c) : a.price,
           brand: c?.brand ?? "Iftopia", rate: c ? campaignRate(c) : null, deadline: c ? campaignDeadlineLabel(c) : "", deadlineDays: c ? campaignDeadlineDays(c) : 999, platform: c?.platform ?? "",
-          pitch: a.pitch, when: `${a.when} (demo)`, reason: "", orderId: "" };
+          pitch: a.pitch, when: a.when, reason: "", orderId: "" };
       })).filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i).map((a) => ({ ...a, canon: canon(a.status) }))
-    .filter((a) => !(embedded332 && ["selected","completed","paid"].includes(a.canon) && (orderKeys332.includes(a.orderId) || orderKeys332.includes(a.campaignId)))); // i332 selected shows once as order
+    .filter((a) => !(embedded332 && ["selected","proofSubmitted","revision","pendingPay","completed","paid"].includes(a.canon) && a.orderId && orderKeys332.includes(a.orderId))); // i348 dedupe only true linked order
   const shown = apps.filter((a) => tab === "all" || bucket(a.canon) === tab); // i119 tab-only, search/platform/sort clutter removed
   // One truth with Overview/Earnings/Orders: pending = held (active+pending),
   // total = pending + paid. Demo: $88 + $25 = $113.
@@ -127,7 +130,7 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
               <span className="apps85-facts">
                 <span className="app76-budget">{t("maxCap92")}: {a.budget === null ? "—" : money(a.budget)}</span>
                 {a.rate !== null && <span>{t("rate85")}: ${a.rate} {t("perMillion")}</span>}
-                {a.deadline && <span>{t("ends94")} {a.deadline}{!["paid","completed","rejected","withdrawn","expired","cancelled"].includes(a.canon) ? ` (${a.deadlineDays >= 0 && a.deadlineDays < 999 ? `${a.deadlineDays} ${t("daysLeft94")}` : a.deadlineDays < 0 ? t("overdue87") : "" /* i118 999 sentinel never shows days left */})` : ""}</span>}
+                {a.deadline && <span>{t("ends94")} {a.deadline}{!["paid","completed","pendingPay","rejected","withdrawn","expired","cancelled"].includes(a.canon) ? ` (${a.deadlineDays >= 0 && a.deadlineDays < 999 ? `${a.deadlineDays} ${t("daysLeft94")}` : a.deadlineDays < 0 ? t("overdue87") : "" /* i118 999 sentinel never shows days left */})` : ""}</span>}
               </span>
               <small className="fit144"><b>{t("home144")}:</b> {a.platform?"✓ "+a.platform:"○ Platform"} · {a.rate!==null?"✓ $"+a.rate+" "+t("perMillion"):"○ Rate"} · {a.pitch?"✓ Pitch / sample":"○ Pitch / sample"}</small>
               {open === a.id && <span className="apps85-detail">
@@ -139,11 +142,11 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
                 {a.canon === "rejected" && <small>{a.reason ? `${t("reason97")}: ${a.reason}` : t("notSelected97")}</small>}
                 {!["rejected", "withdrawn", "expired", "cancelled"].includes(a.canon) && <small className="apps98-steps"><b>{t("progress98")}:</b>{" "}
                   {(["applied", "underReview", "shortlisted", "selected", "completed", "paid"] as Canon[]).map((st, i, arr) => {
-                    const cur = arr.indexOf(a.canon);
+                    const cur = arr.indexOf(a.canon === "proofSubmitted" || a.canon === "revision" ? "selected" : a.canon === "pendingPay" ? "completed" : a.canon);
                     return <span key={st} className={i <= cur ? "apps98-done" : ""}>{i <= cur ? "✓" : "○"} {t(`st85_${st}`)}{i < arr.length - 1 ? " → " : ""}</span>;
                   })}</small>}
                 <small>{a.campaignId && <Link href={`/campaigns/${encodeURIComponent(a.campaignId)}`}>{t("viewCampaign85")} →</Link>}
-                {["selected", "completed", "paid"].includes(a.canon) && <>{" · "}<Link href={a.orderId ? `/dashboard/orders/${encodeURIComponent(a.orderId)}` : `/dashboard/my-work?view=orders&q=${encodeURIComponent(a.campaignId || a.title)}`}>{t("viewOrder97")} →</Link></>}</small>
+                {["selected","proofSubmitted","revision","pendingPay","completed","paid"].includes(a.canon) && <>{" · "}<Link href={a.orderId ? `/dashboard/orders/${encodeURIComponent(a.orderId)}` : `/dashboard/my-work?view=orders&q=${encodeURIComponent(a.campaignId || a.title)}`}>{t("viewOrder97")} →</Link></>}</small>
               </span>}
             </span>
             <span className="apps85-side">

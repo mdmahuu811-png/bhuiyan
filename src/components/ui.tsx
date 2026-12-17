@@ -227,7 +227,7 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="meta meta72"><span><LineIcon name="tag" size={16} />{t(catKey63ui[c.category] ?? c.category)}</span><span><LineIcon name="pin" size={16} />{c.location}</span></div>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta meta72" title={t("metricsNote")}>
-          <span><LineIcon name="users" size={16} /><b style={{ color: "var(--ink)" }}>{c.followers}</b> {t("followersLbl")}</span>
+          {c.followers && c.followers !== "—" && <span><LineIcon name="users" size={16} /><b style={{ color: "var(--ink)" }}>{c.followers}</b> {t("followersLbl")}</span>}
 {c.avgViews ? <span><LineIcon name="play" size={16} /><b style={{ color: "var(--ink)" }}>{fmtViews(c.avgViews)}</b> {t("avgViewsLbl")}</span> : null}
         </div>
         {/* i284 footer wraps in flow — View profile can never overlap the earns text */}
@@ -277,7 +277,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
     <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126" style={{ position: "relative" }}>
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
-        <span className={sample217 ? "badge amber camp84-badge camp217-sample" : closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{sample217 ? t("sample63") : closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
+        <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
       </div>
       <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       {/* i108 brand meta line dropped */}
@@ -292,7 +292,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>
         {/* i294 badge is the one Sample label; button names the blocked action */}
         {sample217
-          ? <button type="button" className="btn camp84-applied" disabled aria-label={`${t("apply")} (${t("sample63")})`}>{t("apply")}</button>
+          ? <button type="button" className="btn camp84-applied" disabled aria-label={t("apply")}>{t("apply")}</button>
           : applied
           ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>
           : closed || slots === 0

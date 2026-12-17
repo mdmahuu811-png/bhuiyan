@@ -239,7 +239,7 @@ export default function P() {
     <button type="button" className="st90-link" disabled={!!resendIn || resendBusy150} onClick={resend}>
       {t("resend149")}{resendIn ? ` (${resendIn}s)` : ""}</button>);
   const authName152 = user?.name && user.name !== user.email && user.name !== "Member" ? user.name : "";
-  const name = (profileName150 || authName152 || user?.name || (demo ? "Demo" : "")).trim(); // i157 same name source as sidebar
+  const name = (profileName150 || authName152 || user?.name || ("")).trim(); // i157 same name source as sidebar
   const photo = avatarErr152 ? "" : avatar149 || user?.photoURL || "";
   const statusText150 = saveState === "saving" ? t("saving149")
     : saveState === "account" ? t("statusSavedAccount150")
@@ -264,9 +264,9 @@ export default function P() {
     <DashShell title={t("settings")} sub={t("settingsSub75")}>
       <div className="st75 st90 st118 st146-onepage">
         <Link className="st149-identity" href="/dashboard/profile" aria-label={t("viewProfile149")}>
-          <span className="st149-avatar">{photo ? <img src={photo} alt="" width={64} height={64} decoding="async" onError={() => setAvatarErr152(true)} /> : initials156(name, demo && !user ? "D" : "P")}</span>
+          <span className="st149-avatar">{photo ? <img src={photo} alt="" width={64} height={64} decoding="async" onError={() => setAvatarErr152(true)} /> : initials156(name, "P")}</span>
           <span style={{ flex: 1, minWidth: 0 }}><b className="st156-name">{name || t("account149")}</b>
-            <small style={{ display: "block", color: "#64748b" }}>@{(name || "promoter").toLowerCase().replace(/[^a-z0-9]+/g, "") || "promoter"} · {demo || !user ? t("demoAcct149") : role === "admin" ? "Admin" : t("promoter159")}{user && emailVer === false ? ` · ${t("notVerified90")}` : ""}</small>
+            <small style={{ display: "block", color: "#64748b" }}>@{(name || "promoter").toLowerCase().replace(/[^a-z0-9]+/g, "") || "promoter"} · {role === "admin" ? "Admin" : t("promoter159")}{user && emailVer === false ? ` · ${t("notVerified90")}` : ""}</small>
             {uid && <small className="id159-id" style={{ display: "block" }}>{t("bhuiyanId159")}: IF-{uid.slice(0, 8).toUpperCase()}</small>}</span>
           <LineIcon name="chevR" size={18} />
         </Link>
@@ -290,7 +290,7 @@ export default function P() {
           <div className="st149-row">
             <span className="st156-chip"><LineIcon name="mail" size={18} /></span>
             <span style={{ flex: 1 }}><b>{t("email149")}</b></span>
-            <span className="st156-val">{user?.email || t("demoAcct149")}
+            <span className="st156-val">{user?.email || "—"}
               {user && (emailVer
                 ? <span className="st90-badge ok">{t("emailVerified149")}</span>
                 : <><span className="st90-badge">{t("notVerified90")}</span>{resendBtn151}</>)}</span>
@@ -343,11 +343,10 @@ export default function P() {
             <span className="st156-chip"><LineIcon name="shield" size={18} /></span>
             <span style={{ flex: 1 }}><b>{hasGoogle && hasPassword ? t("signInBoth150")
               : hasGoogle ? t("signInGoogle149") : hasPassword ? t("signInEmail149")
-              : demo || !user ? t("demoAcct149") : t("security149")}</b>
+               : t("security149")}</b>
               <small>{hasGoogle && !hasPassword ? t("noPass149") : user && !hasGoogle && !hasPassword ? t("signInUnknown152") : ""}</small></span>
             <LineIcon name={hasGoogle ? "globe" : "mail"} size={20} />
           </div>
-          {(demo || !user) && <p className="pf73-help">{t("demoPassNote150")}</p>}
           {hasPassword && <>
             <button type="button" className="st149-row" style={{ width: "100%", background: "none", border: 0, cursor: "pointer", textAlign: "left" }}
               aria-expanded={passOpen} onClick={() => { setPassOpen(true); setView162("password"); }}>

@@ -36,10 +36,6 @@ function Directory() {
   const [minFollowers, setMinFollowers] = useState(num283(params.get("followers"), 100000000));
   const [minViews, setMinViews] = useState(num283(params.get("views"), 100000000));
   const [page, setPage] = useState(Math.max(1, Math.floor(num283(params.get("page"), 10000)) || 1));
-  const L258 = { en:{vnote:"Sample profiles are never verified, so Verified only works when live promoter profiles are loaded.",vempty:"No live verified promoters to show",vemptySub:"Sample profiles are never verified. Turn off Verified only to see sample profiles, clearly labelled Sample."},
-    bn:{vnote:"Sample profile কখনো verified নয়, তাই live promoter profile load হলেই Verified only কাজ করবে।",vempty:"দেখানোর মতো live verified promoter নেই",vemptySub:"Sample profile কখনো verified নয়। Sample লেখা profile দেখতে Verified only বন্ধ করুন।"},
-    hi:{vnote:"Sample profile कभी verified नहीं होते, इसलिए Verified only तभी काम करेगा जब live promoter profile load हों।",vempty:"दिखाने के लिए कोई live verified promoter नहीं",vemptySub:"Sample profile कभी verified नहीं होते। Sample लिखे profile देखने के लिए Verified only बंद करें।"},
-    ne:{vnote:"Sample profile कहिल्यै verified हुँदैनन्, त्यसैले live promoter profile load भएपछि मात्र Verified only काम गर्छ।",vempty:"देखाउन live verified promoter छैन",vemptySub:"Sample profile कहिल्यै verified हुँदैनन्। Sample लेखिएका profile हेर्न Verified only बन्द गर्नुहोस्।"} }[lang] || {vnote:"Sample profiles are never verified, so Verified only works when live promoter profiles are loaded.",vempty:"No live verified promoters to show",vemptySub:"Sample profiles are never verified. Turn off Verified only to see sample profiles, clearly labelled Sample."}; // i258 demo/genuine separation
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
@@ -68,7 +64,7 @@ function Directory() {
     matchesQuery(`${c.name} ${c.category} ${c.location} ${c.username ?? ""} ${c.tagline} ${c.platforms.join(" ")}`, q) &&
     (exclude === "cat" || !cats.length || cats.includes(c.category)) &&
     (exclude === "plat" || !plats.length || plats.some((p) => c.platforms.includes(p))) &&
-    (!verifiedOnly || (live && c.verified)) && // i245 demo never passes Verified filter
+    (!verifiedOnly || c.verified) &&
     (!minFollowers || parseN(c.followers) >= minFollowers) &&
     (!minViews || (c.avgViews ?? 0) >= minViews);
   // Facet counts scoped to the other active filters (not global totals).
@@ -107,7 +103,7 @@ function Directory() {
   }
   return (
     <>
-      <PageHero title={t("promoterProfiles241")} sub={t("promoterProfilesSub241")} />
+      <PageHero title={t("promoterProfiles241")} sub="" />
       <div className="wrap"><SearchToggle53 active="creators" q={q} /></div>
       <div className="wrap directory simple49">
         <aside className="filters filters295">
@@ -127,8 +123,7 @@ function Directory() {
             <select className="input" value={minViews} onChange={(e) => { setMinViews(+e.target.value); setPage(1); }} aria-label={t("avgViews241")}>
               <option value={0}>{t("anyViews241")}</option><option value={100000}>100K+</option><option value={250000}>250K+</option><option value={500000}>500K+</option>
             </select></div>
-          <div className="fgroup"><label><input type="checkbox" disabled={!loading && !live && !verifiedOnly} aria-describedby={!loading && !live ? "verified-note258" : undefined} checked={verifiedOnly} onChange={(e) => { setVerifiedOnly(e.target.checked); setPage(1); }} /> {t("verifiedOnly241")} ✔</label>
-            {!loading && !live && <p id="verified-note258" style={{ color: "var(--gray)", fontSize: 12.5, lineHeight: 1.55, margin: "6px 0 0" }}>{L258.vnote}</p>}</div>
+          <div className="fgroup"><label><input type="checkbox" checked={verifiedOnly} onChange={(e) => { setVerifiedOnly(e.target.checked); setPage(1); }} /> {t("verifiedOnly241")} ✔</label></div>
           {/* i290 one Clear only: empty panel owns recovery at zero */}{results.length > 0 && <button className="btn btn-ghost" style={{ width: "100%", marginBottom: 10 }}
             onClick={() => { setQ(""); setCats([]); setPlats([]); setVerifiedOnly(false); setMinFollowers(0); setMinViews(0); setPage(1); }}>
             {t("clearAll241")}</button>}
@@ -155,8 +150,8 @@ function Directory() {
           </div>
           {/* i298 duplicate category chips removed: sidebar Filters owns category (desktop+mobile), one filter only */}
           <p style={{ color: "var(--gray)", marginTop: 0, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
-            {loading ? t("loadingPromoters241") : results.length === 0 ? L250.zero : results.length === 1 ? L250.one : `${t("showing")} ${(safePage - 1) * PAGE + 1}–${Math.min(safePage * PAGE, results.length)} ${t("of")} ${results.length} ${L250.res}`}
-            {!loading && <DemoBadge live={live} />}
+            {loading ? t("loadingPromoters241") : `${results.length} ${L250.res}`}
+            
           </p>
           {err && <div className="err">{err}</div>}
           {!loading && q && results.length === 0 && (() => { const dym = didYouMean(q, [...categories.map((c) => c.name), ...platforms, ...items.map((c) => c.name)]); return dym ? ( // i273 no district suggestion
@@ -167,12 +162,10 @@ function Directory() {
                 {shown.map((c) => <CreatorCard key={c.id} c={c} />)}
               </div>) : (
               <div className="panel" style={{ textAlign: "center", padding: 56 }}>
-                <img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{verifiedOnly && !live ? L258.vempty : t("noMatchTitle")}</h3>
-                <p style={{ color: "var(--gray)" }}>{verifiedOnly && !live ? L258.vemptySub : t("noMatchBody")}</p>
+                <img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{t("noMatchTitle")}</h3>
                 <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
                 <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setVerifiedOnly(false); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button></div>
               </div>)}
-          <details className="fold49"><summary>{t("guides49")}</summary><RankingNote sort={sort} /></details>
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
         </div>
       </div>

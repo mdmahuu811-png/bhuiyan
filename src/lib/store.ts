@@ -147,9 +147,8 @@ export async function fetchCreators(): Promise<{ items: Creator[]; live: boolean
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "creators"), where("publicVisible", "==", true), limit(100))));
     const items = snap.docs.map((x) => mapCreator(x.id, x.data()));
-    if (items.length) return { items, live: true };
-  } catch { /* fall through to demo */ }
-  return { items: demoCreators, live: false };
+    return { items, live: true }; // i348 empty stays empty, no demo fallback
+  } catch { return { items: [], live: false }; } // i348 error stays error/empty
 }
 export async function fetchCreator(username: string): Promise<{ item: Creator | null; live: boolean; error291?: boolean }> { // i291 failure distinct from unknown promoter
   const demo = demoCreators.find((c) => c.username === username || c.id === username) || null;

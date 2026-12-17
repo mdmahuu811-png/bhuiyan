@@ -380,7 +380,7 @@ export default function P() {
               <span className="pf306-chan-main"><b>{label}{primary === k ? ` · ${t("primary149")}` : ""}</b>
                 <small>{ok ? handle150(k, f.channels[k].url) : t("addChannel160")}</small>
                 {ok && <small className="pf306-chan-url">● {normLink149(f.channels[k].url).replace("https://", "")}</small>}</span>
-              <span className="pf306-fol"><b>{ok && fol ? fol : "—"}</b><small>{t("followers160")}</small></span>
+              {ok && fol ? <span className="pf306-fol"><b>{fol}</b><small>{t("followers160")}</small></span> : <span className="pf306-fol" />}
               <span className={`pf306-status${ok ? " on" : ""}`}>● {ok ? t("connected306") : t("notAdded149")}</span>
               <LineIcon name="chevR" size={19} /></>;
             return ok

@@ -37,8 +37,8 @@ export default function Home() {
           </div>
           {/* i127 plain text rows only, plain rows only */}
           <div className="home133-cards home139-cards home144-cards">
-            {campaigns.slice(0, 4).map((c, i) => (
-              <Link key={i} href="/campaigns" className="home133-card">
+            {campaigns.slice(0, 3).map((c, i) => (
+              <Link key={c.id} href={`/campaigns/${encodeURIComponent(c.id)}`} className="home133-card">
                 <span className={`home133-photo p${i + 1}`} aria-hidden>{(c.platform || "Iftopia").split(" ")[0]}</span>
                 <b>{t(`camp${(i % 3) + 1}t63`)}</b>
                 <small>{c.platform}</small>

@@ -102,7 +102,8 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
     return () => { alive106 = false; };
   }, [user, uid, loading, reload98]);
 
-  const payouts103 = payouts.filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i)
+  const payouts103 = payouts.filter((p) => !user || !(p.id.startsWith("demo-") || /demo/i.test(p.status || ""))) // i348 demo paid never in real totals
+    .filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i)
     .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
   const sumC = (list: number[]) => list.reduce((a, b) => a + b, 0);
   const displayAmt152 = (r: Camp149) => campState149(r.status) === "checking"
@@ -120,7 +121,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
   const availLeft98 = Math.max(0, availGrossC - reserved98 - paidC) / 100; // paid never re-available
   const deficit150 = reserved98 + paidC > availGrossC;
   const pendingC = checkingC + pendingOkC;
-  const totalC = availGrossC + pendingOkC; // i152 total = approved gross + pending, never paid+reserved inflated
+  const totalC = availGrossC + pendingC; // i348 total = Available gross + Pending (checking+approved), paid/reserved never double-counted
   const fmt = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtC = (c: number) => fmt(c / 100);
   const fmtDate88 = (iso?: string) => {
