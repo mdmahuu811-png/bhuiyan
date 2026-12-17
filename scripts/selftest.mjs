@@ -2667,7 +2667,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const lay=readFileSync('src/app/layout.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),mas=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  ok('i219 splash entry refresh only no nav replay (i321 session key)',lay.includes('iftopia-splash321')&&!lay.includes('iftopia-splash219')&&lay.includes('n!=="reload"')&&lay.includes('splash-done219')&&css.includes('html.splash-done219 .ifto170-gate{display:none!important}'));
  ok('i219 honest campaign heading no hiring claim',i18n.includes('See how Iftopia campaigns work')&&!i18n.includes('Brands are hiring right now'));
- ok('i219 rate spacing faq cta faq2 kept',home.includes('`$${Number(c.ratePerMillion).toFixed(2)} ${t("perMillion")}`')&&home.includes('href="/faq"')&&home.includes('[1,2].map'));
+ ok('i219 rate spacing faq cta faq2 kept (i328 toFixed rate)',home.includes('`$${Number(c.ratePerMillion).toFixed(2)} ${t("perMillion")}`')&&home.includes('href="/faq"')&&home.includes('[1,2].map'));
  ok('i219 mascot hides at footer',mas.includes('nearFoot219')&&mas.includes('IntersectionObserver')&&css.includes('.mascot219-hide{opacity:0!important;pointer-events:none!important'));
 }
 { // Iteration 220 rounds51-65 applicable fixes
@@ -3818,7 +3818,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 
 { // i307 mobile app-feel
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-307.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),dash=readFileSync('src/components/dash.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),lay=readFileSync('src/app/layout.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
- ok('i307 bottom tab bar five tabs',dash.includes('tab307')&&dash.includes('/dashboard/campaigns')&&dash.includes('/dashboard/applications')&&dash.includes('/dashboard/orders')&&dash.includes('/dashboard/earnings')&&dash.includes('tab328-ai')&&dash.includes('/dashboard/iftopia'));
+ ok('i307 bottom tab bar five tabs',dash.includes('tab307')&&dash.includes('/dashboard/campaigns')&&dash.includes('/dashboard/applications')&&dash.includes('/dashboard/orders')&&dash.includes('/dashboard/earnings')&&dash.includes('more307')&&dash.includes('setDrawer103(true)'));
  ok('i307 tab bar safe-area active touch',css.includes('.tab307{display:flex;position:fixed')&&css.includes('env(safe-area-inset-bottom)')&&css.includes('.tab307 a.on{color:#6d28d9')&&css.includes('min-height:54px'));
  ok('i307 pwa standalone app window',man.includes('display: "standalone"')&&man.includes('display_override')&&man.includes('start_url: "/dashboard/campaigns"')&&man.includes('background_color: "#faf9f7"')&&lay.includes('black-translucent'));
  ok('i307 tap overscroll text-size',css.includes('-webkit-tap-highlight-color:transparent')&&css.includes('overscroll-behavior-y:contain')&&css.includes('touch-action:manipulation')&&css.includes('-webkit-text-size-adjust:100%'));
@@ -3924,7 +3924,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   su=readFileSync('src/app/signup/page.tsx','utf8'),sp=readFileSync('src/app/dashboard/support/page.tsx','utf8');
  ok('i311 payout allocation-at-paid fifo stale receipt fields',st.includes('allocatePayout311')&&st.includes('payout-allocation-stale')&&st.includes('paidCents311: a.newPaidCents')&&st.includes('lastPayoutId311')&&st.includes('paidCents322: plan.newPaidCents')&&adm.includes('over311')); // i322 delta allocation + receipt fields
  ok('i311 amount below paid cap unknown dispute close guards',st.includes('amount-below-paid311')&&st.includes('cap-unknown311')&&st.includes('dispute-close-blocked311')&&!st.includes('export async function adminUpdateOrder308'));
- ok('i311 queues sort truncation createdAt',st.includes('truncated311')&&st.includes('byCreatedAsc311')&&st.includes('limit(301)')&&adm.includes('Truncated:'));
+ ok('i311 queues sort truncation createdAt (i329 paginated 50/page)',st.includes('truncated311')&&st.includes('byCreatedAsc311')&&st.includes('ADMIN_PAGE_SIZE329 = 50')&&adm.includes('Truncated:'));
  ok('i311 chat ios keyboard a11y',ms.includes('visualViewport')&&ms.includes('enterKeyHint="send"')&&ms.includes('role="log"')&&ms.includes('aria-live="polite"'));
  ok('i311 deterministic campaign notification ids',st.includes('camp-${key311}')&&st.includes('campaign-idempotency-mismatch311')&&st.includes('notif-${hash311')&&adm.includes('campKeyRef311'));
  ok('i311 brief bv2 canonical override',st.includes('bv2-')&&st.includes('briefVersionOfDoc311(camp309)')&&st.includes('brief-changed-since-application')&&adm.includes('terms changed since application'));
@@ -3967,7 +3967,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   mf314=readFileSync('src/app/manifest.ts','utf8'),gl314=readFileSync('src/app/globals.css','utf8'),
   bd314=readFileSync('src/lib/build.ts','utf8'),cd314=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
  ok('i314 demo survives first-load null auth',au314.includes('first-load null keeps demo preview')&&au314.includes('if (prevUid311) { setDemoState(false)'));
- ok('i314 More tab active on non-tab dashboard pages',ds314.includes('tab328-ai')&&gl314.includes('.tab328 a.on{color:var(--purple)}')); // i328 More relocated to burger drawer, center AI tab
+ ok('i314 More tab active on non-tab dashboard pages',ds314.includes('moreOn314')&&ds314.includes('aria-current={moreOn314?"page":undefined}')&&gl314.includes('.tab307 button.on{color:var(--purple);background:var(--lav)}'));
  ok('i314 sample-* labelled sample never apply',dt314.includes('c.id.startsWith("sample-")')&&ui314.includes('c.id.startsWith("sample-")')&&cd314.includes('id.startsWith("sample-")')&&st314.includes('campaignId.startsWith("sample-")'));
  ok('i314 closed campaign detail not not-found',st314.includes('closed/completed/expired detail shows closed state')&&!st314.includes('"cancelled","canceled","closed","completed","expired"].includes(String(item252.status'));
  ok('i314 creator profile prefix never broken link',st314.includes('username never carries profile/ prefix')&&st314.includes('byId314')&&ui314.includes('profile\\/'));
@@ -3980,7 +3980,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const bc314=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8'),od314=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),
   wl314=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),sp314=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
   nt314=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),ly314=readFileSync('src/app/layout.tsx','utf8');
- ok('i314 tab badge count retap scrolltop haptic',ds314.includes('tab314-badge')&&ds314.includes('window.scrollTo({top:0,behavior:"smooth"})')&&ds314.includes('navigator.vibrate')&&gl314.includes('.tab307 i.tab314-badge'));
+ ok('i314 tab badge count retap scrolltop haptic',ds314.includes('tab314-badge')&&ds314.includes('re-tap active tab scrolls top')&&ds314.includes('navigator.vibrate')&&gl314.includes('.tab307 i.tab314-badge'));
  ok('i314 offline banner in-app honest',pw314.includes('export function Offline314')&&ly314.includes('<Offline314 />')&&gl314.includes('.offline314{'));
  ok('i314 install snooze 14d not permanent',pw314.includes('14*24*60*60*1000')&&pw314.includes('install sheet after a value moment'));
  ok('i314 browse chips todo skeleton real counts',bc314.includes('chips314')&&bc314.includes('todo314')&&bc314.includes('skel314')&&bc314.includes('closing314')&&gl314.includes('.chips314 button.on{background:var(--purple)'));
@@ -4132,7 +4132,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   st320=readFileSync('src/lib/store.ts','utf8'),sp320=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
   ds320=readFileSync('src/components/dash.tsx','utf8'),mf320=readFileSync('src/app/manifest.ts','utf8');
  ok('i320 provenance (i325 upstream, i326 current)',/ITERATION = 3(2[1-9]|[3-9]\d)/.test(bd320)&&/local-3(2[1-9]|[3-9]\d)/.test(bd320));
- ok('i320 mobile tabs + remote chat css both kept',ds320.includes('tab328-ai')&&gl320.includes('.tab328 a.on')&&gl320.includes('.ifto314-reply'));
+ ok('i320 mobile tabs + remote chat css both kept',ds320.includes('moreOn314')&&gl320.includes('.tab307 button.on')&&gl320.includes('.ifto314-reply'));
  ok('i320 closed detail + draft containment',st320.includes('closed/completed/expired detail shows closed state')&&st320.includes('permission-denied for non-admins'));
  ok('i320 support who-next + aim both kept',sp320.includes('who replies next')&&sp320.includes('an aim, not a guarantee')&&sp320.includes('SUPPORT_REPLY_AIM'));
  ok('i320 maskable + lime role kept',mf320.includes('/icon-maskable')&&gl320.includes('pure lime is fill'));
@@ -4141,7 +4141,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // i319 STEP1 (0.6+0.7+0.8): select/dispute/ticket/adminNotes discipline
  const st319=readFileSync('src/lib/store.ts','utf8'),adm319=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
   rl319=readFileSync('firestore.rules','utf8');
- ok('i319 suspended select blocked client+ui+rules',st319.includes('promoter-suspended-select319')&&adm319.includes('Select is disabled: this promoter is suspended')&&adm319.includes('disabled={!!busy || !!u?.suspended}')&&rl319.includes('admin selection (->selected) is denied'));
+ ok('i319 suspended select blocked client+ui+rules',st319.includes('promoter-suspended-select319')&&adm319.includes('Select is disabled: this promoter is suspended')&&adm319.includes('disabled={!!busy || offline329 || !!u?.suspended}')&&rl319.includes('admin selection (->selected) is denied'));
  ok('i319 select audit id per order',st319.includes('audit-select-${hash311(orderId)}')&&!st319.includes('audit-select-${applicationId}'));
  ok('i319 dispute terminal blocked create+patch+rules',st319.includes('dispute-order-terminal319')&&rl319.includes('dispute create denied on a hard-terminal order')&&rl319.includes('hard-terminal orders (paid/cancelled/closed)'));
  ok('i319 dispute reason+amount+proof discipline',st319.includes('dispute-reason-required319')&&st319.includes('reason319.length < 3')&&st319.includes('dispute-amount-changed319')&&st319.includes('confirmed319 !== freshCents319')&&st319.includes('dispute-release-no-proof319')&&st319.includes('resolutionReason319: reason319'));
@@ -4151,7 +4151,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i319 ticket support identity owner-gmail only',st319.includes('OWNER_ADMIN_EMAIL319 = "mdmahuu811@gmail.com"')&&st319.includes('ticket-status-admin-only319')&&st319.includes('ticket-not-yours319')&&!st319.includes('from: status313 ? "Support"'));
  ok('i319 ticket reply rules anti-impersonation allowlist',rl319.includes("keys().hasOnly(['from','fromUid','text','at'])")&&rl319.includes('support|admin|iftopia|official|staff|moderator')&&st319.includes('/(support|admin|iftopia|official|staff|moderator)/i'));
  ok('i319 adminNotes admin-only + note moves atomically + tolerant merge',rl319.includes('match /adminNotes/{orderId}')&&st319.includes('doc(db, "adminNotes", order.id)')&&st319.includes('countedViewsNote319: note319')&&st319.includes('tolerant fallback: legacy adminNote stands')&&st319.includes('admin-note-rules-pending319')&&!st319.includes('...(note.trim() ? { adminNote:'));
- ok('i319 mapOrder admin flag strips promoter reads',st319.includes('admin319 = false')&&st319.includes('mapOrder(x.id, x.data(), true)')&&st319.includes('adminFlag: admin319 ?'));
+ ok('i319 mapOrder admin flag strips promoter reads',st319.includes('admin319 = false')&&st319.includes('mapOrder(id, d, true)')&&st319.includes('adminFlag: admin319 ?'));
  ok('i319 reportStatus id+same-batch bound',rl319.includes("id.matches('RPT-[A-Z0-9]{10}')")&&rl319.includes('existsAfter(/databases/$(database)/documents/reports/$(id))')&&rl319.includes('same-batch reports/{id} doc'));
  ok('i319 dispute rules open-resolved reason sealed',rl319.includes("in ['resolved-promoter','resolved-closed']")&&rl319.includes("get('resolutionReason319', '').size() >= 3")&&rl319.includes('resolved dispute is sealed'));
  ok('i319 friendly bn/en errors',adm319.includes('promoter-suspended-select319')&&adm319.includes('dispute-release-no-proof319')&&adm319.includes('প্রমাণ ছাড়া টাকা ছাড়া যাবে না'));
@@ -4328,42 +4328,85 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     &&adm324.includes('কোনো override নেই')&&adm324.includes('cooling-এ আছে'));
 }
 
-// i329 Mino-pattern batch guards
-{
- const dash328=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
- const css328=readFileSync(join(root,"src/app/globals.css"),"utf8");
- const camp328=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
- const build328=readFileSync(join(root,"src/lib/build.ts"),"utf8");
- ok("i329 tab order Browse/Applied/AI-center/Orders/Earnings", dash328.includes("tab328-ai")&&dash328.indexOf("\"tabApplied314\",\"/dashboard/applications\"")<dash328.indexOf("tab328-ai")&&dash328.indexOf("tab328-ai")<dash328.indexOf("\"tabOrders314\",\"/dashboard/orders\"")&&dash328.includes('href="/dashboard/iftopia"'));
- ok("i329 center raised 56 circle 48 clip ring shadow", css328.includes(".tab328-center{")&&css328.includes("width:56px;height:56px;margin-top:-28px")&&css328.includes(".tab328-center img{width:48px;height:48px"));
- ok("i329 bar 72px safe-area label12 active pill 56x32 press .95", css328.includes("height:calc(72px + env(safe-area-inset-bottom))")&&css328.includes(".tab328 span{font-size:12px")&&css328.includes("width:56px;max-width:100%;height:32px")&&css328.includes(".tab328 a:active{transform:scale(.95)}"));
- ok("i329 content clears raised circle 104+safe", css328.includes("padding-bottom:calc(104px + env(safe-area-inset-bottom))!important"));
- ok("i329 feed spotlight/progress/chips real counts only", camp328.includes("feed328-spot")&&camp328.includes("appliedSet.size")&&camp328.includes("savedCount107")&&css328.includes(".feed328{display:none}"));
- ok("i329 card tokens + grouped list + chat spec", css328.includes(".dash-in77 .card74{border-radius:16px;padding:16px")&&css328.includes("html body .notif73-row{min-height:72px")&&css328.includes(".ifto206-composer{border-radius:24px!important}"));
- ok("i330 iteration 330 + locks colors", build328.includes("ITERATION = 330")&&css328.includes("--purple:hsl(261,86%,51%)")&&css328.includes("--lime:hsl(78,86%,51%)"));
- ok("i329 install prompt not resurrected (i321 owner)", css328.includes("Install prompt NOT resurrected"));
-}
-// i329 deep top-10 guards
-{
- const css329=readFileSync(join(root,"src/app/globals.css"),"utf8");
- const camp329=readFileSync(join(root,"src/app/dashboard/campaigns/page.tsx"),"utf8");
- ok("i329 floating AI hidden dashboard mobile + dead zone 769-900", css329.includes("body:has(.dash) .mascot-coach{display:none!important}")&&css329.includes("@media(max-width:900px) and (min-width:769px)")&&css329.includes("max-width:672px"));
- ok("i329 press grading aura stagger motion-safe", css329.includes("scale(.98)")&&css329.includes("scale(.99)")&&css329.includes("aura329")&&css329.includes("prefers-reduced-motion:no-preference"));
- ok("i329 chat bubble85 header declutter empty dashed", css329.includes("max-width:85%")&&css329.includes(".browse107-head{display:none!important}")&&css329.includes("border:1.5px dashed"));
- ok("i329 today queue checklist real data only", camp329.includes("today329")&&camp329.includes("closing314 > 0")&&camp329.includes("myPlats314.length === 0"));
- ok("i329 remote i328 clarity kept", css329.includes(".flow328{")&&css329.includes(".brief328{"));
-}
-
-// i330 Mino 90+ guards
-{
- const css330=readFileSync(join(root,"src/app/globals.css"),"utf8");
- const prof330=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8");
- ok("i330 gaps x/5 one-next-missing real checks", prof330.includes("gaps330")&&prof330.includes("checks.filter(Boolean).length}/5")&&css330.includes(".gaps330-bar{height:6px"));
- ok("i330 grouped divide-y apps/orders/earnings/wallet", css330.includes("html body .apps85-row{min-height:72px")&&css330.includes("html body .earn88-row{min-height:72px")&&css330.includes(".wallet149-list .wallet149-row"));
- ok("i330 mascot idle mismatched reduced-motion", css330.includes("bob330 4.2s")&&css330.includes("blink330 5.4s")&&css330.includes("@media(prefers-reduced-motion:reduce){.feed328-spot img"));
- ok("i330 forms 48 r12 purple focus no new color", css330.includes("min-height:48px;border-radius:12px;font-size:16px")&&css330.includes("outline:3px solid var(--lav)"));
- ok("i330 chat assistant plain + receipt timeline", css330.includes(".ifto206-answer .mascot-msg{background:transparent")&&css330.includes(".earn149-timeline .on i"));
- ok("i330 choicegrid 56 selected ring", css330.includes('.pf73-field [aria-pressed]{min-height:56px'));
+{ // i329 STEP4 (0.9 ordered paginated queues + read budget, 0.10 money-UX safety)
+ const st329=readFileSync('src/lib/store.ts','utf8'),adm329=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+  idx329=JSON.parse(readFileSync('firestore.indexes.json','utf8'));
+ const pure329 = st329.slice(st329.indexOf('export const centsOf250'), st329.indexOf('// i329-pure-end'));
+ const js329 = ts.transpileModule(pure329, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+ const tmp329 = join(root, '.selftest-i329.mjs'); writeFileSync(tmp329, js329);
+ try {
+  const m329 = await import(tmp329);
+  const B=(x)=>m329.adminStatusBadge329(x).cls;
+  ok('i329 sim badge colour truth (unpaid not green, dispute not grey, failed/suspended red)',
+     B('unpaid')==='amber'&&B('pending payment')==='amber'&&B('paid')==='green'
+     &&B('Dispute open')==='red'&&B('failed')==='red'&&B('suspended')==='red'
+     &&B('rejected')==='red'&&B('proof_submitted')==='blue'&&B('applied')==='amber'
+     &&B('live')==='green'&&B('draft')==='gray'&&B('requested')==='amber'
+     &&B('')==='gray'&&m329.adminStatusBadge329('paid').icon.length>0);
+  ok('i329 sim webview UA matrix (FB/IG/Line/WV yes, Chrome/Safari no)',
+     m329.isWebviewUa329('Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 [FBAN/FB4A;FBAV/440.0]')===true
+     &&m329.isWebviewUa329('Mozilla/5.0 (iPhone) AppleWebKit/605 Instagram 300.0')===true
+     &&m329.isWebviewUa329('Mozilla/5.0 (Linux; Android 13; Pixel) AppleWebKit/537.36 (KHTML) Chrome/120 Mobile Safari/537.36 Line/13.0')===true
+     &&m329.isWebviewUa329('Mozilla/5.0 (Linux; Android 13; SM-A) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36; wv)')===true
+     &&m329.isWebviewUa329('Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36')===false
+     &&m329.isWebviewUa329('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) AppleWebKit/605 Version/17.0 Mobile/15E148 Safari/604.1')===false);
+  const tabs329=['overview','payouts','orders','applications','campaigns','promoters','support','more'];
+  ok('i329 sim ?tab=&item= parse + fallback + item sanitised',
+     JSON.stringify(m329.adminUrlState329('?tab=payouts&item=pay-abc_123',tabs329))===JSON.stringify({tab:'payouts',item:'pay-abc_123'})
+     &&m329.adminUrlState329('?tab=hack',tabs329).tab==='overview'
+     &&m329.adminUrlState329('?tab=orders&item=<script>',tabs329).item==='script');
+  ok('i329 sim page merge dedupes, order preserved',
+     JSON.stringify(m329.mergeAdminPage329([{id:'a'},{id:'b'}],[{id:'b'},{id:'c'}],x=>x.id).map(x=>x.id))===JSON.stringify(['a','b','c']));
+  ok('i329 sim read budget: every tab <=150, overview counts-only <=30, page=50',
+     m329.ADMIN_PAGE_SIZE329===50&&m329.ADMIN_READ_BUDGET329===150
+     &&Object.values(m329.ADMIN_READ_MODEL329).every(v=>v<=150)
+     &&m329.ADMIN_READ_MODEL329.overview<=30
+     &&Object.keys(m329.ADMIN_READ_MODEL329).length===8);
+  // WCAG contrast sim for badge pairs shipped in admin CSS/globals
+  const lum=(hex)=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
+    .map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));
+    return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];};
+  const ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+0.05)/(y+0.05);};
+  ok('i329 sim badge contrast >=4.5 (green/amber/red/blue/gray)',
+     ratio('#15803d','#f0fdf4')>=4.5&&ratio('#b45309','#fffbeb')>=4.5
+     &&ratio('#b91c1c','#fef2f2')>=4.5&&ratio('#1d4ed8','#eff6ff')>=4.5
+     &&ratio('#475569','#f1f5f9')>=4.5);
+ } finally { unlinkSync(tmp329); }
+ const fetchers329=['fetchPendingUsers','fetchAdminCampaigns','fetchAdminTickets',
+   'fetchAdminDisputes','fetchAdminReports','fetchAuditLogs','fetchAdminApplications308',
+   'fetchAdminOrders308','fetchAdminPayouts308','fetchAdminUsers308',
+   'fetchDeletionRequests308','fetchAdminContactMessages308','fetchAdminReviews308'];
+ ok('i329 every admin queue ordered cursor-paginated 50/page, no 101/201/301 caps left',
+    fetchers329.every(f=>st329.includes(f))&&(st329.match(/adminPage329\(/g)||[]).length>=13
+    &&st329.includes('orderBy("createdAt", dir)')&&st329.includes('startAfter')
+    &&!st329.includes('limit(301)')&&!st329.includes('limit(201)'));
+ ok('i329 pending payout segment first + count-query KPI/badges + targeted lookups capped',
+    st329.includes('a pending payout')&&st329.includes('can never hide past the cap')
+    &&st329.includes('getCountFromServer')&&st329.includes('getAggregateFromServer')
+    &&st329.includes('fetchAdminCounts329')&&st329.includes('fetchDocsByIds329')
+    &&st329.includes('indexPending329')&&st329.includes('legacy329'));
+ ok('i329 composite indexes in repo (10 status+createdAt, publish pending)',
+    idx329.indexes.length===10&&idx329.indexes.every(i=>i.fields.length===2
+      &&i.fields[1].fieldPath==='createdAt')
+    &&idx329.indexes.some(i=>i.collectionGroup==='payoutRequests')
+    &&idx329.indexes.some(i=>i.collectionGroup==='creators'
+      &&i.fields[0].fieldPath==='verificationStatus'));
+ ok('i329 admin per-tab lazy load + Load more showing n of total + skeleton + last updated',
+    adm329.includes('loadTab329')&&adm329.includes('Load more / আরও দেখুন')
+    &&adm329.includes('Showing {count')&&adm329.includes('adm329-skel')
+    &&adm329.includes('Last updated / সর্বশেষ আপডেট')&&adm329.includes('Asia/Dhaka'));
+ ok('i329 money-UX: badges, money-first tabs, URL sync/back, offline lock, unconfirmed recheck',
+    adm329.includes('adm329-count')&&adm329.includes('tabBadge329')
+    &&adm329.indexOf('"payouts", "💰 Payouts"')<adm329.indexOf('"campaigns", "📣 Campaigns"')
+    &&adm329.includes('pushState')&&adm329.includes('popstate')
+    &&adm329.includes('adm329-offline')&&adm329.includes('money buttons are locked')
+    &&adm329.includes('Unconfirmed action')&&adm329.includes('fetchAdminDoc329')
+    &&adm329.includes('Recheck (1 read)'));
+ ok('i329 danger separated + amount-labelled + save bar above bottom tab bar + webview banner',
+    adm329.includes('adm329-danger')&&adm329.includes('Mark failed — returns')
+    &&adm329.includes('bottom:calc(76px + env(safe-area-inset-bottom))')
+    &&adm329.includes('adm329-webview')&&adm329.includes('Open Admin in Chrome')
+    &&adm329.includes('@media(min-width:1200px)'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -678,14 +678,20 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
 }
 
 export type PendingUser = { uid: string; name: string; username: string; category: string; location: string; status: string; createdAt?: string; appeal314?: string };
-export async function fetchPendingUsers(): Promise<PendingUser[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "creators"), where("verificationStatus", "in", ["pending", "appeal_pending"]), limit(101)))); // i308 appeals join the queue; i311 limit+1
-  return trunc311(snap.docs.map((x) => { const d = x.data(); return { uid: x.id, name: String(d.name || "Creator"), username: String(d.username || ""), category: String(d.category || ""), location: String(d.location || ""), status: d.verificationStatus === "appeal_pending" ? "Appeal pending" : "Pending review",
-      appeal314: String(d.verificationAppeal || d.appealReason || "").slice(0, 500) || undefined, // i314 admin sees why
-      createdAt: isoOf311(d.createdAt) || undefined }; })
-    .sort((a, b) => byCreatedAsc311({ ...a, id: a.uid }, { ...b, id: b.uid })), snap.docs.length, 100); // i311 FIFO
+function mapPending329(id: string, d: Record<string, unknown>): PendingUser {
+  return { uid: id, name: String(d.name || "Creator"), username: String(d.username || ""),
+    category: String(d.category || ""), location: String(d.location || ""),
+    status: d.verificationStatus === "appeal_pending" ? "Appeal pending" : "Pending review",
+    appeal314: String(d.verificationAppeal || d.appealReason || "").slice(0, 500) || undefined, // i314 admin sees why
+    createdAt: isoOf311(d.createdAt) || undefined };
+}
+// i329 (0.9) verification queue: ordered, 50/page, cursor.
+export async function fetchPendingUsers(cursor329?: AdminCursor329 | null,
+  totalHint329?: number | null): Promise<AdminPage329<PendingUser>> {
+  return adminPage329({ col: "creators", totalHint: totalHint329,
+    baseWhere: [["verificationStatus", "in", ["pending", "appeal_pending"]]], // i308 appeals join the queue
+    map: mapPending329, key: (u) => u.uid,
+    sort: (a, b) => byCreatedAsc311({ ...a, id: a.uid }, { ...b, id: b.uid }) }, cursor329); // i311 FIFO
 }
 export async function setVerification(uid: string, approved: boolean) {
   const { db } = await import("@/lib/firebase");
@@ -701,13 +707,31 @@ export async function setVerification(uid: string, approved: boolean) {
   await timeout(b232.commit(), 8000);
 }
 export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string; category?: string; desc?: string; creatorsNeeded?: number; selected?: number; applied?: number; ratePerMillion?: number; platform?: string; deadlineDate?: string; funded?: boolean; assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap; briefVersion?: string; createdAt?: string; budgetCents?: number; rateCents?: number };
-export async function fetchAdminCampaigns(): Promise<AdminCampaign[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(101)))); // i311 limit+1
-  return trunc311(snap.docs.map((x) => { const d = x.data(); const m = mapCampaign(x.id, d); return { id: x.id, title: m.title, brand: m.brand, budget: m.budget, status: String(d.status || "draft"), category: m.category, desc: m.desc, creatorsNeeded: m.creatorsNeeded, selected: m.selected, applied: m.applied, ratePerMillion: m.ratePerMillion, platform: m.platform, deadlineDate: m.deadlineDate, funded: m.funded, assetPack: m.assetPack, rights: m.rights, briefVersion: m.briefVersion, createdAt: m.createdAt, budgetCents: m.budgetCents, rateCents: m.rateCents }; })
-    .sort((a, b) => (a.status === "live" ? 0 : 1) - (b.status === "live" ? 0 : 1)
-      || String(a.deadlineDate || "9999").localeCompare(String(b.deadlineDate || "9999")) || byCreatedAsc311(a, b)), snap.docs.length, 100); // i311 live first, deadline asc
+function mapAdminCampaign329(id: string, d: Record<string, unknown>): AdminCampaign {
+  const m = mapCampaign(id, d);
+  return { id, title: m.title, brand: m.brand, budget: m.budget,
+    status: String(d.status || "draft"), category: m.category, desc: m.desc,
+    creatorsNeeded: m.creatorsNeeded, selected: m.selected, applied: m.applied,
+    ratePerMillion: m.ratePerMillion, platform: m.platform,
+    deadlineDate: m.deadlineDate, funded: m.funded, assetPack: m.assetPack,
+    rights: m.rights, briefVersion: m.briefVersion, createdAt: m.createdAt,
+    budgetCents: m.budgetCents, rateCents: m.rateCents };
+}
+// i329 (0.9) campaigns: draft/paused (needs a decision) segment first,
+// then the rest oldest-first; 50/page cursor.
+export async function fetchAdminCampaigns(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<AdminCampaign>> {
+  return adminPage329({ col: "campaigns",
+    actionable: { field: "status", values: ["draft", "paused"] },
+    map: mapAdminCampaign329, key: (c) => c.id,
+    sort: (a, b) => (a.status === "live" ? 0 : 1) - (b.status === "live" ? 0 : 1)
+      || String(a.deadlineDate || "9999").localeCompare(String(b.deadlineDate || "9999"))
+      || byCreatedAsc311(a, b) }, cursor329); // i311 live first within page, deadline asc
+}
+// i329 (0.9) targeted campaign lookups for a queue page (cap 20 reads).
+export async function fetchAdminCampaignsByIds329(ids: string[]): Promise<AdminCampaign[]> {
+  const docs = await fetchDocsByIds329("campaigns", ids, 20);
+  return [...docs.entries()].map(([id, d]) => mapAdminCampaign329(id, d));
 }
 export async function setCampaignStatus(id: string, status: string) {
   if (!["draft", "live", "paused", "closed", "completed", "cancelled"].includes(status))
@@ -857,7 +881,15 @@ export async function fetchMyTickets98(uid: string): Promise<{ items: TicketDoc[
     return { items: snap.docs.map((x) => mapTicket(x.id, x.data())), ok: true };
   } catch { return { items: [], ok: false }; } // i232 load error is not empty
 }
-export const fetchAdminTickets = () => queryTickets(null, "", true);
+// i329 (0.9) admin tickets: open segment first, ordered, 50/page.
+export async function fetchAdminTickets(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<TicketDoc>> {
+  return adminPage329({ col: "tickets",
+    actionable: { field: "status", values: ["open"] },
+    map: (id, d) => mapTicket(id, d), key: (t) => t.id,
+    sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
+      || byCreatedAsc311(a, b) }, cursor329); // i311 open FIFO; failure throws, never fake-empty
+}
 // i319 (0.8) sole admin identity for support replies: verified owner
 // Gmail only (mirrors auth.tsx OWNER_ADMIN_EMAIL304 + rules isAdmin email
 // arm). Caller-supplied status/from can never mint a Support reply.
@@ -955,17 +987,24 @@ export async function createDisputeDoc(uid: string, f: Record<string, unknown>):
   }), 8000);
   return id;
 }
-export async function fetchAdminDisputes(): Promise<DisputeDoc[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "disputes"), limit(101))));
-  return trunc311(snap.docs.map((x) => { const d = x.data(); const s = (k: string) => String(d[k] || "");
-    return { id: x.id, orderId: s("orderId"), reason: s("reason"), detail: s("detail"),
-      evidenceLink: s("evidenceLink"), status: s("status") || "open", raisedBy: s("raisedBy"),
-      resolutionReason319: s("resolutionReason319") || undefined, // i319
-      resolvedAmountCents319: Number.isInteger(d.resolvedAmountCents319) ? Number(d.resolvedAmountCents319) : undefined,
-      createdAt: isoOf311(d.createdAt) || undefined }; })
-    .sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || byCreatedAsc311(a, b)), snap.docs.length, 100); // i311 open FIFO
+function mapDispute329(id: string, d: Record<string, unknown>): DisputeDoc {
+  const str = (k: string) => String(d[k] || "");
+  return { id, orderId: str("orderId"), reason: str("reason"), detail: str("detail"),
+    evidenceLink: str("evidenceLink"), status: str("status") || "open",
+    raisedBy: str("raisedBy"),
+    resolutionReason319: str("resolutionReason319") || undefined, // i319
+    resolvedAmountCents319: Number.isInteger(d.resolvedAmountCents319)
+      ? Number(d.resolvedAmountCents319) : undefined,
+    createdAt: isoOf311(d.createdAt) || undefined };
+}
+// i329 (0.9) disputes: open segment first, ordered, 50/page.
+export async function fetchAdminDisputes(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<DisputeDoc>> {
+  return adminPage329({ col: "disputes",
+    actionable: { field: "status", values: ["open"] },
+    map: mapDispute329, key: (d) => d.id,
+    sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
+      || byCreatedAsc311(a, b) }, cursor329); // i311 open FIFO
 }
 // i319 (0.7) bare status setter removed: it bypassed every resolve guard
 // (open-only, money checks, slot-free, reason). resolveDispute308 is the
@@ -1182,6 +1221,248 @@ export function payoutIntegrity324(input: { declaredGrossCents?: unknown; counte
     mismatch: reasons.length > 0, reasons };
 }
 // i324-pure-end
+// i329-pure-start (0.9 ordered paginated queues + read budget, 0.10
+// money-UX safety; selftest extracts this block). Pure only: badge
+// truth, webview detect, URL tab/item parse, page merge, read model.
+export const ADMIN_PAGE_SIZE329 = 50; // i329 (0.9) 50/page, cursor
+// i329 (0.10) status colour truth: exact tokens, never substring traps
+// ("unpaid" is NOT paid-green, dispute is NOT grey, failed/suspended
+// are red). Icon + text always together (colour-blind safe).
+export type AdminBadge329 = { cls: "green" | "amber" | "red" | "blue" | "gray"; icon: string };
+export function adminStatusBadge329(status: string): AdminBadge329 {
+  const v = String(status || "").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  if (v.includes("disput")) return { cls: "red", icon: "⚖️" };
+  if (["failed", "failure", "suspended", "rejected", "declined", "cancelled", "canceled",
+       "expired", "withdrawn", "returned", "refunded", "blocked"].includes(v))
+    return { cls: "red", icon: "⛔" };
+  if (["paid", "payment sent", "payout sent", "approved", "proof approved", "verified",
+       "selected", "completed", "complete", "live", "funded", "public", "resolved promoter",
+       "action taken", "answered"].includes(v)) return { cls: "green", icon: "✔" };
+  if (["proof submitted", "submitted", "under review", "review", "shortlisted"].includes(v))
+    return { cls: "blue", icon: "🔎" };
+  if (["unpaid", "pending payment", "payment pending", "pending", "pending review",
+       "appeal pending", "requested", "processing", "scheduled", "in progress", "applied",
+       "open", "revision requested", "revision", "not funded", "appeal"].includes(v))
+    return { cls: "amber", icon: "⏳" };
+  if (["draft", "paused", "closed", "hidden", "dismissed", "resolved closed"].includes(v))
+    return { cls: "gray", icon: "🗄" };
+  return { cls: "gray", icon: "•" };
+}
+// i329 (0.10) in-app webviews (Facebook/Instagram/Line/TikTok/Android
+// WebView) break Google sign-in + downloads: banner says open in Chrome.
+export function isWebviewUa329(ua: string): boolean {
+  const s = String(ua || "");
+  return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat|Twitter|; wv\)|WebView/i.test(s);
+}
+// i329 (0.10) ?tab=&item= deep link parse: unknown tab falls back to
+// overview, item is a bounded doc-id-ish token only.
+export function adminUrlState329(search: string, tabs: readonly string[]):
+  { tab: string; item: string } {
+  const p = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+  const tab = p.get("tab") || "";
+  const item = (p.get("item") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 140);
+  return { tab: tabs.includes(tab) ? tab : "overview", item };
+}
+// i329 (0.9) append a page without duplicates (status can change
+// between pages; the same doc must never render twice / double-pay UI).
+export function mergeAdminPage329<T>(existing: T[], next: T[], key: (x: T) => string): T[] {
+  const seen = new Set(existing.map(key));
+  return [...existing, ...next.filter((x) => !seen.has(key(x)))];
+}
+// i329 (0.9) read-budget model: worst-case document reads for one
+// refresh of a tab (page = 50; hasMore from the count query, no probe
+// doc; supporting lookups capped, counts = 1 aggregation read each).
+// Target: every tab ≤150,
+// overview (counts only) ≤30. Today before i329: ~2,618 (all queues).
+export const ADMIN_READ_MODEL329: Record<string, number> = {
+  overview: 15 + 3 + 1 + 1, // counts + health probes + announcement + kill switch
+  payouts: 50 + 30 + 50 + 2, // +1 count query per queue // page + promoter lookups (cap) + orders page for integrity display
+  orders: 50 + 50 + 20 + 1, // page + adminNotes for page + campaign lookups (cap)
+  applications: 50 + 30 + 20 + 1, // page + promoter lookups + campaign lookups (caps)
+  campaigns: 50 + 50 + 2, // page + applications page (applied counts)
+  promoters: 50 + 50 + 50, // verification + promoters + users merge; totals from counts, no extra count query
+  support: 50 + 50 + 2, // tickets page + contact page
+  more: 50 + 50 + 2, // disputes + reports first; reviews/audit/deletions lazy on open
+};
+export const ADMIN_READ_BUDGET329 = 150;
+// i329-pure-end
+// i329 (0.9) ordered cursor pagination engine for every admin queue:
+// orderBy createdAt (oldest first = FIFO), 50/page, actionable segment
+// first where statuses are canonical (a pending payout can never hide
+// past the cap behind paid history), count-query total for
+// "showing n of total", hasMore without a probe doc when total known.
+// Fallbacks stay honest and hide nothing: composite index not yet
+// published -> unordered cursor page + indexPending329 flag; legacy
+// docs without createdAt (total > ordered total) -> unordered cursor
+// page + legacy329 flag. Load more always reaches every doc.
+export type AdminCursor329 = { seg: number; snap: unknown; seen: string[];
+  mode: "ordered" | "unordered"; total: number | null;
+  indexPending329?: boolean; legacy329?: boolean };
+export type AdminPage329<T> = { items: T[]; cursor: AdminCursor329 | null;
+  hasMore: boolean; total: number | null; indexPending329?: boolean;
+  legacy329?: boolean; truncated311?: boolean };
+type AdminQueueCfg329<T> = { col: string; totalHint?: number | null;
+  baseWhere?: [string, string, unknown][];
+  actionable?: { field: string; values: string[] };
+  dir?: "asc" | "desc";
+  map: (id: string, d: Record<string, unknown>) => T;
+  key: (x: T) => string; sort?: (a: T, b: T) => number };
+async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
+  cursorIn?: AdminCursor329 | null): Promise<AdminPage329<T>> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const dir = cfg.dir || "asc";
+  const baseCons = () => (cfg.baseWhere || []).map(([f, op, v]) =>
+    fs.where(f, op as never, v as never));
+  const countOf = async (cons: unknown[]): Promise<number | null> => {
+    try { const s = await timeout(fs.getCountFromServer(
+      fs.query(fs.collection(db, cfg.col), ...(cons as never[]))));
+      return s.data().count; } catch { return null; } };
+  let total = cursorIn ? cursorIn.total
+    : cfg.totalHint !== undefined ? cfg.totalHint : await countOf(baseCons());
+  let mode: "ordered" | "unordered" = cursorIn?.mode || "ordered";
+  let legacy329 = !!cursorIn?.legacy329;
+  let indexPending329 = !!cursorIn?.indexPending329;
+  const seen = new Set(cursorIn?.seen || []);
+  let seg = cursorIn?.seg ?? (cfg.actionable ? 0 : 1);
+  let snap: unknown = cursorIn?.snap ?? null;
+  const items: T[] = [];
+  let exhausted = false, probeMore = false;
+  const fetchSeg = async (want: number) => {
+    const cons: unknown[] = [...baseCons()];
+    if (mode === "ordered") {
+      if (cfg.actionable && seg === 0)
+        cons.push(fs.where(cfg.actionable.field, "in", cfg.actionable.values));
+      if (cfg.actionable && seg === 1) { // not-in is an inequality:
+        cons.push(fs.where(cfg.actionable.field, "not-in", cfg.actionable.values));
+        cons.push(fs.orderBy(cfg.actionable.field)); // first orderBy = inequality field
+      }
+      cons.push(fs.orderBy("createdAt", dir));
+    }
+    if (snap) cons.push(fs.startAfter(snap as never));
+    cons.push(fs.limit(want + (total === null ? 1 : 0))); // probe only if total unknown
+    const s = await timeout(fs.getDocs(
+      fs.query(fs.collection(db, cfg.col), ...(cons as never[]))));
+    return s.docs;
+  };
+  for (let round = 0; round < 8 && items.length < ADMIN_PAGE_SIZE329 && !exhausted; round++) {
+    const want = ADMIN_PAGE_SIZE329 - items.length;
+    let docs;
+    try { docs = await fetchSeg(want); }
+    catch (e) {
+      const code = String((e as { code?: string })?.code || (e as Error)?.message || "");
+      if (mode === "ordered" && /failed-precondition|index/i.test(code)) {
+        // Composite index not published yet: unordered cursor page,
+        // nothing hidden, UI flags it. Restart scan; dedupe vs seen.
+        mode = "unordered"; indexPending329 = true; seg = 9; snap = null; continue;
+      }
+      throw e;
+    }
+    const fetched = docs.length;
+    if (total === null && fetched > want) { probeMore = true; docs = docs.slice(0, want); }
+    for (const d of docs) {
+      const item = cfg.map(d.id, d.data() as Record<string, unknown>);
+      if (!seen.has(cfg.key(item))) { seen.add(cfg.key(item)); items.push(item); }
+    }
+    if (docs.length) snap = docs[docs.length - 1];
+    const segDone = fetched < want + (total === null ? 1 : 0);
+    if (segDone) {
+      if (mode === "ordered" && cfg.actionable && seg === 0) { seg = 1; snap = null; }
+      else if (mode === "ordered" && total !== null && seen.size < total) {
+        // Legacy docs without createdAt/status are invisible to the
+        // ordered segments: rescan unordered (dedupe vs seen) so
+        // nothing hides. Flagged honestly in the UI.
+        mode = "unordered"; legacy329 = true; seg = 9; snap = null;
+      } else exhausted = true;
+    }
+  }
+  if (cfg.sort) items.sort(cfg.sort);
+  const loadedCount = seen.size;
+  if (exhausted && total !== null && loadedCount < total) legacy329 = true; // status/date-less legacy docs exist
+  const hasMore = probeMore || !exhausted;
+  return { items, total, hasMore, indexPending329, legacy329,
+    truncated311: hasMore, // i313 compat: truncated queues never hard-block
+    cursor: hasMore ? { seg, snap, seen: [...seen], mode, total,
+      indexPending329, legacy329 } : null };
+}
+// i329 (0.9) KPI + tab-badge counts via aggregation queries (1 read
+// each), never by loading queues. Money sums are recorded-figure sums
+// (amountCents / paidCents322); a failed query is null -> UI shows
+// "—", never a fake zero.
+export type AdminCounts329 = { promoters: number | null; liveCamps: number | null;
+  draftCamps: number | null; pendingApps: number | null; pendingProofs: number | null;
+  pendingPayouts: number | null; pendingPayoutCents: number | null;
+  paidCents: number | null; openTickets: number | null; openContact: number | null;
+  openDisputes: number | null; openReports: number | null;
+  pendingVerify: number | null; deletions: number | null };
+export async function fetchAdminCounts329(): Promise<AdminCounts329> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const cnt = async (col: string, cons: unknown[] = []): Promise<number | null> => {
+    try { const s = await timeout(fs.getCountFromServer(
+      fs.query(fs.collection(db, col), ...(cons as never[]))));
+      return s.data().count; } catch { return null; } };
+  const pendingStatus329 = ["requested", "processing", "pending", "approved", "scheduled"];
+  const agg = async (): Promise<{ pending: number | null; paid: number | null }> => {
+    try {
+      const [p, paid] = await Promise.all([
+        timeout(fs.getAggregateFromServer(fs.query(fs.collection(db, "payoutRequests"),
+          fs.where("status", "in", pendingStatus329)),
+          { amt: fs.sum("amountCents"), paidPart: fs.sum("paidCents322") })),
+        timeout(fs.getAggregateFromServer(fs.collection(db, "payoutRequests"),
+          { paidPart: fs.sum("paidCents322") })),
+      ]);
+      return { pending: Math.max(0, (p.data().amt || 0) - (p.data().paidPart || 0)),
+        paid: paid.data().paidPart || 0 };
+    } catch { return { pending: null, paid: null }; } };
+  const [promoters, liveCamps, draftCamps, pendingApps, pendingProofs,
+    pendingPayouts, openTickets, openContact, openDisputes, openReports,
+    pendingVerify, deletions, sums] = await Promise.all([
+    cnt("creators"), cnt("campaigns", [fs.where("status", "==", "live")]),
+    cnt("campaigns", [fs.where("status", "==", "draft")]),
+    cnt("applications", [fs.where("status", "==", "applied")]),
+    cnt("orders", [fs.where("status", "in",
+      ["proof_submitted", "Proof submitted", "submitted", "under review"])]),
+    cnt("payoutRequests", [fs.where("status", "in", pendingStatus329)]),
+    cnt("tickets", [fs.where("status", "==", "open")]),
+    cnt("contactMessages", [fs.where("status", "==", "open")]),
+    cnt("disputes", [fs.where("status", "==", "open")]),
+    cnt("reports", [fs.where("status", "in", ["open", "under-review"])]),
+    cnt("creators", [fs.where("verificationStatus", "in", ["pending", "appeal_pending"])]),
+    cnt("users", [fs.where("deletionRequest.status", "==", "requested")]),
+    agg(),
+  ]);
+  return { promoters, liveCamps, draftCamps, pendingApps, pendingProofs,
+    pendingPayouts, pendingPayoutCents: sums.pending, paidCents: sums.paid,
+    openTickets, openContact, openDisputes, openReports, pendingVerify, deletions };
+}
+// i329 (0.10) unconfirmed-action recheck: exactly 1 document read.
+export async function fetchAdminDoc329(col: string, id: string):
+  Promise<{ exists: boolean; status: string; updatedAt: string }> {
+  const { db } = await import("@/lib/firebase");
+  const { doc, getDoc } = await import("firebase/firestore");
+  const snap = await timeout(getDoc(doc(db, col, id)));
+  if (!snap.exists()) return { exists: false, status: "", updatedAt: "" };
+  const d = snap.data() as Record<string, unknown>;
+  return { exists: true, status: String(d.status || d.verificationStatus || "—"),
+    updatedAt: isoOf311(d.updatedAt) || isoOf311(d.createdAt) || "" };
+}
+// i329 (0.9) targeted supporting lookups by id (documentId in-chunks,
+// reads = docs that exist), capped so a tab refresh stays in budget.
+async function fetchDocsByIds329(col: string, ids: string[], cap: number):
+  Promise<Map<string, Record<string, unknown>>> {
+  const out = new Map<string, Record<string, unknown>>();
+  const uniq = [...new Set(ids.filter(Boolean))].slice(0, cap);
+  if (!uniq.length) return out;
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  for (let i = 0; i < uniq.length; i += 30) {
+    const s = await timeout(fs.getDocs(fs.query(fs.collection(db, col),
+      fs.where(fs.documentId(), "in", uniq.slice(i, i + 30)))));
+    s.docs.forEach((d) => out.set(d.id, d.data() as Record<string, unknown>));
+  }
+  return out;
+}
 // Iteration 98 stale-vs-zero: a failed load is NOT an empty account.
 export async function fetchMyApplications98(uid: string): Promise<{ items: AppDoc[]; ok: boolean; truncated?: boolean }> {
   try {
@@ -1558,12 +1839,14 @@ export async function fetchReportStatus(ref: string): Promise<ReportDoc | null> 
     return snap.exists() ? mapReport(snap.id, snap.data()) : null;
   } catch { return null; }
 }
-export async function fetchAdminReports(): Promise<ReportDoc[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "reports"), limit(101))));
-  return trunc311(snap.docs.map((x) => mapReport(x.id, x.data()))
-    .sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || byCreatedAsc311(a, b)), snap.docs.length, 100); // i311
+// i329 (0.9) reports: open/under-review segment first, ordered, 50/page.
+export async function fetchAdminReports(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<ReportDoc>> {
+  return adminPage329({ col: "reports",
+    actionable: { field: "status", values: ["open", "under-review"] },
+    map: (id, d) => mapReport(id, d), key: (r) => r.id,
+    sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
+      || byCreatedAsc311(a, b) }, cursor329); // i311
 }
 export async function setReportStatus(id: string, status: string) {
   if (!["open", "under-review", "action-taken", "dismissed"].includes(status)) throw new Error("report-status-invalid313");
@@ -1587,20 +1870,35 @@ export async function logAudit(actorUid: string, actor: string, action: string, 
   try { await addDocTo("auditLogs", { actorUid, actor: actor.slice(0,80), action: action.slice(0,80), target: target.slice(0,160), detail: detail.slice(0,500) }); } catch { /* local copy kept; rules redeploy pending */ } // i239 caps match rules
   return entry;
 }
-export async function fetchAuditLogs(): Promise<AuditEntry[]> {
-  const local = localAudit();
+function mapAudit329(id: string, d: Record<string, unknown>): AuditEntry {
+  const str = (k: string) => String(d[k] || "");
+  return { id, actor: str("actor"), action: str("action"), target: str("target"),
+    detail: str("detail"),
+    when: (d.createdAt as { toDate?: () => Date })?.toDate
+      ? (d.createdAt as { toDate: () => Date }).toDate().toISOString() : "" };
+}
+// i329 (0.9) audit log: newest first, 50/page; local copy merged on
+// the first page only (remote failure keeps the honest local copy);
+// truncation surfaced in admin via showing-n-of-total + Load more.
+export async function fetchAuditLogs(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<AuditEntry>> {
   try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "auditLogs"), limit(101)))); // i313 limit+1
-    const remote = snap.docs.map((x) => { const d = x.data(); const s = (k: string) => String(d[k] || "");
-      return { id: x.id, actor: s("actor"), action: s("action"), target: s("target"), detail: s("detail"),
-        when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toISOString() : "" }; });
-    const seen = new Set(remote.map((e) => e.action + e.target + e.when.slice(0, 16)));
-    return Object.assign([...remote, ...local.filter((e) => !seen.has(e.action + e.target + e.when.slice(0, 16)))]
-      .sort((a, b) => b.when.localeCompare(a.when)).slice(0, 100),
-      { truncated311: snap.docs.length > 100 }); // i313 truncation surfaced in admin
-  } catch { return local; }
+    const page = await adminPage329({ col: "auditLogs", dir: "desc",
+      map: mapAudit329, key: (e) => e.id,
+      sort: (a, b) => b.when.localeCompare(a.when) }, cursor329);
+    if (!cursor329) {
+      const local = localAudit();
+      const seen = new Set(page.items.map((e) => e.action + e.target + e.when.slice(0, 16)));
+      page.items = [...page.items,
+        ...local.filter((e) => !seen.has(e.action + e.target + e.when.slice(0, 16)))]
+        .sort((a, b) => b.when.localeCompare(a.when));
+    }
+    return page;
+  } catch {
+    if (cursor329) throw new Error("audit-load-failed329");
+    const local = localAudit();
+    return { items: local, cursor: null, hasMore: false, total: local.length };
+  }
 }
 
 // ---- Iteration 10: shortlist-through-auth, digest prefs, availability holds ----
@@ -1978,13 +2276,16 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
 // i308 applied count: promoters cannot write campaigns (admin-only rules),
 // so the counter cannot be incremented on apply. Admin UI computes the
 // real applied count from the applications list instead of trusting it.
-export async function fetchAdminApplications308(): Promise<AppDoc[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "applications"), limit(301))));
-  return trunc311(snap.docs.map((x) => mapApp(x.id, x.data()))
-    .sort((a, b) => (a.status === "applied" ? (a.shortlisted308 ? 0 : 1) : 2) - (b.status === "applied" ? (b.shortlisted308 ? 0 : 1) : 2)
-      || byCreatedAsc311(a, b)), snap.docs.length, 300); // i311 actionable FIFO
+// i329 (0.9) applications: waiting (applied) segment first oldest,
+// then decided; shortlisted first within page. 50/page cursor.
+export async function fetchAdminApplications308(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<AppDoc>> {
+  return adminPage329({ col: "applications",
+    actionable: { field: "status", values: ["applied"] },
+    map: (id, d) => mapApp(id, d), key: (a) => a.id,
+    sort: (a, b) => (a.status === "applied" ? (a.shortlisted308 ? 0 : 1) : 2)
+      - (b.status === "applied" ? (b.shortlisted308 ? 0 : 1) : 2)
+      || byCreatedAsc311(a, b) }, cursor329); // i311 actionable FIFO
 }
 export async function rejectApplication308(id: string, reason: string) {
   const { db } = await import("@/lib/firebase");
@@ -2010,23 +2311,33 @@ export async function shortlistApplication308(id: string, on: boolean) {
     tx.update(doc(db, "applications", id), { shortlisted308: on, updatedAt: serverTimestamp() });
   }), 8000);
 }
-export async function fetchAdminOrders308(): Promise<OrderDoc[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "orders"), limit(301))));
+// i329 (0.9) orders: proof-waiting/dispute segment first oldest, then
+// the rest; adminNotes merged for THIS page's ids only (documentId
+// in-chunks, reads = notes that exist), never a 301-doc scan.
+export async function fetchAdminOrders308(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<OrderDoc>> {
   const rank311 = (o: OrderDoc) => /proof submitted|submitted|under review/i.test(o.status) ? 0
     : orderMoneyState311(o.status) === "disputed" ? 1 : o.cancelRequestStatus === "requested" ? 2 : 3;
-  const items319 = snap.docs.map((x) => mapOrder(x.id, x.data(), true)); // i319 admin read keeps adminNote/adminFlag
+  const page = await adminPage329({ col: "orders",
+    actionable: { field: "status", values:
+      ["proof_submitted", "Proof submitted", "submitted", "under review", "Dispute open"] },
+    map: (id, d) => mapOrder(id, d, true), key: (o) => o.id, // i319 admin read keeps adminNote/adminFlag
+    sort: (a, b) => rank311(a) - rank311(b) || byCreatedAsc311(a, b) }, cursor329); // i311 proof queue FIFO
   try { // i319 internal counted-views notes live in admin-only adminNotes;
     // tolerant fallback: rules not yet published / read denied keeps the
     // legacy order.adminNote already mapped above, never fails the queue.
-    const notes319 = await timeout(getDocs(query(collection(db, "adminNotes"), limit(301))));
-    const byId319 = new Map(notes319.docs.map((x) => [x.id,
-      String((x.data() as Record<string, unknown>).countedViewsNote319 || "")]));
-    for (const o of items319) { const n319 = byId319.get(o.id); if (n319) o.adminNote = n319; }
+    const notes319 = await fetchDocsByIds329("adminNotes", page.items.map((o) => o.id), 50);
+    for (const o of page.items) {
+      const n319 = String(notes319.get(o.id)?.countedViewsNote319 || "");
+      if (n319) o.adminNote = n319;
+    }
   } catch { /* i319 tolerant fallback: legacy adminNote stands */ }
-  return trunc311(items319
-    .sort((a, b) => rank311(a) - rank311(b) || byCreatedAsc311(a, b)), snap.docs.length, 300); // i311 proof queue FIFO
+  return page;
+}
+// i329 (0.9) targeted order lookups (dispute amount-at-stake, cap 20).
+export async function fetchAdminOrdersByIds329(ids: string[]): Promise<OrderDoc[]> {
+  const docs = await fetchDocsByIds329("orders", ids, 20);
+  return [...docs.entries()].map(([id, d]) => mapOrder(id, d, true));
 }
 // i311 adminUpdateOrder308 deleted: dead unguarded writer, setCountedViews308 is the only amount path
 // i308 counted views + amount: admin confirms real counted views; amount
@@ -2150,25 +2461,33 @@ export async function decideCancel308(order: OrderDoc, approve: boolean) {
     }
   }), 8000);
 }
-export async function fetchAdminPayouts308(): Promise<PayoutDoc[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), limit(301)))); // i311 limit+1
-  return trunc311(snap.docs.map((x) => { const d = x.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined; return {
-    id: x.id, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined,
-    amount: centsOf250(d) / 100, method: String(d.method || ""), account: String(d.account || ""),
-    status: String(d.status || "requested"), ownerUid: String(d.ownerUid || ""),
+function mapPayout329(id: string, d: Record<string, unknown>): PayoutDoc {
+  const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
+  return { id, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined,
+    amount: centsOf250(d) / 100, method: String(d.method || ""),
+    account: String(d.account || ""), status: String(d.status || "requested"),
+    ownerUid: String(d.ownerUid || ""),
     createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
     reference: typeof d.reference === "string" ? d.reference : undefined,
     holderName: typeof d.holderName === "string" ? d.holderName : undefined,
     paidCents322: Number.isInteger(d.paidCents322) ? Number(d.paidCents322) : undefined, // i322
     grossCents234: Number.isInteger(d.grossCents234) ? Number(d.grossCents234) : undefined, // i324 declared snapshot
-    receipts322: mapReceipts322(d.receipts322) }; })
-    .sort((a, b) => { const pa = payoutStatus98(a.status), pb = payoutStatus98(b.status); // i311 pending oldest, paid newest
+    receipts322: mapReceipts322(d.receipts322) };
+}
+// i329 (0.9) payouts: pending segment FIRST oldest (a pending payout
+// can never hide past the cap behind paid history), then the rest;
+// 50/page cursor. Pending count/total come from count queries.
+export async function fetchAdminPayouts308(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<PayoutDoc>> {
+  return adminPage329({ col: "payoutRequests",
+    actionable: { field: "status",
+      values: ["requested", "processing", "pending", "approved", "scheduled"] },
+    map: mapPayout329, key: (x) => x.id,
+    sort: (a, b) => { const pa = payoutStatus98(a.status), pb = payoutStatus98(b.status); // i311 pending oldest, paid newest
       const rank = (x: string) => x === "pending" ? 0 : x === "unknown" ? 1 : x === "paid" ? 2 : 3;
       if (rank(pa) !== rank(pb)) return rank(pa) - rank(pb);
       return pa === "paid" ? String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
-        : byCreatedAsc311(a, b); }), snap.docs.length, 300);
+        : byCreatedAsc311(a, b); } }, cursor329);
 }
 // i308 admin notification producer (rules: notifications create is admin-only)
 export async function createNotification308(ownerUid: string, icon: string, text: string, href = "/dashboard", eventKey311?: string) {
@@ -2192,36 +2511,52 @@ export type AdminUser308 = { uid: string; name: string; username: string; catego
   suspended: boolean; // i315 users.suspended, merged below
   walletChangedAt324?: string; walletFirstAt324?: string; walletChangeCount324?: number;
   payoutReservedCents234?: number; walletNums324?: Record<string, string> }; // i324 (0.1+0.5) admin flags
-export async function fetchAdminUsers308(): Promise<AdminUser308[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  // i315 suspended lives on users/{uid}; i324 wallet stamp/counter too.
-  // One users read merges them onto the creators list (failure stays
-  // loud, never fake-unsuspended / fake-no-cooling).
-  const [snap, usersSnap324] = await Promise.all([
-    timeout(getDocs(query(collection(db, "creators"), limit(301)))),
-    timeout(getDocs(query(collection(db, "users"), limit(301)))),
-  ]);
-  const userByUid324 = new Map(usersSnap324.docs.map((x) => [x.id, x.data()]));
-  const suspendedUids315 = new Set(usersSnap324.docs
-    .filter((x) => x.data().suspended === true).map((x) => x.id));
-  return trunc311(snap.docs.map((x) => { const d = x.data(); return {
-    uid: x.id, name: String(d.name || "Promoter"), username: String(d.username || ""),
+function mapAdminUser329(uid: string, d: Record<string, unknown>,
+  u: Record<string, unknown> | undefined): AdminUser308 {
+  return { uid, name: String(d.name || "Promoter"), username: String(d.username || ""),
     category: String(d.category || ""), location: String(d.location || ""),
     verified: d.verified === true, verificationStatus: String(d.verificationStatus || ""),
-    publicVisible: d.publicVisible === true, suspended: suspendedUids315.has(x.id),
-    walletChangedAt324: isoOf311(userByUid324.get(x.id)?.walletChangedAt324) || undefined, // i324
-    walletFirstAt324: isoOf311(userByUid324.get(x.id)?.walletFirstAt324) || undefined,
-    walletChangeCount324: Number.isInteger(userByUid324.get(x.id)?.walletChangeCount324)
-      ? Number(userByUid324.get(x.id)?.walletChangeCount324) : undefined,
-    payoutReservedCents234: Number.isInteger(userByUid324.get(x.id)?.payoutReservedCents234)
-      ? Number(userByUid324.get(x.id)?.payoutReservedCents234) : undefined,
-    walletNums324: sanitizeWallet177(userByUid324.get(x.id)?.payoutWallet177).nums,
+    publicVisible: d.publicVisible === true, suspended: u?.suspended === true, // i315
+    walletChangedAt324: isoOf311(u?.walletChangedAt324) || undefined, // i324
+    walletFirstAt324: isoOf311(u?.walletFirstAt324) || undefined,
+    walletChangeCount324: Number.isInteger(u?.walletChangeCount324)
+      ? Number(u?.walletChangeCount324) : undefined,
+    payoutReservedCents234: Number.isInteger(u?.payoutReservedCents234)
+      ? Number(u?.payoutReservedCents234) : undefined,
+    walletNums324: sanitizeWallet177(u?.payoutWallet177).nums,
     platforms: Array.isArray(d.platforms) ? (d.platforms as string[]) : [],
     socials: (d.socials && typeof d.socials === "object") ? (d.socials as Record<string, string>) : {},
     followers: String(d.followers || "—"), bio: String(d.bio || ""),
-    createdAt: isoOf311(d.createdAt) || undefined }; })
-    .sort((a, b) => a.name.localeCompare(b.name) || a.uid.localeCompare(b.uid)), snap.docs.length, 300); // i311 name asc
+    createdAt: isoOf311(d.createdAt) || undefined };
+}
+// i329 (0.9) promoters: creators ordered 50/page; suspended/wallet/
+// counter merged from users docs for THIS page's uids only (failure
+// stays loud, never fake-unsuspended / fake-no-cooling).
+export async function fetchAdminUsers308(cursor329?: AdminCursor329 | null,
+  totalHint329?: number | null): Promise<AdminPage329<AdminUser308>> {
+  const page = await adminPage329({ col: "creators", totalHint: totalHint329,
+    map: (id, d) => mapAdminUser329(id, d, undefined), key: (u) => u.uid,
+    sort: (a, b) => a.name.localeCompare(b.name) || a.uid.localeCompare(b.uid) }, cursor329); // i311 name asc within page
+  const usersByUid = await fetchDocsByIds329("users", page.items.map((u) => u.uid), 50);
+  page.items = page.items.map((u) => {
+    const merged = mapAdminUser329(u.uid, {}, usersByUid.get(u.uid));
+    return { ...u, suspended: merged.suspended,
+      walletChangedAt324: merged.walletChangedAt324,
+      walletFirstAt324: merged.walletFirstAt324,
+      walletChangeCount324: merged.walletChangeCount324,
+      payoutReservedCents234: merged.payoutReservedCents234,
+      walletNums324: merged.walletNums324 };
+  });
+  return page;
+}
+// i329 (0.9) targeted promoter lookups for a queue page (cap 30 reads
+// per collection): name/suspended/wallet/counter without loading all.
+export async function fetchAdminUsersByIds329(uids: string[]): Promise<AdminUser308[]> {
+  const [creators, users] = await Promise.all([
+    fetchDocsByIds329("creators", uids, 30),
+    fetchDocsByIds329("users", uids, 30),
+  ]);
+  return [...creators.entries()].map(([uid, d]) => mapAdminUser329(uid, d, users.get(uid)));
 }
 export async function setPublicVisible308(uid: string, visible: boolean) {
   const { db } = await import("@/lib/firebase");
@@ -2257,14 +2592,16 @@ export async function setSuspended308(uid: string, suspended: boolean) {
   await timeout(b315.commit(), 8000);
 }
 export type DeletionReq308 = { uid: string; reason: string; at: string; status: string };
-export async function fetchDeletionRequests308(): Promise<DeletionReq308[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "users"),
-    where("deletionRequest.status", "==", "requested"), limit(101))));
-  return trunc311(snap.docs.map((x) => { const r = (x.data().deletionRequest || {}) as Record<string, unknown>;
-    return { uid: x.id, reason: String(r.reason || ""), at: String(r.at || ""), status: String(r.status || "") }; })
-    .sort((a, b) => String(a.at || "9999").localeCompare(String(b.at || "9999"))), snap.docs.length, 100); // i311
+// i329 (0.9) deletion requests: filtered + ordered, 50/page.
+export async function fetchDeletionRequests308(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<DeletionReq308>> {
+  return adminPage329({ col: "users",
+    baseWhere: [["deletionRequest.status", "==", "requested"]],
+    map: (id, d) => { const r = (d.deletionRequest || {}) as Record<string, unknown>;
+      return { uid: id, reason: String(r.reason || ""), at: String(r.at || ""),
+        status: String(r.status || "") }; },
+    key: (x) => x.uid,
+    sort: (a, b) => String(a.at || "9999").localeCompare(String(b.at || "9999")) }, cursor329); // i311
 }
 export async function markDeletionHandled308(uid: string) {
   // Auth-account deletion itself stays in Firebase console (no server here)
@@ -2282,15 +2619,18 @@ export async function markDeletionHandled308(uid: string) {
   await timeout(b309.commit(), 8000);
 }
 export type ContactMsg308 = { id: string; topic: string; email: string; reference: string; message: string; status: string; senderUid: string; createdAt?: string };
-export async function fetchAdminContactMessages308(): Promise<ContactMsg308[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "contactMessages"), limit(201))));
-  return trunc311(snap.docs.map((x) => { const d = x.data(); return { id: x.id, topic: String(d.topic || ""),
-    email: String(d.email || ""), reference: String(d.reference || ""), message: String(d.message || ""),
-    status: String(d.status || "open"), senderUid: String(d.senderUid || ""),
-    createdAt: isoOf311(d.createdAt) || undefined }; })
-    .sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || byCreatedAsc311(a, b)), snap.docs.length, 200); // i311 open FIFO
+// i329 (0.9) contact inbox: open segment first, ordered, 50/page.
+export async function fetchAdminContactMessages308(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<ContactMsg308>> {
+  return adminPage329({ col: "contactMessages",
+    actionable: { field: "status", values: ["open"] },
+    map: (id, d) => ({ id, topic: String(d.topic || ""), email: String(d.email || ""),
+      reference: String(d.reference || ""), message: String(d.message || ""),
+      status: String(d.status || "open"), senderUid: String(d.senderUid || ""),
+      createdAt: isoOf311(d.createdAt) || undefined }),
+    key: (m) => m.id,
+    sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
+      || byCreatedAsc311(a, b) }, cursor329); // i311 open FIFO
 }
 export async function setContactStatus308(id: string, status: string) {
   if (!["open", "closed"].includes(status)) throw new Error("contact-status-invalid313");
@@ -2299,16 +2639,19 @@ export async function setContactStatus308(id: string, status: string) {
   await timeout(updateDoc(doc(db, "contactMessages", id), { status, updatedAt: serverTimestamp() }), 8000);
 }
 export type AdminReview308 = ReviewDoc & { creatorUsername: string };
-export async function fetchAdminReviews308(): Promise<AdminReview308[]> {
-  const { db } = await import("@/lib/firebase");
-  const { collection, getDocs, query, limit } = await import("firebase/firestore");
-  const snap = await timeout(getDocs(query(collection(db, "reviews"), limit(201))));
-  return trunc311(snap.docs.map((x) => { const d = x.data(); return { id: x.id,
-    name: String(d.brandName || d.name || "Review"), stars: typeof d.stars === "number" ? d.stars : 5,
-    text: String(d.text || ""), creatorUsername: String(d.creatorUsername || ""),
-    createdAt: isoOf311(d.createdAt) || undefined,
-    when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "" }; })
-    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")) || a.id.localeCompare(b.id)), snap.docs.length, 200); // i311 newest
+// i329 (0.9) reviews: newest first, 50/page.
+export async function fetchAdminReviews308(cursor329?: AdminCursor329 | null):
+  Promise<AdminPage329<AdminReview308>> {
+  return adminPage329({ col: "reviews", dir: "desc",
+    map: (id, d) => ({ id, name: String(d.brandName || d.name || "Review"),
+      stars: typeof d.stars === "number" ? d.stars : 5, text: String(d.text || ""),
+      creatorUsername: String(d.creatorUsername || ""),
+      createdAt: isoOf311(d.createdAt) || undefined,
+      when: (d.createdAt as { toDate?: () => Date })?.toDate
+        ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "" }),
+    key: (r) => r.id,
+    sort: (a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+      || a.id.localeCompare(b.id) }, cursor329); // i311 newest
 }
 export async function deleteReview308(id: string) {
   const { db } = await import("@/lib/firebase");
