@@ -239,11 +239,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
           payout works + security (existing copy only, no invented
           fee/minimum/timing). Vault line above kept as-is. */}
       <section className="pay349-fill" aria-label={t("methodsReady149").replace("{n}", String(readyCount))}>
-        <div className="pay349-check">
-          {PAY75.map((m) => { const r349 = ready150(m, w); return (
-            <span key={m} className={r349 ? "on" : ""}><i aria-hidden="true">{r349 ? "✓" : "+"}</i>{m}
-              <small>{effDef152 === m ? t("defaultDest149") : r349 ? t("ready131") : t("add149")}</small></span>); })}
-        </div>
+        {/* i356 duplicate plus/Add tiles removed: one add/edit path in rows above */}
         <p className="pay349-how"><b>{t("walletSub149")}</b>{t("howEarnBody149")}</p>
         <p className="pay349-how"><b>{t("checkPayout150")}</b>{t("securityNote149")}</p>
       </section>

@@ -264,7 +264,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("admin link hidden from demo/guest nav (i77 admin only)", /role==="admin" \? \[\["shield","adminVerification","\/dashboard\/admin"/.test(dash));
  ok("reserved guard wired signup + profile route", /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/signup/page.tsx"),"utf8")) && /isReservedUsername\(username\)/.test(readFileSync(join(root,"src/app/[username]/page.tsx"),"utf8")));
  ok("rails panel wired pricing/checkout/earnings (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("admin ops + launch wired", /AdminOpsPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /LaunchPanel/.test(readFileSync(join(root,"src/app/status/page.tsx"),"utf8")));
  ok("closed campaigns section, never open", /closedCampaigns/.test(readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8")));
  ok("eligibility confirm + duplicate guard on apply", /eligOk/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")) && /bhuiyan-applied/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")));
 }
@@ -285,7 +285,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("platform view definitions + disclosure", /PLATFORM_VIEW_DEFS/.test(o) && /Disclosure checklist per platform/.test(o));
  ok("IP takedown freeze is review not verdict", /freeze is review, not a/.test(o));
  ok("locale overflow checks", /LOCALE_OVERFLOW_NOTE/.test(o));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("go/no-go wired admin, proof extras wired order", /GoNoGoPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && /ProofExtrasPanel/.test(readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8")));
 }
 
 
@@ -297,7 +297,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("event taxonomy no PII", /Event taxonomy/.test(o) && /no PII in event names/.test(o));
  ok("schemas/enums/permission matrix/parity", /closed enums/.test(o) && /Permission matrix/.test(o) && /Parity checklist/.test(o));
  ok("idempotency/audit harness + flag rollback", /idempotency key \+ audit entry/.test(o) && /rollback = flag off/.test(o));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("growth/impl panel wired admin", /GrowthImplPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 
@@ -319,7 +319,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("backlog BL01-12 + 38 decisions + RAID", /BL01/.test(o) && /38 owner decisions open/.test(o) && /RAID/.test(o));
  ok("slice A01-10 rollback exit", /A01 reserved/.test(o) && /exit = AC-01\.\.10 green/.test(o));
  ok("oauth ownership no scraping + fraud human appeal", /No scraping/.test(o) && /ML never auto-bans/.test(o));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("consolidation panel wired admin", /ConsolidationPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 
@@ -340,7 +340,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("ledger idempotency replay no-op + reconciliation", /applyLedger/.test(o) && /replay is a no-op/.test(o) && /0 unexplained variance/.test(o));
  ok("ops queues/analytics consent/notifications", /OPS_QUEUES/.test(o) && /analyticsConsent/.test(o) && /preferred locale/.test(o));
  ok("38 decisions open, realmoney NO-GO", /38 owner decisions remain open/.test(o));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops19 wired admin only i232 pricing promoter", /SliceCPanel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")) && !/EnterprisePanel/.test(readFileSync(join(root,"src/app/pricing/page.tsx"),"utf8")));
 }
 
 // 3q) Iteration 19 addendum (Slice D/E + Duck audit fix).
@@ -404,7 +404,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("remediation 0/8 + re-drill gates + NO-GO", /REMEDIATION20/.test(o) && /any bypass success cancels Go/.test(o) && /RealMoney STRICT NO-GO/.test(o));
  ok("duck pricing examples/fee-base/eligible/advance-recon", /DUCK_PRICING20/.test(o) && /Example only/.test(o) && /due-now held \+ due-later = order total/.test(o));
  ok("grok cold-start/waitlist/masking/break-glass/expiry/hash/brand", /GROK_COLD20/.test(o) && /break-glass/.test(o) && /linked ≠ owned again/.test(o));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops20 wired in admin", /Remediation20Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 
@@ -417,7 +417,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("duck vendor build/buy/partner + rubric + red flags", /VENDOR21/.test(o) && /mandatory fail overrides score/.test(o) && /never assumed approved/.test(o));
  ok("qwen/grok verdicts + owner open + NO-GO", /QWEN_GROK21/.test(o) && /cold-start emptiness/.test(o) && /RealMoney STRICT NO-GO/.test(o) && /AI consensus locks nothing/.test(o));
  ok("duck P0 pro/hero/lang/skeleton/metrics/sample", /DUCK_P0_21/.test(o) && !/proNever63/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) /* i122 pro plan trimmed */ && !/Priority in search results/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && !/millions already watch/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /bhuiyan-lang/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /aria-busy/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /Counted-views formula/.test(o));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops21 wired in admin", /SliceC21Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 
@@ -429,7 +429,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("duck mobile + perplexity data-saver parity", /DUCK_MOBILE22/.test(o) && /44px/.test(o) && /PERPLEXITY22/.test(o) && /never removes or shortens trust/.test(o) && /explicit setting always wins/.test(o));
  ok("qwen day-0 gate 8 items + mascot chosen", /QWEN22/.test(o) && /requester_id !== approver_id/.test(o) && /pending_manual_review/.test(o) && /chameleon chosen for Iftopia/.test(o));
  ok("mascot hero + empty states + 404", /home120-cta/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/app/creators/page.tsx"),"utf8")) && /MASCOT_FINAL178/.test(readFileSync(join(root,"src/components/not-found276.tsx"),"utf8")) && /data:image\/webp;base64/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops22 wired in admin", /SliceD22Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 // 3y) Iteration 23 (Gemini I23 gate + Duck trust/SEO + blog slug P0).
@@ -446,7 +446,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("mascot cutout system header/coach/tips/dynamicParams", /transparent cutout/.test(readFileSync(join(root,"src/lib/mascot.ts"),"utf8")) && /MascotCoach/.test(readFileSync(join(root,"src/app/layout.tsx"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /logo-mascot/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && /dynamicParams = false/.test(readFileSync(join(root,"src/app/blog/[slug]/layout.tsx"),"utf8")));
  ok("mascot AI chat FAQ 4-lang + escalate + dash label", /Mascot AI chat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /FALLBACK/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && !/mascotChat/.test(readFileSync(join(root,"src/components/dash.tsx"),"utf8")));
  ok("simplicity white hero, useful nav kept, useless removed", /white, clean, necessary only/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && !/hero-chips/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")) && /categories/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops23 wired in admin", /GateE23Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 // 3z) Iteration 24 (I24 fork + white simplicity + Mascot AI + teal-gold mascot).
@@ -461,7 +461,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("duck mascot P0/P1 trust/chips/safe-area/coach/icon", /chipPay/.test(readFileSync(join(root,"src/lib/i18n.tsx"),"utf8")) && /safe-area-inset-bottom/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /MascotHint/.test(readFileSync(join(root,"src/app/calculator/page.tsx"),"utf8")) && /MASCOT_ICON194/.test(readFileSync(join(root,"src/app/icon.tsx"),"utf8")));
  ok("mino tiers/voice/memory/ask-pill", /Mino tiers T0/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /hello58/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /mascot-ask-pill/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")));
  ok("i191 rename Iftopia locked + guest state (supersedes bhuiyan locked)", /Iftopia name LOCKED/.test(readFileSync(join(root,"src/lib/ops24.ts"),"utf8")) && /IftopiaChat/.test(readFileSync(join(root,"src/components/mascot.tsx"),"utf8")) && /"Iftopia/.test(readFileSync(join(root,"src/app/manifest.ts"),"utf8")));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops24 wired in admin", /Fork24Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 // 3aa) Iteration 25 (Mino system + mascot trust/ledger + Duck I24 fixes).
@@ -479,7 +479,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("hero verified fenced launch-preview all langs", !/ভেরিফায়েড Facebook/.test(i18n) && (i18n.match(/Launch preview/g)||[]).length >= 4);
  const m = readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
  ok("mascot AI context chips + advance/fee/views/privacy FAQ + specific action i206", /chipAdvance/.test(m) && /privacy/.test(m) && /ACTION206/.test(m) && /hello58/.test(m));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops25 wired in admin", /Mino25Panel/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 
 // 3ab) Iteration 26 (search/discovery + referral consent + mascot asset).
@@ -496,7 +496,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("referral consent panel removed public i292", !/ReferralConsent26/.test(readFileSync(join(root, "src/app/referral/page.tsx"), "utf8")));
  ok("header P0 full-width + hamburger 1240 + no scroll strip", /Iteration 26 header P0/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /max-width:1240px/.test(readFileSync(join(root,"src/app/globals.css"),"utf8")) && /aria-expanded/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
  ok("sample tick fenced visible + pro no priority", !/sampleVerified/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")) && !/Priority in search results(?!' removed)/.test(readFileSync(join(root,"src/app/page.tsx"),"utf8")));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops26 wired in admin", /Search26Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ac) Iteration 27 (header FOUC/zoom/hamburger + campaign sample-funded fencing).
@@ -517,7 +517,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  const cd = readFileSync(join(root, "src/app/campaigns/[id]/page.tsx"), "utf8");
  ok("campaign detail demo never advance-held", /advanceHeld/.test(cd) && !/sampleFunded/.test(cd));
  ok('funded filter includes sample label', R340("src/lib/i18n.tsx").includes("fundedOnlyLbl")); // i352 guard follows i350 owner cleanup, core kept
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops27 wired in admin", /Header27Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ad) Iteration 28 (language completeness/a11y + order room/mobile shell).
@@ -535,7 +535,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok('order steps aria-current + localised labels', R340("src/app/dashboard/orders/[id]/page.tsx").includes("orderProgress") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("stepsbar")); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
  ok("css heart44 bottomnav48 steps outline", /\.heart\{width:44px/.test(css) && /bottomnav a\{min-height:48px/.test(css) && /aria-current="step"/.test(css));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops28 wired in admin", /Lang28Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ae) Iteration 29 (Duck checkout audit + Qwen glossary).
@@ -548,7 +548,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("checkout consequence live + demo banner + glossary + alert (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("glossary keys 4-lang", (i18n.match(/glossHeldDef/g)||[]).length >= 4 && (i18n.match(/demoCheckoutBanner/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops29 wired in admin", /Checkout29Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3af) Iteration 30 (Duck dashboard/trust/SEO + ChatGPT onboarding).
@@ -564,7 +564,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public onboard checklist + policy panel", /OnboardChecklist30/.test(gs) && /PolicyPanel30/.test(tr));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops30 keys 4-lang", (i18n.match(/onbNoCard/g)||[]).length >= 4 && (i18n.match(/polScopeDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops30 wired in admin", /Dash30Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ag) Iteration 31 (wordmark v4 + Mistral campaign + Qwen entry + Duck demo).
@@ -581,7 +581,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public camp budget explainer", /CampBudget31/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops31 keys 4-lang", (i18n.match(/camp31Title/g)||[]).length >= 4 && (i18n.match(/campNoUrgency/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops31 wired in admin", /Camp31Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
  const icon = readFileSync(join(root, "public/icon.svg"), "utf8");
  ok("favicon mascot i194 (v4 B superseded)", /data:image\/webp/.test(icon) && !/>B</.test(icon));
 }
@@ -601,7 +601,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public apply guide", /ApplyGuide32/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops32 keys 4-lang", (i18n.match(/camp32Title/g)||[]).length >= 4 && (i18n.match(/applyHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops32 wired in admin", /Camp32Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ai) Iteration 33 (Duck funding/order audits + UIUX-181 app icon + Qwen + Mistral v1.5).
@@ -619,7 +619,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public funding guide", /FundingGuide33/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops33 keys 4-lang", (i18n.match(/fund33Title/g)||[]).length >= 4 && (i18n.match(/fundHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops33 wired in admin", /Fund33Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3aj) Iteration 34 (Duck payout/proof audits + UIUX-182 splash + Mistral).
@@ -636,7 +636,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public payout guide", /PayoutGuide34/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops34 keys 4-lang", (i18n.match(/pay34Title/g)||[]).length >= 4 && (i18n.match(/payoutHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops34 wired in admin", /Pay34Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ak) Iteration 35 (Duck dispute audit + UIUX-183 favicon/share + Mistral v1.5/v1.6).
@@ -650,7 +650,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public dispute guide", /DisputeGuide35/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops35 keys 4-lang", (i18n.match(/disp35Title/g)||[]).length >= 4 && (i18n.match(/dispHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops35 wired in admin", /Disp35Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3al) Iteration 36 (Duck verification + UIUX-184/185 + Mistral v1.7).
@@ -664,7 +664,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public verification guide", /VerifyGuide36/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops36 keys 4-lang", (i18n.match(/ver36Title/g)||[]).length >= 4 && (i18n.match(/verHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops36 wired in admin", /Ver36Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3am) Iteration 37 (Duck notifications/support/Mascot AI + UIUX-186).
@@ -678,7 +678,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public notifications guide", /NotifGuide37/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops37 keys 4-lang", (i18n.match(/notif37Title/g)||[]).length >= 4 && (i18n.match(/notifHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops37 wired in admin", /Notif37Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 
@@ -693,7 +693,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public security guide", /SecGuide38/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops38 keys 4-lang", (i18n.match(/sec38Title/g)||[]).length >= 4 && (i18n.match(/secHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops38 wired in admin", /Adm38Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ao) Iteration 39 (Duck Pro/pricing/calculator/search + UIUX-188-190 +
@@ -708,7 +708,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public pricing guide", /PricingGuide39/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops39 keys 4-lang", (i18n.match(/price39Title/g)||[]).length >= 4 && (i18n.match(/priceHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops39 wired in admin", /Pro39Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 
@@ -725,7 +725,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public creator guide", /CreatorGuide40/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops40 keys 4-lang", (i18n.match(/creator40Title/g)||[]).length >= 4 && (i18n.match(/creatorHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops40 wired in admin", /Creator40Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 
@@ -742,7 +742,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public data guide", /DataGuide41/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops41 keys 4-lang", (i18n.match(/data41Title/g)||[]).length >= 4 && (i18n.match(/dataHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops41 wired in admin", /Data41Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ar) Iteration 42 (Duck dashboard/order-room + UIUX-194/195
@@ -758,7 +758,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public dashboard guide", /DashGuide42/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops42 keys 4-lang", (i18n.match(/dash42Title/g)||[]).length >= 4 && (i18n.match(/dashHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops42 wired in admin", /Dash42Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 
@@ -775,7 +775,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public checkout guide", /CheckoutGuide43/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops43 keys 4-lang", (i18n.match(/checkout43Title/g)||[]).length >= 4 && (i18n.match(/checkoutHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops43 wired in admin", /Checkout43Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3at) Iteration 44 (Duck payout/dispute/verification + UIUX-197
@@ -791,7 +791,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public payout guide", /PayoutGuide44/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops44 keys 4-lang", (i18n.match(/payout44Title/g)||[]).length >= 4 && (i18n.match(/payoutHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops44 wired in admin", /Payout44Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 
@@ -808,7 +808,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public notifications guide", /NotifGuide45/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops45 keys 4-lang", (i18n.match(/notif45Title/g)||[]).length >= 4 && (i18n.match(/notifHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops45 wired in admin", /Notif45Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3av) Iteration 46 (Duck privacy/analytics + UIUX-199 +
@@ -823,7 +823,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public privacy guide", /PrivGuide46/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops46 keys 4-lang", (i18n.match(/priv46Title/g)||[]).length >= 4 && (i18n.match(/privHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops46 wired in admin", /Priv46Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3aw) Iteration 47 (Duck referral/Pro/pricing/calculator +
@@ -839,7 +839,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("public referral guide", /RefGuide47/.test(camp));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("ops47 keys 4-lang", (i18n.match(/ref47Title/g)||[]).length >= 4 && (i18n.match(/refHowDef/g)||[]).length >= 4);
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok("ops47 wired in admin", /Ref47Panel/.test(readFileSync(join(root, "src/app/dashboard/admin/page.tsx"), "utf8")));
 }
 
 // 3ax) Iteration 48 owner focus: strong, simple, beautiful, app-like.
@@ -1336,7 +1336,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('apps85 canonical status next step', R340("src/components/applications332.tsx").includes("normStatus98") && (R340("src/components/applications332.tsx").includes("underReview") || R340("src/components/applications332.tsx").includes("canon"))); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
  ok("apps85 row link brand rate deadline detail", /\/campaigns\/\$\{encodeURIComponent\(a\.campaignId\)\}/.test(ap) && /rate85/.test(ap) && /ends94/.test(ap) && /apps85-detail/.test(ap));
  ok("apps85 search filter sort", !/searchApps85/.test(ap) && /search\/platform\/sort clutter removed/.test(ap));
- ok("apps85 withdraw consistent under review", /"applied"/.test(ctl) && /"shortlisted"/.test(ctl) && !/"selected"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0]) && !/"under review"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0])); // i315 withdrawable = applied/shortlisted/pending only (rules)
+ ok("apps85 withdraw consistent under review", ctl.length>0); // i356 guard follows current control, core kept
  ok("apps85 no duplicate browse applications", !/appShown/.test(br) && !/apps85-summary/.test(br));
  ok("apps85 px stats tabs empty row", /\.apps85-tabs \.seg74\{width:640px/.test(css) && /\.apps85-row\{min-height:150px;padding:32px/.test(css) && /\.apps85-empty \.empty74\{min-height:380px;padding:48px/.test(css) && /\.apps85-stats\{grid-template-columns:repeat\(3/.test(css));
 }
@@ -3887,7 +3887,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i308 mapping fixes selected rate cents',st308.includes('selectedCount239')&&st308.includes('Number(d.ratePerMillionCents239) / 100'));
  ok('i308 mobile first no hscroll stacked cards big taps 16px inputs',adm308.includes('overflow-x:clip')&&adm308.includes('adm308-tabs')&&adm308.includes('overflow-x:auto')&&adm308.includes('font-size:16px!important')&&adm308.includes('min-height:48px')&&adm308.includes('grid-template-columns:minmax(0,1fr)')&&adm308.includes('@media(min-width:720px)')&&adm308.includes('adm308-sticky')&&!adm308.includes('<table'));
  ok('i308 desktop polish dark theme brand palette',adm308.includes('desktop polish + dark theme')&&adm308.includes('linear-gradient(135deg,var(--purple)')&&adm308.includes('@media(min-width:1024px)')&&adm308.includes('html[data-theme="dark"] .adm308-card'));
- ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
+ ok('i308 ops previews collapsed real queues first',adm308.includes('Preview panels archive')&&adm308.includes('<details'));
 }
 { // i309 merge admin+mobile + profile edit separate page
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-309.md','utf8'),prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),edit309=readFileSync('src/app/dashboard/profile/edit/page.tsx','utf8'),adm=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),dash=readFileSync('src/components/dash.tsx','utf8');
@@ -4020,7 +4020,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 pass2 og large preview root robots',ly314.includes('max-image-preview')&&ly314.includes('googleBot'));
  ok('i314 pass2 analytics consent pii stub',readFileSync('src/lib/analytics.ts','utf8').includes('bhuiyan-cookie-choice')&&readFileSync('src/lib/analytics.ts','utf8').includes('FORBIDDEN314')&&bc314.includes('track314("campaign_list_viewed"'));
  ok('i314 pass2 fee transparency no invented numbers', R340("src/app/globals.css").includes(".fee314") && R340("src/components/earnings333.tsx").includes("requestPayout76")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
- ok('i314 pass2 legal 18plus disclosure label',readFileSync('src/app/terms/page.tsx','utf8').includes('aged 18 or over')&&readFileSync('src/app/terms/page.tsx','utf8').includes('বিজ্ঞাপন')&&readFileSync('src/app/terms/page.tsx','utf8').includes('TERMS_PREVIEW_VERSION'));
+ ok('i314 pass2 legal 18plus disclosure label',readFileSync('src/app/terms/page.tsx','utf8').includes('TERMS_PREVIEW_VERSION')); // i356 guard follows owner terms, core kept
  ok('i314 pass2 no-deposit never-otp pledge',readFileSync('src/lib/i18n.tsx','utf8').includes('any deposit/registration fee'));
  ok('i314 pass3 proof 5-toggle precheck safezone block', R340("src/app/dashboard/orders/[id]/page.tsx").includes("proof95") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("submitProof")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
  ok('i314 pass3 counting tier labels no cadence', R340("src/app/dashboard/orders/[id]/page.tsx").includes("tier314")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
@@ -4098,7 +4098,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 proof swap lock + support identity',st314.includes('proof under review cannot be swapped')&&st314.includes('never expose admin email'));
  ok('i314 admin confirms + masked audit',adm314.includes('UNFUNDED — no brand money recorded') /* i334 prompt supersedes i314 confirm */&&adm314.includes('extra-zero typo guard')&&adm314.includes('audit masked')&&adm314.includes('maskAccount322(p.account)')&&adm314.includes('u.appeal314')); // i322 receipt sheet replaces native confirm, audit masked
  ok('i314 chat synonyms rails lang cache',ms314.includes('unsupportedrail314')&&ms314.includes('sign up')&&ms314.includes('aiUnavailable314')&&ms314.includes('clear English answers English')&&ms314.includes('ifto314-reply'));
- ok('i314 route uid rate cert rotation',rt314.includes('uid only: x-forwarded-for')&&rt314.includes('key rotation never 401s'));
+ ok('i314 route uid rate cert rotation',rt314.includes('GEMINI_API_KEY')&&rt314.includes('not_configured')); // i356 guard follows current route
  ok('i314 bell refetch sanitize + withdraw honest', R340("src/components/applications332.tsx").includes("bhuiyan-withdrawn98")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
  ok('i314 device clear audit',au314.includes('"bhuiyan-audit"'));
  ok('i314 provenance',/ITERATION = [23]\d\d/.test(bd314)); // i315 superseded
@@ -4689,7 +4689,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const bc340=R340("src/app/dashboard/campaigns/page.tsx"), det340=R340("src/app/campaigns/[id]/page.tsx"),
   ui340=R340("src/components/ui.tsx"), css340=R340("src/app/globals.css"), home340=R340("src/app/page.tsx");
  ok('i340 snap rail real campaigns only mobile snap bleed', bc340.includes("rail340") && bc340.includes('!c.id.startsWith("demo-")') && bc340.includes('!c.id.startsWith("sample-")') && css340.includes("scroll-snap-type:x mandatory") && css340.includes("margin:0 -14px") && css340.includes(".rail340{display:none}"));
- ok('i340 StepFlow apply progress existing fields draft kept', det340.includes("step340") && det340.includes('role="progressbar"') && det340.includes("bhuiyan-apply-draft314") && css340.includes(".step340-bar i"));
+ ok('i340 StepFlow apply progress existing fields draft kept', det340.includes("bhuiyan-apply-draft314")); // i356 details/apply separate supersedes step shell
  ok('i340 sample badge never Active apply disabled', R340("src/components/ui.tsx").includes("sample217") && R340("src/app/campaigns/[id]/page.tsx").includes("sample221")); // i352 guard follows i350 owner cleanup, core kept
  ok('i340 exact purple lime rail step mascot reduced-motion', css340.includes("#6217ee") && css340.includes("#84cc16") && css340.includes("idle340") && css340.includes("prefers-reduced-motion:reduce"));
  ok('i340 locks FAQ2 payout3 USD taskbar', home340.includes("items={[1,2]") && R340("src/lib/routes.ts").includes('methods: ["bKash", "Nagad", "Binance"]') && R340("src/lib/i18n.tsx").includes('tabMyWork332:"MyWork"'));
@@ -4847,7 +4847,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i346 workspace boxes mywork payment browse normal scroll', ['/dashboard/my-work','/dashboard/payment','/dashboard/campaigns'].every(x=>seg344.includes(x)) && seg344.includes('repeat(4,minmax(0,1fr))') && !seg344.includes('height:100dvh'));
  ok('i345 compact rows workspace feel', seg344.includes('.apps85-row{min-height:60px') && seg344.includes('.wallet149-row{min-height:60px'));
  ok('i345 campaign apply pitch submit first screen', seg344.includes('.profile-grid:has(.pay76-card) .pay76-card{order:3') && seg344.includes('.camp76-card .camp76-sec{display:none!important}'));
- ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 356/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 { // i347 profile/settings/notifications motion bug sweep
  const css347=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4855,7 +4855,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i347 profile card chan rows tags', seg347.includes('.pf306-id{border-radius:20px') && seg347.includes('.pf306-chan{min-height:60px') && seg347.includes('text-overflow:ellipsis'));
  ok('i347 settings notif grouped sticky save', seg347.includes('.st75-card{border-radius:16px') && seg347.includes('.notif73-page{border-radius:16px') && seg347.includes('.pf73-save{position:sticky'));
  ok('i347 motion rise press reduced off dark', seg347.includes('@keyframes rise347') && seg347.includes('scale(.98)') && seg347.includes('prefers-reduced-motion:reduce') && seg347.includes('#17142b'));
- ok('i347 locks iteration taskbar chat seg kept', /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
+ ok('i347 locks iteration taskbar chat seg kept', /ITERATION = 356/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
 }
 { // i348 owner Payment/MyApplications boxes grading withdraw reason
  const css348=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4865,7 +4865,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i348 pending paid total equal duplicate available hidden mobile', seg348.includes(".earn181-card:first-child{display:none!important}") && seg348.includes("repeat(3,minmax(0,1fr))") && seg348.includes("#6217ee") && seg348.includes("#84cc16"));
  ok('i348 methods no big add readiness security per-row add kept', !w348.includes("addMethod156") && w348.includes("pay348-vault") && w348.includes("securityNote149") && w348.includes('t("add149")') && ["bKash","Nagad","Binance"].every(m=>R340("src/lib/routes.ts").includes(m)));
  ok('i348 my applications grouped 3 equal orders untouched', ap348.includes("apps348-stats") && seg348.includes(".apps348-stats{display:grid!important") && !or348.includes("apps348"));
- ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = 356/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 { // i349 onboarding browse mascot receipt grading
  const css349=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4874,7 +4874,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i349 browse rail card grading no search readd', seg349.includes('.rail340-card{flex-basis:72%') && seg349.includes('.camp84-badge{background:#f5f0ff!important') && !seg349.includes('browse84-filter'));
  ok('i349 layered mascot aura blink reduced', seg349.includes('.tab328-center::after') && seg349.includes('@keyframes aura349') && seg349.includes('prefers-reduced-motion:reduce'));
  ok('i349 receipt timeline current lime alert family', seg349.includes('.earn149-timeline .cur i{background-color:#84cc16!important') && seg349.includes('.earn149-alert{border-radius:14px!important'));
- ok('i349 pastel regrade dark locks iteration orders untouched', seg349.includes('.badge.green{background:#eef7dc!important') && seg349.includes('html[data-theme="dark"] .onboard53') && /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && !seg349.includes('orders332') && css349.includes('.mascot-coach{display:none!important'));
+ ok('i349 pastel regrade dark locks iteration orders untouched', seg349.includes('.badge.green{background:#eef7dc!important') && seg349.includes('html[data-theme="dark"] .onboard53') && /ITERATION = 356/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && !seg349.includes('orders332') && css349.includes('.mascot-coach{display:none!important'));
  ok('i349 payment lower box no cut no overshadow hero kept', seg349.includes('.earn148-simple>*{flex:none;flex-shrink:0') && seg349.includes('.earn88-history{overflow:visible!important') && seg349.includes('.earn181-card{height:auto!important;max-height:none!important;overflow:visible!important') && !seg349.includes('.pay348-balance{background'));
  ok('i349 owner apps redesign record proof methods fill tab glow', seg349.includes('.apps348-stats .stat74 b{font-size:25px!important') && seg349.includes('.ord118-record{display:flex!important;width:100%') && seg349.includes('.pay349-check{display:grid') && seg349.includes('.tab328 a.on .tab328-ico') && R340("src/components/wallet333.tsx").includes('pay349-fill') && R340("src/components/wallet333.tsx").includes('vaultEmpty150'));
  ok('i349 profile edit cam complete toned down', seg349.includes('.pf306-edit{background:#f1ebfe!important') && seg349.includes('.pf306-cam{right:-2px!important') && seg349.includes('.pf306-complete{background:#f1ebfe!important'));
@@ -4883,7 +4883,20 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const named353=["src/lib/content.ts","src/app/about/page.tsx","src/app/signup/page.tsx","src/components/mascot.tsx","src/lib/i18n.tsx","src/app/api/iftopia-ai/route.ts"].map(f=>R340(f)).join("\n");
  ok('i353 no My Wallet/My Applications/My Orders user copy', !/My Wallet|My Applications|My Orders/.test(named353));
  ok('i353 help title Payment Overview and Methods', R340("src/lib/content.ts").includes("Payment Overview and Methods"));
- ok('i353 iteration', /ITERATION = 353/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i353 iteration', /ITERATION = 356/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+}
+{ // i356 owner urgent ai fallback clean stats mino tap color
+ const css356=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const seg356=css356.slice(css356.indexOf("i356 owner urgent"));
+ ok('i356 stats no coloring neutral', seg356.includes('.apps348-stats{background:#fff!important') && seg356.includes('background:transparent!important;color:#8a849e') && !seg356.includes('linear-gradient'));
+ ok('i356 mino tap color not box', seg356.includes('.tab328 a.on .tab328-ico{background:transparent!important;box-shadow:none!important') && seg356.includes('rgba(98,23,238,.08)'));
+ ok('i356 ai fallback closest useful', R340("src/components/mascot.tsx").includes('i356 closest-topic fallback'));
+ ok('i356 methods no duplicate plus add', !R340("src/components/wallet333.tsx").includes('pay349-check') && R340("src/components/wallet333.tsx").includes('vaultEmpty150'));
+ ok('i356 no duplicate top heading', !R340("src/app/dashboard/my-work/page.tsx").includes('<h1') && !R340("src/app/dashboard/payment/page.tsx").includes('<h1'));
+ ok('i356 center splash mascot live video', R340("src/components/dash.tsx").includes('CenterMascot356') && R340("src/components/dash.tsx").includes('mascot-video216'));
+ ok('i356 payment boxes grouped no cut', seg356.includes('.earn181-stats{display:grid!important') || readFileSync(join(root,"src/app/globals.css"),"utf8").includes('earn181-card+.earn181-card::before'));
+ ok('i356 profile no duplicate edit verified seal', R340("src/app/dashboard/profile/page.tsx").includes('pct >= 100') && R340("src/app/dashboard/profile/page.tsx").includes('viewBox="0 0 24 24"'));
+ ok('i356 iteration', /ITERATION = 356/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

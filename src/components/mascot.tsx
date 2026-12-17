@@ -701,6 +701,10 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
       if (ctxHit) return { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: L206[aLang].ctx + ctxHit.a[aLang], href: ctxHit.href };
     }
     if (effTop && effTop.score >= 7) return { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: effTop.f.a[aLang], href: effTop.f.href }; // i309 edit-distance-only (6) never answers alone
+    // i356 closest-topic fallback: without an AI key the chat still
+    // answers usefully from the nearest built-in topic instead of a
+    // dead generic line; truly unknown gets guided topics.
+    if (effTop && effTop.score >= 4) return { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: effTop.f.a[aLang], href: effTop.f.href };
     return { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: FALLBACK[aLang], href: "/help" };
   }
   function reply206(threadId: string, s: string, prior: Msg206[]) {

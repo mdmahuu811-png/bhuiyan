@@ -37,10 +37,7 @@ export default function P() {
   };
   return (
     <DashShell title="" sub="">
-      <div className="apps117-head apps118-head apps119-head">
-        <span className="apps117-headtxt"><h1>{t("myWork332")}</h1></span>
-        <span className="apps117-spacer" aria-hidden="true" />
-      </div>
+      {/* i356 duplicate top heading removed */}
       <div className="tabs74 apps128-tabs">
         <SegTabs74 label={t("myWork332")} value={view332} onChange={open332} tabs={[
           { id: "applications", label: t("myApplications"), icon: "briefcase" },

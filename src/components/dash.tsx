@@ -12,6 +12,8 @@ import { Skeleton76 } from "@/components/inner76";
 import { MASCOT_FINAL178, IFTO179_WORDMARK } from "@/lib/mascot-url224"; // i339 center label = top logo wordmark
 import { demoOrders } from "@/lib/data"; // i131 badge counts; i332 action-needed only
 import { profileKey150 } from "@/lib/wallet150"; // i156 saved profile name
+import { MascotVideo300 } from "@/components/mascot-video300"; // i356 center = splash mascot live
+function CenterMascot356(){ const [src,setSrc]=useState<string|undefined>(undefined); const [reduce,setReduce]=useState(false); useEffect(()=>{ setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches); let live=true; import("@/lib/mascot-video216").then(m=>{if(live)setSrc(m.IFTO179_VIDEO)}).catch(()=>{}); return ()=>{live=false}; },[]); return reduce ? <img src={MASCOT_FINAL178} alt="" width={48} height={48} /> : <MascotVideo300 className="tab356-live" src={src} poster={MASCOT_FINAL178} width={48} height={48} />; }
 
 type Item = [string, string, string];
 // Iteration 71: Ajgubi-style monochrome outline icons (no emoji, no box).
@@ -207,7 +209,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
             <span className="tab328-ico"><SideIcon71 name={icon}/></span><span>{t(label)}</span>{n314&&n314!=="0"?<i className="tab314-badge" aria-hidden>{n314}</i>:null}</Link>); })}
         <Link href="/dashboard/iftopia" className={`tab328-ai${isOn("/dashboard/iftopia",["/dashboard/iftopia"])?" on":""}`} aria-current={isOn("/dashboard/iftopia",["/dashboard/iftopia"])?"page":undefined} aria-label={t("ifto82")}
           onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} if(isOn("/dashboard/iftopia",["/dashboard/iftopia"])){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} }}>
-          <span className="tab328-center"><img src={MASCOT_FINAL178} alt="" width={48} height={48} /></span><span className="tab328-ailabel"><img className="tab339-wordmark" src={IFTO179_WORDMARK} alt="" aria-hidden width={870} height={275} /></span></Link>
+          <span className="tab328-center"><CenterMascot356 /></span><span className="tab328-ailabel"><img className="tab339-wordmark" src={IFTO179_WORDMARK} alt="" aria-hidden width={870} height={275} /></span></Link>
         {([["wallet","tabPayment333","/dashboard/payment",["/dashboard/payment","/dashboard/earnings","/dashboard/wallet"]],["gear","settings","/dashboard/settings",["/dashboard/settings"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>{ const on314=isOn(href,match); const n314=badge131[badgeKey314[label]||label]; return (
           <Link key={label} href={href} className={on314?"on":""} aria-current={on314?"page":undefined} aria-label={n314&&n314!=="0"?`${t(label)} (${n314})`:undefined}
             onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} if(on314){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} }}>

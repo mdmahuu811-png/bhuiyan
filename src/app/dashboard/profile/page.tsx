@@ -337,7 +337,7 @@ export default function P() {
           </span>
           <span className="pf306-main">
             <b className="pf306-name">{f.name.trim() || user?.name || t("promoterProfile73")}
-              {verifState150 === "verified" && <span className="pf306-verified" title={verifLabel} aria-label={verifLabel}>✓</span>}
+              {verifState150 === "verified" && <span className="pf306-verified" title={verifLabel} aria-label={verifLabel}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#6217ee" d="M12 1.7l2.5 2 3.2-.3 1 3 3 1.2-1.2 3 1.2 3-3 1.2-1 3-3.2-.3-2.5 2-2.5-2-3.2.3-1-3-3-1.2 1.2-3L1.3 7.6l3-1.2 1-3 3.2.3z"/><path fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="m8.2 12.4 2.6 2.6 5-5.4"/></svg></span>}
               {verifState150 !== "verified" && <span className="pf306-verifbadge">{verifLabel}</span>}</b>
             {uid && <span className="pf306-idrow"><i>{t("bhuiyanId159")}: IF-{uid.slice(0, 8).toUpperCase()}</i>
               <button type="button" className="pf306-copy" onClick={async () => { try { await navigator.clipboard.writeText("IF-" + uid.slice(0, 8).toUpperCase()); setCopied159(true); } catch {} }}>
@@ -350,8 +350,8 @@ export default function P() {
             </span>}
           </span>
           <span className="pf306-side">
-            <button type="button" className="pf306-edit" onClick={() => setEditUrl200(true)}>
-              <LineIcon name="edit206" size={17} />{t("editProfile160")}</button>
+            {pct >= 100 && <button type="button" className="pf306-edit" onClick={() => setEditUrl200(true)}>
+              <LineIcon name="edit206" size={17} />{t("editProfile160")}</button>}
             <span className="pf306-strength">
               <span className="pf306-ring" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}
                 aria-label={t("profileStrength306") + " " + pct + "%"}>
