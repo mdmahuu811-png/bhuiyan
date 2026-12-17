@@ -10,7 +10,7 @@ import { isDemoBlockedAction } from "@/lib/control";
 import { LineIcon } from "@/components/line-icon";
 import { Skeleton76 } from "@/components/inner76";
 import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
-import { demoApplications, demoOrders } from "@/lib/data"; // i131 badge counts
+import { demoOrders } from "@/lib/data"; // i131 badge counts; i332 action-needed only
 import { profileKey150 } from "@/lib/wallet150"; // i156 saved profile name
 
 type Item = [string, string, string];
@@ -135,18 +135,17 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
   // Messages, no Custom Requests (owner removed both 20:37).
   type SideItem=[string,string,string,string[]];
   // i131 owner lock: WORK / MONEY / ACCOUNT; Profile via user card.
-  const badgeKey314: Record<string,string> = { tabApplied314: "myApplications", tabOrders314: "myOrders" };
+  const badgeKey314: Record<string,string> = { tabMyWork332: "myWork332" }; // i332 merged badge
   // i328: profile/settings/notifications/support/admin show no tab active; burger drawer carries them (More relocated, no dead end)
   const badge131: Record<string,string> = demo && !user ? {
-    myApplications: String(demoApplications.filter((a)=>["Shortlisted","Applied","Under review"].includes(a.status)).length),
-    myOrders: String(demoOrders.filter((o)=>["In progress","Revision requested"].includes(o.status)).length),
+    // i332 badge counts action-needed only (proof due / revision / dispute), never pending applications
+    myWork332: String(demoOrders.filter((o)=>["In progress","Revision requested","Disputed","Dispute"].includes(o.status)).length),
     myWallet131: "$88",
   } : {}; // i141 badge never demo counts for real user
   const groups: [string|null, SideItem[]][] = [
     ["work", [
       ["search","browseCampaigns","/dashboard/campaigns",["/dashboard/campaigns","/campaigns","/dashboard/saved"]],
-      ["briefcase","myApplications","/dashboard/applications",["/dashboard/applications"]],
-      ["bag","myOrders","/dashboard/orders",["/dashboard/orders","/dashboard/my-work"]],
+      ["briefcase","myWork332","/dashboard/my-work",["/dashboard/my-work","/dashboard/applications","/dashboard/orders"]], // i332 Applications+Orders merged
     ]],
     ["money131", [
       ["chart","earnings77","/dashboard/earnings",["/dashboard/earnings"]],
@@ -202,18 +201,18 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
         </div>
       </aside>
       <nav className="tab307 tab328" aria-label="App">
-        {/* i328 Mino-spec bottom tab: Browse / Applied / Iftopia AI
-            (center raised mascot circle) / Orders / Earnings. More
+        {/* i328 Mino-spec bottom tab: Browse / My Work / Iftopia AI
+            (center raised mascot circle) / Earnings. More
             (profile/settings/notifications/support/admin/wallet)
             stays reachable via the topbar burger drawer + sidebar. */}
-        {([["search","tabBrowse314","/dashboard/campaigns",["/dashboard/campaigns","/campaigns"]],["briefcase","tabApplied314","/dashboard/applications",["/dashboard/applications"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>{ const on314=isOn(href,match); const n314=badge131[badgeKey314[label]||label]; return (
+        {([["search","tabBrowse314","/dashboard/campaigns",["/dashboard/campaigns","/campaigns"]],["briefcase","tabMyWork332","/dashboard/my-work",["/dashboard/my-work","/dashboard/applications","/dashboard/orders"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>{ const on314=isOn(href,match); const n314=badge131[badgeKey314[label]||label]; return (
           <Link key={label} href={href} className={on314?"on":""} aria-current={on314?"page":undefined} aria-label={n314&&n314!=="0"?`${t(label)} (${n314})`:undefined}
             onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} if(on314){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} }}>
             <span className="tab328-ico"><SideIcon71 name={icon}/></span><span>{t(label)}</span>{n314&&n314!=="0"?<i className="tab314-badge" aria-hidden>{n314}</i>:null}</Link>); })}
         <Link href="/dashboard/iftopia" className={`tab328-ai${isOn("/dashboard/iftopia",["/dashboard/iftopia"])?" on":""}`} aria-current={isOn("/dashboard/iftopia",["/dashboard/iftopia"])?"page":undefined} aria-label={`${t("ifto82")} AI`}
           onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} if(isOn("/dashboard/iftopia",["/dashboard/iftopia"])){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} }}>
           <span className="tab328-center"><img src={MASCOT_FINAL178} alt="" width={48} height={48} /></span><span className="tab328-ailabel">{t("ifto82")} AI</span></Link>
-        {([["bag","tabOrders314","/dashboard/orders",["/dashboard/orders","/dashboard/my-work"]],["chart","tabEarnings314","/dashboard/earnings",["/dashboard/earnings","/dashboard/wallet"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>{ const on314=isOn(href,match); const n314=badge131[badgeKey314[label]||label]; return (
+        {([["chart","tabEarnings314","/dashboard/earnings",["/dashboard/earnings","/dashboard/wallet"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>{ const on314=isOn(href,match); const n314=badge131[badgeKey314[label]||label]; return (
           <Link key={label} href={href} className={on314?"on":""} aria-current={on314?"page":undefined} aria-label={n314&&n314!=="0"?`${t(label)} (${n314})`:undefined}
             onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} if(on314){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} }}>
             <span className="tab328-ico"><SideIcon71 name={icon}/></span><span>{t(label)}</span>{n314&&n314!=="0"?<i className="tab314-badge" aria-hidden>{n314}</i>:null}</Link>); })}

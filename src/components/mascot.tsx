@@ -116,7 +116,7 @@ FAQ.push(
  bn:"নামের card থেকে Profile খোলো, Edit Profile চাপো — identity, bio আর My Channels (Facebook, TikTok, YouTube) এক tab-এই edit হয়। Confirm করলে saved data profile-এ দেখাবে।",
  hi:"नाम card से Profile खोलें, Edit Profile दबाएँ — identity, bio और My Channels (Facebook, TikTok, YouTube) एक ही tab में edit होते हैं। Confirm करने पर saved data profile पर दिखेगा।",
  ne:"नाम card बाट Profile खोल्नुहोस्, Edit Profile थिच्नुहोस् — identity, bio र My Channels (Facebook, TikTok, YouTube) एउटै tab मा edit हुन्छन्। Confirm गरेपछि saved data profile मा देखिन्छ।"}},
-{ href:"/dashboard/applications", keys:["application status","applied","selected","আবেদন","application কী","आवेदन स्थिति","आवेदन स्थिति"], a:{
+{ href:"/dashboard/my-work?view=applications", keys:["application status","applied","selected","আবেদন","application কী","आवेदन स्थिति","आवेदन स्थिति"], a:{
  en:"My Applications shows All, Pending, Approved and Rejected — each its own tab. Approved means Iftopia selected you; then the work appears in My Orders where you submit proof.",
  bn:"My Applications-এ All, Pending, Approved আর Rejected — প্রতিটা আলাদা tab। Approved মানে Iftopia তোমাকে বেছে নিয়েছে; তারপর কাজটা My Orders-এ আসবে, ওখান থেকে proof দিবা।",
  hi:"My Applications में All, Pending, Approved और Rejected — हर एक अलग tab। Approved मतलब Iftopia ने आपको चुना; फिर काम My Orders में आएगा, वहाँ से proof दें।",
@@ -149,12 +149,12 @@ FAQ.push(
 );
 // i211 training: orders, rejection, channels, bell, payout change, safety
 FAQ.push(
-{ href:"/dashboard/orders", keys:["my orders","order status","proof status","revision","অর্ডার কোথায়","proof দিছি","ऑर्डर स्थिति","अर्डर स्थिति"], a:{
+{ href:"/dashboard/my-work?view=orders", keys:["my orders","order status","proof status","revision","অর্ডার কোথায়","proof দিছি","ऑर्डर स्थिति","अर्डर स्थिति"], a:{
  en:"My Orders tabs are Active, Pending, Completed, Revision and Dispute — each opens its own view. Submit the live post link as proof from the active order; revision means fix what the note says and resubmit.",
  bn:"My Orders-এর tab Active, Pending, Completed, Revision আর Dispute — প্রতিটা আলাদা view খোলে। Active order থেকে live post link proof দাও; revision মানে note অনুযায়ী ঠিক করে আবার জমা দাও।",
  hi:"My Orders के tab Active, Pending, Completed, Revision और Dispute हैं — हर एक अलग view खोलता है। Active order से live post link proof दें; revision मतलब note अनुसार ठीक करके फिर भेजें।",
  ne:"My Orders का tab Active, Pending, Completed, Revision र Dispute हुन् — हरेक अलग view खोल्छ। Active order बाट live post link proof दिनुहोस्; revision भनेको note अनुसार मिलाएर फेरि पठाउनुहोस्।"}},
-{ href:"/dashboard/applications", keys:["rejected","not selected","reject কেন","কেন বাদ","अस्वीकृत","अस्वीकृत किन"], a:{
+{ href:"/dashboard/my-work?view=applications", keys:["rejected","not selected","reject কেন","কেন বাদ","अस्वीकृत","अस्वीकृत किन"], a:{
  en:"Rejected in My Applications means that campaign slot went to other promoters this time — it is not a ban. Keep channels updated and apply to the next campaign that fits your audience.",
  bn:"My Applications-এ Rejected মানে এইবার campaign slot অন্য promoter-রা পেয়েছে — এটা ban নয়। Channel update রেখে audience-এর সাথে মেলে এমন পরের campaign-এ apply করো।",
  hi:"My Applications में Rejected मतलब इस बार campaign slot दूसरे promoters को मिला — यह ban नहीं है। Channel update रखकर audience से मेल खाने वाले अगले campaign में apply करें।",
@@ -242,42 +242,42 @@ qa307("/dashboard/campaigns",["slot full","slots full","slot sesh","স্লট
  "Slot শেষ হলে ওই campaign আর promoter নিতে পারে না। Slot-এর জন্য কাউকে টাকা দিও না — পরের মানানসই campaign Browse Campaigns-এ দেখো।",
  "Slot खत्म हो तो वह campaign और promoter नहीं ले सकता। Slot के लिए किसी को पैसे न दें — अगला मेल खाने वाला campaign Browse Campaigns में देखें।",
  "Slot सकिए त्यो campaign ले थप promoter लिन सक्दैन। Slot का लागि कसैलाई पैसा नदिनुहोस् — अर्को मिल्ने campaign Browse Campaigns मा हेर्नुहोस्।");
-qa307("/dashboard/applications",["reapply","apply again","abar apply","আবার apply","फिर apply","फेरि apply"],
+qa307("/dashboard/my-work?view=applications",["reapply","apply again","abar apply","আবার apply","फिर apply","फेरि apply"],
  "You can apply again after an application is withdrawn or rejected, if the campaign is still open. One live application per campaign — check My Applications first.",
  "Application withdrawn বা rejected হলে, campaign খোলা থাকলে আবার apply করা যায়। এক campaign-এ একটাই live application — আগে My Applications দেখো।",
  "Application withdrawn या rejected हो तो, campaign खुला हो तो फिर apply कर सकते हैं। एक campaign में एक ही live application — पहले My Applications देखें।",
  "Application withdrawn वा rejected भए, campaign खुला भए फेरि apply गर्न सकिन्छ। एउटा campaign मा एउटै live application — पहिले My Applications हेर्नुहोस्।");
-qa307("/dashboard/applications",["withdraw application","apply cancel","application batil","আবেদন বাতিল","आवेदन रद्द","आवेदन रद्द गर्न"],
+qa307("/dashboard/my-work?view=applications",["withdraw application","apply cancel","application batil","আবেদন বাতিল","आवेदन रद्द","आवेदन रद्द गर्न"],
  "Open My Applications and withdraw your own pending application there. After withdrawing, you may apply again if the campaign is still open.",
  "My Applications খুলে নিজের pending application withdraw করো। Withdraw-এর পর campaign খোলা থাকলে আবার apply করা যাবে।",
  "My Applications खोलकर अपनी pending application withdraw करें। Withdraw के बाद campaign खुला हो तो फिर apply कर सकते हैं।",
  "My Applications खोलेर आफ्नो pending application withdraw गर्नुहोस्। Withdraw पछि campaign खुला भए फेरि apply गर्न सकिन्छ।");
-qa307("/dashboard/orders",["selected hoisi","selected hoyechi","ami selected","সিলেক্ট হয়েছি","selected हो गया","selected भएँ"],
+qa307("/dashboard/my-work?view=orders",["selected hoisi","selected hoyechi","ami selected","সিলেক্ট হয়েছি","selected हो गया","selected भएँ"],
  "Congratulations! Open My Orders — your active order has the logo and brief. Post with the logo visible, then submit the live post link as proof from that order.",
  "অভিনন্দন! My Orders খোলো — active order-এ logo আর brief আছে। Logo দেখা যায় এমনভাবে post করে ওই order থেকে live post link proof দাও।",
  "बधाई हो! My Orders खोलें — active order में logo और brief है। Logo दिखे ऐसे post करके उसी order से live post link proof दें।",
  "बधाई छ! My Orders खोल्नुहोस् — active order मा logo र brief छ। Logo देखिने गरी post गरेर त्यही order बाट live post link proof दिनुहोस्।");
-qa307("/dashboard/orders",["logo kothay pabo","logo download","logo pai nai","লোগো কোথায়","logo कहाँ","logo कहाँ पाउने"],
+qa307("/dashboard/my-work?view=orders",["logo kothay pabo","logo download","logo pai nai","লোগো কোথায়","logo कहाँ","logo कहाँ पाउने"],
  "Your logo comes with the selected order in My Orders. If the order is active but no logo/brief shows, note the order and ask through Help — do not post with a wrong logo.",
  "Logo selected order-এর সাথে My Orders-এ আসে। Order active কিন্তু logo/brief না দেখালে order টা নোট করে Help-এ জানাও — ভুল logo দিয়ে post করো না।",
  "Logo selected order के साथ My Orders में आता है। Order active हो पर logo/brief न दिखे तो order नोट करके Help में बताएँ — गलत logo से post न करें।",
  "Logo selected order सँग My Orders मा आउँछ। Order active भए पनि logo/brief नदेखिए order नोट गरेर Help मा भन्नुहोस् — गलत logo ले post नगर्नुहोस्।");
-qa307("/dashboard/orders",["logo kivabe bosabo","logo placement","logo lagabo","লোগো বসাবো","logo लगाना","logo राख्ने"],
+qa307("/dashboard/my-work?view=orders",["logo kivabe bosabo","logo placement","logo lagabo","লোগো বসাবো","logo लगाना","logo राख्ने"],
  "Follow the order brief: keep the logo clearly visible in your video/post for the agreed window, and do not cover or crop it out. Then submit the live link as proof.",
  "Order brief মানো: ঠিক করা সময় জুড়ে ভিডিও/post-এ logo পরিষ্কার দেখা যেতে হবে, ঢেকে বা কেটে ফেলো না। তারপর live link proof দাও।",
  "Order brief मानें: तय समय तक video/post में logo साफ दिखना चाहिए, ढकें या काटें नहीं। फिर live link proof दें।",
  "Order brief मान्नुहोस्: तय समयभरि video/post मा logo स्पष्ट देखिनुपर्छ, नछोप्नुहोस् नकाट्नुहोस्। त्यसपछि live link proof दिनुहोस्।");
-qa307("/dashboard/orders",["post delete","delete post","post muche","পোস্ট মুছে","post हटाना","post मेटाउने"],
+qa307("/dashboard/my-work?view=orders",["post delete","delete post","post muche","পোস্ট মুছে","post हटाना","post मेटाउने"],
  "Do not delete the post during the agreed keep-live window — counted views need the live post. If something is wrong, message through the order/Help before deleting.",
  "ঠিক করা keep-live সময়ে post মুছো না — counted views-এর জন্য live post লাগে। কিছু ভুল হলে মোছার আগে order/Help দিয়ে জানাও।",
  "तय keep-live समय में post न हटाएँ — counted views के लिए live post चाहिए। कुछ गलत हो तो हटाने से पहले order/Help से बताएँ।",
  "तय keep-live समयमा post नमेटाउनुहोस् — counted views का लागि live post चाहिन्छ। केही गलत भए मेटाउनुअघि order/Help बाट भन्नुहोस्।");
-qa307("/dashboard/orders",["proof link vul","wrong proof","proof edit","ভুল proof","गलत proof","गलत proof link"],
+qa307("/dashboard/my-work?view=orders",["proof link vul","wrong proof","proof edit","ভুল proof","गलत proof","गलत proof link"],
  "Open the order in My Orders and correct/resubmit the live post link if the order allows it. Use the exact public post link, not your profile or channel link.",
  "My Orders-এ order খুলে সুযোগ থাকলে live post link ঠিক করে আবার জমা দাও। Profile/channel link নয়, ঠিক public post link টাই দাও।",
  "My Orders में order खोलकर मौका हो तो live post link ठीक करके फिर भेजें। Profile/channel link नहीं, ठीक public post link ही दें।",
  "My Orders मा order खोलेर मौका भए live post link मिलाएर फेरि पठाउनुहोस्। Profile/channel link होइन, ठीक public post link नै दिनुहोस्।");
-qa307("/dashboard/orders",["proof rejected","proof batil","proof reject hoise","proof বাতিল","proof अस्वीकृत","proof अस्वीकृत भयो"],
+qa307("/dashboard/my-work?view=orders",["proof rejected","proof batil","proof reject hoise","proof বাতিল","proof अस्वीकृत","proof अस्वीकृत भयो"],
  "Read the revision/rejection note on the order, fix exactly that — logo visibility, live link or brief — then resubmit proof from My Orders. If you disagree, raise a dispute with evidence.",
  "Order-এর revision/rejection note পড়ো, ঠিক সেটাই ঠিক করো — logo দেখা, live link বা brief — তারপর My Orders থেকে আবার proof দাও। একমত না হলে প্রমাণসহ dispute খোলো।",
  "Order का revision/rejection note पढ़ें, ठीक वही ठीक करें — logo दिखना, live link या brief — फिर My Orders से proof फिर भेजें। सहमत न हों तो प्रमाण सहित dispute खोलें।",
@@ -387,7 +387,7 @@ qa307("/dashboard/campaigns",["apply korbo kivabe","kivabe apply","apply korte c
  "Browse Campaigns খোলো, audience-এর সাথে মেলে এমন campaign বেছে dollar rate আর brief দেখো, তারপর আসল platform link দিয়ে Apply করো। ফলাফল My Applications-এ দেখো।",
  "Browse Campaigns खोलें, audience से मेल खाने वाला campaign चुनकर dollar rate और brief देखें, फिर असली platform link से Apply करें। परिणाम My Applications में देखें।",
  "Browse Campaigns खोल्नुहोस्, audience सँग मिल्ने campaign छानेर dollar rate र brief हेर्नुहोस्, त्यसपछि वास्तविक platform link ले Apply गर्नुहोस्। नतिजा My Applications मा हेर्नुहोस्।");
-qa307("/dashboard/orders",["proof dibo kivabe","kivabe proof","proof dite chai","proof দিবো","proof कैसे दूँ","proof कसरी दिने"],
+qa307("/dashboard/my-work?view=orders",["proof dibo kivabe","kivabe proof","proof dite chai","proof দিবো","proof कैसे दूँ","proof कसरी दिने"],
  "After selection, post with the logo visible, copy the live public post link, open the active order in My Orders and submit that link as proof. Then watch order/Earnings status.",
  "Selected হওয়ার পর logo দেখা যায় এমনভাবে post করো, live public post link copy করো, My Orders-এ active order খুলে ওই link proof হিসেবে জমা দাও। তারপর order/Earnings status দেখো।",
  "Selected होने के बाद logo दिखे ऐसे post करें, live public post link copy करें, My Orders में active order खोलकर वही link proof के रूप में भेजें। फिर order/Earnings status देखें।",

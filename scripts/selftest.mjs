@@ -4422,5 +4422,16 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i331 proof fixed format", ord331.includes("proofFmt330")&&ord331.includes("proof330-hint")&&ord331.includes('inputMode="url"'));
  ok("i331 help typography + interaction states", help331.includes("help330")&&css331.includes(":focus-visible")&&css331.includes(".btn:disabled")&&css331.includes("prefers-reduced-motion:reduce"));
 }
+// i332 My Work merge guards
+{
+ const mw332=readFileSync(join(root,"src/app/dashboard/my-work/page.tsx"),"utf8");
+ const dash332=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
+ const app332=readFileSync(join(root,"src/components/applications332.tsx"),"utf8")+readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8");
+ const ord332=readFileSync(join(root,"src/components/orders332.tsx"),"utf8")+readFileSync(join(root,"src/app/dashboard/orders/page.tsx"),"utf8");
+ ok("i332 My Work segmented Applications|Orders", mw332.includes("ApplicationsView332")&&mw332.includes("OrdersView332")&&mw332.includes('view='));
+ ok("i332 sidebar+mobile one My Work item", dash332.includes('"myWork332","/dashboard/my-work"')&&dash332.includes('"tabMyWork332","/dashboard/my-work"')&&!dash332.includes('"myApplications","/dashboard/applications"'));
+ ok("i332 badge action-needed only", dash332.includes("action-needed only")&&dash332.includes("Revision requested"));
+ ok("i332 old routes redirect, dedupe selected", app332.includes("my-work?")&&ord332.includes("my-work?")&&app332.includes("orderKeys332"));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -1671,3 +1671,11 @@ const extra330: Record<string, Record<string,string>> = {
  ne:{metrics330:"तपाईंको पैसा कसरी गनिन्छ: counted views ÷ 1,000,000 × प्रति मिलियन campaign rate = USD आम्दानी। Proof र views जाँच नभएसम्म Checking अनुमानित हो।",countedTotal330:"यो आम्दानी पछाडि counted views: {n}",availWhy330:"Cleared — bKash, Nagad वा Binance मा payout request गर्न सक्नुहुन्छ।",pendWhy330:"अझै paid होइन — proof र counted views जाँचमा छन्।",paidWhy330:"तपाईंको payout method मा पहिले नै पठाइएको छ।",totalWhy330:"Payout अघि Pending + Available, USD मा।",nextAvail330:"तपाईंको Available balance ready छ — My Wallet बाट payout request गर्नुहोस्।",nextEmpty330:"अझै आम्दानी छैन — campaign मा apply गरेर प्रति मिलियन counted views मा आम्दानी सुरु गर्नुहोस्।",proofFmt330:"Fixed format: Facebook, TikTok वा YouTube को एउटा live public post link। Screenshot होइन, private post होइन, short link होइन।",proofHint330:"Example format: https://www.facebook.com/…/videos/… — post भित्रै logo देखिनुपर्छ।",payoutSum330:"Confirm अघि: ठीक यही USD amount तलको destination मा जान्छ। लुकाएर केही काटिँदैन।",helpType330:"पहिले छोटा जवाफ — पूरा steps चाहियो भने मात्र article खोल्नुहोस्।"},
 };
 for (const l of Object.keys(extra330)) Object.assign(dict[l as Lang], extra330[l]);
+// i332 My Work merge (Applications + Orders, owner order one-by-one)
+const extra332: Record<string, Record<string,string>> = {
+ en:{myWork332:"My Work",tabMyWork332:"My Work"},
+ bn:{myWork332:"আমার কাজ",tabMyWork332:"আমার কাজ"},
+ hi:{myWork332:"मेरा काम",tabMyWork332:"मेरा काम"},
+ ne:{myWork332:"मेरो काम",tabMyWork332:"मेरो काम"},
+};
+for (const l of Object.keys(extra332)) Object.assign(dict[l as Lang], extra332[l]);

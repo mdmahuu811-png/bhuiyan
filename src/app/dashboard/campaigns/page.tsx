@@ -81,7 +81,7 @@ export default function P() {
           <span><b>{t("browseCampaigns")}</b><small>{t("sub108")}</small></span>
         </div>
         <div className="feed328-prog">
-          <Link href="/dashboard/applications"><b>{appliedSet.size}</b><small>{t("tabApplied314")}</small></Link>
+          <Link href="/dashboard/my-work?view=applications"><b>{appliedSet.size}</b><small>{t("tabApplied314")}</small></Link>
           <Link href="/dashboard/saved"><b>{savedCount107}</b><small>{t("todoSaved314").replace("{n}","").trim()}</small></Link>
           <Link href="/dashboard/earnings"><b>$</b><small>{t("tabEarnings314")}</small></Link>
         </div>
@@ -90,7 +90,7 @@ export default function P() {
             <b>{t("needsYou314")}</b>
             {myPlats314.length === 0 && <Link href="/dashboard/profile"><span className="tick329">1</span>{t("qualifyNone314")} →</Link>}
             {closing314 > 0 && <button type="button" onClick={() => setSort("deadline")}><span className="tick329">!</span>{t("todoClosing314").replace("{n}", String(closing314))} →</button>}
-            {appliedSet.size > 0 && <Link href="/dashboard/applications"><span className="tick329">✓</span>{t("todoApplied314").replace("{n}", String(appliedSet.size))} →</Link>}
+            {appliedSet.size > 0 && <Link href="/dashboard/my-work?view=applications"><span className="tick329">✓</span>{t("todoApplied314").replace("{n}", String(appliedSet.size))} →</Link>}
           </div>)}
         {!hideCheck329 && appliedSet.size === 0 && (
           <div className="today329" aria-label={t("needsYou314")}>
@@ -100,7 +100,7 @@ export default function P() {
             <button type="button" onClick={() => { setHideCheck329(true); try{localStorage.setItem("bhuiyan-check329","1")}catch{} }}><span className="tick329">×</span>{t("notNow")}</button>
           </div>)}
         <nav className="feed328-chips" aria-label={t("more307")}>
-          <Link href="/dashboard/orders">{t("tabOrders314")}</Link>
+          <Link href="/dashboard/my-work?view=orders">{t("tabOrders314")}</Link>
           <Link href="/dashboard/wallet">{t("myWallet131")}</Link>
           <Link href="/dashboard/profile">{t("viewProfile131")}</Link>
           <Link href="/dashboard/notifications">{t("notifications")}</Link>
@@ -128,7 +128,7 @@ export default function P() {
       {(appliedSet.size > 0 || savedCount107 > 0 || closing314 > 0) && (
         <nav className="todo314" aria-label={t("needsYou314")}>
           <b className="needs314">{t("needsYou314")}:</b>
-          {appliedSet.size > 0 && <Link href="/dashboard/applications">{t("todoApplied314").replace("{n}", String(appliedSet.size))} →</Link>}
+          {appliedSet.size > 0 && <Link href="/dashboard/my-work?view=applications">{t("todoApplied314").replace("{n}", String(appliedSet.size))} →</Link>}
           {savedCount107 > 0 && <button type="button" aria-pressed={savedOnly107} onClick={() => setSavedOnly107(!savedOnly107)}>{t("todoSaved314").replace("{n}", String(savedCount107))}</button>}
           {closing314 > 0 && <button type="button" onClick={() => setSort("deadline")}>{t("todoClosing314").replace("{n}", String(closing314))}</button>}
         </nav>)}

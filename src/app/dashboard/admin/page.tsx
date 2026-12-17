@@ -997,7 +997,7 @@ export default function P() {
                     if (override311 && !confirm309("Campaign terms changed since this promoter applied. Select them under the UPDATED terms?")) return;
                     act("application.select" + (override311 ? ".brief-override" : ""), a.id,
                     async () => { await selectApplication239(user?.uid || "admin", a.id, { overrideBrief311: override311 }); },
-                    { uid: a.creatorUid, icon: "🎉", text: `You were selected for "${a.campaignTitle}"${override311 ? " under the updated campaign terms — please re-check the brief, rate and deadline" : ""}. Post the logo and submit proof from your order.`, href: "/dashboard/orders" });
+                    { uid: a.creatorUid, icon: "🎉", text: `You were selected for "${a.campaignTitle}"${override311 ? " under the updated campaign terms — please re-check the brief, rate and deadline" : ""}. Post the logo and submit proof from your order.`, href: "/dashboard/my-work?view=orders" });
                   }}>
                     ✔ Select promoter</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("application.shortlist", a.id,
@@ -1078,7 +1078,7 @@ export default function P() {
                   <div className="adm308-acts">
                     <button className="btn btn-lime" disabled={!!busy} onClick={() => act("order.extension.confirm", o.id,
                       () => decideExtension308(o, idx, true),
-                      { uid: o.creatorUid, icon: "⏳", text: `Deadline extended to ${e.newDate} for "${o.campaignTitle || o.title}".`, href: "/dashboard/orders" })}>Confirm extension</button>
+                      { uid: o.creatorUid, icon: "⏳", text: `Deadline extended to ${e.newDate} for "${o.campaignTitle || o.title}".`, href: "/dashboard/my-work?view=orders" })}>Confirm extension</button>
                     <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.extension.decline", o.id,
                       () => decideExtension308(o, idx, false))}>Decline</button>
                   </div></div>;
@@ -1088,7 +1088,7 @@ export default function P() {
                 <div className="adm308-acts">
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.cancel.approve", o.id,
                     () => decideCancel308(o, true),
-                    { uid: o.creatorUid, icon: "🚫", text: `Your order "${o.campaignTitle || o.title}" was cancelled.`, href: "/dashboard/orders" })}>Approve cancel</button>
+                    { uid: o.creatorUid, icon: "🚫", text: `Your order "${o.campaignTitle || o.title}" was cancelled.`, href: "/dashboard/my-work?view=orders" })}>Approve cancel</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.cancel.reject", o.id,
                     () => decideCancel308(o, false))}>Reject cancel</button>
                 </div></div>}
@@ -1128,7 +1128,7 @@ export default function P() {
                     Save views only</button>
                   <button className="btn btn-ghost" disabled={!!busy || (!o.proofLink && !o.proof?.liveLink)} onClick={() => act("order.revision", o.id,
                     () => requestRevision308(o.id, notes[o.id] || ""),
-                    { uid: o.creatorUid, icon: "🔁", text: `Revision requested for "${o.campaignTitle || o.title}": ${notes[o.id] || ""}`, href: "/dashboard/orders" })}>
+                    { uid: o.creatorUid, icon: "🔁", text: `Revision requested for "${o.campaignTitle || o.title}": ${notes[o.id] || ""}`, href: "/dashboard/my-work?view=orders" })}>
                     🔁 Request revision</button>
                 </div></>}
               {paid && <p className="adm308-muted">Paid — views/amount locked.</p>}

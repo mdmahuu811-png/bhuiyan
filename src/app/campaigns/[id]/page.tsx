@@ -243,7 +243,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         </div>
         <h3>{l.applyH}</h3>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
-        {done ? <div className="ok">{done} <Link href="/dashboard/applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
+        {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
           <form onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
             {sample221 && <p id="sample-form-note258" role="status" style={{ color: "var(--gray)", fontSize: 13.5, lineHeight: 1.6, margin: "0 0 12px" }}>{t("sampleNote242")}</p>}
             {err && <div className="err">{err}</div>}
@@ -289,7 +289,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         {/* i314 sticky mobile action bar (Airbnb pattern): rate left, Apply scrolls to the real form */}
         <div className="sticky314"><span><b>${campaignRate(c).toLocaleString("en-US")}</b><small>{t("perMillion")}{sample221 ? ` · ${t("sample63")}` : ""}</small></span>
           {done || applied
-            ? <Link className="btn btn-purple" href="/dashboard/applications">{l.myApps}</Link>
+            ? <Link className="btn btn-purple" href="/dashboard/my-work?view=applications">{l.myApps}</Link>
             : expired ? <span className="btn btn-purple" aria-disabled="true" style={{ opacity: .55, pointerEvents: "none" }}>{l.closedBtn}</span>
             : <a className="btn btn-purple" href="#apply314">{t("apply")}</a>}</div>
       </aside>
