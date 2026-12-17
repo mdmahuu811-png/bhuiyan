@@ -243,11 +243,12 @@ export default function P() {
       <span className={st === "paid" ? "on" : processing ? "cur" : ""}><i /> {t("statusProcessing149")}</span><em>—</em>
       <span className={st === "paid" ? "on" : ""}><i /> {t("statusPaid149")}</span></span>;
   };
+  const countedTotal330 = rows.reduce((a, r) => a + (r.counted || 0), 0); // i330 metrics behind money
   const stats118: [string, string, string, string][] = [
-    ["wallet", showMoney ? fmt(availLeft98) : "—", t("availableBalance76"), ""],
-    ["clock", showMoney ? fmtC(pendingC) : "—", t("pendingBal74"), showMoney && pendingC > 0 ? `${fmtC(checkingC)} ${t("checking149")} · ${fmtC(pendingOkC)} ${t("approved149")}` : ""],
-    ["dollar", showMoney ? fmtC(paidC) : "—", t("paidTotal149"), ""],
-    ["chart", showMoney ? fmtC(totalC) : "—", t("totalEarned149"), ""],
+    ["wallet", showMoney ? fmt(availLeft98) : "—", t("availableBalance76"), t("availWhy330")],
+    ["clock", showMoney ? fmtC(pendingC) : "—", t("pendingBal74"), showMoney && pendingC > 0 ? `${fmtC(checkingC)} ${t("checking149")} · ${fmtC(pendingOkC)} ${t("approved149")} — ${t("pendWhy330")}` : t("pendWhy330")],
+    ["dollar", showMoney ? fmtC(paidC) : "—", t("paidTotal149"), t("paidWhy330")],
+    ["chart", showMoney ? fmtC(totalC) : "—", t("totalEarned149"), t("totalWhy330")],
   ];
   return (
     <DashShell title="" sub="">
@@ -283,10 +284,12 @@ export default function P() {
           </div>
         ))}
       </div>
-      {showMoney && ((availLeft98 > 0 && user && !readyMethods.length) || (availLeft98 <= 0 && pendingC > 0)) &&
-        <div className="e153-next"><span><b>{t("nextStep153")}</b><small>{availLeft98 > 0 ? t("nextMethod153") : t("nextPending153")}</small></span>
+      {showMoney && <p className="metrics330" role="note">{t("metrics330")}{countedTotal330 > 0 && <> {t("countedTotal330").replace("{n}", countedTotal330.toLocaleString("en-US"))}.</>}</p>}
+      {showMoney &&
+        <div className="e153-next"><span><b>{t("nextStep153")}</b><small>{availLeft98 > 0 ? (user && !readyMethods.length ? t("nextMethod153") : t("nextAvail330")) : pendingC > 0 ? t("nextPending153") : t("nextEmpty330")}</small></span>
         {availLeft98 > 0 ? <Link className="btn btn-purple btn74" href="/dashboard/wallet">{t("goWallet149")}</Link>
-        : <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("campaigns")}>{t("campaigns")}</button>}</div>}
+        : pendingC > 0 ? <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("campaigns")}>{t("campaigns")}</button>
+        : <Link className="btn btn-purple btn74" href="/dashboard/campaigns">{t("browse149")}</Link>}</div>}
       {/* i264 unknown money never hidden behind other states */}{showMoney && (reserved98 > 0 || checkingC > 0 || disputedC > 0 || unknownHeld247 > 0 || unknownOrder267 > 0) && <p className="earn149-total">{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}{unknownHeld247 > 0 && <> · {t("unknownHeld247").replace("{a}", fmtC(unknownHeld247))}</>}{unknownOrder267 > 0 && <> · {t("unknownOrder267").replace("{a}", fmtC(unknownOrder267))}</>}
         {checkingC > 0 && <> · {t("checkingNotInTotal151").replace("{a}", fmtC(checkingC))}</>}
         {disputedC > 0 && <> · {t("disputedNotInTotal152").replace("{a}", fmtC(disputedC))}</>}</p>}
@@ -387,6 +390,7 @@ export default function P() {
             <span><PayLogo75 method={method} w={64} h={32} /> <b>{method} {group150(method, num)}</b>
               {holder && method !== "Binance" && <span className="earn149-reason">{t("holder149")}: {holder}</span>}</span>
             <span className="earn149-reason">{t("availableAfter149")}: {fmt(Math.max(0, availLeft98 - amtNum))}</span>
+            <span className="earn149-reason">{t("payoutSum330")}</span>
             <span className="earn149-reason"><b>{t("checkPayout150")}</b></span>
           </div>
         ) : user && !readyMethods.length ? (

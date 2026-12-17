@@ -4408,5 +4408,19 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     &&adm329.includes('adm329-webview')&&adm329.includes('Open Admin in Chrome')
     &&adm329.includes('@media(min-width:1200px)'));
 }
+
+// i331 rounds760-765 deep-compare guards
+{
+ const earn331=readFileSync(join(root,"src/app/dashboard/earnings/page.tsx"),"utf8");
+ const ord331=readFileSync(join(root,"src/app/dashboard/orders/[id]/page.tsx"),"utf8");
+ const help331=readFileSync(join(root,"src/app/help/page.tsx"),"utf8");
+ const css331=readFileSync(join(root,"src/app/globals.css"),"utf8");
+ const i18n331=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
+ ok("i331 metrics-to-money transparency", earn331.includes("metrics330")&&earn331.includes("countedTotal330")&&i18n331.includes("counted views ÷ 1,000,000"));
+ ok("i331 money reasons + next action every state", earn331.includes("availWhy330")&&earn331.includes("pendWhy330")&&earn331.includes("nextAvail330")&&earn331.includes("nextEmpty330"));
+ ok("i331 payout summary no invented deduction", earn331.includes("payoutSum330")&&i18n331.includes("Nothing is deducted unseen"));
+ ok("i331 proof fixed format", ord331.includes("proofFmt330")&&ord331.includes("proof330-hint")&&ord331.includes('inputMode="url"'));
+ ok("i331 help typography + interaction states", help331.includes("help330")&&css331.includes(":focus-visible")&&css331.includes(".btn:disabled")&&css331.includes("prefers-reduced-motion:reduce"));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

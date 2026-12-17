@@ -36,14 +36,14 @@ export default function HelpPage() {
   return (
     <>
       <PageHero title={t("helpTitle237")} sub={t("helpSub237")} />
-      <section className="sec help302 help303 help304" style={{ paddingTop: 48 }}>
+      <section className="sec help302 help303 help304 help330" style={{ paddingTop: 48 }}>
         <div className="wrap">
           <div className="help299-searchwrap help304-searchwrap"><svg className="help304-searchicon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" className="input help293-search" style={{ padding: "16px 20px", fontSize: 16, borderRadius: 14 }} onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }}
               placeholder={t("helpSearch237")} value={q} maxLength={120} onChange={(e) => setQ(e.target.value)}
               aria-label={t("helpSearchLabel237")} />
           </div>
-          <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")}</p>
+          <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")} {t("helpType330")}</p>
           <div className="chip-row help293-chips help294-pills help298-pills help299-pills" style={{ marginBottom: 40 }}>{/* i293 pills start at left with fade scroll cue, never cut both sides */}
             <button type="button" className={!topic233 ? "on" : ""} aria-pressed={!topic233} onClick={() => setTopic233("")}>{t("all49")}</button>
             {cats.map(([icon, title]) => (

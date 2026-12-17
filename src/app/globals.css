@@ -6170,3 +6170,22 @@ main a,main button,.hdr a,.hdr button{touch-action:manipulation}
  .skel314 i{background:linear-gradient(90deg,var(--lav) 25%,#fff 50%,var(--lav) 75%);background-size:200% 100%;animation:shimmer330 1.4s linear infinite}
 }
 @media(prefers-reduced-motion:reduce){.feed328-spot img,.tab328-center img,.dash-in77 img,.skel314 i{animation:none}.gaps330-bar i{transition:none}}
+
+/* i331 rounds760-765: complete interaction states, money hierarchy,
+   metrics transparency, fixed-format proof, Help typography. */
+.btn,a.card,button.chip,.chip-row button,.feed328-chips a,.today329 a,.today329 button{transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .1s ease,box-shadow .15s ease}
+.btn:hover:not(:disabled),.chip-row button:hover,.feed328-chips a:hover,.today329 a:hover,.today329 button:hover{filter:brightness(.97)}
+.btn:active:not(:disabled),.chip-row button:active,.today329 a:active,.today329 button:active{transform:scale(.98)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid rgba(98,23,238,.45);outline-offset:2px}
+.btn:disabled,button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+@media (prefers-reduced-motion:reduce){.btn,a.card,button.chip,.chip-row button{transition:none}.btn:active:not(:disabled){transform:none}}
+.metrics330{margin:14px 0 0;padding:12px 16px;border:1px solid var(--border,#e5e7eb);border-radius:14px;background:#f5f3ff;color:#334155;font-size:14px;line-height:1.65}
+.earn181-card .earn181-sub{display:block;margin-top:8px;font-size:12.5px;line-height:1.5;color:#64748b}
+.earn150-available{border-color:#84cc16!important;box-shadow:0 0 0 1px rgba(132,204,22,.35)}
+.earn150-available .earn181-txt b{font-size:1.35em}
+.proof330-fmt{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#f5f3ff;color:#2a1065;font-size:14px;line-height:1.6;font-weight:600}
+.proof330-hint{margin:8px 0 0;color:#64748b;font-size:13px;line-height:1.6}
+.help330 .sec-head h2{letter-spacing:-.02em;line-height:1.2}
+.help330 .card h3{line-height:1.35;letter-spacing:-.01em}
+.help330 .card p,.help330 .faq-a{line-height:1.75}
+.help330 .chip-row button{min-height:44px}
