@@ -152,7 +152,7 @@ export default function P() {
                 // app-id-only never matched, so Applied stuck after withdraw.
                 const markWithdrawn230 = () => { try { const cur = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
                   localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify([...new Set([...cur, a.id, a.campaignId].filter(Boolean))])); } catch {} };
-                if (live) { try { await updateApplicationStatus(a.id, "withdrawn"); } catch { setLoadErr98(true); return; } markWithdrawn230(); setReal((rows106) => (rows106 ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); } // i106 withdraw uses latest rows, not stale closure; i99 failed withdraw never shown withdrawn
+                if (live) { try { await updateApplicationStatus(a.id, "withdrawn"); } catch (e) { setLoadErr98(true); throw e; } markWithdrawn230(); setReal((rows106) => (rows106 ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); } // i106 withdraw uses latest rows, not stale closure; i99 failed withdraw never shown withdrawn; i314 failed withdraw never toasts success
                 else { const next98 = [...off, a.id]; setOff(next98); markWithdrawn230(); }
               }} />
             </span>

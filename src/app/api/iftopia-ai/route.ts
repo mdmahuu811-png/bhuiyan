@@ -215,17 +215,21 @@ async function verifyFirebaseToken309(token: string): Promise<string | null> {
     if (head.alg !== "RS256" || !head.kid) return null;
     if (body.aud !== "bhuiyan-96435" || body.iss !== "https://securetoken.google.com/bhuiyan-96435") return null;
     if (!body.exp || body.exp * 1000 < Date.now() || !body.sub) return null;
-    if (!certCache309 || Date.now() - certCache309.at > 3600_000) {
+    const loadCerts314 = async () => {
       const r = await fetch("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com");
-      if (!r.ok) return null;
+      if (!r.ok) return false;
       certCache309 = { at: Date.now(), certs: (await r.json()) as Record<string, string> };
-    }
-    const cert = certCache309.certs[head.kid];
+      return true;
+    };
+    if (!certCache309 || Date.now() - certCache309.at > 3600_000) { if (!(await loadCerts314())) return null; }
+    if (certCache309 && !certCache309.certs[head.kid]) await loadCerts314(); // i314 Google key rotation never 401s for an hour
+    const cert = certCache309?.certs[head.kid];
     if (!cert) return null;
     const { createVerify } = await import("crypto");
     const ok = createVerify("RSA-SHA256").update(`${h}.${b}`).verify(cert, Buffer.from(sig, "base64url"));
     return ok ? body.sub : null;
   } catch { return null; }
+  return null; // i314 unreachable, satisfies control-flow analysis
 }
 
 export async function POST(req: Request): Promise<Response> {
@@ -272,8 +276,8 @@ export async function POST(req: Request): Promise<Response> {
   const bearer309 = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const uid309 = bearer309 ? await verifyFirebaseToken309(bearer309) : null;
   if (!uid309) return json({ ok: false, reason: "sign_in_required" }, 401); // FAQ fallback covers guests
-  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  if (rateLimited(uid309 + "|" + ip)) return json({ ok: false, reason: "rate_limited" }, 429);
+  // i314 uid only: x-forwarded-for is client-influencable
+  if (rateLimited(uid309)) return json({ ok: false, reason: "rate_limited" }, 429);
 
   try {
     const text = geminiKey

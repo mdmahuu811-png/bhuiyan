@@ -14,7 +14,8 @@ const DEVICE_KEYS311 = ["bhuiyan-applied", "bhuiyan-withdrawn98", "bhuiyan-saved
   "bhuiyan-proof87", "bhuiyan-payout-methods", "bhuiyan-wallet131", "bhuiyan-profile",
   "bhuiyan-iftopia-chats206", "bhuiyan-campaign-draft", "bhuiyan-blocked",
   "bhuiyan-my-reports", "bhuiyan-recent", "bhuiyan-recent-searches", "bhuiyan-offers",
-  "bhuiyan-holds", "bhuiyan-packages", "bhuiyan-digest-prefs", "bhuiyan-notif-prefs"];
+  "bhuiyan-holds", "bhuiyan-packages", "bhuiyan-digest-prefs", "bhuiyan-notif-prefs",
+  "bhuiyan-audit", "bhuiyan-announcement"] // i314 admin audit/announcement never survive sign-out;
 const DEVICE_PREFIX311 = ["bhuiyan-iftopia-chats206-", "bhuiyan-proof-", "bhuiyan-brief-"];
 export function clearDeviceAccountState(uid?: string | null) {
   try {

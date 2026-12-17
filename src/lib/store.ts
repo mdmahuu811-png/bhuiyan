@@ -11,6 +11,8 @@ import { normaliseRevisions, normaliseExtensions, normaliseRevisionsIncluded, ty
 
 const timeout = <T,>(p: Promise<T>, ms = 6000) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("firestore-timeout")), ms))]);
+// i314 deadlines are Asia/Dhaka end-of-day (UI promise), not UTC today
+export const todayDhaka314 = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
 
 // ---- i311 shared helpers ----
@@ -205,7 +207,7 @@ export async function submitApplicationDoc(uid: string, f: Record<string, unknow
     const camp309 = campSnap309.data();
     if (String(camp309.status || "live").toLowerCase() !== "live") throw new Error("campaign-not-open");
     const dl309 = typeof camp309.deadlineDate === "string" ? camp309.deadlineDate : "";
-    if (dl309 && dl309 < new Date().toISOString().slice(0, 10)) throw new Error("campaign-deadline-passed");
+    if (dl309 && dl309 < todayDhaka314()) throw new Error("campaign-deadline-passed");
     const snap = await tx.get(ref);
     if (snap.exists() && !/withdraw|reject|declin/i.test(String(snap.data().status || "")))
       throw new Error("duplicate-application");
@@ -395,8 +397,8 @@ export async function selectApplication239(adminUid: string, applicationId: stri
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const appRef = doc(db, "applications", applicationId);
-  const orderId = `ord-${applicationId}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 140);
-  const orderRef = doc(db, "orders", orderId);
+  const baseOrderId314 = `ord-${applicationId}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 130);
+  let orderId = baseOrderId314; // i314 may gain -rN suffix if a cancelled order exists
   await timeout(runTransaction(db, async (tx) => {
     const appSnap = await tx.get(appRef);
     if (!appSnap.exists()) throw new Error("application-not-found");
@@ -409,7 +411,7 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     const camp = campSnap.data();
     if (["closed","expired","paused","completed","cancelled","canceled","draft","hidden"].includes(String(camp.status || "live"))) // i252 draft/hidden not selectable
       throw new Error("campaign-not-open");
-    if (typeof camp.deadlineDate === "string" && camp.deadlineDate && camp.deadlineDate < new Date().toISOString().slice(0, 10))
+    if (typeof camp.deadlineDate === "string" && camp.deadlineDate && camp.deadlineDate < todayDhaka314())
       throw new Error("campaign-deadline-passed"); // i309
     const appBv311 = String(app.briefVersion || "");
     if (appBv311.startsWith("bv2-") && appBv311 !== briefVersionOfDoc311(camp) && !opts311?.overrideBrief311)
@@ -418,13 +420,29 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     const selected = Number.isInteger(camp.selectedCount239) ? Number(camp.selectedCount239)
       : Number.isFinite(Number(camp.selected)) ? Math.floor(Number(camp.selected)) : 0; // i309 legacy selected counts too
     if (capacity <= 0 || selected >= capacity) throw new Error("campaign-full");
-    const orderSnap = await tx.get(orderRef);
-    if (orderSnap.exists()) throw new Error("order-already-exists");
+    // i314 a cancelled order (cancel approved / dispute closed) must not
+    // block reselection forever: supersede it with a fresh order id.
+    for (let r314 = 1; ; r314++) {
+      const cand314 = r314 === 1 ? baseOrderId314 : `${baseOrderId314}-r${r314}`;
+      const candSnap314 = await tx.get(doc(db, "orders", cand314));
+      if (!candSnap314.exists()) { orderId = cand314; break; }
+      const candStatus314 = String(candSnap314.data().status || "").toLowerCase();
+      if (!["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(candStatus314) || r314 >= 6)
+        throw new Error("order-already-exists");
+    }
+    const orderRef = doc(db, "orders", orderId);
+    const userSnap314 = await tx.get(doc(db, "users", String(app.creatorUid || "")));
+    const promoterName314 = String(userSnap314.data()?.name || app.creatorName || "Promoter");
+    const promoterUsername314 = String(userSnap314.data()?.username || "");
     tx.update(campRef, { selectedCount239: selected + 1, updatedAt: serverTimestamp() });
     tx.update(appRef, { status: "selected", orderId, selectedAt: serverTimestamp(), updatedAt: serverTimestamp() });
     tx.set(orderRef, { applicationId, campaignId: String(app.campaignId), campaignTitle: String(app.campaignTitle || camp.title || "Campaign"),
       title: String(camp.title || app.campaignTitle || "Logo promotion order"), creatorUid: String(app.creatorUid),
-      creatorName: String(app.creatorName || "Promoter"), status: "selected", amountCents: 0,
+      creatorName: promoterName314, creatorUsername: promoterUsername314, status: "selected", amountCents: 0,
+      deadlineDate314: String(camp.deadlineDate || ""), deliveryDate: String(app.deliveryDate || camp.deadlineDate || ""),
+      desc314: String(camp.desc || camp.brief || "").slice(0, 4000),
+      ...(camp.assetPack ? { assetPack314: camp.assetPack } : {}),
+      ...(camp.rights ? { rights: normalizeRights(camp.rights) } : {}), // i314 snapshot terms/logo so pause/close never strands promoter
       ratePerMillionCents239: Number.isInteger(camp.rateCents) && Number(camp.rateCents) > 0 ? Number(camp.rateCents) : Number.isInteger(camp.ratePerMillionCents) && Number(camp.ratePerMillionCents) > 0 ? Number(camp.ratePerMillionCents) : Number.isFinite(Number(camp.ratePerMillion)) ? Math.round(Number(camp.ratePerMillion) * 100) : 0, // i309 legacy decimal rate
       countedViews: 0, proofLink: "", brand311: String(camp.brand || ""), platform311: String(camp.platform || ""),
       briefVersion311: briefVersionOfDoc311(camp), paidCents311: 0,
@@ -482,7 +500,10 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
     const snap = await tx.get(doc(db, "orders", id));
     if (!snap.exists()) throw new Error("order-not-found");
     const cur311 = String(snap.data().status || "").trim().toLowerCase().replace(/[_-]+/g, " ");
-    const locked311 = ["approved", "proof approved", "pending payment", "payment pending", "paid", "payment sent", "payout sent", "completed", "complete"].includes(cur311);
+    const locked311 = ["approved", "proof approved", "pending payment", "payment pending", "paid", "payment sent", "payout sent", "completed", "complete"].includes(cur311)
+      || (["proof submitted", "submitted", "under review"].includes(cur311)
+          && ["proofLink", "proof"].some((k) => k in clean)
+          && String(clean.status || "") !== "Revision requested"); // i314 proof under review cannot be swapped; revision reopens it
     const proofTouch311 = ["proofLink", "proof", "rights", "rightsFrozenAt"].some((k) => k in clean)
       || ("status" in clean && String(clean.status) !== "Dispute open"); // i311 pass2: no status escape from locked states
     if (locked311 && proofTouch311) throw new Error("order-proof-locked311");
@@ -490,12 +511,14 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
   }), 8000);
 }
 
-export type PendingUser = { uid: string; name: string; username: string; category: string; location: string; status: string; createdAt?: string };
+export type PendingUser = { uid: string; name: string; username: string; category: string; location: string; status: string; createdAt?: string; appeal314?: string };
 export async function fetchPendingUsers(): Promise<PendingUser[]> {
   const { db } = await import("@/lib/firebase");
   const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
   const snap = await timeout(getDocs(query(collection(db, "creators"), where("verificationStatus", "in", ["pending", "appeal_pending"]), limit(101)))); // i308 appeals join the queue; i311 limit+1
-  return trunc311(snap.docs.map((x) => { const d = x.data(); return { uid: x.id, name: String(d.name || "Creator"), username: String(d.username || ""), category: String(d.category || ""), location: String(d.location || ""), status: d.verificationStatus === "appeal_pending" ? "Appeal pending" : "Pending review", createdAt: isoOf311(d.createdAt) || undefined }; })
+  return trunc311(snap.docs.map((x) => { const d = x.data(); return { uid: x.id, name: String(d.name || "Creator"), username: String(d.username || ""), category: String(d.category || ""), location: String(d.location || ""), status: d.verificationStatus === "appeal_pending" ? "Appeal pending" : "Pending review",
+      appeal314: String(d.verificationAppeal || d.appealReason || "").slice(0, 500) || undefined, // i314 admin sees why
+      createdAt: isoOf311(d.createdAt) || undefined }; })
     .sort((a, b) => byCreatedAsc311({ ...a, id: a.uid }, { ...b, id: b.uid })), snap.docs.length, 100); // i311 FIFO
 }
 export async function setVerification(uid: string, approved: boolean) {
@@ -538,7 +561,7 @@ export async function setCampaignStatus(id: string, status: string) {
         throw new Error("campaign-numbers-required");
       if (!String(d.desc || d.brief || "").trim()) throw new Error("campaign-brief-required-live");
       const dl = String(d.deadlineDate || "").slice(0, 10);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dl) || dl < new Date().toISOString().slice(0, 10))
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dl) || dl < todayDhaka314())
         throw new Error("campaign-deadline-required-live");
       const pack = normaliseAssetPack(d.assetPack);
       if (!pack?.logoLink?.trim()) throw new Error("campaign-logo-required-live");
@@ -681,7 +704,7 @@ export async function replyTicket(id: string, _from: string, text: string, statu
   await timeout(runTransaction(db, async (tx) => { // i239 append exactly one, duplicate text still appends
     const snap = await tx.get(ref239); if (!snap.exists()) throw new Error("ticket-not-found");
     const replies = Array.isArray(snap.data().replies) ? snap.data().replies : [];
-    tx.update(ref239, { replies: [...replies, { from: me.displayName || me.email || "Promoter", fromUid: me.uid,
+    tx.update(ref239, { replies: [...replies, { from: status313 ? "Support" : (me.displayName || "Promoter"), fromUid: me.uid, // i314 never expose admin email to promoters
       text: clean239, at: new Date().toISOString() }],
       ...(status313 ? { status: status313 } : {}), updatedAt: serverTimestamp() }); // i313 reply+status atomic, retry never duplicates
   }), 8000);
@@ -718,12 +741,18 @@ export async function createDisputeDoc(uid: string, f: Record<string, unknown>):
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const id = `disp-${uid}-${orderId}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 140); // i239 one open dispute per promoter+order
   const ref = doc(db, "disputes", id);
-  await timeout(runTransaction(db, async (tx) => {
+  await timeout(runTransaction(db, async (tx) => { // i314 dispute + money freeze atomic, never half-applied
     const snap = await tx.get(ref);
     if (snap.exists() && String(snap.data().status || "open") === "open") return; // idempotent retry
     if (snap.exists()) throw new Error("dispute-already-decided");
+    const oRef314 = doc(db, "orders", orderId);
+    const oSnap314 = await tx.get(oRef314);
+    if (!oSnap314.exists() || String(oSnap314.data().creatorUid || "") !== uid) throw new Error("dispute-order-not-yours314");
     tx.set(ref, { orderId, reason, detail, evidenceLink: String(f.evidenceLink || "").slice(0, 500),
       raisedBy: uid, status: "open", createdAt: serverTimestamp() });
+    const oStatus314 = String(oSnap314.data().status || "").toLowerCase();
+    if (!["cancelled", "canceled"].includes(oStatus314))
+      tx.update(oRef314, { status: "Dispute open", disputeId: id, updatedAt: serverTimestamp() });
   }), 8000);
   return id;
 }
@@ -979,12 +1008,15 @@ export async function fetchPublicHealth():Promise<{campaigns:boolean;promoters:b
 // sync works; until then writes are denied and UI keeps an honest local copy.
 export type ReportDoc = { id: string; targetType: string; targetId: string; targetName: string;
   reason: string; detail: string; evidenceLink: string; contact: string; blockRequested: boolean;
+  urgency?: string; freezeRequested?: boolean; // i314 admin must see urgent_money/freeze flags
   status: string; reporterUid: string; when: string; createdAt?: string };
 function mapReport(id: string, d: Record<string, unknown>): ReportDoc {
   const s = (k: string) => String(d[k] || "");
   return { id, targetType: s("targetType"), targetId: s("targetId"), targetName: s("targetName"),
     reason: s("reason"), detail: s("detail"), evidenceLink: s("evidenceLink"), contact: s("contact"),
-    blockRequested: d.blockRequested === true, status: s("status") || "open", reporterUid: s("reporterUid"),
+    blockRequested: d.blockRequested === true, urgency: s("urgency") || "normal",
+    freezeRequested: d.freezeRequested === true,
+    status: s("status") || "open", reporterUid: s("reporterUid"),
     when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "",
     createdAt: isoOf311(d.createdAt) || undefined };
 }
@@ -1294,7 +1326,7 @@ const briefVersion308 = (f: CampaignForm308) => briefVersion311({ // i311 canoni
 function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
   const title = f.title.trim().slice(0, 160), brand = f.brand.trim().slice(0, 100);
   if (!title || !brand) throw new Error("campaign-title-brand-required");
-  if (!Number.isFinite(f.budget) || !(f.budget > 0) || f.budget > 10000000
+  if (!Number.isFinite(f.budget) || Math.round(f.budget * 100) < 1 || f.budget > 10000000 // i314 $0.001 is not a budget
       || !Number.isInteger(f.creatorsNeeded) || f.creatorsNeeded < 1 || f.creatorsNeeded > 100000
       || !Number.isFinite(f.ratePerMillion) || Math.round(f.ratePerMillion * 100) < 1 || f.ratePerMillion > 1000000)
     throw new Error("campaign-numbers-required"); // admin enters real budget/slots/rate (i309 finite, whole slots, rate at least 1 cent)
@@ -1304,7 +1336,7 @@ function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
     throw new Error("campaign-deadline-invalid"); // i313 2026-02-31 is not a date
   if (f.status === "live") { // i309 a live campaign must be complete and in date
     if (!f.desc.trim()) throw new Error("campaign-brief-required-live");
-    if (!dl309 || dl309 < new Date().toISOString().slice(0, 10)) throw new Error("campaign-deadline-required-live");
+    if (!dl309 || dl309 < todayDhaka314()) throw new Error("campaign-deadline-required-live");
     if (!f.assetPack?.logoLink?.trim()) throw new Error("campaign-logo-required-live");
   }
   const pack = normaliseAssetPack(f.assetPack);
@@ -1353,6 +1385,8 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const data309 = campaignDoc308(f);
+  const { collection, getDocs, query, where, limit: lim314 } = await import("firebase/firestore");
+  const orders314 = await timeout(getDocs(query(collection(db, "orders"), where("campaignId", "==", id), lim314(500)))); // i314 commitments read before tx
   await timeout(runTransaction(db, async (tx) => { // i309 re-read selected count, never trust stale UI
     const snap = await tx.get(doc(db, "campaigns", id));
     if (!snap.exists()) throw new Error("campaign-not-found");
@@ -1360,6 +1394,17 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
     const sel309 = Number.isInteger(d.selectedCount239) ? Number(d.selectedCount239)
       : Number.isFinite(Number(d.selected)) ? Math.floor(Number(d.selected)) : selectedCount;
     if (f.creatorsNeeded < sel309) throw new Error("slots-below-selected");
+    if (sel309 > 0) { // i314 edit cannot break budget: existing caps + future slots must fit
+      let caps314 = 0, approved314 = 0;
+      orders314.forEach((o) => { const od = o.data(); const st = String(od.status || "").toLowerCase();
+        if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(st)) return;
+        caps314 += Number.isInteger(od.capCents309) ? Number(od.capCents309) : 0;
+        if (od.proofApprovedAt308) approved314 += centsOf250(od); });
+      const newBudget314 = Number(data309.budgetCents || 0);
+      const futureCap314 = Math.floor(newBudget314 / Math.max(1, f.creatorsNeeded)) * Math.max(0, f.creatorsNeeded - sel309);
+      if (newBudget314 < approved314 || caps314 + futureCap314 > newBudget314 + f.creatorsNeeded)
+        throw new Error("campaign-budget-below-commitments314");
+    }
     tx.update(doc(db, "campaigns", id), { ...data309, updatedAt: serverTimestamp() });
   }), 8000);
 }
@@ -1641,6 +1686,13 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     if (orderId && String(dSnap.data().orderId || "") !== orderId) throw new Error("dispute-order-mismatch313"); // i313 pair must match
     const oRef = orderId ? doc(db, "orders", orderId) : null;
     const oSnap = oRef ? await tx.get(oRef) : null;
+    // i314 close-without-release frees slot + lets promoter reapply (like cancel)
+    const campRef314 = !releaseToPromoter && oSnap?.exists() && oSnap.data().campaignId
+      ? doc(db, "campaigns", String(oSnap.data().campaignId)) : null;
+    const campSnap314 = campRef314 ? await tx.get(campRef314) : null;
+    const appRef314 = !releaseToPromoter && oSnap?.exists() && oSnap.data().applicationId
+      ? doc(db, "applications", String(oSnap.data().applicationId)) : null;
+    const appSnap314 = appRef314 ? await tx.get(appRef314) : null;
     if (oSnap?.exists() && orderMoneyState98(String(oSnap.data().status || "")) === "paid")
       throw new Error("order-already-paid");
     if (releaseToPromoter && oSnap?.exists()
@@ -1664,5 +1716,11 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
       adminNote: releaseToPromoter ? "Dispute resolved: earnings released." : "Dispute closed without release.",
       updatedAt: serverTimestamp(),
     });
+    if (campRef314 && campSnap314?.exists()) {
+      const sel314 = Number.isInteger(campSnap314.data().selectedCount239) ? Number(campSnap314.data().selectedCount239) : 0;
+      tx.update(campRef314, { selectedCount239: Math.max(0, sel314 - 1), updatedAt: serverTimestamp() });
+    }
+    if (appRef314 && appSnap314?.exists() && appSnap314.data().status === "selected")
+      tx.update(appRef314, { status: "withdrawn", updatedAt: serverTimestamp() });
   }), 8000);
 }

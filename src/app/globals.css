@@ -5718,3 +5718,8 @@ html[data-theme="dark"] .ifto206 .ifto303-id small{color:#a8b3c7}
  form .field,form .pf73-field{flex:1 1 100%;min-width:0}
 }
 @media(max-width:640px){.toolbar221,.camp298-toolbar{flex-wrap:wrap}.toolbar221 .input{flex:1 1 140px;min-width:0}}
+
+/* i314 chat/mobile/a11y fixes */
+.ifto314-reply{white-space:pre-wrap;overflow-wrap:anywhere}
+.mascot219-hide{visibility:hidden}
+@media (max-width:640px){.ifto206-composer textarea{font-size:16px}}

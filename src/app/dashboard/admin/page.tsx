@@ -263,7 +263,7 @@ export default function P() {
       await fn();
       let notifyFailed309 = false;
       if (notify?.uid) { try {
-        const once311 = /^(application\.(select|reject)|payout\.(paid|failed)|order\.proof\.approve|dispute\.|verify\.(approve|reject|revoke))/.test(label);
+        const once311 = /^(application\.select|payout\.(paid|failed))/.test(label); // i314 reject/verify/proof can legitimately repeat after reapply/re-verify/correction
         await createNotification308(notify.uid, notify.icon, notify.text, notify.href,
           once311 ? label + ":" + target : `${label}:${target}:${Date.now().toString(36)}${++notifNonceRef311.current}`); // i311 once-only dedupe, repeatable nonce
       } catch { notifyFailed309 = true; } }
@@ -503,6 +503,9 @@ export default function P() {
                   onChange={(e) => setNotes({ ...notes, [a.id]: e.target.value })} />
                 <div className="adm308-acts">
                   <button className="btn btn-lime" disabled={!!busy} onClick={() => {
+                    const camp314 = camps.find((c) => c.id === a.campaignId);
+                    if (camp314 && !camp314.funded && !confirm309("This campaign is NOT marked funded. Selecting creates a real payout liability. Continue?")) return; // i314
+                    if (u && !u.verified && !confirm309("This promoter is not verified yet. Select anyway?")) return;
                     const override311 = briefState311 === "changed";
                     if (override311 && !confirm309("Campaign terms changed since this promoter applied. Select them under the UPDATED terms?")) return;
                     act("application.select" + (override311 ? ".brief-override" : ""), a.id,
@@ -588,6 +591,7 @@ export default function P() {
                   <button className="btn btn-lime" disabled={!!busy || (!o.proofLink && !o.proof?.liveLink)} onClick={() => {
                     if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313 NaN never reaches store
                     if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
+                    if (suggested > 0 && Math.abs(amt - suggested) > Math.max(0.01, suggested * 0.1) && !confirm309(`Amount $${amt.toFixed(2)} differs from views×rate suggestion $${suggested.toFixed(2)}. Continue?`)) return; // i314 extra-zero typo guard
                     const capOverride311 = capCents309 <= 0 && amt > 0;
                     if (capOverride311 && !confirm309("Per-promoter cap is UNKNOWN for this order. Approve this amount anyway (override)?")) return;
                     act("order.proof.approve" + (capOverride311 ? ".cap-override" : ""), o.id,
@@ -597,6 +601,7 @@ export default function P() {
                   <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
                     if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313
                     if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
+                    if (suggested > 0 && Math.abs(amt - suggested) > Math.max(0.01, suggested * 0.1) && !confirm309(`Amount $${amt.toFixed(2)} differs from views×rate suggestion $${suggested.toFixed(2)}. Continue?`)) return; // i314 extra-zero typo guard
                     const capOverride311 = capCents309 <= 0 && amt > 0;
                     if (capOverride311 && !confirm309("Per-promoter cap is UNKNOWN for this order. Save this amount anyway (override)?")) return;
                     act("order.views.update" + (capOverride311 ? ".cap-override" : ""), o.id,
@@ -646,7 +651,7 @@ export default function P() {
               {st === "pending" && <div className="adm308-acts">
                 <button className="btn btn-lime" disabled={!!busy || over311} onClick={() => { if (!confirm309(`Mark ${money308(centsOf250(p))} to ${p.method} ${p.account} as PAID? Only do this after sending the money.`)) return; act("payout.paid", p.id,
                   () => updatePayoutStatus98(p.id, "paid"),
-                  { uid: p.ownerUid || "", icon: "💰", text: `Payout sent: ${money308(centsOf250(p))} to your ${p.method}.`, href: "/dashboard/earnings" }, `${money308(centsOf250(p))} ${p.method} ${p.account}`); }}>
+                  { uid: p.ownerUid || "", icon: "💰", text: `Payout sent: ${money308(centsOf250(p))} to your ${p.method}.`, href: "/dashboard/earnings" }, `${money308(centsOf250(p))} ${p.method} •••${p.account.slice(-3)}`); }}> // i314 audit never stores full account
                   ✔ Mark paid</button>
                 {p.status.toLowerCase() !== "processing" && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("payout.processing", p.id,
                   () => updatePayoutStatus98(p.id, "processing"))}>Processing</button>}
@@ -671,6 +676,7 @@ export default function P() {
                   {full313 && Object.entries(full313.socials).filter(([, v]) => v).map(([k, v]) => (
                     <span key={k}> · <a href={safeHref309(v)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
                   {full313?.bio ? <><br />{full313.bio}</> : null}
+                  {u.appeal314 ? <><br />Appeal: {u.appeal314}</> : null}
                   {!full313 && <><br />Channel links not in loaded promoter list — check Promoters tab before approving.</>}
                 </div>
                 <div className="adm308-acts">
@@ -804,7 +810,7 @@ export default function P() {
                 <b>{r.reason}</b> <span className={badgeCls(r.status)}>{r.status}</span>
                 <div className="adm308-muted">{r.id} · {r.targetType}: {r.targetName || r.targetId} · {r.detail}
                   {r.evidenceLink ? <> · <a href={safeHref309(r.evidenceLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>evidence ↗</a></> : null}
-                  {r.blockRequested ? " · block requested" : ""}</div>
+                  {r.blockRequested ? " · block requested" : ""}{r.freezeRequested ? " · ❄ freeze requested" : ""}{r.urgency && r.urgency !== "normal" ? ` · ⚠️ ${r.urgency}` : ""}{r.contact ? ` · contact: ${r.contact}` : ""}</div>
                 <div className="adm308-acts">
                   {["under-review", "action-taken", "dismissed"].map((s) => (
                     <button key={s} className="btn btn-ghost" disabled={!!busy || r.status === s} aria-pressed={r.status === s}

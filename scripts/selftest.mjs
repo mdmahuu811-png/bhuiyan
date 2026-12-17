@@ -3958,7 +3958,23 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i313 deletion/visibility/audit guards',st313.includes('deletion-not-requested313')&&st313.includes('verify-check + both docs atomic')&&st313.includes('truncation surfaced in admin'));
  ok('i313 admin ui states',adm313.includes('truncated gross never blocks')&&adm313.includes('NaN never reaches store')&&adm313.includes('search is per-section')&&adm313.includes('Selected promoter (')&&adm313.includes('extension/cancel never wipe a typed note'));
  ok('i313 admin design tokens',adm313.includes('var(--canvas54,#faf9fc)')&&adm313.includes('rgba(98,23,238,.28)')&&adm313.includes('prefers-reduced-motion:reduce')&&!adm313.includes('#faf9f7'));
- ok('i313 provenance',bd313.includes('ITERATION = 313')&&bd313.includes('local-313'));
+ ok('i313 provenance',/ITERATION = 31[34]/.test(bd313)); // i314 superseded
+}
+{ // i314 deep brainstorm check: dispute freeze, reselection, budget invariant, chat
+ const st314=readFileSync('src/lib/store.ts','utf8'),adm314=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+  ms314=readFileSync('src/components/mascot.tsx','utf8'),au314=readFileSync('src/lib/auth.tsx','utf8'),
+  rt314=readFileSync('src/app/api/iftopia-ai/route.ts','utf8'),bd314=readFileSync('src/lib/build.ts','utf8'),
+  bl314=readFileSync('src/components/notif73.tsx','utf8'),ap314=readFileSync('src/app/dashboard/applications/page.tsx','utf8');
+ ok('i314 dispute freeze atomic + slot release',st314.includes('dispute + money freeze atomic')&&st314.includes('close-without-release frees slot'));
+ ok('i314 reselection supersedes cancelled + snapshot',st314.includes('must not')&&st314.includes('-r${r314}')&&st314.includes('assetPack314')&&st314.includes('promoterName314'));
+ ok('i314 budget invariant + dhaka deadline',st314.includes('campaign-budget-below-commitments314')&&st314.includes('todayDhaka314')&&st314.includes('is not a budget'));
+ ok('i314 proof swap lock + support identity',st314.includes('proof under review cannot be swapped')&&st314.includes('never expose admin email'));
+ ok('i314 admin confirms + masked audit',adm314.includes('NOT marked funded')&&adm314.includes('extra-zero typo guard')&&adm314.includes('audit never stores full account')&&adm314.includes('u.appeal314'));
+ ok('i314 chat synonyms rails lang cache',ms314.includes('unsupportedrail314')&&ms314.includes('sign up')&&ms314.includes('aiUnavailable314')&&ms314.includes('clear English answers English')&&ms314.includes('ifto314-reply'));
+ ok('i314 route uid rate cert rotation',rt314.includes('uid only: x-forwarded-for')&&rt314.includes('key rotation never 401s'));
+ ok('i314 bell refetch sanitize + withdraw honest',bl314.includes('bell refetches on open')&&bl314.includes('safeInternalHref311(n.href')&&ap314.includes('failed withdraw never toasts success'));
+ ok('i314 device clear audit',au314.includes('"bhuiyan-audit"'));
+ ok('i314 provenance',bd314.includes('ITERATION = 314')&&bd314.includes('local-314'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

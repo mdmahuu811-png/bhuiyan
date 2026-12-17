@@ -487,6 +487,14 @@ const ACTION206: Record<string, Record<Lang, string>> = {
   "/forgot-password": { en: "Reset password", bn: "Password reset করো", hi: "Password reset करें", ne: "Password reset गर्नुहोस्" },
   "/trust": { en: "Trust & safety", bn: "Trust ও safety", hi: "Trust और safety", ne: "Trust र safety" },
 };
+FAQ.push({ href: "/dashboard/wallet", keys: ["unsupportedrail314"], a: {
+  en: "Iftopia pays only by bKash, Nagad or Binance — Rocket, Payoneer, Wise and bank transfer are not supported. Add one of the three in My Wallet before requesting payout.",
+  bn: "Iftopia শুধু bKash, Nagad বা Binance-এ payout দেয় — Rocket, Payoneer, Wise বা bank transfer চলবে না। Payout চাওয়ার আগে My Wallet-এ এই তিনটার একটা যোগ করো।",
+  hi: "Iftopia pays only by bKash, Nagad or Binance.", ne: "Iftopia pays only by bKash, Nagad or Binance." } });
+FAQ.push({ href: "/dashboard/campaigns", keys: ["unsupportedplatform314"], a: {
+  en: "Campaigns here are for Facebook, TikTok and YouTube promoters. Check each campaign's platform in Browse Campaigns before applying.",
+  bn: "এখানকার campaign Facebook, TikTok আর YouTube promoter-দের জন্য। Apply করার আগে Browse Campaigns-এ প্রতিটা campaign-এর platform দেখে নাও।",
+  hi: "Campaigns are for Facebook, TikTok and YouTube.", ne: "Campaigns are for Facebook, TikTok and YouTube." } });
 // i307 smart FAQ engine: normalize + synonym/intent scoring + typo tolerance
 // + follow-up context. Pure functions so behaviour is predictable offline.
 const SYN307: Record<string, string> = {
@@ -497,9 +505,14 @@ const SYN307: Record<string, string> = {
   arning: "earnings", earning: "earnings", bhiew: "views", viu: "views",
   selcted: "selected", rejcted: "rejected", verifi: "verification", profail: "profile",
   payments: "payout", payment: "payout", fees: "fee", balances: "earnings", balance: "earnings", loging: "login",
+  withdrawal: "withdraw", withdrawl: "withdraw", earn: "earnings", money: "earnings", cash: "payout",
+  hack: "scam", hacked: "scam", rocket: "unsupportedrail314", payoneer: "unsupportedrail314",
+  wise: "unsupportedrail314", bank: "unsupportedrail314", instagram: "unsupportedplatform314",
 };
 function normalize307(s: string): string {
-  const clean = s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  const clean = s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim()
+    .replace(/\bsign up\b/g, "signup").replace(/\blog in\b/g, "login") // i314 two-word forms
+    .replace(/\bcash out\b/g, "payout").replace(/\bbank transfer\b/g, "unsupportedrail314");
   if (!clean) return clean;
   return clean.split(" ").map((w) => SYN307[w] || w).join(" ");
 }
@@ -553,7 +566,8 @@ function scoreFaq307(s: string): Scored307[] {
   }
   return scored.sort((a, b) => b.score - a.score);
 }
-const STRONG307 = 13; // strong FAQ match answers instantly, no AI call
+const STRONG307 = 13;
+let aiUnavailable314 = false; // i314 session cache: no doomed AI round-trip per question // strong FAQ match answers instantly, no AI call
 const FOLLOW307 = ["then", "tarpor", "erpor", "next", "how long", "koto din", "kotodin", "ar ki", "তারপর", "এরপর", "কতদিন", "কত দিন", "फिर", "कितने दिन", "त्यसपछि", "कति दिन", "ani"];
 const NEXT307: Record<string, Record<Lang, string>> = {
   "/dashboard/campaigns": { en: "Next: open the campaign, check the dollar rate and brief, then Apply with your real platform link. Track it in My Applications.", bn: "এরপর: campaign খুলে dollar rate আর brief দেখো, তারপর আসল platform link দিয়ে Apply করো। My Applications-এ অবস্থা দেখো।", hi: "आगे: campaign खोलकर dollar rate और brief देखें, फिर असली platform link से Apply करें। स्थिति My Applications में देखें।", ne: "त्यसपछि: campaign खोलेर dollar rate र brief हेर्नुहोस्, त्यसपछि वास्तविक platform link ले Apply गर्नुहोस्। अवस्था My Applications मा हेर्नुहोस्।" },
@@ -567,8 +581,9 @@ function lang307(s: string, fallback: Lang): Lang {
   // Owner decision: chat answers only in English and Bangla (Banglish ok).
   const low = s.toLowerCase();
   if (/[\u0980-\u09FF]/.test(s) || /\b(bangla|bengali)\b/.test(low)) return "bn";
-  const banglish309 = (low.match(/\b(ami|amar|tumi|tomar|kivabe|korbo|korte|parbo|chai|hocche|keno|koto|dibo|pabo|nai|ache|hoise|korchi|lagbe|bujhi|dhonnobad|hoisi|vule|gesi|chaiche|ekjon|ekhon|kothay|koi|bhai|diye|valo|ta|ki|na|hobe|korun|bolen|janen)\b/g) || []).length;
+  const banglish309 = (low.match(/\b(ami|amar|tumi|tomar|kivabe|korbo|korte|parbo|chai|hocche|keno|koto|dibo|pabo|nai|ache|hoise|korchi|lagbe|bujhi|dhonnobad|hoisi|vule|gesi|chaiche|ekjon|ekhon|kothay|koi|dilam|disi|gesilo|bhai|diye|valo|ta|ki|na|hobe|korun|bolen|janen)\b/g) || []).length;
   if (/\b(kivabe|korbo|chaiche|dhonnobad|assalamu|kemon acho|taka pai nai)\b/.test(low) || banglish309 >= 2) return "bn"; // i309 Banglish needs real signal, one "taka" in English stays English
+  if (/\b(how|what|where|when|why|can|do|does|is|are|my|the|please|help|want|need)\b/.test(low)) return "en"; // i314 clear English answers English even if site lang is bn
   return fallback === "bn" ? "bn" : "en"; // Hindi/Nepali/other -> simple English
 }
 export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose?: () => void }) {
@@ -694,12 +709,20 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     // quota). Weak/no match still tries the AI route for when a key exists.
     const strong307 = scoreFaq307(s)[0];
     const socialStrong309 = strong307 && strong307.f.keys.some((k) => ["hello", "hi", "thank", "thanks", "bye", "ok", "please help", "help me please"].includes(k)) && normalize307(s).split(" ").length > 4;
-    if (strong307 && strong307.score >= STRONG307 && !socialStrong309) {
+    const words314 = normalize307(s).split(" ").length;
+    if (strong307 && strong307.score >= STRONG307 && !socialStrong309
+        && (words314 <= 6 || strong307.score >= 24)) { // i314 long nuanced question reaches AI when key exists
       timer206.current = setTimeout(() => {
         if (replySeqRef.current !== seq) return;
         patch206(threadId, (th) => ({ ...th, updated: Date.now(), msgs: [...th.msgs, answer206(s, prior)] }));
         setTyping(false);
       }, 450);
+      return;
+    }
+    if (aiUnavailable314) { // answer FAQ immediately, same typing feel
+      timer206.current = setTimeout(() => { if (replySeqRef.current !== seq) return;
+        patch206(threadId, (th) => ({ ...th, updated: Date.now(), msgs: [...th.msgs, answer206(s, prior)] }));
+        setTyping(false); }, 450);
       return;
     }
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -724,9 +747,12 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
           }),
         });
         const data = (await res.json().catch(() => null)) as { ok?: boolean; text?: string } | null;
+        if (res.status === 503 || res.status === 401) aiUnavailable314 = true;
         if (!res.ok || !data?.ok || !data.text?.trim()) throw new Error("ai-unavailable");
         // Keep the FAQ's page shortcut button when the question matches one.
-        msg = { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: data.text.trim(), href: answer206(s, prior).href };
+        const faq314 = answer206(s, prior);
+        msg = { id: `a${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, from: "mascot", text: data.text.trim(),
+          href: (scoreFaq307(s)[0]?.score || 0) >= 8 ? faq314.href : undefined }; // i314 no wrong Help button on AI answers
       } catch {
         msg = answer206(s, prior);
       } finally {
@@ -895,7 +921,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
               ? <div key={m.id} className="ifto206-row me"><div className="mascot-msg me">{m.text}{m.attach208 && <small className="ifto208-attachchip">{m.attach208}</small>}</div>
                   <span className="ifto206-actions"><button type="button" aria-label={L.edit} title={L.edit} onClick={() => { setEditing206(m.id); setQ(m.text); taRef206.current?.focus(); }}><LineIcon name="edit206" size={14} /></button></span></div>
               : <div key={m.id} className="ifto206-row"><img className="ifto206-avatar" src={MASCOT_FINAL178} alt="" width={26} height={26} />
-                  <div className="ifto206-answer"><div className="mascot-msg ifto311-reply">{m.text.replace(/\s*\n\s*/g, " ").replace(/\s{2,}/g, " ").trim()}
+                  <div className="ifto206-answer"><div className="mascot-msg ifto311-reply ifto314-reply">{m.text.trim()}
                     {m.href && <Link className="ifto206-action" href={safeInternalHref311(m.href)}>{(ACTION206[m.href] || {})[lang] || L.open} →</Link>}</div>
                     <span className="ifto206-actions">
                       <button type="button" aria-label={copied206 === m.id ? L.copied : L.copy} title={copied206 === m.id ? L.copied : L.copy} onClick={() => copy206(m)}><LineIcon name={copied206 === m.id ? "check" : "copy206"} size={14} /></button>
@@ -985,7 +1011,7 @@ function MascotCoachInner311({ pathname }: { pathname: string | null }) {
   // (like Wallet/Earnings/Orders), never a popup.
   return (
     <div className={`mascot-coach${nearFoot219 ? " mascot219-hide" : ""}`} aria-hidden={nearFoot219 || undefined}>
-      <Link href="/dashboard/iftopia" className="ifto-float68 ifto180-float ifto187-float ifto194-float ifto205-float" aria-label={`${t("float68")}, AI`} title={t("float68")}>{live205
+      <Link href="/dashboard/iftopia" tabIndex={nearFoot219 ? -1 : undefined} className="ifto-float68 ifto180-float ifto187-float ifto194-float ifto205-float" aria-label={`${t("float68")}, AI`} title={t("float68")}>{live205
         ? <MascotVideo300 src={IFTO196_FLOAT} poster={MASCOT_FINAL178} width={42} height={42} />
         : <img src={MASCOT_FINAL178} alt="" aria-hidden width={42} height={42} />}<span className="ifto180-ai" aria-hidden>AI</span></Link>
     </div>
