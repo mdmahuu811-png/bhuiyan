@@ -6189,3 +6189,6 @@ main a,main button,.hdr a,.hdr button{touch-action:manipulation}
 .help330 .card h3{line-height:1.35;letter-spacing:-.01em}
 .help330 .card p,.help330 .faq-a{line-height:1.75}
 .help330 .chip-row button{min-height:44px}
+
+/* i335 owner: instruction/explanation copy removed sitewide; functional labels/status/buttons stay */
+.home120-trust,.home133-trust,.flow328,.money328,.price220-pipe,.rate-note55,.brief328,.bn314,.demo-banner,.apps85-next,.proof95-hint,.clock314,.stmt314,.metrics330,.scam314,.fee314,.help314,.wallet149-note,.earn149-how,.earn149-subline,.proof330-hint,.proof330-fmt,.tier314,.mascot-hint{display:none!important}

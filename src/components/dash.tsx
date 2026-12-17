@@ -214,7 +214,6 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
             <span className="tab328-ico"><SideIcon71 name={icon}/></span><span>{t(label)}</span>{n314&&n314!=="0"?<i className="tab314-badge" aria-hidden>{n314}</i>:null}</Link>); })}
       </nav>
       <div className="dash-main"><div data-path={path} className={/\/dashboard\/(settings)/.test(path) ? "dash-in77 dash-narrow77" : "dash-in77"}>
-        {demo && !user && <div className="demo-banner" role="status"><b>{t("sandboxTitle")}.</b> {t("sandboxNote")} <Link href={`/login?next=${encodeURIComponent(full274)}`} style={{ fontWeight: 800, textDecoration: "underline" }}>{t("login")}</Link> · <button type="button" onClick={() => setDemo(false)} style={{ fontWeight: 800, textDecoration: "underline", background: "none", border: "none", cursor: "pointer", color: "inherit" }}>{t("exitDemo")}</button></div>}
         <div className={headCls} style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
           <span style={{ minWidth: 0 }}>
             {title && <h1 style={{ margin: "0 0 6px", fontSize: 34 }}>{title}</h1>}
@@ -232,3 +231,4 @@ export const badgeCls = (s: string) => { // i103 strict: unpaid/incomplete/not s
   return ["completed","complete","paid","approved","shortlisted","shortlist","funded","selected","accepted"].includes(v) ? "badge green"
     : ["in progress","under review","in review","pending","pending payment","funding","applied","proof submitted","revision requested"].includes(v) ? "badge amber" : "badge gray";
 };
+

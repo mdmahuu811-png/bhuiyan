@@ -3,7 +3,6 @@
 // claim into a signed-in account), one readiness predicate, Binance
 // UID/email classify, holder-name marks, vault hero. i149 kept: holder149
 // review-before-save confirmSave149 removeConfirm149 normBD149
-// methodsReady149 securityNote149. Methods bKash/Nagad/Binance only,
 // dollar only, no balance/history duplicate. Binance UID / email destination.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -140,9 +139,6 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
               <small id="w166-reqwhy" role="status">{bal159 && bal159.avail > 0 ? t("nextMethod153") : t("requestReason150")}</small></span>}
         </span>
       </section>}
-      <p className="scam314" role="note">🛡 {t("secScamWarn")}</p>
-      <p className="fee314" role="note">{lang === "bn" ? "স্বচ্ছতা: payout-এর পরিমাণ US dollar-এ দেখানো হয়। কোনো fee বা minimum কখনো থাকলে confirm করার আগেই এখানে লাইন ধরে দেখানো হবে — লুকানো কাটা নয়।" : "Transparency: payout amounts are shown in US dollars. If a fee or minimum ever applies, it will be shown line by line here before you confirm — never a hidden deduction."} {t("net314")} {t("digit314")}</p>{/* i314 pass2 round20 fee transparency template, no invented fee/minimum */}
-      <p className="help314">{lang === "en" && <span lang="bn">{t("bnHelper314")} </span>}<Link href="/dashboard/support?cat=Payments">{t("helpPay314")} →</Link></p>
       {/* Vault hero: strip + count + Request merged into one tinted card */}
       <div className="wallet150-vault" style={defReady ? { borderColor: PAY75_TINT[effDef152].border, background: PAY75_TINT[effDef152].bg } : undefined}>
         {defReady ? <>
@@ -169,7 +165,6 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
               <div className="wallet149-rowmain">
                 <PayLogo75 method={m} w={84} h={40} />
                 <span style={{ flex: 1, minWidth: 160 }}><b>{m}</b>
-                  {!v && <span className="wallet149-meta">{t(m === "bKash" ? "bkashDesc156" : m === "Nagad" ? "nagadDesc156" : "binanceDesc156")}</span>}
                   {v && <span className="wallet149-mask" style={{ display: "block" }}>{shown[m] ? group150(m, v) : mask131(m, v)}</span>}
                   {v && <span className="wallet149-meta">{valid && !needsName
                     ? (w.holders[m] || t(binanceClass150(v) === "email" ? "binanceEmail151" : "binanceUid149"))
@@ -200,8 +195,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
                     <div className="pf73-field"><label className="pf73-lbl" htmlFor={`wallet-${m}`}>{m === "Binance" ? t("binanceUid149") : `${m} ${t("accountNumber73")}`}</label>
                       <input id={`wallet-${m}`} className="pf73-input" value={draft148} inputMode={m === "Binance" ? "text" : "tel"}
                         aria-invalid={!!err} onChange={(e) => setDraft148(e.target.value)} placeholder={m === "Binance" ? "123456789" : "01XXX-XXXXXX"}
-                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); review(m); } }} />
-                      <small>{m === "Binance" ? t("binanceHelp150") : t("neverPin149")}</small></div>
+                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); review(m); } }} /></div>
                     {err && <p className="wallet149-err" role="alert">{err}</p>}
                     <div className="wallet149-actions" style={{ marginTop: 0 }}>
                       <button type="button" className="btn btn-purple btn74" onClick={() => review(m)}>{t("review149")}</button>
@@ -239,25 +233,15 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
           );
         })}
       </div>
-      <section className="w156-strip" aria-label={t("payoutHow153")}>
-        <span>{t("howStrip156")}</span>
-        <span className="w156-bar" role="progressbar" aria-valuenow={readyCount} aria-valuemin={0} aria-valuemax={3}
-          aria-label={t("methodsReady149").replace("{n}", String(readyCount))}><i style={{ width: (readyCount / 3 * 100) + "%" }} /></span>
-      </section>
-      {!user && <p className="wallet149-note" role="status">{t("demoNote152")}</p>}
-      {!embedded333 && user && <section className="w159-history"><h3>{t("payoutHistory153")}</h3>
+            {!embedded333 && user && <section className="w159-history"><h3>{t("payoutHistory153")}</h3>
         {hist159.length ? hist159.map((x) => <div className="w159-hrow" key={x.id}>
           <span><b>{money159(x.amount)} → {x.method}</b><small>{fmtDate(x.createdAt)} · {x.reference || x.id.slice(0,8)}</small></span>
           <span className={`badge ${payoutStatus98(x.status)==="paid" ? "green" : payoutStatus98(x.status)==="failed" ? "gray" : "amber"}`}>{t(payoutStatus98(x.status)==="paid" ? "statusPaid149" : payoutStatus98(x.status)==="failed" ? "statusFailed149" : payoutStatus98(x.status)==="unknown" ? "checkSupport149" : "statusProcessing149")}</span></div>)
         : <p className="pf73-help">{t("noHistory159")}</p>}
       </section>}
-      <div className="w153-links w156-links">
-        {!embedded333 && <Link href="/dashboard/payment"><span className="w156-chip"><LineIcon name="dollar" size={19} /></span><span><b>{t("seeEarnings153")}</b></span><LineIcon name="chevR" size={18} /></Link>}
-        <Link href="/dashboard/campaigns"><span className="w156-chip"><LineIcon name="megaphone" size={19} /></span><span><b>{t("browseCamp153")}</b><small>{t("stepEarnSub153")}</small></span><LineIcon name="chevR" size={18} /></Link>
-      </div>
-      <p className="wallet149-note"><LineIcon name="lock" size={18} />{t(user ? "securityNote177" : "securityNote149")}</p>
       </>}
      </div>
   );
   return embedded333 ? body333 : <DashShell title={t("payment333")} sub="">{body333}</DashShell>;
 }
+

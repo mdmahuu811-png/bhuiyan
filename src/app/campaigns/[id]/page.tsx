@@ -174,7 +174,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       <div>
         <Link href="/campaigns" className="camp76-back"><LineIcon name="back" size={17} />{t("backCampaigns76")}</Link>
         <div className="camp76-card">
-        <span className={sample221 ? "badge gray camp221-sample" : "badge green"}>{sample221 ? t("sample63") : t("active74")}</span>{" "}
+        <span className={sample221 ? "badge gray camp221-sample" : "badge green"}>{t("active74")}</span>{" "}
         <span className="chip">{t(CATKEY273[c.category] ?? c.category)}</span>{" "}
         {!sample221 && (c.funded ? <span className="badge green">{t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>)}{" "}
         <DemoBadge live={live} />
@@ -185,7 +185,6 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           <span><LineIcon name="briefcase" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</span>
           {!sample221 && <span><LineIcon name="users" size={17} />{`${c.creatorsNeeded} ${l.needed}`}</span>}
           {!sample221 && <span><LineIcon name="clock" size={17} />{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")})</span>}
-          <span><LineIcon name="calendar" size={17} />{t("dollarNote76")}</span>
         </div>
         <p className="camp76-desc">{c.desc}</p>
         <section className="camp76-sec"><h3>{t("requirements76")}</h3>
@@ -245,7 +244,6 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
           <form onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
-            {sample221 && <p id="sample-form-note258" role="status" style={{ color: "var(--gray)", fontSize: 13.5, lineHeight: 1.6, margin: "0 0 12px" }}>{t("sampleNote242")}</p>}
             {err && <div className="err">{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
               <textarea id="pitch" className="input" rows={3} required value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>
@@ -262,7 +260,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>{l.eligOk}</span></label>
             {id.startsWith("demo-")
-              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true" aria-label={`${t("apply")} (${t("sample63")})`}>{`${t("apply")} (${t("sample63")})`}</button>
+              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true" aria-label={t("apply")}>{t("apply")}</button>
               : applied
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled><LineIcon name="check" size={18} />{t("applied76")}</button>
               : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}
@@ -282,12 +280,11 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               <div className="payout76-bal"><LineIcon name="wallet" size={26} />
                 <span><small style={{ color: "#64748b" }}>{t("payment76")}</small>
                   <b>${perCreator.toLocaleString("en-US")}</b></span></div>
-              <p style={{ color: "#64748b", lineHeight: 1.65, margin: 0 }}>{c.title} · {c.brand} · {t("dollarNote76")}</p>
             </Modal76>
           </fieldset></form>)}
         {!sample221 && <p className="pay76-helper"><LineIcon name="shield" size={17} />{t("heldHelper76")}</p>}{/* i295 sample notice once only, in the disabled form */}
         {/* i314 sticky mobile action bar (Airbnb pattern): rate left, Apply scrolls to the real form */}
-        <div className="sticky314"><span><b>${campaignRate(c).toLocaleString("en-US")}</b><small>{t("perMillion")}{sample221 ? ` · ${t("sample63")}` : ""}</small></span>
+        <div className="sticky314"><span><b>${campaignRate(c).toLocaleString("en-US")}</b><small>{t("perMillion")}</small></span>
           {done || applied
             ? <Link className="btn btn-purple" href="/dashboard/my-work?view=applications">{l.myApps}</Link>
             : expired ? <span className="btn btn-purple" aria-disabled="true" style={{ opacity: .55, pointerEvents: "none" }}>{l.closedBtn}</span>
@@ -296,3 +293,4 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
     </div>
   );
 }
+

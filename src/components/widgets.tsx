@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 
 export function DemoBadge({ live }: { live: boolean }) {
   const { t } = useLang();
-  return <span className={`badge ${live ? "green" : "amber"}`}>{live ? `● ${t("liveData")}` : `◐ ${t("demoMode")}`}</span>;
+  return null; // i335 owner: no demo/instruction labels, demo data stays pre-publish
 }
 export function Pagination({ page, pages, onPage }: { page: number; pages: number; onPage: (p: number) => void }) {
   const { t } = useLang();

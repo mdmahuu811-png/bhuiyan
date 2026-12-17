@@ -67,14 +67,9 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <p className="tier314" role="note">{t("tierAuto314")} {t("tierManual314")}</p>
 <OrderNextAction stage={stage}/>
 <div className="panel proof95" id="proof"><h3>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</h3>
-{proofState87==="waiting"?<><p style={{color:"var(--gray)",lineHeight:1.7}}>{t("proofWaiting87")}</p>
-{link&&<p><a href={link} target="_blank" rel="noreferrer" style={{fontWeight:700}}>{t("viewProof87")} ↗</a></p>}</>
-:proofState87==="closed"?<p style={{color:"var(--gray)",lineHeight:1.7}}>{t(`next87_${/paid|complete/i.test(stage)?"paid":/cancel/i.test(stage)?"cancelled":"disputed"}`)}</p>
-:<>{proofState87==="revision"&&<p className="ord87-rev">{t("revision87")}</p>}
-<div className="proof95-check" aria-label={t("proofCheck95")}><span>{t("proofStep1_95")}</span><span>{t("proofStep2_95")}</span><span>{t("proofStep3_95")}</span></div>{dl87&&<p className="proof95-by">⏰ {t("proofBy95")} <b>{deadlineLabel95(dl87)}</b></p>}<p className="proof330-fmt" role="note">{t("proofFmt330")}</p><p style={{color:"var(--gray)",lineHeight:1.7}}>Paste the live post link. Views are verified from the link itself — screenshots alone are never enough. <Link href="/view-verification" style={{fontWeight:700}}>How view verification works →</Link></p>
-<div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:240}} placeholder="https://www.facebook.com/…/videos/…" inputMode="url" autoComplete="off" spellCheck={false} aria-describedby="proof330-hint" value={link} onChange={e=>setLink(e.target.value)} aria-label={t("livePostLink")}/>
-<button className="btn btn-purple" onClick={()=>{const p314=/^https?:\/\/\S+\.\S+/.test(link.trim())||link.includes("http")?parseProofLink314(link):null;return p314?transition("Proof submitted",{proofLink:p314.canonical}):toast(t("proofWrongPlat314").replaceAll("{p}","Facebook/TikTok/YouTube"))}}>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</button></div>
-<p id="proof330-hint" className="proof330-hint">{t("proofHint330")}</p>
+{link&&<p><a href={link} target="_blank" rel="noreferrer" style={{fontWeight:700}}>{t("viewProof87")} ↗</a></p>}
+{proofState87!=="closed"&&<><input className="input" value={link} onChange={e=>setLink(e.target.value)} placeholder="https://…" aria-label={t("submitProof")} />
+<button className="btn btn-purple" onClick={()=>{const p314=/^https?:\/\/\S+\.\S+/.test(link.trim())||link.includes("http")?parseProofLink314(link):null;return p314?transition("Proof submitted",{proofLink:p314.canonical}):toast(t("proofWrongPlat314").replaceAll("{p}","Facebook/TikTok/YouTube"))}}>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</button>
 {(()=>{const p314=parseProofLink314(link);return p314?<p role="status" style={{color:"var(--gray)",fontSize:13}}>✓ {t("linkOk314").replace("{p}",p314.platform)} · {p314.platform==="Facebook"?t("safeFb314"):p314.platform==="TikTok"?t("safeTt314"):t("safeYt314")}</p>:null})()}</>}
 </div>
 <details className="fold49"><summary>{t("details50")}</summary>
@@ -84,7 +79,7 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <HeldFundsPanel amount={amount} stage={stage}/>
 <TopUpPanel amount={amount} onRecord={real?async(topUp,newTotal)=>{await updateOrder(real.id,{topUps:[...((real as unknown as {topUps?:unknown[]}).topUps||[]),{topUp,newTotal,at:new Date().toISOString(),demo:true}]})}:undefined}/>
 <RightsMatrix value={rights} frozenAt={rightsFrozen||undefined} onChange={rightsFrozen?undefined:setRights}/>
-{!rightsFrozen&&<div style={{margin:"-8px 0 18px"}}><button className="btn btn-ghost" onClick={async()=>{const at=new Date().toISOString().slice(0,10);setRightsFrozen(at);if(real){try{await updateOrder(real.id,{rights,rightsFrozenAt:at});toast("Rights snapshot frozen on this order 📜")}catch{toast("Frozen on screen — cloud sync failed (check connection / permissions).")}}else toast("Rights snapshot frozen (demo preview).")}}>📜 Freeze agreed rights snapshot</button>
+{!rightsFrozen&&<div style={{margin:"-8px 0 18px"}}><button className="btn btn-ghost" onClick={async()=>{const at=new Date().toISOString().slice(0,10);setRightsFrozen(at);if(real){try{await updateOrder(real.id,{rights,rightsFrozenAt:at});toast("Rights snapshot frozen on this order 📜")}catch{toast("Frozen on screen — cloud sync failed (check connection / permissions).")}}else toast("Rights snapshot frozen.")}}>📜 Freeze agreed rights snapshot</button>
 <p style={{color:"var(--gray)",fontSize:13,lineHeight:1.6}}>Freezing records the agreed rights above. Later changes need a new agreement from both sides in messages.</p></div>}
 <DirectWaiverNote/><ProofExtrasPanel/><OrderGuardsPanel/><DirectRouteWarning/><ProofStandardChecklist/><EvidencePanel/><CountedViewsPanel amount={amount}/><AutoApprovalPanel/><LogoProofLedger orderId={id} initialLink={link} onSave={real?async(p)=>{await updateOrder(real.id,{proof:p,proofLink:p.liveLink||link})}:undefined}/>
 <DisclosureHelper defaultBrand={withName}/>
@@ -119,3 +114,4 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 :<p style={{color:"var(--gray)",lineHeight:1.7}}>Reviews open after the order is approved/completed, so reviews are tied to a completed order in this room.</p>}
 </div>
 </DashShell>)}
+

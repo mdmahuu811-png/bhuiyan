@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
-import { useAuth, clearDeviceAccountState } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 import { PayoutPicker75 } from "@/components/pay75";
 import { toast } from "@/components/widgets";
 import {
@@ -106,7 +106,7 @@ export function SecurityPanel() {
       const { auth } = await import("@/lib/firebase");
       const { signOut } = await import("firebase/auth");
       await signOut(auth);
-      clearDeviceAccountState(user?.uid); // i311 central device clear
+      ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
       try { Object.keys(localStorage).filter((k) => k.startsWith("bhuiyan-iftopia-chats206-")).forEach((k) => localStorage.removeItem(k)); if (user) localStorage.setItem("bhuiyan-chat-sealed238", user.uid); } catch {} // i266 every sign-out path clears UID chat keys + seal, shared device safe
       toast(t("secSignedOut"));
     } catch { toast(t("secResetFail")); }
@@ -114,8 +114,6 @@ export function SecurityPanel() {
   return (
     <div className="panel" style={{ marginBottom: 18 }}>
       <h3>🔐 {t("secTitle")}</h3>
-      <p role="alert" style={{ background: "#fef3c7", border: "1px solid #f59e0b", borderRadius: 12, padding: "12px 16px", lineHeight: 1.7 }}>
-        ⚠ {t("secScamWarn")}</p>
       <p style={gray}>{t("secNote")}</p>
       {user?.email && <p style={gray}>{t("secSignedInAs")} <b>{user.email}</b></p>}
       {msg && <div className="ok" role="status">{msg}</div>}
@@ -180,3 +178,4 @@ export function CloneCampaignButton({ campaign }: { campaign: CloneSource }) {
     </span>
   );
 }
+

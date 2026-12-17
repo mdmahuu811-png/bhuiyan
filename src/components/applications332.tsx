@@ -98,7 +98,6 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
   const body332 = (<>
       {!embedded332 && <div className="apps117-head apps118-head apps119-head">
         <Link className="apps117-back" href="/dashboard/campaigns" aria-label={t("browseCampaigns")}>&larr;</Link>
-        <span className="apps117-headtxt"><h1>{t("myApplications")}</h1><p>{t("applicationsSub77")}</p></span>
         <span className="apps117-spacer" aria-hidden="true" />
       </div>}
       <div className="stats74 apps200-compact apps128-stats apps85-stats apps117-stats apps118-stats apps119-stats apps121-stats apps122-stats apps123-stats apps124-stats apps125-stats apps126-stats">
@@ -132,7 +131,6 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
                 {a.deadline && <span>{t("ends94")} {a.deadline}{!["paid","completed","rejected","withdrawn","expired","cancelled"].includes(a.canon) ? ` (${a.deadlineDays >= 0 && a.deadlineDays < 999 ? `${a.deadlineDays} ${t("daysLeft94")}` : a.deadlineDays < 0 ? t("overdue87") : "" /* i118 999 sentinel never shows days left */})` : ""}</span>}
               </span>
               <small className="fit144"><b>{t("home144")}:</b> {a.platform?"✓ "+a.platform:"○ Platform"} · {a.rate!==null?"✓ $"+a.rate+" "+t("perMillion"):"○ Rate"} · {a.pitch?"✓ Pitch / sample":"○ Pitch / sample"}</small>
-              <small className="apps85-next">{t("nextStep85")}: {t(`next85_${a.canon}`)}</small>
               {open === a.id && <span className="apps85-detail">
                 {a.pitch && <small>{t("pitch85")}: {a.pitch}</small>}
                 <small className="fit142"><b>{t("home142")}:</b> {a.platform ? "✓ " + a.platform : "○ Platform"} · {a.rate !== null ? "✓ $" + a.rate + " " + t("perMillion") : "○ Rate"} · {a.deadlineDays >= 0 && a.deadlineDays < 999 ? "✓ " + t("ends94") + " " + a.deadline : "○ Deadline"} · {a.pitch ? "✓ Pitch / sample" : "○ Pitch / sample"}</small>
@@ -168,8 +166,9 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
         <p style={{ margin: "16px 0 0" }}><Link href="/dashboard/campaigns" style={{ color: "var(--purple)", fontWeight: 700 }}>{t("browseCampaigns")} →</Link></p>
       </section>
       : apps.length
-        ? <><div className="apps85-empty apps200-empty"><Empty74 icon="search" title={t("noAppTab200_" + tab)} sub={t("noAppTabSub200_" + tab)} /></div><p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={clearFilters}>{t("clear84")}</button></p></>
-        : <div className="apps85-empty apps200-empty"><Empty74 icon="briefcase" title={t("noApps74")} sub={t("noAppsSub74")} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
+        ? <><div className="apps85-empty apps200-empty"><Empty74 icon="search" title={t("noAppTab200_" + tab)} sub="" /></div><p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={clearFilters}>{t("clear84")}</button></p></>
+        : <div className="apps85-empty apps200-empty"><Empty74 icon="briefcase" title={t("noApps74")} sub="" cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
   </>);
-  return embedded332 ? body332 : <DashShell title="" sub="">{body332}</DashShell>;
+  return embedded332 ? body332 : <DashShell title={t("myApplications")} sub="">{body332}</DashShell>;
 }
+

@@ -71,42 +71,10 @@ export default function P() {
   useEffect(() => { const on314 = () => { try { sessionStorage.setItem("bhuiyan-browse-scroll314", String(window.scrollY)); } catch {} };
     window.addEventListener("scroll", on314, { passive: true }); return () => window.removeEventListener("scroll", on314); }, []);
   return (
-    <DashShell title={t("browseCampaigns")} sub={t("sub108")} headCls="browse107-head browse112-head browse113-head browse114-head browse115-head browse121-head browse122-head browse123-head browse124-head">
+    <DashShell title={t("browseCampaigns")} sub="" headCls="browse107-head browse112-head browse113-head browse114-head browse115-head browse121-head browse122-head browse123-head browse124-head">
       {/* i328 Mino-pattern mobile home feed: spotlight + real-count
           progress + quick chips. Mobile only (CSS), desktop simple
           browse unchanged. Real counts only, no invented numbers. */}
-      <section className="feed328" aria-label={t("browseCampaigns")}>
-        <div className="feed328-spot">
-          <img src={MASCOT_FINAL178} alt="" width={72} height={72} />
-          <span><b>{t("browseCampaigns")}</b><small>{t("sub108")}</small></span>
-        </div>
-        <div className="feed328-prog">
-          <Link href="/dashboard/my-work?view=applications"><b>{appliedSet.size}</b><small>{t("tabApplied314")}</small></Link>
-          <Link href="/dashboard/saved"><b>{savedCount107}</b><small>{t("todoSaved314").replace("{n}","").trim()}</small></Link>
-          <Link href="/dashboard/payment"><b>$</b><small>{t("payment333")}</small></Link>
-        </div>
-        {(closing314 > 0 || appliedSet.size > 0 || myPlats314.length === 0) && (
-          <div className="today329" aria-label={t("needsYou314")}>
-            <b>{t("needsYou314")}</b>
-            {myPlats314.length === 0 && <Link href="/dashboard/profile"><span className="tick329">1</span>{t("qualifyNone314")} →</Link>}
-            {closing314 > 0 && <button type="button" onClick={() => setSort("deadline")}><span className="tick329">!</span>{t("todoClosing314").replace("{n}", String(closing314))} →</button>}
-            {appliedSet.size > 0 && <Link href="/dashboard/my-work?view=applications"><span className="tick329">✓</span>{t("todoApplied314").replace("{n}", String(appliedSet.size))} →</Link>}
-          </div>)}
-        {!hideCheck329 && appliedSet.size === 0 && (
-          <div className="today329" aria-label={t("needsYou314")}>
-            <b>{t("browseCampaigns")}</b>
-            <Link href="/dashboard/profile" className={myPlats314.length ? "done329" : ""}><span className="tick329">{myPlats314.length ? "✓" : "1"}</span>{t("viewProfile131")} →</Link>
-            <Link href="/dashboard/payment?view=methods"><span className="tick329">2</span>{t("payment333")} →</Link>
-            <button type="button" onClick={() => { setHideCheck329(true); try{localStorage.setItem("bhuiyan-check329","1")}catch{} }}><span className="tick329">×</span>{t("notNow")}</button>
-          </div>)}
-        <nav className="feed328-chips" aria-label={t("more307")}>
-          <Link href="/dashboard/my-work?view=orders">{t("tabOrders314")}</Link>
-          <Link href="/dashboard/payment?view=methods">{t("payment333")}</Link>
-          <Link href="/dashboard/profile">{t("viewProfile131")}</Link>
-          <Link href="/dashboard/notifications">{t("notifications")}</Link>
-          <Link href="/dashboard/settings">{t("settings")}</Link>
-        </nav>
-      </section>
       <section className="card74 browse84-filter browse106-filter browse111-filter browse112-filter browse113-filter browse114-filter browse115-filter browse122-filter browse123-filter browse124-filter">
         <div className="filter74">
           <Search74 value={q} onChange={setQ} placeholder={t("searchCamp74")} label={t("searchCamp74")} />
@@ -125,17 +93,9 @@ export default function P() {
         <button type="button" aria-pressed={qualify314} className={qualify314 ? "on" : ""} onClick={() => setQualify314(!qualify314)}>✓ {t("qualify314")}</button>
       </div>
       {/* i314 to-do strip: only real existing counts, hidden when nothing to do */}
-      {(appliedSet.size > 0 || savedCount107 > 0 || closing314 > 0) && (
-        <nav className="todo314" aria-label={t("needsYou314")}>
-          <b className="needs314">{t("needsYou314")}:</b>
-          {appliedSet.size > 0 && <Link href="/dashboard/my-work?view=applications">{t("todoApplied314").replace("{n}", String(appliedSet.size))} →</Link>}
-          {savedCount107 > 0 && <button type="button" aria-pressed={savedOnly107} onClick={() => setSavedOnly107(!savedOnly107)}>{t("todoSaved314").replace("{n}", String(savedCount107))}</button>}
-          {closing314 > 0 && <button type="button" onClick={() => setSort("deadline")}>{t("todoClosing314").replace("{n}", String(closing314))}</button>}
-        </nav>)}
       {/* i111 owner 100pct match: no results/sort/saved row, Ajgubi has none */}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {live264 === null && <div className="grid74" role="status" aria-busy="true" aria-label={t("loadingEarn156")}>{[0,1,2,3].map((i) => <div key={i} className="skel314" aria-hidden="true"><i className="w40" /><i className="w70" /><i /><i className="w40" /></div>)}</div>}
-      {live264 === false && <p className="load98-err" role="note">{t("demoMode")} — {t("sampleNoSlot264")}</p>}
       <div className="sect330"><b>{t("browseCampaigns")}</b><small>{shown.length}</small></div>
       {live264 === null ? null : shown.length
         ? <div className="grid74">{shown.map((c) => (
@@ -144,9 +104,6 @@ export default function P() {
         : <><Empty74 icon="search" title={savedOnly107 && !savedCount107 ? t("savedEmpty74") : t("noRows74")} sub={savedOnly107 && !savedCount107 ? t("savedEmptySub74") : t("noRowsSub84")} />
             {qualify314 && <p className="bn314" role="status">{t("qualifyNone314")}</p>}
             <p className="empty98-act"><button type="button" className="btn btn-purple btn74" onClick={clearFilters}>{t("clear84")}</button></p></>}
-      <p className="bn314" role="note">{t("calm314")}</p>
-      <p className="bn314" role="note">{t("sortWhy314")} {t("newStart314")}</p>
-      <p className="bn314" role="note">{t("trust314")}</p>
     </DashShell>
   );
 }

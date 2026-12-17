@@ -111,7 +111,6 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
   const body332 = (<>
       {!embedded332 && <div className="ord87-head ord117-head ord118-head">
         <span className="ord87-tile"><LineIcon name="bag" size={30} /></span>
-        <span className="ord87-headtxt"><h1>{t("myOrders")}</h1><p>{t("ordersSub77")}</p></span>
       </div>}
       {(() => { const first118 = work.find((x) => x.canon === "inProgress" || x.canon === "revision"); return (
         <Link className="btn btn-purple ord118-record ord119-record" href={first118 ? `/dashboard/orders/${encodeURIComponent(first118.id)}` : "/dashboard/campaigns"}>
@@ -123,7 +122,6 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
         {[{id:"active",label:t("tabActive181")},{id:"pendingpay",label:t("tabPending181")},{id:"completed",label:t("tabCompleted181")},{id:"revision",label:t("tabRevision181")},{id:"disputed",label:t("tabDispute181")},...(count("cancelled")?[{id:"cancelled",label:t("tabCancelled181")}]:[])].map(x=>(
           <button key={x.id} type="button" role="tab" id={`ord181-tab-${x.id}`} aria-controls="ord181-panel" aria-selected={tab===x.id} onClick={()=>openTab181(x.id)} style={{flex:"1 1 0",minWidth:0,height:32,minHeight:32,border:0,borderRadius:8,background:tab===x.id?"#6d28d9":"transparent",color:tab===x.id?"#fff":"#475569",fontSize:11,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",padding:"0 2px",cursor:"pointer"}}>{x.label} ({count(x.id)})</button>))}
       </nav>
-      {lang === "en" && <p className="bn314" lang="bn">{t("bnHelper314")}</p>}
       <div id="ord181-panel" role="tabpanel" aria-labelledby={`ord181-tab-${tab}`} key={tab}>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <><div className="ord141-tablehead" aria-hidden="true"><span>Campaign</span><span>Due</span><span>Earned</span><span>Status</span></div><section className="apps85-list ord141-list">
@@ -135,7 +133,7 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
             <span className="app76-tile"><LineIcon name="bag" size={26} /></span>
             <span className="apps85-main">
               <Link className="apps85-title" href={`/dashboard/orders/${encodeURIComponent(x.id)}`}>{x.title}</Link>
-              <small className="apps85-meta">{x.id}{x.demo ? " (demo)" : ""} · {x.brand}{x.platform ? ` · ${x.platform}` : ""}</small>
+              <small className="apps85-meta">{x.id} · {x.brand}{x.platform ? ` · ${x.platform}` : ""}</small>
               <span className="apps85-facts">
                 <span className="app76-budget">{t("maxCap92")}: {money(x.cap)}</span>
                 {x.rate !== null && <span>{t("rate85")}: ${x.rate} {t("perMillion")}</span>}
@@ -144,26 +142,9 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
                 {x.deadline && <span>{t("deadline85")}: {deadlineLabel95(x.deadline)}{x.days !== null && x.canon !== "paid" && x.canon !== "cancelled"
                   ? ` (${x.days >= 0 ? `${x.days} ${t("daysLeft87")}` : t("overdue87")})` : ""}</span>}
               </span>
-              <small className="apps85-next">{t("nextStep85")}: {t(`next87_${x.canon}`)}</small>
               {receipt314[x.id] && <small className="ord87-wait" role="status">✓ {t("proofReceipt314")} · {receipt314[x.id]} (Asia/Dhaka) <button type="button" className="share314" onClick={async () => { const url314 = window.location.origin + (x.campaignId ? `/campaigns/${encodeURIComponent(x.campaignId)}` : "/campaigns"); const text314 = t("shareText314").replace("{title}", x.title); try { if (navigator.share) await navigator.share({ title: "Iftopia", text: text314, url: url314 }); else { await navigator.clipboard.writeText(text314 + " " + url314); toast(t("shareReceipt314")); } } catch {} }}>{t("shareReceipt314")} ↗</button> · {t("receiptPrivate314")}</small>}
-              {x.canon === "proofSubmitted" && <small className="ord87-wait"><LineIcon name="clock" size={15} />{t("proofWaiting87")}
-                {/^https:\/\//.test(x.proof) && <> · <a href={x.proof} target="_blank" rel="noreferrer">{t("viewProof87")} ↗</a></>}</small>}
               {x.canon === "revision" && <small className="ord87-rev">{t("revision87")}</small>}
               {canProof && (<>
-                <small className="proof95-hint">{t("proofStep1_95")} · {t("proofStep2_95")} · {t("proofStep3_95")}</small>
-                <span className="pre314" role="group" aria-label={t("preCheck314")}><b>{t("preCheck314")}</b>
-                  {["pre1_314","pre2_314","pre3_314","pre4_314","pre5_314"].map((k314, i314) => { const on314 = !!(checks314[x.id] || [])[i314]; return (
-                    <button key={k314} type="button" aria-pressed={on314} className={on314 ? "on" : ""} onClick={() => { const next314 = [...(checks314[x.id] || [false,false,false,false,false])]; next314[i314] = !next314[i314]; setChecks314({ ...checks314, [x.id]: next314 }); }}>{on314 ? "✓ " : "○ "}{t(k314)}</button>); })}
-                  <small>{/facebook/i.test(x.platform || "") ? t("safeFb314") : /tiktok/i.test(x.platform || "") ? t("safeTt314") : /youtube/i.test(x.platform || "") ? t("safeYt314") : t("safeZone314")}</small>
-                  {(() => { const p314 = parseProofLink314(links[x.id] || ""); return p314 ? <small role="status">✓ {t("linkOk314").replace("{p}", p314.platform)}</small> : null; })()}
-                  <small>{/youtube/i.test(x.platform || "") ? t("tierAuto314") : t("tierManual314")}</small>
-                  <small>{t("aiLabel314")} {t("aiDecl314")}</small>
-                  <small>{t("brandDo314")}</small>
-                  <small>{t("rights314")}</small>
-                  <small>{t("draft314")} {t("queued314")}</small>
-                  <small>{t("safety314")}</small>
-                  <small>{t("rev314")}</small>
-                </span>
                 <span className="filter74 ord87-proof">
                   <span className="search74"><LineIcon name="send" size={17} />
                     <input type="url" inputMode="url" autoComplete="off" enterKeyHint="send" value={links[x.id] || ""} disabled={!!sending98} /* i106 one proof send at a time, state never overwritten */ onChange={(e) => { const next314 = { ...links, [x.id]: e.target.value }; setLinks(next314); try { localStorage.setItem("bhuiyan-proof-draft314", JSON.stringify(next314)); } catch {} }}
@@ -171,7 +152,6 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
                   <button type="button" className="btn btn-ghost btn74" onClick={async () => { try { const txt314 = await navigator.clipboard.readText(); if (txt314) { const next314 = { ...links, [x.id]: txt314.trim() }; setLinks(next314); try { localStorage.setItem("bhuiyan-proof-draft314", JSON.stringify(next314)); } catch {} } } catch { toast(t("proofLink74"), "error"); } }}>{t("paste314")}</button>
                   <button type="button" className="btn btn-purple btn74" disabled={!!sending98} onClick={async () => {
                     if (sending98) return; // i106 concurrent proof sends never clobber Sending state // i98 idempotent: one send per click burst
-                    if (!((checks314[x.id] || []).filter(Boolean).length === 5)) { toast(t("preBlock314"), "error"); return; } // i314 pass3 all 5 checks before proof submit
                     const parsed314 = parseProofLink314(links[x.id] || ""); // i314 pass4: clipboard-noise + share/vm/shorts shapes
                     const link = parsed314 ? parsed314.canonical : (links[x.id] || "").trim();
                     if (!/^https:\/\/\S+\.\S+/.test(link)) { toast(t("httpsOnly100"), "error"); return; } // i100: http proof was accepted but never viewable
@@ -217,9 +197,10 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
           </article>); })}
       </section></>
       : work.length
-        ? <><div className="ord87-empty"><Empty74 icon="search" title={q.trim() ? t("noRows74") : t(`noTab181_${tab}`)} sub={q.trim() ? t("noRowsSub84") : t(`noTabSub181_${tab}`)} /></div>{q.trim() && <p className="empty98-act"><button type="button" className="btn btn-purple btn74 clear106" onClick={clearFilters}>{t("clear106")}</button></p>}</>
-        : <div className="ord87-empty"><Empty74 icon="bag" title={tab === "active" ? t("noOrders77") : t(`noTab181_${tab}`)} sub={tab === "active" ? t("noOrdersSub77") : t(`noTabSub181_${tab}`)} cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
+        ? <><div className="ord87-empty"><Empty74 icon="search" title={q.trim() ? t("noRows74") : t(`noTab181_${tab}`)} sub="" /></div>{q.trim() && <p className="empty98-act"><button type="button" className="btn btn-purple btn74 clear106" onClick={clearFilters}>{t("clear106")}</button></p>}</>
+        : <div className="ord87-empty"><Empty74 icon="bag" title={tab === "active" ? t("noOrders77") : t(`noTab181_${tab}`)} sub="" cta={t("browseCampaigns")} href="/dashboard/campaigns" /></div>}
       </div>
   </>);
-  return embedded332 ? body332 : <DashShell title="" sub="">{body332}</DashShell>;
+  return embedded332 ? body332 : <DashShell title={t("myOrders")} sub="">{body332}</DashShell>;
 }
+

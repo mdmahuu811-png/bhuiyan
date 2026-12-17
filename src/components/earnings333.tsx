@@ -14,11 +14,11 @@ import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { fetchMyOrders98, createPayoutDocIdempotent98, payoutStatus98, fetchMyPayouts98, normStatus98, syncPayoutWallet177, centsOf250, orderMoneyState311, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322, type PayoutDoc } from "@/lib/store";
 import { loadWallet150, persistWallet150, ready150, validDest150, normDest150, mask150, group150, parseAmt150, emptyWallet150, type Wallet150 } from "@/lib/wallet150";
-import { DemoBadge, toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
 import { SegTabs74, Empty74 } from "@/components/ajgubi74";
 import { PayoutPicker75, PayLogo75, PAY75 } from "@/components/pay75";
 import { Modal76 } from "@/components/inner76";
+import { toast } from "@/components/widgets";
 
 const demoPayouts: PayoutDoc[] = [
   { id: "demo-p1", amount: 25, method: "bKash", account: "01712345123", status: "paid (demo)", createdAt: "2026-12-10", reference: "PAY-DEMO-1003" },
@@ -245,17 +245,15 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
   };
   const countedTotal330 = rows.reduce((a, r) => a + (r.counted || 0), 0); // i330 metrics behind money
   const stats118: [string, string, string, string][] = [
-    ["wallet", showMoney ? fmt(availLeft98) : "—", t("availableBalance76"), t("availWhy330")],
-    ["clock", showMoney ? fmtC(pendingC) : "—", t("pendingBal74"), showMoney && pendingC > 0 ? `${fmtC(checkingC)} ${t("checking149")} · ${fmtC(pendingOkC)} ${t("approved149")} — ${t("pendWhy330")}` : t("pendWhy330")],
-    ["dollar", showMoney ? fmtC(paidC) : "—", t("paidTotal149"), t("paidWhy330")],
-    ["chart", showMoney ? fmtC(totalC) : "—", t("totalEarned149"), t("totalWhy330")],
+    ["wallet", showMoney ? fmt(availLeft98) : "—", t("availableBalance76"), ""],
+    ["clock", showMoney ? fmtC(pendingC) : "—", t("pendingBal74"), ""],
+    ["dollar", showMoney ? fmtC(paidC) : "—", t("paidTotal149"), ""],
+    ["chart", showMoney ? fmtC(totalC) : "—", t("totalEarned149"), ""],
   ];
   const body333 = (
      <div className="earn148-simple">
       {!embedded333 && <div className="earn88-head earn117-head earn147-simple">
         <span className="earn88-headtxt">
-          <h1>{t("earnings77")} {!user && <DemoBadge live={live} />}</h1>
-          <button type="button" className="earn149-how" onClick={() => setHowOpen(true)}>{t("howEarn149")}</button>
         </span>
       </div>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
@@ -266,12 +264,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
       {/* i181  Earnings boxes like My Applications stat boxes
           (separate white cards, icon tile, big value, label) — not one
           joined strip. Request stays inside Available, pinned bottom. */}
-      {showMoney && <section className="clock314" aria-label={t("moneyClock314")}><b>{t("moneyClock314")}</b>
-        <ol>{[[t("checking149"), fmtC(checkingC)], [t("pendingBal74"), fmtC(pendingOkC)], [t("availableBalance76"), fmt(availLeft98)], [t("statusPaid149"), fmtC(paidC)]].map(([l, v], i) => (
-          <li key={l} className={i === 2 ? "now" : ""}><i aria-hidden="true" /><span>{l}</span><strong>{v}</strong></li>))}</ol></section>}
-      {showMoney && <p className="stmt314" role="note">{t("stmt314")} {t("hold314")} <Link href="/dashboard/support?cat=Payments&subject=Earnings%20line%20question">{t("lineHelp314")} →</Link></p>}
-      {showMoney && <p className="stmt314" role="note">{t("valid314")} {t("prov314")}</p>}
-      <div className="stats74 earn181-stats">
+            <div className="stats74 earn181-stats">
         {stats118.map(([icon, value, label, sub], i) => (
           <div className={`stat74 earn181-card${i === 0 ? " earn150-available" : ""}`} key={label}>
             <span className="earn181-top">
@@ -283,9 +276,8 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
           </div>
         ))}
       </div>
-      {showMoney && <p className="metrics330" role="note">{t("metrics330")}{countedTotal330 > 0 && <> {t("countedTotal330").replace("{n}", countedTotal330.toLocaleString("en-US"))}.</>}</p>}
       {showMoney &&
-        <div className="e153-next"><span><b>{t("nextStep153")}</b><small>{availLeft98 > 0 ? (user && !readyMethods.length ? t("nextMethod153") : t("nextAvail330")) : pendingC > 0 ? t("nextPending153") : t("nextEmpty330")}</small></span>
+        <div className="e153-next"><span />
         {availLeft98 > 0 ? (user && !readyMethods.length ? <Link className="btn btn-purple btn74" href="/dashboard/payment?view=methods">{t("goWallet149")}</Link> : <button type="button" className="btn btn-purple btn74" onClick={() => openPayout()}>{t("requestPayout76")}</button>)
         : pendingC > 0 ? <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("campaigns")}>{t("campaigns")}</button>
         : <Link className="btn btn-purple btn74" href="/dashboard/campaigns">{t("browse149")}</Link>}</div>}
@@ -344,8 +336,6 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
                   <small>{f !== null && r.counted && r.rate
                     ? `${r.counted.toLocaleString("en-US")} ${t("counted87")} × $${r.rate} ${t("perMillion")} = ${fmt(f)}`
                     : t("viewsNotCounted149")}{r.date && fmtDate88(r.date) !== "—" ? ` · ${fmtDate88(r.date)}` : ""}</small>
-                  <span className="earn149-reason">{t(reasonKey(r))}{st === "checking" ? ` · ${t("estimated149")}` : ""}
-                    {adjusted && <> · {t("adjustedFrom150").replace("{a}", fmt(f as number)).replace("{b}", fmt(r.amount))}</>}</span>
                 </span>
                 {chip(st === "checking" ? t("checkingChip150") : st === "pending" ? t("pendingBal74")
                     : st === "available" ? (["paid", "payment sent", "payout sent"].includes(normStatus98(r.status)) ? t("statusPaid149") : t("availableBalance76"))
@@ -359,14 +349,9 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
             : <span className="earn88-empty"><Empty74 icon="wallet" title={t("noCamp149")} cta={t("browse149")} href="/dashboard/campaigns" /></span>)}
       </section>
 
-      <Modal76 open={howOpen} onClose={() => setHowOpen(false)} title={t("howEarn149")}
-        footer={<button type="button" className="btn btn-purple btn74" onClick={() => setHowOpen(false)}>{t("close151")}</button>}>
-        <p style={{ lineHeight: 1.7 }}>{t("howEarnBody149")}</p>
-      </Modal76>
 
       <Modal76 open={payoutOpen} onClose={() => { if (!sending98) setPayoutOpen(false); }}
         title={step149 === "confirm" ? t("confirmPayout149") : step149 === "done" ? t("payoutRequested149") : t("requestPayout76")}
-        sub={`${t("availableBalance76")}: ${fmt(availLeft98)} · ${t("dollarNote76")}`}
         footer={step149 === "done" ? <>
           <button type="button" className="btn btn-ghost btn74" onClick={() => setPayoutOpen(false)}>{t("close151")}</button>
           <button type="button" className="btn btn-purple btn74" onClick={() => { setPayoutOpen(false); setTab("payouts"); }}>{t("viewPayouts149")}</button>
@@ -389,8 +374,6 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
             <span><PayLogo75 method={method} w={64} h={32} /> <b>{method} {group150(method, num)}</b>
               {holder && method !== "Binance" && <span className="earn149-reason">{t("holder149")}: {holder}</span>}</span>
             <span className="earn149-reason">{t("availableAfter149")}: {fmt(Math.max(0, availLeft98 - amtNum))}</span>
-            <span className="earn149-reason">{t("payoutSum330")}</span>
-            <span className="earn149-reason"><b>{t("checkPayout150")}</b></span>
           </div>
         ) : user && !readyMethods.length ? (
           <div className="earn149-done"><LineIcon name="wallet" size={40} /><b>{t("noMethod149")}</b>
@@ -423,3 +406,4 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
   );
   return embedded333 ? body333 : <DashShell title="" sub="">{body333}</DashShell>;
 }
+

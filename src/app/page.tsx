@@ -23,7 +23,6 @@ export default function Home() {
           <p className="hero-sub">{t("heroSub")}</p>
           <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
           <div className="home133-cats"><Link href="/categories">{t("catFood63")}</Link><Link href="/categories">{t("catBeauty63")}</Link><Link href="/categories">{t("catTech63")}</Link><Link href="/categories">{t("catComedy63")}</Link></div>
-          <p className="home120-trust home133-trust">{t("trust120")}</p>
         </div>
       </section>
 
@@ -31,10 +30,7 @@ export default function Home() {
       {/* i126 slim platform/trust row + campaign preview, Ajgubi order; no such label anywhere on home */}
       <section className="sec sec68 home124-sec home125-sec home126-sec home304-sec home305-sec" style={{ background: "var(--lav)" }} data-avoid-mascot220>{/* i222 mascot never covers home campaign heading/cards */}
         <div className="wrap">
-          <div className="home125-trust" aria-label={t("trust125")}>
-            <span>Facebook</span><span>TikTok</span><span>YouTube</span>
-            <b>{t("trust125")}</b>
-          </div>
+          <div className="home125-trust"><span>Facebook</span><span>TikTok</span><span>YouTube</span></div>
           <div className="sec-head">
             <span className="eyebrow">{t("campEyebrow63")}</span>
             <h2>{t("homeLiveTitle")}</h2>
@@ -44,9 +40,7 @@ export default function Home() {
             {campaigns.slice(0, 4).map((c, i) => (
               <Link key={i} href="/campaigns" className="home133-card">
                 <span className={`home133-photo p${i + 1}`} aria-hidden>{(c.platform || "Iftopia").split(" ")[0]}</span>
-                <span className="badge gray">{t("sample63")}</span>{/* i311 home samples labelled Sample */}
                 <b>{t(`camp${(i % 3) + 1}t63`)}</b>
-                <span>{`$${Number(c.ratePerMillion).toFixed(2)} ${t("perMillion")}`}</span><small>{t("sampleBrief328")}</small>{/* i219 rate spacing in DOM text */}
                 <small>{c.platform}</small>
               </Link>
             ))}
@@ -74,7 +68,6 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <p className="flow328" aria-label={t("flow328")}>{t("flow328")}</p>{/* i328 promoter workflow narrative */}
         </div>
       </section>
 
@@ -86,9 +79,6 @@ export default function Home() {
             <h2>{t("homePriceTitle")}</h2>
             
           </div>
-          <p className="home125-price home126-price">{t("price125")} <Link href="/campaigns">{t("extra126")}</Link></p>
-          <div className="home126-price-rows"><span>{t("home126")}</span><span>bKash · Nagad · Binance</span><span>USD ($)</span></div>
-          <p className="price220-pipe">Pending → Available → My Wallet payout</p><p className="money328"><span>{t("pend328")}</span><span>{t("avail328")}</span></p>{/* i220 honest payout pipeline, no invented fee/minimum */}
           {/* i119 calculator trimmed, pricing simple */}
         </div>
       </section>
@@ -111,3 +101,4 @@ export default function Home() {
     </>
   );
 }
+
