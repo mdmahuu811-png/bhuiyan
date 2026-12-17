@@ -35,7 +35,7 @@ import {
   fetchAdminExpectedViews338,
   fetchAdminTriage339, sortTriage339, queueAge339, ageText339, // i339 (1.2)
   bulkSafe339, BULK_CAP339, oldestFirst339,
-  duplicateFlags341, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
+  duplicateFlags341, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, auditCsv368, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
   type TriageRow339, type TriageKind339, type BulkAction339,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
@@ -548,8 +548,27 @@ export default function P() {
       setP360_341((m) => ({ ...m, [uid]: d })); }
     catch { setP360_341((m) => ({ ...m, [uid]: "error" })); }
   };
+  // i369 verification blind fix: approve/reject/bulk stay disabled
+  // until the promoter's full doc (channels/socials/suspended) is
+  // actually loaded — never decide from the queue row alone.
+  const [verifyDoc369, setVerifyDoc369] = useState<Record<string, "loading" | "error" | "missing">>({});
+  const [del360_369, setDel360_369] = useState<Record<string, Promoter360_341 | "loading" | "error">>({});
   const [exp339, setExp339] = useState<Record<string, boolean>>({});
   const [reveal339, setReveal339] = useState<Record<string, boolean>>({});
+  const loadVerifyDoc369 = async (uid: string) => { // i369 one promoter doc
+    setVerifyDoc369((m) => ({ ...m, [uid]: "loading" }));
+    try { const found = await fetchAdminUsersByIds329([uid]);
+      if (found.length) { upsert329(setUsers, found, (u) => u.uid);
+        setVerifyDoc369((m) => { const n = { ...m }; delete n[uid]; return n; }); }
+      else setVerifyDoc369((m) => ({ ...m, [uid]: "missing" })); }
+    catch { setVerifyDoc369((m) => ({ ...m, [uid]: "error" })); }
+  };
+  const loadDelAmounts369 = async (uid: string) => { // i369 deletion amounts first
+    setDel360_369((m) => ({ ...m, [uid]: "loading" }));
+    try { const d = await fetchPromoter360_341(uid);
+      setDel360_369((m) => ({ ...m, [uid]: d })); }
+    catch { setDel360_369((m) => ({ ...m, [uid]: "error" })); }
+  };
   const toggleSel339 = (queue: string, id: string, on: boolean) =>
     setSel339((m) => ({ ...m, [queue]: on
       ? [...new Set([...(m[queue] || []), id])]
@@ -781,7 +800,8 @@ export default function P() {
   }, []);
   useEffect(() => { // i329 ?item= highlight + scroll once its card exists
     if (!item329) return;
-    const t = setTimeout(() => document.getElementById("adm329-" + item329)
+    const t = setTimeout(() => document.querySelector(
+      `[id^="adm329-"][id$="-${CSS.escape(item329)}"]`) // i369 queue-prefixed ids
       ?.scrollIntoView({ block: "center",
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 350);
     return () => clearTimeout(t);
@@ -1171,10 +1191,20 @@ export default function P() {
           <button type="button" className="btn btn-ghost" style={{ marginLeft: 8, minHeight: 44 }}
             aria-label="Dismiss result / বাদ দিন" onClick={() => setResult362(null)}>✖</button>
         </div>}
-        <input className="input" type="search" enterKeyHint="search" style={{ marginBottom: 14 }} placeholder="🔎 Search this section…"
-          aria-label="Search admin queues" value={q} onChange={(e) => setQ(e.target.value)} />
+        {tab !== "overview" && <>
+        <input className="input" type="search" enterKeyHint="search" style={{ marginBottom: 14 }}
+          placeholder={{ payouts: "🔎 Search payouts (method, holder, amount, status)…",
+            orders: "🔎 Search orders & proof (promoter, campaign, status)…",
+            applications: "🔎 Search applications (promoter, campaign, status)…",
+            campaigns: "🔎 Search campaigns (title, brand, status)…",
+            promoters: "🔎 Search promoters & verification (name, @username)…",
+            support: "🔎 Search tickets & contact (subject, email)…",
+            more: "🔎 Search disputes, reports, reviews, audit…",
+            overview: "" }[tab]}
+          aria-label={`Search ${tab}`} value={q} onChange={(e) => setQ(e.target.value)} />
         {q.trim() && trunc311.length > 0 && <p className="adm308-muted">
           ⚠️ Search: loaded records only. / সার্চ: শুধু লোড করা রেকর্ডে।</p>}
+        </>}
         {!loaded && <p className="adm308-muted">Loading admin data…</p>}
 
         {tab === "overview" && <>
@@ -1403,10 +1433,25 @@ export default function P() {
               ? " · ⚠️ some funding records could not load (rules publish pending), sum may be incomplete" : ""}
           </p>}
           {camps.filter(match).map((c) => (
-            <div className={`adm308-card ${item329 === c.id ? "adm329-hit" : ""}`} id={`adm329-${c.id}`} key={c.id}>
+            <div className={`adm308-card ${item329 === c.id ? "adm329-hit" : ""}`} id={`adm329-camp-${c.id}`} key={c.id}>
               <b>{c.title}</b> <SB329 status={c.status} /> <FundedChip334 c={c} />
+              {c.deadlineDate && (() => { const days369 = Math.round(
+                  (Date.parse(c.deadlineDate) - Date.parse(todayDhaka314())) / 86400e3);
+                return days369 < 0
+                  ? <span className="badge red">⛔ Deadline passed {c.deadlineDate} ({-days369}d ago) / মেয়াদ শেষ</span>
+                  : days369 === 0
+                  ? <span className="badge amber">⚠️ Deadline today {c.deadlineDate} / আজই মেয়াদ শেষ</span>
+                  : days369 <= 3
+                  ? <span className="badge amber">⚠️ Deadline in {days369}d · {c.deadlineDate} / মেয়াদ কাছাকাছি</span>
+                  : <span className="badge">Deadline {c.deadlineDate} ({days369}d left)</span>; })()}
+              {c.assetPack?.logoLink && <div className="adm338-thumbs">
+                <Thumb338 label="Brand logo / লোগো" href={c.assetPack.logoLink}
+                  src={imgLike338(c.assetPack.logoLink) ? c.assetPack.logoLink : ""} />
+                {!imgLike338(c.assetPack.logoLink) &&
+                  <a href={safeHref309(c.assetPack.logoLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>Logo ↗</a>}
+              </div>}
               <div className="adm308-muted">{c.brand} · {c.category} · {c.platform}<br />
-                Budget ${c.budget.toLocaleString("en-US")} · Rate ${c.ratePerMillion ?? "—"}/1M views<br />
+                Budget {money308(c.budgetCents ?? Math.round(c.budget * 100))} · Rate {c.ratePerMillion ? money308(Math.round(c.ratePerMillion * 100)) : "—"}/1M views<br />
                 {c.funding334 && c.funding334.amountCents > 0
                   ? <>🏦 Received {money308(c.funding334.amountCents)} · {c.funding334.receivedDate} · {c.funding334.method}
                       {c.funding334.reference ? ` · Ref ${c.funding334.reference}` : ""}<br /></>
@@ -1475,7 +1520,7 @@ export default function P() {
             const expKey339 = "app:" + a.id;
             const open339 = exp339[expKey339] ?? item329 === a.id; // i339 compact row, deep link opens
             const bulkOk339 = a.status === "applied" && !a.shortlisted308 && !u?.suspended;
-            return <div className={`adm308-card ${item329 === a.id ? "adm329-hit" : ""} ${a.status === "applied" ? stripe339("application", a.createdAt) : ""}`} id={`adm329-${a.id}`} key={a.id}>
+            return <div className={`adm308-card ${item329 === a.id ? "adm329-hit" : ""} ${a.status === "applied" ? stripe339("application", a.createdAt) : ""}`} id={`adm329-app-${a.id}`} key={a.id}>
               <div className="adm339-row">
                 {bulkOk339 && <input type="checkbox" className="adm339-check"
                   aria-label={`Select ${u?.name || a.creatorName || "promoter"} for bulk shortlist`}
@@ -1492,7 +1537,20 @@ export default function P() {
                   <br /><span className="adm308-muted">{a.campaignTitle}
                     {a.expectedViews ? ` · expected views ${a.expectedViews}` : ""}
                     {a.createdAt ? ` · applied ${a.createdAt.slice(0, 10)}` : ""}
-                    {camp311 ? <><br />Budget {money308(camp311.budgetCents ?? Math.round(camp311.budget * 100))} · Rate {money308(Math.round((camp311.ratePerMillion || 0) * 100))}/1M · Cap {camp311.creatorsNeeded ? money308(Math.floor((camp311.budgetCents ?? Math.round(camp311.budget * 100)) / camp311.creatorsNeeded)) : "—"} · Slots {camp311.selected || 0}/{camp311.creatorsNeeded || 0}{camp311.funding334?.amountCents ? ` · Received ${money308(camp311.funding334.amountCents)}` : ""}</> : null}</span>
+                    {camp311 ? <><br />Budget {money308(camp311.budgetCents ?? Math.round(camp311.budget * 100))} · Rate {money308(Math.round((camp311.ratePerMillion || 0) * 100))}/1M · Cap {camp311.creatorsNeeded ? money308(Math.floor((camp311.budgetCents ?? Math.round(camp311.budget * 100)) / camp311.creatorsNeeded)) : "—"} · Slots {camp311.selected || 0}/{camp311.creatorsNeeded || 0}{camp311.funding334?.amountCents ? ` · Received ${money308(camp311.funding334.amountCents)}` : ""}</> : null}
+                    {(() => { const expViews369 = parseViews338(String(a.expectedViews || "")) || 0;
+                      const cap369 = camp311?.creatorsNeeded
+                        ? Math.floor((camp311.budgetCents ?? Math.round(camp311.budget * 100)) / camp311.creatorsNeeded) : 0;
+                      const raw369 = camp311?.ratePerMillion && expViews369
+                        ? Math.round(expViews369 * camp311.ratePerMillion * 100 / 1e6) : null;
+                      const capped369 = raw369 !== null && cap369 > 0 ? Math.min(raw369, cap369) : raw369;
+                      return <><br />Quote <b>{a.quote > 0 ? money308(Math.round(a.quote * 100)) : "—"}</b>
+                        {" "}· Followers <b>{u?.followers || "—"}</b>
+                        {" "}· Expected earnings <b>{capped369 !== null ? money308(capped369) : "—"}</b>
+                        {raw369 !== null && cap369 > 0 && raw369 > cap369
+                          ? <> (uncapped {money308(raw369)}, cap {money308(cap369)})</> : null}
+                        {expViews369 ? <> · expected views {expViews369.toLocaleString("en-US")}</> : null}</>; })()}
+                  </span>
                 </span>
                 <button type="button" className="btn btn-ghost adm339-expand"
                   aria-expanded={open339}
@@ -1510,14 +1568,25 @@ export default function P() {
                   <span key={k}> · <a href={safeHref309(v)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
                 {a.reason ? <><br />Reason: {a.reason}</> : null}
               </div>
-              {a.status === "applied" && <>
+              {a.status === "applied" && (() => {
+                const selectBlock369: string | null = u?.suspended
+                  ? "⛔ Suspended — Select disabled. / সাসপেন্ড করা — সিলেক্ট বন্ধ।"
+                  : !camp311 ? "⏳ Campaign not loaded — Select disabled until known. / Campaign লোড হয়নি — সিলেক্ট বন্ধ।"
+                  : camp311.status !== "live"
+                    ? `⛔ Campaign ${camp311.status} — Select disabled (go live first). / Campaign ${camp311.status} — সিলেক্ট বন্ধ।`
+                  : (camp311.creatorsNeeded || 0) > 0 && (camp311.selected || 0) >= (camp311.creatorsNeeded || 0)
+                    ? `⛔ Slots full ${camp311.selected || 0}/${camp311.creatorsNeeded || 0} — Select disabled. / স্লট পূর্ণ — সিলেক্ট বন্ধ।`
+                  : camp311.deadlineDate && camp311.deadlineDate < todayDhaka314()
+                    ? `⛔ Deadline passed ${camp311.deadlineDate} — Select disabled. / মেয়াদ শেষ — সিলেক্ট বন্ধ।`
+                  : null;
+                return <>
                 <input className="input" style={{ marginTop: 10 }} placeholder="Reject reason (optional)"
                   aria-label="Reject reason" value={notes[a.id] || ""}
                   onChange={(e) => setNotes({ ...notes, [a.id]: e.target.value })} />
                 <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy || offline329 || !!u?.suspended}
-                    title={u?.suspended ? "Suspended — unsuspend before selecting / সাসপেন্ড করা আছে — আগে আনসাসপেন্ড করুন" : undefined}
-                    aria-disabled={!!u?.suspended} onClick={() => {
+                  <button className="btn btn-lime" disabled={!!busy || offline329 || !!selectBlock369}
+                    title={selectBlock369 || undefined}
+                    aria-disabled={!!selectBlock369} onClick={() => {
                     const camp314 = campOf360(a.campaignId);
                     // i334 warn + override with audited reason unless the
                     // recorded brand money fully funds the budget.
@@ -1555,8 +1624,8 @@ export default function P() {
                     { uid: a.creatorUid, icon: "📨", text: `Your application for "${a.campaignTitle}" was not selected this time.${notes[a.id]?.trim() ? " Reason: " + notes[a.id].trim() : ""} You may apply again or to other campaigns.`, href: "/dashboard/campaigns" })}>
                     Reject</button>
                 </div>
-                {u?.suspended && <p className="adm308-muted" style={{ marginTop: 8 }}>⛔ Suspended — Select disabled. / সাসপেন্ড করা — সিলেক্ট বন্ধ।</p>}
-                </>}
+                {selectBlock369 && <p className="adm308-muted" style={{ marginTop: 8 }}>{selectBlock369}</p>}
+                </>; })()}
               </>}
             </div>;
           })}
@@ -1610,7 +1679,7 @@ export default function P() {
             const proofUrl338 = o.proof?.liveLink || o.proofLink || "";
             const logoUrl338 = o.logoLink338 || camp?.assetPack?.logoLink || "";
             const proofWaiting339 = /proof submitted|proof_submitted|submitted|under review/i.test(o.status);
-            return <div className={`adm308-card ${item329 === o.id ? "adm329-hit" : ""} ${proofWaiting339 ? stripe339("proof", o.createdAt) : ""}`} id={`adm329-${o.id}`} key={o.id}>
+            return <div className={`adm308-card ${item329 === o.id ? "adm329-hit" : ""} ${proofWaiting339 ? stripe339("proof", o.createdAt) : ""}`} id={`adm329-ord-${o.id}`} key={o.id}>
               <b>{o.campaignTitle || o.title}</b> <SB329 status={o.status} /><ItemLink329 id={o.id} />
               {proofWaiting339 && <> <AgeChip339 kind="proof" createdAt={o.createdAt} />
                 <span className="adm308-muted"> (order age / অর্ডারের বয়স)</span></>}
@@ -1848,7 +1917,7 @@ export default function P() {
             </div>
             <div className="adm308-acts">
               {nextRunId338 && <button className="btn btn-lime" onClick={() =>
-                document.getElementById("adm329-" + nextRunId338)
+                document.getElementById("adm329-pay-" + nextRunId338) // i369
                   ?.scrollIntoView({ block: "center", behavior: "smooth" })}>▶ Go to next / পরেরটায় যান</button>}
               <button className="btn btn-ghost" onClick={async () => {
                 const text338 = payoutRunSummary338(payouts, runDone338, runIds338.length);
@@ -1926,7 +1995,7 @@ export default function P() {
               || (displayPayouts338[idx338 - 1].method || "Unknown") !== (p.method || "Unknown"));
             return <div key={p.id}>
               {showGroup338 && <h4 className="adm338-group">{p.method || "Unknown"} — {group338?.items.length ?? 0} waiting · {money308(group338?.remainingCents ?? 0)} remaining / বাকি</h4>}
-            <div className={`adm308-card ${item329 === p.id ? "adm329-hit" : ""} ${run338 && p.id === nextRunId338 ? "adm338-next" : ""} ${st === "pending" ? stripe339("payout", p.createdAt) : ""}`} id={`adm329-${p.id}`}>
+            <div className={`adm308-card ${item329 === p.id ? "adm329-hit" : ""} ${run338 && p.id === nextRunId338 ? "adm338-next" : ""} ${st === "pending" ? stripe339("payout", p.createdAt) : ""}`} id={`adm329-pay-${p.id}`}>
               {!run338 && st === "pending" && p.status.toLowerCase() !== "processing" &&
                 <input type="checkbox" className="adm339-check" style={{ marginRight: 8 }}
                   aria-label={`Select payout ${money308(remain322)} ${p.method} ${maskAccount322(p.account)} for bulk processing`}
@@ -2047,11 +2116,27 @@ export default function P() {
         {tab === "promoters" && <>
           <div className="panel"><h3>Verification queue</h3>
             {/* i339 (1.2) safe bulk: verify ONLY — reject/revoke stay one-by-one */}
-            {(() => { const eligible339 = oldestFirst339(pending.filter((u) =>
-                !users.find((x) => x.uid === u.uid)?.suspended));
+            {(() => { const eligible339 = oldestFirst339(pending.filter((u) => { // i369 known doc only, never self
+                const full369 = users.find((x) => x.uid === u.uid);
+                return !!full369 && !full369.suspended && u.uid !== user?.uid; }));
+              const unknown369 = pending.filter((u) => !users.find((x) => x.uid === u.uid)
+                && verifyDoc369[u.uid] !== "missing");
               const chosen339 = eligible339.filter((u) => (sel339.verification || []).includes(u.uid));
-              return eligible339.length > 0 && <div className="adm339-bulkbar">
+              return (eligible339.length > 0 || unknown369.length > 0) && <div className="adm339-bulkbar">
                 <b>✔ Bulk verify / একসঙ্গে verify</b>
+                {unknown369.length > 0 && <span className="adm308-muted"> · {unknown369.length} profile(s) not loaded — load before deciding / প্রোফাইল লোড হয়নি</span>}
+                {unknown369.length > 0 && <div className="adm308-acts">
+                  <button className="btn btn-ghost" disabled={!!busy}
+                    onClick={async () => { const uids369 = unknown369.map((u) => u.uid);
+                      uids369.forEach((id) => setVerifyDoc369((m) => ({ ...m, [id]: "loading" })));
+                      try { const found = await fetchAdminUsersByIds329(uids369);
+                        upsert329(setUsers, found, (u) => u.uid);
+                        setVerifyDoc369((m) => { const n = { ...m };
+                          uids369.forEach((id) => { if (found.some((f) => f.uid === id)) delete n[id];
+                            else n[id] = "missing"; }); return n; }); }
+                      catch { setVerifyDoc369((m) => { const n = { ...m };
+                        uids369.forEach((id) => { n[id] = "error"; }); return n; }); } }}>
+                    ⬇ Load profiles ({unknown369.length}) / প্রোফাইল লোড করুন</button></div>}
                 <span className="adm308-muted"> · {chosen339.length}/{eligible339.length} selected / সিলেক্ট করা</span>
                 <div className="adm308-acts">
                   <button className="btn btn-ghost" disabled={!!busy}
@@ -2073,9 +2158,9 @@ export default function P() {
               const expKey339 = "verify:" + u.uid;
               const open339 = exp339[expKey339] ?? item329 === u.uid;
               return (
-              <div className={`adm308-card ${item329 === u.uid ? "adm329-hit" : ""} ${stripe339("verification", u.createdAt)}`} id={`adm329-${u.uid}`} key={u.uid}>
+              <div className={`adm308-card ${item329 === u.uid ? "adm329-hit" : ""} ${stripe339("verification", u.createdAt)}`} id={`adm329-verify-${u.uid}`} key={u.uid}>
                 <div className="adm339-row">
-                  {!full313?.suspended && <input type="checkbox" className="adm339-check"
+                  {full313 && !full313.suspended && u.uid !== user?.uid && <input type="checkbox" className="adm339-check"
                     aria-label={`Select ${u.name} for bulk verify`}
                     checked={(sel339.verification || []).includes(u.uid)}
                     onChange={(e) => toggleSel339("verification", u.uid, e.target.checked)} />}
@@ -2087,7 +2172,9 @@ export default function P() {
                   <button type="button" className="btn btn-ghost adm339-expand"
                     aria-expanded={open339}
                     aria-label={`${open339 ? "Hide" : "Show"} details for ${u.name}`}
-                    onClick={() => setExp339((m) => ({ ...m, [expKey339]: !open339 }))}>
+                    onClick={() => { setExp339((m) => ({ ...m, [expKey339]: !open339 }));
+                      if (!open339 && !full313 && verifyDoc369[u.uid] !== "loading")
+                        loadVerifyDoc369(u.uid); }}> {/* i369 fetch doc on open */}
                     {open339 ? "▴ Hide / লুকান" : "▾ Details / বিস্তারিত"}</button>
                 </div>
                 {open339 && <>
@@ -2097,18 +2184,30 @@ export default function P() {
                     <span key={k}> · <a href={safeHref309(v)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
                   {full313?.bio ? <><br />{full313.bio}</> : null}
                   {u.appeal314 ? <><br />Appeal: {u.appeal314}</> : null}
-                  {!full313 && <><br />Channel links not in loaded promoter list — check Promoters tab before approving.</>}
+                  {full313 ? <><br />Followers: {full313.followers}</> : null}
+                  {!full313 && verifyDoc369[u.uid] === "loading" && <><br />⏳ Loading promoter profile… / প্রোফাইল লোড হচ্ছে…</>}
+                  {!full313 && verifyDoc369[u.uid] === "missing" && <><br />⛔ Promoter profile doc not found — approve/reject disabled. / প্রোফাইল পাওয়া যায়নি — সিদ্ধান্ত বন্ধ।</>}
+                  {!full313 && verifyDoc369[u.uid] === "error" && <><br />⚠️ Profile load failed — retry before deciding. / লোড ব্যর্থ — আবার চেষ্টা করুন।</>}
+                  {!full313 && !verifyDoc369[u.uid] && <><br />Profile not loaded yet — decision disabled until loaded. / প্রোফাইল লোড না হলে সিদ্ধান্ত বন্ধ।</>}
                 </div>
-                <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy} onClick={() => act("verify.approve", u.uid,
+                {u.uid === user?.uid
+                  ? <p className="adm308-muted">You / আপনি — self verification hidden.</p>
+                  : <div className="adm308-acts">
+                  {!full313 && verifyDoc369[u.uid] !== "loading" && verifyDoc369[u.uid] !== "missing" &&
+                    <button className="btn btn-ghost" onClick={() => loadVerifyDoc369(u.uid)}>⬇ Load profile / প্রোফাইল লোড</button>}
+                  <button className="btn btn-lime" disabled={!!busy || !full313 || full313.suspended}
+                    title={!full313 ? "Load the promoter profile first / আগে প্রোফাইল লোড করুন" : full313.suspended ? "Suspended / সাসপেন্ড করা" : undefined}
+                    onClick={() => act("verify.approve", u.uid,
                     () => setVerification(u.uid, true),
                     { uid: u.uid, icon: "✔", text: "Your promoter profile is verified ✔. You can apply to campaigns now.", href: "/dashboard/campaigns" })}>
                     ✔ Approve</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("verify.reject", u.uid,
+                  <button className="btn btn-ghost" disabled={!!busy || !full313}
+                    title={!full313 ? "Load the promoter profile first / আগে প্রোফাইল লোড করুন" : undefined}
+                    onClick={() => act("verify.reject", u.uid,
                     () => setVerification(u.uid, false),
                     { uid: u.uid, icon: "📨", text: "Verification was not approved. Complete your profile and channel links, then request again.", href: "/dashboard/profile" })}>
                     Reject</button>
-                </div>
+                </div>}
                 </>}
               </div>
             ); })}
@@ -2117,7 +2216,7 @@ export default function P() {
           </div>
           <div className="panel"><h3>All promoters ({users.length})</h3>
             {users.filter(match).map((u) => (
-              <div className={`adm308-card ${item329 === u.uid ? "adm329-hit" : ""}`} id={`adm329-${u.uid}`} key={u.uid}>
+              <div className={`adm308-card ${item329 === u.uid ? "adm329-hit" : ""}`} id={`adm329-user-${u.uid}`} key={u.uid}>
                 <b>{u.name}</b> {u.verified && <span className="badge green">✔ verified</span>}
                 {u.suspended && <span className="badge red">⛔ Suspended</span>}
                 {coolingOf324(u.uid).cooling && <span className="badge amber">🧊 Wallet cooling 48h (changed {ageText324(coolingOf324(u.uid).ageMs)})</span>}
@@ -2135,23 +2234,24 @@ export default function P() {
                     onClick={() => p360_341[u.uid] && p360_341[u.uid] !== "error"
                       ? setP360_341((m) => { const n = { ...m }; delete n[u.uid]; return n; })
                       : load360_341(u.uid)}>360°</button>
-                  <button className="btn btn-ghost" disabled={!!busy || (!u.publicVisible && (!u.verified || u.suspended))} title={!u.publicVisible && u.suspended ? "Suspended — unsuspend first" : !u.publicVisible && !u.verified ? "Verify first" : undefined} onClick={() => act(
+                  {u.uid !== user?.uid && <button className="btn btn-ghost" disabled={!!busy || (!u.publicVisible && (!u.verified || u.suspended))} title={!u.publicVisible && u.suspended ? "Suspended — unsuspend first" : !u.publicVisible && !u.verified ? "Verify first" : undefined} onClick={() => act(
                     u.publicVisible ? "promoter.hide" : "promoter.show", u.uid,
                     () => setPublicVisible308(u.uid, !u.publicVisible))}>
-                    {u.publicVisible ? "🙈 Hide from public" : "👀 Show publicly"}</button>
+                    {u.publicVisible ? "🙈 Hide from public" : "👀 Show publicly"}</button>}
                   {!u.suspended && u.uid !== user?.uid && <button className="btn adm329-danger" disabled={!!busy} onClick={() => { const reason341 = window.prompt(`Suspend ${u.name} — reason / কারণ`)?.trim(); if (!reason341) return; act("promoter.suspend", u.uid,
                     () => setSuspendedAtomic368(u.uid, true, reason341), // i368 flag+unpublish+reason, one batch
                     { uid: u.uid, icon: "⛔", text: "Your promoter account has been suspended. You cannot apply to new campaigns right now. Contact support if you think this is a mistake.", href: "/dashboard/support" }); }}>⛔ Suspend</button>}
                   {u.suspended && u.uid !== user?.uid && <button className="btn btn-lime" disabled={!!busy} onClick={() => { if (!confirm309(`Unsuspend ${u.name}? They can apply to campaigns again. Their profile stays hidden until you show it publicly.`)) return; act("promoter.unsuspend", u.uid,
                     () => setSuspendedAtomic368(u.uid, false), // i368 clears stale suspend reason
                     { uid: u.uid, icon: "✔", text: "Your suspension has been lifted. You can apply to campaigns again.", href: "/dashboard/campaigns" }); }}>✔ Unsuspend</button>}
-                  {!u.verified && <button className="btn btn-lime" disabled={!!busy} onClick={() => act("verify.approve", u.uid,
+                  {!u.verified && u.uid !== user?.uid && <button className="btn btn-lime" disabled={!!busy} onClick={() => act("verify.approve", u.uid,
                     () => setVerification(u.uid, true),
                     { uid: u.uid, icon: "✔", text: "Your promoter profile is verified.", href: "/dashboard/campaigns" })}>✔ Verify</button>}
-                  {u.verified && <button className="btn adm329-danger" disabled={!!busy} onClick={() => { if (!confirm309(`Revoke verification for ${u.name}? Their profile will also be hidden.`)) return; act("verify.revoke", u.uid,
+                  {u.verified && u.uid !== user?.uid && <button className="btn adm329-danger" disabled={!!busy} onClick={() => { if (!confirm309(`Revoke verification for ${u.name}? Their profile will also be hidden.`)) return; act("verify.revoke", u.uid,
                     () => setVerification(u.uid, false),
                     { uid: u.uid, icon: "📨", text: "Your verification badge was removed. Complete your profile and channel links, then request verification again.", href: "/dashboard/profile" }); }}>Revoke verification</button>}
-                  <button className="btn btn-ghost" onClick={() => { setNotifTo(u.uid); goTab329("more"); }}>🔔 Notify</button>
+                  {u.uid !== user?.uid && <button className="btn btn-ghost" onClick={() => { setNotifTo(u.uid); goTab329("more"); }}>🔔 Notify</button>}
+                  {u.uid === user?.uid && <span className="badge">You / আপনি</span>}
                 </div>
                 {p360_341[u.uid] === "loading" && <p className="adm308-muted">…</p>}
                 {p360_341[u.uid] === "error" && <p className="adm308-muted">⚠️ 360° load failed / লোড হয়নি</p>}
@@ -2214,17 +2314,51 @@ export default function P() {
                 fetchDeletionRequests308, setDeletions, (d) => d.uid); }}>
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
               Account deletion requests{counts329?.deletions ? ` (${counts329.deletions} waiting)` : ""} — tap to load / লোড করতে চাপুন</summary>
-            {deletions.map((d) => (
-              <div className={`adm308-card ${item329 === d.uid ? "adm329-hit" : ""}`} id={`adm329-${d.uid}`} key={d.uid}>
+            {deletions.map((d) => { const dd369 = del360_369[d.uid];
+              const ready369 = !!dd369 && dd369 !== "loading" && dd369 !== "error";
+              const avail369 = ready369 ? (dd369 as Promoter360_341).orders
+                .filter((o) => orderMoneyState311(o.status) === "available")
+                .reduce((a, o) => a + Math.max(0, o.amountCents - o.paidCents311), 0) : 0;
+              const reserved369 = ready369 ? (dd369 as Promoter360_341).payouts
+                .filter((x) => payoutStatus98(x.status) === "pending")
+                .reduce((a, x) => a + Math.max(0, x.amountCents - x.paidCents322), 0) : 0;
+              const paid369 = ready369 ? (dd369 as Promoter360_341).payouts
+                .reduce((a, x) => a + x.paidCents322, 0) : 0;
+              const openDisp369 = ready369 ? (dd369 as Promoter360_341).disputes
+                .filter((x) => x.status === "open").length : 0;
+              const partial369 = ready369 && [(dd369 as Promoter360_341).orders,
+                (dd369 as Promoter360_341).payouts].some((x) => x.length >= 20);
+              return (
+              <div className={`adm308-card ${item329 === d.uid ? "adm329-hit" : ""}`} id={`adm329-del-${d.uid}`} key={d.uid}>
                 <b>{users.find((u) => u.uid === d.uid)?.name || d.uid}</b>
                 <div className="adm308-muted">{d.reason} · {d.at.slice(0, 10)}<br />
-                  Login deletion: Firebase Console → Authentication.</div>
-                <div className="adm308-acts">
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("deletion.handled", d.uid,
-                    () => markDeletionHandled308(d.uid))}>✔ Mark handled</button>
+                  Login deletion: Firebase Console → Authentication.
+                  {ready369 && <><br />Available gross <b>{money308(avail369)}</b> · Reserved <b>{money308(reserved369)}</b>
+                    {" "}· Available (unrequested) <b>{money308(avail369 - reserved369)}</b>
+                    {" "}· Paid <b>{money308(paid369)}</b> · Open disputes <b>{openDisp369}</b>
+                    {partial369 ? " · ⚠️ Partial (latest 20) / আংশিক" : ""}</>}
+                  {dd369 === "loading" && <><br />⏳ Loading amounts… / হিসাব লোড হচ্ছে…</>}
+                  {dd369 === "error" && <><br />⚠️ Amounts load failed — retry. / হিসাব লোড ব্যর্থ।</>}
                 </div>
+                {d.uid === user?.uid
+                  ? <p className="adm308-muted">You / আপনি — self deletion hidden.</p>
+                  : <div className="adm308-acts">
+                  {!ready369 && <button className="btn btn-ghost" disabled={dd369 === "loading"}
+                    onClick={() => loadDelAmounts369(d.uid)}>💰 Load amounts / হিসাব দেখুন</button>}
+                  <button className="btn btn-ghost" disabled={!!busy || !ready369}
+                    title={!ready369 ? "Load amounts first / আগে হিসাব দেখুন" : undefined}
+                    onClick={() => { if (!confirm309(
+                      `Mark deletion handled for ${users.find((u) => u.uid === d.uid)?.name || d.uid}?
+`
+                      + `Available (unrequested) ${money308(avail369 - reserved369)} · Reserved ${money308(reserved369)} · Paid ${money308(paid369)} · Open disputes ${openDisp369}`
+                      + `${partial369 ? " (partial, latest 20)" : ""}
+Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
+                      act("deletion.handled", d.uid, () => markDeletionHandled308(d.uid),
+                        undefined, `avail ${money308(avail369 - reserved369)} reserved ${money308(reserved369)} paid ${money308(paid369)} disputes ${openDisp369}`); }}>
+                    ✔ Mark handled</button>
+                </div>}
               </div>
-            ))}
+            ); })}
             <Skeleton329 name="deletion requests" /><QueueFooter329 name="deletion requests" count={deletions.length} />
             {pageMeta329["deletion requests"]?.loaded && !deletions.length && <p className="adm308-muted">No deletion requests.</p>}
           </details>
@@ -2238,7 +2372,7 @@ export default function P() {
               const expKey339 = "ticket:" + tk.id;
               const open339 = exp339[expKey339] ?? item329 === tk.id;
               return (
-              <div className={`adm308-card ${item329 === tk.id ? "adm329-hit" : ""} ${tk.status === "open" ? stripe339("ticket", tk.createdAt) : ""}`} id={`adm329-${tk.id}`} key={tk.id}>
+              <div className={`adm308-card ${item329 === tk.id ? "adm329-hit" : ""} ${tk.status === "open" ? stripe339("ticket", tk.createdAt) : ""}`} id={`adm329-ticket-${tk.id}`} key={tk.id}>
                 <div className="adm339-row">
                   <span className="adm339-row-main">
                     <b>{tk.subject}</b> <SB329 status={tk.status} /><ItemLink329 id={tk.id} />
@@ -2256,12 +2390,14 @@ export default function P() {
                 <div className="adm308-muted">{tk.category} · ref {tk.id.slice(0, 8)}</div>
                 <p style={{ lineHeight: 1.6 }}>{tk.body}</p>
                 {tk.replies.map((r, i) => <div key={i} className="ok" style={{ marginTop: 8 }}><b>{r.from}:</b> {r.text}</div>)}
-                <div className="adm308-acts">{SUPPORT_MACROS342.map((m) => <button key={m} type="button" className="btn btn-ghost" onClick={() => setReply({ ...reply, [tk.id]: m })}>{m.split(" / ")[0].slice(0, 28)}…</button>)}</div>
-                <input className="input" style={{ marginTop: 10 }} placeholder="Reply as Support…"
+                <div className="adm308-acts">{SUPPORT_MACROS342.map((m) => <button key={m} type="button" className="btn btn-ghost"
+                  onClick={() => setReply({ ...reply, [tk.id]: (reply[tk.id]?.trim() // i369 macro appends, never overwrites typed text
+                    ? reply[tk.id].replace(/\s+$/, "") + "\n" + m : m) })}>{m.split(" / ")[0].slice(0, 28)}…</button>)}</div>
+                <textarea className="input" style={{ marginTop: 10 }} rows={3} placeholder="Reply as Support…"
                   aria-label={"Reply to " + tk.subject} value={reply[tk.id] || ""}
                   onChange={(e) => setReply({ ...reply, [tk.id]: e.target.value })} />
                 <div className="adm308-acts">
-                  <button className="btn btn-purple" disabled={!!busy} onClick={() => act("ticket.reply", tk.id, async () => {
+                  <button className="btn btn-purple" disabled={!!busy || !(reply[tk.id] || "").trim()} onClick={() => act("ticket.reply", tk.id, async () => {
                     const text = (reply[tk.id] || "").trim(); if (!text) throw new Error("Write a reply first");
                     await replyTicket(tk.id, "Support", text, "answered"); // i313 atomic
                     setReply({ ...reply, [tk.id]: "" });
@@ -2282,7 +2418,7 @@ export default function P() {
             {[...oldestFirst339(contact.filter((m) => m.status === "open")),
               ...oldestFirst339(contact.filter((m) => m.status !== "open"))]
               .filter(match).map((m) => (
-              <div className={`adm308-card ${item329 === m.id ? "adm329-hit" : ""} ${m.status === "open" ? stripe339("contact", m.createdAt) : ""}`} id={`adm329-${m.id}`} key={m.id}>
+              <div className={`adm308-card ${item329 === m.id ? "adm329-hit" : ""} ${m.status === "open" ? stripe339("contact", m.createdAt) : ""}`} id={`adm329-contact-${m.id}`} key={m.id}>
                 <b>{m.topic || "Contact"}</b> <SB329 status={m.status} />
                 {m.status === "open" && <> <AgeChip339 kind="contact" createdAt={m.createdAt} /></>}
                 <div className="adm308-muted">{m.email}{m.reference ? ` · ref ${m.reference}` : ""}</div>
@@ -2314,7 +2450,7 @@ export default function P() {
               const proof319 = !!(o319 && (o319.proofLink || o319.proof?.liveLink));
               const reason319 = (disputeReason319[d.id] || "").trim();
               const reasonOk319 = reason319.length >= 3;
-              return <div className={`adm308-card ${item329 === d.id ? "adm329-hit" : ""} ${d.status === "open" ? stripe339("dispute", d.createdAt) : ""}`} id={`adm329-${d.id}`} key={d.id}>
+              return <div className={`adm308-card ${item329 === d.id ? "adm329-hit" : ""} ${d.status === "open" ? stripe339("dispute", d.createdAt) : ""}`} id={`adm329-dispute-${d.id}`} key={d.id}>
                 <b>{d.reason}</b> <SB329 status={d.status} /><ItemLink329 id={d.id} />
                 {d.status === "open" && <> <AgeChip339 kind="dispute" createdAt={d.createdAt} /></>}
                 <div className="adm308-muted">Promoter: <b>{users.find((x) => x.uid === d.raisedBy)?.name || d.raisedBy.slice(0, 12)}</b>
@@ -2369,7 +2505,7 @@ export default function P() {
             {[...oldestFirst339(reports.filter((r) => ["open", "under-review"].includes(r.status))),
               ...oldestFirst339(reports.filter((r) => !["open", "under-review"].includes(r.status)))]
               .filter(match).map((r) => (
-              <div className={`adm308-card ${item329 === r.id ? "adm329-hit" : ""} ${["open", "under-review"].includes(r.status) ? stripe339("report", r.createdAt) : ""}`} id={`adm329-${r.id}`} key={r.id}>
+              <div className={`adm308-card ${item329 === r.id ? "adm329-hit" : ""} ${["open", "under-review"].includes(r.status) ? stripe339("report", r.createdAt) : ""}`} id={`adm329-report-${r.id}`} key={r.id}>
                 <b>{r.reason}</b> <SB329 status={r.status} />
                 {["open", "under-review"].includes(r.status) && <> <AgeChip339 kind="report" createdAt={r.createdAt} /></>}
                 <div className="adm308-muted">{r.id} · {r.targetType}: {r.targetName || r.targetId} · {r.detail}
@@ -2393,7 +2529,7 @@ export default function P() {
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
               ⭐ Reviews moderation — tap to load / লোড করতে চাপুন</summary>
             {reviews.filter(match).map((r) => (
-              <div className={`adm308-card ${item329 === r.id ? "adm329-hit" : ""}`} id={`adm329-${r.id}`} key={r.id}>
+              <div className={`adm308-card ${item329 === r.id ? "adm329-hit" : ""}`} id={`adm329-review-${r.id}`} key={r.id}>
                 <b>{"★".repeat(Math.max(1, Math.min(5, r.stars)))}</b> {r.name}
                 <div className="adm308-muted">@{r.creatorUsername} · {r.when}<br />{r.text}</div>
                 <div className="adm308-acts">
@@ -2478,13 +2614,23 @@ export default function P() {
               loadQueue329("audit log", "audit log", fetchAuditLogs, setAudit, (x) => x.id); }}>
             <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>
               🧾 Admin audit log — tap to load / লোড করতে চাপুন</summary>
-            <div className="adm308-acts">{["all", "payout", "campaign", "promoter", "dispute", "ticket"].map((f) =>
+            {(() => { const rows369 = audit.filter((e) => (auditFilter342 === "all" || e.action.includes(auditFilter342))
+                && (!q.trim() || (e.action + " " + e.target + " " + (e.detail || "") + " " + e.actor)
+                  .toLowerCase().includes(q.trim().toLowerCase()))); // i369 filter AND search, CSV = shown rows
+              return <div className="adm308-acts">
+              {["all", "payout", "campaign", "application", "order", "promoter", "verify", "dispute",
+                "ticket", "contact", "report", "review", "notification", "kill", "announcement",
+                "backup", "deletion", "bulk"].map((f) =>
               <button key={f} className="btn btn-ghost" aria-pressed={auditFilter342 === f} onClick={() => setAuditFilter342(f)}>{f}</button>)}
-              <button className="btn btn-ghost" onClick={() => { const rows = audit.filter((e) => auditFilter342 === "all" || e.action.includes(auditFilter342));
-                const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map((e) => [e.when || "", e.action, e.target, e.detail || ""].join(",")).join("\n")], { type: "text/csv" }));
-                a.download = "iftopia-audit.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }}>CSV</button></div>
+              <button className="btn btn-ghost" disabled={!rows369.length} onClick={() => {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(new Blob([auditCsv368(rows369)], { type: "text/csv;charset=utf-8" })); // i369 header+escaping
+                a.download = `iftopia-audit-${auditFilter342}.csv`; a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 4000); }}>⬇ CSV ({rows369.length})</button>
+              <span className="adm308-muted">{rows369.length} of {audit.length} loaded{pageMeta329["audit log"]?.hasMore ? " (truncated — Load more)" : ""}</span>
+              </div>; })()}
             {audit.filter((e) => (auditFilter342 === "all" || e.action.includes(auditFilter342)) && (!q.trim() || (e.action + " " + e.target + " " + (e.detail || "")).toLowerCase().includes(q.trim().toLowerCase()))).map((e) => ( // i356 filter AND search
-              <div className={`adm308-card ${item329 === e.id ? "adm329-hit" : ""}`} id={`adm329-${e.id}`} key={e.id}>
+              <div className={`adm308-card ${item329 === e.id ? "adm329-hit" : ""}`} id={`adm329-audit-${e.id}`} key={e.id}>
                 <b>{e.action}</b> · {e.target}{e.detail ? ` · ${e.detail}` : ""}
                 <div className="adm308-muted">{e.actor} · {e.when ? new Date(e.when).toLocaleString("en-GB") : ""}</div>
               </div>
@@ -2496,10 +2642,18 @@ export default function P() {
             {backupMsg368 && <p className="adm324-warn" role="status">{backupMsg368}</p>}
             <div className="adm308-muted">{(() => { const r = reconcile343(payouts, orders);
               const full356 = money345?.payoutPaid != null && money345?.ordersPaid != null;
+              const payLoaded369 = !!pageMeta329.payouts?.loaded, ordLoaded369 = !!pageMeta329.orders?.loaded;
               return <>{full356
                 ? <>All payouts paid {money308(money345!.payoutPaid!)} · orders paid {money308(money345!.ordersPaid!)} · drift <b>{money308(money345!.payoutPaid! - money345!.ordersPaid!)}</b><br /></>
-                : <>⚠️ Full totals unavailable — loaded rows only (partial) / আংশিক হিসাব<br /></>}
-                Loaded payouts ({payouts.length}) gross {money308(r.gross)} · paid {money308(r.paid)} · held {money308(r.held)} · loaded orders ({orders.length}) paid {money308(r.orderPaid)}</>; })()}</div>
+                : <>⚠️ Full totals unknown (aggregate unavailable) — “—” is unknown, not $0. Refresh. / পূর্ণ হিসাব অজানা — $0 নয়।<br /></>}
+                {payLoaded369
+                  ? <>Loaded payouts ({payouts.length}{pageMeta329.payouts?.total != null ? `/${pageMeta329.payouts.total}` : ""}{pageMeta329.payouts?.hasMore ? ", truncated" : ""}) gross {money308(r.gross)} · paid {money308(r.paid)} · held {money308(r.held)}</>
+                  : <>Loaded payouts: — not loaded yet (open Payouts tab) / এখনো লোড হয়নি</>}
+                {" · "}
+                {ordLoaded369
+                  ? <>loaded orders ({orders.length}{pageMeta329.orders?.total != null ? `/${pageMeta329.orders.total}` : ""}{pageMeta329.orders?.hasMore ? ", truncated" : ""}) paid {money308(r.orderPaid)}{payLoaded369 ? <> · loaded drift {money308(r.drift)}</> : null}</>
+                  : <>loaded orders: — not loaded yet (open Orders tab) / এখনো লোড হয়নি</>}
+              </>; })()}</div>
             <div className="adm308-acts">
               <button className="btn btn-purple" disabled={!!busy} onClick={() => act("admin.backup", "backup", async () => {
                 const b = await exportAdminBackup343();
