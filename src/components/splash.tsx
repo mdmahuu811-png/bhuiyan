@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-url224"; // i216 video lazy, not initial payload
+import { MascotVideo300 } from "@/components/mascot-video300"; // i300 no native play overlay, real autoplay
+const video300Early = typeof window === "undefined" ? null : import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO).catch(() => undefined); // i300 start clip fetch at module load so it plays inside the 4s splash on phone
 
 // Iteration 179 (2026-12-16): splash exactly his reference
 // image — sharp video, exact iFTOPIA wordmark below (see
@@ -28,7 +30,7 @@ export function SplashGate170() {
   const skip210 = () => { setFading(true); setTimeout(() => setGone(true), 160); };
   useEffect(() => {
     if (document.documentElement.classList.contains("splash-done219")) { setGone(true); return; } // i222 later navigation: no splash, no 693KB video import
-    let live216 = true; import("@/lib/mascot-video216").then((m) => { if (live216) setSrc(m.IFTO179_VIDEO); }).catch(() => {}); // i216 693KB clip own chunk
+    let live216 = true; (video300Early ?? import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO)).then((v) => { if (live216 && v) setSrc(v); }).catch(() => {}); // i300 early clip
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduce(r);
     // i225: fade at 2.5s, gone by 2.8s max (was 2.8s hold + fade,
@@ -50,8 +52,7 @@ export function SplashGate170() {
         {reduce ? (
           <img className="ifto176-video ifto179-video" src={IFTO179_POSTER} alt="" width={640} height={640} onError={skip210} />
         ) : (
-          <video className="ifto176-video ifto179-video" src={src} poster={IFTO179_POSTER} onError={skip210}
-            autoPlay muted loop playsInline preload="auto" aria-hidden width={640} height={640} />
+          <MascotVideo300 className="ifto176-video ifto179-video" src={src} poster={IFTO179_POSTER} onError={skip210} width={640} height={640} />
         )}
         <img className="ifto179-wordmark" src={IFTO179_WORDMARK} alt="Iftopia" width={870} height={275} />
       </div>

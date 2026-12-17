@@ -1,0 +1,47 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+
+// i300 owner photo bug: on his phone the splash mascot showed the
+// browser's native video play-button overlay — the lazy src arrived
+// after mount and autoplay was blocked/paused, so Chrome/Android
+// painted its big play triangle over the mascot. Owner clarified:
+// mascot MUST stay a video and MUST actually move on phone; only
+// the play overlay must never show. So: poster img underneath,
+// video invisible (opacity 0) until onPlaying, muted/defaultMuted
+// set via ref property (React muted attr alone is unreliable for
+// autoplay policy), explicit play() on mount/canplay/loadeddata
+// with catch + retry, preload auto. If autoplay is refused the
+// clean poster stays — never a native play button.
+export function MascotVideo300({ src, poster, className, width, height, onError }: {
+  src?: string; poster: string; className?: string; width: number; height: number; onError?: () => void;
+}) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => { setPlaying(false); }, [src]);
+  useEffect(() => {
+    const v = ref.current; if (!v || !src) return;
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    let tries = 0; let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = () => {
+      if (!ref.current || ref.current.paused === false) return;
+      ref.current.muted = true; ref.current.defaultMuted = true;
+      const p = ref.current.play();
+      if (p) p.catch(() => { if (++tries < 6) timer = setTimeout(attempt, 350); });
+    };
+    attempt();
+    v.addEventListener("canplay", attempt);
+    v.addEventListener("loadeddata", attempt);
+    return () => { if (timer) clearTimeout(timer); v.removeEventListener("canplay", attempt); v.removeEventListener("loadeddata", attempt); };
+  }, [src]);
+  return (
+    <span className="mv300-wrap">
+      <img className={`${className ?? ""} mv300-poster`} src={poster} alt="" aria-hidden width={width} height={height} onError={onError} />
+      {src ? (
+        <video ref={ref} className={`${className ?? ""} mv300-video${playing ? " mv300-on" : ""}`} src={src} poster={poster}
+          autoPlay muted loop playsInline preload="auto" aria-hidden tabIndex={-1}
+          disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"
+          width={width} height={height} onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={onError} />
+      ) : null}
+    </span>
+  );
+}

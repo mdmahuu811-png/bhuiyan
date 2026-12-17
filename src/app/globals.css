@@ -5329,3 +5329,16 @@ button.camp84-applied:disabled{background:#e5e7eb!important;color:#6b7280!import
 .cat299-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.camp299-toolbar{top:calc(64px + env(safe-area-inset-top))!important}.cat299-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.auth299-side .login189-video{width:130px;height:130px}}
 @media(max-width:640px){.cat299-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* i300 owner photo bug: mascot video native play-button overlay on
+   phone. Poster underneath, video opacity 0 until actually playing,
+   native controls/play buttons hidden, pointer-events none. Mascot
+   stays a real playing video; overlay never shows. */
+.mv300-wrap{position:relative;display:inline-flex;line-height:0;max-width:100%}
+.mv300-poster{display:block}
+.mv300-video{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0!important;pointer-events:none!important}
+.mv300-video.mv300-on{opacity:1!important}
+.mv300-video::-webkit-media-controls,.mv300-video::-webkit-media-controls-enclosure,.mv300-video::-webkit-media-controls-panel,.mv300-video::-webkit-media-controls-play-button,.mv300-video::-webkit-media-controls-start-playback-button,.mv300-video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none!important;opacity:0!important;pointer-events:none!important}
+.ifto180-stage .mv300-wrap,.ifto205-float .mv300-wrap{z-index:1}
+.ifto205-float .mv300-poster,.ifto205-float .mv300-video{width:42px;height:42px;object-fit:contain;background:transparent}
+@media(max-width:640px){.ifto205-float .mv300-poster,.ifto205-float .mv300-video{width:40px;height:40px}}

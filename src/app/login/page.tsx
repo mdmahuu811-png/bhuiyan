@@ -6,7 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/auth";
 import { destNotice257 } from "@/lib/dest257";
 import { useLang } from "@/lib/i18n";
-import { IFTO201_VIDEO, IFTO201_POSTER } from "@/lib/mascot-login201"; // i201 phone white fringe + ground strip removed
+import { IFTO201_VIDEO, IFTO201_POSTER } from "@/lib/mascot-login201";
+import { MascotVideo300 } from "@/components/mascot-video300"; // i300 no native play overlay // i201 phone white fringe + ground strip removed
 import { toast } from "@/components/widgets";
 import { AuthSkeleton295 } from "@/components/auth295"; // i295 logo first paint
 
@@ -60,7 +61,7 @@ function Inner() {
   return (
     <div className="auth auth51 auth299">
       <div className="auth-side auth189-side auth298-side">
-        <span className="login189-stage"><video className="login189-video" src={IFTO201_VIDEO} poster={IFTO201_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={170} height={170} /></span><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
+        <span className="login189-stage"><MascotVideo300 className="login189-video" src={IFTO201_VIDEO} poster={IFTO201_POSTER} width={170} height={170} /></span><h1>{t("welcome51")}</h1><p>{t("simple51Note")}</p>
       </div>
       <form className="auth-form auth119-form auth122-form" onSubmit={submit}>
         <Link href="/" className="auth293-home"><img src="/api/img224/mascot?v=234" alt="" width={26} height={22} />Iftopia<span aria-hidden>←</span></Link>{/* i293 logo/back-home chrome, auth never isolated */}

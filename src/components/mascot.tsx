@@ -12,6 +12,7 @@ import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
 import { IFTO179_POSTER } from "@/lib/mascot-url224"; // i216 video lazy below
 import { LineIcon } from "@/components/line-icon";
 import { IFTO196_FLOAT } from "@/lib/mascot-float196"; // i196 floating live mascot eye fix
+import { MascotVideo300 } from "@/components/mascot-video300"; // i300 no native play overlay
 type QA = { keys: string[]; href?: string; a: Record<Lang, string> };
 const FAQ: QA[] = [
   { href: "/calculator", keys: ["pay", "price", "rate", "million", "অর্থ", "পেমেন্ট", "रेट", "भुक्तानी", "दर"], a: {
@@ -414,7 +415,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
         </aside>}
         <div className="ifto206-main">
           {msgs.length === 0 && <div className="ifto59-empty">
-            <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={190} height={190} /> : <video src={video216} poster={IFTO179_POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden width={190} height={190} />}</span>
+            <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={190} height={190} /> : <MascotVideo300 src={video216} poster={IFTO179_POSTER} width={190} height={190} />}</span>
             <p>{t("hello58")}</p>
           </div>}
           <div className="mascot-msgs" ref={msgsRef206}>
@@ -509,7 +510,7 @@ export function MascotCoach() {
   return (
     <div className={`mascot-coach${nearFoot219 ? " mascot219-hide" : ""}`} aria-hidden={nearFoot219 || undefined}>
       <Link href="/dashboard/iftopia" className="ifto-float68 ifto180-float ifto187-float ifto194-float ifto205-float" aria-label={`${t("float68")}, AI`} title={t("float68")}>{live205
-        ? <video src={IFTO196_FLOAT} autoPlay muted loop playsInline preload="auto" aria-hidden width={42} height={42} />
+        ? <MascotVideo300 src={IFTO196_FLOAT} poster={MASCOT_FINAL178} width={42} height={42} />
         : <img src={MASCOT_FINAL178} alt="" aria-hidden width={42} height={42} />}<span className="ifto180-ai" aria-hidden>AI</span></Link>
     </div>
   );
