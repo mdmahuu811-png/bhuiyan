@@ -6604,3 +6604,160 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .pay348-vault .wallet150-logos img{max-width:58px;height:auto}
  .dash-in77[data-path="/dashboard/payment"] .wallet149-rowmain{flex-wrap:wrap;gap:8px}
 }
+
+/* i349 onboarding StepFlow deeper + Browse feed + layered mascot
+   + receipt + color grading audit (Mino StepFlow/ChoiceGrid +
+   JP Mercari/SmartNews/LINE structure only; purple #6217ee /
+   lime #84cc16 family, pastel leftovers regraded). Mobile <=900
+   only; My Orders + Payment i348 design untouched. */
+@media(max-width:900px){
+ /* 1 onboarding StepFlow: equal step bars, full-width ChoiceGrid */
+ .onboard53{border-radius:20px!important;padding:18px 16px!important;margin:10px auto 16px!important}
+ .onboard53-steps284{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;width:100%}
+ .onboard53-steps284 li{min-width:0}
+ .onboard53-steps284 li i{width:100%!important;height:6px!important}
+ .onboard53 h2{font-size:20px!important;line-height:1.25;margin:16px 0 12px!important}
+ .onboard53-row{display:grid!important;grid-template-columns:1fr;gap:10px;width:100%}
+ .onboard53-row button,.onboard53-row .btn{min-height:56px!important;width:100%;border-radius:16px!important;font-size:16px!important;padding:14px 18px!important;text-align:center}
+ .onboard53-row button.on{border-color:#6217ee!important;background:#f5f0ff!important;color:#4c1d95!important;box-shadow:inset 0 0 0 1px #6217ee}
+ .onboard53-row button:active,.onboard53-row .btn:active{transform:scale(.98)}
+ .onboard53-skip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px!important}
+ .onboard53-skip a,.onboard53-skip button{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px}
+ /* gaps one-next-thing: lime next dot pulse, CTA full pill */
+ @keyframes next349{0%,100%{box-shadow:inset 0 0 0 2px #6217ee}50%{box-shadow:inset 0 0 0 2px #84cc16}}
+ .gaps342-dots i.next{animation:next349 2.4s ease-in-out infinite}
+ .gaps330 button{width:100%;min-height:48px!important;font-weight:800}
+ .today329,.gaps330{box-shadow:0 8px 22px rgba(98,23,238,.10)}
+ /* 2 Browse feed: SmartNews rail + Mercari dense card grading */
+ .dash-in77[data-path="/dashboard/campaigns"] .rail340{scroll-padding-left:2px}
+ .dash-in77[data-path="/dashboard/campaigns"] .rail340-card{flex-basis:72%;border-top:0!important;background:linear-gradient(160deg,#f5f0ff,#fff 55%)!important;box-shadow:0 8px 20px rgba(98,23,238,.10)}
+ .dash-in77[data-path="/dashboard/campaigns"] .rail340-card span{color:#4c1d95}
+ .dash-in77[data-path="/dashboard/campaigns"] .camp{box-shadow:0 6px 18px rgba(98,23,238,.08);overflow:hidden}
+ .dash-in77[data-path="/dashboard/campaigns"] .camp84-badge{background:#f5f0ff!important;color:#6217ee!important;border:1px solid #ddd0fb}
+ .dash-in77[data-path="/dashboard/campaigns"] .camp-cta72 .btn{border-radius:999px!important;font-weight:800}
+ .skel314{border-radius:16px!important}
+ /* 3 layered mascot: aura ring on center circle, blink on img,
+    idle bob kept on wrapper (transforms never fight) */
+ .tab328-center{position:relative}
+ .tab328-center::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(132,204,22,.55);pointer-events:none;animation:aura349 3.6s ease-in-out infinite}
+ @keyframes aura349{0%,100%{opacity:.25;transform:scale(.96)}50%{opacity:.8;transform:scale(1.03)}}
+ .feed328-spot img{animation:blink342 6.2s ease-in-out infinite;transform-origin:50% 42%}
+ /* 4 receipt timeline: connected dots, current lime pulse */
+ .earn149-timeline{flex-wrap:wrap;row-gap:4px}
+ .earn149-timeline>span{display:inline-flex;align-items:center;gap:5px;min-height:24px}
+ .earn149-timeline i{width:9px!important;height:9px!important;flex:none;background:#ddd6fe!important}
+ .earn149-timeline .on i{background:#6217ee!important}
+ .earn149-timeline .cur{color:#4c1d95;font-weight:800}
+ .earn149-timeline .cur i{background-color:#84cc16!important;box-shadow:0 0 0 3px rgba(132,204,22,.30)}
+ .earn149-timeline em{color:#c4b5fd;font-style:normal}
+ .earn149-alert{border-radius:14px!important;background:#f5f0ff!important;border:1px solid #ddd0fb!important;color:#3b1470!important;padding:10px 12px!important}
+ .earn149-subline,.earn149-reason{overflow-wrap:anywhere}
+ /* 5 color grading audit: pastel/blue/pink leftovers -> family */
+ .dash-in77 .badge.green{background:#eef7dc!important;color:#3f6212!important}
+ .dash-in77 .badge.amber{background:#f5f0ff!important;color:#6217ee!important}
+ .dash-in77 .badge.gray{background:#f1eefb!important;color:#5b5470!important}
+ .dash-in77 .ai-pill-menu{background:#f5f3ff!important;color:#6217ee!important}
+ .dash-in77 .ok{background:#eef7dc!important;border-color:#d9f99d!important;color:#3f6212!important}
+ .dash-in77 .err{background:#f5f0ff!important;border-color:#ddd0fb!important;color:#7c1d3f!important}
+ .dash-in77 .demo-banner{background:#f5f0ff!important;border-color:#ddd0fb!important;color:#4c1d95!important}
+ /* bug sweep: long words, tables, media never push width */
+ .dash-in77 p,.dash-in77 li,.dash-in77 td{overflow-wrap:anywhere}
+ .dash-in77 table{display:block;max-width:100%;overflow-x:auto}
+ .dash-in77 video,.dash-in77 iframe{max-width:100%}
+ html[data-theme="dark"] .onboard53{background:#17142b!important;border-color:#2e2752!important}
+ html[data-theme="dark"] .onboard53-row button,html[data-theme="dark"] .onboard53-row .btn{background:#1e1838!important;border-color:#2e2752!important;color:#f3f0ff!important}
+ html[data-theme="dark"] .onboard53-row button.on{background:#2a2150!important;border-color:#84cc16!important;box-shadow:inset 0 0 0 1px #84cc16}
+ html[data-theme="dark"] .dash-in77[data-path="/dashboard/campaigns"] .rail340-card{background:linear-gradient(160deg,#221a45,#17142b 60%)!important}
+ html[data-theme="dark"] .dash-in77[data-path="/dashboard/campaigns"] .camp84-badge{background:#2a2150!important;color:#c4b5fd!important;border-color:#3b2f6e}
+ html[data-theme="dark"] .earn149-timeline .cur{color:#d9f99d}
+ html[data-theme="dark"] .earn149-alert{background:#221a45!important;border-color:#3b2f6e!important;color:#ede9fe!important}
+ html[data-theme="dark"] .dash-in77 .badge.green{background:#1d2b12!important;color:#bef264!important}
+ html[data-theme="dark"] .dash-in77 .badge.amber,html[data-theme="dark"] .dash-in77 .badge.gray{background:#2a2150!important;color:#c4b5fd!important}
+ html[data-theme="dark"] .dash-in77 .ok{background:#1d2b12!important;border-color:#365314!important;color:#bef264!important}
+ html[data-theme="dark"] .dash-in77 .err,html[data-theme="dark"] .dash-in77 .demo-banner{background:#221a45!important;border-color:#3b2f6e!important;color:#fda4af!important}
+}
+@media(max-width:360px){
+ .onboard53{padding:14px 12px!important}
+ .onboard53-row button,.onboard53-row .btn{min-height:52px!important;font-size:15px!important}
+ .dash-in77[data-path="/dashboard/campaigns"] .rail340-card{flex-basis:82%}
+}
+@media(prefers-reduced-motion:reduce){
+ .gaps342-dots i.next,.tab328-center::after,.feed328-spot img{animation:none!important}
+ .onboard53-row button:active,.onboard53-row .btn:active{transform:none}
+}
+
+/* i349 owner bug: Payment lower box cut + upper box shade over it.
+   Cause candidates fixed together, mobile payment only: flex
+   column children could shrink, stat cards had fixed 86px height
+   + overflow hidden, history card overflow hidden, hero/stats
+   shadow fell over the box below. Available+Request hero itself
+   unchanged; Settings/Profile untouched. */
+@media(max-width:900px){
+ .dash-in77[data-path="/dashboard/payment"] .earn148-simple{gap:0}
+ .dash-in77[data-path="/dashboard/payment"] .earn148-simple>*{flex:none;flex-shrink:0;position:relative}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-stats{margin-top:6px!important}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-card{height:auto!important;max-height:none!important;overflow:visible!important}
+ .dash-in77[data-path="/dashboard/payment"] .earn88-tabs{margin-top:2px!important;z-index:0}
+ .dash-in77[data-path="/dashboard/payment"] .earn88-history{overflow:visible!important;height:auto!important;max-height:none!important;margin-top:10px!important;box-shadow:0 2px 10px rgba(98,23,238,.05)}
+ .dash-in77[data-path="/dashboard/payment"] .earn88-empty .empty74{min-height:0!important;height:auto!important}
+ .dash-in77[data-path="/dashboard/payment"] .earn88-row{height:auto!important;max-height:none!important;overflow:visible}
+}
+
+/* i349 owner additions: My Applications boxes redesign again,
+   My Orders Record proof button only, Methods fill, Mino tab
+   tap glow. Hero/Settings/Profile untouched. Mobile <=900. */
+@media(max-width:900px){
+ /* 1 My Applications: gradient grouped card, big numbers */
+ .dash-in77[data-path="/dashboard/my-work"] .apps348-stats{background:linear-gradient(150deg,#f5f0ff,#fff 58%,#f7fee7)!important;border:1px solid #ddd0fb!important;border-radius:20px!important;padding:8px 2px!important;box-shadow:0 10px 24px rgba(98,23,238,.12)!important}
+ .apps348-stats .stat74{gap:5px!important;padding:12px 6px!important}
+ .apps348-stats .stat74-tile{width:38px!important;height:38px!important;border-radius:13px!important;background:linear-gradient(145deg,#6217ee,#8b5cf6)!important;color:#fff!important;box-shadow:0 6px 14px rgba(98,23,238,.30)}
+ .apps348-stats .stat76-amber .stat74-tile{background:linear-gradient(145deg,#84cc16,#65a30d)!important;color:#fff!important;box-shadow:0 6px 14px rgba(132,204,22,.35)}
+ .apps348-stats .stat76-green .stat74-tile{background:linear-gradient(145deg,#3b0a8f,#6217ee)!important;color:#d9f99d!important}
+ .apps348-stats .stat74 b{font-size:25px!important;font-weight:800;letter-spacing:-.02em}
+ .apps348-stats .stat74 small{font-size:11px!important;text-transform:uppercase;letter-spacing:.05em}
+ /* 2 Record proof: one balanced full-width pill */
+ .ord118-record{display:flex!important;width:100%;min-height:52px!important;align-items:center;justify-content:center;gap:9px;border-radius:999px!important;margin:0 0 10px!important;font-weight:800;font-size:15.5px;background:linear-gradient(135deg,#6217ee,#4c1d95)!important;color:#fff!important;box-shadow:0 10px 22px rgba(98,23,238,.30);box-sizing:border-box}
+ .ord118-record:active{transform:scale(.98)}
+ /* 4 Methods fill: readiness checklist + how/security cards */
+ .pay349-fill{display:grid;gap:10px;margin-top:12px}
+ .pay349-check{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .pay349-check>span{display:grid;justify-items:center;gap:2px;text-align:center;background:#fff;border:1px solid #e9e4fb;border-radius:16px;padding:12px 6px;font-weight:800;font-size:14px;color:#5b5470}
+ .pay349-check>span i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f1ebfe;color:#6217ee;font-style:normal;font-weight:800}
+ .pay349-check>span.on{border-color:#84cc16;color:#1e1b2e;box-shadow:0 0 0 1px #84cc16 inset}
+ .pay349-check>span.on i{background:#84cc16;color:#111}
+ .pay349-check small{font-size:11px;font-weight:700;color:#6d6785}
+ .pay349-how{background:#fff;border:1px solid #e9e4fb;border-radius:16px;padding:14px;margin:0!important;font-size:13.5px;line-height:1.6;color:#4b4560}
+ .pay349-how b{display:block;color:#241b3a;font-size:14.5px;margin-bottom:4px}
+ /* 5 Mino tab tap: active pill glow + press, every tab clear */
+ .tab328 a .tab328-ico{transition:background .18s ease,box-shadow .18s ease,transform .15s ease}
+ .tab328 a.on{color:#6217ee!important}
+ .tab328 a.on .tab328-ico{background:linear-gradient(145deg,#ede9fe,#ecfccb)!important;box-shadow:0 0 0 1px rgba(98,23,238,.25),0 6px 16px rgba(98,23,238,.28)!important;transform:translateY(-1px)}
+ .tab328 a.on>span:last-of-type{font-weight:800}
+ .tab328 a:active .tab328-ico{transform:scale(.92)}
+ .tab328-ai.on .tab328-center{box-shadow:0 0 0 2px rgba(132,204,22,.65),0 8px 20px rgba(98,23,238,.35)}
+ html[data-theme="dark"] .dash-in77[data-path="/dashboard/my-work"] .apps348-stats{background:linear-gradient(150deg,#221a45,#17142b 60%,#1d2b12)!important;border-color:#3b2f6e!important}
+ html[data-theme="dark"] .pay349-check>span,html[data-theme="dark"] .pay349-how{background:#17142b;border-color:#2e2752;color:#d6d0f2}
+ html[data-theme="dark"] .pay349-how b{color:#f3f0ff}
+ html[data-theme="dark"] .tab328 a.on{color:#d9f99d!important}
+ html[data-theme="dark"] .tab328 a.on .tab328-ico{background:linear-gradient(145deg,#2a2150,#24350f)!important;box-shadow:0 0 0 1px rgba(132,204,22,.45),0 6px 16px rgba(0,0,0,.5)!important}
+}
+@media(max-width:360px){
+ .apps348-stats .stat74 b{font-size:21px!important}
+ .pay349-check>span{font-size:13px;padding:10px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .ord118-record:active,.tab328 a:active .tab328-ico{transform:none}
+ .tab328 a.on .tab328-ico{transform:none}
+}
+
+/* i349 owner Profile tone-down: Edit button, avatar pencil,
+   Complete profile too highlighted -> calm purple/lime family.
+   Verification Unknown untouched. Mobile <=900 only. */
+@media(max-width:900px){
+ .dash-in77 .pf306-edit{background:#f1ebfe!important;color:#4c1d95!important;box-shadow:none!important;border:1px solid #ddd0fb!important}
+ .dash-in77 .pf306-ava-wrap{position:relative}
+ .dash-in77 .pf306-cam{right:-2px!important;bottom:-2px!important;width:36px!important;height:36px!important;background:#fff!important;color:#6217ee!important;border:2px solid #ede9fe!important;box-shadow:0 4px 12px rgba(98,23,238,.16)}
+ .dash-in77 .pf306-complete{background:#f1ebfe!important;color:#4c1d95!important;border:1px solid #ddd0fb!important;box-shadow:none!important;font-weight:700}
+ html[data-theme="dark"] .dash-in77 .pf306-edit,html[data-theme="dark"] .dash-in77 .pf306-complete{background:#241b3d!important;color:#c4b5fd!important;border-color:#3b2f6e!important}
+ html[data-theme="dark"] .dash-in77 .pf306-cam{background:#241b3d!important;color:#d9f99d!important;border-color:#3b2f6e!important}
+}
