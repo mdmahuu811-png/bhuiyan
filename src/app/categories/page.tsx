@@ -18,7 +18,7 @@ export default function CategoriesPage() {
   return (
     <>
       <PageHero title={l.title} sub={l.sub} />
-      <section className="sec cat52 cat302 cat303" style={{ paddingTop: 36 }}>
+      <section className="sec cat52 cat302 cat303 cat305" style={{ paddingTop: 36 }}>
         <div className="wrap">
           <div className="grid3 cat299-grid">
             {categories.map((c) => (

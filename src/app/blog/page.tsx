@@ -48,9 +48,10 @@ export default function BlogPage() {
       <PageHero title={L.title} sub={L.sub} />
       <section className="sec" style={{ paddingTop: 48 }}>
         <div className="wrap">
-          <div className="toolbar blog292">
-            <input type="search" className="input" placeholder={L.search} value={q} onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }} aria-label={L.search} maxLength={120} />
+          <div className="toolbar blog292 blog305">
+            <div className="blog305-searchwrap"><svg className="blog305-searchicon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" className="input blog305-search" placeholder={L.search} value={q} onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }} aria-label={L.search} maxLength={120} /></div>
             {tags.map((x) => <button key={x} type="button" className={`btn ${tag === x ? "btn-purple" : "btn-ghost"}`} aria-pressed={tag === x} onClick={() => setTag(x)}>{x === "All" ? L.all : L[tagKey272[x]] ?? x}</button>)}
           </div>
           <p className="blog298-langs blog299-langs">English · বাংলা · हिन्दी · नेपाली</p>{/* i298 language list once, not repeated on every card */}

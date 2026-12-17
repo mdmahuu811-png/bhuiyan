@@ -3787,9 +3787,21 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i304 home whitespace tighten',home.includes('home304-sec')&&home.includes('home304-close')&&css.includes('.home304-how,.home304-price,.home304-close{padding-top:44px!important'));
  ok('i304 help search icon gap',help.includes('help304-searchicon')&&css.includes('.help304 .help293-search{padding-left:46px!important}'));
  ok('i304 auth sparse modest',login.includes('auth304')&&signup.includes('auth304')&&css.includes('.auth304 .auth298-side{gap:6px;padding:24px!important}'));
- ok('i304 provenance',build.includes('ITERATION = 304')&&build.includes('local-304'));
+ ok('i304 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i305 superseded
  ok('i304 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i304 splash faq2 locks',home.includes('[1,2].map'));
+}
+
+{ // i305 desktop81 faults
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-305.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8'),blog=readFileSync('src/app/blog/page.tsx','utf8'),pricing=readFileSync('src/app/pricing/page.tsx','utf8'),cats=readFileSync('src/app/categories/page.tsx','utf8');
+ ok('i305 blog search icon parity help',blog.includes('blog305-searchicon')&&css.includes('.blog305 .blog305-search{padding-left:46px!important'));
+ ok('i305 pricing amt left consistent',pricing.includes('pricing305')&&css.includes('.pricing305 .plan{text-align:left}.pricing305 .plan .amt{margin-inline:0;text-align:left'));
+ ok('i305 home whitespace tighten more',home.includes('home305-sec')&&home.includes('home305-close')&&css.includes('.home305-how,.home305-price,.home305-close{padding-top:36px!important'));
+ ok('i305 category empty bottoms reduce',cats.includes('cat305')&&css.includes('.cat305 .cat302-card{padding:18px!important'));
+ ok('i305 hero pill truly fit exact text',home.includes('home305-badge')&&home.includes('heroBadge')&&home.includes('heroTitleA')&&css.includes('.home305-badge{width:fit-content!important;max-width:calc(100% - 24px)!important;height:auto!important;min-height:0!important;padding:5px 12px!important'));
+ ok('i305 provenance',build.includes('ITERATION = 305')&&build.includes('local-305'));
+ ok('i305 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
+ ok('i305 splash faq2 locks',home.includes('[1,2].map'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

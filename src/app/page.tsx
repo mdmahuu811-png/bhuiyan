@@ -15,10 +15,10 @@ export default function Home() {
     <>
       <JsonLd data={faqLd(faqs.slice(0, 2))} />{/* i269 structured data = visible home FAQ 2 only, never invisible questions */}
       {/* HERO */}
-      <section className="hero home51 home54 home139 home144 home298 home302 home303 home304">
+      <section className="hero home51 home54 home139 home144 home298 home302 home303 home304 home305">
         <div className="wrap hero-in">
           {/* i122 signed-in welcome moved below hero, hero stays clean */}
-          <span className="hero-badge home139-badge home298-badge home304-badge">{t("heroBadge")}</span>
+          <span className="hero-badge home139-badge home298-badge home304-badge home305-badge">{t("heroBadge")}</span>
           <h1 aria-label={`${t("heroTitleA")} ${t("heroTitleB")}`}>{t("heroTitleA")}{" "}<em>{t("heroTitleB")}</em></h1> {/* i221 hero221 accessible spacing */} {/* i211 spacing never swallowed */}
           <p className="hero-sub">{t("heroSub")}</p>
           <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
@@ -29,7 +29,7 @@ export default function Home() {
 
 
       {/* i126 slim platform/trust row + campaign preview, Ajgubi order; no such label anywhere on home */}
-      <section className="sec sec68 home124-sec home125-sec home126-sec home304-sec" style={{ background: "var(--lav)" }} data-avoid-mascot220>{/* i222 mascot never covers home campaign heading/cards */}
+      <section className="sec sec68 home124-sec home125-sec home126-sec home304-sec home305-sec" style={{ background: "var(--lav)" }} data-avoid-mascot220>{/* i222 mascot never covers home campaign heading/cards */}
         <div className="wrap">
           <div className="home125-trust" aria-label={t("trust125")}>
             <span>Facebook</span><span>TikTok</span><span>YouTube</span>
@@ -57,7 +57,7 @@ export default function Home() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="sec home293-how home299-how home302-how home304-how">
+      <section className="sec home293-how home299-how home302-how home304-how home305-how">
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">{t("howEyebrow63")}</span>
@@ -77,7 +77,7 @@ export default function Home() {
       </section>
 
       {/* PRICING + CALCULATOR — one calm money section (Iteration 66) */}
-      <section className="sec sec66 home304-price">
+      <section className="sec sec66 home304-price home305-price">
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">{t("pricingEyebrow63")}</span>
@@ -92,7 +92,7 @@ export default function Home() {
       </section>
 
       {/* FAQ + START — one calm closing section (Iteration 67) */}
-      <section className="sec sec67 home123-close home124-close home293-close home304-close">
+      <section className="sec sec67 home123-close home124-close home293-close home304-close home305-close">
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">FAQ</span>

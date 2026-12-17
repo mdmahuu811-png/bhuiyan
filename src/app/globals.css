@@ -5412,3 +5412,20 @@ html body .camp114 .camp84-desc.camp299-desc{display:-webkit-box!important;-webk
 .auth304 .auth298-side{gap:6px;padding:24px!important}
 .auth304 .auth-form{padding-top:14px;padding-bottom:14px}
 @media(max-width:900px){.home304-how,.home304-price,.home304-close{padding-top:34px!important;padding-bottom:34px!important}.auth304 .auth298-side{padding:18px!important}}
+
+/* i305 desktop81: blog search parity, pricing alignment, home whitespace, category bottoms, hero pill fit */
+.blog305-searchwrap{position:relative;flex:1 1 100%;min-width:0}
+.blog305-searchicon{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--gray);pointer-events:none;z-index:1}
+.blog305 .blog305-search{padding-left:46px!important;width:100%}
+.pricing305 .plan{text-align:left}.pricing305 .plan .amt{margin-inline:0;text-align:left}
+.pricing305 .plan p{text-align:left}
+.home305-sec{padding-top:28px!important;padding-bottom:32px!important}
+.home305-sec .home125-trust{margin-bottom:14px}
+.home305-how,.home305-price,.home305-close{padding-top:36px!important;padding-bottom:36px!important}
+.home305-price .home125-price{margin-top:10px}
+.home305-close .close67{margin-top:16px}
+.cat305 .cat302-card{padding:18px!important}
+.cat305 .cat302-card .cat-ic{width:52px;height:52px;font-size:24px;margin-bottom:10px}
+.cat305 .cat302-card p{margin-bottom:8px}
+.home305-badge{width:fit-content!important;max-width:calc(100% - 24px)!important;height:auto!important;min-height:0!important;padding:5px 12px!important;margin-inline:auto;line-height:1.35;text-align:center}
+@media(max-width:900px){.home305-how,.home305-price,.home305-close{padding-top:28px!important;padding-bottom:28px!important}}
