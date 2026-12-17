@@ -168,7 +168,7 @@ export function Footer() {
   if (pathname116?.startsWith("/dashboard") || pathname116 === "/login" || pathname116 === "/signup") return null; // i128 auth no footer
   const cols: [string, [string, string][]][] = [
     [t("footMarket"), [["/creators", t("creators")], ["/campaigns", t("campaigns")], ["/categories", t("categories")], ["/pricing", t("pricing")]]],
-    [t("footCompany"), [["/about", t("about")], ["/blog", t("blog")], ["/contact", t("contact")], ["/help", t("help")]]],
+    [t("footCompany"), [["/about", t("about")], ["/blog", t("blog")], ["/contact", t("contact")], ["/help", t("help")], ["/referral", t("referral")]]],
     [t("footBrands"), [["/terms", t("navTerms")], ["/privacy", t("navPrivacy")], ["/refund-policy", t("refund")], ["/promoter-rules", t("creatorRules")]]],
   ];
   return (
@@ -292,8 +292,9 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       </div>
       <div className="camp-cta72 camp84-cta">
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>
+        {/* i294 badge is the one Sample label; button names the blocked action */}
         {sample217
-          ? <button type="button" className="btn camp84-applied" disabled aria-disabled="true">{t("sample63")}</button>
+          ? <button type="button" className="btn camp84-applied" disabled aria-disabled="true">{t("apply")} ({t("sample63")})</button>
           : applied
           ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>
           : closed || slots === 0

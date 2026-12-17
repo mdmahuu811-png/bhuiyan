@@ -8,6 +8,7 @@ import { destNotice257 } from "@/lib/dest257";
 import { useLang } from "@/lib/i18n";
 import { IFTO201_VIDEO, IFTO201_POSTER } from "@/lib/mascot-login201"; // i201 phone white fringe + ground strip removed
 import { toast } from "@/components/widgets";
+import { AuthSkeleton295 } from "@/components/auth295"; // i295 logo first paint
 
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
@@ -89,4 +90,4 @@ function Inner() {
     </div>
   );
 }
-export default function LoginPage() { return <Suspense><Inner /></Suspense>; }
+export default function LoginPage() { return <Suspense fallback={<AuthSkeleton295 />}><Inner /></Suspense>; }

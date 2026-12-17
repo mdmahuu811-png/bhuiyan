@@ -51,7 +51,7 @@ export default function PricingPage() {
   return (
     <>
       <PageHero title={l.title} sub={l.sub} />
-      <section className="sec pricing126 pricing213 pricing216" style={{ paddingTop: 56 }}>
+      <section className="sec pricing126 pricing213 pricing216 pricing295" style={{ paddingTop: 40 }}>
         <div className="wrap">
           <div className="grid3 pricing126-plans">
             {plans.map((p) => (
@@ -73,7 +73,7 @@ export default function PricingPage() {
             <h3>{l.howT}</h3>
             <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>{l.howB}</p>
           </div>
-          <div className="sec-head" style={{ marginTop: 64 }}><h2>{l.faqT}</h2></div>
+          <div className="sec-head pricing295-faqhead" style={{ marginTop: 48 }}><h2>{l.faqT}</h2></div>
           <Faq items={[{ q: l.q1, a: l.a1 }, { q: l.q2, a: l.a2 }, { q: l.q3, a: l.a3 }]} />
         </div>
       </section>

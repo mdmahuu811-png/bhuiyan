@@ -110,7 +110,7 @@ function Directory() {
       <PageHero title={t("promoterProfiles241")} sub={t("promoterProfilesSub241")} />
       <div className="wrap"><SearchToggle53 active="creators" q={q} /></div>
       <div className="wrap directory simple49">
-        <aside className="filters">
+        <aside className="filters filters295">
           <h3>{t("filters241")}</h3>
           <div className="fgroup"><h4>{t("category241")}</h4>
             {categories.map((c) => (
@@ -153,7 +153,7 @@ function Directory() {
               <option value="followers">{t("mostFollowers241")}</option>
             </select>
           </div>
-          <div className="chip-row" role="group" aria-label={t("category241")}>
+          <div className="chip-row creators294-chips" role="group" aria-label={t("category241")}>{/* i294 right fade cue, Sports never silently clipped */}
             <button type="button" className={!cats.length ? "on" : ""} onClick={() => { setCats([]); setPage(1); }}>{t("all49")}</button>
             {categories.map((c) => <button key={c.name} type="button" className={cats.includes(c.name) ? "on" : ""} aria-pressed={cats.includes(c.name)} onClick={() => toggle(cats, setCats, c.name)}>{t(CATKEY273[c.name] ?? c.name)}</button>)}
           </div>

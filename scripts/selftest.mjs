@@ -3601,7 +3601,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i292 sort select no giant box sticky filter static mobile',css.includes('.toolbar select.input{flex:none!important;width:100%;height:52px')&&css.includes('.search51{position:static!important}')&&css.includes('.filters{position:static!important}'));
  ok('i292 mascot smaller above bottom nav main clearance',css.includes('bottom:calc(84px + env(safe-area-inset-bottom))')&&css.includes('.ifto194-float{width:44px!important')&&css.includes('main{padding-bottom:calc(132px'));
  ok('i292 promoters root redirects directory',cfg.includes('source: "/promoters", destination: "/creators"'));
- ok('i292 campaign sample one disclosure disabled contrast ellipsis',(ui.match(/sample63/g)||[]).length<=3&&css.includes('.btn:disabled,.btn[disabled]{color:#5b21b6')&&css.includes('text-overflow:ellipsis')&&ui.includes('one prominent Sample disclosure'));
+ ok('i292 campaign sample one disclosure disabled contrast ellipsis',(ui.match(/sample63/g)||[]).length<=4&&css.includes('.btn:disabled,.btn[disabled]{color:#5b21b6')&&css.includes('text-overflow:ellipsis')&&ui.includes('one prominent Sample disclosure'));
  ok('i292 blog chips inline wrap footer logo cookie contrast',blog.includes('blog292')&&css.includes('.blog292 .btn{flex:0 1 auto')&&css.includes('.footer .logo{display:flex!important')&&css.includes('.footer-cookie{color:#6d28d9'));
  ok('i292 hero buttons mobile equal not tall',css.includes('.home120-cta .btn{flex:1 1 0!important')&&css.includes('white-space:normal!important'));
  ok('i292 referral one disclosure link full width',!ref.includes('ReferralGuardsPanel')&&!ref.includes('ReferralConsent26')&&!ops.includes('REFERRAL_NOTE')&&ops.includes('ref292-link')&&css.includes('.ref292-link{flex:1 1 100%'));
@@ -3624,10 +3624,43 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i293 calculator single estimate when total equals rate',calc.includes('totalCents234 === Math.round(rate * 100)')&&calc.includes('one estimate shown'));
  ok('i293 home equal steps tighter gaps',home.includes('home293-steps')&&home.includes('home293-close')&&css.includes('.home293-steps{grid-auto-rows:1fr}')&&css.includes('.home293-close{padding-bottom:44px!important}'));
  ok('i293 dashboard ai badge attached not detached',css.includes('.side-ifto82-ai{margin-left:8px!important}'));
- ok('i293 provenance iteration local label',build.includes('ITERATION = 293')&&build.includes('local-293'));
+ ok('i293 provenance iteration local label',/ITERATION = 29\d/.test(build)&&/local-29\d/.test(build));
  ok('i293 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i293 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
 
+{ // Iteration 294 desktop deep-check LOCAL accumulate (live i293; no push)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-294.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ css=readFileSync('src/app/globals.css','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
+ creators=readFileSync('src/app/creators/page.tsx','utf8'),blog=readFileSync('src/app/blog/page.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),
+ inner=readFileSync('src/components/inner76.tsx','utf8'),ops=readFileSync('src/components/ops.tsx','utf8'),ref=readFileSync('src/app/referral/page.tsx','utf8'),
+ det=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
+ ok('i294 creators search bar never sticky over cards',css.includes('.search51{position:static!important}')&&creators.includes('creators294-chips')&&css.includes('.creators294-chips{scroll-padding-inline:16px'));
+ ok('i294 promoter sample once numbers not checked',i18n.includes('metricStateSample:"Numbers not checked"')&&!i18n.includes('Sample — not checked')&&ui.includes('metricStateSample'));
+ ok('i294 campaign badge one sample button apply sample',ui.includes('{t("apply")} ({t("sample63")})')&&det.includes('{t("apply")} ({t("sample63")})'));
+ ok('i294 blog gradient icon pattern cover never blank',blog.includes('blog294-cover')&&blog.includes('blog294-icon')&&!blog.includes('height: 180, background: "#f5f3ff"')&&css.includes('.blog294-cover{height:150px')&&css.includes('radial-gradient(rgba(255,255,255,.28)'));
+ ok('i294 help pills inline slim all same shape',help.includes('help294-pills')&&css.includes('.help294-pills button{display:inline-flex')&&css.includes('.help294-pills button:first-child{min-width:76px}'));
+ ok('i294 get help dialog portal centred scroll',inner.includes('createPortal')&&inner.includes('document.body')&&css.includes('.modal76{max-height:calc(100dvh - 24px);overflow:hidden}'));
+ ok('i294 home campaign card empty bottom tightened',css.includes('html body .home144-cards .home133-card{height:auto!important;min-height:0!important}')&&css.includes('.home133-photo{height:140px!important}'));
+ ok('i294 referral no heading repeat equal buttons linked',!ops.includes('<h3>🤝')&&ops.includes('ref294-panel')&&ref.includes('ref294-actions')&&css.includes('.ref294-actions .btn{flex:1 1 0')&&ui.includes('["/referral", t("referral")]')&&help.includes('href="/referral"'));
+ ok('i294 provenance iteration local label',/ITERATION = 29\d/.test(build)&&/local-29\d/.test(build)); // i295 superseded label
+ ok('i294 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i294 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
+}
+{ // Iteration 295 deep-check continued LOCAL accumulate (live i293; i294 local; no push)
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-295.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
+ css=readFileSync('src/app/globals.css','utf8'),pricing=readFileSync('src/app/pricing/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),
+ signup=readFileSync('src/app/signup/page.tsx','utf8'),auth295=readFileSync('src/components/auth295.tsx','utf8'),cats=readFileSync('src/app/categories/page.tsx','utf8'),
+ creators=readFileSync('src/app/creators/page.tsx','utf8'),content=readFileSync('src/lib/content.ts','utf8'),det=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
+ ok('i295 pricing two plans centred heading balance amt nowrap',pricing.includes('pricing295')&&css.includes('.pricing295 .pricing126-plans{grid-template-columns:repeat(2,minmax(0,1fr));max-width:940px')&&css.includes('text-wrap:balance')&&css.includes('.pricing295 .plan .amt{white-space:nowrap'));
+ ok('i295 auth branded skeleton fallback login signup',login.includes('fallback={<AuthSkeleton295 />}')&&signup.includes('fallback={<AuthSkeleton295 signup />}')&&auth295.includes('auth295-skel')&&auth295.includes('aria-busy="true"')&&css.includes('.auth295-field{'));
+ ok('i295 category count bottom aligned equal cards',cats.includes('cat295-card')&&cats.includes('cat295-count')&&css.includes('.cat295-card{display:flex;flex-direction:column;height:100%')&&css.includes('.cat295-count{margin-top:auto'));
+ ok('i295 creators filters sticky desktop clip preserves sticky',creators.includes('filters filters295')&&css.includes('html,body{overflow-x:clip!important}')&&css.includes('.directory .filters295{position:sticky;top:88px')&&css.includes('max-height:calc(100dvh - 104px);overflow-y:auto'));
+ ok('i295 referral help article four languages preview truth',content.includes('slug:"referral"')&&content.includes('Referral programme preview')&&content.includes('rewards are not live')&&content.includes('reward live নয়')&&content.includes('rewards live नहीं हैं')&&content.includes('rewards live छैनन्'));
+ ok('i295 sample detail notice once no sample sample tile',(det.match(/sampleNote242/g)||[]).length===1&&!det.includes('[t("sample63"), t("sample63")]')&&det.includes('sampleSub295')&&det.includes('sample amount is the rate'));
+ ok('i295 provenance iteration local label',build.includes('ITERATION = 295')&&build.includes('local-295'));
+ ok('i295 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
+ ok('i295 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

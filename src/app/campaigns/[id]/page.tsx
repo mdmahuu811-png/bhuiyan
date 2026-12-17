@@ -28,7 +28,7 @@ const L273: Record<Lang, Record<string, string>> = {
     totalBudget: "Total budget", slotsFilled: "Slots filled", briefH: "Structured brief", eligH: "Eligibility checklist",
     elig1: "Public account in this category", elig2: "Complete profile with real channel links helps review — selection is confirmed per campaign, and applying does not reserve a slot",
     elig3: "Able to post within the campaign window and submit the live link", elig4: "No competitor logo in the same video",
-    applyH: "Apply to this campaign", pitch: "Your pitch", pitchPh: "My audience, average views, how I will place the logo…", plink: "Platform profile link", views: "Expected views", ddate: "Delivery date",
+    applyH: "Apply to this campaign", sampleSub295: "Preview the apply form below.", pitch: "Your pitch", pitchPh: "My audience, average views, how I will place the logo…", plink: "Platform profile link", views: "Expected views", ddate: "Delivery date",
     eligOk: "I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.",
     closedBtn: "Campaign closed", submitting: "Submitting…", myApps: "My Applications →",
     bLogo: "Logo file", bLogoV: "PNG with transparent background, supplied by Iftopia after selection", bPlace: "Placement", bPlaceV: "Bottom-right corner, inside safe area, never covering faces or subtitles",
@@ -46,7 +46,7 @@ const L273: Record<Lang, Record<string, string>> = {
     totalBudget: "মোট budget", slotsFilled: "Slot পূর্ণ", briefH: "Structured brief", eligH: "Eligibility checklist",
     elig1: "এই category-তে public account", elig2: "আসল channel link সহ complete profile review-তে সাহায্য করে — selection প্রতি campaign-এ confirm হয়, আবেদন করলেই slot reserve হয় না",
     elig3: "Campaign window-এর মধ্যে post করে live link জমা দিতে পারবেন", elig4: "একই video-তে competitor logo নয়",
-    applyH: "এই campaign-এ আবেদন করুন", pitch: "আপনার pitch", pitchPh: "আমার audience, গড় views, কীভাবে logo বসাব…", plink: "Platform profile link", views: "প্রত্যাশিত views", ddate: "Delivery date",
+    applyH: "এই campaign-এ আবেদন করুন", sampleSub295: "নিচে আবেদনের form preview দেখুন।", pitch: "আপনার pitch", pitchPh: "আমার audience, গড় views, কীভাবে logo বসাব…", plink: "Platform profile link", views: "প্রত্যাশিত views", ddate: "Delivery date",
     eligOk: "আমি eligibility checklist পূরণ করি, এটি আমার নিজের account, আর আমি বুঝি selected ও confirmed না হওয়া পর্যন্ত slot reserve হয় না।",
     closedBtn: "Campaign বন্ধ", submitting: "জমা হচ্ছে…", myApps: "আমার আবেদন →",
     bLogo: "Logo file", bLogoV: "Transparent background সহ PNG, selection-এর পর Iftopia দেবে", bPlace: "Placement", bPlaceV: "নিচের ডান corner, safe area-র ভিতরে, মুখ বা subtitle ঢাকবে না",
@@ -64,7 +64,7 @@ const L273: Record<Lang, Record<string, string>> = {
     totalBudget: "कुल budget", slotsFilled: "Slot भरे", briefH: "Structured brief", eligH: "Eligibility checklist",
     elig1: "इस category में public account", elig2: "असली channel link वाला complete profile review में मदद करता है — selection हर campaign में confirm होता है, आवेदन से slot reserve नहीं होता",
     elig3: "Campaign window में post करके live link दे सकें", elig4: "एक ही video में competitor logo नहीं",
-    applyH: "इस campaign में आवेदन करें", pitch: "आपकी pitch", pitchPh: "मेरा audience, औसत views, logo कैसे लगाऊँगा…", plink: "Platform profile link", views: "अपेक्षित views", ddate: "Delivery date",
+    applyH: "इस campaign में आवेदन करें", sampleSub295: "नीचे आवेदन form का preview देखें।", pitch: "आपकी pitch", pitchPh: "मेरा audience, औसत views, logo कैसे लगाऊँगा…", plink: "Platform profile link", views: "अपेक्षित views", ddate: "Delivery date",
     eligOk: "मैं eligibility checklist पूरी करता हूँ, यह मेरा अपना account है, और मैं समझता हूँ कि selected व confirmed होने तक slot reserve नहीं होता।",
     closedBtn: "Campaign बंद", submitting: "जमा हो रहा है…", myApps: "मेरे आवेदन →",
     bLogo: "Logo file", bLogoV: "Transparent background वाला PNG, selection के बाद Iftopia देगा", bPlace: "Placement", bPlaceV: "नीचे दायाँ corner, safe area के अंदर, चेहरा या subtitle न ढके",
@@ -82,7 +82,7 @@ const L273: Record<Lang, Record<string, string>> = {
     totalBudget: "कुल budget", slotsFilled: "Slot भरिए", briefH: "Structured brief", eligH: "Eligibility checklist",
     elig1: "यस category मा public account", elig2: "वास्तविक channel link सहित complete profile ले review मा मद्दत गर्छ — selection हरेक campaign मा confirm हुन्छ, आवेदन गर्दैमा slot reserve हुँदैन",
     elig3: "Campaign window भित्र post गरेर live link दिन सक्ने", elig4: "एउटै video मा competitor logo होइन",
-    applyH: "यस campaign मा आवेदन गर्नुहोस्", pitch: "तपाईंको pitch", pitchPh: "मेरो audience, औसत views, logo कसरी राख्छु…", plink: "Platform profile link", views: "अपेक्षित views", ddate: "Delivery date",
+    applyH: "यस campaign मा आवेदन गर्नुहोस्", sampleSub295: "तल आवेदन form को preview हेर्नुहोस्।", pitch: "तपाईंको pitch", pitchPh: "मेरो audience, औसत views, logo कसरी राख्छु…", plink: "Platform profile link", views: "अपेक्षित views", ddate: "Delivery date",
     eligOk: "म eligibility checklist पूरा गर्छु, यो मेरो आफ्नै account हो, र selected व confirmed नभएसम्म slot reserve हुँदैन भन्ने बुझ्छु।",
     closedBtn: "Campaign बन्द", submitting: "पेश हुँदैछ…", myApps: "मेरा आवेदनहरू →",
     bLogo: "Logo file", bLogoV: "Transparent background सहित PNG, selection पछि Iftopia ले दिनेछ", bPlace: "Placement", bPlaceV: "तल दायाँ corner, safe area भित्र, अनुहार वा subtitle नढाक्ने",
@@ -182,7 +182,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         </section>
         </div>
         <div className="tiles">
-          {(sample221 ? [["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], [t("sample63"), t("sample63")]] : [["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], ["$" + c.budget.toLocaleString("en-US"), l.totalBudget], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), t("slotsRemaining94")]]).map(([b, s]) => (
+          {(sample221 ? [["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")]] : [["$" + campaignRate(c).toLocaleString("en-US") + " " + t("perMillion"), t("rate85")], ["$" + c.budget.toLocaleString("en-US"), l.totalBudget], ["$" + perCreator.toLocaleString("en-US"), t("maxPer84")], [String(slotsLeft), t("slotsRemaining94")]]).map(([b, s]) => (
             <div className="tile" key={s}><b>{b}</b><span>{s}</span></div>))}
         </div>
         {!sample221 && <><div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={l.slotsFilled}><i style={{ width: `${pct}%` }} /></div>
@@ -208,14 +208,14 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       </div>
       <aside className="pay76-card sticky-card">
         <h3 style={{ marginTop: 0 }}>{t("payment76")}</h3>
-        <div className="pay76-amt">{sample221 ? t("sample63") : `$${perCreator.toLocaleString("en-US")}`}</div>
-        <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b> · {t("perPromoter76")} · {sample221 ? t("sample63") : `${t("totalBudget76")} $${c.budget.toLocaleString("en-US")}`}</p>
+        <div className="pay76-amt">{sample221 ? `$${campaignRate(c).toLocaleString("en-US")}` : `$${perCreator.toLocaleString("en-US")}`}</div>{/* i295 sample amount is the rate, badge carries Sample */}
+        <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b> · {t("perPromoter76")} {!sample221 && <> · {`${t("totalBudget76")} $${c.budget.toLocaleString("en-US")}`}</>}</p>
         <div className="camp76-meta" style={{ margin: "0 0 18px" }}>
           {!sample221 && <span><LineIcon name="users" size={16} />{slotsLeft} {t("slotsRemaining94")}</span>}
           {!sample221 && <span><LineIcon name="clock" size={16} />{t("ends94")} {campaignDeadlineLabel(c)}</span>}
         </div>
         <h3>{l.applyH}</h3>
-        <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? t("sampleNote242") : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
+        <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
           <form onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
             {sample221 && <p id="sample-form-note258" role="status" style={{ color: "var(--gray)", fontSize: 13.5, lineHeight: 1.6, margin: "0 0 12px" }}>{t("sampleNote242")}</p>}
@@ -235,7 +235,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>{l.eligOk}</span></label>
             {id.startsWith("demo-")
-              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true">{t("sample63")}</button>
+              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true">{t("apply")} ({t("sample63")})</button>
               : applied
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled><LineIcon name="check" size={18} />{t("applied76")}</button>
               : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}
@@ -258,7 +258,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               <p style={{ color: "#64748b", lineHeight: 1.65, margin: 0 }}>{c.title} · {c.brand} · {t("dollarNote76")}</p>
             </Modal76>
           </fieldset></form>)}
-        <p className="pay76-helper"><LineIcon name="shield" size={17} />{sample221 ? t("sampleNote242") : t("heldHelper76")}</p>
+        {!sample221 && <p className="pay76-helper"><LineIcon name="shield" size={17} />{t("heldHelper76")}</p>}{/* i295 sample notice once only, in the disabled form */}
       </aside>
     </div>
   );

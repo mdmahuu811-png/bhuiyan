@@ -11,6 +11,7 @@ import { toast } from "@/components/widgets";
 import { usernameTaken } from "@/lib/store";
 import { isReservedUsername } from "@/lib/ops18";
 import { PasswordMeter } from "@/components/ops18";
+import { AuthSkeleton295 } from "@/components/auth295"; // i295 logo first paint
 
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
@@ -170,4 +171,4 @@ function Inner() {
     </div>
   );
 }
-export default function SignupPage() { return <Suspense><Inner /></Suspense>; }
+export default function SignupPage() { return <Suspense fallback={<AuthSkeleton295 signup />}><Inner /></Suspense>; }

@@ -18,7 +18,7 @@ export default function P() {
     <section className="sec"><div className="wrap" style={{ maxWidth: 860 }}>
       {/* i292 one not-live disclosure in hero sub; internal guard panels removed from public page */}
       <ReferralPanel />
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
+      <div className="ref294-actions" style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
         <Link href="/creators" className="btn btn-ghost">{d.profiles}</Link>
         <Link href="/signup" className="btn btn-lime">{d.join}</Link>
       </div>

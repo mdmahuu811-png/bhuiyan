@@ -43,7 +43,7 @@ export default function HelpPage() {
               aria-label={t("helpSearchLabel237")} />
           </div>
           <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")}</p>
-          <div className="chip-row help293-chips" style={{ marginBottom: 40 }}>{/* i293 pills start at left with fade scroll cue, never cut both sides */}
+          <div className="chip-row help293-chips help294-pills" style={{ marginBottom: 40 }}>{/* i293 pills start at left with fade scroll cue, never cut both sides */}
             <button type="button" className={!topic233 ? "on" : ""} aria-pressed={!topic233} onClick={() => setTopic233("")}>{t("all49")}</button>
             {cats.map(([icon, title]) => (
               <button key={title} type="button" className={topic233 === title ? "on" : ""} aria-pressed={topic233 === title} onClick={() => setTopic233(topic233 === title ? "" : title)}><LineIcon name={icon} size={16} /> {catLabel237[title] ?? title}</button>
@@ -77,6 +77,7 @@ export default function HelpPage() {
             </p>
           )}
           </>)}
+          <p style={{ textAlign: "center", marginTop: 40 }}><Link href="/referral" style={{ fontWeight: 800 }}>{t("referral")} →</Link></p>{/* i294 referral reachable from help, preview truth on its page */}
         </div>
       </section>
     </>

@@ -5205,3 +5205,55 @@ body.pwa-update240 main{padding-bottom:calc(104px + env(safe-area-inset-bottom))
  .home293-close{padding-bottom:32px!important}
  .legal293-note{padding:12px 14px;font-size:13.5px}
 }
+
+/* i294 desktop deep-check: creators sticky bar sliced cards, Sample
+   twice, blank blog panels, tall help pills, clipped Get Help dialog,
+   clipped category row, home card empty bottoms, referral orphan. */
+.search51{position:static!important}
+.creators294-chips{scroll-padding-inline:16px;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.blog294-cover{height:150px;display:flex;align-items:flex-end;padding:18px;gap:8px;position:relative;overflow:hidden;background:linear-gradient(135deg,#6d28d9,#84cc16)}
+.blog294-cover::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.28) 1.5px,transparent 1.6px);background-size:22px 22px;pointer-events:none}
+.blog294-cover.tag-campaigns{background:linear-gradient(135deg,#7c3aed,#06b6d4)}
+.blog294-cover.tag-growth{background:linear-gradient(135deg,#0284c7,#22c55e)}
+.blog294-cover.tag-platform{background:linear-gradient(135deg,#db2777,#f59e0b)}
+.blog294-cover .chip{position:relative;z-index:1}
+.blog294-icon{position:absolute;top:16px;left:16px;z-index:1;width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;color:#6d28d9}
+.help294-pills button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 16px;white-space:nowrap}
+.help294-pills button:first-child{min-width:76px}
+.help294-pills svg{flex:none}
+.modal76-back{align-items:center;justify-content:center;overflow-y:auto}
+.modal76{max-height:calc(100dvh - 24px);overflow:hidden}
+html body .home144-cards .home133-card{height:auto!important;min-height:0!important}
+.home133-photo{height:140px!important}
+.ref294-panel{padding:22px}
+.ref294-actions .btn{flex:1 1 0;min-width:min(220px,100%);justify-content:center;text-align:center}
+@media(max-width:900px){.home133-photo{height:110px!important}}
+@media(max-width:640px){.blog294-cover{height:128px}.ref294-panel{padding:18px}}
+
+/* i295 deep-check continued: pricing sparse/heading wrap, auth first
+   paint skeleton, category link bottom-align, creators filters sticky
+   desktop (overflow-x clip preserves sticky), sample notice once. */
+html,body{overflow-x:clip!important}
+.pricing295 .pricing126-plans{grid-template-columns:repeat(2,minmax(0,1fr));max-width:940px;margin:0 auto;gap:20px}
+.pricing295 .plan h3{text-wrap:balance;line-height:1.25}
+.pricing295 .plan .amt{white-space:nowrap;font-size:clamp(28px,3.4vw,36px)}
+.pricing295 .sec-head h2,.pricing295-faqhead h2{text-wrap:balance}
+@media(max-width:900px){.pricing295 .pricing126-plans{grid-template-columns:minmax(0,1fr)!important;max-width:560px}}
+.cat295-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+.cat295-count{margin-top:auto;padding-top:12px}
+@media(min-width:1025px){
+ .directory .filters295{position:sticky;top:88px;align-self:start;max-height:calc(100dvh - 104px);overflow-y:auto;scrollbar-width:thin}
+}
+.auth295-skel{min-height:100dvh}
+.auth295-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.auth295-form{display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:560px;width:100%;margin:0 auto;padding:22px 24px;box-sizing:border-box}
+.auth295-brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--purple);min-height:44px}
+.auth295-bar{display:block;width:42%;height:14px;border-radius:7px;background:#ede9fe}
+.auth295-bar-w{background:rgba(255,255,255,.35);width:min(320px,80%)}
+.auth295-bar-short{width:min(220px,60%)}
+.auth295-bar-title{width:55%;height:30px;border-radius:10px}
+.auth295-field{display:block;height:52px;border-radius:12px;background:#f5f3ff;border:1px solid #ede9fe}
+.auth295-btn{display:block;height:52px;border-radius:14px;background:#ddd6fe;margin-top:6px}
+@media(max-width:900px){.auth295-skel{grid-template-columns:minmax(0,1fr)!important}.auth295-side{padding:28px 20px 8px}.auth295-side img{width:84px;height:auto}}
+@media(prefers-reduced-motion:no-preference){.auth295-bar,.auth295-field,.auth295-btn{animation:auth295-pulse 1.4s ease-in-out infinite}}
+@keyframes auth295-pulse{0%,100%{opacity:1}50%{opacity:.55}}

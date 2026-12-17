@@ -184,8 +184,8 @@ export function ReferralPanel() {
     catch { toast("Copy failed — select the link manually."); }
   }
   return (
-    <section className="panel" aria-label={t("referral")}>
-      <h3>🤝 {t("referral")}</h3>
+    <section className="panel ref294-panel" aria-label={t("referral")}>
+      {/* i294 hero already titles the page; panel heading repeat removed */}
       {/* i292 not-live disclosure lives once in referral hero sub, never repeated here */}
       {user ? (
         <>

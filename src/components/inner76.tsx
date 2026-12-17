@@ -6,6 +6,7 @@
 // check, hover pale grey), skeleton blocks, Get Help modal and
 // Portfolio Add Work Sample modal. Own code/copy, promoter-only.
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom"; // i294 modal escapes header backdrop-filter containing block
 import { LineIcon } from "@/components/line-icon";
 import { useLang } from "@/lib/i18n";
 import { SegTabs74, Empty74 } from "@/components/ajgubi74";
@@ -39,7 +40,7 @@ export function Modal76({ open, onClose, title, sub, children, footer, label }: 
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prevOverflow211; prev211?.focus?.(); };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  return createPortal(
     <div className="modal76-back" role="dialog" aria-modal="true" aria-label={label || undefined} aria-labelledby={label ? undefined : titleId211}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal76" ref={panel}>
@@ -51,8 +52,7 @@ export function Modal76({ open, onClose, title, sub, children, footer, label }: 
         <div className="modal76-body">{children}</div>
         {footer && <div className="modal76-foot">{footer}</div>}
       </div>
-    </div>
-  );
+    </div>, document.body);
 }
 
 export function Drop76({ value, onChange, options, label, placeholder }: {
