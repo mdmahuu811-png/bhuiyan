@@ -4820,17 +4820,23 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i343 lite mode auto slow/save-data',adm343.includes('adm343-lite')&&adm343.includes('saveData'));
  ok('i343 email hook queue admin-only sending off',st343.includes('queueMoneyEmail343')&&rules343.includes('match /mailQueue343/{id}')&&adm343.includes('Email queue'));
 }
-{ // i34[34] onboarding (built as i342 local, merged onto remote i342 admin) gaps + mascot motion + tokens + dark audit (mobile CSS-first)
+{ // i34[0-9] onboarding (built as i342 local, merged onto remote i342 admin) gaps + mascot motion + tokens + dark audit (mobile CSS-first)
  const css342=R340("src/app/globals.css"), pf342=R340("src/app/dashboard/profile/page.tsx"), b342=R340("src/lib/build.ts");
  const layer342=css342.slice(css342.indexOf("/* i342 onboarding"));
- ok('i34[34] iteration 34[34]', /ITERATION = 34[34]/.test(b342) && /local-34[34]/.test(b342));
- ok('i34[34] gaps card existing checks pct only 6px dots next', pf342.includes("gaps342") && pf342.includes("checks.map") && pf342.includes('width: pct + "%"') && layer342.includes(".gaps342-bar{display:block;height:6px") && layer342.includes(".gaps342-dots i.next") && layer342.includes("#84cc16"));
- ok('i34[34] today checklist queue polish press done', layer342.includes(".today329 a,.today329 button{min-height:56px") && layer342.includes(".today329 .done329") && layer342.includes(".gaps330-bar{height:6px"));
- ok('i34[34] mascot blink bob reduced-motion off', layer342.includes("@keyframes blink342") && layer342.includes("scaleY(.82)") && layer342.includes("@keyframes bob342") && layer342.includes("prefers-reduced-motion:reduce") && layer342.includes("animation:none!important"));
- ok('i34[34] tokens card16 chip40 row72 h18 meta12', layer342.includes("border-radius:16px;padding:16px") && layer342.includes("min-height:40px") && layer342.includes("min-height:72px;padding:12px 16px") && layer342.includes("font-size:18px") && layer342.includes("font-size:12px"));
- ok('i34[34] blue leftovers purple mobile', layer342.includes(".pf306-verified{background:#6217ee}") && layer342.includes(".ai-pill-menu{background:#f5f3ff;color:#6217ee}") && !layer342.includes("#2563eb") && !layer342.includes("#0ea5e9"));
- ok('i34[34] dark audit cards lists profile taskbar no white', layer342.includes('html[data-theme="dark"] .dash-in77 .pf306-id') && layer342.includes("background:#17142b") && layer342.includes('html[data-theme="dark"] .tab307.tab328') && layer342.includes("background:rgba(23,20,43,.97)") && layer342.includes('html[data-theme="dark"] .rail340-card') && layer342.includes('html[data-theme="dark"] .apps85-list'));
- ok('i34[34] locks no heading search readd taskbar chat seg kept', !layer342.includes("browse84-filter") && css342.includes("height:calc(72px + env(safe-area-inset-bottom))") && css342.includes(".tab339-wordmark{height:13px") && R340("src/app/page.tsx").includes("items={[1,2]") && R340("src/lib/routes.ts").includes('methods: ["bKash", "Nagad", "Binance"]'));
+ ok('i34[0-9] iteration 34[0-9]', /ITERATION = 34[0-9]/.test(b342) && /local-34[0-9]/.test(b342));
+ ok('i34[0-9] gaps card existing checks pct only 6px dots next', pf342.includes("gaps342") && pf342.includes("checks.map") && pf342.includes('width: pct + "%"') && layer342.includes(".gaps342-bar{display:block;height:6px") && layer342.includes(".gaps342-dots i.next") && layer342.includes("#84cc16"));
+ ok('i34[0-9] today checklist queue polish press done', layer342.includes(".today329 a,.today329 button{min-height:56px") && layer342.includes(".today329 .done329") && layer342.includes(".gaps330-bar{height:6px"));
+ ok('i34[0-9] mascot blink bob reduced-motion off', layer342.includes("@keyframes blink342") && layer342.includes("scaleY(.82)") && layer342.includes("@keyframes bob342") && layer342.includes("prefers-reduced-motion:reduce") && layer342.includes("animation:none!important"));
+ ok('i34[0-9] tokens card16 chip40 row72 h18 meta12', layer342.includes("border-radius:16px;padding:16px") && layer342.includes("min-height:40px") && layer342.includes("min-height:72px;padding:12px 16px") && layer342.includes("font-size:18px") && layer342.includes("font-size:12px"));
+ ok('i34[0-9] blue leftovers purple mobile', layer342.includes(".pf306-verified{background:#6217ee}") && layer342.includes(".ai-pill-menu{background:#f5f3ff;color:#6217ee}") && !layer342.includes("#2563eb") && !layer342.includes("#0ea5e9"));
+ ok('i34[0-9] dark audit cards lists profile taskbar no white', layer342.includes('html[data-theme="dark"] .dash-in77 .pf306-id') && layer342.includes("background:#17142b") && layer342.includes('html[data-theme="dark"] .tab307.tab328') && layer342.includes("background:rgba(23,20,43,.97)") && layer342.includes('html[data-theme="dark"] .rail340-card') && layer342.includes('html[data-theme="dark"] .apps85-list'));
+ ok('i34[0-9] locks no heading search readd taskbar chat seg kept', !layer342.includes("browse84-filter") && css342.includes("height:calc(72px + env(safe-area-inset-bottom))") && css342.includes(".tab339-wordmark{height:13px") && R340("src/app/page.tsx").includes("items={[1,2]") && R340("src/lib/routes.ts").includes('methods: ["bKash", "Nagad", "Binance"]'));
+}
+{ // i345 completeness sweep
+ const st345=readFileSync('src/lib/store.ts','utf8'),adm345=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ ok('i345 all amounts aggregate',st345.includes('fetchAdminMoney345')&&adm345.includes('All amounts / সব হিসাব'));
+ ok('i345 committed cap remaining per campaign',adm345.includes('Committed')&&adm345.includes('Cap / promoter'));
+ ok('i345 method totals promoter totals',adm345.includes('By method / মাধ্যম অনুযায়ী')&&adm345.includes('Available {money308'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

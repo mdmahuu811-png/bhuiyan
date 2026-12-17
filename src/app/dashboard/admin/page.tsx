@@ -34,7 +34,7 @@ import {
   fetchAdminExpectedViews338,
   fetchAdminTriage339, sortTriage339, queueAge339, ageText339, // i339 (1.2)
   bulkSafe339, BULK_CAP339, oldestFirst339,
-  duplicateFlags341, exportAdminBackup343, reconcile343, queueMoneyEmail343, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
+  duplicateFlags341, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, queueMoneyEmail343, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, newOwnershipCode341, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
   type TriageRow339, type TriageKind339, type BulkAction339,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
@@ -509,6 +509,7 @@ export default function P() {
   // i329 (0.9+0.10) paginated queues + counts + URL/offline state.
   const [counts329, setCounts329] = useState<AdminCounts329 | null>(null);
   const [liab334, setLiab334] = useState<LiabilityBoard334 | null>(null); // i334 liability board
+  const [money345, setMoney345] = useState<AdminMoney345 | null>(null); // i345 all amounts
   const fundInitialRef334 = useRef(JSON.stringify(emptyForm308().fundedRecord334));
   const fundKnownRef334 = useRef(true); // i334 false = record unreadable, empty form must not wipe it
   type PageMeta329 = { cursor: AdminCursor329 | null; hasMore: boolean;
@@ -691,12 +692,13 @@ export default function P() {
   const refresh = useCallback(async (tabOverride?: Tab308) => {
     const seq309 = ++refreshSeq309.current; // i309 older refresh never overwrites newer
     const active = tabOverride || tabRef329.current;
-    const [countsR, healthR, annR, killR, liabR] = await Promise.allSettled([
+    const [countsR, healthR, annR, killR, liabR, moneyR] = await Promise.allSettled([
       fetchAdminCounts329(), fetchPublicHealth(), fetchAnnouncement(),
-      fetchKillSwitch324(), fetchLiability334()]); // i334 aggregates, 1 read each
+      fetchKillSwitch324(), fetchLiability334(), fetchAdminMoney345()]); // i334+i345 aggregates
     if (refreshSeq309.current !== seq309) return;
     if (countsR.status === "fulfilled") setCounts329(countsR.value);
     if (liabR.status === "fulfilled") setLiab334(liabR.value);
+    if (moneyR.status === "fulfilled") setMoney345(moneyR.value);
     if (healthR.status === "fulfilled") setHealth(healthR.value);
     if (annR.status === "fulfilled" && annR.value) setAnn(annR.value);
     if (killR.status === "fulfilled") setKill324(killR.value);
@@ -1188,6 +1190,30 @@ export default function P() {
                 : "⚠️ Brand money record could not load — publish Firestore rules (campaignFunding). / ব্র্যান্ডের টাকার রেকর্ড লোড হয়নি — Firestore rules (campaignFunding) পাবলিশ করুন।"}
               </p>}
           </div>
+          <div className="panel"><h3>🧮 All amounts / সব হিসাব</h3>
+            <div className="adm308-kpis" style={{ marginBottom: 8 }}>
+              {([["Budget (all)", "budgetAll", 1], ["Budget live", "budgetLive", 1], ["Budget paused", "budgetPaused", 1],
+                ["Budget draft", "budgetDraft", 1], ["Budget closed", "budgetClosed", 1],
+                ["Brand money received", "funded", 1], ["Coverage vs available", "coverage", 1],
+                ["Orders amount", "ordersAmount", 1], ["Orders paid", "ordersPaid", 1],
+                ["Orders remaining", "ordersRemaining", 1], ["Available", "available", 1],
+                ["Reserved (pending payout)", "reserved", 1], ["Payout gross (all)", "payoutGross", 1],
+                ["Payout paid", "payoutPaid", 1], ["Payout remaining", "payoutRemaining", 1],
+                ["Failed payout gross", "payoutFailedGross", 1],
+                ["bKash gross", "bkashPending", 1], ["Nagad gross", "nagadPending", 1], ["Binance gross", "binancePending", 1],
+                ["Counted views (all)", "ordersViews", 0],
+                ["Campaigns", "campsAll", 0], ["Live", "campsLive", 0], ["Draft", "campsDraft", 0],
+                ["Paused", "campsPaused", 0], ["Closed", "campsClosed", 0],
+                ["Orders", "ordersAll", 0], ["Proof waiting", "proofWaiting", 0],
+                ["Applied", "appliedApps", 0], ["Selected", "selectedApps", 0], ["Rejected", "rejectedApps", 0],
+                ["Paid payouts", "payoutPaidCount", 0], ["Failed payouts", "payoutFailed", 0],
+                ["Verified", "verified", 0], ["Public", "publicVisible", 0], ["Suspended", "suspended", 0],
+              ] as [string, string, number][]).map(([label, key, isMoney]) => (
+                <div className="adm308-kpi" key={key}><b>{!money345 || money345[key] === null || money345[key] === undefined
+                  ? "—" : isMoney ? money308(money345[key]!) : money345[key]!.toLocaleString("en-US")}</b><span>{label}</span></div>))}
+            </div>
+            <p className="adm308-muted">By method / মাধ্যম অনুযায়ী: bKash {money345?.bkashPending != null ? money308(money345.bkashPending) : "—"} · Nagad {money345?.nagadPending != null ? money308(money345.nagadPending) : "—"} · Binance {money345?.binancePending != null ? money308(money345.binancePending) : "—"}</p>
+          </div>
           {!!(counts329?.pendingPayouts || counts329?.pendingProofs || counts329?.pendingApps) &&
             <div className="panel"><h3>Needs you now / এখনই দরকার</h3>
               <div className="adm308-acts">
@@ -1356,7 +1382,11 @@ export default function P() {
                   : c.fundingKnown334 === false
                     ? <>🏦 Funding record unknown — publish Firestore rules (campaignFunding)<br /></>
                     : <>🏦 No brand money record yet / এখনো টাকার রেকর্ড নেই<br /></>}
-                Slots {c.selected || 0}/{c.creatorsNeeded || 0} selected · {appliedCount.get(c.id) || 0} applied
+                Slots {c.selected || 0}/{c.creatorsNeeded || 0} selected · {appliedCount.get(c.id) || 0} applied<br />
+                Cap / promoter {c.creatorsNeeded ? money308(Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded)) : "—"}
+                {" "}· Committed {c.creatorsNeeded ? money308(Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded) * (c.selected || 0)) : "—"}
+                {" "}· Budget left {money308((c.budgetCents ?? Math.round(c.budget * 100)) - (c.creatorsNeeded ? Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded) * (c.selected || 0) : 0))}
+                {" "}· Kill-fee {(c as { killFeePct342?: number }).killFeePct342 || 0}%
                 {c.deadlineDate ? ` · Deadline ${c.deadlineDate}` : ""}</div>
               <div className="adm308-acts">
                 <button className="btn btn-ghost" onClick={() => editCampaign(c)}>✏️ Edit</button>
@@ -2030,6 +2060,9 @@ export default function P() {
                   const paid = d.payouts.reduce((a, x) => a + (x.status === "paid" ? x.amountCents : 0), 0);
                   return <div className="adm308-muted" style={{ marginTop: 8, lineHeight: 1.7 }}>
                     Applications {d.applications.length} · Orders {d.orders.length} · Payouts {d.payouts.length} ({money308(paid)} paid) · Disputes {d.disputes.length} · Tickets {d.tickets.length}
+                    <br />Available {money308(Math.max(0, d.orders.filter((o) => ["pending payment", "completed"].includes(o.status.toLowerCase())).reduce((a, o) => a + o.amountCents, 0) - paid))}
+                    {" "}· Reserved {money308(d.payouts.filter((x) => ["requested", "processing", "pending", "approved"].includes(x.status.toLowerCase())).reduce((a, x) => a + x.amountCents, 0))}
+                    {" "}· Views {d.orders.reduce((a, o) => a + o.countedViews, 0).toLocaleString("en-US")}
                     {adm?.strikes341 ? <> · ⚠️ Strikes {adm.strikes341}</> : null}
                     {adm?.lastWarning341 ? <><br />⚠️ {adm.lastWarning341}</> : null}
                     {adm?.suspendReason341 ? <><br />⛔ {adm.suspendReason341}</> : null}

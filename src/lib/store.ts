@@ -1396,6 +1396,72 @@ export function oldestFirst339<T extends { createdAt?: string; id?: string }>(it
 // i322 tolerant receipt read: malformed/legacy entries dropped, never crash.
 
 
+
+// i345 completeness: every amount/count admin needs, aggregate reads.
+export type AdminMoney345 = Record<string, number | null>;
+export async function fetchAdminMoney345(): Promise<AdminMoney345> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const agg = async (col: string, field: string | null, statuses: string[] | null,
+    sumField?: string): Promise<number | null> => {
+    try {
+      const cons = field && statuses ? [fs.where(field, "in", statuses)] : [];
+      const spec: Record<string, unknown> = { n: fs.count() };
+      if (sumField) spec.s = fs.sum(sumField);
+      const snap = await timeout(fs.getAggregateFromServer(
+        fs.query(fs.collection(db, col), ...(cons as never[])) as never, spec as never));
+      const d = snap.data() as Record<string, number>;
+      return Math.max(0, Math.round(sumField ? (d.s || 0) : (d.n || 0)));
+    } catch { return null; }
+  };
+  const pend = ["requested", "processing", "pending", "approved", "scheduled"];
+  const avail = ["pending payment", "payment pending", "completed", "complete"];
+  const entries: [string, Promise<number | null>][] = [
+    ["budgetAll", agg("campaigns", null, null, "budgetCents")],
+    ["budgetLive", agg("campaigns", "status", ["live"], "budgetCents")],
+    ["budgetPaused", agg("campaigns", "status", ["paused"], "budgetCents")],
+    ["budgetDraft", agg("campaigns", "status", ["draft"], "budgetCents")],
+    ["budgetClosed", agg("campaigns", "status", ["closed", "completed", "cancelled"], "budgetCents")],
+    ["campsAll", agg("campaigns", null, null)], ["campsLive", agg("campaigns", "status", ["live"])],
+    ["campsDraft", agg("campaigns", "status", ["draft"])], ["campsPaused", agg("campaigns", "status", ["paused"])],
+    ["campsClosed", agg("campaigns", "status", ["closed", "completed", "cancelled"])],
+    ["funded", agg("campaignFunding", null, null, "amountCents")],
+    ["ordersAll", agg("orders", null, null)],
+    ["ordersAmount", agg("orders", null, null, "amountCents")],
+    ["ordersPaid", agg("orders", null, null, "paidCents311")],
+    ["ordersViews", agg("orders", null, null, "countedViews")],
+    ["availAmount", agg("orders", "status", avail, "amountCents")],
+    ["availPaid", agg("orders", "status", avail, "paidCents311")],
+    ["proofWaiting", agg("orders", "status", ["proof_submitted", "Proof submitted", "submitted", "under review"])],
+    ["selectedApps", agg("applications", "status", ["selected"])],
+    ["appliedApps", agg("applications", "status", ["applied"])],
+    ["rejectedApps", agg("applications", "status", ["rejected"])],
+    ["payoutGross", agg("payoutRequests", null, null, "amountCents")],
+    ["payoutPaid", agg("payoutRequests", null, null, "paidCents322")],
+    ["payoutPendingGross", agg("payoutRequests", "status", pend, "amountCents")],
+    ["payoutPendingPaid", agg("payoutRequests", "status", pend, "paidCents322")],
+    ["payoutFailed", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled"])],
+    ["payoutFailedGross", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled"], "amountCents")],
+    ["payoutPaidCount", agg("payoutRequests", "status", ["paid"])],
+    ["bkashPending", agg("payoutRequests", "method", ["bKash"], "amountCents")],
+    ["nagadPending", agg("payoutRequests", "method", ["Nagad"], "amountCents")],
+    ["binancePending", agg("payoutRequests", "method", ["Binance"], "amountCents")],
+    ["verified", agg("creators", "verified", [true] as never)],
+    ["publicVisible", agg("creators", "publicVisible", [true] as never)],
+    ["suspended", agg("users", "suspended", [true] as never)],
+  ];
+  const vals = await Promise.all(entries.map(([, v]) => v));
+  const out: AdminMoney345 = {};
+  entries.forEach(([k], i) => { out[k] = vals[i]; });
+  const sub = (a: string, b: string) => out[a] !== null && out[b] !== null ? Math.max(0, out[a]! - out[b]!) : null;
+  out.available = sub("availAmount", "availPaid");
+  out.reserved = sub("payoutPendingGross", "payoutPendingPaid");
+  out.ordersRemaining = sub("ordersAmount", "ordersPaid");
+  out.payoutRemaining = sub("payoutGross", "payoutPaid");
+  out.coverage = out.funded !== null && out.available !== null ? out.funded - out.available : null;
+  return out;
+}
+
 // i343 (2.2) backup: bounded 500/collection, admin-read only rules.
 export async function exportAdminBackup343(): Promise<{ at: string; truncated: string[]; data: Record<string, unknown[]> }> {
   const { db } = await import("@/lib/firebase");
