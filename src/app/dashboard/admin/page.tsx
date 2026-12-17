@@ -98,7 +98,7 @@ const CSS308 = `
 html[data-theme="dark"] .adm308 .panel,html[data-theme="dark"] .adm308-card,
 html[data-theme="dark"] .adm308-kpi,html[data-theme="dark"] .adm308-tab{background:#17142b;border-color:#2e2a45;color:#f1f5f9}
 html[data-theme="dark"] .adm308-kpi b{color:#c4b5fd}
-html[data-theme="dark"] .adm308-tab.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff}
+html[data-theme="dark"] .adm308-tab.on{background:linear-gradient(135deg,var(--purple),var(--purple-deep));color:#fff}
 html[data-theme="dark"] .adm308-sticky{background:#17142b}
 html[data-theme="dark"] .adm308-card:hover{border-color:#4c3a7d;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 @media(min-width:720px){.adm308-form{grid-template-columns:repeat(2,minmax(0,1fr))}.adm308-wide{grid-column:1/-1}

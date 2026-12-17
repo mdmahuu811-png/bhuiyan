@@ -476,7 +476,7 @@ export default function P() {
                   onChange={(e) => setF((c) => ({ ...c, channels: { ...c.channels, [k]: { ...c.channels[k], followers: e.target.value } } }))} />
                 <small className="pf73-help">{t("followersHint149")}</small>
                 {fol != null && !Number.isNaN(fol) && fol > 100_000_000 &&
-                  <small className="wallet149-err" style={{ color: "#b45309" }} role="status">{t("followersHuge150")}</small>}
+                  <small className="wallet149-err" style={{ color: "var(--purple-deep)" }} role="status">{t("followersHuge150")}</small>}
                 {f.channels[k].followers.trim() && (fol === null || Number.isNaN(fol)) &&
                   <small className="wallet149-err" role="alert">{t("followersBad150")}</small>}
               </div>}

@@ -3879,7 +3879,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-309.md','utf8'),prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),edit309=readFileSync('src/app/dashboard/profile/edit/page.tsx','utf8'),adm=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),dash=readFileSync('src/components/dash.tsx','utf8');
  ok('i309 profile edit separate dashboard page',edit309.includes('export { default } from "../page"')&&prof.includes('/dashboard/profile/edit')&&prof.includes('endsWith("/profile/edit")')&&prof.includes('{!edit200 && <div className="pf306-id">')&&prof.includes('{!edit200 && <section className="pf306-chans"'));
  ok('i309 admin kept mobile kept',adm.includes('adm308-tabs')&&dash.includes('tab307'));
- ok('i309 provenance',build.includes('ITERATION = 309')&&build.includes('local-309'));
+ ok('i309 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i310 superseded
  ok('i309 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
 }
 { // i310 deep bug-fix audit: money pipeline, state guards, mobile, chat
@@ -3894,6 +3894,20 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i310 mobile sticky tabs chat width tap targets',adm309.includes('overflow-x:clip')&&adm309.includes('top:calc(64px + env(safe-area-inset-top))')&&gl309.includes('.mascot-chat.ifto206-full{width:100%')&&gl309.includes('width:44px!important'));
  ok('i310 chat scoring safety history race',ms309.includes('share otp')&&ms309.includes('loadedKey309')&&ms309.includes('isComposing')&&ms309.includes('social309'));
  ok('i310 ai route auth en-bn only',rt309.includes('verifyFirebaseToken309')&&rt309.includes('sign_in_required')&&rt309.includes('Reply ONLY in English or Bangla'));
+}
+{ // i310 color match: profile/edit/tab/admin = site purple/lime tokens exactly
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-310.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),adm=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),lay=readFileSync('src/app/layout.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ const i310=css.slice(css.indexOf('/* i310 COLOR MATCH'));
+ ok('i310 profile black sky amber green off-colours gone',i310.includes('.pf306-edit{background:var(--purple)')&&i310.includes('.pf306-cam{background:var(--purple)')&&i310.includes('.pf306-verified{background:var(--purple)}')&&i310.includes('.pf306-verifbadge{color:var(--purple-deep);background:var(--lav)}')&&i310.includes('.pf306-status.on{color:var(--lime-dark);background:#f7fee7}')&&!/#171717|#0ea5e9|#92400e|#fef3c7|#15803d|#dcfce7|#e8e5df|#f4f4f2/.test(i310));
+ ok('i310 profile tokens ring tags channels',i310.includes('.pf306-arc{stroke:var(--lime-dark)}')&&i310.includes('.pf306-avatar{background:var(--lav);color:var(--purple)')&&i310.includes('.pf306-tags i{border-color:var(--border);color:var(--purple-deep);background:var(--lav)}')&&i310.includes('.pf306-chan-ico{border-color:var(--border);background:var(--lav)}')&&prof.includes('color: "var(--purple-deep)"')&&!prof.includes('#b45309'));
+ ok('i310 edit form tokens no 7c3aed a3e635',i310.includes('.pf73-headtile{background:linear-gradient(135deg,var(--purple),var(--purple-deep));color:var(--lime)}')&&i310.includes('.pf73-input:focus{outline:2px solid var(--purple)}')&&i310.includes('.pf73-switch.on{background:var(--lime-dark)}')&&i310.includes('.pf149-chip.on{background:var(--purple)')&&!/#7c3aed|#a3e635/.test(i310));
+ ok('i310 bottom tab tokens',i310.includes('.tab307 a.on{color:var(--purple);background:var(--lav)}')&&i310.includes('.tab307 i{background:var(--lime-dark)}')&&i310.includes('.tab307 a,.tab307 button{color:var(--gray)}')&&!/#7a8194|#ece9e2|#f3efff|#84cc16/.test(i310));
+ ok('i310 admin tokens theme exact purple hex',adm.includes('linear-gradient(135deg,var(--purple),var(--purple-deep))')&&!adm.includes('#7c3aed')&&lay.includes('themeColor: "#6217ee"')&&man.includes('theme_color: "#6217ee"'));
+ ok('i310 desktop human-eye hover focus no layout',i310.includes('@media(min-width:901px)')&&i310.includes('.pf306-chan:hover{background:var(--lav)}')&&i310.includes('focus-visible{outline:2px solid var(--purple)')&&i310.includes('prefers-reduced-motion:reduce'));
+ ok('i310 platform logo colours locked kept',prof.includes('"#1877F2"')&&prof.includes('"#FF0000"')&&prof.includes('["tiktok", "TikTok"'));
+ ok('i310 provenance',build.includes('ITERATION = 310')&&build.includes('local-310'));
+ ok('i310 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
+ ok('i310 splash faq2 locks',home.includes('[1,2].map'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

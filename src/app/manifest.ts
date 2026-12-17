@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display_override: ["standalone", "minimal-ui"], // i307 app window, never browser chrome first
     orientation: "portrait",
     background_color: "#faf9f7", // i307 splash matches in-app splash cream
-    theme_color: "#6d28d9",
+    theme_color: "#6217ee",
     lang: "en",
     categories: ["business", "productivity"], // i234 promoter, not shopping
     icons: [

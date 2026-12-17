@@ -5604,3 +5604,91 @@ html[data-theme="dark"] .ifto206 .mascot-chips button{background:#1e1838;color:#
 }
 html[data-theme="dark"] .ifto206 .mascot-msgs,html[data-theme="dark"] .ifto206 .mascot-chips{background:#17122b}
 html[data-theme="dark"] .ifto206 .ifto303-id small{color:#a8b3c7}
+/* i310 COLOR MATCH (owner): profile/edit/bottom-tab/admin colours =
+   site tokens exactly (purple/purple-deep/purple-dark/lime/lime-dark/
+   ink/gray/lav/border vars + site lavender/lime tints). Off-colours
+   removed: sample black edit/cam, sky verified, amber badge, generic
+   green connected, warm grays, edit-form violet/lime hexes, tab grays.
+   Real platform logo colours (Facebook/TikTok/YouTube) stay locked.
+   Desktop human-eye: purple-tint card hover, channel-row hover,
+   focus-visible purple rings, edit-button lift — no layout change. */
+.pf306-id,.pf306-chans{border-color:var(--border);box-shadow:0 1px 3px rgba(42,16,101,.05);transition:border-color .18s ease,box-shadow .18s ease}
+.pf306-avatar{background:var(--lav);color:var(--purple);box-shadow:0 0 0 5px var(--lav)}
+.pf306-cam{background:var(--purple);transition:background .15s ease,transform .15s ease}
+.pf306-cam:hover{background:var(--purple-deep);transform:scale(1.06)}
+.pf306-name,.pf306-chans-head h2,.pf306-chan,.pf306-strength-txt b,.pf306-ring b{color:var(--ink)}
+.pf306-verified{background:var(--purple)}
+.pf306-verifbadge{color:var(--purple-deep);background:var(--lav)}
+.pf306-idrow{color:var(--gray)}
+.pf306-idrow i{background:var(--lav);color:var(--purple-deep);font-weight:700}
+.pf306-copy{color:var(--purple-deep)}
+.pf306-copy:hover{color:var(--purple)}
+.pf306-bio{color:var(--ink)}
+.pf306-tags i{border-color:var(--border);color:var(--purple-deep);background:var(--lav)}
+.pf306-edit{background:var(--purple);box-shadow:0 10px 24px rgba(98,23,238,.28);transition:background .15s ease,transform .15s ease,box-shadow .15s ease}
+.pf306-edit:hover{background:var(--purple-deep);transform:translateY(-1px);box-shadow:0 14px 28px rgba(98,23,238,.32)}
+.pf306-track{stroke:#ede9fe}.pf306-arc{stroke:var(--lime-dark)}
+.pf306-strength-txt small,.pf306-chan-main small,.pf306-fol small{color:var(--gray)}
+.pf306-chan-url{color:var(--gray)!important}
+.pf306-complete,.pf306-manage{color:var(--purple-deep)}
+.pf306-complete:hover,.pf306-manage:hover{color:var(--purple)}
+.pf306-chan{border-top-color:var(--border);transition:background .15s ease}
+.pf306-chan-ico{border-color:var(--border);background:var(--lav)}
+.pf306-status{color:var(--gray);background:var(--lav)}
+.pf306-status.on{color:var(--lime-dark);background:#f7fee7}
+.pf306-edit:focus-visible,.pf306-cam:focus-visible,.pf306-chan:focus-visible,.pf306-manage:focus-visible,.pf306-complete:focus-visible,.pf306-copy:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+/* edit form (separate /dashboard/profile/edit page) same tokens */
+.pf73-headtile{background:linear-gradient(135deg,var(--purple),var(--purple-deep));color:var(--lime)}
+.pf73-headtxt h2,.pf73-sechead h2,.pf73-avatarblock b,.pf73-lbl{color:var(--ink)}
+.pf73-headtxt p,.pf73-sechead p,.pf73-avatarblock small,.pf73-help,.pf73-note{color:var(--gray)}
+.pf73-card{border-color:var(--border);box-shadow:0 1px 3px rgba(42,16,101,.05)}
+.pf73-secico{color:var(--purple)}
+.pf73-avatar{background:var(--lav);border-color:#ddd6fe;color:var(--purple)}
+.pf73-req{color:#ef4444}
+.pf73-input{border-color:var(--border);color:var(--ink)}
+.pf73-input:focus{outline:2px solid var(--purple)}
+.pf73-langchip{border-color:var(--border);color:var(--gray)}
+.pf73-langchip.on{border-color:#ddd6fe;background:var(--lav);color:var(--purple-deep)}
+.pf73-langchip input,.pf73-visible input{accent-color:var(--purple)}
+.pf73-catchip{background:var(--purple)}
+.pf73-dropzone{border-color:#ddd6fe;background:var(--lav);color:var(--ink)}
+.pf73-dropzone:hover{border-color:var(--purple);background:var(--lav)}
+.pf73-dropico{background:#ede9fe;color:var(--purple)}
+.pf73-social{background:var(--lav);border-color:var(--border)}
+.pf73-paycard{border-color:var(--border);color:var(--ink)}
+.pf73-paycard:hover{border-color:#ddd6fe}
+.pf73-paycard.on{border-color:var(--purple);background:var(--lav)}
+.pf73-paycard.on .pf73-radio{border-color:var(--purple);background:radial-gradient(circle,var(--purple) 0 5px,#fff 6px)}
+.pf73-paynum{background:var(--lav)}
+.pf73-toggle-row{background:var(--lav)}
+.pf73-switch.on{background:var(--lime-dark)}
+.pf73-checkok{color:var(--lime-dark)}
+.pf73-reach{background:linear-gradient(100deg,var(--lav),#ecfccb);border-color:var(--border)}
+.pf73-reachico{background:#ddd6fe;color:var(--purple)}
+.pf73-reachtxt b{color:var(--purple-deep)}
+.pf149-chip{border-color:var(--border);color:var(--ink)}
+.pf149-chip.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.pf149-primary{border-color:var(--border)}
+.pf149-primary.on{background:var(--lav);border-color:#ddd6fe;color:var(--purple-deep)}
+.pf149-open{border-color:var(--border);color:var(--purple)}
+.pf149-quietrow{color:var(--ink)}
+.pf149-quietrow small{color:var(--gray)}
+.pf149-savebar{border-color:var(--border);box-shadow:0 10px 30px rgba(42,16,101,.10)}
+.ok{background:#f7fee7;border-color:#ecfccb;color:var(--lime-dark)}
+/* bottom tab bar same tokens */
+@media(max-width:768px){
+ .tab307{border-top-color:var(--border);box-shadow:0 -10px 34px rgba(42,16,101,.10)}
+ .tab307 a,.tab307 button{color:var(--gray)}
+ .tab307 a.on{color:var(--purple);background:var(--lav)}
+ .tab307 i{background:var(--lime-dark)}
+ .tab307 a:focus-visible,.tab307 button:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+}
+/* desktop human-eye brainstorm: hover depth, no layout shift */
+@media(min-width:901px){
+ .pf306-id:hover,.pf306-chans:hover{border-color:#ddd6fe;box-shadow:0 16px 40px rgba(42,16,101,.10)}
+ .pf306-chan{border-radius:12px;padding-inline:12px;margin-inline:-12px;width:calc(100% + 24px)}
+ .pf306-chan:hover{background:var(--lav)}
+ .pf73-card{transition:border-color .18s ease,box-shadow .18s ease}
+ .pf73-card:hover{border-color:#ddd6fe;box-shadow:0 12px 32px rgba(42,16,101,.08)}
+}
+@media(prefers-reduced-motion:reduce){.pf306-edit,.pf306-cam,.pf306-id,.pf306-chans,.pf73-card{transition:none}.pf306-edit:hover,.pf306-cam:hover{transform:none}}
