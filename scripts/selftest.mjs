@@ -3858,6 +3858,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i308 dispute updates order promoter wording',st308.includes('resolveDispute308')&&adm308.includes('Release earnings to promoter')&&!adm308.includes('Refund brand')&&!adm308.includes('Release to creator'));
  ok('i308 mapping fixes selected rate cents',st308.includes('selectedCount239')&&st308.includes('ratePerMillionCents239) ? Number(d.ratePerMillionCents239) / 100'));
  ok('i308 mobile first no hscroll stacked cards big taps 16px inputs',adm308.includes('overflow-x:hidden')&&adm308.includes('adm308-tabs')&&adm308.includes('overflow-x:auto')&&adm308.includes('font-size:16px!important')&&adm308.includes('min-height:48px')&&adm308.includes('grid-template-columns:1fr')&&adm308.includes('@media(min-width:720px)')&&adm308.includes('adm308-sticky')&&!adm308.includes('<table'));
+ ok('i308 desktop polish dark theme brand palette',adm308.includes('desktop polish + dark theme')&&adm308.includes('linear-gradient(135deg,var(--purple)')&&adm308.includes('@media(min-width:1024px)')&&adm308.includes('html[data-theme="dark"] .adm308-card'));
  ok('i308 ops previews collapsed real queues first',adm308.includes('Preview panels archive')&&adm308.includes('<details'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");

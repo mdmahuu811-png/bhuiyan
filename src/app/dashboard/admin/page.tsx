@@ -80,6 +80,27 @@ const CSS308 = `
 .adm308-muted{color:var(--gray);font-size:14px;line-height:1.6}
 .adm308-sticky{position:sticky;bottom:0;background:#fff;padding:12px 0;z-index:5}
 .adm308-sticky .btn{width:100%;min-height:52px;font-size:16px}
+/* i308 desktop polish + dark theme: same pattern, prettier at every size */
+.adm308 .panel{border-radius:20px;box-shadow:0 10px 30px rgba(42,16,101,.06)}
+.adm308 .panel h3{font-size:20px;letter-spacing:-.01em;margin-bottom:6px}
+.adm308-tab{transition:.15s;box-shadow:0 2px 8px rgba(42,16,101,.05)}
+.adm308-tab:hover{border-color:var(--purple);color:var(--purple-deep)}
+.adm308-tab.on{background:linear-gradient(135deg,var(--purple),var(--purple-deep));color:#fff;box-shadow:0 8px 20px rgba(109,40,217,.28)}
+.adm308-card{background:#fff;box-shadow:0 4px 16px rgba(42,16,101,.05);transition:.15s}
+.adm308-card:hover{border-color:#ddd6fe;box-shadow:0 10px 26px rgba(42,16,101,.09)}
+.adm308-kpi{border-top:4px solid var(--purple);box-shadow:0 6px 18px rgba(42,16,101,.05)}
+.adm308-kpi:nth-child(2n){border-top-color:var(--lime-dark)}
+.adm308-kpi b{color:var(--purple-dark)}
+.adm308 .badge{vertical-align:2px}
+@media(min-width:1024px){.adm308 .panel{padding:28px}.adm308-card{padding:20px 22px}
+ .adm308-kpis{gap:14px}.adm308-kpi{padding:20px}.adm308-kpi b{font-size:28px}
+ .adm308-form{gap:16px}.adm308-tabs{padding-bottom:14px}}
+html[data-theme="dark"] .adm308 .panel,html[data-theme="dark"] .adm308-card,
+html[data-theme="dark"] .adm308-kpi,html[data-theme="dark"] .adm308-tab{background:#17142b;border-color:#2e2a45;color:#f1f5f9}
+html[data-theme="dark"] .adm308-kpi b{color:#c4b5fd}
+html[data-theme="dark"] .adm308-tab.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff}
+html[data-theme="dark"] .adm308-sticky{background:#17142b}
+html[data-theme="dark"] .adm308-card:hover{border-color:#4c3a7d;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 @media(min-width:720px){.adm308-form{grid-template-columns:1fr 1fr}.adm308-wide{grid-column:1/-1}
  .adm308-kpis{grid-template-columns:repeat(4,1fr)}.adm308-acts .btn{flex:0 1 auto}}
 `;
@@ -316,7 +337,7 @@ export default function P() {
             </div>}
           </div>
           {camps.filter(match).map((c) => (
-            <div className="adm308-card" key={c.id} style={{ background: "#fff" }}>
+            <div className="adm308-card" key={c.id}>
               <b>{c.title}</b> <span className={badgeCls(c.status)}>{c.status}</span>
               <div className="adm308-muted">{c.brand} · {c.category} · {c.platform}<br />
                 Budget ${c.budget.toLocaleString("en-US")} · Rate ${c.ratePerMillion ?? "—"}/1M views · {c.funded ? "Funded ✔" : "Not funded"}<br />
