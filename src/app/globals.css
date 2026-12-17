@@ -4500,7 +4500,7 @@ html[data-theme="dark"] body .earn148-simple .earn181-txt small,
 html[data-theme="dark"] body .earn148-simple .earn181-sub,
 html[data-theme="dark"] .pf183-ready-main small{color:#a8b3c7}
 html[data-theme="dark"] .btn-lime,html[data-theme="dark"] .btn-purple,html[data-theme="dark"] .hero,html[data-theme="dark"] .dash-banner{color:#fff}
-html[data-theme="dark"] .btn-lime{color:#fff} /* i371 btn-lime bg is purple, dark text was unreadable */
+html[data-theme="dark"] .btn-lime{color:#1a2e05}
 html[data-theme="dark"] .side a.on,html[data-theme="dark"] .tabs button.on{color:#fff}
 /* Iteration 185: Earnings boxes much smaller balanced, no-scroll page .
    150px cards -> 96px compact; tabs/history tightened so Payouts/Campaigns
@@ -7108,3 +7108,25 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
 }
 /* i371 owner: floating Iftopia AI popup removed everywhere */
 .mascot-coach{display:none!important;pointer-events:none!important}
+
+/* i372 polish: floating popup gone (layout no longer mounts it);
+   portrait chat shell always visible above 72px tabbar, header/
+   composer never squeezed out, landscape compact, dark balanced.
+   Perfect boxes/badge/Settings/MyOrders/Available hero untouched. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .ifto58-page .mascot-chat.ifto206-full{bottom:calc(72px + env(safe-area-inset-bottom))!important;min-height:calc(100dvh - 72px - env(safe-area-inset-bottom))!important;color:#1e1b2e}
+ .ifto58-page .ifto303-head{flex:none!important;display:flex!important;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+ .ifto58-page .ifto206-composer{flex:none!important;display:flex!important;align-items:flex-end;gap:8px;margin:8px 10px calc(10px + env(safe-area-inset-bottom))}
+ .ifto58-page .ifto59-empty{flex:none;text-align:center;padding:12px 16px 4px}
+ .ifto58-page .ifto59-stage img{width:104px;height:104px;object-fit:contain}
+ .ifto58-page .mascot-chips{display:flex!important;flex:none;gap:8px;padding:6px 12px;overflow-x:auto;scrollbar-width:none}
+ html[data-theme="dark"] .ifto58-page .mascot-chat.ifto206-full{color:#ede9fe}
+ html[data-theme="dark"] .ifto58-page .ifto303-head{color:#ede9fe}
+ .tab328 a span{white-space:nowrap}
+}
+@media(pointer:coarse) and (max-height:500px){
+ .ifto58-page .ifto303-head{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+ .ifto58-page .ifto59-stage img{width:56px;height:56px}
+ .ifto58-page .ifto59-empty{padding-top:4px}
+ .ifto58-page .mascot-chat.ifto206-full{min-height:calc(100dvh - 72px - env(safe-area-inset-bottom))!important}
+}

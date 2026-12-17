@@ -967,12 +967,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     </section>
   );
 }
-export function MascotCoach() { return null; // i371 owner: floating AI popup removed everywhere
-  const pathname = usePathname();
-  const dense311 = pathname && /^\/(login|signup|report|terms|privacy|refund-policy|creator-rules|dashboard\/admin|dashboard\/messages|dashboard\/iftopia)/.test(pathname);
-  if (dense311) return null;
-  return <MascotCoachInner311 pathname={pathname} />;
-}
+export function MascotCoach() { return null; } // i372 owner: floating AI popup removed everywhere (no hooks, never mounts)
 function MascotCoachInner311({ pathname }: { pathname: string | null }) {
   const { t } = useLang();
   // i205  phone-এ floating mascot-এর পিছনে black box. Root cause:

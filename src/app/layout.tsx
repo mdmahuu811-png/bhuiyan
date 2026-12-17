@@ -6,7 +6,6 @@ import { AuthProvider } from "@/lib/auth";
 import { AnnouncementBanner, ToastHost } from "@/components/widgets";
 import { Header, Footer, AppBottomNav } from "@/components/ui";
 import { PwaInstall, Offline314 } from "@/components/pwa";
-import { MascotCoach } from "@/components/mascot";
 import { SplashGate170 } from "@/components/splash";
 import { JsonLd } from "@/components/seo";
 import { organizationLd, websiteLd, langAlternates } from "@/lib/seo";
@@ -66,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AnnouncementBanner /><Header /><Offline314 /><PwaInstall />{/* i241 update notice in-flow above main */}
           <main id="main" tabIndex={-1}>{/* i265 skip-link target focusable: keyboard focus actually moves to main */}{children}</main>
           <Footer /><AppBottomNav />
-          <ToastHost />{/* i321 owner: cookie banner removed entirely */}<MascotCoach />{/* I67: header opens overlay, no floating duplicate */}
+          <ToastHost />{/* i321 cookie banner removed; i372 floating AI popup removed everywhere, center tab/sidebar only */}
         </AuthProvider></LangProvider>
       </body>
     </html>
