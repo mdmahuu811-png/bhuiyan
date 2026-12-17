@@ -32,6 +32,9 @@ function mapCampaign(id: string, d: Record<string, unknown>): Campaign {
   return {
     id, title: s("title", "Campaign"), brand: s("brand", "Brand"), category: s("category", "Comedy & Entertainment"),
     budget: n("budget", 0), creatorsNeeded: n("creatorsNeeded", 1), applied: n("applied", 0),
+    selected: Number.isInteger(d.selectedCount239) ? Number(d.selectedCount239) : n("selected", 0), // i308 selected slots were dropped in mapping
+    ratePerMillion: typeof d.ratePerMillion === "number" ? d.ratePerMillion
+      : Number.isInteger(d.ratePerMillionCents) ? Number(d.ratePerMillionCents) / 100 : undefined, // i308 cents fallback
     deadline: s("deadline", "Open"), desc: s("desc", s("brief", "")), funded: d.funded === true,
     platform: s("platform", "Facebook"), status: s("status","live"), deadlineDate: s("deadlineDate",""), rights: d.rights ? normalizeRights(d.rights) : undefined, assetPack: normaliseAssetPack(d.assetPack),
   };
@@ -251,10 +254,10 @@ export function dedupeApps236(items: AppDoc[]): AppDoc[] {
     if (!old || score(a) > score(old)) by.set(k, a); }
   return [...by.values()];
 }
-export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string };
+export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string; platformLink?: string; deliveryDate?: string; shortlisted308?: boolean };
 function mapApp(id: string, d: Record<string, unknown>): AppDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId") };
+  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId"), platformLink: s("platformLink"), deliveryDate: s("deliveryDate"), shortlisted308: d.shortlisted308 === true };
 }
 async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
   try {
@@ -311,10 +314,15 @@ export async function selectApplication239(adminUid: string, applicationId: stri
   }), 8000);
   return orderId;
 }
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[] };
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string };
 function mapOrder(id: string, d: Record<string, unknown>): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" ? d.ratePerMillion : undefined, countedViews: typeof d.countedViews === "number" ? d.countedViews : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests) };
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" ? d.ratePerMillion
+      : Number.isInteger(d.ratePerMillionCents239) ? Number(d.ratePerMillionCents239) / 100 : undefined, // i308 order stores cents239
+      countedViews: typeof d.countedViews === "number" ? d.countedViews : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests), campaignTitle: s("campaignTitle") || undefined,
+    adminNote: s("adminNote") || undefined, adminFlag: s("adminFlag") || undefined,
+    cancelRequestStatus: s("cancelRequestStatus") || undefined,
+    viewLedger308: Array.isArray(d.viewLedger308) ? (d.viewLedger308 as { date: string; views: number; note: string }[]) : undefined };
 }
 export async function fetchMyOrders(uid: string): Promise<OrderDoc[]> {
   try { // i236 creatorUid only; legacy brandUid never grants access
@@ -351,8 +359,8 @@ export async function fetchPendingUsers(): Promise<PendingUser[]> {
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "creators"), where("verificationStatus", "==", "pending"), limit(100))));
-    return snap.docs.map((x) => { const d = x.data(); return { uid: x.id, name: String(d.name || "Creator"), username: String(d.username || ""), category: String(d.category || ""), location: String(d.location || ""), status: "Pending review" }; });
+    const snap = await timeout(getDocs(query(collection(db, "creators"), where("verificationStatus", "in", ["pending", "appeal_pending"]), limit(100)))); // i308 appeals join the queue
+    return snap.docs.map((x) => { const d = x.data(); return { uid: x.id, name: String(d.name || "Creator"), username: String(d.username || ""), category: String(d.category || ""), location: String(d.location || ""), status: d.verificationStatus === "appeal_pending" ? "Appeal pending" : "Pending review" }; });
   } catch { return []; }
 }
 export async function setVerification(uid: string, approved: boolean) {
@@ -368,13 +376,13 @@ export async function setVerification(uid: string, approved: boolean) {
   b232.set(doc(db, "users", uid), patch, { merge: true });
   await timeout(b232.commit(), 8000);
 }
-export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string };
+export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string; category?: string; desc?: string; creatorsNeeded?: number; selected?: number; applied?: number; ratePerMillion?: number; platform?: string; deadlineDate?: string; funded?: boolean; assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap };
 export async function fetchAdminCampaigns(): Promise<AdminCampaign[]> {
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "campaigns"), limit(100))));
-    return snap.docs.map((x) => { const d = x.data(); return { id: x.id, title: String(d.title || "Campaign"), brand: String(d.brand || "Brand"), budget: typeof d.budget === "number" ? d.budget : 0, status: String(d.status || "pending-review") }; });
+    return snap.docs.map((x) => { const d = x.data(); const m = mapCampaign(x.id, d); return { id: x.id, title: m.title, brand: m.brand, budget: m.budget, status: String(d.status || "draft"), category: m.category, desc: m.desc, creatorsNeeded: m.creatorsNeeded, selected: m.selected, applied: m.applied, ratePerMillion: m.ratePerMillion, platform: m.platform, deadlineDate: m.deadlineDate, funded: m.funded, assetPack: m.assetPack, rights: m.rights }; });
   } catch { return []; }
 }
 export async function setCampaignStatus(id: string, status: string) {
@@ -580,7 +588,7 @@ export async function setDisputeStatus(id: string, status: string) {
 export const centsOf250 = (d: { amountCents?: unknown; amount?: unknown }): number =>
   Number.isInteger(d.amountCents) ? Math.max(0, Number(d.amountCents))
   : Math.round(Math.max(0, Number.isFinite(Number(d.amount)) ? Number(d.amount) : 0) * 100);
-export type PayoutDoc = { id: string; amount: number; amountCents?: number; method: string; account: string; status: string; createdAt?: string; reference?: string; holderName?: string }; // i152 no fee field: no invented fee, gross is the amount
+export type PayoutDoc = { id: string; amount: number; amountCents?: number; method: string; account: string; status: string; createdAt?: string; reference?: string; holderName?: string; ownerUid?: string }; // i152 no fee field: no invented fee, gross is the amount
 // Iteration 98 strict status enums (AI Studio/Duck brainstorm): exact
 // normalised tokens only — "unpaid" is not paid, "incomplete" is not
 // completed, "not selected" is not selected. One money definition:
@@ -1077,4 +1085,239 @@ export async function submitContactMessage(f: { topic: string; email: string; re
   }));
   try { localStorage.setItem("iftopia-contact236", String(Date.now())); localStorage.setItem("iftopia-contact-key236", f.idempotencyKey); } catch {}
   return id;
+}
+
+// ---- i308 Admin Control: full A-to-Z admin operations ----
+// Rules already grant isAdmin() these writes; this layer is UI-facing
+// store functions only. Money figures are always admin-entered real
+// values — nothing here invents a rate, fee, minimum or timeline.
+export type CampaignForm308 = {
+  title: string; brand: string; category: string; desc: string;
+  budget: number; creatorsNeeded: number; ratePerMillion: number;
+  platform: string; deadlineDate: string; funded: boolean; status: string;
+  assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap;
+};
+const briefVersion308 = (f: CampaignForm308) =>
+  "bv" + Math.abs([...(f.title + f.desc + f.ratePerMillion)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)).toString(36);
+function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
+  const title = f.title.trim().slice(0, 160), brand = f.brand.trim().slice(0, 100);
+  if (!title || !brand) throw new Error("campaign-title-brand-required");
+  if (!(f.budget > 0) || !(f.creatorsNeeded >= 1) || !(f.ratePerMillion > 0))
+    throw new Error("campaign-numbers-required"); // admin enters real budget/slots/rate
+  const pack = normaliseAssetPack(f.assetPack);
+  return {
+    title, brand, category: f.category.slice(0, 80), desc: f.desc.trim().slice(0, 4000),
+    budget: f.budget, creatorsNeeded: Math.floor(f.creatorsNeeded),
+    ratePerMillion: f.ratePerMillion,
+    ratePerMillionCents: Math.round(f.ratePerMillion * 100), // i308 both forms: selectApplication239 reads cents
+    platform: f.platform.slice(0, 80), deadlineDate: f.deadlineDate.slice(0, 10),
+    deadline: f.deadlineDate ? f.deadlineDate : "Open",
+    funded: f.funded === true,
+    status: ["draft", "live", "paused", "closed", "completed", "cancelled"].includes(f.status) ? f.status : "draft",
+    briefVersion: briefVersion308(f),
+    ...(pack ? { assetPack: pack } : {}),
+    ...(f.rights ? { rights: normalizeRights(f.rights) } : {}),
+  };
+}
+export async function adminCreateCampaign308(f: CampaignForm308): Promise<string> {
+  const { db } = await import("@/lib/firebase");
+  const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
+  const ref = await timeout(addDoc(collection(db, "campaigns"),
+    { ...campaignDoc308(f), selectedCount239: 0, applied: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }), 8000);
+  return ref.id;
+}
+export async function adminUpdateCampaign308(id: string, f: CampaignForm308, selectedCount: number) {
+  if (Math.floor(f.creatorsNeeded) < selectedCount)
+    throw new Error("slots-below-selected"); // i308 never shrink slots under already-selected promoters
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "campaigns", id), { ...campaignDoc308(f), updatedAt: serverTimestamp() }), 8000);
+}
+// i308 applied count: promoters cannot write campaigns (admin-only rules),
+// so the counter cannot be incremented on apply. Admin UI computes the
+// real applied count from the applications list instead of trusting it.
+export async function fetchAdminApplications308(): Promise<AppDoc[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "applications"), limit(300))));
+    return snap.docs.map((x) => mapApp(x.id, x.data()));
+  } catch { return []; }
+}
+export async function rejectApplication308(id: string, reason: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  // rejected promoter may reapply (submitApplicationDoc allows it)
+  await timeout(updateDoc(doc(db, "applications", id),
+    { status: "rejected", rejectionReason: reason.trim().slice(0, 500), updatedAt: serverTimestamp() }), 8000);
+}
+export async function shortlistApplication308(id: string, on: boolean) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  // flag only — status stays "applied" so selectApplication239 still works
+  await timeout(updateDoc(doc(db, "applications", id), { shortlisted308: on, updatedAt: serverTimestamp() }), 8000);
+}
+export async function fetchAdminOrders308(): Promise<OrderDoc[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "orders"), limit(300))));
+    return snap.docs.map((x) => mapOrder(x.id, x.data()));
+  } catch { return []; }
+}
+export async function adminUpdateOrder308(id: string, patch: Record<string, unknown>) {
+  const allowed = new Set(["status", "countedViews", "amountCents", "adminNote", "adminFlag",
+    "viewLedger308", "deliveryDate", "extensionRequests", "cancelRequestStatus", "proofApprovedAt308"]);
+  const clean: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(patch)) if (allowed.has(k)) clean[k] = v;
+  if (!Object.keys(clean).length) throw new Error("order-patch-not-allowed");
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "orders", id), { ...clean, updatedAt: serverTimestamp() }), 8000);
+}
+// i308 counted views + amount: admin confirms real counted views; amount
+// is integer cents, capped by caller at budget/creatorsNeeded. Ledger
+// entry appended every time; correction allowed only before paid.
+export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean) {
+  if (orderMoneyState98(order.status) === "paid") throw new Error("order-already-paid");
+  if (!Number.isInteger(views) || views < 0 || !Number.isInteger(amountCents) || amountCents < 0)
+    throw new Error("invalid-views-amount");
+  const ledger = [...(order.viewLedger308 || []),
+    { date: new Date().toISOString().slice(0, 10), views, note: note.trim().slice(0, 300) }].slice(-50);
+  await adminUpdateOrder308(order.id, {
+    countedViews: views, amountCents, viewLedger308: ledger,
+    ...(note.trim() ? { adminNote: note.trim().slice(0, 500) } : {}),
+    ...(approve ? { status: "approved", proofApprovedAt308: new Date().toISOString() } : {}),
+  });
+}
+export async function requestRevision308(id: string, note: string) {
+  if (!note.trim()) throw new Error("revision-note-required");
+  await adminUpdateOrder308(id, { status: "Revision requested", adminNote: note.trim().slice(0, 500) });
+}
+export async function decideExtension308(order: OrderDoc, index: number, confirm: boolean) {
+  const exts = order.extensions.map((e, i) => i === index ? { ...e, status: confirm ? "confirmed" as const : "declined" as const } : e);
+  await adminUpdateOrder308(order.id, {
+    extensionRequests: exts,
+    ...(confirm && exts[index] ? { deliveryDate: exts[index].newDate } : {}),
+  });
+}
+export async function decideCancel308(order: OrderDoc, approve: boolean) {
+  await adminUpdateOrder308(order.id, {
+    cancelRequestStatus: approve ? "approved" : "rejected",
+    ...(approve ? { status: "cancelled" } : {}),
+  });
+}
+export async function fetchAdminPayouts308(): Promise<PayoutDoc[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "payoutRequests"), limit(300))));
+    return snap.docs.map((x) => { const d = x.data(); const ca = d.createdAt as { toDate?: () => Date } | string | undefined; return {
+      id: x.id, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined,
+      amount: centsOf250(d) / 100, method: String(d.method || ""), account: String(d.account || ""),
+      status: String(d.status || "requested"), ownerUid: String(d.ownerUid || ""),
+      createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
+      reference: typeof d.reference === "string" ? d.reference : undefined,
+      holderName: typeof d.holderName === "string" ? d.holderName : undefined }; });
+  } catch { return []; }
+}
+// i308 admin notification producer (rules: notifications create is admin-only)
+export async function createNotification308(ownerUid: string, icon: string, text: string, href = "/dashboard") {
+  if (!ownerUid || !text.trim()) return;
+  const { db } = await import("@/lib/firebase");
+  const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(addDoc(collection(db, "notifications"), {
+    ownerUid, icon: icon.slice(0, 8), text: text.trim().slice(0, 300),
+    href: href.startsWith("/") && href.length <= 120 ? href : "/dashboard",
+    read: false, createdAt: serverTimestamp(),
+  }), 8000);
+}
+export type AdminUser308 = { uid: string; name: string; username: string; category: string; location: string;
+  verified: boolean; verificationStatus: string; publicVisible: boolean; platforms: string[];
+  socials: Record<string, string>; followers: string; bio: string };
+export async function fetchAdminUsers308(): Promise<AdminUser308[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "creators"), limit(300))));
+    return snap.docs.map((x) => { const d = x.data(); return {
+      uid: x.id, name: String(d.name || "Promoter"), username: String(d.username || ""),
+      category: String(d.category || ""), location: String(d.location || ""),
+      verified: d.verified === true, verificationStatus: String(d.verificationStatus || ""),
+      publicVisible: d.publicVisible === true,
+      platforms: Array.isArray(d.platforms) ? (d.platforms as string[]) : [],
+      socials: (d.socials && typeof d.socials === "object") ? (d.socials as Record<string, string>) : {},
+      followers: String(d.followers || "—"), bio: String(d.bio || "") }; });
+  } catch { return []; }
+}
+export async function setPublicVisible308(uid: string, visible: boolean) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, writeBatch } = await import("firebase/firestore");
+  const b = writeBatch(db);
+  b.set(doc(db, "creators", uid), { publicVisible: visible }, { merge: true });
+  b.set(doc(db, "users", uid), { publicVisible: visible }, { merge: true });
+  await timeout(b.commit(), 8000);
+}
+export type DeletionReq308 = { uid: string; reason: string; at: string; status: string };
+export async function fetchDeletionRequests308(): Promise<DeletionReq308[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "users"),
+      where("deletionRequest.status", "==", "requested"), limit(100))));
+    return snap.docs.map((x) => { const r = (x.data().deletionRequest || {}) as Record<string, unknown>;
+      return { uid: x.id, reason: String(r.reason || ""), at: String(r.at || ""), status: String(r.status || "") }; });
+  } catch { return []; }
+}
+export async function markDeletionHandled308(uid: string) {
+  // Auth-account deletion itself stays in Firebase console (no server here)
+  const { db } = await import("@/lib/firebase");
+  const { doc, setDoc } = await import("firebase/firestore");
+  await timeout(setDoc(doc(db, "users", uid),
+    { deletionRequest: { status: "handled", handledAt: new Date().toISOString() } }, { merge: true }), 8000);
+}
+export type ContactMsg308 = { id: string; topic: string; email: string; reference: string; message: string; status: string; senderUid: string };
+export async function fetchAdminContactMessages308(): Promise<ContactMsg308[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "contactMessages"), limit(200))));
+    return snap.docs.map((x) => { const d = x.data(); return { id: x.id, topic: String(d.topic || ""),
+      email: String(d.email || ""), reference: String(d.reference || ""), message: String(d.message || ""),
+      status: String(d.status || "open"), senderUid: String(d.senderUid || "") }; });
+  } catch { return []; }
+}
+export async function setContactStatus308(id: string, status: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+  await timeout(updateDoc(doc(db, "contactMessages", id), { status, updatedAt: serverTimestamp() }), 8000);
+}
+export type AdminReview308 = ReviewDoc & { creatorUsername: string };
+export async function fetchAdminReviews308(): Promise<AdminReview308[]> {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { collection, getDocs, query, limit } = await import("firebase/firestore");
+    const snap = await timeout(getDocs(query(collection(db, "reviews"), limit(200))));
+    return snap.docs.map((x) => { const d = x.data(); return { id: x.id,
+      name: String(d.brandName || d.name || "Review"), stars: typeof d.stars === "number" ? d.stars : 5,
+      text: String(d.text || ""), creatorUsername: String(d.creatorUsername || ""),
+      when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "" }; });
+  } catch { return []; }
+}
+export async function deleteReview308(id: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, deleteDoc } = await import("firebase/firestore");
+  await timeout(deleteDoc(doc(db, "reviews", id)), 8000);
+}
+// i308 dispute decision also updates the order (promoter-only model:
+// release earnings to the promoter, or close without release)
+export async function resolveDispute308(disputeId: string, orderId: string, releaseToPromoter: boolean) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, writeBatch, serverTimestamp } = await import("firebase/firestore");
+  const b = writeBatch(db);
+  b.update(doc(db, "disputes", disputeId),
+    { status: releaseToPromoter ? "resolved-promoter" : "resolved-closed", updatedAt: serverTimestamp() });
+  if (orderId) b.update(doc(db, "orders", orderId),
+    { status: releaseToPromoter ? "approved" : "Dispute closed", updatedAt: serverTimestamp() });
+  await timeout(b.commit(), 8000);
 }

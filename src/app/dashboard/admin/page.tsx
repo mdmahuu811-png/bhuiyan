@@ -1,8 +1,34 @@
-"use client"; import { useEffect,useState } from "react"; import { DashShell } from "@/components/dash"; import { creators, badgeCls } from "@/lib/data";
-import { useAuth } from "@/lib/auth"; import { fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus, fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes, setDisputeStatus, saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs, type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc, type ReportDoc, type AuditEntry } from "@/lib/store";
+"use client";
+// i308 Admin Control — A-to-Z admin, mobile-first. Shell/sidebar unchanged;
+// everything lives inside this page. Real queues first, old preview
+// panels collapsed at the bottom. Money figures are admin-entered only.
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { DashShell } from "@/components/dash";
+import { badgeCls, categories, accruedFor } from "@/lib/data";
+import { useAuth } from "@/lib/auth";
 import { DemoBadge, toast } from "@/components/widgets";
 import { AdminTriage } from "@/components/lifecycle";
 import { triageItem } from "@/lib/lifecycle";
+import { RIGHT_ROWS, DEFAULT_RIGHTS, type RightsMap } from "@/lib/proof";
+import { validateAssetPack } from "@/lib/control";
+import {
+  fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus,
+  fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes,
+  saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs,
+  fetchPublicHealth, selectApplication239, updatePayoutStatus98, payoutStatus98,
+  orderMoneyState98, centsOf250,
+  adminCreateCampaign308, adminUpdateCampaign308, fetchAdminApplications308,
+  rejectApplication308, shortlistApplication308, fetchAdminOrders308,
+  setCountedViews308, requestRevision308, decideExtension308, decideCancel308,
+  fetchAdminPayouts308, createNotification308, fetchAdminUsers308,
+  setPublicVisible308, fetchDeletionRequests308, markDeletionHandled308,
+  fetchAdminContactMessages308, setContactStatus308, fetchAdminReviews308,
+  deleteReview308, resolveDispute308,
+  type PendingUser, type AdminCampaign, type TicketDoc, type DisputeDoc,
+  type ReportDoc, type AuditEntry, type AppDoc, type OrderDoc, type PayoutDoc,
+  type AdminUser308, type DeletionReq308, type ContactMsg308, type AdminReview308,
+  type CampaignForm308,
+} from "@/lib/store";
 import { AdminOpsPanel, LaunchPanel, SupportMacrosPanel, GoNoGoPanel, GrowthImplPanel, ConsolidationPanel } from "@/components/ops18";
 import { EnterprisePanel, RegionalPanel, Year2Panel, SliceCPanel, SliceDEPanel } from "@/components/ops19";
 import { SliceAB20Panel, Grok20Panel, StatesDispute20Panel, Remediation20Panel } from "@/components/ops20";
@@ -33,126 +59,655 @@ import { Payout44Panel, Dispute44Panel, Verify44Panel, Chat44Panel } from "@/com
 import { Notif45Panel, Support45Panel, Admin45Panel, Chat45Panel } from "@/components/ops45";
 import { Priv46Panel, Analytics46Panel, Chat46Panel } from "@/components/ops46";
 import { Ref47Panel, Pro47Panel, Price47Panel, Chat47Panel } from "@/components/ops47";
-export default function P(){const{user,role}=useAuth();const isAdmin=role==="admin";
-const[state,setState]=useState<Record<string,string>>({});const[pending,setPending]=useState<PendingUser[]|null>(null);
-const[camps,setCamps]=useState<AdminCampaign[]>([]);const[campState,setCampState]=useState<Record<string,string>>({});
-const[tickets,setTickets]=useState<TicketDoc[]>([]);const[ticketState,setTicketState]=useState<Record<string,string>>({});
-const[disputes,setDisputes]=useState<DisputeDoc[]>([]);const[dispState,setDispState]=useState<Record<string,string>>({});
-const[adminReply,setAdminReply]=useState<Record<string,string>>({});const[reports,setReports]=useState<ReportDoc[]>([]);const[repState,setRepState]=useState<Record<string,string>>({});const[audit,setAudit]=useState<AuditEntry[]>([]);
-const[ann,setAnn]=useState({on:false,text:""});const[tmpl,setTmpl]=useState(0);
-useEffect(()=>{try{const a=JSON.parse(localStorage.getItem("bhuiyan-announcement")||"null");if(a)setAnn(a)}catch{}},[]);
-useEffect(()=>{if(isAdmin){fetchPendingUsers().then(setPending);fetchAdminCampaigns().then(setCamps);fetchAdminTickets().then(setTickets);fetchAdminDisputes().then(setDisputes);fetchAdminReports().then(setReports);fetchAuditLogs().then(setAudit)}},[isAdmin]);
-async function auditLog(action:string,target:string,detail=""){const e=await logAudit(user?.uid||"demo-admin",user?.name||"Admin (demo)",action,target,detail);setAudit(prev=>[e,...prev])}
-const live=isAdmin&&pending!==null;const queue=creators.slice(0,6);
-async function decide(uid:string,ok:boolean){setState({...state,[uid]:ok?"Approved":"Rejected"});
- try{await setVerification(uid,ok);await auditLog(ok?"verify.approve":"verify.reject",uid);toast(ok?"Promoter verified ✔ — badge unlocked":"Verification rejected")}
- catch{toast("Updated on screen only — cloud sync failed (check connection / permissions).")}}
-async function camp(id:string,status:string){setCampState({...campState,[id]:status});
- try{await setCampaignStatus(id,status);await auditLog("campaign."+status,id);toast("Campaign "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
-async function ticket(id:string,status:string){setTicketState({...ticketState,[id]:status});
- try{await setTicketStatus(id,status);await auditLog("ticket."+status,id);toast("Ticket "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
-async function ticketReply(tk:TicketDoc){const text=(adminReply[tk.id]||"").trim();if(!text)return;
- setTickets(tickets.map(x=>x.id===tk.id?{...x,replies:[...x.replies,{from:"Support",text}]}:x));setAdminReply({...adminReply,[tk.id]:""});
- try{await replyTicket(tk.id,"Support",text);await setTicketStatus(tk.id,"answered");await auditLog("ticket.reply",tk.id);setTicketState({...ticketState,[tk.id]:"answered"});toast("Reply sent")}
- catch{toast("Reply shown on screen only — cloud sync failed.")}}
-async function dispute(id:string,status:string){setDispState({...dispState,[id]:status});
- try{await setDisputeStatus(id,status);await auditLog("dispute."+status,id);toast("Dispute "+status)}catch{toast("Updated on screen only — cloud sync failed.")}}
-const waiting=live?pending!.filter(u=>!state[u.uid]).length:queue.filter(c=>!state[c.id]).length;
-if(!isAdmin)return(<DashShell title="Admin" sub="Admin access only."><div className="panel"><h3>No admin access</h3><p style={{color:"var(--gray)",lineHeight:1.7}}>This account is not an admin, so no queues or actions are shown. Admin role is granted only through the protected setup process — nobody can grant it to themselves from the website.</p></div></DashShell>); // i264 non-admin never sees demo queue/actions
-return(<DashShell title="Admin · Verification & moderation" sub={isAdmin?"Review pending promoters and moderate campaigns. Approve only after checking socials and portfolio.":"Demo queue — in production only admin accounts see real data. Your role: "+role}>
-<div style={{marginBottom:14}}><DemoBadge live={live}/></div>
-<div className="kpis"><div className="kpi"><b>{waiting}</b><span>Waiting review</span></div>
-<div className="kpi"><b>{Object.values(state).filter(s=>s==="Approved").length}</b><span>Approved today</span></div>
-<div className="kpi"><b>{Object.values(state).filter(s=>s==="Rejected").length}</b><span>Rejected</span></div>
-<div className="kpi"><b>{tickets.filter(x=>(ticketState[x.id]||x.status)==="open").length}</b><span>Open tickets</span></div>
-<div className="kpi"><b>{disputes.filter(x=>(dispState[x.id]||x.status)==="open").length}</b><span>Open disputes</span></div></div>
-<AdminTriage items={[
-...disputes.map(d=>triageItem("dispute",d.id,d.reason,dispState[d.id]||d.status)),
-...reports.map(r=>triageItem("report",r.id,r.reason+" · "+(r.targetName||r.targetId),repState[r.id]||r.status)),
-...tickets.map(tk=>triageItem("ticket",tk.id,tk.subject,ticketState[tk.id]||tk.status)),
-...(live?pending!.map(u=>triageItem("verification",u.uid,u.name+" · "+u.category,state[u.uid]||u.status)):queue.filter(c=>!state[c.id]).map(c=>triageItem("verification",c.id,c.name+" (demo)","pending"))),
-...camps.filter(c=>!/live/i.test(campState[c.id]||c.status)).map(c=>triageItem("campaign",c.id,c.title,campState[c.id]||c.status)),
-]}/>
-<Ref47Panel/><Pro47Panel/><Price47Panel/><Chat47Panel/><Priv46Panel/><Analytics46Panel/><Chat46Panel/><Notif45Panel/><Support45Panel/><Admin45Panel/><Chat45Panel/><Payout44Panel/><Dispute44Panel/><Verify44Panel/><Chat44Panel/><Checkout43Panel/><Chat43Panel/><Perp43Panel/><Arena43Panel/><Dash42Panel/><Order42Panel/><Browse42Panel/><Arena42Panel/><Data41Panel/><Settings41Panel/><Auth41Panel/><Poe41Panel/><Creator40Panel/><Camp40Panel/><Onboard40Panel/><Mobile40Panel/><Pro39Panel/><Price39Panel/><Search39Panel/><Adm38Panel/><Sec38Panel/><Dash38Panel/><Notif37Panel/><Supp37Panel/><Masc37Panel/><Ver36Panel/><Brand36Panel/><Mist36Panel/><Disp35Panel/><Share35Panel/><Mist35Panel/><Pay34Panel/><Proof34Panel/><Splash34Panel/><Mist34Panel/><Fund33Panel/><Order33Panel/><Icon33Panel/><Qwen33Panel/><Mist33Panel/><Camp32Panel/><Word32Panel/><Read32Panel/><Mist32Panel/><Wordmark31Panel/><Camp31Panel/><Entry31Panel/><Duck31Panel/><Dash30Panel/><Trust30Panel/><Seo30Panel/><Onboard30Panel/><Checkout29Panel/><Glossary29Panel/><Lang28Panel/><Order28Panel/><Header27Panel/><Campaign27Panel/><Search26Panel/><Asset26Panel/><Mino25Panel/><Trust25Panel/><Fork24Panel/><Simple24Panel/><GateE23Panel/><Trust23Panel/><Seo23Panel/><SliceD22Panel/><At24Panel/><Mobile22Panel/><SliceC21Panel/><I18nCoverage21Panel/><Vendor21Panel/><Remediation20Panel/><SliceAB20Panel/><Grok20Panel/><StatesDispute20Panel/><GoNoGoPanel/><SliceCPanel/><SliceDEPanel/><EnterprisePanel/><RegionalPanel/><Year2Panel/><GrowthImplPanel/><ConsolidationPanel/><AdminOpsPanel/><LaunchPanel/><SupportMacrosPanel/>
-<div className="panel" style={{marginBottom:18}}><h3>Verification queue</h3>
-{live?(pending!.length?pending!.map(u=>{const s=state[u.uid]||u.status;return(
-<div className="row" key={u.uid}><div><b>{u.name}</b><div style={{color:"var(--gray)",fontSize:14}}>@{u.username} · {u.category} · {u.location}</div></div>
-<div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(s)}>{s}</span>
-<button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={()=>decide(u.uid,true)}>✔ Approve</button>
-<button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={()=>decide(u.uid,false)}>Reject</button></div></div>)})
-:<p style={{color:"var(--gray)"}}>No promoters waiting for verification right now. 🎉</p>)
-:queue.map(c=>{const s=state[c.id]||(c.verified?"Approved":"Pending review");return(
-<div className="row" key={c.id}><div><b>{c.name}</b><div style={{color:"var(--gray)",fontSize:14}}>{c.category} · {c.location} · {c.followers} followers · {c.platforms.join(", ")} (demo)</div></div>
-<div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(s)}>{s}</span>
-<button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={()=>setState({...state,[c.id]:"Approved"})}>✔ Approve</button>
-<button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={()=>setState({...state,[c.id]:"Rejected"})}>Reject</button></div></div>)})}
-<p style={{color:"var(--gray)",fontSize:14}}>Approving unlocks the verified badge on the promoter profile. Email + in-app notification follow in the live system.</p></div>
-<div className="panel" style={{marginBottom:18}}><h3>Campaign moderation</h3>
-{isAdmin?(camps.length?camps.map(c=>{const s=campState[c.id]||c.status;return(
-<div className="row" key={c.id}><div><b>{c.title}</b><div style={{color:"var(--gray)",fontSize:14}}>{c.brand} · budget ${c.budget.toLocaleString("en-US")}</div></div>
-<div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(s)}>{s}</span>
-<button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={()=>camp(c.id,"live")}>✔ Approve live</button>
-<button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={()=>camp(c.id,"paused")}>⏸ Pause</button></div></div>)})
-:<p style={{color:"var(--gray)"}}>No live campaigns in Firestore yet.</p>)
-:<p style={{color:"var(--gray)"}}>Campaign approve/pause appears here for admin accounts{user?"":" — log in as admin"}.</p>}
-</div>
-<div className="panel" style={{marginBottom:18}}><h3>🎧 Support ticket queue</h3>
-{isAdmin?(tickets.length?tickets.map(tk=>{const st=ticketState[tk.id]||tk.status;return(
-<div key={tk.id} style={{borderTop:"1px solid var(--line)",padding:"14px 0"}}>
-<div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><b>{tk.subject}</b><span className={badgeCls(st)}>{st}</span></div>
-<p style={{color:"var(--gray)",fontSize:13,margin:"4px 0"}}>{tk.category} · ref {tk.id.slice(0,8)}</p>
-<p style={{lineHeight:1.6,margin:"6px 0"}}>{tk.body}</p>
-{tk.replies.map((r,i)=>(<div key={i} className="ok" style={{marginTop:8}}><b>{r.from}:</b> {r.text}</div>))}
-<div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
-<input className="input" style={{flex:1,minWidth:200}} placeholder="Reply as Support…" aria-label={"Reply to "+tk.subject} value={adminReply[tk.id]||""} onChange={e=>setAdminReply({...adminReply,[tk.id]:e.target.value})}/>
-<button className="btn btn-purple" onClick={()=>ticketReply(tk)}>Reply</button>
-<button className="btn btn-ghost" onClick={()=>ticket(tk.id,"closed")}>Close</button>
-<button className="btn btn-ghost" onClick={()=>ticket(tk.id,"open")}>Reopen</button></div></div>)})
-:<p style={{color:"var(--gray)"}}>No support tickets in Firestore yet.</p>)
-:<p style={{color:"var(--gray)"}}>Ticket queue appears here for admin accounts.</p>}
-</div>
-<div className="panel"><h3>⚖️ Dispute queue</h3>
-{isAdmin?(disputes.length?disputes.map(d=>{const st=dispState[d.id]||d.status;return(
-<div className="row" key={d.id}><div><b>{d.reason}</b>
-<div style={{color:"var(--gray)",fontSize:14}}>Order {d.orderId.slice(0,12)} · {d.detail}{d.evidenceLink?<> · <a href={d.evidenceLink} target="_blank" rel="noreferrer" style={{fontWeight:700}}>evidence ↗</a></>:""}</div></div>
-<div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(st)}>{st}</span>
-<button className="btn btn-lime" style={{padding:"8px 16px",fontSize:14}} onClick={()=>dispute(d.id,"resolved-brand")}>Refund brand</button>
-<button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={()=>dispute(d.id,"resolved-creator")}>Release to creator</button>
-<button className="btn btn-ghost" style={{padding:"8px 16px",fontSize:14}} onClick={()=>dispute(d.id,"under-review")}>Under review</button></div></div>)})
-:<p style={{color:"var(--gray)"}}>No disputes in Firestore yet. Held money freezes automatically when one opens.</p>)
-:<p style={{color:"var(--gray)"}}>Dispute queue appears here for admin accounts.</p>}
-</div>
 
-<div className="panel" style={{marginBottom:18}}><h3>🚩 Guest reports queue</h3>
-{isAdmin?(reports.length?reports.map(r=>{const st=repState[r.id]||r.status;return(
-<div className="row" key={r.id}><div><b>{r.reason}</b>
-<div style={{color:"var(--gray)",fontSize:14}}>{r.id} · {r.targetType}: {r.targetName||r.targetId} · {r.detail}{r.evidenceLink?<> · <a href={r.evidenceLink} target="_blank" rel="noreferrer" style={{fontWeight:700}}>evidence ↗</a></>:""}{r.blockRequested?" · block requested":""}</div></div>
-<div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span className={badgeCls(st)}>{st}</span>
-{["under-review","action-taken","dismissed"].map(s=>(<button key={s} className="btn btn-ghost" style={{padding:"8px 14px",fontSize:13}} onClick={async()=>{setRepState({...repState,[r.id]:s});try{await setReportStatus(r.id,s);await auditLog("report."+s,r.id,r.reason);toast("Report "+s)}catch{toast("Updated on screen only — server sync needs rules redeploy / admin access.")}}}>{s}</button>))}</div></div>)})
-:<p style={{color:"var(--gray)"}}>No guest reports in Firestore yet. Reports from /report appear here after the iteration-9 rules redeploy; until then reporters keep a device copy with their receipt reference.</p>)
-:<p style={{color:"var(--gray)"}}>Report queue appears here for admin accounts. Anyone can file at <a href="/report" style={{fontWeight:800}}>/report</a> without an account.</p>}
-</div>
-<div className="panel" style={{marginBottom:18}}><h3>🧾 Admin audit log</h3>
-<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Who did what, when — verification, moderation, tickets, disputes, payouts, announcements, reports. Entries are append-only; server copy needs the iteration-9 rules redeploy, device copy is kept meanwhile.</p>
-{audit.length?audit.slice(0,30).map(e=>(
-<div className="row" key={e.id}><span><b>{e.action}</b> · {e.target}{e.detail?` · ${e.detail}`:""}<br/><small style={{color:"var(--gray)"}}>{e.actor}</small></span>
-<span className="badge gray">{e.when?new Date(e.when).toLocaleString("en-GB"):""}</span></div>))
-:<p style={{color:"var(--gray)"}}>No admin actions recorded on this device yet — actions you take above appear here.</p>}
-</div>
-<div className="panel" style={{marginBottom:18}}><h3>📣 Announcement banner</h3>
-<p style={{color:"var(--gray)",fontSize:14,lineHeight:1.6}}>Admin saves go to server config (siteConfig, rules redeployed 2026-12-14 04:40) and show for everyone; device preview remains as fallback.</p>
-<div style={{display:"flex",gap:10,flexWrap:"wrap"}}><input className="input" style={{flex:1,minWidth:220}} placeholder="Banner text…" aria-label="Announcement text" value={ann.text} onChange={e=>setAnn({...ann,text:e.target.value})}/>
-<button className="btn btn-purple" onClick={async()=>{const v={...ann,on:true};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(true,v.text);await auditLog("announcement.on","siteConfig",v.text.slice(0,80));toast("Announcement ON for everyone")}catch{toast("Announcement on (this device) — server save failed, check connection/permissions")}}}>Turn on</button>
-<button className="btn btn-ghost" onClick={async()=>{const v={...ann,on:false};setAnn(v);localStorage.setItem("bhuiyan-announcement",JSON.stringify(v));try{await saveAnnouncement(false,v.text);await auditLog("announcement.off","siteConfig");toast("Announcement OFF for everyone")}catch{toast("Announcement off (this device)")}}}>Turn off</button></div>
-<p style={{fontSize:14}}>Status: <b>{ann.on?"ON":"OFF"}</b>{ann.text?` · “${ann.text}”`:""}</p></div>
-<div className="panel"><h3>✉️ Email template previews</h3>
-<div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>{["Verification approved","Proof submitted","Payout sent","Dispute opened"].map((n,i)=>(
-<button key={n} className={`pay ${tmpl===i?"on":""}`} onClick={()=>setTmpl(i)} aria-pressed={tmpl===i}>{n}</button>))}</div>
-<div style={{border:"1px solid var(--line)",borderRadius:14,padding:20,lineHeight:1.7}}>
-<b>{["Subject: You're verified ✔ — Iftopia","Subject: Proof submitted for your order","Subject: Payout sent","Subject: Dispute opened — held money frozen"][tmpl]}</b>
-<p style={{color:"var(--gray)"}}>{["Hi {name}, your promoter profile is verified. Your badge is live and you can apply to campaigns. — Team Iftopia",
-"Hi {brand}, {creator} submitted the live post link. Review verified views in the order room, then approve or request a revision.",
-"Hi {name}, ${amount} was sent to your {method}. Timing depends on the provider; track it in Earnings & Wallet.",
-"Hi {name}, a dispute was opened on order {ref}. Held money stays frozen while both sides submit evidence and admin reviews."][tmpl]}</p>
-<p style={{color:"var(--gray)",fontSize:13}}>Preview only — no email is sent from here. Variables in {"{braces}"} fill from the order/profile in the live system.</p></div></div>
-</DashShell>)}
+const CSS308 = `
+.adm308{max-width:100%;overflow-x:hidden}
+.adm308-tabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 12px;scrollbar-width:none;position:sticky;top:0;z-index:6;background:var(--bg,#fff)}
+.adm308-tabs::-webkit-scrollbar{display:none}
+.adm308-tab{flex:0 0 auto;min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:#fff;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
+.adm308-tab.on{background:var(--purple,#6d28d9);color:#fff;border-color:transparent}
+.adm308 .panel{padding:20px;margin-bottom:16px;max-width:100%}
+.adm308-card{border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:16px;margin-bottom:12px;max-width:100%;overflow-wrap:anywhere}
+.adm308-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.adm308-acts .btn{flex:1 1 140px;min-height:48px;padding:10px 14px;font-size:15px}
+.adm308-form{display:grid;grid-template-columns:1fr;gap:12px}
+.adm308-form label{font-weight:700;font-size:14px;display:block}
+.adm308 input,.adm308 select,.adm308 textarea{font-size:16px!important;max-width:100%}
+.adm308-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.adm308-kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px}
+.adm308-kpi b{font-size:24px;display:block}
+.adm308-kpi span{color:var(--gray);font-size:13px}
+.adm308-muted{color:var(--gray);font-size:14px;line-height:1.6}
+.adm308-sticky{position:sticky;bottom:0;background:#fff;padding:12px 0;z-index:5}
+.adm308-sticky .btn{width:100%;min-height:52px;font-size:16px}
+@media(min-width:720px){.adm308-form{grid-template-columns:1fr 1fr}.adm308-wide{grid-column:1/-1}
+ .adm308-kpis{grid-template-columns:repeat(4,1fr)}.adm308-acts .btn{flex:0 1 auto}}
+`;
+const TABS308 = [
+  ["overview", "🏠 Overview"], ["campaigns", "📣 Campaigns"], ["applications", "📨 Applications"],
+  ["orders", "🎬 Orders & Proof"], ["payouts", "💰 Payouts"], ["promoters", "👥 Promoters"],
+  ["support", "🎧 Support"], ["more", "🧰 More"],
+] as const;
+type Tab308 = (typeof TABS308)[number][0];
+const money308 = (cents: number) => "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const emptyForm308 = (): CampaignForm308 => ({
+  title: "", brand: "", category: categories[0].name, desc: "", budget: 0,
+  creatorsNeeded: 1, ratePerMillion: 0, platform: "Facebook · TikTok · YouTube",
+  deadlineDate: "", funded: false, status: "draft",
+  assetPack: { logoLink: "", colour: "", tagline: "", donts: "" },
+  rights: { ...DEFAULT_RIGHTS },
+});
+
+export default function P() {
+  const { user, role } = useAuth();
+  const isAdmin = role === "admin";
+  const [tab, setTab] = useState<Tab308>("overview");
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const [pending, setPending] = useState<PendingUser[]>([]);
+  const [camps, setCamps] = useState<AdminCampaign[]>([]);
+  const [apps, setApps] = useState<AppDoc[]>([]);
+  const [orders, setOrders] = useState<OrderDoc[]>([]);
+  const [payouts, setPayouts] = useState<PayoutDoc[]>([]);
+  const [users, setUsers] = useState<AdminUser308[]>([]);
+  const [tickets, setTickets] = useState<TicketDoc[]>([]);
+  const [disputes, setDisputes] = useState<DisputeDoc[]>([]);
+  const [reports, setReports] = useState<ReportDoc[]>([]);
+  const [contact, setContact] = useState<ContactMsg308[]>([]);
+  const [reviews, setReviews] = useState<AdminReview308[]>([]);
+  const [deletions, setDeletions] = useState<DeletionReq308[]>([]);
+  const [audit, setAudit] = useState<AuditEntry[]>([]);
+  const [health, setHealth] = useState<{ campaigns: boolean; promoters: boolean; announcement: boolean } | null>(null);
+  const [ann, setAnn] = useState({ on: false, text: "" });
+  const [tmpl, setTmpl] = useState(0);
+  const [form, setForm] = useState<CampaignForm308>(emptyForm308());
+  const [editId, setEditId] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [viewsIn, setViewsIn] = useState<Record<string, string>>({});
+  const [amtIn, setAmtIn] = useState<Record<string, string>>({});
+  const [reply, setReply] = useState<Record<string, string>>({});
+  const [notifTo, setNotifTo] = useState("");
+  const [notifText, setNotifText] = useState("");
+
+  const refresh = useCallback(async () => {
+    const [a, b, c, d, e, f, g, h, i, j, k, l, m, n] = await Promise.all([
+      fetchPendingUsers(), fetchAdminCampaigns(), fetchAdminApplications308(),
+      fetchAdminOrders308(), fetchAdminPayouts308(), fetchAdminUsers308(),
+      fetchAdminTickets(), fetchAdminDisputes(), fetchAdminReports(),
+      fetchAdminContactMessages308(), fetchAdminReviews308(),
+      fetchDeletionRequests308(), fetchAuditLogs(), fetchPublicHealth(),
+    ]);
+    setPending(a); setCamps(b); setApps(c); setOrders(d); setPayouts(e);
+    setUsers(f); setTickets(g); setDisputes(h); setReports(i); setContact(j);
+    setReviews(k); setDeletions(l); setAudit(m); setHealth(n); setLoaded(true);
+  }, []);
+  useEffect(() => { if (isAdmin) refresh(); }, [isAdmin, refresh]);
+  useEffect(() => { try { const a = JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null"); if (a) setAnn(a); } catch {} }, []);
+
+  async function act(label: string, target: string, fn: () => Promise<void>,
+    notify?: { uid: string; icon: string; text: string; href?: string }) {
+    if (busy) return;
+    setBusy(label + target);
+    try {
+      await fn();
+      if (notify?.uid) { try { await createNotification308(notify.uid, notify.icon, notify.text, notify.href); } catch {} }
+      const e = await logAudit(user?.uid || "admin", user?.name || "Admin", label, target);
+      setAudit((prev) => [e, ...prev]);
+      toast("Done ✔ " + label);
+      await refresh();
+    } catch (err) {
+      toast("Failed: " + ((err as Error)?.message || "sync error — check connection/permissions"), "error");
+    } finally { setBusy(""); }
+  }
+  const match = (o: unknown) => !q.trim() ||
+    JSON.stringify(o).toLowerCase().includes(q.trim().toLowerCase());
+  const appliedCount = useMemo(() => {
+    const m = new Map<string, number>();
+    apps.forEach((a) => m.set(a.campaignId, (m.get(a.campaignId) || 0) + 1));
+    return m;
+  }, [apps]);
+  const stats = useMemo(() => ({
+    promoters: users.length,
+    liveCamps: camps.filter((c) => c.status === "live").length,
+    pendingApps: apps.filter((a) => a.status === "applied").length,
+    pendingProofs: orders.filter((o) => /proof submitted/i.test(o.status)).length,
+    pendingPayouts: payouts.filter((p) => payoutStatus98(p.status) === "pending"),
+    paidTotal: payouts.filter((p) => payoutStatus98(p.status) === "paid")
+      .reduce((s, p) => s + centsOf250(p), 0),
+    openTickets: tickets.filter((t) => t.status === "open").length,
+    openDisputes: disputes.filter((d) => d.status === "open").length,
+  }), [users, camps, apps, orders, payouts, tickets, disputes]);
+
+  if (!isAdmin) return ( // i264 non-admin never sees demo queue/actions
+    <DashShell title="Admin" sub="Admin access only.">
+      <div className="panel"><h3>No admin access</h3>
+        <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>This account is not an admin, so no queues or actions are shown. Admin access is owner-only and cannot be requested or applied for.</p>
+      </div>
+    </DashShell>);
+
+  const saveCampaign = () => act(editId ? "campaign.update" : "campaign.create", editId || form.title, async () => {
+    const errs = form.assetPack ? validateAssetPack(form.assetPack) : [];
+    if (errs.length) throw new Error("Check logo link (public https) / colour / tagline length");
+    if (editId) {
+      const cur = camps.find((c) => c.id === editId);
+      await adminUpdateCampaign308(editId, form, cur?.selected || 0);
+    } else await adminCreateCampaign308(form);
+    setShowForm(false); setEditId(null); setForm(emptyForm308());
+  });
+  const editCampaign = (c: AdminCampaign, clone = false) => {
+    setForm({
+      title: clone ? c.title + " (copy)" : c.title, brand: c.brand,
+      category: c.category || categories[0].name, desc: c.desc || "",
+      budget: c.budget || 0, creatorsNeeded: c.creatorsNeeded || 1,
+      ratePerMillion: c.ratePerMillion || 0, platform: c.platform || "Facebook · TikTok · YouTube",
+      deadlineDate: c.deadlineDate || "", funded: !!c.funded,
+      status: clone ? "draft" : c.status,
+      assetPack: c.assetPack || { logoLink: "", colour: "", tagline: "", donts: "" },
+      rights: c.rights || { ...DEFAULT_RIGHTS },
+    });
+    setEditId(clone ? null : c.id); setShowForm(true); setTab("campaigns");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const downloadCsv308 = () => {
+    const rows = [["id", "promoterUid", "method", "account", "holder", "amountUSD", "status", "createdAt"],
+      ...payouts.map((p) => [p.id, p.ownerUid || "", p.method, p.account, p.holderName || "",
+        (centsOf250(p) / 100).toFixed(2), p.status, p.createdAt || ""])];
+    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "iftopia-payouts.csv"; a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  return (
+    <DashShell title="Admin Control" sub="Campaigns, applications, proof, views, payouts — everything from here, phone-friendly.">
+      <style>{CSS308}</style>
+      <div className="adm308">
+        <div style={{ marginBottom: 10 }}><DemoBadge live={loaded} /></div>
+        <nav className="adm308-tabs" aria-label="Admin sections">
+          {TABS308.map(([id, label]) => (
+            <button key={id} className={`adm308-tab ${tab === id ? "on" : ""}`}
+              aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+          ))}
+        </nav>
+        <input className="input" style={{ marginBottom: 14 }} placeholder="🔎 Search this section…"
+          aria-label="Search admin queues" value={q} onChange={(e) => setQ(e.target.value)} />
+        {!loaded && <p className="adm308-muted">Loading admin data…</p>}
+
+        {tab === "overview" && <>
+          <div className="adm308-kpis">
+            <div className="adm308-kpi"><b>{stats.promoters}</b><span>Promoters</span></div>
+            <div className="adm308-kpi"><b>{stats.liveCamps}</b><span>Live campaigns</span></div>
+            <div className="adm308-kpi"><b>{stats.pendingApps}</b><span>Applications waiting</span></div>
+            <div className="adm308-kpi"><b>{stats.pendingProofs}</b><span>Proofs to review</span></div>
+            <div className="adm308-kpi"><b>{stats.pendingPayouts.length}</b><span>Payouts waiting</span></div>
+            <div className="adm308-kpi"><b>{money308(stats.pendingPayouts.reduce((s, p) => s + centsOf250(p), 0))}</b><span>Payout pending total</span></div>
+            <div className="adm308-kpi"><b>{money308(stats.paidTotal)}</b><span>Total paid out</span></div>
+            <div className="adm308-kpi"><b>{stats.openTickets + stats.openDisputes}</b><span>Open tickets + disputes</span></div>
+          </div>
+          <AdminTriage items={[
+            ...disputes.map((d) => triageItem("dispute", d.id, d.reason, d.status)),
+            ...reports.map((r) => triageItem("report", r.id, r.reason + " · " + (r.targetName || r.targetId), r.status)),
+            ...tickets.map((tk) => triageItem("ticket", tk.id, tk.subject, tk.status)),
+            ...pending.map((u) => triageItem("verification", u.uid, u.name + " · " + u.category, u.status)),
+            ...camps.filter((c) => c.status !== "live").map((c) => triageItem("campaign", c.id, c.title, c.status)),
+          ]} />
+          <div className="panel"><h3>Site health</h3>
+            <p className="adm308-muted">{health
+              ? `Campaigns ${health.campaigns ? "✔" : "✖"} · Promoters ${health.promoters ? "✔" : "✖"} · Announcement ${health.announcement ? "✔" : "—"}`
+              : "Checking…"}</p>
+            <div className="adm308-acts">
+              <button className="btn btn-purple" onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm308()); setTab("campaigns"); }}>＋ New Campaign</button>
+              <button className="btn btn-ghost" onClick={() => refresh()}>↻ Refresh data</button>
+            </div>
+          </div>
+        </>}
+
+        {tab === "campaigns" && <>
+          <div className="panel"><h3>Campaign moderation</h3>
+            <p className="adm308-muted">Create, edit, clone, go live, pause or close campaigns. Draft = only you see it. Test with a draft first.</p>
+            <div className="adm308-acts">
+              <button className="btn btn-purple" onClick={() => { setShowForm(!showForm); setEditId(null); setForm(emptyForm308()); }}>
+                {showForm ? "Close form" : "＋ New Campaign"}</button>
+            </div>
+            {showForm && <div style={{ marginTop: 16 }}>
+              <h4>{editId ? "Edit campaign" : "New campaign"}</h4>
+              {editId && <p className="adm308-muted">⚠️ Changing title/brief/rate creates a new brief version — already-selected promoters keep their agreed order terms.</p>}
+              <div className="adm308-form">
+                <label>Title<input className="input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Logo promotion for…" /></label>
+                <label>Brand<input className="input" value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} placeholder="Brand name" /></label>
+                <label>Category<select className="input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                  {categories.map((c) => <option key={c.name} value={c.name}>{c.icon} {c.name}</option>)}</select></label>
+                <label>Platform<input className="input" value={form.platform} onChange={(e) => setForm({ ...form, platform: e.target.value })} /></label>
+                <label>Budget (USD)<input className="input" type="number" inputMode="decimal" min="0" value={form.budget || ""} onChange={(e) => setForm({ ...form, budget: Number(e.target.value) })} /></label>
+                <label>Promoter slots<input className="input" type="number" inputMode="numeric" min="1" value={form.creatorsNeeded || ""} onChange={(e) => setForm({ ...form, creatorsNeeded: Number(e.target.value) })} /></label>
+                <label>Rate per 1M counted views (USD)<input className="input" type="number" inputMode="decimal" min="0" step="0.01" value={form.ratePerMillion || ""} onChange={(e) => setForm({ ...form, ratePerMillion: Number(e.target.value) })} /></label>
+                <label>Deadline<input className="input" type="date" value={form.deadlineDate} onChange={(e) => setForm({ ...form, deadlineDate: e.target.value })} /></label>
+                <label>Status<select className="input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+                  {["draft", "live", "paused", "closed", "completed", "cancelled"].map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
+                <label>Funded?<select className="input" value={form.funded ? "yes" : "no"} onChange={(e) => setForm({ ...form, funded: e.target.value === "yes" })}>
+                  <option value="no">Not funded yet</option><option value="yes">Funded ✔</option></select></label>
+                <label className="adm308-wide">Brief / description<textarea className="input" rows={4} value={form.desc}
+                  onChange={(e) => setForm({ ...form, desc: e.target.value })}
+                  placeholder="Logo placement, duration, what promoters must do…" /></label>
+                <label className="adm308-wide">Logo link (public https, no upload)<input className="input" inputMode="url" value={form.assetPack?.logoLink || ""}
+                  onChange={(e) => setForm({ ...form, assetPack: { ...(form.assetPack!), logoLink: e.target.value } })} placeholder="https://…" /></label>
+                <label>Brand colour<input className="input" value={form.assetPack?.colour || ""} placeholder="#6d28d9"
+                  onChange={(e) => setForm({ ...form, assetPack: { ...(form.assetPack!), colour: e.target.value } })} /></label>
+                <label>Tagline<input className="input" value={form.assetPack?.tagline || ""}
+                  onChange={(e) => setForm({ ...form, assetPack: { ...(form.assetPack!), tagline: e.target.value } })} /></label>
+                <label className="adm308-wide">Don&apos;ts<input className="input" value={form.assetPack?.donts || ""}
+                  onChange={(e) => setForm({ ...form, assetPack: { ...(form.assetPack!), donts: e.target.value } })} placeholder="Never cover the logo, no competitor logos…" /></label>
+              </div>
+              <h4 style={{ marginTop: 16 }}>Usage rights</h4>
+              <div className="adm308-form">
+                {RIGHT_ROWS.map((r) => (
+                  <label key={r.key}>{r.label}<select className="input" value={form.rights?.[r.key] || "optional"}
+                    onChange={(e) => setForm({ ...form, rights: { ...(form.rights as RightsMap), [r.key]: e.target.value as RightsMap[typeof r.key] } })}>
+                    <option value="included">Included</option><option value="optional">Optional</option><option value="unavailable">Unavailable</option>
+                  </select></label>
+                ))}
+              </div>
+              <div className="adm308-sticky">
+                <button className="btn btn-purple" disabled={!!busy} onClick={saveCampaign}>
+                  {editId ? "💾 Save campaign" : "💾 Create campaign"}</button>
+              </div>
+            </div>}
+          </div>
+          {camps.filter(match).map((c) => (
+            <div className="adm308-card" key={c.id} style={{ background: "#fff" }}>
+              <b>{c.title}</b> <span className={badgeCls(c.status)}>{c.status}</span>
+              <div className="adm308-muted">{c.brand} · {c.category} · {c.platform}<br />
+                Budget ${c.budget.toLocaleString("en-US")} · Rate ${c.ratePerMillion ?? "—"}/1M views · {c.funded ? "Funded ✔" : "Not funded"}<br />
+                Slots {c.selected || 0}/{c.creatorsNeeded || 0} selected · {appliedCount.get(c.id) || 0} applied
+                {c.deadlineDate ? ` · Deadline ${c.deadlineDate}` : ""}</div>
+              <div className="adm308-acts">
+                <button className="btn btn-ghost" onClick={() => editCampaign(c)}>✏️ Edit</button>
+                <button className="btn btn-ghost" onClick={() => editCampaign(c, true)}>📄 Clone</button>
+                {c.status !== "live" && <button className="btn btn-lime" disabled={!!busy}
+                  onClick={() => act("campaign.live", c.id, () => setCampaignStatus(c.id, "live"))}>✔ Go live</button>}
+                {c.status === "live" && <button className="btn btn-ghost" disabled={!!busy}
+                  onClick={() => act("campaign.paused", c.id, () => setCampaignStatus(c.id, "paused"))}>⏸ Pause</button>}
+                {c.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
+                  onClick={() => act("campaign.closed", c.id, () => setCampaignStatus(c.id, "closed"))}>🗄 Close</button>}
+              </div>
+            </div>
+          ))}
+          {loaded && !camps.length && <p className="adm308-muted">No campaigns yet — tap ＋ New Campaign and save a draft to test.</p>}
+        </>}
+
+        {tab === "applications" && <div className="panel"><h3>Applications</h3>
+          <p className="adm308-muted">Select fills a slot and creates the order automatically. Rejected promoters may reapply.</p>
+          {apps.filter(match).map((a) => {
+            const u = users.find((x) => x.uid === a.creatorUid);
+            return <div className="adm308-card" key={a.id}>
+              <b>{u?.name || a.creatorName || "Promoter"}</b> <span className={badgeCls(a.status)}>{a.status}</span>
+              {a.shortlisted308 && <span className="badge green"> ⭐ shortlisted</span>}
+              <div className="adm308-muted">Campaign: {a.campaignTitle}<br />
+                {u ? `@${u.username} · ${u.category} · ${u.platforms.join(", ")} · ${u.verified ? "Verified ✔" : "Not verified"}` : a.creatorUid}
+                {a.expectedViews ? <><br />Expected views: {a.expectedViews}</> : null}
+                {a.pitch ? <><br />Pitch: {a.pitch}</> : null}
+                {a.platformLink ? <><br /><a href={a.platformLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>Channel link ↗</a></> : null}
+                {u && Object.entries(u.socials).filter(([, v]) => v).map(([k, v]) => (
+                  <span key={k}> · <a href={v} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
+                {a.reason ? <><br />Reason: {a.reason}</> : null}
+              </div>
+              {a.status === "applied" && <>
+                <input className="input" style={{ marginTop: 10 }} placeholder="Reject reason (optional)"
+                  aria-label="Reject reason" value={notes[a.id] || ""}
+                  onChange={(e) => setNotes({ ...notes, [a.id]: e.target.value })} />
+                <div className="adm308-acts">
+                  <button className="btn btn-lime" disabled={!!busy} onClick={() => act("application.select", a.id,
+                    async () => { await selectApplication239(user?.uid || "admin", a.id); },
+                    { uid: a.creatorUid, icon: "🎉", text: `You were selected for "${a.campaignTitle}". Post the logo and submit proof from your order.`, href: "/dashboard/orders" })}>
+                    ✔ Select promoter</button>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("application.shortlist", a.id,
+                    () => shortlistApplication308(a.id, !a.shortlisted308))}>{a.shortlisted308 ? "☆ Unshortlist" : "⭐ Shortlist"}</button>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("application.reject", a.id,
+                    () => rejectApplication308(a.id, notes[a.id] || ""),
+                    { uid: a.creatorUid, icon: "📨", text: `Your application for "${a.campaignTitle}" was not selected this time. You may apply again or to other campaigns.`, href: "/dashboard/campaigns" })}>
+                    Reject</button>
+                </div></>}
+            </div>;
+          })}
+          {loaded && !apps.length && <p className="adm308-muted">No applications yet.</p>}
+        </div>}
+
+        {tab === "orders" && <div className="panel"><h3>Orders &amp; proof review</h3>
+          <p className="adm308-muted">Check the live proof, enter the real counted views, confirm the amount, then approve — earnings move to the promoter&apos;s available balance. Corrections allowed until paid.</p>
+          {orders.filter(match).map((o) => {
+            const camp = camps.find((c) => c.id === o.campaignId);
+            const cap = camp ? camp.budget / Math.max(1, camp.creatorsNeeded || 1) : 0;
+            const views = Number(viewsIn[o.id] ?? o.countedViews ?? 0);
+            const suggested = camp && o.ratePerMillion ? accruedFor(views, o.ratePerMillion, cap) : 0;
+            const amt = amtIn[o.id] !== undefined && amtIn[o.id] !== "" ? Number(amtIn[o.id]) : suggested;
+            const paid = orderMoneyState98(o.status) === "paid";
+            return <div className="adm308-card" key={o.id}>
+              <b>{o.campaignTitle || o.title}</b> <span className={badgeCls(o.status)}>{o.status}</span>
+              <div className="adm308-muted">Promoter: {o.withName} · Rate ${o.ratePerMillion ?? "—"}/1M
+                {camp ? ` · Cap $${cap.toFixed(2)}` : ""} · Counted views: {(o.countedViews || 0).toLocaleString("en-US")}
+                · Amount: {money308(centsOf250(o))}{o.deliveryDate ? ` · Due ${o.deliveryDate}` : ""}</div>
+              {(o.proofLink || o.proof?.liveLink) && <div className="adm308-muted">
+                Proof: <a href={o.proof?.liveLink || o.proofLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>live post ↗</a>
+                {o.proof?.screenshotLink ? <> · <a href={o.proof.screenshotLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>screenshot ↗</a></> : null}
+                {o.proof ? <><br />Placement: {o.proof.placement} · Logo {o.proof.logoSeconds}s
+                  · Disclosure {o.proof.disclosureShown ? "✔" : "✖"} · Pinned comment {o.proof.pinnedComment ? "✔" : "✖"}</> : null}
+              </div>}
+              {o.viewLedger308?.length ? <div className="adm308-muted">
+                View ledger: {o.viewLedger308.map((l) => `${l.date}: ${l.views.toLocaleString("en-US")}`).join(" · ")}</div> : null}
+              {o.adminNote && <div className="adm308-muted">Admin note: {o.adminNote}</div>}
+              {o.extensions.filter((e) => e.status === "requested").map((e) => {
+                const idx = o.extensions.indexOf(e);
+                return <div key={idx} className="adm308-muted" style={{ marginTop: 8 }}>
+                  ⏳ Extension requested to {e.newDate}: {e.reason}
+                  <div className="adm308-acts">
+                    <button className="btn btn-lime" disabled={!!busy} onClick={() => act("order.extension.confirm", o.id,
+                      () => decideExtension308(o, idx, true),
+                      { uid: o.creatorUid, icon: "⏳", text: `Deadline extended to ${e.newDate} for "${o.campaignTitle || o.title}".`, href: "/dashboard/orders" })}>Confirm extension</button>
+                    <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.extension.decline", o.id,
+                      () => decideExtension308(o, idx, false))}>Decline</button>
+                  </div></div>;
+              })}
+              {o.cancelRequestStatus === "requested" && <div className="adm308-muted" style={{ marginTop: 8 }}>
+                🚫 Promoter requested cancellation.
+                <div className="adm308-acts">
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.cancel.approve", o.id,
+                    () => decideCancel308(o, true),
+                    { uid: o.creatorUid, icon: "🚫", text: `Your order "${o.campaignTitle || o.title}" was cancelled.`, href: "/dashboard/orders" })}>Approve cancel</button>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.cancel.reject", o.id,
+                    () => decideCancel308(o, false))}>Reject cancel</button>
+                </div></div>}
+              {!paid && <>
+                <div className="adm308-form" style={{ marginTop: 12 }}>
+                  <label>Counted views<input className="input" type="number" inputMode="numeric" min="0"
+                    value={viewsIn[o.id] ?? (o.countedViews || "")}
+                    onChange={(e) => setViewsIn({ ...viewsIn, [o.id]: e.target.value })} /></label>
+                  <label>Amount (USD) — suggested ${suggested.toFixed(2)}<input className="input" type="number"
+                    inputMode="decimal" min="0" step="0.01" placeholder={suggested.toFixed(2)}
+                    value={amtIn[o.id] ?? ""} onChange={(e) => setAmtIn({ ...amtIn, [o.id]: e.target.value })} /></label>
+                  <label className="adm308-wide">Note / revision reason<input className="input"
+                    value={notes[o.id] || ""} onChange={(e) => setNotes({ ...notes, [o.id]: e.target.value })}
+                    placeholder="e.g. views checked on live link / logo too small, fix placement" /></label>
+                </div>
+                <div className="adm308-acts">
+                  <button className="btn btn-lime" disabled={!!busy} onClick={() => act("order.proof.approve", o.id,
+                    () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true),
+                    { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/earnings" })}>
+                    ✔ Approve proof + views</button>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.views.update", o.id,
+                    () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", false))}>
+                    Save views only</button>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.revision", o.id,
+                    () => requestRevision308(o.id, notes[o.id] || ""),
+                    { uid: o.creatorUid, icon: "🔁", text: `Revision requested for "${o.campaignTitle || o.title}": ${notes[o.id] || ""}`, href: "/dashboard/orders" })}>
+                    🔁 Request revision</button>
+                </div></>}
+              {paid && <p className="adm308-muted">Paid — views/amount locked.</p>}
+            </div>;
+          })}
+          {loaded && !orders.length && <p className="adm308-muted">No orders yet — select an application to create the first order.</p>}
+        </div>}
+
+        {tab === "payouts" && <div className="panel"><h3>Payout requests</h3>
+          <p className="adm308-muted">Pay by bKash / Nagad / Binance outside the site, then mark paid here. Failed returns the amount to the promoter&apos;s balance. Account details are shown only in this queue — keep them private.</p>
+          <div className="adm308-kpis">
+            <div className="adm308-kpi"><b>{stats.pendingPayouts.length}</b><span>Waiting</span></div>
+            <div className="adm308-kpi"><b>{money308(stats.pendingPayouts.reduce((s, p) => s + centsOf250(p), 0))}</b><span>Pending total</span></div>
+            <div className="adm308-kpi"><b>{money308(stats.paidTotal)}</b><span>Total paid</span></div>
+            <div className="adm308-kpi"><b>{payouts.length}</b><span>All requests</span></div>
+          </div>
+          <div className="adm308-acts" style={{ marginBottom: 12 }}>
+            <button className="btn btn-ghost" onClick={downloadCsv308}>⬇ Export CSV</button>
+          </div>
+          {payouts.filter(match).map((p) => {
+            const st = payoutStatus98(p.status);
+            const u = users.find((x) => x.uid === p.ownerUid);
+            return <div className="adm308-card" key={p.id}>
+              <b>{money308(centsOf250(p))}</b> <span className={badgeCls(p.status)}>{p.status}</span>
+              <div className="adm308-muted">{p.method} · {p.account}{p.holderName ? ` · ${p.holderName}` : ""}
+                <br />Promoter: {u ? `${u.name} (@${u.username})` : p.ownerUid}
+                {p.reference ? ` · Ref ${p.reference}` : ""}{p.createdAt ? ` · ${p.createdAt.slice(0, 10)}` : ""}</div>
+              {st === "pending" && <div className="adm308-acts">
+                <button className="btn btn-lime" disabled={!!busy} onClick={() => act("payout.paid", p.id,
+                  () => updatePayoutStatus98(p.id, "paid"),
+                  { uid: p.ownerUid || "", icon: "💰", text: `Payout sent: ${money308(centsOf250(p))} to your ${p.method}.`, href: "/dashboard/earnings" })}>
+                  ✔ Mark paid</button>
+                <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("payout.processing", p.id,
+                  () => updatePayoutStatus98(p.id, "processing"))}>Processing</button>
+                <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("payout.failed", p.id,
+                  () => updatePayoutStatus98(p.id, "failed"),
+                  { uid: p.ownerUid || "", icon: "⚠️", text: `Your ${p.method} payout could not be completed and the amount returned to your balance. Check your payout details and request again.`, href: "/dashboard/earnings" })}>
+                  Mark failed</button>
+              </div>}
+            </div>;
+          })}
+          {loaded && !payouts.length && <p className="adm308-muted">No payout requests yet.</p>}
+        </div>}
+
+        {tab === "promoters" && <>
+          <div className="panel"><h3>Verification queue</h3><p className="adm308-muted">Promoter verified ✔ badge unlocks after approval. Check channels before approving.</p>
+            {pending.filter(match).map((u) => (
+              <div className="adm308-card" key={u.uid}>
+                <b>{u.name}</b> <span className={badgeCls(u.status)}>{u.status}</span>
+                <div className="adm308-muted">@{u.username} · {u.category} · {u.location}</div>
+                <div className="adm308-acts">
+                  <button className="btn btn-lime" disabled={!!busy} onClick={() => act("verify.approve", u.uid,
+                    () => setVerification(u.uid, true),
+                    { uid: u.uid, icon: "✔", text: "Your promoter profile is verified. Your badge is live and you can apply to campaigns.", href: "/dashboard/campaigns" })}>
+                    ✔ Approve</button>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("verify.reject", u.uid,
+                    () => setVerification(u.uid, false),
+                    { uid: u.uid, icon: "📨", text: "Verification was not approved. Complete your profile and channel links, then request again.", href: "/dashboard/profile" })}>
+                    Reject</button>
+                </div>
+              </div>
+            ))}
+            {loaded && !pending.length && <p className="adm308-muted">No promoters waiting for verification right now. 🎉</p>}
+          </div>
+          <div className="panel"><h3>All promoters ({users.length})</h3>
+            {users.filter(match).map((u) => (
+              <div className="adm308-card" key={u.uid}>
+                <b>{u.name}</b> {u.verified && <span className="badge green">✔ verified</span>}
+                <span className={badgeCls(u.publicVisible ? "approved" : "pending")}>{u.publicVisible ? "public" : "hidden"}</span>
+                <div className="adm308-muted">@{u.username} · {u.category} · {u.location} · {u.platforms.join(", ")}
+                  {u.bio ? <><br />{u.bio}</> : null}
+                  {Object.entries(u.socials).filter(([, v]) => v).map(([k, v]) => (
+                    <span key={k}> · <a href={v} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a></span>))}
+                </div>
+                <div className="adm308-acts">
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act(
+                    u.publicVisible ? "promoter.hide" : "promoter.show", u.uid,
+                    () => setPublicVisible308(u.uid, !u.publicVisible))}>
+                    {u.publicVisible ? "🙈 Hide from public" : "👀 Show publicly"}</button>
+                  {!u.verified && <button className="btn btn-lime" disabled={!!busy} onClick={() => act("verify.approve", u.uid,
+                    () => setVerification(u.uid, true),
+                    { uid: u.uid, icon: "✔", text: "Your promoter profile is verified.", href: "/dashboard/campaigns" })}>✔ Verify</button>}
+                  {u.verified && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("verify.revoke", u.uid,
+                    () => setVerification(u.uid, false))}>Revoke verification</button>}
+                  <button className="btn btn-ghost" onClick={() => { setNotifTo(u.uid); setTab("more"); }}>🔔 Notify</button>
+                </div>
+              </div>
+            ))}
+            {loaded && !users.length && <p className="adm308-muted">No promoter profiles yet.</p>}
+          </div>
+          <div className="panel"><h3>Account deletion requests</h3>
+            {deletions.map((d) => (
+              <div className="adm308-card" key={d.uid}>
+                <b>{users.find((u) => u.uid === d.uid)?.name || d.uid}</b>
+                <div className="adm308-muted">{d.reason} · {d.at.slice(0, 10)}<br />
+                  Marking handled records it here — deleting the login account itself is done in Firebase Console → Authentication.</div>
+                <div className="adm308-acts">
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("deletion.handled", d.uid,
+                    () => markDeletionHandled308(d.uid))}>✔ Mark handled</button>
+                </div>
+              </div>
+            ))}
+            {loaded && !deletions.length && <p className="adm308-muted">No deletion requests.</p>}
+          </div>
+        </>}
+
+        {tab === "support" && <>
+          <div className="panel"><h3>🎧 Support ticket queue</h3>
+            {tickets.filter(match).map((tk) => (
+              <div className="adm308-card" key={tk.id}>
+                <b>{tk.subject}</b> <span className={badgeCls(tk.status)}>{tk.status}</span>
+                <div className="adm308-muted">{tk.category} · ref {tk.id.slice(0, 8)}</div>
+                <p style={{ lineHeight: 1.6 }}>{tk.body}</p>
+                {tk.replies.map((r, i) => <div key={i} className="ok" style={{ marginTop: 8 }}><b>{r.from}:</b> {r.text}</div>)}
+                <input className="input" style={{ marginTop: 10 }} placeholder="Reply as Support…"
+                  aria-label={"Reply to " + tk.subject} value={reply[tk.id] || ""}
+                  onChange={(e) => setReply({ ...reply, [tk.id]: e.target.value })} />
+                <div className="adm308-acts">
+                  <button className="btn btn-purple" disabled={!!busy} onClick={() => act("ticket.reply", tk.id, async () => {
+                    const text = (reply[tk.id] || "").trim(); if (!text) throw new Error("Write a reply first");
+                    await replyTicket(tk.id, "Support", text);
+                    await setTicketStatus(tk.id, "answered");
+                    setReply({ ...reply, [tk.id]: "" });
+                  }, { uid: tk.ownerUid, icon: "🎧", text: `Support replied to "${tk.subject}".`, href: "/dashboard/support" })}>Reply</button>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("ticket.closed", tk.id,
+                    () => setTicketStatus(tk.id, "closed"))}>Close</button>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("ticket.open", tk.id,
+                    () => setTicketStatus(tk.id, "open"))}>Reopen</button>
+                </div>
+              </div>
+            ))}
+            {loaded && !tickets.length && <p className="adm308-muted">No support tickets yet.</p>}
+          </div>
+          <div className="panel"><h3>✉️ Contact inbox</h3>
+            {contact.filter(match).map((m) => (
+              <div className="adm308-card" key={m.id}>
+                <b>{m.topic || "Contact"}</b> <span className={badgeCls(m.status)}>{m.status}</span>
+                <div className="adm308-muted">{m.email}{m.reference ? ` · ref ${m.reference}` : ""}</div>
+                <p style={{ lineHeight: 1.6 }}>{m.message}</p>
+                <div className="adm308-acts">
+                  <a className="btn btn-ghost" href={`mailto:${m.email}`}>Reply by email</a>
+                  {m.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
+                    onClick={() => act("contact.closed", m.id, () => setContactStatus308(m.id, "closed"))}>Mark closed</button>}
+                  {m.status === "closed" && <button className="btn btn-ghost" disabled={!!busy}
+                    onClick={() => act("contact.open", m.id, () => setContactStatus308(m.id, "open"))}>Reopen</button>}
+                </div>
+              </div>
+            ))}
+            {loaded && !contact.length && <p className="adm308-muted">No contact messages yet.</p>}
+          </div>
+        </>}
+
+        {tab === "more" && <>
+          <div className="panel"><h3>⚖️ Dispute queue</h3>
+            {disputes.filter(match).map((d) => (
+              <div className="adm308-card" key={d.id}>
+                <b>{d.reason}</b> <span className={badgeCls(d.status)}>{d.status}</span>
+                <div className="adm308-muted">Order {d.orderId.slice(0, 12)} · {d.detail}
+                  {d.evidenceLink ? <> · <a href={d.evidenceLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>evidence ↗</a></> : null}</div>
+                {d.status === "open" && <div className="adm308-acts">
+                  <button className="btn btn-lime" disabled={!!busy} onClick={() => act("dispute.release-promoter", d.id,
+                    () => resolveDispute308(d.id, d.orderId, true),
+                    { uid: d.raisedBy, icon: "⚖️", text: "Your dispute was resolved and the earnings were released to your balance.", href: "/dashboard/earnings" })}>
+                    Release earnings to promoter</button>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("dispute.close-no-release", d.id,
+                    () => resolveDispute308(d.id, d.orderId, false))}>Close without release</button>
+                </div>}
+              </div>
+            ))}
+            {loaded && !disputes.length && <p className="adm308-muted">No disputes. Held money freezes automatically when one opens.</p>}
+          </div>
+          <div className="panel"><h3>🚩 Guest reports queue</h3>
+            {reports.filter(match).map((r) => (
+              <div className="adm308-card" key={r.id}>
+                <b>{r.reason}</b> <span className={badgeCls(r.status)}>{r.status}</span>
+                <div className="adm308-muted">{r.id} · {r.targetType}: {r.targetName || r.targetId} · {r.detail}
+                  {r.evidenceLink ? <> · <a href={r.evidenceLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>evidence ↗</a></> : null}
+                  {r.blockRequested ? " · block requested" : ""}</div>
+                <div className="adm308-acts">
+                  {["under-review", "action-taken", "dismissed"].map((s) => (
+                    <button key={s} className="btn btn-ghost" disabled={!!busy}
+                      onClick={() => act("report." + s, r.id, () => setReportStatus(r.id, s))}>{s}</button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {loaded && !reports.length && <p className="adm308-muted">No guest reports yet.</p>}
+          </div>
+          <div className="panel"><h3>⭐ Reviews moderation</h3>
+            {reviews.filter(match).map((r) => (
+              <div className="adm308-card" key={r.id}>
+                <b>{"★".repeat(Math.max(1, Math.min(5, r.stars)))}</b> {r.name}
+                <div className="adm308-muted">@{r.creatorUsername} · {r.when}<br />{r.text}</div>
+                <div className="adm308-acts">
+                  <button className="btn btn-ghost" disabled={!!busy}
+                    onClick={() => act("review.delete", r.id, () => deleteReview308(r.id))}>🗑 Delete review</button>
+                </div>
+              </div>
+            ))}
+            {loaded && !reviews.length && <p className="adm308-muted">No reviews yet.</p>}
+          </div>
+          <div className="panel"><h3>🔔 Send notification to a promoter</h3>
+            <div className="adm308-form">
+              <label>Promoter<select className="input" value={notifTo} onChange={(e) => setNotifTo(e.target.value)}>
+                <option value="">Choose promoter…</option>
+                {users.map((u) => <option key={u.uid} value={u.uid}>{u.name} (@{u.username})</option>)}
+              </select></label>
+              <label>Message<input className="input" value={notifText} onChange={(e) => setNotifText(e.target.value)}
+                placeholder="Message shown in their notifications" /></label>
+            </div>
+            <div className="adm308-acts">
+              <button className="btn btn-purple" disabled={!!busy || !notifTo || !notifText.trim()}
+                onClick={() => act("notification.manual", notifTo, async () => {
+                  await createNotification308(notifTo, "🔔", notifText);
+                  setNotifText("");
+                })}>Send notification</button>
+            </div>
+          </div>
+          <div className="panel"><h3>📣 Announcement banner</h3>
+            <p className="adm308-muted">Shows for everyone on the site.</p>
+            <input className="input" placeholder="Banner text…" aria-label="Announcement text"
+              value={ann.text} onChange={(e) => setAnn({ ...ann, text: e.target.value })} />
+            <div className="adm308-acts">
+              <button className="btn btn-purple" disabled={!!busy} onClick={() => act("announcement.on", "siteConfig", async () => {
+                const v = { ...ann, on: true }; setAnn(v);
+                localStorage.setItem("bhuiyan-announcement", JSON.stringify(v));
+                await saveAnnouncement(true, v.text);
+              })}>Turn on</button>
+              <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("announcement.off", "siteConfig", async () => {
+                const v = { ...ann, on: false }; setAnn(v);
+                localStorage.setItem("bhuiyan-announcement", JSON.stringify(v));
+                await saveAnnouncement(false, v.text);
+              })}>Turn off</button>
+            </div>
+            <p className="adm308-muted">Status: <b>{ann.on ? "ON" : "OFF"}</b>{ann.text ? ` · “${ann.text}”` : ""}</p>
+          </div>
+          <div className="panel"><h3>🧾 Admin audit log</h3>
+            <p className="adm308-muted">Every admin action above is recorded here — who, what, when.</p>
+            {audit.slice(0, 40).map((e) => (
+              <div className="adm308-card" key={e.id}>
+                <b>{e.action}</b> · {e.target}{e.detail ? ` · ${e.detail}` : ""}
+                <div className="adm308-muted">{e.actor} · {e.when ? new Date(e.when).toLocaleString("en-GB") : ""}</div>
+              </div>
+            ))}
+            {!audit.length && <p className="adm308-muted">No admin actions recorded yet.</p>}
+          </div>
+          <div className="panel"><h3>✉️ Email template previews</h3>
+            <div className="adm308-acts" style={{ marginBottom: 12 }}>
+              {["Verification approved", "Proof submitted", "Payout sent", "Dispute opened"].map((n, i) => (
+                <button key={n} className={`pay ${tmpl === i ? "on" : ""}`} onClick={() => setTmpl(i)} aria-pressed={tmpl === i}>{n}</button>
+              ))}
+            </div>
+            <div style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 16, lineHeight: 1.7 }}>
+              <b>{["Subject: You're verified ✔ — Iftopia", "Subject: Proof submitted for your order", "Subject: Payout sent", "Subject: Dispute opened — held money frozen"][tmpl]}</b>
+              <p className="adm308-muted">{["Hi {name}, your promoter profile is verified. Your badge is live and you can apply to campaigns. — Team Iftopia",
+                "Hi {name}, your proof was submitted. Iftopia will count verified views and approve or request a revision.",
+                "Hi {name}, ${amount} was sent to your {method}. Timing depends on the provider; track it in Earnings & Wallet.",
+                "Hi {name}, a dispute was opened on order {ref}. Held money stays frozen while admin reviews the evidence."][tmpl]}</p>
+              <p className="adm308-muted">Preview only — no email is sent from here.</p>
+            </div>
+          </div>
+          <details className="panel">
+            <summary style={{ fontWeight: 800, cursor: "pointer", minHeight: 48 }}>🗂 Preview panels archive (old checklists — not live queues)</summary>
+            <Ref47Panel /><Pro47Panel /><Price47Panel /><Chat47Panel /><Priv46Panel /><Analytics46Panel /><Chat46Panel /><Notif45Panel /><Support45Panel /><Admin45Panel /><Chat45Panel /><Payout44Panel /><Dispute44Panel /><Verify44Panel /><Chat44Panel /><Checkout43Panel /><Chat43Panel /><Perp43Panel /><Arena43Panel /><Dash42Panel /><Order42Panel /><Browse42Panel /><Arena42Panel /><Data41Panel /><Settings41Panel /><Auth41Panel /><Poe41Panel /><Creator40Panel /><Camp40Panel /><Onboard40Panel /><Mobile40Panel /><Pro39Panel /><Price39Panel /><Search39Panel /><Adm38Panel /><Sec38Panel /><Dash38Panel /><Notif37Panel /><Supp37Panel /><Masc37Panel /><Ver36Panel /><Brand36Panel /><Mist36Panel /><Disp35Panel /><Share35Panel /><Mist35Panel /><Pay34Panel /><Proof34Panel /><Splash34Panel /><Mist34Panel /><Fund33Panel /><Order33Panel /><Icon33Panel /><Qwen33Panel /><Mist33Panel /><Camp32Panel /><Word32Panel /><Read32Panel /><Mist32Panel /><Wordmark31Panel /><Camp31Panel /><Entry31Panel /><Duck31Panel /><Dash30Panel /><Trust30Panel /><Seo30Panel /><Onboard30Panel /><Checkout29Panel /><Glossary29Panel /><Lang28Panel /><Order28Panel /><Header27Panel /><Campaign27Panel /><Search26Panel /><Asset26Panel /><Mino25Panel /><Trust25Panel /><Fork24Panel /><Simple24Panel /><GateE23Panel /><Trust23Panel /><Seo23Panel /><SliceD22Panel /><At24Panel /><Mobile22Panel /><SliceC21Panel /><I18nCoverage21Panel /><Vendor21Panel /><Remediation20Panel /><SliceAB20Panel /><Grok20Panel /><StatesDispute20Panel /><GoNoGoPanel /><SliceCPanel /><SliceDEPanel /><EnterprisePanel /><RegionalPanel /><Year2Panel /><GrowthImplPanel /><ConsolidationPanel /><AdminOpsPanel /><LaunchPanel /><SupportMacrosPanel />
+          </details>
+        </>}
+      </div>
+    </DashShell>
+  );
+}

@@ -3847,5 +3847,18 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i307 chat answers english bangla only',ms307.includes('chat answers only in English and Bangla')&&ms307.includes('answers in English & Bangla'));
  ok('i307 fallback lists topics never dead ends',ms307.includes('applying to campaigns, proof, earnings, payout')&&ms307.includes('href: "/help"'));
 }
+{ // i308 Admin Control A-to-Z, mobile-first, shell unchanged
+ const adm308=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),st308=readFileSync('src/lib/store.ts','utf8');
+ ok('i308 campaign create edit both rate forms slots guard',st308.includes('adminCreateCampaign308')&&st308.includes('adminUpdateCampaign308')&&st308.includes('ratePerMillionCents: Math.round')&&st308.includes('slots-below-selected')&&adm308.includes('New Campaign')&&adm308.includes('Clone'));
+ ok('i308 applications select reject shortlist',adm308.includes('selectApplication239')&&st308.includes('rejectApplication308')&&st308.includes('shortlisted308')&&adm308.includes('Select promoter'));
+ ok('i308 proof views amount ledger correction before paid',st308.includes('setCountedViews308')&&st308.includes('viewLedger308')&&st308.includes('order-already-paid')&&adm308.includes('Approve proof + views')&&adm308.includes('Request revision'));
+ ok('i308 payouts paid failed csv account only in queue',adm308.includes('Mark paid')&&adm308.includes('Mark failed')&&adm308.includes('iftopia-payouts.csv')&&adm308.includes('shown only in this queue'));
+ ok('i308 notifications audit on actions',st308.includes('createNotification308')&&adm308.includes('logAudit')&&adm308.includes('Send notification to a promoter'));
+ ok('i308 users appeals visibility deletion contact reviews',st308.includes('appeal_pending')&&st308.includes('setPublicVisible308')&&st308.includes('fetchDeletionRequests308')&&st308.includes('fetchAdminContactMessages308')&&st308.includes('deleteReview308'));
+ ok('i308 dispute updates order promoter wording',st308.includes('resolveDispute308')&&adm308.includes('Release earnings to promoter')&&!adm308.includes('Refund brand')&&!adm308.includes('Release to creator'));
+ ok('i308 mapping fixes selected rate cents',st308.includes('selectedCount239')&&st308.includes('ratePerMillionCents239) ? Number(d.ratePerMillionCents239) / 100'));
+ ok('i308 mobile first no hscroll stacked cards big taps 16px inputs',adm308.includes('overflow-x:hidden')&&adm308.includes('adm308-tabs')&&adm308.includes('overflow-x:auto')&&adm308.includes('font-size:16px!important')&&adm308.includes('min-height:48px')&&adm308.includes('grid-template-columns:1fr')&&adm308.includes('@media(min-width:720px)')&&adm308.includes('adm308-sticky')&&!adm308.includes('<table'));
+ ok('i308 ops previews collapsed real queues first',adm308.includes('Preview panels archive')&&adm308.includes('<details'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
