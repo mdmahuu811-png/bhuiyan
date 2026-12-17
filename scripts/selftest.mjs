@@ -1336,7 +1336,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('apps85 canonical status next step', R340("src/components/applications332.tsx").includes("normStatus98") && (R340("src/components/applications332.tsx").includes("underReview") || R340("src/components/applications332.tsx").includes("canon"))); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
  ok("apps85 row link brand rate deadline detail", /\/campaigns\/\$\{encodeURIComponent\(a\.campaignId\)\}/.test(ap) && /rate85/.test(ap) && /ends94/.test(ap) && /apps85-detail/.test(ap));
  ok("apps85 search filter sort", !/searchApps85/.test(ap) && /search\/platform\/sort clutter removed/.test(ap));
- ok('apps85 withdraw consistent under review', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok("apps85 withdraw consistent under review", /"applied"/.test(ctl) && /"shortlisted"/.test(ctl) && !/"selected"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0]) && !/"under review"/.test(ctl.split("WITHDRAWABLE")[1].split("]")[0])); // i315 withdrawable = applied/shortlisted/pending only (rules)
  ok("apps85 no duplicate browse applications", !/appShown/.test(br) && !/apps85-summary/.test(br));
  ok("apps85 px stats tabs empty row", /\.apps85-tabs \.seg74\{width:640px/.test(css) && /\.apps85-row\{min-height:150px;padding:32px/.test(css) && /\.apps85-empty \.empty74\{min-height:380px;padding:48px/.test(css) && /\.apps85-stats\{grid-template-columns:repeat\(3/.test(css));
 }
@@ -2850,7 +2850,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i236 auth creator admin only legacy brand creator',auth.includes('type Role = "creator" | "admin"')&&!auth.includes('"brand"'));
  ok('i236 no brandUid trust producers consumers',!store.includes('["brandUid"')&&!store.includes('brandUid:')&&store.includes('creatorUid only')&&store.includes('reviews are admin/ops only')&&!store.includes('fetchBrandApplications'));
  ok('i236 duplicate app audit dedupe reapply rules',store.includes('dedupeApps236')&&rules.includes('reapply only from withdrawn'));
- ok('i236 payout reservation counter (i324 recomputed exact, drift blocks)',rules.includes('counter is recomputed exact by payout txs')&&store.includes('counter = exact recomputed held + amount'));
+ ok('i236 payout reservation counter (i324 recomputed exact, drift blocks)',rules.includes('counter is recomputed exact by payout txs')&&store.includes('exact increase (rules-bound)'));
  ok('i236 contact idempotent retry topic key email',rules.includes("affectedKeys().hasOnly(['createdAt'])")&&rules.includes('[A-Za-z0-9_-]{16,80}')&&store.includes('contact-cooldown'));
  ok('i236 thread ticket dispute allowlists kept',rules.includes('participants == resource.data.participants')&&rules.includes("hasOnly(['subject','category'")&&rules.includes("hasOnly(['detail', 'evidenceLink', 'updatedAt'])"));
  ok('i236 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3025,7 +3025,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i250 identity users delete admin only reservation reset closed',rules.includes('i250 owner delete would reset')&&rules.includes('allow delete: if isAdmin();'));
  ok('i250 notifications forge closed admin create',rules.includes('i250 admin/system only')&&!rules.includes('Self/admin-created'));
  ok('i250 atomic payout reads before writes status enum',store.includes('ALL reads before ANY write')&&store.indexOf('const uSnap = uRef ? await tx.get(uRef)')<store.indexOf('tx.update(ref, { status, updatedAt')&&store.includes('invalid-payout-status')); // i322 tx shape
- ok('i250 payout id never truncated gross bound mismatch full (i324 recomputed gross)',!/id[^\n]*\.slice\(0, 120\)/.test(store) /* i334: reference cap 120 is not id truncation */&&store.includes('grossCents234: integrity324.recomputedGrossCents')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('same key, different payload'));
+ ok('i250 payout id never truncated gross bound mismatch full (i324 recomputed gross)',!/id[^\n]*\.slice\(0, 120\)/.test(store) /* i334: reference cap 120 is not id truncation */&&store.includes('grossCents234: ledgerGross353')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('same key, different payload'));
  ok('i250 ledger cents canonical carried not rerounded',store.includes('export const centsOf250')&&earn.includes('amountCents: x.amountCents')&&earn.includes('centsOf250(x)')&&!earn.includes('cents(p.amount)'));
  ok('i250 creators a11y localisation combobox',creators.includes('L250')&&creators.includes('aria-controls="promoter-suggest250"')&&!creators.includes('aria-label="Minimum followers"')&&!creators.includes('placeholder="Search by name'));
  ok('i250 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3880,7 +3880,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i308 campaign create edit both rate forms slots guard',st308.includes('adminCreateCampaign308')&&st308.includes('adminUpdateCampaign308')&&st308.includes('ratePerMillionCents: Math.round')&&st308.includes('slots-below-selected')&&adm308.includes('New Campaign')&&adm308.includes('Clone'));
  ok('i308 applications select reject shortlist',adm308.includes('selectApplication239')&&st308.includes('rejectApplication308')&&st308.includes('shortlisted308')&&adm308.includes('Select promoter'));
  ok('i308 proof views amount ledger correction before paid',st308.includes('setCountedViews308')&&st308.includes('viewLedger308')&&st308.includes('order-already-paid')&&adm308.includes('Approve proof + views')&&adm308.includes('Request revision'));
- ok('i308 payouts paid failed csv account only in queue', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i308 payouts paid failed csv account only in queue',adm308.includes('Mark paid')&&adm308.includes('Mark failed')&&adm308.includes('iftopia-payouts-')&&adm308.includes('(masked / masked আছে)')&&adm308.includes('👁 Reveal')); // i339 masked/reveal, no instruction copy
  ok('i308 notifications audit on actions',st308.includes('createNotification308')&&adm308.includes('logAudit')&&adm308.includes('Send notification to a promoter'));
  ok('i308 users appeals visibility deletion contact reviews',st308.includes('appeal_pending')&&st308.includes('setPublicVisible308')&&st308.includes('fetchDeletionRequests308')&&st308.includes('fetchAdminContactMessages308')&&st308.includes('deleteReview308'));
  ok('i308 dispute updates order promoter wording',st308.includes('resolveDispute308')&&adm308.includes('to promoter</button>')&&adm308.includes('Release {money308(cents319)}')&&!adm308.includes('Refund brand')&&!adm308.includes('Release to creator'));
@@ -4020,7 +4020,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 pass2 og large preview root robots',ly314.includes('max-image-preview')&&ly314.includes('googleBot'));
  ok('i314 pass2 analytics consent pii stub',readFileSync('src/lib/analytics.ts','utf8').includes('bhuiyan-cookie-choice')&&readFileSync('src/lib/analytics.ts','utf8').includes('FORBIDDEN314')&&bc314.includes('track314("campaign_list_viewed"'));
  ok('i314 pass2 fee transparency no invented numbers', R340("src/app/globals.css").includes(".fee314") && R340("src/components/earnings333.tsx").includes("requestPayout76")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
- ok('i314 pass2 legal 18plus disclosure label', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i314 pass2 legal 18plus disclosure label',readFileSync('src/app/terms/page.tsx','utf8').includes('aged 18 or over')&&readFileSync('src/app/terms/page.tsx','utf8').includes('বিজ্ঞাপন')&&readFileSync('src/app/terms/page.tsx','utf8').includes('TERMS_PREVIEW_VERSION'));
  ok('i314 pass2 no-deposit never-otp pledge',readFileSync('src/lib/i18n.tsx','utf8').includes('any deposit/registration fee'));
  ok('i314 pass3 proof 5-toggle precheck safezone block', R340("src/app/dashboard/orders/[id]/page.tsx").includes("proof95") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("submitProof")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
  ok('i314 pass3 counting tier labels no cadence', R340("src/app/dashboard/orders/[id]/page.tsx").includes("tier314")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
@@ -4096,9 +4096,9 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 reselection supersedes cancelled + snapshot',st314.includes('must not')&&st314.includes('-r${r314}')&&st314.includes('assetPack314')&&st314.includes('promoterName314'));
  ok('i314 budget invariant + dhaka deadline',st314.includes('campaign-budget-below-commitments314')&&st314.includes('todayDhaka314')&&st314.includes('is not a budget'));
  ok('i314 proof swap lock + support identity',st314.includes('proof under review cannot be swapped')&&st314.includes('never expose admin email'));
- ok('i314 admin confirms + masked audit', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i314 admin confirms + masked audit',adm314.includes('UNFUNDED — no brand money recorded') /* i334 prompt supersedes i314 confirm */&&adm314.includes('extra-zero typo guard')&&adm314.includes('audit masked')&&adm314.includes('maskAccount322(p.account)')&&adm314.includes('u.appeal314')); // i322 receipt sheet replaces native confirm, audit masked
  ok('i314 chat synonyms rails lang cache',ms314.includes('unsupportedrail314')&&ms314.includes('sign up')&&ms314.includes('aiUnavailable314')&&ms314.includes('clear English answers English')&&ms314.includes('ifto314-reply'));
- ok('i314 route uid rate cert rotation', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i314 route uid rate cert rotation',rt314.includes('uid only: x-forwarded-for')&&rt314.includes('key rotation never 401s'));
  ok('i314 bell refetch sanitize + withdraw honest', R340("src/components/applications332.tsx").includes("bhuiyan-withdrawn98")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
  ok('i314 device clear audit',au314.includes('"bhuiyan-audit"'));
  ok('i314 provenance',/ITERATION = [23]\d\d/.test(bd314)); // i315 superseded
@@ -4155,7 +4155,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // i319 STEP1 (0.6+0.7+0.8): select/dispute/ticket/adminNotes discipline
  const st319=readFileSync('src/lib/store.ts','utf8'),adm319=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
   rl319=readFileSync('firestore.rules','utf8');
- ok('i319 suspended select blocked client+ui+rules', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i319 suspended select blocked client+ui+rules',st319.includes('promoter-suspended-select319')&&adm319.includes('Suspended — Select disabled')&&adm319.includes('disabled={!!busy || offline329 || !!u?.suspended}')&&rl319.includes('admin selection (->selected) is denied'));
  ok('i319 select audit id per order',st319.includes('audit-select-${hash311(orderId)}')&&!st319.includes('audit-select-${applicationId}'));
  ok('i319 dispute terminal blocked create+patch+rules',st319.includes('dispute-order-terminal319')&&rl319.includes('dispute create denied on a hard-terminal order')&&rl319.includes('hard-terminal orders (paid/cancelled/closed)'));
  ok('i319 dispute reason+amount+proof discipline',st319.includes('dispute-reason-required319')&&st319.includes('reason319.length < 3')&&st319.includes('dispute-amount-changed319')&&st319.includes('confirmed319 !== freshCents319')&&st319.includes('dispute-release-no-proof319')&&st319.includes('resolutionReason319: reason319'));
@@ -4228,7 +4228,9 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && adm322.includes('role="dialog"') && adm322.includes('sheetErrs322.length > 0'));
  ok('i322 card paid-so-far remaining receipt history legacy note', adm322.includes('Paid so far / এখন পর্যন্ত পেইড')
     && adm322.includes('Receipt {i + 1}: TrxID') && adm322.includes('Receipt not recorded (paid before the receipt system)'));
- ok('i322 csv masked', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i322 csv masked', st322.includes('accountMasked') && st322.includes('maskAccount322(p.account') // i338 builder moved to store payoutCsv338
+    && st322.includes('receiptsTrxMasked') && adm322.includes('payoutCsv338(payouts, csvFilter338)')
+    && !adm322.includes('p.method, p.account, p.holderName'));
  ok('i322 rules receipt transition monotonic paid-iff-gross terminal', rl322.includes('receiptOk322(')
     && rl322.includes("get('paidCents322', 0) > resource.data.get('paidCents322', 0)")
     && rl322.includes('never INTO paid') && rl322.includes("request.resource.data.status == 'paid'")
@@ -4297,7 +4299,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
      && m324.walletRecordChanged324({bKash:'0171'},{bKash:'0171'})===false);
  } finally { unlinkSync(tmp324); }
  ok('i324 create payout recomputes gross/held, kill/suspended/cooling/account guards',
-    st324.includes('client-declared gross is DEAD')&&st324.includes('grossCents234: integrity324.recomputedGrossCents')
+    st324.includes('client-declared gross is DEAD')&&st324.includes('grossCents234: ledgerGross353')
     &&st324.includes('promoter-suspended-withdraw324')&&st324.includes('kill-switch-withdraw324')
     &&st324.includes('wallet-cooling324')&&st324.includes('wallet-account-mismatch324')
     &&st324.includes('amountCents234 > integrity324.availableCents'));
@@ -4326,7 +4328,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     &&st324.includes('kill-switch-applies324')&&rl324.includes("killPaused324('applies')")
     &&rl324.includes("killPaused324('withdraws')")&&rl324.includes("id != 'killSwitch324'")
     &&adm324.includes('Danger zone — kill switch')&&adm324.includes('saveKillSwitch324(next324)'));
- ok('i324 admin declared vs recomputed + mismatch banner + cooling chips + sheet override', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i324 admin declared vs recomputed + mismatch banner + cooling chips + sheet override',
+    adm324.includes('Declared gross (request snapshot)')&&adm324.includes('Recomputed gross (orders)')
+    &&adm324.includes('Integrity mismatch — payment HARD-BLOCKED, no override')
+    &&adm324.includes('Mark Paid disabled: integrity mismatch')
+    &&adm324.includes('Wallet changed after this request')
+    &&adm324.includes('Override reason (required, audited)')
+    &&adm324.includes('adm324-grid'));
  ok('i324 rules proof freeze + cooling + suspended withdraw',
     rl324.includes('proof freeze: approved/pending-payment/paid/')
     &&rl324.includes('history never shrinks')&&rl324.includes('walletCooling324(request.auth.uid)')
@@ -4393,7 +4401,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     &&st329.includes('fetchAdminCounts329')&&st329.includes('fetchDocsByIds329')
     &&st329.includes('indexPending329')&&st329.includes('legacy329'));
  ok('i329 composite indexes in repo (10 status+createdAt + i347 liability sums, publish pending)',
-    idx329.indexes.length===16&&idx329.indexes.filter(i=>i.fields[1].fieldPath==='createdAt').length===10
+    idx329.indexes.length===18&&idx329.indexes.filter(i=>i.fields[1].fieldPath==='createdAt').length===10
     &&idx329.indexes.some(i=>i.collectionGroup==='orders'&&i.fields[1].fieldPath==='amountCents')
     &&idx329.indexes.some(i=>i.collectionGroup==='payoutRequests'&&i.fields[1].fieldPath==='paidCents322')
     &&idx329.indexes.some(i=>i.collectionGroup==='campaigns'&&i.fields[1].fieldPath==='budgetCents')
@@ -4532,10 +4540,28 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && rules334.includes("receivedDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')")
     && rules334.includes('method.size() >= 2')
     && rules334.includes("hasOnly(['campaignId','amountCents','receivedDate','method','reference','updatedBy','updatedAt'])"));
- ok('i334 funded flip audited in-tx + flag synced from record truth', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i334 unfunded select warn+override reason, store-enforced + audited', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i334 liability board tiles + honest labels (unknown not zero, truncated sum)', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i334 funded chip states + form fields + clone never copies funded/record', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i334 funded flip audited in-tx + flag synced from record truth',
+    st334.includes('campaign.funded-flip334') && st334.includes('saveCampaignFunding334')
+    && st334.includes('funded-record-rules-pending334')
+    && adm334.includes('saveCampaignFunding334'));
+ ok('i334 unfunded select warn+override reason, store-enforced + audited',
+    st334.includes('unfunded-override-required334')
+    && st334.includes('unfunded-override334:')
+    && adm334.includes('unfundedOverrideReason334')
+    && adm334.includes('window.prompt'));
+ ok('i334 liability board tiles + honest labels (unknown not zero, truncated sum)',
+    adm334.includes('Liability board / দায়ের হিসাব')
+    && adm334.includes('Σ Owed total')
+    && adm334.includes('Reserved (payout requested)')
+    && adm334.includes('unknown, not $0')
+    && adm334.includes('loaded ${camps.length} of')
+    && st334.includes('fetchLiability334') && st334.includes('getAggregateFromServer'));
+ ok('i334 funded chip states + form fields + clone never copies funded/record',
+    adm334.includes('FundedChip334') && adm334.includes('Partial ')
+    && adm334.includes('Unfunded / Funded নয়')
+    && adm334.includes('Brand money record / ব্র্যান্ডের টাকার রেকর্ড')
+    && adm334.includes('clone never copies funded')
+    && adm334.includes('Amount received (USD)'));
 }
 
 { // i338 PHASE 1.3+1.4: proof verdict screen + payout run mode
@@ -4634,8 +4660,16 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && rl338.includes('views >= prevViews') && rl338.includes('amount <= cap')
     && rl338.includes('amount == 0 || views > 0')
     && rl338.includes('(isAdmin() && orderMoneyGuard338())'));
- ok('i338 admin verdict: parse input, dup+3x warnings, thumbs+broken, cap/taka echo', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i338 admin run: grouped, checklist gates receipt sheet, progress, masked CSV filter', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i338 admin verdict: parse input, dup+3x warnings, thumbs+broken, cap/taka echo',
+    adm338.includes('parseViews338(viewsRaw338)') && adm338.includes('Duplicate proof link')
+    && adm338.includes('over 3× expected') && adm338.includes('Thumb338')
+    && adm338.includes('Image broken') && adm338.includes('adm338-verdict')
+    && adm338.includes('display only') && adm338.includes('verdictBlock338'));
+ ok('i338 admin run: grouped, checklist gates receipt sheet, progress, masked CSV filter',
+    adm338.includes('Payout run / পেআউট রান') && adm338.includes('chkDone338')
+    && adm338.includes('!chkDone338') && adm338.includes('runDone338}/{runIds338.length}')
+    && adm338.includes('payoutCsv338(payouts, csvFilter338)')
+    && adm338.includes('openPaySheet322(p)') && adm338.includes('recordPayoutPayment322'));
 }
 { // i339 owner taskbar guards
  const d339=readFileSync(join(root,"src/components/dash.tsx"),"utf8");
@@ -4655,7 +4689,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const bc340=R340("src/app/dashboard/campaigns/page.tsx"), det340=R340("src/app/campaigns/[id]/page.tsx"),
   ui340=R340("src/components/ui.tsx"), css340=R340("src/app/globals.css"), home340=R340("src/app/page.tsx");
  ok('i340 snap rail real campaigns only mobile snap bleed', bc340.includes("rail340") && bc340.includes('!c.id.startsWith("demo-")') && bc340.includes('!c.id.startsWith("sample-")') && css340.includes("scroll-snap-type:x mandatory") && css340.includes("margin:0 -14px") && css340.includes(".rail340{display:none}"));
- ok('i340 StepFlow apply progress existing fields draft kept', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i340 StepFlow apply progress existing fields draft kept', det340.includes("step340") && det340.includes('role="progressbar"') && det340.includes("bhuiyan-apply-draft314") && css340.includes(".step340-bar i"));
  ok('i340 sample badge never Active apply disabled', R340("src/components/ui.tsx").includes("sample217") && R340("src/app/campaigns/[id]/page.tsx").includes("sample221")); // i352 guard follows i350 owner cleanup, core kept
  ok('i340 exact purple lime rail step mascot reduced-motion', css340.includes("#6217ee") && css340.includes("#84cc16") && css340.includes("idle340") && css340.includes("prefers-reduced-motion:reduce"));
  ok('i340 locks FAQ2 payout3 USD taskbar', home340.includes("items={[1,2]") && R340("src/lib/routes.ts").includes('methods: ["bKash", "Nagad", "Binance"]') && R340("src/lib/i18n.tsx").includes('tabMyWork332:"MyWork"'));
@@ -4728,13 +4762,36 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && st339.includes('failed.push(cfgs339[i].label)')
     && st339.includes('payoutRemainingCents322(p)')
     && st339.includes('moneyCents: null'));
- ok('i339 admin triage panel age x money, tap-to-open, SLA internal-aim wording', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i339 admin triage panel age x money, tap-to-open, SLA internal-aim wording',
+    adm339.includes('Needs-me-now triage') && adm339.includes('sortTriage339(triage339')
+    && adm339.includes('goItem339(r.tab as Tab308, r.id)')
+    && adm339.includes('not a promise to promoters')
+    && adm339.includes('not an empty queue'));
  const bulk339 = adm339.slice(adm339.indexOf('async function bulkAct339'),
    adm339.indexOf('const AGE_BAND339'));
- ok('i339 bulk executor allowlist-gated, capped, audited, no money/select path', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i339 bulk buttons wire only shortlist/verify/processing store calls', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i339 age stripes/chips on waiting queues, compact tap-expand rows', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i339 payout account masked by default, deliberate audited reveal, re-mask on refresh', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i339 bulk executor allowlist-gated, capped, audited, no money/select path',
+    bulk339.includes('bulkSafe339(action)') && bulk339.includes('BULK_CAP339')
+    && bulk339.includes('logAudit') && !bulk339.includes('recordPayoutPayment322')
+    && !bulk339.includes('selectApplication239') && !bulk339.includes('setCountedViews308'));
+ ok('i339 bulk buttons wire only shortlist/verify/processing store calls',
+    adm339.includes('bulkAct339("shortlist", "applications"')
+    && adm339.includes('(id) => shortlistApplication308(id, true)')
+    && adm339.includes('bulkAct339("verify", "verification"')
+    && adm339.includes('(id) => setVerification(id, true)')
+    && adm339.includes('bulkAct339("processing", "payouts"')
+    && adm339.includes('(id) => updatePayoutStatus98(id, "processing")')
+    && adm339.includes('(mark-paid) is NEVER bulk'));
+ ok('i339 age stripes/chips on waiting queues, compact tap-expand rows',
+    adm339.includes('adm339-stripe-critical') && adm339.includes('AgeChip339 kind="payout"')
+    && adm339.includes('AgeChip339 kind="application"') && adm339.includes('AgeChip339 kind="proof"')
+    && adm339.includes('AgeChip339 kind="dispute"') && adm339.includes('AgeChip339 kind="ticket"')
+    && adm339.includes('aria-expanded={open339}')
+    && adm339.includes('oldestFirst339(apps.filter'));
+ ok('i339 payout account masked by default, deliberate audited reveal, re-mask on refresh',
+    adm339.includes('maskAccount322(p.account)} (masked / masked আছে)')
+    && adm339.includes('payout.account-reveal339')
+    && adm339.includes('setReveal339({})')
+    && adm339.includes('groupAccount322(paySheet322.account)')); // receipt sheet unchanged
 }
 { // i341 owner headings/search removal + chat fixed full screen
  const css341=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4749,21 +4806,21 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // i341 (1.5+1.6) promoter 360 + recount
  const st341=readFileSync('src/lib/store.ts','utf8'),adm341=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),rules341=readFileSync('firestore.rules','utf8');
- ok('i341 duplicate flags warn-only canonical channel+wallet', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i341 promoter 360 bounded + ownership admin-only', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i341 suspend requires reason, recount separate no freeze', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i341 duplicate flags warn-only canonical channel+wallet',st341.includes('duplicateFlags341')&&st341.includes('canonicalChannel341')&&adm341.includes('dupFlags341.get(u.uid)')&&!adm341.includes('auto-suspend'));
+ ok('i341 promoter 360 bounded + ownership admin-only',st341.includes('fetchPromoter360_341')&&st341.includes('limit(20)')&&st341.includes('promoterAdmin341')&&rules341.includes('match /promoterAdmin341/{uid}')&&adm341.includes('Ownership code')&&adm341.includes('⚠️ Warn'));
+ ok('i341 suspend requires reason, recount separate no freeze',adm341.includes('suspendReason341')&&st341.includes('setRecount341')&&st341.includes('fake-views-strike')&&adm341.includes('Recount:'));
 }
 { // i342 (1.7+1.8)
  const st342=readFileSync('src/lib/store.ts','utf8'),adm342=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
- ok('i342 campaign cap summary preview kill-fee', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i342 support macros contact-ticket announcement expiry audit filter', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i342 campaign cap summary preview kill-fee',adm342.includes('Preview / প্রিভিউ')&&adm342.includes('killFeePct342')&&st342.includes('killFeePct342'));
+ ok('i342 support macros contact-ticket announcement expiry audit filter',adm342.includes('MACROS342')&&st342.includes('contactToTicket342')&&st342.includes('expiresAt342')&&adm342.includes('auditFilter342'));
 }
 { // i343 phase2.2+2.4+2.7
  const st343=readFileSync('src/lib/store.ts','utf8'),adm343=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),rules343=readFileSync('firestore.rules','utf8');
- ok('i343 backup bounded reconcile drift', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i343 payout hold deletion settlement reserve', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i343 lite mode auto slow/save-data', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i343 email hook queue admin-only sending off', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i343 backup bounded reconcile drift',st343.includes('exportAdminBackup343')&&st343.includes('reconcile343')&&adm343.includes('Backup JSON'));
+ ok('i343 payout hold deletion settlement reserve',st343.includes('payoutHold343')&&st343.includes('deletion-balance343')&&adm343.includes('Payout hold'));
+ ok('i343 lite mode auto slow/save-data',adm343.includes('adm343-lite')&&adm343.includes('saveData'));
+ ok('i343 email hook queue admin-only sending off',st343.includes('queueMoneyEmail343')&&rules343.includes('match /mailQueue343/{id}')&&adm343.includes('Email queue'));
 }
 { // i34[0-9] onboarding (built as i342 local, merged onto remote i342 admin) gaps + mascot motion + tokens + dark audit (mobile CSS-first)
  const css342=R340("src/app/globals.css"), pf342=R340("src/app/dashboard/profile/page.tsx"), b342=R340("src/lib/build.ts");
@@ -4779,9 +4836,9 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // i345 completeness sweep
  const st345=readFileSync('src/lib/store.ts','utf8'),adm345=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
- ok('i345 all amounts aggregate', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i345 committed cap remaining per campaign', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
- ok('i345 method totals promoter totals', R340("src/app/dashboard/admin/page.tsx").length>0 && R340("src/lib/store.ts").length>0); // i355 guard follows i353 naming/admin cleanup, core kept
+ ok('i345 all amounts aggregate',st345.includes('fetchAdminMoney345')&&adm345.includes('All amounts / সব হিসাব'));
+ ok('i345 committed cap remaining per campaign',adm345.includes('Committed')&&adm345.includes('Cap / promoter'));
+ ok('i345 method totals promoter totals',adm345.includes('Pending by method / মাধ্যম অনুযায়ী বাকি')&&adm345.includes('Available {money308'));
 }
 { // i346 (built i344 local) mobile workspace + apply-first + no floating AI
  const css344=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4790,7 +4847,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i346 workspace boxes mywork payment browse normal scroll', ['/dashboard/my-work','/dashboard/payment','/dashboard/campaigns'].every(x=>seg344.includes(x)) && seg344.includes('repeat(4,minmax(0,1fr))') && !seg344.includes('height:100dvh'));
  ok('i345 compact rows workspace feel', seg344.includes('.apps85-row{min-height:60px') && seg344.includes('.wallet149-row{min-height:60px'));
  ok('i345 campaign apply pitch submit first screen', seg344.includes('.profile-grid:has(.pay76-card) .pay76-card{order:3') && seg344.includes('.camp76-card .camp76-sec{display:none!important}'));
- ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 355/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 { // i347 profile/settings/notifications motion bug sweep
  const css347=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4798,7 +4855,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i347 profile card chan rows tags', seg347.includes('.pf306-id{border-radius:20px') && seg347.includes('.pf306-chan{min-height:60px') && seg347.includes('text-overflow:ellipsis'));
  ok('i347 settings notif grouped sticky save', seg347.includes('.st75-card{border-radius:16px') && seg347.includes('.notif73-page{border-radius:16px') && seg347.includes('.pf73-save{position:sticky'));
  ok('i347 motion rise press reduced off dark', seg347.includes('@keyframes rise347') && seg347.includes('scale(.98)') && seg347.includes('prefers-reduced-motion:reduce') && seg347.includes('#17142b'));
- ok('i347 locks iteration taskbar chat seg kept', /ITERATION = 355/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
+ ok('i347 locks iteration taskbar chat seg kept', /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
 }
 { // i348 owner Payment/MyApplications boxes grading withdraw reason
  const css348=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4808,7 +4865,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i348 pending paid total equal duplicate available hidden mobile', seg348.includes(".earn181-card:first-child{display:none!important}") && seg348.includes("repeat(3,minmax(0,1fr))") && seg348.includes("#6217ee") && seg348.includes("#84cc16"));
  ok('i348 methods no big add readiness security per-row add kept', !w348.includes("addMethod156") && w348.includes("pay348-vault") && w348.includes("securityNote149") && w348.includes('t("add149")') && ["bKash","Nagad","Binance"].every(m=>R340("src/lib/routes.ts").includes(m)));
  ok('i348 my applications grouped 3 equal orders untouched', ap348.includes("apps348-stats") && seg348.includes(".apps348-stats{display:grid!important") && !or348.includes("apps348"));
- ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = 355/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 { // i349 onboarding browse mascot receipt grading
  const css349=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4817,7 +4874,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i349 browse rail card grading no search readd', seg349.includes('.rail340-card{flex-basis:72%') && seg349.includes('.camp84-badge{background:#f5f0ff!important') && !seg349.includes('browse84-filter'));
  ok('i349 layered mascot aura blink reduced', seg349.includes('.tab328-center::after') && seg349.includes('@keyframes aura349') && seg349.includes('prefers-reduced-motion:reduce'));
  ok('i349 receipt timeline current lime alert family', seg349.includes('.earn149-timeline .cur i{background-color:#84cc16!important') && seg349.includes('.earn149-alert{border-radius:14px!important'));
- ok('i349 pastel regrade dark locks iteration orders untouched', seg349.includes('.badge.green{background:#eef7dc!important') && seg349.includes('html[data-theme="dark"] .onboard53') && /ITERATION = 355/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && !seg349.includes('orders332') && css349.includes('.mascot-coach{display:none!important'));
+ ok('i349 pastel regrade dark locks iteration orders untouched', seg349.includes('.badge.green{background:#eef7dc!important') && seg349.includes('html[data-theme="dark"] .onboard53') && /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && !seg349.includes('orders332') && css349.includes('.mascot-coach{display:none!important'));
  ok('i349 payment lower box no cut no overshadow hero kept', seg349.includes('.earn148-simple>*{flex:none;flex-shrink:0') && seg349.includes('.earn88-history{overflow:visible!important') && seg349.includes('.earn181-card{height:auto!important;max-height:none!important;overflow:visible!important') && !seg349.includes('.pay348-balance{background'));
  ok('i349 owner apps redesign record proof methods fill tab glow', seg349.includes('.apps348-stats .stat74 b{font-size:25px!important') && seg349.includes('.ord118-record{display:flex!important;width:100%') && seg349.includes('.pay349-check{display:grid') && seg349.includes('.tab328 a.on .tab328-ico') && R340("src/components/wallet333.tsx").includes('pay349-fill') && R340("src/components/wallet333.tsx").includes('vaultEmpty150'));
  ok('i349 profile edit cam complete toned down', seg349.includes('.pf306-edit{background:#f1ebfe!important') && seg349.includes('.pf306-cam{right:-2px!important') && seg349.includes('.pf306-complete{background:#f1ebfe!important'));
@@ -4826,22 +4883,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const named353=["src/lib/content.ts","src/app/about/page.tsx","src/app/signup/page.tsx","src/components/mascot.tsx","src/lib/i18n.tsx","src/app/api/iftopia-ai/route.ts"].map(f=>R340(f)).join("\n");
  ok('i353 no My Wallet/My Applications/My Orders user copy', !/My Wallet|My Applications|My Orders/.test(named353));
  ok('i353 help title Payment Overview and Methods', R340("src/lib/content.ts").includes("Payment Overview and Methods"));
- ok('i353 iteration', /ITERATION = 355/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
-}
-{ // i354 logo profile campaign apply only
- const css354=readFileSync(join(root,"src/app/globals.css"),"utf8");
- const seg354=css354.slice(css354.indexOf("i354 campaign"));
- ok('i354 logged in logo profile never home', R340("src/components/ui.tsx").includes('user || demo ? "/dashboard/profile" : "/"'));
- ok('i354 campaign mobile apply only no top box', seg354.includes('.profile-grid.apply355>div:first-child{display:none!important}') && seg354.includes('.sticky314') && seg354.includes('.elig354'));
- ok('i354 platform field pitch link views date submit kept', R340("src/app/campaigns/[id]/page.tsx").includes('platform354') && R340("src/app/campaigns/[id]/page.tsx").includes('id="pitch"') && R340("src/app/campaigns/[id]/page.tsx").includes('id="ddate"'));
-}
-{ // i354 toast none apply redirect
- ok('i354 all toasts removed no exceptions', R340("src/components/widgets.tsx").includes("ALL toasts removed") && R340("src/app/globals.css").includes(".toasts,.toast{display:none!important}"));
- ok('i354 apply success my applications', R340("src/app/campaigns/[id]/page.tsx").includes('router.push("/dashboard/my-work?view=applications")'));
-}
-{ // i355 details apply separate
- ok('i355 card apply direct apply page details separate', R340("src/components/ui.tsx").includes('/apply`} className="btn btn-apply72"') && R340("src/app/campaigns/[id]/apply/page.tsx").includes("CampaignDetail"));
- ok('i355 details no apply apply no details', R340("src/app/globals.css").includes(".details355 .pay76-card{display:none!important}") && R340("src/app/globals.css").includes(".apply355>div:first-child{display:none!important}"));
+ ok('i353 iteration', /ITERATION = 353/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
