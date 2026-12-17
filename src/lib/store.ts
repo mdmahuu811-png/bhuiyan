@@ -585,6 +585,10 @@ export async function selectApplication239(adminUid: string, applicationId: stri
       ...(camp.rights ? { rights: normalizeRights(camp.rights) } : {}), // i314 snapshot terms/logo so pause/close never strands promoter
       ratePerMillionCents239: Number.isInteger(camp.rateCents) && Number(camp.rateCents) > 0 ? Number(camp.rateCents) : Number.isInteger(camp.ratePerMillionCents) && Number(camp.ratePerMillionCents) > 0 ? Number(camp.ratePerMillionCents) : Number.isFinite(Number(camp.ratePerMillion)) ? Math.round(Number(camp.ratePerMillion) * 100) : 0, // i309 legacy decimal rate
       countedViews: 0, proofLink: "", brand311: String(camp.brand || ""), platform311: String(camp.platform || ""),
+      // i338 (1.3) promoter's own expected views snapshot for the >3x
+      // verdict warning; additive, absent on legacy orders.
+      ...(typeof app.expectedViews === "number" && app.expectedViews > 0
+        ? { expectedViews338: Math.floor(app.expectedViews) } : {}),
       briefVersion311: briefVersionOfDoc311(camp), paidCents311: 0,
       capCents309: capacity > 0 ? Math.floor((Number.isInteger(camp.budgetCents) ? Number(camp.budgetCents) : Math.round(Number(camp.budget || 0) * 100)) / capacity) : 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); // i311 snapshots + per-slot cap from integer cents
     // i319 audit id keyed by ORDER, not application: reselection after a
@@ -598,7 +602,7 @@ export async function selectApplication239(adminUid: string, applicationId: stri
   }), 8000);
   return orderId;
 }
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[] }; // i324 (0.2) version history
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
 // i319 (0.8) adminNote/adminFlag are admin-only surface: promoter-facing
 // reads never carry them in the mapped object (internal notes now live in
 // the admin-only adminNotes collection; legacy order.adminNote values are
@@ -616,6 +620,9 @@ function mapOrder(id: string, d: Record<string, unknown>, admin319 = false): Ord
     lastPayoutId311: s("lastPayoutId311") || undefined, brand311: s("brand311") || undefined,
     platform311: s("platform311") || undefined, createdAt: isoOf311(d.createdAt) || undefined,
     proofVersions324: mapProofVersions324(d.proofVersions324), // i324 tolerant
+    expectedViews338: typeof d.expectedViews338 === "number" && d.expectedViews338 > 0
+      ? Math.floor(d.expectedViews338) : undefined, // i338 (1.3)
+    logoLink338: normaliseAssetPack(d.assetPack314)?.logoLink || undefined, // i338 logo snapshot thumb
     viewLedger308: Array.isArray(d.viewLedger308) ? (d.viewLedger308 as Record<string, unknown>[])
       .filter((l) => l && typeof l === "object")
       .map((l) => ({ date: String(l.date || ""), views: Number.isFinite(Number(l.views)) ? Math.max(0, Math.floor(Number(l.views))) : 0, note: String(l.note || "") })) : undefined }; // i309 malformed ledger never crashes render
@@ -1147,6 +1154,169 @@ export function maskAccount322(account: string): string { // i322 CSV/history ma
 export const maskTrx322 = (trxId: string): string =>
   trxId.trim().length <= 4 ? "••••" : `••••${trxId.trim().slice(-4)}`;
 // i322-pure-end
+// i338-pure-start (1.3 proof verdict + 1.4 payout run; selftest extracts
+// centsOf250..i338-pure-end). Pure only: parse/canonicalise/group/CSV.
+// Money figures are never invented here — views/amounts/FX stay
+// admin-entered; these helpers only read, echo and guard them.
+// Counted-views input the owner actually types on a phone: Bangla digits
+// (১.৫ লাখ), lakh/crore/hajar words, comma grouping (1,500,000 and
+// 15,00,000), M/K suffixes (1.5M). Returns a whole view count or null —
+// null is "cannot read this", never silently 0.
+export function parseViews338(input: unknown): number | null {
+  if (typeof input === "number")
+    return Number.isInteger(input) && input >= 0 && input <= 1e12 ? input : null;
+  if (typeof input !== "string") return null;
+  let s = input.trim()
+    .replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))) // Bangla digits
+    .replace(/।/g, ".") // Bangla danda typed as decimal point
+    .toLowerCase();
+  if (!s) return null;
+  s = s.replace(/\s*(views?|ভিউ)\s*$/, "").trim(); // trailing unit word
+  const units338: [RegExp, number][] = [
+    [/\s*(কোটি|crores?|cr)$/, 1e7],
+    [/\s*(লাখ|lakhs?|lacs?)$/, 1e5],
+    [/\s*(মিলিয়ন|millions?|m)$/, 1e6],
+    [/\s*(হাজার|hajars?|thousands?|k)$/, 1e3],
+    [/\s*(বিলিয়ন|billions?|b)$/, 1e9],
+  ];
+  let mult338 = 1;
+  for (const [re, m] of units338) if (re.test(s)) { mult338 = m; s = s.replace(re, "").trim(); break; }
+  if (!s || /[^\d.,]/.test(s)) return null; // signs/letters/junk never parse
+  if ((s.match(/\./g) || []).length > 1) return null;
+  if (s.includes(",")) { // comma grouping must be well-formed, either style
+    const [intPart, ...fracParts] = s.split(".");
+    if (fracParts.length > 1 || (fracParts[0] !== undefined && !/^\d+$/.test(fracParts[0]))) return null;
+    if (!/^\d{1,3}(,\d{2,3})+$/.test(intPart)) return null; // 1,500,000 / 15,00,000 ok; 1,,5 / ,5 / 5, not
+    s = intPart.replace(/,/g, "") + (fracParts[0] ? "." + fracParts[0] : "");
+  }
+  if (!/^\d+(\.\d+)?$/.test(s)) return null;
+  const n338 = Number(s) * mult338;
+  if (!Number.isFinite(n338) || n338 < 0 || n338 > 1e12) return null;
+  const rounded338 = Math.round(n338);
+  // 1.5 with no unit is not a view count; 1.5 lakh / 1500000.0 are exact.
+  return Math.abs(n338 - rounded338) < 1e-6 ? rounded338 : null;
+}
+// One-glance echo: 1,500,000 (15 লাখ · 1.5M) — display only.
+export function viewsEcho338(views: number): string {
+  const v = Math.max(0, Math.floor(Number.isFinite(views) ? views : 0));
+  const trim338 = (x: number) => String(Math.round(x * 100) / 100);
+  const parts338 = v >= 1e7 ? [`${trim338(v / 1e7)} কোটি`, `${trim338(v / 1e6)}M`]
+    : v >= 1e5 ? [`${trim338(v / 1e5)} লাখ`, `${trim338(v / 1e6)}M`]
+    : v >= 1e3 ? [`${trim338(v / 1e3)} হাজার`] : [];
+  return v.toLocaleString("en-US") + (parts338.length ? ` (${parts338.join(" · ")})` : "");
+}
+// >3x the promoter's own expected views = stop and re-check the proof
+// (warn + confirm in UI, never auto-block: a post can genuinely blow up).
+export const viewsOverExpected338 = (views: number, expected: number): boolean =>
+  Number.isFinite(views) && Number.isFinite(expected) && expected > 0 && views > expected * 3;
+// Canonical proof link for duplicate detection: same post pasted with
+// tracking params / www / m. / youtu.be-vs-watch / trailing slash must
+// compare equal. Unparseable or non-http(s) links canonicalise to ""
+// (never flagged as duplicates of each other).
+export function canonicalProofUrl338(raw: unknown): string {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  let u: URL;
+  try { u = new URL(s); } catch { return ""; }
+  if (!/^https?:$/.test(u.protocol)) return "";
+  let host = u.hostname.toLowerCase().replace(/^(www|m|mobile)\./, "");
+  let path = u.pathname.replace(/\/+$/, "") || "/";
+  try { path = decodeURIComponent(path); } catch { /* keep raw path */ }
+  const params = new URLSearchParams(u.search);
+  // YouTube: youtu.be/ID, /watch?v=ID, /shorts/ID, /live/ID, /embed/ID are one post.
+  const yt338 = host === "youtu.be" ? path.slice(1).split("/")[0]
+    : (host === "youtube.com" || host === "youtube-nocookie.com")
+      ? (path === "/watch" ? params.get("v") || ""
+        : (path.match(/^\/(?:shorts|live|embed|v)\/([^/]+)/) || [])[1] || "")
+      : "";
+  if (yt338) return `youtube.com/watch?v=${yt338}`;
+  if (host === "youtu.be") host = "youtube.com";
+  const drop338 = /^(utm_\w+|fbclid|igsh|igshid|si|feature|ref|ref_src|ref_url|share_id|s|t|_r|_t|checksum|mibextid|rdid|wtsid)$/i;
+  const kept338 = [...params.entries()].filter(([k]) => !drop338.test(k))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${v}`).join("&");
+  return host + path + (kept338 ? "?" + kept338 : "");
+}
+// orderId -> other orderIds sharing its canonical proof link (loaded set).
+export function duplicateProof338(
+  orders: { id: string; proofLink?: string; liveLink?: string }[]):
+  Map<string, string[]> {
+  const byCanon338 = new Map<string, string[]>();
+  for (const o of orders) {
+    const c = canonicalProofUrl338(o.liveLink || o.proofLink || "");
+    if (!c) continue;
+    byCanon338.set(c, [...(byCanon338.get(c) || []), o.id]);
+  }
+  const out338 = new Map<string, string[]>();
+  for (const ids of byCanon338.values())
+    if (ids.length > 1) for (const id of ids)
+      out338.set(id, ids.filter((x) => x !== id));
+  return out338;
+}
+// 1.4 payout run: pending only, grouped bKash -> Nagad -> Binance (owner
+// does one app at a time), oldest first inside a group. Unknown legacy
+// methods go last, labelled as-is, never silently dropped.
+export const PAYOUT_RUN_ORDER338 = ["bKash", "Nagad", "Binance"];
+export type PayoutRunRow338 = { id: string; method: string; status: string;
+  createdAt?: string; amountCents?: unknown; amount?: unknown; paidCents322?: unknown };
+export function payoutRunGroups338<T extends PayoutRunRow338>(payouts: T[]):
+  { method: string; items: T[]; remainingCents: number }[] {
+  const pending338 = payouts.filter((p) => payoutStatus98(p.status) === "pending")
+    .sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || ""))
+      || a.id.localeCompare(b.id));
+  const groups338 = new Map<string, T[]>();
+  for (const p of pending338) {
+    const m = PAYOUT_RUN_ORDER338.includes(p.method) ? p.method : (p.method || "Unknown");
+    groups338.set(m, [...(groups338.get(m) || []), p]);
+  }
+  const rank338 = (m: string) => { const i = PAYOUT_RUN_ORDER338.indexOf(m); return i < 0 ? 99 : i; };
+  return [...groups338.entries()].sort(([a], [b]) => rank338(a) - rank338(b) || a.localeCompare(b))
+    .map(([method, items]) => ({ method, items,
+      remainingCents: items.reduce((sum, p) => sum + payoutRemainingCents322(p), 0) }));
+}
+// Spreadsheet formula-injection-safe cell: a holder named "=2+5" or
+// " @SUM(...)" must open as text, never execute. Quotes/newlines escaped.
+export const csvCell338 = (v: unknown): string => {
+  const s = String(v ?? "");
+  const guarded338 = /^\s*[=+\-@\t\r|%]/.test(s) ? "'" + s : s;
+  return `"${guarded338.replace(/"/g, '""')}"`;
+};
+export type PayoutCsvRow338 = PayoutRunRow338 & { ownerUid?: string; account: string;
+  holderName?: string; receipts322?: { trxId: string; bdtPaisa: number; paidAt: string }[] };
+// Masked, filtered payout CSV (1.4): account + TrxID never leave in full,
+// filter is status (all|pending|paid|failed) x method (all|bKash|Nagad|
+// Binance). Returns the CSV text and how many data rows it carries.
+export function payoutCsv338(rows: PayoutCsvRow338[],
+  filter: { status?: string; method?: string } = {}): { csv: string; count: number } {
+  const kept338 = rows.filter((p) =>
+    (!filter.status || filter.status === "all" || payoutStatus98(p.status) === filter.status)
+    && (!filter.method || filter.method === "all" || p.method === filter.method));
+  const head338 = ["id", "promoterUid", "method", "accountMasked", "holder", "amountUSD",
+    "paidUSD", "remainingUSD", "status", "createdAt", "receiptsTrxMasked", "bdtTotal", "lastPaidAt"];
+  const body338 = kept338.map((p) => [p.id, p.ownerUid || "", p.method,
+    maskAccount322(p.account || ""), p.holderName || "",
+    (centsOf250(p) / 100).toFixed(2), (payoutPaidCents322(p) / 100).toFixed(2),
+    (payoutRemainingCents322(p) / 100).toFixed(2), p.status, p.createdAt || "",
+    (p.receipts322 || []).map((r) => maskTrx322(r.trxId)).join(" "),
+    ((p.receipts322 || []).reduce((sum, r) => sum + (r.bdtPaisa || 0), 0) / 100).toFixed(2),
+    (p.receipts322 || []).length ? p.receipts322![p.receipts322!.length - 1].paidAt : ""]);
+  return { csv: "\uFEFF" + [head338, ...body338].map((r) => r.map(csvCell338).join(",")).join("\n"),
+    count: kept338.length }; // BOM: Bengali names open correctly in Excel
+}
+// Masked run summary for share/copy (1.4): counts + remaining per method,
+// no account numbers at all. Figures come from the loaded requests only.
+export function payoutRunSummary338(payouts: PayoutRunRow338[],
+  doneCount: number, totalCount: number): string {
+  const groups338 = payoutRunGroups338(payouts);
+  const usd338 = (c: number) => "$" + (c / 100).toFixed(2);
+  const lines338 = groups338.map((g) =>
+    `${g.method}: ${g.items.length} waiting · ${usd338(g.remainingCents)} remaining`);
+  const total338 = groups338.reduce((s, g) => s + g.remainingCents, 0);
+  return [`Iftopia payout run — ${doneCount}/${totalCount} done`,
+    ...(lines338.length ? lines338 : ["Nothing waiting."]),
+    `Total remaining: ${usd338(total338)}`].join("\n");
+}
+// i338-pure-end
 // i322 tolerant receipt read: malformed/legacy entries dropped, never crash.
 export const mapReceipts322 = (v: unknown): PayoutReceipt322[] =>
   (Array.isArray(v) ? v : []).filter((r): r is Record<string, unknown> => !!r && typeof r === "object")
@@ -2563,6 +2733,20 @@ export async function fetchAdminOrdersByIds329(ids: string[]): Promise<OrderDoc[
   const docs = await fetchDocsByIds329("orders", ids, 20);
   return [...docs.entries()].map(([id, d]) => mapOrder(id, d, true));
 }
+// i338 (1.3) legacy orders have no expectedViews338 snapshot: fill the
+// verdict warning from their applications (documentId in-chunks, cap 50,
+// supporting lookup only — failure leaves "expected unknown", never 0).
+export async function fetchAdminExpectedViews338(applicationIds: string[]):
+  Promise<Map<string, number>> {
+  const docs = await fetchDocsByIds329("applications", applicationIds, 50);
+  const out338 = new Map<string, number>();
+  for (const [id, d] of docs) {
+    const v = typeof d.expectedViews === "number" ? d.expectedViews
+      : parseViews338(String(d.expectedViews ?? "")) ?? 0;
+    if (v > 0) out338.set(id, Math.floor(v));
+  }
+  return out338;
+}
 // i311 adminUpdateOrder308 deleted: dead unguarded writer, setCountedViews308 is the only amount path
 // i308 counted views + amount: admin confirms real counted views; amount
 // is integer cents, capped by caller at budget/creatorsNeeded. Ledger
@@ -2585,6 +2769,9 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     if (st309.includes("disput")) throw new Error("order-in-dispute309"); // dispute freeze cannot be bypassed
     if (approve && !["proof submitted", "proof_submitted", "submitted", "under review", "approved", "pending payment", "payment pending"].includes(st309))
       throw new Error("proof-not-submitted309"); // approve only real submitted proof (or correction)
+    const prevViews338 = typeof d.countedViews === "number" && Number.isFinite(d.countedViews)
+      ? d.countedViews : 0;
+    if (views < prevViews338) throw new Error("views-decreased338"); // i338 (1.3) counted views monotonic — lower the amount instead, never rewrite counted history
     const paidCents311 = Number.isInteger(d.paidCents311) ? Number(d.paidCents311) : 0;
     if (amountCents < paidCents311) throw new Error("amount-below-paid311"); // i311 already-paid money cannot be un-earned
     const cap309 = Number.isInteger(d.capCents309) && Number(d.capCents309) > 0 ? Number(d.capCents309) : capCents309;

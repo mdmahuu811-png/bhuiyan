@@ -26,6 +26,30 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(uid)).data.get('walletChangedAt324', request.time - duration.value(49, 'h')) is timestamp
         && get(/databases/$(database)/documents/users/$(uid)).data.get('walletChangedAt324', request.time - duration.value(49, 'h')) + duration.value(48, 'h') > request.time;
     }
+    // i338 (1.3) proof-verdict money mirror, additive + scoped: only an
+    // admin write that TOUCHES countedViews/amountCents is constrained,
+    // so dispute/revision/cancel/extension/payout-allocation updates
+    // (which never touch them) are unaffected. Counted views are
+    // monotonic int, amount is int cents <= snapshot cap when a cap is
+    // recorded, and amount > 0 requires counted views > 0. Mirrors
+    // setCountedViews308 in store.ts.
+    function orderMoneyGuard338() {
+      let touched = request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['countedViews', 'amountCents']);
+      let views = request.resource.data.get('countedViews', 0);
+      let prevViews = resource.data.get('countedViews', 0);
+      let amount = request.resource.data.get('amountCents', 0);
+      let cap = resource.data.get('capCents309', 0) is int
+        && resource.data.get('capCents309', 0) > 0
+        ? resource.data.get('capCents309', 0)
+        : request.resource.data.get('capCents309', 0);
+      return !touched
+        || (views is int && views >= 0
+            && (!(prevViews is number) || views >= prevViews)
+            && amount is int && amount >= 0
+            && (amount == 0 || views > 0)
+            && (!(cap is int) || cap <= 0 || amount <= cap));
+    }
     function walletNums324(data) {
       return (data.get('payoutWallet177', {}) is map)
         ? data.get('payoutWallet177', {}).get('nums', {}) : {};
@@ -313,10 +337,23 @@ service cloud.firestore {
     }
     match /orders/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
-      allow create: if isAdmin();
+      // i338 (1.3) create mirror: selection writes views 0 / amount 0;
+      // a forged create cannot start with money but no counted views,
+      // nor above its own recorded cap.
+      allow create: if isAdmin()
+        && request.resource.data.get('countedViews', 0) is int
+        && request.resource.data.get('countedViews', 0) >= 0
+        && request.resource.data.get('amountCents', 0) is int
+        && request.resource.data.get('amountCents', 0) >= 0
+        && (request.resource.data.get('amountCents', 0) == 0
+            || request.resource.data.get('countedViews', 0) > 0)
+        && (!(request.resource.data.get('capCents309', 0) is int)
+            || request.resource.data.get('capCents309', 0) <= 0
+            || request.resource.data.get('amountCents', 0)
+               <= request.resource.data.get('capCents309', 0));
       // i226 promoter-scoped: proof/revision/dispute/request fields only,
       // never amount/countedViews/approved/paid (admin/ops only).
-      allow update: if isAdmin()
+      allow update: if (isAdmin() && orderMoneyGuard338()) // i338 (1.3)
         || (signedIn() && resource.data.creatorUid == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['status','proofLink','proof','proofVersions324','disputeId','extensionRequests','revisionRequests','cancelRequestedAt','cancelRequestStatus','rights','rightsFrozenAt','updatedAt']) // i324 proof version append rides the submission

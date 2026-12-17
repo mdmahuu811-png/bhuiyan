@@ -3866,7 +3866,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i308 campaign create edit both rate forms slots guard',st308.includes('adminCreateCampaign308')&&st308.includes('adminUpdateCampaign308')&&st308.includes('ratePerMillionCents: Math.round')&&st308.includes('slots-below-selected')&&adm308.includes('New Campaign')&&adm308.includes('Clone'));
  ok('i308 applications select reject shortlist',adm308.includes('selectApplication239')&&st308.includes('rejectApplication308')&&st308.includes('shortlisted308')&&adm308.includes('Select promoter'));
  ok('i308 proof views amount ledger correction before paid',st308.includes('setCountedViews308')&&st308.includes('viewLedger308')&&st308.includes('order-already-paid')&&adm308.includes('Approve proof + views')&&adm308.includes('Request revision'));
- ok('i308 payouts paid failed csv account only in queue',adm308.includes('Mark paid')&&adm308.includes('Mark failed')&&adm308.includes('iftopia-payouts.csv')&&adm308.includes('shown only in this queue'));
+ ok('i308 payouts paid failed csv account only in queue',adm308.includes('Mark paid')&&adm308.includes('Mark failed')&&adm308.includes('iftopia-payouts-')&&adm308.includes('shown only in this queue'));
  ok('i308 notifications audit on actions',st308.includes('createNotification308')&&adm308.includes('logAudit')&&adm308.includes('Send notification to a promoter'));
  ok('i308 users appeals visibility deletion contact reviews',st308.includes('appeal_pending')&&st308.includes('setPublicVisible308')&&st308.includes('fetchDeletionRequests308')&&st308.includes('fetchAdminContactMessages308')&&st308.includes('deleteReview308'));
  ok('i308 dispute updates order promoter wording',st308.includes('resolveDispute308')&&adm308.includes('to promoter</button>')&&adm308.includes('Release {money308(cents319)}')&&!adm308.includes('Refund brand')&&!adm308.includes('Release to creator'));
@@ -4214,8 +4214,9 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && adm322.includes('role="dialog"') && adm322.includes('sheetErrs322.length > 0'));
  ok('i322 card paid-so-far remaining receipt history legacy note', adm322.includes('Paid so far / এখন পর্যন্ত পেইড')
     && adm322.includes('Receipt {i + 1}: TrxID') && adm322.includes('Receipt not recorded (paid before the receipt system)'));
- ok('i322 csv masked', adm322.includes('accountMasked') && adm322.includes('maskAccount322(p.account)')
-    && adm322.includes('receiptsTrxMasked') && !adm322.includes('p.method, p.account, p.holderName'));
+ ok('i322 csv masked', st322.includes('accountMasked') && st322.includes('maskAccount322(p.account') // i338 builder moved to store payoutCsv338
+    && st322.includes('receiptsTrxMasked') && adm322.includes('payoutCsv338(payouts, csvFilter338)')
+    && !adm322.includes('p.method, p.account, p.holderName'));
  ok('i322 rules receipt transition monotonic paid-iff-gross terminal', rl322.includes('receiptOk322(')
     && rl322.includes("get('paidCents322', 0) > resource.data.get('paidCents322', 0)")
     && rl322.includes('never INTO paid') && rl322.includes("request.resource.data.status == 'paid'")
@@ -4545,6 +4546,114 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && adm334.includes('Brand money record / ব্র্যান্ডের টাকার রেকর্ড')
     && adm334.includes('clone never copies funded')
     && adm334.includes('Amount received (USD)'));
+}
+
+{ // i338 PHASE 1.3+1.4: proof verdict screen + payout run mode
+ const st338=readFileSync('src/lib/store.ts','utf8'),adm338=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+  rl338=readFileSync('firestore.rules','utf8');
+ // Real pure-function sim: extract centsOf250..i338-pure-end, transpile, run.
+ const pure338 = st338.slice(st338.indexOf('export const centsOf250'), st338.indexOf('// i338-pure-end'));
+ const js338 = ts.transpileModule(pure338, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+ const tmp338 = join(root, '.selftest-i338.mjs'); writeFileSync(tmp338, js338);
+ try {
+  const m = await import(tmp338);
+  // 1.3 parse: every owner-typed shape, exact
+  ok('i338 sim parse lakh/Bangla/M/comma exact',
+     m.parseViews338('১.৫ লাখ')===150000 && m.parseViews338('1.5M')===1500000
+     && m.parseViews338('1,500,000')===1500000 && m.parseViews338('15 lakh')===1500000
+     && m.parseViews338('15,00,000')===1500000 && m.parseViews338('১৫ লাখ')===1500000
+     && m.parseViews338('2.5 হাজার')===2500 && m.parseViews338('500k')===500000
+     && m.parseViews338('1 কোটি')===10000000 && m.parseViews338(' 750000 ')===750000
+     && m.parseViews338('0')===0 && m.parseViews338(150000)===150000
+     && m.parseViews338('3 lakh views')===300000);
+  ok('i338 sim parse junk is null, never 0 or a guess',
+     m.parseViews338('')===null && m.parseViews338('abc')===null
+     && m.parseViews338('-5')===null && m.parseViews338('1.5')===null
+     && m.parseViews338('1,,500')===null && m.parseViews338(',500')===null
+     && m.parseViews338('500,')===null && m.parseViews338('1.2.3M')===null
+     && m.parseViews338('15 lakh crore')===null && m.parseViews338(null)===null
+     && m.parseViews338(1.5)===null && m.parseViews338('9999999999999')===null);
+  ok('i338 sim views echo lakh+M, >3x expected boundary',
+     m.viewsEcho338(1500000)==='1,500,000 (15 লাখ · 1.5M)'
+     && m.viewsEcho338(150000)==='150,000 (1.5 লাখ · 0.15M)'
+     && m.viewsEcho338(500)==='500'
+     && m.viewsOverExpected338(300001,100000)===true
+     && m.viewsOverExpected338(300000,100000)===false
+     && m.viewsOverExpected338(999999,0)===false);
+  // 1.3 duplicate proof: canonicalised compare across orders
+  ok('i338 sim canonical url tracking/www/m/youtube forms equal',
+     m.canonicalProofUrl338('https://www.facebook.com/reel/123/?fbclid=xyz&utm_source=a')
+       ===m.canonicalProofUrl338('http://m.facebook.com/reel/123')
+     && m.canonicalProofUrl338('https://youtu.be/abc123XYZ?t=9')
+       ===m.canonicalProofUrl338('https://www.youtube.com/watch?v=abc123XYZ&si=zzz')
+     && m.canonicalProofUrl338('https://youtube.com/shorts/abc123XYZ?feature=share')
+       ==='youtube.com/watch?v=abc123XYZ'
+     && m.canonicalProofUrl338('https://www.tiktok.com/@x/video/1?_r=1&_t=2')
+       ===m.canonicalProofUrl338('https://tiktok.com/@x/video/1')
+     && m.canonicalProofUrl338('not a url')==='' && m.canonicalProofUrl338('')===''
+     && m.canonicalProofUrl338('javascript:alert(1)')==='');
+  const dup338 = m.duplicateProof338([
+    {id:'o1',proofLink:'https://youtu.be/abc123XYZ'},
+    {id:'o2',liveLink:'https://www.youtube.com/watch?v=abc123XYZ&utm_medium=x'},
+    {id:'o3',proofLink:'https://facebook.com/reel/9'},
+    {id:'o4',proofLink:''},{id:'o5',proofLink:'junk'}]);
+  ok('i338 sim duplicate flag pairs only, empty/junk never flagged',
+     JSON.stringify(dup338.get('o1'))==='["o2"]'
+     && JSON.stringify(dup338.get('o2'))==='["o1"]'
+     && !dup338.has('o3') && !dup338.has('o4') && !dup338.has('o5'));
+  // 1.4 run grouping: bKash->Nagad->Binance, pending only, oldest first
+  const run338 = m.payoutRunGroups338([
+    {id:'p3',method:'Binance',status:'requested',createdAt:'2026-12-01',amountCents:5000},
+    {id:'p2',method:'bKash',status:'processing',createdAt:'2026-12-03',amountCents:2000,paidCents322:500},
+    {id:'p1',method:'bKash',status:'requested',createdAt:'2026-12-02',amountCents:3000},
+    {id:'p4',method:'Nagad',status:'requested',createdAt:'2026-12-01',amountCents:1000},
+    {id:'p5',method:'bKash',status:'paid',createdAt:'2026-12-01',amountCents:9000},
+    {id:'p6',method:'bKash',status:'failed',createdAt:'2026-12-01',amountCents:9000}]);
+  ok('i338 sim run groups order/pending-only/oldest/subtotal exact',
+     run338.map(g=>g.method).join(',')==='bKash,Nagad,Binance'
+     && run338[0].items.map(x=>x.id).join(',')==='p1,p2'
+     && run338[0].remainingCents===4500 && run338[2].remainingCents===5000);
+  // 1.4 CSV: masked, filtered, formula-injection safe
+  const csvRows338 = [
+    {id:'p1',ownerUid:'u1',method:'bKash',account:'01712345678',holderName:'=2+5',status:'requested',createdAt:'2026-12-01',amountCents:3000,
+     receipts322:[{trxId:'ABC123XYZ9',bdtPaisa:367500,paidAt:'2026-12-02T10:00:00Z'}]},
+    {id:'p2',ownerUid:'u2',method:'Nagad',account:'01812345678',holderName:' @SUM(A1:A9)',status:'paid',createdAt:'2026-12-01',amountCents:1000,paidCents322:1000,receipts322:[]},
+    {id:'p3',ownerUid:'u3',method:'bKash',account:'01912345678',holderName:'"Quoted, Name"',status:'failed',createdAt:'2026-12-01',amountCents:2000,receipts322:[]}];
+  const all338 = m.payoutCsv338(csvRows338, {});
+  ok('i338 sim CSV masked account+TrxID, holder formula-guarded, quotes escaped',
+     all338.count===3 && all338.csv.includes('•••678') && !all338.csv.includes('01712345678')
+     && all338.csv.includes('••••XYZ9') && !all338.csv.includes('ABC123XYZ9')
+     && all338.csv.includes(`"'=2+5"`) && all338.csv.includes(`"' @SUM(A1:A9)"`)
+     && all338.csv.includes('"""Quoted, Name"""'));
+  ok('i338 sim CSV status x method filter exact',
+     m.payoutCsv338(csvRows338,{status:'pending',method:'bKash'}).count===1
+     && m.payoutCsv338(csvRows338,{status:'paid'}).count===1
+     && m.payoutCsv338(csvRows338,{method:'Binance'}).count===0
+     && m.csvCell338('-5')===`\"'-5\"` && m.csvCell338('plain')===`"plain"`);
+  ok('i338 sim run summary masked counts+totals, no account numbers',
+     m.payoutRunSummary338(csvRows338,0,1).includes('bKash: 1 waiting · $30.00')
+     && !m.payoutRunSummary338(csvRows338,0,1).includes('01712345678'));
+ } finally { unlinkSync(tmp338); }
+ ok('i338 store monotonic views + cap + amount-needs-views guards',
+    st338.includes('views-decreased338') && st338.includes('amount-above-cap309')
+    && st338.includes('amount-needs-views309') && st338.includes('expectedViews338')
+    && st338.includes('fetchAdminExpectedViews338'));
+ ok('i338 rules mirror scoped to countedViews/amountCents writes only',
+    rl338.includes('function orderMoneyGuard338()')
+    && rl338.includes("hasAny(['countedViews', 'amountCents'])")
+    && rl338.includes('views >= prevViews') && rl338.includes('amount <= cap')
+    && rl338.includes('amount == 0 || views > 0')
+    && rl338.includes('(isAdmin() && orderMoneyGuard338())'));
+ ok('i338 admin verdict: parse input, dup+3x warnings, thumbs+broken, cap/taka echo',
+    adm338.includes('parseViews338(viewsRaw338)') && adm338.includes('Duplicate proof link')
+    && adm338.includes('over 3× expected') && adm338.includes('Thumb338')
+    && adm338.includes('Image broken') && adm338.includes('adm338-verdict')
+    && adm338.includes('display only') && adm338.includes('verdictBlock338'));
+ ok('i338 admin run: grouped, checklist gates receipt sheet, progress, masked CSV filter',
+    adm338.includes('Payout run / পেআউট রান') && adm338.includes('chkDone338')
+    && adm338.includes('cannot be skipped') && adm338.includes('runDone338}/{runIds338.length}')
+    && adm338.includes('payoutCsv338(payouts, csvFilter338)')
+    && adm338.includes('openPaySheet322(p)') && adm338.includes('recordPayoutPayment322'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

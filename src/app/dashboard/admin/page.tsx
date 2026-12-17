@@ -31,6 +31,9 @@ import {
   fetchAdminCounts329, fetchAdminDoc329, fetchAdminUsersByIds329, // i329 step4
   fetchAdminCampaignsByIds329, fetchAdminOrdersByIds329, adminStatusBadge329,
   fundedTruth334, validateFundedRecord334, fetchLiability334, saveCampaignFunding334, // i334 (1.1)
+  parseViews338, viewsEcho338, viewsOverExpected338, duplicateProof338, // i338 (1.3)
+  canonicalProofUrl338, payoutRunGroups338, payoutCsv338, payoutRunSummary338, // i338 (1.4)
+  fetchAdminExpectedViews338,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
   type AdminPage329, type AdminCursor329, type AdminCounts329,
@@ -196,6 +199,28 @@ html[data-theme="dark"] .adm308 .btn.adm329-danger{background:#2a1215;color:#fca
  .adm308-form{padding-bottom:170px}}
 @media(min-width:1200px){.adm308 .panel{padding:32px}.adm308-card{padding:24px}
  .adm308-kpi b{font-size:32px}.adm308-tab{min-height:52px;font-size:16px}}
+/* i338 (1.3+1.4) verdict strip, thumbnails, payout run — same card pattern */
+.adm338-verdict{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+@media(min-width:720px){.adm338-verdict{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.adm338-cell{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+html[data-theme="dark"] .adm338-cell{border-color:#2e2a45}
+.adm338-cell b{display:block;font-size:16px}
+.adm338-cell span{color:#475569;font-size:13px}
+html[data-theme="dark"] .adm338-cell span{color:#b6c2d9}
+.adm338-thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.adm338-thumb{width:128px;max-width:42vw}
+.adm338-thumb img{width:100%;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line,#e5e7eb);display:block}
+.adm338-thumb span{font-size:12px;color:#475569;font-weight:700}
+html[data-theme="dark"] .adm338-thumb span{color:#b6c2d9}
+.adm338-broken{height:84px;border-radius:12px;border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:8px}
+html[data-theme="dark"] .adm338-broken{background:#2a2110;color:#fde68a}
+.adm338-group{margin:18px 0 10px;font-size:17px}
+.adm338-progress{height:14px;border-radius:999px;background:#ede9fe;overflow:hidden;margin:8px 0}
+.adm338-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--purple,#6217ee),var(--lime-dark,#65a30d));transition:width .3s}
+html[data-theme="dark"] .adm338-progress{background:#2e2a45}
+.adm338-check{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;min-height:48px;cursor:pointer}
+.adm338-check input{width:26px;height:26px;flex:0 0 auto;accent-color:var(--purple,#6217ee)}
+.adm338-next{outline:3px solid var(--lime-dark,#65a30d);outline-offset:2px}
 
 `;
 const TABS308 = [ // i329 (0.10) money-first order, badges show waiting counts
@@ -302,9 +327,36 @@ const ERR309: Record<string, string> = {
   "funded-method334": "Write how the brand money arrived (method, e.g. bank / Binance / bKash). / ব্র্যান্ডের টাকা কীভাবে এসেছে লিখুন (method, যেমন bank / Binance / bKash)।",
   "funded-reference334": "Reference is too long (max 120 characters). / Reference বেশি লম্বা (সর্বোচ্চ ১২০ অক্ষর)।",
   "funded-record-rules-pending334": "Campaign saved, but the brand money record was NOT saved — publish the new Firestore rules (campaignFunding) first, then edit and save the record again. / Campaign সেভ হয়েছে, কিন্তু ব্র্যান্ডের টাকার রেকর্ড সেভ হয়নি — আগে নতুন Firestore rules (campaignFunding) পাবলিশ করুন, তারপর edit করে রেকর্ড আবার সেভ করুন।",
+  // i338 friendly bn/en errors (1.3 proof verdict)
+  "views-decreased338": "Counted views cannot go below the saved count — lower the amount instead if money must come down. / Counted views সেভ করা সংখ্যার নিচে নামানো যাবে না — টাকা কমাতে হলে amount কমান।",
+  "views-parse338": "Could not read those views — type e.g. ১.৫ লাখ, 1.5M, 15 lakh or 1,500,000. / এই views পড়া যাচ্ছে না — যেমন ১.৫ লাখ, 1.5M, 15 lakh বা 1,500,000 লিখুন।",
   "unfunded-override-required334": "This campaign is not fully funded by recorded brand money — selecting needs a written override reason (audited). / এই campaign-এ রেকর্ড করা ব্র্যান্ডের টাকায় পুরো funded নয় — সিলেক্ট করতে লিখিত override কারণ লাগবে (audit হবে)।",
 };
 const errText309 = (err: unknown) => ERR309[(err as Error)?.message || ""] || ((err as Error)?.message || "sync error — check connection/permissions");
+// i338 (1.3) thumbnails: only image-like URLs (or a YouTube poster) are
+// rendered as <img>; a Drive/Facebook page link is never shown as a
+// "broken image" — it stays a plain link. Tap = open full size (zoom).
+const imgLike338 = (url: string) =>
+  /^https:\/\/[^\s]+\.(png|jpe?g|webp|gif|avif)(\?[^\s]*)?$/i.test(url.trim());
+const ytThumb338 = (url: string) => {
+  const c = canonicalProofUrl338(url);
+  const id = c.startsWith("youtube.com/watch?v=") ? c.slice("youtube.com/watch?v=".length) : "";
+  return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "";
+};
+function Thumb338({ src, href, label }: { src: string; href: string; label: string }) {
+  const [broken338, setBroken338] = useState(false);
+  if (!src) return null;
+  return <div className="adm338-thumb">
+    {broken338
+      ? <div className="adm338-broken" role="img" aria-label={`${label} image broken`}>
+          ⚠️ Image broken / ছবি ভাঙা</div>
+      : <a href={safeHref309(href || src)} target="_blank" rel="noreferrer"
+          aria-label={`${label} — open full size`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt={label} loading="lazy" onError={() => setBroken338(true)} /></a>}
+    <span>{label} · tap to zoom / বড় দেখতে ট্যাপ</span>
+  </div>;
+}
 const emptyForm308 = (): CampaignForm308 => ({
   title: "", brand: "", category: categories[0].name, desc: "", budget: 0,
   creatorsNeeded: 1, ratePerMillion: 0, platform: "Facebook · TikTok · YouTube",
@@ -349,6 +401,17 @@ export default function P() {
   const [showForm, setShowForm] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [viewsIn, setViewsIn] = useState<Record<string, string>>({});
+  const [fxIn338, setFxIn338] = useState<Record<string, string>>({}); // i338 (1.3) display-only taka echo rate, admin-entered, never saved
+  // i338 (1.4) payout run mode: snapshot of pending ids at run start,
+  // per-item checklist ticks (local only), CSV status/method filter.
+  const [run338, setRun338] = useState(false);
+  const [runIds338, setRunIds338] = useState<string[]>([]);
+  const [check338, setCheck338] = useState<Record<string, { copied?: boolean; name?: boolean; amount?: boolean }>>({});
+  const [csvFilter338, setCsvFilter338] = useState({ status: "all", method: "all" });
+  const copyText338 = async (text: string, what: string) => {
+    try { await navigator.clipboard.writeText(text); toast(`${what} copied ✔ / কপি হয়েছে`); }
+    catch { toast(`Copy failed — long-press to copy manually / কপি হয়নি — নিজে কপি করুন: ${text}`, "error"); }
+  };
   const [amtIn, setAmtIn] = useState<Record<string, string>>({});
   const [reply, setReply] = useState<Record<string, string>>({});
   const [disputeReason319, setDisputeReason319] = useState<Record<string, string>>({}); // i319 required decision reason
@@ -404,7 +467,8 @@ export default function P() {
         : `Partial payout sent: ${money308(payCents322)} to your ${p.method}. Remaining ${money308(remaining - payCents322)} is still payable. TrxID ${payForm322.trx.trim()}.`,
       href: "/dashboard/payment" },
       `${money308(payCents322)} ${p.method} ${maskAccount322(p.account)} Trx ${maskTrx322(payForm322.trx)} ${bdtEcho322(bdtPaisa322)} @${fxNum322}`); // i322 audit masked
-    if (done322) setPaySheet322(null);
+    if (done322) { setPaySheet322(null);
+      setCheck338((m) => { const n = { ...m }; delete n[p.id]; return n; }); } // i338 partial remainder needs fresh run checks
   };
   const [notifTo, setNotifTo] = useState("");
   // i329 (0.9+0.10) paginated queues + counts + URL/offline state.
@@ -430,6 +494,9 @@ export default function P() {
   const [item329, setItem329] = useState("");
   const [unconfirmed329, setUnconfirmed329] = useState<
     { label: string; target: string; at: string; result: string } | null>(null);
+  // i338 (1.3) duplicate proof links across the loaded orders (canonical)
+  const dupMap338 = useMemo(() => duplicateProof338(orders.map((o) =>
+    ({ id: o.id, proofLink: o.proofLink, liveLink: o.proof?.liveLink }))), [orders]);
   const trunc311 = Object.entries(pageMeta329)
     .filter(([, m]) => m.hasMore).map(([n]) => n); // i313 truncated queues never hard-block
   const tabReady329 = loadedTabs329.includes(tab);
@@ -503,7 +570,15 @@ export default function P() {
     } else if (tabId === "orders") {
       reg("orders", (a) => loadQueue329("orders", "orders",
         fetchAdminOrders308, setOrders, (o) => o.id, a,
-        async (items) => supportCamps329(items.map((o) => o.campaignId || ""))));
+        async (items) => { await supportCamps329(items.map((o) => o.campaignId || ""));
+          // i338 (1.3) legacy orders: expected views from application
+          const need338 = items.filter((o) => !o.expectedViews338 && o.applicationId);
+          if (need338.length) {
+            const exp338 = await fetchAdminExpectedViews338(need338.map((o) => o.applicationId!));
+            if (exp338.size) setOrders((prev) => prev.map((o) =>
+              !o.expectedViews338 && o.applicationId && exp338.has(o.applicationId)
+                ? { ...o, expectedViews338: exp338.get(o.applicationId) } : o));
+          } }));
     } else if (tabId === "payouts") {
       reg("payouts", (a) => loadQueue329("payouts", "payouts",
         fetchAdminPayouts308, setPayouts, (x) => x.id, a,
@@ -662,6 +737,17 @@ export default function P() {
   const confirm309 = (msg: string) => typeof window === "undefined" || window.confirm(msg); // i309 phone mis-tap guard
   const match = (o: unknown) => !q.trim() ||
     JSON.stringify(o).toLowerCase().includes(q.trim().toLowerCase());
+  // i338 (1.4) payout run derivations: pending grouped bKash->Nagad->
+  // Binance oldest-first; progress counts snapshot ids that have left
+  // pending. Run mode shows pending only, in run order.
+  const runGroups338 = useMemo(() => payoutRunGroups338(payouts), [payouts]);
+  const runFlat338 = runGroups338.flatMap((g) => g.items);
+  const nextRunId338 = run338 ? runFlat338[0]?.id : undefined;
+  const runDone338 = runIds338.filter((id) => {
+    const p = payouts.find((x) => x.id === id);
+    return !p || payoutStatus98(p.status) !== "pending";
+  }).length;
+  const displayPayouts338 = run338 ? runFlat338.filter(match) : payouts.filter(match);
   const appliedCount = useMemo(() => {
     const m = new Map<string, number>();
     apps.filter((a) => ["applied", "selected"].includes(a.status)) // i309 withdrawn/rejected are not waiting applicants
@@ -824,23 +910,17 @@ export default function P() {
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const downloadCsv308 = () => {
+    // i338 (1.4) masked + filtered CSV: account/TrxID masked, formula-
+    // injection safe, status x method filter (payoutCsv338 in store).
+    const { csv, count } = payoutCsv338(payouts, csvFilter338);
     if (pageMeta329.payouts?.hasMore && !confirm309(
-      `CSV covers the loaded ${payouts.length} of ${pageMeta329.payouts.total ?? "?"} requests. Load more first for a fuller export, or continue with loaded only?`)) return; // i329 export scope honest
-    // i322 CSV masked: account + TrxID never leave in full.
-    const rows = [["id", "promoterUid", "method", "accountMasked", "holder", "amountUSD", "paidUSD", "remainingUSD", "status", "createdAt", "receiptsTrxMasked", "bdtTotal", "lastPaidAt"],
-      ...payouts.map((p) => [p.id, p.ownerUid || "", p.method, maskAccount322(p.account), p.holderName || "",
-        (centsOf250(p) / 100).toFixed(2), (payoutPaidCents322(p) / 100).toFixed(2),
-        (payoutRemainingCents322(p) / 100).toFixed(2), p.status, p.createdAt || "",
-        (p.receipts322 || []).map((r) => maskTrx322(r.trxId)).join(" "),
-        ((p.receipts322 || []).reduce((sum, r) => sum + r.bdtPaisa, 0) / 100).toFixed(2),
-        (p.receipts322 || []).length ? p.receipts322![p.receipts322!.length - 1].paidAt : ""])];
-    const cell309 = (c: string) => `"${(/^[=+\-@\t\r]/.test(String(c)) ? "'" + String(c) : String(c)).replace(/"/g, '""')}"`; // i309 spreadsheet formula-injection guard
-    const csv = "\uFEFF" + rows.map((r) => r.map(cell309).join(",")).join("\n"); // BOM: Bengali names open correctly in Excel
+      `CSV covers the loaded ${payouts.length} of ${pageMeta329.payouts.total ?? "?"} requests (${count} after filter). Load more first for a fuller export, or continue with loaded only?`)) return; // i329 export scope honest
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = "iftopia-payouts.csv"; a.click();
+    a.download = `iftopia-payouts-${csvFilter338.status}-${csvFilter338.method}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    logAudit(user?.uid || "admin", user?.name || "Admin", "payout.csv-export", "payouts", `${payouts.length} rows`).catch(() => {}); // i309 exporting account details is audited
+    logAudit(user?.uid || "admin", user?.name || "Admin", "payout.csv-export", "payouts",
+      `${count} rows filter=${csvFilter338.status}/${csvFilter338.method}`).catch(() => {}); // i309 exporting account details is audited
   };
 
   return (
@@ -1194,17 +1274,37 @@ export default function P() {
         </div>}
 
         {tab === "orders" && <div className="panel"><h3>Orders &amp; proof review</h3>
-          <p className="adm308-muted">Check the live proof, enter the real counted views, confirm the amount, then approve — earnings move to the promoter&apos;s available balance. Corrections allowed until paid.</p>
+          <p className="adm308-muted">Check the live proof, enter the real counted views (১.৫ লাখ / 1.5M / 1,500,000 all work), confirm the amount, then approve — earnings move to the promoter&apos;s available balance. Counted views never go below the saved count; lower the amount instead. / প্রমাণ দেখে counted views লিখুন, টাকা নিশ্চিত করে approve করুন।</p>
           {orders.filter(match).map((o) => {
             const camp = camps.find((c) => c.id === o.campaignId);
             const cap = camp ? camp.budget / Math.max(1, camp.creatorsNeeded || 1) : 0;
-            const views = viewsIn[o.id] !== undefined && viewsIn[o.id] !== "" ? Number(viewsIn[o.id]) : (o.countedViews || 0); // i309 cleared input keeps saved views, never zeroes them
+            // i338 (1.3) lakh/Bangla-digit/M/comma parse; cleared input
+            // keeps saved views (i309), unreadable input is an error,
+            // never silently 0.
+            const viewsRaw338 = viewsIn[o.id];
+            const parsed338 = viewsRaw338 !== undefined && viewsRaw338.trim() !== ""
+              ? parseViews338(viewsRaw338) : (o.countedViews || 0);
+            const viewsParseErr338 = parsed338 === null;
+            const views = parsed338 ?? (o.countedViews || 0);
             const capCents309 = o.capCents309 && o.capCents309 > 0 ? o.capCents309 : Math.floor(cap * 100);
             const suggested = o.ratePerMillion ? accruedFor(views, o.ratePerMillion, capCents309 > 0 ? capCents309 / 100 : cap) : 0;
             const amt = amtIn[o.id] !== undefined && amtIn[o.id] !== "" ? Number(amtIn[o.id])
               : suggested > 0 ? suggested : centsOf250(o) / 100; // i309 missing campaign/rate never zeroes a saved amount
             const paid = orderMoneyState98(o.status) === "paid";
             const paidCents311 = o.paidCents311 || 0;
+            // i338 (1.3) verdict derivations (display + guards mirror store/rules)
+            const dup338 = dupMap338.get(o.id) || [];
+            const expected338 = o.expectedViews338
+              || parseViews338(apps.find((a) => a.id === o.applicationId)?.expectedViews || "") || 0;
+            const overExpected338 = viewsOverExpected338(views, expected338);
+            const decreased338 = views < (o.countedViews || 0);
+            const amtCents338 = Math.round(amt * 100);
+            const overCap338 = capCents309 > 0 && amtCents338 > capCents309;
+            const amtNoViews338 = amtCents338 > 0 && views === 0;
+            const verdictBlock338 = viewsParseErr338 || decreased338 || overCap338 || amtNoViews338;
+            const fx338 = Number(fxIn338[o.id]) || 0;
+            const proofUrl338 = o.proof?.liveLink || o.proofLink || "";
+            const logoUrl338 = o.logoLink338 || camp?.assetPack?.logoLink || "";
             return <div className={`adm308-card ${item329 === o.id ? "adm329-hit" : ""}`} id={`adm329-${o.id}`} key={o.id}>
               <b>{o.campaignTitle || o.title}</b> <SB329 status={o.status} /><ItemLink329 id={o.id} />
               {paidCents311 > 0 && <span className="badge green"> 💰 {money308(paidCents311)} already paid out</span>}
@@ -1217,6 +1317,43 @@ export default function P() {
                 {o.proof ? <><br />Placement: {o.proof.placement} · Logo {o.proof.logoSeconds}s
                   · Disclosure {o.proof.disclosureShown ? "✔" : "✖"} · Pinned comment {o.proof.pinnedComment ? "✔" : "✖"}</> : null}
               </div>}
+              {/* i338 (1.3) one-glance verdict: proof + views + amount + cap */}
+              <div className="adm338-verdict">
+                <div className="adm338-cell"><span>Proof / প্রমাণ</span>
+                  <b>{proofUrl338 ? "✔ Submitted" : "— Not yet"}</b>
+                  <span>{o.proof ? `${o.proof.placement} · logo ${o.proof.logoSeconds}s` : proofUrl338 ? "live link below" : "waiting for promoter"}</span></div>
+                <div className="adm338-cell"><span>Counted views / গণনা করা ভিউ</span>
+                  <b>{viewsParseErr338 ? "⚠️ unreadable" : viewsEcho338(views)}</b>
+                  <span>saved {viewsEcho338(o.countedViews || 0)}</span></div>
+                <div className="adm338-cell"><span>Expected / আশা করা ভিউ</span>
+                  <b>{expected338 > 0 ? viewsEcho338(expected338) : "unknown"}</b>
+                  <span>{expected338 > 0 ? "promoter's own estimate" : "no estimate on record"}</span></div>
+                <div className="adm338-cell"><span>Amount / টাকা · cap {capCents309 > 0 ? money308(capCents309) : "unknown"}</span>
+                  <b>{money308(amtCents338)}{capCents309 > 0 ? ` (${Math.round(amtCents338 / capCents309 * 100)}% of cap)` : ""}</b>
+                  <span>suggested ${suggested.toFixed(2)} · rate ${o.ratePerMillion ?? "—"}/1M
+                    {fx338 > 0 ? ` · ≈ ${bdtEcho322(Math.round(amt * fx338 * 100))} @ your ৳${fx338}/$1 (display only)` : ""}</span></div>
+              </div>
+              <div className="adm338-thumbs">
+                <Thumb338 label="Proof screenshot / প্রমাণ ছবি" href={o.proof?.screenshotLink || ""}
+                  src={o.proof?.screenshotLink && imgLike338(o.proof.screenshotLink) ? o.proof.screenshotLink : ""} />
+                <Thumb338 label="Live post / লাইভ পোস্ট" href={proofUrl338} src={ytThumb338(proofUrl338)} />
+                <Thumb338 label="Brand logo / লোগো" href={logoUrl338}
+                  src={logoUrl338 && imgLike338(logoUrl338) ? logoUrl338 : ""} />
+              </div>
+              {dup338.length > 0 && <div className="adm308-err" role="alert">
+                ⚠️ <b>Duplicate proof link</b> — same post on {dup338.length} other loaded order(s): {dup338.join(", ")}.
+                Check before approving; one post must not be paid twice.
+                / একই প্রমাণ লিংক অন্য অর্ডারেও আছে — approve করার আগে যাচাই করুন, এক পোস্টে দুইবার টাকা নয়।
+                {pageMeta329.orders?.hasMore ? " (checked loaded orders only / শুধু লোড করা অর্ডার যাচাই হয়েছে)" : ""}</div>}
+              {overExpected338 && <div className="adm324-warn" role="alert">
+                ⚠️ Counted views {viewsEcho338(views)} are <b>over 3× expected</b> {viewsEcho338(expected338)} — re-check the live post before approving.
+                / Counted views আশা করা ভিউয়ের ৩ গুণের বেশি — approve করার আগে লাইভ পোস্ট আবার দেখুন।</div>}
+              {viewsParseErr338 && <div className="adm308-err" role="alert">{ERR309["views-parse338"]}</div>}
+              {decreased338 && <div className="adm308-err" role="alert">{ERR309["views-decreased338"]}</div>}
+              {overCap338 && <div className="adm308-err" role="alert">
+                ⛔ Amount {money308(amtCents338)} is above cap {money308(capCents309)} — lower it first.
+                / টাকা cap-এর বেশি — আগে কমান।</div>}
+              {amtNoViews338 && <div className="adm308-err" role="alert">{ERR309["amount-needs-views309"]}</div>}
               {proofFrozen324(o.status) && <span className="badge amber">🔒 Proof frozen / প্রমাণ frozen</span>}
               {(o.proofVersions324 || []).length > 0 && <details className="adm308-muted" style={{ marginTop: 8 }}>
                 <summary style={{ cursor: "pointer", fontWeight: 800, minHeight: 44 }}>
@@ -1271,20 +1408,38 @@ export default function P() {
                 </div></div>}
               {!paid && <>
                 <div className="adm308-form" style={{ marginTop: 12 }}>
-                  <label>Counted views<input className="input" type="number" inputMode="numeric" min="0"
-                    value={viewsIn[o.id] ?? (o.countedViews || "")}
-                    onChange={(e) => setViewsIn({ ...viewsIn, [o.id]: e.target.value })} /></label>
-                  <label>Amount (USD) — suggested ${suggested.toFixed(2)}<input className="input" type="number"
-                    inputMode="decimal" min="0" step="0.01" placeholder={suggested.toFixed(2)}
-                    value={amtIn[o.id] ?? ""} onChange={(e) => setAmtIn({ ...amtIn, [o.id]: e.target.value })} /></label>
+                  <label>Counted views / গণনা করা ভিউ (১.৫ লাখ · 1.5M · 15 lakh · 1,500,000)
+                    <input className="input" type="text" inputMode="text" autoComplete="off"
+                      aria-label="Counted views, lakh Bangla digits or M allowed"
+                      placeholder="১.৫ লাখ / 1.5M / 1,500,000"
+                      value={viewsIn[o.id] ?? (o.countedViews || "")}
+                      onChange={(e) => setViewsIn({ ...viewsIn, [o.id]: e.target.value })} />
+                    <span className="adm308-muted">{viewsParseErr338 ? ERR309["views-parse338"]
+                      : `= ${viewsEcho338(views)} views`}</span></label>
+                  <label>Amount (USD) — suggested ${suggested.toFixed(2)} · cap {capCents309 > 0 ? money308(capCents309) : "unknown"}
+                    <input className="input" type="number"
+                      inputMode="decimal" min="0" step="0.01" placeholder={suggested.toFixed(2)}
+                      value={amtIn[o.id] ?? ""} onChange={(e) => setAmtIn({ ...amtIn, [o.id]: e.target.value })} />
+                    <span className="adm308-muted">{capCents309 > 0
+                      ? `${money308(amtCents338)} of ${money308(capCents309)} cap · ${money308(Math.max(0, capCents309 - amtCents338))} cap left`
+                      : "cap unknown — override confirm will ask"}</span></label>
+                  <label>FX for ৳ echo only (৳ per $1, optional, not saved) / শুধু টাকা দেখার জন্য
+                    <input className="input" type="number" inputMode="decimal" min="0" step="0.01"
+                      placeholder="e.g. 122.50" aria-label="FX rate for taka echo only"
+                      value={fxIn338[o.id] ?? ""} onChange={(e) => setFxIn338({ ...fxIn338, [o.id]: e.target.value })} />
+                    <span className="adm308-muted">{fx338 > 0
+                      ? `≈ ${bdtEcho322(Math.round(amt * fx338 * 100))} at your rate — display only, receipt FX is entered at payout`
+                      : "no rate entered — no taka figure shown (never invented)"}</span></label>
                   <label className="adm308-wide">Note / revision reason<input className="input"
                     value={notes[o.id] || ""} onChange={(e) => setNotes({ ...notes, [o.id]: e.target.value })}
                     placeholder="e.g. views checked on live link / logo too small, fix placement" /></label>
                 </div>
                 {!o.proofLink && !o.proof?.liveLink && <p className="adm308-muted">No proof submitted yet — approve/revision unlock after the promoter submits the live link. You can still save counted views.</p>}
                 <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy || offline329 || (!o.proofLink && !o.proof?.liveLink)} title={offline329 ? ERR309["offline329"] : undefined} onClick={() => {
+                  <button className="btn btn-lime" disabled={!!busy || offline329 || verdictBlock338 || (!o.proofLink && !o.proof?.liveLink)} title={offline329 ? ERR309["offline329"] : undefined} onClick={() => {
                     if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313 NaN never reaches store
+                    if (dup338.length && !confirm309(`⚠️ Same proof link is on ${dup338.length} other order(s). Approve anyway? One post must not be paid twice. / একই প্রমাণ লিংক অন্য অর্ডারে আছে — তবু approve করবেন?`)) return; // i338 duplicate guard
+                    if (overExpected338 && !confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. You re-checked the live post? Approve anyway? / ভিউ আশার ৩ গুণের বেশি — লাইভ পোস্ট আবার দেখেছেন?`)) return; // i338 >3x guard
                     if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
                     if (suggested > 0 && Math.abs(amt - suggested) > Math.max(0.01, suggested * 0.1) && !confirm309(`Amount $${amt.toFixed(2)} differs from views×rate suggestion $${suggested.toFixed(2)}. Continue?`)) return; // i314 extra-zero typo guard
                     const capOverride311 = capCents309 <= 0 && amt > 0;
@@ -1293,8 +1448,9 @@ export default function P() {
                     () => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311),
                     { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/payment" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`); }}>
                     ✔ Approve proof + views</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
+                  <button className="btn btn-ghost" disabled={!!busy || verdictBlock338} onClick={() => {
                     if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { toast("Failed: " + ERR309["invalid-views-amount"], "error"); return; } // i313
+                    if (overExpected338 && !confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. Save anyway? / ভিউ আশার ৩ গুণের বেশি — তবু সেভ করবেন?`)) return; // i338 >3x guard
                     if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
                     if (suggested > 0 && Math.abs(amt - suggested) > Math.max(0.01, suggested * 0.1) && !confirm309(`Amount $${amt.toFixed(2)} differs from views×rate suggestion $${suggested.toFixed(2)}. Continue?`)) return; // i314 extra-zero typo guard
                     const capOverride311 = capCents309 <= 0 && amt > 0;
@@ -1325,9 +1481,48 @@ export default function P() {
             <div className="adm308-kpi"><b>{kpi329(pageMeta329.payouts?.total ?? (payouts.length || null))}</b><span>All requests</span></div>
           </div>
           <div className="adm308-acts" style={{ marginBottom: 12 }}>
-            <button className="btn btn-ghost" onClick={downloadCsv308}>⬇ Export CSV (loaded {payouts.length}{pageMeta329.payouts?.total ? ` of ${pageMeta329.payouts.total}` : ""})</button>
+            {!run338
+              ? <button className="btn btn-lime" disabled={!runFlat338.length} onClick={() => {
+                  setQ(""); setCheck338({}); setRunIds338(runFlat338.map((x) => x.id)); setRun338(true);
+                }}>▶ Payout run / পেআউট রান ({runFlat338.length} waiting · bKash → Nagad → Binance)</button>
+              : <button className="btn btn-ghost" onClick={() => setRun338(false)}>✖ Exit run / রান বন্ধ</button>}
+            <label className="adm308-muted">CSV status
+              <select className="input" aria-label="CSV status filter" value={csvFilter338.status}
+                onChange={(e) => setCsvFilter338({ ...csvFilter338, status: e.target.value })}>
+                <option value="all">All</option><option value="pending">Pending</option>
+                <option value="paid">Paid</option><option value="failed">Failed</option></select></label>
+            <label className="adm308-muted">CSV method
+              <select className="input" aria-label="CSV method filter" value={csvFilter338.method}
+                onChange={(e) => setCsvFilter338({ ...csvFilter338, method: e.target.value })}>
+                <option value="all">All</option><option value="bKash">bKash</option>
+                <option value="Nagad">Nagad</option><option value="Binance">Binance</option></select></label>
+            <button className="btn btn-ghost" onClick={downloadCsv308}>⬇ Export CSV masked ({payoutCsv338(payouts, csvFilter338).count} rows{pageMeta329.payouts?.total ? ` · loaded ${payouts.length} of ${pageMeta329.payouts.total}` : ""})</button>
           </div>
-          {payouts.filter(match).map((p) => {
+          {run338 && <div className="adm308-card">
+            <b>▶ Payout run / পেআউট রান — {runDone338}/{runIds338.length} done</b>
+            <div className="adm338-progress" role="progressbar" aria-valuenow={runDone338}
+              aria-valuemin={0} aria-valuemax={runIds338.length}>
+              <i style={{ width: `${runIds338.length ? Math.round(runDone338 / runIds338.length * 100) : 100}%` }} /></div>
+            <div className="adm308-muted">
+              {runGroups338.length
+                ? runGroups338.map((g) => `${g.method}: ${g.items.length} waiting · ${money308(g.remainingCents)}`).join(" · ")
+                : "🎉 Nothing waiting — run complete. / কিছু বাকি নেই — রান শেষ।"}
+              <br />One app at a time: all bKash, then Nagad, then Binance. Every item still needs its TrxID receipt sheet — the run cannot skip it.
+              / একবারে এক অ্যাপ: আগে সব bKash, তারপর Nagad, তারপর Binance। প্রতিটায় TrxID রসিদ শিট লাগবেই — রানে বাদ দেওয়া যাবে না।
+              {pageMeta329.payouts?.hasMore ? <><br />⚠️ More requests are not loaded yet — Load more below, then restart the run to include them. / আরও রিকোয়েস্ট লোড হয়নি — Load more করে রান আবার শুরু করুন।</> : null}
+            </div>
+            <div className="adm308-acts">
+              {nextRunId338 && <button className="btn btn-lime" onClick={() =>
+                document.getElementById("adm329-" + nextRunId338)
+                  ?.scrollIntoView({ block: "center", behavior: "smooth" })}>▶ Go to next / পরেরটায় যান</button>}
+              <button className="btn btn-ghost" onClick={async () => {
+                const text338 = payoutRunSummary338(payouts, runDone338, runIds338.length);
+                try { if (navigator.share) { await navigator.share({ text: text338 }); return; } throw new Error("no-share"); }
+                catch { copyText338(text338, "Run summary (masked)"); }
+              }}>📤 Share / copy summary (masked)</button>
+            </div>
+          </div>}
+          {displayPayouts338.map((p, idx338) => {
             const st = payoutStatus98(p.status);
             const u = users.find((x) => x.uid === p.ownerUid);
             const paid322 = payoutPaidCents322(p), remain322 = payoutRemainingCents322(p);
@@ -1350,15 +1545,28 @@ export default function P() {
             const savedNum324 = u?.walletNums324?.[p.method] || "";
             const accountDiffers324 = !!savedNum324
               && savedNum324.replace(/\s+/g, "") !== p.account.replace(/\s+/g, "");
-            return <div className={`adm308-card ${item329 === p.id ? "adm329-hit" : ""}`} id={`adm329-${p.id}`} key={p.id}>
+            // i338 (1.4) run checklist: copy + name + amount ticks gate
+            // opening the receipt sheet in run mode (sheet itself, with
+            // TrxID/name-match/last-3, can never be skipped).
+            const chk338 = check338[p.id] || {};
+            const chkDone338 = !run338 || !!(chk338.copied && chk338.name && chk338.amount);
+            const group338 = runGroups338.find((g) => g.method === (p.method || "Unknown"));
+            const showGroup338 = run338 && (idx338 === 0
+              || (displayPayouts338[idx338 - 1].method || "Unknown") !== (p.method || "Unknown"));
+            return <div key={p.id}>
+              {showGroup338 && <h4 className="adm338-group">{p.method || "Unknown"} — {group338?.items.length ?? 0} waiting · {money308(group338?.remainingCents ?? 0)} remaining / বাকি</h4>}
+            <div className={`adm308-card ${item329 === p.id ? "adm329-hit" : ""} ${run338 && p.id === nextRunId338 ? "adm338-next" : ""}`} id={`adm329-${p.id}`}>
               <b>{money308(centsOf250(p))}</b> <SB329 status={p.status} /><ItemLink329 id={p.id} />
+              {run338 && p.id === nextRunId338 && <span className="badge green">▶ Next / পরেরটা</span>}
               {paid322 > 0 && st !== "paid" && <span className="badge amber">আংশিক পেইড · Partially paid</span>}
               {u?.suspended && <span className="badge red">⛔ Suspended / সাসপেন্ড</span>}
               {cool324.cooling && <span className="badge amber">🧊 Wallet changed {ageText324(cool324.ageMs)} — cooling 48h / ওয়ালেট বদলেছে, cooling চলছে</span>}
               {!cool324.cooling && u?.walletChangedAt324 && <span className="badge">Wallet changed {ageText324(cool324.ageMs)}</span>}
               {changedBeforeWithdraw324 && <span className="badge amber">⚠️ Wallet changed after this request / রিকোয়েস্টের পর ওয়ালেট বদলেছে</span>}
               {accountDiffers324 && <span className="badge amber">⚠️ Account differs from current saved wallet / সংরক্ষিত ওয়ালেট থেকে আলাদা</span>}
-              <div className="adm308-muted">{p.method} · {groupAccount322(p.account)}{p.holderName ? ` · ${p.holderName}` : ""}
+              <div className="adm308-muted">{p.method} · {run338 && st === "pending"
+                ? `${maskAccount322(p.account)} (masked in run / রানে masked — copy button below)`
+                : groupAccount322(p.account)}{p.holderName ? ` · ${p.holderName}` : ""}
                 <br />Promoter: {u ? `${u.name} (@${u.username})` : p.ownerUid}
                 {p.reference ? ` · Ref ${p.reference}` : ""}{p.createdAt ? ` · ${p.createdAt.slice(0, 10)}` : ""}
                 {paid322 > 0 && <><br /><b>Paid so far / এখন পর্যন্ত পেইড: {money308(paid322)} · Remaining / বাকি: {money308(remain322)}</b></>}
@@ -1384,8 +1592,29 @@ export default function P() {
                 {(p.receipts322 || []).map((r, i) => <span key={i}><br />🧾 Receipt {i + 1}: TrxID {r.trxId} · {money308(r.usdCents)} · {bdtEcho322(r.bdtPaisa)} @ FX {r.fxRate} · {r.method} · {r.paidAt.slice(0, 16).replace("T", " ")}</span>)}
                 {st === "paid" && !(p.receipts322 || []).length && <><br />🧾 Receipt not recorded (paid before the receipt system) / রসিদ রেকর্ড নেই (রসিদ সিস্টেমের আগে পেইড)</>}
               </div>
+              {run338 && st === "pending" && <div style={{ marginTop: 10 }}>
+                <div className="adm308-acts" style={{ marginTop: 0 }}>
+                  <button className="btn btn-ghost" onClick={() => {
+                    copyText338(p.account, `${p.method} account`);
+                    setCheck338({ ...check338, [p.id]: { ...chk338, copied: true } });
+                  }}>📋 Copy account {maskAccount322(p.account)}</button>
+                  <button className="btn btn-ghost" onClick={() =>
+                    copyText338((remain322 / 100).toFixed(2), "USD amount")}>
+                    📋 Copy amount {money308(remain322)}</button>
+                </div>
+                <label className="adm338-check"><input type="checkbox" checked={!!chk338.copied}
+                  onChange={(e) => setCheck338({ ...check338, [p.id]: { ...chk338, copied: e.target.checked } })} />
+                  Account copied / অ্যাকাউন্ট কপি হয়েছে</label>
+                <label className="adm338-check"><input type="checkbox" checked={!!chk338.name}
+                  onChange={(e) => setCheck338({ ...check338, [p.id]: { ...chk338, name: e.target.checked } })} />
+                  Holder name checked in {p.method} app{p.holderName ? `: ${p.holderName}` : ""} / অ্যাপে নাম মিলিয়েছি</label>
+                <label className="adm338-check"><input type="checkbox" checked={!!chk338.amount}
+                  onChange={(e) => setCheck338({ ...check338, [p.id]: { ...chk338, amount: e.target.checked } })} />
+                  Amount checked: {money308(remain322)} remaining / টাকার পরিমাণ মিলিয়েছি</label>
+                {!chkDone338 && <p className="adm308-muted">Tick all 3 checks to open the TrxID receipt sheet — it cannot be skipped. / ৩টি চেক টিক দিলে TrxID রসিদ শিট খুলবে — বাদ দেওয়া যাবে না।</p>}
+              </div>}
               {st === "pending" && <div className="adm308-acts">
-                <button className="btn btn-lime" disabled={!!busy || over311 || kill324.payouts || offline329} title={offline329 ? ERR309["offline329"] : undefined} onClick={() => openPaySheet322(p)}>
+                <button className="btn btn-lime" disabled={!!busy || over311 || kill324.payouts || offline329 || !chkDone338} title={offline329 ? ERR309["offline329"] : undefined} onClick={() => openPaySheet322(p)}>
                   ✔ {paid322 > 0 ? `Pay remaining ${money308(remain322)} / বাকি পেমেন্ট` : `Record payment ${money308(remain322)} / পেমেন্ট রেকর্ড`}</button>
                 {mismatch324 && <span className="adm308-muted">⛔ Mark Paid disabled: integrity mismatch (no override) / হিসাব মিলছে না বলে বন্ধ</span>}
                 {kill324.payouts && <span className="adm308-muted">⛔ Kill switch: payouts paused / পেআউট বন্ধ আছে</span>}
@@ -1402,7 +1631,7 @@ export default function P() {
                   `${money308(remain322)} returned ${p.method}${paid322 > 0 ? ` (${money308(paid322)} already sent)` : ""}`); }}>
                   ⚠️ Mark failed — returns {money308(remain322)} / failed করুন</button>
               </div>}
-            </div>;
+            </div></div>;
           })}
           <Skeleton329 name="payouts" /><QueueFooter329 name="payouts" count={payouts.length} />
           {tabReady329 && q.trim() && payouts.length > 0 && !payouts.filter(match).length && <p className="adm308-muted">No payouts match “{q}”.</p>}
