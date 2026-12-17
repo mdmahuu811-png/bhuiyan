@@ -13,7 +13,7 @@ import { MASCOT_FINAL178, IFTO179_WORDMARK } from "@/lib/mascot-url224"; // i339
 import { demoOrders } from "@/lib/data"; // i131 badge counts; i332 action-needed only
 import { profileKey150 } from "@/lib/wallet150"; // i156 saved profile name
 import { MascotVideo300 } from "@/components/mascot-video300"; // i356 center = splash mascot live
-function CenterMascot356(){ const [src,setSrc]=useState<string|undefined>(undefined); const [reduce,setReduce]=useState(false); useEffect(()=>{ setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches); let live=true; import("@/lib/mascot-video216").then(m=>{if(live)setSrc(m.IFTO179_VIDEO)}).catch(()=>{}); return ()=>{live=false}; },[]); return reduce ? <img src={MASCOT_FINAL178} alt="" width={48} height={48} /> : <MascotVideo300 className="tab356-live" src={src} poster={MASCOT_FINAL178} width={48} height={48} />; }
+function CenterMascot356(){ const path356=usePathname(); const [src,setSrc]=useState<string|undefined>(undefined); const [reduce,setReduce]=useState(false); useEffect(()=>{ setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches); if(path356==="/dashboard/iftopia") return; let live=true; const t356=setTimeout(()=>{ import("@/lib/mascot-video216").then(m=>{if(live)setSrc(m.IFTO179_VIDEO)}).catch(()=>{}); },1200); return ()=>{live=false;clearTimeout(t356);}; },[path356]); return (reduce||path356==="/dashboard/iftopia") ? <img src={MASCOT_FINAL178} alt="" width={48} height={48} /> : <MascotVideo300 className="tab356-live" src={src} poster={MASCOT_FINAL178} width={48} height={48} />; } // i360 two splash videos at once blanked mobile chat
 
 type Item = [string, string, string];
 // Iteration 71: Ajgubi-style monochrome outline icons (no emoji, no box).
