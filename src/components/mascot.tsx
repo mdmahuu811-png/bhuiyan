@@ -599,7 +599,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const [copied206, setCopied206] = useState("");
   const [editing206, setEditing206] = useState<string | null>(null);
   const pathname = usePathname();
-  const [reduce180, setReduce180] = useState(false);
+  const [reduce180, setReduce180] = useState(false); const [portrait361, setPortrait361] = useState(false);
   const timer206 = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortAiRef = useRef<AbortController | null>(null); // stop cancels the AI request
   const replySeqRef = useRef(0); // stale AI replies never land after Stop / New chat
@@ -609,9 +609,9 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const sectionRef311 = useRef<HTMLElement | null>(null);
   const hydrated206 = useRef<string | null>(null); // i232 key that finished loading
   const [loadedKey309, setLoadedKey309] = useState<string | null>(null); // i309 save only threads loaded for this key
-  useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  useEffect(() => { setReduce180(window.matchMedia("(prefers-reduced-motion: reduce)").matches); const mq361=window.matchMedia("(max-width:900px) and (orientation:portrait)"); const f361=()=>setPortrait361(mq361.matches); f361(); mq361.addEventListener?.("change",f361); return ()=>mq361.removeEventListener?.("change",f361); }, []); // i361 portrait AI blank: no chat video decode portrait
   const [video216, setVideo216] = useState<string | undefined>(undefined); // i216 lazy clip
-  const wantVideo311 = !threads.some((th) => th.id === activeId && th.msgs.length > 0); // i311 import only when empty state shows
+  const wantVideo311 = !portrait361 && !threads.some((th) => th.id === activeId && th.msgs.length > 0); // i311 import only when empty state shows
   useEffect(() => { if (!wantVideo311 || video216) return; let live = true;
     import("@/lib/mascot-video216").then((m) => { if (live) setVideo216(m.IFTO179_VIDEO); }).catch(() => {});
     return () => { live = false; }; }, [wantVideo311, video216]);
@@ -918,7 +918,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
         </aside>}
         <div className="ifto206-main">
           {msgs.length === 0 && <div className="ifto59-empty">
-            <span className="ifto59-stage ifto180-stage">{reduce180 ? <img src={IFTO179_POSTER} alt="" width={140} height={140} /> : <MascotVideo300 src={video216} poster={IFTO179_POSTER} width={140} height={140} />}</span>
+            <span className="ifto59-stage ifto180-stage">{(reduce180||portrait361) ? <img src={IFTO179_POSTER} alt="" width={140} height={140} /> : <MascotVideo300 src={video216} poster={IFTO179_POSTER} width={140} height={140} />}</span>
             <p className="ifto321-greet">{t("hello58")}</p>
           </div>}
           <div className="mascot-msgs" role="log" aria-live="polite" ref={msgsRef206} onScroll={(e) => { const el = e.currentTarget; nearBottom303.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120; }}>
@@ -935,7 +935,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
                       <button type="button" className={m.fb208 === "up" ? "on208" : ""} aria-label={L.good208} title={L.good208} aria-pressed={m.fb208 === "up"} onClick={() => feedback208(m.id, "up")}><LineIcon name="thumb208" size={14} /></button>
                       <button type="button" className={m.fb208 === "down" ? "on208" : ""} aria-label={L.bad208} title={L.bad208} aria-pressed={m.fb208 === "down"} onClick={() => feedback208(m.id, "down")}><LineIcon name="thumbDown208" size={14} /></button>
                     </span></div></div>)}
-            {typing && <div className="ifto321-typing" role="status" aria-label={lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : "Iftopia is typing"}>{reduce180 ? <img src={IFTO179_POSTER} alt="" width={110} height={110} /> : <MascotVideo300 src={video216} poster={IFTO179_POSTER} width={110} height={110} />}<span>{(lang === "bn" ? ["ভাবতেছি…", "তোমার campaign দেখতেছি…", "উত্তর সাজাইতেছি…"] : ["Thinking…", "Checking your campaigns…", "Writing your answer…"])[status321 % 3]}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
+            {typing && <div className="ifto321-typing" role="status" aria-label={lang === "bn" ? "Iftopia উত্তর টাইপ করতেছে" : "Iftopia is typing"}>{(reduce180||portrait361) ? <img src={IFTO179_POSTER} alt="" width={110} height={110} /> : <MascotVideo300 src={video216} poster={IFTO179_POSTER} width={110} height={110} />}<span>{(lang === "bn" ? ["ভাবতেছি…", "তোমার campaign দেখতেছি…", "উত্তর সাজাইতেছি…"] : ["Thinking…", "Checking your campaigns…", "Writing your answer…"])[status321 % 3]}</span><span className="ifto194-dots" aria-hidden><i /><i /><i /></span></div>}
           </div>
           {msgs.length === 0 && <div className="mascot-chips ifto59-suggest ifto321-chips">
             {chips.slice(0, 4).map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}

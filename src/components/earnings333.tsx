@@ -121,7 +121,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
   const availLeft98 = Math.max(0, availGrossC - reserved98 - paidC) / 100; // paid never re-available
   const deficit150 = reserved98 + paidC > availGrossC;
   const pendingC = checkingC + pendingOkC;
-  const totalC = availGrossC + pendingC; // i348 total = Available gross + Pending (checking+approved), paid/reserved never double-counted
+  const totalC361 = availGrossC + pendingC; // i348 total = Available gross + Pending (checking+approved), paid/reserved never double-counted
   const fmt = (n: number) => "$" + (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtC = (c: number) => fmt(c / 100);
   const fmtDate88 = (iso?: string) => {
@@ -249,7 +249,6 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
     ["wallet", showMoney ? fmt(availLeft98) : "—", t("availableBalance76"), ""],
     ["clock", showMoney ? fmtC(pendingC) : "—", t("pendingBal74"), ""],
     ["dollar", showMoney ? fmtC(paidC) : "—", t("paidTotal149"), ""],
-    ["chart", showMoney ? fmtC(totalC) : "—", t("totalEarned149"), ""],
   ];
   const body333 = (
      <div className="earn148-simple">
