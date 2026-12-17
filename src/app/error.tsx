@@ -23,7 +23,7 @@ export default function Error({ error }: { error: Error; reset: () => void }) {
       <h1>Something went wrong</h1>
       <p>This page hit a problem. Your account and data are safe — retry, or go back to Overview.</p>
       <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-        <button type="button" className="btn btn-purple" onClick={() => { try { sessionStorage.removeItem("bhuiyan-chunk-reload142"); } catch { /* ignore */ } window.location.reload(); }}>Retry</button>
+        <button type="button" className="btn btn-purple" onClick={() => { try { sessionStorage.removeItem("bhuiyan-chunk-reload142"); } catch { /* ignore */ } reset(); }}>Retry</button>
         <Link className="btn btn-ghost" href="/dashboard/campaigns">Browse campaigns</Link>
       </div>
     </div>

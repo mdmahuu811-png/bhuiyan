@@ -7023,3 +7023,15 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .mascot-coach{display:none!important}
  body:has(.ifto58-page) .ifto58-page .mascot-chat.ifto206-full{display:flex!important;visibility:visible!important;opacity:1!important}
 }
+
+/* i366 stat clamp tabular badge16 z-order phone */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .dash-in77[data-path="/dashboard/payment"] .earn181-stats,.apps348-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-card,.apps348-stats .stat74{padding:10px 6px!important;border-radius:12px!important}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-txt b,.apps348-stats .stat74 b{font-size:clamp(14px,4.5vw,18px)!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .dash-in77[data-path="/dashboard/payment"] .earn181-txt small,.apps348-stats .stat74 small{font-size:12px!important}
+ .pf306-name{gap:4px!important;min-width:0}
+ .pf306-verified{width:16px!important;height:16px!important}
+ .pf306-verified svg{width:16px!important;height:16px!important}
+ .tab307.tab328{z-index:80}.ifto58-page .mascot-chat.ifto206-full{z-index:60!important}.mascot-coach{z-index:70!important}
+}
