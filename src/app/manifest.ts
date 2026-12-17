@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     display_override: ["standalone", "minimal-ui"], // i307 app window, never browser chrome first
-    orientation: "portrait",
+    orientation: "any",
     background_color: "#faf9f7", // i307 splash matches in-app splash cream
     theme_color: "#6217ee",
     lang: "en",

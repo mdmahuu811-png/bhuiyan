@@ -7006,3 +7006,20 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
 @media(max-width:360px){.dash-in77[data-path="/dashboard/payment"] .earn181-txt b{font-size:14.5px!important}.apps348-stats .stat74 b{font-size:16px!important}}
 @media(min-width:391px) and (max-width:430px){.dash-in77[data-path="/dashboard/payment"] .earn181-stats,.apps348-stats{gap:10px!important}}
 @media(prefers-reduced-motion:reduce){.tab328-center,.tab328-center img,.mascot-coach{animation:none!important;transition:none!important}}
+
+/* i364 diagnostic fix: chat shell inset, keyboard hides tabbar */
+@media(max-width:900px),(orientation:landscape) and (max-height:500px){
+ .ifto58-page .mascot-chat.ifto206-full{inset:0 0 calc(72px + env(safe-area-inset-bottom)) 0!important}
+ .ifto58-page .mascot-msgs{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+ .ifto58-page .ifto206-composer{flex:none!important;flex-shrink:0!important}
+ body:has(.ifto58-page textarea:focus) .tab307{transform:translateY(110%);pointer-events:none}
+ body:has(.ifto58-page textarea:focus) .ifto58-page .mascot-chat.ifto206-full{bottom:0!important;max-height:100dvh}
+ .tab307{transition:transform .2s ease}
+}
+@media(prefers-reduced-motion:reduce){.tab307{transition:none}}
+
+/* i365 phone query coarse landscape + chat one instance */
+@media(max-width:767px),(pointer:coarse) and (max-height:500px){
+ .mascot-coach{display:none!important}
+ body:has(.ifto58-page) .ifto58-page .mascot-chat.ifto206-full{display:flex!important;visibility:visible!important;opacity:1!important}
+}

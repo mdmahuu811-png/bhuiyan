@@ -50,7 +50,7 @@ export function SplashGate170() {
     const leave326 = () => { setFading(true); t2 = window.setTimeout(() => setGone(true), 300); };
     const ready326 = () => document.readyState === "complete" || (document.readyState === "interactive" && !!document.querySelector("main"));
     const check326 = () => {
-      if (performance.now() - born326 >= hold && ready326()) { leave326(); return; }
+      if (performance.now() - born326 >= hold && (ready326() || performance.now() - born326 >= hold + 800)) // i364 white-screen recovery: splash never traps >~4.5s { leave326(); return; }
       poll326 = window.setTimeout(check326, 200);
     };
     t1 = window.setTimeout(check326, hold);
