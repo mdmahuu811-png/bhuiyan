@@ -48,7 +48,7 @@ const timeline:[string,string,boolean][]=[
  ["In progress","Promoter prepares logo placement",/progress|proof|approved|completed|paid|dispute/i.test(stage)],
  ["Proof submitted","Live post link shared in this room",/proof|approved|completed|paid/i.test(stage)],
  ["Views verified","Checked from the live link, not screenshots",/approved|completed|paid/i.test(stage)],
- ["Approved & released","Earnings move to your Earnings balance",completed],
+ ["Approved & released","Earnings move to Available in Payment Overview",completed],
  ...(disputeState?[["Dispute open","Earning stays Pending · submit evidence · human review decides",true] as [string,string,boolean]]:[]),
 ];
 return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — with "+withName}>

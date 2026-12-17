@@ -1,6 +1,6 @@
 "use client";
 // i102 $NaN never renders; non-string proof never crashes render
-// Iteration 87 My Orders PX + functional (Ajgubi measured, master
+// Iteration 87 My Work PX + functional (Ajgubi measured, master
 // system): header tile64 r16 gradient, H1 36 sub17, tabs620x52 pad6
 // tab40 with synced counts, empty320 dashed icon56 heading20.
 // Canonical status In progress→Proof submitted→(Revision requested→
@@ -47,7 +47,7 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
   const { user } = useAuth(); const { t, lang } = useLang();
   const [real, setReal] = useState<OrderDoc[] | null>(null);
   const [tab, setTab] = useState("active");
-  // i181  every My Orders tab opens its OWN tab — click switches
+  // i181  every My Work tab opens its OWN tab — click switches
   // the view AND the URL (?tab=pending/completed/revision/disputed),
   // deep link + back/forward land on that same tab, and a stale ?q=
   // search can never make every tab look like the same tab again.

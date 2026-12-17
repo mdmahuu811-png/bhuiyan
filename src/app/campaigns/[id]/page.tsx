@@ -30,15 +30,15 @@ const L273: Record<Lang, Record<string, string>> = {
     elig3: "Able to post within the campaign window and submit the live link", elig4: "No competitor logo in the same video",
     applyH: "Apply to this campaign", sampleSub295: "Preview the apply form below.", pitch: "Your pitch", pitchPh: "My audience, average views, how I will place the logo…", plink: "Platform profile link", views: "Expected views", ddate: "Delivery date",
     eligOk: "I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.",
-    closedBtn: "Campaign closed", submitting: "Submitting…", myApps: "My Applications →",
+    closedBtn: "Campaign closed", submitting: "Submitting…", myApps: "My Work →",
     bLogo: "Logo file", bLogoV: "PNG with transparent background, supplied by Iftopia after selection", bPlace: "Placement", bPlaceV: "Bottom-right corner, inside safe area, never covering faces or subtitles",
     bSec: "Seconds on screen", bSecV: "Minimum 8 seconds, or as the campaign brief states", bMen: "Mention", bMenV: "One natural verbal mention where the campaign brief asks for it",
     bDo: "Do", bDoV: "Place inside regular content · keep your own style · submit live link same day", bDont: "Don't", bDontV: "No forced ad break · no competitor logos in same video · no bought views",
     bVer: "Verification method", bVerV: "Views checked from the live post link + screenshot of logo in frame",
     errSample: "This is a sample campaign — applications open when a real campaign is posted.", errElig: "Confirm the eligibility checklist first — it protects your application from instant rejection.",
     errDupDevice: "You already applied to this campaign on this device — one application per promoter per campaign.",
-    errDup: "You already applied to this campaign — one application per promoter per campaign. Track it in My Applications.",
-    errSave: "Could not save to the server. Your draft stays here — please retry after login.", errSuspended: "⛔ Your account is suspended, so you cannot apply to campaigns right now. Contact support if you think this is a mistake.", errDenied: "Application could not be submitted — your account may be suspended or this campaign may have closed. Check My Applications or contact support.", doneDemo: "Application saved in demo preview. Log in to submit for real.", toastOk: "Application submitted successfully!" },
+    errDup: "You already applied to this campaign — one application per promoter per campaign. Track it in My Work.",
+    errSave: "Could not save to the server. Your draft stays here — please retry after login.", errSuspended: "⛔ Your account is suspended, so you cannot apply to campaigns right now. Contact support if you think this is a mistake.", errDenied: "Application could not be submitted — your account may be suspended or this campaign may have closed. Check My Work or contact support.", doneDemo: "Application saved in demo preview. Log in to submit for real.", toastOk: "Application submitted successfully!" },
   bn: { notFound: "Campaign পাওয়া যায়নি", all: "সব campaign", closed: "এই campaign বন্ধ — আর application নেওয়া হচ্ছে না।", browseOpen: "খোলা campaign দেখুন →", orSave: "অথবা একই রকম campaign-এর alert পেতে search save করুন।",
     needed: "জন promoter দরকার", reqPublic: "এই category-তে public account", reqProof: "Frame-এ logo দেখা যাবে, proof live link ও screenshot", reqPay: "প্রতি 1M counted views-এ US dollar ($)-এ payment",
     guide1: "Regular content-এর ভিতরে নিজের style-এ logo বসান", guide2: "একই video-তে competitor logo নয়, কেনা views নয়",
@@ -56,7 +56,7 @@ const L273: Record<Lang, Record<string, string>> = {
     errSample: "এটি নমুনা campaign — আসল campaign post হলে application খুলবে।", errElig: "আগে eligibility checklist confirm করুন — এটি আপনার আবেদনকে instant rejection থেকে বাঁচায়।",
     errDupDevice: "আপনি এই device থেকে এই campaign-এ ইতিমধ্যে আবেদন করেছেন — প্রতি promoter প্রতি campaign-এ একটি আবেদন।",
     errDup: "আপনি এই campaign-এ ইতিমধ্যে আবেদন করেছেন — প্রতি promoter প্রতি campaign-এ একটি আবেদন। আমার আবেদনে track করুন।",
-    errSave: "Server-এ save হয়নি। আপনার draft এখানেই আছে — login-এর পর আবার চেষ্টা করুন।", errSuspended: "⛔ আপনার account suspended, তাই এখন campaign-এ apply করতে পারবেন না। ভুল মনে হলে support-এ যোগাযোগ করুন।", errDenied: "Application জমা হয়নি — account suspended থাকতে পারে অথবা campaign বন্ধ হয়ে গেছে। My Applications দেখুন বা support-এ যোগাযোগ করুন।", doneDemo: "Demo preview-তে আবেদন save হয়েছে। আসলে জমা দিতে login করুন।", toastOk: "আবেদন সফলভাবে জমা হয়েছে!" },
+    errSave: "Server-এ save হয়নি। আপনার draft এখানেই আছে — login-এর পর আবার চেষ্টা করুন।", errSuspended: "⛔ আপনার account suspended, তাই এখন campaign-এ apply করতে পারবেন না। ভুল মনে হলে support-এ যোগাযোগ করুন।", errDenied: "Application জমা হয়নি — account suspended থাকতে পারে অথবা campaign বন্ধ হয়ে গেছে। My Work দেখুন বা support-এ যোগাযোগ করুন।", doneDemo: "Demo preview-তে আবেদন save হয়েছে। আসলে জমা দিতে login করুন।", toastOk: "আবেদন সফলভাবে জমা হয়েছে!" },
   hi: { notFound: "Campaign नहीं मिला", all: "सभी campaign", closed: "यह campaign बंद है — अब application नहीं लिए जा रहे।", browseOpen: "खुले campaign देखें →", orSave: "या मिलते-जुलते campaign के alert के लिए search save करें।",
     needed: "promoter चाहिए", reqPublic: "इस category में public account", reqProof: "Frame में logo दिखे, proof live link व screenshot", reqPay: "प्रति 1M counted views पर US dollar ($) में payment",
     guide1: "Regular content के अंदर अपने style में logo लगाएँ", guide2: "एक ही video में competitor logo नहीं, खरीदे views नहीं",
@@ -74,7 +74,7 @@ const L273: Record<Lang, Record<string, string>> = {
     errSample: "यह नमूना campaign है — असली campaign post होने पर application खुलेगा।", errElig: "पहले eligibility checklist confirm करें — यह आपके आवेदन को instant rejection से बचाता है।",
     errDupDevice: "आप इस device से इस campaign में पहले ही आवेदन कर चुके हैं — प्रति promoter प्रति campaign एक आवेदन।",
     errDup: "आप इस campaign में पहले ही आवेदन कर चुके हैं — प्रति promoter प्रति campaign एक आवेदन। मेरे आवेदन में track करें।",
-    errSave: "Server पर save नहीं हुआ। आपका draft यहीं है — login के बाद फिर कोशिश करें।", errSuspended: "⛔ आपका account suspended है, इसलिए अभी campaign में apply नहीं कर सकते। ग़लती लगे तो support से संपर्क करें।", errDenied: "Application जमा नहीं हुआ — account suspended हो सकता है या campaign बंद हो गया है। My Applications देखें या support से संपर्क करें।", doneDemo: "Demo preview में आवेदन save हुआ। असली जमा के लिए login करें।", toastOk: "आवेदन सफलतापूर्वक जमा हुआ!" },
+    errSave: "Server पर save नहीं हुआ। आपका draft यहीं है — login के बाद फिर कोशिश करें।", errSuspended: "⛔ आपका account suspended है, इसलिए अभी campaign में apply नहीं कर सकते। ग़लती लगे तो support से संपर्क करें।", errDenied: "Application जमा नहीं हुआ — account suspended हो सकता है या campaign बंद हो गया है। My Work देखें या support से संपर्क करें।", doneDemo: "Demo preview में आवेदन save हुआ। असली जमा के लिए login करें।", toastOk: "आवेदन सफलतापूर्वक जमा हुआ!" },
   ne: { notFound: "Campaign भेटिएन", all: "सबै campaign", closed: "यो campaign बन्द छ — अब application लिइँदैन।", browseOpen: "खुला campaign हेर्नुहोस् →", orSave: "वा उस्तै campaign को alert का लागि search save गर्नुहोस्।",
     needed: "promoter चाहिन्छ", reqPublic: "यस category मा public account", reqProof: "Frame मा logo देखियोस्, proof live link र screenshot", reqPay: "प्रति 1M counted views मा US dollar ($) मा payment",
     guide1: "Regular content भित्र आफ्नै style मा logo राख्नुहोस्", guide2: "एउटै video मा competitor logo होइन, किनेका views होइन",
@@ -92,7 +92,7 @@ const L273: Record<Lang, Record<string, string>> = {
     errSample: "यो नमुना campaign हो — वास्तविक campaign post भएपछि application खुल्नेछ।", errElig: "पहिले eligibility checklist confirm गर्नुहोस् — यसले तपाईंको आवेदनलाई instant rejection बाट बचाउँछ।",
     errDupDevice: "तपाईंले यस device बाट यस campaign मा पहिले नै आवेदन गर्नुभएको छ — प्रति promoter प्रति campaign एउटा आवेदन।",
     errDup: "तपाईंले यस campaign मा पहिले नै आवेदन गर्नुभएको छ — प्रति promoter प्रति campaign एउटा आवेदन। मेरा आवेदनहरूमा track गर्नुहोस्।",
-    errSave: "Server मा save भएन। तपाईंको draft यहीँ छ — login पछि फेरि प्रयास गर्नुहोस्।", errSuspended: "⛔ तपाईंको account suspended छ, त्यसैले अहिले campaign मा apply गर्न सक्नुहुन्न। गल्ती लागे support मा सम्पर्क गर्नुहोस्।", errDenied: "Application पेश भएन — account suspended हुन सक्छ वा campaign बन्द भएको हुन सक्छ। My Applications हेर्नुहोस् वा support मा सम्पर्क गर्नुहोस्।", doneDemo: "Demo preview मा आवेदन save भयो। वास्तविक पेशका लागि login गर्नुहोस्।", toastOk: "आवेदन सफलतापूर्वक पेश भयो!" },
+    errSave: "Server मा save भएन। तपाईंको draft यहीँ छ — login पछि फेरि प्रयास गर्नुहोस्।", errSuspended: "⛔ तपाईंको account suspended छ, त्यसैले अहिले campaign मा apply गर्न सक्नुहुन्न। गल्ती लागे support मा सम्पर्क गर्नुहोस्।", errDenied: "Application पेश भएन — account suspended हुन सक्छ वा campaign बन्द भएको हुन सक्छ। My Work हेर्नुहोस् वा support मा सम्पर्क गर्नुहोस्।", doneDemo: "Demo preview मा आवेदन save भयो। वास्तविक पेशका लागि login गर्नुहोस्।", toastOk: "आवेदन सफलतापूर्वक पेश भयो!" },
 };
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -243,11 +243,6 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <h3>{l.applyH}</h3>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
-          <>{/* i340 StepFlow apply shell: progress from existing fields only, draft autosave i314 unchanged, no submit/money logic change */}
-          <div className="step340" role="progressbar" aria-valuemin={0} aria-valuemax={5} aria-valuenow={[f.pitch.trim().length>=10, /^https?:\/\/\S+\.\S+/.test(f.platformLink.trim()), +f.expectedViews>0, !!f.deliveryDate, eligOk].filter(Boolean).length} aria-label={l.applyH}>
-            <div className="step340-bar"><i style={{ width: `${[f.pitch.trim().length>=10, /^https?:\/\/\S+\.\S+/.test(f.platformLink.trim()), +f.expectedViews>0, !!f.deliveryDate, eligOk].filter(Boolean).length * 20}%` }} /></div>
-            <div className="step340-dots" aria-hidden="true">{[f.pitch.trim().length>=10, /^https?:\/\/\S+\.\S+/.test(f.platformLink.trim()), +f.expectedViews>0, !!f.deliveryDate, eligOk].map((done340, i340) => <i key={i340} className={done340 ? "on" : ""} />)}</div>
-          </div>
           <form onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
             {err && <div className="err">{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
@@ -264,8 +259,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>{l.eligOk}</span></label>
-            {sample221
-              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true" aria-label={`${t("apply")} (${t("sample63")})`}>{t("apply")}</button>
+            {id.startsWith("demo-")
+              ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true" aria-label={t("apply")}>{t("apply")}</button>
               : applied
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled><LineIcon name="check" size={18} />{t("applied76")}</button>
               : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}
@@ -286,7 +281,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
                 <span><small style={{ color: "#64748b" }}>{t("payment76")}</small>
                   <b>${perCreator.toLocaleString("en-US")}</b></span></div>
             </Modal76>
-          </fieldset></form></>)}
+          </fieldset></form>)}
         {!sample221 && <p className="pay76-helper"><LineIcon name="shield" size={17} />{t("heldHelper76")}</p>}{/* i295 sample notice once only, in the disabled form */}
         {/* i314 sticky mobile action bar (Airbnb pattern): rate left, Apply scrolls to the real form */}
         <div className="sticky314"><span><b>${campaignRate(c).toLocaleString("en-US")}</b><small>{t("perMillion")}</small></span>

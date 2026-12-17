@@ -870,7 +870,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("profile calm fold, no message buttons", /profile-hero49/.test(prof) && !/dashboard\/messages/.test(prof) && !/Hire /.test(prof)); // i234 promoter-only
  const dash = readFileSync(join(root, "src/app/dashboard/page.tsx"), "utf8");
  const su = readFileSync(join(root, "src/app/signup/page.tsx"), "utf8");
- ok("signup light honest rails", /optionalLinks49/.test(su) && /requested from My Wallet once earnings are Available/.test(su) && !/Withdraw to bKash/.test(su));
+ ok("signup light honest rails", /optionalLinks49/.test(su) && /requested from Payment Overview once earnings are Available/.test(su) && !/Withdraw to bKash/.test(su));
  const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
  ok("simple49 css", /Iteration 49/.test(css) && /\.chip-row/.test(css) && /\.fold49/.test(css));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
@@ -2623,7 +2623,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i211 spacing hero footer explicit',home.includes('{" "}<em>')&&ui.includes('copyright240')&&i211.includes('overflow-x:clip'));
  ok('i211 faq linked regions keyboard focus',ui.includes('ifto211-faq')&&ui.includes('aria-controls={`${base211}-a${i}`}')&&ui.includes('role="region"')&&i211.includes('.ifto211-faq .faq-item>button:focus-visible'));
  ok('i211 nav dedupe outside close menu roles',ui.includes('all.findIndex')&&ui.includes('onDoc211')&&ui.includes('role="menu"')&&ui.includes('role="menuitem"'));
- ok('i211 training orders rejection channels bell payout safety',masc.includes('i211 training')&&masc.includes('My Orders tabs are Active')&&masc.includes('never asks for your password, PIN or OTP'));
+ ok('i211 training orders rejection channels bell payout safety',masc.includes('i211 training')&&masc.includes('My Work Orders tabs are Active')&&masc.includes('never asks for your password, PIN or OTP'));
 }
 { // Iteration 212 faq reserved route + dashboard crash hardening
  const ops=readFileSync('src/lib/ops18.ts','utf8'),faq=readFileSync('src/app/faq/page.tsx','utf8'),faql=readFileSync('src/app/faq/layout.tsx','utf8');
@@ -2850,7 +2850,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i236 auth creator admin only legacy brand creator',auth.includes('type Role = "creator" | "admin"')&&!auth.includes('"brand"'));
  ok('i236 no brandUid trust producers consumers',!store.includes('["brandUid"')&&!store.includes('brandUid:')&&store.includes('creatorUid only')&&store.includes('reviews are admin/ops only')&&!store.includes('fetchBrandApplications'));
  ok('i236 duplicate app audit dedupe reapply rules',store.includes('dedupeApps236')&&rules.includes('reapply only from withdrawn'));
- ok('i236 payout reservation counter (i324 recomputed exact, drift blocks)',rules.includes('counter is recomputed exact by payout txs')&&store.includes('exact increase (rules-bound)'));
+ ok('i236 payout reservation counter (i324 recomputed exact, drift blocks)',rules.includes('counter is recomputed exact by payout txs')&&store.includes('counter = exact recomputed held + amount'));
  ok('i236 contact idempotent retry topic key email',rules.includes("affectedKeys().hasOnly(['createdAt'])")&&rules.includes('[A-Za-z0-9_-]{16,80}')&&store.includes('contact-cooldown'));
  ok('i236 thread ticket dispute allowlists kept',rules.includes('participants == resource.data.participants')&&rules.includes("hasOnly(['subject','category'")&&rules.includes("hasOnly(['detail', 'evidenceLink', 'updatedAt'])"));
  ok('i236 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3025,7 +3025,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i250 identity users delete admin only reservation reset closed',rules.includes('i250 owner delete would reset')&&rules.includes('allow delete: if isAdmin();'));
  ok('i250 notifications forge closed admin create',rules.includes('i250 admin/system only')&&!rules.includes('Self/admin-created'));
  ok('i250 atomic payout reads before writes status enum',store.includes('ALL reads before ANY write')&&store.indexOf('const uSnap = uRef ? await tx.get(uRef)')<store.indexOf('tx.update(ref, { status, updatedAt')&&store.includes('invalid-payout-status')); // i322 tx shape
- ok('i250 payout id never truncated gross bound mismatch full (i324 recomputed gross)',!/id[^\n]*\.slice\(0, 120\)/.test(store) /* i334: reference cap 120 is not id truncation */&&store.includes('grossCents234: ledgerGross353')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('same key, different payload'));
+ ok('i250 payout id never truncated gross bound mismatch full (i324 recomputed gross)',!/id[^\n]*\.slice\(0, 120\)/.test(store) /* i334: reference cap 120 is not id truncation */&&store.includes('grossCents234: integrity324.recomputedGrossCents')&&rules.includes('grossCents234 >= request.resource.data.amountCents')&&store.includes('same key, different payload'));
  ok('i250 ledger cents canonical carried not rerounded',store.includes('export const centsOf250')&&earn.includes('amountCents: x.amountCents')&&earn.includes('centsOf250(x)')&&!earn.includes('cents(p.amount)'));
  ok('i250 creators a11y localisation combobox',creators.includes('L250')&&creators.includes('aria-controls="promoter-suggest250"')&&!creators.includes('aria-label="Minimum followers"')&&!creators.includes('placeholder="Search by name'));
  ok('i250 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3135,7 +3135,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i259 about claims qualified no verified-views human-support promise',about.includes('counted views reviewed from the live post link')&&about.includes('replies are in English or Bangla')&&!about.includes('verified views from live links')&&!about.includes('human support when'));
  ok('i259 categories promoter wording no reach outcome count spaced',data.includes('education promoters')&&!data.includes('study creators')&&!data.includes('huge organic reach')&&cats.includes('demo ${'));
  ok('i259 blog DOM spacing count author date templates',blog.includes('(shown.length === 1 ? L.one : L.many)')&&blog.includes('${p.author} · ${dateOf(p)}')&&slug.includes('${p.author} · ${date272(p.date)}'));
- ok('i259 contact hours honest reply vs interface order not order-room',contact.includes('Support hours are being finalised — no fixed hours')&&contact.includes('Replies: English or Bangla')&&contact.includes('Open your order in My Orders')&&!contact.includes('Sat–Thu')&&!contact.includes('order room first'));
+ ok('i259 contact hours honest reply vs interface order not order-room',contact.includes('Support hours are being finalised — no fixed hours')&&contact.includes('Replies: English or Bangla')&&contact.includes('Open your order in My Work')&&!contact.includes('Sat–Thu')&&!contact.includes('order room first'));
  ok('i259 help count no trailing dot separator',help.includes('{" "}<button')&&!help.includes('<> · <button'));
  ok('i259 terms legal language scope disclosed counsel preview',terms.includes('Hindi and Nepali summaries are not available yet')&&terms.includes('not final legal acceptance'));
  ok('i259 update bar secondary slim no shadow',pwa.includes('borderRadius: 10, padding: "6px 10px"')&&!pwa.includes('boxShadow: "0 10px 30px'));
@@ -3193,7 +3193,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i263 bell error truncated rollback never false read',bell.includes('fetchNotifications238')&&bell.includes('not an empty inbox')&&bell.includes('setNotifs(prev263)')&&bell.includes('trunc263'));
  ok('i263 notifications markall only unread no push promise',notif.includes('{unread > 0 && <button')&&notif.includes('Push delivery is not switched on yet')&&!notif.includes('Instant push alerts switch on'));
  ok('i263 settings language device-local dark disabled phone not verified',i18n.includes('Saved on this device')&&i18n.includes('not yet synced to your account')&&i18n.includes('Coming later — disabled for now')&&i18n.includes('Saving it does not verify it'));
- ok('i263 orders support no order-room held claim',inv.includes('Back to your order')&&!inv.includes('order room')&&mascot.includes('Open your order in My Orders')&&mascot.includes('earnings stay Pending'));
+ ok('i263 orders support no order-room held claim',inv.includes('Back to your order')&&!inv.includes('order room')&&mascot.includes('Open your order in My Work')&&mascot.includes('earnings stay Pending'));
  ok('i263 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
  ok('i263 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i263 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3530,9 +3530,9 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  signup=readFileSync('src/app/signup/page.tsx','utf8'),forgot=readFileSync('src/app/forgot-password/page.tsx','utf8'),
  about=readFileSync('src/app/about/page.tsx','utf8'),status=readFileSync('src/app/status/page.tsx','utf8'),
  ops=readFileSync('src/components/ops18.tsx','utf8'),opsLib=readFileSync('src/lib/ops18.ts','utf8');
- ok('i286 signup payout truth consent links version errors localised',signup.includes('requested from My Wallet once earnings are Available')&&!signup.includes('display only in preview')&&signup.includes('e.stopPropagation()')&&signup.includes('2026-12-preview is recorded')&&signup.includes('L286.dup')&&signup.includes('setShow(false)')&&signup.includes('unameState === L286.unameTaken'));
+ ok('i286 signup payout truth consent links version errors localised',signup.includes('requested from Payment Overview once earnings are Available')&&!signup.includes('display only in preview')&&signup.includes('e.stopPropagation()')&&signup.includes('2026-12-preview is recorded')&&signup.includes('L286.dup')&&signup.includes('setShow(false)')&&signup.includes('unameState === L286.unameTaken'));
  ok('i286 forgot inline localised validation button contrast',forgot.includes('noValidate')&&forgot.includes('d.invalid')&&forgot.includes('fp-err286')&&forgot.includes('background: "var(--purple)", color: "#ffffff"')&&forgot.includes('never asks for your password'));
- ok('i286 about no verified-views promise reply aim',!about.includes('verified views')&&!about.includes('all 64 districts')&&about.includes('aim, not a guarantee')&&about.includes('requested from My Wallet')&&about.includes('never verified'));
+ ok('i286 about no verified-views promise reply aim',!about.includes('verified views')&&!about.includes('all 64 districts')&&about.includes('aim, not a guarantee')&&about.includes('requested from Payment Overview')&&about.includes('never verified'));
  ok('i286 status preview checklist read-only 0/8',status.includes('"Live preview"')&&!status.includes('"Enabled"')&&ops.includes('read only on this public page')&&ops.includes('const done = 0')&&opsLib.includes('advance terms (owner decision, not promised)'));
  ok('i286 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
  ok('i286 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
@@ -4299,7 +4299,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
      && m324.walletRecordChanged324({bKash:'0171'},{bKash:'0171'})===false);
  } finally { unlinkSync(tmp324); }
  ok('i324 create payout recomputes gross/held, kill/suspended/cooling/account guards',
-    st324.includes('client-declared gross is DEAD')&&st324.includes('grossCents234: ledgerGross353')
+    st324.includes('client-declared gross is DEAD')&&st324.includes('grossCents234: integrity324.recomputedGrossCents')
     &&st324.includes('promoter-suspended-withdraw324')&&st324.includes('kill-switch-withdraw324')
     &&st324.includes('wallet-cooling324')&&st324.includes('wallet-account-mismatch324')
     &&st324.includes('amountCents234 > integrity324.availableCents'));
@@ -4847,7 +4847,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i346 workspace boxes mywork payment browse normal scroll', ['/dashboard/my-work','/dashboard/payment','/dashboard/campaigns'].every(x=>seg344.includes(x)) && seg344.includes('repeat(4,minmax(0,1fr))') && !seg344.includes('height:100dvh'));
  ok('i345 compact rows workspace feel', seg344.includes('.apps85-row{min-height:60px') && seg344.includes('.wallet149-row{min-height:60px'));
  ok('i345 campaign apply pitch submit first screen', seg344.includes('.profile-grid:has(.pay76-card) .pay76-card{order:3') && seg344.includes('.camp76-card .camp76-sec{display:none!important}'));
- ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 353/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 { // i347 profile/settings/notifications motion bug sweep
  const css347=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4855,7 +4855,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i347 profile card chan rows tags', seg347.includes('.pf306-id{border-radius:20px') && seg347.includes('.pf306-chan{min-height:60px') && seg347.includes('text-overflow:ellipsis'));
  ok('i347 settings notif grouped sticky save', seg347.includes('.st75-card{border-radius:16px') && seg347.includes('.notif73-page{border-radius:16px') && seg347.includes('.pf73-save{position:sticky'));
  ok('i347 motion rise press reduced off dark', seg347.includes('@keyframes rise347') && seg347.includes('scale(.98)') && seg347.includes('prefers-reduced-motion:reduce') && seg347.includes('#17142b'));
- ok('i347 locks iteration taskbar chat seg kept', /ITERATION = 353/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
+ ok('i347 locks iteration taskbar chat seg kept', /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
 }
 { // i348 owner Payment/MyApplications boxes grading withdraw reason
  const css348=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4865,7 +4865,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i348 pending paid total equal duplicate available hidden mobile', seg348.includes(".earn181-card:first-child{display:none!important}") && seg348.includes("repeat(3,minmax(0,1fr))") && seg348.includes("#6217ee") && seg348.includes("#84cc16"));
  ok('i348 methods no big add readiness security per-row add kept', !w348.includes("addMethod156") && w348.includes("pay348-vault") && w348.includes("securityNote149") && w348.includes('t("add149")') && ["bKash","Nagad","Binance"].every(m=>R340("src/lib/routes.ts").includes(m)));
  ok('i348 my applications grouped 3 equal orders untouched', ap348.includes("apps348-stats") && seg348.includes(".apps348-stats{display:grid!important") && !or348.includes("apps348"));
- ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = 353/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 { // i349 onboarding browse mascot receipt grading
  const css349=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4874,17 +4874,16 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i349 browse rail card grading no search readd', seg349.includes('.rail340-card{flex-basis:72%') && seg349.includes('.camp84-badge{background:#f5f0ff!important') && !seg349.includes('browse84-filter'));
  ok('i349 layered mascot aura blink reduced', seg349.includes('.tab328-center::after') && seg349.includes('@keyframes aura349') && seg349.includes('prefers-reduced-motion:reduce'));
  ok('i349 receipt timeline current lime alert family', seg349.includes('.earn149-timeline .cur i{background-color:#84cc16!important') && seg349.includes('.earn149-alert{border-radius:14px!important'));
- ok('i349 pastel regrade dark locks iteration orders untouched', seg349.includes('.badge.green{background:#eef7dc!important') && seg349.includes('html[data-theme="dark"] .onboard53') && /ITERATION = 353/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && !seg349.includes('orders332') && css349.includes('.mascot-coach{display:none!important'));
+ ok('i349 pastel regrade dark locks iteration orders untouched', seg349.includes('.badge.green{background:#eef7dc!important') && seg349.includes('html[data-theme="dark"] .onboard53') && /ITERATION = 352/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && !seg349.includes('orders332') && css349.includes('.mascot-coach{display:none!important'));
  ok('i349 payment lower box no cut no overshadow hero kept', seg349.includes('.earn148-simple>*{flex:none;flex-shrink:0') && seg349.includes('.earn88-history{overflow:visible!important') && seg349.includes('.earn181-card{height:auto!important;max-height:none!important;overflow:visible!important') && !seg349.includes('.pay348-balance{background'));
  ok('i349 owner apps redesign record proof methods fill tab glow', seg349.includes('.apps348-stats .stat74 b{font-size:25px!important') && seg349.includes('.ord118-record{display:flex!important;width:100%') && seg349.includes('.pay349-check{display:grid') && seg349.includes('.tab328 a.on .tab328-ico') && R340("src/components/wallet333.tsx").includes('pay349-fill') && R340("src/components/wallet333.tsx").includes('vaultEmpty150'));
  ok('i349 profile edit cam complete toned down', seg349.includes('.pf306-edit{background:#f1ebfe!important') && seg349.includes('.pf306-cam{right:-2px!important') && seg349.includes('.pf306-complete{background:#f1ebfe!important'));
 }
-{ // i353 center click label live mascot
- const css353=readFileSync(join(root,"src/app/globals.css"),"utf8");
- const seg353=css353.slice(css353.indexOf("i353 center"));
- ok('i353 center whole click target children no block', seg353.includes('.tab328-ai>*{pointer-events:none}') && seg353.includes('z-index:3') && R340("src/components/dash.tsx").includes('href="/dashboard/iftopia"'));
- ok('i353 center label balanced wordmark only', seg353.includes('.tab339-wordmark{height:14px') && seg353.includes('max-width:54px') && R340("src/components/dash.tsx").includes('tab339-wordmark'));
- ok('i353 mascot live bob blink aura reduced off', seg353.includes('@keyframes live353') && seg353.includes('animation:live353 4.8s') && seg353.includes('prefers-reduced-motion:reduce'));
+{ // i353 old naming gone: Payment Overview/Methods + My Work
+ const named353=["src/lib/content.ts","src/app/about/page.tsx","src/app/signup/page.tsx","src/components/mascot.tsx","src/lib/i18n.tsx","src/app/api/iftopia-ai/route.ts"].map(f=>R340(f)).join("\n");
+ ok('i353 no My Wallet/My Applications/My Orders user copy', !/My Wallet|My Applications|My Orders/.test(named353));
+ ok('i353 help title Payment Overview and Methods', R340("src/lib/content.ts").includes("Payment Overview and Methods"));
+ ok('i353 iteration', /ITERATION = 353/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

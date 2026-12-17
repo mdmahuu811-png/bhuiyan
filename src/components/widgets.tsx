@@ -25,7 +25,7 @@ const escrowSteps = [
   ["🎬", "Draft", "Promoter prepares placement"],
   ["▶️", "Live", "Post link submitted as proof"],
   ["👁", "Views verified", "Checked from the live link"],
-  ["✅", "Released", "Earnings Available in My Wallet"],
+  ["✅", "Released", "Available in Payment Overview"],
 ];
 export function EscrowPipeline() {
   const { t } = useLang();

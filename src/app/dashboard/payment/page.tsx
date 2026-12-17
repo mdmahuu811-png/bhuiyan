@@ -1,5 +1,5 @@
 "use client";
-// i333 Batch2 (owner one-by-one): Earnings + My Wallet merged into
+// i333 Batch2 (owner one-by-one): Earnings + Payment Overview merged into
 // Payment (owner lock name Payment, not Money). Overview|Methods
 // segmented tabs inside; Overview owns balance + payout history +
 // payout modal (idempotency state untouched), Methods owns payout

@@ -8,7 +8,7 @@
 // A creator can withdraw while the application is still open (applied /
 // shortlisted). Once selected into an order, exit goes through the order
 // room / dispute path instead — never a silent delete.
-export const WITHDRAWABLE = ["applied", "shortlisted", "pending"]; // i315 exactly the rules' withdrawable set (selected never withdraws)
+export const WITHDRAWABLE = ["applied", "submitted", "pending", "under review", "in review", "shortlisted"];
 export function canWithdraw(status: string): boolean {
   return WITHDRAWABLE.includes(status.trim().toLowerCase());
 }
@@ -64,7 +64,7 @@ const csvCell = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
 export function statementCsv(rows: StatementRow[], demo: boolean, date = new Date().toISOString().slice(0, 10)): string {
   const head = demo
     ? `# DEMO statement — sample data only, not a financial record (${date})`
-    : `# Earnings statement exported ${date} — amounts as shown in your wallet; final settlement follows order terms`;
+    : `# Earnings statement exported ${date} — amounts as shown in Payment Overview; final settlement follows order terms`;
   return [head, "label,detail,amount", ...rows.map((r) => [csvCell(r.label), csvCell(r.detail), csvCell(r.amount)].join(","))].join("\n");
 }
 export const STATEMENT_NOTE =

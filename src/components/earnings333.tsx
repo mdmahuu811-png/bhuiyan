@@ -56,7 +56,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
   // Destination read: uid-scoped, normalised + validated on read.
   useEffect(() => { if (!loading) setSaved149(loadWallet150(uid)); }, [uid, loading, payoutOpen]);
   // i177 new device: account payout methods arrive here too, not only
-  // after a My Wallet visit (Fiverr/Binance account-level destination).
+  // after a Payment Methods visit (Fiverr/Binance account-level destination).
   useEffect(() => {
     if (loading || !uid) return;
     let alive = true;
@@ -209,7 +209,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
     const m151 = fresh152.def && ready150(fresh152.def, fresh152) ? fresh152.def
       : readyFresh152.length ? readyFresh152[0] : method;
     setMethod(m151);
-    // i151 demo: reuse the destination saved in My Wallet instead of re-typing.
+    // i151 demo: reuse the destination saved in Payment Methods instead of re-typing.
     if (!user && ready150(m151, fresh152)) setDemoNum(fresh152.nums[m151] || "");
     // i151 retry above Available: say so, never silently shrink the amount.
     setRetryPartial151(prefill && prefill.amount > availLeft98 ? prefill.amount : 0);
@@ -262,7 +262,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
         {tab !== "payouts" && <button type="button" className="btn btn-ghost btn74" onClick={() => setTab("payouts")}>{t("viewPayouts149")}</button>}</div>}
       {showMoney && deficit150 && <div className="earn149-alert" role="alert"><span>{t("deficit150")}</span></div>}
       {/* Exactly one Request / one wallet CTA in every state. */}
-      {/* i181  Earnings boxes like My Applications stat boxes
+      {/* i181  Earnings boxes like My Work stat boxes
           (separate white cards, icon tile, big value, label) — not one
           joined strip. Request stays inside Available, pinned bottom. */}
             <div className="stats74 earn181-stats">
@@ -273,7 +273,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
               <span className="stat74-txt earn181-txt"><b>{value}</b><small>{label}</small></span>
             </span>
             {sub && <span className="earn149-subline earn181-sub">{sub}</span>}
-            {/* i194  no Request Payout inside the Available box; request lives in My Wallet (deep-link opens this modal) */}
+            {/* i194  no Request Payout inside the Available box; request lives in Payment Overview (deep-link opens this modal) */}
           </div>
         ))}
       </div>

@@ -74,7 +74,7 @@ export default function P() {
       needsHolder: !def && PAY75.some((m) => m !== "Binance" && validDest150(m, w.nums[m] || "") && !holderOk150(w.holders[m])) };
   };
   // i182 fresh device: Settings wallet row syncs from the account too,
-  // not only after a My Wallet/Earnings visit (Binance/Fiverr bar).
+  // not only after a Payment Methods/Earnings visit (Binance/Fiverr bar).
   useEffect(() => {
     if (loading || !uid) return;
     let alive = true;
@@ -140,7 +140,7 @@ export default function P() {
     return () => { window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", onVis); };
   }, [user]);
 
-  useEffect(() => { // i152 returning from My Wallet/Profile tab refreshes identity + wallet row
+  useEffect(() => { // i152 returning from Payment Methods/Profile tab refreshes identity + wallet row
     const refresh = () => { if (loading) return;
       try { const p = JSON.parse(localStorage.getItem(profileKey150(uid)) || "null");
         if (typeof p?.name === "string" && p.name) setProfileName150(p.name);

@@ -7,7 +7,7 @@ const steps = [
   ["2 · Logo visibility check", "We check the campaign logo is actually visible in the video: corner placement, on-screen seconds and safe-area, matching the campaign brief."],
   ["3 · View count snapshot", "Views are read from the live post at the checkpoints in the campaign brief."],
   ["4 · Anti-fraud checks", "Duplicate-post detection, sudden unnatural view spikes, deleted/private post checks and off-platform payment warnings."],
-  ["5 · Pending to Available", "After proof and counted views are reviewed, the earning moves from Pending to Available in My Wallet. A dispute keeps the related earning Pending while evidence is reviewed by a human."],
+  ["5 · Pending to Available", "After proof and counted views are reviewed, the earning moves from Pending to Available in Payment Methods. A dispute keeps the related earning Pending while evidence is reviewed by a human."],
 ];
 export default function P() {
   return (<>

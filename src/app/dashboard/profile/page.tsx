@@ -105,7 +105,7 @@ export default function P() {
   useEffect(() => { const isEdit309 = window.location.pathname.replace(/\/$/,"").endsWith("/profile/edit");
     if (!isEdit309 && new URLSearchParams(window.location.search).get("edit")==="1") { window.location.replace("/dashboard/profile/edit"); return; }
     setEdit200(isEdit309); if (isEdit309) window.scrollTo(0,0); }, []); const [loadRetry151, setLoadRetry151] = useState(0);
-  useEffect(() => { // i151 wallet row never stale after My Wallet in another tab
+  useEffect(() => { // i151 wallet row never stale after Payment Methods in another tab
     const refresh = () => { const w = loadWallet150(uid); setWalletReady150(PAY75.some((m) => ready150(m, w))); };
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);

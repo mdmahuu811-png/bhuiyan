@@ -9,16 +9,16 @@ import { useLang, type Lang } from "@/lib/i18n";
 // promoter CTA stays above the fold, browsing separate. Metadata in layout.
 const L270: Record<Lang, Record<string, string>> = {
   en: { title: "Get started", sub: "Join as a promoter and apply to campaigns posted by Iftopia.", create: "Create promoter account", login: "Log in", browse: "Browse campaigns", more: "More details",
-    pay: "Payment options shown across the site: bKash · Nagad · Binance — payout is requested from My Wallet after earnings become Available.",
+    pay: "Payment options shown across the site: bKash · Nagad · Binance — payout is requested from Payment Overview after earnings become Available.",
     stuck: "Stuck entering the site?", help: "Help centre", contact: "Contact", status: "Status", alt1: "Our chameleon mascot waving hello", alt2: "Our chameleon mascot jumping with joy", alt3: "Our chameleon mascot giving a thumbs up" },
   bn: { title: "শুরু করুন", sub: "Promoter হিসেবে যোগ দিয়ে Iftopia-র পোস্ট করা campaign-এ আবেদন করুন।", create: "Promoter account তৈরি করুন", login: "লগইন", browse: "Campaign দেখুন", more: "আরো detail",
-    pay: "Site জুড়ে দেখানো payment মাধ্যম: bKash · Nagad · Binance — আয় Available হলে My Wallet থেকে payout চাওয়া হয়।",
+    pay: "Site জুড়ে দেখানো payment মাধ্যম: bKash · Nagad · Binance — আয় Available হলে Payment Methods থেকে payout চাওয়া হয়।",
     stuck: "Site-এ ঢুকতে সমস্যা?", help: "Help centre", contact: "যোগাযোগ", status: "Status", alt1: "আমাদের chameleon mascot হাত নাড়ছে", alt2: "আমাদের chameleon mascot আনন্দে লাফাচ্ছে", alt3: "আমাদের chameleon mascot thumbs up দিচ্ছে" },
   hi: { title: "शुरू करें", sub: "Promoter बनकर Iftopia के पोस्ट किए campaign में आवेदन करें।", create: "Promoter account बनाएँ", login: "लॉग इन", browse: "Campaign देखें", more: "और details",
-    pay: "Site पर दिखाए payment तरीके: bKash · Nagad · Binance — कमाई Available होने पर My Wallet से payout माँगा जाता है।",
+    pay: "Site पर दिखाए payment तरीके: bKash · Nagad · Binance — कमाई Available होने पर Payment Overview से payout माँगा जाता है।",
     stuck: "Site में घुसने में दिक्कत?", help: "Help centre", contact: "संपर्क", status: "Status", alt1: "हमारा chameleon mascot हाथ हिला रहा है", alt2: "हमारा chameleon mascot खुशी से कूद रहा है", alt3: "हमारा chameleon mascot thumbs up दे रहा है" },
   ne: { title: "सुरु गर्नुहोस्", sub: "Promoter बनेर Iftopia ले पोस्ट गरेका campaign मा आवेदन गर्नुहोस्।", create: "Promoter account बनाउनुहोस्", login: "लग इन", browse: "Campaign हेर्नुहोस्", more: "थप details",
-    pay: "Site भरि देखाइएका payment तरिका: bKash · Nagad · Binance — आम्दानी Available भएपछि My Wallet बाट payout मागिन्छ।",
+    pay: "Site भरि देखाइएका payment तरिका: bKash · Nagad · Binance — आम्दानी Available भएपछि Payment Methods बाट payout मागिन्छ।",
     stuck: "Site मा छिर्न समस्या?", help: "Help centre", contact: "सम्पर्क", status: "Status", alt1: "हाम्रो chameleon mascot हात हल्लाउँदै", alt2: "हाम्रो chameleon mascot खुशीले उफ्रिँदै", alt3: "हाम्रो chameleon mascot thumbs up दिँदै" },
 };
 export default function P() {

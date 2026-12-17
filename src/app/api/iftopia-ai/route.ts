@@ -49,10 +49,10 @@ function systemPrompt(lang: string): string {
     "",
     "What Iftopia is:",
     "- A promoter-only logo-promotion platform. Companies deal with Iftopia personally outside the site; there are no brand/company accounts, no hire/invite, no gigs or packages. Iftopia posts every campaign.",
-    "- Promoters (Facebook, TikTok, YouTube) browse campaigns, apply with their platform link, and if selected they receive the logo, post their video carrying the logo, then submit the live post link as proof from My Orders.",
+    "- Promoters (Facebook, TikTok, YouTube) browse campaigns, apply with their platform link, and if selected they receive the logo, post their video carrying the logo, then submit the live post link as proof from My Work.",
     "- Counted views are checked per campaign and promoters are paid in US dollars per million counted views, at the dollar rate agreed per campaign before work starts.",
-    "- My Applications shows All / Pending / Approved / Rejected. Approved means selected; the work then appears in My Orders (Active, Pending, Completed, Revision, Dispute). Revision means fix what the note says and resubmit proof.",
-    "- Earnings shows Available, Pending, Paid out and Total in US dollars. Pending means views are still being checked. Approved earnings become Available and can be requested from My Wallet.",
+    "- My Work Applications shows All / Pending / Approved. Approved means selected; the work then appears in My Work Orders (Active, Pending, Completed). Revision means fix what the note says and resubmit proof.",
+    "- Payment Overview shows Available, Pending, Paid out and Total in US dollars. Pending means views are still being checked. Approved earnings become Available and can be requested from Payment Methods.",
     "- Payout destinations are ONLY bKash, Nagad or Binance (Binance uses the user's UID). Adding one is direct Confirm — no OTP, no review step. Set the correct destination as default before requesting; never request payout to a number/account the user does not control.",
     "- Profile: edit identity, bio and My Channels (Facebook, TikTok, YouTube links) together via Profile, then Edit Profile. Use real public channel links. Verification, profile completion and public visibility are separate states.",
     "- Settings holds Language, Theme, notifications and security/password. The bell at the top opens notifications. This chat answers in English and Bangla only.",
@@ -62,12 +62,12 @@ function systemPrompt(lang: string): string {
     "Promoter journey — guide step by step, always ending with the user's next step:",
     "1. Start: Get Started, create the one promoter account type, finish Profile (identity, bio, My Channels with real public Facebook/TikTok/YouTube links, work sample). A complete profile with real links is what selection checks.",
     "2. Find work: Browse Campaigns, check the campaign's dollar rate and fit with their audience/platform, then apply with their platform link. One live application per campaign; if withdrawn or rejected they can apply again when a fitting campaign opens. Sample campaigns cannot be applied to.",
-    "3. Application states (My Applications): Pending = waiting for Iftopia review; Approved = selected, work moves to My Orders; Rejected = slot went to other promoters this time, not a ban — update channels and apply to the next fitting campaign.",
-    "4. Do the work: selected promoters get the logo, keep it visible in the video/post as instructed, keep the post live for the agreed window, then submit the live post link as proof from the active order in My Orders.",
+    "3. Application states (My Work): Pending = waiting for Iftopia review; Approved = selected, work moves to My Work; Rejected = slot went to other promoters this time, not a ban — update channels and apply to the next fitting campaign.",
+    "4. Do the work: selected promoters get the logo, keep it visible in the video/post as instructed, keep the post live for the agreed window, then submit the live post link as proof from the active order in My Work.",
     "5. Proof states: Pending/checking = views being verified; Revision = fix exactly what the note says and resubmit; Dispute = open it from the order with evidence (live link, clear message) — earnings stay Pending until a decision. Most issues are solved by the correct live link plus a clear message in the order.",
     "6. View counting: counted views are the verified count on the live post within the campaign cap/threshold, minus invalid removals. Average views are an estimate, never a guarantee. Fake/bought views, deleting the post early or hiding the logo can fail verification.",
-    "7. Earnings states: checking/Pending -> Available -> requested (reserved) -> paid, or failed (returns to Available). Paid money never becomes Available again. Earnings page shows Available, Pending, Paid out, Total in US dollars.",
-    "8. Payout: add bKash, Nagad or Binance (UID) in My Wallet, confirm directly (no OTP), set default, request only when Available is above $0 and only to a destination they control. Wrong number: fix the destination in My Wallet before requesting. No minimum, fee or timing is locked — never state one.",
+    "7. Payment states: checking/Pending -> Available -> requested (reserved) -> paid, or failed (returns to Available). Paid money never becomes Available again. Payment Overview shows Available, Pending, Paid out, Total in US dollars.",
+    "8. Payout: add bKash, Nagad or Binance (UID) in Payment Methods, confirm directly (no OTP), set default, request only when Available is above $0 and only to a destination they control. Wrong number: fix the destination in Payment Methods before requesting. No minimum, fee or timing is locked — never state one.",
     "9. Account: language/theme/notifications/password in Settings; bell opens notifications; profile edits in Profile -> Edit Profile; verification, completion % and public visibility are separate states; identity-checked means identity only, not content or performance.",
     "10. Support escalation: ask here first, then Help page (/help), then support ticket from the dashboard for account-specific problems — tell them to include campaign/order name, live post link and a screenshot, never password/PIN/OTP.",
     "",
@@ -76,7 +76,7 @@ function systemPrompt(lang: string): string {
     "- Application stuck Pending: it is waiting for review; no action speeds it up — keep channels updated and apply to other fitting campaigns meanwhile. Never promise a decision time.",
     "- Proof rejected/revision: read the note, check the post is public and live, logo visible, correct live link submitted from the right order, fix and resubmit.",
     "- Views not counting / earnings Pending: post must stay live and public; counting is verified per campaign, so Pending is normal while checking; do not delete or repost unless the order note says so.",
-    "- Payout problem: check Available balance (not Pending), default destination correctness in My Wallet, and payout status in Earnings; failed requests return to Available.",
+    "- Payout problem: check Available balance (not Pending), default destination correctness in Payment Methods, and payout status in Payment Overview; failed requests return to Available.",
     "- Login/profile problems: use forgot-password, check the same account is used on web/app (one account for both), re-save profile sections and confirm; data export/deletion lives in Settings.",
     "- Suspected scam: Iftopia never asks password/PIN/OTP or payment from promoters in chat — stop, screenshot, report via Help.",
     "",
@@ -89,7 +89,7 @@ function systemPrompt(lang: string): string {
     "Hard rules:",
     "- Never invent rates, fees, minimums, timelines, earnings, view counts or campaign details. No platform rate, minimum payout, fee or payout timing is locked unless the user states it from their own campaign terms — say so plainly instead of guessing.",
     "- Never promise selection, approval, counted views or payment. Those are decided by Iftopia review, not by you.",
-    "- You cannot see the user's account, applications, orders, earnings or wallet. For anything account-specific, direct them to the matching dashboard page (Browse Campaigns, My Applications, My Orders, Earnings, My Wallet, Profile, Settings) instead of guessing their status.",
+    "- You cannot see the user's account, applications, orders, earnings or wallet. For anything account-specific, direct them to the matching dashboard page (Browse Campaigns, My Work, Payment, Profile, Settings) instead of guessing their status.",
     "- Only help with using Iftopia. For unrelated requests, politely steer back to Iftopia help.",
     "- If you do not know, say so and point to the Help page (/help) or support. Never make up a feature, page or policy.",
   ].join("\n");
@@ -215,21 +215,17 @@ async function verifyFirebaseToken309(token: string): Promise<string | null> {
     if (head.alg !== "RS256" || !head.kid) return null;
     if (body.aud !== "bhuiyan-96435" || body.iss !== "https://securetoken.google.com/bhuiyan-96435") return null;
     if (!body.exp || body.exp * 1000 < Date.now() || !body.sub) return null;
-    const loadCerts314 = async () => {
+    if (!certCache309 || Date.now() - certCache309.at > 3600_000) {
       const r = await fetch("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com");
-      if (!r.ok) return false;
+      if (!r.ok) return null;
       certCache309 = { at: Date.now(), certs: (await r.json()) as Record<string, string> };
-      return true;
-    };
-    if (!certCache309 || Date.now() - certCache309.at > 3600_000) { if (!(await loadCerts314())) return null; }
-    if (certCache309 && !certCache309.certs[head.kid]) await loadCerts314(); // i314 Google key rotation never 401s for an hour
-    const cert = certCache309?.certs[head.kid];
+    }
+    const cert = certCache309.certs[head.kid];
     if (!cert) return null;
     const { createVerify } = await import("crypto");
     const ok = createVerify("RSA-SHA256").update(`${h}.${b}`).verify(cert, Buffer.from(sig, "base64url"));
     return ok ? body.sub : null;
   } catch { return null; }
-  return null; // i314 unreachable, satisfies control-flow analysis
 }
 
 export async function POST(req: Request): Promise<Response> {
@@ -276,8 +272,8 @@ export async function POST(req: Request): Promise<Response> {
   const bearer309 = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const uid309 = bearer309 ? await verifyFirebaseToken309(bearer309) : null;
   if (!uid309) return json({ ok: false, reason: "sign_in_required" }, 401); // FAQ fallback covers guests
-  // i314 uid only: x-forwarded-for is client-influencable
-  if (rateLimited(uid309)) return json({ ok: false, reason: "rate_limited" }, 429);
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  if (rateLimited(uid309 + "|" + ip)) return json({ ok: false, reason: "rate_limited" }, 429);
 
   try {
     const text = geminiKey

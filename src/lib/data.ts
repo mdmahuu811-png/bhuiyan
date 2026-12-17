@@ -53,7 +53,7 @@ export const campaigns: Campaign[] = [
 // Active jobs = active orders (in progress/proof/revision/dispute).
 // i217 rounds20-28 demo honesty invariant: sample campaigns are
 // never Active, never accept applications, never show live urgency.
-export const isSampleCampaign217 = (c: Pick<Campaign, "id">) => c.id.startsWith("demo-") || c.id.startsWith("sample-"); // i314 live sample-* docs are samples too, never Active/Apply
+export const isSampleCampaign217 = (c: Pick<Campaign, "id">) => c.id.startsWith("demo-");
 export const campaignMaxCap = (c: Pick<Campaign, "budget" | "creatorsNeeded">) =>
   Math.round(c.budget / Math.max(1, c.creatorsNeeded));
 export const campaignRate = (c: Campaign) => c.ratePerMillion ?? campaignMaxCap(c);
@@ -115,7 +115,7 @@ export const campaignDeadlineLabel = (c: Pick<Campaign, "deadline" | "deadlineDa
 // kept only as the English reference and must never drift from it.
 export const faqs = [
   { q: "How does logo promotion work?", a: "Iftopia posts each campaign, promoters apply, and selected promoters place the logo in their videos. Views are counted from the live post link and paid per million counted views in US dollars." },
-  { q: "How do promoters get paid?", a: "Earnings move from Pending to Available, then you request payout from My Wallet in US dollars ($) to bKash, Nagad or Binance. The amount you request is shown before you confirm — no fee, minimum or timeline is promised here." },
+  { q: "How do promoters get paid?", a: "Earnings move from Pending to Available, then you request payout from Payment Overview in US dollars ($) to bKash, Nagad or Binance. The amount you request is shown before you confirm — no fee, minimum or timeline is promised here." },
   { q: "Who posts campaigns?", a: "Companies contact Iftopia personally and Iftopia posts every campaign. There are no company accounts on the site." },
   { q: "How do I become a verified promoter?", a: "Complete your profile and add your Facebook, TikTok or YouTube channel links, then submit for verification. Completing your profile alone neither verifies nor publishes you, and approval alone does not publish your profile." },
   { q: "Which platforms are supported?", a: "Facebook, TikTok and YouTube promoters can join and apply to campaigns." },

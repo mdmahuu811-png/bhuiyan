@@ -27,12 +27,12 @@ const FAQ: QA[] = [
     hi: "प्रोफ़ाइल पूरी करें, असली प्लेटफ़ॉर्म + पोर्टफ़ोलियो लिंक दें, फिर समीक्षा के लिए भेजें। सत्यापन, पूर्णता और दृश्यता तीन अलग स्थितियाँ हैं।",
     ne: "प्रोफाइल पूरा गर्नुहोस्, वास्तविक प्लेटफर्म + पोर्टफोलियो लिङ्क दिनुहोस्, त्यसपछि समीक्षाका लागि पठाउनुहोस्। प्रमाणीकरण, पूर्णता र दृश्यता तीन फरक अवस्था हुन्।" } },
   { href: "/dashboard/payment", keys: ["payout", "withdraw", "bkash", "nagad", "পেআউট", "তুল", "निकासी", "झिक"], a: {
-    en: "Approved earnings move to your wallet; withdraw to bKash, Nagad or Binance from Earnings. Payout is only to bKash, Nagad or Binance.",
-    bn: "অনুমোদিত আয় ওয়ালেটে যায়; Earnings থেকে bKash, Nagad বা Binance-এ তোলো। সব rail দেখানো আছে; প্রাপ্যতা অর্ডারের সময় নিশ্চিত হয়।",
-    hi: "स्वीकृत कमाई वॉलेट में जाती है; Earnings से bKash, Nagad या Binance में निकालें। सभी रेल दिखाए गए हैं; उपलब्धता ऑर्डर पर तय होती है।",
-    ne: "स्वीकृत कमाइ वालेटमा जान्छ; Earnings बाट bKash, Nagad वा Binance मा झिक्नुहोस्। सबै रेल देखाइएका छन्; उपलब्धता अर्डरमा तय हुन्छ।" } },
+    en: "Approved earnings become Available; request payout to bKash, Nagad or Binance from Payment Overview. Payout is only to bKash, Nagad or Binance.",
+    bn: "অনুমোদিত আয় Available হয়; Payment Overview থেকে bKash, Nagad বা Binance-এ তোলো। সব rail দেখানো আছে; প্রাপ্যতা অর্ডারের সময় নিশ্চিত হয়।",
+    hi: "स्वीकृत कमाई Available होती है; Payment Overview से bKash, Nagad या Binance में निकालें। सभी रेल दिखाए गए हैं; उपलब्धता ऑर्डर पर तय होती है।",
+    ne: "स्वीकृत कमाइ Available हुन्छ; Payment Overview बाट bKash, Nagad वा Binance मा झिक्नुहोस्। सबै रेल देखाइएका छन्; उपलब्धता अर्डरमा तय हुन्छ।" } },
   { href: "/refund-policy", keys: ["dispute", "refund", "বিরোধ", "রিফান্ড", "विवाद", "रिफ़ंड"], a: {
-    en: "Open your order in My Orders first — the live post link and a clear message solve most issues. Still stuck? Raise a dispute with evidence; earnings stay Pending until a decision. Escalate below if urgent.",
+    en: "Open your order in My Work first — the live post link and a clear message solve most issues. Still stuck? Raise a dispute with evidence; earnings stay Pending until a decision. Escalate below if urgent.",
     bn: "আগে অর্ডার রুম খোলো — লাইভ লিংক + স্পষ্ট মেসেজে বেশিরভাগ মিটে যায়। না মিটলে প্রমাণসহ বিরোধ খোলো; সিদ্ধান্ত না হওয়া পর্যন্ত অর্থ freeze থাকে।",
     hi: "पहले ऑर्डर रूम खोलें — लाइव लिंक + स्पष्ट संदेश से ज़्यादातर मामले सुलझते हैं। न सुलझे तो प्रमाण सहित विवाद खोलें; निर्णय तक राशि रुकी रहती है।",
     ne: "पहिले अर्डर रुम खोल्नुहोस् — लाइभ लिङ्क + स्पष्ट सन्देशले धेरैजसो मिल्छ। नमिले प्रमाणसहित विवाद खोल्नुहोस्; निर्णय नहुँदासम्म रकम रोकिन्छ।" } },
@@ -42,10 +42,10 @@ const FAQ: QA[] = [
     hi: "हर campaign Iftopia ही देता है — company सीधे Iftopia से बात करती है, brand account नहीं है। Campaign देखें, dollar rate देखें, फिर platform link से apply करें।",
     ne: "हरेक campaign Iftopia ले नै दिन्छ — company सिधै Iftopia सँग कुरा गर्छ, brand account छैन। Campaign हेर्नुहोस्, dollar rate हेर्नुहोस्, त्यसपछि platform link ले apply गर्नुहोस्।" } },
   { href: "/view-verification", keys: ["order", "logo", "proof", "views", "অর্ডার", "লোগো", "ভিউ", "ऑर्डर", "लोगो", "अर्डर"], a: {
-    en: "When Iftopia selects you, you get the logo, post with it in your video, then submit the live link as proof from My Orders. Counted views are checked per campaign; payment in US dollars ($) follows approval.",
-    bn: "Iftopia বেছে নিলে logo পাবা, ভিডিওতে logo রেখে post করে My Orders থেকে live link proof দিবা। Counted views campaign অনুযায়ী check হয়; approve হলে US dollar ($)-এ payment।",
-    hi: "Iftopia चुने तो logo मिलेगा, video में logo रखकर post करें और My Orders से live link proof दें। Counted views campaign अनुसार check होते हैं; approve होने पर US dollar ($) में payment।",
-    ne: "Iftopia ले छानेपछि logo पाउनुहुन्छ, video मा logo राखेर post गर्नुहोस् र My Orders बाट live link proof दिनुहोस्। Counted views campaign अनुसार check हुन्छ; approve भएपछि US dollar ($)-मा payment।" } },
+    en: "When Iftopia selects you, you get the logo, post with it in your video, then submit the live link as proof from My Work. Counted views are checked per campaign; payment in US dollars ($) follows approval.",
+    bn: "Iftopia বেছে নিলে logo পাবা, ভিডিওতে logo রেখে post করে My Work থেকে live link proof দিবা। Counted views campaign অনুযায়ী check হয়; approve হলে US dollar ($)-এ payment।",
+    hi: "Iftopia चुने तो logo मिलेगा, video में logo रखकर post करें और My Work से live link proof दें। Counted views campaign अनुसार check होते हैं; approve होने पर US dollar ($) में payment।",
+    ne: "Iftopia ले छानेपछि logo पाउनुहुन्छ, video मा logo राखेर post गर्नुहोस् र My Work बाट live link proof दिनुहोस्। Counted views campaign अनुसार check हुन्छ; approve भएपछि US dollar ($)-मा payment।" } },
   { href: "/get-started", keys: ["signup", "join", "creator", "brand", "সাইন", "যোগ", "साइन", "जोडिन"], a: {
     en: "Tap Get Started and create your promoter account — one account type only. Finish your profile, add platform links and a work sample, then apply to Iftopia campaigns.",
     bn: "Get Started চাপো আর promoter account বানাও — একটাই account type। Profile শেষ করো, platform link আর work sample দাও, তারপর Iftopia campaign-এ apply করো।",
@@ -102,25 +102,25 @@ FAQ.push(
  hi:"नमस्ते! मैं ठीक हूँ, धन्यवाद। Campaign, proof, earnings, payout या profile के बारे में पूछें — आपकी भाषा में जवाब दूँगा।",
  ne:"नमस्कार! म ठीक छु, धन्यवाद। Campaign, proof, earnings, payout वा profile बारे सोध्नुहोस् — तपाईंको भाषामै जवाफ दिन्छु।"}},
 { href:"/dashboard/payment?view=methods", keys:["wallet","ওয়ালেট","वालेट","वालेटमा"], a:{
- en:"My Wallet holds your payout destinations — only bKash, Nagad and Binance. Add one, confirm directly (no OTP), set the default, and request payout there when Available is above $0.",
- bn:"My Wallet-এ payout destination থাকে — শুধু bKash, Nagad আর Binance। একটা যোগ করে সরাসরি Confirm করো (OTP নেই), default ঠিক করো, Available $0-এর বেশি হলে ওখান থেকেই payout request করো।",
- hi:"My Wallet में payout destination रहते हैं — केवल bKash, Nagad और Binance। एक जोड़कर सीधे Confirm करें (OTP नहीं), default तय करें, Available $0 से ज़्यादा हो तो वहीं से payout request करें।",
- ne:"My Wallet मा payout destination हुन्छन् — केवल bKash, Nagad र Binance। एउटा थपेर सिधै Confirm गर्नुहोस् (OTP छैन), default तय गर्नुहोस्, Available $0 भन्दा बढी भए त्यहीँबाट payout request गर्नुहोस्।"}},
+ en:"Payment Methods hold your payout destinations — only bKash, Nagad and Binance. Add one, confirm directly (no OTP), set the default, and request payout there when Available is above $0.",
+ bn:"Payment Methods-এ payout destination থাকে — শুধু bKash, Nagad আর Binance। একটা যোগ করে সরাসরি Confirm করো (OTP নেই), default ঠিক করো, Available $0-এর বেশি হলে ওখান থেকেই payout request করো।",
+ hi:"Payment Methods में payout destination रहते हैं — केवल bKash, Nagad और Binance। एक जोड़कर सीधे Confirm करें (OTP नहीं), default तय करें, Available $0 से ज़्यादा हो तो वहीं से payout request करें।",
+ ne:"Payment Methods मा payout destination हुन्छन् — केवल bKash, Nagad र Binance। एउटा थपेर सिधै Confirm गर्नुहोस् (OTP छैन), default तय गर्नुहोस्, Available $0 भन्दा बढी भए त्यहीँबाट payout request गर्नुहोस्।"}},
 { href:"/dashboard/payment", keys:["earnings","available balance","pending balance","আয় কত","कमाई","कमाइ कति"], a:{
- en:"Earnings shows Available, Pending, Paid out and Total in US dollars ($). Pending means views are still being checked; Available can be requested from My Wallet.",
- bn:"Earnings-এ Available, Pending, Paid out আর Total US dollar ($)-এ দেখায়। Pending মানে views এখনো check হচ্ছে; Available হলে My Wallet থেকে request করা যায়।",
- hi:"Earnings में Available, Pending, Paid out और Total US dollar ($) में दिखते हैं। Pending मतलब views अभी check हो रहे हैं; Available हो तो My Wallet से request करें।",
- ne:"Earnings मा Available, Pending, Paid out र Total US dollar ($)-मा देखिन्छ। Pending भनेको views अझै check हुँदैछ; Available भए My Wallet बाट request गर्न सकिन्छ।"}},
+ en:"Payment Overview shows Available, Pending, Paid out and Total in US dollars ($). Pending means views are still being checked; Available can be requested from Payment Overview.",
+ bn:"Payment Overview-এ Available, Pending, Paid out আর Total US dollar ($)-এ দেখায়। Pending মানে views এখনো check হচ্ছে; Available হলে Payment Overview থেকে request করা যায়।",
+ hi:"Payment Overview में Available, Pending, Paid out और Total US dollar ($) में दिखते हैं। Pending मतलब views अभी check हो रहे हैं; Available हो तो Payment Overview से request करें।",
+ ne:"Payment Overview मा Available, Pending, Paid out र Total US dollar ($)-मा देखिन्छ। Pending भनेको views अझै check हुँदैछ; Available भए Payment Methods बाट request गर्न सकिन्छ।"}},
 { href:"/dashboard/profile", keys:["edit profile","profile edit","bio","channel add","প্রোফাইল ঠিক","profile ठीक","profile मिलाउने"], a:{
  en:"Open Profile from your name card, tap Edit Profile — identity, bio and My Channels (Facebook, TikTok, YouTube) edit together in one tab. Confirm and the saved data shows on your profile.",
  bn:"নামের card থেকে Profile খোলো, Edit Profile চাপো — identity, bio আর My Channels (Facebook, TikTok, YouTube) এক tab-এই edit হয়। Confirm করলে saved data profile-এ দেখাবে।",
  hi:"नाम card से Profile खोलें, Edit Profile दबाएँ — identity, bio और My Channels (Facebook, TikTok, YouTube) एक ही tab में edit होते हैं। Confirm करने पर saved data profile पर दिखेगा।",
  ne:"नाम card बाट Profile खोल्नुहोस्, Edit Profile थिच्नुहोस् — identity, bio र My Channels (Facebook, TikTok, YouTube) एउटै tab मा edit हुन्छन्। Confirm गरेपछि saved data profile मा देखिन्छ।"}},
 { href:"/dashboard/my-work?view=applications", keys:["application status","applied","selected","আবেদন","application কী","आवेदन स्थिति","आवेदन स्थिति"], a:{
- en:"My Applications shows All, Pending, Approved and Rejected — each its own tab. Approved means Iftopia selected you; then the work appears in My Orders where you submit proof.",
- bn:"My Applications-এ All, Pending, Approved আর Rejected — প্রতিটা আলাদা tab। Approved মানে Iftopia তোমাকে বেছে নিয়েছে; তারপর কাজটা My Orders-এ আসবে, ওখান থেকে proof দিবা।",
- hi:"My Applications में All, Pending, Approved और Rejected — हर एक अलग tab। Approved मतलब Iftopia ने आपको चुना; फिर काम My Orders में आएगा, वहाँ से proof दें।",
- ne:"My Applications मा All, Pending, Approved र Rejected — हरेक अलग tab। Approved भनेको Iftopia ले तपाईंलाई छान्यो; त्यसपछि काम My Orders मा आउँछ, त्यहाँबाट proof दिनुहोस्।"}},
+ en:"My Work Applications shows All, Pending and Approved. Approved means Iftopia selected you; then the work appears in My Work Orders where you submit proof.",
+ bn:"My Work-এ All, Pending, Approved আর Rejected — প্রতিটা আলাদা tab। Approved মানে Iftopia তোমাকে বেছে নিয়েছে; তারপর কাজটা My Work-এ আসবে, ওখান থেকে proof দিবা।",
+ hi:"My Work में All, Pending, Approved और Rejected — हर एक अलग tab। Approved मतलब Iftopia ने आपको चुना; फिर काम My Work में आएगा, वहाँ से proof दें।",
+ ne:"My Work मा All, Pending, Approved र Rejected — हरेक अलग tab। Approved भनेको Iftopia ले तपाईंलाई छान्यो; त्यसपछि काम My Work मा आउँछ, त्यहाँबाट proof दिनुहोस्।"}},
 { href:"/dashboard/settings", keys:["language change","theme","dark","black theme","ভাষা বদল","ভাষা change","भाषा बदल","भाषा परिवर्तन"], a:{
  en:"Language and Theme live in Settings. Language order is English and Bangla in this chat. Theme is White for now — Black is shown disabled while it is being developed properly.",
  bn:"Language আর Theme Settings-এ আছে। Language order English, Bangla, Hindi, Nepali। Theme এখন White — Black ঠিকমতো develop হওয়ার আগ পর্যন্ত disabled দেখানো আছে।",
@@ -132,10 +132,10 @@ FAQ.push(
  hi:"Settings परतों में खुलता है: Account, Notification preferences, Security — Change password Security के अंदर और गहरा है। ऊपर bell में notification दिखते हैं, छोटे और पतले।",
  ne:"Settings तह-तहमा खुल्छ: Account, Notification preferences, Security — Change password Security भित्र अझ गहिरो छ। माथिको bell मा notification देखिन्छ, सानो र पातलो।"}},
 { href:"/dashboard/payment?view=methods", keys:["binance","binance uid","uid","minimum payout","minimum","সর্বনিম্ন","न्यूनतम"], a:{
- en:"For Binance, save your UID as the destination in My Wallet. No minimum payout, fee or timing is locked yet — I will not invent one; the campaign terms and your payout status show the real figures.",
- bn:"Binance-এর জন্য My Wallet-এ UID destination হিসেবে save করো। Minimum payout, fee বা timing এখনো lock হয়নি — আমি বানিয়ে বলবো না; campaign terms আর payout status-এ আসল হিসাব দেখাবে।",
- hi:"Binance के लिए My Wallet में UID destination के रूप में save करें। Minimum payout, fee या timing अभी तय नहीं है — मैं बनाकर नहीं कहूँगा; campaign terms और payout status में असली आँकड़े दिखेंगे।",
- ne:"Binance का लागि My Wallet मा UID destination को रूपमा save गर्नुहोस्। Minimum payout, fee वा timing अझै तय छैन — म बनाएर भन्दिनँ; campaign terms र payout status मा वास्तविक आँकडा देखिन्छ।"}},
+ en:"For Binance, save your UID as the destination in Payment Methods. No minimum payout, fee or timing is locked yet — I will not invent one; the campaign terms and your payout status show the real figures.",
+ bn:"Binance-এর জন্য Payment Methods-এ UID destination হিসেবে save করো। Minimum payout, fee বা timing এখনো lock হয়নি — আমি বানিয়ে বলবো না; campaign terms আর payout status-এ আসল হিসাব দেখাবে।",
+ hi:"Binance के लिए Payment Methods में UID destination के रूप में save करें। Minimum payout, fee या timing अभी तय नहीं है — मैं बनाकर नहीं कहूँगा; campaign terms और payout status में असली आँकड़े दिखेंगे।",
+ ne:"Binance का लागि Payment Methods मा UID destination को रूपमा save गर्नुहोस्। Minimum payout, fee वा timing अझै तय छैन — म बनाएर भन्दिनँ; campaign terms र payout status मा वास्तविक आँकडा देखिन्छ।"}},
 { href:"/help", keys:["contact","support","help me","যোগাযোগ","সাহায্য","संपर्क","मदद","सम्पर्क","मद्दत"], a:{
  en:"Companies contact Iftopia personally — there is no brand account or Work-with form. For your own question, ask me here first; the Help page covers the rest in your language.",
  bn:"Company সরাসরি Iftopia-এর সাথে যোগাযোগ করে — brand account বা Work-with form নেই। নিজের প্রশ্ন আগে এখানে আমাকে জিজ্ঞেস করো; বাকিটা Help page-এ তোমার ভাষায় আছে।",
@@ -150,15 +150,15 @@ FAQ.push(
 // i211 training: orders, rejection, channels, bell, payout change, safety
 FAQ.push(
 { href:"/dashboard/my-work?view=orders", keys:["my orders","order status","proof status","revision","অর্ডার কোথায়","proof দিছি","ऑर्डर स्थिति","अर्डर स्थिति"], a:{
- en:"My Orders tabs are Active, Pending, Completed, Revision and Dispute — each opens its own view. Submit the live post link as proof from the active order; revision means fix what the note says and resubmit.",
- bn:"My Orders-এর tab Active, Pending, Completed, Revision আর Dispute — প্রতিটা আলাদা view খোলে। Active order থেকে live post link proof দাও; revision মানে note অনুযায়ী ঠিক করে আবার জমা দাও।",
- hi:"My Orders के tab Active, Pending, Completed, Revision और Dispute हैं — हर एक अलग view खोलता है। Active order से live post link proof दें; revision मतलब note अनुसार ठीक करके फिर भेजें।",
- ne:"My Orders का tab Active, Pending, Completed, Revision र Dispute हुन् — हरेक अलग view खोल्छ। Active order बाट live post link proof दिनुहोस्; revision भनेको note अनुसार मिलाएर फेरि पठाउनुहोस्।"}},
+ en:"My Work Orders tabs are Active, Pending and Completed. Submit the live post link as proof from the active order; revision means fix what the note says and resubmit.",
+ bn:"My Work-এর tab Active, Pending, Completed, Revision আর Dispute — প্রতিটা আলাদা view খোলে। Active order থেকে live post link proof দাও; revision মানে note অনুযায়ী ঠিক করে আবার জমা দাও।",
+ hi:"My Work के tab Active, Pending, Completed, Revision और Dispute हैं — हर एक अलग view खोलता है। Active order से live post link proof दें; revision मतलब note अनुसार ठीक करके फिर भेजें।",
+ ne:"My Work का tab Active, Pending, Completed, Revision र Dispute हुन् — हरेक अलग view खोल्छ। Active order बाट live post link proof दिनुहोस्; revision भनेको note अनुसार मिलाएर फेरि पठाउनुहोस्।"}},
 { href:"/dashboard/my-work?view=applications", keys:["rejected","not selected","reject কেন","কেন বাদ","अस्वीकृत","अस्वीकृत किन"], a:{
- en:"Rejected in My Applications means that campaign slot went to other promoters this time — it is not a ban. Keep channels updated and apply to the next campaign that fits your audience.",
- bn:"My Applications-এ Rejected মানে এইবার campaign slot অন্য promoter-রা পেয়েছে — এটা ban নয়। Channel update রেখে audience-এর সাথে মেলে এমন পরের campaign-এ apply করো।",
- hi:"My Applications में Rejected मतलब इस बार campaign slot दूसरे promoters को मिला — यह ban नहीं है। Channel update रखकर audience से मेल खाने वाले अगले campaign में apply करें।",
- ne:"My Applications मा Rejected भनेको यसपालि campaign slot अरू promoter ले पाए — यो ban होइन। Channel update राखेर audience सँग मिल्ने अर्को campaign मा apply गर्नुहोस्।"}},
+ en:"Rejected in My Work means that campaign slot went to other promoters this time — it is not a ban. Keep channels updated and apply to the next campaign that fits your audience.",
+ bn:"My Work-এ Rejected মানে এইবার campaign slot অন্য promoter-রা পেয়েছে — এটা ban নয়। Channel update রেখে audience-এর সাথে মেলে এমন পরের campaign-এ apply করো।",
+ hi:"My Work में Rejected मतलब इस बार campaign slot दूसरे promoters को मिला — यह ban नहीं है। Channel update रखकर audience से मेल खाने वाले अगले campaign में apply करें।",
+ ne:"My Work मा Rejected भनेको यसपालि campaign slot अरू promoter ले पाए — यो ban होइन। Channel update राखेर audience सँग मिल्ने अर्को campaign मा apply गर्नुहोस्।"}},
 { href:"/dashboard/profile", keys:["channel link","facebook link","tiktok link","youtube link","channel যোগ","channel जोड़","channel थप"], a:{
  en:"Add Facebook, TikTok and YouTube links in Profile → Edit Profile → My Channels, all in the same combined tab. Use your real public channel links so selection can check your audience.",
  bn:"Profile → Edit Profile → My Channels-এ Facebook, TikTok আর YouTube link যোগ করো, সব একই combined tab-এ। আসল public channel link দাও যাতে selection-এ audience check করা যায়।",
@@ -170,10 +170,10 @@ FAQ.push(
  hi:"ऊपर छोटा bell दबाने से notification खुलते हैं; unread हो तभी Mark all read आता है। क्या मिलेगा Settings → Notification preferences से तय करें।",
  ne:"माथिको सानो bell थिचे notification खुल्छ; unread भए मात्र Mark all read आउँछ। के पाउने Settings → Notification preferences बाट तय गर्नुहोस्।"}},
 { href:"/dashboard/payment?view=methods", keys:["change payout","default payout","wrong number","ভুল নম্বর","payout বদল","गलत नंबर","गलत नम्बर"], a:{
- en:"Fix a wrong payout number in My Wallet before requesting: edit the bKash, Nagad or Binance destination, confirm directly, and set the correct one as default. Never request payout to a number you do not control.",
- bn:"Payout request-এর আগে My Wallet-এ ভুল নম্বর ঠিক করো: bKash, Nagad বা Binance destination edit করে সরাসরি Confirm করো, ঠিকটাকে default করো। নিজের নিয়ন্ত্রণে নেই এমন নম্বরে কখনো payout request করো না।",
- hi:"Payout request से पहले My Wallet में गलत नंबर ठीक करें: bKash, Nagad या Binance destination edit करके सीधे Confirm करें, सही को default करें। अपने नियंत्रण में न हो ऐसे नंबर पर payout request कभी न करें।",
- ne:"Payout request अघि My Wallet मा गलत नम्बर मिलाउनुहोस्: bKash, Nagad वा Binance destination edit गरेर सिधै Confirm गर्नुहोस्, ठीकलाई default गर्नुहोस्। आफ्नो नियन्त्रणमा नभएको नम्बरमा payout request कहिल्यै नगर्नुहोस्।"}},
+ en:"Fix a wrong payout number in Payment Methods before requesting: edit the bKash, Nagad or Binance destination, confirm directly, and set the correct one as default. Never request payout to a number you do not control.",
+ bn:"Payout request-এর আগে Payment Methods-এ ভুল নম্বর ঠিক করো: bKash, Nagad বা Binance destination edit করে সরাসরি Confirm করো, ঠিকটাকে default করো। নিজের নিয়ন্ত্রণে নেই এমন নম্বরে কখনো payout request করো না।",
+ hi:"Payout request से पहले Payment Methods में गलत नंबर ठीक करें: bKash, Nagad या Binance destination edit करके सीधे Confirm करें, सही को default करें। अपने नियंत्रण में न हो ऐसे नंबर पर payout request कभी न करें।",
+ ne:"Payout request अघि Payment Methods मा गलत नम्बर मिलाउनुहोस्: bKash, Nagad वा Binance destination edit गरेर सिधै Confirm गर्नुहोस्, ठीकलाई default गर्नुहोस्। आफ्नो नियन्त्रणमा नभएको नम्बरमा payout request कहिल्यै नगर्नुहोस्।"}},
 { href:"/trust", keys:["scam","fake","password chaiche","otp chaiche","pin chaiche","otp","pin","asked my password","share otp","share password","give otp","give your otp","share your password","joining money","join korte taka","প্রতারণা","धोखा","ठगी"], a:{ // i309 plain-English OTP/PIN requests hit safety first
  en:"Safety first: Iftopia never asks for your password, PIN or OTP in chat. If anyone asks, do not share it — stop, screenshot it, and report it through Help.",
  bn:"Safety আগে: Iftopia chat-এ কখনো password, PIN বা OTP চায় না। কেউ চাইলে দিও না — থামো, screenshot নাও, Help দিয়ে report করো।",
@@ -243,25 +243,25 @@ qa307("/dashboard/campaigns",["slot full","slots full","slot sesh","স্লট
  "Slot खत्म हो तो वह campaign और promoter नहीं ले सकता। Slot के लिए किसी को पैसे न दें — अगला मेल खाने वाला campaign Browse Campaigns में देखें।",
  "Slot सकिए त्यो campaign ले थप promoter लिन सक्दैन। Slot का लागि कसैलाई पैसा नदिनुहोस् — अर्को मिल्ने campaign Browse Campaigns मा हेर्नुहोस्।");
 qa307("/dashboard/my-work?view=applications",["reapply","apply again","abar apply","আবার apply","फिर apply","फेरि apply"],
- "You can apply again after an application is withdrawn or rejected, if the campaign is still open. One live application per campaign — check My Applications first.",
- "Application withdrawn বা rejected হলে, campaign খোলা থাকলে আবার apply করা যায়। এক campaign-এ একটাই live application — আগে My Applications দেখো।",
- "Application withdrawn या rejected हो तो, campaign खुला हो तो फिर apply कर सकते हैं। एक campaign में एक ही live application — पहले My Applications देखें।",
- "Application withdrawn वा rejected भए, campaign खुला भए फेरि apply गर्न सकिन्छ। एउटा campaign मा एउटै live application — पहिले My Applications हेर्नुहोस्।");
+ "You can apply again after an application is withdrawn or rejected, if the campaign is still open. One live application per campaign — check My Work first.",
+ "Application withdrawn বা rejected হলে, campaign খোলা থাকলে আবার apply করা যায়। এক campaign-এ একটাই live application — আগে My Work দেখো।",
+ "Application withdrawn या rejected हो तो, campaign खुला हो तो फिर apply कर सकते हैं। एक campaign में एक ही live application — पहले My Work देखें।",
+ "Application withdrawn वा rejected भए, campaign खुला भए फेरि apply गर्न सकिन्छ। एउटा campaign मा एउटै live application — पहिले My Work हेर्नुहोस्।");
 qa307("/dashboard/my-work?view=applications",["withdraw application","apply cancel","application batil","আবেদন বাতিল","आवेदन रद्द","आवेदन रद्द गर्न"],
- "Open My Applications and withdraw your own pending application there. After withdrawing, you may apply again if the campaign is still open.",
- "My Applications খুলে নিজের pending application withdraw করো। Withdraw-এর পর campaign খোলা থাকলে আবার apply করা যাবে।",
- "My Applications खोलकर अपनी pending application withdraw करें। Withdraw के बाद campaign खुला हो तो फिर apply कर सकते हैं।",
- "My Applications खोलेर आफ्नो pending application withdraw गर्नुहोस्। Withdraw पछि campaign खुला भए फेरि apply गर्न सकिन्छ।");
+ "Open My Work and withdraw your own pending application there. After withdrawing, you may apply again if the campaign is still open.",
+ "My Work খুলে নিজের pending application withdraw করো। Withdraw-এর পর campaign খোলা থাকলে আবার apply করা যাবে।",
+ "My Work खोलकर अपनी pending application withdraw करें। Withdraw के बाद campaign खुला हो तो फिर apply कर सकते हैं।",
+ "My Work खोलेर आफ्नो pending application withdraw गर्नुहोस्। Withdraw पछि campaign खुला भए फेरि apply गर्न सकिन्छ।");
 qa307("/dashboard/my-work?view=orders",["selected hoisi","selected hoyechi","ami selected","সিলেক্ট হয়েছি","selected हो गया","selected भएँ"],
- "Congratulations! Open My Orders — your active order has the logo and brief. Post with the logo visible, then submit the live post link as proof from that order.",
- "অভিনন্দন! My Orders খোলো — active order-এ logo আর brief আছে। Logo দেখা যায় এমনভাবে post করে ওই order থেকে live post link proof দাও।",
- "बधाई हो! My Orders खोलें — active order में logo और brief है। Logo दिखे ऐसे post करके उसी order से live post link proof दें।",
- "बधाई छ! My Orders खोल्नुहोस् — active order मा logo र brief छ। Logo देखिने गरी post गरेर त्यही order बाट live post link proof दिनुहोस्।");
+ "Congratulations! Open My Work — your active order has the logo and brief. Post with the logo visible, then submit the live post link as proof from that order.",
+ "অভিনন্দন! My Work খোলো — active order-এ logo আর brief আছে। Logo দেখা যায় এমনভাবে post করে ওই order থেকে live post link proof দাও।",
+ "बधाई हो! My Work खोलें — active order में logo और brief है। Logo दिखे ऐसे post करके उसी order से live post link proof दें।",
+ "बधाई छ! My Work खोल्नुहोस् — active order मा logo र brief छ। Logo देखिने गरी post गरेर त्यही order बाट live post link proof दिनुहोस्।");
 qa307("/dashboard/my-work?view=orders",["logo kothay pabo","logo download","logo pai nai","লোগো কোথায়","logo कहाँ","logo कहाँ पाउने"],
- "Your logo comes with the selected order in My Orders. If the order is active but no logo/brief shows, note the order and ask through Help — do not post with a wrong logo.",
- "Logo selected order-এর সাথে My Orders-এ আসে। Order active কিন্তু logo/brief না দেখালে order টা নোট করে Help-এ জানাও — ভুল logo দিয়ে post করো না।",
- "Logo selected order के साथ My Orders में आता है। Order active हो पर logo/brief न दिखे तो order नोट करके Help में बताएँ — गलत logo से post न करें।",
- "Logo selected order सँग My Orders मा आउँछ। Order active भए पनि logo/brief नदेखिए order नोट गरेर Help मा भन्नुहोस् — गलत logo ले post नगर्नुहोस्।");
+ "Your logo comes with the selected order in My Work. If the order is active but no logo/brief shows, note the order and ask through Help — do not post with a wrong logo.",
+ "Logo selected order-এর সাথে My Work-এ আসে। Order active কিন্তু logo/brief না দেখালে order টা নোট করে Help-এ জানাও — ভুল logo দিয়ে post করো না।",
+ "Logo selected order के साथ My Work में आता है। Order active हो पर logo/brief न दिखे तो order नोट करके Help में बताएँ — गलत logo से post न करें।",
+ "Logo selected order सँग My Work मा आउँछ। Order active भए पनि logo/brief नदेखिए order नोट गरेर Help मा भन्नुहोस् — गलत logo ले post नगर्नुहोस्।");
 qa307("/dashboard/my-work?view=orders",["logo kivabe bosabo","logo placement","logo lagabo","লোগো বসাবো","logo लगाना","logo राख्ने"],
  "Follow the order brief: keep the logo clearly visible in your video/post for the agreed window, and do not cover or crop it out. Then submit the live link as proof.",
  "Order brief মানো: ঠিক করা সময় জুড়ে ভিডিও/post-এ logo পরিষ্কার দেখা যেতে হবে, ঢেকে বা কেটে ফেলো না। তারপর live link proof দাও।",
@@ -273,65 +273,65 @@ qa307("/dashboard/my-work?view=orders",["post delete","delete post","post muche"
  "तय keep-live समय में post न हटाएँ — counted views के लिए live post चाहिए। कुछ गलत हो तो हटाने से पहले order/Help से बताएँ।",
  "तय keep-live समयमा post नमेटाउनुहोस् — counted views का लागि live post चाहिन्छ। केही गलत भए मेटाउनुअघि order/Help बाट भन्नुहोस्।");
 qa307("/dashboard/my-work?view=orders",["proof link vul","wrong proof","proof edit","ভুল proof","गलत proof","गलत proof link"],
- "Open the order in My Orders and correct/resubmit the live post link if the order allows it. Use the exact public post link, not your profile or channel link.",
- "My Orders-এ order খুলে সুযোগ থাকলে live post link ঠিক করে আবার জমা দাও। Profile/channel link নয়, ঠিক public post link টাই দাও।",
- "My Orders में order खोलकर मौका हो तो live post link ठीक करके फिर भेजें। Profile/channel link नहीं, ठीक public post link ही दें।",
- "My Orders मा order खोलेर मौका भए live post link मिलाएर फेरि पठाउनुहोस्। Profile/channel link होइन, ठीक public post link नै दिनुहोस्।");
+ "Open the order in My Work and correct/resubmit the live post link if the order allows it. Use the exact public post link, not your profile or channel link.",
+ "My Work-এ order খুলে সুযোগ থাকলে live post link ঠিক করে আবার জমা দাও। Profile/channel link নয়, ঠিক public post link টাই দাও।",
+ "My Work में order खोलकर मौका हो तो live post link ठीक करके फिर भेजें। Profile/channel link नहीं, ठीक public post link ही दें।",
+ "My Work मा order खोलेर मौका भए live post link मिलाएर फेरि पठाउनुहोस्। Profile/channel link होइन, ठीक public post link नै दिनुहोस्।");
 qa307("/dashboard/my-work?view=orders",["proof rejected","proof batil","proof reject hoise","proof বাতিল","proof अस्वीकृत","proof अस्वीकृत भयो"],
- "Read the revision/rejection note on the order, fix exactly that — logo visibility, live link or brief — then resubmit proof from My Orders. If you disagree, raise a dispute with evidence.",
- "Order-এর revision/rejection note পড়ো, ঠিক সেটাই ঠিক করো — logo দেখা, live link বা brief — তারপর My Orders থেকে আবার proof দাও। একমত না হলে প্রমাণসহ dispute খোলো।",
- "Order का revision/rejection note पढ़ें, ठीक वही ठीक करें — logo दिखना, live link या brief — फिर My Orders से proof फिर भेजें। सहमत न हों तो प्रमाण सहित dispute खोलें।",
- "Order को revision/rejection note पढ्नुहोस्, ठीक त्यही मिलाउनुहोस् — logo देखिनु, live link वा brief — त्यसपछि My Orders बाट proof फेरि पठाउनुहोस्। सहमत नभए प्रमाणसहित dispute खोल्नुहोस्।");
+ "Read the revision/rejection note on the order, fix exactly that — logo visibility, live link or brief — then resubmit proof from My Work. If you disagree, raise a dispute with evidence.",
+ "Order-এর revision/rejection note পড়ো, ঠিক সেটাই ঠিক করো — logo দেখা, live link বা brief — তারপর My Work থেকে আবার proof দাও। একমত না হলে প্রমাণসহ dispute খোলো।",
+ "Order का revision/rejection note पढ़ें, ठीक वही ठीक करें — logo दिखना, live link या brief — फिर My Work से proof फिर भेजें। सहमत न हों तो प्रमाण सहित dispute खोलें।",
+ "Order को revision/rejection note पढ्नुहोस्, ठीक त्यही मिलाउनुहोस् — logo देखिनु, live link वा brief — त्यसपछि My Work बाट proof फेरि पठाउनुहोस्। सहमत नभए प्रमाणसहित dispute खोल्नुहोस्।");
 qa307("/view-verification",["views count hocche na","view kom","views not counting","ভিউ কম","views कम","view कम"],
- "Counted views are verified from the live post and invalid views are removed, so counted can be lower than the platform number. Keep the post live and public, then check Earnings/order status.",
- "Counted views live post থেকে verify হয় আর invalid views বাদ যায়, তাই platform সংখ্যার চেয়ে কম হতে পারে। Post live ও public রাখো, তারপর Earnings/order status দেখো।",
- "Counted views live post से verify होते हैं और invalid views हटते हैं, इसलिए platform संख्या से कम हो सकते हैं। Post live व public रखें, फिर Earnings/order status देखें।",
- "Counted views live post बाट verify हुन्छ र invalid views हट्छ, त्यसैले platform संख्याभन्दा कम हुन सक्छ। Post live र public राख्नुहोस्, त्यसपछि Earnings/order status हेर्नुहोस्।");
+ "Counted views are verified from the live post and invalid views are removed, so counted can be lower than the platform number. Keep the post live and public, then check Payment/order status.",
+ "Counted views live post থেকে verify হয় আর invalid views বাদ যায়, তাই platform সংখ্যার চেয়ে কম হতে পারে। Post live ও public রাখো, তারপর Payment/order status দেখো।",
+ "Counted views live post से verify होते हैं और invalid views हटते हैं, इसलिए platform संख्या से कम हो सकते हैं। Post live व public रखें, फिर Payment/order status देखें।",
+ "Counted views live post बाट verify हुन्छ र invalid views हट्छ, त्यसैले platform संख्याभन्दा कम हुन सक्छ। Post live र public राख्नुहोस्, त्यसपछि Payment/order status हेर्नुहोस्।");
 qa307("/view-verification",["fake views","bot views","view kinbo","ভুয়া ভিউ","नकली views","नक्कली view"],
  "Never buy or bot views — invalid views are removed from counted views and can harm your account. Grow views from your real audience and keep the post live.",
  "Views কিনো না বা bot ব্যবহার করো না — invalid views counted থেকে বাদ যায় আর account-এর ক্ষতি হতে পারে। আসল audience থেকে views বাড়াও, post live রাখো।",
  "Views न खरीदें न bot इस्तेमाल करें — invalid views counted से हटते हैं और account को नुकसान हो सकता है। असली audience से views बढ़ाएँ, post live रखें।",
  "Views नकिन्नुहोस् न bot प्रयोग गर्नुहोस् — invalid views counted बाट हट्छ र account लाई हानि हुन सक्छ। वास्तविक audience बाट views बढाउनुहोस्, post live राख्नुहोस्।");
 qa307("/dashboard/payment",["pending keno","taka pending","earnings pending","পেন্ডিং কেন","pending क्यों","pending किन"],
- "Pending means proof/views are still being checked or a decision is open. It moves to Available after approval — check the order in My Orders and Earnings for the current state.",
- "Pending মানে proof/views এখনো check হচ্ছে বা সিদ্ধান্ত বাকি। Approve হলে Available-এ যাবে — বর্তমান অবস্থা My Orders আর Earnings-এ দেখো।",
- "Pending मतलब proof/views अभी check हो रहे हैं या निर्णय बाकी है। Approve होने पर Available में जाएगा — वर्तमान स्थिति My Orders और Earnings में देखें।",
- "Pending भनेको proof/views अझै check हुँदैछ वा निर्णय बाँकी छ। Approve भएपछि Available मा जान्छ — वर्तमान अवस्था My Orders र Earnings मा हेर्नुहोस्।");
+ "Pending means proof/views are still being checked or a decision is open. It moves to Available after approval — check the order in My Work and Earnings for the current state.",
+ "Pending মানে proof/views এখনো check হচ্ছে বা সিদ্ধান্ত বাকি। Approve হলে Available-এ যাবে — বর্তমান অবস্থা My Work আর Payment Overview-এ দেখো।",
+ "Pending मतलब proof/views अभी check हो रहे हैं या निर्णय बाकी है। Approve होने पर Available में जाएगा — वर्तमान स्थिति My Work और Payment Overview में देखें।",
+ "Pending भनेको proof/views अझै check हुँदैछ वा निर्णय बाँकी छ। Approve भएपछि Available मा जान्छ — वर्तमान अवस्था My Work र Payment Overview मा हेर्नुहोस्।");
 qa307("/dashboard/payment?view=methods",["payout kivabe tulbo","taka tulbo","taka uthabo","টাকা তুলবো","पैसे निकालना","पैसा झिक्ने"],
- "When Earnings shows Available above $0, open My Wallet, choose your saved bKash, Nagad or Binance destination, and request payout there. Add the destination first if none is saved.",
- "Earnings-এ Available $0-এর বেশি দেখালে My Wallet খোলো, saved bKash, Nagad বা Binance destination বেছে payout request করো। Destination save করা না থাকলে আগে যোগ করো।",
- "Earnings में Available $0 से ज़्यादा दिखे तो My Wallet खोलें, saved bKash, Nagad या Binance destination चुनकर payout request करें। Destination save न हो तो पहले जोड़ें।",
- "Earnings मा Available $0 भन्दा बढी देखिए My Wallet खोल्नुहोस्, saved bKash, Nagad वा Binance destination छानेर payout request गर्नुहोस्। Destination save नभए पहिले थप्नुहोस्।");
+ "When Payment Overview shows Available above $0, open Payment Overview, choose your saved bKash, Nagad or Binance destination, and request payout there. Add the destination first if none is saved.",
+ "Payment Overview-এ Available $0-এর বেশি দেখালে Payment Methods খোলো, saved bKash, Nagad বা Binance destination বেছে payout request করো। Destination save করা না থাকলে আগে যোগ করো।",
+ "Payment Overview में Available $0 से ज़्यादा दिखे तो Payment Methods खोलें, saved bKash, Nagad या Binance destination चुनकर payout request करें। Destination save न हो तो पहले जोड़ें।",
+ "Payment Overview मा Available $0 भन्दा बढी देखिए Payment Methods खोल्नुहोस्, saved bKash, Nagad वा Binance destination छानेर payout request गर्नुहोस्। Destination save नभए पहिले थप्नुहोस्।");
 qa307("/dashboard/payment?view=methods",["payout delayed","payout pai nai","taka pai nai","payout আসে নাই","payout नहीं आया","payout आएन"],
- "Check Earnings/My Wallet payout status first and confirm the destination number/UID is yours. No fixed payout timing is promised; if status shows paid but nothing arrived, contact Help with the payout reference.",
- "আগে Earnings/My Wallet-এ payout status দেখো আর destination নম্বর/UID তোমার কিনা মিলাও। নির্দিষ্ট payout সময়ের প্রতিশ্রুতি নেই; status paid কিন্তু টাকা না এলে payout reference দিয়ে Help-এ জানাও।",
- "पहले Earnings/My Wallet में payout status देखें और destination नंबर/UID आपका है या नहीं मिलाएँ। तय payout समय का वादा नहीं है; status paid हो पर पैसे न आएँ तो payout reference देकर Help में बताएँ।",
- "पहिले Earnings/My Wallet मा payout status हेर्नुहोस् र destination नम्बर/UID तपाईंको हो कि मिलाउनुहोस्। तय payout समयको वाचा छैन; status paid भए पनि पैसा नआए payout reference दिएर Help मा भन्नुहोस्।");
+ "Check Payment Overview payout status first and confirm the destination number/UID is yours. No fixed payout timing is promised; if status shows paid but nothing arrived, contact Help with the payout reference.",
+ "আগে Payment Overview-এ payout status দেখো আর destination নম্বর/UID তোমার কিনা মিলাও। নির্দিষ্ট payout সময়ের প্রতিশ্রুতি নেই; status paid কিন্তু টাকা না এলে payout reference দিয়ে Help-এ জানাও।",
+ "पहले Payment Overview में payout status देखें और destination नंबर/UID आपका है या नहीं मिलाएँ। तय payout समय का वादा नहीं है; status paid हो पर पैसे न आएँ तो payout reference देकर Help में बताएँ।",
+ "पहिले Payment Overview मा payout status हेर्नुहोस् र destination नम्बर/UID तपाईंको हो कि मिलाउनुहोस्। तय payout समयको वाचा छैन; status paid भए पनि पैसा नआए payout reference दिएर Help मा भन्नुहोस्।");
 qa307("/dashboard/payment?view=methods",["payout failed","payout fail","পেআউট ব্যর্থ","payout विफल","payout असफल"],
- "A failed payout returns to Available so you can request again. Fix the destination in My Wallet first — correct bKash/Nagad number or Binance UID — then request again.",
- "Failed payout Available-এ ফিরে আসে, আবার request করা যায়। আগে My Wallet-এ destination ঠিক করো — সঠিক bKash/Nagad নম্বর বা Binance UID — তারপর আবার request করো।",
- "Failed payout Available में लौट आता है, फिर request कर सकते हैं। पहले My Wallet में destination ठीक करें — सही bKash/Nagad नंबर या Binance UID — फिर request करें।",
- "Failed payout Available मा फर्कन्छ, फेरि request गर्न सकिन्छ। पहिले My Wallet मा destination मिलाउनुहोस् — सही bKash/Nagad नम्बर वा Binance UID — त्यसपछि फेरि request गर्नुहोस्।");
+ "A failed payout returns to Available so you can request again. Fix the destination in Payment Methods first — correct bKash/Nagad number or Binance UID — then request again.",
+ "Failed payout Available-এ ফিরে আসে, আবার request করা যায়। আগে Payment Methods-এ destination ঠিক করো — সঠিক bKash/Nagad নম্বর বা Binance UID — তারপর আবার request করো।",
+ "Failed payout Available में लौट आता है, फिर request कर सकते हैं। पहले Payment Methods में destination ठीक करें — सही bKash/Nagad नंबर या Binance UID — फिर request करें।",
+ "Failed payout Available मा फर्कन्छ, फेरि request गर्न सकिन्छ। पहिले Payment Methods मा destination मिलाउनुहोस् — सही bKash/Nagad नम्बर वा Binance UID — त्यसपछि फेरि request गर्नुहोस्।");
 qa307("/dashboard/payment?view=methods",["bkash payout","bkash e payout","bkash number add","bkash add korbo","বিকাশ নম্বর","bKash जोड़ना","bKash थप्ने"],
- "Open My Wallet, add bKash with your own number, and Confirm directly — no OTP step. Set it as default if that is where you want payout.",
- "My Wallet খুলে নিজের নম্বর দিয়ে bKash যোগ করে সরাসরি Confirm করো — OTP ধাপ নেই। ওখানেই payout চাইলে default করে রাখো।",
- "My Wallet खोलकर अपने नंबर से bKash जोड़कर सीधे Confirm करें — OTP चरण नहीं है। वहीं payout चाहिए तो default कर रखें।",
- "My Wallet खोलेर आफ्नो नम्बरले bKash थपेर सिधै Confirm गर्नुहोस् — OTP चरण छैन। त्यहीँ payout चाहियो भने default गरेर राख्नुहोस्।");
+ "Open Payment Methods, add bKash with your own number, and Confirm directly — no OTP step. Set it as default if that is where you want payout.",
+ "Payment Methods খুলে নিজের নম্বর দিয়ে bKash যোগ করে সরাসরি Confirm করো — OTP ধাপ নেই। ওখানেই payout চাইলে default করে রাখো।",
+ "Payment Methods खोलकर अपने नंबर से bKash जोड़कर सीधे Confirm करें — OTP चरण नहीं है। वहीं payout चाहिए तो default कर रखें।",
+ "Payment Methods खोलेर आफ्नो नम्बरले bKash थपेर सिधै Confirm गर्नुहोस् — OTP चरण छैन। त्यहीँ payout चाहियो भने default गरेर राख्नुहोस्।");
 qa307("/dashboard/payment?view=methods",["nagad","nagad number add","nagad add","নগদ নম্বর","Nagad जोड़ना","Nagad थप्ने"],
- "Open My Wallet, add Nagad with your own number, and Confirm directly — no OTP step. Set it as default if that is where you want payout.",
- "My Wallet খুলে নিজের নম্বর দিয়ে Nagad যোগ করে সরাসরি Confirm করো — OTP ধাপ নেই। ওখানেই payout চাইলে default করে রাখো।",
- "My Wallet खोलकर अपने नंबर से Nagad जोड़कर सीधे Confirm करें — OTP चरण नहीं है। वहीं payout चाहिए तो default कर रखें।",
- "My Wallet खोलेर आफ्नो नम्बरले Nagad थपेर सिधै Confirm गर्नुहोस् — OTP चरण छैन। त्यहीँ payout चाहियो भने default गरेर राख्नुहोस्।");
+ "Open Payment Methods, add Nagad with your own number, and Confirm directly — no OTP step. Set it as default if that is where you want payout.",
+ "Payment Methods খুলে নিজের নম্বর দিয়ে Nagad যোগ করে সরাসরি Confirm করো — OTP ধাপ নেই। ওখানেই payout চাইলে default করে রাখো।",
+ "Payment Methods खोलकर अपने नंबर से Nagad जोड़कर सीधे Confirm करें — OTP चरण नहीं है। वहीं payout चाहिए तो default कर रखें।",
+ "Payment Methods खोलेर आफ्नो नम्बरले Nagad थपेर सिधै Confirm गर्नुहोस् — OTP चरण छैन। त्यहीँ payout चाहियो भने default गरेर राख्नुहोस्।");
 qa307("/dashboard/payment",["dollar rate","currency","usd","ডলার","डॉलर","डलर"],
  "Earnings and campaign rates are in US dollars ($). If your payout method converts currency, that conversion is handled by the provider — check the received amount there.",
  "Earnings আর campaign rate US dollar ($)-এ হয়। Payout method currency বদলালে সেই conversion provider করে — পাওয়া অঙ্কটা ওখানেই মিলিয়ে দেখো।",
  "Earnings और campaign rate US dollar ($) में होते हैं। Payout method currency बदले तो conversion provider करता है — मिली राशि वहीं मिलाकर देखें।",
  "Earnings र campaign rate US dollar ($)-मा हुन्छन्। Payout method ले currency बदले conversion provider ले गर्छ — पाएको रकम त्यहीँ मिलाएर हेर्नुहोस्।");
 qa307("/dashboard/notifications",["notification ashe na","notification nai","নোটিফিকেশন আসে না","notification नहीं आ रहा","notification आएन"],
- "Check the bell at the top and Settings → Notification preferences. Also allow browser notifications if you turned them off, then check My Applications/My Orders directly for status.",
- "উপরের bell আর Settings → Notification preferences দেখো। Browser notification বন্ধ করে থাকলে allow করো, তারপর status সরাসরি My Applications/My Orders-এ দেখো।",
- "ऊपर bell और Settings → Notification preferences देखें। Browser notification बंद किया हो तो allow करें, फिर status सीधे My Applications/My Orders में देखें।",
- "माथिको bell र Settings → Notification preferences हेर्नुहोस्। Browser notification बन्द गरेको भए allow गर्नुहोस्, त्यसपछि status सिधै My Applications/My Orders मा हेर्नुहोस्।");
+ "Check the bell at the top and Settings → Notification preferences. Also allow browser notifications if you turned them off, then check My Work/My Work directly for status.",
+ "উপরের bell আর Settings → Notification preferences দেখো। Browser notification বন্ধ করে থাকলে allow করো, তারপর status সরাসরি My Work/My Work-এ দেখো।",
+ "ऊपर bell और Settings → Notification preferences देखें। Browser notification बंद किया हो तो allow करें, फिर status सीधे My Work/My Work में देखें।",
+ "माथिको bell र Settings → Notification preferences हेर्नुहोस्। Browser notification बन्द गरेको भए allow गर्नुहोस्, त्यसपछि status सिधै My Work/My Work मा हेर्नुहोस्।");
 qa307("/dashboard/settings",["delete account","profile delete","delete profile","account delete","account delete korbo","অ্যাকাউন্ট মুছবো","account मिटाना","account मेटाउने"],
  "Account deletion/data options live in Settings. Held money, open orders and dispute evidence cannot simply be deleted — finish or resolve those first, then follow Settings.",
  "Account deletion/data option Settings-এ আছে। Held money, open order আর dispute evidence সহজে মোছা যায় না — আগে সেগুলো শেষ/মীমাংসা করে তারপর Settings অনুসরণ করো।",
@@ -383,15 +383,15 @@ qa307("/dashboard/settings",["change email","email bodlabo","ইমেইল ব
  "Email/account बदलाव Settings → Account/Security में हैं। केवल अपने नियंत्रण वाला email इस्तेमाल करें, बदलते समय password/OTP किसी से share न करें।",
  "Email/account परिवर्तन Settings → Account/Security मा छन्। आफ्नो नियन्त्रणमा भएको email मात्र प्रयोग गर्नुहोस्, बदल्दा password/OTP कसैसँग share नगर्नुहोस्।");
 qa307("/dashboard/campaigns",["apply korbo kivabe","kivabe apply","apply korte chai","apply করবো","apply कैसे करूँ","apply कसरी गर्ने"],
- "Open Browse Campaigns, pick a campaign that fits your audience, check its dollar rate and brief, then Apply with your real platform link. Track the result in My Applications.",
- "Browse Campaigns খোলো, audience-এর সাথে মেলে এমন campaign বেছে dollar rate আর brief দেখো, তারপর আসল platform link দিয়ে Apply করো। ফলাফল My Applications-এ দেখো।",
- "Browse Campaigns खोलें, audience से मेल खाने वाला campaign चुनकर dollar rate और brief देखें, फिर असली platform link से Apply करें। परिणाम My Applications में देखें।",
- "Browse Campaigns खोल्नुहोस्, audience सँग मिल्ने campaign छानेर dollar rate र brief हेर्नुहोस्, त्यसपछि वास्तविक platform link ले Apply गर्नुहोस्। नतिजा My Applications मा हेर्नुहोस्।");
+ "Open Browse Campaigns, pick a campaign that fits your audience, check its dollar rate and brief, then Apply with your real platform link. Track the result in My Work.",
+ "Browse Campaigns খোলো, audience-এর সাথে মেলে এমন campaign বেছে dollar rate আর brief দেখো, তারপর আসল platform link দিয়ে Apply করো। ফলাফল My Work-এ দেখো।",
+ "Browse Campaigns खोलें, audience से मेल खाने वाला campaign चुनकर dollar rate और brief देखें, फिर असली platform link से Apply करें। परिणाम My Work में देखें।",
+ "Browse Campaigns खोल्नुहोस्, audience सँग मिल्ने campaign छानेर dollar rate र brief हेर्नुहोस्, त्यसपछि वास्तविक platform link ले Apply गर्नुहोस्। नतिजा My Work मा हेर्नुहोस्।");
 qa307("/dashboard/my-work?view=orders",["proof dibo kivabe","kivabe proof","proof dite chai","proof দিবো","proof कैसे दूँ","proof कसरी दिने"],
- "After selection, post with the logo visible, copy the live public post link, open the active order in My Orders and submit that link as proof. Then watch order/Earnings status.",
- "Selected হওয়ার পর logo দেখা যায় এমনভাবে post করো, live public post link copy করো, My Orders-এ active order খুলে ওই link proof হিসেবে জমা দাও। তারপর order/Earnings status দেখো।",
- "Selected होने के बाद logo दिखे ऐसे post करें, live public post link copy करें, My Orders में active order खोलकर वही link proof के रूप में भेजें। फिर order/Earnings status देखें।",
- "Selected भएपछि logo देखिने गरी post गर्नुहोस्, live public post link copy गर्नुहोस्, My Orders मा active order खोलेर त्यही link proof को रूपमा पठाउनुहोस्। त्यसपछि order/Earnings status हेर्नुहोस्।");
+ "After selection, post with the logo visible, copy the live public post link, open the active order in My Work and submit that link as proof. Then watch order/Payment status.",
+ "Selected হওয়ার পর logo দেখা যায় এমনভাবে post করো, live public post link copy করো, My Work-এ active order খুলে ওই link proof হিসেবে জমা দাও। তারপর order/Payment status দেখো।",
+ "Selected होने के बाद logo दिखे ऐसे post करें, live public post link copy करें, My Work में active order खोलकर वही link proof के रूप में भेजें। फिर order/Payment status देखें।",
+ "Selected भएपछि logo देखिने गरी post गर्नुहोस्, live public post link copy गर्नुहोस्, My Work मा active order खोलेर त्यही link proof को रूपमा पठाउनुहोस्। त्यसपछि order/Payment status हेर्नुहोस्।");
 qa307("/calculator",["koto taka pabo","koto pabo","rate koto","কত টাকা পাবো","कितने पैसे मिलेंगे","कति पैसा पाउँछु"],
  "That depends on the campaign's agreed dollar rate per million counted views — I will not invent a figure. Check the rate on the campaign, then use the calculator with that rate and your expected counted views.",
  "এটা campaign-এর ঠিক করা প্রতি million counted views-এর dollar rate-এর উপর নির্ভর করে — আমি অঙ্ক বানিয়ে বলবো না। Campaign-এ rate দেখো, তারপর calculator-এ ওই rate আর সম্ভাব্য counted views দিয়ে হিসাব করো।",
@@ -474,11 +474,11 @@ const ACTION206: Record<string, Record<Lang, string>> = {
   "/refund-policy": { en: "Earnings & Cancellations", bn: "আয় ও বাতিল", hi: "कमाई और रद्दीकरण", ne: "आम्दानी र रद्दीकरण" },
   "/dashboard/payment?view=methods": { en: "Open Payment", bn: "Payment খোলো", hi: "Payment खोलें", ne: "Payment खोल्नुहोस्" },
   "/dashboard/profile": { en: "Open Profile", bn: "Profile খোলো", hi: "Profile खोलें", ne: "Profile खोल्नुहोस्" },
-  "/dashboard/applications": { en: "My Applications", bn: "My Applications", hi: "My Applications", ne: "My Applications" },
+  "/dashboard/applications": { en: "My Work", bn: "My Work", hi: "My Work", ne: "My Work" },
   "/dashboard/settings": { en: "Open Settings", bn: "Settings খোলো", hi: "Settings खोलें", ne: "Settings खोल्नुहोस्" },
   "/help": { en: "Open Help", bn: "Help খোলো", hi: "Help खोलें", ne: "Help खोल्नुहोस्" },
   "/dashboard/iftopia": { en: "Iftopia chat", bn: "Iftopia chat", hi: "Iftopia chat", ne: "Iftopia chat" },
-  "/dashboard/orders": { en: "Open My Orders", bn: "My Orders খোলো", hi: "My Orders खोलें", ne: "My Orders खोल्नुहोस्" },
+  "/dashboard/orders": { en: "Open My Work", bn: "My Work খোলো", hi: "My Work खोलें", ne: "My Work खोल्नुहोस्" },
   "/dashboard/notifications": { en: "Notifications", bn: "Notification দেখো", hi: "Notification देखें", ne: "Notification हेर्नुहोस्" },
   "/dashboard/saved": { en: "Saved campaigns", bn: "Saved campaign দেখো", hi: "Saved campaign देखें", ne: "Saved campaign हेर्नुहोस्" },
   "/referral": { en: "Referral", bn: "Referral দেখো", hi: "Referral देखें", ne: "Referral हेर्नुहोस्" },
@@ -488,8 +488,8 @@ const ACTION206: Record<string, Record<Lang, string>> = {
   "/trust": { en: "Trust & safety", bn: "Trust ও safety", hi: "Trust और safety", ne: "Trust र safety" },
 };
 FAQ.push({ href: "/dashboard/payment?view=methods", keys: ["unsupportedrail314"], a: {
-  en: "Iftopia pays only by bKash, Nagad or Binance — Rocket, Payoneer, Wise and bank transfer are not supported. Add one of the three in My Wallet before requesting payout.",
-  bn: "Iftopia শুধু bKash, Nagad বা Binance-এ payout দেয় — Rocket, Payoneer, Wise বা bank transfer চলবে না। Payout চাওয়ার আগে My Wallet-এ এই তিনটার একটা যোগ করো।",
+  en: "Iftopia pays only by bKash, Nagad or Binance — Rocket, Payoneer, Wise and bank transfer are not supported. Add one of the three in Payment Methods before requesting payout.",
+  bn: "Iftopia শুধু bKash, Nagad বা Binance-এ payout দেয় — Rocket, Payoneer, Wise বা bank transfer চলবে না। Payout চাওয়ার আগে Payment Methods-এ এই তিনটার একটা যোগ করো।",
   hi: "Iftopia pays only by bKash, Nagad or Binance.", ne: "Iftopia pays only by bKash, Nagad or Binance." } });
 FAQ.push({ href: "/dashboard/campaigns", keys: ["unsupportedplatform314"], a: {
   en: "Campaigns here are for Facebook, TikTok and YouTube promoters. Check each campaign's platform in Browse Campaigns before applying.",
@@ -570,11 +570,11 @@ const STRONG307 = 13;
 let aiUnavailable314 = false; // i314 session cache: no doomed AI round-trip per question // strong FAQ match answers instantly, no AI call
 const FOLLOW307 = ["then", "tarpor", "erpor", "next", "how long", "koto din", "kotodin", "ar ki", "তারপর", "এরপর", "কতদিন", "কত দিন", "फिर", "कितने दिन", "त्यसपछि", "कति दिन", "ani"];
 const NEXT307: Record<string, Record<Lang, string>> = {
-  "/dashboard/campaigns": { en: "Next: open the campaign, check the dollar rate and brief, then Apply with your real platform link. Track it in My Applications.", bn: "এরপর: campaign খুলে dollar rate আর brief দেখো, তারপর আসল platform link দিয়ে Apply করো। My Applications-এ অবস্থা দেখো।", hi: "आगे: campaign खोलकर dollar rate और brief देखें, फिर असली platform link से Apply करें। स्थिति My Applications में देखें।", ne: "त्यसपछि: campaign खोलेर dollar rate र brief हेर्नुहोस्, त्यसपछि वास्तविक platform link ले Apply गर्नुहोस्। अवस्था My Applications मा हेर्नुहोस्।" },
-  "/dashboard/applications": { en: "Next: check the status tab in My Applications. If Approved, open My Orders, post with the logo visible and submit the live link as proof.", bn: "এরপর: My Applications-এ status tab দেখো। Approved হলে My Orders খুলে logo দেখা যায় এমনভাবে post করে live link proof দাও।", hi: "आगे: My Applications में status tab देखें। Approved हो तो My Orders खोलकर logo दिखे ऐसे post करें और live link proof दें।", ne: "त्यसपछि: My Applications मा status tab हेर्नुहोस्। Approved भए My Orders खोलेर logo देखिने गरी post गर्नुहोस् र live link proof दिनुहोस्।" },
-  "/dashboard/orders": { en: "Next: keep the post live and public for the agreed window. Counted views are checked, then Earnings shows Pending moving to Available after approval.", bn: "এরপর: ঠিক করা সময় post live ও public রাখো। Counted views check হবে, তারপর Earnings-এ Pending থেকে approve হয়ে Available হবে।", hi: "आगे: तय समय तक post live व public रखें। Counted views check होंगे, फिर Earnings में Pending से approve होकर Available होगा।", ne: "त्यसपछि: तय समयसम्म post live र public राख्नुहोस्। Counted views check हुन्छ, त्यसपछि Earnings मा Pending बाट approve भएर Available हुन्छ।" },
-  "/dashboard/payment": { en: "Next: when Available is above $0, open My Wallet, choose your saved bKash, Nagad or Binance destination and request payout there.", bn: "এরপর: Available $0-এর বেশি হলে My Wallet খুলে saved bKash, Nagad বা Binance destination বেছে payout request করো।", hi: "आगे: Available $0 से ज़्यादा हो तो My Wallet खोलकर saved bKash, Nagad या Binance destination चुनकर payout request करें।", ne: "त्यसपछि: Available $0 भन्दा बढी भए My Wallet खोलेर saved bKash, Nagad वा Binance destination छानेर payout request गर्नुहोस्।" },
-  "/dashboard/payment?view=methods": { en: "Next: confirm the destination is yours and set as default, then request payout from My Wallet and watch the payout status there.", bn: "এরপর: destination তোমার কিনা আর default করা আছে কিনা মিলাও, তারপর My Wallet থেকে payout request করে status দেখো।", hi: "आगे: destination आपका है और default है या नहीं मिलाएँ, फिर My Wallet से payout request करके status देखें।", ne: "त्यसपछि: destination तपाईंको हो र default छ कि मिलाउनुहोस्, त्यसपछि My Wallet बाट payout request गरेर status हेर्नुहोस्।" },
+  "/dashboard/campaigns": { en: "Next: open the campaign, check the dollar rate and brief, then Apply with your real platform link. Track it in My Work.", bn: "এরপর: campaign খুলে dollar rate আর brief দেখো, তারপর আসল platform link দিয়ে Apply করো। My Work-এ অবস্থা দেখো।", hi: "आगे: campaign खोलकर dollar rate और brief देखें, फिर असली platform link से Apply करें। स्थिति My Work में देखें।", ne: "त्यसपछि: campaign खोलेर dollar rate र brief हेर्नुहोस्, त्यसपछि वास्तविक platform link ले Apply गर्नुहोस्। अवस्था My Work मा हेर्नुहोस्।" },
+  "/dashboard/applications": { en: "Next: check the status tab in My Work. If Approved, open My Work, post with the logo visible and submit the live link as proof.", bn: "এরপর: My Work-এ status tab দেখো। Approved হলে My Work খুলে logo দেখা যায় এমনভাবে post করে live link proof দাও।", hi: "आगे: My Work में status tab देखें। Approved हो तो My Work खोलकर logo दिखे ऐसे post करें और live link proof दें।", ne: "त्यसपछि: My Work मा status tab हेर्नुहोस्। Approved भए My Work खोलेर logo देखिने गरी post गर्नुहोस् र live link proof दिनुहोस्।" },
+  "/dashboard/orders": { en: "Next: keep the post live and public for the agreed window. Counted views are checked, then Payment Overview shows Pending moving to Available after approval.", bn: "এরপর: ঠিক করা সময় post live ও public রাখো। Counted views check হবে, তারপর Payment Overview-এ Pending থেকে approve হয়ে Available হবে।", hi: "आगे: तय समय तक post live व public रखें। Counted views check होंगे, फिर Payment Overview में Pending से approve होकर Available होगा।", ne: "त्यसपछि: तय समयसम्म post live र public राख्नुहोस्। Counted views check हुन्छ, त्यसपछि Payment Overview मा Pending बाट approve भएर Available हुन्छ।" },
+  "/dashboard/payment": { en: "Next: when Available is above $0, open Payment Overview, choose your saved bKash, Nagad or Binance destination and request payout there.", bn: "এরপর: Available $0-এর বেশি হলে Payment Methods খুলে saved bKash, Nagad বা Binance destination বেছে payout request করো।", hi: "आगे: Available $0 से ज़्यादा हो तो Payment Methods खोलकर saved bKash, Nagad या Binance destination चुनकर payout request करें।", ne: "त्यसपछि: Available $0 भन्दा बढी भए Payment Methods खोलेर saved bKash, Nagad वा Binance destination छानेर payout request गर्नुहोस्।" },
+  "/dashboard/payment?view=methods": { en: "Next: confirm the destination is yours and set as default, then request payout from Payment Overview and watch the payout status there.", bn: "এরপর: destination তোমার কিনা আর default করা আছে কিনা মিলাও, তারপর Payment Methods থেকে payout request করে status দেখো।", hi: "आगे: destination आपका है और default है या नहीं मिलाएँ, फिर Payment Methods से payout request करके status देखें।", ne: "त्यसपछि: destination तपाईंको हो र default छ कि मिलाउनुहोस्, त्यसपछि Payment Methods बाट payout request गरेर status हेर्नुहोस्।" },
   "/dashboard/profile": { en: "Next: finish Profile and My Channels with real public links, then apply to a fitting campaign from Browse Campaigns.", bn: "এরপর: Profile আর My Channels আসল public link দিয়ে শেষ করো, তারপর Browse Campaigns থেকে মানানসই campaign-এ apply করো।", hi: "आगे: Profile और My Channels असली public link से पूरी करें, फिर Browse Campaigns से मेल खाने वाले campaign में apply करें।", ne: "त्यसपछि: Profile र My Channels वास्तविक public link ले पूरा गर्नुहोस्, त्यसपछि Browse Campaigns बाट मिल्ने campaign मा apply गर्नुहोस्।" },
 };
 function lang307(s: string, fallback: Lang): Lang {
