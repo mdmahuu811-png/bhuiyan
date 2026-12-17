@@ -7045,3 +7045,14 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
 @supports not (height:100dvh){
  .ifto58-page .mascot-chat.ifto206-full{height:100vh;max-height:100vh}
 }
+
+/* i368 landscape phone: no desktop sidebar, no floating mascot,
+   neutral stat numbers, 3 payment tiles, tab bar stays */
+@media(pointer:coarse) and (max-height:500px){
+ .dash .side{display:none!important}
+ .dash{grid-template-columns:1fr!important}
+ .mascot-coach{display:none!important}
+ .apps348-stats .stat74 b,.apps348-stats .stat76-amber b,.apps348-stats .stat76-green b{color:#1e1b2e!important}
+ html[data-theme="dark"] .apps348-stats .stat74 b,html[data-theme="dark"] .apps348-stats .stat76-amber b,html[data-theme="dark"] .apps348-stats .stat76-green b{color:#f2efff!important}
+ .earn181-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+}
