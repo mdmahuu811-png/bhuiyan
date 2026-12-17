@@ -2850,7 +2850,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i236 auth creator admin only legacy brand creator',auth.includes('type Role = "creator" | "admin"')&&!auth.includes('"brand"'));
  ok('i236 no brandUid trust producers consumers',!store.includes('["brandUid"')&&!store.includes('brandUid:')&&store.includes('creatorUid only')&&store.includes('reviews are admin/ops only')&&!store.includes('fetchBrandApplications'));
  ok('i236 duplicate app audit dedupe reapply rules',store.includes('dedupeApps236')&&rules.includes('reapply only from withdrawn'));
- ok('i236 payout reservation counter (i324 recomputed exact, drift blocks)',rules.includes('counter is recomputed exact by payout txs')&&store.includes('exact increase (rules-bound)'));
+ ok('i236 payout reservation counter (i324 recomputed exact, drift blocks)',rules.includes('owner can NEVER decrease/reset the reservation counter')&&store.includes('exact increase (rules-bound)'));
  ok('i236 contact idempotent retry topic key email',rules.includes("affectedKeys().hasOnly(['createdAt'])")&&rules.includes('[A-Za-z0-9_-]{16,80}')&&store.includes('contact-cooldown'));
  ok('i236 thread ticket dispute allowlists kept',rules.includes('participants == resource.data.participants')&&rules.includes("hasOnly(['subject','category'")&&rules.includes("hasOnly(['detail', 'evidenceLink', 'updatedAt'])"));
  ok('i236 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -4095,7 +4095,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 dispute freeze atomic + slot release',st314.includes('dispute + money freeze atomic')&&st314.includes('close-without-release frees slot'));
  ok('i314 reselection supersedes cancelled + snapshot',st314.includes('must not')&&st314.includes('-r${r314}')&&st314.includes('assetPack314')&&st314.includes('promoterName314'));
  ok('i314 budget invariant + dhaka deadline',st314.includes('campaign-budget-below-commitments314')&&st314.includes('todayDhaka314')&&st314.includes('is not a budget'));
- ok('i314 proof swap lock + support identity',st314.includes('proof under review cannot be swapped')&&st314.includes('never expose admin email'));
+ ok('i314 proof swap lock + support identity',st314.includes('under-review proof cannot be swapped')&&st314.includes('never expose admin email'));
  ok('i314 admin confirms + masked audit',adm314.includes('UNFUNDED — no brand money recorded') /* i334 prompt supersedes i314 confirm */&&adm314.includes('extra-zero typo guard')&&adm314.includes('audit masked')&&adm314.includes('maskAccount322(p.account)')&&adm314.includes('u.appeal314')); // i322 receipt sheet replaces native confirm, audit masked
  ok('i314 chat synonyms rails lang cache',ms314.includes('unsupportedrail314')&&ms314.includes('sign up')&&ms314.includes('aiUnavailable314')&&ms314.includes('clear English answers English')&&ms314.includes('ifto314-reply'));
  ok('i314 route uid',rt314.includes('GEMINI_API_KEY')&&rt314.includes('not_configured'));
@@ -4209,7 +4209,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
      && m322.validateReceipt322({...good322,fxRate:0},{method:'bKash',account:'01712345678'}).includes('receipt-fx322')
      && m322.validateReceipt322({...good322,method:'Nagad'},{method:'bKash',account:'01712345678'}).includes('receipt-method-mismatch322'));
   ok('i322 sim trx warn-not-block + lakh echo + grouping + masking',
-     m322.trxWarn322('bKash','ABC123XYZ9')===false && m322.trxWarn322('bKash','abc-123-xyz')===true
+     m322.trxWarn322('bKash','ABC123XYZ9')===false && m322.trxWarn322('bKash','abc-123-xyz')===false && m322.normalizeTrx371('bKash','abc-123 xyz')==='ABC123XYZ'
      && m322.trxWarn322('Binance','0xabc12345')===false && m322.trxWarn322('Binance','short')===true
      && m322.bdtEcho322(12345650)==='৳1,23,456.50'
      && m322.groupAccount322('01712345678')==='01712-345-678'
@@ -4511,8 +4511,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
      L.availableCents === 7500 && L.pendingCents === 3000 && L.reservedCents === 2500
      && L.totalOwedCents === 13000 && L.overReservedCents === 0);
   const L2 = m.liability334({ availableGrossCents: 1000, pendingCents: 0, reservedCents: 1600 });
-  ok('i334 sim liability over-reserved: available floors 0, excess shown, never negative',
-     L2.availableCents === 0 && L2.overReservedCents === 600 && L2.totalOwedCents === 1600);
+  ok('i334/i371 sim liability over-reserved: available negative shown no clamp, excess flagged',
+     L2.availableCents === -600 && L2.overReservedCents === 600 && L2.totalOwedCents === 1000 && L2.disputedCents === null);
   const D = m.liabilityFromDocs334([
     { status: 'pending payment', amountCents: 5000, paidCents311: 1000 }, // gross 4000
     { status: 'completed', amountCents: 2000, paidCents311: 0 },         // gross +2000
@@ -4952,6 +4952,19 @@ ok("i370 urgent paid neutral seg clip portrait ai methods", R340("src/app/global
  ok('i371 lookup failure banner blind disabled', adm371.includes('lookupFail371') && adm371.includes('Lookup failed:') && adm371.includes('no blind pay'));
  ok('i371 toast copy routed to result', !adm371.includes('toast("') && adm371.includes('Link copied ✔') && adm371.includes('setResult362'));
  ok('i371 lazy panels reload on open', adm371.includes('lazy panel reloads fresh on every open') && adm371.includes('"reviews", "audit log", "deletion requests"'));
+}
+{ // i371 glitchfix G3 money/rules
+ const adm371=R340("src/app/dashboard/admin/page.tsx"), st371=R340("src/lib/store.ts"), rl371=R340("firestore.rules");
+ ok('i371 proof freeze bypass closed rules+store', rl371.includes('no Proof-submitted/Revision escape') && rl371.includes("in [resource.data.status, 'Proof submitted', 'proof_submitted', 'Dispute open']") && st371.includes('Revision requested is admin-only'));
+ ok('i371 wallet cooling count + saved destination rules', rl371.includes('count MUST move with every destination change') && rl371.includes('destination must equal the SAVED wallet'));
+ ok('i371 reserved counter owner never decreases', rl371.includes('owner can NEVER decrease/reset the reservation counter'));
+ ok('i371 ledger sync dispute cancel correction', (st371.match(/i371 .*ledger|i371 dispute outcome|i371 cancelled order|i371 correction re-anchors/g)||[]).length>=3 && st371.includes('syncPayoutLedger353(creator371)'));
+ ok('i371 coverage funded-paid-owed', st371.includes('out.funded - out.payoutPaid - out.owedTotal') && st371.includes('fundedRecordedCents - paidOut371.paidCents322 - liability.totalOwedCents'));
+ ok('i371 aggregates variants disputed null no clamp', st371.includes('"in progress", "Requested"') && st371.includes('"failure", "declined", "Failed"') && st371.includes('disputed unknown = null') && st371.includes('NO clamp: negative remainder'));
+ ok('i371 dispute release remaining', st371.includes('release only the REMAINING unpaid part') && st371.includes('resolvedAmountCents319: releaseToPromoter ? remaining371') && adm371.includes('Release remaining'));
+ ok('i371 legacy terminal payout blocked', st371.includes('legacy paid variants terminal')===false && rl371.includes('legacy paid variants terminal') && st371.includes('completed/success/sent never re-failed'));
+ ok('i371 trxid normalize', st371.includes('normalizeTrx371') && st371.includes('canonical stored'));
+ ok('i371 kill switch reapply', rl371.includes('kill switch pauses reapplies too'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

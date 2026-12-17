@@ -649,7 +649,7 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
   const allowed = new Set(["status","proofLink","proof","disputeId","extensionRequests","revisionRequests","cancelRequestedAt","cancelRequestStatus","rights","rightsFrozenAt"]);
   const clean: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(patch)) if (allowed.has(k)) clean[k] = v;
-  if ("status" in clean && !["Proof submitted","proof_submitted","Revision requested","Dispute open"].includes(String(clean.status)))
+  if ("status" in clean && !["Proof submitted","proof_submitted","Dispute open"].includes(String(clean.status))) // i371 Revision requested is admin-only, never a promoter freeze escape
     throw new Error("order-status-not-promoter-settable");
   if (!Object.keys(clean).length) throw new Error("order-patch-not-allowed");
   const { auth, db } = await import("@/lib/firebase"); // i324 version author = signed-in uid
@@ -669,8 +669,7 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
     // only opening a dispute (status+disputeId) stays allowed.
     const locked311 = proofFrozen324(cur311)
       || (["proof submitted", "submitted", "under review"].includes(cur311)
-          && ["proofLink", "proof"].some((k) => k in clean)
-          && String(clean.status || "") !== "Revision requested"); // i314 proof under review cannot be swapped; revision reopens it
+          && ["proofLink", "proof"].some((k) => k in clean)); // i371 under-review proof cannot be swapped, no status escape
     const proofTouch311 = ["proofLink", "proof", "rights", "rightsFrozenAt"].some((k) => k in clean)
       || ("status" in clean && String(clean.status) !== "Dispute open"); // i311 pass2: no status escape from locked states
     if (locked311 && proofTouch311) throw new Error("order-proof-locked311"); // i324 frozen proof, friendly bn/en in UI
@@ -1126,9 +1125,16 @@ export function planPartialPay322(grossCents: number, alreadyPaidCents: number, 
 }
 // TrxID format: warn-not-block (owner default). bKash/Nagad alphanumeric
 // 8-12, Binance free-text (tx hash / UID) at least 8.
+// i371 one canonical TrxID: spaces/hyphens stripped, bKash/Nagad
+// uppercased — "abc-1234 5678" and "ABC12345678" are the SAME TrxID
+// for duplicate + registry checks, never two payments.
+export const normalizeTrx371 = (method: string, trxId: string): string => {
+  const s = String(trxId || "").trim().replace(/[\s-]+/g, "");
+  return method === "Binance" ? s : s.toUpperCase();
+};
 export const trxWarn322 = (method: string, trxId: string): boolean => {
-  const t = trxId.trim();
-  return method === "Binance" ? t.length < 8 : !/^[A-Za-z0-9]{8,12}$/.test(t);
+  const t = normalizeTrx371(method, trxId);
+  return method === "Binance" ? t.length < 8 : !/^[A-Z0-9]{8,12}$/.test(t);
 };
 export type ReceiptInput322 = { trxId: string; paidAt: string; bdtPaisa: number; fxRate: number;
   method: string; usdCents: number; nameMatch: boolean; accountLast3: string };
@@ -1136,7 +1142,7 @@ export function validateReceipt322(r: ReceiptInput322, ctx: { method: string; ac
   const errs: string[] = []; // error codes, UI maps to bn/en
   if (!["bKash", "Nagad", "Binance"].includes(r.method)) errs.push("receipt-method322");
   else if (r.method !== ctx.method) errs.push("receipt-method-mismatch322"); // paid rail must be the requested rail
-  if (r.trxId.trim().length < 8 || r.trxId.trim().length > 80) errs.push("receipt-trxid322");
+  if (normalizeTrx371(r.method, r.trxId).length < 8 || normalizeTrx371(r.method, r.trxId).length > 80) errs.push("receipt-trxid322"); // i371 normalized
   const at = Date.parse(r.paidAt);
   if (!r.paidAt || Number.isNaN(at) || at > Date.now() + 24 * 3600 * 1000) errs.push("receipt-paidat322");
   if (!Number.isInteger(r.bdtPaisa) || r.bdtPaisa <= 0) errs.push("receipt-bdt322");
@@ -1423,10 +1429,10 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
       const snap = await timeout(fs.getAggregateFromServer(
         fs.query(fs.collection(db, col), ...(cons as never[])) as never, spec as never));
       const d = snap.data() as Record<string, number>;
-      return Math.max(0, Math.round(sumField ? (d.s || 0) : (d.n || 0)));
+      return Math.round(sumField ? (d.s || 0) : (d.n || 0)); // i371 no clamp, negative truth shown
     } catch { return null; }
   };
-  const pend = ["requested", "processing", "pending", "approved", "scheduled"];
+  const pend = ["requested", "processing", "pending", "approved", "scheduled", "in progress", "Requested", "Processing", "Pending", "Approved", "Scheduled", "In progress"]; // i371 variants
   const avail = ["pending payment", "payment pending", "completed", "complete"];
   const entries: [string, Promise<number | null>][] = [
     ["budgetAll", agg("campaigns", null, null, "budgetCents")],
@@ -1454,9 +1460,9 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
     ["payoutPaid", agg("payoutRequests", null, null, "paidCents322")],
     ["payoutPendingGross", agg("payoutRequests", "status", pend, "amountCents")],
     ["payoutPendingPaid", agg("payoutRequests", "status", pend, "paidCents322")],
-    ["payoutFailed", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled"])],
-    ["payoutFailedGross", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled"], "amountCents")],
-    ["payoutFailedPaid", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled"], "paidCents322")], // i368 sent part of failed
+    ["payoutFailed", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled", "canceled", "failure", "declined", "Failed", "Returned", "Rejected", "Cancelled", "Canceled"])],
+    ["payoutFailedGross", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled", "canceled", "failure", "declined", "Failed", "Returned", "Rejected", "Cancelled", "Canceled"], "amountCents")],
+    ["payoutFailedPaid", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled", "canceled", "failure", "declined", "Failed", "Returned", "Rejected", "Cancelled", "Canceled"], "paidCents322")], // i368 sent part of failed
     ["bkashPaid", agg("payoutRequests", "method", ["bKash"], "paidCents322")], // i368 method paid USD
     ["nagadPaid", agg("payoutRequests", "method", ["Nagad"], "paidCents322")],
     ["binancePaid", agg("payoutRequests", "method", ["Binance"], "paidCents322")],
@@ -1477,7 +1483,7 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
   const vals = await Promise.all(entries.map(([, v]) => v));
   const out: AdminMoney345 = {};
   entries.forEach(([k], i) => { out[k] = vals[i]; });
-  const sub = (a: string, b: string) => out[a] !== null && out[b] !== null ? Math.max(0, out[a]! - out[b]!) : null;
+  const sub = (a: string, b: string) => out[a] !== null && out[b] !== null ? out[a]! - out[b]! : null; // i371 no clamp
   out.available = sub("availAmount", "availPaid"); // gross, INCL. reserved slice
   out.pendingApproved = sub("pendAmount360", "pendPaid360"); // i360 approved, not available
   out.owedTotal = out.available !== null && out.pendingApproved !== null
@@ -1491,7 +1497,8 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
   out.bkashPending = sub("bkashPendingGross", "bkashPendingPaid");
   out.nagadPending = sub("nagadPendingGross", "nagadPendingPaid");
   out.binancePending = sub("binancePendingGross", "binancePendingPaid");
-  out.coverage = out.funded !== null && out.owedTotal !== null ? out.funded - out.owedTotal : null; // i360 coverage vs Σ owed, same as liability board
+  out.coverage = out.funded !== null && out.owedTotal !== null && out.payoutPaid !== null
+    ? out.funded - out.payoutPaid - out.owedTotal : null; // i371 coverage = funded - already paid - owed
   return out;
 }
 
@@ -1932,15 +1939,18 @@ export function validateFundedRecord334(r: { amountCents: number;
   return [...new Set(errs)];
 }
 export type Liability334 = { availableCents: number; pendingCents: number;
-  reservedCents: number; disputedCents: number; totalOwedCents: number;
+  reservedCents: number; disputedCents: number | null; totalOwedCents: number;
   overReservedCents: number };
 export function liability334(input: { availableGrossCents: number;
-  pendingCents: number; reservedCents: number; disputedCents?: number }): Liability334 {
-  const gross = Math.max(0, Math.round(input.availableGrossCents) || 0);
-  const pendingCents = Math.max(0, Math.round(input.pendingCents) || 0);
-  const reservedCents = Math.max(0, Math.round(input.reservedCents) || 0);
-  const disputedCents = Math.max(0, Math.round(input.disputedCents || 0) || 0);
-  const availableCents = Math.max(0, gross - reservedCents); // unrequested slice
+  pendingCents: number; reservedCents: number; disputedCents?: number | null }): Liability334 {
+  // i371 NO clamp: negative remainder = corrupt/over-paid data, shown
+  // as-is (money308 renders -$), never silently floored to $0.
+  const gross = Math.round(input.availableGrossCents) || 0;
+  const pendingCents = Math.round(input.pendingCents) || 0;
+  const reservedCents = Math.round(input.reservedCents) || 0;
+  const disputedCents = input.disputedCents === null || input.disputedCents === undefined
+    ? null : Math.round(input.disputedCents) || 0; // i371 unknown stays null, never fake $0
+  const availableCents = gross - reservedCents; // unrequested slice (negative = over-reserved)
   return { availableCents, pendingCents, reservedCents, disputedCents,
     // disputed is money at stake, NOT owed yet: excluded from the total.
     totalOwedCents: availableCents + pendingCents + reservedCents,
@@ -2089,7 +2099,7 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
     try { const s = await timeout(fs.getCountFromServer(
       fs.query(fs.collection(db, col), ...(cons as never[]))));
       return s.data().count; } catch { return null; } };
-  const pendingStatus329 = ["requested", "processing", "pending", "approved", "scheduled"];
+  const pendingStatus329 = ["requested", "processing", "pending", "approved", "scheduled", "in progress", "Requested", "Processing", "Pending", "Approved", "Scheduled", "In progress"]; // i371
   const agg = async (): Promise<{ pending: number | null; paid: number | null }> => {
     try {
       const [p, paid] = await Promise.all([
@@ -2099,7 +2109,7 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
         timeout(fs.getAggregateFromServer(fs.collection(db, "payoutRequests"),
           { paidPart: fs.sum("paidCents322") })),
       ]);
-      return { pending: Math.max(0, (p.data().amt || 0) - (p.data().paidPart || 0)),
+      return { pending: (p.data().amt || 0) - (p.data().paidPart || 0), // i371 no clamp
         paid: paid.data().paidPart || 0 };
     } catch { return { pending: null, paid: null }; } };
   const [promoters, liveCamps, draftCamps, pendingApps, pendingProofs,
@@ -2144,7 +2154,7 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
     map: (id: string, d: Record<string, unknown>) => TriageRow339 };
   const cfgs339: Cfg339[] = [
     { label: "payouts", col: "payoutRequests", field: "status",
-      values: ["requested", "processing", "pending", "approved", "scheduled"],
+      values: ["requested", "processing", "pending", "approved", "scheduled", "in progress"], // i371
       limit: 12, map: (id, d) => { const p = mapPayout329(id, d); return {
         kind: "payout", id, tab: "payouts", title: `${p.method || "Payout"} payout`,
         detail: p.holderName || "holder name not recorded",
@@ -2310,7 +2320,7 @@ export async function fetchLiability334(): Promise<LiabilityBoard334> {
       const s = await timeout(fs.getAggregateFromServer(q as never,
         { v362: fs.sum(field) } as never));
       const d = s.data() as Record<string, number>;
-      return Math.max(0, Math.round(d.v362 || 0));
+      return Math.round(d.v362 || 0); // i371 no clamp
     } catch { return null; } };
   const agg = async (col: string, statuses: string[] | null,
     fields: string[]): Promise<Record<string, number> | null> => {
@@ -2326,29 +2336,30 @@ export async function fetchLiability334(): Promise<LiabilityBoard334> {
       } catch { return null; }
     }
     return out; };
-  const [avail, pend, disp, reserved, funded, liveBudget] = await Promise.all([
+  const [avail, pend, disp, reserved, funded, liveBudget, paidOut371] = await Promise.all([
     agg("orders", ["pending payment", "payment pending", "completed", "complete"],
       ["amountCents", "paidCents311"]),
     agg("orders", ["approved", "proof approved"], ["amountCents", "paidCents311"]),
     agg("orders", ["Dispute open", "disputed", "Dispute"], ["amountCents", "paidCents311"]),
-    agg("payoutRequests", ["requested", "processing", "pending", "approved", "scheduled"],
-      ["amountCents", "paidCents322"]),
+    agg("payoutRequests", ["requested", "processing", "pending", "approved", "scheduled", "in progress", "Requested", "Processing", "Pending", "Approved", "Scheduled", "In progress"],
+      ["amountCents", "paidCents322"]), // i371 in-progress variants reserved too
     agg("campaignFunding", null, ["amountCents"]),
     agg("campaigns", ["live", "paused"], ["budgetCents"]),
+    agg("payoutRequests", null, ["paidCents322"]), // i371 already-paid for coverage
   ]);
-  const gross = avail ? Math.max(0, avail.amountCents - avail.paidCents311) : null;
+  const gross = avail ? avail.amountCents - avail.paidCents311 : null; // i371 no clamp
   const liability = gross !== null && pend && reserved
     ? liability334({ availableGrossCents: gross,
-        pendingCents: Math.max(0, pend.amountCents - pend.paidCents311),
-        reservedCents: Math.max(0, reserved.amountCents - reserved.paidCents322),
-        disputedCents: disp ? Math.max(0, disp.amountCents - disp.paidCents311) : 0 })
+        pendingCents: pend.amountCents - pend.paidCents311,
+        reservedCents: reserved.amountCents - reserved.paidCents322,
+        disputedCents: disp ? disp.amountCents - disp.paidCents311 : null }) // i371 disputed unknown = null
     : null;
   const fundedRecordedCents = funded ? funded.amountCents : null;
   return { liability, availableGrossCents: gross, fundedRecordedCents,
     fundedRecords: funded ? funded.n334 : null,
     liveBudgetCents: liveBudget ? liveBudget.budgetCents : null,
-    coverageCents: liability && fundedRecordedCents !== null
-      ? fundedRecordedCents - liability.totalOwedCents : null };
+    coverageCents: liability && fundedRecordedCents !== null && paidOut371
+      ? fundedRecordedCents - paidOut371.paidCents322 - liability.totalOwedCents : null }; // i371 funded-paid-owed
 }
 // i329 (0.10) unconfirmed-action recheck: exactly 1 document read.
 export async function fetchAdminDoc329(col: string, id: string):
@@ -2508,7 +2519,7 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
   const { auth, db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp, collection, query, where, limit } = await import("firebase/firestore");
   const ref = doc(db, "payoutRequests", id);
-  const receipt: PayoutReceipt322 = { trxId: input.trxId.trim(), paidAt: input.paidAt,
+  const receipt: PayoutReceipt322 = { trxId: normalizeTrx371(input.method, input.trxId), paidAt: input.paidAt, // i371 canonical stored
     bdtPaisa: input.bdtPaisa, fxRate: input.fxRate, method: input.method,
     usdCents: input.usdCents, nameMatch: input.nameMatch === true, accountLast3: input.accountLast3.trim() }; // i353 true tick stored
   try {
@@ -2518,17 +2529,16 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
       const holdSnap343 = d.ownerUid ? await tx.get(doc(db, "promoterAdmin341", String(d.ownerUid))) : null; // i353 fail-closed
       if (holdSnap343?.exists() && holdSnap343.data().payoutHold343 === true)
         throw new Error("payout-hold343"); // i343 (2.4) admin hold blocks payment
-      const st = String(d.status || "").toLowerCase();
-      if (st === "paid") throw new Error("payout-terminal-paid268");
-      if (["failed", "returned", "rejected", "cancelled", "canceled"].includes(st))
-        throw new Error("payout-terminal-failed309");
+      const st371 = payoutStatus98(String(d.status || "")); // i371 legacy variants too
+      if (st371 === "paid") throw new Error("payout-terminal-paid268"); // completed/success/sent
+      if (st371 === "failed") throw new Error("payout-terminal-failed309"); // failure/declined/...
       const errs = validateReceipt322(receipt, { method: String(d.method || ""), account: String(d.account || "") });
       if (errs.length) throw new Error(errs[0]);
       const gross = centsOf250(d);
       const already = payoutPaidCents322(d as never);
       const plan = planPartialPay322(gross, already, receipt.usdCents); // overpay / full-after-partial impossible
       const oldReceipts = Array.isArray(d.receipts322) ? (d.receipts322 as PayoutReceipt322[]) : [];
-      if (oldReceipts.some((r) => String(r?.trxId || "").trim().toLowerCase() === receipt.trxId.toLowerCase()))
+      if (oldReceipts.some((r) => normalizeTrx371(String(d.method || ""), String(r?.trxId || "")) === receipt.trxId)) // i371
         throw new Error("payout-duplicate-trxid322"); // retry after timeout never double-allocates
       if (oldReceipts.length >= 20) throw new Error("payout-receipts-full322");
       const owner = typeof d.ownerUid === "string" ? d.ownerUid : "";
@@ -2540,7 +2550,7 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
       const pSnap324 = await txGet324(query(collection(db, "payoutRequests"), where("ownerUid", "==", owner), limit(1000)));
       const uSnap324 = await tx.get(doc(db, "users", owner));
       const killSnap324 = await tx.get(doc(db, "siteConfig", "killSwitch324"));
-      const trxKey353 = String(d.method || "") + "-" + hash311(receipt.trxId.trim().toLowerCase());
+      const trxKey353 = String(d.method || "") + "-" + hash311(normalizeTrx371(String(d.method || ""), receipt.trxId).toLowerCase()); // i371
       const trxSnap353 = await tx.get(doc(db, "payoutTrxIds353", trxKey353)); // i353 global TrxID uniqueness
       if (trxSnap353.exists() && String(trxSnap353.data().payoutId || "") !== id)
         throw new Error("payout-duplicate-trxid322");
@@ -2617,10 +2627,10 @@ export async function updatePayoutStatus98(id: string, status: string) {
     // i250 ALL reads before ANY write (Firestore transaction rule).
     const snap = await tx.get(ref); if (!snap.exists()) throw new Error("payout-not-found");
     const d = snap.data();
-    const wasFailed = ["failed", "returned", "rejected", "cancelled", "canceled"].includes(String(d.status || "").toLowerCase());
+    const wasFailed = payoutStatus98(String(d.status || "")) === "failed"; // i371 legacy failure/declined terminal
     const nowFailed = ["failed", "returned", "rejected", "cancelled", "canceled"].includes(status.toLowerCase());
     // i268/i322 paid is terminal (receipt-sealed); failed is terminal.
-    if (String(d.status || "").toLowerCase() === "paid")
+    if (payoutStatus98(String(d.status || "")) === "paid") // i371 completed/success/sent never re-failed
       throw new Error("payout-terminal-paid268");
     if (wasFailed && !nowFailed) throw new Error("payout-terminal-failed309"); // i309 balance already returned, resurrecting can double-pay
     const release250 = !wasFailed && nowFailed && typeof d.ownerUid === "string";
@@ -2710,10 +2720,12 @@ export async function adminCorrectProof324(orderId: string, link: string, reason
   const me324 = auth.currentUser;
   if (!isOwnerAdmin324(me324?.email, me324?.emailVerified)) throw new Error("admin-only324");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  let creator371 = "";
   await timeout(runTransaction(db, async (tx) => {
     const snap = await tx.get(doc(db, "orders", orderId));
     if (!snap.exists()) throw new Error("order-not-found");
     const d = snap.data();
+    creator371 = String(d.creatorUid || ""); // i371
     if (!proofFrozen324(String(d.status || "")))
       throw new Error("proof-not-frozen362"); // i362 correction only on frozen proof
     const curLink362 = String((d.proof as Record<string, unknown> | undefined)?.liveLink || d.proofLink || "");
@@ -2729,6 +2741,10 @@ export async function adminCorrectProof324(orderId: string, link: string, reason
       ...(proofObj362 ? { proof: proofObj362 } : {}), // i362 liveLink corrected too (UI reads it first)
       proofVersions324: versions324, updatedAt: serverTimestamp() });
   }), 8000);
+  if (creator371) { // i371 correction re-anchors ledger truth
+    try { await syncPayoutLedger353(creator371); }
+    catch { throw new Error("ledger-sync-failed362"); } // correction saved, ledger stale
+  }
 }
 // Public health probe used by /status self-test: campaigns+reviews are
 // public-read in rules; private collections must stay denied to guests.
@@ -3443,10 +3459,12 @@ export async function decideExtension308(order: OrderDoc, index: number, confirm
 export async function decideCancel308(order: OrderDoc, approve: boolean) {
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  let creator371 = "";
   await timeout(runTransaction(db, async (tx) => { // i309 cancel only a pending request, never available/paid money; slot freed
     const snap = await tx.get(doc(db, "orders", order.id));
     if (!snap.exists()) throw new Error("order-not-found");
     const d = snap.data();
+    creator371 = String(d.creatorUid || ""); // i371
     if (d.cancelRequestStatus !== "requested") throw new Error("cancel-not-pending309");
     const money309 = orderMoneyState98(String(d.status || ""));
     const paidCents313 = Number.isInteger(d.paidCents311) ? Number(d.paidCents311) : 0;
@@ -3472,6 +3490,10 @@ export async function decideCancel308(order: OrderDoc, approve: boolean) {
       tx.update(appRef309, { status: "withdrawn", updatedAt: serverTimestamp() });
     }
   }), 8000);
+  if (approve && creator371) { // i371 cancelled order leaves gross: re-anchor
+    try { await syncPayoutLedger353(creator371); }
+    catch { throw new Error("ledger-sync-failed362"); }
+  }
 }
 function mapPayout329(id: string, d: Record<string, unknown>): PayoutDoc {
   const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
@@ -3493,7 +3515,7 @@ export async function fetchAdminPayouts308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<PayoutDoc>> {
   return adminPage329({ col: "payoutRequests",
     actionable: { field: "status",
-      values: ["requested", "processing", "pending", "approved", "scheduled"] },
+      values: ["requested", "processing", "pending", "approved", "scheduled", "in progress"] }, // i371
     map: mapPayout329, key: (x) => x.id,
     sort: (a, b) => { const pa = payoutStatus98(a.status), pb = payoutStatus98(b.status); // i311 pending oldest, paid newest
       const rank = (x: string) => x === "pending" ? 0 : x === "unknown" ? 1 : x === "paid" ? 2 : 3;
@@ -3745,6 +3767,7 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     throw new Error("dispute-amount-confirm-required319");
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  let creator371 = "";
   await timeout(runTransaction(db, async (tx) => { // i309 open disputes only, paid orders untouched
     const dSnap = await tx.get(doc(db, "disputes", disputeId));
     if (!dSnap.exists()) throw new Error("dispute-not-found");
@@ -3753,6 +3776,7 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     const oRef = orderId ? doc(db, "orders", orderId) : null;
     const oSnap = oRef ? await tx.get(oRef) : null;
     const od319 = oSnap?.exists() ? oSnap.data() : null;
+    creator371 = String(od319?.creatorUid || dSnap.data().raisedBy || ""); // i371 ledger sync target
     const freshCents319 = od319 ? centsOf250(od319) : 0;
     if (confirmed319 !== freshCents319) throw new Error("dispute-amount-changed319"); // i319 confirm = fresh cents
     // i314 close-without-release frees slot + lets promoter reapply (like cancel)
@@ -3767,7 +3791,9 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     if (releaseToPromoter && od319
         && orderMoneyState98(String(od319.status || "")) === "excluded")
       throw new Error("order-closed309"); // i313 release never resurrects a cancelled order
-    if (releaseToPromoter && freshCents319 <= 0) // i368 $0 release is meaningless; close-without-release is the path
+    const remaining371 = freshCents319
+      - (od319 && Number.isInteger(od319.paidCents311) ? Number(od319.paidCents311) : 0);
+    if (releaseToPromoter && remaining371 <= 0) // i371 release only the REMAINING unpaid part
       throw new Error("dispute-release-zero368");
     if (releaseToPromoter) { // i319 proof-less release blocked: no proof, no money out
       const proof319 = (od319?.proof && typeof od319.proof === "object")
@@ -3785,7 +3811,8 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     }
     tx.update(doc(db, "disputes", disputeId),
       { status: releaseToPromoter ? "resolved-promoter" : "resolved-closed",
-        resolutionReason319: reason319, resolvedAmountCents319: freshCents319, // i319 outcome record
+        resolutionReason319: reason319,
+        resolvedAmountCents319: releaseToPromoter ? remaining371 : freshCents319, // i371 released = remaining
         updatedAt: serverTimestamp() });
     if (oRef && od319) tx.update(oRef, {
       // release = pending payment (available in Payment Overview/Wallet);
@@ -3805,4 +3832,8 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
       tx.update(appRef314, { status: "withdrawn", updatedAt: serverTimestamp() });
     }
   }), 8000);
+  if (creator371) { // i371 dispute outcome moves gross: re-anchor ledger
+    try { await syncPayoutLedger353(creator371); }
+    catch { throw new Error("ledger-sync-failed362"); } // decision saved, ledger stale
+  }
 }

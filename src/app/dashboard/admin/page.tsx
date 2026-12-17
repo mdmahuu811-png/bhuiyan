@@ -1299,7 +1299,7 @@ export default function P() {
                   ? "⚠️ Shortfall vs owed / দায়ের তুলনায় ঘাটতি" : "Coverage vs owed / দায়ের তুলনায় কভারেজ"}</span></div>
               <div className="adm308-kpi"><b>{liab334?.liveBudgetCents != null ? money308(liab334.liveBudgetCents) : "—"}</b>
                 <span>Live + paused campaign budgets / Live + paused বাজেট</span></div>
-              <div className="adm308-kpi"><b>{liabShow362 ? money308(liabShow362.disputedCents) : "—"}</b>
+              <div className="adm308-kpi"><b>{liabShow362 && liabShow362.disputedCents !== null ? money308(liabShow362.disputedCents) : "—"}</b>
                 <span>Disputed (at stake, not in Σ owed) / Disputed (মোট দায়ে নেই)</span></div>
             </div>
             {!!liabShow362?.overReservedCents && <p className="adm324-warn" role="alert">
@@ -2506,11 +2506,11 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                     aria-label="Dispute decision reason" value={disputeReason319[d.id] || ""}
                     onChange={(e) => setDisputeReason319({ ...disputeReason319, [d.id]: e.target.value })} />
                   <div className="adm308-acts">
-                    <button className="btn btn-lime" disabled={!!busy || offline329 || !reasonOk319 || !o319 || !proof319 || cents319 <= 0}
-                      title={cents319 <= 0 ? "Release blocked at $0.00 — close without release / $0 ছাড়া যাবে না" : !proof319 ? "No proof submitted — release is blocked / প্রমাণ নেই — টাকা ছাড়া বন্ধ" : undefined}
-                      onClick={() => { if (!confirm309(`Release ${money308(cents319)} to the promoter?\nReason: ${reason319}`)) return; act("dispute.release-promoter", d.id,
+                    <button className="btn btn-lime" disabled={!!busy || offline329 || !reasonOk319 || !o319 || !proof319 || cents319 - (o319?.paidCents311 || 0) <= 0} // i371 remaining only
+                      title={cents319 - (o319?.paidCents311 || 0) <= 0 ? "Release blocked at $0.00 remaining — close without release / $0 ছাড়া যাবে না" : !proof319 ? "No proof submitted — release is blocked / প্রমাণ নেই — টাকা ছাড়া বন্ধ" : undefined}
+                      onClick={() => { if (!confirm309(`Release remaining ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} to the promoter?\nReason: ${reason319}`)) return; act("dispute.release-promoter", d.id,
                       () => resolveDispute308(d.id, d.orderId, true, { reason319, confirmedAmountCents319: cents319 }),
-                      { uid: d.raisedBy, icon: "⚖️", text: `Your dispute was resolved and ${money308(cents319)} was released to your balance. Reason: ${reason319}`, href: "/dashboard/payment" },
+                      { uid: d.raisedBy, icon: "⚖️", text: `Your dispute was resolved and ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} was released to your balance. Reason: ${reason319}`, href: "/dashboard/payment" },
                       `${money308(cents319)} · ${reason319}`); }}>
                       Release {money308(cents319)} to promoter</button>
                   </div>
