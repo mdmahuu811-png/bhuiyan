@@ -5915,3 +5915,30 @@ body:has(.auth51) .ifto170-gate,body:has(.auth51) .mascot-coach,body:has(.auth51
 .auth51 .auth-form{position:relative;z-index:6;pointer-events:auto}
 .auth51 button,.auth51 input,.auth51 a{touch-action:manipulation;pointer-events:auto}
 .mascot219-hide{pointer-events:none!important}
+
+/* i325 dashboard glitch fixes (logged-in human check, short height) */
+/* 1 sidebar: nav scrolls inside, sign-out pinned below it, no overlap */
+@media(min-width:901px){
+ .side .side-user{flex:none!important}
+ .side .side-nav77{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin}
+ .side .side-signout{flex:none!important;margin-top:10px!important}
+}
+/* 2 campaign card Apply/Details never clip or leave the card */
+.camp{min-width:0;box-sizing:border-box}
+.camp84-cta{flex-wrap:wrap}
+.camp84-cta .btn{flex:1 1 0;min-width:0;max-width:100%;white-space:normal;text-align:center;padding-left:8px;padding-right:8px;box-sizing:border-box;overflow-wrap:break-word}
+/* 3 Iftopia AI: floating mascot never covers chips; empty state scrolls
+   inside the box so chips+composer are never cut off; desktop backdrop
+   is not a grid item (was blanking main content on Menu click) */
+body:has(.ifto58-page) .mascot-coach{display:none!important}
+.ifto206 .ifto59-empty{overflow-y:auto!important;min-height:0}
+.ifto206 .mascot-chips button{white-space:normal;text-align:center;overflow-wrap:anywhere}
+@media(min-width:901px){.drawer103-back{display:none!important}}
+@media(max-height:640px){
+ .ifto206 .ifto59-stage img,.ifto206 .ifto59-stage video{width:96px;height:96px}
+ .ifto206 .ifto180-stage{width:120px;height:104px}
+}
+/* 4 Edit Profile photo row: hint wraps, Remove never clips */
+.id159-photoact{min-width:0;box-sizing:border-box}
+.id159-photoact .pf73-help{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.id159-photoact .pf73-changephoto,.id159-photoact .pf98-remove{flex:none;max-width:100%;box-sizing:border-box;white-space:normal;text-align:center}

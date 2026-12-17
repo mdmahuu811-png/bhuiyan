@@ -2702,7 +2702,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const lay=readFileSync('src/app/layout.tsx','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),rootLoad=readFileSync('src/app/loading.tsx','utf8'),url=readFileSync('src/lib/mascot-url224.ts','utf8'),route=readFileSync('src/app/api/img224/[name]/route.ts','utf8'),ui=readFileSync('src/components/ui.tsx','utf8');
  ok('i224 mascot stills cached route not base64 html',url.includes('/api/img224/poster')&&route.includes('immutable')&&ui.includes('mascot-url224')&&!ui.includes('mascot-splash216'));
  ok('i224 root loading compact never full splash',rootLoad.includes('ifto224-route')&&!rootLoad.includes('ifto170-gate')); // i234
- ok('i224 splash recent guard removed, refresh replays (i321)',lay.includes('iftopia-splash321')&&!lay.includes('iftopia-splash224')&&!lay.includes('1800000')&&lay.includes('old 30min guard removed'));
+ ok('i224 splash recent guard removed, refresh replays (i321)',lay.includes('iftopia-splash321')&&!lay.includes('iftopia-splash224')&&!lay.includes('1800000')&&lay.includes('entry/refresh 4s elsewhere'));
  ok('i224 campaigns mascot avoid pills cue',camp.includes('chipcue224')&&camp.includes('mascot never overlaps campaigns'));
 }
 { // Iteration 225 refresh splash hard timeout
@@ -4131,7 +4131,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const bd320=readFileSync('src/lib/build.ts','utf8'),gl320=readFileSync('src/app/globals.css','utf8'),
   st320=readFileSync('src/lib/store.ts','utf8'),sp320=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
   ds320=readFileSync('src/components/dash.tsx','utf8'),mf320=readFileSync('src/app/manifest.ts','utf8');
- ok('i320 provenance (i321 upstream)',bd320.includes('ITERATION = 321')&&bd320.includes('local-321'));
+ ok('i320 provenance (i325 upstream)',bd320.includes('ITERATION = 325')&&bd320.includes('local-325')); // i325 stale iteration guard updated
  ok('i320 mobile tabs + remote chat css both kept',ds320.includes('moreOn314')&&gl320.includes('.tab307 button.on')&&gl320.includes('.ifto314-reply'));
  ok('i320 closed detail + draft containment',st320.includes('closed/completed/expired detail shows closed state')&&st320.includes('permission-denied for non-admins'));
  ok('i320 support who-next + aim both kept',sp320.includes('who replies next')&&sp320.includes('an aim, not a guarantee')&&sp320.includes('SUPPORT_REPLY_AIM'));
@@ -4224,6 +4224,17 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && wal322.includes('payoutHeldCents322(x)') && wal322.includes('payoutPaidCents322(x)'));
  ok('i322 friendly bn/en receipt errors', adm322.includes('payout-receipt-rules-pending322')
     && adm322.includes('শেষ ৩ ডিজিট অ্যাকাউন্টের সঙ্গে মিলছে না'));
+}
+
+// i325 dashboard glitch guards
+{
+ const css325 = readFileSync(join(root, "src/app/globals.css"), "utf8");
+ const ui325 = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
+ ok("i325 sidebar nav scrolls, signout pinned no overlap", css325.includes(".side .side-nav77{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important") && css325.includes(".side .side-signout{flex:none!important"));
+ ok("i325 campaign card cta buttons stay inside card", css325.includes(".camp84-cta .btn{flex:1 1 0;min-width:0;max-width:100%"));
+ ok("i325 AI page floating mascot hidden, empty scrolls, chips wrap", css325.includes("body:has(.ifto58-page) .mascot-coach{display:none!important}") && css325.includes(".ifto206 .ifto59-empty{overflow-y:auto!important;min-height:0}"));
+ ok("i325 desktop Menu never opens mobile drawer / blank main", ui325.includes("window.innerWidth <= 900") && css325.includes("@media(min-width:901px){.drawer103-back{display:none!important}}"));
+ ok("i325 edit profile photo row wraps, Remove no clip", css325.includes(".id159-photoact .pf73-help{flex:1 1 160px;min-width:0") && css325.includes(".id159-photoact .pf98-remove{flex:none;max-width:100%"));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
