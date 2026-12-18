@@ -7530,3 +7530,11 @@ html[data-theme="dark"] input:-webkit-autofill,html[data-theme="dark"] input:-we
 @media(max-width:430px){.empty394{padding:22px 12px}}
 .notif394-viewall{display:flex;align-items:center;justify-content:center;min-height:44px;border-top:1px solid var(--line,#e5e7eb);color:#6217ee;font-weight:700;text-decoration:none}
 @media(max-width:900px){.chips314 button,.feed328-chips a,.chip-row button,.chips99 button{min-height:44px}}
+
+/* i395 apply back/title + order inline status */
+.apply395-head{margin:0 0 16px}
+.apply395-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:800}
+.apply395-title{font-size:clamp(22px,5vw,28px);line-height:1.25;margin:6px 0 6px;overflow-wrap:anywhere}
+.apply395-sub{color:var(--gray);margin:0 0 10px;line-height:1.6}
+.apply395-head .ok,.apply395-head .err{margin-top:10px}
+@media(max-width:430px){.apply395-title{font-size:22px}}

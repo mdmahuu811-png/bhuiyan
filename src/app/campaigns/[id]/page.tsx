@@ -134,7 +134,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
     if (!user) try { const doneIds = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; // i262 device pre-check only signed-out; signed-in server decides duplicate/reapply
       const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
       if (doneIds.includes(id) && !wd230.includes(id)) { setErr(l.errDupDevice); return; } } catch {}
-    if (!user && !demo) { router.push(`/signup?next=${encodeURIComponent(`/campaigns/${id}`)}`); return; } // i273 no legacy role param
+    if (!user && !demo) { router.push(`/signup?next=${encodeURIComponent(applyOnly355 ? `/campaigns/${id}/apply` : `/campaigns/${id}`)}`); return; } // i395 guest returns to Apply, draft kept
     setBusy(true);
     try {
       if (user) {
@@ -231,6 +231,13 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
 </details>{/* i245 escrow/held pipeline removed */}
       </div>
       <aside className="pay76-card sticky-card" id="apply314">
+        {applyOnly355 && <div className="apply395-head">{/* i395 apply back/title/state */}
+          <Link href={`/campaigns/${id}`} className="camp76-back apply395-back"><LineIcon name="back" size={17} />{t("backCampaigns76")}</Link>
+          <h1 className="apply395-title">{c.title}</h1>
+          <p className="apply395-sub">{c.brand} · <b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b>{!sample221 && <> · {t("ends94")} {campaignDeadlineLabel(c)}</>}</p>
+          {applied && !done && <div className="ok" role="status">{t("applied76")} — <Link href="/dashboard/my-work?view=applications" style={{fontWeight:800}}>{l.myApps}</Link></div>}
+          {expired && <div className="err" role="status">⌛ {l.closed} <Link href="/campaigns" style={{fontWeight:800}}>{l.browseOpen}</Link></div>}
+        </div>}
         <h3 style={{ marginTop: 0 }}>{t("payment76")}</h3>
         <div className="pay76-amt">{sample221 ? `$${campaignRate(c).toLocaleString("en-US")}` : `$${perCreator.toLocaleString("en-US")}`}</div>{/* i295 sample amount is the rate, badge carries Sample */}
         <p style={{ color: "var(--gray)", margin: "6px 0 14px" }}><b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b> · {t("perPromoter76")} {!sample221 && <> · {`${t("totalBudget76")} $${c.budget.toLocaleString("en-US")}`}</>}</p>
@@ -244,7 +251,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
           <form onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
-            {err && <div className="err">{err}</div>}
+            {err && <div className="err" role="alert">{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
               <textarea id="pitch" className="input" rows={3} required value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>
             <div className="field"><label className="lbl" htmlFor="platform354">Platform</label>

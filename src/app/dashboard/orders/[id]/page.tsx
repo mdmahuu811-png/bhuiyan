@@ -1,6 +1,6 @@
 "use client"; import { use,useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash";
 import { demoOrders, deadlineLabel95 } from "@/lib/data"; import { fetchOrder, updateOrder, createReviewDoc, createDisputeDoc, type OrderDoc } from "@/lib/store";
-import { DemoBadge, toast } from "@/components/widgets"; import { useAuth } from "@/lib/auth"; import { useLang } from "@/lib/i18n"; import { DisclosureHelper, HeldFundsPanel } from "@/components/money";
+import { DemoBadge } from "@/components/widgets"; import { Skeleton76 } from "@/components/inner76"; import { useAuth } from "@/lib/auth"; import { useLang } from "@/lib/i18n"; import { DisclosureHelper, HeldFundsPanel } from "@/components/money";
 import { RightsMatrix, LogoProofLedger, ReportBlock } from "@/components/proof";
 import { TopUpPanel } from "@/components/ops";
 import { OrderNextAction } from "@/components/lifecycle"; import { CancelRequestPanel } from "@/components/control";
@@ -15,8 +15,8 @@ const[link,setLink]=useState("");const[stage,setStage]=useState(demo?.status||"L
 const[stars,setStars]=useState(5);const[reviewText,setReviewText]=useState("");const[reviewed,setReviewed]=useState(false);
 const[showDispute,setShowDispute]=useState(false);const[revisions,setRevisions]=useState<RevisionRequest[]>([]);const[extensions,setExtensions]=useState<ExtensionRequest[]>([]);
 const[disp,setDisp]=useState({reason:"Work not delivered",detail:"",evidenceLink:""});
-const[disputeState,setDisputeState]=useState("");const[rights,setRights]=useState<RightsMap>(DEFAULT_RIGHTS);const[rightsFrozen,setRightsFrozen]=useState("");
-useEffect(()=>{if(location.hash==="#dispute")setShowDispute(true);if(!demo)fetchOrder(id).then(o=>{setReal(o);setStage(o?o.status:"Not found");if(o?.proofLink)setLink(o.proofLink);if(o?.rights)setRights(o.rights);if(o?.rightsFrozenAt)setRightsFrozen(o.rightsFrozenAt);if(o){setRevisions(o.revisions);setExtensions(o.extensions)}})},[id,demo]);
+const[disputeState,setDisputeState]=useState("");const[note395,setNote395]=useState("");const[loaded395,setLoaded395]=useState(!!demo);const toast=(m:string)=>setNote395(m);const[rights,setRights]=useState<RightsMap>(DEFAULT_RIGHTS);const[rightsFrozen,setRightsFrozen]=useState("");
+useEffect(()=>{if(location.hash==="#dispute")setShowDispute(true);if(!demo)fetchOrder(id).then(o=>{setLoaded395(true);setReal(o);setStage(o?o.status:"Not found");if(o?.proofLink)setLink(o.proofLink);if(o?.rights)setRights(o.rights);if(o?.rightsFrozenAt)setRightsFrozen(o.rightsFrozenAt);if(o){setRevisions(o.revisions);setExtensions(o.extensions)}}).catch(()=>setLoaded395(true))},[id,demo]);
 const title=real?real.title:demo?demo.title:"Order";const withName=real?real.withName:demo?demo.with:"";
 const amount=real?real.amount:demo?demo.amount:0;const live=!!real;
 const completed=/approved|completed|paid/i.test(stage);
@@ -51,7 +51,10 @@ const timeline:[string,string,boolean][]=[
  ["Approved & released","Earnings move to Available in Payment Overview",completed],
  ...(disputeState?[["Dispute open","Earning stays Pending · submit evidence · human review decides",true] as [string,string,boolean]]:[]),
 ];
+if(!demo&&!loaded395)return(<DashShell title={t("orderRoom")} sub=""><div aria-busy="true" aria-label="Loading order"><Skeleton76 rows={3}/></div></DashShell>); // i395 loading skeleton, no $0 flash
+if(!demo&&loaded395&&!real)return(<DashShell title={t("orderRoom")} sub=""><div className="empty"><h2>Order not found</h2><p style={{color:"var(--gray)",lineHeight:1.7}}>This order may have been removed, or the link is wrong.</p><Link className="btn btn-purple" href="/dashboard/my-work?view=orders">My Orders</Link></div></DashShell>); // i395 not-found, no dead $0 room
 return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — with "+withName}>
+{note395&&<div className="ok" role="status" style={{marginBottom:14}}>{note395}</div>}
 <div style={{marginBottom:14}}><DemoBadge live={live}/></div>
 <div className="tiles"><div className="tile"><b>${amount.toLocaleString("en-US")}</b><span>Pending until proof and counted views are reviewed</span></div>
 <div className="tile"><b>{stage}</b><span>Current stage</span></div><div className="tile tile95"><b>{dl87?deadlineLabel95(dl87):"—"}</b><span>Deadline</span></div>
