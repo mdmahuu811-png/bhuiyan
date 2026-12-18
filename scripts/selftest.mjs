@@ -6705,30 +6705,6 @@ ok("i402r12 sw dirty-gate no unconditional skipWaiting telemetry capture rate au
     &&badManifest13.partial398===true);
  } finally { unlinkSync(tmp13); }
 }
-{ // i402r15 claim parity/required/pending-only, cancel-pending
-  // approve+revision guard, extension paid-synonym, in-tx payout
-  // audit, sticky busy/two-row tab glitch
- const st15=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
-   adm15=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
-   rl15=readFileSync(join(root,'firestore.rules'),'utf8');
- ok('i402r15 claim pending-only + record requires claim + parity',
-   st15.includes('payout-not-payable402r15')
-   &&st15.includes('payout-claim-required402r15')
-   &&st15.includes('i402r15 parity: ANY status move')
-   &&rl15.includes('i402r15 parity: ANY status move'));
- ok('i402r15 cancel-pending blocks approve+revision, ERR bn/en',
-   st15.split('cancel-pending402r15').length-1>=2
-   &&adm15.includes('"cancel-pending402r15"')
-   &&adm15.includes('"payout-claim-required402r15"'));
- ok('i402r15 extension paid/available/excluded via orderMoneyState98',
-   st15.includes('["paid", "available", "excluded"].includes(orderMoneyState98(st313))'));
- ok('i402r15 payout payment audit in-tx deterministic masked',
-   st15.includes('audit-payout-pay402r15-')
-   &&st15.includes('every recorded payment audits IN this tx'));
- ok('i402r15 sticky busy banner + desktop one-row tabs',
-   !adm15.includes('position: "sticky", top: 8')
-   &&adm15.includes('two-row sticky bar covered content'));
-}
 
 { // i402r14 round14: reconciliation cross-check, backup drill/part,
   // audit intent/outbox, sticky/badge/mobile, views×rate gate,
@@ -6877,6 +6853,30 @@ ok("i402r12 sw dirty-gate no unconditional skipWaiting telemetry capture rate au
     alloc14.totalRemaining===5000
     &&alloc14.alloc.reduce((n,a)=>n+a.addCents,0)===5000);
  } finally { unlinkSync(tmp14); }
+}
+{ // i402r15 claim parity/required/pending-only, cancel-pending
+  // approve+revision guard, extension paid-synonym, in-tx payout
+  // audit, sticky busy/two-row tab glitch
+ const st15=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
+   adm15=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+   rl15=readFileSync(join(root,'firestore.rules'),'utf8');
+ ok('i402r15 claim pending-only + record requires claim + parity',
+   st15.includes('payout-not-payable402r15')
+   &&st15.includes('payout-claim-required402r15')
+   &&st15.includes('i402r15 parity: ANY status move')
+   &&rl15.includes('i402r15 parity: ANY status move'));
+ ok('i402r15 cancel-pending blocks approve+revision, ERR bn/en',
+   st15.split('cancel-pending402r15').length-1>=2
+   &&adm15.includes('"cancel-pending402r15"')
+   &&adm15.includes('"payout-claim-required402r15"'));
+ ok('i402r15 extension paid/available/excluded via orderMoneyState98',
+   st15.includes('["paid", "available", "excluded"].includes(orderMoneyState98(st313))'));
+ ok('i402r15 payout payment audit in-tx deterministic masked',
+   st15.includes('audit-payout-pay402r15-')
+   &&st15.includes('every recorded payment audits IN this tx'));
+ ok('i402r15 sticky busy banner + desktop one-row tabs',
+   !adm15.includes('position: "sticky", top: 8')
+   &&adm15.includes('two-row sticky bar covered content'));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
