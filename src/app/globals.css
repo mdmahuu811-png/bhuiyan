@@ -7772,3 +7772,24 @@ html[data-theme="dark"] .tab328-center,html[data-theme="dark"] .tab328-ai.on .ta
 /* i402 desc/title dark ink in white zone (was white-on-white) */
 .camp402a .camp402b-desc{color:#5b5470!important}
 .camp402a .camp402b-title,.camp402a .camp402b-title a{color:#1c1430!important}
+
+/* i402 owner: total campaign boxes SMALLER compact minimalist */
+.camp402a{border-radius:16px}
+.camp402a-hero{min-height:72px!important;padding:10px 14px!important}
+.camp402b-tile{height:42px;min-width:78px;padding:6px 10px;border-radius:11px}
+.camp402b-logo{max-height:28px}
+.camp402b-mono{font-size:20px}
+.camp402a-body{padding:10px 14px 12px}
+.camp402b-cat{min-height:22px;font-size:10px;margin-bottom:6px}
+.camp402a .camp402b-title{font-size:16px!important;margin-bottom:3px}
+.camp402a .camp402b-desc{font-size:12px;margin-bottom:8px;-webkit-line-clamp:1}
+.camp402a-rate b{font-size:19px}
+.camp402a-rate small{font-size:11px}
+.camp402a-meta{font-size:11px}
+.camp402a-progress{height:4px;margin-top:6px}
+.camp402a-cta{margin-top:8px;margin-bottom:8px;gap:8px}
+.camp402a-cta .btn{min-height:38px;font-size:13px}
+.camp402a-foot{padding-top:8px;font-size:11px}
+.camp402a-spots{min-height:22px;font-size:10px}
+.camp402a-heart{width:30px;height:30px}
+@media(max-width:480px){.camp402a-hero{min-height:66px!important;padding:9px 12px!important}.camp402b-tile{height:38px;min-width:70px}.camp402b-logo{max-height:25px}.camp402a-body{padding:9px 12px 11px}.camp402a .camp402b-title{font-size:15px!important}.camp402a-rate b{font-size:18px}}
