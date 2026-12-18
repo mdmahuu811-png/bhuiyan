@@ -10,6 +10,7 @@ import { RightsMatrix, ReportBlock } from "@/components/proof";
 import { CampaignLifecycle } from "@/components/lifecycle";
 import { AssetPackView } from "@/components/control";
 import { briefVersion, campaignStage, stageAcceptsApplications } from "@/lib/lifecycle";
+import { campaignDeadline402 } from "@/lib/deadline402"; // i402 delivery cap agrees with lifecycle
 import { MatchHonestyPanel } from "@/components/ops18";
 import { useLang, type Lang } from "@/lib/i18n";
 import { LineIcon } from "@/components/line-icon";
@@ -126,6 +127,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   if (!c) return <div className="wrap empty" role={loadErr398 ? "alert" : undefined}><h1>{loadErr398 ? t("loadErr98") : id.startsWith("sample-") ? l.errSample : l.notFound}</h1><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}>{loadErr398 && <button type="button" className="btn btn-purple" onClick={() => setRetry398((x)=>x+1)}>{t("retry97")}</button>}<Link className="btn btn-ghost" href="/campaigns">{l.all}</Link></div></div>; // i314 sample detail never dead-ends as not found
   const perCreator = campaignMaxCap(c);
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
+  const dlP402 = campaignDeadline402(c); const dlIso402 = dlP402.kind === "date" ? dlP402.iso : ""; // i402 one deadline truth for delivery cap
   const slotsLeft = slotsRemaining(c); const sample221 = id.startsWith("demo-") || id.startsWith("sample-"); // i314 sample-* detail labelled Sample, apply disabled
   const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
   async function apply(e: React.FormEvent) {
@@ -137,7 +139,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       || !/^https:\/\/\S+\.\S+$/.test(f.platformLink.trim())
       || !Number.isInteger(views311) || views311 <= 0 || views311 > 1000000000
       || !/^\d{4}-\d{2}-\d{2}$/.test(f.deliveryDate) || f.deliveryDate < today311
-      || (c?.deadlineDate && f.deliveryDate > c.deadlineDate.slice(0, 10))) {
+      || (dlIso402 && f.deliveryDate > dlIso402)) {
       setErr(t("applyNeed84")); setConfirmOpen(false); return;
     }
     if (id.startsWith("demo-")) { setErr(l.errSample); return; } // i217 demo never accepts applications
@@ -284,7 +286,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             </div>
             {+f.expectedViews > 0 && <p className="est107" aria-live="polite">{t("est107")}: <b>${Math.min(perCreator, (+f.expectedViews / 1000000) * campaignRate(c)).toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · {t("maxPer84")} ${perCreator.toLocaleString("en-US")}</p>}
             <div className="field"><label className="lbl" htmlFor="ddate">{l.ddate}</label>
-              <input id="ddate" className="input" type="date" required min={todayDhaka314()} max={c.deadlineDate ? c.deadlineDate.slice(0,10) : undefined} value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
+              <input id="ddate" className="input" type="date" required min={todayDhaka314()} max={dlIso402 || undefined} value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
             {!user && !demo
               ? <Link href={`/login?next=${encodeURIComponent("/campaigns/" + id + "/apply")}`} className="btn btn-purple" style={{ width: "100%", textAlign: "center" }}>{t("loginApply395")}</Link>
               : id.startsWith("demo-")
@@ -297,7 +299,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
                     if (f.pitch.trim().length < 10 || f.pitch.trim().length > 2000) { setErr(t("applyNeed84")); document.getElementById("pitch")?.focus(); return; }
                     if (!/^https:\/\/\S+\.\S+$/.test(f.platformLink.trim())) { setErr(t("applyNeed84")); document.getElementById("plink")?.focus(); return; }
                     if (!Number.isInteger(+f.expectedViews) || +f.expectedViews <= 0 || +f.expectedViews > 1000000000) { setErr(t("applyNeed84")); document.getElementById("views")?.focus(); return; }
-                    if (!f.deliveryDate || f.deliveryDate < todayDhaka314() || (c.deadlineDate && f.deliveryDate > c.deadlineDate.slice(0,10))) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
+                    if (!f.deliveryDate || f.deliveryDate < todayDhaka314() || (dlIso402 && f.deliveryDate > dlIso402)) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
                     setErr(""); setConfirmOpen(true);
                   }}>{expired ? l.closedBtn : busy ? l.submitting : t("apply")}</button>}
             <Modal76 open={confirmOpen} onClose={() => setConfirmOpen(false)} title={t("confirmApply76")} sub={t("confirmApplySub76")}

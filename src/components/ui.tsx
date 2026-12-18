@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth, clearDeviceAccountState } from "@/lib/auth";
 import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineDays } from "@/lib/data";
+import { campaignDeadline402 } from "@/lib/deadline402"; // i402 card deadline agrees with lifecycle
 import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
 import type { Creator, Campaign } from "@/lib/data";
@@ -271,7 +272,8 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const slots = Number.isFinite(slotsRaw109) ? Math.max(0, Math.trunc(slotsRaw109)) : 0; // i109 NaN slots never renders / never looks open
   const dRaw109 = campaignDeadlineDays(c);
   const dLeft109 = Number.isFinite(dRaw109) && dRaw109 < 999 ? Math.trunc(dRaw109) : -1; // i109 999 sentinel = unknown, never "999d left"
-  const endDate109 = c.deadlineDate ? new Date(c.deadlineDate) : new Date(Date.now() + Math.max(0, dLeft109) * 86400000);
+  const p402 = campaignDeadline402(c); // i402 card end date agrees with lifecycle/routes (Jan5/slash/invalid)
+  const endDate109 = p402.kind === "date" ? new Date(p402.iso + "T23:59:59+06:00") : new Date(Date.now() + Math.max(0, dLeft109) * 86400000);
   const endShort109 = dLeft109 >= 0 && !isNaN(endDate109.getTime()) ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" }).format(endDate109) : ""; // i109 invalid date never renders
   // i402 owner-approved Sample 3: full brand logo fills card background,
   // white text on top, overlay for readability, gradient fallback.

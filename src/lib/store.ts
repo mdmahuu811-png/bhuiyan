@@ -8,6 +8,7 @@ import { normaliseNotifPrefs, type NotifPrefs } from "@/lib/ops";
 import { normalisePortfolio, type PortfolioItem } from "@/lib/showcase";
 import { normaliseAssetPack } from "@/lib/control";
 import { normaliseRevisions, normaliseExtensions, normaliseRevisionsIncluded, type RevisionRequest, type ExtensionRequest } from "@/lib/delivery";
+import { parseDeadline402 } from "@/lib/deadline402"; // i402 consumers agree: one deadline parser everywhere
 
 const timeout = <T,>(p: Promise<T>, ms = 6000) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("firestore-timeout")), ms))]);
@@ -3615,12 +3616,13 @@ export function appStatus387(raw: unknown): string {
 // own state and blocks like passed; empty = no deadline recorded.
 export function deadlineState387(raw: unknown, today: string):
     "none" | "invalid" | "passed" | "today" | "open" {
-  const dl = String(raw ?? "").slice(0, 10);
-  if (!dl) return "none";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dl)) return "invalid";
-  const d = new Date(dl + "T00:00:00Z");
-  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== dl)
-    return "invalid"; // 2026-02-31 is not a date
+  // i402 consumers agree: Jan5/slash forms lifecycle accepts are
+  // accepted here too (was ISO-only, so store blocked what UI opened);
+  // 2026-02-31 still invalid, never rolled over.
+  const p402 = parseDeadline402(typeof raw === "string" ? raw : "");
+  if (p402.kind === "none") return String(raw ?? "").trim() ? "invalid" : "none";
+  if (p402.kind === "invalid") return "invalid";
+  const dl = p402.iso;
   if (dl < today) return "passed";
   if (dl === today) return "today";
   return "open";
@@ -3769,7 +3771,8 @@ export function cloneDeadline388(deadline: string, today: string):
   const st = deadlineState387(deadline, today);
   if (st === "passed" || st === "invalid")
     return { deadline: "", cleared: st };
-  return { deadline: String(deadline || "").slice(0, 10), cleared: "" };
+  const p402 = parseDeadline402(deadline); // i402 clone keeps normalized ISO, agrees with consumers
+  return { deadline: p402.kind === "date" ? p402.iso : "", cleared: "" };
 }
 // i388 selected-counter heal (i387) was silent: the audit said only
 // "slot N/cap", so a drifted counter healed (or a high-drift counter

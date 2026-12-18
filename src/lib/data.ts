@@ -2,7 +2,7 @@
 import type { RightsMap } from "@/lib/proof";
 import type { PortfolioItem } from "@/lib/showcase";
 import type { AssetPack } from "@/lib/control";
-import { parseDeadline402 } from "@/lib/deadline402"; // i402 shared deadline contract
+import { parseDeadline402, campaignDeadline402 } from "@/lib/deadline402"; // i402 shared deadline contract
 export type Creator = {
   id: string; name: string; category: string; location: string;
   followers: string; reach: string; fromPrice: number; rating: number;
@@ -80,8 +80,12 @@ export function deadlineDays311(deadlineDate?: string, now = new Date()): number
   return Number.isFinite(diff) ? diff : null;
 }
 export const campaignDeadlineDays = (c: Pick<Campaign, "deadline" | "deadlineDays" | "deadlineDate">) => {
-  const derived311 = deadlineDays311(c.deadlineDate);
-  if (derived311 !== null) return derived311;
+  // i402 consumers agree: same campaignDeadline402 as lifecycle/routes;
+  // invalid deadline is expired (-1), never falls back to a stale
+  // deadlineDays/text that would show the campaign still open.
+  const p402 = campaignDeadline402(c);
+  if (p402.kind === "invalid") return -1;
+  if (p402.kind === "date") return deadlineDays311(p402.iso) ?? -1;
   if (typeof c.deadlineDays === "number" && Number.isFinite(c.deadlineDays)) return c.deadlineDays;
   const m311 = String(c.deadline || "").match(/(-?\d+)\s*days?\s*(left)?/i); // i402 negative stays negative
   return m311 ? Number(m311[1]) : 999;
@@ -105,7 +109,8 @@ export const deadlineLabel95 = (d: Date | string) => {
   return `${date}, 11:59 PM Asia/Dhaka`;
 };
 export const campaignDeadlineLabel = (c: Pick<Campaign, "deadline" | "deadlineDays" | "deadlineDate">) => {
-  const p402 = parseDeadline402(c.deadlineDate); // i402 label uses shared contract too
+  const p402 = campaignDeadline402(c); // i402 label agrees with lifecycle/routes
+  if (p402.kind === "invalid") return String(c.deadlineDate || c.deadline || ""); // explicit, never a fabricated future date
   if (p402.kind === "date")
     return deadlineLabel95(new Date(p402.iso + "T23:59:59+06:00")); // i311 Dhaka end-of-day
   const days = campaignDeadlineDays(c);

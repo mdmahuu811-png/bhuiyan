@@ -33,9 +33,13 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ ok: false }, { status: 400 });
   const body = parsed402 as Record<string, unknown>;
   // i402 empty {} / missing name+path is malformed, not a real report
-  const bad402 = typeof body.name !== "string" || !body.name.trim()
-    || typeof body.path !== "string" || !body.path.startsWith("/")
-    || (body.build !== undefined && typeof body.build !== "string")
+  // i402 schema lengths: over-length fields are malformed (400
+  // before quota), never silently truncated into a fake report;
+  // unknown fields rejected; path carries no query/hash (no PII).
+  const bad402 = Object.keys(body).some((k) => !["name", "path", "build", "overflow", "orientation", "device"].includes(k))
+    || typeof body.name !== "string" || !body.name.trim() || body.name.length > 60
+    || typeof body.path !== "string" || !body.path.startsWith("/") || body.path.length > 200 || /[?#\s\u0000-\u001f]/.test(body.path)
+    || (body.build !== undefined && (typeof body.build !== "string" || body.build.length > 40))
     || (body.overflow !== undefined && (!Number.isInteger(body.overflow) || (body.overflow as number) < 0 || (body.overflow as number) > 10000))
     || (body.orientation !== undefined && body.orientation !== "portrait" && body.orientation !== "landscape")
     || (body.device !== undefined && body.device !== "phone" && body.device !== "desktop");

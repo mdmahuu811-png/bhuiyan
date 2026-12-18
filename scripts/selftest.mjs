@@ -5651,8 +5651,8 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    st387.includes('revisionHistory387: [...hist387.slice(-19)')
    && adm387.includes('revisionPlan387(o.status, revNotes362[o.id]')
    && adm387.includes('Request revision on'));
- const src387 = st387.slice(st387.indexOf('// i387-pure-start'),
-   st387.indexOf('// i387-pure-end'));
+ const src387 = R340('src/lib/deadline402.ts') + '\n' + st387.slice(st387.indexOf('// i387-pure-start'),
+   st387.indexOf('// i387-pure-end')); // i402 deadlineState387 uses shared parser, sim carries it
  const tmp387 = join(root, '.selftest-i387.mjs');
  writeFileSync(tmp387, ts.transpileModule(src387, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText);
  try {
@@ -5670,7 +5670,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
      && m387.deadlineState387('','2026-12-18')==='none'
      && m387.deadlineState387('2026-13-99','2026-12-18')==='invalid'
      && m387.deadlineState387('2026-02-31','2026-12-18')==='invalid'
-     && m387.deadlineState387('18/12/2026','2026-12-18')==='invalid');
+     && m387.deadlineState387('18/12/2026','2026-12-18')==='today' && m387.deadlineState387('Dec 19, 2026','2026-12-18')==='open' /* i402 consumers agree slash/Jan forms */);
   ok('i387 sim revision plan gate + note bounds',
      m387.revisionPlan387('Proof submitted','fix logo').ok
      && m387.revisionPlan387('proof_submitted','fix logo').ok
@@ -5708,7 +5708,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    adm388.includes('REOPEN ${label}') && adm388.includes('announcementTurnOff388(annKind381')
    && adm388.includes('macroAppend388(prev384[tk.id]') && adm388.includes('iftopia-admin-lite388'));
  const src388 = st387src388(st388);
- function st387src388(st) { return st.slice(st.indexOf('// i387-pure-start'), st.indexOf('// i387-pure-end'))
+ function st387src388(st) { return R340('src/lib/deadline402.ts') + '\n' + st.slice(st.indexOf('// i387-pure-start'), st.indexOf('// i387-pure-end'))
    + "\n" + st.slice(st.indexOf('// i388-pure-start'), st.indexOf('// i388-pure-end')); }
  const tmp388 = join(root, '.selftest-i388.mjs');
  writeFileSync(tmp388, ts.transpileModule(src388, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText);
@@ -6809,5 +6809,25 @@ ok("i402r21 logo thumb split backdrop white+black wordmarks visible",
 ok("i402r21 probe vs natural exhaustion hasMore never loops empty",
   R340("src/lib/store.ts").includes("naturalExhausted402r21")
   && R340("src/lib/store.ts").includes("const hasMore = !exhausted || (probeMore && !naturalExhausted402r21)"));
+ok("i402 deadline consumers agree invalid never open store/ui/apply/data",
+  R340("src/lib/data.ts").includes("consumers agree")
+  && R340("src/lib/store.ts").includes("parseDeadline402")
+  && R340("src/components/ui.tsx").includes("campaignDeadline402(c)")
+  && R340("src/app/campaigns/[id]/page.tsx").includes("dlIso402"));
+ok("i402 stale build marker matches iteration",
+  R340("src/lib/build.ts").includes("local-402")
+  && !R340("src/lib/build.ts").includes("local-401"));
+ok("i402 banner dirty custom controls change click event",
+  R340("src/components/pwa.tsx").includes("banner dirty custom")
+  && R340("src/components/pwa.tsx").includes("iftopia-form-dirty402")
+  && R340("src/components/pwa.tsx").includes('addEventListener("change", onInput, true)'));
+ok("i402 queue Retry-After honoured ceiling overflow counted persisted",
+  R340("src/components/pwa.tsx").includes("Retry-After wins")
+  && R340("src/components/pwa.tsx").includes("ceiling count")
+  && R340("src/components/pwa.tsx").includes("iftopia-err-overflow402"));
+ok("i402 telemetry schema lengths unknown fields query rejected",
+  R340("src/app/api/client-errors/route.ts").includes("schema lengths")
+  && R340("src/app/api/client-errors/route.ts").includes("body.name.length > 60")
+  && R340("src/app/api/client-errors/route.ts").includes("body.path.length > 200"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
