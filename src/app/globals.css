@@ -7138,3 +7138,378 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  a,button,[role="button"],input,select,textarea,label{touch-action:manipulation}
 }
 :focus-visible{outline:2px solid #6217ee;outline-offset:2px}
+
+/* i374 polish: landscape chat meets 64px tabbar (was 8px gap),
+   landscape header 44px taps, short-portrait chat empty never
+   clips, Mino tap fade on rows/chips, landscape cookie/pwa cap,
+   dark skeleton shimmer. Perfect boxes/badge/Settings/MyOrders/
+   Available hero untouched, mobile/coarse scoped only. */
+@media(pointer:coarse) and (max-height:500px){
+ .ifto58-page .mascot-chat.ifto206-full{bottom:calc(64px + env(safe-area-inset-bottom))!important;min-height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important}
+ html body .hdr-dash82 .hdr-bell,html body .hdr-dash82 .burger,html body .hdr-dash82 .gethelp78{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+ .cookie,.pwa314-ios{max-height:calc(100dvh - 116px);overflow-y:auto;overscroll-behavior:contain}
+ .pwa314-ios{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(max-width:900px) and (orientation:portrait) and (max-height:600px){
+ .ifto58-page .ifto59-stage img{width:72px;height:72px}
+ .ifto58-page .ifto59-empty{padding:6px 16px 2px}
+}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .chips314 button,.seg74 button,.rail340-card,.notif73-row,.apps85-row{transition:opacity .15s ease,background-color .15s ease}
+ .chips314 button:active,.seg74 button:active,.rail340-card:active,.notif73-row:active,.apps85-row:active{opacity:.82}
+ html[data-theme="dark"] .skel314 i{background:linear-gradient(100deg,#241b3d 40%,#32245a 50%,#241b3d 60%);background-size:200% 100%}
+ .tab339-wordmark{max-width:54px}
+}
+
+/* i374 portrait chat balance (user screenshot): composer sat
+   10px+safe-area above a shell already offset 72px+safe-area,
+   double-counting safe-area into a large empty gap. Now one
+   clean 8px gap directly above tabbar. Suggestion chips were
+   a nowrap scroll row cut on the right; now 2x2 grid fitting
+   the screen, follow chips wrap, no cut look. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .ifto58-page .ifto206-composer{margin:6px 10px 8px!important}
+ .ifto58-page .mascot-chips.ifto321-chips{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;padding:6px 12px 2px;overflow:visible!important;width:100%;box-sizing:border-box}
+ .ifto58-page .mascot-chips.ifto321-chips button{width:100%;min-width:0;min-height:40px;padding:8px 10px;white-space:normal;text-align:center;overflow-wrap:anywhere;line-height:1.3}
+ .ifto58-page .mascot-chips.ifto206-follow{display:flex!important;flex-wrap:wrap;overflow:visible!important;padding:6px 12px 2px}
+ .ifto58-page .mascot-chips.ifto206-follow button{flex:1 1 42%;min-width:0;white-space:normal;text-align:center;overflow-wrap:anywhere}
+}
+@media(pointer:coarse) and (max-height:500px){
+ .ifto58-page .mascot-chips.ifto321-chips{grid-template-columns:repeat(4,1fr)}
+ .ifto58-page .mascot-chips.ifto321-chips button{font-size:12.5px;padding:6px 8px;min-height:38px}
+}
+
+/* i375 accumulate (local only): st75/pack86 modals had no dvh
+   cap and clipped in short landscape; auth 100vh jumped with
+   browser chrome; landscape dash kept 104px portrait padding
+   above 64px tabbar (dead space); drawer nav scrolls short. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .st75-modal,.pack86-sheet{max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain}
+ .auth{min-height:100dvh}
+ .drawer103-nav{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+}
+@media(pointer:coarse) and (max-height:500px){
+ .st75-modal{padding:18px 20px}
+ .pack86-sheet{padding:18px}
+ .pack86-modal{padding:12px 16px}
+ .dash-main{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
+ .drawer103{width:min(56vw,320px)}
+}
+@media(max-width:340px){
+ .seg74 button{padding-left:6px;padding-right:6px;font-size:13px}
+}
+
+/* i376 accumulate (local only, no push until user ~10am):
+   public 320px audit — prose long links could overflow,
+   toolbar input min-width 220 squeezed selects, wrap 24px
+   padding wasted narrow screens, stepsbar 90px mins. */
+@media(max-width:560px){
+ .prose{padding:36px 16px 64px}
+ .prose a,.prose p,.prose li{overflow-wrap:anywhere}
+ .toolbar .input{min-width:0}
+ .stepsbar span{min-width:0;padding:10px 6px}
+}
+@media(max-width:360px){
+ .wrap{padding:0 16px}
+ .searchbar{gap:6px;padding:6px}
+}
+@media(pointer:coarse) and (max-height:500px){
+ .prose{padding:28px 20px 48px}
+ .auth-form{padding-top:20px;padding-bottom:20px}
+}
+
+/* i377 accumulate (local only, no push until user ~10am):
+   deeper audit — dirty profile savebar sticky bottom:16 sat
+   UNDER the 72px tabbar; dash link-buttons (a.btn) missed the
+   44px button rule; anchors landed under sticky header;
+   landscape sticky toolbars kept portrait top offset. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ html body .pf146-simple .pf149-savebar.pf156-dirty{bottom:calc(84px + env(safe-area-inset-bottom))}
+ .dash-main a.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ [id]{scroll-margin-top:76px}
+ select{text-overflow:ellipsis;min-width:0}
+}
+@media(pointer:coarse) and (max-height:500px){
+ html body .pf146-simple .pf149-savebar.pf156-dirty{bottom:calc(76px + env(safe-area-inset-bottom))}
+ [id]{scroll-margin-top:64px}
+ .search51,.camp298-toolbar{top:60px}
+ .directory .filters295{top:64px;max-height:calc(100dvh - 76px)}
+}
+
+/* i378 accumulate (local only, no push until user ~10am):
+   landscape-phone overlays missed portrait caps because width
+   844 > 760/768 breakpoints: notification panel could run past
+   the bottom, modal kept 32px desktop padding in 390px height,
+   dropdown menu 280px could overflow, public mobile-nav had no
+   landscape scroll cap. Chat message actions/thread delete were
+   36px taps. Coarse/mobile scoped; locks untouched. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .ifto206-actions button,.ifto206-thread-del{min-width:44px;min-height:44px}
+ .drop76-menu{max-height:min(280px,calc(100dvh - 140px));overscroll-behavior:contain}
+}
+@media(pointer:coarse) and (max-height:500px){
+ html body .notif73-panel{position:fixed;top:calc(58px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));left:auto;width:min(360px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - 74px - env(safe-area-inset-top));overflow:hidden}
+ .modal76-back{padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));align-items:center}
+ .modal76{width:min(640px,100%);max-height:calc(100dvh - 20px);padding:18px 20px calc(18px + env(safe-area-inset-bottom));border-radius:18px}
+ .modal76-head{margin-bottom:10px}
+ .modal76-foot{padding-top:12px;margin-top:12px}
+ .modal76-x{width:44px;height:44px;min-width:44px;min-height:44px}
+ .mobile-nav{max-height:calc(100dvh - 58px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ .drop76-opt{min-height:44px}
+}
+
+/* i379 accumulate (local only, no push until user ~10am):
+   form/media edge audit — iOS date/time/file inputs carry an
+   intrinsic min-width that overflows 320px cards; pre/iframe
+   could push page width; landscape auth mascot video ate the
+   short height; print kept tabbar/splash; forced-colors lost
+   focus. Mobile/coarse scoped; locks untouched. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"],input[type="file"]{min-width:0;width:100%;box-sizing:border-box}
+ textarea{max-width:100%;box-sizing:border-box}
+ pre{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+ iframe{max-width:100%}
+ ::selection{background:rgba(98,23,238,.22)}
+}
+@media(pointer:coarse) and (max-height:500px){
+ .login189-video{width:min(120px,30dvh)}
+ .signup190-video{width:84px;height:84px}
+ .auth{gap:10px}
+}
+@media print{
+ .tab328,.tab339,.splash,.cookie,.pwa314-ios,.mascot-coach{display:none!important}
+ .dash-main{padding-bottom:0!important}
+}
+@media(forced-colors:active){
+ :focus-visible{outline:2px solid Highlight;outline-offset:2px}
+ .tab328 a[aria-current="page"]{outline:1px solid Highlight}
+}
+
+/* i379 P1 overnight audit (local only, no push until user ~10am):
+   remaining 100vh shells jump with iOS browser chrome — dvh
+   upgrade where supported (vh stays the fallback, desktop
+   dvh==vh so no desktop change; .side final geometry is the
+   67px-top variant, kept exact). Segmented class-of-bug sweep:
+   every .seg74 track centers its pill vertically so no track/
+   button height mismatch can clip again (multi-row wrap tracks
+   keep auto height). Stat-icon selector sweep: plain span icon
+   variant joins the neutral-purple rule in the same payment/
+   apps contexts (perfect boxes untouched). Intentional scroll
+   rows get overscroll containment so they never chain-scroll
+   the page sideways. */
+@supports(height:100dvh){
+ .auth{min-height:100dvh!important}
+ .dash{min-height:calc(100dvh - 72px)}
+ .side{height:calc(100dvh - 67px)!important}
+}
+.seg74{align-items:center}
+.seg74 button{align-self:center;box-sizing:border-box}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .seg74{box-sizing:border-box}
+ .st75-tabs .seg74,.earn88-tabs .seg74,.ord87-tabs .seg74,.apps85-tabs .seg74{min-height:52px}
+ .earn181-card .stat74-plain,.apps348-stats .stat74-plain{background:transparent!important;color:#6217ee!important;box-shadow:none!important}
+ .earn181-card .stat74-plain svg,.apps348-stats .stat74-plain svg{color:#6217ee!important}
+ html[data-theme="dark"] .earn181-card .stat74-plain,html[data-theme="dark"] .apps348-stats .stat74-plain{color:#c4b5fd!important}
+ html[data-theme="dark"] .earn181-card .stat74-plain svg,html[data-theme="dark"] .apps348-stats .stat74-plain svg{color:#c4b5fd!important}
+ .chip-row,.tabs,.dash-mnav79,table{overscroll-behavior-x:contain}
+}
+
+/* i380 accumulate (local only, no push until user ~10am):
+   landscape phone width 844 missed the <=768 mobile layer, so
+   campaign sticky action bar + filter chips + to-do strip vanished
+   on rotate; reduced-motion users still got smooth scroll and
+   long transitions. Coarse-scoped; locks untouched. */
+@media(pointer:coarse) and (max-height:500px){
+ .sticky314{display:flex;align-items:center;justify-content:space-between;gap:14px;position:fixed;left:0;right:0;bottom:0;z-index:79;background:rgba(255,255,255,.97);border-top:1px solid var(--border);box-shadow:0 -10px 34px rgba(42,16,101,.12);padding:8px max(16px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+ .sticky314 b{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+ .sticky314 small{display:block;color:var(--gray);font-size:12px;font-weight:700}
+ .sticky314 .btn{min-height:44px;display:inline-flex;align-items:center;padding:8px 22px}
+ .chips314{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+ .chips314::-webkit-scrollbar{display:none}
+ .chips314 button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+ .chips314 button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+ .todo314{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none;overscroll-behavior-x:contain}
+ .todo314::-webkit-scrollbar{display:none}
+ .todo314 a,.todo314 button{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--lav);color:var(--purple-deep);font:inherit;font-weight:800;font-size:13.5px;border:1px solid #ddd6fe;text-decoration:none;cursor:pointer}
+ html[data-theme="dark"] .sticky314{background:rgba(21,10,51,.97)}
+ html[data-theme="dark"] .chips314 button{background:#1d1145;color:#e9d5ff}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* i381 accumulate (local only, no push until user ~10am):
+   iOS landscape text inflation, double-tap zoom delay on
+   controls, image drag ghost, cookie cap on narrow landscape. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,input,select,textarea,label{touch-action:manipulation}
+img{-webkit-user-drag:none}
+@media(pointer:coarse) and (max-height:500px){
+ .cookie{max-width:min(480px,calc(100vw - 24px));left:max(12px,env(safe-area-inset-left));right:auto}
+}
+
+/* i382 accumulate (local only, no push until user ~10am):
+   checkbox label rows were ~30px taps (creators filters,
+   login remember, admin checks), range sliders 36px outside
+   <=480, generic details summary (deals ranking) under 44px,
+   landscape focus scroll kept portrait 104px tabbar margin,
+   long emails/URLs in public cards/footer could overflow.
+   Mobile/coarse scoped; perfect boxes/badge/Settings/MyOrders/
+   Available hero untouched. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .fgroup label{min-height:44px;padding:8px 0;box-sizing:border-box}
+ .login120-remember{min-height:44px;padding:6px 0;box-sizing:border-box}
+ .login120-remember input,.auth298-check{width:20px;height:20px;flex:none}
+ .adm339-check,.adm338-check input{width:20px;height:20px;flex:none}
+ .adm338-check{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+ input[type="range"]{min-height:44px;accent-color:#6217ee}
+ details.panel>summary{min-height:44px;display:flex;align-items:center}
+ .card p,.card li,.footer p,.footer li,.footer a{overflow-wrap:anywhere}
+}
+@media(pointer:coarse) and (max-height:500px){
+ a,button,input,select,textarea,summary,[tabindex]{scroll-margin-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+
+/* i383 accumulate (local only, no push until user ~10am):
+   touch devices keep :hover after a tap, so lifted cards/buttons
+   stayed raised and the earnings bar tooltip could stick/clip
+   at the screen edge. Neutralize lift + tooltip on hover:none
+   only; resting visuals and desktop hover unchanged. */
+@media(hover:none){
+ .card:hover,.quick54-card:hover,.steps56 div:hover,.work56:hover,.work57 a:hover,.strip58 a:hover,.btn-lime:hover,.ov83-statlink:hover,.ifto59-suggest button:hover,.mascot-chips button:hover,.pf160-chan:hover{transform:none}
+ .earn88-bar:hover::after{display:none}
+}
+
+/* i384 accumulate (local only, no push until user ~10am):
+   autofill painted Chrome yellow/blue over inputs (dark text
+   unreadable), light color-scheme unset so native controls/
+   scrollbars could flip, long-press selected tabbar/segmented/
+   chip labels like a web page, caret/accent only set in spots.
+   App-feel scoped; locks/perfect boxes untouched. */
+html{color-scheme:light}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #fff inset;-webkit-text-fill-color:var(--ink);caret-color:#6217ee;transition:background-color 9999s ease-in-out 0s}
+html[data-theme="dark"] input:-webkit-autofill,html[data-theme="dark"] input:-webkit-autofill:hover,html[data-theme="dark"] input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #17142b inset;-webkit-text-fill-color:#f1f5f9}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ input,textarea{caret-color:#6217ee}
+ input[type="checkbox"],input[type="radio"]{accent-color:#6217ee}
+ .tab328,.tab339,.seg74,.chip-row,.chips314,.dash-mnav79,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ .tab328 img,.tab339 img{pointer-events:none}
+}
+
+/* i385 accumulate (local only, no push until user ~10am):
+   46 number inputs kept tiny native spin arrows that clash
+   and steal width on phones, search inputs kept native
+   decoration/cancel sizing, date picker indicator had no
+   tap affordance, .tabs/.pack86-tabs scrollers lacked the
+   webkit scrollbar hide every other rail already has.
+   Mobile/coarse scoped; locks/perfect boxes untouched. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+ input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+ input[type="search"]::-webkit-search-decoration{-webkit-appearance:none}
+ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;height:18px;width:18px;cursor:pointer;opacity:.55}
+ input[type="date"]::-webkit-calendar-picker-indicator,input[type="datetime-local"]::-webkit-calendar-picker-indicator{opacity:.6;cursor:pointer;padding:4px;margin:-4px}
+ .tabs::-webkit-scrollbar,.pack86-tabs::-webkit-scrollbar{display:none}
+ .tabs,.pack86-tabs{scrollbar-width:none}
+}
+
+/* i386 accumulate (local only, no push until user ~10am):
+   user-select/touch-callout none covered only tabbar/
+   segmented/chips/nav; every other button/link/label still
+   long-press selected or popped the iOS callout like a web
+   page, and 42 imgs could drag-ghost/callout. Content text
+   and inputs stay selectable. Mobile/coarse scoped;
+   locks/perfect boxes untouched. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ button,a,[role="button"],label,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ img{-webkit-user-drag:none;-webkit-touch-callout:none}
+ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+}
+
+/* i387 accumulate (local only, no push until user ~10am):
+   7 range sliders kept the tiny native ~16px thumb (hard to
+   grab, web-looking), 3 wide tables (minWidth 520/560) showed
+   a visible scrollbar and swipe-chained to the page, long
+   mono <code> (fingerprint/version/account) could overflow
+   its card, pack86 fieldset kept default min-inline-size so
+   it could push past 320px. Mobile/coarse scoped;
+   locks/perfect boxes untouched. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ input[type="range"]{-webkit-appearance:none;appearance:none;background:transparent}
+ input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:#ddd6fe}
+ input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#6217ee;border:3px solid #fff;box-shadow:0 2px 8px rgba(98,23,238,.35);cursor:pointer}
+ .calc input[type="range"]::-webkit-slider-thumb{background:#84cc16;box-shadow:0 2px 8px rgba(132,204,22,.4)}
+ input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:#ddd6fe}
+ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#6217ee;border:3px solid #fff;box-shadow:0 2px 8px rgba(98,23,238,.35);cursor:pointer}
+ .calc input[type="range"]::-moz-range-thumb{background:#84cc16}
+ html[data-theme="dark"] input[type="range"]::-webkit-slider-runnable-track{background:#2a1b5e}
+ html[data-theme="dark"] input[type="range"]::-moz-range-track{background:#2a1b5e}
+ table{scrollbar-width:none;overscroll-behavior-x:contain}
+ table::-webkit-scrollbar{display:none}
+ code{overflow-wrap:anywhere;word-break:break-word}
+ fieldset{min-inline-size:0;min-width:0}
+ .pack86-sheet fieldset{flex-wrap:wrap}
+}
+
+/* i388 accumulate (local only, no push until user ~10am):
+   29 select.input kept each browser's native chevron (grey,
+   inconsistent size/position, long labels ran under it) and
+   generic textarea.input could be drag-resized sideways past
+   the card / scroll-chain to the page. Mobile/coarse scoped;
+   no selects exist in Settings/profile/MyWork/Payment, locks
+   and perfect boxes/badge/Available hero untouched. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ select.input{-webkit-appearance:none;appearance:none;padding-right:40px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236217ee' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:14px}
+ html[data-theme="dark"] select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c4b5fd' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+ textarea.input{resize:vertical;max-width:100%;overscroll-behavior:contain}
+}
+
+/* i389 accumulate (local only, no push until user ~10am):
+   6 panel/adm308 <details> kept the native grey triangle
+   marker (fold49 already has the app chevron), 96 light-mode
+   placeholders kept browser-default grey (Firefox fades them
+   further), disabled .input fields washed out on iOS with no
+   affordance. Mobile/coarse scoped; locks/perfect boxes/
+   badge/Settings/MyOrders/Available hero untouched. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ details.panel>summary,details.adm308-muted>summary{list-style:none;cursor:pointer;gap:8px}
+ details.panel>summary::-webkit-details-marker,details.adm308-muted>summary::-webkit-details-marker{display:none}
+ details.panel>summary::after,details.adm308-muted>summary::after{content:"▾";margin-left:auto;color:#6217ee;font-weight:800;flex:none}
+ details.panel[open]>summary::after,details.adm308-muted[open]>summary::after{content:"▴"}
+ details.adm308-muted>summary{min-height:44px;display:flex;align-items:center}
+ input::placeholder,textarea::placeholder{color:#94a3b8;opacity:1}
+ html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#7c869c;opacity:1}
+ .input:disabled,select.input:disabled,textarea.input:disabled{opacity:.55;cursor:not-allowed;-webkit-text-fill-color:currentColor}
+}
+
+/* i390 accumulate (local only, no push until user ~10am):
+   landscape notch/Dynamic Island side insets (~47px with
+   viewport-fit=cover) were handled for tabbar/dash-main/
+   chat/modal/nav, but public .wrap (24px), header (16px,
+   dash header 32px desktop rule at 932px wide), .prose
+   (20px) and the iOS install hint (12px) still slid under
+   the notch on rotate. Coarse-landscape scoped, max() so
+   no-notch devices keep exact current padding; locks/
+   perfect boxes/badge/Settings/MyOrders/Available hero
+   untouched (dash-main already safe, not re-declared). */
+@media(pointer:coarse) and (max-height:500px){
+ .wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+ .hdr-in,.hdr-dash82 .hdr-in{padding-left:max(16px,env(safe-area-inset-left))!important;padding-right:max(16px,env(safe-area-inset-right))!important}
+ .prose{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+ .pwa314-ios{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
+}
+
+/* i391 accumulate (local only, no push until user says upload):
+   remaining horizontal rails (.seg74 segmented, .rail340,
+   chat .mascot-chips/.ifto206-rail, .ord144-tabs, header
+   .nav) and vertical overlays (.pack86-modal, .modal76,
+   .ifto216-nav, chat empty state) still chain-scrolled to
+   the page at their ends — on Android a rail-end swipe can
+   trigger browser back-navigation. Mobile/coarse scoped;
+   locks/perfect boxes/badge/Settings/MyOrders/Available
+   hero untouched (segmented geometry unchanged). */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .seg74,.rail340,.ifto58-page .mascot-chips,.ifto206-rail,.ord144-tabs,.nav{overscroll-behavior-x:contain}
+ .pack86-modal,.modal76,.ifto216-nav,.ifto206 .ifto59-empty{overscroll-behavior:contain}
+}
