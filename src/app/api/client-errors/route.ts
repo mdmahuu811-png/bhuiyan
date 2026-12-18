@@ -18,13 +18,16 @@ const clean402 = (v: unknown, max: number) =>
 export async function POST(req: Request): Promise<Response> {
   const ip = req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",").pop()?.trim() || "unknown"; // i402r12 last hop, first XFF entry is client-spoofable
   if (!(req.headers.get("content-type") || "").includes("application/json")) return Response.json({ ok: false }, { status: 415, headers: { "Cache-Control": "no-store" } });
-  if (limited402(ip)) return Response.json({ ok: false }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
+  // i402 malformed/oversized requests must not consume the quota that
+  // real error reports need: validate first, rate-limit after.
+  if (Number(req.headers.get("content-length") || 0) > 1024) return Response.json({ ok: false }, { status: 413 });
   let body: Record<string, unknown> = {};
   try {
     const raw = await req.text();
     if (raw.length > 1024) return Response.json({ ok: false }, { status: 413 });
     body = JSON.parse(raw) as Record<string, unknown>;
   } catch { return Response.json({ ok: false }, { status: 400 }); }
+  if (limited402(ip)) return Response.json({ ok: false }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
   const path = clean402(body.path, 80).split("?")[0];
   const event402 = {
     tag: "iftopia-client-error402",
@@ -32,7 +35,7 @@ export async function POST(req: Request): Promise<Response> {
     path: path.startsWith("/") ? path : "/",
     orientation: body.orientation === "landscape" ? "landscape" : "portrait",
     device: body.device === "desktop" ? "desktop" : "phone",
-    build: clean402(body.build, 40),
+    build: clean402(body.build, 40) || (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 12), // i402 server identity fallback, never empty on Vercel
     at: new Date().toISOString(),
   };
   console.log(JSON.stringify(event402));

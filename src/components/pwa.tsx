@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useLang, type Lang } from "@/lib/i18n";
+import { BUILD_ID } from "@/lib/build"; // i402 telemetry build identity
 // i314 iOS Safari never fires beforeinstallprompt: small dismissible
 // Add-to-Home-Screen hint, only in browser (never standalone), only
 // after cookie choice so it never stacks on the cookie banner.
@@ -63,7 +64,7 @@ export function PwaInstall() {
       const last402 = (window as unknown as { __errAt402?: number }).__errAt402 || 0;
       if (!sent402.has(key402) && sent402.size < 5 && Date.now() - last402 > 10000) { sent402.add(key402); (window as unknown as { __errAt402?: number }).__errAt402 = Date.now(); // i402r12 client rate 1/10s
         fetch("/api/client-errors", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: String(name).slice(0, 60), path: window.location.pathname,
+          body: JSON.stringify({ name: String(name).slice(0, 60), path: window.location.pathname, build: BUILD_ID,
             orientation: window.innerWidth > window.innerHeight ? "landscape" : "portrait",
             device: window.matchMedia("(pointer:coarse)").matches ? "phone" : "desktop" }) }).catch(() => {}); }
     } catch {} };

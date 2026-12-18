@@ -272,7 +272,7 @@ export async function POST(req: Request): Promise<Response> {
   const bearer309 = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const uid309 = bearer309 ? await verifyFirebaseToken309(bearer309) : null;
   if (!uid309) return json({ ok: false, reason: "sign_in_required" }, 401); // FAQ fallback covers guests
-  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  const ip = req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",").pop()?.trim() || "unknown"; // i402 last hop, first XFF entry is client-spoofable
   // i402 hardening within existing stack: uid AND ip limited separately
   // (rotating IP no longer resets a uid quota, many uids behind one IP
   // still capped), plus a per-instance global ceiling. Shared-store
