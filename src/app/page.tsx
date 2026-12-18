@@ -71,18 +71,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PRICING + CALCULATOR — one calm money section (Iteration 66) */}
-      <section className="sec sec66 home304-price home305-price">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">{t("pricingEyebrow63")}</span>
-            <h2>{t("homePriceTitle")}</h2>
-            
-          </div>
-          {/* i119 calculator trimmed, pricing simple */}
-        </div>
-      </section>
-
+      {/* i392 blank pricing heading section removed (content was trimmed i119);
+          pricing lives on /pricing — no empty section on home */}
       {/* FAQ + START — one calm closing section (Iteration 67) */}
       <section className="sec sec67 home123-close home124-close home293-close home304-close home305-close">
         <div className="wrap">

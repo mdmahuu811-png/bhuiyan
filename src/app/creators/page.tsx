@@ -162,7 +162,7 @@ function Directory() {
                 {shown.map((c) => <CreatorCard key={c.id} c={c} />)}
               </div>) : (
               <div className="panel" style={{ textAlign: "center", padding: 56 }}>
-                <img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{t("noMatchTitle")}</h3>
+                <img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" style={{ width: "min(220px,70vw)", height: "auto" }} /><h3>{t("noMatchTitle")}</h3>
                 <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
                 <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setVerifiedOnly(false); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button></div>
               </div>)}

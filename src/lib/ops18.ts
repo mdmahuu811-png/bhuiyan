@@ -165,14 +165,13 @@ export const MATCH_FACTORS = [
 export const MATCH_NOTE =
   "No fake precision: guests see eligibility, not a percentage. Signed-in creators " +
   "see the factor breakdown labelled as an estimate — it is not a ranking promise " +
-  "and nobody can pay to raise it. Final match model stays owner-open (A/B).";
+  "and nobody can pay to raise it.";
 export const SLOT_RACE_NOTE =
   "Applying does not reserve a slot. A slot is yours only when the brand selects " +
   "you and the order is confirmed; until then other creators can still be selected.";
 export const APPLY_GUARD_NOTE =
   "One application per creator per campaign. Duplicate/spam applications are " +
-  "collapsed, and the eligibility checklist must be confirmed before submitting — " +
-  "friction level (one-tap vs pitch-first) stays owner-open (A/B).";
+  "collapsed, and the eligibility checklist must be confirmed before submitting.";
 export const APPLICATION_STATES = [
   "applied → shortlisted → selected (order created) / rejected",
   "applied → withdrawn by creator (while open)",

@@ -44,13 +44,14 @@ export function SplashGate170() {
     // invisible layer can ever sit over the page eating taps. If
     // loading hangs, the splash stays visible (never an invisible
     // blocker); tap/Escape still skips.
-    const hold = r ? 350 : 3700; // i232 owner-approved 4s splash (fade 3.7, gone 4.0)
+    const hold = r ? 350 : window.location.pathname === "/" ? 3700 : 600; // i232 owner-approved 4s splash on home entry (fade 3.7, gone 4.0); i392 inner-page entry leaves as soon as ready
     const born326 = performance.now();
     let t1 = 0, t2 = 0, poll326 = 0;
     const leave326 = () => { setFading(true); t2 = window.setTimeout(() => setGone(true), 300); };
     const ready326 = () => document.readyState === "complete" || (document.readyState === "interactive" && !!document.querySelector("main"));
     const check326 = () => {
-      if (performance.now() - born326 >= hold && (ready326() || performance.now() - born326 >= hold + 800)) // i364 white-screen recovery: splash never traps >~4.5s { leave326(); return; }
+      // i364 white-screen recovery: splash never traps past hold + 800ms
+      if (performance.now() - born326 >= hold && (ready326() || performance.now() - born326 >= hold + 800)) { leave326(); return; }
       poll326 = window.setTimeout(check326, 200);
     };
     t1 = window.setTimeout(check326, hold);

@@ -227,7 +227,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         {!sample221 && <div style={{margin:"0 0 22px"}}><CloneCampaignButton campaign={c}/></div>}
         <AssetPackView pack={c.assetPack}/>
         <RightsMatrix value={c.rights}/>
-<div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>
+{(user || demo) && <div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>}{/* i392 guests never see Report/Block */}
 </details>{/* i245 escrow/held pipeline removed */}
       </div>
       <aside className="pay76-card sticky-card" id="apply314">

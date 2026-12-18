@@ -181,7 +181,7 @@ export function Footer() {
           <div>
             <Logo />
             <p style={{ lineHeight: 1.7, color: "#94a3b8", maxWidth: 320 }}>{t("footTagline")}</p>
-            <button className="footer-cookie" onClick={() => window.dispatchEvent(new Event("bhuiyan-cookie-settings"))}>{t("cookieSettings")}</button>
+            {/* i392 dead Cookie settings control removed; cookie banner stays removed */}
             <div style={{ marginTop: 14 }}><LangSelect82 wide /></div> {/* i234 public language in footer, header selector stays removed */}
           </div>
           {cols.map(([title, items]) => (
