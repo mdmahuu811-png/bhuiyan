@@ -288,6 +288,17 @@ html[data-theme="dark"] .adm322-acts{background:#17142b;border-top-color:#2e2a45
  .adm308 a{color:#000!important;text-decoration:none}
  @page{margin:12mm}
 }
+/* i397 in-page confirm/prompt/alert: native dialogs auto-dismiss in
+   app webviews + automation; same sheet pattern as pay sheet i322 */
+.adm397-ovl{position:fixed;inset:0;z-index:120;background:rgba(24,10,54,.6);display:flex;align-items:flex-end;justify-content:center}
+.adm397-box{background:#fff;color:inherit;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(42,16,101,.35)}
+@media(min-width:720px){.adm397-ovl{align-items:center;padding:24px}.adm397-box{border-radius:22px}}
+html[data-theme="dark"] .adm397-box{background:#17142b;color:#f1f5f9}
+.adm397-msg{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.65;font-weight:600}
+.adm397-in{width:100%;min-height:54px;border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:14px;background:transparent;color:inherit}
+.adm397-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.adm397-acts .btn{flex:1 1 150px;min-height:54px;font-size:16px}
+@media print{.adm397-ovl{display:none!important}}
 `;
 const TABS308 = [ // i329 (0.10) money-first order, badges show waiting counts
   ["overview", "🏠 Overview"], ["payouts", "💰 Payouts"], ["orders", "🎬 Orders & Proof"],
@@ -527,11 +538,12 @@ const errText309 = (err: unknown) => {
     || "sync error — check connection/permissions";
 };
 // i377 audited override retry: prompt reason with amounts, rerun once.
-async function withDupOverride377<T>(run: (reason: string) => Promise<T>): Promise<T> {
+async function withDupOverride377<T>(run: (reason: string) => Promise<T>,
+  askPrompt397: (msg: string, def?: string) => Promise<string | null>): Promise<T> {
   try { return await run(""); } catch (e) {
     const text = dupProofText377((e as Error)?.message || "");
     if (!text) throw e;
-    const reason = window.prompt(`${text}\nType the override reason to release anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
+    const reason = await askPrompt397(`${text}\nType the override reason to release anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
     if (!reason || reason.trim().length < 3) throw e;
     return run(reason.trim());
   }
@@ -886,7 +898,7 @@ export default function P() {
     if (fxNum322 > 0 && bdtPaisa322 > 0 && expectedBdt362 > 0
         && Math.abs(bdtPaisa322 - expectedBdt362) > Math.max(100, expectedBdt362 * 0.01)) {
       // i376 mismatch needs a written audited reason, not a bare confirm
-      const typed376 = window.prompt(`⚠️ BDT ${bdtEcho322(bdtPaisa322)} does not match ${money308(payCents322)} × FX ${fxNum322} = ${bdtEcho322(expectedBdt362)} (implied FX ${(bdtPaisa322 / payCents322).toFixed(2)}).\nType the override reason to save anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
+      const typed376 = await prompt397(`⚠️ BDT ${bdtEcho322(bdtPaisa322)} does not match ${money308(payCents322)} × FX ${fxNum322} = ${bdtEcho322(expectedBdt362)} (implied FX ${(bdtPaisa322 / payCents322).toFixed(2)}).\nType the override reason to save anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
       if (!typed376 || typed376.trim().length < 3) return;
       fxOverride376 = typed376.trim();
     }
@@ -912,7 +924,7 @@ export default function P() {
       // both masked accounts + amount, audited in the payment tx.
       let walletChangedReason378 = "";
       if (pre377.walletChanged378) {
-        const typed378 = window.prompt(
+        const typed378 = await prompt397(
           `⚠️ Wallet changed since request / Request-এর পর ওয়ালেট বদলেছে\n`
           + `Request account ${maskAccount322(p.account)} · current saved wallet ${pre377.savedAccountMasked378}`
           + `${pre377.savedHolder378 ? ` (${pre377.savedHolder378})` : ""} · paying ${money308(payCents322)} of remaining ${money308(pre377.remainingCents)}.\n`
@@ -1508,7 +1520,44 @@ export default function P() {
           && !(focusEl383 as HTMLButtonElement).disabled)
           focusEl383.focus({ preventScroll: true }); }, 0); }
   }
-  const confirm309 = (msg: string) => typeof window === "undefined" || window.confirm(msg); // i309 phone mis-tap guard
+  // i397 in-page confirm/prompt/alert (was native window.*): native
+  // dialogs auto-dismiss in FB/TikTok webviews and automation, so a
+  // money confirm could silently cancel. Same semantics: cancel /
+  // Escape / backdrop = nothing changes; typed text returned raw for
+  // the caller's exact-match checks; queued FIFO so sequential
+  // confirms in one handler show one at a time.
+  type Dlg397 = { kind: "confirm" | "prompt" | "alert"; msg: string;
+    def: string; resolve: (v: boolean | string | null) => void };
+  const [dlg397, setDlg397] = useState<Dlg397 | null>(null);
+  const [dlgIn397, setDlgIn397] = useState("");
+  const dlgChain397 = useRef<Promise<void>>(Promise.resolve());
+  const dlgFocus397 = useRef<HTMLElement | null>(null);
+  const ask397 = (kind: Dlg397["kind"], msg: string, def = "") =>
+    new Promise<boolean | string | null>((resolve) => {
+      dlgChain397.current = dlgChain397.current.then(() =>
+        new Promise<void>((done) => {
+          dlgFocus397.current = document.activeElement instanceof HTMLElement
+            ? document.activeElement : null;
+          setDlgIn397(def);
+          setDlg397({ kind, msg, def, resolve: (v) => {
+            setDlg397(null); resolve(v); done();
+            const f = dlgFocus397.current;
+            if (f && document.contains(f))
+              setTimeout(() => { if (document.contains(f)) f.focus({ preventScroll: true }); }, 0);
+          } });
+        }));
+    });
+  const confirm309 = (msg: string) =>
+    ask397("confirm", msg) as Promise<boolean>; // i309 mis-tap guard, i397 in-page
+  const prompt397 = (msg: string, def = "") =>
+    ask397("prompt", msg, def) as Promise<string | null>;
+  const alert397 = async (msg: string) => { await ask397("alert", msg); };
+  useEffect(() => { // i397 scroll-lock while dialog open
+    if (!dlg397) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [dlg397]);
   // i380 visible-field search (store adminSearchMatch380): no hidden
   // JSON fields; amount/name/@username/Dhaka-date forms match; rows
   // whose visible name lives in a lookup get it as extra fields.
@@ -1563,7 +1612,7 @@ export default function P() {
     // i392 every identity named in the confirm (cap 25): the old
     // first-8 + "+N more" verified people the owner never saw named
     const names339 = capped339.map((x) => x.label).join("\n");
-    if (!confirm309(`Bulk ${action} ${capped339.length} item(s)?\n${names339}\n`
+    if (!await confirm309(`Bulk ${action} ${capped339.length} item(s)?\n${names339}\n`
       + (items.length > BULK_CAP339
         ? `\nOnly the first ${BULK_CAP339} (oldest selected) run now; the rest stay selected in the queue.` : "")
       + `\n/ ${capped339.length}টি আইটেমে bulk ${action} করবেন?`)) return;
@@ -1773,7 +1822,7 @@ export default function P() {
         ⚠️ Some legacy records have no date/status — fallback list shows all.
         / কিছু পুরনো রেকর্ডে তারিখ/স্ট্যাটাস নেই — fallback-এ সব দেখানো হচ্ছে।</p>}
       {m.hasMore && <button type="button" className="btn btn-purple" disabled={m.loading}
-        onClick={() => loadersRef329.current[name]?.()}>
+        onClick={async () => loadersRef329.current[name]?.()}>
         {m.loading ? "Loading… / লোড হচ্ছে…" : "⬇ Load more / আরও দেখুন"}</button>}
     </div>;
   };
@@ -1793,8 +1842,8 @@ export default function P() {
     </DashShell>);
 
   const formDirty309 = showForm && JSON.stringify(form) !== formSnapRef376.current; // i376 any field (budget/rate/funding/rights) counts, not just title/brand/desc
-  const discardForm309 = () => !formDirty309 || confirm309("Discard the unsaved campaign form?");
-  const saveCampaign = () => {
+  const discardForm309 = async () => !formDirty309 || await confirm309("Discard the unsaved campaign form?");
+  const saveCampaign = async () => {
     if (busyRef309.current) return; // i379 never prompt/save mid-action
     // i334 brand money record: validate before any write; save after
     // the campaign (needs its id); unchanged record is never rewritten
@@ -1836,7 +1885,7 @@ export default function P() {
       || validateFundedRecord334(rec334, today334)[0] || null : null;
     let correctionReason378 = "";
     if (!guard379 && corrCents378 !== null && corrCents378 !== existingTotal378) {
-      const typed378 = window.prompt(
+      const typed378 = await prompt397(
         `⚠️ Correct brand money total / মোট সংশোধন\nRecorded total ${money308(existingTotal378)} → corrected total ${money308(corrCents378)}`
         + ` (${corrCents378 > existingTotal378 ? "+" : ""}${money308(corrCents378 - existingTotal378)}).\n`
         + `Type the correction reason (audited) / সংশোধনের কারণ লিখুন (audit হবে):`, "");
@@ -1871,7 +1920,7 @@ export default function P() {
           const commitLine392 = (cur386.selected || 0) > 0
             ? `\nCommitments (loaded orders ${campOrders392.length}${pageMeta329.orders?.hasMore ? ", truncated — tx re-checks all" : ""}): existing caps ${money308(commit392.capsCents)} · approved ${money308(commit392.approvedCents)} · future slots cap ${money308(commit392.futureCapCents)} · total ${money308(commit392.totalCents)} vs budget ${money308(newBudget386)} · headroom ${money308(commit392.headroomCents)}${commit392.ok ? "" : " ⛔ below commitments — save will be refused"}`
             : "";
-          if (!confirm309(`Save campaign changes?\nStatus ${cur386.status} → ${form.status}\nBudget ${money308(oldBudget386)} → ${money308(newBudget386)} · cap/promoter ${cur386.creatorsNeeded ? money308(Math.floor(oldBudget386 / cur386.creatorsNeeded)) : "—"} → ${form.creatorsNeeded ? money308(Math.floor(newBudget386 / form.creatorsNeeded)) : "—"}\nRate ${money308(oldRate386)}/1M → ${money308(newRate386)}/1M · slots ${cur386.creatorsNeeded || 0} → ${form.creatorsNeeded}\nSelected ${cur386.selected || 0} · applied ${appliedCount.get(editId) || 0} (loaded) · brand money recorded ${cur386.funding334 ? money308(cur386.funding334.amountCents) : cur386.fundingKnown334 === false ? "unknown" : money308(0)}${commitLine392}\nAlready-selected promoters keep their agreed order terms. / পরিবর্তন সেভ করবেন?`)) return;
+          if (!await confirm309(`Save campaign changes?\nStatus ${cur386.status} → ${form.status}\nBudget ${money308(oldBudget386)} → ${money308(newBudget386)} · cap/promoter ${cur386.creatorsNeeded ? money308(Math.floor(oldBudget386 / cur386.creatorsNeeded)) : "—"} → ${form.creatorsNeeded ? money308(Math.floor(newBudget386 / form.creatorsNeeded)) : "—"}\nRate ${money308(oldRate386)}/1M → ${money308(newRate386)}/1M · slots ${cur386.creatorsNeeded || 0} → ${form.creatorsNeeded}\nSelected ${cur386.selected || 0} · applied ${appliedCount.get(editId) || 0} (loaded) · brand money recorded ${cur386.funding334 ? money308(cur386.funding334.amountCents) : cur386.fundingKnown334 === false ? "unknown" : money308(0)}${commitLine392}\nAlready-selected promoters keep their agreed order terms. / পরিবর্তন সেভ করবেন?`)) return;
         }
       }
     }
@@ -1899,16 +1948,16 @@ export default function P() {
           : ` add378 ${addCents378}c`)
       : "");
   };
-  const editCampaign = (c: AdminCampaign, clone = false) => {
+  const editCampaign = async (c: AdminCampaign, clone = false) => {
     if (busyRef309.current) return; // i376 never swap the form mid-save
-    if (!discardForm309()) return;
+    if (!(await discardForm309())) return;
     // i388 clone confirm with every amount: budget/cap/rate/slots
     // copy, funded + selected + applied start at $0/0, draft only,
     // passed/invalid deadline clears instead of stranding the clone.
     const dl388 = clone ? cloneDeadline388(c.deadlineDate || "", todayDhaka314())
       : { deadline: c.deadlineDate || "", cleared: "" as const };
     if (clone) { const bc388 = c.budgetCents ?? Math.round((c.budget || 0) * 100);
-      if (!confirm309(`Clone "${c.title}" as a new DRAFT?\nBudget ${money308(bc388)} · ${c.creatorsNeeded || 0} slots · cap/promoter ${c.creatorsNeeded ? money308(Math.floor(bc388 / c.creatorsNeeded)) : "—"} · rate ${money308(Math.round((c.ratePerMillion || 0) * 100))}/1M\nSource: selected ${c.selected || 0}/${c.creatorsNeeded || 0} · brand money recorded ${c.funding334 ? money308(c.funding334.amountCents) : c.fundingKnown334 === false ? "unknown" : money308(0)}\nClone starts: draft · funded ${money308(0)} · selected 0 · applied 0${dl388.cleared ? `\n⚠️ Deadline ${c.deadlineDate} (${dl388.cleared}) will be CLEARED — pick a new one.` : c.deadlineDate ? ` · deadline ${c.deadlineDate}` : ""}\n/ Clone করবেন?`)) return;
+      if (!await confirm309(`Clone "${c.title}" as a new DRAFT?\nBudget ${money308(bc388)} · ${c.creatorsNeeded || 0} slots · cap/promoter ${c.creatorsNeeded ? money308(Math.floor(bc388 / c.creatorsNeeded)) : "—"} · rate ${money308(Math.round((c.ratePerMillion || 0) * 100))}/1M\nSource: selected ${c.selected || 0}/${c.creatorsNeeded || 0} · brand money recorded ${c.funding334 ? money308(c.funding334.amountCents) : c.fundingKnown334 === false ? "unknown" : money308(0)}\nClone starts: draft · funded ${money308(0)} · selected 0 · applied 0${dl388.cleared ? `\n⚠️ Deadline ${c.deadlineDate} (${dl388.cleared}) will be CLEARED — pick a new one.` : c.deadlineDate ? ` · deadline ${c.deadlineDate}` : ""}\n/ Clone করবেন?`)) return;
       newCampKey311(); } // i311 clone gets fresh idempotency key
     const loaded376 = {
       title: clone ? cloneTitle388(c.title, CAMPAIGN_TEXT_MAX383.title) : c.title, brand: c.brand,
@@ -1940,7 +1989,7 @@ export default function P() {
     // injection safe, status x method filter (payoutCsv338 in store).
     // i380 audit FIRST, fail-closed: no remote audit = no download.
     const { csv, count } = payoutCsv338(payouts, csvFilter338);
-    if (pageMeta329.payouts?.hasMore && !confirm309(
+    if (pageMeta329.payouts?.hasMore && !await confirm309(
       `CSV covers the loaded ${payouts.length} of ${pageMeta329.payouts.total ?? "?"} requests (${count} after filter). Load more first for a fuller export, or continue with loaded only?`)) return; // i329 export scope honest
     if (!await auditSensitive380("payout.csv-export", "payouts",
       `${count} rows filter=${csvFilter338.status}/${csvFilter338.method} · loaded ${payouts.length} of ${pageMeta329.payouts?.total ?? "unknown total"}${pageMeta329.payouts?.hasMore ? " · TRUNCATED (more in queue)" : ""}`)) return; // i389 scope recorded, like audit CSV
@@ -1952,11 +2001,11 @@ export default function P() {
   // i381 manual notification: confirm recipient + exact text before
   // an irreversible send (wrong-promoter mis-tap), 300-cap blocked
   // visibly (was silently sliced in store), strict store backstop.
-  const sendManualNotif381 = () => {
+  const sendManualNotif381 = async () => {
     const guard381 = notificationGuard381(notifText);
     if (!notifTo || !notifText.trim() || guard381.over > 0 || busy) return;
     const who381 = users.find((u) => u.uid === notifTo);
-    if (!confirm309(`Send notification to ${who381 ? `${who381.name} (@${who381.username})` : notifTo}?\n“${notifText.trim()}”\n(${guard381.chars}/${NOTIFICATION_MAX381})\n/ এই promoter-কে পাঠাবেন?`)) return;
+    if (!await confirm309(`Send notification to ${who381 ? `${who381.name} (@${who381.username})` : notifTo}?\n“${notifText.trim()}”\n(${guard381.chars}/${NOTIFICATION_MAX381})\n/ এই promoter-কে পাঠাবেন?`)) return;
     act("notification.manual", notifTo, async () => {
       await createNotification308(notifTo, "🔔", notifText.trim(), "/dashboard",
         `manual-${Date.now().toString(36)}-${++notifNonceRef311.current}`, true); // i311 nonce + i381 strict
@@ -1976,7 +2025,7 @@ export default function P() {
       setBackupMsg368("💾 Counting… / গুনছি…");
       const totals381 = await fetchBackupCounts381(scope381);
       const est381 = backupEstimate381(totals381, BACKUP_CAP380);
-      if (est381.needsWarn && !confirm309(
+      if (est381.needsWarn && !await confirm309(
         `Backup ${scope381 || `all ${BACKUP_COLS381.length} collections`}: ~${est381.docs.toLocaleString("en-US")} docs, approx ${formatBytes381(est381.lowBytes)}–${formatBytes381(est381.highBytes)} JSON.`
         + (est381.truncatedCols.length ? `\nTruncated at ${BACKUP_CAP380}/collection: ${est381.truncatedCols.join(", ")}.` : "")
         + (est381.unknownCols.length ? `\n⚠️ Count unknown (estimate at cap): ${est381.unknownCols.join(", ")}.` : "")
@@ -2109,6 +2158,40 @@ export default function P() {
             }}>🔎 Recheck (1 read) / যাচাই করুন</button>
             <button className="btn btn-ghost" onClick={() => setUnconfirmed329(null)}>Dismiss / বাদ দিন</button>
           </div></div>}
+        {dlg397 && <div className="adm397-ovl" role="presentation"
+          onMouseDown={(e) => { if (e.target === e.currentTarget)
+            dlg397.resolve(dlg397.kind === "alert" ? true : dlg397.kind === "prompt" ? null : false); }}>
+          <div className="adm397-box" role={dlg397.kind === "alert" ? "alertdialog" : "dialog"}
+            aria-modal="true" aria-label="Confirm / নিশ্চিত করুন"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") { e.preventDefault();
+                dlg397.resolve(dlg397.kind === "alert" ? true : dlg397.kind === "prompt" ? null : false); }
+              if (e.key === "Tab") { // keep focus inside the dialog
+                const els = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(
+                  "input,button:not([disabled])"));
+                if (!els.length) return;
+                const first = els[0], last = els[els.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+              }
+            }}>
+            <div className="adm397-msg">{dlg397.msg}</div>
+            {dlg397.kind === "prompt" && <input className="adm397-in input" autoFocus
+              value={dlgIn397} onChange={(e) => setDlgIn397(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); dlg397.resolve(dlgIn397); } }}
+              aria-label="Type here / এখানে লিখুন" />}
+            <div className="adm397-acts">
+              {dlg397.kind !== "alert" &&
+                <button type="button" className="btn btn-ghost"
+                  onClick={() => dlg397.resolve(dlg397.kind === "prompt" ? null : false)}>
+                  ✖ Cancel / বাতিল</button>}
+              <button type="button" autoFocus={dlg397.kind !== "prompt"}
+                className={"btn " + (dlg397.msg.includes("⛔") ? "adm329-danger" : "btn-purple")}
+                onClick={() => dlg397.resolve(dlg397.kind === "prompt" ? dlgIn397 : true)}>
+                ✔ {dlg397.kind === "confirm" ? "Confirm / নিশ্চিত" : "OK / ঠিক আছে"}</button>
+            </div>
+          </div>
+        </div>}
         <nav className="adm308-tabs" aria-label="Admin sections">
           {TABS308.map(([id, label]) => { const n = tabBadge329(id); return (
             <button key={id} className={`adm308-tab ${tab === id ? "on" : ""}`}
@@ -2312,7 +2395,7 @@ export default function P() {
                   if (busyRef309.current || !backfill385) return;
                   const fields385 = Object.entries(backfill385.fieldCounts)
                     .map(([k, v]) => `${k} ×${v.n} = ${money308(v.cents)}`).join("\n");
-                  if (!confirm309(`Apply backfill to ${backfill385.writes.length} doc(s)?\n${fields385}\nUnknown allocation ${backfill385.unknownAlloc385.n} (${money308(backfill385.unknownAlloc385.cents)}) NOT written · BDT unknown ${backfill385.bdtUnknown385.n} (${money308(backfill385.bdtUnknown385.usdCents)}) NOT guessed.\n/ Backfill apply করবেন?`)) return;
+                  if (!await confirm309(`Apply backfill to ${backfill385.writes.length} doc(s)?\n${fields385}\nUnknown allocation ${backfill385.unknownAlloc385.n} (${money308(backfill385.unknownAlloc385.cents)}) NOT written · BDT unknown ${backfill385.bdtUnknown385.n} (${money308(backfill385.bdtUnknown385.usdCents)}) NOT guessed.\n/ Backfill apply করবেন?`)) return;
                   busyRef309.current = true; setBusy("backfill.apply385");
                   try {
                     const r385 = await applyLegacyBackfill385(backfill385.writes);
@@ -2347,7 +2430,7 @@ export default function P() {
             </div>}
           </div>
           <div className="adm308-acts">
-            <button className="btn btn-purple" disabled={!!busy} onClick={() => { if (!discardForm309()) return; newCampKey311(); setShowForm(true); setEditId(null); setCloneFrom388(""); setForm(emptyForm308()); syncCampRaw383(emptyForm308()); formSnapRef376.current=JSON.stringify(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; goTab329("campaigns"); }}>＋ New Campaign</button>
+            <button className="btn btn-purple" disabled={!!busy} onClick={async () => { if (!(await discardForm309())) return; newCampKey311(); setShowForm(true); setEditId(null); setCloneFrom388(""); setForm(emptyForm308()); syncCampRaw383(emptyForm308()); formSnapRef376.current=JSON.stringify(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; goTab329("campaigns"); }}>＋ New Campaign</button>
             <button className="btn btn-ghost" disabled={!!busy || refreshing390 > 0} onClick={() => refresh()}>{refreshing390 > 0 ? "↻ Refreshing… / রিফ্রেশ হচ্ছে…" : "↻ Refresh data"}</button>
           </div>
         </>}
@@ -2356,7 +2439,7 @@ export default function P() {
           <div className="panel"><h3>Campaign moderation</h3>
             {pageMeta329.applications?.hasMore && <p className="adm308-muted">⚠️ Applied counts: loaded applications only.</p>}
             <div className="adm308-acts">
-              <button className="btn btn-purple" disabled={!!busy} onClick={() => { if (showForm && !discardForm309()) return; if (!showForm) newCampKey311(); setShowForm(!showForm); setEditId(null); setCloneFrom388(""); setForm(emptyForm308()); syncCampRaw383(emptyForm308()); formSnapRef376.current=JSON.stringify(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; }}>
+              <button className="btn btn-purple" disabled={!!busy} onClick={async () => { if (showForm && !(await discardForm309())) return; if (!showForm) newCampKey311(); setShowForm(!showForm); setEditId(null); setCloneFrom388(""); setForm(emptyForm308()); syncCampRaw383(emptyForm308()); formSnapRef376.current=JSON.stringify(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; }}>
                 {showForm ? "Close form" : "＋ New Campaign"}</button>
             </div>
             {showForm && <fieldset disabled={!!busy} style={{ marginTop: 16, border: 0, padding: 0, minWidth: 0 }}>
@@ -2551,25 +2634,25 @@ export default function P() {
                     {pageMeta329.orders?.hasMore ? " (loaded orders only)" : ""}</>; })()}
                 </div>
               <div className="adm308-acts">
-                <button className="btn btn-ghost" disabled={!!busy} onClick={() => editCampaign(c)}>✏️ Edit</button>
-                <button className="btn btn-ghost" disabled={!!busy} onClick={() => editCampaign(c, true)}>📄 Clone</button>
+                <button className="btn btn-ghost" disabled={!!busy} onClick={async () => editCampaign(c)}>✏️ Edit</button>
+                <button className="btn btn-ghost" disabled={!!busy} onClick={async () => editCampaign(c, true)}>📄 Clone</button>
                 {["draft", "paused"].includes(c.status) && <button className="btn btn-lime" disabled={!!busy || offline329}
-                  onClick={() => { const bc376 = c.budgetCents ?? Math.round((c.budget || 0) * 100);
-                    if (confirm309(`Go live with "${c.title}"?\nBudget ${money308(bc376)} · ${c.creatorsNeeded || 0} slots · cap/promoter ${c.creatorsNeeded ? money308(Math.floor(bc376 / c.creatorsNeeded)) : "—"} · rate ${money308(Math.round((c.ratePerMillion || 0) * 100))}/1M · brand money recorded ${c.funding334 ? money308(c.funding334.amountCents) : c.fundingKnown334 === false ? "unknown" : money308(0)}${c.deadlineDate ? ` · deadline ${c.deadlineDate}` : ""}\nPromoters will see it and can apply. / লাইভ করবেন?`)) act("campaign.live", c.id, () => setCampaignStatus(c.id, "live")); }}>✔ Go live</button>}
+                  onClick={async () => { const bc376 = c.budgetCents ?? Math.round((c.budget || 0) * 100);
+                    if (await confirm309(`Go live with "${c.title}"?\nBudget ${money308(bc376)} · ${c.creatorsNeeded || 0} slots · cap/promoter ${c.creatorsNeeded ? money308(Math.floor(bc376 / c.creatorsNeeded)) : "—"} · rate ${money308(Math.round((c.ratePerMillion || 0) * 100))}/1M · brand money recorded ${c.funding334 ? money308(c.funding334.amountCents) : c.fundingKnown334 === false ? "unknown" : money308(0)}${c.deadlineDate ? ` · deadline ${c.deadlineDate}` : ""}\nPromoters will see it and can apply. / লাইভ করবেন?`)) act("campaign.live", c.id, () => setCampaignStatus(c.id, "live")); }}>✔ Go live</button>}
                 {c.status === "live" && <button className="btn btn-ghost" disabled={!!busy || offline329}
-                  onClick={() => { const bc376 = c.budgetCents ?? Math.round((c.budget || 0) * 100);
+                  onClick={async () => { const bc376 = c.budgetCents ?? Math.round((c.budget || 0) * 100);
                     const co386 = orders.filter((o) => o.campaignId === c.id);
                     const rem386 = co386.reduce((x, o) => x + centsOf250(o) - (o.paidCents311 || 0), 0);
-                    if (confirm309(`Pause "${c.title}"?\nBudget ${money308(bc376)} · selected ${c.selected || 0}/${c.creatorsNeeded || 0} · applied ${appliedCount.get(c.id) || 0} (loaded) · brand money recorded ${c.funding334 ? money308(c.funding334.amountCents) : c.fundingKnown334 === false ? "unknown" : money308(0)}\nLoaded orders ${co386.length} · remaining ${money308(rem386)}${pageMeta329.orders?.hasMore ? " (loaded orders only)" : ""}. Unpaid orders stay payable; new applications stop. / Pause করবেন?`)) act("campaign.paused", c.id, () => setCampaignStatus(c.id, "paused")); }}>⏸ Pause</button>}
+                    if (await confirm309(`Pause "${c.title}"?\nBudget ${money308(bc376)} · selected ${c.selected || 0}/${c.creatorsNeeded || 0} · applied ${appliedCount.get(c.id) || 0} (loaded) · brand money recorded ${c.funding334 ? money308(c.funding334.amountCents) : c.fundingKnown334 === false ? "unknown" : money308(0)}\nLoaded orders ${co386.length} · remaining ${money308(rem386)}${pageMeta329.orders?.hasMore ? " (loaded orders only)" : ""}. Unpaid orders stay payable; new applications stop. / Pause করবেন?`)) act("campaign.paused", c.id, () => setCampaignStatus(c.id, "paused")); }}>⏸ Pause</button>}
                 {["draft", "live", "paused"].includes(c.status) && <button className="btn adm329-danger" disabled={!!busy || offline329}
-                  onClick={() => { const bc376 = c.budgetCents ?? Math.round((c.budget || 0) * 100);
+                  onClick={async () => { const bc376 = c.budgetCents ?? Math.round((c.budget || 0) * 100);
                     const co386 = orders.filter((o) => o.campaignId === c.id);
                     const rem386 = co386.reduce((x, o) => x + centsOf250(o) - (o.paidCents311 || 0), 0);
-                    if (confirm309(`Close "${c.title}"?\nBudget ${money308(bc376)} · selected ${c.selected || 0}/${c.creatorsNeeded || 0} · applied ${appliedCount.get(c.id) || 0} (loaded) · brand money recorded ${c.funding334 ? money308(c.funding334.amountCents) : c.fundingKnown334 === false ? "unknown" : money308(0)}\nLoaded orders ${co386.length} · remaining ${money308(rem386)}${pageMeta329.orders?.hasMore ? " (loaded orders only)" : ""}. Unpaid orders stay payable; applied promoters can no longer be selected unless reopened as draft and gone live again. / Close করবেন?`)) act("campaign.closed", c.id, () => setCampaignStatus(c.id, "closed")); }}>🗄 Close</button>}
+                    if (await confirm309(`Close "${c.title}"?\nBudget ${money308(bc376)} · selected ${c.selected || 0}/${c.creatorsNeeded || 0} · applied ${appliedCount.get(c.id) || 0} (loaded) · brand money recorded ${c.funding334 ? money308(c.funding334.amountCents) : c.fundingKnown334 === false ? "unknown" : money308(0)}\nLoaded orders ${co386.length} · remaining ${money308(rem386)}${pageMeta329.orders?.hasMore ? " (loaded orders only)" : ""}. Unpaid orders stay payable; applied promoters can no longer be selected unless reopened as draft and gone live again. / Close করবেন?`)) act("campaign.closed", c.id, () => setCampaignStatus(c.id, "closed")); }}>🗄 Close</button>}
                 {["closed", "cancelled"].includes(c.status) && <button className="btn btn-ghost" disabled={!!busy || offline329}
-                  onClick={() => { if (confirm309(`Reopen "${c.title}" as draft? It stays hidden until you go live again.`)) act("campaign.draft", c.id, () => setCampaignStatus(c.id, "draft")); }}>↩ Reopen as draft</button>}
+                  onClick={async () => { if (await confirm309(`Reopen "${c.title}" as draft? It stays hidden until you go live again.`)) act("campaign.draft", c.id, () => setCampaignStatus(c.id, "draft")); }}>↩ Reopen as draft</button>}
                 {!["draft", "live", "paused", "closed", "completed", "cancelled"].includes(c.status) && <button className="btn btn-ghost" disabled={!!busy || offline329}
-                  onClick={() => { if (confirm309(`Unknown status "${c.status}" on "${c.title}" — move to draft? Budget ${money308(c.budgetCents ?? Math.round((c.budget || 0) * 100))} · selected ${c.selected || 0}/${c.creatorsNeeded || 0}. It stays hidden until you go live again. / অজানা status — draft-এ নেবেন?`)) act("campaign.draft", c.id, () => setCampaignStatus(c.id, "draft")); }}>↩ Move to draft (unknown status)</button>}
+                  onClick={async () => { if (await confirm309(`Unknown status "${c.status}" on "${c.title}" — move to draft? Budget ${money308(c.budgetCents ?? Math.round((c.budget || 0) * 100))} · selected ${c.selected || 0}/${c.creatorsNeeded || 0}. It stays hidden until you go live again. / অজানা status — draft-এ নেবেন?`)) act("campaign.draft", c.id, () => setCampaignStatus(c.id, "draft")); }}>↩ Move to draft (unknown status)</button>}
               </div>
             </div>
           ))}
@@ -2589,18 +2672,18 @@ export default function P() {
               <span className="adm308-muted"> · {chosen339.length}/{eligible339.length} selected / সিলেক্ট করা{pageMeta329.applications?.hasMore ? ` · ⚠️ loaded ${apps.length} of ${pageMeta329.applications.total ?? "?"} only — Load more below for the rest / শুধু লোড করা` : ""}</span>
               <div className="adm308-acts">
                 <button className="btn btn-ghost" data-bulkselect384="1" disabled={!!busy}
-                  onClick={() => setSel339((m) => ({ ...m,
+                  onClick={async () => setSel339((m) => ({ ...m,
                     applications: eligible339.slice(0, BULK_CAP339).map((a) => a.id) }))}>
                   Select oldest {Math.min(BULK_CAP339, eligible339.length)} / পুরনো {Math.min(BULK_CAP339, eligible339.length)}টি সিলেক্ট</button>
                 <button className="btn btn-purple" disabled={!!busy || !chosen339.length || lookupFail371.includes("applications")}
-                  onClick={() => bulkAct339("shortlist", "applications",
+                  onClick={async () => bulkAct339("shortlist", "applications",
                     chosen339.map((a) => { const bc387 = campOf360(a.campaignId);
                       return { id: a.id, // i387 bulk confirm shows cap at stake
                         label: `${users.find((x) => x.uid === a.creatorUid)?.name || a.creatorName || "Promoter"} — ${a.campaignTitle}${bc387?.creatorsNeeded ? ` · cap ${money308(Math.floor((bc387.budgetCents ?? Math.round(bc387.budget * 100)) / bc387.creatorsNeeded))}` : ""}` }; }),
                     (id) => shortlistApplication308(id, true))}>
                   ⭐ Shortlist selected ({chosen339.length}) / সিলেক্ট করা shortlist করুন</button>
                 {!!chosen339.length && <button className="btn btn-ghost" disabled={!!busy}
-                  onClick={(e) => { e.currentTarget.closest("[data-bulkbar384]")?.querySelector<HTMLElement>("[data-bulkselect384]")?.focus({ preventScroll: true }); setSel339((m) => ({ ...m, applications: [] })); }}>Clear / বাদ দিন</button>}
+                  onClick={async (e) => { e.currentTarget.closest("[data-bulkbar384]")?.querySelector<HTMLElement>("[data-bulkselect384]")?.focus({ preventScroll: true }); setSel339((m) => ({ ...m, applications: [] })); }}>Clear / বাদ দিন</button>}
               </div></div>; })()}
           {[...oldestFirst339(apps.filter((a) => a.status === "applied")),
             ...oldestFirst339(apps.filter((a) => a.status !== "applied"))]
@@ -2647,7 +2730,7 @@ export default function P() {
                 <button type="button" className="btn btn-ghost adm339-expand"
                   aria-expanded={open339}
                   aria-label={`${open339 ? "Hide" : "Show"} details for ${u?.name || a.creatorName || "promoter"}`}
-                  onClick={() => setExp339((m) => ({ ...m, [expKey339]: !open339 }))}>
+                  onClick={async () => setExp339((m) => ({ ...m, [expKey339]: !open339 }))}>
                   {open339 ? "▴ Hide / লুকান" : "▾ Details / বিস্তারিত"}</button>
               </div>
               {open339 && <>
@@ -2679,7 +2762,7 @@ export default function P() {
                 <div className="adm308-acts">
                   <button className="btn btn-lime" disabled={!!busy || offline329 || !!selectBlock369}
                     title={selectBlock369 || undefined}
-                    aria-disabled={!!selectBlock369} onClick={() => {
+                    aria-disabled={!!selectBlock369} onClick={async () => {
                     const camp314 = campOf360(a.campaignId);
                     // i334 warn + override with audited reason unless the
                     // recorded brand money fully funds the budget.
@@ -2696,17 +2779,17 @@ export default function P() {
                         : "This campaign is UNFUNDED — no brand money recorded.";
                       const cap376 = camp314 && (camp314.creatorsNeeded || 0) > 0
                         ? Math.floor((camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100)) / camp314.creatorsNeeded!) : null;
-                      const typed334 = window.prompt(
+                      const typed334 = await prompt397(
                         `⚠️ ${why334}\n${u?.name || a.creatorName || "Promoter"} — "${a.campaignTitle}"${cap376 !== null ? ` · cap/promoter ${money308(cap376)}` : ""}${camp314 ? ` · budget ${money308(camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100))} · slots ${camp314.selected || 0}/${camp314.creatorsNeeded || 0} · rate ${money308(Math.round((camp314.ratePerMillion || 0) * 100))}/1M` : ""}\nSelecting creates a real payout liability.\n`
                         + "Type the override reason to continue (audited) / Override-এর কারণ লিখুন (audit হবে):", "");
                       if (!typed334 || typed334.trim().length < 3) return;
                       unfundedReason334 = typed334.trim();
                     }
-                    if (!unfundedReason334 && camp314 && !confirm309(
+                    if (!unfundedReason334 && camp314 && !await confirm309(
                       `Select ${u?.name || a.creatorName || "promoter"} for "${a.campaignTitle}"?\nBudget ${money308(camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100))} · brand money recorded ${money308(truth334?.recordedCents || 0)} · slots ${camp314.selected || 0}/${camp314.creatorsNeeded || 0} · cap/promoter ${(camp314.creatorsNeeded || 0) > 0 ? money308(Math.floor((camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100)) / camp314.creatorsNeeded!)) : "—"} · rate ${money308(Math.round((camp314.ratePerMillion || 0) * 100))}/1M\n/ সিলেক্ট করবেন?`)) return; // i376 funded select was one-tap, no amounts
-                    if (u && !u.verified && !confirm309("This promoter is not verified yet. Select anyway?")) return;
+                    if (u && !u.verified && !await confirm309("This promoter is not verified yet. Select anyway?")) return;
                     const override311 = briefState311 === "changed";
-                    if (override311 && !confirm309("Campaign terms changed since this promoter applied. Select them under the UPDATED terms?")) return;
+                    if (override311 && !await confirm309("Campaign terms changed since this promoter applied. Select them under the UPDATED terms?")) return;
                     act("application.select" + (override311 ? ".brief-override" : "")
                       + (unfundedReason334 ? ".unfunded-override334" : ""), a.id,
                     async () => { await selectApplication239(user?.uid || "admin", a.id,
@@ -2714,9 +2797,9 @@ export default function P() {
                     { uid: a.creatorUid, icon: "🎉", text: `You were selected for "${a.campaignTitle}"${override311 ? " under the updated campaign terms — please re-check the brief, rate and deadline" : ""}. Post the logo and submit proof from your order.`, href: "/dashboard/my-work?view=orders" });
                   }}>
                     ✔ Select promoter</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("application.shortlist", a.id,
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("application.shortlist", a.id,
                     () => shortlistApplication308(a.id, !a.shortlisted308))}>{a.shortlisted308 ? "☆ Unshortlist" : "⭐ Shortlist"}</button>
-                  <button className="btn btn-ghost" disabled={!!busy || (notes[a.id] || "").trim().length > 500} onClick={() => { if (!confirm309(
+                  <button className="btn btn-ghost" disabled={!!busy || (notes[a.id] || "").trim().length > 500} onClick={async () => { if (!await confirm309(
                     `Reject ${u?.name || a.creatorName || "promoter"} — "${a.campaignTitle}"?${camp311 ? `\nBudget ${money308(camp311.budgetCents ?? Math.round(camp311.budget * 100))} · cap/promoter ${(camp311.creatorsNeeded || 0) > 0 ? money308(Math.floor((camp311.budgetCents ?? Math.round(camp311.budget * 100)) / camp311.creatorsNeeded!)) : "—"} · rate ${money308(Math.round((camp311.ratePerMillion || 0) * 100))}/1M · slots ${camp311.selected || 0}/${camp311.creatorsNeeded || 0}` : ""}${notes[a.id]?.trim() ? `\nReason sent: ${notes[a.id].trim()}` : "\nNo reason written."}\nThey may reapply. / Reject করবেন?`)) return; act("application.reject", a.id,
                     () => rejectApplication308(a.id, notes[a.id] || ""),
                     { uid: a.creatorUid, icon: "📨", text: `Your application for "${a.campaignTitle}" was not selected this time.${notes[a.id]?.trim() ? " Reason: " + notes[a.id].trim() : ""} You may apply again or to other campaigns.`, href: "/dashboard/campaigns" }); }}>
@@ -2749,7 +2832,7 @@ export default function P() {
           <div className="adm308-acts">
             <button className="btn btn-ghost" disabled={!!busy || offline329} onClick={async () => {
               if (busyRef309.current) return;
-              if (!confirm309("Register already-approved proof links into the duplicate registry? Existing registrations are never overwritten; duplicates are reported with amounts. / আগের approved proof registry-তে তুলবেন?")) { setResult362({ ok: false, text: "Proof registry seed cancelled / বাতিল হয়েছে — কিছু বদলায়নি" }); return; } // i396 cancel was silent
+              if (!await confirm309("Register already-approved proof links into the duplicate registry? Existing registrations are never overwritten; duplicates are reported with amounts. / আগের approved proof registry-তে তুলবেন?")) { setResult362({ ok: false, text: "Proof registry seed cancelled / বাতিল হয়েছে — কিছু বদলায়নি" }); return; } // i396 cancel was silent
               busyRef309.current = true; setBusy("proof.registry.seed377");
               try {
                 const r377 = await seedProofRegistry377();
@@ -2875,14 +2958,14 @@ export default function P() {
                 <div className="adm308-acts">
                   <button className="btn btn-ghost" disabled={!!busy || !(corr324[o.id]?.link || "").trim()
                     || (corr324[o.id]?.reason || "").trim().length < 3}
-                    onClick={() => { const dupCorr362 = orders.filter((x) => x.id !== o.id
+                    onClick={async () => { const dupCorr362 = orders.filter((x) => x.id !== o.id
                         && proofFingerprint378(x.proof?.liveLink || x.proofLink || "")
                           === proofFingerprint378(corr324[o.id].link.trim())); // i378 variants too
-                      if (dupCorr362.length && !confirm309(`⚠️ This correction link is already the proof on ${dupCorr362.length} other loaded order(s): ${dupCorr362.map((x) => x.id).join(", ")}. One post must not be paid twice. Correct anyway? / এই লিংক অন্য অর্ডারের প্রমাণ — তবু সংশোধন করবেন?`)) return; // i362 dup guard
-                      if (proofFingerprintWeak379(corr324[o.id].link.trim()) && !confirm309(`⚠️ Correction link is a shortlink / has no post id — long-form duplicate would not auto-block. Order amount ${money308(centsOf250(o))}. Correct anyway? / সংশোধনের লিংক shortlink — তবু সংশোধন করবেন?`)) return; // i379
-                      if (!confirm309("Correct the frozen proof link? The old version stays in history and this is audited.")) return;
+                      if (dupCorr362.length && !await confirm309(`⚠️ This correction link is already the proof on ${dupCorr362.length} other loaded order(s): ${dupCorr362.map((x) => x.id).join(", ")}. One post must not be paid twice. Correct anyway? / এই লিংক অন্য অর্ডারের প্রমাণ — তবু সংশোধন করবেন?`)) return; // i362 dup guard
+                      if (proofFingerprintWeak379(corr324[o.id].link.trim()) && !await confirm309(`⚠️ Correction link is a shortlink / has no post id — long-form duplicate would not auto-block. Order amount ${money308(centsOf250(o))}. Correct anyway? / সংশোধনের লিংক shortlink — তবু সংশোধন করবেন?`)) return; // i379
+                      if (!await confirm309("Correct the frozen proof link? The old version stays in history and this is audited.")) return;
                       act("order.proof.correct324", o.id,
-                        () => withDupOverride377((dupReason377) => adminCorrectProof324(o.id, corr324[o.id].link, corr324[o.id].reason, dupReason377)), // i377 registry
+                        () => withDupOverride377((dupReason377) => adminCorrectProof324(o.id, corr324[o.id].link, corr324[o.id].reason, dupReason377), prompt397), // i377 registry
                         undefined, cutSafe384(corr324[o.id].reason.trim(), 300)); }}>
                     🔒 Correct frozen proof / frozen প্রমাণ সংশোধন</button>
                 </div>
@@ -2897,14 +2980,14 @@ export default function P() {
               <div className="adm308-acts">
                 {["open", "recount-ok", "views-adjusted", "fake-views-warning", "fake-views-strike"].map((st) =>
                   <button key={st} className="btn btn-ghost" disabled={!!busy || o.recount341?.status === st}
-                    onClick={() => {
+                    onClick={async () => {
                       // i386 views-adjusted moves REAL money now:
                       // new amount + note + confirm with old→new,
                       // paid-so-far and delta; other outcomes state
                       // plainly that money does not move.
                       if (st === "views-adjusted") {
                         const cur386 = centsOf250(o);
-                        const typed386 = window.prompt(
+                        const typed386 = await prompt397(
                           `Views-adjusted recount — ${o.withName}\nCurrent amount ${money308(cur386)} · already paid out ${money308(paidCents311)} · counted views ${(o.countedViews || 0).toLocaleString("en-US")} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"}\nType the NEW amount in USD (exact cents):\n/ নতুন amount USD-তে লিখুন:`,
                           (cur386 / 100).toFixed(2));
                         if (typed386 === null) return;
@@ -2912,23 +2995,23 @@ export default function P() {
                         if (!typed386.trim() || !Number.isFinite(Number(typed386)) || newCents386 < 0
                             || Math.abs(Number(typed386) * 100 - newCents386) > 0.001) {
                           setResult362({ ok: false, text: "⛔ New amount must be exact USD cents. Nothing was saved. / Amount ঠিক cents-এ লিখুন। কিছু সেভ হয়নি।" }); return; }
-                        const note386 = window.prompt(
+                        const note386 = await prompt397(
                           `Recount views-adjusted ${money308(cur386)} → ${money308(newCents386)} (${newCents386 >= cur386 ? "+" : "−"}${money308(Math.abs(newCents386 - cur386))}) — reason (promoter is notified):`);
                         if (note386 === null) return;
                         if (note386.trim().length < 3) {
                           setResult362({ ok: false, text: "⛔ Recount outcome needs a note (3+ characters). Nothing was saved. / Note লাগবে।" }); return; }
-                        if (!confirm309(`Adjust ${o.withName}'s amount ${money308(cur386)} → ${money308(newCents386)}? Earned/available recompute immediately; already paid ${money308(paidCents311)} does not move. Blocked while a payout request is open.\n/ Amount ${money308(cur386)} → ${money308(newCents386)} করবেন?`)) return;
+                        if (!await confirm309(`Adjust ${o.withName}'s amount ${money308(cur386)} → ${money308(newCents386)}? Earned/available recompute immediately; already paid ${money308(paidCents311)} does not move. Blocked while a payout request is open.\n/ Amount ${money308(cur386)} → ${money308(newCents386)} করবেন?`)) return;
                         act("order.recount.views-adjusted", o.id,
                           () => setRecount341(o.id, st, note386, newCents386),
                           { uid: o.creatorUid, icon: "🧮", text: `Recount adjustment for "${o.campaignTitle || o.title}": amount ${money308(cur386)} → ${money308(newCents386)}. Reason: ${note386.trim()}`, href: "/dashboard/payment" },
                           `${money308(cur386)}->${money308(newCents386)} ${note386.trim()}`);
                         return;
                       }
-                      const note = st === "open" ? "" : window.prompt(`Recount ${st} — note (money stays ${money308(centsOf250(o))})`);
+                      const note = st === "open" ? "" : await prompt397(`Recount ${st} — note (money stays ${money308(centsOf250(o))})`);
                       if (note === null) return; // i356 cancel = no penalty
                       if (st !== "open" && (note || "").trim().length < 3) {
                         setResult362({ ok: false, text: "⛔ Recount outcome needs a note (3+ characters). Nothing was saved. / Note লাগবে।" }); return; } // i385
-                      if (st !== "open" && !confirm309(`Recount ${st} for ${o.withName}? Amount stays ${money308(centsOf250(o))} — this outcome moves no money. / টাকা ${money308(centsOf250(o))}-ই থাকবে।`)) return; // i386
+                      if (st !== "open" && !await confirm309(`Recount ${st} for ${o.withName}? Amount stays ${money308(centsOf250(o))} — this outcome moves no money. / টাকা ${money308(centsOf250(o))}-ই থাকবে।`)) return; // i386
                       act("order.recount." + st, o.id, () => setRecount341(o.id, st, note || ""), undefined, note || st); }}>{st}</button>)}
               </div>
               {o.adminNote && <div className="adm308-muted">Admin note: {o.adminNote}</div>}
@@ -2937,20 +3020,20 @@ export default function P() {
                 return <div key={idx} className="adm308-muted" style={{ marginTop: 8 }}>
                   ⏳ Extension requested to {e.newDate}: {e.reason}
                   <div className="adm308-acts">
-                    <button className="btn btn-lime" disabled={!!busy} onClick={() => act("order.extension.confirm", o.id,
+                    <button className="btn btn-lime" disabled={!!busy} onClick={async () => act("order.extension.confirm", o.id,
                       () => decideExtension308(o, idx, true),
                       { uid: o.creatorUid, icon: "⏳", text: `Deadline extended to ${e.newDate} for "${o.campaignTitle || o.title}".`, href: "/dashboard/my-work?view=orders" })}>Confirm extension</button>
-                    <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.extension.decline", o.id,
+                    <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("order.extension.decline", o.id,
                       () => decideExtension308(o, idx, false))}>Decline</button>
                   </div></div>;
               })}
               {o.cancelRequestStatus === "requested" && <div className="adm308-muted" style={{ marginTop: 8 }}>
                 🚫 Promoter requested cancellation.
                 <div className="adm308-acts">
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.cancel.approve", o.id,
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("order.cancel.approve", o.id,
                     () => decideCancel308(o, true),
                     { uid: o.creatorUid, icon: "🚫", text: `Your order "${o.campaignTitle || o.title}" was cancelled.`, href: "/dashboard/my-work?view=orders" })}>Approve cancel</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("order.cancel.reject", o.id,
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("order.cancel.reject", o.id,
                     () => decideCancel308(o, false))}>Reject cancel</button>
                 </div></div>}
               {!paid && <>
@@ -2990,19 +3073,19 @@ export default function P() {
                 {!o.proofLink && !o.proof?.liveLink && <p className="adm308-muted">No proof submitted yet. / এখনো প্রমাণ জমা হয়নি।</p>}
                 {amtCents338 <= 0 && (o.proofLink || o.proof?.liveLink) && <p className="adm308-muted">⛔ Approve blocked: amount is $0.00 — enter counted views / amount first. / টাকা $0 — আগে views/amount লিখুন।</p>}
                 <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy || offline329 || verdictBlock338 || amtCents338 <= 0 || (!o.proofLink && !o.proof?.liveLink)} title={offline329 ? ERR309["offline329"] : amtCents338 <= 0 ? ERR309["approve-amount-zero362"] : undefined} onClick={() => {
+                  <button className="btn btn-lime" disabled={!!busy || offline329 || verdictBlock338 || amtCents338 <= 0 || (!o.proofLink && !o.proof?.liveLink)} title={offline329 ? ERR309["offline329"] : amtCents338 <= 0 ? ERR309["approve-amount-zero362"] : undefined} onClick={async () => {
                     if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { setResult362({ ok: false, text: "Failed: " + ERR309["invalid-views-amount"] }); return; } // i313 NaN never reaches store
-                    if (dup338.length && !confirm309(`⚠️ Same proof link is on ${dup338.length} other order(s). Approve anyway? One post must not be paid twice. / একই প্রমাণ লিংক অন্য অর্ডারে আছে — তবু approve করবেন?`)) return; // i338 duplicate guard
-                    if (proofUrl338 && proofFingerprintWeak379(proofUrl338) && !confirm309(`⚠️ Shortlink proof — post id hidden, long-form duplicate would not auto-block. You opened it and verified this exact post? Approve ${money308(amtCents338)} anyway? / Shortlink — খুলে এই পোস্টটাই যাচাই করেছেন? ${money308(amtCents338)} approve করবেন?`)) return; // i379 weak fingerprint
-                    if (overExpected338 && !confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. You re-checked the live post? Approve anyway? / ভিউ আশার ৩ গুণের বেশি — লাইভ পোস্ট আবার দেখেছেন?`)) return; // i338 >3x guard
-                    if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
-                    if (suggested > 0 && Math.abs(amt - suggested) > Math.max(0.01, suggested * 0.1) && !confirm309(`Amount $${amt.toFixed(2)} differs from views×rate suggestion $${suggested.toFixed(2)}. Continue?`)) return; // i314 extra-zero typo guard
+                    if (dup338.length && !await confirm309(`⚠️ Same proof link is on ${dup338.length} other order(s). Approve anyway? One post must not be paid twice. / একই প্রমাণ লিংক অন্য অর্ডারে আছে — তবু approve করবেন?`)) return; // i338 duplicate guard
+                    if (proofUrl338 && proofFingerprintWeak379(proofUrl338) && !await confirm309(`⚠️ Shortlink proof — post id hidden, long-form duplicate would not auto-block. You opened it and verified this exact post? Approve ${money308(amtCents338)} anyway? / Shortlink — খুলে এই পোস্টটাই যাচাই করেছেন? ${money308(amtCents338)} approve করবেন?`)) return; // i379 weak fingerprint
+                    if (overExpected338 && !await confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. You re-checked the live post? Approve anyway? / ভিউ আশার ৩ গুণের বেশি — লাইভ পোস্ট আবার দেখেছেন?`)) return; // i338 >3x guard
+                    if (paidCents311 > 0 && Math.round(amt * 100) > centsOf250(o) && !await confirm309(`This order already paid out ${money308(paidCents311)}. Increase its amount to ${money308(Math.round(amt * 100))}?`)) return;
+                    if (suggested > 0 && Math.abs(amt - suggested) > Math.max(0.01, suggested * 0.1) && !await confirm309(`Amount $${amt.toFixed(2)} differs from views×rate suggestion $${suggested.toFixed(2)}. Continue?`)) return; // i314 extra-zero typo guard
                     const capOverride311 = capCents309 <= 0 && amt > 0;
                     // i375 unknown cap = no ceiling exists, so a plain
                     // OK tap is not enough: owner types the exact USD
                     // amount, seeing amount + views + rate together.
                     if (capOverride311) {
-                      const typed375 = window.prompt(
+                      const typed375 = await prompt397(
                         `⛔ Per-promoter cap is UNKNOWN — no ceiling protects this approve.\nAmount: ${money308(amtCents338)} · Counted views: ${viewsEcho338(views)} · Rate: $${o.ratePerMillion ?? "—"}/1M · Suggested: $${suggested.toFixed(2)}\nType the exact amount in USD to approve (e.g. ${(amtCents338 / 100).toFixed(2)}):\n/ Cap অজানা — approve করতে ঠিক amount-টা USD-তে লিখুন:`, "");
                       if (typed375 === null || Math.round(Number(typed375) * 100) !== amtCents338) {
                         setResult362({ ok: false, text: "Approve cancelled — typed amount did not match " + money308(amtCents338) + ". Nothing saved. / Approve বাতিল — লেখা amount মেলেনি, কিছু সেভ হয়নি।" });
@@ -3010,15 +3093,15 @@ export default function P() {
                       }
                     }
                     act("order.proof.approve" + (capOverride311 ? ".cap-override" : ""), o.id,
-                    () => withDupOverride377((dupReason377) => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311, dupReason377)), // i377 registry
+                    () => withDupOverride377((dupReason377) => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311, dupReason377), prompt397), // i377 registry
                     { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/payment" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`); }}>
                     ✔ Approve {money308(amtCents338)} · {viewsEcho338(views)} views</button>
                   {/* i375 views-only truly leaves amountCents untouched
                       (saved amount passed back verbatim); amount input,
                       cap and suggestion guards belong to Approve only. */}
-                  <button className="btn btn-ghost" disabled={!!busy || viewsParseErr338 || decreased338} onClick={() => {
+                  <button className="btn btn-ghost" disabled={!!busy || viewsParseErr338 || decreased338} onClick={async () => {
                     if (!Number.isFinite(views) || views < 0) { setResult362({ ok: false, text: "Failed: " + ERR309["invalid-views-amount"] }); return; } // i313
-                    if (overExpected338 && !confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. Save anyway? / ভিউ আশার ৩ গুণের বেশি — তবু সেভ করবেন?`)) return; // i338 >3x guard
+                    if (overExpected338 && !await confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. Save anyway? / ভিউ আশার ৩ গুণের বেশি — তবু সেভ করবেন?`)) return; // i338 >3x guard
                     act("order.views.update", o.id,
                     () => setCountedViews308(o, Math.floor(views), centsOf250(o), notes[o.id] || "", false, capCents309, false),
                     undefined, `${Math.floor(views)} views, amount unchanged ${money308(centsOf250(o))}`);
@@ -3026,7 +3109,7 @@ export default function P() {
                     Save views only · amount stays {money308(centsOf250(o))}</button>
                   <button className="btn btn-ghost" disabled={!!busy || offline329 || !revisionPlan387(o.status, revNotes362[o.id] || "").ok}
                     title={!revisionPlan387(o.status, "ok reason").ok ? `Revision only from submitted proof — this order is "${o.status}" / শুধু submitted proof থেকে revision` : (revNotes362[o.id] || "").trim().length < 3 ? "Write the revision reason first (promoter sees it) / আগে revision কারণ লিখুন" : (revNotes362[o.id] || "").trim().length > 500 ? "Revision reason over 500 — shorten / কারণ ছোট করুন" : undefined}
-                    onClick={() => { if (!confirm309(`Request revision on "${o.campaignTitle || o.title}"?\nAmount ${money308(centsOf250(o))} · counted views ${(o.countedViews || 0).toLocaleString("en-US")} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"} · revision #${(o.revisionHistory387?.length || 0) + 1}\nReason sent: ${(revNotes362[o.id] || "").trim()}\n/ Revision চাইবেন?`)) return; act("order.revision", o.id,
+                    onClick={async () => { if (!await confirm309(`Request revision on "${o.campaignTitle || o.title}"?\nAmount ${money308(centsOf250(o))} · counted views ${(o.countedViews || 0).toLocaleString("en-US")} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"} · revision #${(o.revisionHistory387?.length || 0) + 1}\nReason sent: ${(revNotes362[o.id] || "").trim()}\n/ Revision চাইবেন?`)) return; act("order.revision", o.id,
                     () => requestRevision308(o.id, revNotes362[o.id] || ""),
                     { uid: o.creatorUid, icon: "🔁", text: revisionNotice388({ title: o.campaignTitle || o.title, reason: revNotes362[o.id] || "", amountCents: centsOf250(o), countedViews: o.countedViews || 0, capCents: capCents309, revisionNo: (o.revisionHistory387?.length || 0) + 1 }), href: "/dashboard/my-work?view=orders" }); }}>
                     🔁 Request revision</button>
@@ -3071,12 +3154,12 @@ export default function P() {
                   setQ(""); setCheck338(kept388); setRunIds338(ids388); setRun338(true);
                   persistRun388(ids388, kept388);
                 }}>▶ Payout run / পেআউট রান ({runFlat338.length} waiting · bKash → Nagad → Binance)</button>
-              : <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
+              : <button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
                   // i390 exit wipes ticks+snapshot: confirm while
                   // anything is unpaid/unknown (mis-tap = lost run)
                   if ((runProg390.waiting || runProg390.unknown
                       || Object.keys(check338).length)
-                    && !confirm309(`Exit payout run? ${runProg390.paid}/${runProg390.total} paid · ${runProg390.waiting} waiting (${money308(runProg390.waitingCents)})${runProg390.failed ? ` · ${runProg390.failed} failed (${money308(runProg390.failedCents)})` : ""}${runProg390.unknown ? ` · ${runProg390.unknown} unknown (not in loaded queue)` : ""}. Checklist ticks will be cleared. / রান বন্ধ করবেন? Tick মুছে যাবে।`)) return;
+                    && !await confirm309(`Exit payout run? ${runProg390.paid}/${runProg390.total} paid · ${runProg390.waiting} waiting (${money308(runProg390.waitingCents)})${runProg390.failed ? ` · ${runProg390.failed} failed (${money308(runProg390.failedCents)})` : ""}${runProg390.unknown ? ` · ${runProg390.unknown} unknown (not in loaded queue)` : ""}. Checklist ticks will be cleared. / রান বন্ধ করবেন? Tick মুছে যাবে।`)) return;
                   setRun338(false);
                   setCheck338({}); setRunIds338([]);
                   try { localStorage.removeItem(RUN_KEY388); } catch {} }}>✖ Exit run / রান বন্ধ</button>}
@@ -3129,7 +3212,7 @@ export default function P() {
                 try { if (navigator.share) { await navigator.share({ text: text338 }); return; } throw new Error("no-share"); }
                 catch { copyText338(text338, "Run summary (masked)"); }
               }}>📤 Share / copy summary (masked)</button>
-              <button className="btn btn-ghost" onClick={() => { if (!confirm309("Reset all checklist ticks in this run? / সব tick মুছবেন?")) return;
+              <button className="btn btn-ghost" onClick={async () => { if (!await confirm309("Reset all checklist ticks in this run? / সব tick মুছবেন?")) return;
                 setCheck338({}); persistRun388(runIds338, {}); }}>↺ Reset ticks / tick মুছুন</button>
             </div>
           </div>}
@@ -3313,7 +3396,7 @@ export default function P() {
                 {p.status.toLowerCase() !== "processing" && <button className="btn btn-ghost" disabled={!!busy || offline329} onClick={() => act("payout.processing", p.id,
                   () => updatePayoutStatus98(p.id, "processing"))}>Processing</button>}
                 <button className="btn adm329-danger" style={{ flexBasis: "100%", marginTop: 12 }}
-                  disabled={!!busy || offline329} onClick={() => { if (!confirm309(paid322 > 0
+                  disabled={!!busy || offline329} onClick={async () => { if (!await confirm309(paid322 > 0
                     ? `Mark FAILED? Only the unpaid remainder ${money308(remain322)} returns to the promoter balance. ${money308(paid322)} already sent stays paid. This cannot be undone.`
                     : "Mark this payout FAILED? The amount returns to the promoter balance and this cannot be undone.")) return; act("payout.failed", p.id,
                   () => updatePayoutStatus98(p.id, "failed"),
@@ -3428,15 +3511,15 @@ export default function P() {
                     <button className="btn btn-ghost" onClick={() => loadVerifyDoc369(u.uid)}>⬇ Load profile / প্রোফাইল লোড</button>}
                   <button className="btn btn-lime" disabled={!!busy || !full313 || full313.suspended}
                     title={!full313 ? "Load the promoter profile first / আগে প্রোফাইল লোড করুন" : full313.suspended ? "Suspended / সাসপেন্ড করা" : undefined}
-                    onClick={() => { // i392 approve was one-tap, no confirm
-                      if (!confirm309(`✔ Verify ${u.name} @${u.username}?\n${u.category} · ${u.location}${full313?.platforms?.length ? ` · ${full313.platforms.join(", ")}` : ""} · followers ${full313?.followers || "—"}\nReserved ${full313?.payoutReservedCents234 != null ? money308(full313.payoutReservedCents234) : "unknown"} · profile stays ${full313?.publicVisible ? "public" : "hidden"} until shown${u.appeal314 ? `\nAppeal: ${u.appeal314}` : ""}\n/ Verify করবেন?`)) return;
+                    onClick={async () => { // i392 approve was one-tap, no confirm
+                      if (!await confirm309(`✔ Verify ${u.name} @${u.username}?\n${u.category} · ${u.location}${full313?.platforms?.length ? ` · ${full313.platforms.join(", ")}` : ""} · followers ${full313?.followers || "—"}\nReserved ${full313?.payoutReservedCents234 != null ? money308(full313.payoutReservedCents234) : "unknown"} · profile stays ${full313?.publicVisible ? "public" : "hidden"} until shown${u.appeal314 ? `\nAppeal: ${u.appeal314}` : ""}\n/ Verify করবেন?`)) return;
                       act("verify.approve", u.uid,
                     () => setVerification(u.uid, true, "pending"), // i392 CAS
                     { uid: u.uid, icon: "✔", text: "Your promoter profile is verified ✔. You can apply to campaigns now.", href: "/dashboard/campaigns" }); }}>
                     ✔ Approve</button>
                   <button className="btn btn-ghost" disabled={!!busy || !full313}
                     title={!full313 ? "Load the promoter profile first / আগে প্রোফাইল লোড করুন" : undefined}
-                    onClick={() => { if (!confirm309(`Reject verification for ${u.name} (@${u.username})? They will be notified and must request again. / ${u.name}-এর verification reject করবেন?`)) return; act("verify.reject", u.uid,
+                    onClick={async () => { if (!await confirm309(`Reject verification for ${u.name} (@${u.username})? They will be notified and must request again. / ${u.name}-এর verification reject করবেন?`)) return; act("verify.reject", u.uid,
                     () => setVerification(u.uid, false, "pending"), // i392 CAS
                     { uid: u.uid, icon: "📨", text: "Verification was not approved. Complete your profile and channel links, then request again.", href: "/dashboard/profile" }); }}>
                     Reject</button>
@@ -3465,10 +3548,10 @@ export default function P() {
                 {(dupFlags341.get(u.uid) || []).map((f) => <span key={f} className="badge amber">{f}</span>)}
                 <div className="adm308-acts">
                   <button className="btn btn-ghost" disabled={p360_341[u.uid] === "loading"}
-                    onClick={() => p360_341[u.uid] && p360_341[u.uid] !== "error"
+                    onClick={async () => p360_341[u.uid] && p360_341[u.uid] !== "error"
                       ? setP360_341((m) => { const n = { ...m }; delete n[u.uid]; return n; })
                       : load360_341(u.uid)}>360°</button>
-                  {u.uid !== user?.uid && <button className="btn btn-ghost" disabled={!!busy || (!u.publicVisible && (!u.verified || u.suspended))} title={!u.publicVisible && u.suspended ? "Suspended — unsuspend first" : !u.publicVisible && !u.verified ? "Verify first" : undefined} onClick={() => act(
+                  {u.uid !== user?.uid && <button className="btn btn-ghost" disabled={!!busy || (!u.publicVisible && (!u.verified || u.suspended))} title={!u.publicVisible && u.suspended ? "Suspended — unsuspend first" : !u.publicVisible && !u.verified ? "Verify first" : undefined} onClick={async () => act(
                     u.publicVisible ? "promoter.hide" : "promoter.show", u.uid,
                     () => setPublicVisible308(u.uid, !u.publicVisible))}>
                     {u.publicVisible ? "🙈 Hide from public" : "👀 Show publicly"}</button>}
@@ -3477,9 +3560,9 @@ export default function P() {
                     // bounded read; failure = amounts unknown, owner decides)
                     let line391 = "⚠️ Amounts could not load / টাকা লোড হয়নি";
                     try { line391 = targetLine391(await fetchReportTarget391("promoter", u.uid)); } catch {}
-                    const reason341 = window.prompt(`Suspend ${u.name} — reason / কারণ\n${line391}`)?.trim(); if (!reason341) return;
-                    if (reason341.length > 500) { window.alert("Reason over 500 characters — shorten it; nothing was saved. / কারণ ৫০০ অক্ষরের বেশি।"); return; }
-                    if (!confirm309(`⛔ Suspend ${u.name}?\n${line391}\nReason: ${reason341}\nThey cannot apply; profile hidden; earned money stays recorded. / Suspend করবেন?`)) return;
+                    const reason341 = (await prompt397(`Suspend ${u.name} — reason / কারণ\n${line391}`))?.trim(); if (!reason341) return;
+                    if (reason341.length > 500) { await alert397("Reason over 500 characters — shorten it; nothing was saved. / কারণ ৫০০ অক্ষরের বেশি।"); return; }
+                    if (!await confirm309(`⛔ Suspend ${u.name}?\n${line391}\nReason: ${reason341}\nThey cannot apply; profile hidden; earned money stays recorded. / Suspend করবেন?`)) return;
                     act("promoter.suspend", u.uid,
                     () => setSuspendedAtomic368(u.uid, true, reason341), // i368 flag+unpublish+reason, one batch
                     { uid: u.uid, icon: "⛔", text: "Your promoter account has been suspended. You cannot apply to new campaigns right now. Contact support if you think this is a mistake.", href: "/dashboard/support" },
@@ -3487,18 +3570,18 @@ export default function P() {
                   {u.suspended && u.uid !== user?.uid && <button className="btn btn-lime" disabled={!!busy} onClick={async () => {
                     let line391 = "⚠️ Amounts could not load / টাকা লোড হয়নি";
                     try { line391 = targetLine391(await fetchReportTarget391("promoter", u.uid)); } catch {}
-                    if (!confirm309(`Unsuspend ${u.name}?\n${line391}\nThey can apply to campaigns again. Their profile stays hidden until you show it publicly. / Unsuspend করবেন?`)) return;
+                    if (!await confirm309(`Unsuspend ${u.name}?\n${line391}\nThey can apply to campaigns again. Their profile stays hidden until you show it publicly. / Unsuspend করবেন?`)) return;
                     act("promoter.unsuspend", u.uid,
                     () => setSuspendedAtomic368(u.uid, false), // i368 clears stale suspend reason
                     { uid: u.uid, icon: "✔", text: "Your suspension has been lifted. You can apply to campaigns again.", href: "/dashboard/campaigns" },
                     line391); }}>✔ Unsuspend</button>}
-                  {!u.verified && u.uid !== user?.uid && <button className="btn btn-lime" disabled={!!busy || u.suspended} title={u.suspended ? "Suspended — unsuspend first / Suspended — আগে unsuspend করুন" : undefined} onClick={() => { if (!confirm309(`✔ Verify ${u.name} @${u.username}?\n${u.category} · ${u.location} · ${u.platforms.join(", ")} · followers ${u.followers}\nReserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"} · Verified badge only — profile stays ${u.publicVisible ? "public" : "hidden"} until shown. / Verify করবেন?`)) return; act("verify.approve", u.uid,
+                  {!u.verified && u.uid !== user?.uid && <button className="btn btn-lime" disabled={!!busy || u.suspended} title={u.suspended ? "Suspended — unsuspend first / Suspended — আগে unsuspend করুন" : undefined} onClick={async () => { if (!await confirm309(`✔ Verify ${u.name} @${u.username}?\n${u.category} · ${u.location} · ${u.platforms.join(", ")} · followers ${u.followers}\nReserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"} · Verified badge only — profile stays ${u.publicVisible ? "public" : "hidden"} until shown. / Verify করবেন?`)) return; act("verify.approve", u.uid,
                     () => setVerification(u.uid, true, "unverified"), // i392 CAS
                     { uid: u.uid, icon: "✔", text: "Your promoter profile is verified.", href: "/dashboard/campaigns" }); }}>✔ Verify</button>}
-                  {u.verified && u.uid !== user?.uid && <button className="btn adm329-danger" disabled={!!busy} onClick={() => { if (!confirm309(`Revoke verification for ${u.name} @${u.username}? Reserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"}. Their profile will also be hidden. / Revoke করবেন?`)) return; act("verify.revoke", u.uid,
+                  {u.verified && u.uid !== user?.uid && <button className="btn adm329-danger" disabled={!!busy} onClick={async () => { if (!await confirm309(`Revoke verification for ${u.name} @${u.username}? Reserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"}. Their profile will also be hidden. / Revoke করবেন?`)) return; act("verify.revoke", u.uid,
                     () => setVerification(u.uid, false, "verified"), // i392 CAS
                     { uid: u.uid, icon: "📨", text: "Your verification badge was removed. Complete your profile and channel links, then request verification again.", href: "/dashboard/profile" }); }}>Revoke verification</button>}
-                  {u.uid !== user?.uid && <button className="btn btn-ghost" onClick={() => { setNotifTo(u.uid); goTab329("more"); }}>🔔 Notify</button>}
+                  {u.uid !== user?.uid && <button className="btn btn-ghost" onClick={async () => { setNotifTo(u.uid); goTab329("more"); }}>🔔 Notify</button>}
                   {u.uid === user?.uid && <span className="badge">You / আপনি</span>}
                 </div>
                 {p360_341[u.uid] === "loading" && <p className="adm308-muted">…</p>}
@@ -3536,50 +3619,50 @@ export default function P() {
                     {adm?.lastStrikeChange391 ? <><br />⚠️ {adm.lastStrikeChange391}</> : null}
                     <br />{adm?.ownershipVerified341 ? "✔ Channel ownership" : adm?.ownershipCode341 ? `Ownership code: ${adm.ownershipCode341}` : "Channel ownership: —"}
                     <div className="adm308-acts">
-                      {!adm?.ownershipVerified341 && <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
+                      {!adm?.ownershipVerified341 && <button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
                         const code356 = adm?.ownershipCode341 || newOwnershipCode341(); // i356 code generated BEFORE notify
                         act("promoter.ownership-code", u.uid, async () => {
                         await setPromoterAdmin341(u.uid, { ownershipCode341: code356, ownershipVerified341: false });
                         await load360_341(u.uid); }, { uid: u.uid, icon: "🔑", text: `Channel ownership check: put this code in your channel bio/about, then tell Support: ${code356}`, href: "/dashboard/support" }); }}>🔑 Ownership code</button>}
-                      {!adm?.ownershipVerified341 && adm?.ownershipCode341 && <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
-                        if (!confirm309(`New ownership code for ${u.name}? Old code ${adm.ownershipCode341} stops working. / নতুন code দেবেন? পুরনো code আর কাজ করবে না।`)) return;
+                      {!adm?.ownershipVerified341 && adm?.ownershipCode341 && <button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
+                        if (!await confirm309(`New ownership code for ${u.name}? Old code ${adm.ownershipCode341} stops working. / নতুন code দেবেন? পুরনো code আর কাজ করবে না।`)) return;
                         const code385 = newOwnershipCode341();
                         act("promoter.ownership-code-rotate385", u.uid, async () => {
                         await setPromoterAdmin341(u.uid, { ownershipCode341: code385, ownershipVerified341: false });
                         await load360_341(u.uid); }, { uid: u.uid, icon: "🔑", text: `Channel ownership check: put this code in your channel bio/about, then tell Support: ${code385}`, href: "/dashboard/support" }); }}>↻ New code</button>}
-                      {!adm?.ownershipVerified341 && adm?.ownershipCode341 && <button className="btn btn-lime" disabled={!!busy} onClick={() => { if (!confirm309(`Code ${adm.ownershipCode341} seen on ${u.name}'s channel?`)) return;
+                      {!adm?.ownershipVerified341 && adm?.ownershipCode341 && <button className="btn btn-lime" disabled={!!busy} onClick={async () => { if (!await confirm309(`Code ${adm.ownershipCode341} seen on ${u.name}'s channel?`)) return;
                         act("promoter.ownership-verified", u.uid, async () => { await setPromoterAdmin341(u.uid, { ownershipVerified341: true, ownershipCode341: "" }); await load360_341(u.uid); },
                         { uid: u.uid, icon: "✔", text: "Channel ownership verified ✔", href: "/dashboard/profile" }); }}>✔ Code seen</button>}
                       {isSelfTarget380(u.uid, (u as { email?: string }).email, user?.uid, user?.email)
                         ? <span className="badge">You / আপনি — warn/hold blocked</span>
-                        : <><button className="btn btn-ghost" disabled={!!busy} onClick={() => {
+                        : <><button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
                           const strikes391 = adm?.strikes341 || 0;
                           const line391 = `available ${money308(availGross368 - reserved368)} · reserved ${money308(reserved368)} · pending ${money308(pending368)} · paid ${money308(paid)}${d.moneyPartial386 ? " · ⚠️ partial" : ""}`;
-                          const reason = window.prompt(`Warning / সতর্কবার্তা — ${u.name} · strikes ${strikes391} → ${strikes391 + 1}\n${line391}`)?.trim(); if (!reason) return;
-                          if (reason.length > 500) { window.alert("Warning over 500 characters — shorten it; nothing was saved or cut. / সতর্কবার্তা ৫০০ অক্ষরের বেশি।"); return; }
-                          if (!confirm309(`⚠️ Warn ${u.name}? Strikes ${strikes391} → ${strikes391 + 1}\n${line391}\nWarning sent: ${reason}\n/ Warn করবেন?`)) return;
+                          const reason = (await prompt397(`Warning / সতর্কবার্তা — ${u.name} · strikes ${strikes391} → ${strikes391 + 1}\n${line391}`))?.trim(); if (!reason) return;
+                          if (reason.length > 500) { await alert397("Warning over 500 characters — shorten it; nothing was saved or cut. / সতর্কবার্তা ৫০০ অক্ষরের বেশি।"); return; }
+                          if (!await confirm309(`⚠️ Warn ${u.name}? Strikes ${strikes391} → ${strikes391 + 1}\n${line391}\nWarning sent: ${reason}\n/ Warn করবেন?`)) return;
                           act("promoter.warn", u.uid, async () => { await warnPromoter379(u.uid, reason); await load360_341(u.uid); },
                           { uid: u.uid, icon: "⚠️", text: `Warning (strike ${strikes391 + 1}): ${reason}`, href: "/dashboard/support" },
                           `strikes ${strikes391}→${strikes391 + 1} · ${line391} · ${reason}`); }}>⚠️ Warn</button>
-                        {(adm?.strikes341 || 0) > 0 && <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
+                        {(adm?.strikes341 || 0) > 0 && <button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
                           const strikes391 = adm?.strikes341 || 0;
-                          const reason = window.prompt(`Remove 1 strike — ${u.name} · strikes ${strikes391} → ${strikes391 - 1} — reason / কারণ`)?.trim(); if (!reason) return;
-                          if (reason.length > 500) { window.alert("Reason over 500 characters — shorten it; nothing was saved. / কারণ ৫০০ অক্ষরের বেশি।"); return; }
-                          if (!confirm309(`Remove 1 strike from ${u.name}? Strikes ${strikes391} → ${strikes391 - 1}\nReason: ${reason}\n/ Strike সরাবেন?`)) return;
+                          const reason = (await prompt397(`Remove 1 strike — ${u.name} · strikes ${strikes391} → ${strikes391 - 1} — reason / কারণ`))?.trim(); if (!reason) return;
+                          if (reason.length > 500) { await alert397("Reason over 500 characters — shorten it; nothing was saved. / কারণ ৫০০ অক্ষরের বেশি।"); return; }
+                          if (!await confirm309(`Remove 1 strike from ${u.name}? Strikes ${strikes391} → ${strikes391 - 1}\nReason: ${reason}\n/ Strike সরাবেন?`)) return;
                           act("promoter.strike-remove391", u.uid, async () => { await removeStrike391(u.uid, reason); await load360_341(u.uid); },
                           { uid: u.uid, icon: "✔", text: `One strike was removed (now ${strikes391 - 1}). Reason: ${reason}`, href: "/dashboard/support" },
                           `strikes ${strikes391}→${strikes391 - 1} · ${reason}`); }}>✔ Remove strike</button>}</>}
-                      <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("promoter.ledger-sync353", u.uid, async () => {
+                      <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("promoter.ledger-sync353", u.uid, async () => {
                         await syncPayoutLedger353(u.uid); await load360_341(u.uid); })}>🧮 Ledger sync</button>
                       {(!isSelfTarget380(u.uid, (u as { email?: string }).email, user?.uid, user?.email)
-                        || adm?.payoutHold343) && <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
+                        || adm?.payoutHold343) && <button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
                         const on391 = !adm?.payoutHold343;
                         const line391 = `available ${money308(availGross368 - reserved368)} · reserved ${money308(reserved368)} · pending ${money308(pending368)} · paid ${money308(paid)}${d.moneyPartial386 ? " · ⚠️ partial" : ""}`;
                         let reason391 = "";
-                        if (on391) { reason391 = window.prompt(`❄ Payout hold — ${u.name} — reason / কারণ\n${line391}`)?.trim() || "";
+                        if (on391) { reason391 = (await prompt397(`❄ Payout hold — ${u.name} — reason / কারণ\n${line391}`))?.trim() || "";
                           if (!reason391) return;
-                          if (reason391.length > 500) { window.alert("Reason over 500 characters — shorten it; nothing was saved. / কারণ ৫০০ অক্ষরের বেশি।"); return; } }
-                        if (!confirm309(`${on391 ? "❄ Payout hold ON" : "✔ Payout hold OFF"} — ${u.name}?\n${line391}${reason391 ? `\nReason: ${reason391}` : ""}${adm?.holdReason391 && !on391 ? `\nHold was: ${adm.holdReason391}` : ""}\n${on391 ? "No payout can be paid while hold is ON." : "Payouts can be paid again."} / নিশ্চিত?`)) return;
+                          if (reason391.length > 500) { await alert397("Reason over 500 characters — shorten it; nothing was saved. / কারণ ৫০০ অক্ষরের বেশি।"); return; } }
+                        if (!await confirm309(`${on391 ? "❄ Payout hold ON" : "✔ Payout hold OFF"} — ${u.name}?\n${line391}${reason391 ? `\nReason: ${reason391}` : ""}${adm?.holdReason391 && !on391 ? `\nHold was: ${adm.holdReason391}` : ""}\n${on391 ? "No payout can be paid while hold is ON." : "Payouts can be paid again."} / নিশ্চিত?`)) return;
                         act("promoter.payout-hold", u.uid, async () => {
                           await setPayoutHold391(u.uid, on391, !!adm?.payoutHold343, reason391);
                           await load360_341(u.uid); },
@@ -3658,14 +3741,14 @@ export default function P() {
                   ? <p className="adm308-muted">You / আপনি — self deletion hidden.</p>
                   : <div className="adm308-acts">
                   {!ready369 && <button className="btn btn-ghost" disabled={dd369 === "loading"}
-                    onClick={() => loadDelAmounts369(d.uid)}>💰 Load amounts / হিসাব দেখুন</button>}
+                    onClick={async () => loadDelAmounts369(d.uid)}>💰 Load amounts / হিসাব দেখুন</button>}
                   <button className="btn btn-ghost" disabled={!!busy || !ready369}
                     title={!ready369 ? "Load amounts first / আগে হিসাব দেখুন" : undefined}
-                    onClick={() => { // i392 residual status: typed HANDLE
+                    onClick={async () => { // i392 residual status: typed HANDLE
                       const residual392 = deletionResidual392(d.status);
-                      if (residual392 && window.prompt(
+                      if (residual392 && await prompt397(
                         `⚠️ Deletion status is ${d.status ? `"${d.status}"` : "MISSING"} — no clear request on record.\nMark handled anyway (profile hidden, settlement re-checked)?\nType HANDLE to continue / চালাতে HANDLE টাইপ করুন:`, "") !== "HANDLE") return;
-                      if (!confirm309(
+                      if (!await confirm309(
                       `Mark deletion handled for ${users.find((u) => u.uid === d.uid)?.name || d.uid}?
 `
                       + `Available (unrequested) ${money308(avail369 - reserved369)} · Pending (approved) ${money308(pending369)} · Reserved ${money308(reserved369)} · Paid ${money308(paid369)} · Open disputes ${openDisp369}`
@@ -3706,7 +3789,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   <button type="button" className="btn btn-ghost adm339-expand"
                     aria-expanded={open339}
                     aria-label={`${open339 ? "Hide" : "Show"} ticket ${tk.subject}`}
-                    onClick={() => setExp339((m) => ({ ...m, [expKey339]: !open339 }))}>
+                    onClick={async () => setExp339((m) => ({ ...m, [expKey339]: !open339 }))}>
                     {open339 ? "▴ Hide / লুকান" : "▾ Details / বিস্তারিত"}</button>
                 </div>
                 {open339 && <>
@@ -3714,7 +3797,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 <p style={{ lineHeight: 1.6 }}>{tk.body}</p>
                 {tk.replies.map((r, i) => <div key={i} className="ok" style={{ marginTop: 8 }}><b>{r.from}:</b> {r.text}</div>)}
                 <div className="adm308-acts">{SUPPORT_MACROS342.map((m) => <button key={m} type="button" className="btn btn-ghost"
-                  onClick={() => setReply((prev384) => ({ ...prev384, [tk.id]:
+                  onClick={async () => setReply((prev384) => ({ ...prev384, [tk.id]:
                     macroAppend388(prev384[tk.id] || "", m) }))}>{cutSafe384(m.split(" / ")[0], 28)}…</button>)}</div>
                 {!tk.ownerUid && <p className="adm324-warn" role="alert">⛔ No promoter account on this ticket — reply would reach nobody. / এই টিকিটে promoter account নেই — reply কারো কাছে যাবে না।</p>}
                 <textarea className="input" style={{ marginTop: 10 }} rows={3} placeholder="Reply as Support…"
@@ -3737,15 +3820,15 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                     if (document.activeElement === document.body)
                       document.getElementById(`reply384-${tk.id}`)?.focus({ preventScroll: true });
                   }}>Reply</button>
-                  {tk.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy} onClick={() => {
+                  {tk.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
                     const guard389 = ticketCloseGuard389(reply[tk.id] || ""); // i389 unsent draft never closed silently; draft stays in box, not sent
-                    if (guard389.needsConfirm && !confirm309(guard389.message)) return;
+                    if (guard389.needsConfirm && !await confirm309(guard389.message)) return;
                     act("ticket.closed", tk.id,
                     () => setTicketStatus(tk.id, "closed", tk.replies.length), // i384 unseen follow-up never closed
                     tk.ownerUid ? { uid: tk.ownerUid, icon: "🎧", text: `Support closed your ticket "${tk.subject}". Reply there if you still need help.`, href: "/dashboard/support" } : undefined,
                     guard389.needsConfirm ? `closed with unsent draft kept389 (${guard389.chars} chars)` : undefined);
                   }}>Close{(reply[tk.id] || "").trim() ? ` (draft ${(reply[tk.id] || "").trim().length} unsent)` : ""}</button>}
-                  {tk.status === "closed" && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act("ticket.open", tk.id,
+                  {tk.status === "closed" && <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("ticket.open", tk.id,
                     () => setTicketStatus(tk.id, "open", tk.replies.length),
                     tk.ownerUid ? { uid: tk.ownerUid, icon: "🎧", text: `Support reopened your ticket "${tk.subject}".`, href: "/dashboard/support" } : undefined)}>Reopen</button>}
                 </div>
@@ -3772,7 +3855,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   <button type="button" className="btn btn-ghost adm339-expand"
                     aria-expanded={open384}
                     aria-label={`${open384 ? "Hide" : "Show"} contact message ${m.topic || ""}`}
-                    onClick={() => setExp339((mm) => ({ ...mm, [expKey384]: !open384 }))}>
+                    onClick={async () => setExp339((mm) => ({ ...mm, [expKey384]: !open384 }))}>
                     {open384 ? "▴ Hide / লুকান" : "▾ Details / বিস্তারিত"}</button>
                 </div>
                 {open384 && <>
@@ -3781,15 +3864,15 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   {mailto390(m.email, m.topic) && <a className="btn btn-ghost" href={mailto390(m.email, m.topic)!}>Reply by email</a>}
                   {!mailto390(m.email, m.topic) && <span className="badge amber">⚠️ No valid email{m.email ? `: ${m.email}` : ""} / বৈধ ইমেইল নেই</span>}
                   {m.senderUid && m.senderUid !== "guest" && m.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
-                    onClick={() => { if (!confirm309(`Convert to support ticket?\n"${m.topic || "Contact"}" · ${m.email}\nContact will close, promoter will be notified; an existing closed ticket for this message will reopen.${m.message.length > 4000 || (m.topic || "").length > 119 ? "\n⚠️ Over ticket length limit — convert will block, reply by email." : ""}\n/ Ticket করবেন? Contact বন্ধ হবে, promoter জানবে।`)) return;
+                    onClick={async () => { if (!await confirm309(`Convert to support ticket?\n"${m.topic || "Contact"}" · ${m.email}\nContact will close, promoter will be notified; an existing closed ticket for this message will reopen.${m.message.length > 4000 || (m.topic || "").length > 119 ? "\n⚠️ Over ticket length limit — convert will block, reply by email." : ""}\n/ Ticket করবেন? Contact বন্ধ হবে, promoter জানবে।`)) return;
                       act("contact.to-ticket", m.id, async () => { await contactToTicket342(m); },
                       { uid: m.senderUid, icon: "🎧", text: `Your contact message "${m.topic || "Contact"}" is now a support ticket — reply there.`, href: "/dashboard/support" },
                       `${m.topic || "Contact"} · ${m.email}`); }}>🎧 Ticket</button>}
                   {(!m.senderUid || m.senderUid === "guest") && <span className="badge amber">Guest — email only / Guest, ইমেইল</span>}
                   {m.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
-                    onClick={() => act("contact.closed", m.id, () => setContactStatus308(m.id, "closed", m.status))}>Mark closed</button>}
+                    onClick={async () => act("contact.closed", m.id, () => setContactStatus308(m.id, "closed", m.status))}>Mark closed</button>}
                   {m.status === "closed" && <button className="btn btn-ghost" disabled={!!busy}
-                    onClick={() => act("contact.open", m.id, () => setContactStatus308(m.id, "open", m.status))}>Reopen</button>}
+                    onClick={async () => act("contact.open", m.id, () => setContactStatus308(m.id, "open", m.status))}>Reopen</button>}
                 </div>
                 </>}
               </div>
@@ -3850,8 +3933,8 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   <div className="adm308-acts">
                     <button className="btn btn-lime" disabled={!!busy || offline329 || dispLookupFail389 || !reasonOk319 || !o319 || !proof319 || cents319 - (o319?.paidCents311 || 0) <= 0} // i371 remaining only; i389 lookup-failed = blind, off
                       title={dispLookupFail389 ? "Lookup failed — refresh before deciding / Lookup ব্যর্থ — refresh করুন" : cents319 - (o319?.paidCents311 || 0) <= 0 ? "Release blocked at $0.00 remaining — close without release / $0 ছাড়া যাবে না" : !proof319 ? "No proof submitted — release is blocked / প্রমাণ নেই — টাকা ছাড়া বন্ধ" : undefined}
-                      onClick={() => { if (!confirm309(`Release remaining ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} to the promoter?\n${moneyLine389}\nReason: ${reason319}\n/ Promoter-কে remaining ছাড়বেন?`)) return; act("dispute.release-promoter", d.id,
-                      () => withDupOverride377((dupReason377) => resolveDispute308(d.id, d.orderId, true, { reason319, confirmedAmountCents319: cents319, dupOverrideReason377: dupReason377 })), // i377 registry
+                      onClick={async () => { if (!await confirm309(`Release remaining ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} to the promoter?\n${moneyLine389}\nReason: ${reason319}\n/ Promoter-কে remaining ছাড়বেন?`)) return; act("dispute.release-promoter", d.id,
+                      () => withDupOverride377((dupReason377) => resolveDispute308(d.id, d.orderId, true, { reason319, confirmedAmountCents319: cents319, dupOverrideReason377: dupReason377 }), prompt397), // i377 registry
                       { uid: d.raisedBy, icon: "⚖️", text: `Your dispute was resolved and ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} was released to your balance. Reason: ${reason319}`, href: "/dashboard/payment" },
                       `${moneyLine389} · ${reason319}`); }}>
                       Release remaining {money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} of {money308(cents319)} to promoter</button>
@@ -3863,19 +3946,19 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                     {!!o319 && ((o319.paidCents311 || 0) > 0 || o319.proofApprovedAt308) &&
                       <p className="adm308-muted">⛔ Close without release is blocked — money was already approved/paid on this order. Release only. / Close বন্ধ — এই অর্ডারে টাকা আগেই approved/paid। শুধু release।</p>}
                     <button className="btn adm329-danger" style={{ marginTop: 12 }} disabled={!!busy || offline329 || dispLookupFail389 || !reasonOk319 || (!o319 && !orphan389) || (o319?.paidCents311 || 0) > 0 || !!o319?.proofApprovedAt308}
-                      onClick={() => { const rem376 = Math.max(0, cents319 - (o319?.paidCents311 || 0));
+                      onClick={async () => { const rem376 = Math.max(0, cents319 - (o319?.paidCents311 || 0));
                         const earned376 = rem376 > 0 && !!(proof319 || (o319?.countedViews || 0) > 0);
                         let forfeit376: number | undefined;
                         if (orphan389) { // i389 order record missing: typed CLOSE + 10+ reason; store tx fail-closes on any real amount
-                          if (reason319.length < 10) { window.alert("Reason must be 10+ characters to close a dispute with a missing order record. / Order record ছাড়া close করতে কারণ ১০+ অক্ষর হতে হবে।"); return; }
-                          const typed389 = window.prompt(`⛔ Order record missing — gross/paid/held/cap/views unknown, nothing can be released. Closing confirms $0.00; if a real amount exists the store blocks this.\nReason: ${reason319}\nType CLOSE to continue / চালাতে CLOSE টাইপ করুন:`, "");
+                          if (reason319.length < 10) { await alert397("Reason must be 10+ characters to close a dispute with a missing order record. / Order record ছাড়া close করতে কারণ ১০+ অক্ষর হতে হবে।"); return; }
+                          const typed389 = await prompt397(`⛔ Order record missing — gross/paid/held/cap/views unknown, nothing can be released. Closing confirms $0.00; if a real amount exists the store blocks this.\nReason: ${reason319}\nType CLOSE to continue / চালাতে CLOSE টাইপ করুন:`, "");
                           if (typed389 === null || typed389.trim().toUpperCase() !== "CLOSE") return;
                         } else if (earned376) { // i376 legacy earned money: exact typed forfeit
-                          if (reason319.length < 10) { window.alert("Reason must be 10+ characters to forfeit earned money. / টাকা বাদ দিতে কারণ ১০+ অক্ষর হতে হবে।"); return; }
-                          const typed376 = window.prompt(`⛔ Closing FORFEITS the earned remaining ${money308(rem376)} — the order will be cancelled and this money erased.\n${moneyLine389}\nReason: ${reason319}\nType the exact remaining amount in USD (${(rem376 / 100).toFixed(2)}) to continue / হুবহু remaining অঙ্ক USD-তে টাইপ করুন:`, "");
+                          if (reason319.length < 10) { await alert397("Reason must be 10+ characters to forfeit earned money. / টাকা বাদ দিতে কারণ ১০+ অক্ষর হতে হবে।"); return; }
+                          const typed376 = await prompt397(`⛔ Closing FORFEITS the earned remaining ${money308(rem376)} — the order will be cancelled and this money erased.\n${moneyLine389}\nReason: ${reason319}\nType the exact remaining amount in USD (${(rem376 / 100).toFixed(2)}) to continue / হুবহু remaining অঙ্ক USD-তে টাইপ করুন:`, "");
                           if (typed376 === null || Math.round(Number(typed376) * 100) !== rem376) return;
                           forfeit376 = rem376;
-                        } else if (!confirm309(`Close this dispute WITHOUT releasing ${money308(rem376)} remaining? The order will be cancelled.\n${moneyLine389}\nReason: ${reason319}\n/ Release ছাড়া close করবেন?`)) return;
+                        } else if (!await confirm309(`Close this dispute WITHOUT releasing ${money308(rem376)} remaining? The order will be cancelled.\n${moneyLine389}\nReason: ${reason319}\n/ Release ছাড়া close করবেন?`)) return;
                         act("dispute.close-no-release", d.id,
                       () => resolveDispute308(d.id, d.orderId, false, { reason319, confirmedAmountCents319: orphan389 ? 0 : cents319, forfeitTypedCents376: forfeit376 }),
                       { uid: d.raisedBy, icon: "⚖️", text: orphan389 ? `Your dispute was closed (order record missing, nothing released). Reason: ${reason319} Contact support if you think this is a mistake.` : `Your dispute was closed without release (${money308(rem376)} remaining of ${money308(cents319)} gross not released). Reason: ${reason319} Contact support if you think this is a mistake.`, href: "/dashboard/support" },
@@ -3911,20 +3994,20 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                       {t391 === "loading" ? "…" : "🎯 Check target + amounts / Target ও টাকা দেখুন"}</button>
                     {t391 && t391 !== "loading" && t391 !== "error" && t391.found && r.status !== "dismissed" && <>
                       {(t391.kind === "promoter") && !t391.suspended &&
-                        <button className="btn adm329-danger" disabled={!!busy} onClick={() => {
-                          if (!confirm309(`⛔ Suspend ${t391.name} from this report + mark action-taken?\n${targetLine391(t391)}\nReport: ${r.reason}${r.freezeRequested ? " · ❄ freeze requested" : ""}${r.blockRequested ? " · block requested" : ""}\nThey cannot apply; profile hidden. Earned money stays recorded. / Suspend করবেন?`)) return;
+                        <button className="btn adm329-danger" disabled={!!busy} onClick={async () => {
+                          if (!await confirm309(`⛔ Suspend ${t391.name} from this report + mark action-taken?\n${targetLine391(t391)}\nReport: ${r.reason}${r.freezeRequested ? " · ❄ freeze requested" : ""}${r.blockRequested ? " · block requested" : ""}\nThey cannot apply; profile hidden. Earned money stays recorded. / Suspend করবেন?`)) return;
                           act("report.suspend391", r.id, async () => { await executeReportAction391(r.id, "suspend"); },
                             { uid: t391.uid, icon: "⛔", text: "Your promoter account has been suspended after a report review. Contact support if you think this is a mistake.", href: "/dashboard/support" },
                             `suspend ${t391.name} · ${targetLine391(t391)} · ${r.reason}`); }}>⛔ Suspend target</button>}
                       {(t391.kind === "promoter" || t391.kind === "order") && !t391.payoutHold &&
-                        <button className="btn adm329-danger" disabled={!!busy} onClick={() => {
-                          if (!confirm309(`❄ Payout hold (freeze) ${t391.kind === "order" ? "the order creator" : t391.name} + mark action-taken?\n${targetLine391(t391)}\nReport: ${r.reason}\nNo payout can be paid while hold is ON. / Payout hold করবেন?`)) return;
+                        <button className="btn adm329-danger" disabled={!!busy} onClick={async () => {
+                          if (!await confirm309(`❄ Payout hold (freeze) ${t391.kind === "order" ? "the order creator" : t391.name} + mark action-taken?\n${targetLine391(t391)}\nReport: ${r.reason}\nNo payout can be paid while hold is ON. / Payout hold করবেন?`)) return;
                           act("report.payout-hold391", r.id, async () => { await executeReportAction391(r.id, "payout-hold"); },
                             t391.uid ? { uid: t391.uid, icon: "❄", text: "A payout hold was placed on your account after a report review. Contact support for details.", href: "/dashboard/support" } : undefined,
                             `payout-hold ${t391.name} · ${targetLine391(t391)} · ${r.reason}`); }}>❄ Payout hold target</button>}
                       {t391.kind === "campaign" && t391.status === "live" &&
-                        <button className="btn adm329-danger" disabled={!!busy} onClick={() => {
-                          if (!confirm309(`⏸ Pause campaign "${t391.name}" + mark action-taken?\n${targetLine391(t391)}\nReport: ${r.reason}\nNew applications stop; unpaid orders stay payable. / Pause করবেন?`)) return;
+                        <button className="btn adm329-danger" disabled={!!busy} onClick={async () => {
+                          if (!await confirm309(`⏸ Pause campaign "${t391.name}" + mark action-taken?\n${targetLine391(t391)}\nReport: ${r.reason}\nNew applications stop; unpaid orders stay payable. / Pause করবেন?`)) return;
                           act("report.pause-campaign391", r.id, async () => { await executeReportAction391(r.id, "pause-campaign"); },
                             undefined, `pause ${t391.name} · ${targetLine391(t391)} · ${r.reason}`); }}>⏸ Pause campaign</button>}
                     </>}
@@ -3934,21 +4017,21 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   {(r.status === "open" ? ["under-review", "action-taken", "dismissed"]
                     : ["open", "under-review", "action-taken", "dismissed"]).map((s) => (
                     <button key={s} className="btn btn-ghost" disabled={!!busy} aria-pressed={r.status === s}
-                      onClick={() => {
+                      onClick={async () => {
                         // i390 terminal = confirm w/ flags; same-status
                         // click = public-status resync; action-taken
                         // is STATUS ONLY (no block/freeze executes)
                         const flags390 = [r.urgency && r.urgency !== "normal" ? `⚠️ ${r.urgency}` : "",
                           r.blockRequested ? "block requested" : "",
                           r.freezeRequested ? "❄ freeze requested" : ""].filter(Boolean).join(" · ");
-                        if (s === r.status && !confirm309(`Resync public status to "${s}"?\n${r.reason} · ${r.targetType}: ${r.targetName || r.targetId}${flags390 ? `\n${flags390}` : ""}\n/ Public status আবার মিলিয়ে দেবেন?`)) return;
+                        if (s === r.status && !await confirm309(`Resync public status to "${s}"?\n${r.reason} · ${r.targetType}: ${r.targetName || r.targetId}${flags390 ? `\n${flags390}` : ""}\n/ Public status আবার মিলিয়ে দেবেন?`)) return;
                         const checked391 = repTarget391[r.id];
                         const targetNote391 = checked391 && checked391 !== "loading" && checked391 !== "error"
                           ? `\n🎯 ${targetLine391(checked391)}`
                           : (r.blockRequested || r.freezeRequested)
                             ? "\n⚠️ Target amounts NOT checked — use 🎯 Check target first if block/freeze should execute. / Target টাকা যাচাই হয়নি।" : "";
                         if (s !== r.status && ["action-taken", "dismissed"].includes(s)
-                          && !confirm309(`Mark report ${s}?${s === "action-taken" ? " STATUS ONLY — no block/freeze/money action runs from this button (use the 🎯 target buttons to execute)." : ""}\n${r.reason} · ${r.targetType}: ${r.targetName || r.targetId}${flags390 ? `\n${flags390}` : ""}${targetNote391}\nReporter sees "${s}" on the public status page. / Reporter public page-এ "${s}" দেখবে।`)) return;
+                          && !await confirm309(`Mark report ${s}?${s === "action-taken" ? " STATUS ONLY — no block/freeze/money action runs from this button (use the 🎯 target buttons to execute)." : ""}\n${r.reason} · ${r.targetType}: ${r.targetName || r.targetId}${flags390 ? `\n${flags390}` : ""}${targetNote391}\nReporter sees "${s}" on the public status page. / Reporter public page-এ "${s}" দেখবে।`)) return;
                         act("report." + s, r.id, () => setReportStatus(r.id, s, r.status),
                           undefined, `${r.status} → ${s} · ${r.reason} · ${r.targetType}: ${r.targetName || r.targetId}${flags390 ? ` · ${flags390}` : ""}`);
                       }}>{s === "open" ? "↩ Reopen" : s === "action-taken" ? "action-taken (status only)" : s}{r.status === s ? " ✔ (resync)" : ""}</button>
@@ -3974,8 +4057,8 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   <b>{o391.reason || "Report"}</b> <SB329 status={o391.status} />
                   <div className="adm308-muted">{o391.id} · {o391.targetType} · ⚠️ private report missing — public status stuck / Private report নেই</div>
                   <div className="adm308-acts">
-                    <button className="btn adm329-danger" disabled={!!busy} onClick={() => {
-                      const typed391 = window.prompt(`Close orphan public status ${o391.id} as dismissed? No private report exists; no money/target action runs.\nType CLOSE to continue / চালাতে CLOSE টাইপ করুন:`, "");
+                    <button className="btn adm329-danger" disabled={!!busy} onClick={async () => {
+                      const typed391 = await prompt397(`Close orphan public status ${o391.id} as dismissed? No private report exists; no money/target action runs.\nType CLOSE to continue / চালাতে CLOSE টাইপ করুন:`, "");
                       if (typed391 === null || typed391.trim().toUpperCase() !== "CLOSE") return;
                       act("report.orphan-close391", o391.id,
                         async () => { await closeOrphanReportStatus391(o391.id); setOrphan391(null); },
@@ -3997,7 +4080,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 <div className="adm308-muted">@{r.creatorUsername} · {r.when}<br />{r.text}</div>
                 <div className="adm308-acts">
                   <button className="btn adm329-danger" disabled={!!busy}
-                    onClick={() => { if (confirm309(`Delete this review permanently?\n${r.stars > 0 ? `${r.stars}/5` : "No rating"} · ${r.name} · @${r.creatorUsername}${r.when ? ` · ${r.when}` : ""}\n"${r.text.slice(0, 200)}${r.text.length > 200 ? "…" : ""}"\n/ এই review স্থায়ীভাবে মুছবেন?`)) act("review.delete", r.id, () => deleteReview308(r.id), undefined, `${r.stars}/5 ${r.name} @${r.creatorUsername}`); }}>🗑 Delete review</button>
+                    onClick={async () => { if (await confirm309(`Delete this review permanently?\n${r.stars > 0 ? `${r.stars}/5` : "No rating"} · ${r.name} · @${r.creatorUsername}${r.when ? ` · ${r.when}` : ""}\n"${r.text.slice(0, 200)}${r.text.length > 200 ? "…" : ""}"\n/ এই review স্থায়ীভাবে মুছবেন?`)) act("review.delete", r.id, () => deleteReview308(r.id), undefined, `${r.stars}/5 ${r.name} @${r.creatorUsername}`); }}>🗑 Delete review</button>
                 </div>
               </div>
             ))}
@@ -4042,10 +4125,10 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   <div className="adm308-muted">{desc}</div></div>
                 <button className={kill324[k] ? "btn btn-lime" : "btn btn-ghost"} disabled={!!busy || !killLoaded374}
                   aria-pressed={kill324[k]}
-                  onClick={() => { const next324 = { ...kill324, [k]: !kill324[k] };
-                    if (!kill324[k] && !confirm309(`PAUSE ${label}? This takes effect immediately.`)) return;
+                  onClick={async () => { const next324 = { ...kill324, [k]: !kill324[k] };
+                    if (!kill324[k] && !await confirm309(`PAUSE ${label}? This takes effect immediately.`)) return;
                     // i388 reopen was one-tap with no figures
-                    if (kill324[k] && !confirm309(`REOPEN ${label}?\nWaiting now: applications ${stats.pendingApps ?? "—"} · proofs ${stats.pendingProofs ?? "—"} · payouts ${stats.pendingPayoutCount ?? "—"} (${stats.pendingPayoutCents != null ? money308(stats.pendingPayoutCents) : "—"}).\n/ আবার চালু করবেন?`)) return;
+                    if (kill324[k] && !await confirm309(`REOPEN ${label}?\nWaiting now: applications ${stats.pendingApps ?? "—"} · proofs ${stats.pendingProofs ?? "—"} · payouts ${stats.pendingPayoutCount ?? "—"} (${stats.pendingPayoutCents != null ? money308(stats.pendingPayoutCents) : "—"}).\n/ আবার চালু করবেন?`)) return;
                     act(`kill.${k}.${next324[k] ? "pause" : "open"}324`, "siteConfig",
                       async () => { await saveKillSwitch324(next324, k); setKill324(next324); }); }}>
                   {kill324[k] ? "✔ Reopen / আবার চালু" : "⛔ Pause / বন্ধ করুন"}</button>
@@ -4077,13 +4160,13 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
             <div className="adm308-acts">
               <button className="btn btn-purple" disabled={!!busy || !ann.text.trim() || st380.over > 0 || (!!ann.expiresAt342 && ann.expiresAt342 < todayDhaka314())}
                 title={st380.over ? ERR309["announcement-too-long380"] : ann.expiresAt342 && ann.expiresAt342 < todayDhaka314() ? ERR309["announcement-expiry-past368"] : undefined}
-                onClick={() => { // i381 live unknown (load failed): confirm overwrite unseen banner
+                onClick={async () => { // i381 live unknown (load failed): confirm overwrite unseen banner
                 if ((annKind381 === "failed" || annKind381 === "unknown")
-                    && !confirm309(`Live announcement could not load — turning ON will replace whatever is live now with:\n“${ann.text.trim()}”\n/ লাইভ অবস্থা লোড হয়নি — এখন যা লাইভ আছে তা বদলে যাবে।`)) return;
+                    && !await confirm309(`Live announcement could not load — turning ON will replace whatever is live now with:\n“${ann.text.trim()}”\n/ লাইভ অবস্থা লোড হয়নি — এখন যা লাইভ আছে তা বদলে যাবে।`)) return;
                 // i392 turn-on always confirms with exact audience
                 // (was: fresh banner one-tap, recipient count unseen;
                 // a Verified banner could reach 0 people silently)
-                if (!confirm309(`${annLive380?.on ? "Replace live announcement?" : "Turn announcement ON?"}\n${annLive380?.on ? `Now: “${annLive380.text}” · target ${annLive380.target342 || "all"} · expiry ${annLive380.expiresAt342 || "—"}\n` : ""}New: “${ann.text.trim()}” · target ${ann.target342 || "all"} · expiry ${ann.expiresAt342 || "—"}\nAudience: ${announcementAudience392(ann.target342 || "all", annAudience392)}\n/ Announcement চালু করবেন?`)) return;
+                if (!await confirm309(`${annLive380?.on ? "Replace live announcement?" : "Turn announcement ON?"}\n${annLive380?.on ? `Now: “${annLive380.text}” · target ${annLive380.target342 || "all"} · expiry ${annLive380.expiresAt342 || "—"}\n` : ""}New: “${ann.text.trim()}” · target ${ann.target342 || "all"} · expiry ${ann.expiresAt342 || "—"}\nAudience: ${announcementAudience392(ann.target342 || "all", annAudience392)}\n/ Announcement চালু করবেন?`)) return;
                 act("announcement.on", "siteConfig", async () => {
                 const v = { on: true, text: ann.text.trim(), expiresAt342: ann.expiresAt342 || "", target342: ann.target342 || "all" };
                 await saveAnnouncement(true, v.text, v); // i309 remote first; i380 no silent truncate
@@ -4091,12 +4174,12 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 setAnnKind381("live"); setAnnExpired381(false); setAnnInvalid390(""); // i381+i390
                 try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
               }); }}>Turn on{st380.dirty && annLive380?.on ? " (update live)" : ""}</button>
-              <button className="btn btn-ghost" disabled={!!busy || !(announcementTurnOff388(annKind381, annLive380 ? annLive380.on : null).can || annExpired381)} onClick={() => { // i390 expired-ON stored doc clearable
+              <button className="btn btn-ghost" disabled={!!busy || !(announcementTurnOff388(annKind381, annLive380 ? annLive380.on : null).can || annExpired381)} onClick={async () => { // i390 expired-ON stored doc clearable
                 // i388 live unknown/failed: owner can still turn an
                 // unseen banner OFF (confirm); text saved off is the
                 // draft only in that case, never shown (on:false)
                 if (announcementTurnOff388(annKind381, annLive380 ? annLive380.on : null).confirm
-                    && !confirm309("Live announcement could not load — turn it OFF anyway? Whatever banner is live will stop showing. / লাইভ অবস্থা লোড হয়নি — তবু বন্ধ করবেন?")) return;
+                    && !await confirm309("Live announcement could not load — turn it OFF anyway? Whatever banner is live will stop showing. / লাইভ অবস্থা লোড হয়নি — তবু বন্ধ করবেন?")) return;
                 act("announcement.off", "siteConfig", async () => {
                 // i380 turn-off saves the LIVE text off — the unsaved
                 // draft is never persisted as the announcement, and
@@ -4134,7 +4217,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   filter: auditFilter342, search: q, loaded: audit.length,
                   total: pageMeta329["audit log"]?.total ?? null,
                   hasMore: !!pageMeta329["audit log"]?.hasMore });
-                if (scope389.needsConfirm && !confirm309(scope389.confirmText)) return;
+                if (scope389.needsConfirm && !await confirm309(scope389.confirmText)) return;
                 if (exportBusyRef380.current) return; exportBusyRef380.current = true;
                 try {
                 if (!await auditSensitive380("audit.csv-export380", "auditLogs",
