@@ -192,6 +192,13 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <h1 style={{ fontSize: "clamp(28px,4vw,36px)", margin: "14px 0 8px" }}>{c.title}</h1>
         {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ {l.closed} <Link href="/campaigns" style={{fontWeight:800}}>{l.browseOpen}</Link> {l.orSave}</div>}
         {!sample221 && <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>}
+        {!applyOnly355 && !sample221 && (expired
+          ? <span className="btn btn-purple detail-apply402" aria-disabled="true" style={{ opacity: .55, pointerEvents: "none" }}>{l.closedBtn}</span>
+          : applied
+          ? <Link className="btn btn-purple detail-apply402" href="/dashboard/my-work?view=applications">{t("applied76")} — {l.myApps}</Link>
+          : !user && !demo
+          ? <Link className="btn btn-purple detail-apply402" href={`/login?next=${encodeURIComponent("/campaigns/" + id + "/apply")}`}>{t("loginApply395")}</Link>
+          : <Link className="btn btn-purple detail-apply402" href={`/campaigns/${encodeURIComponent(id)}/apply`}>{t("apply")} →</Link>)}{/* i402 detail Apply CTA visible: aside form hidden on details route, guest login preserves campaign */}
         <div className="camp76-meta">
           <span><LineIcon name="briefcase" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</span>
           {!sample221 && <span><LineIcon name="users" size={17} />{`${c.creatorsNeeded} ${l.needed}`}</span>}

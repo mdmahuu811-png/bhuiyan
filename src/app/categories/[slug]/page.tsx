@@ -31,7 +31,7 @@ const L273: Record<Lang, Record<string, string>> = {
 export default function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { t, lang } = useLang(); const l = L273[lang];
-  const cat = categories.find((c) => slugify(c.name) === slug);
+  const cat = categories.find((c) => slugify(c.name) === slug || slugify(c.name).replace("-and-", "-") === slug); // i402 old pill slugs without -and- still resolve
   const [creators, setCreators] = useState<Creator[]>([]); const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   // i282 promoters and campaigns are separate sources: one live source
   // must never label the other source's samples as live.

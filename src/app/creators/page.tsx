@@ -166,9 +166,9 @@ function Directory() {
                 {shown.map((c) => <CreatorCard key={c.id} c={c} />)}
               </div>) : (
               <div className="panel" style={{ textAlign: "center", padding: 56 }}>
-                <img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" style={{ width: "min(220px,70vw)", height: "auto" }} /><h3>{t("noMatchTitle")}</h3>
-                <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-                <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setVerifiedOnly(false); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button></div>
+                <img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" style={{ width: "min(220px,70vw)", height: "auto" }} /><h3>{items.length === 0 && !q && !cats.length && !plats.length && !verifiedOnly && !minFollowers && !minViews ? ({ en: "No promoter profiles yet", bn: "এখনো কোনো promoter profile নেই", hi: "अभी कोई promoter profile नहीं है", ne: "अहिले कुनै promoter profile छैन" }[lang] ?? "No promoter profiles yet") : t("noMatchTitle")}</h3>{/* i402 honest empty: no profiles is not a filter mismatch */}
+                {(q || cats.length > 0 || plats.length > 0 || verifiedOnly || minFollowers > 0 || minViews > 0) && <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+                <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setVerifiedOnly(false); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button></div>}{/* i402 Clear filters only when actually filtered */}
               </div>)}
           <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
         </div>

@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
-import { campaigns } from "@/lib/data";
+import { campaigns, campaignRate } from "@/lib/data";
+import { fetchCampaigns } from "@/lib/store";
 import { Faq } from "@/components/ui";
 import { JsonLd } from "@/components/seo";
 import { faqLd } from "@/lib/seo";
@@ -11,6 +13,8 @@ const creatorSteps = [["cs1t63","cs1d63"],["cs2t63","cs2d63"],["cs3t63","cs3d63"
 export default function Home() {
   const { t } = useLang(); // i123 signed-in welcome cards removed from home, dashboard is the place
   const steps = creatorSteps; // i119 promoter-only
+  const [money402, setMoney402] = useState("");
+  useEffect(() => { fetchCampaigns().then(({ items, live }) => { const rates = items.filter((c) => live && !c.id.startsWith("demo-") && !c.id.startsWith("sample-")).map(campaignRate).filter((r) => r > 0); if (rates.length) { const lo = Math.min(...rates), hi = Math.max(...rates); setMoney402(lo === hi ? `$${lo.toLocaleString("en-US")}` : `$${lo.toLocaleString("en-US")}–$${hi.toLocaleString("en-US")}`); } }).catch(() => {}); }, []); // i402 money line from live campaign rate range, display only
   return (
     <>
       <JsonLd data={faqLd([1,2].map((n) => ({ q: t(`faq${n}q63`), a: t(`faq${n}a63`) })))} />{/* i317 structured data = the exact visible localised home FAQ 2, one source */}
@@ -22,7 +26,7 @@ export default function Home() {
           <h1 aria-label={`${t("heroTitleA")} ${t("heroTitleB")}`}>{t("heroTitleA")}{" "}<em>{t("heroTitleB")}</em></h1> {/* i221 hero221 accessible spacing */} {/* i211 spacing never swallowed */}
           <p className="hero-sub">{t("heroSub")}</p>
           <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
-          <div className="home133-cats"><Link href="/categories/food-cooking">{t("catFood63")}</Link><Link href="/categories/beauty-fashion">{t("catBeauty63")}</Link><Link href="/categories/tech-gadgets">{t("catTech63")}</Link><Link href="/categories/comedy-and-entertainment">{t("catComedy63")}</Link></div>{/* i398 chips go to their category, not all to index */}
+          <div className="home133-cats"><Link href="/categories/food-and-cooking">{t("catFood63")}</Link><Link href="/categories/beauty-and-fashion">{t("catBeauty63")}</Link><Link href="/categories/tech-and-gadgets">{t("catTech63")}</Link><Link href="/categories/comedy-and-entertainment">{t("catComedy63")}</Link></div>{/* i398 chips go to their category, not all to index */}
         </div>
       </section>
 
@@ -33,7 +37,7 @@ export default function Home() {
           <div className="home125-trust"><span>Facebook</span><span>TikTok</span><span>YouTube</span></div>
           <div className="sec-head">
             <span className="eyebrow">{t("campEyebrow63")}</span>
-            <h2>{t("homeLiveTitle")}</h2>
+            <h2>{t("homeLiveTitle")}</h2>{money402 && <p className="home402-money"><b>{money402}</b> {t("perMillion")}</p>}
           </div>
           {/* i127 plain text rows only, plain rows only */}
           <div className="home133-cards home139-cards home144-cards">
@@ -41,7 +45,6 @@ export default function Home() {
               <Link key={c.id} href={`/campaigns/${encodeURIComponent(c.id)}`} className="home133-card">
                 <span className={`home133-photo p${i + 1}`} aria-hidden>{(c.platform || "Iftopia").split(" ")[0]}</span>
                 <b>{t(`camp${(i % 3) + 1}t63`)}</b>
-                <small>{c.platform}</small>
               </Link>
             ))}
           </div>

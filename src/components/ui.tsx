@@ -277,14 +277,15 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   // white text on top, overlay for readability, gradient fallback.
   const logoRaw402 = String(c.assetPack?.logoLink || "").trim();
   const logo402 = /^https:\/\/[^\s"'<>\\]+$/.test(logoRaw402) || /^\/logos\/[A-Za-z0-9._-]+$/.test(logoRaw402) ? logoRaw402 : "";
+  const [logoErr402, setLogoErr402] = useState(false); // i402 broken/blank logo falls back to monogram, never empty hero
   return (
     <article className="card camp camp402 camp402a camp403" style={{ position: "relative" }}>
       {/* i402 owner: Variant A reference, natural realistic mobile-first.
           Deep purple hero, brand logo seated large right with soft fade,
           category pill + white title/subtitle, clean white rate row. */}
       <div className="camp403-hero">
-        {logo402
-          ? <img className="camp403-logo" src={logo402} alt="" aria-hidden="true" loading="lazy" />
+        {logo402 && !logoErr402
+          ? <img className="camp403-logo" src={logo402} alt="" aria-hidden="true" loading="eager" onError={() => setLogoErr402(true)} />
           : <b className="camp403-mono" aria-hidden="true">{String(c.brand||c.title||"I").trim().slice(0,1).toUpperCase()}</b>}
         <div className="camp403-fade" aria-hidden="true" />
         <div className="camp403-top">
@@ -312,7 +313,6 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
         </div>
         <p className="camp403-foot">
           <b>{c.brand || c.title}</b>
-          {c.category && <span className="camp403-foot-cat">· {catKey63ui[c.category] ? t(catKey63ui[c.category]) : c.category}</span>}
           {!sample217 && dLeft109 >= 0 && <span className="camp403-days">{dLeft109}{t("dLeft109")}</span>}
           <span className={closed || slots === 0 ? "camp403-status gray" : "camp403-status green"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
         </p>
