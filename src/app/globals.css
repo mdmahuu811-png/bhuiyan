@@ -7831,3 +7831,46 @@ html[data-theme="dark"] .earn181-card .stat74-tile,html[data-theme="dark"] .apps
 .pf306-cam,.dash-in77 .pf306-cam{background:#fff!important;color:#374151!important;border:2px solid #e5e7eb!important;box-shadow:0 2px 8px rgba(0,0,0,.12)!important}
 .pf306-cam:hover{background:#f3f4f6!important;color:#111827!important}
 html[data-theme="dark"] .pf306-cam,html[data-theme="dark"] .dash-in77 .pf306-cam{background:#1f2937!important;color:#f9fafb!important;border-color:#374151!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
+
+/* i402 owner: Variant A natural realistic card, mobile-first.
+   No white tile, no shine, no hue gradient — deep purple hero,
+   logo seated large right fading in, white title, clean rate row. */
+.camp403{padding:0!important;overflow:hidden;border-radius:18px;background:#fff;color:#1c1430;border:1px solid #eee9fb;box-shadow:0 6px 20px rgba(42,16,101,.10);display:flex;flex-direction:column;height:100%}
+.camp403-hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#2a1065 0%,#3d1590 58%,#6217ee 130%);color:#fff;padding:14px 16px 16px;min-height:118px}
+.camp403-logo{position:absolute;right:0;top:0;height:100%;width:46%;object-fit:contain;object-position:right center;padding:18px 16px 18px 0;opacity:.92;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
+.camp403-mono{position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:64px;font-weight:900;color:rgba(255,255,255,.28);line-height:1;pointer-events:none}
+.camp403-fade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(42,16,101,.72) 0%,rgba(42,16,101,.34) 52%,transparent 82%);pointer-events:none}
+.camp403-hero>*{position:relative;z-index:1}
+.camp403-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.camp403-cat{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:700}
+.camp403-topright{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.camp403-spots{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 10px;border-radius:999px;background:rgba(0,0,0,.34);color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+.camp403-spots i{width:7px;height:7px;border-radius:50%;background:#84cc16}
+.camp403-heart{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.camp403-title{font-size:20px!important;line-height:1.22!important;margin:0 0 4px;max-width:76%;overflow-wrap:anywhere}
+.camp403-title a{color:#fff!important;text-decoration:none}
+.camp403-desc{font-size:13px;line-height:1.45;color:rgba(255,255,255,.88);max-width:76%;margin:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.camp403-body{padding:12px 16px 13px;background:#fff;flex:1;display:flex;flex-direction:column}
+.camp403-rate-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.camp403-rate b{font-size:24px;font-weight:900;color:#1c1430;letter-spacing:-.02em}
+.camp403-rate small{font-size:12px;font-weight:600;color:#5b5470}
+.camp403-meta{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#5b5470;font-weight:600}
+.camp403-meta b{color:#1c1430}
+.camp403-apply{margin-left:auto;background:#84cc16;color:#1a2b05;border:0;font-weight:800;min-height:40px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;text-decoration:none;cursor:pointer}
+.camp403-apply:disabled{background:#e9e4f7;color:#8a82a3;cursor:default}
+.camp403-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;margin:11px 0 0;padding-top:10px;border-top:1px solid #f1edfa;font-size:12px;color:#5b5470}
+.camp403-foot b{color:#1c1430}
+.camp403-days{margin-left:auto;font-weight:800;color:#6217ee}
+.camp403-status{font-weight:800}
+.camp403-status.green{color:#65a30d}
+.camp403-status.gray{color:#8a82a3}
+@media(max-width:480px){
+ .camp403{border-radius:16px}
+ .camp403-hero{padding:12px 14px 14px;min-height:108px}
+ .camp403-logo{width:44%;padding:16px 12px 16px 0}
+ .camp403-title{font-size:18px!important;max-width:78%}
+ .camp403-desc{font-size:12px;max-width:78%}
+ .camp403-body{padding:11px 14px 12px}
+ .camp403-rate b{font-size:22px}
+ .camp403-apply{min-height:44px;padding:0 16px}
+}

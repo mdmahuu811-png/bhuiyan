@@ -17,10 +17,10 @@ import { AuthSkeleton295 } from "@/components/auth295"; // i295 logo first paint
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
   const { user: signedIn311, loading: authLoading311 } = useAuth();
-  const rawNext274 = params.get("next"); const next = safeNext(rawNext274);
+  const rawNext274 = params.get("next"); const next = safeNext(rawNext274, "/dashboard/settings"); // i402 owner: signup also lands direct Settings, like login
   const submittingRef311 = useRef(false);
   useEffect(() => { if (!authLoading311 && signedIn311 && !submittingRef311.current) router.replace(next); }, [authLoading311, signedIn311, next, router]); // i311 signed-in redirect, never races profile save
-  const showDest274 = !!rawNext274 && safeNext(rawNext274) === rawNext274; // i274
+  const showDest274 = !!rawNext274 && safeNext(rawNext274, "/dashboard/settings") === rawNext274; // i274
   const { t, lang } = useLang(); const bn = lang === "bn";
   const L271 = { en: { join: "Join", today: "today", sub: "Iftopia posts every campaign. Promoters apply, work, submit proof and get paid per million counted views.", free: "Free to join — no card needed", pend: "Earnings move from Pending to Available after proof and counted-views review", pay: "Payout in USD ($) via bKash, Nagad or Binance — requested from Payment Overview once earnings are Available", langs: "English, Bangla, Hindi and Nepali", consent: "Please accept the Terms and Privacy Policy first.", ageNote: "Age statement is a self-declaration only — it is not an ID check." },
     bn: { join: "আজই", today: "যোগ দিন", sub: "Iftopia প্রতিটি ক্যাম্পেইন পোস্ট করে। Promoter-রা আবেদন করে, কাজ করে, proof জমা দেয় এবং প্রতি মিলিয়ন counted views-এ payment পায়।", free: "যোগ দেওয়া ফ্রি — কার্ড লাগবে না", pend: "Proof ও counted-views যাচাইয়ের পর আয় Pending থেকে Available হয়", pay: "USD ($)-তে bKash, Nagad বা Binance payout — আয় Available হলে Payment Overview থেকে request", langs: "English, বাংলা, हिन्दी ও नेपाली", consent: "আগে Terms ও Privacy Policy-তে সম্মতি দিন।", ageNote: "বয়সের বিবৃতি শুধু নিজের ঘোষণা — এটি পরিচয়পত্র যাচাই নয়।" },
