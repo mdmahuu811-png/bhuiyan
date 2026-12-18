@@ -1,10 +1,12 @@
 "use client"; import { use,useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash";
 import { demoOrders } from "@/lib/data"; import { fetchOrder, type OrderDoc } from "@/lib/store"; import { DemoBadge } from "@/components/widgets";
 export default function P({params}:{params:Promise<{id:string}>}){const{id}=use(params);
-const demo=demoOrders.find(x=>x.id===id);const[real,setReal]=useState<OrderDoc|null>(null);
-useEffect(()=>{if(!demo)fetchOrder(id).then(setReal)},[id,demo]);
+const demo=demoOrders.find(x=>x.id===id);const[real,setReal]=useState<OrderDoc|null>(null);const[loaded397,setLoaded397]=useState(!!demo);const[retry397,setRetry397]=useState(0); // i397 no $0 demo flash/print for real orders
+useEffect(()=>{if(!demo){setLoaded397(false);fetchOrder(id).then(o=>{setReal(o);setLoaded397(true)}).catch(()=>setLoaded397(true))}},[id,demo,retry397]);
 const title=real?real.title:demo?demo.title:"Order";const withName=real?real.withName:demo?demo.with:"";
 const amount=real?real.amount:demo?demo.amount:0;const status=real?real.status:demo?demo.status:"—";
+if(!loaded397)return(<DashShell title="Invoice / receipt" sub=""><div className="skel393" role="status" aria-busy="true" aria-label="Loading invoice"><i/><i/><i/></div></DashShell>);
+if(!demo&&!real)return(<DashShell title="Invoice / receipt" sub=""><div className="panel" style={{maxWidth:760}}><p role="alert">Order not found — this invoice link does not match an order.</p><div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button className="btn btn-purple" onClick={()=>setRetry397(x=>x+1)}>Retry</button><Link href="/dashboard/my-work?view=orders" className="btn btn-ghost">My Orders</Link></div></div></DashShell>);
 return(<DashShell title="Invoice / receipt" sub="Printable record. Use your browser print dialog to save as PDF.">
 <div style={{marginBottom:14}}><DemoBadge live={!!real}/></div>
 <div className="panel" style={{maxWidth:760}}>

@@ -50,7 +50,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
   const [loaded98, setLoaded98] = useState(false); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   const [truncated150, setTruncated150] = useState(false);
   const [showAll150, setShowAll150] = useState(false);
-  const [sending98, setSending98] = useState(false); const [reqKey98, setReqKey98] = useState("");
+  const [sending98, setSending98] = useState(false); const [payoutErr397, setPayoutErr397] = useState(""); const [reqKey98, setReqKey98] = useState(""); // i397 toast is no-op: modal must show failure inline const [reqKey98, setReqKey98] = useState("");
   const attemptRef311 = useRef<{ key: string; payload: Record<string, unknown> } | null>(null); // i311 verbatim retry
   const prevUid150 = useRef<string | null | undefined>(undefined);
   // Destination read: uid-scoped, normalised + validated on read.
@@ -171,11 +171,11 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
         // another tab/device request must shrink Available first.
         const [o2, p2] = await Promise.all([fetchMyOrders98(user.uid), fetchMyPayouts98(user.uid)]);
         if (uidRef152.current !== submitUid152) return false;
-        if (!o2.ok || !p2.ok || o2.truncated || p2.truncated) { toast(t("loadErr98"), "error"); setReload98((n) => n + 1); return false; }
+        if (!o2.ok || !p2.ok || o2.truncated || p2.truncated) { setPayoutErr397(t("loadErr98")); setReload98((n) => n + 1); return false; }
         const gross2 = o2.items.filter((x) => x.creatorUid === user.uid && campState149(String(x.status || "")) === "available")
           .reduce((a, x) => a + centsOf250(x), 0);
         const held2 = p2.items.reduce((a, p) => a + payoutHeldCents322(p), 0); // i322 failed-partial holds sent part
-        if (amtNum > Math.max(0, gross2 - held2) / 100) { toast(t("insufficient76"), "error"); setReload98((n) => n + 1); return false; }
+        if (amtNum > Math.max(0, gross2 - held2) / 100) { setPayoutErr397(t("insufficient76")); setReload98((n) => n + 1); return false; }
         setPayouts(p2.items);
         // i311 key = per-open reqKey only (account never in doc id);
         // payload persisted verbatim for retry.
@@ -198,11 +198,11 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
       return true;
     } catch { // i152 ambiguous failure: reconcile list, never assume nothing was created
       if (user && uidRef152.current === submitUid152) fetchMyPayouts98(user.uid).then((p) => { if (p.ok) setPayouts(p.items); }).catch(() => {});
-      toast(t("payoutFail88"), "error"); return false; }
+      setPayoutErr397(t("payoutFail88")); return false; }
     finally { if (uidRef152.current === submitUid152) setSending98(false); }
   }
   function openPayout(prefill?: { amount: number }) {
-    attemptRef311.current = null; // i311 new modal session, new attempt
+    attemptRef311.current = null; setPayoutErr397(""); // i311 new modal session, new attempt
     setReqKey98(freshKey150()); // every open = fresh idempotency key
     const fresh152 = loadWallet150(uid); setSaved149(fresh152); setDoneInfo152(""); // i152 never choose from stale wallet
     const readyFresh152 = PAY75.filter((m) => ready150(m, fresh152));
@@ -298,8 +298,8 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
       {showMoney && truncated150 && <p className="earn149-reason">{t("truncated150")}</p>}
       <div className="earn88-tabs e156-tabs">
         <SegTabs74 label={t("earningsPayouts74")} value={tab} onChange={(v) => { setTab(v); setShowAll150(false); }} tabs={[
-          { id: "payouts", label: t("payouts74"), icon: "dollar", count: showMoney ? payouts103.length : 0 },
-          { id: "campaigns", label: t("campaigns"), icon: "briefcase", count: showMoney ? rows.length : 0 },
+          { id: "payouts", label: t("payouts74"), icon: "dollar", count: showMoney ? payouts103.length : undefined },
+          { id: "campaigns", label: t("campaigns"), icon: "briefcase", count: showMoney ? rows.length : undefined },
         ]} />
       </div>
       <section className="card74 earn88-history">
@@ -385,6 +385,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
             <span><PayLogo75 method={method} w={64} h={32} /> <b>{method} {group150(method, num)}</b>
               {holder && method !== "Binance" && <span className="earn149-reason">{t("holder149")}: {holder}</span>}</span>
             <span className="earn149-reason">{t("availableAfter149")}: {fmt(Math.max(0, availLeft98 - amtNum))}</span>
+            {payoutErr397 && <span className="payout76-alert" role="alert">{payoutErr397}</span>}
           </div>
         ) : user && !readyMethods.length ? (
           <div className="earn149-done"><LineIcon name="wallet" size={40} /><b>{t("noMethod149")}</b>

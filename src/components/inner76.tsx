@@ -114,12 +114,12 @@ export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => v
   const [subject, setSubject] = useState(""); const [message, setMessage] = useState("");
   const [files, setFiles] = useState<string[]>([]);
   const [tickets, setTickets] = useState<TicketDoc[]>([]);
-  const [sending, setSending] = useState(false);
+  const [sending, setSending] = useState(false); const [help397, setHelp397] = useState<{msg:string;err?:boolean}|null>(null); const [ticketsLoading397, setTicketsLoading397] = useState(false); const [ticketsErr397, setTicketsErr397] = useState(false); // i397
   const valid = subject.trim().length >= 3 && message.trim().length >= 10;
   useEffect(() => {
     if (!open) return;
-    if (user) { setTickets([]); let alive311 = true; // i311 pass3 signed-in never sees device tickets
-      fetchMyTickets(user.uid).then((rows) => { if (alive311) setTickets(rows); }).catch(() => {});
+    if (user) { setTickets([]); setTicketsLoading397(true); setTicketsErr397(false); let alive311 = true; // i311 pass3 signed-in never sees device tickets
+      fetchMyTickets(user.uid).then((rows) => { if (alive311) { setTickets(rows); setTicketsLoading397(false); } }).catch(() => { if (alive311) { setTicketsLoading397(false); setTicketsErr397(true); } });
       return () => { alive311 = false; }; }
     try {
       const local = JSON.parse(localStorage.getItem("bhuiyan-tickets83") || "[]") as TicketDoc[];
@@ -127,21 +127,21 @@ export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => v
     } catch { setTickets([]); }
   }, [open, user]);
   async function send() {
-    if (!valid || sending) { if (!valid) toast(t("ticketNeed83")); return; }
+    if (!valid || sending) { if (!valid) setHelp397({msg:t("ticketNeed83"),err:true}); return; }
     setSending(true);
     const body = message.trim() + (files.length ? `\n[${t("attachments76")}: ${files.join(", ")}]` : "");
     const local: TicketDoc = { id: "local-" + Date.now(), subject: subject.trim(), category: cat, status: "open", body, ownerUid: user?.uid || "", replies: [] };
     try {
       if (user) {
         local.id = await createTicketDoc(user.uid, { subject: local.subject, category: cat, body });
-        toast(t("ticketSent76"));
+        setHelp397({msg:t("ticketSent76")});
       } else {
         const prev = JSON.parse(localStorage.getItem("bhuiyan-tickets83") || "[]") as TicketDoc[];
         localStorage.setItem("bhuiyan-tickets83", JSON.stringify([local, ...prev].slice(0, 20)));
-        toast(t("ticketDevice83"));
+        setHelp397({msg:t("ticketDevice83")});
       }
     } catch {
-      toast(t("ticketFail83")); setSending(false); return; // i311 pass3 no phantom ticket, draft kept
+      setHelp397({msg:t("ticketFail83"),err:true}); setSending(false); return; // i311 pass3 no phantom ticket, draft kept
     }
     setTickets((rows) => [local, ...rows.filter((r) => r.id !== local.id)]);
     setSubject(""); setMessage(""); setFiles([]); setSending(false); setTab("mine");
@@ -156,9 +156,10 @@ export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => v
       <div className="tabs74" style={{ marginBottom: 18 }}>
         <SegTabs74 label={t("helpSupport76")} value={tab} onChange={setTab} tabs={[
           { id: "new", label: t("newTicket76"), icon: "upload" },
-          { id: "mine", label: t("myTickets76"), icon: "receipt", count: tickets.length },
+          { id: "mine", label: t("myTickets76"), icon: "receipt", count: ticketsLoading397 ? undefined : tickets.length },
         ]} />
       </div>
+      {help397 && <p className={help397.err ? "err" : "ok"} role={help397.err ? "alert" : "status"}>{help397.msg}</p>}
       {tab === "new" ? (
         <div className="form76">
           {!user && <p className="ov83-hint" role="status" style={{ marginTop: 0 }}>{L258.guest}</p>}
@@ -182,7 +183,9 @@ export function HelpModal76({ open, onClose }: { open: boolean; onClose: () => v
           </label>
           <p className="ov83-hint">{L258.attach}</p>
         </div>
-      ) : tickets.length ? (
+      ) : ticketsLoading397 ? <div className="skel393" role="status" aria-busy="true" aria-label="Loading tickets"><i /><i /><i /></div>
+      : ticketsErr397 ? <p className="err" role="alert">{t("ticketFail83")}</p>
+      : tickets.length ? (
         <div className="ov83-tickets">
           {tickets.map((tk) => (
             <div className="ov83-ticket" key={tk.id}>

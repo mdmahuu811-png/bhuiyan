@@ -113,9 +113,9 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
       {truncated247 && <p className="load98-err" role="status">{t("truncated247")}</p>}
       {/* i119 search/platform/sort clutter removed, Ajgubi simple */}
       <div className="tabs74 apps128-tabs apps85-tabs apps117-tabs apps118-tabs apps119-tabs apps120-tabs apps121-tabs"><SegTabs74 label={t("myApplications")} value={tab} onChange={openTab200} tabs={[
-        { id: "all", label: t("all74"), icon: "upload", count: apps.length },
-        { id: "pending", label: t("pending74"), icon: "clock", count: apps.filter((a) => bucket(a.canon) === "pending").length },
-        { id: "active", label: t("approved119"), icon: "upload", count: activeCount },
+        { id: "all", label: t("all74"), icon: "upload", count: live && real === null ? undefined : apps.length },
+        { id: "pending", label: t("pending74"), icon: "clock", count: live && real === null ? undefined : apps.filter((a) => bucket(a.canon) === "pending").length },
+        { id: "active", label: t("approved119"), icon: "upload", count: live && real === null ? undefined : activeCount },
       ]} /></div>
       {live && real === null ? <Skeleton76 rows={3} />
       : shown.length ? <section className="apps85-list">

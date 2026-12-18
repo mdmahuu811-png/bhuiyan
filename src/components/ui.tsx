@@ -261,7 +261,7 @@ function PlatTiles112({ platform }: { platform?: string }) {
 }
 
 export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved?: boolean; onSave?: () => void; applied?: boolean }) {
-  const { t } = useLang(); const { user: cardUser395, demo: cardDemo395 } = useAuth(); // i395 guest Apply path
+  const { t } = useLang();
   // i106 simple Ajgubi card: tile+category+status, title, brand,
   // desc, rate/max/budget/slots, deadline, Details + Apply + heart.
   // Eligibility/estimator live on the Details page, not on the card.
@@ -279,6 +279,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
         <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
+        {onSave && <button type="button" className="save397" aria-pressed={!!saved} aria-label={t("saved74")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}{/* i397 saved chip needs a way to save */}
       </div>
       <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       {/* i108 brand meta line dropped */}
@@ -292,9 +293,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <div className="camp-cta72 camp84-cta">
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>
         {/* i294 badge is the one Sample label; button names the blocked action */}
-        {sample217 && !cardUser395 && !cardDemo395
-          ? <Link href={`/login?next=${encodeURIComponent("/campaigns/" + c.id)}`} className="btn btn-apply72">{t("loginApply395")}</Link>
-          : sample217
+        {sample217
           ? <button type="button" className="btn camp84-applied" disabled aria-label={t("apply")}>{t("apply")}</button>
           : applied
           ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>

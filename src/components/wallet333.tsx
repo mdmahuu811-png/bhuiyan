@@ -24,7 +24,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
   const { user, loading } = useAuth();
   const uid = user?.uid || null;
   const [w, setW] = useState<Wallet150>(emptyWallet150);
-  const [hydrated, setHydrated] = useState(false);
+  const [hydrated, setHydrated] = useState(false); const [syncErr397, setSyncErr397] = useState(false); const [syncing397, setSyncing397] = useState(false); // i397 sync failure inline, no empty-vault flash
   const [edit, setEdit] = useState(""); const [draft148, setDraft148] = useState(""); const [draftName, setDraftName] = useState("");
   const [step, setStep] = useState<"form" | "review">("form"); const [err, setErr] = useState("");
   const [bal159, setBal159] = useState<{avail:number;pending:number;paid:number}|null>(null); const [hist159, setHist159] = useState<PayoutDoc[]>([]); const [hideBal159, setHideBal159] = useState(false);
@@ -36,14 +36,16 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
     if (loading) return;
     setShown({}); setEdit(""); setConfirmRemove(""); setErr("");
     const local = loadWallet150(uid);
-    setW(local); setHydrated(true);
-    if (!uid) return;
+    setW(local); setSyncErr397(false);
+    if (!uid) { setHydrated(true); return; }
+    setSyncing397(true); setHydrated(PAY75.some((m) => ready150(m, local))); // empty local + signed-in: wait for account sync before "no method"
     // i177: payout methods follow the account (merge, tombstone-safe).
     const before = mut177.current; let alive = true;
     syncPayoutWallet177(uid, local).then((merged) => {
-      if (!alive || mut177.current !== before) return; // a save meanwhile pushes itself
+      if (!alive) return; setSyncing397(false); setHydrated(true);
+      if (mut177.current !== before) return; // a save meanwhile pushes itself
       persistWallet150(uid, merged); setW(merged);
-    }).catch(() => { if (alive) toast(t("syncFail177"), "error"); });
+    }).catch(() => { if (alive) { setSyncing397(false); setHydrated(true); setSyncErr397(true); } });
     return () => { alive = false; };
   }, [uid, loading]); // eslint-disable-line react-hooks/exhaustive-deps
   // i177 push a mutation to the account; failure is said plainly,
@@ -52,8 +54,8 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
     mut177.current++;
     if (!uid) return;
     savePayoutWallet177(uid, next).then((merged) => {
-      persistWallet150(uid, merged); setW(merged);
-    }).catch(() => toast(t("syncFail177"), "error"));
+      persistWallet150(uid, merged); setW(merged); setSyncErr397(false);
+    }).catch(() => setSyncErr397(true));
   }
   const readyCount = PAY75.filter((m) => ready150(m, w)).length;
   // i159 real balance/history from same ledger as Earnings (no fake/demo money for signed-in)
@@ -157,6 +159,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
             <small>{t("methodsReady149").replace("{n}", String(readyCount))} · {t("securityNote149")}</small></span>
         </>}
       </div>
+      {syncErr397 && <p className="load98-err" role="alert">{t("syncFail177")}</p>}
       <div className="wallet149-list" style={{ marginTop: 14 }}>
         {PAY75.map((m) => {
           const v = w.nums[m] || ""; const ready = ready150(m, w); const valid = validDest150(m, v);

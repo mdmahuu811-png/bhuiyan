@@ -54,6 +54,7 @@ export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
   const key = "bhuiyan-proof-" + orderId;
   const [p, setP] = useState<ProofState>(() => emptyProof(initialLink));
   const [entry, setEntry] = useState({ date: new Date().toISOString().slice(0, 10), source: "Live post link", views: "" });
+  const [note397, setNote397] = useState<{msg:string;err?:boolean}|null>(null); // i397 inline status
   useEffect(() => {
     try { const s = localStorage.getItem(key); if (s) setP({ ...emptyProof(initialLink), ...JSON.parse(s) }); } catch { /* fresh */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -111,9 +112,9 @@ export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
             onChange={(e) => setEntry({ ...entry, views: e.target.value })} /></div>
       </div>
       <button className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => {
-        if (!entry.date || !(+entry.views > 0)) { toast("Add a date and a view count first."); return; }
+        if (!entry.date || !(+entry.views > 0)) { setNote397({msg:"Add a date and a view count first.",err:true}); return; }
         save({ ...p, entries: [...p.entries, { date: entry.date, source: entry.source, views: +entry.views, link: p.liveLink || undefined }] });
-        setEntry({ ...entry, views: "" }); toast("Ledger entry added 👁");
+        setEntry({ ...entry, views: "" }); setNote397({msg:"Ledger entry added 👁"});
       }}>+ {t("addLedgerEntry")}</button>
 
       <h3 style={{ marginTop: 22 }}>🧮 {t("payableViews")}</h3>
@@ -134,9 +135,10 @@ export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
       {calc.belowThreshold && <div className="err" role="status">Below the agreed view threshold — payable amount stays $0 until the threshold is reached (preview terms).</div>}
       <p style={{ ...gray, fontSize: 13 }}>{t("payableNote")}</p>
       {onSave && <button className="btn btn-purple" onClick={async () => {
-        try { await onSave(p); toast("Proof pack saved to the order ✓"); }
-        catch { toast("Saved on this device — cloud sync failed (check connection / permissions)."); }
+        try { await onSave(p); setNote397({msg:"Proof pack saved to the order ✓"}); }
+        catch { setNote397({msg:"Saved on this device — cloud sync failed (check connection / permissions).",err:true}); }
       }}>Save proof pack to order</button>}
+      {note397 && <p className={note397.err ? "err" : "ok"} role={note397.err ? "alert" : "status"}>{note397.msg}</p>}
     </section>
   );
 }
@@ -146,7 +148,7 @@ export function ReportBlock({ targetType, targetId, targetName }: {
   targetType: "promoter" | "campaign" | "order" | "other"; targetId: string; targetName: string; // i282 promoter-only, matches report allowlist
 }) {
   const { t } = useLang();
-  const [blocked, setBlocked] = useState(false);
+  const [blocked, setBlocked] = useState(false); const [blockNote397, setBlockNote397] = useState("");
   useEffect(() => {
     try { setBlocked((JSON.parse(localStorage.getItem("bhuiyan-blocked") || "[]") as string[]).includes(targetId)); } catch { /* fresh */ }
   }, [targetId]);
@@ -154,7 +156,7 @@ export function ReportBlock({ targetType, targetId, targetName }: {
     const cur = JSON.parse(localStorage.getItem("bhuiyan-blocked") || "[]") as string[];
     const next = blocked ? cur.filter((x) => x !== targetId) : [...cur, targetId];
     localStorage.setItem("bhuiyan-blocked", JSON.stringify(next)); setBlocked(!blocked);
-    toast(blocked ? "Unblocked on this device." : "Blocked on this device — you will not be matched here.");
+    setBlockNote397(blocked ? "Unblocked on this device." : "Blocked on this device — you will not be matched here.");
   }
   const href = `/report?type=${targetType}&target=${encodeURIComponent(targetId)}&name=${encodeURIComponent(targetName)}`;
   return (
@@ -162,6 +164,7 @@ export function ReportBlock({ targetType, targetId, targetName }: {
       <Link href={href} className="btn btn-ghost" style={{ padding: "8px 16px", fontSize: 14 }}>🚩 {t("reportThis")}</Link>
       <button className="btn btn-ghost" style={{ padding: "8px 16px", fontSize: 14 }} onClick={toggleBlock} aria-pressed={blocked}>
         {blocked ? "⛔ " + t("blockedLabel") : "⛔ " + t("blockLabel")}</button>
+      {blockNote397 && <span role="status" style={{ fontSize: 13 }}>{blockNote397}</span>}
     </span>
   );
 }

@@ -19,7 +19,7 @@ export function RevisionPanel({ status, revisions, onRequest, demo }: {
   const { t } = useLang();
   const [reason, setReason] = useState<string>("logo_not_visible");
   const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false); const [status397, setStatus397] = useState<{msg:string;err?:boolean}|null>(null); // i397 inline, toast no-op
   const can = canRequestRevision(status);
   return (
     <div className="panel" style={{ marginBottom: 18 }}>
@@ -43,7 +43,7 @@ export function RevisionPanel({ status, revisions, onRequest, demo }: {
               onChange={(e) => setNote(e.target.value)} placeholder={t("revNotePh")} /></div>
           <button className="btn btn-purple" disabled={busy} onClick={async () => {
             const errs = validateRevision(reason, note);
-            if (errs.length) { toast(t(errs[0])); return; }
+            if (errs.length) { setStatus397({msg:t(errs[0]),err:true}); return; }
             const req: RevisionRequest = {
               reason: reason as RevisionRequest["reason"], note: note.trim(),
               at: new Date().toISOString().slice(0, 10), status: "requested",
@@ -51,10 +51,11 @@ export function RevisionPanel({ status, revisions, onRequest, demo }: {
             setBusy(true);
             try {
               if (onRequest) await onRequest(req);
-              toast(t(demo ? "revDoneDemo" : "revDone"));
+              setStatus397({msg:t(demo ? "revDoneDemo" : "revDone")});
               setNote("");
-            } catch { toast(t("revFail")); } finally { setBusy(false); }
+            } catch { setStatus397({msg:t("revFail"),err:true}); } finally { setBusy(false); }
           }}>↩ {t("revSend")}</button>
+          {status397 && <p className={status397.err ? "err" : "ok"} role={status397.err ? "alert" : "status"}>{status397.msg}</p>}
         </>
       ) : (
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("revNotYet")}</p>
@@ -73,7 +74,7 @@ export function DeliveryPanel({ dueDate, status, extensions, onExtend, demo }: {
   const { t } = useLang();
   const [newDate, setNewDate] = useState("");
   const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false); const [status397, setStatus397] = useState<{msg:string;err?:boolean}|null>(null);
   const { state, daysLeft } = deliveryState(dueDate, status);
   const badge = state === "overdue" ? "badge amber" : state === "due_soon" ? "badge amber"
     : state === "done" ? "badge green" : "badge gray";
@@ -106,7 +107,7 @@ export function DeliveryPanel({ dueDate, status, extensions, onExtend, demo }: {
           </div>
           <button className="btn btn-ghost" disabled={busy} onClick={async () => {
             const errs = validateExtension(newDate, reason);
-            if (errs.length) { toast(t(errs[0])); return; }
+            if (errs.length) { setStatus397({msg:t(errs[0]),err:true}); return; }
             const req: ExtensionRequest = {
               newDate, reason: reason.trim(),
               at: new Date().toISOString().slice(0, 10), status: "requested",
@@ -114,10 +115,11 @@ export function DeliveryPanel({ dueDate, status, extensions, onExtend, demo }: {
             setBusy(true);
             try {
               if (onExtend) await onExtend(req);
-              toast(t(demo ? "extDoneDemo" : "extDone"));
+              setStatus397({msg:t(demo ? "extDoneDemo" : "extDone")});
               setNewDate(""); setReason("");
-            } catch { toast(t("extFail")); } finally { setBusy(false); }
+            } catch { setStatus397({msg:t("extFail"),err:true}); } finally { setBusy(false); }
           }}>🗓 {t("extSend")}</button>
+          {status397 && <p className={status397.err ? "err" : "ok"} role={status397.err ? "alert" : "status"}>{status397.msg}</p>}
         </>
       )}
     </div>
@@ -190,7 +192,7 @@ import {
 export function EvidencePanel() {
   const { t } = useLang();
   const [link, setLink] = useState("");
-  const [seen, setSeen] = useState<string[]>([]);
+  const [seen, setSeen] = useState<string[]>([]); const [evNote397, setEvNote397] = useState("");
   const fp = link.trim() ? evidenceFingerprint(link) : "";
   const dup = isDuplicateEvidence(link, seen);
   return (
@@ -205,7 +207,8 @@ export function EvidencePanel() {
       {fp && <p style={{ fontSize: 13, color: dup ? "#b45309" : "var(--gray)" }} role="status">
         {t("evFingerprint")}: <code>{fp}</code> — {dup ? t("evDuplicate") : t("evNotDuplicate")}</p>}
       <button className="btn btn-ghost" disabled={!fp || dup}
-        onClick={() => { setSeen([...seen, fp]); toast(t("evRecorded")); }}>{t("evRecord")}</button>
+        onClick={() => { setSeen([...seen, fp]); setEvNote397(t("evRecorded")); }}>{t("evRecord")}</button>
+      {evNote397 && <p className="ok" role="status">{evNote397}</p>}
       <h4 style={{ margin: "18px 0 6px" }}>🚩 {t("fraudTitle")}</h4>
       <p style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.6 }}>{t("fraudNote")}</p>
       <ul style={{ color: "var(--gray)", fontSize: 14, lineHeight: 1.8, paddingLeft: 20 }}>

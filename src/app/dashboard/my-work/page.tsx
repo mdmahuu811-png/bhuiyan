@@ -13,7 +13,10 @@ import { OrdersView332 } from "@/components/orders332";
 
 export default function P() {
   const { t } = useLang();
-  const [view332, setView332] = useState<"applications" | "orders">("applications");
+  const [view332, setView332] = useState<"applications" | "orders">(() => { // i397 deep link opens right tab first frame
+    try { const sp = new URLSearchParams(window.location.search);
+      if (sp.get("view") === "orders" || sp.get("q") || sp.get("otab")) return "orders";
+    } catch {} return "applications"; });
   useEffect(() => {
     const read332 = () => {
       const sp = new URLSearchParams(window.location.search);

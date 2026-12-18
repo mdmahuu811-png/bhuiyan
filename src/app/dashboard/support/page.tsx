@@ -50,10 +50,12 @@ export default function P() {
     // i315 owner reply reopens closed/answered tickets (store does the same)
     setTickets(tickets.map((x) => x.id === tk.id ? { ...x, status: ["closed", "answered"].includes(x.status) ? "open" : x.status, replies: [...x.replies, { from: "You", text }] } : x));
     setReplyText({ ...replyText, [tk.id]: "" });
-    if (user && live && !tk.id.startsWith("demo") && !tk.id.startsWith("local")) {
-      try { await replyTicket(tk.id, user.name, text); setStatus394({msg:"Reply sent"}); }
-      catch { setStatus394({msg:"Reply shown on screen only — cloud sync failed.",err:true}); }
-    }
+    try { // i397 busy must clear or every later reply is blocked
+      if (user && live && !tk.id.startsWith("demo") && !tk.id.startsWith("local")) {
+        try { await replyTicket(tk.id, user.name, text); setStatus394({msg:"Reply sent"}); }
+        catch { setStatus394({msg:"Reply shown on screen only — cloud sync failed.",err:true}); }
+      } else setStatus394({msg:"Reply noted in demo preview. Log in to send for real."});
+    } finally { setReplyBusy394(""); }
   }
   return (
     <DashShell title={t("supportTickets")} sub={`Orders, payments, verification or safety — one thread per problem, answered here. Your case shows who replies next; replies appear in this thread. We aim to reply within ${SUPPORT_REPLY_AIM} — an aim, not a guarantee.`}>

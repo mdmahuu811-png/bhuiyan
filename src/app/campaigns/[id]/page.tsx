@@ -118,7 +118,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const slotsLeft = slotsRemaining(c); const sample221 = id.startsWith("demo-") || id.startsWith("sample-"); // i314 sample-* detail labelled Sample, apply disabled
   const pct = Math.min(100, Math.round(((c.selected ?? 0) / Math.max(1, c.creatorsNeeded)) * 100));
   async function apply(e: React.FormEvent) {
-    e.preventDefault(); setErr("");
+    e.preventDefault(); if (busy) return; setErr(""); // i397 double-tap guard
     // i311 full validation inside submit (Enter key bypasses button checks)
     const views311 = Number(f.expectedViews);
     const today311 = new Date().toISOString().slice(0, 10);
@@ -250,7 +250,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <h3>{l.applyH}</h3>
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
-          <form onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
+          <form id="apply397-form" onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
             {err && <div className="err" role="alert">{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
               <textarea id="pitch" className="input" rows={3} required value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>
@@ -269,7 +269,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>{l.eligOk}</span></label>
             {!user && !demo
-              ? <Link href={`/login?next=${encodeURIComponent("/campaigns/" + id)}`} className="btn btn-purple" style={{ width: "100%", textAlign: "center" }}>{t("loginApply395")}</Link>
+              ? sample221 ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true">{t("apply")}</button>
+              : <Link href={`/login?next=${encodeURIComponent("/campaigns/" + id + "/apply")}`} className="btn btn-purple" style={{ width: "100%", textAlign: "center" }}>{t("loginApply395")}</Link>
               : id.startsWith("demo-")
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true" aria-label={t("apply")}>{t("apply")}</button>
               : applied
@@ -286,7 +287,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <Modal76 open={confirmOpen} onClose={() => setConfirmOpen(false)} title={t("confirmApply76")} sub={t("confirmApplySub76")}
               footer={<>
                 <button type="button" className="btn btn-ghost btn74" onClick={() => setConfirmOpen(false)}>{t("cancel76")}</button>
-                <button type="submit" className="btn btn-purple btn74" disabled={busy}>{t("apply")}</button>
+                <button type="submit" form="apply397-form" className="btn btn-purple btn74" disabled={busy}>{busy ? l.submitting : t("apply")}</button>{/* i397 modal portals to body: form= reconnects submit */}
               </>}>
               <div className="payout76-bal"><LineIcon name="wallet" size={26} />
                 <span><small style={{ color: "#64748b" }}>{t("payment76")}</small>

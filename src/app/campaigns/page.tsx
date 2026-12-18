@@ -43,7 +43,8 @@ function List() {
   const [sort, setSort] = useState(["newest", "rate", "slots"].includes(params.get("sort") ?? "") ? params.get("sort")! : "newest");
   const [page, setPage] = useState(() => { const n = Math.floor(+(params.get("page") ?? 1)); return Number.isFinite(n) && n > 0 ? Math.min(n, 1000) : 1; });
   const listRef = useRef<HTMLDivElement>(null); const [pillCue224, setPillCue224] = useState(true); const first = useRef(true);
-  useEffect(() => { fetchCampaigns().then(({ items, live, error270 }) => { setItems(items); setLive(live); setLoadErr270(!!error270); }).finally(() => setLoading(false)); }, []); // i270
+  const load397 = () => { setLoading(true); fetchCampaigns().then(({ items, live, error270 }) => { setItems(items); setLive(live); setLoadErr270(!!error270); }).catch(() => setLoadErr270(true)).finally(() => setLoading(false)); };
+  useEffect(load397, []); // i270/i397 retryable, failure never silent seed
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     const p = new URLSearchParams();
@@ -86,17 +87,18 @@ if (page > 1) p.set("page", String(page));
             {categories.map((c) => <button key={c.name} type="button" className={cat === c.name ? "on" : ""} aria-pressed={cat === c.name} onClick={() => { setCat(cat === c.name ? "" : c.name); setPage(1); }}>{catLabel240(c.name)}</button>)}
           </div>{pillCue224 && <span className="chipcue224" aria-hidden>›</span>}</div>
           <p className="camp299-results" aria-live="polite">
-            {loading && !results.length ? t("loadingCamp234") : `${results.length} ${t("results234")}`}
+            {loading ? t("loadingCamp234") : `${results.length} ${t("results234")}`}
             
           </p>
           </div>{/* i302 pills+results static below compact sticky row */}
 
-          {loading && !shown.length ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
+          {loadErr270 && !loading ? <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" style={{minHeight:44,fontWeight:800}} onClick={load397}>{t("retry97")}</button></p> : null}
+          {loading ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
             : shown.length ? <div className="grid3" data-avoid-mascot220>{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{t("noCamp395")}</h3>
                 {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button type="button" className="btn btn-ghost" style={{ padding: "6px 16px", minHeight: 44 }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}
                 {(q || cat || sort !== "newest") && <p><button type="button" className="btn btn-purple" style={{ minHeight: 44 }} onClick={() => { setQ(""); setCat(""); setSort("newest"); setPage(1); }}>{t("clear234")}</button></p>}{/* i282 recovery inside the empty state itself */}</div>}
-          {items.some((c) => isCampaignClosed(c)) && (
+          {!loading && !q && !cat && items.some((c) => isCampaignClosed(c)) && (
             <section aria-label={t("closedCampaigns")} style={{ marginTop: 48 }}>
               <h2>{t("closedCampaigns")}</h2>
               <div className="grid3">{items.filter((c) => isCampaignClosed(c)).slice(0, 6).map((c) => <CampaignCard key={c.id} c={c} />)}</div>

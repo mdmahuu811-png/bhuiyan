@@ -14,7 +14,10 @@ import { WalletView333 } from "@/components/wallet333";
 
 export default function P() {
   const { t } = useLang();
-  const [view333, setView333] = useState<"overview" | "methods">("overview");
+  const [view333, setView333] = useState<"overview" | "methods">(() => { // i397 ?view=methods first frame, no Overview flash
+    try { const sp = new URLSearchParams(window.location.search);
+      if (sp.get("payout") !== "1" && (sp.get("view") === "methods" || window.location.hash === "#methods")) return "methods";
+    } catch {} return "overview"; });
   useEffect(() => {
     const read333 = () => {
       const sp = new URLSearchParams(window.location.search);

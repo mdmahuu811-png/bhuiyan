@@ -5,8 +5,9 @@ import { helpArticles, type HelpArticleFull } from "@/lib/content";
 import { useLang, type Lang } from "@/lib/i18n";
 import { notFound } from "next/navigation";
 
-export default function HelpArticle({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = use(params);
+export default function HelpArticle({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; topic?: string }> }) {
+  const { slug } = use(params); const sp397 = use(searchParams); // i397 back keeps help search
+  const backHref397 = "/help" + (sp397.q || sp397.topic ? "?" + new URLSearchParams({ ...(sp397.q ? { q: sp397.q } : {}), ...(sp397.topic ? { topic: sp397.topic } : {}) }) : "");
   const { lang, setLang, t } = useLang();
   const a = (helpArticles as HelpArticleFull[]).find((x) => x.slug === slug);
   if (!a) notFound(); // I23: unknown slug = real 404
@@ -21,7 +22,7 @@ export default function HelpArticle({ params }: { params: Promise<{ slug: string
   const contact272 = lang === "bn" ? "যোগাযোগ করুন" : lang === "hi" ? "संपर्क करें" : lang === "ne" ? "सम्पर्क गर्नुहोस्" : "Contact us";
   return (
     <div className="prose">
-      <Link href="/help" style={{ color: "var(--purple)", fontWeight: 800 }}>{back272}</Link>
+      <Link href={backHref397} style={{ color: "var(--purple)", fontWeight: 800, display: "inline-flex", minHeight: 44, alignItems: "center" }}>{back272}</Link>
       <p><span className="chip">{catKey272[a.cat] ? t(catKey272[a.cat]) : a.cat}</span> <span className="chip">{t("helpLangs")}</span></p>
       <h1>{title}</h1>
       <div style={{ display: "flex", gap: 10, marginBottom: 24, flexWrap: "wrap" }}>

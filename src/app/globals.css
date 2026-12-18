@@ -7538,3 +7538,14 @@ html[data-theme="dark"] input:-webkit-autofill,html[data-theme="dark"] input:-we
 .apply395-sub{color:var(--gray);margin:0 0 10px;line-height:1.6}
 .apply395-head .ok,.apply395-head .err{margin-top:10px}
 @media(max-width:430px){.apply395-title{font-size:22px}}
+
+/* i397 save heart 44px purple */
+.save397{margin-left:auto;min-width:44px;min-height:44px;border:0;background:transparent;color:#6217ee;font-size:22px;line-height:1;cursor:pointer;border-radius:12px}
+.save397[aria-pressed="true"]{color:#84cc16}
+.dark .save397{color:#b79cff}
+.dark .save397[aria-pressed="true"]{color:#84cc16}
+
+/* i397 auth tap targets 44px */
+.auth119-form button[type="button"],.login120-remember{min-height:44px}
+.auth122-check,.auth124-check{min-height:44px}
+.login122-forgot{min-height:44px;display:inline-flex;align-items:center}

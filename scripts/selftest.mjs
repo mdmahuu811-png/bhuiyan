@@ -1445,7 +1445,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const det=readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8");
  const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8");
  const css=readFileSync(join(root,"src/app/globals.css"),"utf8");
- ok("i94 active stat equals active tab one count", /const activeCount = apps\.filter/.test(ap) && /count: activeCount/.test(ap) && /count: activeCount/.test(ap) && !/activeOrderCount\(live/.test(ap));
+ ok("i94 active stat equals active tab one count", /const activeCount = apps\.filter/.test(ap) && /count: live && real === null \? undefined : activeCount/.test(ap) && !/activeOrderCount\(live/.test(ap));
  ok("i94 demo active 2 selected sync orders", /APP-201[\s\S]*status:"Shortlisted"/.test(data) && /APP-202[\s\S]*status:"Selected"/.test(data));
  ok("i94 slots from selected not applied", /slotsRemaining/.test(data) && /creatorsNeeded - \(c\.selected/.test(data) && /slotsRemaining\(c\)/.test(ui) && /slotsRemaining\(c\)/.test(det) && !/creatorsNeeded - c\.applied/.test(ui) && !/creatorsNeeded - c\.applied/.test(det));
  ok("i94 copy slots remaining card, applications received detail", /slots109/.test(ui) && /applicationsReceived94/.test(det) && (i18n.match(/applicationsReceived94:/g)||[]).length===4);
@@ -6090,6 +6090,15 @@ ok("i394 notif support inline status seg skeleton empty", R340("src/app/dashboar
  ok("i396 invalid-argument degrades to unordered", st396.includes("failed-precondition|index|invalid-argument"));
  ok("i396 load error keeps code + seed cancel feedback", adm396.includes("label396") && adm396.includes("Proof registry seed cancelled"));
  ok("i396 iteration", R340("src/lib/build.ts").includes("ITERATION = 396"));
+}
+{ // i397 merged into i396: silent-toast + dead-apply + flash fixes, iteration stays with head
+ const rd=(f)=>R340(f);
+ ok("i397 apply confirm form reconnect + busy guard + guest apply return", rd("src/app/campaigns/[id]/page.tsx").includes('form="apply397-form"') && rd("src/app/campaigns/[id]/page.tsx").includes('id="apply397-form"') && rd("src/app/campaigns/[id]/page.tsx").includes('"/campaigns/" + id + "/apply"'));
+ ok("i397 payout/proof/support inline status", rd("src/components/earnings333.tsx").includes("payoutErr397") && rd("src/components/orders332.tsx").includes("proofErr397") && rd("src/app/dashboard/support/page.tsx").includes('setReplyBusy394("")'));
+ ok("i397 saved heart + qualify uid key", rd("src/components/ui.tsx").includes("save397") && rd("src/app/dashboard/campaigns/page.tsx").includes("profileKey150(user?.uid)"));
+ ok("i397 invoice roi loading notfound", rd("src/app/dashboard/orders/[id]/invoice/page.tsx").includes("loaded397") && rd("src/app/dashboard/orders/[id]/roi/page.tsx").includes("loaded397"));
+ ok("i397 wallet sync inline + tab counts + deep link tabs", rd("src/components/wallet333.tsx").includes("syncErr397") && rd("src/components/applications332.tsx").includes("undefined : apps.length") && rd("src/app/dashboard/payment/page.tsx").includes("first frame"));
+ ok("i397 delivery proof help inline + campaigns loaderr + help tokens", rd("src/components/delivery.tsx").includes("status397") && rd("src/components/proof.tsx").includes("note397") && rd("src/components/inner76.tsx").includes("help397") && rd("src/app/campaigns/page.tsx").includes("load397") && rd("src/app/help/page.tsx").includes("qTokens397"));
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/app/campaigns/[id]/page.tsx").includes("apply395-head") && R340("src/app/campaigns/[id]/page.tsx").includes("/apply` : `/campaigns/${id}`") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("note395") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("Order not found") && !R340("src/app/dashboard/orders/[id]/page.tsx").includes("toast }") && R340("src/app/globals.css").includes("i395 apply back/title") && R340("src/lib/build.ts").includes("ITERATION = 396"));
