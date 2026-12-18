@@ -287,7 +287,6 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
         <div className="camp402a-shade" aria-hidden="true" />
         <div className="camp402-shine" aria-hidden="true" />
         <div className="camp402a-top">
-          <PlatTiles112 platform={c.platform} />
           <span className="camp402a-topright">
             {!sample217 && !closed && slots > 0 && <span className="camp402a-spots"><i />{slots} {t("slots109")}</span>}
             {onSave && <button type="button" className="save397 camp402a-heart" aria-pressed={!!saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}

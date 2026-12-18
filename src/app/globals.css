@@ -7729,3 +7729,12 @@ html[data-theme="dark"] .tab328-center,html[data-theme="dark"] .tab328-ai.on .ta
 .camp402a-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:12px 0 0;font-size:12px;color:#5b5470}
 .camp402a-days{margin-left:auto;font-weight:800;color:#6217ee}
 @media(max-width:480px){.camp402a-hero{padding:14px 14px 12px;min-height:124px}.camp402a-logo{right:10px;width:38%;max-height:84px}.camp402a-hero h3{max-width:60%;font-size:17px!important}.camp402a-desc{max-width:60%;font-size:12px}.camp402a-body{padding:12px 14px 14px}.camp402a-rate b{font-size:22px}}
+
+/* i402 owner correction: no platform tiles, normal beautiful general
+   card pattern, logo seated in clean white tile, text never over logo */
+.camp402a-hero{background:linear-gradient(120deg,#2a1065 0%,#6217ee 100%)!important;min-height:118px}
+.camp402a-logo{right:16px;width:min(36%,128px);max-height:72px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 24px rgba(0,0,0,.28);opacity:1;filter:none}
+.camp402a-shade{display:none}
+.camp402a-top{justify-content:flex-end;min-height:34px;margin-bottom:6px}
+.camp402a-hero h3,.camp402a-desc{max-width:58%}
+@media(max-width:480px){.camp402a-logo{right:12px;width:34%;max-height:64px;padding:8px 10px}.camp402a-hero h3,.camp402a-desc{max-width:60%}}
