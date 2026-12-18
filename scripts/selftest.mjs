@@ -2073,7 +2073,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),sw=rd("public/sw.js"),err=rd("src/app/error.tsx"),i18n=rd("src/lib/i18n.tsx");
  const i142=css.slice(css.lastIndexOf("Iteration 142"));
- ok("i142 sw v7 network-first no dash cache",/iftopia-shell-v14/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
+ ok("i142 sw v7 network-first no dash cache",/iftopia-shell-v15/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
  ok("i142 error chunk auto-recover loading",/chunk-reload142/.test(err)&&/caches\.delete/.test(err));
  ok("i142 orders isolated512 csv144 specificity",/ord144-tabs/.test(ord)&&!/tabs74 ord87-tabs/.test(ord)&&/ord142-tabs>\.seg74\{width:512px!important/.test(i142)&&/earn142-csv/.test(ctl)&&/earn88-export \.btn\.earn142-csv\{width:144px!important/.test(i142));
  ok("i142 collabstr fit screening i18n purpose",/fit142/.test(apps)&&/screen142/.test(apps)&&(i18n.match(/home142:/g)||[]).length===4&&!/Bank Transfer/.test(apps));
@@ -2082,7 +2082,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const dash=rd("src/components/dash.tsx"), sw=rd("public/sw.js"), err=rd("src/app/error.tsx");
  ok("i143 hooks before early return", dash.indexOf("const [pct141")>0 && dash.indexOf("const [pct141") < dash.indexOf("if (loading) return"));
- ok("i143 sw v7 error log", /iftopia-shell-v14/.test(sw) && /iftopia143/.test(err));
+ ok("i143 sw v7 error log", /iftopia-shell-v15/.test(sw) && /iftopia143/.test(err));
 }
 { // Iteration 144
  const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -2838,7 +2838,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ver=readFileSync('src/app/api/version/route.ts','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i235 version no-store build identity',ver.includes('no-store')&&ver.includes('BUILD_ID')&&cfg.includes('/api/version'));
  ok('i235 cache headers sw static',cfg.includes('Service-Worker-Allowed')&&cfg.includes('immutable')&&cfg.includes('no-cache, no-store'));
- ok('i235 sw named essential optional skip-waiting',sw.includes('iftopia-shell-v14')&&sw.includes('Promise.allSettled')&&sw.includes('SKIP_WAITING')&&!sw.includes('.then(() => self.skipWaiting())'));
+ ok('i235 sw named essential optional skip-waiting',sw.includes('iftopia-shell-v15')&&sw.includes('Promise.allSettled')&&sw.includes('SKIP_WAITING')&&!sw.includes('.then(() => self.skipWaiting())'));
  ok('i235 pwa update lifecycle dirty guard banner',pwa.includes('updateViaCache: "none"')&&pwa.includes('controllerchange')&&pwa.includes('updateReady240')&&pwa.includes('visibilitychange'));
  ok('i235 contact real persistence idempotent preserve failure',store.includes('contactMessages')&&store.includes('cm-${f.idempotencyKey}')&&contact.includes('submitContactMessage')&&contact.includes('your text is kept')&&!contact.includes('(demo)'));
  ok('i235 contact rules admin read validated create',rules.includes('match /contactMessages/{id}')&&rules.includes("senderUid == (request.auth == null ? 'guest'"));
@@ -3439,7 +3439,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  a11y=readFileSync('src/app/accessibility/page.tsx','utf8'),privacy=readFileSync('src/app/privacy/page.tsx','utf8'),
  content=readFileSync('src/lib/content.ts','utf8'),nextCfg=readFileSync('next.config.mjs','utf8');
  ok('i280 sitemap no demo creators categories or old slugs',!sitemap.includes('"/creators"')&&!sitemap.includes('/categories/')&&!content.includes('niches-cheapest-reach')&&!content.includes('held-payments-explained')&&nextCfg.includes('/blog/niches-cheapest-reach')&&nextCfg.includes('permanent: true')&&!sitemap.includes('alternates: {'));
- ok('i280 sw v10 explicit private exclusion no cookie cache',sw.includes('iftopia-shell-v14')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('"/checkout"')&&sw.includes('"/report"')&&sw.includes('never cached or replayed')&&sw.includes('set-cookie')&&sw.includes('SKIP_WAITING'));
+ ok('i280 sw v10 explicit private exclusion no cookie cache',sw.includes('iftopia-shell-v15')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('"/checkout"')&&sw.includes('"/report"')&&sw.includes('never cached or replayed')&&sw.includes('set-cookie')&&sw.includes('SKIP_WAITING'));
  ok('i280 accessibility honest no conformance offline contrast audit',a11y.includes('not a conformance claim')&&a11y.includes('No formal WCAG audit')&&a11y.includes('only the saved offline page')&&!a11y.includes('offline for saved pages')&&!a11y.includes('portfolio tiles')&&a11y.includes('contrast audit is not finished')&&a11y.includes('not a guarantee'));
  ok('i280 privacy promoter retention deletion counsel-pending',privacy.includes('handled through support')&&privacy.includes('not an instant erase')&&privacy.includes('retention periods are part of the final policy')&&privacy.includes('no period is promised')&&!privacy.includes('packages and ratings are public')&&!privacy.includes('marketplace matching')&&privacy.includes('আবেদন, প্রুফ ও সাপোর্ট'));
  ok('i280 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
@@ -4934,7 +4934,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 ok("i370 urgent paid neutral seg clip portrait ai methods", R340("src/app/globals.css").includes("i370 owner urgent") && !R340("src/components/wallet333.tsx").includes("walletSub149") && R340("src/components/dash.tsx").includes('<Link href="/dashboard/iftopia" className={`tab328-ai'));
 ok("i371 floating ai popup removed everywhere", R340("src/components/mascot.tsx").includes("i372 owner: floating AI popup removed") && !R340("src/app/layout.tsx").includes("MascotCoach"));
 ok("i372 portrait chat shell visible bottom72 dark landscape", R340("src/app/globals.css").includes("i372 polish") && R340("src/app/globals.css").includes("bottom:calc(72px + env(safe-area-inset-bottom))!important"));
-ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js").includes("badMime") && R340("public/sw.js").includes("iftopia-shell-v14") && !R340("public/sw.js").includes("cookies return r") && R340("src/app/globals.css").includes("i373 polish"));
+ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js").includes("badMime") && R340("public/sw.js").includes("iftopia-shell-v15") && !R340("public/sw.js").includes("cookies return r") && R340("src/app/globals.css").includes("i373 polish"));
 { // i377 accumulate R5: proof registry, funding instalments, exact preflight, kill-fee removal
  const st377=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm377=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru377=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i377 proof registry approve/dispute/correction/seed',st377.includes('proofRegistry377')&&st377.includes('applyProofRegistry377')&&st377.includes('seedProofRegistry377')&&st377.includes('proof-duplicate-registry377|')&&adm377.includes('withDupOverride377')&&adm377.includes('Register approved proofs'));
@@ -5378,7 +5378,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    &&adm384.includes('data-bulkselect384'));
  ok('i384 audit cutSafe choke point, local=remote',
    st384.includes('detail: cutSafe384(detail, 500)')
-   &&st384.includes('detail: entry.detail')
+   &&(st384.includes('detail: entry.detail')||st384.includes('detail: e.detail'))
    &&!st384.includes('detail: detail.slice(0,500)'));
  ok('i384 overview one spelling set everywhere',
    st384.includes('const pend = expandedStatusVariants402r9(')
@@ -5836,7 +5836,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    st390.includes('contact-missing390') && st390.includes('report-status-changed390')
    && adm390.includes('setReportStatus(r.id, s, r.status)')
    && adm390.includes('action-taken (status only)') && adm390.includes('↩ Reopen')
-   && adm390.includes('contact\\.to-ticket'));
+   && adm390.includes('contact.to-ticket'));
  ok('i390 deletion settlement canonical+balance, announcement target reject',
    st390.includes('deletion-self390') && st390.includes('orderMoneyState311(st390) === "pending"')
    && st390.includes('announcement-target-invalid390')
@@ -6122,7 +6122,7 @@ ok("i398 chat kb specificity modal focus signup google inline silent", R340("src
  ok('i398 audit partial flag',st398.includes('partial398: true')&&adm398.includes('local copy only, total unknown'));
  ok('i398 report CAS + repeat block',st398.includes('expected398')&&st398.includes('report-already-actioned398')&&adm398.includes('kind: t391.kind'));
  ok('i398 ticket reply cap',st398.includes('ticket-replies-full398')&&adm398.includes('tk.replies.length >= 190'));
- ok('i398 backup id wins cols partial audit-first',st398.includes('{ ...d.data(), id: d.id }')&&st398.includes('"creatorProfiles"]')&&st398.includes('excluded398')&&st398.includes('partial398')&&adm398.includes('admin.backup.download398')&&adm398.includes('UNENCRYPTED JSON'));
+ ok('i398 backup id wins cols partial audit-first',st398.includes('{ ...d.data(), id: d.id }')&&st398.includes('"creatorProfiles", "payoutClaims402"]')&&st398.includes('excluded398')&&st398.includes('partial398')&&adm398.includes('admin.backup.download398')&&adm398.includes('UNENCRYPTED JSON'));
  ok('i398 pay sheet audit-first + feedback inside',adm398.includes('payout.account-sheet398')&&adm398.includes('dlgOpenRef398.current) return'));
  ok('i398 dialog keyboard chain ime inputmode',adm398.includes('dlgQueued398')&&adm398.includes('isComposing && !e.repeat')&&adm398.includes('inputMode={/amount'));
  ok('i398 proof approve always confirm',adm398.includes('approve ALWAYS confirms'));
@@ -6240,6 +6240,41 @@ ok("i402r7 debate fixes locks", (()=>{ const st=R340("src/lib/store.ts"), pg=R34
     &&m402r8.runCheckValid388({fp:m402r8.runCheckFingerprint388('bKash',1000,'017','Rahim'),at:Date.now()},'bKash',1000,'017','Rahim'));
  } finally { unlinkSync(tmp402r8); }
 }
+ok("i402 sw v15 fresh shell telemetry never cached portrait guard live",
+  R340("public/sw.js").includes("iftopia-shell-v15")
+  && R340("public/sw.js").includes('url.pathname.startsWith("/api/")')
+  && R340("public/sw.js").includes('request.method !== "GET"')
+  && R340("src/components/pwa.tsx").includes('fetch("/api/client-errors"')
+  && R340("src/app/api/client-errors/route.ts").length > 0
+  && R340("src/app/globals.css").includes(".chat402-force{height:calc(100vh - 72px)"));
+ok("i402r10 kill fail-closed backup part audit retry ownership ui",
+  R340("src/lib/store.ts").includes("killPaused402")
+  && R340("firestore.rules").includes("fail-closed money legs")
+  && R340("firestore.rules").includes("no backdated guest report")
+  && R340("src/lib/store.ts").includes("part402")
+  && R340("src/lib/store.ts").includes("audit atomicity: one immediate retry")
+  && R340("src/lib/store.ts").includes("ownershipChannel402")
+  && R340("firestore.rules").includes("ownershipChannel402")
+  && R340("src/app/dashboard/admin/page.tsx").includes("inspection only — no restore yet")
+  && R340("src/app/dashboard/admin/page.tsx").includes("confirm focuses Cancel")
+  && R340("src/app/dashboard/admin/page.tsx").includes("adm402-printonly")
+  && R340("src/app/dashboard/admin/page.tsx").includes("searchCounts402")
+  && R340("src/app/dashboard/admin/page.tsx").includes("Save-disabled reasons always shown"));
+ok("i402r11 notify reopen ticket-cas announcement audit backup contact",
+  R340("src/app/dashboard/admin/page.tsx").includes("once-only ONLY for contact convert")
+  && R340("src/app/dashboard/admin/page.tsx").includes("transition390")
+  && R340("src/lib/store.ts").includes("ticket-closed402r11")
+  && R340("src/lib/store.ts").includes("expectedStatus402r11")
+  && R340("src/components/widgets.tsx").includes("server is the ONLY truth")
+  && R340("src/app/dashboard/admin/page.tsx").includes("payout.claim-force-release402r11")
+  && R340("src/app/dashboard/admin/page.tsx").includes("payout.claim-release402r11")
+  && R340("src/lib/store.ts").includes('"payoutClaims402"] as const')
+  && R340("src/lib/store.ts").includes("partial402r11")
+  && R340("firestore.rules").includes("never backdate/future-date")
+  && R340("src/lib/store.ts").includes("manifest402r11")
+  && R340("src/lib/store.ts").includes("flushAuditOutbox402r11")
+  && R340("src/lib/store.ts").includes("announcement-changed402r11")
+  && R340("firestore.rules").includes("stale session after suspend"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/app/campaigns/[id]/page.tsx").includes("apply395-head") && R340("src/app/campaigns/[id]/page.tsx").includes("/apply` : `/campaigns/${id}`") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("note395") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("Order not found") && !R340("src/app/dashboard/orders/[id]/page.tsx").includes("toast }") && R340("src/app/globals.css").includes("i395 apply back/title") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 { // i376 accumulate R4 money guards

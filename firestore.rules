@@ -500,6 +500,7 @@ service cloud.firestore {
       // never amount/countedViews/approved/paid (admin/ops only).
       allow update: if (isAdmin() && orderMoneyGuard338()) // i338 (1.3)
         || (signedIn() && resource.data.creatorUid == request.auth.uid
+            && !isSuspended(request.auth.uid) // i402r11 stale session after suspend/revoke cannot submit proof/dispute/extension
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['status','proofLink','proof','proofVersions324','proofSubmittedAt402','disputeId','extensionRequests','revisionRequests','cancelRequestedAt','cancelRequestStatus','rights','rightsFrozenAt','updatedAt']) // i324 proof version append rides the submission
             && request.resource.data.get('status', resource.data.status)
@@ -934,7 +935,8 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
       // i236 idempotent retry: same key+payload may only touch createdAt
       allow update: if isAdmin()
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['createdAt'])
+        || (request.resource.data.createdAt == request.time // i402r11 idempotent retry may refresh, never backdate/future-date
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['createdAt'])
             && request.resource.data.topic == resource.data.topic
             && request.resource.data.email == resource.data.email
             && request.resource.data.reference == resource.data.reference

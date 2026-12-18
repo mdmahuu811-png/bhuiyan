@@ -1193,7 +1193,11 @@ export async function replyTicket(id: string, _from: string, text: string, statu
     }
     // i315 owner reply reopens a closed/answered ticket to "open" in the
     // same update (replies preserved); admin reply keeps its status313.
-    const cur315 = String(snap.data().status || "open").toLowerCase();
+    const cur315 = String(snap.data().status || "open").trim().toLowerCase();
+    // i402r11 stale admin tab must not reply into a closed ticket
+    // (UI blocks it; another tab may have closed it since load).
+    if (isSupport319 && cur315 === "closed")
+      throw new Error("ticket-closed402r11");
     const next315 = isSupport319 && status313 ? status313
       : (["closed", "answered"].includes(cur315) ? "open" : cur315);
     tx.update(ref239, { replies: [...replies, { from: from319, fromUid: me.uid, // i314 never expose admin email to promoters
@@ -1203,7 +1207,7 @@ export async function replyTicket(id: string, _from: string, text: string, statu
   }), 8000);
 }
 export async function setTicketStatus(id: string, status: string,
-    expectedReplies384?: number) {
+    expectedReplies384?: number, expectedStatus402r11?: string) {
   if (!["open", "answered", "closed"].includes(status)) throw new Error("ticket-status-invalid313");
   const { auth, db } = await import("@/lib/firebase");
   const me319 = auth.currentUser; // i319 answered/closed are admin-only transitions
@@ -1217,6 +1221,14 @@ export async function setTicketStatus(id: string, status: string,
     const ref384 = doc(db, "tickets", id);
     const snap384 = await tx.get(ref384);
     if (!snap384.exists()) throw new Error("ticket-not-found");
+    // i402r11 status CAS: stale tab close/reopen must not overwrite
+    // a transition another session already made (reply count alone
+    // cannot see close->reopen with no new reply).
+    const curStatus402r11 = String(snap384.data().status || "open").trim().toLowerCase();
+    if (expectedStatus402r11
+        && curStatus402r11 !== expectedStatus402r11.trim().toLowerCase()
+        && curStatus402r11 !== status)
+      throw new Error("ticket-changed384");
     if (typeof expectedReplies384 === "number") {
       const replies384 = Array.isArray(snap384.data().replies)
         ? snap384.data().replies : [];
@@ -2138,7 +2150,7 @@ export const BACKUP_COLS381 = ["campaigns", "applications", "orders", "payoutReq
   "tickets", "disputes", "reports", "auditLogs", "campaignFunding", "promoterAdmin341",
   "contactMessages", "reviews", "notifications", "siteConfig", "payoutLedger353",
   "payoutTrxIds353", "adminNotes", "mailQueue343", "proofRegistry377",
-  "reportStatus", "usernames", "creatorProfiles"] as const; // i368+i377+i379+i398 creatorProfiles (admin read in rules); savedSearches+threads stay excluded (owner/participant-only rules)
+  "reportStatus", "usernames", "creatorProfiles", "payoutClaims402"] as const; // i402r11 claims in backup (admin-read rules), never silently excluded // i368+i377+i379+i398 creatorProfiles (admin read in rules); savedSearches+threads stay excluded (owner/participant-only rules)
 // i381 count-only preflight: warn BEFORE downloading a huge JSON on
 // a phone (23 collections × 5000 cap). Aggregates only, no doc reads;
 // a failed count is null = unknown, never guessed as 0.
@@ -2158,20 +2170,22 @@ export async function fetchBackupCounts381(only381?: string):
 }
 export async function exportAdminBackup343(opts381?: {
     only381?: string; // i381 single-collection chunk (phone-safe)
+    part402?: number; // i402 part N (1-based): skip (N-1)*cap docs so >cap collections export fully in parts
     onProgress381?: (col: string, doneCols: number, totalCols: number) => void;
   }): Promise<{ at: string; truncated: string[];
-  failed: string[]; excluded398: string[];
+  failed: string[]; partial402r11: string[]; excluded398: string[];
   counts: Record<string, number>;
   totals380: Record<string, number | null>; cap380: number;
-  scope381: string; data: Record<string, unknown[]> }> {
+  scope381: string; part402: number; manifest402r11: { included: string[]; excluded: { col: string; reason: string }[] }; data: Record<string, unknown[]> }> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
   const cols = BACKUP_COLS381.filter((c) =>
     !opts381?.only381 || c === opts381.only381);
   const data: Record<string, unknown[]> = {}; const truncated: string[] = [];
-  const failed: string[] = []; const counts: Record<string, number> = {};
+  const failed: string[] = []; const partial402r11: string[] = []; const counts: Record<string, number> = {};
   const totals380: Record<string, number | null> = {};
   for (const col of cols) {
+    const rows380: unknown[] = []; // i402r11 outside try: pagination failure keeps fetched rows
     try {
       // i380 deterministic documentId order + cursor pagination to
       // the cap (was: unordered first-500, arbitrary subset, silent
@@ -2181,8 +2195,23 @@ export async function exportAdminBackup343(opts381?: {
           fs.getCountFromServer(fs.collection(db, col)));
         totals380[col] = c380.data().count;
       } catch { totals380[col] = null; } // unknown total, named below
-      const rows380: unknown[] = [];
       let after380: unknown = null;
+      // i402 part export: cursor-skip earlier parts (reads only,
+      // discarded) so part 2+ reaches docs beyond the cap instead
+      // of the newest money records being unreachable forever.
+      let skip402 = Math.max(0, (Math.floor(opts381?.part402 || 1) - 1)) * BACKUP_CAP380;
+      while (skip402 > 0) {
+        const wantSkip402 = Math.min(500, skip402);
+        const consSkip402: unknown[] = [fs.orderBy(fs.documentId())];
+        if (after380) consSkip402.push(fs.startAfter(after380 as never));
+        consSkip402.push(fs.limit(wantSkip402));
+        const snapSkip402 = await timeout(fs.getDocs(
+          fs.query(fs.collection(db, col), ...(consSkip402 as never[]))));
+        if (!snapSkip402.size) break;
+        after380 = snapSkip402.docs[snapSkip402.docs.length - 1];
+        skip402 -= snapSkip402.size;
+        if (snapSkip402.size < wantSkip402) break;
+      }
       while (rows380.length < BACKUP_CAP380) {
         const want380 = Math.min(500, BACKUP_CAP380 - rows380.length);
         const cons380: unknown[] = [fs.orderBy(fs.documentId())];
@@ -2198,16 +2227,18 @@ export async function exportAdminBackup343(opts381?: {
       counts[col] = rows380.length;
       if (backupTruncated380(totals380[col], rows380.length, BACKUP_CAP380))
         truncated.push(col);
-    } catch { failed.push(col); data[col] = []; counts[col] = 0;
+    } catch { failed.push(col); data[col] = rows380; counts[col] = rows380.length;
+      if (rows380.length) partial402r11.push(col); // i402r11 partial rows kept + named, never zeroed
       if (!(col in totals380)) totals380[col] = null; } // i368 named, never silent
     // i381 progress per finished collection (phone never looks frozen)
     try { opts381?.onProgress381?.(col,
       Object.keys(counts).length, cols.length); } catch {}
   }
-  return { at: new Date().toISOString(), truncated, failed, counts,
+  return { at: new Date().toISOString(), truncated, failed, partial402r11, counts,
     totals380, cap380: BACKUP_CAP380,
     excluded398: ["threads", "savedSearches"], // i398 not in backup: rules are participant/owner-only
-    scope381: opts381?.only381 || "all", data };
+    part402: Math.max(1, Math.floor(opts381?.part402 || 1)),
+    manifest402r11: { included: [...cols], excluded: [{ col: "threads", reason: "participant-only rules" }, { col: "savedSearches", reason: "owner-only rules" }] }, scope381: opts381?.only381 || "all", data };
 }
 // i343 (2.2) reconciliation over loaded rows: paid vs paidCents vs held.
 export function reconcile343(payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[],
@@ -2983,7 +3014,7 @@ export type Promoter360_341 = { applications: { id: string; status: string; camp
     paidCents322: number; bdtPaisa: number }[]; // i368 paid-so-far + BDT receipts
   disputes: { id: string; status: string; createdAt?: string }[];
   tickets: { id: string; status: string; subject: string; createdAt?: string }[];
-  admin: { ownershipCode341: string; ownershipVerified341: boolean; strikes341: number;
+  admin: { ownershipCode341: string; ownershipVerified341: boolean; ownershipChannel402: string; ownershipAt402: string; strikes341: number;
     lastWarning341: string; suspendReason341: string; payoutHold343: boolean; reservePct343: number;
     holdReason391: string; holdAt391: string; lastStrikeChange391: string } | null; // i391 hold/strike record
   approx385?: boolean; // i385 a list hit the bound without true newest-first order
@@ -3089,6 +3120,8 @@ export async function fetchPromoter360_341(uid: string,
       subject: String(d.subject || ""), createdAt: isoOf311(d.createdAt) || undefined }))),
     admin: ad ? { ownershipCode341: String(ad.ownershipCode341 || ""),
       ownershipVerified341: ad.ownershipVerified341 === true,
+      ownershipChannel402: String(ad.ownershipChannel402 || ""),
+      ownershipAt402: String(ad.ownershipAt402 || ""),
       strikes341: Number.isInteger(ad.strikes341) ? Number(ad.strikes341) : 0,
       lastWarning341: String(ad.lastWarning341 || ""),
       suspendReason341: String(ad.suspendReason341 || ""), payoutHold343: ad.payoutHold343 === true, reservePct343: Number(ad.reservePct343) || 0,
@@ -4184,6 +4217,15 @@ export type KillSwitch324 = { applies: boolean; withdraws: boolean; payouts: boo
 export const normaliseKillSwitch324 = (v: unknown): KillSwitch324 => {
   const d = (v && typeof v === "object") ? v as Record<string, unknown> : {};
   return { applies: d.applies === true, withdraws: d.withdraws === true, payouts: d.payouts === true };
+};
+// i402 fail-closed money legs: missing doc/flag or malformed value
+// pauses withdraws+payouts (only explicit false opens). Applies
+// stays tolerant (only explicit true pauses) so a missing doc can
+// never silently stop applications.
+export const killPaused402 = (v: unknown, key: keyof KillSwitch324): boolean => {
+  const d = (v && typeof v === "object") ? v as Record<string, unknown> : null;
+  if (key === "applies") return d?.applies === true;
+  return !d || d[key] !== false;
 };
 // i324 (2.3) sole admin identity: verified owner Gmail ONLY. A
 // Firestore role="admin" field grants nothing anywhere any more.
@@ -5498,7 +5540,7 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
       throw new Error("payout-integrity-unverifiable324"); // truncated ledger is never spendable
     const u324 = uSnap.exists() ? uSnap.data() : {};
     if (u324.suspended === true) throw new Error("promoter-suspended-withdraw324"); // i324 (0.5)
-    if (killSnap324.exists() && normaliseKillSwitch324(killSnap324.data()).withdraws)
+    if (killPaused402(killSnap324.exists() ? killSnap324.data() : null, "withdraws"))
       throw new Error("kill-switch-withdraw324"); // i324 (2.3) owner paused withdraws
     const tsMs324 = (v: unknown): number | null => {
       const t = v as { toMillis?: () => number } | string | undefined;
@@ -5660,7 +5702,7 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
         throw new Error(`payout-duplicate-trxid322|${String(trxSnap353.data().payoutId || "")}|${receipt.usdCents}`); // i377 existing payout shown
       if (oSnap.size >= 1000 || pSnap324.size >= 1000)
         throw new Error("payout-integrity-unverifiable324"); // truncated ledger never pays
-      if (killSnap324.exists() && normaliseKillSwitch324(killSnap324.data()).payouts)
+      if (killPaused402(killSnap324.exists() ? killSnap324.data() : null, "payouts"))
         throw new Error("kill-switch-payouts324"); // i324 (2.3) owner paused payouts
       const u324 = uSnap324.exists() ? uSnap324.data() : {};
       if (u324.suspended === true) throw new Error("promoter-suspended-payout324"); // i324 unsuspend to pay
@@ -5885,7 +5927,7 @@ export async function fetchAnnouncementAudience392():
     cnt392("creators", [fs.where("verified", "==", true)])]);
   return { users, verified };
 }
-export async function saveAnnouncement(on:boolean, text:string, opts342?: { expiresAt342?: string; target342?: string }) {
+export async function saveAnnouncement(on:boolean, text:string, opts342?: { expiresAt342?: string; target342?: string; expectedOn402r11?: boolean; expectedText402r11?: string }) {
   // i368 a past expiry can never be saved as ON (banner would be born
   // dead while admin shows ON); invalid date strings rejected too.
   const exp368 = String(opts342?.expiresAt342 || "").slice(0, 10);
@@ -5899,11 +5941,22 @@ export async function saveAnnouncement(on:boolean, text:string, opts342?: { expi
       && !["all", "promoters", "verified"].includes(opts342.target342))
     throw new Error("announcement-target-invalid390"); // i390 never coerce to all
   const { db } = await import("@/lib/firebase");
-  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(setDoc(doc(db,"siteConfig","announcement"),{on,text: text.trim(), // i384 checked text is stored text
-    expiresAt342: String(opts342?.expiresAt342||"").slice(0,10),
-    target342: opts342?.target342 || "all", // i390 invalid rejected above, never coerced to all
-    updatedAt:serverTimestamp()},{merge:true}),8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => { // i402r11 CAS
+    const ref402r11 = doc(db, "siteConfig", "announcement");
+    if (opts342?.expectedOn402r11 !== undefined) {
+      const cur402r11 = await tx.get(ref402r11);
+      const curOn402r11 = cur402r11.exists() && cur402r11.data().on === true;
+      const curText402r11 = cur402r11.exists() ? String(cur402r11.data().text || "") : "";
+      if (curOn402r11 !== opts342.expectedOn402r11
+          || (opts342.expectedText402r11 !== undefined && curText402r11 !== opts342.expectedText402r11
+            && !(curOn402r11 === on && curText402r11 === text.trim())))
+        throw new Error("announcement-changed402r11");
+    }
+    tx.set(ref402r11, { on, text: text.trim(),
+      expiresAt342: String(opts342?.expiresAt342 || "").slice(0, 10),
+      target342: opts342?.target342 || "all", updatedAt: serverTimestamp() }, { merge: true });
+  }), 8000);
 }
 // i324 (2.3) adminClaims grant path REMOVED: there is no admin
 // application, request or approval anywhere. The sole admin is the
@@ -5917,7 +5970,8 @@ export async function fetchKillSwitch324(): Promise<KillSwitch324> {
   const { db } = await import("@/lib/firebase");
   const { doc, getDoc } = await import("firebase/firestore");
   const snap = await timeout(getDoc(doc(db, "siteConfig", "killSwitch324")), 4000);
-  return normaliseKillSwitch324(snap.exists() ? snap.data() : null);
+  const kd402 = snap.exists() ? snap.data() : null;
+  return { applies: killPaused402(kd402, "applies"), withdraws: killPaused402(kd402, "withdraws"), payouts: killPaused402(kd402, "payouts") };
 }
 export async function saveKillSwitch324(next: KillSwitch324, onlyKey374?: keyof KillSwitch324) {
   const { db } = await import("@/lib/firebase");
@@ -6389,16 +6443,48 @@ const AUDIT_KEY = "bhuiyan-audit";
 export function localAudit(): AuditEntry[] {
   try { return JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]") as AuditEntry[]; } catch { return []; }
 }
+async function writeAuditRemote402r11(e: AuditEntry & { actorUid: string }) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => {
+    const ref402r11 = doc(db, "auditLogs", e.id);
+    if ((await tx.get(ref402r11)).exists()) return;
+    tx.set(ref402r11, { actorUid: e.actorUid, actor: e.actor, action: e.action, target: e.target, detail: e.detail, createdAt: serverTimestamp() });
+  }), 8000);
+}
+export async function flushAuditOutbox402r11(): Promise<number> {
+  let q402r11: (AuditEntry & { actorUid: string })[] = [];
+  try { const raw402r11 = JSON.parse(localStorage.getItem("bhuiyan-audit-outbox402r11") || "[]");
+    q402r11 = Array.isArray(raw402r11) ? raw402r11 : []; } catch { return 0; }
+  let done402r11 = 0; const left402r11: typeof q402r11 = [];
+  for (const e402r11 of q402r11.slice(0, 20)) {
+    try { await writeAuditRemote402r11(e402r11); done402r11++;
+      try { localStorage.setItem(AUDIT_KEY, JSON.stringify(localAudit().map((x) => x.id === e402r11.id ? { ...x, remoteOk362: true } : x))); } catch {}
+    } catch { left402r11.push(e402r11); }
+  }
+  try { localStorage.setItem("bhuiyan-audit-outbox402r11", JSON.stringify([...left402r11, ...q402r11.slice(20)])); } catch {}
+  return done402r11;
+}
 export async function logAudit(actorUid: string, actor: string, action: string, target: string, detail = "") {
   // i384 grapheme-safe caps, local copy identical to remote (was:
   // raw slice could split an emoji, local kept the uncapped text)
-  const entry: AuditEntry = { id: "a" + Date.now().toString(36),
+  const entry: AuditEntry = { id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10),
     actor: cutSafe384(actor, 80), action: cutSafe384(action, 80),
     target: cutSafe384(target, 160), detail: cutSafe384(detail, 500),
     when: new Date().toISOString() };
   try { localStorage.setItem(AUDIT_KEY, JSON.stringify([entry, ...localAudit()].slice(0, 200))); } catch { /* device full */ }
-  try { await addDocTo("auditLogs", { actorUid, actor: entry.actor, action: entry.action, target: entry.target, detail: entry.detail });
-    entry.remoteOk362 = true; } catch { entry.remoteOk362 = false; /* local copy kept; caller surfaces it */ } // i239 caps; i362 failure separate
+  const outbox402r11 = { ...entry, actorUid };
+  try { const q402r11 = JSON.parse(localStorage.getItem("bhuiyan-audit-outbox402r11") || "[]");
+    localStorage.setItem("bhuiyan-audit-outbox402r11", JSON.stringify([outbox402r11, ...(Array.isArray(q402r11) ? q402r11 : [])].slice(0, 100))); } catch {}
+  // i402 audit atomicity: one immediate retry on remote failure (caps; i362)
+  // (r11: outbox-backed, idempotent doc id, flush on load)
+  entry.remoteOk362 = false;
+  for (let try402r11 = 0; try402r11 < 2 && !entry.remoteOk362; try402r11++) {
+    try { await writeAuditRemote402r11(outbox402r11); entry.remoteOk362 = true; } catch {}
+  }
+  if (entry.remoteOk362) try {
+    const q402r11 = JSON.parse(localStorage.getItem("bhuiyan-audit-outbox402r11") || "[]");
+    localStorage.setItem("bhuiyan-audit-outbox402r11", JSON.stringify((Array.isArray(q402r11) ? q402r11 : []).filter((e: { id?: string }) => e.id !== entry.id))); } catch {}
   // i379 persist remote truth locally: fetchAuditLogs merges ONLY
   // known-failed local entries, so remote-backed ones never
   // duplicate on Load more and same-minute entries never suppress.
@@ -7683,7 +7769,7 @@ export async function fetchPayoutExactPreflight377(id: string,
   if (st === "failed") blockers.push("payout-terminal-failed309");
   if (!Number.isInteger(payCents) || payCents <= 0) blockers.push("payout-amount-invalid322");
   if (payCents > remainingCents) blockers.push("payout-overpay322");
-  if (killSnap.exists() && normaliseKillSwitch324(killSnap.data()).payouts)
+  if (killPaused402(killSnap.exists() ? killSnap.data() : null, "payouts"))
     blockers.push("kill-switch-payouts324");
   if (holdSnap?.exists() && holdSnap.data().payoutHold343 === true)
     blockers.push("payout-hold343");

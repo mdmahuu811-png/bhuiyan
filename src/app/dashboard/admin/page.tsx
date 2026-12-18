@@ -11,7 +11,7 @@ import { validateAssetPack } from "@/lib/control";
 import {
   fetchPendingUsers, fetchAdminCampaigns, setVerification, setCampaignStatus,
   fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes,
-  saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs,
+  saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs, flushAuditOutbox402r11,
   selectApplication239, updatePayoutStatus98, payoutStatus98,
   recordPayoutPayment322, claimPayout402, releasePayoutClaim402, forceReleasePayoutClaim402r9, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322,
   validateReceipt322, trxWarn322, bdtEcho322, groupAccount322, maskAccount322, maskTrx322,
@@ -313,7 +313,9 @@ html[data-theme="dark"] .adm322-acts{background:#17142b;border-top-color:#2e2a45
 html[data-theme="dark"] .adm397-box{background:#17142b;color:#f1f5f9}
 .adm397-msg{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.65;font-weight:600}
 .adm397-in{width:100%;min-height:54px;border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:14px;background:transparent;color:inherit}
-.adm397-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.adm397-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:0;background:inherit;padding:12px 0 calc(4px + env(safe-area-inset-bottom));z-index:2} /* i402 sticky: long confirm never pushes Cancel below fold */
+.adm402-printonly{display:none}
+@media print{.adm402-screenonly{display:none!important}.adm402-printonly{display:inline!important}} /* i402 revealed account never prints full */
 .adm397-acts .btn{flex:1 1 150px;min-height:54px;font-size:16px}
 @media print{.adm397-ovl{display:none!important}}
 `;
@@ -518,6 +520,8 @@ const ERR309: Record<string, string> = {
   "funded-instalments-full377": "⛔ Funding instalment history is full (50) — record NOT saved, history never truncated. / Instalment history পূর্ণ (৫০)।",
   // i384 friendly bn/en errors (R12)
   "reply-too-long384": "Reply is over 4000 characters — shorten it; nothing was sent or cut. / Reply ৪০০০ অক্ষরের বেশি — ছোট করুন; কিছু পাঠানো বা কাটা হয়নি।",
+  "announcement-changed402r11": "⚠️ Announcement changed in another tab — refresh first. Nothing was saved. / Announcement অন্য tab-এ বদলেছে — refresh করুন।",
+  "ticket-closed402r11": "🔒 Ticket is closed now — reopen first, then reply. Nothing was sent. / Ticket এখন closed — আগে reopen করুন। কিছু পাঠানো হয়নি।",
   "ticket-changed384": "⚠️ This ticket changed since it loaded (promoter replied) — refresh and read the new message before answering/closing. Nothing was sent. / টিকিট বদলেছে (promoter reply দিয়েছে) — refresh করে নতুন message পড়ুন। কিছু পাঠানো হয়নি।",
   "verification-changed392": "Verification state changed (decided in another tab?) — refreshing, nothing was changed. / Verification অবস্থা বদলেছে — refresh হচ্ছে, কিছু বদলায়নি।",
   "verification-doc-missing384": "That promoter profile no longer exists — refreshing. Nothing was changed. / প্রোফাইল আর নেই — refresh হচ্ছে। কিছু বদলায়নি।",
@@ -688,7 +692,8 @@ export default function P() {
   const [annInvalid390, setAnnInvalid390] = useState(""); // i390 invalid expiry/target in saved doc
   const [annAudience392, setAnnAudience392] = useState<{ users: number | null; verified: number | null } | null>(null); // i392 exact recipient counts
   const [refreshing390, setRefreshing390] = useState(0); // i390 refresh in-flight count (button busy)
-  const [backupScope381, setBackupScope381] = useState(""); // i381 "" = all collections, else one chunk
+  const [backupScope381, setBackupScope381] = useState("");
+  const [backupPart402, setBackupPart402] = useState(1); // i402 part export beyond cap // i381 "" = all collections, else one chunk
   const [auditFilter342, setAuditFilter342] = useState("all");
   const [backupMsg368, setBackupMsg368] = useState(""); // i368 inline backup truth, never toast-only
   const [backupVerify382, setBackupVerify382] = useState(""); // i382 verify-only result, no writes
@@ -862,7 +867,11 @@ export default function P() {
     // explicitly confirms the transfer did NOT happen.
     if (paySheet322) { const id402r9 = paySheet322.id;
       void confirm309("⛔ Confirm: transfer did NOT happen?\nOK = release claim, payout payable again. Cancel = claim stays, payout blocked. / টাকা পাঠানো হয়নি নিশ্চিত?")
-        .then((ok402r9) => { if (ok402r9)
+        .then(async (ok402r9) => { if (!ok402r9) return;
+          // i402r11 claim release is money-sensitive: audit-first,
+          // fail-closed (audit fail = claim stays, payout blocked)
+          if (!await auditSensitive380("payout.claim-release402r11", id402r9,
+            "owner confirmed transfer did NOT happen; own-session claim release")) return;
           void releasePayoutClaim402(id402r9, claimSession402, true); }); }
     payPreSeq378.current++; setPaySheet322(null);
   };
@@ -921,6 +930,10 @@ export default function P() {
         if (!await confirm309(ERR309["payout-claimed402"]
             + "\n\nConfirm transfer did NOT happen and release the claim? / টাকা পাঠানো হয়নি নিশ্চিত করে claim ছাড়বেন?")) {
           setResult362({ ok: false, text: ERR309["payout-claimed402"] }); return; }
+        // i402r11 force-release audit-first fail-closed: releasing
+        // another session's claim can enable a second external send
+        if (!await auditSensitive380("payout.claim-force-release402r11", p.id,
+          `${p.method} ${maskAccount322(p.account)} ${money308(payoutRemainingCents322(p))} owner confirmed earlier transfer did NOT happen`)) return;
         try { await forceReleasePayoutClaim402r9(p.id);
           await claimPayout402(p.id, claimSession402); }
         catch { setResult362({ ok: false, text: ERR309["payout-claimed402"] }); return; }
@@ -1504,7 +1517,7 @@ export default function P() {
     const same398 = tabRef329.current === id; // i398 same-tab tap: no duplicate history, search kept
     tabRef329.current = id; setTab(id);
     if (!same398) { setQ(""); setItem329(""); setItemMiss398(""); // i313 search is per-section
-      setReveal339({}); setSel339({}); // i402r8 revealed accounts + bulk picks never survive a tab switch invisibly
+      setReveal339({}); setSel339({}); setResult362(null); // i402r8+i402 reveal/bulk/result never survive a tab switch
       try { window.history.pushState(null, "", `?tab=${id}`); } catch {}
       window.scrollTo({ top: 0 }); } // i374 tab switch never leaves owner deep in old queue
     el?.scrollIntoView({ block: "nearest", inline: "center",
@@ -1616,12 +1629,12 @@ export default function P() {
     }, 350);
     return () => clearTimeout(t);
   }, [item329, tab, lastUpdated329, loadedTabs329]);
-  useEffect(() => { try { const a = JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null");
+  useEffect(() => { void flushAuditOutbox402r11().catch(() => {}); try { const a = JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null");
     if (a) setAnn({ on: false, text: String(a.text || ""),
       expiresAt342: validDate390(a.expiresAt342) ? a.expiresAt342 : "", // i390 invalid seed expiry dropped
       target342: ["all", "promoters", "verified"].includes(a.target342) ? a.target342 : "all" }); } catch {} }, []); // i380 local copy = draft seed only, live status comes from server
 
-  async function act(label: string, target: string, fn: () => Promise<void>,
+  async function act(label: string, target: string, fn: () => Promise<unknown>,
     notify?: { uid: string; icon: string; text: string; href?: string }, detail309 = "") {
     if (busyRef309.current) { setResult362({ ok: false,
       text: "⏳ Another action is running — wait, nothing extra was done. / আরেকটা কাজ চলছে — অপেক্ষা করুন।" });
@@ -1647,7 +1660,8 @@ export default function P() {
       // the money/state change SAVED — reporting "Failed" invites a
       // double-pay/double-approve retry and skips notify+audit.
       let committedWarn375 = "";
-      try { await fn(); } catch (err375) {
+      let fnResult402r11: unknown;
+      try { fnResult402r11 = await fn(); } catch (err375) {
         const m375 = (err375 as Error)?.message || "";
         if (!["ledger-sync-failed362", "admin-note-rules-pending319"].includes(m375))
           throw err375;
@@ -1659,9 +1673,16 @@ export default function P() {
       const notifyTrunc382 = notify?.uid
         ? notificationText382(notify.text) : null;
       if (notify?.uid) { try {
-        const once311 = /^(application\.select|payout\.(paid|failed)|contact\.to-ticket)/.test(label); // i314+i390 convert retry never re-notifies
+        // i402r11 once-only ONLY for contact convert, keyed by the
+        // actual transition: re-select / repeat payout outcome /
+        // reopened convert are NEW events the promoter must hear
+        // about (old label:target key silently swallowed them).
+        const once311 = label === "contact.to-ticket";
+        const trans402r11 = typeof fnResult402r11 === "string" ? fnResult402r11 : "";
         await createNotification308(notify.uid, notify.icon, notify.text, notify.href,
-          once311 ? label + ":" + target : `${label}:${target}:${Date.now().toString(36)}${++notifNonceRef311.current}`); // i311 once-only dedupe, repeatable nonce
+          once311 && trans402r11 !== "reopened"
+            ? label + ":" + target + ":" + (trans402r11 || "created")
+            : `${label}:${target}:${Date.now().toString(36)}${++notifNonceRef311.current}`);
       } catch { notifyFailed309 = true; } }
       const e = await logAudit(user?.uid || "admin", user?.name || "Admin", label, target, detail309);
       setAudit((prev) => [e, ...prev.filter((x) => x.id !== e.id)]);
@@ -1769,6 +1790,23 @@ export default function P() {
     promoters: ["verification queue", "promoters", "deletion requests"],
     support: ["tickets", "contact inbox"],
     more: ["disputes", "reports", "reviews", "audit log"], overview: [] };
+  // i402 search match count per queue on this tab (loaded scope)
+  const searchCounts402: [string, number, number][] = !q.trim() ? [] : ({
+    payouts: [["payouts", payouts.filter(matchPayout380).length, payouts.length]],
+    orders: [["orders", orders.filter(matchOrder380).length, orders.length]],
+    applications: [["applications", apps.filter(match).length, apps.length]],
+    campaigns: [["campaigns", camps.filter(match).length, camps.length]],
+    promoters: [["verification", pending.filter(match).length, pending.length],
+      ["promoters", users.filter(match).length, users.length],
+      ["deletions", deletions.filter(matchDeletion380).length, deletions.length]],
+    support: [["tickets", tickets.filter(matchTicket380).length, tickets.length],
+      ["contact", contact.filter(match).length, contact.length]],
+    more: [["disputes", disputes.filter(matchDispute380).length, disputes.length],
+      ["reports", reports.filter(match).length, reports.length],
+      ["reviews", reviews.filter(match).length, reviews.length],
+      ["audit", audit.filter(match).length, audit.length]],
+    overview: [],
+  } as Record<string, [string, number, number][]>)[tab] || [];
   const searchTrunc380 = (TAB_QUEUES380[tab] || [])
     .filter((n) => trunc311.includes(n));
   // i339 (1.2) triage tap: open the item's tab with ?tab=&item= sync.
@@ -2298,13 +2336,13 @@ export default function P() {
         return;
       }
       await act("admin.backup", "backup", async () => {
-        const b = await exportAdminBackup343({ only381: scope381,
+        const b = await exportAdminBackup343({ only381: scope381, part402: backupPart402,
           onProgress381: (col, done, total) =>
             setBackupMsg368(`💾 ${col} ✔ ${done}/${total} collections…`) });
         const blob381 = new Blob([JSON.stringify(b)],
           { type: "application/json" }); // i381 compact, not pretty
         downloadBlob381(blob381,
-          `iftopia-backup${scope381 ? `-${scope381}` : ""}-${stampDhaka381()}.json`);
+          `iftopia-backup${scope381 ? `-${scope381}` : ""}${backupPart402 > 1 ? `-part${backupPart402}` : ""}-${stampDhaka381()}.json`);
         const trunc380 = b.truncated.map((c) =>
           `${c} ${b.counts[c]}/${b.totals380[c] ?? "?"}`).join(", ");
         const detailAudit380 = await logAudit(user?.uid || "admin", user?.name || "Admin",
@@ -2315,6 +2353,7 @@ export default function P() {
             `${k} ${v}${b.totals380[k] !== null && b.totals380[k] !== v ? `/${b.totals380[k]}` : ""}`).join(" · ")}`
           + (b.truncated.length ? ` · ⚠️ Truncated (cap ${b.cap380}/collection): ${trunc380}` : "")
           + (b.failed.length ? ` · ⛔ Failed / ব্যর্থ: ${b.failed.join(", ")}` : "")
+          + (b.partial402r11?.length ? ` · ⚠️ Partial rows kept / আংশিক rows রাখা হয়েছে: ${b.partial402r11.join(", ")}` : "")
           + ` · excluded (not in backup): ${(b.excluded398 || ["threads", "savedSearches"]).join(", ")}`
           + (detailAudit380.remoteOk362 === false ? " · ⚠️ audit detail remote save failed (local copy kept)" : ""));
       });
@@ -2458,10 +2497,10 @@ export default function P() {
               aria-label="Type here / এখানে লিখুন" />}
             <div className="adm397-acts">
               {dlg397.kind !== "alert" &&
-                <button type="button" className="btn btn-ghost"
+                <button type="button" className="btn btn-ghost" autoFocus={dlg397.kind === "confirm"}
                   onClick={() => dlg397.resolve(dlg397.kind === "prompt" ? null : false)}>
                   ✖ Cancel / বাতিল</button>}
-              <button type="button" autoFocus={dlg397.kind !== "prompt"}
+              <button type="button" autoFocus={dlg397.kind === "alert"} /* i402 confirm focuses Cancel: stray Enter never executes */
                 className={"btn " + (dlg397.msg.includes("⛔") ? "adm329-danger" : "btn-purple")}
                 onClick={() => dlg397.resolve(dlg397.kind === "prompt" ? dlgIn397 : true)}>
                 ✔ {dlg397.kind === "confirm" ? "Confirm / নিশ্চিত" : "OK / ঠিক আছে"}</button>
@@ -2520,7 +2559,7 @@ export default function P() {
           <button type="button" className="btn btn-ghost" style={{ minHeight: 44 }}
             onClick={() => setQ("")}>✖ Clear search / সার্চ মুছুন (“{q}”)</button></div>}
         {q.trim() && <p className="adm308-muted" role="status">
-          🔎 Search checks loaded records only{searchTrunc380.length > 0
+          🔎 {searchCounts402.map(([n402, m402, t402]) => `${n402} ${m402}/${t402}`).join(" · ")} match — Search checks loaded records only{searchTrunc380.length > 0
             ? ` — ⚠️ ${searchTrunc380.join(", ")} truncated, Load more or use full search below`
             : ""}. / সার্চ শুধু লোড করা রেকর্ডে।
           {" "}<button type="button" className="btn btn-ghost" style={{ minHeight: 44 }}
@@ -3694,7 +3733,7 @@ export default function P() {
                   reveal is a deliberate tap (audited), copy still works
                   masked, and the receipt sheet shows it at pay moment. */}
               <div className="adm308-muted">{p.method} · {reveal339[p.id]
-                ? groupAccount322(p.account)
+                ? <><span className="adm402-screenonly">{groupAccount322(p.account)}</span><span className="adm402-printonly">{maskAccount322(p.account)} (masked)</span></>
                 : `${maskAccount322(p.account)} (masked / masked আছে)`}
                 <button type="button" className="btn btn-ghost adm339-reveal"
                   aria-pressed={!!reveal339[p.id]}
@@ -4033,7 +4072,7 @@ export default function P() {
                     {adm?.suspendReason341 ? <><br />⛔ {adm.suspendReason341}</> : null}
                     {adm?.payoutHold343 ? <><br />❄ Payout hold ON{adm.holdAt391 ? ` · ${adm.holdAt391.slice(0, 10)}` : ""}{adm.holdReason391 ? ` · ${adm.holdReason391}` : ""}</> : null}
                     {adm?.lastStrikeChange391 ? <><br />⚠️ {adm.lastStrikeChange391}</> : null}
-                    <br />{adm?.ownershipVerified341 ? "✔ Channel ownership" : adm?.ownershipCode341 ? `Ownership code: ${adm.ownershipCode341}` : "Channel ownership: —"}
+                    <br />{adm?.ownershipVerified341 ? `✔ Channel ownership${adm.ownershipChannel402 ? ` · ${adm.ownershipChannel402}` : " (channel not recorded — re-verify)"}${adm.ownershipAt402 ? ` · ${adm.ownershipAt402.slice(0, 10)}` : ""}` : adm?.ownershipCode341 ? `Ownership code: ${adm.ownershipCode341}` : "Channel ownership: —"}
                     <div className="adm308-acts">
                       {!adm?.ownershipVerified341 && <button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
                         const code356 = adm?.ownershipCode341 || newOwnershipCode341(); // i356 code generated BEFORE notify
@@ -4047,8 +4086,10 @@ export default function P() {
                         await setPromoterAdmin341(u.uid, { ownershipCode341: code385, ownershipVerified341: false });
                         await load360_341(u.uid); }, { uid: u.uid, icon: "🔑", text: `Channel ownership check: put this code in your channel bio/about, then tell Support: ${code385}`, href: "/dashboard/support" }); }}>↻ New code</button>}
                       {!adm?.ownershipVerified341 && adm?.ownershipCode341 && <button className="btn btn-lime" disabled={!!busy} onClick={async () => { if (!await confirm309(`Code ${adm.ownershipCode341} seen on ${u.name}'s channel?`)) return;
-                        act("promoter.ownership-verified", u.uid, async () => { await setPromoterAdmin341(u.uid, { ownershipVerified341: true, ownershipCode341: "" }); await load360_341(u.uid); },
+                        act("promoter.ownership-verified", u.uid, async () => { await setPromoterAdmin341(u.uid, { ownershipVerified341: true, ownershipCode341: "", ownershipChannel402: Object.entries(u.socials).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(" · ").slice(0, 600), ownershipAt402: new Date().toISOString() }); await load360_341(u.uid); },
                         { uid: u.uid, icon: "✔", text: "Channel ownership verified ✔", href: "/dashboard/profile" }); }}>✔ Code seen</button>}
+                      {adm?.ownershipVerified341 && <button className="btn adm329-danger" disabled={!!busy} onClick={async () => { if (!await confirm309(`⛔ Revoke channel ownership for ${u.name}?\nRecorded: ${adm.ownershipChannel402 || "—"}\nThey must redo the code check. / Ownership বাতিল করবেন?`)) return;
+                        act("promoter.ownership-revoked402", u.uid, async () => { await setPromoterAdmin341(u.uid, { ownershipVerified341: false, ownershipCode341: "", ownershipChannel402: "", ownershipAt402: "" }); await load360_341(u.uid); }); }}>⛔ Revoke ownership</button>}
                       {isSelfTarget380(u.uid, (u as { email?: string }).email, user?.uid, user?.email)
                         ? <span className="badge">You / আপনি — warn/hold blocked</span>
                         : <><button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
@@ -4242,12 +4283,12 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                     const guard389 = ticketCloseGuard389(reply[tk.id] || ""); // i389 unsent draft never closed silently; draft stays in box, not sent
                     if (guard389.needsConfirm && !await confirm309(guard389.message)) return;
                     act("ticket.closed", tk.id,
-                    () => setTicketStatus(tk.id, "closed", tk.replies.length), // i384 unseen follow-up never closed
+                    () => setTicketStatus(tk.id, "closed", tk.replies.length, tk.status), // i384+i402r11 status CAS
                     tk.ownerUid ? { uid: tk.ownerUid, icon: "🎧", text: `Support closed your ticket "${tk.subject}". Reply there if you still need help.`, href: "/dashboard/support" } : undefined,
                     guard389.needsConfirm ? `closed with unsent draft kept389 (${guard389.chars} chars)` : undefined);
                   }}>Close{(reply[tk.id] || "").trim() ? ` (draft ${(reply[tk.id] || "").trim().length} unsent)` : ""}</button>}
                   {tk.status === "closed" && <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("ticket.open", tk.id,
-                    () => setTicketStatus(tk.id, "open", tk.replies.length),
+                    () => setTicketStatus(tk.id, "open", tk.replies.length, tk.status), // i402r11 status CAS
                     tk.ownerUid ? { uid: tk.ownerUid, icon: "🎧", text: `Support reopened your ticket "${tk.subject}".`, href: "/dashboard/support" } : undefined)}>Reopen</button>}
                 </div>
                 </>}
@@ -4283,7 +4324,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   {!mailto390(m.email, m.topic) && <span className="badge amber">⚠️ No valid email{m.email ? `: ${m.email}` : ""} / বৈধ ইমেইল নেই</span>}
                   {m.senderUid && m.senderUid !== "guest" && m.status !== "closed" && <button className="btn btn-ghost" disabled={!!busy}
                     onClick={async () => { if (!await confirm309(`Convert to support ticket?\n"${m.topic || "Contact"}" · ${m.email}\nContact will close, promoter will be notified; an existing closed ticket for this message will reopen.${m.message.length > 4000 || (m.topic || "").length > 119 ? "\n⚠️ Over ticket length limit — convert will block, reply by email." : ""}\n/ Ticket করবেন? Contact বন্ধ হবে, promoter জানবে।`)) return;
-                      act("contact.to-ticket", m.id, async () => { await contactToTicket342(m); },
+                      act("contact.to-ticket", m.id, async () => (await contactToTicket342(m)).transition390,
                       { uid: m.senderUid, icon: "🎧", text: `Your contact message "${m.topic || "Contact"}" is now a support ticket — reply there.`, href: "/dashboard/support" },
                       `${m.topic || "Contact"} · ${m.email}`); }}>🎧 Ticket</button>}
                   {(!m.senderUid || m.senderUid === "guest") && <span className="badge amber">Guest — email only / Guest, ইমেইল</span>}
@@ -4587,7 +4628,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 if (!await confirm309(`${annLive380?.on ? "Replace live announcement?" : "Turn announcement ON?"}\n${annLive380?.on ? `Now: “${annLive380.text}” · target ${annLive380.target342 || "all"} · expiry ${annLive380.expiresAt342 || "—"}\n` : ""}New: “${ann.text.trim()}” · target ${ann.target342 || "all"} · expiry ${ann.expiresAt342 || "—"}\nAudience: ${announcementAudience392(ann.target342 || "all", annAudience392)}\n/ Announcement চালু করবেন?`)) return;
                 act("announcement.on", "siteConfig", async () => {
                 const v = { on: true, text: ann.text.trim(), expiresAt342: ann.expiresAt342 || "", target342: ann.target342 || "all" };
-                await saveAnnouncement(true, v.text, v); // i309 remote first; i380 no silent truncate
+                await saveAnnouncement(true, v.text, { ...v, expectedOn402r11: annLive380?.on === true, expectedText402r11: annLive380?.text || "" }); // i309 remote first; i380 no silent truncate
                 annDirtyRef380.current = false; setAnn(v); setAnnLive380(v);
                 setAnnKind381("live"); setAnnExpired381(false); setAnnInvalid390(""); // i381+i390
                 try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
@@ -4605,7 +4646,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 const live380 = annLive380 || { on: false, text: ann.text.trim(),
                   expiresAt342: ann.expiresAt342 || "", target342: ann.target342 || "all" };
                 const v = { ...live380, on: false };
-                await saveAnnouncement(false, v.text, v);
+                await saveAnnouncement(false, v.text, { ...v, expectedOn402r11: annLive380?.on === true, expectedText402r11: annLive380?.text || "" });
                 setAnnLive380(v); setAnnKind381("live"); setAnnExpired381(false); setAnnInvalid390(""); // i381+i390
                 try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
               }); }}>Turn off</button>
@@ -4661,7 +4702,8 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
               && !audit.some((e) => (auditFilter342 === "all" || e.action.includes(auditFilter342)) && match(e))
               && <p className="adm308-muted">No audit entries match filter “{auditFilter342}”{q.trim() ? ` + search “${q}”` : ""} in loaded {audit.length}. / মিল নেই।</p>}
           </details>
-          <div className="panel"><h3>💾 Backup · Reconciliation</h3>
+          <div className="panel"><h3>💾 Backup export (inspection only — no restore yet) · Reconciliation</h3>
+            <p className="adm308-muted">⚠️ Export for inspection/record only: there is NO restore button yet, so this file alone cannot rebuild the site. Cap {BACKUP_CAP380.toLocaleString("en-US")} docs/collection — use Part 2, 3… for collections beyond the cap (truncated collections are named, never silent); threads, savedSearches and Auth accounts are excluded. / Restore এখনো নেই — এই ফাইল দিয়ে site ফেরত আনা যাবে না।</p>
             {backupMsg368 && <p className="adm324-warn" role="status">{backupMsg368}</p>}
             <div className="adm308-muted">{(() => { const r = reconcile343(payouts, orders);
               const full356 = money345?.payoutPaid != null && money345?.ordersPaid != null;
@@ -4684,8 +4726,11 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 <option value="">All collections ({BACKUP_COLS381.length})</option>
                 {BACKUP_COLS381.map((c) => <option key={c} value={c}>{c} only</option>)}
               </select></label>
+              <label>Part<input className="input" type="number" min="1" max="99" value={backupPart402}
+                aria-label="Backup part number" style={{ width: 72 }}
+                onChange={(e) => setBackupPart402(Math.max(1, Math.min(99, Math.floor(Number(e.target.value) || 1))))} /></label>
               <button className="btn btn-purple" disabled={!!busy}
-                onClick={runBackup381}>💾 Backup JSON</button>
+                onClick={runBackup381}>💾 Backup JSON{backupPart402 > 1 ? ` part ${backupPart402}` : ""}</button>
               {/* i382 verify-only: parse/check a backup file, no writes */}
               <label className="btn btn-ghost" style={{ minHeight: 48, display: "inline-flex", alignItems: "center", cursor: "pointer" }}>
                 🔎 Verify backup file / যাচাই
@@ -4816,8 +4861,13 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 ? "UID / email matched in the Binance app before sending / পাঠানোর আগে Binance অ্যাপে UID/ইমেইল মিলিয়েছি"
                 : `Holder name matched in the ${paySheet322.method} app before sending / পাঠানোর আগে ${paySheet322.method} অ্যাপে নাম মিলিয়েছি`}</span>
             </label>
-            {sheetErrs322.length > 0 && (payForm322.trx.trim() !== "" || payForm322.fx !== "" || payForm322.last3 !== "") &&
-              <p className="adm322-warn" role="alert">{errText309(new Error(sheetErrs322[0]))}</p>}
+            {(sheetErrs322.length > 0 || payPre378?.loading || payPreHard378(paySheet322).length > 0) &&
+              <div className="adm322-warn" role="alert">{[ // i402 Save-disabled reasons always shown, never hidden
+                ...(payPre378?.loading ? ["⏳ Preflight checking… / যাচাই চলছে"] : []),
+                ...payPreHard378(paySheet322).map((c402) => errText309(new Error(c402))),
+                ...sheetErrs322.slice(0, 3).map((c402) => errText309(new Error(c402))),
+                ...(sheetErrs322.length > 3 ? [`+${sheetErrs322.length - 3} more / আরো আছে`] : []),
+              ].join(" · ")}</div>}
             <div className="adm322-acts">
               <button type="button" className="btn btn-ghost" disabled={!!busy} onClick={closePaySheet382}>Cancel / বাতিল</button>
               <button type="button" className="btn btn-lime" disabled={!!busy || sheetErrs322.length > 0 || !!payPre378?.loading || payPreHard378(paySheet322).length > 0} onClick={submitPaySheet322}>

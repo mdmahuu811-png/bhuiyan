@@ -129,9 +129,14 @@ export function AnnouncementBanner() {
   const { user, role, loading } = useAuth();
   const [a, setA] = useState<{on:boolean;text:string;expiresAt342?:string;target342?:string}|null>(null);
   const [verified368, setVerified368] = useState<boolean | null>(null);
-  useEffect(() => { let local=null; try { local=JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null"); } catch {}
-    if (local) setA(local);
-    import("@/lib/store").then(m=>m.fetchAnnouncement()).then(s=>{ if(s) setA(s); }).catch(()=>{});
+  useEffect(() => { // i402r11 server is the ONLY truth: a stale local
+    // copy resurrected a turned-off banner on other devices / when
+    // the fetch failed. Local copy is now written FROM server only.
+    import("@/lib/store").then(m=>m.fetchAnnouncement()).then(s=>{
+      setA(s);
+      try { if (s) localStorage.setItem("bhuiyan-announcement", JSON.stringify(s));
+        else localStorage.removeItem("bhuiyan-announcement"); } catch {}
+    }).catch(()=>{ setA(null); });
   }, []);
   const target368 = a?.target342 || "all";
   useEffect(() => { // i368 one verified probe, only for verified-only banners
