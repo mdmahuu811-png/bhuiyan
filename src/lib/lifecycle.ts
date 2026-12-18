@@ -22,8 +22,12 @@ export function campaignStage(c: Campaign, now = Date.now()): CampaignStage {
   if (/review|pending/.test(s)) return "in-review";
   // i402 deadline date is a Dhaka calendar day: expired only after
   // 23:59:59 Asia/Dhaka on that date (was UTC midnight = 06:00 Dhaka).
-  const dl402 = /^\d{4}-\d{2}-\d{2}$/.test(c.deadlineDate || "")
-    ? Date.parse(c.deadlineDate + "T23:59:59+06:00") : NaN;
+  const dlText402 = /^\d{4}-\d{2}-\d{2}$/.test(c.deadlineDate || "") ? c.deadlineDate
+    : (() => { const m = /^(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})$/i.exec((c.deadline || "").trim());
+        if (!m) return "";
+        const mo = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[2].slice(0,3).toLowerCase()) + 1;
+        return `${m[3]}-${String(mo).padStart(2,"0")}-${m[1].padStart(2,"0")}`; })(); // i402 passed deadline label never stays open
+  const dl402 = dlText402 ? Date.parse(dlText402 + "T23:59:59+06:00") : NaN;
   const past = (!Number.isNaN(dl402) && dl402 < now)
     || /ended|expired|closed/.test(s) || /ended|expired/i.test(c.deadline || "");
   if (past) return "expired";

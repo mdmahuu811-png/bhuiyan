@@ -36,6 +36,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   if (!c && !checked) return <div className="wrap" style={{ padding: 60 }} role="status" aria-busy="true" aria-label={L276.loading}><div className="skel" style={{ minHeight: 280 }} aria-hidden="true" /><p style={{ color: "var(--gray)" }}>{L276.loading}…</p></div>; // i276 named loading, never blank shell
   if (!c && loadErr291) return <div className="wrap empty" role="alert"><div className="big80"><LineIcon name="search" size={44} /></div><h1>{L291.errH}</h1><p>{L291.errP}</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><button className="btn btn-purple" onClick={() => { setChecked(false); setAttempt291((a) => a + 1); }}>{L291.retry}</button><Link className="btn btn-ghost" href="/creators">{L276.browse}</Link><Link className="btn btn-ghost" href="/campaigns">{L276.camp}</Link></div></div>;
   if (!c) return <div className="wrap empty"><div className="big80"><LineIcon name="search" size={44} /></div><h1>{L276.nfH}</h1><p>{L276.nfP}</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><Link className="btn btn-purple" href="/creators">{L276.browse}</Link><Link className="btn btn-ghost" href="/campaigns">{L276.camp}</Link><Link className="btn btn-ghost" href="/help">{L276.help}</Link><Link className="btn btn-ghost" href="/">{L276.home}</Link></div></div>;
+  const demo402 = !live && String(c.id).startsWith("demo-"); // i402 demo profile labelled + locked
   const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   function toggleSave() {
     let cur: string[] = []; try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); if (Array.isArray(v)) cur = v.filter((x) => typeof x === "string"); } catch { cur = []; } // i399 corrupt saved never crashes
@@ -53,11 +54,11 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
               <span className="badge">{c.category}</span><span className="badge">{c.location}</span>
               {c.platforms.map((p) => <span key={p} className="badge">{p}</span>)}
-              {c.verified ? (<span className="badge green">Verified</span>) : <span className="badge amber">Verification pending</span>}{/* i282 sample never wears a verification state */}
+              {demo402 ? <span className="badge gray">{{ en: "Demo profile — not a real promoter", bn: "Demo profile — আসল promoter নয়", hi: "Demo profile — असली promoter नहीं", ne: "Demo profile — वास्तविक promoter होइन" }[lang] ?? "Demo profile"}</span> : c.verified ? (<span className="badge green">Verified</span>) : <span className="badge amber">Verification pending</span>}{/* i282 sample never wears a verification state */}
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end" }}>
-            {<><button className="btn btn-white" onClick={toggleSave} aria-pressed={saved}>{saved ? "Saved" : "Save promoter"}</button>
+            {!demo402 && <><button className="btn btn-white" onClick={toggleSave} aria-pressed={saved}>{saved ? "Saved" : "Save promoter"}</button>
             <ShareButtons title={`${c.name} — logo promotion promoter`} path={`/${c.username}`} />{saveNote398 && <span role="status" style={{fontSize:13,fontWeight:700}}>{saveNote398}</span>}</>}
           </div>
         </div>
@@ -75,7 +76,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
         <aside className="panel sticky-card" aria-label="Campaigns">
           <h3 style={{ marginBottom: 6 }}>Promoter on Iftopia</h3>
           <Link href={`/campaigns`} className="btn btn-lime" style={{ width: "100%" }}>Browse campaigns</Link>
-          {<Link href={`/${c.username}/media-kit`} className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}>Media kit (printable)</Link>}</aside>
+          {!demo402 && <Link href={`/${c.username}/media-kit`} className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}>Media kit (printable)</Link>}</aside>
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { LineIcon } from "@/components/line-icon";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
@@ -109,7 +110,7 @@ function Directory() {
       <PageHero title={t("promoterProfiles241")} sub="" />
       <div className="wrap"><SearchToggle53 active="creators" q={q} /></div>
       <div className="wrap directory simple49">
-        <aside className="filters filters295">
+        {!(!loading && !err && items.length === 0) && <aside className="filters filters295">{/* i402 dead (0) filters hidden at zero supply */}
           <h3>{t("filters241")}</h3>
           <div className="fgroup"><h4>{t("category241")}</h4>
             {categories.map((c) => (
@@ -131,7 +132,7 @@ function Directory() {
           {/* i290 one Clear only: empty panel owns recovery at zero */}{results.length > 0 && <button className="btn btn-ghost" style={{ width: "100%", marginBottom: 10 }}
             onClick={() => { setQ(""); setCats([]); setPlats([]); setVerifiedOnly(false); setMinFollowers(0); setMinViews(0); setPage(1); }}>
             {t("clearAll241")}</button>}
-        </aside>
+        </aside>}
         <div ref={listRef}>
           <div className="toolbar search51">
             <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
@@ -167,6 +168,7 @@ function Directory() {
               </div>) : (
               <div className="panel" style={{ textAlign: "center", padding: 56 }}>
                 <img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" style={{ width: "min(220px,70vw)", height: "auto" }} /><h3>{items.length === 0 && !q && !cats.length && !plats.length && !verifiedOnly && !minFollowers && !minViews ? ({ en: "No promoter profiles yet", bn: "এখনো কোনো promoter profile নেই", hi: "अभी कोई promoter profile नहीं है", ne: "अहिले कुनै promoter profile छैन" }[lang] ?? "No promoter profiles yet") : t("noMatchTitle")}</h3>{/* i402 honest empty: no profiles is not a filter mismatch */}
+                {items.length === 0 && !q && !cats.length && !plats.length && !verifiedOnly && !minFollowers && !minViews && <div style={{ marginTop: 16 }}><Link className="btn btn-purple" href="/signup">{{ en: "Become a promoter", bn: "Promoter হোন", hi: "Promoter बनें", ne: "Promoter बन्नुहोस्" }[lang] ?? "Become a promoter"}</Link></div>}
                 {(q || cats.length > 0 || plats.length > 0 || verifiedOnly || minFollowers > 0 || minViews > 0) && <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
                 <button className="btn btn-ghost" onClick={() => { setQ(""); setCats([]); setPlats([]); setVerifiedOnly(false); setMinFollowers(0); setMinViews(0); setPage(1); }}>{t("clearFilters")}</button></div>}{/* i402 Clear filters only when actually filtered */}
               </div>)}

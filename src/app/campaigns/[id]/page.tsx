@@ -21,7 +21,7 @@ import { Modal76, Skeleton76 } from "@/components/inner76";
 const CATKEY273: Record<string, string> = { "Comedy & Entertainment": "catComedy63", "Beauty & Fashion": "catBeauty63", "Food & Cooking": "catFood63", "Tech & Gadgets": "catTech63", "Sports & Fitness": "catSports63", "Education": "catEdu63", "Village & Lifestyle": "catVillage63", "Business & Finance": "catBiz63", "Music & Dance": "catMusic63" };
 const L273: Record<Lang, Record<string, string>> = {
   en: { notFound: "Campaign not found", all: "All campaigns", closed: "This campaign is closed — applications are no longer accepted.", browseOpen: "Browse open campaigns →", orSave: "or save a search to be alerted about similar ones.",
-    needed: "promoters needed", reqPublic: "Public account in this category", reqProof: "Logo visible in frame, proof with live link and screenshot", reqPay: "Payment in US dollars ($) per 1M counted views",
+    needed: "promoters needed", reqPublic: "Public account in this category", reqProof: "Logo visible in frame — proof is the live post link; a screenshot only supports it, never replaces it", reqPay: "Payment in US dollars ($) per 1M counted views",
     guide1: "Place the logo inside your regular content, in your own style", guide2: "No competitor logo in the same video, no bought views",
     aboutTail: "campaign posted by Iftopia. Promoters apply, work, submit proof and get paid in dollars.",
     totalBudget: "Total budget", slotsFilled: "Slots filled", briefH: "Structured brief", eligH: "Eligibility checklist",
@@ -30,16 +30,16 @@ const L273: Record<Lang, Record<string, string>> = {
     applyH: "Apply to this campaign", sampleSub295: "Preview the apply form below.", pitch: "Your pitch", pitchPh: "My audience, average views, how I will place the logo…", plink: "Platform profile link", views: "Expected views", ddate: "Delivery date",
     eligOk: "I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.",
     closedBtn: "Campaign closed", submitting: "Submitting…", myApps: "My Work →",
-    bLogo: "Logo file", bLogoV: "Original logo — preview and download it from this campaign below", bPlace: "Placement", bPlaceV: "Upper-left, below the top bar (vertical video); top corner (landscape). Never bottom or right side — app buttons and captions cover it. About 20% of video width (vertical), 12-15% (landscape), never covering faces or subtitles",
+    bLogo: "Logo file", bLogoV: "Logo preview below — the final logo file is supplied after selection", bPlace: "Placement", bPlaceV: "Upper-left, below the top bar (vertical video); top corner (landscape). Never bottom or right side — app buttons and captions cover it. About 20% of video width (vertical), 12-15% (landscape), never covering faces or subtitles",
     bSec: "Seconds on screen", bSecV: "Full video — first frame to last frame, same position", bMen: "Mention", bMenV: "One natural verbal mention where the campaign brief asks for it",
     bDo: "Do", bDoV: "Place inside regular content · keep your own style · submit live link same day", bDont: "Don't", bDontV: "No forced ad break · no competitor logos in same video · no bought views",
-    bVer: "Verification method", bVerV: "Views checked from the live post link + screenshot of logo in frame",
+    bVer: "Verification method", bVerV: "Views checked from the live post link; a screenshot of the logo in frame only supports it",
     errSample: "This is a sample campaign — applications open when a real campaign is posted.", errElig: "Confirm the eligibility checklist first — it protects your application from instant rejection.",
     errDupDevice: "You already applied to this campaign on this device — one application per promoter per campaign.",
     errDup: "You already applied to this campaign — one application per promoter per campaign. Track it in My Work.",
     errSave: "Could not save to the server. Your draft stays here — please retry after login.", errSuspended: "⛔ Your account is suspended, so you cannot apply to campaigns right now. Contact support if you think this is a mistake.", errDenied: "Application could not be submitted — your account may be suspended or this campaign may have closed. Check My Work or contact support.", doneDemo: "Application saved in demo preview. Log in to submit for real.", toastOk: "Application submitted successfully!" },
   bn: { notFound: "Campaign পাওয়া যায়নি", all: "সব campaign", closed: "এই campaign বন্ধ — আর application নেওয়া হচ্ছে না।", browseOpen: "খোলা campaign দেখুন →", orSave: "অথবা একই রকম campaign-এর alert পেতে search save করুন।",
-    needed: "জন promoter দরকার", reqPublic: "এই category-তে public account", reqProof: "Frame-এ logo দেখা যাবে, proof live link ও screenshot", reqPay: "প্রতি 1M counted views-এ US dollar ($)-এ payment",
+    needed: "জন promoter দরকার", reqPublic: "এই category-তে public account", reqProof: "Frame-এ logo দেখা যাবে — proof হলো live post link; screenshot শুধু support করে, কখনো replace করে না", reqPay: "প্রতি 1M counted views-এ US dollar ($)-এ payment",
     guide1: "Regular content-এর ভিতরে নিজের style-এ logo বসান", guide2: "একই video-তে competitor logo নয়, কেনা views নয়",
     aboutTail: "Iftopia-র পোস্ট করা campaign। Promoter-রা আবেদন করে, কাজ করে, proof জমা দেয় আর dollar-এ payment পায়।",
     totalBudget: "মোট budget", slotsFilled: "Slot পূর্ণ", briefH: "Structured brief", eligH: "Eligibility checklist",
@@ -48,16 +48,16 @@ const L273: Record<Lang, Record<string, string>> = {
     applyH: "এই campaign-এ আবেদন করুন", sampleSub295: "নিচে আবেদনের form preview দেখুন।", pitch: "আপনার pitch", pitchPh: "আমার audience, গড় views, কীভাবে logo বসাব…", plink: "Platform profile link", views: "প্রত্যাশিত views", ddate: "Delivery date",
     eligOk: "আমি eligibility checklist পূরণ করি, এটি আমার নিজের account, আর আমি বুঝি selected ও confirmed না হওয়া পর্যন্ত slot reserve হয় না।",
     closedBtn: "Campaign বন্ধ", submitting: "জমা হচ্ছে…", myApps: "আমার আবেদন →",
-    bLogo: "Logo file", bLogoV: "আসল logo — নিচে এই campaign থেকেই preview ও download করুন", bPlace: "Placement", bPlaceV: "উপরের বামদিকে, top bar-এর নিচে (vertical video); উপরের corner (landscape)। নিচে বা ডানদিকে নয় — app button ও caption ঢেকে দেয়। প্রস্থের প্রায় 20% (vertical), 12-15% (landscape), মুখ বা subtitle ঢাকবে না",
+    bLogo: "Logo file", bLogoV: "নিচে logo preview — final logo file selection-এর পর দেওয়া হবে", bPlace: "Placement", bPlaceV: "উপরের বামদিকে, top bar-এর নিচে (vertical video); উপরের corner (landscape)। নিচে বা ডানদিকে নয় — app button ও caption ঢেকে দেয়। প্রস্থের প্রায় 20% (vertical), 12-15% (landscape), মুখ বা subtitle ঢাকবে না",
     bSec: "Screen-এ seconds", bSecV: "পুরো video — প্রথম frame থেকে শেষ frame, একই জায়গায়", bMen: "Mention", bMenV: "Campaign brief চাইলে একবার natural verbal mention",
     bDo: "করুন", bDoV: "Regular content-এর ভিতরে বসান · নিজের style রাখুন · একই দিনে live link জমা দিন", bDont: "করবেন না", bDontV: "জোর করে ad break নয় · একই video-তে competitor logo নয় · কেনা views নয়",
-    bVer: "Verification পদ্ধতি", bVerV: "Live post link থেকে views যাচাই + frame-এ logo-র screenshot",
+    bVer: "Verification পদ্ধতি", bVerV: "Live post link থেকে views যাচাই; frame-এ logo-র screenshot শুধু support করে",
     errSample: "এটি নমুনা campaign — আসল campaign post হলে application খুলবে।", errElig: "আগে eligibility checklist confirm করুন — এটি আপনার আবেদনকে instant rejection থেকে বাঁচায়।",
     errDupDevice: "আপনি এই device থেকে এই campaign-এ ইতিমধ্যে আবেদন করেছেন — প্রতি promoter প্রতি campaign-এ একটি আবেদন।",
     errDup: "আপনি এই campaign-এ ইতিমধ্যে আবেদন করেছেন — প্রতি promoter প্রতি campaign-এ একটি আবেদন। আমার আবেদনে track করুন।",
     errSave: "Server-এ save হয়নি। আপনার draft এখানেই আছে — login-এর পর আবার চেষ্টা করুন।", errSuspended: "⛔ আপনার account suspended, তাই এখন campaign-এ apply করতে পারবেন না। ভুল মনে হলে support-এ যোগাযোগ করুন।", errDenied: "Application জমা হয়নি — account suspended থাকতে পারে অথবা campaign বন্ধ হয়ে গেছে। My Work দেখুন বা support-এ যোগাযোগ করুন।", doneDemo: "Demo preview-তে আবেদন save হয়েছে। আসলে জমা দিতে login করুন।", toastOk: "আবেদন সফলভাবে জমা হয়েছে!" },
   hi: { notFound: "Campaign नहीं मिला", all: "सभी campaign", closed: "यह campaign बंद है — अब application नहीं लिए जा रहे।", browseOpen: "खुले campaign देखें →", orSave: "या मिलते-जुलते campaign के alert के लिए search save करें।",
-    needed: "promoter चाहिए", reqPublic: "इस category में public account", reqProof: "Frame में logo दिखे, proof live link व screenshot", reqPay: "प्रति 1M counted views पर US dollar ($) में payment",
+    needed: "promoter चाहिए", reqPublic: "इस category में public account", reqProof: "Frame में logo दिखे — proof live post link है; screenshot केवल support करता है, कभी replace नहीं करता", reqPay: "प्रति 1M counted views पर US dollar ($) में payment",
     guide1: "Regular content के अंदर अपने style में logo लगाएँ", guide2: "एक ही video में competitor logo नहीं, खरीदे views नहीं",
     aboutTail: "Iftopia का पोस्ट किया campaign। Promoter आवेदन करते हैं, काम करते हैं, proof देते हैं और dollar में payment पाते हैं।",
     totalBudget: "कुल budget", slotsFilled: "Slot भरे", briefH: "Structured brief", eligH: "Eligibility checklist",
@@ -66,16 +66,16 @@ const L273: Record<Lang, Record<string, string>> = {
     applyH: "इस campaign में आवेदन करें", sampleSub295: "नीचे आवेदन form का preview देखें।", pitch: "आपकी pitch", pitchPh: "मेरा audience, औसत views, logo कैसे लगाऊँगा…", plink: "Platform profile link", views: "अपेक्षित views", ddate: "Delivery date",
     eligOk: "मैं eligibility checklist पूरी करता हूँ, यह मेरा अपना account है, और मैं समझता हूँ कि selected व confirmed होने तक slot reserve नहीं होता।",
     closedBtn: "Campaign बंद", submitting: "जमा हो रहा है…", myApps: "मेरे आवेदन →",
-    bLogo: "Logo file", bLogoV: "असली logo — नीचे इसी campaign से preview और download करें", bPlace: "Placement", bPlaceV: "ऊपर बाईं ओर, top bar के नीचे (vertical video); ऊपर का corner (landscape)। नीचे या दाईं ओर नहीं — app button और caption ढक देते हैं। चौड़ाई का लगभग 20% (vertical), 12-15% (landscape), चेहरा या subtitle न ढके",
+    bLogo: "Logo file", bLogoV: "नीचे logo preview — final logo file selection के बाद दिया जाएगा", bPlace: "Placement", bPlaceV: "ऊपर बाईं ओर, top bar के नीचे (vertical video); ऊपर का corner (landscape)। नीचे या दाईं ओर नहीं — app button और caption ढक देते हैं। चौड़ाई का लगभग 20% (vertical), 12-15% (landscape), चेहरा या subtitle न ढके",
     bSec: "Screen पर seconds", bSecV: "पूरी video — पहले frame से आखिरी frame तक, एक ही जगह", bMen: "Mention", bMenV: "Campaign brief माँगे तो एक natural verbal mention",
     bDo: "करें", bDoV: "Regular content के अंदर लगाएँ · अपना style रखें · उसी दिन live link दें", bDont: "न करें", bDontV: "ज़बरदस्ती ad break नहीं · एक ही video में competitor logo नहीं · खरीदे views नहीं",
-    bVer: "Verification तरीका", bVerV: "Live post link से views जाँच + frame में logo का screenshot",
+    bVer: "Verification तरीका", bVerV: "Live post link से views जाँच; frame में logo का screenshot केवल support करता है",
     errSample: "यह नमूना campaign है — असली campaign post होने पर application खुलेगा।", errElig: "पहले eligibility checklist confirm करें — यह आपके आवेदन को instant rejection से बचाता है।",
     errDupDevice: "आप इस device से इस campaign में पहले ही आवेदन कर चुके हैं — प्रति promoter प्रति campaign एक आवेदन।",
     errDup: "आप इस campaign में पहले ही आवेदन कर चुके हैं — प्रति promoter प्रति campaign एक आवेदन। मेरे आवेदन में track करें।",
     errSave: "Server पर save नहीं हुआ। आपका draft यहीं है — login के बाद फिर कोशिश करें।", errSuspended: "⛔ आपका account suspended है, इसलिए अभी campaign में apply नहीं कर सकते। ग़लती लगे तो support से संपर्क करें।", errDenied: "Application जमा नहीं हुआ — account suspended हो सकता है या campaign बंद हो गया है। My Work देखें या support से संपर्क करें।", doneDemo: "Demo preview में आवेदन save हुआ। असली जमा के लिए login करें।", toastOk: "आवेदन सफलतापूर्वक जमा हुआ!" },
   ne: { notFound: "Campaign भेटिएन", all: "सबै campaign", closed: "यो campaign बन्द छ — अब application लिइँदैन।", browseOpen: "खुला campaign हेर्नुहोस् →", orSave: "वा उस्तै campaign को alert का लागि search save गर्नुहोस्।",
-    needed: "promoter चाहिन्छ", reqPublic: "यस category मा public account", reqProof: "Frame मा logo देखियोस्, proof live link र screenshot", reqPay: "प्रति 1M counted views मा US dollar ($) मा payment",
+    needed: "promoter चाहिन्छ", reqPublic: "यस category मा public account", reqProof: "Frame मा logo देखियोस् — proof live post link हो; screenshot ले support मात्र गर्छ, कहिल्यै replace गर्दैन", reqPay: "प्रति 1M counted views मा US dollar ($) मा payment",
     guide1: "Regular content भित्र आफ्नै style मा logo राख्नुहोस्", guide2: "एउटै video मा competitor logo होइन, किनेका views होइन",
     aboutTail: "Iftopia ले पोस्ट गरेको campaign। Promoter ले आवेदन गर्छन्, काम गर्छन्, proof दिन्छन् र dollar मा payment पाउँछन्।",
     totalBudget: "कुल budget", slotsFilled: "Slot भरिए", briefH: "Structured brief", eligH: "Eligibility checklist",
@@ -84,10 +84,10 @@ const L273: Record<Lang, Record<string, string>> = {
     applyH: "यस campaign मा आवेदन गर्नुहोस्", sampleSub295: "तल आवेदन form को preview हेर्नुहोस्।", pitch: "तपाईंको pitch", pitchPh: "मेरो audience, औसत views, logo कसरी राख्छु…", plink: "Platform profile link", views: "अपेक्षित views", ddate: "Delivery date",
     eligOk: "म eligibility checklist पूरा गर्छु, यो मेरो आफ्नै account हो, र selected व confirmed नभएसम्म slot reserve हुँदैन भन्ने बुझ्छु।",
     closedBtn: "Campaign बन्द", submitting: "पेश हुँदैछ…", myApps: "मेरा आवेदनहरू →",
-    bLogo: "Logo file", bLogoV: "वास्तविक logo — तल यही campaign बाट preview र download गर्नुहोस्", bPlace: "Placement", bPlaceV: "माथि बायाँतिर, top bar मुनि (vertical video); माथिको corner (landscape)। तल वा दायाँतिर होइन — app button र caption ले ढाक्छ। चौडाइको लगभग 20% (vertical), 12-15% (landscape), अनुहार वा subtitle नढाक्ने",
+    bLogo: "Logo file", bLogoV: "तल logo preview — final logo file selection पछि दिइनेछ", bPlace: "Placement", bPlaceV: "माथि बायाँतिर, top bar मुनि (vertical video); माथिको corner (landscape)। तल वा दायाँतिर होइन — app button र caption ले ढाक्छ। चौडाइको लगभग 20% (vertical), 12-15% (landscape), अनुहार वा subtitle नढाक्ने",
     bSec: "Screen मा seconds", bSecV: "पूरै video — पहिलो frame देखि अन्तिम frame सम्म, एउटै ठाउँमा", bMen: "Mention", bMenV: "Campaign brief ले मागेमा एक natural verbal mention",
     bDo: "गर्नुहोस्", bDoV: "Regular content भित्र राख्नुहोस् · आफ्नै style राख्नुहोस् · त्यही दिन live link दिनुहोस्", bDont: "नगर्नुहोस्", bDontV: "जबरजस्ती ad break होइन · एउटै video मा competitor logo होइन · किनेका views होइन",
-    bVer: "Verification तरिका", bVerV: "Live post link बाट views जाँच + frame मा logo को screenshot",
+    bVer: "Verification तरिका", bVerV: "Live post link बाट views जाँच; frame मा logo को screenshot ले support मात्र गर्छ",
     errSample: "यो नमुना campaign हो — वास्तविक campaign post भएपछि application खुल्नेछ।", errElig: "पहिले eligibility checklist confirm गर्नुहोस् — यसले तपाईंको आवेदनलाई instant rejection बाट बचाउँछ।",
     errDupDevice: "तपाईंले यस device बाट यस campaign मा पहिले नै आवेदन गर्नुभएको छ — प्रति promoter प्रति campaign एउटा आवेदन।",
     errDup: "तपाईंले यस campaign मा पहिले नै आवेदन गर्नुभएको छ — प्रति promoter प्रति campaign एउटा आवेदन। मेरा आवेदनहरूमा track गर्नुहोस्।",
@@ -185,13 +185,14 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       <div>
         <Link href="/campaigns" className="camp76-back"><LineIcon name="back" size={17} />{t("backCampaigns76")}</Link>
         <div className="camp76-card">
-        <span className={sample221 ? "badge gray camp221-sample" : "badge green"}>{t("active74")}</span>{" "}
+        <span className={sample221 ? "badge gray camp221-sample" : "badge green"}>{sample221 ? ({ en: "Sample campaign", bn: "নমুনা campaign", hi: "नमूना campaign", ne: "नमुना campaign" }[lang] ?? "Sample campaign") : t("active74")}</span>{/* i402 sample never wears Active */}{" "}
         <span className="chip">{t(CATKEY273[c.category] ?? c.category)}</span>{" "}
         {!sample221 && (c.funded ? <span className="badge green">{t("advanceHeld")}</span> : <span className="badge amber">{t("fundingProgress")}</span>)}{" "}
         <DemoBadge live={live} />
         <h1 style={{ fontSize: "clamp(28px,4vw,36px)", margin: "14px 0 8px" }}>{c.title}</h1>
         {expired&&<div className="err" role="status" style={{margin:"14px 0"}}>⌛ {l.closed} <Link href="/campaigns" style={{fontWeight:800}}>{l.browseOpen}</Link> {l.orSave}</div>}
         {!sample221 && <div style={{ margin: "14px 0" }}><ShareButtons title={c.title} path={`/campaigns/${c.id}`} /></div>}
+        {!applyOnly355 && sample221 && <Link className="btn btn-purple detail-apply402" href="/campaigns">{l.browseOpen}</Link>}{/* i402 sample CTA browse real */}
         {!applyOnly355 && !sample221 && (expired
           ? <span className="btn btn-purple detail-apply402" aria-disabled="true" style={{ opacity: .55, pointerEvents: "none" }}>{l.closedBtn}</span>
           : applied
