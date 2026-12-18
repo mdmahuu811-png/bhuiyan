@@ -13,6 +13,15 @@ const L314: Record<Lang, { title: string; body: string; close: string }> = {
 const updateDismissed241 = () => { try { return sessionStorage.getItem("iftopia-update-later241") === "1" || Date.now() - (+(localStorage.getItem("iftopia-update-later241-at") || "0")) < 12 * 60 * 60 * 1000; } catch { return false; } };
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 export function PwaInstall() {
+  useEffect(() => { // i397 global keyboard height var for modals/forms/chat
+    const vv = window.visualViewport; if (!vv) return; let raf = 0;
+    const apply = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      document.documentElement.style.setProperty("--kb397", kb > 120 ? `${kb}px` : "0px");
+    }); };
+    vv.addEventListener("resize", apply); vv.addEventListener("scroll", apply); apply();
+    return () => { cancelAnimationFrame(raf); vv.removeEventListener("resize", apply); vv.removeEventListener("scroll", apply); };
+  }, []);
   const { t, lang } = useLang(); const l314 = L314[lang] || L314.en;
   const [deferred, setDeferred] = useState<BIP | null>(null);
   const [show, setShow] = useState(false); const close232 = useRef<HTMLButtonElement | null>(null);

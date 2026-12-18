@@ -5616,8 +5616,8 @@ html[data-theme="dark"] .ifto206 .ifto303-id small{color:#a8b3c7}
    focus-visible purple rings, edit-button lift — no layout change. */
 .pf306-id,.pf306-chans{border-color:var(--border);box-shadow:0 1px 3px rgba(42,16,101,.05);transition:border-color .18s ease,box-shadow .18s ease}
 .pf306-avatar{background:var(--lav);color:var(--purple);box-shadow:0 0 0 5px var(--lav)}
-.pf306-cam{background:#fff;color:#6217ee;border:2px solid #ede9fe;box-shadow:0 4px 12px rgba(98,23,238,.16);transition:background .15s ease,transform .15s ease} /* owner 2026-12-18: desktop pencil = mobile style (white circle, purple pencil) */
-.pf306-cam:hover{background:#f1ebfe;transform:scale(1.06)}
+.pf306-cam{background:var(--purple);transition:background .15s ease,transform .15s ease}
+.pf306-cam:hover{background:var(--purple-deep);transform:scale(1.06)}
 .pf306-name,.pf306-chans-head h2,.pf306-chan,.pf306-strength-txt b,.pf306-ring b{color:var(--ink)}
 .pf306-verified{background:var(--purple)}
 .pf306-verifbadge{color:var(--purple-deep);background:var(--lav)}
@@ -7549,3 +7549,51 @@ html[data-theme="dark"] input:-webkit-autofill,html[data-theme="dark"] input:-we
 .auth119-form button[type="button"],.login120-remember{min-height:44px}
 .auth122-check,.auth124-check{min-height:44px}
 .login122-forgot{min-height:44px;display:inline-flex;align-items:center}
+
+/* i397 chat balance (user screenshot 12:38 iPhone): main was not
+   flex-column so composer sat mid-screen with blank bottom third;
+   keyboard height-shrink + bottom:0 double-counted, pushing up.
+   Now: shell fixed above tabbar, main flex column, msgs flex:1,
+   empty stage centred in free space, chips+composer pinned bottom,
+   keyboard open shell bottom = --kb397 (composer on keyboard). */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .ifto58-page .mascot-chat.ifto206-full{position:fixed!important;left:0;right:0;top:0;bottom:calc(72px + env(safe-area-inset-bottom))!important;height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column}
+ .ifto58-page .mascot-chat.ifto206-full.kb-open397{bottom:var(--kb397,0px)!important}
+ body:has(.ifto58-page textarea:focus) .ifto58-page .mascot-chat.ifto206-full{max-height:none!important}
+ .ifto58-page .ifto206-wrap{display:flex!important;flex-direction:row;flex:1 1 auto;min-height:0}
+ .ifto58-page .ifto206-main{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0}
+ .ifto58-page .mascot-msgs{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+ .ifto58-page .ifto206-main:has(.ifto59-empty) .mascot-msgs{flex:0 0 auto!important}
+ .ifto58-page .ifto59-empty{flex:1 1 auto!important;max-height:none!important;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:visible}
+ .ifto58-page .ifto206-composer{flex:none!important;margin:6px 10px 8px!important}
+ .ifto58-page .kb-open397 .ifto59-empty{display:none!important}
+ .ifto58-page .kb-open397 .mascot-chips.ifto321-chips{display:none!important}
+ /* mascot white-square patch blend */
+ .ifto58-page .ifto303-avatar img,.ifto58-page .ifto59-stage img,.ifto58-page .ifto206-avatar{border-radius:50%;mix-blend-mode:multiply}
+ .ifto58-page .ifto59-stage img{border-radius:28px}
+ html[data-theme="dark"] .ifto58-page .ifto303-avatar img,html[data-theme="dark"] .ifto58-page .ifto59-stage img,html[data-theme="dark"] .ifto58-page .ifto206-avatar{mix-blend-mode:normal}
+}
+@media(pointer:coarse) and (max-height:500px){
+ .ifto58-page .mascot-chat.ifto206-full{bottom:calc(64px + env(safe-area-inset-bottom))!important}
+ .ifto58-page .mascot-chat.ifto206-full.kb-open397{bottom:var(--kb397,0px)!important}
+ .ifto58-page .ifto59-empty{flex-direction:row;gap:14px}
+}
+
+/* i397 similar phone bugs: modal CTA behind keyboard, tabbar over
+   keyboard on all dash forms, empty/loading top-packed, auth jump,
+   notif footer clip, mascot white square everywhere. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ .modal76-back{padding-bottom:var(--kb397,0px)}
+ .modal76{max-height:calc(92dvh - var(--kb397,0px))}
+ body:has(.dash input:focus,.dash textarea:focus,.dash select:focus) .tab307{transform:translateY(110%);pointer-events:none}
+ .dash input,.dash textarea,.dash select{scroll-margin-bottom:calc(var(--kb397,0px) + 84px)}
+ .dash-in77:has(.empty394){display:flex;flex-direction:column;min-height:calc(100svh - 64px - 72px)}
+ .empty394{flex:1;align-content:center}
+ .auth{min-height:100svh}
+ .auth-form{justify-content:flex-start;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + var(--kb397,0px))}
+ .notif73-list{flex:1 1 auto;min-height:0}
+ .notif73-head,.notif394-viewall{flex:none}
+ .ifto224-route,.wrap.empty{min-height:calc(100svh - 64px);display:grid;align-content:center;justify-items:center}
+ .empty394 img,.empty-mascot,.pose-mascot,.pose-strip img,.ifto224-route img{border-radius:18px;mix-blend-mode:multiply}
+ html[data-theme="dark"] .empty394 img,html[data-theme="dark"] .empty-mascot,html[data-theme="dark"] .pose-mascot,html[data-theme="dark"] .pose-strip img,html[data-theme="dark"] .ifto224-route img{mix-blend-mode:normal}
+}

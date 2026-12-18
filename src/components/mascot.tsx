@@ -597,7 +597,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   const [status321, setStatus321] = useState(0); // i321 Mino rotating typing status
   useEffect(() => { if (!typing) { setStatus321(0); return; } const iv = setInterval(() => setStatus321((v) => v + 1), 1400); return () => clearInterval(iv); }, [typing]);
   const [copied206, setCopied206] = useState("");
-  const [editing206, setEditing206] = useState<string | null>(null);
+  const [editing206, setEditing206] = useState<string | null>(null); const preEdit397 = useRef(""); // i397 cancel restores draft
   const pathname = usePathname();
   const [reduce180, setReduce180] = useState(false); const [portrait361, setPortrait361] = useState(false);
   const timer206 = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -661,14 +661,16 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     const vv = window.visualViewport; let raf311 = 0;
     const apply311 = () => { cancelAnimationFrame(raf311); raf311 = requestAnimationFrame(() => {
       const el = sectionRef311.current; if (!el) return;
-      const kb311 = window.innerHeight - vv.height;
-      if (kb311 > 120) { const top311 = el.getBoundingClientRect().top;
-        el.style.height = `${Math.max(280, vv.height - Math.max(0, top311) - 12)}px`; } // i311 pass4 exact visible fit
-      else el.style.height = "";
+      // i397 keyboard height as CSS var: shell bottom = keyboard, composer
+      // sits ON keyboard; old height-shrink + CSS bottom:0 double-counted
+      // and pushed everything up unbalanced (user screenshot 12:38).
+      const kb397 = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      el.style.setProperty("--kb397", kb397 > 120 ? `${kb397}px` : "0px");
+      el.classList.toggle("kb-open397", kb397 > 120);
     }); };
     vv.addEventListener("resize", apply311); vv.addEventListener("scroll", apply311);
     return () => { cancelAnimationFrame(raf311); vv.removeEventListener("resize", apply311);
-      vv.removeEventListener("scroll", apply311); if (sectionRef311.current) sectionRef311.current.style.height = ""; };
+      vv.removeEventListener("scroll", apply311); const el397 = sectionRef311.current; if (el397) { el397.style.removeProperty("--kb397"); el397.classList.remove("kb-open397"); } };
   }, [full]);
   useEffect(() => { // i206 multi-line composer auto-grows like Muse
     const ta = taRef206.current; if (!ta) return;
@@ -888,11 +890,11 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     setSpeaking207(m.id); window.speechSynthesis.speak(u);
   }
   useEffect(() => { setSearch208(""); setRenaming208(null); setCopied206(""); }, [chatKey232]); // i311 account switch
-  const chips = pathname?.startsWith("/dashboard") ? [t("chipHow56"), t("chip61"), t("chipTrust57")]
+  const chips = pathname?.startsWith("/dashboard") ? [t("chipHow56"), t("chip61"), t("chipTrust57"), t("chipRate55")] // i397 4 chips = balanced 2x2
     : pathname?.startsWith("/campaigns") ? [t("chipApply55"), t("chipRate55")]
     : pathname?.startsWith("/creators") ? [t("chipRate55"), t("chipCompare54")]
     : pathname?.startsWith("/pricing") || pathname?.startsWith("/calculator") || pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")]
-    : [t("chipHow56"), t("chipTrust57"), t("chip61")];
+    : [t("chipHow56"), t("chipTrust57"), t("chip61"), t("chipRate55")];
   const last206 = msgs[msgs.length - 1];
   // i393 contextual follow-ups: next questions follow the answer's topic
   const FOLLOW393: Record<string, { en: string[]; bn: string[] }> = {
@@ -934,7 +936,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
           <div className="mascot-msgs" role="log" aria-live="polite" ref={msgsRef206} onScroll={(e) => { const el = e.currentTarget; nearBottom303.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120; }}>
             {msgs.map((m) => m.from === "me"
               ? <div key={m.id} className="ifto206-row me"><div className="mascot-msg me">{m.text}{m.attach208 && <small className="ifto208-attachchip">{m.attach208}</small>}</div>
-                  <span className="ifto206-actions"><button type="button" aria-label={L.edit} title={L.edit} onClick={() => { setEditing206(m.id); setQ(m.text); taRef206.current?.focus(); }}><LineIcon name="edit206" size={14} /></button></span></div>
+                  <span className="ifto206-actions"><button type="button" aria-label={L.edit} title={L.edit} onClick={() => { preEdit397.current = q; setEditing206(m.id); setQ(m.text); taRef206.current?.focus(); }}><LineIcon name="edit206" size={14} /></button></span></div>
               : <div key={m.id} className="ifto206-row"><img className="ifto206-avatar" src={MASCOT_FINAL178} alt="" width={26} height={26} />
                   <div className="ifto206-answer"><div className="mascot-msg ifto311-reply ifto314-reply">{m.text.trim()}
                     {m.href && <Link className="ifto206-action" href={safeInternalHref311(m.href)}>{(ACTION206[m.href] || {})[lang] || L.open} →</Link>}</div>
@@ -953,6 +955,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
           {follow206.length > 0 && <div className="mascot-chips ifto206-follow">
             {follow206.map((c) => <button key={c} type="button" onClick={() => ask(c)}>{c}</button>)}
           </div>}
+          {editing206 && <p className="ifto207-voicenote" role="status">{lang === "bn" ? "Message edit করতেছো — পাঠালে এইখান থেকে নতুন করে শুরু হবে।" : "Editing message — sending restarts the chat from here."} <button type="button" style={{minHeight:44,fontWeight:800}} onClick={() => { setEditing206(null); setQ(preEdit397.current); }}>{lang === "bn" ? "বাতিল" : "Cancel"}</button></p>}
           {attach208 && <p className="ifto208-attachnote">{attach208} — {L.attached208} <button type="button" aria-label={L.del} onClick={() => setAttach208("")}>✕</button></p>}
           {(listening194 || voiceNote207) && <p className="ifto207-voicenote" role="status">{listening194 ? L.voiceOn : voiceNote207}</p>}
           <form className="ifto58-composer ifto199-composer ifto206-composer ifto207-composer" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
