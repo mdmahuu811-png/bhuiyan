@@ -223,6 +223,7 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="avatar" style={{ background: "#6d28d9" }}>{initials}</div>
       </div>
       <div className="creator-body">
+        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{!demo243 && c.verified && <span className="verified"><LineIcon name="check" size={14} /></span>}</h3>
         <div className="meta meta72"><span><LineIcon name="tag" size={16} />{t(catKey63ui[c.category] ?? c.category)}</span><span><LineIcon name="pin" size={16} />{c.location}</span></div>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta meta72" title={t("metricsNote")}>
@@ -291,11 +292,10 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
             {onSave && <button type="button" className="save397 camp402a-heart" aria-pressed={!!saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}
           </span>
         </div>
-        <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       </div>
       <div className="camp402a-body">
         <span className="camp402b-cat">{c.category ? (catKey63ui[c.category] ? t(catKey63ui[c.category]) : c.category) : t("catSports63")}</span>
-        <h3 className="camp402b-title"><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{!demo243 && c.verified && <span className="verified"><LineIcon name="check" size={14} /></span>}</h3>
+        <h3 className="camp402b-title"><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
         <p className="camp84-desc camp124-desc camp299-desc camp402b-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
         <div className="camp402a-rate-row">
           <span className="camp402a-rate"><b>${fmt107(campaignRate(c))}</b><small> {t("perMillion")}</small></span>
