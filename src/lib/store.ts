@@ -4553,12 +4553,21 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
   let snap: unknown = cursorIn?.snap ?? null;
   const items: T[] = [];
   let exhausted = false, probeMore = false;
+  // i396 Firestore not-in cap is 10 values (in cap is 30): orders /
+  // payouts actionable lists carry 21 spellings, so segment 1's
+  // not-in was invalid-argument and the whole queue died ("Could
+  // not load: orders"). Lists >10 now scan ordered and drop
+  // actionable docs client-side (seen-dedupe already guards).
+  const scanFilter396 = () => mode === "ordered" && !!cfg.actionable
+    && seg === 1 && cfg.actionable.values.length > 10;
+  const actionableSet396 = new Set(cfg.actionable?.values || []);
   const fetchSeg = async (want: number) => {
     const cons: unknown[] = [...baseCons()];
     if (mode === "ordered") {
       if (cfg.actionable && seg === 0)
         cons.push(fs.where(cfg.actionable.field, "in", cfg.actionable.values));
-      if (cfg.actionable && seg === 1) { // not-in is an inequality:
+      if (cfg.actionable && seg === 1 && !scanFilter396()) {
+        // not-in is an inequality (<=10 values only, i396):
         cons.push(fs.where(cfg.actionable.field, "not-in", cfg.actionable.values));
         cons.push(fs.orderBy(cfg.actionable.field)); // first orderBy = inequality field
       }
@@ -4570,13 +4579,16 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
       fs.query(fs.collection(db, cfg.col), ...(cons as never[]))));
     return s.docs;
   };
-  for (let round = 0; round < 8 && items.length < ADMIN_PAGE_SIZE329 && !exhausted; round++) {
+  // i396 scan-filter segment may pass many actionable docs before
+  // the page fills; cursor persists, so total scan stays linear.
+  for (let round = 0; round < (scanFilter396() ? 40 : 8)
+      && items.length < ADMIN_PAGE_SIZE329 && !exhausted; round++) {
     const want = ADMIN_PAGE_SIZE329 - items.length;
     let docs;
     try { docs = await fetchSeg(want); }
     catch (e) {
       const code = String((e as { code?: string })?.code || (e as Error)?.message || "");
-      if (mode === "ordered" && /failed-precondition|index/i.test(code)) {
+      if (mode === "ordered" && /failed-precondition|index|invalid-argument/i.test(code)) { // i396 query-shape errors degrade, never kill the queue
         // Composite index not published yet: unordered cursor page,
         // nothing hidden, UI flags it. Restart scan; dedupe vs seen.
         mode = "unordered"; indexPending329 = true; seg = 9; snap = null; continue;
@@ -4586,7 +4598,12 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
     const fetched = docs.length;
     if (total === null && fetched > want) { probeMore = true; docs = docs.slice(0, want); }
     for (const d of docs) {
-      const item = cfg.map(d.id, d.data() as Record<string, unknown>);
+      const data396 = d.data() as Record<string, unknown>;
+      // i396 actionable docs already served in segment 0 (or a
+      // later page of it): skip here, snap still advances past them
+      if (scanFilter396() && actionableSet396.has(
+        String(data396[cfg.actionable!.field] ?? ""))) continue;
+      const item = cfg.map(d.id, data396);
       if (!seen.has(cfg.key(item))) { seen.add(cfg.key(item)); items.push(item); }
     }
     if (docs.length) snap = docs[docs.length - 1];

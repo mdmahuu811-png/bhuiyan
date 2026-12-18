@@ -1075,18 +1075,22 @@ export default function P() {
         loadedCount391: append
           ? (m[name]?.loadedCount391 || 0) + page.items.length
           : allItems391.length } }));
-      setLoadErr309((prev) => prev.filter((x) => x !== label));
+      setLoadErr309((prev) => prev.filter((x) => x !== label && !x.startsWith(label + " ("))); // i396
       if (after) { try { await after(append ? page.items : allItems391);
           setLookupFail371((prev) => prev.filter((x) => x !== label)); }
         catch { setLookupFail371((prev) => prev.includes(label) ? prev : [...prev, label]); } } // i371 banner + blind actions disabled
       return true;
-    } catch {
+    } catch (e396) {
       if (queueSeqRef329.current[name] !== seq) return true;
       setPageMeta329((m) => ({ ...m, [name]: { cursor: m[name]?.cursor ?? null,
         hasMore: m[name]?.hasMore ?? false, total: m[name]?.total ?? null,
         loaded: m[name]?.loaded ?? false, loading: false,
         loadedCount391: m[name]?.loadedCount391 } })); // i391
-      setLoadErr309((prev) => prev.includes(label) ? prev : [...prev, label]); // i309 failure shown, never fake-empty
+      // i396 keep the error code: "orders" alone hid invalid-argument
+      const code396 = String((e396 as { code?: string })?.code || "").slice(0, 40);
+      const label396 = code396 ? `${label} (${code396})` : label;
+      setLoadErr309((prev) => [...prev.filter((x) => x !== label
+        && !x.startsWith(label + " (")), label396]); // i309 failure shown, never fake-empty
       return false; // i375 failed queue: tab stays unloaded, retry on revisit
     }
   }
@@ -2745,7 +2749,7 @@ export default function P() {
           <div className="adm308-acts">
             <button className="btn btn-ghost" disabled={!!busy || offline329} onClick={async () => {
               if (busyRef309.current) return;
-              if (!confirm309("Register already-approved proof links into the duplicate registry? Existing registrations are never overwritten; duplicates are reported with amounts. / আগের approved proof registry-তে তুলবেন?")) return;
+              if (!confirm309("Register already-approved proof links into the duplicate registry? Existing registrations are never overwritten; duplicates are reported with amounts. / আগের approved proof registry-তে তুলবেন?")) { setResult362({ ok: false, text: "Proof registry seed cancelled / বাতিল হয়েছে — কিছু বদলায়নি" }); return; } // i396 cancel was silent
               busyRef309.current = true; setBusy("proof.registry.seed377");
               try {
                 const r377 = await seedProofRegistry377();
