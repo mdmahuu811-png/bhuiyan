@@ -31,7 +31,7 @@ export default function P() {
     try { const sp = new URLSearchParams(window.location.search); // i314 URL state: filters survive back/share
       if (sp.get("plat")) setPlat(sp.get("plat") || ""); if (sp.get("cat")) setCat(sp.get("cat") || "");
       if (sp.get("sort")) setSort(sp.get("sort") || "new"); if (sp.get("q")) setQ(sp.get("q") || "");
-      if (sp.get("qualify") === "1") setQualify314(true);
+      if (sp.get("qualify") === "1") setQualify314(true); if (sp.get("saved") === "1") setSavedOnly107(true); // i393 saved view survives back/share
       const y = +(sessionStorage.getItem("bhuiyan-browse-scroll314") || "0"); // i314 scroll restore
       if (y > 0) setTimeout(() => window.scrollTo(0, y), 350);
     } catch {}
@@ -66,8 +66,8 @@ export default function P() {
   const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); setSavedOnly107(false); setQualify314(false); };
   useEffect(() => { try { const u = new URL(window.location.href); // i314 URL state sync, no navigation
     const set314 = (k: string, v: string) => v ? u.searchParams.set(k, v) : u.searchParams.delete(k);
-    set314("plat", plat); set314("cat", cat); set314("sort", sort === "new" ? "" : sort); set314("q", q.trim()); set314("qualify", qualify314 ? "1" : "");
-    window.history.replaceState(null, "", u); } catch {} }, [plat, cat, sort, q, qualify314]);
+    set314("plat", plat); set314("cat", cat); set314("sort", sort === "new" ? "" : sort); set314("q", q.trim()); set314("qualify", qualify314 ? "1" : ""); set314("saved", savedOnly107 ? "1" : ""); // i393
+    window.history.replaceState(null, "", u); } catch {} }, [plat, cat, sort, q, qualify314, savedOnly107]);
   useEffect(() => { const on314 = () => { try { sessionStorage.setItem("bhuiyan-browse-scroll314", String(window.scrollY)); } catch {} };
     window.addEventListener("scroll", on314, { passive: true }); return () => window.removeEventListener("scroll", on314); }, []);
   return (
@@ -91,12 +91,14 @@ export default function P() {
         <button type="button" aria-pressed={sort === "deadline"} className={sort === "deadline" ? "on" : ""} onClick={() => setSort(sort === "deadline" ? "new" : "deadline")}>{t("stage_closing")}</button>
         <button type="button" aria-pressed={sort === "rate"} className={sort === "rate" ? "on" : ""} onClick={() => setSort(sort === "rate" ? "new" : "rate")}>{t("rateChip314")}</button>
         <button type="button" aria-pressed={qualify314} className={qualify314 ? "on" : ""} onClick={() => setQualify314(!qualify314)}>✓ {t("qualify314")}</button>
+        <button type="button" aria-pressed={savedOnly107} className={savedOnly107 ? "on" : ""} onClick={() => setSavedOnly107(!savedOnly107)}>♥ {t("saved74")}{savedCount107 ? ` · ${savedCount107}` : ""}</button>{/* i393 saved filter was state-only, no way to turn it on */}
+        {(q.trim() || cat || plat || sort !== "new" || qualify314 || savedOnly107) && <button type="button" className="chip393-clear" onClick={clearFilters}>✕ {t("clear84")}</button>}{/* i393 one-tap reset when any filter is active */}
       </div>
       {/* i314 to-do strip: only real existing counts, hidden when nothing to do */}
       {/* i111 owner 100pct match: no results/sort/saved row, Ajgubi has none */}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {live264 === null && <div className="grid74" role="status" aria-busy="true" aria-label={t("loadingEarn156")}>{[0,1,2,3].map((i) => <div key={i} className="skel314" aria-hidden="true"><i className="w40" /><i className="w70" /><i /><i className="w40" /></div>)}</div>}
-      <div className="sect330"><b>{t("browseCampaigns")}</b><small>{shown.length}</small></div>
+      <div className="sect330"><b>{t("browseCampaigns")}</b><small role="status" aria-live="polite">{shown.length}</small></div>{/* i393 result count announced on filter change */}
       {/* i340 campaign snap rail: real shown campaigns only (sample/demo excluded), same data as grid, mobile only */}
       {live264 !== null && shown.filter((c) => !c.id.startsWith("demo-") && !c.id.startsWith("sample-")).length > 1 && (
         <div className="rail340" role="region" aria-label={t("browseCampaigns")}>

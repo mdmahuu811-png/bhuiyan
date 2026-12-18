@@ -7513,3 +7513,11 @@ html[data-theme="dark"] input:-webkit-autofill,html[data-theme="dark"] input:-we
  .seg74,.rail340,.ifto58-page .mascot-chips,.ifto206-rail,.ord144-tabs,.nav{overscroll-behavior-x:contain}
  .pack86-modal,.modal76,.ifto216-nav,.ifto206 .ifto59-empty{overscroll-behavior:contain}
 }
+
+/* i393 batch: clear-filter chip, route skeleton, offline mascot */
+.chips314 .chip393-clear{border-style:dashed}
+.skel393{display:grid;gap:10px;width:min(420px,86vw);margin-top:18px}
+.skel393 i{display:block;height:16px;border-radius:8px;background:linear-gradient(90deg,rgba(98,23,238,.10),rgba(98,23,238,.22),rgba(98,23,238,.10));background-size:200% 100%;animation:skel393 1.2s ease-in-out infinite}
+.skel393 i:nth-child(2){width:72%}.skel393 i:nth-child(3){width:48%}
+@keyframes skel393{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel393 i{animation:none}}

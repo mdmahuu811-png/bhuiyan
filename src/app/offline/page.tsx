@@ -4,7 +4,7 @@
 // data is never cached. Nothing submitted offline is accepted by Iftopia.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LineIcon } from "@/components/line-icon";
+import { MASCOT_FINAL178 } from "@/lib/mascot-url224"; // i393 offline mascot
 import { useLang } from "@/lib/i18n";
 const L279: Record<string, { h: string; p: string; home: string; calc: string; back: string; retry: string; need: string }> = {
   en: { h: "You are offline", p: "This offline page is saved on your device, but live campaigns, promoter profiles and your dashboard need a connection. Anything you submit while offline is not received by Iftopia — reconnect and send it again.", home: "Home", calc: "Views calculator", back: "You appear to be back online — reload to continue.", retry: "Reload", need: "Home and the calculator need a connection; while offline they will bring you back to this page." },
@@ -18,9 +18,9 @@ export default function P() {
   useEffect(() => { const f = () => setOnline(navigator.onLine); f();
     window.addEventListener("online", f); window.addEventListener("offline", f);
     return () => { window.removeEventListener("online", f); window.removeEventListener("offline", f); }; }, []);
-  return (<div className="wrap empty"><div className="big big72"><LineIcon name="globe" size={34} /></div><h1>{d.h}</h1>
+  return (<div className="wrap empty"><div className="big big72"><img src={MASCOT_FINAL178} alt="" width={72} height={58} /></div>{/* i393 mascot, not generic globe */}<h1>{d.h}</h1>
     <p role="status">{d.p}</p>
-    {online && <div className="offline293" role="status"><p>{d.back}</p><button className="btn btn-lime" onClick={() => window.location.reload()}>{d.retry}</button></div>}{/* i293 reload is its own button row, never inline mid-sentence */}
+    <div className="offline293" role="status">{online && <p>{d.back}</p>}<button className="btn btn-lime" onClick={() => window.location.reload()}>{d.retry}</button></div>{/* i393 retry always available */}{/* i293 reload is its own button row, never inline mid-sentence */}
     <p style={{ color: "var(--gray)", fontSize: 13 }}>{d.need}</p>
     <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
       <Link className="btn btn-purple" href="/">{d.home}</Link>

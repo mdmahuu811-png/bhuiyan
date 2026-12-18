@@ -894,7 +894,16 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
     : pathname?.startsWith("/pricing") || pathname?.startsWith("/calculator") || pathname?.startsWith("/checkout") ? [t("chipAdvance"), t("chipFee")]
     : [t("chipHow56"), t("chipTrust57"), t("chip61")];
   const last206 = msgs[msgs.length - 1];
-  const follow206 = last206?.from === "mascot" && !typing ? chips.slice(0, 3) : [];
+  // i393 contextual follow-ups: next questions follow the answer's topic
+  const FOLLOW393: Record<string, { en: string[]; bn: string[] }> = {
+    "/dashboard/payment": { en: ["How do I add bKash?", "When does Pending become Available?"], bn: ["bKash কীভাবে যোগ করব?", "Pending কখন Available হবে?"] },
+    "/dashboard/payment?view=methods": { en: ["How do I request payout?", "Can I change my payout number?"], bn: ["Payout request কীভাবে করব?", "Payout number বদলাতে পারব?"] },
+    "/dashboard/campaigns": { en: ["How do I apply?", "What rate per million views?"], bn: ["Apply কীভাবে করব?", "প্রতি মিলিয়ন view-তে rate কত?"] },
+    "/dashboard/my-work?view=applications": { en: ["What happens after approval?", "How do I submit proof?"], bn: ["Approve হলে এরপর কী?", "Proof কীভাবে জমা দেব?"] },
+    "/dashboard/profile": { en: ["How do I get verified?", "How do I add my channel?"], bn: ["Verified কীভাবে হব?", "Channel কীভাবে যোগ করব?"] },
+  };
+  const follow206 = last206?.from === "mascot" && !typing
+    ? (FOLLOW393[last206.href || ""]?.[lang === "bn" ? "bn" : "en"] || chips.slice(0, 3)) : [];
   return (
     <section ref={sectionRef311} data-testid="chat" data-state={typing ? "loading" : "ready"} className={`mascot-chat mascot51 mascot54 ifto58 ifto59 ifto206${full ? " ifto58-full ifto206-full" : ""}`} aria-label={t("mascotChat")}>
       <header className="ifto64-head ifto303-head"><span className="ifto64-logo ifto180-logo ifto303-avatar"><img src={MASCOT_FINAL178} alt="" width={34} height={34} /></span>
