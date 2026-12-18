@@ -59,11 +59,40 @@ export function AssetPackFields({ value, onChange }: {
 export function AssetPackView({ pack }: { pack?: AssetPack }) {
   const { t } = useLang();
   if (!pack) return null;
+  const logo402 = safeHttpHref311(pack.logoLink || "");
+  const img402 = /^https:\/\/[^\s]+\.(png|jpe?g|webp|gif|avif|svg)(\?[^\s]*)?$/i.test((pack.logoLink || "").trim());
   return (
     <section className="panel" style={{ marginBottom: 22 }}>
       <h3>🎨 {t("assetTitle")}</h3>
-      {pack.logoLink && <div className="row"><b style={{ minWidth: 170 }}>{t("assetLogoLink")}</b>
-        <a href={safeHttpHref311(pack.logoLink)} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 800 }}>{t("assetOpenLogo")} ↗</a></div>}
+      {pack.logoLink && img402 && <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-start", marginBottom: 14 }}>
+        <div style={{ background: "#14101f", borderRadius: 14, padding: 18, minWidth: 180, textAlign: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logo402} alt="Campaign logo" style={{ maxWidth: 220, maxHeight: 90, width: "auto", height: "auto" }} />
+          <div style={{ marginTop: 12 }}>
+            <a className="btn btn-purple" href={logo402} download target="_blank" rel="noopener noreferrer" style={{ padding: "8px 16px", fontSize: 13 }}>Download logo</a>
+          </div>
+        </div>
+        <div aria-label="Logo placement sample" style={{ display: "flex", gap: 12, alignItems: "flex-end" }}>
+          <div style={{ position: "relative", width: 108, height: 192, background: "#2a2438", borderRadius: 12, overflow: "hidden", flexShrink: 0 }}>
+            <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "13%", background: "rgba(255,80,80,.35)" }} />
+            <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "35%", background: "rgba(255,80,80,.35)" }} />
+            <div style={{ position: "absolute", right: 0, bottom: "35%", width: "18%", height: "32%", background: "rgba(255,80,80,.35)" }} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logo402} alt="" style={{ position: "absolute", top: "15%", left: "6%", width: "20%", height: "auto" }} />
+            <span style={{ position: "absolute", top: "15%", left: "29%", color: "#fff", fontSize: 9, fontWeight: 800 }}>Logo here</span>
+            <span style={{ position: "absolute", bottom: "4%", left: "6%", color: "#fff", fontSize: 9, fontWeight: 700 }}>Keep clear</span>
+          </div>
+          <div style={{ position: "relative", width: 192, height: 108, background: "#2a2438", borderRadius: 12, overflow: "hidden", flexShrink: 0 }}>
+            <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "14%", background: "rgba(255,80,80,.35)" }} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logo402} alt="" style={{ position: "absolute", top: "7%", left: "5%", width: "14%", height: "auto" }} />
+            <span style={{ position: "absolute", top: "7%", left: "22%", color: "#fff", fontSize: 9, fontWeight: 800 }}>Logo here</span>
+          </div>
+        </div>
+        <p style={{ flexBasis: "100%", color: "var(--gray)", fontSize: 13, margin: 0 }}>Logo placement — upper-left, below the top bar (vertical video), about 20% of video width, visible from the first frame to the last. Never bottom or right side — app buttons and captions will cover it. Use the original logo only — do not redraw, recolor, stretch, or crop it.</p>
+      </div>}
+      {pack.logoLink && !img402 && <div className="row"><b style={{ minWidth: 170 }}>{t("assetLogoLink")}</b>
+        <a href={logo402} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 800 }}>{t("assetOpenLogo")} ↗</a></div>}
       {pack.colour && <div className="row"><b style={{ minWidth: 170 }}>{t("assetColour")}</b>
         <span><span aria-hidden style={{ display: "inline-block", width: 16, height: 16, borderRadius: 4, verticalAlign: -3, marginRight: 8, background: pack.colour.startsWith("#") ? pack.colour : "#" + pack.colour, border: "1px solid var(--line)" }} />{pack.colour}</span></div>}
       {pack.tagline && <div className="row"><b style={{ minWidth: 170 }}>{t("assetTagline")}</b><span>{pack.tagline}</span></div>}

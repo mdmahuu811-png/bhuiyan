@@ -63,7 +63,7 @@ export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
   const calc = payableCalc(p);
   const checks: [string, boolean][] = [
     [t("proofLiveLink"), !!p.liveLink.trim()],
-    [t("proofLogoVisible"), p.logoSeconds >= 8],
+    [t("proofLogoVisible"), p.logoSeconds === 0 || p.logoSeconds >= 8], // i402 0 = full video
     [t("proofScreenshot"), !!p.screenshotLink.trim()],
     [t("proofDisclosure"), p.disclosureShown],
     [t("proofViewsDated"), p.entries.length > 0],

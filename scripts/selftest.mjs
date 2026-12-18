@@ -2885,7 +2885,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 239 rounds246-250 containment
  const store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i239 payout gross (i324 recomputed, client-declared dead) mismatch cents',store.includes('client-declared gross is DEAD')&&store.includes('payout-idempotency-mismatch')&&store.includes('amountCents: amountCents234'));
- ok('i239 role closed enum (i324 admin role unwritable)',rules.includes("get('role', 'creator') == 'creator'")&&rules.includes('role=admin can never be written'));
+ ok('i239 role closed enum (i324 admin role unwritable)',rules.includes("get('role', 'creator') == 'creator'")&&rules.includes('a NEW admin/brand role can never be minted'));
  ok('i239 thread atomic append-only sender order',store.includes('participants immutable, message+metadata atomic')&&store.includes('senderUid === uid')&&rules.includes('messages append-only'));
  ok('i239 ticket append exactly one dispute deterministic',store.includes('append exactly one')&&store.includes('disp-${uid}-${orderId}')&&rules.includes("'disp-' + request.auth.uid"));
  ok('i239 selection slot order link audit transaction',store.includes('selectApplication239')&&store.includes('selectedCount239')&&store.includes('applicationId, campaignId')&&store.includes('audit-select-'));
@@ -3337,7 +3337,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i273 demo claims neutral taglines',!data.includes('massive rural reach')&&!data.includes('students trust')&&!data.includes('travel fast')&&!data.includes('viewers actually watch')&&!data.includes('your brand in every kitchen'));
  ok('i273 creators no invisible district budget filter labels localised', !R340("src/app/creators/page.tsx").includes("allDistricts") && R340("src/app/creators/page.tsx").includes("CATKEY273")); // i352 guard follows i350 owner cleanup, core kept
  ok('i273 sample campaign localised single sample badge disabled fieldset',camp.includes('L273')&&camp.includes('এই campaign-এ আবেদন করুন')&&camp.includes('इस campaign में आवेदन करें')&&camp.includes('यस campaign मा आवेदन गर्नुहोस्')&&camp.includes('fieldset disabled={sample221}')&&camp.includes('sample-disabled258')&&!camp.includes('role=creator'));
- ok('i273 platformLink stored rules capped price zero',camp.includes('price: 0, platformLink: f.platformLink.trim()')&&store.includes('platformLink: String(f.platformLink')&&rules.includes("'platformLink','expectedViews'")&&rules.includes("get('platformLink', '').size() <= 300"));
+ ok('i273 platformLink stored rules capped price zero',camp.includes('price: 0, platformLink: f.platformLink.trim()')&&store.includes('platformLink: String(f.platformLink')&&rules.includes("'platform','expectedViews'")&&rules.includes("get('platformLink', '').size() <= 300"));
  ok('i273 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i273 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i273 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -4062,7 +4062,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 pass7 rights 4lang present',(i18n5.match(/rights314:/g)||[]).length===4&&(i18n5.match(/notifChoice314:/g)||[]).length===4);
  // i314 pass8 rounds71-80
  const cd8=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
- ok('i314 pass8 logo placement guidance',cd8.includes('place314')&&i18n5.includes('extra314p8')&&i18n5.includes('top corner early')&&i18n5.includes('end card'));
+ ok('i314 pass8 logo placement guidance',cd8.includes('place314')&&i18n5.includes('extra314p8')&&i18n5.includes('upper-left, below the top bar')&&i18n5.includes('first frame to the last'));
  ok('i314 pass8 brief must can cannot',cd8.includes('brief314')&&i18n5.includes('Must: logo visible')&&i18n5.includes('Cannot: change the logo'));
  ok('i314 pass8 lakh gloss headline unit kept',cd8.includes('lakh314')&&cd8.includes('perMillion')&&i18n5.includes('1 million counted views = 10 lakh'));
  ok('i314 pass8 sort why matches code', R340("src/app/dashboard/campaigns/page.tsx").includes("days(a) - days(b)")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
@@ -4548,7 +4548,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     st334.includes('unfunded-override-required334')
     && st334.includes('unfunded-override334:')
     && adm334.includes('unfundedOverrideReason334')
-    && adm334.includes('window.prompt'));
+    && adm334.includes('prompt397') && !adm334.includes('window.prompt'));
  ok('i334 liability board tiles + honest labels (unknown not zero, truncated sum)',
     adm334.includes('Liability board / দায়ের হিসাব')
     && adm334.includes('Σ Owed total')
@@ -5069,7 +5069,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
    &&st380.includes('cannot-warn-self380')&&st380.includes('cannot-hold-self380'));
  ok('i380 empty/no-match + notif loaded warning',adm380.includes('No verification requests match')
    &&adm380.includes('No deletion requests match')&&adm380.includes('No audit entries match')
-   &&adm380.includes('Promoter list not loaded'));
+   &&adm380.includes('Promoter list loading'));
  ok('i380 backup ordered paginated totals',st380.includes('orderBy(fs.documentId())')
    &&st380.includes('BACKUP_CAP380')&&st380.includes('totals380')
    &&adm380.includes('Truncated (cap'));
@@ -6103,6 +6103,47 @@ ok("i394 notif support inline status seg skeleton empty", R340("src/app/dashboar
  ok("i397 chat composer pinned keyboard var 4chips mascot blend", R340("src/app/globals.css").includes("kb-open397") && R340("src/app/globals.css").includes("ifto206-main{display:flex") && R340("src/components/mascot.tsx").includes("--kb397") && R340("src/components/mascot.tsx").includes("preEdit397"));
 
 ok("i398 chat kb specificity modal focus signup google inline silent", R340("src/app/globals.css").includes("kb-open397{bottom:var(--kb397") && R340("src/components/inner76.tsx").includes("onClose398") && R340("src/app/signup/page.tsx").includes("iftopia-signup-google398") && R340("src/components/control.tsx").includes("note398") && R340("src/app/creators/page.tsx").includes("alertNote398") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+
+{ // i398-admin-fix-start (anchored block, merge-safe): admin money/rules/UX locks
+ const st398=readFileSync('src/lib/store.ts','utf8'),adm398=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),ru398=readFileSync('firestore.rules','utf8');
+ ok('i398 rules backfill absence fill',ru398.includes("!('amountCents' in resource.data)")&&ru398.includes("!('paidCents311' in resource.data)")&&ru398.includes("!('paidCents322' in resource.data)"));
+ ok('i398 rules legacy traps',ru398.includes(".lower() == 'open'")&&ru398.includes("'waiting','new'")&&ru398.includes("'PENDING','in_progress','IN PROGRESS'")&&!ru398.includes('heldCents353 <= request.resource.data.grossCents353')&&ru398.includes("request.resource.data.get('role', '') == resource.data.get('role', '')"));
+ ok('i398 funding idempotent nonce+audit marker',st398.includes('auditSnap398.exists()')&&adm398.includes('fundNonceRef398'));
+ ok('i398 ledger sync tx queries',st398.includes('txGet398(fs.query(fs.collection(db, "orders")'));
+ ok('i398 unknown payout canonicalise',adm398.includes('payout.canonicalise398')&&adm398.includes('Make processing'));
+ ok('i398 dispute release guards',st398.includes('i398 release mirrors approve guards')&&st398.includes('proof-link-required377'));
+ ok('i398 receipt charset mirror',st398.includes('/^[A-Za-z0-9]{8,80}$/')&&st398.includes('/^[A-Z0-9]{8,80}$/'));
+ ok('i398 budget no slots allowance',st398.includes('totalCents <= newBudgetCents }; // i398'));
+ ok('i398 backfill approved patch only',st398.includes('approved398')&&st398.includes('same398'));
+ ok('i398 seed small batches failed count',st398.includes('failed398')&&st398.includes('i += 50'));
+ ok('i398 deletion active orders block',st398.includes('deletion-active-orders398')&&adm398.includes('Active orders'));
+ ok('i398 fetchDocs chunk 500',st398.includes('Math.max(cap, 500)'));
+ ok('i398 adminPage always probe',st398.includes('fs.limit(want + 1)'));
+ ok('i398 audit partial flag',st398.includes('partial398: true')&&adm398.includes('local copy only, total unknown'));
+ ok('i398 report CAS + repeat block',st398.includes('expected398')&&st398.includes('report-already-actioned398')&&adm398.includes('kind: t391.kind'));
+ ok('i398 ticket reply cap',st398.includes('ticket-replies-full398')&&adm398.includes('tk.replies.length >= 190'));
+ ok('i398 backup id wins cols partial audit-first',st398.includes('{ ...d.data(), id: d.id }')&&st398.includes('"creatorProfiles"]')&&st398.includes('excluded398')&&st398.includes('partial398')&&adm398.includes('admin.backup.download398')&&adm398.includes('UNENCRYPTED JSON'));
+ ok('i398 pay sheet audit-first + feedback inside',adm398.includes('payout.account-sheet398')&&adm398.includes('dlgOpenRef398.current) return'));
+ ok('i398 dialog keyboard chain ime inputmode',adm398.includes('dlgQueued398')&&adm398.includes('isComposing && !e.repeat')&&adm398.includes('inputMode={/amount'));
+ ok('i398 proof approve always confirm',adm398.includes('approve ALWAYS confirms'));
+ ok('i398 refresh guards working deep-link once',adm398.includes('refreshingRef398')&&adm398.includes('Working…')&&adm398.includes('itemScrolledRef398')&&adm398.includes('Clear search'));
+ ok('i398 share abort run truncated export0 more-autoload',adm398.includes('AbortError')&&adm398.includes('Queue is truncated')||adm398.includes('queue is truncated'));
+ ok('i398 more autoload + bare username',adm398.includes('More needs promoters')&&adm398.includes('no username'));
+} // i398-admin-fix-end
+
+{ // i402 post-launch: guideline upper-left/full, svg thumb, logo preview+download+sample
+ const cd402=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),i18n402=readFileSync('src/lib/i18n.tsx','utf8'),ctl402=readFileSync('src/components/control.tsx','utf8'),adm402=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),pr402=readFileSync('src/lib/proof.ts','utf8');
+ ok('i402 guideline upper-left full no bottom-right 8s',cd402.includes('Upper-left, below the top bar')&&cd402.includes('Full video — first frame to last frame')&&!cd402.includes('Bottom-right corner, inside safe area')&&!cd402.includes('Minimum 8 seconds')&&i18n402.includes('upper-left, below the top bar (vertical video)')&&!i18n402.includes('small logo in the bottom-right corner')&&pr402.includes('upper-left below the top bar'));
+ ok('i402 logo preview download sample',ctl402.includes('Download logo')&&ctl402.includes('Logo placement sample')&&ctl402.includes('Logo here')&&ctl402.includes('logo402'));
+ ok('i402 admin svg thumbnail',adm402.includes('gif|avif|svg'));
+ const st402=readFileSync('src/lib/store.ts','utf8'),ru402=readFileSync('firestore.rules','utf8'),ord402=readFileSync('src/components/orders332.tsx','utf8'),pl402=readFileSync('src/lib/prooflink314.ts','utf8'),lc402=readFileSync('src/lib/lifecycle.ts','utf8')+readFileSync('src/lib/routes.ts','utf8');
+ ok('i402 proof any listed platform + app platform stored',ord402.includes('plats402')&&st402.includes('platform: ["Facebook","TikTok","YouTube"]')&&st402.includes('app.platform || camp.platform')&&ru402.includes("'platform','expectedViews'"));
+ ok('i402 deadline dhaka end of day',lc402.includes('T23:59:59+06:00'));
+ ok('i402 stale liveLink sync + submitted stamp',st402.includes('sync402.proof')&&st402.includes('proofSubmittedAt402')&&ru402.includes('proofSubmittedAt402'));
+ ok('i402 lookalike hosts rejected',pl402.includes('host.endsWith(".facebook.com")')&&pl402.includes('host.endsWith(".tiktok.com")'));
+ ok('i402 binance usd receipt no invented bdt',adm402.includes('binance402')&&adm402.includes('Binance USD: leave blank'));
+}
+console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/app/campaigns/[id]/page.tsx").includes("apply395-head") && R340("src/app/campaigns/[id]/page.tsx").includes("/apply` : `/campaigns/${id}`") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("note395") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("Order not found") && !R340("src/app/dashboard/orders/[id]/page.tsx").includes("toast }") && R340("src/app/globals.css").includes("i395 apply back/title") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 { // i376 accumulate R4 money guards
  const st376=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm376=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru376=readFileSync(join(root,'firestore.rules'),'utf8');
@@ -6136,6 +6177,19 @@ ok("i369 landscape compact neutral burger", R340("src/app/globals.css").includes
 
 ok("i399 draft account clear dhaka date color roles chips fonts hearts pwa mascot", R340("src/lib/auth.tsx").includes("bhuiyan-apply-draft314:user:") && R340("src/app/campaigns/[id]/page.tsx").includes("todayDhaka314()") && !R340("src/app/campaigns/[id]/page.tsx").includes("checked={eligOk}") && R340("src/app/globals.css").includes("--lime:#84cc16") && R340("src/app/globals.css").includes("i399 color A-Z") && R340("src/app/globals.css").includes("min-height:44px!important") && R340("src/app/layout.tsx").includes("Hind_Siliguri") && R340("src/components/ui.tsx").includes("heart truthful") && R340("src/components/pwa.tsx").includes("arm399") && R340("src/components/mascot-video300.tsx").includes("lowData399") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 ok("i400 draft scoped claim consent color round2", R340("src/app/campaigns/[id]/page.tsx").includes("draftKey400") && R340("src/app/campaigns/[id]/page.tsx").includes("Use draft") && R340("src/app/globals.css").includes("i400 color debate") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
-ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa rules color", R340("src/components/mascot-video300.tsx").includes("AuthMascot401") && !R340("src/app/login/page.tsx").includes("mascot-login201") && !R340("src/components/account.tsx").includes("CloneCampaignButton") && R340("src/app/dashboard/campaigns/page.tsx").includes("check401") && R340("src/components/dash.tsx").includes("statusIcon401") && R340("src/app/campaigns/[id]/page.tsx").includes("owner401") && R340("src/components/pwa.tsx").includes("onSubmit401") && R340("firestore.rules").includes("i401 mirror client") && R340("src/app/globals.css").includes("i401 best-app") && R340("src/lib/build.ts").includes("ITERATION = 401"));
+ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa rules color", R340("src/components/mascot-video300.tsx").includes("AuthMascot401") && !R340("src/app/login/page.tsx").includes("mascot-login201") && !R340("src/components/account.tsx").includes("CloneCampaignButton") && R340("src/app/dashboard/campaigns/page.tsx").includes("check401") && R340("src/components/dash.tsx").includes("statusIcon401") && R340("src/app/campaigns/[id]/page.tsx").includes("owner401") && R340("src/components/pwa.tsx").includes("onSubmit401") && R340("firestore.rules").includes("i401 mirror client") && R340("src/app/globals.css").includes("i401 best-app") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+
+{ // i402 post-launch: guideline upper-left/full, svg thumb, logo preview+download+sample
+ const cd402=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),i18n402=readFileSync('src/lib/i18n.tsx','utf8'),ctl402=readFileSync('src/components/control.tsx','utf8'),adm402=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),pr402=readFileSync('src/lib/proof.ts','utf8');
+ ok('i402 guideline upper-left full no bottom-right 8s',cd402.includes('Upper-left, below the top bar')&&cd402.includes('Full video — first frame to last frame')&&!cd402.includes('Bottom-right corner, inside safe area')&&!cd402.includes('Minimum 8 seconds')&&i18n402.includes('upper-left, below the top bar (vertical video)')&&!i18n402.includes('small logo in the bottom-right corner')&&pr402.includes('upper-left below the top bar'));
+ ok('i402 logo preview download sample',ctl402.includes('Download logo')&&ctl402.includes('Logo placement sample')&&ctl402.includes('Logo here')&&ctl402.includes('logo402'));
+ ok('i402 admin svg thumbnail',adm402.includes('gif|avif|svg'));
+ const st402=readFileSync('src/lib/store.ts','utf8'),ru402=readFileSync('firestore.rules','utf8'),ord402=readFileSync('src/components/orders332.tsx','utf8'),pl402=readFileSync('src/lib/prooflink314.ts','utf8'),lc402=readFileSync('src/lib/lifecycle.ts','utf8')+readFileSync('src/lib/routes.ts','utf8');
+ ok('i402 proof any listed platform + app platform stored',ord402.includes('plats402')&&st402.includes('platform: ["Facebook","TikTok","YouTube"]')&&st402.includes('app.platform || camp.platform')&&ru402.includes("'platform','expectedViews'"));
+ ok('i402 deadline dhaka end of day',lc402.includes('T23:59:59+06:00'));
+ ok('i402 stale liveLink sync + submitted stamp',st402.includes('sync402.proof')&&st402.includes('proofSubmittedAt402')&&ru402.includes('proofSubmittedAt402'));
+ ok('i402 lookalike hosts rejected',pl402.includes('host.endsWith(".facebook.com")')&&pl402.includes('host.endsWith(".tiktok.com")'));
+ ok('i402 binance usd receipt no invented bdt',adm402.includes('binance402')&&adm402.includes('Binance USD: leave blank'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

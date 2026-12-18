@@ -13,7 +13,7 @@ export const RIGHT_ROWS: { key: RightKey; label: string; help: string }[] = [
   { key: "whitelisting", label: "Whitelisting", help: "Brand advertises through the creator's handle (creator grants ad access)." },
   { key: "editing", label: "Editing / re-cutting", help: "Brand edits, crops or re-uses clips in other videos." },
   { key: "exclusivity", label: "Category exclusivity", help: "Creator avoids competitor logos for an agreed window (window written in brief)." },
-  { key: "logo", label: "Logo placement & duration", help: "Logo size/position and seconds on screen as written in the brief (e.g. bottom-right, 8+ seconds)." },
+  { key: "logo", label: "Logo placement & duration", help: "Logo upper-left below the top bar (vertical), about 20% of width, visible first frame to last — as written in the brief." },
 ];
 
 export const DEFAULT_RIGHTS: RightsMap = {
@@ -42,7 +42,7 @@ export type ProofState = {
 };
 
 export const emptyProof = (liveLink = ""): ProofState => ({
-  liveLink, logoSeconds: 8, placement: "Bottom-right, inside safe area",
+  liveLink, logoSeconds: 0, placement: "Upper-left, below the top bar, full video", // i402 0 = full duration
   screenshotLink: "", disclosureShown: false, pinnedComment: false,
   ratePerMillion: 0, capViews: 0, thresholdViews: 0, entries: [],
 });

@@ -58,17 +58,19 @@ service cloud.firestore {
         || (request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['amountCents', 'paidCents311', 'updatedAt'])
             && amount is int && amount > 0
-            && (!(resource.data.get('amountCents', 0) is int)
-                || amount == resource.data.get('amountCents', 0))
+            && (!('amountCents' in resource.data)
+                || !(resource.data.amountCents is int)
+                || amount == resource.data.amountCents)
             && resource.data.get('amount', -1) is number
             && amount >= resource.data.get('amount', 0) * 100 - 1
             && amount <= resource.data.get('amount', 0) * 100 + 1
             && (!(request.resource.data.get('paidCents311', 0) is int)
                 || (request.resource.data.get('paidCents311', 0) >= 0
                     && request.resource.data.get('paidCents311', 0) <= amount
-                    && (!(resource.data.get('paidCents311', 0) is int)
+                    && (!('paidCents311' in resource.data)
+                        || !(resource.data.paidCents311 is int)
                         || request.resource.data.get('paidCents311', 0)
-                           == resource.data.get('paidCents311', 0)))));
+                           == resource.data.paidCents311))));
     }
     function walletNums324(data) {
       return (data.get('payoutWallet177', {}) is map)
@@ -223,7 +225,8 @@ service cloud.firestore {
         && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']);
       // Owner may request verification (pending/appeal_pending) but can
       // never set role/verified or approve own verificationStatus.
-      allow update: if (isAdmin() && request.resource.data.get('role', 'creator') == 'creator') // i324 role=admin can never be written; owner Gmail is the only admin
+      allow update: if (isAdmin() && (request.resource.data.get('role', 'creator') == 'creator'
+            || request.resource.data.get('role', '') == resource.data.get('role', ''))) // i324 a NEW admin/brand role can never be minted; a legacy role may only stay exactly unchanged (role grants nothing)
         || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified','suspended']) // i315 owner cannot lift own suspension
             && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
             && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248 unverified cannot self-publish
@@ -394,7 +397,7 @@ service cloud.firestore {
         && request.resource.data.get('price', 0) == 0 // i248 rate is Iftopia-set per million, never promoter-declared
         && request.resource.data.get('pitch', '') is string && request.resource.data.get('pitch', '').size() >= 10 && request.resource.data.get('pitch', '').size() <= 2000 // i401 mirror client pitch floor
         && request.resource.data.get('campaignTitle', '') is string && request.resource.data.get('campaignTitle', '').size() <= 200 // i253 caps
-        && request.resource.data.get('expectedViews', 0) is int && request.resource.data.get('expectedViews', 0) > 0 // i401 mirror client views && request.resource.data.get('expectedViews', 0) <= 1000000000
+        && request.resource.data.get('expectedViews', 0) is int && request.resource.data.get('expectedViews', 0) > 0 && request.resource.data.get('expectedViews', 0) <= 1000000000 // i402 bound was inside comment, now enforced
         && request.resource.data.get('deliveryDate', '') is string && request.resource.data.get('deliveryDate', '').matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') // i401 real date shape, client checks Dhaka today/deadline
         && request.resource.data.get('briefVersion', '') is string && request.resource.data.get('briefVersion', '').size() <= 80
         && request.resource.data.get('platformLink', '') is string && request.resource.data.get('platformLink', '').size() <= 300 && request.resource.data.get('platformLink', '').matches('https://[^ ]+[.][^ ]+') // i401 https only, mirror client // i273 profile link capped, stored not discarded // i267 briefVersion is producer string hash, not number
@@ -402,7 +405,7 @@ service cloud.firestore {
         && !request.resource.data.campaignId.matches('demo-.*')
         && id == 'app-' + request.auth.uid + '-' + request.resource.data.campaignId // i232 deterministic id, one per promoter+campaign
         && !('brandUid' in request.resource.data) // i236 brandUid field banned
-        && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','platformLink','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','platformLink','platform','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt']) && request.resource.data.get('platform', '') in ['', 'Facebook', 'TikTok', 'YouTube'] // i402 chosen platform
         // i234+i387 campaign must exist and be open; status compared
       // lowercased so "Closed"/"Paused"/"archived" cannot be applied to
         && exists(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId))
@@ -432,7 +435,7 @@ service cloud.firestore {
                           // be flipped to selected by a direct write.
                           && resource.data.get('status', '') is string
                           && resource.data.get('status', '').lower()
-                               in ['applied','pending','shortlisted','waiting'])))
+                               in ['applied','pending','shortlisted','waiting','new'])))
         || (signedIn() && resource.data.creatorUid == request.auth.uid
             && resource.data.get('status', '') is string && resource.data.get('status', '').lower() in ['applied','shortlisted','pending','waiting'] // i387 case variants // i315 selected (or later) cannot withdraw; pending = legacy alias
             && request.resource.data.status == 'withdrawn'
@@ -448,7 +451,7 @@ service cloud.firestore {
             && request.resource.data.campaignId == resource.data.campaignId
             && id == 'app-' + request.auth.uid + '-' + resource.data.campaignId
             && !('brandUid' in request.resource.data)
-            && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','platformLink','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt'])
+            && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','platformLink','platform','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt']) && request.resource.data.get('platform', '') in ['', 'Facebook', 'TikTok', 'YouTube'] // i402 chosen platform
             && request.resource.data.get('price', 0) == 0 // i267 reapply caps mirror create, no price/pitch smuggling
             && request.resource.data.get('pitch', '') is string && request.resource.data.get('pitch', '').size() <= 2000
             && request.resource.data.get('campaignTitle', '') is string && request.resource.data.get('campaignTitle', '').size() <= 200
@@ -483,7 +486,7 @@ service cloud.firestore {
       allow update: if (isAdmin() && orderMoneyGuard338()) // i338 (1.3)
         || (signedIn() && resource.data.creatorUid == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['status','proofLink','proof','proofVersions324','disputeId','extensionRequests','revisionRequests','cancelRequestedAt','cancelRequestStatus','rights','rightsFrozenAt','updatedAt']) // i324 proof version append rides the submission
+                 .hasOnly(['status','proofLink','proof','proofVersions324','proofSubmittedAt402','disputeId','extensionRequests','revisionRequests','cancelRequestedAt','cancelRequestStatus','rights','rightsFrozenAt','updatedAt']) // i324 proof version append rides the submission
             && request.resource.data.get('status', resource.data.status)
                  in [resource.data.status, 'Proof submitted', 'proof_submitted', 'Dispute open'] // i371 'Revision requested' is admin-only: promoter self-setting it was a freeze escape
             // i319 (0.7) hard-terminal orders (paid/cancelled/closed)
@@ -631,7 +634,8 @@ service cloud.firestore {
       allow update: if (isAdmin()
             && (request.resource.data.get('status', resource.data.get('status', 'open'))
                   == resource.data.get('status', 'open')
-                || (resource.data.get('status', '') == 'open'
+                || (resource.data.get('status', '') is string
+                    && resource.data.get('status', '').lower() == 'open'
                     && request.resource.data.get('status', '') in ['resolved-promoter','resolved-closed']
                     && request.resource.data.get('resolutionReason319', '') is string
                     && request.resource.data.get('resolutionReason319', '').size() >= 3
@@ -736,10 +740,12 @@ service cloud.firestore {
            .hasOnly(['amountCents','paidCents322','updatedAt'])
           && request.resource.data.get('amountCents', 0) is int
           && request.resource.data.get('amountCents', 0) > 0
-          && (!(resource.data.get('amountCents', 0) is int)
+          && (!('amountCents' in resource.data)
+              || !(resource.data.amountCents is int)
               || request.resource.data.get('amountCents', 0)
-                 == resource.data.get('amountCents', 0))
-          && (!(resource.data.get('amountCents', 0) is int)
+                 == resource.data.amountCents)
+          && (!('amountCents' in resource.data)
+              || !(resource.data.amountCents is int)
               ? (resource.data.get('amount', -1) is number
                  && request.resource.data.get('amountCents', 0)
                     >= resource.data.get('amount', 0) * 100 - 1
@@ -750,9 +756,10 @@ service cloud.firestore {
               || (request.resource.data.get('paidCents322', 0) >= 0
                   && request.resource.data.get('paidCents322', 0)
                      <= request.resource.data.get('amountCents', 0)
-                  && (!(resource.data.get('paidCents322', 0) is int)
+                  && (!('paidCents322' in resource.data)
+                      || !(resource.data.paidCents322 is int)
                       || request.resource.data.get('paidCents322', 0)
-                         == resource.data.get('paidCents322', 0)))))
+                         == resource.data.paidCents322))))
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
           && request.resource.data.status in ['requested','processing','approved','failed','returned','rejected','cancelled','canceled']
           && !(resource.data.get('status', '') in ['paid','Paid','payment sent','payout sent','completed','Completed','complete','success','successful','sent']) // i371 legacy paid variants terminal
@@ -760,7 +767,7 @@ service cloud.firestore {
               || request.resource.data.status in ['failed','returned','rejected','cancelled','canceled']))
         || (request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['status','updatedAt','paidCents322','receipts322'])
-          && resource.data.get('status', '') in ['requested','processing','approved','pending','scheduled','in progress','Requested','Processing','Approved','Pending','Scheduled','In progress'] // i322+i371 legacy pending variants payable, terminal variants excluded
+          && resource.data.get('status', '') in ['requested','processing','approved','pending','scheduled','in progress','Requested','Processing','Approved','Pending','Scheduled','In progress','PENDING','in_progress','IN PROGRESS','In Progress','REQUESTED','PROCESSING','APPROVED','SCHEDULED'] // i322+i371 legacy pending variants payable, terminal variants excluded
           && !killPaused324('payouts') // i353 kill switch payouts leg in rules
           && !(resource.data.ownerUid is string
                && exists(/databases/$(database)/documents/promoterAdmin341/$(resource.data.ownerUid))
@@ -1080,8 +1087,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid','grossCents353','heldCents353','updatedAt'])
         && request.resource.data.get('uid', uid) == uid
         && request.resource.data.grossCents353 is int && request.resource.data.grossCents353 >= 0
-        && request.resource.data.heldCents353 is int && request.resource.data.heldCents353 >= 0
-        && request.resource.data.heldCents353 <= request.resource.data.grossCents353;
+        && request.resource.data.heldCents353 is int && request.resource.data.heldCents353 >= 0;
       allow update: if (isAdmin()
           && request.resource.data.keys().hasOnly(['uid','grossCents353','heldCents353','updatedAt'])
           && request.resource.data.grossCents353 is int && request.resource.data.grossCents353 >= 0

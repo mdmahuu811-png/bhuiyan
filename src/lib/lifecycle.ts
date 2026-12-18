@@ -20,10 +20,14 @@ export function campaignStage(c: Campaign, now = Date.now()): CampaignStage {
   if (/selection|shortlist/.test(s)) return "selection";
   if (/draft/.test(s)) return "draft";
   if (/review|pending/.test(s)) return "in-review";
-  const past = (!!c.deadlineDate && new Date(c.deadlineDate).getTime() < now)
+  // i402 deadline date is a Dhaka calendar day: expired only after
+  // 23:59:59 Asia/Dhaka on that date (was UTC midnight = 06:00 Dhaka).
+  const dl402 = /^\d{4}-\d{2}-\d{2}$/.test(c.deadlineDate || "")
+    ? Date.parse(c.deadlineDate + "T23:59:59+06:00") : NaN;
+  const past = (!Number.isNaN(dl402) && dl402 < now)
     || /ended|expired|closed/.test(s) || /ended|expired/i.test(c.deadline || "");
   if (past) return "expired";
-  const soon = !!c.deadlineDate && new Date(c.deadlineDate).getTime() - now < 48 * 3600e3;
+  const soon = !Number.isNaN(dl402) && dl402 - now < 48 * 3600e3;
   const nearlyFull = c.creatorsNeeded > 0 && c.applied / c.creatorsNeeded >= 0.9;
   if (soon || nearlyFull) return "closing";
   return "live";

@@ -30,8 +30,8 @@ const L273: Record<Lang, Record<string, string>> = {
     applyH: "Apply to this campaign", sampleSub295: "Preview the apply form below.", pitch: "Your pitch", pitchPh: "My audience, average views, how I will place the logo…", plink: "Platform profile link", views: "Expected views", ddate: "Delivery date",
     eligOk: "I meet the eligibility checklist, this is my own account, and I understand a slot is not reserved until selected and confirmed.",
     closedBtn: "Campaign closed", submitting: "Submitting…", myApps: "My Work →",
-    bLogo: "Logo file", bLogoV: "PNG with transparent background, supplied by Iftopia after selection", bPlace: "Placement", bPlaceV: "Bottom-right corner, inside safe area, never covering faces or subtitles",
-    bSec: "Seconds on screen", bSecV: "Minimum 8 seconds, or as the campaign brief states", bMen: "Mention", bMenV: "One natural verbal mention where the campaign brief asks for it",
+    bLogo: "Logo file", bLogoV: "Original logo — preview and download it from this campaign below", bPlace: "Placement", bPlaceV: "Upper-left, below the top bar (vertical video); top corner (landscape). Never bottom or right side — app buttons and captions cover it. About 20% of video width (vertical), 12-15% (landscape), never covering faces or subtitles",
+    bSec: "Seconds on screen", bSecV: "Full video — first frame to last frame, same position", bMen: "Mention", bMenV: "One natural verbal mention where the campaign brief asks for it",
     bDo: "Do", bDoV: "Place inside regular content · keep your own style · submit live link same day", bDont: "Don't", bDontV: "No forced ad break · no competitor logos in same video · no bought views",
     bVer: "Verification method", bVerV: "Views checked from the live post link + screenshot of logo in frame",
     errSample: "This is a sample campaign — applications open when a real campaign is posted.", errElig: "Confirm the eligibility checklist first — it protects your application from instant rejection.",
@@ -48,8 +48,8 @@ const L273: Record<Lang, Record<string, string>> = {
     applyH: "এই campaign-এ আবেদন করুন", sampleSub295: "নিচে আবেদনের form preview দেখুন।", pitch: "আপনার pitch", pitchPh: "আমার audience, গড় views, কীভাবে logo বসাব…", plink: "Platform profile link", views: "প্রত্যাশিত views", ddate: "Delivery date",
     eligOk: "আমি eligibility checklist পূরণ করি, এটি আমার নিজের account, আর আমি বুঝি selected ও confirmed না হওয়া পর্যন্ত slot reserve হয় না।",
     closedBtn: "Campaign বন্ধ", submitting: "জমা হচ্ছে…", myApps: "আমার আবেদন →",
-    bLogo: "Logo file", bLogoV: "Transparent background সহ PNG, selection-এর পর Iftopia দেবে", bPlace: "Placement", bPlaceV: "নিচের ডান corner, safe area-র ভিতরে, মুখ বা subtitle ঢাকবে না",
-    bSec: "Screen-এ seconds", bSecV: "কমপক্ষে 8 seconds, অথবা campaign brief যা বলে", bMen: "Mention", bMenV: "Campaign brief চাইলে একবার natural verbal mention",
+    bLogo: "Logo file", bLogoV: "আসল logo — নিচে এই campaign থেকেই preview ও download করুন", bPlace: "Placement", bPlaceV: "উপরের বামদিকে, top bar-এর নিচে (vertical video); উপরের corner (landscape)। নিচে বা ডানদিকে নয় — app button ও caption ঢেকে দেয়। প্রস্থের প্রায় 20% (vertical), 12-15% (landscape), মুখ বা subtitle ঢাকবে না",
+    bSec: "Screen-এ seconds", bSecV: "পুরো video — প্রথম frame থেকে শেষ frame, একই জায়গায়", bMen: "Mention", bMenV: "Campaign brief চাইলে একবার natural verbal mention",
     bDo: "করুন", bDoV: "Regular content-এর ভিতরে বসান · নিজের style রাখুন · একই দিনে live link জমা দিন", bDont: "করবেন না", bDontV: "জোর করে ad break নয় · একই video-তে competitor logo নয় · কেনা views নয়",
     bVer: "Verification পদ্ধতি", bVerV: "Live post link থেকে views যাচাই + frame-এ logo-র screenshot",
     errSample: "এটি নমুনা campaign — আসল campaign post হলে application খুলবে।", errElig: "আগে eligibility checklist confirm করুন — এটি আপনার আবেদনকে instant rejection থেকে বাঁচায়।",
@@ -66,8 +66,8 @@ const L273: Record<Lang, Record<string, string>> = {
     applyH: "इस campaign में आवेदन करें", sampleSub295: "नीचे आवेदन form का preview देखें।", pitch: "आपकी pitch", pitchPh: "मेरा audience, औसत views, logo कैसे लगाऊँगा…", plink: "Platform profile link", views: "अपेक्षित views", ddate: "Delivery date",
     eligOk: "मैं eligibility checklist पूरी करता हूँ, यह मेरा अपना account है, और मैं समझता हूँ कि selected व confirmed होने तक slot reserve नहीं होता।",
     closedBtn: "Campaign बंद", submitting: "जमा हो रहा है…", myApps: "मेरे आवेदन →",
-    bLogo: "Logo file", bLogoV: "Transparent background वाला PNG, selection के बाद Iftopia देगा", bPlace: "Placement", bPlaceV: "नीचे दायाँ corner, safe area के अंदर, चेहरा या subtitle न ढके",
-    bSec: "Screen पर seconds", bSecV: "कम से कम 8 seconds, या campaign brief जो कहे", bMen: "Mention", bMenV: "Campaign brief माँगे तो एक natural verbal mention",
+    bLogo: "Logo file", bLogoV: "असली logo — नीचे इसी campaign से preview और download करें", bPlace: "Placement", bPlaceV: "ऊपर बाईं ओर, top bar के नीचे (vertical video); ऊपर का corner (landscape)। नीचे या दाईं ओर नहीं — app button और caption ढक देते हैं। चौड़ाई का लगभग 20% (vertical), 12-15% (landscape), चेहरा या subtitle न ढके",
+    bSec: "Screen पर seconds", bSecV: "पूरी video — पहले frame से आखिरी frame तक, एक ही जगह", bMen: "Mention", bMenV: "Campaign brief माँगे तो एक natural verbal mention",
     bDo: "करें", bDoV: "Regular content के अंदर लगाएँ · अपना style रखें · उसी दिन live link दें", bDont: "न करें", bDontV: "ज़बरदस्ती ad break नहीं · एक ही video में competitor logo नहीं · खरीदे views नहीं",
     bVer: "Verification तरीका", bVerV: "Live post link से views जाँच + frame में logo का screenshot",
     errSample: "यह नमूना campaign है — असली campaign post होने पर application खुलेगा।", errElig: "पहले eligibility checklist confirm करें — यह आपके आवेदन को instant rejection से बचाता है।",
@@ -84,8 +84,8 @@ const L273: Record<Lang, Record<string, string>> = {
     applyH: "यस campaign मा आवेदन गर्नुहोस्", sampleSub295: "तल आवेदन form को preview हेर्नुहोस्।", pitch: "तपाईंको pitch", pitchPh: "मेरो audience, औसत views, logo कसरी राख्छु…", plink: "Platform profile link", views: "अपेक्षित views", ddate: "Delivery date",
     eligOk: "म eligibility checklist पूरा गर्छु, यो मेरो आफ्नै account हो, र selected व confirmed नभएसम्म slot reserve हुँदैन भन्ने बुझ्छु।",
     closedBtn: "Campaign बन्द", submitting: "पेश हुँदैछ…", myApps: "मेरा आवेदनहरू →",
-    bLogo: "Logo file", bLogoV: "Transparent background सहित PNG, selection पछि Iftopia ले दिनेछ", bPlace: "Placement", bPlaceV: "तल दायाँ corner, safe area भित्र, अनुहार वा subtitle नढाक्ने",
-    bSec: "Screen मा seconds", bSecV: "कम्तीमा 8 seconds, वा campaign brief ले भने अनुसार", bMen: "Mention", bMenV: "Campaign brief ले मागेमा एक natural verbal mention",
+    bLogo: "Logo file", bLogoV: "वास्तविक logo — तल यही campaign बाट preview र download गर्नुहोस्", bPlace: "Placement", bPlaceV: "माथि बायाँतिर, top bar मुनि (vertical video); माथिको corner (landscape)। तल वा दायाँतिर होइन — app button र caption ले ढाक्छ। चौडाइको लगभग 20% (vertical), 12-15% (landscape), अनुहार वा subtitle नढाक्ने",
+    bSec: "Screen मा seconds", bSecV: "पूरै video — पहिलो frame देखि अन्तिम frame सम्म, एउटै ठाउँमा", bMen: "Mention", bMenV: "Campaign brief ले मागेमा एक natural verbal mention",
     bDo: "गर्नुहोस्", bDoV: "Regular content भित्र राख्नुहोस् · आफ्नै style राख्नुहोस् · त्यही दिन live link दिनुहोस्", bDont: "नगर्नुहोस्", bDontV: "जबरजस्ती ad break होइन · एउटै video मा competitor logo होइन · किनेका views होइन",
     bVer: "Verification तरिका", bVerV: "Live post link बाट views जाँच + frame मा logo को screenshot",
     errSample: "यो नमुना campaign हो — वास्तविक campaign post भएपछि application खुल्नेछ।", errElig: "पहिले eligibility checklist confirm गर्नुहोस् — यसले तपाईंको आवेदनलाई instant rejection बाट बचाउँछ।",
@@ -167,7 +167,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       const code315 = String((e as { code?: string })?.code || "");
       setErr(msg315 === "account-suspended315" ? l.errSuspended
         : msg315 === "duplicate-application" ? l.errDup
-        : ["campaign-not-open", "campaign-deadline-passed", "campaign-not-found"].includes(msg315) ? l.closed
+        : msg315 === "kill-switch-applies324" ? "Applications are paused right now — please try again later."
+        : ["campaign-not-open", "campaign-deadline-passed", "campaign-deadline-invalid", "campaign-not-found"].includes(msg315) ? l.closed
         : code315.includes("permission-denied") ? l.errDenied
         : l.errSave);
       setConfirmOpen(false);

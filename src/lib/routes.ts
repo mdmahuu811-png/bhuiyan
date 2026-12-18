@@ -120,8 +120,11 @@ export type CampaignLike = {
 };
 
 export function isCampaignClosed(c: CampaignLike): boolean {
+  // i402 deadline is a Dhaka calendar day, ends 23:59:59 Asia/Dhaka
+  const dl402 = /^\d{4}-\d{2}-\d{2}$/.test(c.deadlineDate || "")
+    ? Date.parse(c.deadlineDate + "T23:59:59+06:00") : NaN;
   return /expired|closed|paused|completed|cancelled/i.test(c.status || "")
-    || (!!c.deadlineDate && new Date(c.deadlineDate).getTime() < Date.now())
+    || (!Number.isNaN(dl402) && dl402 < Date.now())
     || /ended|expired/i.test(c.deadline || "");
 }
 

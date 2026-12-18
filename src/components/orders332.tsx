@@ -155,8 +155,8 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
                     const parsed314 = parseProofLink314(links[x.id] || ""); // i314 pass4: clipboard-noise + share/vm/shorts shapes
                     const link = parsed314 ? parsed314.canonical : (links[x.id] || "").trim();
                     if (!/^https:\/\/\S+\.\S+/.test(link)) { setProofErr397({ ...proofErr397, [x.id]: t("httpsOnly100") }); return; } // i100: http proof was accepted but never viewable
-                    const plat314 = ["Facebook", "TikTok", "YouTube"].find((pn) => (x.platform || "").includes(pn)); // i314 submit-time platform check
-                    if (plat314 && (!parsed314 || parsed314.platform !== plat314)) { setProofErr397({ ...proofErr397, [x.id]: t("proofWrongPlat314").replaceAll("{p}", plat314) }); return; }
+                    const plats402 = ["Facebook", "TikTok", "YouTube"].filter((pn) => (x.platform || "").includes(pn)); // i402 multi-platform campaign: any listed platform counts
+                    if (plats402.length && (!parsed314 || !plats402.includes(parsed314.platform))) { setProofErr397({ ...proofErr397, [x.id]: t("proofWrongPlat314").replaceAll("{p}", plats402.join(" / ")) }); return; }
                     if (parsed314 && shown.some((o) => o.id !== x.id && parseProofLink314(o.proof || "")?.id === parsed314.id && parseProofLink314(o.proof || "")?.platform === parsed314.platform)) { setProofErr397({ ...proofErr397, [x.id]: t("dupProof314") }); return; } // i314 pass4 one post counts once
                     setSending98(x.id);
                     if (live) {
