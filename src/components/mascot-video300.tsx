@@ -47,18 +47,14 @@ export function MascotVideo300({ src, poster, className, width, height, onError 
   );
 }
 
-// i401 login/signup mascot chunk (697KB base64) was statically imported,
-// blocking auth first paint. Load after mount only, never on Save-Data/
-// slow/reduced-motion; clean poster img shows meanwhile, no play overlay.
+// i402 owner order 2026-12-18: login/signup mascot above the title
+// is FROZEN — static poster image only, no video load, no movement.
+// Mascot image/wordmark unchanged; splash and other surfaces keep
+// their own motion.
 export function AuthMascot401() {
-  const [m, setM] = useState<{ v: string; p: string } | null>(null);
-  useEffect(() => {
-    try { if (lowData399() || matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch {}
-    let live = true;
-    const load = () => { import("@/lib/mascot-login201").then((x) => { if (live) setM({ v: x.IFTO201_VIDEO, p: x.IFTO201_POSTER }); }).catch(() => {}); };
-    const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: object) => number) | undefined;
-    const id = ric ? ric(load, { timeout: 1500 }) : window.setTimeout(load, 350);
-    return () => { live = false; if (ric && (window as any).cancelIdleCallback) (window as any).cancelIdleCallback(id); else clearTimeout(id); };
-  }, []);
-  return <MascotVideo300 className="login189-video" src={m?.v} poster={m?.p || "/api/img224/mascot?v=234"} width={170} height={170} />;
+  return (
+    <span className="mv300-wrap">
+      <img className="login189-video mv300-poster" src="/api/img224/mascot?v=234" alt="" aria-hidden width={170} height={170} />
+    </span>
+  );
 }
