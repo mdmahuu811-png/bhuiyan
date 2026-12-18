@@ -338,10 +338,10 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
   );
 }
 
-export function PageHero({ title, sub }: { title: string; sub: string }) {
+export function PageHero({ title, sub, compact }: { title: string; sub: string; compact?: boolean }) {
   return (
-    <section className="page-hero" data-avoid-mascot220>{/* i228 intro text never under floating mascot, narrow view */}
-      <div className="wrap"><h1>{title}</h1><p>{sub}</p></div>
+    <section className={compact ? "page-hero page-hero-compact" : "page-hero"} data-avoid-mascot220>{/* i228 intro text never under floating mascot, narrow view */}
+      <div className="wrap"><h1>{title}</h1>{sub ? <p>{sub}</p> : null}</div>
     </section>
   );
 }

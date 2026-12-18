@@ -67,8 +67,8 @@ if (page > 1) p.set("page", String(page));
   const shown = results.slice((safePage - 1) * PAGE, safePage * PAGE);
   return (
     <>
-      <PageHero title={t("campTitle234")} sub="" />
-      <section className="sec" style={{ paddingTop: 48 }} data-avoid-mascot220>{/* i224 mascot never overlaps campaigns text/cards */}
+      <PageHero title={t("campTitle234")} sub="" compact />
+      <section className="sec camp404-sec" data-avoid-mascot220>{/* i224 mascot never overlaps campaigns text/cards */}
         <div className="wrap" ref={listRef}>
           <SearchToggle53 active="campaigns" q={q} />
           <div className="toolbar toolbar221 camp298-toolbar camp299-toolbar camp302-toolbar camp303-toolbar" data-avoid-mascot220>
@@ -93,7 +93,7 @@ if (page > 1) p.set("page", String(page));
           </div>{/* i302 pills+results static below compact sticky row */}
 
           {loadErr270 && !loading ? <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" style={{minHeight:44,fontWeight:800}} onClick={load397}>{t("retry97")}</button></p> : null}
-          {loading ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
+          {loading ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 150 }} />)}</div>
             : shown.length ? <div className="grid3" data-avoid-mascot220>{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{t("noCamp395")}</h3>
                 {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button type="button" className="btn btn-ghost" style={{ padding: "6px 16px", minHeight: 44 }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}
@@ -112,10 +112,10 @@ if (page > 1) p.set("page", String(page));
 function Fallback214() {
   const { t } = useLang();
   return (<>
-    <PageHero title={t("campTitle234")} sub="" />
-    <section className="sec" style={{ paddingTop: 48 }}><div className="wrap">
+    <PageHero title={t("campTitle234")} sub="" compact />
+    <section className="sec camp404-sec"><div className="wrap">
       <div className="camp299-reserve" aria-hidden="true"><div className="skel camp299-reserve-bar" /><div className="skel camp299-reserve-pills" /></div>{/* i299 reserve filter height, cards never jump */}
-      <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1,2,3].map((i)=><div key={i} className="skel" style={{minHeight:260}} />)}</div>{/* i398 seed cards -> skeleton -> live was double flash */}
+      <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1,2,3].map((i)=><div key={i} className="skel" style={{minHeight:150}} />)}</div>{/* i398 seed cards -> skeleton -> live was double flash */}
     </div></section>
   </>);
 }
