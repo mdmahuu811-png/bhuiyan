@@ -13,7 +13,7 @@ import {
   fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes,
   saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs,
   selectApplication239, updatePayoutStatus98, payoutStatus98,
-  recordPayoutPayment322, claimPayout402, releasePayoutClaim402, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322,
+  recordPayoutPayment322, claimPayout402, releasePayoutClaim402, forceReleasePayoutClaim402r9, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322,
   validateReceipt322, trxWarn322, bdtEcho322, groupAccount322, maskAccount322, maskTrx322,
   orderMoneyState98, orderMoneyState311, centsOf250,
   adminCreateCampaign308, adminUpdateCampaign308, fetchAdminApplications308,
@@ -373,7 +373,7 @@ const ERR309: Record<string, string> = {
   "payout-terminal-failed309": "That payout already failed and the balance was returned — it cannot be changed.",
   "payout-terminal-paid268": "That payout is already paid — it cannot be changed.",
   "payout-unknown-receipts402": "⛔ Unknown payout status but receipts/paid money exist — type FAIL to override, nothing changed. / অজানা status কিন্তু receipt/paid টাকা আছে — override করতে FAIL লিখুন, কিছু বদলায়নি।",
-  "payout-claimed402": "⛔ Another admin session is paying this payout right now (15-minute claim) — wait, do NOT send again. / অন্য session এই payout-টা এখন পাঠাচ্ছে — অপেক্ষা করুন, আবার পাঠাবেন না।",
+  "payout-claimed402": "⛔ Another admin session claimed this payout — it may already have been sent. Do NOT send again. Release only if you confirm the transfer did NOT happen. / অন্য session claim করেছে — টাকা পাঠানো হয়ে থাকতে পারে। আবার পাঠাবেন না।",
   "order-restore-paid402": "⛔ This order has paid/approved money evidence — restore blocked so it cannot be paid twice. / এই order-এ paid/approved টাকার প্রমাণ আছে — restore বন্ধ, দুইবার payment হবে না।",
   "promoter-not-verified309": "Only verified promoters can be shown publicly. Verify first.",
   "promoter-suspended315": "This promoter is suspended — unsuspend them before showing their profile publicly.",
@@ -404,6 +404,10 @@ const ERR309: Record<string, string> = {
   "dispute-order-mismatch313": "Dispute and order do not match — refresh and check before deciding.",
   // i319 friendly bn/en errors (English / বাংলা)
   "payout-hold343": "⛔ Payout hold is ON for this promoter. / এই প্রমোটারের payout hold চালু।",
+  "promoter-already-selected402r9": "⛔ This promoter is already selected for this campaign (duplicate application). / এই প্রমোটার ইতিমধ্যে এই ক্যাম্পেইনে সিলেক্ট করা।",
+  "deletion-waiting-applications402r9": "⛔ Waiting/selected applications first. / আগে waiting/selected application মেটান।",
+  "funding-stale-total402r9": "⛔ Brand money changed in another tab — refresh and re-check the total. / অন্য ট্যাবে brand money বদলেছে — রিফ্রেশ করে মোট আবার দেখুন।",
+  "funding-add-total-mismatch402r9": "⛔ Brand money amounts do not add up — refresh and re-check. / Brand money হিসাব মিলছে না — রিফ্রেশ করে আবার দেখুন।",
   "deletion-balance343": "⛔ Balance / pending payout / open dispute first. / আগে balance/payout/dispute মেটান।",
   "promoter-suspended-select319": "This promoter is suspended — unsuspend them before selecting. / এই প্রমোটার সাসপেন্ড করা আছেন — সিলেক্ট করার আগে আনসাসপেন্ড করুন।",
   "dispute-reason-required319": "Write the decision reason first (at least 3 characters). / আগে সিদ্ধান্তের কারণ লিখুন (কমপক্ষে ৩ অক্ষর)।",
@@ -560,7 +564,7 @@ const errText309 = (err: unknown) => {
     return `⛔ ${count398 || "?"} active order(s) still open (checking/pending/disputed/unknown) — gross ${money308(gross398 || 0)} · paid ${money308(paid398 || 0)} · remaining ${money308(rest398 || 0)}${unknown398 ? ` · ⚠️ ${unknown398} order(s) with unknown amount` : ""}. Deletion cannot be marked handled until every order is paid or closed. Nothing was handled. / এখনো active order খোলা আছে — সব order paid/closed না হলে deletion handled হবে না।`; }
   if (m.startsWith("campaign-changed402:")) // i402r7 stale edit form
     return `⛔ This campaign changed (${m.slice(20).split(",").join(", ")}) after you opened the edit form — saving would overwrite the newer values. Nothing was saved. Refresh, reopen Edit, check the current budget/rate/slots/deadline/status, then re-apply your change. / Edit খোলার পর campaign বদলে গেছে — save করলে নতুন মান মুছে যেত। কিছু save হয়নি। Refresh করে আবার Edit খুলুন।`;
-  return dupProofText377(m) || payoutDetailText377(m) || ERR309[m] || m
+  return dupProofText377(m) || payoutDetailText377(m) || ERR309[m] || ERR309[m.split("|")[0]] || m // i402r9 pipe-detail codes
     || "sync error — check connection/permissions";
 };
 // i377 audited override retry: prompt reason with amounts, rerun once.
@@ -694,6 +698,8 @@ export default function P() {
   // per-item checklist ticks (local only), CSV status/method filter.
   const [run338, setRun338] = useState(false);
   const [runIds338, setRunIds338] = useState<string[]>([]);
+  const runIdsRef402 = useRef<string[]>([]); // i402r9 loaders read run ids via ref, never a stale closure
+  runIdsRef402.current = runIds338; // i402r9
   const [check338, setCheck338] = useState<Record<string, RunCheck388>>({}); // i388 fingerprint+at
   // i388 run ticks + snapshot persist on-device (48h, fingerprint-
   // checked per payout at render): a refresh mid-run no longer
@@ -831,7 +837,12 @@ export default function P() {
   const paySheetRef382 = useRef<HTMLDivElement | null>(null);
   const closePaySheet382 = () => {
     if (busyRef309.current) return; // never close mid money action
-    if (paySheet322) void releasePayoutClaim402(paySheet322.id, claimSession402); // i402m
+    // i402r9 closing without recording: claim stays unless owner
+    // explicitly confirms the transfer did NOT happen.
+    if (paySheet322) { const id402r9 = paySheet322.id;
+      void confirm309("⛔ Confirm: transfer did NOT happen?\nOK = release claim, payout payable again. Cancel = claim stays, payout blocked. / টাকা পাঠানো হয়নি নিশ্চিত?")
+        .then((ok402r9) => { if (ok402r9)
+          void releasePayoutClaim402(id402r9, claimSession402, true); }); }
     payPreSeq378.current++; setPaySheet322(null);
   };
   const paySheetOpen382 = !!paySheet322;
@@ -884,7 +895,14 @@ export default function P() {
     try { await claimPayout402(p.id, claimSession402); }
     catch (e402) {
       if (String((e402 as Error)?.message || "").includes("payout-claimed402")) {
-        setResult362({ ok: false, text: ERR309["payout-claimed402"] }); return;
+        // i402r9 durable claim: explicit takeover only after owner
+        // confirms the earlier transfer did NOT happen.
+        if (!await confirm309(ERR309["payout-claimed402"]
+            + "\n\nConfirm transfer did NOT happen and release the claim? / টাকা পাঠানো হয়নি নিশ্চিত করে claim ছাড়বেন?")) {
+          setResult362({ ok: false, text: ERR309["payout-claimed402"] }); return; }
+        try { await forceReleasePayoutClaim402r9(p.id);
+          await claimPayout402(p.id, claimSession402); }
+        catch { setResult362({ ok: false, text: ERR309["payout-claimed402"] }); return; }
       } // rules not yet published: tolerant, claim enforces after publish
     }
     // i398 sheet shows the FULL account: audit-first, fail-closed,
@@ -1005,7 +1023,7 @@ export default function P() {
         : `Partial payout sent: ${money308(payCents322)} to your ${p.method}. Remaining ${money308(remaining - payCents322)} is still payable. TrxID ${payForm322.trx.trim()}.`,
       href: "/dashboard/payment" },
       `${money308(payCents322)} ${p.method} ${maskAccount322(p.account)} Trx ${maskTrx322(payForm322.trx)} ${bdtEcho322(bdtPaisa322)} @${fxNum322}`); // i322 audit masked
-    if (done322) { void releasePayoutClaim402(p.id, claimSession402); setPaySheet322(null); // i402m
+    if (done322) { void releasePayoutClaim402(p.id, claimSession402, true); setPaySheet322(null); // i402r9 receipt recorded // i402m
       setCheck338((m) => { const n = { ...m }; delete n[p.id];
         if (run338) persistRun388(runIds338, n); return n; }); } // i338+i390 persist: 48h from last payment, not last tick
   };
@@ -1040,6 +1058,8 @@ export default function P() {
   // are currently open, so refresh never leaves stale rows on screen.
   const lazyFreshRef375 = useRef<Record<string, () => Promise<boolean>>>({});
   const lazyOpenRef375 = useRef<Set<string>>(new Set());
+  const loadTabRef402 = useRef<((tabId: Tab308, force?: boolean) =>
+    Promise<boolean>) | null>(null); // i402r9 popstate calls latest loadTab
   const lastRefreshRef375 = useRef(0); // i375 focus/online resync debounce
   const queueSeqRef329 = useRef<Record<string, number>>({});
   const tabRef329 = useRef<Tab308>("overview");
@@ -1199,6 +1219,12 @@ export default function P() {
       loadersRef329.current[name] = () => run(true); runs371.push(run(false));
     };
     if (tabId === "overview") { // i339 (1.2) bounded triage feed only
+      // i402r9 committed/actual cap KPIs need campaigns+orders;
+      // Overview never loaded them, so both showed "—" forever.
+      reg("campaigns", (a) => loadQueue329("campaigns", "campaigns",
+        fetchAdminCampaigns, setCamps, (c) => c.id, a));
+      reg("orders", (a) => loadQueue329("orders", "orders",
+        fetchAdminOrders308, setOrders, (o) => o.id, a));
       const seq339 = ++triageSeqRef339.current;
       setTriageMeta339((m) => ({ ...m, loading: true }));
       runs371.push(fetchAdminTriage339().then((r) => {
@@ -1246,8 +1272,8 @@ export default function P() {
         async (items) => { // i392 run snapshot rows the preserved
           // refresh pages dropped (paid rows leave segment 1) are
           // merged back by id — progress/ticks never strand unknown
-          if (!a && runIds338.length) { // refresh only, not Load-more
-            const missing392 = runMissingIds392(runIds338,
+          if (!a && runIdsRef402.current.length) { // i402r9 ref: []-closure made this merge dead; refresh only, not Load-more
+            const missing392 = runMissingIds392(runIdsRef402.current,
               items.map((x) => x.id));
             if (missing392.length) upsert329(setPayouts,
               await fetchAdminPayoutsByIds392(missing392), (x) => x.id);
@@ -1262,9 +1288,9 @@ export default function P() {
           fetchAdminOrders308, setOrders, (o) => o.id, a)); // integrity display
     } else if (tabId === "promoters") {
       reg("verification queue", (a) => loadQueue329("verification queue", "verification queue",
-        (c) => fetchPendingUsers(c, counts329?.pendingVerify), setPending, (u) => u.uid, a));
+        (c) => fetchPendingUsers(c, countsRef390.current?.pendingVerify) /* i402r9 */, setPending, (u) => u.uid, a));
       reg("promoters", (a) => loadQueue329("promoters", "promoters",
-        (c) => fetchAdminUsers308(c, counts329?.promoters), setUsers, (u) => u.uid, a));
+        (c) => fetchAdminUsers308(c, countsRef390.current?.promoters) /* i402r9 */, setUsers, (u) => u.uid, a));
     } else if (tabId === "support") {
       reg("tickets", (a) => loadQueue329("tickets", "tickets",
         fetchAdminTickets, setTickets, (t) => t.id, a,
@@ -1277,7 +1303,7 @@ export default function P() {
       // "open X tab first" instruction.
       if (!pageMetaRef329.current.promoters?.loaded)
         reg("promoters", (a) => loadQueue329("promoters", "promoters",
-          (c) => fetchAdminUsers308(c, counts329?.promoters), setUsers, (u) => u.uid, a));
+          (c) => fetchAdminUsers308(c, countsRef390.current?.promoters) /* i402r9 */, setUsers, (u) => u.uid, a));
       if (!pageMetaRef329.current.payouts?.loaded)
         reg("payouts", (a) => loadQueue329("payouts", "payouts",
           fetchAdminPayouts308, setPayouts, (x) => x.id, a));
@@ -1323,10 +1349,16 @@ export default function P() {
       return ok375;
     });
   }
+  // i402r9 refresh identity stays stable for effects, but the work
+  // runs through a ref updated every render: useCallback([]) used to
+  // capture first-render refreshInner390/loadTab329 (runIds=[],
+  // counts=null) forever.
+  const refreshInnerRef402 = useRef<((tabOverride?: Tab308) =>
+    Promise<void>) | null>(null);
   const refresh = useCallback(async (tabOverride?: Tab308) => {
     refreshingRef398.current++; // i398
     setRefreshing390((n) => n + 1); // i390 button busy / double-tap truth
-    try { return await refreshInner390(tabOverride); }
+    try { return await refreshInnerRef402.current?.(tabOverride); }
     finally { refreshingRef398.current = Math.max(0,
         refreshingRef398.current - 1);
       setRefreshing390((n) => Math.max(0, n - 1)); }
@@ -1393,7 +1425,8 @@ export default function P() {
       orders: ["orders"], payouts: ["payouts", "orders"],
       promoters: ["verification queue", "promoters", "deletion requests"],
       support: ["tickets", "contact inbox"],
-      more: ["disputes", "reports", "reviews", "audit log"], overview: [] };
+      more: ["disputes", "reports", "reviews", "audit log"],
+      overview: ["campaigns", "orders"] }; // i402r9 cap queues stay loaded on Overview
     setPageMeta329((m) => Object.fromEntries(Object.entries(m).map(([n, v]) =>
       [n, (activeQueues329[active] || []).includes(n)
         && !["reviews", "audit log", "deletion requests"].includes(n) // i371 lazy panels always reload on open
@@ -1424,6 +1457,8 @@ export default function P() {
       if (Math.abs(window.scrollY - scrollY391) > 4)
         window.scrollTo({ top: scrollY391 }); });
   };
+  refreshInnerRef402.current = refreshInner390; // i402r9 latest closure every render
+  loadTabRef402.current = loadTab329; // i402r9
   const goTab329 = (id: Tab308, el?: HTMLElement | null) => {
     const same398 = tabRef329.current === id; // i398 same-tab tap: no duplicate history, search kept
     tabRef329.current = id; setTab(id);
@@ -1455,7 +1490,7 @@ export default function P() {
       setQ(""); setItemMiss398(""); // i398 back/forward never keeps old search
       document.querySelector(`[data-admtab398="${s2.tab}"]`)
         ?.scrollIntoView({ block: "nearest", inline: "center" }); // i398
-      loadTab329(s2.tab);
+      loadTabRef402.current?.(s2.tab); // i402r9 not first-render loadTab
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -1919,6 +1954,17 @@ export default function P() {
     }
   };
   // i329 (0.10) status badge: colour truth + icon + text together.
+  // i402r9 duplicate absence was silent: no badge meant clean,
+  // unchecked, and user-not-loaded alike. Flags only cover loaded
+  // user records, so absence is labelled with that scope.
+  const DupBadge402 = ({ uid }: { uid: string }) => {
+    const flags402 = dupFlags341.get(uid) || [];
+    if (flags402.length) return <>{flags402.map((f) =>
+      <span key={f} className="badge amber">⚠️ duplicate: {f}</span>)}</>;
+    return users.some((x) => x.uid === uid)
+      ? <span className="badge green">✔ duplicate: none in loaded records</span>
+      : <span className="badge gray">? duplicate: not loaded</span>;
+  };
   const SB329 = ({ status }: { status: string }) => {
     const b = adminStatusBadge329(status);
     return <span className={`badge ${b.cls}`}>{b.icon} {status}</span>;
@@ -2092,7 +2138,11 @@ export default function P() {
           fundNonceRef398.current = Date.now().toString(36)
             + Math.random().toString(36).slice(2, 10);
         await saveCampaignFunding334(user?.uid || "admin", campId334, rec334,
-          fundNonceRef398.current);
+          fundNonceRef398.current,
+          // i402r9 stale-total guard: abort if another tab added an
+          // instalment since this form loaded (delta would cancel it)
+          { addCents402r9: recTotal378 - existingTotal378,
+            expectedTotalCents402r9: existingTotal378 });
         fundNonceRef398.current = ""; // i398 applied: next save is a new attempt
       }
       newCampKey311(); // i311 regenerate after success
@@ -2549,9 +2599,17 @@ export default function P() {
               || liab334.coverageCents === null
               || liab334.fundedRecords === null) &&
               <p className="adm308-muted">
-              {liab334 === null ? "Loading… / লোড হচ্ছে…"
+              {liab334 === null ? (loaded && refreshing390 === 0 // i402r9 fetch rejected: error, not Loading forever
+                  ? "⚠️ Liability could not load — “—” = unknown, not $0. / হিসাব লোড হয়নি — “—” মানে অজানা, $0 নয়।"
+                  : "Loading… / লোড হচ্ছে…")
                 : liab334.liability === null ? (liabFallback362 ? `Loaded queue হিসাব / Loaded-queue figures (aggregate unavailable) · loaded ${orders.length} orders${pageMeta329.orders?.total != null ? `/${pageMeta329.orders.total}` : ""} · ${payouts.length} payouts${pageMeta329.payouts?.total != null ? `/${pageMeta329.payouts.total}` : ""}${liabFallbackPartial390 ? " · ⚠️ PARTIAL — queues not fully loaded, figures may understate / আংশিক, হিসাব কম হতে পারে" : ""}` : "⚠️ Liability could not load — “—” = unknown, not $0. / হিসাব লোড হয়নি — “—” মানে অজানা, $0 নয়।")
                 : "⚠️ Some liability figures could not load — “—” = unknown, not $0. / কিছু হিসাব লোড হয়নি — “—” মানে অজানা।"}
+              {((liab334 === null && loaded) || (liab334 !== null // i402r9 retry
+                  && liab334.liability === null && !liabFallback362)) &&
+                <button type="button" className="btn btn-ghost"
+                  style={{ marginLeft: 8, minHeight: 44 }}
+                  disabled={!!busy || refreshing390 > 0}
+                  onClick={() => refresh()}>↻ Retry / আবার</button>}
               </p>}
           </div>
           {stale355.length > 0 && <p className="adm324-warn" role="alert">⚠️ Stale / পুরনো হিসাব: {stale355.join(", ")} — partial refresh: previous figures kept where shown, may be old; “—” = unknown, not $0. / আংশিক refresh: আগের হিসাব রাখা, পুরনো হতে পারে; “—” মানে অজানা।</p>}
@@ -2932,7 +2990,7 @@ export default function P() {
                   <b>{u?.name || a.creatorName || "Promoter"}</b> <SB329 status={a.status} /><ItemLink329 id={a.id} />
                   {a.status === "applied" && <> <AgeChip339 kind="application" createdAt={a.createdAt} /></>}
                   {u?.suspended && <span className="badge red">⛔ Suspended</span>}
-                  {(dupFlags341.get(a.creatorUid) || []).map((f) => <span key={f} className="badge amber">⚠️ duplicate: {f}</span>)}
+                  <DupBadge402 uid={a.creatorUid} />
                   {a.shortlisted308 && <span className="badge blue">⭐ shortlisted</span>}
                   {briefState311 === "changed" && <span className="badge amber"> ⚠️ terms changed since application</span>}
                   {briefState311 === "legacy" && <span className="badge gray"> brief version unknown (legacy)</span>}
@@ -3577,7 +3635,7 @@ export default function P() {
               {run338 && p.id === nextRunId338 && <span className="badge green">▶ Next / পরেরটা</span>}
               {paid322 > 0 && st !== "paid" && <span className="badge amber">আংশিক পেইড · Partially paid</span>}
               {u?.suspended && <span className="badge red">⛔ Suspended / সাসপেন্ড</span>}
-              {(dupFlags341.get(p.ownerUid || "") || []).map((f) => <span key={f} className="badge amber">⚠️ duplicate: {f}</span>)}
+              <DupBadge402 uid={p.ownerUid || ""} />
               {cool324.cooling && <span className="badge amber">🧊 Wallet changed {ageText324(cool324.ageMs)} — cooling 48h / ওয়ালেট বদলেছে, cooling চলছে</span>}
               {!cool324.cooling && u?.walletChangedAt324 && <span className="badge">Wallet changed {ageText324(cool324.ageMs)}</span>}
               {changedBeforeWithdraw324 && <span className="badge amber">⚠️ Wallet changed after this request / রিকোয়েস্টের পর ওয়ালেট বদলেছে</span>}

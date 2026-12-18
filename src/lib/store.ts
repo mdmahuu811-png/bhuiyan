@@ -537,7 +537,8 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     const appSnap = await tx.get(appRef);
     if (!appSnap.exists()) throw new Error("application-not-found");
     const app = appSnap.data();
-    if (appStatus387(app.status) === "selected" && typeof app.orderId === "string" && app.orderId) return; // idempotent retry
+    if (appStatus387(app.status) === "selected" && typeof app.orderId === "string" && app.orderId) {
+      orderId = app.orderId; return; } // idempotent retry, real (-rN) order id i402r9
     if (appStatus387(app.status) !== "applied") throw new Error("application-not-selectable"); // i387 "Applied"/"pending" decidable
     const campRef = doc(db, "campaigns", String(app.campaignId || ""));
     const campSnap = await tx.get(campRef);
@@ -581,13 +582,50 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     let counted387 = 0;
     if (capacity > 0) {
       const txGet387 = tx.get as unknown as (q: unknown) =>
-        Promise<{ docs: { data: () => Record<string, unknown> }[] }>;
+        Promise<{ docs: { id: string;
+          data: () => Record<string, unknown> }[] }>;
+      // i402r9 padded spellings (" selected") are canonically
+      // selected but the old exact-match list missed them, so a
+      // drifted-low counter + padded doc overfilled the slots.
       const selSnap387 = await txGet387(query(collection(db, "applications"),
         where("campaignId", "==", String(app.campaignId || "")),
-        where("status", "in", statusSpellingVariants379(["selected"])),
+        where("status", "in", expandedStatusVariants402r9(["selected"])),
         limit(capacity + 1)));
       counted387 = selSnap387.docs
         .filter((x) => appStatus387(x.data().status) === "selected").length;
+      // i402r9 orders floor + same-promoter guard: a selected doc in
+      // an unknown spelling (or a legacy duplicate application doc
+      // for the same promoter+campaign) still minted an order, so
+      // non-excluded orders are a slot floor, and this promoter
+      // holding any other live order / selected application on the
+      // campaign blocks a second selection (double slot + double
+      // cap for one promoter). Cancelled orders never block
+      // reselection (i314 -rN path unchanged).
+      const excluded402r9 = ["cancelled", "canceled", "rejected",
+        "declined", "expired", "withdrawn"];
+      const liveOrder402r9 = (d: Record<string, unknown>) =>
+        !excluded402r9.includes(normStatus98(String(d.status || "")));
+      const campOrders402r9 = await txGet387(query(
+        collection(db, "orders"),
+        where("campaignId", "==", String(app.campaignId || "")),
+        limit(Math.max(501, capacity + 1))));
+      counted387 = Math.max(counted387, campOrders402r9.docs
+        .filter((x) => liveOrder402r9(x.data())).length);
+      const myOrders402r9 = await txGet387(query(
+        collection(db, "orders"),
+        where("creatorUid", "==", String(app.creatorUid || "")),
+        where("campaignId", "==", String(app.campaignId || "")),
+        limit(20)));
+      const myApps402r9 = await txGet387(query(
+        collection(db, "applications"),
+        where("creatorUid", "==", String(app.creatorUid || "")),
+        where("campaignId", "==", String(app.campaignId || "")),
+        limit(20)));
+      if (myOrders402r9.docs.some((x) => liveOrder402r9(x.data())
+            && String(x.data().applicationId || "") !== applicationId)
+          || myApps402r9.docs.some((x) => x.id !== applicationId
+            && appStatus387(x.data().status) === "selected"))
+        throw new Error("promoter-already-selected402r9");
     }
     const heal388 = selectedHeal388(counter387, counted387); // i388 named in audit below
     const selected = heal388.selected;
@@ -1929,6 +1967,18 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
   const fs = await import("firebase/firestore");
   const agg = async (col: string, field: string | null, statuses: string[] | null,
     sumField?: string, extra?: [string, string]): Promise<number | null> => {
+    // i402r9 expanded spelling lists exceed the 30-value `in` cap:
+    // chunk and sum; any chunk failing nulls the tile (never a
+    // partial sum shown as the total).
+    if (field && statuses && statuses.length > 30) {
+      const chunks402r9: string[][] = [];
+      for (let i = 0; i < statuses.length; i += 30)
+        chunks402r9.push(statuses.slice(i, i + 30));
+      const vals402r9 = await Promise.all(chunks402r9.map((c) =>
+        agg(col, field, c, sumField, extra)));
+      return vals402r9.some((v) => v === null) ? null
+        : vals402r9.reduce<number>((a, v) => a + (v as number), 0);
+    }
     try {
       const cons = [...(field && statuses ? [fs.where(field, "in", statuses)] : []),
         ...(extra ? [fs.where(extra[0], "==", extra[1])] : [])]; // i355 method+status
@@ -1940,50 +1990,73 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
       return Math.round(sumField ? (d.s || 0) : (d.n || 0)); // i371 no clamp, negative truth shown
     } catch { return null; }
   };
-  const pend = PAYOUT_PENDING_VARIANTS379; // i384 same spellings as queue/triage
-  const avail = ORDER_AVAILABLE_VARIANTS384;
+  // i402r9 expanded spellings (padded / UPPER_ / Title- forms the
+  // queue lists miss) + canonical synonyms, chunked in agg above:
+  // owed/reserved/available must not silently drop a legacy doc
+  // whose status spelling every canonicaliser accepts.
+  const pend = expandedStatusVariants402r9(
+    ["requested", "processing", "pending", "pending payment", "approved", "scheduled",
+     "in progress"]);
+  const avail = expandedStatusVariants402r9(
+    ["pending payment", "payment pending", "completed", "complete"]);
+  const pendOrder402r9 = expandedStatusVariants402r9(
+    ["approved", "proof approved"]);
+  const disp402r9 = expandedStatusVariants402r9(
+    ["dispute open", "disputed", "dispute"]);
+  const payPaid402r9 = expandedStatusVariants402r9(
+    ["paid", "paid out", "completed", "complete", "success",
+     "successful", "sent", "disbursed", "payment sent", "payout sent",
+     "transferred", "settled", "released"]); // i402r9 payoutStatus98 synonyms: were landing in unknown-reserved owed
+  const payFailed402r9 = expandedStatusVariants402r9(
+    ["failed", "failure", "returned", "rejected", "declined",
+     "cancelled", "canceled"]);
+  const campLive402r9 = expandedStatusVariants402r9(
+    ["live", "active", "open", "published"]); // i402r9 campaignStatus386 synonyms
+  const campClosed402r9 = expandedStatusVariants402r9(
+    ["closed", "expired", "archived", "completed", "complete",
+     "cancelled", "canceled"]);
   const entries: [string, Promise<number | null>][] = [
     ["budgetAll", agg("campaigns", null, null, "budgetCents")],
-    ["budgetLive", agg("campaigns", "status", statusSpellingVariants379(["live"]), "budgetCents")],
-    ["budgetPaused", agg("campaigns", "status", statusSpellingVariants379(["paused"]), "budgetCents")],
-    ["budgetDraft", agg("campaigns", "status", statusSpellingVariants379(["draft"]), "budgetCents")],
-    ["budgetClosed", agg("campaigns", "status", statusSpellingVariants379(["closed", "completed", "cancelled"]), "budgetCents")],
-    ["campsAll", agg("campaigns", null, null)], ["campsLive", agg("campaigns", "status", statusSpellingVariants379(["live"]))],
-    ["campsDraft", agg("campaigns", "status", statusSpellingVariants379(["draft"]))], ["campsPaused", agg("campaigns", "status", statusSpellingVariants379(["paused"]))],
-    ["campsClosed", agg("campaigns", "status", statusSpellingVariants379(["closed", "completed", "cancelled"]))],
+    ["budgetLive", agg("campaigns", "status", campLive402r9, "budgetCents")],
+    ["budgetPaused", agg("campaigns", "status", expandedStatusVariants402r9(["paused"]), "budgetCents")],
+    ["budgetDraft", agg("campaigns", "status", expandedStatusVariants402r9(["draft", "hidden"]), "budgetCents")],
+    ["budgetClosed", agg("campaigns", "status", campClosed402r9, "budgetCents")],
+    ["campsAll", agg("campaigns", null, null)], ["campsLive", agg("campaigns", "status", campLive402r9)],
+    ["campsDraft", agg("campaigns", "status", expandedStatusVariants402r9(["draft", "hidden"]))], ["campsPaused", agg("campaigns", "status", expandedStatusVariants402r9(["paused"]))],
+    ["campsClosed", agg("campaigns", "status", campClosed402r9)],
     ["funded", agg("campaignFunding", null, null, "amountCents")],
     ["ordersAll", agg("orders", null, null)],
     ["ordersAmount", agg("orders", null, null, "amountCents")],
     ["ordersPaid", agg("orders", null, null, "paidCents311")],
     ["ordersViews", agg("orders", null, null, "countedViews")],
     ["availAmount", agg("orders", "status", avail, "amountCents")],
-    ["pendAmount360", agg("orders", "status", ORDER_PENDING_VARIANTS384, "amountCents")],
-    ["pendPaid360", agg("orders", "status", ORDER_PENDING_VARIANTS384, "paidCents311")],
+    ["pendAmount360", agg("orders", "status", pendOrder402r9, "amountCents")],
+    ["pendPaid360", agg("orders", "status", pendOrder402r9, "paidCents311")],
     ["availPaid", agg("orders", "status", avail, "paidCents311")],
-    ["proofWaiting", agg("orders", "status", ORDER_PROOF_VARIANTS384)],
+    ["proofWaiting", agg("orders", "status", expandedStatusVariants402r9(["proof submitted", "submitted", "under review"]))],
     // i375 disputed at-stake (same status set as liability board;
     // orders status+amountCents / status+paidCents311 indexes exist)
-    ["disputedCount375", agg("orders", "status", ORDER_DISPUTED_VARIANTS384)],
-    ["disputedAmount375", agg("orders", "status", ORDER_DISPUTED_VARIANTS384, "amountCents")],
-    ["disputedPaid375", agg("orders", "status", ORDER_DISPUTED_VARIANTS384, "paidCents311")],
-    ["selectedApps", agg("applications", "status", statusSpellingVariants379(["selected"]))],
-    ["appliedApps", agg("applications", "status", APP_WAITING_VARIANTS402)],
-    ["rejectedApps", agg("applications", "status", statusSpellingVariants379(["rejected"]))],
-    ["withdrawnApps384", agg("applications", "status", statusSpellingVariants379(["withdrawn"]))],
+    ["disputedCount375", agg("orders", "status", disp402r9)],
+    ["disputedAmount375", agg("orders", "status", disp402r9, "amountCents")],
+    ["disputedPaid375", agg("orders", "status", disp402r9, "paidCents311")],
+    ["selectedApps", agg("applications", "status", expandedStatusVariants402r9(["selected"]))],
+    ["appliedApps", agg("applications", "status", expandedStatusVariants402r9(["applied", "pending", "shortlisted", "waiting", "new"]))],
+    ["rejectedApps", agg("applications", "status", expandedStatusVariants402r9(["rejected", "declined", "not selected"]))],
+    ["withdrawnApps384", agg("applications", "status", expandedStatusVariants402r9(["withdrawn"]))],
     ["appsAll384", agg("applications", null, null)],
-    ["payoutPaidGross384", agg("payoutRequests", "status", PAYOUT_PAID_VARIANTS384, "amountCents")],
-    ["payoutPaidStatusPaid384", agg("payoutRequests", "status", PAYOUT_PAID_VARIANTS384, "paidCents322")],
+    ["payoutPaidGross384", agg("payoutRequests", "status", payPaid402r9, "amountCents")],
+    ["payoutPaidStatusPaid384", agg("payoutRequests", "status", payPaid402r9, "paidCents322")],
     ["payoutGross", agg("payoutRequests", null, null, "amountCents")],
     ["payoutPaid", agg("payoutRequests", null, null, "paidCents322")],
     ["payoutPendingGross", agg("payoutRequests", "status", pend, "amountCents")],
     ["payoutPendingPaid", agg("payoutRequests", "status", pend, "paidCents322")],
-    ["payoutFailed", agg("payoutRequests", "status", PAYOUT_FAILED_VARIANTS384)],
-    ["payoutFailedGross", agg("payoutRequests", "status", PAYOUT_FAILED_VARIANTS384, "amountCents")],
-    ["payoutFailedPaid", agg("payoutRequests", "status", PAYOUT_FAILED_VARIANTS384, "paidCents322")], // i368 sent part of failed
+    ["payoutFailed", agg("payoutRequests", "status", payFailed402r9)],
+    ["payoutFailedGross", agg("payoutRequests", "status", payFailed402r9, "amountCents")],
+    ["payoutFailedPaid", agg("payoutRequests", "status", payFailed402r9, "paidCents322")], // i368 sent part of failed
     ["bkashPaid", agg("payoutRequests", "method", ["bKash"], "paidCents322")], // i368 method paid USD
     ["nagadPaid", agg("payoutRequests", "method", ["Nagad"], "paidCents322")],
     ["binancePaid", agg("payoutRequests", "method", ["Binance"], "paidCents322")],
-    ["payoutPaidCount", agg("payoutRequests", "status", PAYOUT_PAID_VARIANTS384)],
+    ["payoutPaidCount", agg("payoutRequests", "status", payPaid402r9)],
     ["bkashPendingGross", agg("payoutRequests", "status", pend, "amountCents", ["method", "bKash"])],
     ["bkashPendingPaid", agg("payoutRequests", "status", pend, "paidCents322", ["method", "bKash"])],
     ["bkashGross", agg("payoutRequests", "method", ["bKash"], "amountCents")],
@@ -5021,10 +5094,25 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
 // only a never-funded record deletes. Rules-not-published surfaces as
 // funded-record-rules-pending334, never a silent half-save claim.
 export async function saveCampaignFunding334(adminUid: string, campaignId: string,
-  rec: FundedRecord334, nonce334: string):
+  rec: FundedRecord334, nonce334: string,
+  // i402r9 add-instalment guard: the page sends the instalment it
+  // typed (addCents402r9, negative = correction delta) AND the
+  // recorded total it saw (expectedTotalCents402r9). rec.amountCents
+  // is expected+add. Without this, a stale tab's total diffed
+  // against fresh history silently CANCELLED another tab's
+  // instalment (delta = add - otherTabAdd). Mismatch aborts in-tx.
+  opts402r9?: { addCents402r9: number;
+    expectedTotalCents402r9: number }):
   Promise<{ state: FundedState334; recordedCents: number; flipped: boolean }> {
   const errs = validateFundedRecord334(rec, todayDhaka314());
   if (errs.length) throw new Error(errs[0]);
+  if (opts402r9 && (!Number.isInteger(opts402r9.addCents402r9)
+      || !Number.isInteger(opts402r9.expectedTotalCents402r9)
+      || rec.amountCents !== opts402r9.expectedTotalCents402r9
+        + opts402r9.addCents402r9))
+    throw new Error("funding-add-total-mismatch402r9|"
+      + `${opts402r9.expectedTotalCents402r9}|${opts402r9.addCents402r9}`
+      + `|${rec.amountCents}`); // i402r9 caller arithmetic, never stored
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   let out = { state: "unfunded" as FundedState334, recordedCents: 0, flipped: false };
@@ -5067,6 +5155,16 @@ export async function saveCampaignFunding334(adminUid: string, campaignId: strin
       const existing377 = fundSnap377.exists()
         ? mapFundingInstalments377(fundSnap377.data().instalments377, fundSnap377.data())
         : [];
+      // i402r9 stale-total abort BEFORE delta math (marker path
+      // above already returned, so an idempotent retry of an
+      // applied save is never blocked by a later instalment).
+      if (opts402r9) {
+        const freshTotal402r9 = fundingInstalmentsTotal377(existing377);
+        if (freshTotal402r9 !== opts402r9.expectedTotalCents402r9)
+          throw new Error("funding-stale-total402r9|"
+            + `${opts402r9.expectedTotalCents402r9}|${freshTotal402r9}`
+            + `|${opts402r9.addCents402r9}`);
+      }
       const plan377 = planFundingSave377(existing377, rec, todayDhaka314());
       // i378 funding docs are never deleted (rules deny): a legacy
       // zero doc with no instalments gets a $0 cleared note instead;
@@ -5096,7 +5194,8 @@ export async function saveCampaignFunding334(adminUid: string, campaignId: strin
           target: campaignId,
           detail: `state ${truth.state} recorded ${plan377.totalCents}c attempted ${rec.amountCents}c budget ${budgetCents}c`
             + ` instalments ${instalments378.length}`
-            + (plan377.appended ? ` delta ${plan377.appended.amountCents}c ${plan377.appended.method} ${plan377.appended.receivedDate}` : " no-delta"),
+            + (plan377.appended ? ` delta ${plan377.appended.amountCents}c ${plan377.appended.method} ${plan377.appended.receivedDate}` : " no-delta")
+            + (opts402r9 ? ` add402r9 ${opts402r9.addCents402r9}c expected402r9 ${opts402r9.expectedTotalCents402r9}c` : ""),
           createdAt: serverTimestamp() }); // i334 reference stays out of audit detail
       out = { state: truth.state, recordedCents: plan377.totalCents, flipped };
     }), 8000);
@@ -5123,6 +5222,17 @@ export async function fetchLiability334(): Promise<LiabilityBoard334> {
   // the board showed "—" even after single-field indexes went live.
   const aggOne = async (col: string, statuses: string[] | null,
     field: string): Promise<number | null> => {
+    // i402r9 chunk expanded spelling lists past the 30-value cap;
+    // any chunk failing nulls the sum, never a partial total.
+    if (statuses && statuses.length > 30) {
+      const chunks402r9: string[][] = [];
+      for (let i = 0; i < statuses.length; i += 30)
+        chunks402r9.push(statuses.slice(i, i + 30));
+      const vals402r9 = await Promise.all(chunks402r9.map((c) =>
+        aggOne(col, c, field)));
+      return vals402r9.some((v) => v === null) ? null
+        : vals402r9.reduce<number>((a, v) => a + (v as number), 0);
+    }
     try {
       const q = statuses
         ? fs.query(fs.collection(db, col), fs.where("status", "in", statuses))
@@ -5148,20 +5258,40 @@ export async function fetchLiability334(): Promise<LiabilityBoard334> {
     return out; };
   const [avail, pend, disp, reserved, funded, liveBudget, paidOut371,
     payAll385, payFailed385, payPaid385, fundedNonZero385] = await Promise.all([
-    agg("orders", ORDER_AVAILABLE_VARIANTS384, ["amountCents", "paidCents311"]),
-    agg("orders", ORDER_PENDING_VARIANTS384, ["amountCents", "paidCents311"]),
-    agg("orders", ORDER_DISPUTED_VARIANTS384, ["amountCents", "paidCents311"]),
-    agg("payoutRequests", PAYOUT_PENDING_VARIANTS379,
+    // i402r9 expanded spellings + canonical synonyms (see
+    // fetchAdminMoney345): padded/UPPER_/Title- legacy statuses
+    // were silently missing from owed/pending/disputed/reserved.
+    agg("orders", expandedStatusVariants402r9(
+      ["pending payment", "payment pending", "completed", "complete"]),
+      ["amountCents", "paidCents311"]),
+    agg("orders", expandedStatusVariants402r9(
+      ["approved", "proof approved"]), ["amountCents", "paidCents311"]),
+    agg("orders", expandedStatusVariants402r9(
+      ["dispute open", "disputed", "dispute"]),
+      ["amountCents", "paidCents311"]),
+    agg("payoutRequests", expandedStatusVariants402r9(
+      ["requested", "processing", "pending", "pending payment", "approved", "scheduled",
+       "in progress"]),
       ["amountCents", "paidCents322"]), // i384 every pending spelling reserved
     agg("campaignFunding", null, ["amountCents"]),
-    agg("campaigns", statusSpellingVariants379(["live", "paused"]), ["budgetCents"]),
+    agg("campaigns", expandedStatusVariants402r9(
+      ["live", "active", "open", "published", "paused"]), ["budgetCents"]),
     agg("payoutRequests", null, ["paidCents322"]), // i371 already-paid for coverage
     // i385 unknown-status payout remainder (residual) is reserved too:
     // the loaded fallback always held it as owed, the aggregate board
     // silently excluded it, so Σ owed changed with the data path.
     agg("payoutRequests", null, ["amountCents", "paidCents322"]),
-    agg("payoutRequests", PAYOUT_FAILED_VARIANTS384, ["amountCents", "paidCents322"]),
-    agg("payoutRequests", PAYOUT_PAID_VARIANTS384, ["amountCents", "paidCents322"]),
+    agg("payoutRequests", expandedStatusVariants402r9(
+      ["failed", "failure", "returned", "rejected", "declined",
+       "cancelled", "canceled"]), ["amountCents", "paidCents322"]),
+    // i402r9 paid synonyms (paid out/disbursed/settled/...) were
+    // missing here, so they fell into the unknown residual below
+    // and their remainder was counted as still-owed reserved.
+    agg("payoutRequests", expandedStatusVariants402r9(
+      ["paid", "paid out", "completed", "complete", "success",
+       "successful", "sent", "disbursed", "payment sent",
+       "payout sent", "transferred", "settled", "released"]),
+      ["amountCents", "paidCents322"]),
     // i385 "(N records)" counts records carrying money, not $0
     // cleared docs; a failed count nulls only the count, not the sum.
     (async (): Promise<number | null> => { try {
@@ -5345,8 +5475,11 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
 // for the delta only, in the same transaction.
 // i402m pre-transfer payout claim: two admin sessions must never
 // both send the same payout externally before a receipt exists.
-// Opening the pay sheet claims it for 15 minutes (session-scoped);
-// another session is blocked at sheet-open AND at record time.
+// i402r9 DURABLE claim (ChatGPT debate): expiry must NEVER silently
+// return an uncertain payout to payable — the first session may
+// already have sent money externally. Another session is blocked at
+// sheet-open AND record time regardless of claim age; release needs
+// explicit confirm the transfer did NOT happen.
 export async function claimPayout402(id: string, session402: string) {
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
@@ -5356,15 +5489,16 @@ export async function claimPayout402(id: string, session402: string) {
     const now402 = Date.now();
     if (snap402.exists()) {
       const c402 = snap402.data();
-      if (String(c402.session402 || "") !== session402
-          && Number(c402.expiresMs402 || 0) > now402)
-        throw new Error("payout-claimed402");
+      if (String(c402.session402 || "") !== session402)
+        throw new Error("payout-claimed402"); // i402r9 no expiry takeover
     }
     tx.set(ref402, { payoutId: id, session402,
-      expiresMs402: now402 + 15 * 60e3, updatedAt: serverTimestamp() });
+      expiresMs402: now402 + 365 * 24 * 60 * 60e3 /* i402r9 durable */, updatedAt: serverTimestamp() });
   }), 8000);
 }
-export async function releasePayoutClaim402(id: string, session402: string) {
+export async function releasePayoutClaim402(id: string, session402: string,
+    confirmNotSent402r9 = false) {
+  if (!confirmNotSent402r9) return; // i402r9 explicit confirm only
   try {
     const { db } = await import("@/lib/firebase");
     const { doc, runTransaction } = await import("firebase/firestore");
@@ -5375,7 +5509,14 @@ export async function releasePayoutClaim402(id: string, session402: string) {
           && String(snap402.data().session402 || "") === session402)
         tx.delete(ref402);
     }), 8000);
-  } catch { /* claim expires in 15m anyway */ }
+  } catch { /* i402r9 claim stays durable on failure */ }
+}
+// i402r9 explicit takeover release: caller MUST have confirmed with
+// the owner that the earlier transfer did NOT happen.
+export async function forceReleasePayoutClaim402r9(id: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, deleteDoc } = await import("firebase/firestore");
+  await timeout(deleteDoc(doc(db, "payoutClaims402", id)), 8000);
 }
 export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
   opts324?: { walletOverrideReason324?: string; fxOverrideReason376?: string;
@@ -5402,9 +5543,8 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
       const claimSnap402 = await tx.get(doc(db, "payoutClaims402", id));
       if (claimSnap402.exists()) {
         const c402 = claimSnap402.data();
-        if (Number(c402.expiresMs402 || 0) > Date.now()
-            && String(c402.session402 || "") !== String(opts324?.claimSession402 || ""))
-          throw new Error("payout-claimed402");
+        if (String(c402.session402 || "") !== String(opts324?.claimSession402 || ""))
+          throw new Error("payout-claimed402"); // i402r9 original session only, any age
       }
       const st371 = payoutStatus98(String(d.status || "")); // i371 legacy variants too
       if (st371 === "paid") throw new Error("payout-terminal-paid268"); // completed/success/sent
@@ -6648,20 +6788,34 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
         && !(CAMPAIGN_TRANSITIONS360[curStatus360] || []).includes(f.status)
         && !(curStatus360 === "" && f.status === "draft")) // i386 unknown -> draft recovery
       throw new Error("campaign-transition-invalid360"); // i360 edit cannot jump states
-    const sel309 = Number.isInteger(d.selectedCount239) ? Number(d.selectedCount239)
+    const counter309 = Number.isInteger(d.selectedCount239) ? Number(d.selectedCount239)
       : Number.isFinite(Number(d.selected)) ? Math.floor(Number(d.selected)) : selectedCount;
+    // i402r9 counter 0/missing used to SKIP the whole commitments
+    // check (and slots-below-selected), so a drifted/legacy counter
+    // let a budget/slots cut land under real selected promoters and
+    // live orders. Always count real selected applications (padded
+    // spellings too) + non-excluded orders in-tx; the counter is
+    // only a floor, never the gate. i386: reads inside the tx, a
+    // select/approve landing mid-edit cannot slip under the cut.
+    const txGet386 = tx.get as unknown as (q: unknown) =>
+      Promise<{ docs: { data: () => Record<string, unknown> }[];
+        size: number }>;
+    const orders314 = await txGet386(query(collection(db, "orders"),
+      where("campaignId", "==", id), lim314(501))); // i386 sentinel
+    const selApps402r9 = await txGet386(query(collection(db, "applications"),
+      where("campaignId", "==", id),
+      where("status", "in", expandedStatusVariants402r9(["selected"])),
+      lim314(501)));
+    if (orders314.size > 500 || selApps402r9.size > 500)
+      throw new Error("campaign-commitments-unverifiable374");
+    const sel309 = Math.max(counter309,
+      selApps402r9.docs.filter((x) =>
+        appStatus387(x.data().status) === "selected").length,
+      orders314.docs.filter((x) => !["cancelled", "canceled",
+        "rejected", "declined", "expired", "withdrawn"]
+        .includes(normStatus98(String(x.data().status || "")))).length);
     if (f.creatorsNeeded < sel309) throw new Error("slots-below-selected");
     if (sel309 > 0) { // i314 edit cannot break budget: existing caps + future slots must fit
-      // i386 commitments read INSIDE the tx: the old pre-tx read let
-      // a select/approve landing between read and commit slip a
-      // budget cut under fresh commitments.
-      const txGet386 = tx.get as unknown as (q: unknown) =>
-        Promise<{ docs: { data: () => Record<string, unknown> }[];
-          size: number }>;
-      const orders314 = await txGet386(query(collection(db, "orders"),
-        where("campaignId", "==", id), lim314(501))); // i386 sentinel
-      if (orders314.size > 500)
-        throw new Error("campaign-commitments-unverifiable374");
       // i392 same pure formula the edit confirm shows the owner
       // (caps incl. i386 legacy-amount floor, approved, future cap)
       const newBudget314 = Number(data309.budgetCents || 0);
@@ -6681,7 +6835,11 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
           reference: String(fundSnap376.data().reference || "") } : null;
     data309.funded = fundedTruth334({ budgetCents: Number(data309.budgetCents || 0),
       record: fundRec376 }).state === "funded";
-    tx.update(doc(db, "campaigns", id), { ...data309, updatedAt: serverTimestamp() });
+    // i402r9 heal a drifted/missing counter in the same write
+    tx.update(doc(db, "campaigns", id), { ...data309,
+      ...(d.selectedCount239 !== sel309
+        ? { selectedCount239: sel309 } : {}),
+      updatedAt: serverTimestamp() });
   }), 8000);
 }
 // i308 applied count: promoters cannot write campaigns (admin-only rules),
@@ -6989,11 +7147,32 @@ export function statusSpellingVariants379(bases379: string[]): string[] {
 }
 export const seedStatusVariants379 = (): string[] =>
   statusSpellingVariants379(SEED_MONEY_STATUSES379);
+// i402r9 expanded spellings for AGGREGATE / slot-count queries only:
+// statusSpellingVariants379 misses padded (" selected"), UPPER_
+// underscore/hyphen and Title-Hyphen forms, so a legacy doc in one
+// of those spellings was invisible to liability/owed sums and to
+// the selection slot count (canonicalisers trim/normalise them, so
+// every other surface counted them). Lists can exceed Firestore's
+// 30-value `in` cap — aggregate callers chunk (see fetchLiability334
+// / fetchAdminMoney345); never use this in a queue query.
+export function expandedStatusVariants402r9(bases: string[]): string[] {
+  const out = new Set<string>();
+  for (const base of bases) {
+    const title = base.replace(/\b\w/g, (c) => c.toUpperCase());
+    const upper = base.toUpperCase();
+    for (const v of [base, title, upper,
+        base.replace(/ /g, "_"), base.replace(/ /g, "-"),
+        title.replace(/ /g, "_"), title.replace(/ /g, "-"),
+        upper.replace(/ /g, "_"), upper.replace(/ /g, "-"),
+        ` ${base}`, `${base} `, ` ${title}`, `${title} `]) out.add(v);
+  }
+  return [...out];
+}
 // i379 payout pending spellings for actionable segment + triage:
 // counts/money already accept Title/UPPER/underscore variants, so a
 // "Requested" payout was counted pending but buried behind history.
 export const PAYOUT_PENDING_VARIANTS379 = statusSpellingVariants379(
-  ["requested", "processing", "pending", "approved", "scheduled",
+  ["requested", "processing", "pending", "pending payment", "approved", "scheduled",
    "in progress"]);
 // i384 ONE spelling set per money/queue state, shared by counts,
 // All-amounts, liability board, triage and queue segments. Before:
@@ -7589,70 +7768,93 @@ export async function markDeletionHandled308(uid: string,
   if (deletionStatus391(prev309.status) !== "requested"
       && !(allowResidual392 && deletionResidual392(prev309.status)))
     throw new Error("deletion-not-requested313"); // i391 variant spellings decidable; never hide a profile without a request
-  { // i390 settlement: canonical status handling + BALANCE-based.
-    // Was raw lowercase existence lists: "PENDING"/"Open"/"Completed"
-    // variants and approved-pending money slipped through, while a
-    // fully-paid legacy "completed" order blocked forever at $0.
-    // Bounded per-uid reads, fail-closed past the cap.
-    const rows390 = async (col: string, field: string) => {
-      const snap = await timeout(fs390.getDocs(fs390.query(
-        fs390.collection(db, col), fs390.where(field, "==", uid),
-        fs390.limit(501))));
-      if (snap.size > 500)
-        throw new Error("deletion-settlement-unverifiable353");
-      return snap.docs.map((d) => d.data() as Record<string, unknown>);
-    };
-    try {
-      const [payouts390, disputes390, orders390] = await Promise.all([
-        rows390("payoutRequests", "ownerUid"),
-        rows390("disputes", "raisedBy"),
-        rows390("orders", "creatorUid")]);
+  // i402r9 settlement INSIDE the transaction: the old pre-tx reads
+  // let a payout/order/dispute/application landing between check
+  // and commit be hidden under a handled deletion. Waiting/selected
+  // applications were not checked at all (a waiting promoter could
+  // be hidden, then selected). Paid-status partial balances were
+  // also invisible: a "paid" order/payout with an explicit
+  // paidCents below gross still owes the remainder (legacy paid
+  // with NO paidCents field = fully paid, remainder 0, unchanged).
+  let phase402r9 = "settlement";
+  try {
+    await timeout(fs390.runTransaction(db, async (tx) => {
+      phase402r9 = "settlement";
+      const ref390 = fs390.doc(db, "users", uid);
+      const cur390 = ((await tx.get(ref390)).data()?.deletionRequest
+        || {}) as Record<string, unknown>;
+      if (deletionStatus391(cur390.status) === "handled") return;
+      // i390 a re-request landing since the pre-read is never
+      // silently overwritten/handled unseen.
+      if ((deletionStatus391(cur390.status) !== "requested"
+          && !(allowResidual392 && deletionResidual392(cur390.status)))
+          || String(cur390.at || "") !== String(prev309.at || ""))
+        throw new Error("deletion-changed390");
+      const txGet402r9 = tx.get as unknown as (q: unknown) =>
+        Promise<{ docs: { data: () => Record<string, unknown> }[];
+          size: number }>;
+      const rows402r9 = async (col: string, field: string) => {
+        const snap = await txGet402r9(fs390.query(
+          fs390.collection(db, col), fs390.where(field, "==", uid),
+          fs390.limit(501)));
+        if (snap.size > 500)
+          throw new Error("deletion-settlement-unverifiable353");
+        return snap.docs.map((d) => d.data());
+      };
+      const payouts390 = await rows402r9("payoutRequests", "ownerUid");
+      const disputes390 = await rows402r9("disputes", "raisedBy");
+      const orders390 = await rows402r9("orders", "creatorUid");
+      const apps402r9 = await rows402r9("applications", "creatorUid");
       const payoutOwed390 = payouts390.some((x) =>
-        ["pending", "unknown"].includes(payoutStatus98(String(x.status || "")))
+        ["pending", "unknown", "paid"].includes(
+          payoutStatus98(String(x.status || ""))) // i402r9 paid-partial remainder owed
         && payoutRemainingCents322(x as never) > 0);
-      const disputeOpen390 = disputes390.some((x) =>
-        normStatus98(String(x.status || "")) === "open");
+      const disputeOpen390 = disputes390.some((x) => {
+        const st402r9 = normStatus98(String(x.status || ""));
+        return !["resolved", "resolved promoter", "resolved closed",
+          "closed", "handled", "done", "completed", "complete",
+          "cancelled", "canceled"].includes(st402r9); // i402r9 unknown/open variants fail closed
+      });
       const orderOwed390 = orders390.some((x) => {
         const st390 = String(x.status || "");
         const money390 = orderMoneyState98(st390) === "available"
-          || orderMoneyState311(st390) === "pending"; // incl. approved-pending
+          || orderMoneyState311(st390) === "pending" // incl. approved-pending
+          || (orderMoneyState98(st390) === "paid"
+            && Number.isInteger(x.paidCents311)); // i402r9 paid-partial
         const rest390 = centsOf250(x as never)
           - (Number.isInteger(x.paidCents311) ? Number(x.paidCents311) : 0);
         return money390 && rest390 > 0;
       });
-      // i398 any non-terminal order (checking/pending/disputed/
-      // unknown) blocks handled — a $0 checking order today can
-      // still earn tomorrow; hiding the profile under it strands
-      // the work. Only paid/excluded orders are truly finished.
+      // i398 any non-terminal order blocks handled (see
+      // deletionActiveOrders398); only paid/excluded are finished.
       const active398 = deletionActiveOrders398(orders390);
-      if (payoutOwed390 || disputeOpen390 || orderOwed390
-          || active398.count > 0)
-        throw new Error(active398.count > 0 && !orderOwed390
-          ? `deletion-active-orders398|${active398.count}|${active398.grossCents}|${active398.paidCents}|${active398.remainingCents}|${active398.unknownCount}`
-          : "deletion-balance343");
-    } catch (e353) {
-      if ((e353 as Error)?.message === "deletion-balance343"
-          || String((e353 as Error)?.message || "")
-            .startsWith("deletion-active-orders398")) throw e353;
-      throw new Error("deletion-settlement-unverifiable353");
-    } }
-  // i390 tx re-read: a re-request (new reason/at) landing between
-  // check and commit is never silently overwritten/handled unseen.
-  await timeout(fs390.runTransaction(db, async (tx) => {
-    const ref390 = fs390.doc(db, "users", uid);
-    const cur390 = ((await tx.get(ref390)).data()?.deletionRequest
-      || {}) as Record<string, unknown>;
-    if (deletionStatus391(cur390.status) === "handled") return;
-    if ((deletionStatus391(cur390.status) !== "requested"
-        && !(allowResidual392 && deletionResidual392(cur390.status)))
-        || String(cur390.at || "") !== String(prev309.at || ""))
-      throw new Error("deletion-changed390");
-    tx.set(ref390, { deletionRequest: { ...cur390, status: "handled",
-      handledAt: new Date().toISOString() }, publicVisible: false },
-      { merge: true });
-    tx.set(fs390.doc(db, "creators", uid),
-      { publicVisible: false }, { merge: true });
-  }), 8000);
+      const waiting402r9 = apps402r9.filter((x) =>
+        appStatus387(x.status) === "applied").length;
+      const selected402r9 = apps402r9.filter((x) =>
+        appStatus387(x.status) === "selected").length;
+      if (payoutOwed390 || disputeOpen390 || orderOwed390)
+        throw new Error("deletion-balance343");
+      if (active398.count > 0)
+        throw new Error(`deletion-active-orders398|${active398.count}|${active398.grossCents}|${active398.paidCents}|${active398.remainingCents}|${active398.unknownCount}`);
+      if (waiting402r9 > 0 || selected402r9 > 0)
+        throw new Error("deletion-waiting-applications402r9|"
+          + `${waiting402r9}|${selected402r9}`);
+      phase402r9 = "write";
+      tx.set(ref390, { deletionRequest: { ...cur390, status: "handled",
+        handledAt: new Date().toISOString() }, publicVisible: false },
+        { merge: true });
+      tx.set(fs390.doc(db, "creators", uid),
+        { publicVisible: false }, { merge: true });
+    }), 8000);
+  } catch (e402r9) {
+    const msg402r9 = String((e402r9 as Error)?.message || "");
+    if (msg402r9 === "deletion-balance343"
+        || msg402r9 === "deletion-changed390"
+        || msg402r9.startsWith("deletion-active-orders398")
+        || msg402r9.startsWith("deletion-waiting-applications402r9")
+        || phase402r9 === "write") throw e402r9;
+    throw new Error("deletion-settlement-unverifiable353");
+  }
 }
 export type ContactMsg308 = { id: string; topic: string; email: string; reference: string; message: string; status: string; senderUid: string; createdAt?: string };
 // i329 (0.9) contact inbox: open segment first, ordered, 50/page.

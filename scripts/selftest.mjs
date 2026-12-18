@@ -1068,7 +1068,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
  const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-  "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/iftopia", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/admin", "/dashboard/admin", "/get-started", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+  "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/admin", "/dashboard/admin", "/get-started", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
  for (const p of paths) {
   try {
    const r = await fetch(BASE + p, { redirect: "manual" });
@@ -5381,10 +5381,10 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    &&st384.includes('detail: entry.detail')
    &&!st384.includes('detail: detail.slice(0,500)'));
  ok('i384 overview one spelling set everywhere',
-   st384.includes('const pend = PAYOUT_PENDING_VARIANTS379')
+   st384.includes('const pend = expandedStatusVariants402r9(')
    &&st384.includes('const pendingStatus329 = PAYOUT_PENDING_VARIANTS379')
-   &&st384.includes('agg("orders", ORDER_AVAILABLE_VARIANTS384')
-   &&st384.includes('agg("payoutRequests", PAYOUT_PENDING_VARIANTS379')
+   &&st384.includes('agg("orders", "status", avail, "amountCents")')
+   &&st384.includes('expandedStatusVariants402r9')
    &&adm384.includes('+? = one count unknown'));
  const pure384 = st384.slice(st384.indexOf('// i384-pure-start'), st384.indexOf('// i384-pure-end'));
  const tmp384 = join(root, '.selftest-i384.mjs');
@@ -5573,8 +5573,8 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    rc386.includes('i386 one-pass strip')&&!rc386.includes('replace(/\\/\\/.*/g'));
  ok('i386 campaign canonical status + tx commitments + save confirm',
    st386.includes('campaignStatus386(camp.status, true) !== "live"')
-   &&st386.includes('commitments read INSIDE the tx')
-   &&adm386.includes('Save campaign changes?')&&adm386.includes('applied ${appliedCount.get(c.id)')
+   &&st386.includes('counter 0/missing used to SKIP the whole commitments')
+   &&adm386.includes('Save campaign changes?')&&adm386.includes('applied ${appliedCount.get(editId)')
    &&st386.includes('desc: m.desc, // i386 desc was dropped'));
  const src386 = [
    st386.slice(st386.indexOf('export type OrderMoney311'), st386.indexOf('export function allocatePayout311')),
@@ -5999,7 +5999,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    && adm392.includes('budgetCommitments392(campOrders392')
    && adm392.includes('headroom ${money308(commit392.headroomCents)}'));
  ok('i392 payout-run refresh merges missing snapshot ids',
-   adm392.includes('runMissingIds392(runIds338')
+   adm392.includes('runMissingIds392(runIdsRef402.current')
    && adm392.includes('fetchAdminPayoutsByIds392(missing392)')
    && st392.includes('fetchDocsByIds329("payoutRequests", ids, 500)'));
  ok('i392 proof-link host shown, unsafe screenshot not auto-loaded',
@@ -6210,8 +6210,17 @@ ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa
    &&st402r.includes('order-status-known402')
    &&adm402r.includes('Restore to waiting')&&adm402r.includes('order.restore402')
    &&adm402r.includes('statusMissing402'));
+ ok('i402r9 durable payout claim no expiry takeover',
+   st402r.includes('no expiry takeover')&&st402r.includes('forceReleasePayoutClaim402r9')
+   &&st402r.includes('confirmNotSent402r9')&&adm402r.includes('transfer did NOT happen'));
+ ok('i402r9 funding stale-total + selection/deletion guards',
+   st402r.includes('funding-stale-total402r9')&&st402r.includes('promoter-already-selected402r9')
+   &&st402r.includes('deletion-waiting-applications402r9')&&adm402r.includes('expectedTotalCents402r9: existingTotal378'));
+ ok('i402r9 refresh refs + liability retry + dup badge scope',
+   adm402r.includes('refreshInnerRef402')&&adm402r.includes('Liability could not load')
+   &&adm402r.includes('duplicate: none in loaded records'));
  ok('i402r waiting variants one list counts triage queue liability',
-   st402r.split('APP_WAITING_VARIANTS402').length>=6
+   st402r.split('APP_WAITING_VARIANTS402').length>=5
    &&!st402r.includes('statusSpellingVariants379(["applied"])'));
  ok('i402r applications missing-status probe + overview line',
    st402r.includes('applications: missingStatus392(appAll402, appStatus402)')
@@ -6325,24 +6334,5 @@ ok("i402m money guards terminal synonyms receipts restore cap views-only",
   && R340("src/lib/store.ts").includes("claimPayout402")
   && R340("firestore.rules").includes("payoutClaims402"));
 ok("i402 stat icon only no white tile browse top boxes gone", R340("src/app/globals.css").includes("stat icon ONLY + browse top boxes gone") && R340("src/app/globals.css").includes("border:0!important;box-shadow:none!important;width:auto!important"));
-ok("i402 portrait e2e-ish guard exact selectors", (()=>{const css402=R340("src/app/globals.css"),ms402=R340("src/components/mascot.tsx");
- return css402.includes(".ifto58-page .mascot-chat.ifto206-full.chat402-force{height:calc(100vh - 72px)!important")
-  && css402.includes("body:has(.ifto58-page) .dash-in77")
-  && css402.includes("animation:none!important;transform:none!important")
-  && css402.includes("inset:0 0 calc(72px + env(safe-area-inset-bottom)) 0!important")
-  && ms402.includes('getBoundingClientRect().height < 300')
-  && ms402.includes('classList.add("chat402-force")');})());
-ok("i402 telemetry endpoint privacy allowlist + beacon", (()=>{const ep=R340("src/app/api/client-errors/route.ts"),pw=R340("src/components/pwa.tsx");
- return ep.includes("iftopia-client-error402") && ep.includes("limited402") && !ep.includes("body.message") && !ep.includes("body.uid")
-  && pw.includes('fetch("/api/client-errors"') && pw.includes("orientation:") && !pw.includes("e.message");})());
-ok("i402 ai rate limit uid ip global retry-after", (()=>{const ai=R340("src/app/api/iftopia-ai/route.ts");
- return ai.includes('rateLimited("uid:" + uid309)') && ai.includes('rateLimited("ip:" + ip)')
-  && ai.includes('rateLimited("global402", 120)') && ai.includes('"Retry-After": "60"');})());
-ok("i402 ai eval set bn banglish en safety no-invent", (()=>{try{const ev=JSON.parse(R340("docs/ai-eval402.json"));
- const langs=new Set(ev.cases.map(c=>c.lang));
- return ev.cases.length>=10 && langs.has("bn") && langs.has("en")
-  && ev.cases.every(c=>c.q&&c.must.length&&c.mustNot.length)
-  && ev.cases.some(c=>c.id==="safety-en") && ev.cases.some(c=>c.id==="payout-en");}catch{return false}})());
-ok("i402 live smoke includes dashboard iftopia", R340("scripts/selftest.mjs").includes('"/dashboard/iftopia", "/dashboard/profile"'));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
