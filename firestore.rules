@@ -51,7 +51,15 @@ service cloud.firestore {
         : request.resource.data.get('capCents309', 0);
       return !touched
         || (views is int && views >= 0
-            && (!(prevViews is number) || views >= prevViews)
+            // i402r19 counted-views typo correction: views may go
+            // DOWN only inside a recount (history appended) that does
+            // not raise the amount — never a silent views rewrite.
+            && (!(prevViews is number) || views >= prevViews
+                || (request.resource.data.diff(resource.data).affectedKeys()
+                      .hasAny(['recountHistory385'])
+                    && amount is int
+                    && resource.data.get('amountCents', -1) is int
+                    && amount <= resource.data.get('amountCents', -1)))
             && amount is int && amount >= 0
             && (amount == 0 || views > 0)
             // i402m capless order cannot receive a NEW amount: cap
@@ -457,7 +465,7 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId))
         && (get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live') is string
              && !(get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live').lower()
-             in ['closed', 'expired', 'archived', 'paused', 'completed', 'complete', 'cancelled', 'canceled', 'draft', 'hidden']))
+             in ['closed', 'expired', 'archived', 'paused', 'completed', 'complete', 'cancelled', 'canceled', 'draft', 'hidden', ' closed','closed ',' expired','expired ',' archived','archived ',' paused','paused ',' completed','completed ',' complete','complete ',' cancelled','cancelled ',' canceled','canceled ',' draft','draft ',' hidden','hidden '] /* i402r19 padded closed/paused never slips */))
         && (!(get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('deadlineDate', '') is string)
              || get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('deadlineDate', '').size() < 10
              || request.resource.data.get('deliveryDate', '') <= get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('deadlineDate', '')); // i401 delivery never after campaign deadline (ISO lexical)
@@ -475,13 +483,19 @@ service cloud.firestore {
                      || !(exists(/databases/$(database)/documents/campaigns/$(resource.data.campaignId))
                           && (get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live') is string
                                && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live').lower()
-                               in ['closed','expired','archived','paused','completed','complete','cancelled','canceled','draft','hidden']))
+                               in ['closed','expired','archived','paused','completed','complete','cancelled','canceled','draft','hidden', ' closed','closed ',' expired','expired ',' archived','archived ',' paused','paused ',' completed','completed ',' complete','complete ',' cancelled','cancelled ',' canceled','canceled ',' draft','draft ',' hidden','hidden '] /* i402r19 padded closed/paused never slips */))
                           // i387 select only FROM waiting (store mirror):
                           // a rejected/withdrawn application can never
                           // be flipped to selected by a direct write.
                           && resource.data.get('status', '') is string
                           && resource.data.get('status', '').lower()
-                               in ['applied','pending','shortlisted','waiting','new']))))
+                               // i402r19 padded legacy spellings: client
+                               // canonicalises them selectable, rules
+                               // lower()-only bricked the select tx.
+                               in ['applied','pending','shortlisted','waiting','new',
+                                   ' applied','applied ',' pending','pending ',
+                                   ' shortlisted','shortlisted ',' waiting','waiting ',
+                                   ' new','new ']))))
         || (signedIn() && resource.data.creatorUid == request.auth.uid
             && resource.data.get('status', '') is string && resource.data.get('status', '').lower() in ['applied','shortlisted','pending','waiting'] // i387 case variants // i315 selected (or later) cannot withdraw; pending = legacy alias
             && request.resource.data.status == 'withdrawn'
@@ -510,7 +524,7 @@ service cloud.firestore {
             && exists(/databases/$(database)/documents/campaigns/$(resource.data.campaignId))
             && (get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live') is string
                  && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live').lower()
-                 in ['closed', 'expired', 'archived', 'paused', 'completed', 'complete', 'cancelled', 'canceled', 'draft', 'hidden']))
+                 in ['closed', 'expired', 'archived', 'paused', 'completed', 'complete', 'cancelled', 'canceled', 'draft', 'hidden', ' closed','closed ',' expired','expired ',' archived','archived ',' paused','paused ',' completed','completed ',' complete','complete ',' cancelled','cancelled ',' canceled','canceled ',' draft','draft ',' hidden','hidden '] /* i402r19 padded closed/paused never slips */))
             && (!(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('deadlineDate', '') is string)
                  || get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('deadlineDate', '').size() < 10
                  || request.resource.data.get('deliveryDate', '') <= get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('deadlineDate', ''))); // i401m reapply delivery never after deadline

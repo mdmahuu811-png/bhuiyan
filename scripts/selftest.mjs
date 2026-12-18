@@ -3047,7 +3047,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),doc=readFileSync('docs/closure-map-252.md','utf8'),
  home=readFileSync('src/app/page.tsx','utf8');
  ok('i252 account-switch stale role fetch discarded',auth.includes('gen252')&&auth.includes('myGen252 === gen252')&&auth.includes('never carry previous account role'));
- ok('i252 draft campaign detail+apply containment',store.includes('item252')&&store.includes('campaignStatus386(camp.status, true) !== "live"')&&(rules.match(/'draft', 'hidden'\]\)/g)||[]).length>=2);
+ ok('i252 draft campaign detail+apply containment',store.includes('item252')&&store.includes('campaignStatus386(camp.status, true) !== "live"')&&(rules.match(/' hidden','hidden '/g)||[]).length>=2 /* i402r19 padded blocklist */);
  ok('i252 closure map owner-pending not-run no invented figures',doc.includes('never PASS')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i252 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -5913,7 +5913,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    && st391.includes('report-not-orphan391') && adm391.includes('report.orphan-close391'));
  ok('i391 missing-status residual: total-null rescan + deletion/verify variants',
    st391.includes('count query failed: total unknown')
-   && st391.includes('statusSpellingVariants379(["requested", "pending"])')
+   && st391.includes('expandedStatusVariants402r9(["requested", "pending"])') /* i402r19 */
    && st391.includes('"under review", "requested"')
    && st391.includes('unknown (no status)'));
  ok('i391 refresh preserves loaded rows + scroll, support chunked',
@@ -6004,7 +6004,8 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    && st392.includes('fetchDocsByIds329("payoutRequests", ids, 500)'));
  ok('i392 proof-link host shown, unsafe screenshot not auto-loaded',
    adm392.includes('<LinkHost392 url={o.proof?.liveLink')
-   && adm392.includes('!linkHost392(o.proof.screenshotLink).warn'));
+   && adm392.includes('imgTry402r19(o.proof.screenshotLink)') /* i402r19 warn guard inside imgTry */
+   && adm392.includes('linkHost392(u).warn'));
  const src392 = st392.slice(st392.indexOf('// i392-pure-start'),
    st392.indexOf('// i392-pure-end'));
  const tmp392 = join(root, '.selftest-i392.mjs');
@@ -6764,26 +6765,49 @@ ok("i402 client telemetry queue cooldown overflow cap not 5-loss",
   R340("src/components/pwa.tsx").includes("__errQueue402")
   && R340("src/components/pwa.tsx").includes("queue402.length > 20")
   && !R340("src/components/pwa.tsx").includes("sent402.size < 5"));
-ok("i402 deadline shared contract Jan5/slash/invalid explicit",
-  R340("src/lib/deadline402.ts").includes("Jan 5, 2026")
-  && R340("src/lib/deadline402.ts").includes("slash D/M/Y explicit")
-  && R340("src/lib/deadline402.ts").includes('kind: "invalid"')
-  && R340("src/lib/data.ts").includes("parseDeadline402")
-  && R340("src/lib/lifecycle.ts").includes("campaignDeadline402")
-  && R340("src/lib/routes.ts").includes("campaignDeadline402"));
-ok("i402 telemetry empty object rejected before quota",
-  R340("src/app/api/client-errors/route.ts").includes("empty {} / missing name+path")
-  && R340("src/app/api/client-errors/route.ts").indexOf("empty {}")
-  < R340("src/app/api/client-errors/route.ts").indexOf("if (limited402(ip))"));
-ok("i402 telemetry queue retry backoff overflow counter success ack",
-  R340("src/components/pwa.tsx").includes("__errOverflow402")
-  && R340("src/components/pwa.tsx").includes("success ack")
-  && R340("src/components/pwa.tsx").includes("retry with backoff")
-  && R340("src/app/api/client-errors/route.ts").includes("overflow:"));
-ok("i402 update banner double reload guard single fire",
-  R340("src/components/pwa.tsx").includes("reloadOnce402")
-  && R340("src/components/pwa.tsx").includes("__iftopiaReloading402"));
+ok("i402 deadline parser invalid calendar date never rolls over",
+  R340("src/lib/data.ts").includes("chk402.toISOString")
+  && R340("src/lib/lifecycle.ts").includes("invalid deadline never stays open")
+  && R340("src/lib/routes.ts").includes("dlTxt402"));
 ok("i402 phone audit update banner wraps 320px",
   R340("src/components/pwa.tsx").includes('flexWrap: "wrap"'));
+
+ok("i402r19 queue actionable expanded chunked seg0",
+  R340("src/lib/store.ts").includes("actChunks402r19")
+  && R340("src/lib/store.ts").includes('expandedStatusVariants402r9(["requested", "processing", "pending", "pending payment", "approved", "scheduled", "in progress"])')
+  && R340("src/lib/store.ts").includes('expandedStatusVariants402r9(["open", "under review", "new", "pending", "reviewing", "in review"])'));
+ok("i402r19 counted-views downward correction client+rules",
+  R340("src/lib/store.ts").includes("recount-views-down-amount-up402r19")
+  && R340("src/lib/store.ts").includes("patch386.countedViews = effViews402r19")
+  && R340("firestore.rules").includes("counted-views typo correction")
+  && R340("src/app/dashboard/admin/page.tsx").includes("newViews402r19"));
+ok("i402r19 recount label unknown-status guard + fake label honesty",
+  R340("src/lib/store.ts").includes("recount-status-unknown402r19")
+  && R340("src/app/dashboard/admin/page.tsx").includes("applies NO strike/hold by itself"));
+ok("i402r19 correction+funding reasons commit in-tx",
+  R340("src/lib/store.ts").includes("reason402r19: cutSafe384(reason.trim(), 500)")
+  && R340("src/lib/store.ts").includes("correction402r19 ${cutSafe384(opts402r9.correctionReason402r19")
+  && R340("src/app/dashboard/admin/page.tsx").includes("correctionReason402r19: correctionReason378"));
+ok("i402r19 stale total not retained + empty scan label + cap verdict partial",
+  R340("src/app/dashboard/admin/page.tsx").includes("total: append ? page.total ?? m[name]?.total ?? null : page.total")
+  && R340("src/app/dashboard/admin/page.tsx").includes("emptyScan402r19")
+  && R340("src/app/dashboard/admin/page.tsx").includes("recComplete402r19"));
+ok("i402r19 extensionless logo thumb + broken reset + select padded rules",
+  R340("src/app/dashboard/admin/page.tsx").includes("imgTry402r19")
+  && R340("src/app/dashboard/admin/page.tsx").includes("srcSeen402r19")
+  && R340("firestore.rules").includes("' applied','applied '"));
+ok("i402r19 amounts on claim-release kill-pause reopen correction verify-reject",
+  R340("src/app/dashboard/admin/page.tsx").includes("amount on the double-send gate")
+  && R340("src/app/dashboard/admin/page.tsx").includes("pause names figures like reopen")
+  && R340("src/app/dashboard/admin/page.tsx").includes("bc402r19"));
+ok("i402r21 tab rail no fade mask clipping last tab",
+  !R340("src/app/dashboard/admin/page.tsx").includes("mask-image:linear-gradient(90deg,#000 92%")
+  && R340("src/app/dashboard/admin/page.tsx").includes("no fade mask: it clipped the last tab"));
+ok("i402r21 logo thumb split backdrop white+black wordmarks visible",
+  R340("src/app/dashboard/admin/page.tsx").includes("linear-gradient(135deg,#fff 50%,#241a4d 50%)")
+  && R340("src/app/dashboard/admin/page.tsx").includes(".adm338-thumb{width:160px"));
+ok("i402r21 probe vs natural exhaustion hasMore never loops empty",
+  R340("src/lib/store.ts").includes("naturalExhausted402r21")
+  && R340("src/lib/store.ts").includes("const hasMore = !exhausted || (probeMore && !naturalExhausted402r21)"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

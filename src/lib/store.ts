@@ -711,7 +711,7 @@ export async function selectApplication239(adminUid: string, applicationId: stri
   }), 8000);
   return orderId;
 }
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string; recount341?: { status: string; note: string; at: string }; recountHistory385?: { status: string; note: string; at: string; prevStatus: string; prevAmountCents386?: number; newAmountCents386?: number; registry387?: string }[]; revisionHistory387?: { note: string; at: string; prevStatus: string; amountCents: number }[]; proofApprovedAt308?: string; proofSubmittedAt402?: string }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string; recount341?: { status: string; note: string; at: string }; recountHistory385?: { status: string; note: string; at: string; prevStatus: string; prevAmountCents386?: number; newAmountCents386?: number; registry387?: string; prevViews402r19?: number; newViews402r19?: number }[]; revisionHistory387?: { note: string; at: string; prevStatus: string; amountCents: number }[]; proofApprovedAt308?: string; proofSubmittedAt402?: string }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
 // i319 (0.8) adminNote/adminFlag are admin-only surface: promoter-facing
 // reads never carry them in the mapped object (internal notes now live in
 // the admin-only adminNotes collection; legacy order.adminNote values are
@@ -751,7 +751,11 @@ function mapOrder(id: string, d: Record<string, unknown>, admin319 = false): Ord
           prevAmountCents386: Number.isInteger(x.prevAmountCents386)
             ? Number(x.prevAmountCents386) : undefined,
           newAmountCents386: Number.isInteger(x.newAmountCents386)
-            ? Number(x.newAmountCents386) : undefined })) : undefined,
+            ? Number(x.newAmountCents386) : undefined,
+          prevViews402r19: Number.isInteger(x.prevViews402r19)
+            ? Number(x.prevViews402r19) : undefined, // i402r19
+          newViews402r19: Number.isInteger(x.newViews402r19)
+            ? Number(x.newViews402r19) : undefined })) : undefined,
     viewLedger308: Array.isArray(d.viewLedger308) ? (d.viewLedger308 as Record<string, unknown>[])
       .filter((l) => l && typeof l === "object")
       .map((l) => ({ date: String(l.date || ""), views: Number.isFinite(Number(l.views)) ? Math.max(0, Math.floor(Number(l.views))) : 0, note: String(l.note || "") })) : undefined }; // i309 malformed ledger never crashes render
@@ -957,7 +961,7 @@ function mapAdminCampaign329(id: string, d: Record<string, unknown>): AdminCampa
 export async function fetchAdminCampaigns(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<AdminCampaign>> {
   const page = await adminPage329({ col: "campaigns",
-    actionable: { field: "status", values: statusSpellingVariants379(["draft", "paused"]) },
+    actionable: { field: "status", values: expandedStatusVariants402r9(["draft", "paused"]) }, // i402r19
     map: mapAdminCampaign329, key: (c) => c.id,
     sort: (a, b) => (a.status === "live" ? 0 : 1) - (b.status === "live" ? 0 : 1)
       || String(a.deadlineDate || "9999").localeCompare(String(b.deadlineDate || "9999"))
@@ -1162,7 +1166,7 @@ export function ticketActivity402(t: { createdAt?: string; updatedAt?: string })
 export async function fetchAdminTickets(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<TicketDoc>> {
   return adminPage329({ col: "tickets",
-    actionable: { field: "status", values: OPEN_VARIANTS384 },
+    actionable: { field: "status", values: expandedStatusVariants402r9(["open"]) }, // i402r19
     map: (id, d) => mapTicket(id, d), key: (t) => t.id,
     sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
       || ticketActivity402(b) - ticketActivity402(a)
@@ -1337,7 +1341,7 @@ function mapDispute329(id: string, d: Record<string, unknown>): DisputeDoc {
 export async function fetchAdminDisputes(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<DisputeDoc>> {
   return adminPage329({ col: "disputes",
-    actionable: { field: "status", values: OPEN_VARIANTS384 },
+    actionable: { field: "status", values: expandedStatusVariants402r9(["open"]) }, // i402r19
     map: mapDispute329, key: (d) => d.id,
     sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
       || byCreatedAsc311(a, b) }, cursor329); // i311 open FIFO
@@ -3526,14 +3530,15 @@ export const newOwnershipCode341 = (): string => {
 export function recountAdjustPlan386(input: { status: string;
   oldCents: number; newCents: number; paidCents311: number;
   countedViews: number; capCents: number; openRemainingCents: number;
-  grossCents: number; heldCents: number }):
+  grossCents: number; heldCents: number;
+  viewsChanged402r19?: boolean }): // i402r19 views-typo correction
   { ok: true; deltaCents: number; newGrossCents: number;
     availableAfterCents: number } | { ok: false; error: string } {
   const bad = (error: string) => ({ ok: false as const, error });
   if (!Number.isInteger(input.newCents) || input.newCents < 0)
     return bad("recount-amount-invalid386");
-  if (input.newCents === input.oldCents)
-    return bad("recount-amount-unchanged386");
+  if (input.newCents === input.oldCents && !input.viewsChanged402r19)
+    return bad("recount-amount-unchanged386"); // i402r19 views-only fix allowed
   const money386 = orderMoneyState311(input.status);
   if (money386 === "disputed") return bad("order-in-dispute309");
   if (orderMoneyState98(input.status) === "paid")
@@ -4301,7 +4306,14 @@ export function linkHost392(raw: unknown):
 // Stored on order (admin-write path); graduated fake-view outcome label.
 export const RECOUNT_OUTCOMES341 = ["recount-ok", "views-adjusted", "fake-views-warning", "fake-views-strike"] as const;
 export async function setRecount341(orderId: string, status: string, note: string,
-    newAmountCents386?: number, overrideReason402r13?: string) { // i386 views-adjusted moves real money; i402r13 upward override
+    newAmountCents386?: number, overrideReason402r13?: string,
+    newCountedViews402r19?: number) { // i386 views-adjusted moves real money; i402r13 upward override; i402r19 counted-views typo correction
+  // i402r19 corrected counted views: whole number >= 0, only with
+  // views-adjusted (a label outcome never rewrites the views truth).
+  if (newCountedViews402r19 !== undefined
+      && (!Number.isInteger(newCountedViews402r19)
+        || newCountedViews402r19 < 0 || status !== "views-adjusted"))
+    throw new Error("recount-views-invalid402r19");
   if (!["open", ...RECOUNT_OUTCOMES341].includes(status)) throw new Error("recount-status-invalid341");
   // i385 an outcome (incl. fake-views strike) needs a recorded
   // reason; reopening must not erase the previous outcome.
@@ -4327,6 +4339,15 @@ export async function setRecount341(orderId: string, status: string, note: strin
     if (status === "views-adjusted"
         && String(d386.cancelRequestStatus || "") === "requested")
       throw new Error("cancel-pending402r15");
+    // i402r19 label outcomes need a KNOWN order state: a fake-views
+    // strike / recount-ok recorded on an unknown/missing-status order
+    // looked decided while money state was unrecoverable — restore
+    // the status first. Paid/closed orders may still carry the label
+    // (that is when fake views are usually proven); it moves no money
+    // and applies no strike/hold by itself (page confirm says so).
+    if (status !== "views-adjusted" && status !== "open"
+        && orderMoneyState311(String(d386.status || "")) === "unknown")
+      throw new Error("recount-status-unknown402r19");
     const prev385 = d386.recount341 as
       Record<string, unknown> | undefined;
     const history385 = Array.isArray(d386.recountHistory385)
@@ -4352,14 +4373,18 @@ export async function setRecount341(orderId: string, status: string, note: strin
       const integ386 = payoutIntegrity324({
         orders: oSnap386.docs.map((x) => x.data()),
         payouts: pSnap386.docs.map((x) => x.data()) });
+      const prevViews402r19 = typeof d386.countedViews === "number"
+        ? d386.countedViews : 0;
+      const effViews402r19 = newCountedViews402r19 !== undefined
+        ? newCountedViews402r19 : prevViews402r19;
       const plan386 = recountAdjustPlan386({
         status: String(d386.status || ""),
         oldCents: centsOf250(d386),
         newCents: Number(newAmountCents386),
         paidCents311: Number.isInteger(d386.paidCents311)
           ? Number(d386.paidCents311) : 0,
-        countedViews: typeof d386.countedViews === "number"
-          ? d386.countedViews : 0,
+        countedViews: effViews402r19, // i402r19 corrected views gate the amount
+        viewsChanged402r19: effViews402r19 !== prevViews402r19,
         capCents: Number.isInteger(d386.capCents309)
           ? Number(d386.capCents309) : 0,
         openRemainingCents: openPayoutRemaining376(
@@ -4367,6 +4392,11 @@ export async function setRecount341(orderId: string, status: string, note: strin
         grossCents: integ386.recomputedGrossCents,
         heldCents: integ386.heldCents });
       if (!plan386.ok) throw new Error(plan386.error);
+      // i402r19 lowering counted views while RAISING the amount is
+      // never a typo fix — refuse (rules mirror this exact shape).
+      if (effViews402r19 < prevViews402r19
+          && Number(newAmountCents386) > centsOf250(d386))
+        throw new Error("recount-views-down-amount-up402r19");
       // i402r13 UPWARD adjustment is new money: it needs a
       // canonical proof link + own registry presence + amount
       // within countedViews x rate, or a typed override reason
@@ -4381,7 +4411,7 @@ export async function setRecount341(orderId: string, status: string, note: strin
         // ratePerMillion — the old read was always 0 on real orders
         // and the views×rate gate never fired (bypass to cap).
         const gate402r14 = amountRateGate402r14({
-          views: typeof d386.countedViews === "number" ? d386.countedViews : 0,
+          views: effViews402r19, // i402r19
           amountCents: Number(newAmountCents386),
           rateCents: rateCentsOfOrder402r14(d386) });
         if (!proofCanonicalOf377(d386)
@@ -4394,6 +4424,11 @@ export async function setRecount341(orderId: string, status: string, note: strin
       entry385.prevAmountCents386 = centsOf250(d386);
       entry385.newAmountCents386 = Number(newAmountCents386);
       patch386.amountCents = Number(newAmountCents386);
+      if (effViews402r19 !== prevViews402r19) { // i402r19 in-tx views truth
+        entry385.prevViews402r19 = prevViews402r19;
+        entry385.newViews402r19 = effViews402r19;
+        patch386.countedViews = effViews402r19;
+      }
       // i387 registry amountCents must move with the recount in the
       // SAME tx (reads before writes): a stale registry amount is
       // what the next duplicate-proof block quotes to the owner.
@@ -4416,8 +4451,7 @@ export async function setRecount341(orderId: string, status: string, note: strin
           legacy: leg387 ? { orderId: String(leg387.orderId || "") } : null });
         regAction387 = decision387;
         const newCents387 = Number(newAmountCents386);
-        const views387 = typeof d386.countedViews === "number"
-          ? d386.countedViews : 0;
+        const views387 = effViews402r19; // i402r19 registry follows corrected views
         if (decision387 === "update-pr2")
           tx.update(doc(db, "proofRegistry377", proofRegistryId378(fp387)),
             { amountCents: newCents387, views377: views387,
@@ -4534,16 +4568,19 @@ export function proofFrozen324(status: string): boolean {
     "payment sent", "payout sent", "disbursed", "transferred", "settled", "released",
     "completed", "complete"].includes(v) || v.includes("disput");
 }
-export type ProofVersion324 = { link: string; screenshot: string; at: string; by: string };
+export type ProofVersion324 = { link: string; screenshot: string; at: string; by: string; reason402r19?: string }; // i402r19 correction reason in-tx
 export const mapProofVersions324 = (v: unknown): ProofVersion324[] =>
   (Array.isArray(v) ? v : []).filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
     .map((x) => ({ link: String(x.link || "").slice(0, 500), screenshot: String(x.screenshot || "").slice(0, 500),
-      at: String(x.at || "").slice(0, 40), by: String(x.by || "").slice(0, 80) }))
+      at: String(x.at || "").slice(0, 40), by: String(x.by || "").slice(0, 80),
+      ...(typeof x.reason402r19 === "string" && x.reason402r19
+        ? { reason402r19: x.reason402r19.slice(0, 500) } : {}) })) // i402r19
     .filter((x) => x.link || x.screenshot).slice(-20); // i324 tolerant read, capped
 export function appendProofVersion324(prev: unknown, v: ProofVersion324): ProofVersion324[] {
   const list = mapProofVersions324(prev);
   const clean: ProofVersion324 = { link: v.link.trim().slice(0, 500),
-    screenshot: v.screenshot.trim().slice(0, 500), at: v.at.slice(0, 40), by: v.by.slice(0, 80) };
+    screenshot: v.screenshot.trim().slice(0, 500), at: v.at.slice(0, 40), by: v.by.slice(0, 80),
+    ...(v.reason402r19?.trim() ? { reason402r19: v.reason402r19.trim().slice(0, 500) } : {}) }; // i402r19
   if (!clean.link && !clean.screenshot) return list;
   const last = list[list.length - 1];
   if (last && last.link === clean.link && last.screenshot === clean.screenshot) return list; // resubmit same = no new version
@@ -5147,7 +5184,8 @@ export async function applyLegacyBackfill385(
 // page + legacy329 flag. Load more always reaches every doc.
 export type AdminCursor329 = { seg: number; snap: unknown; seen: string[];
   mode: "ordered" | "unordered"; total: number | null;
-  indexPending329?: boolean; legacy329?: boolean };
+  indexPending329?: boolean; legacy329?: boolean;
+  chunk402r19?: number }; // i402r19 actionable seg0 chunk (>30 spellings)
 export type AdminPage329<T> = { items: T[]; cursor: AdminCursor329 | null;
   hasMore: boolean; total: number | null; indexPending329?: boolean;
   legacy329?: boolean; truncated311?: boolean;
@@ -5191,8 +5229,18 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
   const seen = new Set(cursorIn?.seen || []);
   let seg = cursorIn?.seg ?? (cfg.actionable ? 0 : 1);
   let snap: unknown = cursorIn?.snap ?? null;
+  // i402r19 actionable spellings are EXPANDED (padded/UPPER_/Title-)
+  // like counts/triage/money: a padded pending payout/proof used to
+  // sit in segment 1 behind all history. Expanded lists exceed the
+  // 30-value in cap, so segment 0 walks 30-value chunks (cursor
+  // carries the chunk); segment 1 scan-drops every spelling.
+  const actChunks402r19: string[][] = [];
+  if (cfg.actionable) for (let i = 0; i < cfg.actionable.values.length; i += 30)
+    actChunks402r19.push(cfg.actionable.values.slice(i, i + 30));
+  let chunk402r19 = Math.min(cursorIn?.chunk402r19 || 0,
+    Math.max(0, actChunks402r19.length - 1));
   const items: T[] = [];
-  let exhausted = false, probeMore = false;
+  let exhausted = false, probeMore = false, naturalExhausted402r21 = false;
   // i396 Firestore not-in cap is 10 values (in cap is 30): orders /
   // payouts actionable lists carry 21 spellings, so segment 1's
   // not-in was invalid-argument and the whole queue died ("Could
@@ -5205,7 +5253,8 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
     const cons: unknown[] = [...baseCons()];
     if (mode === "ordered") {
       if (cfg.actionable && seg === 0)
-        cons.push(fs.where(cfg.actionable.field, "in", cfg.actionable.values));
+        cons.push(fs.where(cfg.actionable.field, "in",
+          actChunks402r19[chunk402r19] || cfg.actionable.values)); // i402r19
       if (cfg.actionable && seg === 1 && !scanFilter396()) {
         // not-in is an inequality (<=10 values only, i396):
         cons.push(fs.where(cfg.actionable.field, "not-in", cfg.actionable.values));
@@ -5221,7 +5270,7 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
   };
   // i396 scan-filter segment may pass many actionable docs before
   // the page fills; cursor persists, so total scan stays linear.
-  for (let round = 0; round < (scanFilter396() ? 40 : 8)
+  for (let round = 0; round < (scanFilter396() || cfg.actionable ? 40 : 8) // i402r19 empty chunks consume rounds
       && items.length < ADMIN_PAGE_SIZE329 && !exhausted; round++) {
     const want = ADMIN_PAGE_SIZE329 - items.length;
     let docs;
@@ -5249,7 +5298,10 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
     if (docs.length) snap = docs[docs.length - 1];
     const segDone = fetched < want + 1; // i398 probe-aware
     if (segDone) {
-      if (mode === "ordered" && cfg.actionable && seg === 0) { seg = 1; snap = null; }
+      if (mode === "ordered" && cfg.actionable && seg === 0
+          && chunk402r19 < actChunks402r19.length - 1) {
+        chunk402r19++; snap = null; // i402r19 next spelling chunk
+      } else if (mode === "ordered" && cfg.actionable && seg === 0) { seg = 1; snap = null; }
       else if (mode === "ordered" && total !== null && seen.size < total) {
         // Legacy docs without createdAt/status are invisible to the
         // ordered segments: rescan unordered (dedupe vs seen) so
@@ -5262,7 +5314,7 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
         // were silently unreachable with hasMore=false. Rescan
         // unordered once (dedupe vs seen) before declaring done.
         mode = "unordered"; legacy329 = true; seg = 9; snap = null;
-      } else exhausted = true;
+      } else { exhausted = true; naturalExhausted402r21 = true; } // i402r21 scan itself finished
     }
   }
   if (cfg.sort) items.sort(cfg.sort);
@@ -5271,11 +5323,16 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
   // never report truncated / demand an empty Load-more click.
   if (total !== null && loadedCount >= total) exhausted = true;
   if (exhausted && total !== null && loadedCount < total) legacy329 = true; // status/date-less legacy docs exist
-  const hasMore = probeMore || !exhausted; // i398 probe beats stale total
+  // i402r21 natural exhaustion beats an earlier probe: if later
+  // segments finished in this same call, the probe doc was served
+  // or already seen — probeMore alone kept hasMore stuck true and
+  // Load more looped empty. A probe past a stale total (forced
+  // exhaustion only) still proves one more doc exists (i398).
+  const hasMore = !exhausted || (probeMore && !naturalExhausted402r21);
   return { items, total, hasMore, indexPending329, legacy329,
     truncated311: hasMore, // i313 compat: truncated queues never hard-block
     cursor: hasMore ? { seg, snap, seen: [...seen], mode, total,
-      indexPending329, legacy329 } : null };
+      indexPending329, legacy329, chunk402r19 } : null }; // i402r19
 }
 // i329 (0.9) KPI + tab-badge counts via aggregation queries (1 read
 // each), never by loading queues. Money sums are recorded-figure sums
@@ -5550,7 +5607,8 @@ export async function saveCampaignFunding334(adminUid: string, campaignId: strin
   // against fresh history silently CANCELLED another tab's
   // instalment (delta = add - otherTabAdd). Mismatch aborts in-tx.
   opts402r9?: { addCents402r9: number;
-    expectedTotalCents402r9: number }):
+    expectedTotalCents402r9: number;
+    correctionReason402r19?: string }): // i402r19 reason in-tx audit
   Promise<{ state: FundedState334; recordedCents: number; flipped: boolean }> {
   const errs = validateFundedRecord334(rec, todayDhaka314());
   if (errs.length) throw new Error(errs[0]);
@@ -5643,7 +5701,9 @@ export async function saveCampaignFunding334(adminUid: string, campaignId: strin
           detail: `state ${truth.state} recorded ${plan377.totalCents}c attempted ${rec.amountCents}c budget ${budgetCents}c`
             + ` instalments ${instalments378.length}`
             + (plan377.appended ? ` delta ${plan377.appended.amountCents}c ${plan377.appended.method} ${plan377.appended.receivedDate}` : " no-delta")
-            + (opts402r9 ? ` add402r9 ${opts402r9.addCents402r9}c expected402r9 ${opts402r9.expectedTotalCents402r9}c` : ""),
+            + (opts402r9 ? ` add402r9 ${opts402r9.addCents402r9}c expected402r9 ${opts402r9.expectedTotalCents402r9}c` : "")
+            + (opts402r9?.correctionReason402r19
+              ? ` correction402r19 ${cutSafe384(opts402r9.correctionReason402r19.trim(), 300)}` : ""), // i402r19 commits with the money, not audit-after-commit only
           createdAt: serverTimestamp() }); // i334 reference stays out of audit detail
       out = { state: truth.state, recordedCents: plan377.totalCents, flipped };
     }), 8000);
@@ -6494,7 +6554,8 @@ export async function adminCorrectProof324(orderId: string, link: string, reason
     const versions324 = appendProofVersion324(d.proofVersions324, {
       link: cleanLink324,
       screenshot: String((d.proof as Record<string, unknown> | undefined)?.screenshotLink || ""),
-      at: new Date().toISOString(), by: "admin" });
+      at: new Date().toISOString(), by: "admin",
+      reason402r19: cutSafe384(reason.trim(), 500) }); // i402r19 reason commits WITH the correction, audit is the copy
     const proofObj362 = (d.proof && typeof d.proof === "object")
       ? { ...(d.proof as Record<string, unknown>), liveLink: cleanLink324 } : undefined;
     applyProofRegistry377(tx as never, db, doc as never, serverTimestamp,
@@ -6592,7 +6653,7 @@ export async function fetchReportStatus(ref: string): Promise<ReportDoc | null> 
 export async function fetchAdminReports(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<ReportDoc>> {
   return adminPage329({ col: "reports",
-    actionable: { field: "status", values: REPORT_OPEN_VARIANTS384 },
+    actionable: { field: "status", values: expandedStatusVariants402r9(["open", "under review", "new", "pending", "reviewing", "in review"]) }, // i402r19 counts/triage parity
     map: (id, d) => mapReport(id, d), key: (r) => r.id,
     sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
       || byCreatedAsc311(a, b) }, cursor329); // i311
@@ -7556,7 +7617,7 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
 export async function fetchAdminApplications308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<AppDoc>> {
   return adminPage329({ col: "applications",
-    actionable: { field: "status", values: APP_WAITING_VARIANTS402 },
+    actionable: { field: "status", values: expandedStatusVariants402r9(["applied", "pending", "shortlisted", "waiting", "new"]) }, // i402r19
     map: (id, d) => mapApp(id, d), key: (a) => a.id,
     sort: (a, b) => (a.status === "applied" ? (a.shortlisted308 ? 0 : 1) : 2)
       - (b.status === "applied" ? (b.shortlisted308 ? 0 : 1) : 2)
@@ -7642,8 +7703,8 @@ export async function fetchAdminOrders308(cursor329?: AdminCursor329 | null):
   const rank311 = (o: OrderDoc) => /proof submitted|submitted|under review/i.test(o.status) ? 0
     : orderMoneyState311(o.status) === "disputed" ? 1 : o.cancelRequestStatus === "requested" ? 2 : 3;
   const page = await adminPage329({ col: "orders",
-    actionable: { field: "status", values: // i384 every proof/dispute spelling
-      [...ORDER_PROOF_VARIANTS384, ...statusSpellingVariants379(["dispute open"])] },
+    actionable: { field: "status", values: // i402r19 expanded proof/dispute spellings
+      expandedStatusVariants402r9(["proof submitted", "submitted", "under review", "dispute open", "disputed", "dispute"]) },
     map: (id, d) => mapOrder(id, d, true), key: (o) => o.id, // i319 admin read keeps adminNote/adminFlag
     sort: (a, b) => rank311(a) - rank311(b) || byCreatedAsc311(a, b) }, cursor329); // i311 proof queue FIFO
   try { // i319 internal counted-views notes live in admin-only adminNotes;
@@ -8158,7 +8219,7 @@ export async function fetchAdminPayoutsByIds392(ids: string[]):
 export async function fetchAdminPayouts308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<PayoutDoc>> {
   return adminPage329({ col: "payoutRequests",
-    actionable: { field: "status", values: PAYOUT_PENDING_VARIANTS379 }, // i371+i379 variants
+    actionable: { field: "status", values: expandedStatusVariants402r9(["requested", "processing", "pending", "pending payment", "approved", "scheduled", "in progress"]) }, // i402r19 padded pending never buried
     map: mapPayout329, key: (x) => x.id,
     sort: (a, b) => { const pa = payoutStatus98(a.status), pb = payoutStatus98(b.status); // i311 pending oldest, paid newest
       const rank = (x: string) => x === "pending" ? 0 : x === "unknown" ? 1 : x === "paid" ? 2 : 3;
@@ -8465,7 +8526,7 @@ export async function fetchDeletionRequests308(cursor329?: AdminCursor329 | null
   const page392 = await adminPage329({ col: "users",
     orderField385: "deletionRequest.at", // i390 request-time FIFO (index publish at upload; unordered fallback until then)
     baseWhere: [["deletionRequest.status", "in",
-      statusSpellingVariants379(["requested", "pending"])]], // i391 "Requested"/"pending" no longer vanish (baseWhere queue has no residual page)
+      expandedStatusVariants402r9(["requested", "pending"])]], // i402r19 padded too (baseWhere queue has no residual page)
     map: (id, d) => { const r = (d.deletionRequest || {}) as Record<string, unknown>;
       return { uid: id, reason: String(r.reason || ""), at: String(r.at || ""),
         status: String(r.status || "") }; },
@@ -8609,7 +8670,7 @@ export type ContactMsg308 = { id: string; topic: string; email: string; referenc
 export async function fetchAdminContactMessages308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<ContactMsg308>> {
   return adminPage329({ col: "contactMessages",
-    actionable: { field: "status", values: OPEN_VARIANTS384 },
+    actionable: { field: "status", values: expandedStatusVariants402r9(["open", "new", "pending", "unread"]) }, // i402r19 counts parity
     map: (id, d) => ({ id, topic: String(d.topic || ""), email: String(d.email || ""),
       reference: String(d.reference || ""), message: String(d.message || ""),
       status: contactStatus390(d.status), // i390 canonical variants
