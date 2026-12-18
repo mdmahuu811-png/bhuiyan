@@ -3826,7 +3826,7 @@ export default function P() {
                   if (!await confirm309(`Mark FAILED? Promoter: ${u ? u.name : p.ownerUid} · ${p.method} ${maskAccount322(p.account)} · remaining ${money308(remain322)} returns to balance${paid322 > 0 ? ` · ${money308(paid322)} already sent stays paid` : ""}. Cannot be undone. / Failed করবেন?`)) return;
                   let typed402 = "";
                   if (paid322 > 0) { const t402 = await prompt397(`⚠️ Receipts/paid money exist on an unknown-status payout — failing returns the remainder and could double-pay. Type FAIL to override / Override করতে FAIL লিখুন:`, ""); if (t402 !== "FAIL") return; typed402 = t402; }
-                  act("payout.failed", p.id, () => updatePayoutStatus98(p.id, "failed", { typedOverride402: typed402 }),
+                  act("payout.failed", p.id, () => updatePayoutStatus98(p.id, "failed", { typedOverride402: typed402, claimSession402 }),
                     { uid: p.ownerUid || "", icon: "⚠️", text: `Your ${p.method} payout could not be completed and the amount returned to your balance.`, href: "/dashboard/payment" },
                     `${money308(remain322)} returned ${p.method} unknown-status398`); }}>
                   ⚠️ Mark failed — returns {money308(remain322)} / failed করুন</button>
@@ -3844,7 +3844,7 @@ export default function P() {
                   disabled={!!busy || offline329} onClick={async () => { if (!await confirm309(paid322 > 0
                     ? `Mark FAILED? Promoter: ${u ? u.name : p.ownerUid} · ${p.method} ${maskAccount322(p.account)}. Only the unpaid remainder ${money308(remain322)} returns to the promoter balance. ${money308(paid322)} already sent stays paid. This cannot be undone.`
                     : `Mark this payout FAILED? Promoter: ${u ? u.name : p.ownerUid} · ${p.method} ${maskAccount322(p.account)} · ${money308(remain322)} returns to the promoter balance and this cannot be undone.`)) return; act("payout.failed", p.id,
-                  () => updatePayoutStatus98(p.id, "failed"),
+                  () => updatePayoutStatus98(p.id, "failed", { claimSession402 }),
                   { uid: p.ownerUid || "", icon: "⚠️", text: paid322 > 0
                       ? `Your ${p.method} payout could not be completed in full. ${money308(paid322)} was already sent; the remaining ${money308(remain322)} returned to your balance.`
                       : `Your ${p.method} payout could not be completed and the amount returned to your balance. Check your payout details and request again.`, href: "/dashboard/payment" },

@@ -6473,3 +6473,8 @@ ok("i402 stat icon only no white tile browse top boxes gone", R340("src/app/glob
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
+
+ok("i402r12 kill save fail-closed preserve + mark-failed claim guard",
+  R340("src/lib/store.ts").includes("fail-closed preserve")
+  && R340("src/lib/store.ts").includes("mark-failed must not bypass a payout claim")
+  && R340("src/app/dashboard/admin/page.tsx").includes("claimSession402 })"));

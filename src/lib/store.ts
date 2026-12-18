@@ -5806,7 +5806,7 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
     throw e;
   }
 }
-export async function updatePayoutStatus98(id: string, status: string, opts402?: { typedOverride402?: string }) {
+export async function updatePayoutStatus98(id: string, status: string, opts402?: { typedOverride402?: string; claimSession402?: string }) {
   // i234 failed transition releases the reservation counter atomically.
   // i322 (0.3) bare mark-paid is SEALED: money-sent goes through
   // recordPayoutPayment322 with a mandatory receipt. An old cached
@@ -5822,6 +5822,14 @@ export async function updatePayoutStatus98(id: string, status: string, opts402?:
     // i250 ALL reads before ANY write (Firestore transaction rule).
     const snap = await tx.get(ref); if (!snap.exists()) throw new Error("payout-not-found");
     const d = snap.data();
+    // i402r12 mark-failed must not bypass a payout claim: another
+    // session may already have sent money externally; failing here
+    // returns the balance for a second send. Own session only.
+    const claimSnap402r12 = await tx.get(doc(db, "payoutClaims402", id));
+    if (["failed", "returned", "rejected", "cancelled", "canceled"].includes(status.toLowerCase())
+        && claimSnap402r12.exists()
+        && String(claimSnap402r12.data().session402 || "") !== String(opts402?.claimSession402 || ""))
+      throw new Error("payout-claimed402");
     const wasFailed = payoutStatus98(String(d.status || "")) === "failed"; // i371 legacy failure/declined terminal
     const nowFailed = ["failed", "returned", "rejected", "cancelled", "canceled"].includes(status.toLowerCase());
     // i268/i322 paid is terminal (receipt-sealed); failed is terminal.
@@ -5980,9 +5988,17 @@ export async function saveKillSwitch324(next: KillSwitch324, onlyKey374?: keyof 
   // another leg from stale UI state
   await timeout(runTransaction(db, async (tx) => {
     const ref = doc(db, "siteConfig", "killSwitch324");
-    const cur = normaliseKillSwitch324((await tx.get(ref)).data() || null);
+    const raw402r12 = (await tx.get(ref)).data() || null;
+    // i402r12 fail-closed preserve: tolerant normalise turned a
+    // missing/malformed money leg into explicit false on save,
+    // silently reopening it. Paused unless explicit false.
+    const cur: KillSwitch324 = { applies: killPaused402(raw402r12, "applies"),
+      withdraws: killPaused402(raw402r12, "withdraws"),
+      payouts: killPaused402(raw402r12, "payouts") };
     const merged = onlyKey374 ? { ...cur, [onlyKey374]: next[onlyKey374] }
-      : normaliseKillSwitch324(next);
+      : { applies: killPaused402(next, "applies"),
+          withdraws: killPaused402(next, "withdraws"),
+          payouts: killPaused402(next, "payouts") };
     tx.set(ref, { ...merged, updatedAt: serverTimestamp() }, { merge: true });
   }), 8000);
 }
