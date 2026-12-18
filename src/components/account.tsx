@@ -1,16 +1,14 @@
 "use client";
 // Iteration 15 UI: payout-method registry (masked), account security
-// centre, applicant comparison table, campaign clone-to-draft button.
+// centre, applicant comparison table.
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { PayoutPicker75 } from "@/components/pay75";
-import { toast } from "@/components/widgets";
 import {
-  MAX_PAYOUT_METHODS, PAYOUT_REGISTRY_NOTE, SECURITY_NOTE, COMPARE_NOTE, CLONE_NOTE,
+  MAX_PAYOUT_METHODS, PAYOUT_REGISTRY_NOTE, SECURITY_NOTE, COMPARE_NOTE,
   validatePayoutMethod, makePayoutMethod, normalisePayoutMethods, withDefault,
-  estPerMillion, cloneDraft, type PayoutMethod, type CloneSource,
+  estPerMillion, type PayoutMethod,
 } from "@/lib/account";
 import { fetchMyPayoutMethods, saveMyPayoutMethods } from "@/lib/store";
 
@@ -162,20 +160,3 @@ export function ApplicantCompare({ rows }: { rows: CompareRow[] }) {
     </div>
   );
 }
-
-// Duplicate campaign brief into a fresh device draft, then open the wizard.
-export function CloneCampaignButton({ campaign }: { campaign: CloneSource }) {
-  const { t } = useLang(); const router = useRouter(); const [err399, setErr399] = useState("");
-  function clone() {
-    try { localStorage.setItem("bhuiyan-campaign-draft", JSON.stringify(cloneDraft(campaign))); } catch { setErr399(t("loadErr98")); return; } // i399 no phantom navigate
-    router.push("/campaigns");
-  }
-  return (
-    <span style={{ display: "inline-flex", flexDirection: "column", gap: 6 }}>
-      <button className="btn btn-ghost" onClick={clone}>⧉ {t("cloneBtn")}</button>
-      {err399 && <span className="err" role="alert">{err399}</span>}
-      <span style={{ ...gray, fontSize: 13, maxWidth: 340 }}>{t("cloneNote")}</span>
-    </span>
-  );
-}
-

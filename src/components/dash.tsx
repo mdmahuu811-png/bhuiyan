@@ -229,6 +229,10 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
     </div>
   );
 }
+export const statusIcon401 = (s: string) => { const v = String(s || "").toLowerCase(); // i401 status never color-only: icon+word
+  return /paid|approved|completed|complete|selected|accepted|funded|shortlist|ready|default|active|live|open/.test(v) ? "✓ "
+    : /reject|declin|fail|cancel|expired|closed|full|disput/.test(v) ? "✕ "
+    : /pending|review|waiting|processing|funding|applied|proof|revision|progress|checking/.test(v) ? "◷ " : "○ "; };
 export const badgeCls = (s: string) => { // i103 strict: unpaid/incomplete/not selected never green
   const v = String(s || "").toLowerCase().replace(/[_-]+/g, " ").trim();
   return ["completed","complete","paid","approved","shortlisted","shortlist","funded","selected","accepted"].includes(v) ? "badge green"

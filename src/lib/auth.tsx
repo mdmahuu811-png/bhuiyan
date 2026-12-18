@@ -18,13 +18,13 @@ const DEVICE_KEYS311 = ["bhuiyan-applied", "bhuiyan-withdrawn98", "bhuiyan-saved
   "bhuiyan-my-reports", "bhuiyan-recent", "bhuiyan-recent-searches", "bhuiyan-offers",
   "bhuiyan-holds", "bhuiyan-packages", "bhuiyan-digest-prefs", "bhuiyan-notif-prefs",
   "bhuiyan-audit", "bhuiyan-announcement"] // i314 admin audit/announcement never survive sign-out;
-const DEVICE_PREFIX311 = ["bhuiyan-iftopia-chats206-", "bhuiyan-proof-", "bhuiyan-brief-", "bhuiyan-apply-draft314:"]; // i399 apply draft never survives sign-out/A->B; guest->login untouched
+const DEVICE_PREFIX311 = ["bhuiyan-iftopia-chats206-", "bhuiyan-proof-", "bhuiyan-brief-"]; // i401 apply drafts are uid-scoped below, other accounts/guest drafts survive sign-out
 export function clearDeviceAccountState(uid?: string | null) {
   try {
     DEVICE_KEYS311.forEach((k) => localStorage.removeItem(k));
     Object.keys(localStorage).filter((k) =>
       DEVICE_PREFIX311.some((pre) => k.startsWith(pre))
-      || (uid && (k === `bhuiyan-wallet131:${uid}` || k === `bhuiyan-profile:${uid}` || k === `bhuiyan-profile-pct:${uid}`))
+      || (uid && (k === `bhuiyan-wallet131:${uid}` || k === `bhuiyan-profile:${uid}` || k === `bhuiyan-profile-pct:${uid}` || k.startsWith(`bhuiyan-apply-draft314:user:${uid}:`)))
     ).forEach((k) => localStorage.removeItem(k));
     if (uid) localStorage.setItem("bhuiyan-chat-sealed238", uid); // delayed chat write cannot recreate history
   } catch { /* private mode */ }

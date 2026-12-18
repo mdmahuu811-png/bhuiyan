@@ -11,7 +11,7 @@
 // deadline/next step, search/platform filter/sort. Promoter-only, $ only.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { DashShell, badgeCls } from "@/components/dash";
+import { DashShell, badgeCls, statusIcon401 } from "@/components/dash";
 import { campaigns, demoApplications, demoOrders, campaignMaxCap, campaignRate, campaignDeadlineLabel, campaignDeadlineDays } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
@@ -150,7 +150,7 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
               </span>}
             </span>
             <span className="apps85-side">
-              <span className={badgeCls(a.status)}>{t(`st85_${a.canon}`)}</span>
+              <span className={badgeCls(a.status)}>{statusIcon401(a.status)}{t(`st85_${a.canon}`)}</span>
               <button type="button" className="btn btn-ghost apps85-detailbtn" aria-expanded={open === a.id}
                 onClick={() => setOpen(open === a.id ? "" : a.id)}>{t("details85")}</button>
               <WithdrawButton status={a.status} onWithdraw={async () => {

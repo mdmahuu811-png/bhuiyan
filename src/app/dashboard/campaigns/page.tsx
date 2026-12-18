@@ -12,7 +12,7 @@ import { useLang } from "@/lib/i18n";
 import { fetchCampaigns, fetchMyApplications98, normStatus98, type AppDoc } from "@/lib/store";
 import { Empty74, Search74 } from "@/components/ajgubi74";
 import { Drop76 } from "@/components/inner76";
-import { profileKey150 } from "@/lib/wallet150";
+import { profileKey150, loadWallet150, ready150, PAY150 } from "@/lib/wallet150";
 import { track314 } from "@/lib/analytics"; // i314 pass2 round16 consent-safe stub
 import { MASCOT_FINAL178 } from "@/lib/mascot-url224"; // i328 feed spotlight mascot
 
@@ -84,6 +84,19 @@ export default function P() {
             options={[{ value: "", label: `${t("all74")} · ${t("categories")}` }, ...categories.map((c) => ({ value: c.name, label: c.name }))]} />
         </div>
       </section>
+      {/* i401 first-run checklist: real state only, dismissible, auto-hide when done */}
+      {user && !hideCheck329 && (() => { const rows401: [boolean, string, string][] = [
+        [myPlats314.length > 0, "Link your channel in your profile", "/dashboard/profile"],
+        [PAY150.some((m) => ready150(m, loadWallet150(user.uid))), "Add a payout method (bKash / Nagad / Binance)", "/dashboard/payment?view=methods"],
+        [appliedSet.size > 0, "Apply to your first campaign", "/dashboard/campaigns"],
+      ]; if (rows401.every((r) => r[0])) return null; return (
+        <section className="check401" aria-label="Getting started">
+          <div className="check401-head"><b>Getting started</b><span>{rows401.filter((r) => r[0]).length}/{rows401.length}</span>
+            <button type="button" aria-label="Dismiss getting started" onClick={() => { setHideCheck329(true); try { localStorage.setItem("bhuiyan-check329", "1"); } catch {} }}>✕</button></div>
+          {rows401.map(([done, label, href]) => done
+            ? <p key={label} className="check401-row done"><span aria-hidden>✓</span> {label}</p>
+            : <Link key={label} href={href} className="check401-row"><span aria-hidden>○</span> {label} <span aria-hidden>›</span></Link>)}
+        </section>); })()}
       {/* i314 worldwide pattern: mobile filter chips (platform + closing + rate), desktop keeps dropdowns */}
       <div className="chips314" role="group" aria-label={t("platform84")}>
         {[["", t("all74")], ["Facebook", "Facebook"], ["TikTok", "TikTok"], ["YouTube", "YouTube"]].map(([v, l]) => (

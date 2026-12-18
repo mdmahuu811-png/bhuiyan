@@ -818,7 +818,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
       const ta = document.createElement("textarea"); ta.value = m.text; document.body.appendChild(ta);
       ta.select(); ok232 = document.execCommand("copy"); ta.remove();
     }
-    if (!ok232) return; // i232 never claim Copied when copy failed
+    if (!ok232) { setCopied206("fail401"); setTimeout(() => setCopied206(""), 2000); return; } // i401 copy failure visible, never claim Copied
     setCopied206(m.id); setTimeout(() => setCopied206(""), 1600);
   }
   function feedback208(msgId: string, fb: "up" | "down") { if (!active206) return;
@@ -826,7 +826,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   async function share208() { if (!active206) return;
     const text = active206.msgs.map((x) => `${x.from === "me" ? "Me" : "Iftopia"}: ${x.text}`).join("\n\n");
     try { if (navigator.share) { await navigator.share({ title: active206.title, text }); return; } throw new Error("no-share"); }
-    catch { try { await navigator.clipboard.writeText(text); setCopied206("share208"); setTimeout(() => setCopied206(""), 1600); } catch { /* clipboard blocked */ } } }
+    catch { try { await navigator.clipboard.writeText(text); setCopied206("share208"); setTimeout(() => setCopied206(""), 1600); } catch { setCopied206("fail401"); setTimeout(() => setCopied206(""), 2000); } } } // i401 share/copy failure visible
   function resetTransient309() { // i309 voice/attach/edit never leak across threads/accounts
     stop206(); setEditing206(null); setAttach208("");
     try { recRef207.current?.stop(); } catch { /* already stopped */ }
@@ -926,7 +926,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
               <button type="button" className="ifto206-thread-del" aria-label={L.del} title={L.del} onClick={() => delete206(th.id)}><LineIcon name="trash" size={14} /></button>
             </div>)}
           </div>
-          {active206 && active206.msgs.length > 0 && <button type="button" className="ifto208-share" onClick={share208}><LineIcon name="share" size={14} />{copied206 === "share208" ? L.copied : L.share208}</button>}
+          {active206 && active206.msgs.length > 0 && <button type="button" className="ifto208-share" onClick={share208}><LineIcon name="share" size={14} />{copied206 === "share208" ? L.copied : copied206 === "fail401" ? "Copy failed" : L.share208}</button>}
         </aside>}
         <div className="ifto206-main">
           {msgs.length === 0 && <div className="ifto59-empty">

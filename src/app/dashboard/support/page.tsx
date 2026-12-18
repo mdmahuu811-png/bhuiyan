@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { DashShell, badgeCls } from "@/components/dash";
+import { DashShell, badgeCls, statusIcon401 } from "@/components/dash";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { createTicketDoc, fetchMyTickets98, replyTicket, type TicketDoc } from "@/lib/store";
@@ -87,9 +87,9 @@ export default function P() {
           {tickets.map((tk) => (
             <article key={tk.id} style={{ borderTop: "1px solid var(--line)", padding: "16px 0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-                <b>{tk.subject}</b><span className={badgeCls(tk.status)}>{tk.status}</span>
+                <b>{tk.subject}</b><span className={badgeCls(tk.status)}>{statusIcon401(tk.status)}{tk.status}</span>
               </div>
-              <p style={{ color: "var(--gray)", fontSize: 13, margin: "4px 0" }}>{tk.category} · Case #{tk.id.slice(0, 8)} · <span className="badge amber">{tk.replies.length && tk.replies[tk.replies.length - 1].from !== "You" ? "Waiting on you" : "Waiting on Iftopia"}</span></p>
+              <p style={{ color: "var(--gray)", fontSize: 13, margin: "4px 0" }}>{tk.category} · Case #{tk.id.slice(0, 8)} · <span className="badge amber">◷ {tk.replies.length && tk.replies[tk.replies.length - 1].from !== "You" ? "Waiting on you" : "Waiting on Iftopia"}</span></p>
               <p style={{ lineHeight: 1.65, margin: "6px 0" }}>{tk.body}</p>
               {tk.replies.map((r, i) => (
                 <div key={i} className="ok" style={{ marginTop: 8 }}><b>{r.from}:</b> {r.text}</div>

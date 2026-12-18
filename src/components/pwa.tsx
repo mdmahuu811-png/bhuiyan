@@ -44,6 +44,8 @@ export function PwaInstall() {
     // accepts or no dirty form (controllerchange guarded).
     let dirty = false; let accepted = false;
     const onInput = () => { dirty = true; };
+    const onSubmit401 = () => { dirty = false; }; // i401 submitted form is no longer unsaved
+    document.addEventListener("submit", onSubmit401, true);
     document.addEventListener("input", onInput, true);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((reg) => {
@@ -68,7 +70,7 @@ export function PwaInstall() {
       const snoozed314 = Date.now() - (+(localStorage.getItem("bhuiyan-pwa-dismissed") || "0")) < 14*24*60*60*1000;
       /* i321 owner: install prompt UI removed, SW/manifest kept */ };
     window.addEventListener("beforeinstallprompt", on);
-    return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); };
+    return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); document.removeEventListener("submit", onSubmit401, true); };
   }, []);
   // i241 update notice is in normal layout flow above <main> (layout.tsx),
   // never a fixed overlay — it cannot cover help topics, filters or
@@ -85,7 +87,7 @@ export function PwaInstall() {
     <div role="status" aria-label={t("updateReady240")} style={{ position: "relative", overflowWrap: "anywhere", maxWidth: 896, margin: "8px auto 0", width: "calc(100% - 16px)", background: "#fff", border: "1px solid var(--border)", borderRadius: 10, padding: "6px 10px", display: "flex", gap: 8, alignItems: "center" }}> {/* i241 in-flow bar above main, never covers controls */}
       <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 13 }}>{t("updateReady240")}</b><div style={{ color: "var(--gray)", fontSize: 12.5, lineHeight: 1.35 }}>{t("updateSub240")}</div></div>
       <button className="btn btn-lime" style={{ padding: "10px 16px", minHeight: 44 }} onClick={() => { const w399 = window as unknown as { __iftopiaAcceptUpdate?: () => void; __iftopiaFormDirty399?: () => boolean }; if (w399.__iftopiaFormDirty399?.() && !arm399) { setArm399(true); return; } w399.__iftopiaAcceptUpdate?.(); updateReady.postMessage({ type: "SKIP_WAITING" }); setTimeout(() => window.location.reload(), 1500); }}>{arm399 ? "Unsaved changes will be lost — tap again" : t("reload240")}</button>{/* i399 dirty-form two-step + dead-button fallback */}
-      <button className="btn btn-ghost" style={{ padding: "10px 12px", minHeight: 44 }} onClick={() => { try { sessionStorage.setItem("iftopia-update-later241", "1"); localStorage.setItem("iftopia-update-later241-at", String(Date.now())); } catch {} setUpdateReady(null); }}>{t("later240")}</button>
+      <button className="btn btn-ghost" style={{ padding: "10px 12px", minHeight: 44 }} onClick={() => { try { sessionStorage.setItem("iftopia-update-later241", "1"); localStorage.setItem("iftopia-update-later241-at", String(Date.now())); } catch {} setArm399(false); setUpdateReady(null); }}>{t("later240")}</button>{/* i401 Later disarms two-step */}
     </div>);
   if (iosHint314 && !show) return (
     <div className="pwa314-ios" role="dialog" aria-label={l314.title}>

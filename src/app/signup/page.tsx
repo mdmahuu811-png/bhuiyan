@@ -11,8 +11,7 @@ import { usernameTaken, usernameRegistryOwner315 } from "@/lib/store";
 import { isReservedUsername } from "@/lib/ops18";
 import { TERMS_PREVIEW_VERSION } from "@/lib/legal"; // i317 one legal version source
 import { PasswordMeter } from "@/components/ops18";
-import { IFTO201_VIDEO, IFTO201_POSTER } from "@/lib/mascot-login201";
-import { MascotVideo300 } from "@/components/mascot-video300"; // i300 no native play overlay // i299 same mascot as login
+import { AuthMascot401 } from "@/components/mascot-video300"; // i300 no native play overlay // i299 same mascot as login
 import { AuthSkeleton295 } from "@/components/auth295"; // i295 logo first paint
 
 function Inner() {
@@ -194,7 +193,7 @@ function Inner() {
   return (
     <div className="auth auth201 auth302 auth303 auth304">
       <div className="auth-side auth298-side auth299-side">
-        <span className="login189-stage"><MascotVideo300 className="login189-video" src={IFTO201_VIDEO} poster={IFTO201_POSTER} width={170} height={170} /></span>{/* i299 signup mascot matches login */}
+        <span className="login189-stage"><AuthMascot401 /></span>{/* i299 signup mascot matches login */}
         <h1>{L271.join} <em>Iftopia</em> {L271.today}</h1>
         <p>{L271.sub}</p>
         <ul><li>{L271.free}</li><li>{L271.pend}</li><li>{L271.pay}</li><li>{L271.langs}</li></ul>

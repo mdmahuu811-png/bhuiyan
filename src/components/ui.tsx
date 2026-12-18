@@ -205,19 +205,19 @@ export function CreatorCard({ c }: { c: Creator }) {
   const { t, lang } = useLang(); const demo243 = c.id.startsWith("demo-"); // i243 demo never verified/saveable trust
   const initials = c.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("") || "?"; // i104 double-space name never blanks avatar
   const ppm = pricePerMillion(c);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(false); const [saveErr401, setSaveErr401] = useState(false);
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); setSaved(Array.isArray(v) && v.includes(c.username ?? c.id)); } catch {} }, [c.id, c.username]); // i104 non-array saved never substring-matches
   function toggleSave(e: React.MouseEvent) {
     e.preventDefault(); e.stopPropagation();
     const key = c.username ?? c.id;
     let cur: string[] = []; try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); if (Array.isArray(v)) cur = v.filter((x) => typeof x === "string"); } catch {} // i104 corrupt saved never crashes toggle
     const next = saved ? cur.filter((x) => x !== key) : [...new Set([...cur, key])];
-    try { localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved); } catch { /* i399 heart stays truthful on storage fail */ }
+    try { localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved); setSaveErr401(false); } catch { setSaveErr401(true); } // i401 heart truthful + visible fail
   }
   return (
     <article className="card creator" style={{ position: "relative" }}>
       <Link href={`/${c.username ?? c.id}`} className="card-stretch" aria-label={`View ${c.name}`} />
-      {!demo243 && <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")}><LineIcon name="heart" size={20} filled={saved} /></button>}
+      {saveErr401 && <span className="err" role="alert" style={{ position: "absolute", top: 52, right: 12, zIndex: 2, fontSize: 12 }}>{t("loadErr98")}</span>}{!demo243 && <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")}><LineIcon name="heart" size={20} filled={saved} /></button>}
       <div className="creator-cover"
         style={{ background: "#f5f3ff" }}>
         <div className="avatar" style={{ background: "#6d28d9" }}>{initials}</div>
@@ -277,8 +277,8 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
     <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126" style={{ position: "relative" }}>
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
-        <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
-        {onSave && <button type="button" className="save397" aria-pressed={!!saved} aria-label={t("saved74")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}{/* i397 saved chip needs a way to save */}
+        <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? "✕ " + t("campaignClosed") : slots === 0 ? "✕ " + t("full84") : "✓ " + t("active84")}</span>
+        {onSave && <button type="button" className="save397" aria-pressed={!!saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}{/* i397 saved chip needs a way to save */}
       </div>
       <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
       {/* i108 brand meta line dropped */}

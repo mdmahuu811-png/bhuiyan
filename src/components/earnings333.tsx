@@ -283,13 +283,13 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
           visible; button always responds (toast explains $0) */}
       <div className="e153-next pay348-balance">
         <span className="pay348-balmain"><small>{t("availableBalance76")}</small><b>{showMoney ? fmt(availLeft98) : "—"}</b>
-          {(!showMoney || availLeft98 <= 0) && <small className="pay348-why" role="status">{t("requestReason150")}</small>}
+          {(!showMoney || availLeft98 <= 0) && <small id="pay401-why" tabIndex={-1} className="pay348-why" role="status">{t("requestReason150")}</small>}
           {availLeft98 > 0 && user && !readyMethods.length && <small className="pay348-why" role="status">{t("vaultEmpty150")}</small>}
         </span>
         {availLeft98 > 0 && user && !readyMethods.length
           ? <Link className="btn btn-purple btn74 pay348-req" href="/dashboard/payment?view=methods">{t("requestPayout76")}</Link>
           : <button type="button" className="btn btn-purple btn74 pay348-req" aria-disabled={!showMoney || availLeft98 <= 0}
-              onClick={() => { if (!showMoney || availLeft98 <= 0) toast(t("requestReason150")); else openPayout(); }}>{t("requestPayout76")}</button>}
+              onClick={() => { if (!showMoney || availLeft98 <= 0) { const el = document.getElementById("pay401-why"); el?.scrollIntoView({ block: "nearest", behavior: "smooth" }); el?.focus({ preventScroll: true }); } else openPayout(); }}>{t("requestPayout76")}</button>}
       </div>
       {/* i338 owner: methods row removed from Overview; Methods tab remains */}
       {/* i264 unknown money never hidden behind other states */}{showMoney && (reserved98 > 0 || checkingC > 0 || disputedC > 0 || unknownHeld247 > 0 || unknownOrder267 > 0) && <p className="earn149-total">{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}{unknownHeld247 > 0 && <> · {t("unknownHeld247").replace("{a}", fmtC(unknownHeld247))}</>}{unknownOrder267 > 0 && <> · {t("unknownOrder267").replace("{a}", fmtC(unknownOrder267))}</>}

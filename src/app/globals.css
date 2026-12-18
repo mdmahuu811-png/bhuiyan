@@ -7660,3 +7660,24 @@ html body .notif73-dot,.tab307 i{background:var(--purple)}
 html[data-theme="dark"] .save397{color:#b79cff}
 html[data-theme="dark"] .btn-ghost:hover,html[data-theme="dark"] .notif73-row:hover{background:#241b3d!important;color:#c4b5fd!important}
 html[data-theme="dark"] .drawer103-foot button:hover{background:#241b3d!important;color:#c4b5fd!important}
+
+/* i401 best-app sweep: checklist, sr-only, color round3, phone balance */
+.sr401{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.check401{background:#f5f3ff;border:1px solid #ddd0fb;border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.check401-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.check401-head b{flex:1;font-size:15px}.check401-head span{color:var(--purple-deep);font-weight:800;font-size:13px}
+.check401-head button{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--gray);font-size:16px;cursor:pointer;border-radius:12px}
+.check401-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 2px;color:var(--ink);text-decoration:none;font-size:14.5px;border-top:1px solid #e9e2fb}
+.check401-row span:first-child{color:var(--purple);font-weight:800}
+.check401-row.done{color:var(--gray)}.check401-row.done span:first-child{color:var(--lime-dark)}
+#pay401-why:focus{outline:3px solid var(--purple);outline-offset:2px;border-radius:6px}
+.save397[aria-pressed="true"],html[data-theme="dark"] .save397[aria-pressed="true"]{color:var(--purple)}
+html[data-theme="dark"] .save397[aria-pressed="true"]{color:#c4b5fd}
+.tab328-center{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--purple),0 10px 24px rgba(98,23,238,.32)}
+.ord87-tile{background:var(--purple);color:#fff}
+.home133-photo{background:linear-gradient(135deg,var(--purple),var(--purple-deep))}
+.calc .eyebrow,.auth-side h1 em,.auth-side li::before,.plan.hot li::before{color:var(--lime)}
+html[data-theme="dark"] .check401{background:#1d1730;border-color:#3b2f6e}
+html[data-theme="dark"] .check401-row{color:#e7e2f5;border-top-color:#3b2f6e}
+html[data-theme="dark"] .check401-row.done{color:#a79fc0}
+@media(pointer:coarse) and (max-height:500px){.check401{padding:10px 14px}.check401-row{min-height:40px}}

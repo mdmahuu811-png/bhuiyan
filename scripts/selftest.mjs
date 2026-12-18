@@ -2387,7 +2387,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const i178=css.slice(css.lastIndexOf('Iteration 178'));
  const places=['src/components/ui.tsx','src/components/dash.tsx','src/components/mascot.tsx','src/app/login/page.tsx','src/app/creators/page.tsx','src/app/campaigns/page.tsx','src/components/not-found276.tsx','src/app/get-started/page.tsx'];
  ok('i178 final mascot transparent embedded',fin.includes('data:image/webp;base64,')&&fin.length<90000);
- ok('i178 final mascot everywhere (login superseded i189 live video)',places.every(f=>{const x=readFileSync(join(root,f),'utf8');return x.includes('MASCOT_FINAL178')||x.includes('IFTO179_VIDEO')||x.includes('IFTO193_VIDEO')||x.includes('IFTO194_VIDEO')||x.includes('IFTO196_VIDEO')||x.includes('IFTO201_VIDEO')}));
+ ok('i178 final mascot everywhere (login superseded i189 live video)',places.every(f=>{const x=readFileSync(join(root,f),'utf8');return x.includes('MASCOT_FINAL178')||x.includes('IFTO179_VIDEO')||x.includes('IFTO193_VIDEO')||x.includes('IFTO194_VIDEO')||x.includes('IFTO196_VIDEO')||x.includes('IFTO201_VIDEO')||x.includes('AuthMascot401')}));
  ok('i178 no border box (i179 edge-only mask)',i178.includes('border:0!important')&&i178.includes('box-shadow:none!important')&&i178.includes('mask-composite:intersect'));
  ok('i178 iftopia play on I superseded i179 wordmark',readFileSync(join(root,'src/components/splash.tsx'),'utf8').includes('IFTO179_WORDMARK'));
 }
@@ -2470,13 +2470,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
  const i189=css.slice(css.lastIndexOf('Iteration 189'));
  ok('i189 login panel whole purple = login button colour',/auth189-side/.test(login)&&i189.includes('.auth189-side{background:var(--purple)!important')&&i189.includes('.auth189-side h1{color:#fff}'));
- ok('i189 mascot live video loop (superseded i201 phone-white fix)',/IFTO201_VIDEO/.test(login)&&/MascotVideo300/.test(login) /*i300*/&&i189.includes('.login189-stage{display:block;background:#fbf8ef;border-radius:24px'));
+ ok('i189 mascot live video loop (superseded i201 phone-white fix)',/AuthMascot401/.test(login) /*i300*/&&i189.includes('.login189-stage{display:block;background:#fbf8ef;border-radius:24px'));
 }
 { // Iteration 190 signup bg on login + small live mascot both
  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
  const i190=css.slice(css.lastIndexOf('Iteration 190'));
  ok('i190 login bg = signup gradient exact',i190.includes('.auth189-side{background:linear-gradient(160deg,#2a1065,hsl(261,86%,45%) 70%,#9333ea)!important}'));
- ok('i190 login mascot live smaller (superseded i194 170)',/width=\{170\}/.test(login)&&i190.includes('.login189-video{width:min(180px,44vw)}'));
+ ok('i190 login mascot live smaller (superseded i194 170)',/AuthMascot401/.test(login)&&i190.includes('.login189-video{width:min(180px,44vw)}'));
  ok('i190 signup mascot removed i194',!/signup190-stage/.test(signup)&&!/IFTO179_VIDEO/.test(signup)&&signup.includes('{L271.join} <em>Iftopia</em>'));
 }
 { // Iteration 191 rename Bhuiyan->Iftopia + login purple no white stage
@@ -2486,7 +2486,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const i191=css.slice(css.lastIndexOf('Iteration 191'));
  ok('i191 site name Iftopia title manifest logo splash wordmark',/title: "Iftopia/.test(lay)&&/short_name: "Iftopia"/.test(man)&&/logo-word191/.test(ui)&&/IFTO179_WORDMARK/.test(ui)&&!/Bhu\u0131yan/.test(ui));
  ok('i191 no visible Bhuiyan brand in i18n/layout/manifest',!/Bhuiyan/.test(i18n)&&!/Bhuiyan/.test(lay)&&!/Bhuiyan/.test(man)&&/Iftopia ID/.test(i18n));
- ok('i191 login purple no white cream stage feather mask',i191.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i191.includes('radial-gradient(ellipse 72% 72%')&&/auth189-side/.test(login)&&/MascotVideo300/.test(login) /*i300*/);
+ ok('i191 login purple no white cream stage feather mask',i191.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i191.includes('radial-gradient(ellipse 72% 72%')&&/auth189-side/.test(login)&&/AuthMascot401/.test(login));
  ok('i191 internal keys preserved firebase theme lang',/bhuiyan-96435/.test(readFileSync('src/lib/firebase.ts','utf8'))&&/bhuiyan-theme/.test(lay)&&/bhuiyan-lang/.test(lay));
 }
 { // Iteration 192 earnings box height button stretch fix
@@ -2499,7 +2499,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 193 login mascot alpha keyed no white square purple blend
  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),lib=readFileSync('src/lib/mascot-login193.ts','utf8');
  const i193=css.slice(css.lastIndexOf('Iteration 193'));
- ok('i193 login alpha (superseded i201 phone-white fix)',/IFTO201_VIDEO/.test(login)&&/IFTO201_POSTER/.test(login)&&!/IFTO179_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&lib.includes('data:image/webp;base64,'));
+ ok('i193 login alpha (superseded i201 phone-white fix)',/AuthMascot401/.test(login)&&!/IFTO179_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&lib.includes('data:image/webp;base64,'));
  ok('i193 no white stage no mask halo purple blend',i193.includes('.login189-stage{background:transparent!important;box-shadow:none!important')&&i193.includes('mask-image:none!important')&&i193.includes('.login189-video{background:transparent!important'));
 }
 { // Iteration 194 login sharp no-scroll favicon typing no-request-box
@@ -2508,14 +2508,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   masc=readFileSync('src/components/mascot.tsx','utf8'),icon=readFileSync('src/app/icon.tsx','utf8'),
   lay=readFileSync('src/app/layout.tsx','utf8'),lib=readFileSync('src/lib/mascot-login196.ts','utf8');
  const i194=css.slice(css.lastIndexOf('Iteration 194'));
- ok('i194 login sharp alpha 512 no-scroll fit (i201 asset)',/IFTO201_VIDEO/.test(login)&&lib.includes('data:video/webm;base64,')&&i194.includes('.auth{height:100dvh!important;min-height:0!important;overflow:hidden')&&i194.includes('.login189-video{width:min(170px,42vw)}'));
+ ok('i194 login sharp alpha 512 no-scroll fit (i201 asset)',/AuthMascot401/.test(login)&&lib.includes('data:video/webm;base64,')&&i194.includes('.auth{height:100dvh!important;min-height:0!important;overflow:hidden')&&i194.includes('.login189-video{width:min(170px,42vw)}'));
  ok('i194 favicon mascot not B/V',/MASCOT_ICON194/.test(icon)&&lay.includes('icons: { icon:')&&!/>\s*B\s*</.test(icon));
  ok('i194 Mino typing voice send colored (i321 typing)',/ifto321-typing/.test(masc)&&!/ifto194-typing/.test(masc)&&/উত্তর টাইপ করতেছে/.test(masc)&&masc.includes('ভাবতেছি…')&&masc.includes('status321 % 3')&&/SpeechRecognition/.test(masc)&&/ifto194-send-on/.test(masc)&&i194.includes('.ifto194-send-on{background:#2563eb!important'));
  ok('i194 earnings box no request wallet deep-link', R340("src/components/earnings333.tsx").includes("payoutDeep194") && R340("src/components/wallet333.tsx").includes("/dashboard/payment?payout=1")); // i340 triage [merged]: owner i331-i338 intentional change, core/lock kept
  ok('i194 floating live smaller (i196 asset)',/IFTO196_FLOAT/.test(masc)&&/MascotVideo300 src=\{IFTO196_FLOAT\}/.test(masc) /*i300*/&&i194.includes('.ifto194-float video{width:42px'));
  ok('i195 wallet history badge localised',!/\}\{x\.status\}</.test(wallet)&&wallet.includes('statusPaid149')&&wallet.includes('checkSupport149'));
  const lib196=readFileSync('src/lib/mascot-login196.ts','utf8'),float196=readFileSync('src/lib/mascot-float196.ts','utf8');
- ok('i196 login blue-spill eye-white protected alpha (superseded i201)',/IFTO201_VIDEO/.test(login)&&/IFTO201_POSTER/.test(login)&&!/IFTO194_VIDEO/.test(login)&&lib196.includes('blue spill fix')&&lib196.includes('data:video/webm;base64,')&&lib196.includes('data:image/webp;base64,'));
+ ok('i196 login blue-spill eye-white protected alpha (superseded i201)',/AuthMascot401/.test(login)&&!/IFTO194_VIDEO/.test(login)&&lib196.includes('blue spill fix')&&lib196.includes('data:video/webm;base64,')&&lib196.includes('data:image/webp;base64,'));
  ok('i196 floating same eye fix',/IFTO196_FLOAT/.test(masc)&&float196.includes('data:video/webm;base64,'));
  ok('earnings done-info status localised (batch)',!/r\.doc\.status\}`/.test(earn)&&earn.includes('payoutStatus98(r.doc.status)')&&earn.includes('checkSupport149'));
 }
@@ -2542,7 +2542,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 201 login phone white + signup balance
  const login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  const i201=css.slice(css.lastIndexOf('Iteration 201'));
- ok('i201 login mascot clean key no phone white',login.includes('mascot-login201')&&login.includes('IFTO201_VIDEO'));
+ ok('i201 login mascot clean key no phone white',login.includes('AuthMascot401'));
  ok('i201 signup card superseded i203 revert, bar superseded i204 same as login',signup.includes('auth auth201')&&i201.includes('Iteration 203')&&i201.includes('Iteration 204'));
 }
 { // Iteration 202 transparent mascot login + favicon everywhere
@@ -2554,7 +2554,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const css=readFileSync('src/app/globals.css','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
  const i203=css.slice(css.lastIndexOf('Iteration 203'));
  ok('i203 login signup reverted full-bleed split no card',i203.includes('.auth51,.auth201{width:100%;height:100dvh!important')&&i203.includes('grid-template-columns:1fr 1fr')&&i203.includes('border-radius:0;box-shadow:none')&&!/1080px/.test(i203));
- ok('i203 login mascot transparent only no glow shadow',i203.includes('.auth51 .login189-stage::before,.auth51 .login189-stage::after{content:none!important')&&i203.includes('filter:none!important')&&i203.includes('width:min(170px,42vw)')&&login.includes('IFTO201_VIDEO'));
+ ok('i203 login mascot transparent only no glow shadow',i203.includes('.auth51 .login189-stage::before,.auth51 .login189-stage::after{content:none!important')&&i203.includes('filter:none!important')&&i203.includes('width:min(170px,42vw)')&&login.includes('AuthMascot401'));
  ok('i203 signup bar superseded i204 same size as login',i203.includes('Iteration 204'));
 }
 { // Iteration 204 signup same pattern/size as login
@@ -3737,7 +3737,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i299 card desc ellipsis',ui.includes('camp299-desc')&&css.includes('.camp299-desc{display:-webkit-box!important')&&css.includes('text-overflow:ellipsis!important'));
  ok('i299 home heading balance blog icon centre langs',home.includes('home299-how')&&css.includes('text-wrap:balance')&&blog.includes('blog299-cover')&&css.includes('.blog299-cover{align-items:center!important'));
  ok('i299 help search pills align',help.includes('help299-searchwrap')&&help.includes('help299-pills')&&css.includes('.help299-pills{justify-content:center!important'));
- ok('i299 login no fade signup mascot matches',login.includes('auth299')&&css.includes('.auth299,.auth299 .auth-form')&&signup.includes('auth299-side')&&signup.includes('IFTO201_VIDEO'));
+ ok('i299 login no fade signup mascot matches',login.includes('auth299')&&css.includes('.auth299,.auth299 .auth-form')&&signup.includes('auth299-side')&&signup.includes('AuthMascot401'));
  ok('i299 categories 3x3 no orphan',cats.includes('cat299-grid')&&css.includes('.cat299-grid{grid-template-columns:repeat(3'));
  ok('i299 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i301 superseded label
  ok('i299 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
@@ -3749,7 +3749,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i300 poster under video opacity0 until playing',mv.includes('mv300-poster')&&mv.includes('onPlaying')&&css.includes('.mv300-video{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0!important')&&css.includes('.mv300-video.mv300-on{opacity:1!important'));
  ok('i300 real autoplay muted ref play retry',mv.includes('v.muted = true')&&mv.includes('defaultMuted')&&mv.includes('.play()')&&mv.includes('canplay')&&mv.includes('loadeddata')&&mv.includes('autoPlay muted loop playsInline preload="auto"'));
  ok('i300 no native controls pip pointer',mv.includes('disablePictureInPicture')&&mv.includes('controlsList=')&&css.includes('pointer-events:none!important')&&css.includes('::-webkit-media-controls-start-playback-button')&&css.includes('::-webkit-media-controls-overlay-play-button'));
- ok('i300 all mascot videos use shared component',sp.includes('MascotVideo300')&&lg.includes('MascotVideo300')&&sg.includes('MascotVideo300')&&(ms.match(/MascotVideo300/g)||[]).length>=3&&!/<video/.test(sp+lg+sg+ms));
+ ok('i300 all mascot videos use shared component',sp.includes('MascotVideo300')&&lg.includes('AuthMascot401')&&sg.includes('AuthMascot401')&&(ms.match(/MascotVideo300/g)||[]).length>=3&&!/<video/.test(sp+lg+sg+ms));
  ok('i300 splash early clip 4s wordmark kept',sp.includes('video300Early')&&sp.includes('3700')&&sp.includes('IFTO179_WORDMARK'));
  ok('i300 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i301 superseded label
  ok('i300 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
@@ -4863,7 +4863,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const css348=readFileSync(join(root,"src/app/globals.css"),"utf8");
  const seg348=css348.slice(css348.indexOf("i348 owner"));
  const ea348=R340("src/components/earnings333.tsx"),w348=R340("src/components/wallet333.tsx"),ap348=R340("src/components/applications332.tsx"),or348=R340("src/components/orders332.tsx");
- ok('i348 balance hero first reason button responds', ea348.includes("pay348-balance") && ea348.includes("pay348-why") && ea348.includes('toast(t("requestReason150"))') && seg348.includes(".earn148-simple .pay348-balance{order:-2}"));
+ ok('i348 balance hero first reason button responds', ea348.includes("pay348-balance") && ea348.includes("pay348-why") && ea348.includes('pay401-why') && seg348.includes(".earn148-simple .pay348-balance{order:-2}"));
  ok('i348 pending paid total equal duplicate available hidden mobile', seg348.includes(".earn181-card:first-child{display:none!important}") && seg348.includes("repeat(3,minmax(0,1fr))") && seg348.includes("#6217ee") && seg348.includes("#84cc16"));
  ok('i348 methods no big add readiness security per-row add kept', !w348.includes("addMethod156") && w348.includes("pay348-vault") && w348.includes("securityNote149") && w348.includes('t("add149")') && ["bKash","Nagad","Binance"].every(m=>R340("src/lib/routes.ts").includes(m)));
  ok('i348 my applications grouped 3 equal orders untouched', ap348.includes("apps348-stats") && seg348.includes(".apps348-stats{display:grid!important") && !or348.includes("apps348"));
@@ -6134,7 +6134,8 @@ ok("i368 x badge seal", R340("src/app/dashboard/profile/page.tsx").includes("M22
 ok("i369 landscape compact neutral burger", R340("src/app/globals.css").includes("i369 landscape phone") && R340("src/components/ui.tsx").includes("pointer:coarse) and (max-height:500px)"));
 
 
-ok("i399 draft account clear dhaka date color roles chips fonts hearts pwa mascot", R340("src/lib/auth.tsx").includes('"bhuiyan-apply-draft314:"') && R340("src/app/campaigns/[id]/page.tsx").includes("todayDhaka314()") && !R340("src/app/campaigns/[id]/page.tsx").includes("checked={eligOk}") && R340("src/app/globals.css").includes("--lime:#84cc16") && R340("src/app/globals.css").includes("i399 color A-Z") && R340("src/app/globals.css").includes("min-height:44px!important") && R340("src/app/layout.tsx").includes("Hind_Siliguri") && R340("src/components/ui.tsx").includes("heart stays truthful") && R340("src/components/pwa.tsx").includes("arm399") && R340("src/components/mascot-video300.tsx").includes("lowData399") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
-ok("i400 draft scoped claim consent color round2", R340("src/app/campaigns/[id]/page.tsx").includes("draftKey400") && R340("src/app/campaigns/[id]/page.tsx").includes("Use draft") && R340("src/app/globals.css").includes("i400 color debate") && R340("src/lib/build.ts").includes("ITERATION = 400"));
+ok("i399 draft account clear dhaka date color roles chips fonts hearts pwa mascot", R340("src/lib/auth.tsx").includes("bhuiyan-apply-draft314:user:") && R340("src/app/campaigns/[id]/page.tsx").includes("todayDhaka314()") && !R340("src/app/campaigns/[id]/page.tsx").includes("checked={eligOk}") && R340("src/app/globals.css").includes("--lime:#84cc16") && R340("src/app/globals.css").includes("i399 color A-Z") && R340("src/app/globals.css").includes("min-height:44px!important") && R340("src/app/layout.tsx").includes("Hind_Siliguri") && R340("src/components/ui.tsx").includes("heart truthful") && R340("src/components/pwa.tsx").includes("arm399") && R340("src/components/mascot-video300.tsx").includes("lowData399") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i400 draft scoped claim consent color round2", R340("src/app/campaigns/[id]/page.tsx").includes("draftKey400") && R340("src/app/campaigns/[id]/page.tsx").includes("Use draft") && R340("src/app/globals.css").includes("i400 color debate") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa rules color", R340("src/components/mascot-video300.tsx").includes("AuthMascot401") && !R340("src/app/login/page.tsx").includes("mascot-login201") && !R340("src/components/account.tsx").includes("CloneCampaignButton") && R340("src/app/dashboard/campaigns/page.tsx").includes("check401") && R340("src/components/dash.tsx").includes("statusIcon401") && R340("src/app/campaigns/[id]/page.tsx").includes("owner401") && R340("src/components/pwa.tsx").includes("onSubmit401") && R340("firestore.rules").includes("i401 mirror client") && R340("src/app/globals.css").includes("i401 best-app") && R340("src/lib/build.ts").includes("ITERATION = 401"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

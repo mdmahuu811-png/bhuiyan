@@ -73,7 +73,7 @@ export default function P() {
   async function removeAlert(id: string) {
     const prev398 = alerts; setAlerts(alerts.filter((a) => a.s.id !== id));
     if (alertsLive) { try { await deleteSavedSearch(id); setStatus394({msg:"Alert removed"}); } catch { setAlerts(prev398); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } }
-    else { try { const raw = JSON.parse(localStorage.getItem("bhuiyan-saved-searches") || "[]") as unknown[]; const idx = Number(id.replace("device-","")); if (Number.isInteger(idx)) localStorage.setItem("bhuiyan-saved-searches", JSON.stringify(raw.filter((_,i)=>i!==idx))); } catch {} setStatus394({msg:"Alert removed"}); } // i398 device remove persists, no reload resurrection
+    else { try { const raw = JSON.parse(localStorage.getItem("bhuiyan-saved-searches") || "[]") as unknown[]; const idx = Number(id.replace("device-","")); if (!Number.isInteger(idx)) throw new Error("bad id"); localStorage.setItem("bhuiyan-saved-searches", JSON.stringify(raw.filter((_,i)=>i!==idx))); setStatus394({msg:"Alert removed"}); } catch { setAlerts(prev398); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } } // i401 removed only when persisted
   }
   const unread = notifs.filter((n) => !n.read).length;
   useEffect(() => { try { const nav = navigator as unknown as { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> }; // i314 icon badge = unread inbox, cleared at zero
@@ -97,7 +97,7 @@ export default function P() {
           <Link key={n.id} href={safeInternalHref311(n.href)} onClick={() => markOne(n)} className={`notif73-row${n.read ? "" : " unread"}`}>
             <span className="notif73-ico"><LineIcon name="bell" size={18} /></span>
             <span className="notif73-txt"><b>{n.text}</b><small>{n.when}</small></span>
-            {!n.read && <span className="notif73-dot" aria-hidden />}
+            {!n.read && <><span className="notif73-dot" aria-hidden /><span className="sr401">{L275.unread}</span></>}
           </Link>
         ))}
       </div>
