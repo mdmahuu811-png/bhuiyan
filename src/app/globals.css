@@ -7895,3 +7895,36 @@ html[data-theme="dark"] .pf306-cam,html[data-theme="dark"] .dash-in77 .pf306-cam
 .auth402-mascot{position:relative;z-index:1;object-fit:contain!important;background:transparent!important;filter:drop-shadow(0 10px 18px rgba(24,4,66,.28))}
 .auth298-side .auth402-mascot{width:200px!important;height:auto!important;aspect-ratio:470/509}
 @media(max-width:900px){.auth298-side .auth402-mascot{width:138px!important}}
+
+/* i402 owner 2026-12-18: campaign card truly smaller compact minimalist.
+   Variant A natural elegant, mobile-first. Hero is a slim band not half
+   the card; logo contained right, never cropped; rate/slots/deadline/
+   Apply stay readable; no platform tiles, no artificial shine/tile. */
+.camp403{border-radius:14px;box-shadow:0 3px 12px rgba(42,16,101,.08)}
+.camp403-hero{padding:10px 12px 11px;min-height:0}
+.camp403-top{margin-bottom:7px;gap:6px}
+.camp403-cat,.camp403-spots{min-height:21px;padding:0 8px;font-size:10.5px}
+.camp403-heart{width:28px;height:28px;font-size:13px}
+.camp403-title{font-size:16px!important;line-height:1.2!important;margin:0 0 2px;max-width:64%}
+.camp403-desc{font-size:12px;line-height:1.35;max-width:64%}
+.camp403-logo{width:33%;padding:9px;top:9px;right:9px;height:calc(100% - 18px);border-radius:11px;background:rgba(255,255,255,.13)}
+.camp403-mono{right:16px;font-size:40px}
+.camp403-body{padding:9px 12px 10px}
+.camp403-rate-row{gap:4px 10px}
+.camp403-rate b{font-size:19px}
+.camp403-rate small{font-size:11px}
+.camp403-meta{font-size:11.5px}
+.camp403-apply{min-height:38px;padding:0 15px;border-radius:10px;font-size:13.5px}
+.camp403-foot{margin:8px 0 0;padding-top:8px;font-size:11.5px}
+.camp403-status{min-height:21px;padding:0 8px;font-size:10.5px}
+@media(max-width:900px){.camp403-logo{width:32%;padding:8px}}
+@media(max-width:480px){
+ .camp403{border-radius:13px}
+ .camp403-hero{padding:9px 11px 10px;min-height:0}
+ .camp403-title{font-size:15.5px!important;max-width:62%}
+ .camp403-desc{font-size:11.5px;max-width:62%}
+ .camp403-logo{width:34%;padding:7px;top:8px;right:8px;height:calc(100% - 16px)}
+ .camp403-body{padding:8px 11px 9px}
+ .camp403-rate b{font-size:18px}
+ .camp403-apply{min-height:42px;padding:0 14px}
+}
