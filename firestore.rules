@@ -435,7 +435,7 @@ service cloud.firestore {
                           // be flipped to selected by a direct write.
                           && resource.data.get('status', '') is string
                           && resource.data.get('status', '').lower()
-                               in ['applied','pending','shortlisted','waiting','new'])))
+                               in ['applied','pending','shortlisted','waiting','new']))))
         || (signedIn() && resource.data.creatorUid == request.auth.uid
             && resource.data.get('status', '') is string && resource.data.get('status', '').lower() in ['applied','shortlisted','pending','waiting'] // i387 case variants // i315 selected (or later) cannot withdraw; pending = legacy alias
             && request.resource.data.status == 'withdrawn'
