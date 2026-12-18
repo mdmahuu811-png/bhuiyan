@@ -279,9 +279,10 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const logo402 = /^https:\/\/[^\s"'<>\\]+$/.test(logoRaw402) || /^\/logos\/[A-Za-z0-9._-]+$/.test(logoRaw402) ? logoRaw402 : "";
   const hue402 = [...String(c.category || c.brand || c.id)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360;
   return (
-    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126 camp402" style={{ position: "relative", background: `linear-gradient(135deg,hsl(${hue402} 72% 26%),hsl(${(hue402 + 50) % 360} 78% 14%))` }}>
+    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126 camp402" style={{ position: "relative", background: `linear-gradient(135deg,hsl(${hue402} 72% 26%),hsl(${(hue402 + 50) % 360} 78% 14%))`, boxShadow: `0 18px 44px hsla(${hue402},85%,45%,.45),0 0 0 1px hsla(${hue402},90%,65%,.55),0 0 28px hsla(${hue402},90%,55%,.35)` }}>
       {logo402 && <img className="camp402-logo" src={logo402} alt="" aria-hidden="true" loading="lazy" />}
       <div className="camp402-shade" aria-hidden="true" />
+      <div className="camp402-shine" aria-hidden="true" />
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
         {c.category && <span className="camp402-cat">{c.category}</span>}
@@ -293,7 +294,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <p className="camp84-desc camp124-desc camp299-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
       {/* i110 stats rows wrap safely inside card padding, never clipped at right edge; fmt107 guard never $NaN */}
       <div className="camp109-stats">
-        <p className="camp109-row"><span><LineIcon name="coin" size={14} /><b className="camp109-rate">${fmt107(campaignRate(c))}</b> {t("perMillion")}</span>{!sample217 && <span>{t("max109")} <b>${fmt107(maxPer)}</b></span>}</p>
+        <p className="camp109-row"><span><b className="camp109-rate camp402-rate">${fmt107(campaignRate(c))}</b> {t("perMillion")}</span>{!sample217 && <span>{t("max109")} <b>${fmt107(maxPer)}</b></span>}{!sample217 && !closed && slots > 0 && slots <= 3 && <span className="camp402-urgent">🔥 {slots} {t("slots109")}</span>}</p>
         {/* i292 one prominent Sample disclosure (top badge) + disabled button; no repeats in stats rows */}
         {!sample217 && <p className="camp109-row camp112-row2 camp113-row2 camp114-row2 camp115-row2 camp124-row2"><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>}
       </div>

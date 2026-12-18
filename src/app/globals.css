@@ -7698,3 +7698,9 @@ html[data-theme="dark"] .check401-row.done{color:#a79fc0}
 .camp402 .btn-apply72{background:#a3e635;color:#16240a;border:0;font-weight:800}
 .camp402 .save397{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.35)}
 @media(max-width:640px){.camp402 h3{font-size:21px}.camp402-cat{font-size:11px;padding:0 9px}}
+.camp402-shine{position:absolute;inset:-40% auto -40% -30%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:camp402shine 4.5s ease-in-out infinite;pointer-events:none;z-index:1}
+@keyframes camp402shine{0%,55%{left:-35%}85%,100%{left:115%}}
+@media(prefers-reduced-motion:reduce){.camp402-shine{animation:none;display:none}}
+.camp402-rate{font-size:34px;line-height:1;font-weight:900;color:#fff!important;letter-spacing:-.02em;text-shadow:0 3px 16px rgba(0,0,0,.5)}
+.camp402-urgent{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;background:linear-gradient(90deg,#f97316,#ef4444);color:#fff;font-size:12px;font-weight:800;box-shadow:0 6px 18px rgba(249,115,22,.5)}
+@media(max-width:640px){.camp402-rate{font-size:29px}}
