@@ -48,7 +48,11 @@ service cloud.firestore {
             && (!(prevViews is number) || views >= prevViews)
             && amount is int && amount >= 0
             && (amount == 0 || views > 0)
-            && (!(cap is int) || cap <= 0 || amount <= cap))
+            // i402m capless order cannot receive a NEW amount: cap
+            // must exist and bound it. Unchanged amount (views-only
+            // recount save) stays allowed on legacy capless orders.
+            && (amount == resource.data.get('amountCents', -1)
+                || (cap is int && cap > 0 && amount <= cap)))
         // i385 legacy cents backfill: fill amountCents ONLY from the
         // legacy decimal amount (within float rounding), never
         // overwrite an existing integer amountCents, paidCents311
@@ -514,6 +518,17 @@ service cloud.firestore {
                          in [resource.data.status, 'Dispute open'])) // i371 frozen: same status or dispute-open ONLY, no Proof-submitted/Revision escape
             && (!(resource.data.get('status', '').lower() in ['proof submitted','proof_submitted','proof-submitted','submitted','under review','under_review','under-review'])
                 || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['proofLink','proof','proofVersions324'])) // i371 under-review swap closed, no same-write status escape
+            // i402m deny-by-default: proof fields change ONLY from a
+            // canonical open status. "approved  " (trailing space),
+            // "paid out" or any unknown spelling is NOT open, so the
+            // freeze lists above can no longer be dodged by spelling.
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['proofLink','proof','proofVersions324','proofSubmittedAt402'])
+                || (resource.data.get('status', '') is string
+                    && resource.data.get('status', '').lower() in ['selected','revision requested','revision_requested','revision-requested','revision','in progress','in_progress','in-progress','waiting proof','awaiting proof','pending proof']))
+            && (!(request.resource.data.get('status', '') in ['Proof submitted','proof_submitted'])
+                || request.resource.data.get('status', '') == resource.data.get('status', '')
+                || (resource.data.get('status', '') is string
+                    && resource.data.get('status', '').lower() in ['selected','revision requested','revision_requested','revision-requested','revision','in progress','in_progress','in-progress','waiting proof','awaiting proof','pending proof']))
             && request.resource.data.get('proofVersions324', []) is list
             && request.resource.data.get('proofVersions324', []).size() <= 20
             && (!('proofVersions324' in request.resource.data.diff(resource.data).affectedKeys())
@@ -669,6 +684,16 @@ service cloud.firestore {
              in ['paid','Paid','payment sent','payout sent','cancelled','canceled','Cancelled','rejected','Rejected','declined','expired','withdrawn','refunded','Refunded']);
     }
     // Payout requests: owner creates/reads, admin processes.
+    // i402m pre-transfer payout claims: admin-only, shape-closed.
+    match /payoutClaims402/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['payoutId','session402','expiresMs402','updatedAt'])
+        && request.resource.data.payoutId == id
+        && request.resource.data.session402 is string
+        && request.resource.data.session402.size() <= 80
+        && request.resource.data.expiresMs402 is int;
+    }
     match /payoutRequests/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
       // i226 payout validation: bKash/Nagad/Binance only, USD amount > 0.

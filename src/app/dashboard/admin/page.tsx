@@ -13,7 +13,7 @@ import {
   fetchAdminTickets, setTicketStatus, replyTicket, fetchAdminDisputes,
   saveAnnouncement, fetchAdminReports, setReportStatus, logAudit, fetchAuditLogs,
   selectApplication239, updatePayoutStatus98, payoutStatus98,
-  recordPayoutPayment322, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322,
+  recordPayoutPayment322, claimPayout402, releasePayoutClaim402, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322,
   validateReceipt322, trxWarn322, bdtEcho322, groupAccount322, maskAccount322, maskTrx322,
   orderMoneyState98, orderMoneyState311, centsOf250,
   adminCreateCampaign308, adminUpdateCampaign308, fetchAdminApplications308,
@@ -372,6 +372,9 @@ const ERR309: Record<string, string> = {
   "dispute-already-resolved309": "That dispute was already resolved. Refreshing…",
   "payout-terminal-failed309": "That payout already failed and the balance was returned — it cannot be changed.",
   "payout-terminal-paid268": "That payout is already paid — it cannot be changed.",
+  "payout-unknown-receipts402": "⛔ Unknown payout status but receipts/paid money exist — type FAIL to override, nothing changed. / অজানা status কিন্তু receipt/paid টাকা আছে — override করতে FAIL লিখুন, কিছু বদলায়নি।",
+  "payout-claimed402": "⛔ Another admin session is paying this payout right now (15-minute claim) — wait, do NOT send again. / অন্য session এই payout-টা এখন পাঠাচ্ছে — অপেক্ষা করুন, আবার পাঠাবেন না।",
+  "order-restore-paid402": "⛔ This order has paid/approved money evidence — restore blocked so it cannot be paid twice. / এই order-এ paid/approved টাকার প্রমাণ আছে — restore বন্ধ, দুইবার payment হবে না।",
   "promoter-not-verified309": "Only verified promoters can be shown publicly. Verify first.",
   "promoter-suspended315": "This promoter is suspended — unsuspend them before showing their profile publicly.",
   "cannot-suspend-self315": "You cannot suspend your own admin account.",
@@ -828,6 +831,7 @@ export default function P() {
   const paySheetRef382 = useRef<HTMLDivElement | null>(null);
   const closePaySheet382 = () => {
     if (busyRef309.current) return; // never close mid money action
+    if (paySheet322) void releasePayoutClaim402(paySheet322.id, claimSession402); // i402m
     payPreSeq378.current++; setPaySheet322(null);
   };
   const paySheetOpen382 = !!paySheet322;
@@ -869,7 +873,20 @@ export default function P() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paySheetOpen382]);
+  const claimSession402 = (() => { try {
+    let v402 = sessionStorage.getItem("iftopia-claim-session402");
+    if (!v402) { v402 = "s402-" + Math.random().toString(36).slice(2, 12);
+      sessionStorage.setItem("iftopia-claim-session402", v402); }
+    return v402; } catch { return "s402-nosession"; } })();
   const openPaySheet322 = async (p: PayoutDoc) => {
+    // i402m claim BEFORE the sheet (and account) shows: a second
+    // session must never send the same payout externally.
+    try { await claimPayout402(p.id, claimSession402); }
+    catch (e402) {
+      if (String((e402 as Error)?.message || "").includes("payout-claimed402")) {
+        setResult362({ ok: false, text: ERR309["payout-claimed402"] }); return;
+      } // rules not yet published: tolerant, claim enforces after publish
+    }
     // i398 sheet shows the FULL account: audit-first, fail-closed,
     // before it opens (was: full account visible unaudited).
     if (!await auditSensitive380("payout.account-sheet398", p.id,
@@ -981,14 +998,14 @@ export default function P() {
         nameMatch: payForm322.nameMatch, accountLast3: payForm322.last3.trim() }, // i353 true tick
         { walletOverrideReason324: payForm322.override324.trim(),
           fxOverrideReason376: fxOverride376,
-          walletChangedReason378 }); // i324+i376+i378 audited overrides
+          walletChangedReason378, claimSession402 }); // i324+i376+i378 audited overrides; i402m claim
       done322 = true;
     }, { uid: p.ownerUid || "", icon: "💰",
       text: completes ? `Payout sent: ${money308(payCents322)} to your ${p.method}. TrxID ${payForm322.trx.trim()}.`
         : `Partial payout sent: ${money308(payCents322)} to your ${p.method}. Remaining ${money308(remaining - payCents322)} is still payable. TrxID ${payForm322.trx.trim()}.`,
       href: "/dashboard/payment" },
       `${money308(payCents322)} ${p.method} ${maskAccount322(p.account)} Trx ${maskTrx322(payForm322.trx)} ${bdtEcho322(bdtPaisa322)} @${fxNum322}`); // i322 audit masked
-    if (done322) { setPaySheet322(null);
+    if (done322) { void releasePayoutClaim402(p.id, claimSession402); setPaySheet322(null); // i402m
       setCheck338((m) => { const n = { ...m }; delete n[p.id];
         if (run338) persistRun388(runIds338, n); return n; }); } // i338+i390 persist: 48h from last payment, not last tick
   };
@@ -3086,7 +3103,7 @@ export default function P() {
           </div>
           {orders.filter(matchOrder380).map((o) => {
             const camp = campOf360(o.campaignId);
-            const cap = camp ? camp.budget / Math.max(1, camp.creatorsNeeded || 1) : 0;
+            const cap = camp && Number.isInteger(camp.creatorsNeeded) && (camp.creatorsNeeded as number) >= 1 ? camp.budget / (camp.creatorsNeeded as number) : 0; // i402m slots missing = cap UNKNOWN, never full budget
             // i338 (1.3) lakh/Bangla-digit/M/comma parse; cleared input
             // keeps saved views (i309), unreadable input is an error,
             // never silently 0.
@@ -3652,13 +3669,17 @@ export default function P() {
                 <span className="adm324-warn" role="alert">⚠️ Unknown status “{p.status}” — held as owed, not payable until canonicalised. / অজানা status — owed ধরা আছে।</span>
                 <button className="btn btn-lime" disabled={!!busy || offline329} onClick={async () => {
                   if (!await confirm309(`Canonicalise this payout to processing (payable)?\nPromoter: ${u ? u.name : p.ownerUid} · ${p.method} ${maskAccount322(p.account)} · gross ${money308(centsOf250(p))} · paid so far ${money308(paid322)} · remaining ${money308(remain322)} · status “${p.status}” → processing\n/ Processing করবেন?`)) return;
+                  let typed402 = "";
+                  if (paid322 > 0) { const t402 = await prompt397(`⚠️ Receipts/paid money exist on an unknown-status payout. Type FAIL to override / Override করতে FAIL লিখুন:`, ""); if (t402 !== "FAIL") return; typed402 = t402; }
                   act("payout.canonicalise398", p.id,
-                    () => updatePayoutStatus98(p.id, "processing"),
+                    () => updatePayoutStatus98(p.id, "processing", { typedOverride402: typed402 }),
                     undefined, `${p.status} -> processing ${money308(remain322)} ${p.method} ${maskAccount322(p.account)}`); }}>
                   ✔ Make processing / Processing করুন</button>
                 <button className="btn adm329-danger" disabled={!!busy || offline329} onClick={async () => {
                   if (!await confirm309(`Mark FAILED? Promoter: ${u ? u.name : p.ownerUid} · ${p.method} ${maskAccount322(p.account)} · remaining ${money308(remain322)} returns to balance${paid322 > 0 ? ` · ${money308(paid322)} already sent stays paid` : ""}. Cannot be undone. / Failed করবেন?`)) return;
-                  act("payout.failed", p.id, () => updatePayoutStatus98(p.id, "failed"),
+                  let typed402 = "";
+                  if (paid322 > 0) { const t402 = await prompt397(`⚠️ Receipts/paid money exist on an unknown-status payout — failing returns the remainder and could double-pay. Type FAIL to override / Override করতে FAIL লিখুন:`, ""); if (t402 !== "FAIL") return; typed402 = t402; }
+                  act("payout.failed", p.id, () => updatePayoutStatus98(p.id, "failed", { typedOverride402: typed402 }),
                     { uid: p.ownerUid || "", icon: "⚠️", text: `Your ${p.method} payout could not be completed and the amount returned to your balance.`, href: "/dashboard/payment" },
                     `${money308(remain322)} returned ${p.method} unknown-status398`); }}>
                   ⚠️ Mark failed — returns {money308(remain322)} / failed করুন</button>

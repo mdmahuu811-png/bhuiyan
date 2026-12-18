@@ -736,6 +736,14 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
     const proofTouch311 = ["proofLink", "proof", "rights", "rightsFrozenAt"].some((k) => k in clean)
       || ("status" in clean && String(clean.status) !== "Dispute open"); // i311 pass2: no status escape from locked states
     if (locked311 && proofTouch311) throw new Error("order-proof-locked311"); // i324 frozen proof, friendly bn/en in UI
+    // i402m deny-by-default: proof may change ONLY from a canonical
+    // open status. "approved  " (trailing space), "paid out" or any
+    // unknown spelling is NOT open — freeze lists alone missed them.
+    const openProof402 = ["selected", "revision requested", "revision",
+      "in progress", "waiting proof", "awaiting proof", "pending proof"]
+      .includes(cur311.replace(/\s+/g, " "));
+    if (proofTouch311 && !openProof402)
+      throw new Error("order-proof-locked311");
     // i324 (0.2) every proof submission appends a version (link,
     // screenshot, at, by) in the SAME transaction — history can never
     // be silently swapped; identical resubmit adds no duplicate.
@@ -1276,7 +1284,7 @@ export const normStatus98 = (s: string) => s.trim().toLowerCase().replace(/[_-]+
 export type OrderMoney98 = "available" | "held" | "paid" | "excluded";
 export function orderMoneyState98(status: string): OrderMoney98 {
   const v = normStatus98(status);
-  if (["paid", "payment sent", "payout sent"].includes(v)) return "paid";
+  if (["paid", "paid out", "payment sent", "payout sent", "disbursed", "transferred", "settled", "released"].includes(v)) return "paid"; // i402m terminal synonyms: "paid out" is PAID, never unknown/restorable
   if (["pending payment", "payment pending", "completed", "complete"].includes(v)) return "available"; // i311 approved=pending/held, Earnings semantics
   if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(v)) return "excluded";
   return "held";
@@ -1323,7 +1331,7 @@ export function deletionActiveOrders398(
 export type PayoutState98 = "paid" | "pending" | "failed" | "unknown";
 export function payoutStatus98(status: string): PayoutState98 {
   const v = normStatus98(status).replace(/\(demo\)/g, "").trim();
-  if (["paid", "completed", "complete", "success", "successful", "sent"].includes(v)) return "paid";
+  if (["paid", "paid out", "completed", "complete", "success", "successful", "sent", "disbursed", "payment sent", "payout sent", "transferred", "settled", "released"].includes(v)) return "paid"; // i402m terminal synonyms never unknown
   if (["requested", "pending", "processing", "scheduled", "in progress", "approved"].includes(v)) return "pending";
   if (["failed", "failure", "returned", "rejected", "declined", "cancelled", "canceled"].includes(v)) return "failed";
   return "unknown";
@@ -3267,7 +3275,7 @@ export function orderStatusRecovery402(raw: unknown,
   const v = String(raw ?? "").trim().toLowerCase()
     .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
   if (v.includes("disput")) return null; // dispute flow owns it
-  if (["paid", "payment sent", "payout sent", "pending payment",
+  if (["paid", "paid out", "disbursed", "transferred", "settled", "released", "payment sent", "payout sent", "pending payment",
       "payment pending", "completed", "complete", "approved",
       "proof approved", "cancelled", "canceled", "rejected",
       "declined", "expired", "withdrawn", "refunded", "closed",
@@ -4063,8 +4071,9 @@ export function walletCooling324(input: { changedAtMs?: number | null; firstAtMs
 // dispute included (evidence). Revision-requested reopens it.
 export function proofFrozen324(status: string): boolean {
   const v = String(status || "").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
-  return ["approved", "proof approved", "pending payment", "payment pending", "paid",
-    "payment sent", "payout sent", "completed", "complete"].includes(v) || v.includes("disput");
+  return ["approved", "proof approved", "pending payment", "payment pending", "paid", "paid out",
+    "payment sent", "payout sent", "disbursed", "transferred", "settled", "released",
+    "completed", "complete"].includes(v) || v.includes("disput");
 }
 export type ProofVersion324 = { link: string; screenshot: string; at: string; by: string };
 export const mapProofVersions324 = (v: unknown): ProofVersion324[] =>
@@ -5334,9 +5343,43 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
 // mandatory, paidCents322 accumulates, status flips to paid ONLY when
 // cumulative == gross, remainder stays payable. Allocation to orders is
 // for the delta only, in the same transaction.
+// i402m pre-transfer payout claim: two admin sessions must never
+// both send the same payout externally before a receipt exists.
+// Opening the pay sheet claims it for 15 minutes (session-scoped);
+// another session is blocked at sheet-open AND at record time.
+export async function claimPayout402(id: string, session402: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => {
+    const ref402 = doc(db, "payoutClaims402", id);
+    const snap402 = await tx.get(ref402);
+    const now402 = Date.now();
+    if (snap402.exists()) {
+      const c402 = snap402.data();
+      if (String(c402.session402 || "") !== session402
+          && Number(c402.expiresMs402 || 0) > now402)
+        throw new Error("payout-claimed402");
+    }
+    tx.set(ref402, { payoutId: id, session402,
+      expiresMs402: now402 + 15 * 60e3, updatedAt: serverTimestamp() });
+  }), 8000);
+}
+export async function releasePayoutClaim402(id: string, session402: string) {
+  try {
+    const { db } = await import("@/lib/firebase");
+    const { doc, runTransaction } = await import("firebase/firestore");
+    await timeout(runTransaction(db, async (tx) => {
+      const ref402 = doc(db, "payoutClaims402", id);
+      const snap402 = await tx.get(ref402);
+      if (snap402.exists()
+          && String(snap402.data().session402 || "") === session402)
+        tx.delete(ref402);
+    }), 8000);
+  } catch { /* claim expires in 15m anyway */ }
+}
 export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
   opts324?: { walletOverrideReason324?: string; fxOverrideReason376?: string;
-    walletChangedReason378?: string }) { // i378 request-vs-saved wallet ack
+    walletChangedReason378?: string; claimSession402?: string }) { // i378 request-vs-saved wallet ack
   // i324 (0.1) integrity mismatch = hard block, NO override exists.
   // i324 (0.5) wallet cooling blocks unless the owner overrides with a
   // written reason, audited in the SAME transaction. Suspended owner
@@ -5354,6 +5397,15 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
       const holdSnap343 = d.ownerUid ? await tx.get(doc(db, "promoterAdmin341", String(d.ownerUid))) : null; // i353 fail-closed
       if (holdSnap343?.exists() && holdSnap343.data().payoutHold343 === true)
         throw new Error("payout-hold343"); // i343 (2.4) admin hold blocks payment
+      // i402m claim guard in-tx: another session's live claim blocks
+      // recording (it may be sending externally right now).
+      const claimSnap402 = await tx.get(doc(db, "payoutClaims402", id));
+      if (claimSnap402.exists()) {
+        const c402 = claimSnap402.data();
+        if (Number(c402.expiresMs402 || 0) > Date.now()
+            && String(c402.session402 || "") !== String(opts324?.claimSession402 || ""))
+          throw new Error("payout-claimed402");
+      }
       const st371 = payoutStatus98(String(d.status || "")); // i371 legacy variants too
       if (st371 === "paid") throw new Error("payout-terminal-paid268"); // completed/success/sent
       if (st371 === "failed") throw new Error("payout-terminal-failed309"); // failure/declined/...
@@ -5498,7 +5550,7 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
     throw e;
   }
 }
-export async function updatePayoutStatus98(id: string, status: string) {
+export async function updatePayoutStatus98(id: string, status: string, opts402?: { typedOverride402?: string }) {
   // i234 failed transition releases the reservation counter atomically.
   // i322 (0.3) bare mark-paid is SEALED: money-sent goes through
   // recordPayoutPayment322 with a mandatory receipt. An old cached
@@ -5520,6 +5572,21 @@ export async function updatePayoutStatus98(id: string, status: string) {
     if (payoutStatus98(String(d.status || "")) === "paid") // i371 completed/success/sent never re-failed
       throw new Error("payout-terminal-paid268");
     if (wasFailed && !nowFailed) throw new Error("payout-terminal-failed309"); // i309 balance already returned, resurrecting can double-pay
+    // i402m unknown status + money evidence: receipts/paid-so-far mean
+    // money may already have moved under a spelling we do not know.
+    // Marking failed returns the remainder = double-pay risk, and
+    // canonicalising a fully-paid unknown makes it payable again.
+    // Both need a typed override (owner types FAIL in admin).
+    const paidEv402 = payoutPaidCents322(d as never);
+    const receipts402 = Array.isArray(d.receipts322) && d.receipts322.length > 0;
+    if (payoutStatus98(String(d.status || "")) === "unknown"
+        && (receipts402 || paidEv402 > 0)
+        && opts402?.typedOverride402 !== "FAIL")
+      throw new Error("payout-unknown-receipts402");
+    if (payoutStatus98(String(d.status || "")) === "unknown"
+        && centsOf250(d) > 0 && paidEv402 >= centsOf250(d)
+        && !nowFailed)
+      throw new Error("payout-terminal-paid268"); // fully paid: never payable again
     const release250 = !wasFailed && nowFailed && typeof d.ownerUid === "string";
     const uRef = release250 ? doc(db, "users", d.ownerUid as string) : null;
     // i324 (0.1) counter is rewritten to the EXACT recomputed held
@@ -6693,6 +6760,13 @@ export async function restoreOrderStatus402(id: string) {
     const target402 = orderStatusRecovery402(d.status,
       !!(String(d.proofLink || "").trim() || proof402.trim()));
     if (!target402) throw new Error("order-status-known402");
+    // i402m paid evidence blocks restore even when status text is
+    // unknown junk: money already moved/approved can never re-enter
+    // proof review and be released a second time.
+    if ((Number.isInteger(d.paidCents311) && Number(d.paidCents311) > 0)
+        || String(d.lastPayoutId311 || "").trim()
+        || String(d.proofApprovedAt308 || "").trim())
+      throw new Error("order-restore-paid402");
     // No proofSubmittedAt402 stamp: the proof is not new, queue age
     // keeps falling back to labelled order age — never a fake fresh.
     tx.update(doc(db, "orders", id),
@@ -6776,17 +6850,17 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
       ? d.countedViews : 0;
     if (views < prevViews338) throw new Error("views-decreased338"); // i338 (1.3) counted views monotonic — lower the amount instead, never rewrite counted history
     const paidCents311 = Number.isInteger(d.paidCents311) ? Number(d.paidCents311) : 0;
-    if (amountCents < paidCents311) throw new Error("amount-below-paid311"); // i311 already-paid money cannot be un-earned
+    if (approve && amountCents < paidCents311) throw new Error("amount-below-paid311"); // i402m views-only amount is stale UI, never judged // i311 already-paid money cannot be un-earned
     // i371 approved amount freezes once pending payment / reserved for
     // a payout request: changing it would break the declared gross /
     // reservation the promoter already withdrew against.
-    if (amountCents !== centsOf250(d)
+    if (approve && amountCents !== centsOf250(d)
         && ["pending payment", "payment pending"].includes(st309))
       throw new Error("amount-frozen371");
     // i376 freeze truth = the promoter's actual payout REQUESTS, not
     // the reserved counter (counter includes paid gross forever =
     // permanent over-freeze; missing/drifted counter = under-freeze).
-    if (amountCents !== centsOf250(d)) {
+    if (approve && amountCents !== centsOf250(d)) {
       if (typeof d.creatorUid !== "string" || !d.creatorUid)
         throw new Error("amount-frozen371"); // owner unknown: fail closed
       const txGet376 = tx.get as unknown as (q: unknown) =>
@@ -6800,10 +6874,32 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     // i375 views-only save (amount unchanged, no approve) never moves
     // money, so cap / zero-views guards must not block it — they bind
     // only when the amount changes or money is released (approve).
-    const amountMoves375 = approve || amountCents !== centsOf250(d);
+    // i402m views-only save NEVER writes amountCents: the caller
+    // passes its stale UI amount, and a recount that lowered the
+    // amount meanwhile must not be silently re-raised by this save.
+    const amountMoves375 = approve;
     if (amountMoves375 && amountCents > 0 && views === 0)
       throw new Error("amount-needs-views309"); // i309 no money for zero counted views
-    const cap309 = Number.isInteger(d.capCents309) && Number(d.capCents309) > 0 ? Number(d.capCents309) : capCents309;
+    let cap309 = Number.isInteger(d.capCents309) && Number(d.capCents309) > 0 ? Number(d.capCents309) : capCents309;
+    // i402m capless legacy order: derive per-slot cap from the
+    // campaign INSIDE the tx (budget/slots), never trust a caller
+    // cap that may be the full budget when slots were missing.
+    let derivedCap402 = 0;
+    if (approve && !(Number.isInteger(d.capCents309) && Number(d.capCents309) > 0)
+        && typeof d.campaignId === "string" && d.campaignId) {
+      const campSnap402 = await tx.get(doc(db, "campaigns", d.campaignId));
+      if (campSnap402.exists()) {
+        const camp402 = campSnap402.data();
+        const slots402 = Number(camp402.creatorsNeeded);
+        const budget402 = Number.isInteger(camp402.budgetCents)
+          ? Number(camp402.budgetCents)
+          : Math.round(Number(camp402.budget || 0) * 100);
+        if (Number.isInteger(slots402) && slots402 >= 1 && budget402 > 0) {
+          derivedCap402 = Math.floor(budget402 / slots402);
+          cap309 = derivedCap402; // tx truth beats caller cap
+        } else cap309 = 0; // slots/budget unknown: cap unknown, fail closed
+      }
+    }
     if (amountMoves375 && cap309 <= 0 && amountCents > 0 && !overrideCap311) throw new Error("cap-unknown311"); // i311 unknown cap is not unlimited
     if (amountMoves375 && cap309 > 0 && amountCents > cap309) throw new Error("amount-above-cap309"); // per-slot cap is a hard cap
     const prevLedger = Array.isArray(d.viewLedger308) ? d.viewLedger308 : [];
@@ -6818,7 +6914,9 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
         fingerprint: fingerprint378, overrideReason: dupOverrideReason377,
         actorUid: auth.currentUser?.uid || "admin" }); // i377 block/override/register
     tx.update(doc(db, "orders", order.id), {
-      countedViews: views, amountCents, viewLedger308: ledger,
+      countedViews: views, viewLedger308: ledger,
+      ...(approve ? { amountCents } : {}), // i402m views-only: amount untouched
+      ...(derivedCap402 > 0 ? { capCents309: derivedCap402 } : {}), // snapshot derived cap
       // i309 "pending payment" is the available/withdrawable state in
       // Earnings+Wallet; plain "approved" there means still pending.
       ...(approve ? { status: "pending payment", proofApprovedAt308: new Date().toISOString() } : {}),
