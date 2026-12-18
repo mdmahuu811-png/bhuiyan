@@ -45,10 +45,9 @@ export default function P() {
   }, [user?.uid]);
   useEffect(() => { let alive232 = true; fetchCampaigns().then((r) => { if (alive232) { setCampaigns(r.items); setLive264(r.live); const y398 = +(sessionStorage.getItem("bhuiyan-browse-scroll314") || "0"); if (y398 > 0) requestAnimationFrame(() => window.scrollTo(0, y398)); } }).catch(() => { if (alive232) { setCampaigns(demoCampaigns232); setLive264(false); } }); return () => { alive232 = false; }; }, []); // i264 loading/sample states explicit, failure never silent demo
   useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites newer account/reload
-  function toggleSave(id: string) { // i107 functional update: rapid heart taps never lose a save
-    setSavedIds((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      try { localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next)); } catch {} return next; });
-  }
+  const [saveErr399, setSaveErr399] = useState("");
+  function toggleSave(id: string) { const next = savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id]; // i399 persist first, heart never lies, rapid heart taps never lose a save
+    try { localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next)); setSavedIds(next); setSaveErr399(""); } catch { setSaveErr399("Could not save on this device — storage is unavailable."); } }
   const days = (c: (typeof campaigns)[number]) => { const d = campaignDeadlineDays(c); return Number.isFinite(d) ? d : 9999; }; // i103 invalid deadline never scrambles sort
   const alias314: Record<string, string> = { hashi: "comedy", moja: "comedy", khabar: "food", ranna: "food", khela: "sports", cricket314: "cricket", saj: "beauty", rup: "beauty", porashona: "education", shikkha: "education", gan: "music", gaan: "music", poshak: "fashion", jama: "fashion", shari: "fashion", mobile: "gadget", phone: "gadget", gram: "village", bebsha: "business", byabsha: "business", nach: "dance", byayam: "fitness" } // i314 pass9 taxonomy aliases; // i314 Banglish search aliases, curated
   const q314 = q.trim().toLowerCase().split(/\s+/).map((w) => alias314[w] || w).join(" ");
@@ -97,6 +96,7 @@ export default function P() {
       </div>
       {/* i314 to-do strip: only real existing counts, hidden when nothing to do */}
       {/* i111 owner 100pct match: no results/sort/saved row, Ajgubi has none */}
+      {saveErr399 && <p className="load98-err" role="alert">{saveErr399}</p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {live264 === null && <div className="grid74" role="status" aria-busy="true" aria-label={t("loadingEarn156")}>{[0,1,2,3].map((i) => <div key={i} className="skel314" aria-hidden="true"><i className="w40" /><i className="w70" /><i /><i className="w40" /></div>)}</div>}
       <div className="sect330"><b>{t("browseCampaigns")}</b><small role="status" aria-live="polite">{live264 === null ? "…" : shown.length}</small></div>{/* i393 result count announced on filter change */}

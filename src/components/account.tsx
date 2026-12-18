@@ -36,17 +36,17 @@ export function PayoutMethodsPanel() {
     setList(clean);
     try { localStorage.setItem(DEVICE_KEY, JSON.stringify(clean)); } catch { /* device full */ }
     if (user) {
-      try { await saveMyPayoutMethods(user.uid, clean); setSynced(true); }
-      catch { toast(t("paySyncFail")); }
+      try { await saveMyPayoutMethods(user.uid, clean); setSynced(true); return true; }
+      catch { setSynced(false); setErrs(["paySyncFail"]); return false; } // i399 badge stops claiming synced
     }
+    return true;
   }
   async function add() {
     const e = validatePayoutMethod(method, holder, account);
     if (list.length >= MAX_PAYOUT_METHODS) e.push("payErrMax");
     setErrs(e); if (e.length) return;
     const item = makePayoutMethod(method, holder, account, list.length === 0);
-    await persist([...list, item]);
-    setHolder(""); setAccount(""); toast(t("paySaved"));
+    if (await persist([...list, item])) { setHolder(""); setAccount(""); } // i399 inputs kept on sync fail
   }
   return (
     <div className="panel" style={{ marginBottom: 18 }}>
@@ -107,9 +107,9 @@ export function SecurityPanel() {
       const { signOut } = await import("firebase/auth");
       await signOut(auth);
       ["bhuiyan-applied","bhuiyan-withdrawn98","bhuiyan-saved-campaigns","bhuiyan-payout-methods","bhuiyan-wallet131","bhuiyan-iftopia-chats206"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
-      try { Object.keys(localStorage).filter((k) => k.startsWith("bhuiyan-iftopia-chats206-")).forEach((k) => localStorage.removeItem(k)); if (user) localStorage.setItem("bhuiyan-chat-sealed238", user.uid); } catch {} // i266 every sign-out path clears UID chat keys + seal, shared device safe
-      toast(t("secSignedOut"));
-    } catch { toast(t("secResetFail")); }
+      try { Object.keys(localStorage).filter((k) => (k.startsWith("bhuiyan-iftopia-chats206-") || k.startsWith("bhuiyan-apply-draft314:"))).forEach((k) => localStorage.removeItem(k)); if (user) localStorage.setItem("bhuiyan-chat-sealed238", user.uid); } catch {} // i266 every sign-out path clears UID chat keys + seal, shared device safe
+      setMsg(t("secSignedOut"));
+    } catch { setMsg(t("secResetFail")); } // i399 inline
   }
   return (
     <div className="panel" style={{ marginBottom: 18 }}>
@@ -165,15 +165,15 @@ export function ApplicantCompare({ rows }: { rows: CompareRow[] }) {
 
 // Duplicate campaign brief into a fresh device draft, then open the wizard.
 export function CloneCampaignButton({ campaign }: { campaign: CloneSource }) {
-  const { t } = useLang(); const router = useRouter();
+  const { t } = useLang(); const router = useRouter(); const [err399, setErr399] = useState("");
   function clone() {
-    try { localStorage.setItem("bhuiyan-campaign-draft", JSON.stringify(cloneDraft(campaign))); } catch { /* device full */ }
-    toast(t("cloneDone"));
+    try { localStorage.setItem("bhuiyan-campaign-draft", JSON.stringify(cloneDraft(campaign))); } catch { setErr399(t("loadErr98")); return; } // i399 no phantom navigate
     router.push("/campaigns");
   }
   return (
     <span style={{ display: "inline-flex", flexDirection: "column", gap: 6 }}>
       <button className="btn btn-ghost" onClick={clone}>⧉ {t("cloneBtn")}</button>
+      {err399 && <span className="err" role="alert">{err399}</span>}
       <span style={{ ...gray, fontSize: 13, maxWidth: 340 }}>{t("cloneNote")}</span>
     </span>
   );

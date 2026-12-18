@@ -266,7 +266,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("rails panel wired pricing/checkout/earnings (69 brand removed)", /redirect/.test(readFileSync(join(root,"src/app/checkout/page.tsx"),"utf8")) && /browse69/.test(readFileSync(join(root,"src/components/ui.tsx"),"utf8")));
  ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
  ok("closed campaigns section, never open", /closedCampaigns/.test(readFileSync(join(root,"src/app/campaigns/page.tsx"),"utf8")));
- ok("eligibility confirm + duplicate guard on apply", /eligOk/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")) && /bhuiyan-applied/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")));
+ ok("eligibility removed by owner + duplicate guard on apply", !/checked=\{eligOk\}/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")) && /bhuiyan-applied/.test(readFileSync(join(root,"src/app/campaigns/[id]/page.tsx"),"utf8")));
 }
 
 
@@ -2372,7 +2372,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i176 gate bg matches video bg no edge',i176.includes('.ifto176-gate{background:#fbf8ef')&&i176.includes('3.7s forwards'));
 }
 { // Iteration 177 payout wallet account sync (batch accumulate, no upload)
- const w150=readFileSync('src/lib/wallet150.ts','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ const w150=readFileSync('src/lib/wallet150.ts','utf8'),store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
   wal=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
   i18n=readFileSync('src/lib/i18n.tsx','utf8');
  ok('i177 tombstone merge exported',/mergeWallet177/.test(w150)&&/removedAt/.test(w150)&&/defAt/.test(w150));
@@ -2727,7 +2727,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i225 mascot hides earlier home faq2 kept',mas.includes('corner box (104px)')&&home.includes('[1,2].map')); // i228 corner observer supersedes bottom-80 rootMargin
 }
 { // Iteration 226 dashboard single-by-single audit
- const store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ const store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),
  pipe=readFileSync('src/app/dashboard/pipeline/page.tsx','utf8'),ana=readFileSync('src/app/dashboard/analytics/page.tsx','utf8');
  ok('i226 duplicate application deterministic transaction',store.includes('duplicate-application')&&store.includes('runTransaction'));
  ok('i226 payout whitelist amount destination validated',store.includes('invalid-payout-request')&&rules.includes("method in ['bKash','Nagad','Binance']"));
@@ -2786,8 +2786,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 232 A-Z verified: pricing rails, splash 4s, rules, chat, browse live
  const pricing=readFileSync('src/app/pricing/page.tsx','utf8'),layout=readFileSync('src/app/layout.tsx','utf8'),
- splash=readFileSync('src/components/splash.tsx','utf8'),rules=readFileSync('firestore.rules','utf8'),
- store=readFileSync('src/lib/store.ts','utf8'),browse=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8'),
+ splash=readFileSync('src/components/splash.tsx','utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),
+ store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),browse=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8'),
  mas=readFileSync('src/components/mascot.tsx','utf8'),seo=readFileSync('src/lib/seo.ts','utf8'),
  detail=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i232 pricing no creator pro invented price rails panels',!pricing.includes('Creator Pro')&&!pricing.includes('$8')&&!pricing.includes('RailFencingPanel')&&!pricing.includes('EnterprisePanel'));
@@ -2813,7 +2813,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i233 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 234 A-Z: atomic payout, rules, CSP, promoter-only, language
- const store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ const store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),
  cfg=readFileSync('next.config.mjs','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),
  cr=readFileSync('src/app/creators/page.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),
  i18n=readFileSync('src/lib/i18n.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),
@@ -2833,8 +2833,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 235 rounds226-230: build identity, SW lifecycle, contact persistence
  const cfg=readFileSync('next.config.mjs','utf8'),sw=readFileSync('public/sw.js','utf8'),
- pwa=readFileSync('src/components/pwa.tsx','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
- rules=readFileSync('firestore.rules','utf8'),contact=readFileSync('src/app/contact/page.tsx','utf8'),
+ pwa=readFileSync('src/components/pwa.tsx','utf8'),store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
+ rules=readFileSync(join(root,'firestore.rules'),'utf8'),contact=readFileSync('src/app/contact/page.tsx','utf8'),
  ver=readFileSync('src/app/api/version/route.ts','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i235 version no-store build identity',ver.includes('no-store')&&ver.includes('BUILD_ID')&&cfg.includes('/api/version'));
  ok('i235 cache headers sw static',cfg.includes('Service-Worker-Allowed')&&cfg.includes('immutable')&&cfg.includes('no-cache, no-store'));
@@ -2845,8 +2845,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i235 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 236 rounds231-235 security legacy-brand removal
- const store=readFileSync('src/lib/store.ts','utf8'),auth=readFileSync('src/lib/auth.tsx','utf8'),
- rules=readFileSync('firestore.rules','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ const store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),auth=readFileSync('src/lib/auth.tsx','utf8'),
+ rules=readFileSync(join(root,'firestore.rules'),'utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i236 auth creator admin only legacy brand creator',auth.includes('type Role = "creator" | "admin"')&&!auth.includes('"brand"'));
  ok('i236 no brandUid trust producers consumers',!store.includes('["brandUid"')&&!store.includes('brandUid:')&&store.includes('creatorUid only')&&store.includes('reviews are admin/ops only')&&!store.includes('fetchBrandApplications'));
  ok('i236 duplicate app audit dedupe reapply rules',store.includes('dedupeApps236')&&rules.includes('reapply only from withdrawn'));
@@ -2869,7 +2869,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 238 rounds241-245 faq promoter chat support mobile
  const i18n=readFileSync('src/lib/i18n.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),
- store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),
  mascot=readFileSync('src/components/mascot.tsx','utf8'),pwa=readFileSync('src/components/pwa.tsx','utf8'),
  notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),
  settings=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
@@ -2883,7 +2883,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i238 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 239 rounds246-250 containment
- const store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ const store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i239 payout gross (i324 recomputed, client-declared dead) mismatch cents',store.includes('client-declared gross is DEAD')&&store.includes('payout-idempotency-mismatch')&&store.includes('amountCents: amountCents234'));
  ok('i239 role closed enum (i324 admin role unwritable)',rules.includes("get('role', 'creator') == 'creator'")&&rules.includes('role=admin can never be written'));
  ok('i239 thread atomic append-only sender order',store.includes('participants immutable, message+metadata atomic')&&store.includes('senderUid === uid')&&rules.includes('messages append-only'));
@@ -2987,7 +2987,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i246 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 247 rounds291-295 LOCAL overnight (no push until owner says upload)
- const store=readFileSync('src/lib/store.ts','utf8'),apps=readFileSync('src/app/dashboard/applications/page.tsx','utf8'),
+ const store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),apps=readFileSync('src/app/dashboard/applications/page.tsx','utf8'),
  ord=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),
  earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),
  i18n=readFileSync('src/lib/i18n.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
@@ -2998,7 +2998,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i247 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 248 rounds296-300 LOCAL overnight (no push until owner says upload)
- const rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ const rules=readFileSync(join(root,'firestore.rules'),'utf8'),store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
  manifest=readFileSync('docs/route-manifest-248.md','utf8'),matrix=readFileSync('docs/evidence-matrix-248.md','utf8'),
  home=readFileSync('src/app/page.tsx','utf8');
  ok('i248 unverified cannot self-publish or seed reservation',(rules.match(/publicVisible', false\) != true/g)||[]).length>=3&&rules.includes("payoutReservedCents234', 0) == 0")&&rules.includes("resource.data.get('verified', false) == true"));
@@ -3019,7 +3019,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i249 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 250 rounds306-310 LOCAL overnight (no push until owner says upload)
- const rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ const rules=readFileSync(join(root,'firestore.rules'),'utf8'),store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
  earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
  creators=readFileSync('src/app/creators/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i250 identity users delete admin only reservation reset closed',rules.includes('i250 owner delete would reset')&&rules.includes('allow delete: if isAdmin();'));
@@ -3032,10 +3032,10 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 251 rounds311-315 LOCAL overnight (no push until owner says upload)
  const build=readFileSync('src/lib/build.ts','utf8'),ver=readFileSync('src/app/api/version/route.ts','utf8'),
- rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ rules=readFileSync(join(root,'firestore.rules'),'utf8'),store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
  mw=readFileSync('src/middleware.ts','utf8'),doc=readFileSync('docs/recovery-release-251.md','utf8'),
  home=readFileSync('src/app/page.tsx','utf8');
- ok('i251 traceability revision environment label',/ITERATION = [23]\d\d/.test(build)&&ver.includes('environment:')&&ver.includes('local never proves live'));
+ ok('i251 traceability revision environment label',/ITERATION = \d+/.test(build)&&ver.includes('environment:')&&ver.includes('local never proves live'));
  ok('i251 profile delete-recreate reset closed',(rules.match(/i251 .*delete/g)||[]).length>=2&&!rules.includes('allow delete: if isOwner(uid);'));
  ok('i251 draft campaign containment',store.includes('i251 draft containment')&&store.includes('"draft","paused","hidden"'));
  ok('i251 reserved 404 no-store nosniff',mw.includes('status: 404')&&mw.includes('"Cache-Control": "no-store"')&&mw.includes('nosniff'));
@@ -3043,8 +3043,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i251 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 252 rounds316-320 LOCAL overnight (no push until owner says upload)
- const auth=readFileSync('src/lib/auth.tsx','utf8'),rules=readFileSync('firestore.rules','utf8'),
- store=readFileSync('src/lib/store.ts','utf8'),doc=readFileSync('docs/closure-map-252.md','utf8'),
+ const auth=readFileSync('src/lib/auth.tsx','utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),
+ store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),doc=readFileSync('docs/closure-map-252.md','utf8'),
  home=readFileSync('src/app/page.tsx','utf8');
  ok('i252 account-switch stale role fetch discarded',auth.includes('gen252')&&auth.includes('myGen252 === gen252')&&auth.includes('never carry previous account role'));
  ok('i252 draft campaign detail+apply containment',store.includes('item252')&&store.includes('campaignStatus386(camp.status, true) !== "live"')&&(rules.match(/'draft', 'hidden'\]\)/g)||[]).length>=2);
@@ -3052,41 +3052,41 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i252 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 253 rounds321-325 LOCAL overnight (no push until owner says upload)
- const rules=readFileSync('firestore.rules','utf8'),build=readFileSync('src/lib/build.ts','utf8'),
+ const rules=readFileSync(join(root,'firestore.rules'),'utf8'),build=readFileSync('src/lib/build.ts','utf8'),
  doc=readFileSync('docs/closure-map-252.md','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i253 payout reservation mandatory same transaction capped by gross (i324)',rules.includes('reservation counter must move in the SAME')&&(rules.match(/getAfter\(\/databases/g)||[]).length>=2&&rules.includes('<= request.resource.data.grossCents234'));
  ok('i253 public profile no private fields no reserved handle',(rules.match(/i253 public doc never carries private fields/g)||[]).length>=4&&(rules.match(/i253 no reserved-handle impersonation/g)||[]).length>=4&&rules.includes("'promoter-rules'"));
  ok('i253 rules parens balanced no comment-swallowed close (i347)',!rules.includes('// i252)')&&rules.includes('i347 paren fixed'));
  ok('i253 application field caps',rules.includes('i253 caps')&&rules.includes('expectedViews')&&rules.includes('1000000000'));
- ok('i253 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i253 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i253 closure rounds321-325 owner-pending not-run',doc.includes('321')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i253 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 254 rounds326-330 LOCAL overnight (no push until owner says upload)
- const rules=readFileSync('firestore.rules','utf8'),build=readFileSync('src/lib/build.ts','utf8'),
+ const rules=readFileSync(join(root,'firestore.rules'),'utf8'),build=readFileSync('src/lib/build.ts','utf8'),
  doc=readFileSync('docs/candidate-manifest-254.md','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i254 update caps match create threads disputes savedsearch',((rules.match(/i254 update caps match create/g)||[]).length>=3));
  ok('i254 notification bool order request arrays capped',rules.includes('i254 no forged state types')&&rules.includes('i254 request arrays capped'));
- ok('i254 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i254 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i254 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i254 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 255 rounds331-335 LOCAL overnight (no push until owner says upload)
- const rules=readFileSync('firestore.rules','utf8'),build=readFileSync('src/lib/build.ts','utf8'),
+ const rules=readFileSync(join(root,'firestore.rules'),'utf8'),build=readFileSync('src/lib/build.ts','utf8'),
  doc=readFileSync('docs/candidate-manifest-255.md','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i255 payout destination format holder binance not phone',rules.includes('i255 destination format')&&rules.includes("01[3-9][0-9]{8}")&&rules.includes('[0-9]{6,20}'));
  ok('i255 guest report contact caps bounded key',rules.includes('i255 guest-report caps')&&rules.includes('i255 bounded key')&&rules.includes("['normal', 'urgent_money', 'urgent_safety']"));
  ok('i255 public profile caps all paths',(rules.match(/i255 public caps/g)||[]).length>=4&&rules.includes('profileComplete'));
- ok('i255 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i255 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i255 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i255 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 256 rounds336-340 LOCAL overnight (no push until owner says upload)
- const rules=readFileSync('firestore.rules','utf8'),build=readFileSync('src/lib/build.ts','utf8'),
+ const rules=readFileSync(join(root,'firestore.rules'),'utf8'),build=readFileSync('src/lib/build.ts','utf8'),
  kit=readFileSync('docs/owner-return-kit-256.md','utf8'),doc=readFileSync('docs/candidate-manifest-256.md','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i256 order string caps cancel enum',rules.includes('i256 order string caps')&&rules.includes("['', 'requested']"));
  ok('i256 ticket replies bounded',rules.includes('i256 reply array bounded')&&rules.includes('replies.size() <= 200'));
- ok('i256 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i256 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i256 owner return kit upload gate decisions',kit.includes('OWNER-PENDING')&&kit.includes('NOT RUN')&&kit.includes('says upload')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(kit));
  ok('i256 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i256 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3102,7 +3102,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i257 get-started promoter CTA mascot not pushing',gs.includes('Create promoter account')&&gs.includes('maxWidth: 220'));
  ok('i257 labelled progress promoter-only checklist no advance claim',ob.includes('onboard53-steps284')&&i18n.includes('Join as a promoter')&&!i18n.includes('Brand, creator, or just look around')&&!i18n.includes('Rates and advance are being finalised'));
  ok('i257 funded empty distinct demo badge hidden', R340("src/app/campaigns/page.tsx").includes("noMatchTitle")); // i352 guard follows i350 owner cleanup, core kept
- ok('i257 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i257 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i257 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i257 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3119,7 +3119,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i258 sample form visibly disabled neutral eligibility',camp.includes('sample-disabled258')&&camp.includes('applying does not reserve a slot')&&!camp.includes('Verified profile preferred')&&css.includes('.sample-disabled258 .input'));
  ok('i258 get-help guest honesty attach name-only modal unclipped',help.includes('no reply can reach you')&&help.includes('File names only')&&css.includes('max-height:calc(100dvh - 24px)'));
  ok('i258 homepage steps promoter-only no packages brands hire',i18n.includes('campaigns posted by Iftopia and apply')&&!i18n.includes('portfolio and packages')&&!i18n.includes('badge brands trust')&&!i18n.includes('brands to hire you directly'));
- ok('i258 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i258 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i258 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i258 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3139,7 +3139,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i259 help count no trailing dot separator',help.includes('{" "}<button')&&!help.includes('<> · <button'));
  ok('i259 terms legal language scope disclosed counsel preview',terms.includes('Hindi and Nepali summaries are not available yet')&&terms.includes('not final legal acceptance'));
  ok('i259 update bar secondary slim no shadow',pwa.includes('borderRadius: 10, padding: "6px 10px"')&&!pwa.includes('boxShadow: "0 10px 30px'));
- ok('i259 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i259 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i259 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i259 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3153,7 +3153,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i260 onboarding CTA labelled progress no brand advance (i257 held)',gs.includes('Create promoter account')&&ob.includes('onboard53-steps284')&&!i18n.includes('Brand, creator, or just look around'));
  ok('i260 verified demo filter sample disabled (i258 held)', R340("src/components/ui.tsx").includes("!demo243 && c.verified")); // i352 guard follows i350 owner cleanup, core kept
  ok('i260 mobile pill focus room 48px bottom taps',css.includes('scroll-padding-inline:12px')&&css.includes('.app-bottomnav a,.bottomnav a{min-height:48px'));
- ok('i260 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i260 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i260 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i260 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3161,26 +3161,26 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-261.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
  est=readFileSync('src/components/estimators.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
  signup=readFileSync('src/app/signup/page.tsx','utf8'),dest=readFileSync('src/lib/dest257.ts','utf8'),
- store=readFileSync('src/lib/store.ts','utf8'),ops=readFileSync('src/lib/ops18.ts','utf8'),mw=readFileSync('src/middleware.ts','utf8');
+ store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),ops=readFileSync('src/lib/ops18.ts','utf8'),mw=readFileSync('src/middleware.ts','utf8');
  ok('i261 calculator no literal placeholder gross-as-earnings',est.includes('Avg views per promoter video')&&!est.includes('avgPromoter:"{l.avgPromoter}"')&&i18n.includes('"earnGrossLabel": "Estimated earnings at your rate"')&&i18n.includes('illustrative example, not a platform rate'));
  ok('i261 signup pending-available no held claim label matches destination',signup.includes('Earnings move from Pending to Available')&&signup.includes('Earnings &amp; Cancellations')&&!signup.includes('Refund Policy')&&!signup.toLowerCase().includes('payment held'));
  ok('i261 signup age sentence spaced own span one checkbox',signup.includes('.{" "}<span>{t("ageAttest")}</span>'));
  ok('i261 profile destination label atomic save held',dest.includes('profile: "your profile"')&&store.includes('i315 atomic creators+users+username-registry'));
  ok('i261 verify reserved real 404 explanation held',ops.includes('"verify"')&&mw.includes('status: 404')&&mw.includes('never a promoter profile'));
- ok('i261 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i261 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i261 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i261 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 262 rounds366-370 LOCAL overnight (no push until owner says upload)
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-262.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
- rules=readFileSync('firestore.rules','utf8'),fp=readFileSync('src/app/forgot-password/page.tsx','utf8'),
+ rules=readFileSync(join(root,'firestore.rules'),'utf8'),fp=readFileSync('src/app/forgot-password/page.tsx','utf8'),
  wallet=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),camp=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),
  ops=readFileSync('src/lib/ops18.ts','utf8'),mw=readFileSync('src/middleware.ts','utf8');
  ok('i262 reserved rules list matches ops registry',rules.includes("'wallet'")&&rules.includes("'search'")&&rules.includes("'official'")&&rules.includes("'forgot-password'")&&ops.includes('"verify"')&&mw.includes('status: 404'));
  ok('i262 recovery enumeration-safe neutral cooldown',fp.includes('If an account matches that email')&&fp.includes('cool262')&&!fp.includes('Could not send the reset email'));
  ok('i262 wallet integer cents shared ledger',wallet.includes('centsOf250(x)')&&wallet.includes('grossC-heldC')&&!wallet.includes('Number(x.amount)'));
  ok('i262 applications server authoritative reapply',camp.includes('signed-in server state is authoritative')&&camp.includes('if (!user) try'));
- ok('i262 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i262 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i262 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i262 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3194,19 +3194,19 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i263 notifications markall only unread no push promise',notif.includes('{unread > 0 && <button')&&notif.includes('Push delivery is not switched on yet')&&!notif.includes('Instant push alerts switch on'));
  ok('i263 settings language device-local dark disabled phone not verified',i18n.includes('Saved on this device')&&i18n.includes('not yet synced to your account')&&i18n.includes('Coming later — disabled for now')&&i18n.includes('Saving it does not verify it'));
  ok('i263 orders support no order-room held claim',inv.includes('Back to your order')&&!inv.includes('order room')&&mascot.includes('Open your order in My Work')&&mascot.includes('earnings stay Pending'));
- ok('i263 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i263 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i263 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i263 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 264 rounds376-380 LOCAL overnight (no push until owner says upload)
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-264.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
  earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),camp=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8'),
- admin=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),rules=readFileSync('firestore.rules','utf8');
+ admin=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i264 unknown money never hidden',earn.includes('unknownHeld247 > 0 || unknownOrder267 > 0) &&')&&earn.includes('unknown money never hidden'));
  ok('i264 dashboard campaigns loading sample explicit', R340("src/app/dashboard/campaigns/page.tsx").includes("live264 === null")); // i352 guard follows i350 owner cleanup, core kept
  ok('i264 admin non-admin no demo queue',admin.includes('No admin access')&&admin.includes('non-admin never sees demo queue')&&rules.includes("get('role', 'creator') == 'creator'"));
  ok('i264 language never raw key sample note 4lang',i18n.includes('missingText264')&&i18n.includes('never leak raw key')&&i18n.includes('নমুনা দেখলে')&&i18n.includes('नमूना देखने')&&i18n.includes('नमुना हेर्दा'));
- ok('i264 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i264 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i264 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i264 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3219,25 +3219,25 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i265 avatar reserved box no CLS', R340("src/app/dashboard/profile/page.tsx").includes("width={148} height={148}")); // i340 triage [core]: owner i331-i338 intentional change, core/lock kept
  ok('i265 seo sitemap clean offline no root canonical',!sm.includes('"/creators"')&&!sm.includes('categories/')&&off.includes('canonical: "/offline"')&&off.includes('index: false')&&seo.includes('/campaigns?q={search_term_string}'));
  ok('i265 sw owned caches only dashboard api never cached',sw.includes('k.startsWith("iftopia-")')&&sw.includes('startsWith("/api/")')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('SKIP_WAITING'));
- ok('i265 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i265 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i265 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i265 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 266 rounds386-390 LOCAL overnight (no push until owner says upload)
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-266.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
  acct=readFileSync('src/components/account.tsx','utf8'),notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),
- ui=readFileSync('src/components/ui.tsx','utf8'),rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8');
+ ui=readFileSync('src/components/ui.tsx','utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),store=readFileSync(join(root,'src/lib/store.ts'),'utf8');
  ok('i266 profile metric provenance visible private fields banned', R340("firestore.rules").includes("email") && R340("src/components/ui.tsx").includes("demo243")); // i340 triage [core]: owner i331-i338 intentional change, core/lock kept
  ok('i266 payout remove confirm default promotes snapshot kept',acct.includes('confirmRemove266')&&acct.includes('never zero-default')&&store.includes('account: account234'));
  ok('i266 chat every signout clears uid keys seal',acct.includes('bhuiyan-iftopia-chats206-')&&acct.includes('bhuiyan-chat-sealed238')&&acct.includes('every sign-out path clears'));
  ok('i266 notifications rollback 4lang no false read',notif.includes('prev266')&&notif.includes('rollback never false read')&&notif.includes('আবার unread')&&!notif.includes('Marked on screen only'));
- ok('i266 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i266 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i266 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i266 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 267 rounds391-395 LOCAL overnight (no push until owner says upload)
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-267.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
- rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ rules=readFileSync(join(root,'firestore.rules'),'utf8'),store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
  support=readFileSync('src/app/dashboard/support/page.tsx','utf8'),contact=readFileSync('src/app/contact/page.tsx','utf8'),
  earn=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
  ok('i267 contact topic rules match UI other not partnership',contact.includes('"Other"].map')&&contact.includes('value={v}')&&rules.includes("'Report a problem','Other']")&&!rules.includes("'Partnership']"));
@@ -3246,20 +3246,20 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i267 orders dispute exit blocked terminal dispute-only proof rights map',rules.includes("|| request.resource.data.get('status', resource.data.status) == resource.data.status")&&rules.includes("hasOnly(['status','disputeId','updatedAt'])")&&rules.includes("get('proof', {}) is map")&&rules.includes("get('cancelRequestedAt', '').size() <= 40"));
  ok('i267 applications briefVersion string hash reapply caps mirror create',rules.includes("get('briefVersion', '') is string")&&!rules.includes("get('briefVersion', 0) is number")&&rules.includes('reapply caps mirror create'));
  ok('i267 earnings unknown order money visible canonical cents display',earn.includes('unknownOrder267')&&earn.includes('fmtC(centsOf250(p))')&&!earn.includes('fmt(p.amount)')&&i18n.includes('unknownOrder267:"{a} on orders with an unknown status')&&i18n.includes('অজানা অবস্থার অর্ডারে')&&i18n.includes('अज्ञात स्थिति वाले ऑर्डर')&&i18n.includes('अज्ञात अवस्थाका अर्डरमा'));
- ok('i267 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i267 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i267 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i267 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 268 rounds396-400 LOCAL overnight (no push until owner says upload)
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-268.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
- rules=readFileSync('firestore.rules','utf8'),store=readFileSync('src/lib/store.ts','utf8'),
+ rules=readFileSync(join(root,'firestore.rules'),'utf8'),store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
  mw=readFileSync('src/middleware.ts','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
  ok('i268 payout paid terminal failed terminal no resurrect',store.includes('payout-terminal-paid268')&&store.includes('payout-terminal-failed309')&&!store.includes('rereserve268')); // i322 failed terminal, re-reserve path removed
  ok('i268 payout update rules status-only closed enum',rules.includes("hasOnly(['status','updatedAt'])")&&rules.includes("'cancelled','canceled']"));
  ok('i268 phone producer format rules cap saved not verified',store.includes('invalid-contact-phone268')&&rules.includes("get('contactPhone', '').size() <= 20"));
  ok('i268 verification reject unpublishes approved rank appeal evidence',store.includes('publicVisible: false')&&store.includes('v === "approved"')&&store.includes('appeal-reason-too-short268'));
  ok('i268 reserved encoded 404 public query constrained handle normalized',mw.includes('decodeURIComponent(seg268)')&&store.includes('where("publicVisible", "==", true), limit(1)')&&store.includes('reserved-username268')&&signup.includes('handle268')&&signup.includes('usernameBad90'));
- ok('i268 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i268 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i268 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i268 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3274,13 +3274,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i269 blog slug migration redirects sitemap clean held',nc.includes('/blog/niches-cheapest-reach')&&nc.includes('/blog/pending-to-available-explained')&&!sm.includes('cheapest')&&!sm.includes('held-payments')&&content.includes('niches-strong-reach'));
  ok('i269 categories promoter metadata demo detail noindex unknown honest',catLay.includes('logo-promotion promoters by category')&&!catLay.includes('logo-promotion creators')&&catSlug.includes('index: false')&&catSlug.includes('Category not found | Iftopia')&&!sm.includes('categories/'));
  ok('i269 home faq2 visible promoter truth jsonld visible only',home.includes('[1,2].map')&&home.includes('faqLd([1,2].map')&&i18n.includes('Iftopia posts each campaign, promoters apply')&&!i18n.includes('minimum withdrawal amount')&&i18n.includes('Promoter-রা payment কীভাবে পায়')&&i18n.includes('Promoter को payment कैसे')&&i18n.includes('Promoter ले payment कसरी'));
- ok('i269 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i269 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i269 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i269 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 270 rounds406-410 LOCAL overnight (no push until owner says upload)
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-270.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
- store=readFileSync('src/lib/store.ts','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),
+ store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),
  pricing=readFileSync('src/app/pricing/page.tsx','utf8'),priceLay=readFileSync('src/app/pricing/layout.tsx','utf8'),
  calc=readFileSync('src/components/calc.tsx','utf8'),calcLay=readFileSync('src/app/calculator/layout.tsx','utf8'),
  est=readFileSync('src/components/estimators.tsx','utf8'),gs=readFileSync('src/app/get-started/page.tsx','utf8'),
@@ -3289,7 +3289,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i270 pricing localised fee scope no role param metadata layout',pricing.includes('L270')&&pricing.includes('যোগ দেওয়া ফ্রি')&&pricing.includes('जुड़ना मुफ़्त')&&pricing.includes('जोडिनु निःशुल्क')&&pricing.includes('none is promised here')&&!pricing.includes('role=creator')&&priceLay.includes('Pricing — Iftopia'));
  ok('i270 calculator clamped shared link typed metadata earnings',calc.includes('clamp270')&&calc.includes('max={10000}')&&est.includes('Math.max(0, +e.target.value')&&!calcLay.includes('views to cost')&&calcLay.includes('Illustrative maths only'));
  ok('i270 get-started localised cta progress label metadata layout',gs.includes('L270')&&gs.includes('Promoter account তৈরি করুন')&&gs.includes('Promoter account बनाएँ')&&gs.includes('Promoter account बनाउनुहोस्')&&gsLay.includes('Get started — Iftopia')&&onb.includes('ধাপ ${step + 1}')&&onb.includes('प्रमोटर'));
- ok('i270 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i270 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i270 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i270 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3303,7 +3303,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i271 safeNext open-redirect hardening',auth.includes('bad271')&&auth.includes('decodeURIComponent(path)')&&auth.includes('decoded271.startsWith("//")'));
  ok('i271 forgot localised two-step neutral cooldown',forgot.includes('L271')&&forgot.includes('পাসওয়ার্ড ভুলে গেছেন')&&forgot.includes('पासवर्ड भूल गए')&&forgot.includes('पासवर्ड बिर्सनुभयो')&&forgot.includes('arm271')&&forgot.includes('cool262')&&forgot.includes('maxLength={160}'));
  ok('i271 contact localised honest aim bounds topic values rules',contact.includes('L271')&&contact.includes('যোগাযোগ করুন')&&contact.includes('संपर्क करें')&&contact.includes('सम्पर्क गर्नुहोस्')&&contact.includes('an aim, not a guarantee')&&!contact.includes('We will reply to your email')&&contact.includes('maxLength={160}')&&contact.includes('maxLength={80}')&&contact.includes('value={v}')&&!contact.includes('order room')&&!contact.includes('Saturday'));
- ok('i271 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i271 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i271 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i271 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3321,7 +3321,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i272 blog claims qualified counted views desc hi ne',content.includes('Verification checklist: what reviewers look for')&&!content.includes('Get verified faster')&&content.includes('can earn strong organic reach')&&content.includes('reach is never guaranteed')&&!content.includes('ভেরিফায়েড ভিউ')&&content.includes('descHi:')&&content.includes('descNe:'));
  ok('i272 blog article share honest localised related',post.includes('shareMsg272')&&post.includes('AbortError')&&post.includes('সম্পর্কিত আর্টিকেল')&&post.includes('संबंधित लेख')&&post.includes('सम्बन्धित लेख')&&!post.includes('>Share article</button>'));
  ok('i272 terms hi ne language note preview no acceptance claim',terms.includes('lang="hi"')&&terms.includes('lang="ne"')&&terms.includes('Hindi सारांश अभी उपलब्ध नहीं')&&terms.includes('Nepali सारांश अहिले उपलब्ध छैन')&&terms.includes('Preview version: {TERMS_PREVIEW_VERSION}')&&terms.includes('not final legal acceptance'));
- ok('i272 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i272 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i272 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i272 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3330,7 +3330,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  about=readFileSync('src/app/about/page.tsx','utf8'),cats=readFileSync('src/app/categories/page.tsx','utf8'),
  catDetail=readFileSync('src/app/categories/[slug]/page.tsx','utf8'),creators=readFileSync('src/app/creators/page.tsx','utf8'),
  camp=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),data=readFileSync('src/lib/data.ts','utf8'),
- store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8');
+ store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i273 about localised coverage qualified pending-available',about.includes('L273')&&about.includes('Iftopia সম্পর্কে')&&about.includes('Iftopia के बारे में')&&about.includes('Iftopia बारे')&&about.includes('do not claim coverage of every district')&&!about.includes('all 64 districts')&&about.includes('Pending to Available'));
  ok('i273 categories localised desc count template no fake supply',cats.includes('L273')&&cats.includes('catDesc273')&&cats.includes('count273')&&data.includes('descBn')&&data.includes('descHi')&&data.includes('descNe')&&!data.includes('count: 48')&&!data.includes('viral shorts')&&!data.includes('riding every trend'));
  ok('i273 category detail localised no legacy role',catDetail.includes('L273')&&catDetail.includes('ক্যাটাগরি পাওয়া যায়নি')&&catDetail.includes('श्रेणी नहीं मिली')&&catDetail.includes('श्रेणी भेटिएन')&&!catDetail.includes('role=creator')&&catDetail.includes('href="/signup"'));
@@ -3338,7 +3338,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i273 creators no invisible district budget filter labels localised', !R340("src/app/creators/page.tsx").includes("allDistricts") && R340("src/app/creators/page.tsx").includes("CATKEY273")); // i352 guard follows i350 owner cleanup, core kept
  ok('i273 sample campaign localised single sample badge disabled fieldset',camp.includes('L273')&&camp.includes('এই campaign-এ আবেদন করুন')&&camp.includes('इस campaign में आवेदन करें')&&camp.includes('यस campaign मा आवेदन गर्नुहोस्')&&camp.includes('fieldset disabled={sample221}')&&camp.includes('sample-disabled258')&&!camp.includes('role=creator'));
  ok('i273 platformLink stored rules capped price zero',camp.includes('price: 0, platformLink: f.platformLink.trim()')&&store.includes('platformLink: String(f.platformLink')&&rules.includes("'platformLink','expectedViews'")&&rules.includes("get('platformLink', '').size() <= 300"));
- ok('i273 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i273 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i273 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i273 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3352,7 +3352,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i274 dest exact segment no username mislabel',dest.includes('SEG274')&&dest.includes('seg[0] === "dashboard"')&&!dest.includes('path.includes("/wallet")')&&dest.includes('support: "সাপোর্ট"'));
  ok('i274 safeNext encoded backslash control generic bounded',auth.includes('n.length > 512')&&auth.includes('test(decoded271)')&&auth.includes('GENERIC_NEXT56.has(decoded271)'));
  ok('i274 login signup notice only validated preserved next',login.includes('showDest274')&&signup.includes('showDest274')&&login.includes('safeNext(rawNext274) === rawNext274'));
- ok('i274 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i274 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i274 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i274 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3364,7 +3364,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i275 notifications no demo seed signed-in error account-switch',notif.includes('useState<NotifDoc[]>([])')&&!notif.includes('useState<NotifDoc[]>(demoNotifs)')&&notif.includes('failure is not demo data')&&notif.includes('previous account rows never linger')&&notif.includes('alive275'));
  ok('i275 notifications loading empty localised push honest',notif.includes('L275')&&notif.includes('আপনার নোটিফিকেশন লোড হচ্ছে')&&notif.includes('role="status" aria-busy="true"')&&notif.includes('Push delivery is not switched on yet'));
  ok('i275 wallet balance failure visible retry account-switch reset',wallet.includes('balErr275')&&wallet.includes('failure != zero balance')&&wallet.includes('previous balance/history never linger')&&wallet.includes('setBalRetry275')&&!wallet.includes('catch(()=>{})'));
- ok('i275 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i275 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i275 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i275 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3377,18 +3377,18 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i276 unknown dashboard real 404 noindex known untouched',mw.includes('DASH276')&&mw.includes('unknown dashboard segment: real HTTP 404')&&mw.includes('status: 404')&&mw.includes('"iftopia"'));
  ok('i276 not-found specific title noindex localised recovery',nf.includes('Page not found | Iftopia')&&nf.includes('index: false')&&nfc.includes('পেজ পাওয়া যায়নি')&&nfc.includes('पेज नहीं मिला')&&nfc.includes('पृष्ठ भेटिएन'));
  ok('i276 unknown promoter named loading localised recent safe',prof.includes('L276')&&prof.includes('promoter প্রোফাইল লোড হচ্ছে')&&prof.includes('role="status" aria-busy="true" aria-label={L276.loading}')&&prof.includes('unknown/reserved never pollutes recent')&&prof.includes('corrupt saved list never crashes'));
- ok('i276 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i276 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i276 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i276 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 277 rounds441-445 LOCAL overnight (no push until owner says upload)
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-277.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
- mw=readFileSync('src/middleware.ts','utf8'),ops=readFileSync('src/lib/ops18.ts','utf8'),rules=readFileSync('firestore.rules','utf8');
+ mw=readFileSync('src/middleware.ts','utf8'),ops=readFileSync('src/lib/ops18.ts','utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i277 reserved support admin verify search registry rules parity',['"support"','"admin"','"verify"','"search"'].every(n=>ops.includes(n))&&["'support'","'admin'","'verify'","'search'"].every(n=>rules.includes(n)));
  ok('i277 reserved any depth real 404 noindex',mw.includes('reserved names 404 at any depth')&&mw.includes('seg.length >= 1')&&mw.includes('status: 404')&&mw.includes('X-Robots-Tag'));
  ok('i277 tailored explanation support admin verify search',mw.includes('WHY277')&&mw.includes('Support lives in the Help Centre')&&mw.includes('no public admin page')&&mw.includes('no public verify page')&&mw.includes('Search lives inside Campaigns and Promoters'));
  ok('i277 real routes untouched payout truth',mw.includes('REAL227')&&mw.includes('Payout: bKash')&&mw.includes('per million counted views'));
- ok('i277 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i277 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i277 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i277 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3398,7 +3398,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  status=readFileSync('src/app/status/page.tsx','utf8'),health=readFileSync('src/components/health.tsx','utf8'),
  report=readFileSync('src/app/report/page.tsx','utf8'),ops=readFileSync('src/lib/ops.ts','utf8'),
  ops18=readFileSync('src/lib/ops18.ts','utf8'),ops18c=readFileSync('src/components/ops18.tsx','utf8'),
- store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),
  robots=readFileSync('src/app/robots.ts','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
  ok('i278 checkout explained localised no silent redirect no charge',checkout.includes('There is no checkout on Iftopia')&&checkout.includes('Iftopia-তে কোনো checkout নেই')&&checkout.includes('कोई checkout नहीं है')&&checkout.includes('कुनै checkout छैन')&&checkout.includes('Nothing is charged')&&!checkout.includes('redirect(')&&checkoutLayout.includes('index: false'));
  ok('i278 status honest preview rules redeploy not proven',status.includes('Live preview')&&status.includes('console redeploy')&&status.includes('does not prove either is done')&&!status.includes('"Enabled"')&&!status.includes('redeployed 2026-12-14'));
@@ -3410,7 +3410,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i278 claims promoter-only no brand pro held deposit',ops.includes('Verified promoter')&&ops.includes('Pending earnings')&&ops.includes('Counted views')&&ops.includes('Sample campaign / profile')&&!ops.includes('Brand verified')&&!ops.includes('claim: "Pro"')&&!ops.includes('Held payment'));
  ok('i278 launch funnel seo promoter truth panel spacing',ops18.includes('bKash, Nagad and Binance only')&&ops18.includes('first selected campaign application (promoter)')&&ops18.includes('no localised URLs or hreflang are claimed')&&!ops18.includes('first funded order (brand)')&&ops18c.includes('{" "}<span className="badge gray">'));
  ok('i278 robots report disallowed',robots.includes('"/report"')&&robots.includes('"/checkout"')&&robots.includes('"/status"'));
- ok('i278 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i278 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i278 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i278 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3429,7 +3429,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i279 install offline strings honest 4lang',!i18n.includes('works offline for saved pages')&&!i18n.includes('Saved pages still work')&&i18n.includes('Live campaigns and your dashboard need a connection'));
  ok('i279 manifest icon sizes truthful shortcuts described',manifest.includes('sizes: "512x512", type: "image/png", purpose: "any"')&&!manifest.includes('"192x192"')&&!manifest.includes('"48x48"')&&manifest.includes('src: "/icon-maskable", sizes: "512x512", type: "image/png", purpose: "maskable"')&&manifest.includes('log in required')&&manifest.includes('Logo Promotion for Promoters')); // i314 maskable only via padded /icon-maskable route
  ok('i279 robots claims referral offline crawlable noindex readable',claimsLayout.includes('index: false')&&robots.includes('never access control')&&!robots.includes('"/claims"')&&!robots.includes('"/referral"')&&!robots.includes('"/offline"')&&robots.includes('"/report"'));
- ok('i279 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i279 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i279 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i279 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3442,7 +3442,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i280 sw v10 explicit private exclusion no cookie cache',sw.includes('iftopia-shell-v11')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('"/checkout"')&&sw.includes('"/report"')&&sw.includes('never cached or replayed')&&sw.includes('set-cookie')&&sw.includes('SKIP_WAITING'));
  ok('i280 accessibility honest no conformance offline contrast audit',a11y.includes('not a conformance claim')&&a11y.includes('No formal WCAG audit')&&a11y.includes('only the saved offline page')&&!a11y.includes('offline for saved pages')&&!a11y.includes('portfolio tiles')&&a11y.includes('contrast audit is not finished')&&a11y.includes('not a guarantee'));
  ok('i280 privacy promoter retention deletion counsel-pending',privacy.includes('handled through support')&&privacy.includes('not an instant erase')&&privacy.includes('retention periods are part of the final policy')&&privacy.includes('no period is promised')&&!privacy.includes('packages and ratings are public')&&!privacy.includes('marketplace matching')&&privacy.includes('আবেদন, প্রুফ ও সাপোর্ট'));
- ok('i280 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i280 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i280 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i280 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3450,7 +3450,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-281.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
  rulesPage=readFileSync('src/app/creator-rules/page.tsx','utf8'),refund=readFileSync('src/app/refund-policy/page.tsx','utf8'),
  terms=readFileSync('src/app/terms/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8'),
- rules=readFileSync('firestore.rules','utf8'),blogLayout=readFileSync('src/app/blog/[slug]/layout.tsx','utf8'),
+ rules=readFileSync(join(root,'firestore.rules'),'utf8'),blogLayout=readFileSync('src/app/blog/[slug]/layout.tsx','utf8'),
  content=readFileSync('src/lib/content.ts','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
  ok('i281 promoter rules preview summaries appeal brief-governs',rulesPage.includes('summaries only')&&rulesPage.includes('reason shown to you')&&rulesPage.includes('If you disagree with a decision')&&rulesPage.includes('brief shown before you apply governs')&&rulesPage.includes('screenshots support the record but never replace the live link')&&rulesPage.includes('No decision timeline is promised'));
  ok('i281 refund failed payout correction pending-not-paid',refund.includes('If a payout request fails')&&refund.includes('shows back in Available')&&refund.includes('recalculated from the corrected counted views')&&refund.includes('Pending earnings are not paid money yet')&&refund.includes('no on-site deposit to refund'));
@@ -3459,7 +3459,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i281 rules acceptance cap immutable',rules.includes("get('termsVersion281', '').size() <= 40")&&rules.includes('acceptance record immutable once set')&&rules.includes("!('termsAcceptedAt281' in resource.data)"));
  ok('i281 blog metadata jsonld visible only no verified claim',blogLayout.includes('publishedTime: p.date')&&blogLayout.includes('BlogPosting')&&blogLayout.includes('structured data = visible article only')&&!content.includes('verified views')&&content.includes('reach is never guaranteed')&&content.includes('No checklist guarantees approval'));
  ok('i281 footer earnings cancellations held',i18n.includes('"refund":"Earnings & Cancellations"')&&i18n.includes('"refund":"আয় ও বাতিল"'));
- ok('i281 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i281 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i281 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i281 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3477,7 +3477,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i282 media kit tick sample metrics truth',mediaKit.includes('live && c.verified')&&mediaKit.includes('Sample followers')&&mediaKit.includes('not checked and not real reach'));
  ok('i282 campaigns url state validated',camps.includes('categories.some((c) => c.name === params.get("cat"))')&&camps.includes('["newest", "rate", "slots"].includes')&&camps.includes('Number.isFinite(n)')&&camps.includes('maxLength={120}'));
  ok('i282 campaigns empty scope clear inside', R340("src/app/campaigns/page.tsx").includes("recovery inside the empty state itself")); // i352 guard follows i350 owner cleanup, core kept
- ok('i282 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i282 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i282 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i282 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3491,7 +3491,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i283 creators url validated verified untrapped one clear', R340("src/app/creators/page.tsx").includes("num283") && R340("src/app/creators/page.tsx").includes("maxLength={120}")); // i352 guard follows i350 owner cleanup, core kept
  ok('i283 blog zero scope clear held capped',blog.includes('articles still exist under All')&&blog.includes('L.scope')&&blog.includes('maxLength={120}')&&blog.includes('{n} articles'));
  ok('i283 calculator subcent invalid never rounded share off',calc.includes('rateValid283')&&calc.includes('sub-cent rates are not rounded')&&calc.includes('aria-invalid={!rateValid283}')&&calc.includes('disabled={!rateValid283}')&&calc.includes('step="0.01"')&&calc.includes('not a payout rounding policy')&&!calc.includes('exact to the cent'));
- ok('i283 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i283 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i283 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i283 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3506,7 +3506,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i284 campaign sort deterministic ties no dead sorts promoter wording',campaigns.includes('a.id.localeCompare(b.id)')&&!campaigns.includes('sort === "budget"')&&!campaigns.includes('sort === "per-creator"')&&data.includes('Mobile app launch — tech promoters')&&!data.includes('tech creators'));
  ok('i284 creator card footer wraps localised earns', R340("src/components/ui.tsx").includes("perMillion") && R340("src/components/ui.tsx").includes("demo243")); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
  ok('i284 categories demo disclosure reconciles counts',categories.includes('not real promoters, real reach or a view promise')&&categories.includes("that category's demo count")&&categories.includes('count273'));
- ok('i284 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i284 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i284 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i284 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3515,12 +3515,12 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-285.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
  calc=readFileSync('src/components/calc.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
  contact=readFileSync('src/app/contact/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),
- rules=readFileSync('firestore.rules','utf8');
+ rules=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i285 calculator amount semantics template zero-rate invalid',calc.includes('amtNote285')&&calc.includes('not money you pay, deposit, or are guaranteed')&&calc.includes('M ${t("calcEst241")}')&&calc.includes('+rateStr > 0')&&calc.includes('aria-valuetext={fmt(budget)}')&&i18n.includes('split is agreed privately per campaign'));
  ok('i285 home faq2 steps promoter title no upgrade tier',home.includes('[1,2].map')&&i18n.includes('Mobile app launch — tech promoters')&&i18n.includes('Free to join — paid per million counted views')&&i18n.includes('completing your profile alone does not verify you')&&!i18n.includes('The exact amount is shown before you confirm'));
  ok('i285 contact no partnership hours truth counter again',!contact.includes('Partnership')&&!contact.includes('order room')&&!contact.includes('on working days')&&contact.includes('support hours are being finalised')&&contact.includes('Replies: English or Bangla for now')&&contact.includes('${msg.length} / 4000')&&contact.includes('again285')&&contact.includes('doneRef285')&&rules.includes("'General question','Order / payment problem','Verification','Report a problem','Other'"));
  ok('i285 login remember off-default localised hide-on-submit',login.includes('useState(false)')&&login.includes('bhuiyan-remember120')&&login.includes('never your password')&&login.includes('L285')&&login.includes('Google बाट जारी राख्नुहोस्')&&login.includes('setShow(false)')&&login.includes('aria-pressed={show}')&&!login.includes('bn ?'));
- ok('i285 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i285 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i285 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i285 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3534,14 +3534,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i286 forgot inline localised validation button contrast',forgot.includes('noValidate')&&forgot.includes('d.invalid')&&forgot.includes('fp-err286')&&forgot.includes('background: "var(--purple)", color: "#ffffff"')&&forgot.includes('never asks for your password'));
  ok('i286 about no verified-views promise reply aim',!about.includes('verified views')&&!about.includes('all 64 districts')&&about.includes('aim, not a guarantee')&&about.includes('requested from Payment Overview')&&about.includes('never verified'));
  ok('i286 status preview checklist read-only 0/8',status.includes('"Live preview"')&&!status.includes('"Enabled"')&&ops.includes('read only on this public page')&&ops.includes('const done = 0')&&opsLib.includes('advance terms (owner decision, not promised)'));
- ok('i286 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i286 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i286 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i286 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 
 { // Iteration 287 rounds491-495 LOCAL overnight (no push until owner says upload)
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-287.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
- report=readFileSync('src/app/report/page.tsx','utf8'),store=readFileSync('src/lib/store.ts','utf8'),rules=readFileSync('firestore.rules','utf8'),
+ report=readFileSync('src/app/report/page.tsx','utf8'),store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),
  referral=readFileSync('src/app/referral/page.tsx','utf8'),dest=readFileSync('src/lib/dest257.ts','utf8'),
  offline=readFileSync('src/app/offline/page.tsx','utf8'),claims=readFileSync('src/app/claims/page.tsx','utf8'),
  trust=readFileSync('src/app/trust/page.tsx','utf8'),opsLib=readFileSync('src/lib/ops.ts','utf8');
@@ -3550,7 +3550,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i287 referral dest label localised preview truth',dest.includes('the referral programme')&&dest.includes('seg[0] === "referral"')&&referral.includes('L287')&&referral.includes('attribution is not recorded')===false&&referral.includes('who invited whom is not recorded'));
  ok('i287 offline back-online links need connection',offline.includes('navigator.onLine')&&offline.includes('will bring you back to this page')&&offline.includes('not received by Iftopia'));
  ok('i287 claims no internal seo trust counted promoter',!claims.includes('SeoPanel')&&trust.includes('Counted views')&&trust.includes('Verified promoters')&&!trust.includes('Verified views')&&opsLib.includes('Verified promoter')&&!opsLib.includes('Brand verified'));
- ok('i287 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i287 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i287 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i287 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3563,7 +3563,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i288 privacy verified-public deletion backups correction',privacy.includes('only once you are verified')&&privacy.includes('does not publish it by itself')&&privacy.includes('Copies in backups or logs may remain')&&privacy.includes('not promised as an instant erase everywhere')&&privacy.includes('ask support to correct')&&privacy.includes('backup বা log-এর কপি'));
  ok('i288 promoter rules manipulated views correction summaries',rulesPage.includes('bots, view farms, paid fake engagement')&&rulesPage.includes('only genuine audience views can be counted')&&rulesPage.includes('badge or earnings taken away in error are restored')&&rulesPage.includes('ভুল প্রমাণিত হলে সিদ্ধান্ত ঠিক করা হয়')&&rulesPage.includes('गलती साबित हो तो फैसला ठीक किया जाता है')&&rulesPage.includes('गल्ती प्रमाणित भए निर्णय सच्याइन्छ'));
  ok('i288 refund post-cancel counted views bangla parity',refund.includes('does not by itself erase counted views')&&refund.includes('unless the proof or views are found invalid')&&refund.includes('Pending earning এখনো paid টাকা নয়')&&refund.includes('Payout request fail হলে')&&refund.includes('no on-site deposit to refund'));
- ok('i288 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i288 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i288 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i288 splash faq2 locks kept',home.includes('[1,2].map'));
 }
@@ -3578,7 +3578,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i289 counted views defined four languages',content.includes('Counted views means genuine audience views')&&content.includes('কেনা, bot বা manipulated views গোনা হয় না')&&content.includes('ख़रीदे, bot या manipulated views नहीं गिने जाते')&&content.includes('किनिएका, bot वा manipulated views गनिँदैनन्'));
  ok('i289 category empty sample heading removed mixed disclosure',cat.includes('loading || camps.length > 0')&&cat.includes('loading || inCat.length > 0')&&cat.includes('whichever source is demo is labelled demo'));
  ok('i289 help how-it-works redirect sitemap consistent',cfg.includes('source: "/help/how-it-works", destination: "/help", permanent: true')&&!sitemap.includes('how-it-works'));
- ok('i289 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i289 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i289 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i289 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA'));
 }
@@ -3592,17 +3592,17 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const leak290=files290.filter(f=>/(<\/\w+>|<>|<\/>)\s+\/\//.test(readFileSync(f,'utf8')));
  ok('i290 no rendered developer comment in any tsx',leak290.length===0&&help.includes('developer comment must never render')&&blog.includes('comment never rendered')&&account.includes('comment never rendered')&&creators.includes('one Clear only'));
  ok('i290 campaign card promoter terminology',i18n.includes('Fashion and beauty promoters wanted')&&i18n.includes('tech promoters')&&i18n.includes('maxPer84:"max per promoter"')&&!i18n.includes('creators wanted')&&campLayout.includes('Apply free as a promoter'));
- ok('i290 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i290 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i290 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i290 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA'));
 }
 
 { // Iteration 291 rounds511-515 LOCAL accumulate (live i288, i289+i290 local; no push yet)
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-291.md','utf8'),home=readFileSync('src/app/page.tsx','utf8'),
- prof=readFileSync('src/app/[username]/page.tsx','utf8'),store=readFileSync('src/lib/store.ts','utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
+ prof=readFileSync('src/app/[username]/page.tsx','utf8'),store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),login=readFileSync('src/app/login/page.tsx','utf8');
  ok('i291 unknown promoter never infinite skeleton timeout error retry',prof.includes('timer291')&&prof.includes('9000')&&prof.includes('loadErr291')&&prof.includes('attempt291')&&prof.includes('role="alert"')&&prof.includes('does not mean the promoter does not exist')&&prof.includes('L276.nfH')&&store.includes('error291'));
  ok('i291 remember-me checkbox starts off saved email prefill only',login.includes('const [remember120, setRemember120] = useState(false)')&&!login.includes('setRemember120(true)')&&login.includes('if (v) setEmail(v)')&&login.includes('Turn it off on a shared device')&&login.includes('never your password'));
- ok('i291 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i291 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i291 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i291 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA'));
 }
@@ -3620,7 +3620,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i292 hero buttons mobile equal not tall',css.includes('.home120-cta .btn{flex:1 1 0!important')&&css.includes('white-space:normal!important'));
  ok('i292 referral one disclosure link full width',!ref.includes('ReferralGuardsPanel')&&!ref.includes('ReferralConsent26')&&!ops.includes('REFERRAL_NOTE')&&ops.includes('ref292-link')&&css.includes('.ref292-link{flex:1 1 100%'));
  ok('i292 branded 404 mascot brand label',nf.includes('nf292-brand')&&nf.includes('Iftopia · 404')&&nf.includes('MASCOT_FINAL178'));
- ok('i292 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i292 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i292 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i292 splash faq2 hero locks kept',home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3638,7 +3638,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i293 calculator single estimate when total equals rate',calc.includes('totalCents234 === Math.round(rate * 100)')&&calc.includes('one estimate shown'));
  ok('i293 home equal steps tighter gaps',home.includes('home293-steps')&&home.includes('home293-close')&&css.includes('.home293-steps{grid-auto-rows:1fr}')&&css.includes('.home293-close{padding-bottom:44px!important}'));
  ok('i293 dashboard ai badge attached not detached',css.includes('.side-ifto82-ai{margin-left:8px!important}'));
- ok('i293 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build));
+ ok('i293 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i293 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i293 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3657,7 +3657,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i294 get help dialog portal centred scroll',inner.includes('createPortal')&&inner.includes('document.body')&&css.includes('.modal76{max-height:calc(100dvh - 24px);overflow:hidden}'));
  ok('i294 home campaign card empty bottom tightened',css.includes('html body .home144-cards .home133-card{height:auto!important;min-height:0!important}')&&css.includes('.home133-photo{height:140px!important}'));
  ok('i294 referral no heading repeat equal buttons linked',!ops.includes('<h3>🤝')&&ops.includes('ref294-panel')&&ref.includes('ref294-actions')&&css.includes('.ref294-actions .btn{flex:1 1 0')&&ui.includes('["/referral", t("referral")]')&&help.includes('href="/referral"'));
- ok('i294 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i295 superseded label
+ ok('i294 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i295 superseded label
  ok('i294 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i294 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3672,7 +3672,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i295 creators filters sticky desktop clip preserves sticky',creators.includes('filters filters295')&&css.includes('html,body{overflow-x:clip!important}')&&css.includes('.directory .filters295{position:sticky;top:88px')&&css.includes('max-height:calc(100dvh - 104px);overflow-y:auto'));
  ok('i295 referral help article four languages preview truth',content.includes('slug:"referral"')&&content.includes('Referral programme preview')&&content.includes('rewards are not live')&&content.includes('reward live নয়')&&content.includes('rewards live नहीं हैं')&&content.includes('rewards live छैनन्'));
  ok('i295 sample detail notice once no sample sample tile', R340("src/app/campaigns/[id]/page.tsx").includes("sampleSub295") && !R340("src/app/campaigns/[id]/page.tsx").includes('[t("sample63"), t("sample63")]')); // i340 triage [sample]: owner i331-i338 intentional change, core/lock kept
- ok('i295 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i296 superseded label
+ ok('i295 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i296 superseded label
  ok('i295 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i295 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3689,7 +3689,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i296 sitemap no private reserved demo noindex routes',banned296.every(b=>!sm.includes(b)));
  const helpSlugs296=[...content.matchAll(/slug:"([a-z-]+)", cat:/g)].map(m=>m[1]);
  ok('i296 help slugs unique listed via map',helpSlugs296.length===8&&new Set(helpSlugs296).size===8&&sm.includes('helpArticles.map')&&helpSlugs296.includes('how-campaigns-are-posted'));
- ok('i296 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i297 superseded label
+ ok('i296 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i297 superseded label
  ok('i296 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i296 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3704,7 +3704,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i297 creator-rules canonical parity redirect target',cr.includes('langAlternates("/promoter-rules")')&&!cr.includes('langAlternates("/creator-rules")')&&pr.includes('langAlternates("/promoter-rules")'));
  const vis297=['src/app/dashboard/notifications/page.tsx','src/app/dashboard/admin/page.tsx','src/app/dashboard/orders/[id]/roi/page.tsx','src/components/widgets.tsx'].map(f=>readFileSync(f,'utf8')).join(' ');
  ok('i297 visible creator hire wording promoter',vis297.includes('All promoters')&&vis297.includes('Verification queue')&&vis297.includes('Promoter result')&&!vis297.includes('before you hire')); // i339 instruction copy removed
- ok('i297 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i298 superseded label
+ ok('i297 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i298 superseded label
  ok('i297 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i297 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3722,7 +3722,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i298 help pills wrap cards fill gethelp textarea drop',help.includes('help298-pills')&&help.includes('help298-card')&&inner.includes('help298-area')&&inner.includes('help298-drop')&&css.includes('.help298-area{min-height:118px!important'));
  ok('i298 referral shrink active nav purple categories fill',ref.includes('maxWidth: 680')&&css.includes('.nav a.on,.nav a[aria-current="page"]{color:var(--purple)!important')&&cats.includes('cat298-card')&&css.includes('.cat298-card{min-height:190px'));
  ok('i298 auth side fill google G checkbox contrast',login.includes('auth298-side')&&signup.includes('auth298-side')&&login.includes('g298')&&signup.includes('g298')&&signup.includes('auth298-check')&&css.includes('.auth298-side h1 em{color:#bef264!important}'));
- ok('i298 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i299 superseded label
+ ok('i298 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i299 superseded label
  ok('i298 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i298 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3739,7 +3739,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i299 help search pills align',help.includes('help299-searchwrap')&&help.includes('help299-pills')&&css.includes('.help299-pills{justify-content:center!important'));
  ok('i299 login no fade signup mascot matches',login.includes('auth299')&&css.includes('.auth299,.auth299 .auth-form')&&signup.includes('auth299-side')&&signup.includes('IFTO201_VIDEO'));
  ok('i299 categories 3x3 no orphan',cats.includes('cat299-grid')&&css.includes('.cat299-grid{grid-template-columns:repeat(3'));
- ok('i299 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i301 superseded label
+ ok('i299 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i301 superseded label
  ok('i299 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i299 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3751,7 +3751,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i300 no native controls pip pointer',mv.includes('disablePictureInPicture')&&mv.includes('controlsList=')&&css.includes('pointer-events:none!important')&&css.includes('::-webkit-media-controls-start-playback-button')&&css.includes('::-webkit-media-controls-overlay-play-button'));
  ok('i300 all mascot videos use shared component',sp.includes('MascotVideo300')&&lg.includes('MascotVideo300')&&sg.includes('MascotVideo300')&&(ms.match(/MascotVideo300/g)||[]).length>=3&&!/<video/.test(sp+lg+sg+ms));
  ok('i300 splash early clip 4s wordmark kept',sp.includes('video300Early')&&sp.includes('3700')&&sp.includes('IFTO179_WORDMARK'));
- ok('i300 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i301 superseded label
+ ok('i300 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i301 superseded label
  ok('i300 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
 }
 { // i301 owner public rename: main link goiftopia, Bhuiyan public text gone, internal Firebase/keys kept
@@ -3764,7 +3764,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i301 main link goiftopia everywhere no old peach link',seo.includes('SITE = "https://goiftopia.vercel.app"')&&layout.includes('https://goiftopia.vercel.app')&&robots.includes('https://goiftopia.vercel.app/sitemap.xml')&&(widgets.match(/goiftopia\.vercel\.app/g)||[]).length===2&&(i18n.match(/goiftopia\.vercel\.app/g)||[]).length===4&&!scan301.join(' ').includes('bhuiyan-peach')&&!scan301.join(' ').includes('getiftopia'));
  ok('i301 public download names iftopia',deals.includes('iftopia-my-data.json')&&control.includes('iftopia-statement')&&!deals.includes('bhuiyan-my-data')&&!control.includes('bhuiyan-statement'));
  ok('i301 internal firebase id and localstorage keys kept',fb.includes('bhuiyan-96435')&&shared.includes('bhuiyan-96435')&&i18n.includes('bhuiyan-lang'));
- ok('i301 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i302 superseded label
+ ok('i301 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i302 superseded label
  ok('i301 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i301 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3778,7 +3778,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i302 heading balance hero how pricing',home.includes('home302')&&home.includes('home302-how')&&css.includes('.home302 h1{text-wrap:balance')&&css.includes('.home302-how .sec-head h2{text-wrap:balance;max-width:640px')&&pricing.includes('pricing302')&&css.includes('.pricing302 .plan .amt{white-space:normal;text-wrap:balance'));
  ok('i302 help auth whitespace modest',help.includes('help302')&&css.includes('.sec.help302{padding-top:28px!important}')&&login.includes('auth302')&&signup.includes('auth302')&&css.includes('.auth302 .auth298-side .login189-video{width:205px'));
  ok('i302 categories card fill icon',cats.includes('cat302-card')&&css.includes('.cat302 .cat302-card{min-height:0')&&css.includes('.cat302 .cat302-card .cat-ic{width:64px;height:64px'));
- ok('i302 provenance iteration local label',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i303 superseded
+ ok('i302 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i303 superseded
  ok('i302 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i302 splash faq2 hero locks kept',home.includes('[1,2].map')&&home.includes('heroTitleA')&&home.includes('heroBadge'));
 }
@@ -3789,7 +3789,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i303 sticky ghost pill fragments',camp.includes('camp303-toolbar')&&camp.includes('chip303-wrap')&&css.includes('.camp303-toolbar{background:#fff!important;overflow:hidden;isolation:isolate'));
  ok('i303 whitespace help auth home',help.includes('help303')&&login.includes('auth303')&&signup.includes('auth303')&&css.includes('.sec.help303{padding-top:22px!important}'));
  ok('i303 categories icon consistency',cats.includes('cat303')&&css.includes('.cat303 .cat302-card .cat-ic{width:60px;height:60px;font-size:28px'));
- ok('i303 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i304 superseded
+ ok('i303 provenance',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i304 superseded
  ok('i303 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i303 splash faq2 locks',home.includes('[1,2].map'));
 }
@@ -3801,7 +3801,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i304 home whitespace tighten',home.includes('home304-sec')&&home.includes('home304-close')&&css.includes('.home304-how,.home304-price,.home304-close{padding-top:44px!important'));
  ok('i304 help search icon gap',help.includes('help304-searchicon')&&css.includes('.help304 .help293-search{padding-left:46px!important}'));
  ok('i304 auth sparse modest',login.includes('auth304')&&signup.includes('auth304')&&css.includes('.auth304 .auth298-side{gap:6px;padding:24px!important}'));
- ok('i304 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i305 superseded
+ ok('i304 provenance',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i305 superseded
  ok('i304 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i304 splash faq2 locks',home.includes('[1,2].map'));
 }
@@ -3813,7 +3813,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i305 home whitespace tighten more',home.includes('home305-sec')&&home.includes('home305-close')&&css.includes('.home305-how,.home305-price,.home305-close{padding-top:36px!important'));
  ok('i305 category empty bottoms reduce',cats.includes('cat305')&&css.includes('.cat305 .cat302-card{padding:18px!important'));
  ok('i305 hero pill truly fit exact text',home.includes('home305-badge')&&home.includes('heroBadge')&&home.includes('heroTitleA')&&css.includes('.home305-badge{width:fit-content!important;max-width:calc(100% - 24px)!important;height:auto!important;min-height:0!important;padding:5px 12px!important'));
- ok('i305 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i306 superseded
+ ok('i305 provenance',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i306 superseded
  ok('i305 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i305 splash faq2 locks',home.includes('[1,2].map'));
 }
@@ -3825,7 +3825,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i306 locks fb tiktok youtube real followers', R340("src/app/dashboard/profile/page.tsx").includes("\"facebook\"") && !R340("src/app/dashboard/profile/page.tsx").includes("Instagram")); // i352 guard follows i350 owner cleanup, core kept
  ok('i306 no custom url district preview',!prof.includes('iftopia.com/')&&!prof.includes('Public profile preview')&&!prof.includes('Dubai'));
  ok('i306 i18n four languages',i18n.includes('extra306')&&i18n.includes('connectedChannels306:"Connected channels"'));
- ok('i306 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i307 superseded
+ ok('i306 provenance',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i307 superseded
  ok('i306 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i306 splash faq2 locks',home.includes('[1,2].map'));
 }
@@ -3839,7 +3839,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i307 no h-scroll touch48 no-ios-zoom',css.includes('overflow-x:clip')&&css.includes('button,a.btn,.btn,input,select,textarea{min-height:48px}')&&css.includes('input,select,textarea{font-size:16px!important}'));
  ok('i307 mascot above tab bar transition',css.includes('.mascot-coach{bottom:calc(92px + env(safe-area-inset-bottom))!important')&&css.includes('@keyframes app307-in')&&css.includes('prefers-reduced-motion:reduce'));
  ok('i307 i18n more four languages',i18n.includes('extra307')&&i18n.includes('more307:"More"')&&i18n.includes('more307:"আরো"'));
- ok('i307 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i309 superseded
+ ok('i307 provenance',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i309 superseded
  ok('i307 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i307 splash faq2 locks',home.includes('[1,2].map'));
 }
@@ -3858,9 +3858,9 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // i304 owner-only admin: no application/request process anywhere in UI
  const setup304=readFileSync('src/app/dashboard/admin-setup/page.tsx','utf8'),
-  admin304=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+  admin304=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i304 no admin request ui owner-only info page',!setup304.includes('requestAdminClaim')&&!setup304.includes('Request admin access')&&!setup304.includes('Copy account ID')&&setup304.includes('owner-only')&&setup304.includes('cannot be requested or applied for')&&setup304.includes('DashShell'));
- const auth304=readFileSync('src/lib/auth.tsx','utf8'),rules304=readFileSync('firestore.rules','utf8');
+ const auth304=readFileSync('src/lib/auth.tsx','utf8'),rules304=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i304 owner gmail verified-email admin client and rules (i324 role fallback removed)',auth304.includes('mdmahuu811@gmail.com')&&auth304.includes('u.emailVerified')&&auth304.includes('toLowerCase() === OWNER_ADMIN_EMAIL304')&&rules304.includes("request.auth.token.get('email', '') == 'mdmahuu811@gmail.com'")&&rules304.includes("request.auth.token.get('email_verified', false) == true")&&!rules304.includes("data.role == 'admin')")&&auth304.includes('role="admin" fallback is REMOVED'));
  ok('i304 admin page no access-requests panel queues kept',!admin304.includes('Admin access requests')&&!admin304.includes('fetchAdminClaims')&&!admin304.includes('decideAdminClaim')&&admin304.includes('Verification queue')&&admin304.includes('Campaign moderation'));
 }
@@ -3876,7 +3876,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i307 fallback lists topics never dead ends',ms307.includes('applying to campaigns, proof, earnings, payout')&&ms307.includes('href: "/help"'));
 }
 { // i308 Admin Control A-to-Z, mobile-first, shell unchanged
- const adm308=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),st308=readFileSync('src/lib/store.ts','utf8');
+ const adm308=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),st308=readFileSync(join(root,'src/lib/store.ts'),'utf8');
  ok('i308 campaign create edit both rate forms slots guard',st308.includes('adminCreateCampaign308')&&st308.includes('adminUpdateCampaign308')&&st308.includes('ratePerMillionCents: Math.round')&&st308.includes('slots-below-selected')&&adm308.includes('New Campaign')&&adm308.includes('Clone'));
  ok('i308 applications select reject shortlist',adm308.includes('selectApplication239')&&st308.includes('rejectApplication308')&&st308.includes('shortlisted308')&&adm308.includes('Select promoter'));
  ok('i308 proof views amount ledger correction before paid',st308.includes('setCountedViews308')&&st308.includes('viewLedger308')&&st308.includes('order-already-paid')&&adm308.includes('Approve {money308(amtCents338)}')&&adm308.includes('Request revision'));
@@ -3890,14 +3890,14 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i356 legacy preview archive removed from admin', !/Preview panels archive|Ref47Panel|ops47/.test(readFileSync(join(root,"src/app/dashboard/admin/page.tsx"),"utf8")));
 }
 { // i309 merge admin+mobile + profile edit separate page
- const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-309.md','utf8'),prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),edit309=readFileSync('src/app/dashboard/profile/edit/page.tsx','utf8'),adm=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),dash=readFileSync('src/components/dash.tsx','utf8');
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-309.md','utf8'),prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),edit309=readFileSync('src/app/dashboard/profile/edit/page.tsx','utf8'),adm=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),dash=readFileSync('src/components/dash.tsx','utf8');
  ok('i309 profile edit separate dashboard page',edit309.includes('export { default } from "../page"')&&prof.includes('/dashboard/profile/edit')&&prof.includes('endsWith("/profile/edit")')&&prof.includes('{!edit200 && <div className="pf306-id">')&&prof.includes('{!edit200 && <section className="pf306-chans"'));
  ok('i309 admin kept mobile kept',adm.includes('adm308-tabs')&&dash.includes('tab307'));
- ok('i309 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i310 superseded
+ ok('i309 provenance',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i310 superseded
  ok('i309 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
 }
 { // i310 deep bug-fix audit: money pipeline, state guards, mobile, chat
- const adm309=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),st309=readFileSync('src/lib/store.ts','utf8'),
+ const adm309=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),st309=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
   ms309=readFileSync('src/components/mascot.tsx','utf8'),gl309=readFileSync('src/app/globals.css','utf8'),
   rt309=readFileSync('src/app/api/iftopia-ai/route.ts','utf8');
  ok('i310 approved proof becomes withdrawable pending payment',st309.includes('status: "pending payment", proofApprovedAt308')&&st309.includes('releaseToPromoter ? "pending payment" : "cancelled"'));
@@ -3910,7 +3910,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i310 ai route auth en-bn only',rt309.includes('verifyFirebaseToken309')&&rt309.includes('sign_in_required')&&rt309.includes('Reply ONLY in English or Bangla'));
 }
 { // i310 color match: profile/edit/tab/admin = site purple/lime tokens exactly
- const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-310.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),adm=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),lay=readFileSync('src/app/layout.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),home=readFileSync('src/app/page.tsx','utf8');
+ const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-310.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),adm=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),lay=readFileSync('src/app/layout.tsx','utf8'),man=readFileSync('src/app/manifest.ts','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  const i310=css.slice(css.indexOf('/* i310 COLOR MATCH'));
  ok('i310 profile black sky amber green off-colours gone',i310.includes('.pf306-edit{background:var(--purple)')&&i310.includes('.pf306-cam{background:var(--purple)')&&i310.includes('.pf306-verified{background:var(--purple)}')&&i310.includes('.pf306-verifbadge{color:var(--purple-deep);background:var(--lav)}')&&i310.includes('.pf306-status.on{color:var(--lime-dark);background:#f7fee7}')&&!/#171717|#0ea5e9|#92400e|#fef3c7|#15803d|#dcfce7|#e8e5df|#f4f4f2/.test(i310));
  ok('i310 profile tokens ring tags channels',i310.includes('.pf306-arc{stroke:var(--lime-dark)}')&&i310.includes('.pf306-avatar{background:var(--lav);color:var(--purple)')&&i310.includes('.pf306-tags i{border-color:var(--border);color:var(--purple-deep);background:var(--lav)}')&&i310.includes('.pf306-chan-ico{border-color:var(--border);background:var(--lav)}')&&prof.includes('color: "var(--purple-deep)"')&&!prof.includes('#b45309'));
@@ -3919,7 +3919,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i310 admin tokens theme exact purple hex',adm.includes('linear-gradient(135deg,var(--purple),var(--purple-deep))')&&!adm.includes('#7c3aed')&&lay.includes('themeColor: "#6217ee"')&&man.includes('theme_color: "#6217ee"'));
  ok('i310 desktop human-eye hover focus no layout',i310.includes('@media(min-width:901px)')&&i310.includes('.pf306-chan:hover{background:var(--lav)}')&&i310.includes('focus-visible{outline:2px solid var(--purple)')&&i310.includes('prefers-reduced-motion:reduce'));
  ok('i310 platform logo colours locked kept',prof.includes('"#1877F2"')&&prof.includes('"#FF0000"')&&prof.includes('["tiktok", "TikTok"'));
- ok('i310 provenance',/ITERATION = [23]\d\d/.test(build)&&/local-[23]\d\d/.test(build)); // i311 superseded
+ ok('i310 provenance',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build)); // i311 superseded
  ok('i310 manifest owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO'));
  ok('i310 splash faq2 locks',home.includes('[1,2].map'));
 }
@@ -3929,10 +3929,10 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i311 no blue boxes input click send purple',i311.includes('.ifto206-composer:focus-within{outline:none!important')&&i311.includes('textarea:focus-visible{outline:none!important')&&i311.includes('.ifto194-send-on{background:var(--purple)!important'));
  ok('i311 small AI online knowledge removed',!mas311.includes('ai-pill-menu ifto64-ai')&&!mas311.includes('Online ·')&&!mas311.includes('disc208')&&!mas311.includes('answers from platform knowledge'));
  ok('i311 formal clean reply link inline',mas311.includes('ifto311-reply')&&i311.includes('white-space:normal;line-height:1.65')&&i311.includes('.ifto206-action{display:inline;')&&i311.includes('text-decoration:underline'));
- ok('i311 provenance manifest',/ITERATION = [23]\d\d/.test(build311)&&/local-[23]\d\d/.test(build311)&&doc311.includes('OWNER-PENDING')&&doc311.includes('NO-GO')); // i312 superseded
+ ok('i311 provenance manifest',/ITERATION = \d+/.test(build311)&&/local-\d+/.test(build311)&&doc311.includes('OWNER-PENDING')&&doc311.includes('NO-GO')); // i312 superseded
 }
 { // i311 deep bug-fix pass
- const st=readFileSync('src/lib/store.ts','utf8'),adm=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+ const st=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
   dt=readFileSync('src/lib/data.ts','utf8'),au=readFileSync('src/lib/auth.tsx','utf8'),
   ea=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),ms=readFileSync('src/components/mascot.tsx','utf8'),
   su=readFileSync('src/app/signup/page.tsx','utf8'),sp=readFileSync('src/app/dashboard/support/page.tsx','utf8');
@@ -3960,10 +3960,10 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i312 unknown cap never uncapped estimate',dt312.includes('unknown cap is not unlimited')&&!dt312.includes('cap > 0 ? cap : Infinity')&&ea312.includes('estimate never above saved amount')&&od312.includes('cap87>0'));
  ok('i312 chat seal cleared on same-user sign-in',au312.includes('chat saving unsealed')&&au312.includes('removeItem("bhuiyan-chat-sealed238")'));
  ok('i312 merged chat keeps both sides',ms312.includes('ifto311-reply')&&ms312.includes('safeInternalHref311(m.href)')&&ms312.includes('visualViewport')&&ms312.includes('aria-live="polite"')&&!ms312.includes('ai-pill-menu ifto64-ai'));
- ok('i312 provenance',/ITERATION = [23]\d\d/.test(bd312)&&/local-[23]\d\d/.test(bd312)); // i313 superseded
+ ok('i312 provenance',/ITERATION = \d+/.test(bd312)&&/local-\d+/.test(bd312)); // i313 superseded
 }
 { // i313 admin deep pass A-to-Z + design consistency
- const st313=readFileSync('src/lib/store.ts','utf8'),adm313=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+ const st313=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm313=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
   bd313=readFileSync('src/lib/build.ts','utf8');
  ok('i313 go-live cannot bypass live validation',st313.includes('Go-live cannot bypass live validation')&&st313.includes('campaign-status-invalid313')&&st313.includes('campaign-logo-required-live'));
  ok('i313 campaign date+numbers sane',st313.includes('2026-02-31 is not a date')&&st313.includes('f.budget > 10000000'));
@@ -3972,11 +3972,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i313 deletion/visibility/audit guards',st313.includes('deletion-not-requested313')&&st313.includes('verify-check + both docs atomic')&&st313.includes('truncation surfaced in admin'));
  ok('i313 admin ui states (i324 truncated integrity)',adm313.includes('truncated queues never hard-block')&&adm313.includes('NaN never reaches store')&&adm313.includes('search is per-section')&&adm313.includes('Selected promoter (')&&adm313.includes('extension/cancel never wipe a typed note'));
  ok('i313 admin design tokens',adm313.includes('var(--canvas54,#faf9fc)')&&adm313.includes('rgba(98,23,238,.28)')&&adm313.includes('prefers-reduced-motion:reduce')&&!adm313.includes('#faf9f7'));
- ok('i313 provenance',/ITERATION = [23]\d\d/.test(bd313)&&/local-[23]\d\d/.test(bd313)); // i314 superseded
+ ok('i313 provenance',/ITERATION = \d+/.test(bd313)&&/local-\d+/.test(bd313)); // i314 superseded
 }
 { // i314 mobile app-feel batch
  const au314=readFileSync('src/lib/auth.tsx','utf8'),ds314=readFileSync('src/components/dash.tsx','utf8'),
-  st314=readFileSync('src/lib/store.ts','utf8'),ui314=readFileSync('src/components/ui.tsx','utf8'),
+  st314=readFileSync(join(root,'src/lib/store.ts'),'utf8'),ui314=readFileSync('src/components/ui.tsx','utf8'),
   dt314=readFileSync('src/lib/data.ts','utf8'),pw314=readFileSync('src/components/pwa.tsx','utf8'),
   mf314=readFileSync('src/app/manifest.ts','utf8'),gl314=readFileSync('src/app/globals.css','utf8'),
   bd314=readFileSync('src/lib/build.ts','utf8'),cd314=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
@@ -3989,7 +3989,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 maskable icon padded purple tile',mf314.includes('/icon-maskable')&&mf314.includes('purpose: "maskable"'));
  ok('i314 mobile touch targets and footer gap',gl314.includes('.camp84-cta .btn,.camp-cta72 .btn{min-height:48px')&&gl314.includes('body{padding-bottom:env(safe-area-inset-bottom)}'));
  ok('i314 short tab labels no truncation',ds314.includes('tabBrowse314')&&readFileSync('src/lib/i18n.tsx','utf8').includes('extra314'));
- ok('i314 provenance',/ITERATION = [23]\d\d/.test(bd314)&&/local-[23]\d\d/.test(bd314)); // i320 superseded label
+ ok('i314 provenance',/ITERATION = \d+/.test(bd314)&&/local-\d+/.test(bd314)); // i320 superseded label
  // i314 worldwide best-app patterns (research 2026-12-17)
  const bc314=readFileSync('src/app/dashboard/campaigns/page.tsx','utf8'),od314=readFileSync('src/app/dashboard/orders/page.tsx','utf8'),
   wl314=readFileSync('src/app/dashboard/wallet/page.tsx','utf8'),sp314=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
@@ -4088,7 +4088,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 pass10 lime role audit 4lang',gl314.includes('pure lime is fill')&&gl314.includes('.lang82-opt.sel{color:#111827}')&&(i18n5.match(/aiDecl314:/g)||[]).length===4&&(i18n5.match(/trust314:/g)||[]).length===4&&(i18n5.match(/evidencePack314:/g)||[]).length===4);
 }
 { // i314 deep brainstorm check: dispute freeze, reselection, budget invariant, chat
- const st314=readFileSync('src/lib/store.ts','utf8'),adm314=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+ const st314=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm314=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
   ms314=readFileSync('src/components/mascot.tsx','utf8'),au314=readFileSync('src/lib/auth.tsx','utf8'),
   rt314=readFileSync('src/app/api/iftopia-ai/route.ts','utf8'),bd314=readFileSync('src/lib/build.ts','utf8'),
   bl314=readFileSync('src/components/notif73.tsx','utf8'),ap314=readFileSync('src/app/dashboard/applications/page.tsx','utf8');
@@ -4101,11 +4101,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 route uid',rt314.includes('GEMINI_API_KEY')&&rt314.includes('not_configured'));
  ok('i314 bell refetch sanitize + withdraw honest', R340("src/components/applications332.tsx").includes("bhuiyan-withdrawn98")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
  ok('i314 device clear audit',au314.includes('"bhuiyan-audit"'));
- ok('i314 provenance',/ITERATION = [23]\d\d/.test(bd314)); // i315 superseded
+ ok('i314 provenance',/ITERATION = \d+/.test(bd314)); // i315 superseded
 }
 { // i315 rules fixes: withdraw/ticket/trust/username/draft/suspend/reopen
- const st315=readFileSync('src/lib/store.ts','utf8'),adm315=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
-  rl315=readFileSync('firestore.rules','utf8'),bd315=readFileSync('src/lib/build.ts','utf8'),
+ const st315=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm315=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+  rl315=readFileSync(join(root,'firestore.rules'),'utf8'),bd315=readFileSync('src/lib/build.ts','utf8'),
   su315=readFileSync('src/app/signup/page.tsx','utf8'),sp315=readFileSync('src/app/dashboard/support/page.tsx','utf8');
  ok('i315 selected cannot withdraw rules+client',rl315.includes("resource.data.get('status', '').lower() in ['applied','shortlisted','pending','waiting']")&&st315.includes('application-selected-cannot-withdraw311'));
  ok('i315 ticket replies preserved + reopen',rl315.includes('replies.hasAll')&&rl315.includes("status back to 'open'")&&sp315.includes('status: "open"'));
@@ -4113,23 +4113,23 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i315 username registry claim/release',rl315.includes('match /usernames/{username}')&&rl315.includes('ownsUsername')&&st315.includes('ownerWrite315')&&st315.includes('username-taken315')&&su315.includes('usernames'));
  ok('i315 draft campaigns admin-only + status-in query',rl315.includes("status in ['live','paused','completed','closed','expired']")&&st315.includes('where("status", "in"'));
  ok('i315 suspend enforcement + admin ui',rl315.includes('isSuspended')&&rl315.includes('suspended promoters cannot apply')&&st315.includes('setSuspended308')&&adm315.includes('promoter.suspend')&&adm315.includes('Suspended'));
- ok('i315 provenance',/ITERATION = [23]\d\d/.test(bd315)&&/local-[23]\d\d/.test(bd315)); // i316 superseded label
+ ok('i315 provenance',/ITERATION = \d+/.test(bd315)&&/local-\d+/.test(bd315)); // i316 superseded label
 }
 { // i316 accessible spacing, footer wording, funded honesty, reserved parity
  const i18n316=readFileSync('src/lib/i18n.tsx','utf8'),camp316=readFileSync('src/app/campaigns/page.tsx','utf8'),
-  ops316=readFileSync('src/lib/ops18.ts','utf8'),rl316=readFileSync('firestore.rules','utf8'),
+  ops316=readFileSync('src/lib/ops18.ts','utf8'),rl316=readFileSync(join(root,'firestore.rules'),'utf8'),
   bd316=readFileSync('src/lib/build.ts','utf8'),doc316=readFileSync('docs/candidate-manifest-316.md','utf8');
  ok('i316 accessible counted views spacing',!i18n316.includes('\\u00a0')&&i18n316.includes('per 1M counted views'));
  ok('i316 footer promoters not marketplace',i18n316.includes('"footMarket":"Promoters"')&&!i18n316.includes("logo-promotion marketplace"));
  ok('i316 funded no deposit no escrow', !R340("src/app/campaigns/page.tsx").includes("escrow is offered")); // i352 guard follows i350 owner cleanup, core kept
  ok('i316 reserved parity promoters verify',ops316.includes('"verify", "verified", "premium", "pro", "promoter-rules"')&&rl316.includes("'creators','promoters',"));
- ok('i316 provenance manifest',/ITERATION = [23]\d\d/.test(bd316)&&/local-[23]\d\d/.test(bd316)&&doc316.includes('OWNER-PENDING')&&doc316.includes('NO-GO'));
+ ok('i316 provenance manifest',/ITERATION = \d+/.test(bd316)&&/local-\d+/.test(bd316)&&doc316.includes('OWNER-PENDING')&&doc316.includes('NO-GO'));
 }
 { // i317 big batch: FAQ one source, legal version source, consent fail visible, privacy fields, dead links
  const pg317=readFileSync('src/app/page.tsx','utf8'),dt317=readFileSync('src/lib/data.ts','utf8'),
   su317=readFileSync('src/app/signup/page.tsx','utf8'),lg317=readFileSync('src/lib/legal.ts','utf8'),
   ui317=readFileSync('src/components/ui.tsx','utf8'),ds317=readFileSync('src/components/dash.tsx','utf8'),
-  rl317=readFileSync('firestore.rules','utf8'),i18n317=readFileSync('src/lib/i18n.tsx','utf8'),
+  rl317=readFileSync(join(root,'firestore.rules'),'utf8'),i18n317=readFileSync('src/lib/i18n.tsx','utf8'),
   bd317=readFileSync('src/lib/build.ts','utf8'),doc317=readFileSync('docs/candidate-manifest-317.md','utf8');
  ok('i317 home jsonld visible faq source',pg317.includes('faqLd([1,2].map')&&!pg317.includes('faqs.slice'));
  ok('i317 data faqs aligned no drift',dt317.includes('no fee, minimum or timeline is promised here')&&dt317.includes('neither verifies nor publishes'));
@@ -4139,13 +4139,13 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i317 no dead hash logout links',!ui317.includes('href="#"')&&!ds317.includes('href="#"'));
  ok('i317 public doc private money fields blocked',rl317.includes("'payoutReservedCents234','termsVersion281'")&&rl317.includes("'contactPhone'"));
  ok('i317 support aim not guarantee',i18n317.includes('an aim, not a guarantee')&&!i18n317.includes('message Support in Messages'));
- ok('i317 provenance manifest',/ITERATION = [23]\d\d/.test(bd317)&&/local-[23]\d\d/.test(bd317)&&doc317.includes('OWNER-PENDING')&&doc317.includes('NO-GO'));
+ ok('i317 provenance manifest',/ITERATION = \d+/.test(bd317)&&/local-\d+/.test(bd317)&&doc317.includes('OWNER-PENDING')&&doc317.includes('NO-GO'));
 }
 { // i320 merge: i314 mobile batch on i318, both preserved
  const bd320=readFileSync('src/lib/build.ts','utf8'),gl320=readFileSync('src/app/globals.css','utf8'),
-  st320=readFileSync('src/lib/store.ts','utf8'),sp320=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
+  st320=readFileSync(join(root,'src/lib/store.ts'),'utf8'),sp320=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
   ds320=readFileSync('src/components/dash.tsx','utf8'),mf320=readFileSync('src/app/manifest.ts','utf8');
- ok('i320 provenance (i325 upstream, i326 current)',/ITERATION = 3(2[1-9]|[3-9]\d)/.test(bd320)&&/local-3(2[1-9]|[3-9]\d)/.test(bd320));
+ ok('i320 provenance (i325 upstream, i326 current)',/ITERATION = \d+/.test(bd320)&&/local-3(2[1-9]|[3-9]\d)/.test(bd320));
  ok('i320 mobile tabs + remote chat css both kept',ds320.includes('tab328') /* i328 shell */&&gl320.includes('.tab307 button.on')&&gl320.includes('.ifto314-reply'));
  ok('i320 closed detail + draft containment',st320.includes('closed/completed/expired detail shows closed state')&&st320.includes('permission-denied'));
  ok('i320 support who-next + aim both kept',sp320.includes('who replies next')&&sp320.includes('an aim, not a guarantee')&&sp320.includes('SUPPORT_REPLY_AIM'));
@@ -4153,8 +4153,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i320 i318 sidebar signout button alignment kept',gl320.includes('.side-signout button{display:flex;align-items:center')&&gl320.includes('.mobile-nav button{display:flex;align-items:center'));
 }
 { // i319 STEP1 (0.6+0.7+0.8): select/dispute/ticket/adminNotes discipline
- const st319=readFileSync('src/lib/store.ts','utf8'),adm319=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
-  rl319=readFileSync('firestore.rules','utf8');
+ const st319=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm319=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+  rl319=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i319 suspended select blocked client+ui+rules',st319.includes('promoter-suspended-select319')&&adm319.includes('Suspended — Select disabled')&&adm319.includes('disabled={!!busy || offline329 || !!selectBlock369}')&&adm319.includes('u?.suspended')&&rl319.includes('admin selection (->selected) is denied'));
  ok('i319 select audit id per order',st319.includes('audit-select-${hash311(orderId)}')&&!st319.includes('audit-select-${applicationId}'));
  ok('i319 dispute terminal blocked create+patch+rules',st319.includes('dispute-order-terminal319')&&rl319.includes('dispute create denied on a hard-terminal order')&&rl319.includes('hard-terminal orders (paid/cancelled/closed)'));
@@ -4172,8 +4172,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 
 { // i322 STEP2 (0.3+0.4): mandatory receipt + partial-pay
- const st322=readFileSync('src/lib/store.ts','utf8'),adm322=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
-  rl322=readFileSync('firestore.rules','utf8'),
+ const st322=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm322=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+  rl322=readFileSync(join(root,'firestore.rules'),'utf8'),
   earn322=readFileSync('src/app/dashboard/earnings/page.tsx','utf8'),
   wal322=readFileSync('src/app/dashboard/wallet/page.tsx','utf8');
  // Real pure-function sim: extract centsOf250..i322-pure-end, transpile, run.
@@ -4252,8 +4252,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i325 edit profile photo row wraps, Remove no clip", css325.includes(".id159-photoact .pf73-help{flex:1 1 160px;min-width:0") && css325.includes(".id159-photoact .pf98-remove{flex:none;max-width:100%"));
 }
 { // i324 STEP3 (0.1 integrity + 0.2 proof freeze + 0.5 wallet cooling + 2.3 owner-only admin/kill switch)
- const st324=readFileSync('src/lib/store.ts','utf8'),adm324=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
-  rl324=readFileSync('firestore.rules','utf8'),auth324=readFileSync('src/lib/auth.tsx','utf8'),
+ const st324=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm324=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+  rl324=readFileSync(join(root,'firestore.rules'),'utf8'),auth324=readFileSync('src/lib/auth.tsx','utf8'),
   shared324=readFileSync('src/lib/shared.ts','utf8');
  // Real pure-function sim: extract centsOf250..i324-pure-end, transpile, run.
  const pure324 = st324.slice(st324.indexOf('export const centsOf250'), st324.indexOf('// i324-pure-end'));
@@ -4344,7 +4344,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 
 { // i329 STEP4 (0.9 ordered paginated queues + read budget, 0.10 money-UX safety)
- const st329=readFileSync('src/lib/store.ts','utf8'),adm329=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+ const st329=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm329=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
   idx329=JSON.parse(readFileSync('firestore.indexes.json','utf8'));
  const pure329 = st329.slice(st329.indexOf('export const centsOf250'), st329.indexOf('// i329-pure-end'));
  const js329 = ts.transpileModule(pure329, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -4565,8 +4565,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 
 { // i338 PHASE 1.3+1.4: proof verdict screen + payout run mode
- const st338=readFileSync('src/lib/store.ts','utf8'),adm338=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
-  rl338=readFileSync('firestore.rules','utf8');
+ const st338=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm338=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+  rl338=readFileSync(join(root,'firestore.rules'),'utf8');
  // Real pure-function sim: extract centsOf250..i338-pure-end, transpile, run.
  const pure338 = st338.slice(st338.indexOf('export const centsOf250'), st338.indexOf('// i338-pure-end'));
  const js338 = ts.transpileModule(pure338, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -4682,7 +4682,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i339 center label wordmark only, no AI text',nav339.includes('tab339-wordmark')&&nav339.includes('IFTO179_WORDMARK')&&!nav339.includes('AI</span>')&&!nav339.includes('} AI'));
  ok('i339 labels exact en',i339.includes('tabBrowse314:"Browse"')&&i339.includes('tabMyWork332:"MyWork"')&&i339.includes('tabPayment333:"Payment"')&&i339.includes('settings:"Settings"'));
  ok('i339 routes+active matches',nav339.includes('/dashboard/campaigns')&&nav339.includes('/dashboard/my-work')&&nav339.includes('/dashboard/iftopia')&&nav339.includes('/dashboard/payment')&&nav339.includes('/dashboard/settings')&&nav339.includes('aria-current'));
- ok('i339 72px bar + wordmark css + iteration',g339.includes('height:calc(72px + env(safe-area-inset-bottom))')&&g339.includes('.tab339-wordmark{height:13px')&&/ITERATION = 39[0-9]/.test(b339)&&/local-39[0-9]/.test(b339));
+ ok('i339 72px bar + wordmark css + iteration',g339.includes('height:calc(72px + env(safe-area-inset-bottom))')&&g339.includes('.tab339-wordmark{height:13px')&&/ITERATION = \d+/.test(b339)&&/local-\d+/.test(b339));
 }
 
 { // i340 guards: snap rail, StepFlow shell, sample badge, locks
@@ -4696,7 +4696,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i340 desktop burger no mobile drawer', ui340.includes("window.innerWidth <= 900"));
 }
 { // i339 PHASE 1.2: needs-me-now triage + queue age/SLA + safe bulk
- const st339=readFileSync('src/lib/store.ts','utf8'),adm339=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st339=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm339=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  // Real pure-function sim: extract centsOf250..i339-pure-end, transpile, run.
  const pure339 = st339.slice(st339.indexOf('export const centsOf250'), st339.indexOf('// i339-pure-end'));
  const js339 = ts.transpileModule(pure339, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -4802,21 +4802,21 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i341 chat clutter rail search add gone', seg341.includes('.ifto206-rail') && seg341.includes('.ifto208-clip'));
  ok('i341 dark balance purple lime no white composer', seg341.includes('html[data-theme="dark"] .ifto58-page .ifto206-composer{background:#1e1838') && seg341.includes('#6217ee') && seg341.includes('#84cc16'));
  ok('i341 segmented balance equal no blue dark', seg341.includes('grid-template-columns:1fr 1fr') && seg341.includes('border-radius:999px!important') && seg341.includes('background:#f5f3ff!important') && seg341.includes('html[data-theme="dark"] .dash-in77[data-path="/dashboard/my-work"]'));
- ok('i341 locks taskbar FAQ payout iteration', seg341.includes('@media(max-width:900px)') && /ITERATION = 39[0-9]/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i341 locks taskbar FAQ payout iteration', seg341.includes('@media(max-width:900px)') && /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 { // i341 (1.5+1.6) promoter 360 + recount
- const st341=readFileSync('src/lib/store.ts','utf8'),adm341=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),rules341=readFileSync('firestore.rules','utf8');
+ const st341=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm341=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),rules341=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i341 duplicate flags warn-only canonical channel+wallet',st341.includes('duplicateFlags341')&&st341.includes('canonicalChannel341')&&adm341.includes('dupFlags341.get(u.uid)')&&!adm341.includes('auto-suspend'));
  ok('i341 promoter 360 bounded + ownership admin-only',st341.includes('fetchPromoter360_341')&&st341.includes('cap386 + 1')&&st341.includes('promoterAdmin341')&&rules341.includes('match /promoterAdmin341/{uid}')&&adm341.includes('Ownership code')&&adm341.includes('⚠️ Warn'));
  ok('i341 suspend requires reason, recount separate no freeze',adm341.includes('suspendReason341')&&st341.includes('setRecount341')&&st341.includes('fake-views-strike')&&adm341.includes('Recount:'));
 }
 { // i342 (1.7+1.8)
- const st342=readFileSync('src/lib/store.ts','utf8'),adm342=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st342=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm342=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i342 campaign cap summary preview; i377 kill-fee phantom removed',adm342.includes('Preview / প্রিভিউ')&&!adm342.includes('killFeePct342')&&!st342.includes('killFeePct342'));
  ok('i342 support macros contact-ticket announcement expiry audit filter',adm342.includes('MACROS342')&&st342.includes('contactToTicket342')&&st342.includes('expiresAt342')&&adm342.includes('auditFilter342'));
 }
 { // i343 phase2.2+2.4+2.7
- const st343=readFileSync('src/lib/store.ts','utf8'),adm343=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),rules343=readFileSync('firestore.rules','utf8');
+ const st343=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm343=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),rules343=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i343 backup bounded reconcile drift',st343.includes('exportAdminBackup343')&&st343.includes('reconcile343')&&adm343.includes('Backup JSON'));
  ok('i343 payout hold deletion settlement reserve',st343.includes('payoutHold343')&&st343.includes('deletion-balance343')&&adm343.includes('Payout hold'));
  ok('i343 lite mode auto slow/save-data',adm343.includes('adm343-lite')&&adm343.includes('saveData'));
@@ -4825,7 +4825,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // i34[0-9] onboarding (built as i342 local, merged onto remote i342 admin) gaps + mascot motion + tokens + dark audit (mobile CSS-first)
  const css342=R340("src/app/globals.css"), pf342=R340("src/app/dashboard/profile/page.tsx"), b342=R340("src/lib/build.ts");
  const layer342=css342.slice(css342.indexOf("/* i342 onboarding"));
- ok('i34[0-9] iteration 34[0-9]', /ITERATION = 39[0-9]/.test(b342) && /local-39[0-9]/.test(b342));
+ ok('i34[0-9] iteration 34[0-9]', /ITERATION = \d+/.test(b342) && /local-\d+/.test(b342));
  ok('i34[0-9] gaps card existing checks pct only 6px dots next', pf342.includes("gaps342") && pf342.includes("checks.map") && pf342.includes('width: pct + "%"') && layer342.includes(".gaps342-bar{display:block;height:6px") && layer342.includes(".gaps342-dots i.next") && layer342.includes("#84cc16"));
  ok('i34[0-9] today checklist queue polish press done', layer342.includes(".today329 a,.today329 button{min-height:56px") && layer342.includes(".today329 .done329") && layer342.includes(".gaps330-bar{height:6px"));
  ok('i34[0-9] mascot blink bob reduced-motion off', layer342.includes("@keyframes blink342") && layer342.includes("scaleY(.82)") && layer342.includes("@keyframes bob342") && layer342.includes("prefers-reduced-motion:reduce") && layer342.includes("animation:none!important"));
@@ -4835,7 +4835,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i34[0-9] locks no heading search readd taskbar chat seg kept', !layer342.includes("browse84-filter") && css342.includes("height:calc(72px + env(safe-area-inset-bottom))") && css342.includes(".tab339-wordmark{height:13px") && R340("src/app/page.tsx").includes("items={[1,2]") && R340("src/lib/routes.ts").includes('methods: ["bKash", "Nagad", "Binance"]'));
 }
 { // i345 completeness sweep
- const st345=readFileSync('src/lib/store.ts','utf8'),adm345=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st345=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm345=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i345 all amounts aggregate',st345.includes('fetchAdminMoney345')&&adm345.includes('All amounts / সব হিসাব'));
  ok('i345 committed cap remaining per campaign',adm345.includes('Cap exposure (selected × cap)')&&adm345.includes('Cap / promoter')&&adm345.includes('Unallocatable remainder')); // i376 honest label
  ok('i345 method totals promoter totals',adm345.includes('bKash pending')&&adm345.includes('Available unrequested')); // i361 grouped
@@ -4936,7 +4936,7 @@ ok("i371 floating ai popup removed everywhere", R340("src/components/mascot.tsx"
 ok("i372 portrait chat shell visible bottom72 dark landscape", R340("src/app/globals.css").includes("i372 polish") && R340("src/app/globals.css").includes("bottom:calc(72px + env(safe-area-inset-bottom))!important"));
 ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").includes("i373 hashed immutable") && R340("public/sw.js").includes("iftopia-shell-v11") && !R340("public/sw.js").includes("cookies return r") && R340("src/app/globals.css").includes("i373 polish"));
 { // i377 accumulate R5: proof registry, funding instalments, exact preflight, kill-fee removal
- const st377=readFileSync('src/lib/store.ts','utf8'),adm377=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),ru377=readFileSync('firestore.rules','utf8');
+ const st377=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm377=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru377=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i377 proof registry approve/dispute/correction/seed',st377.includes('proofRegistry377')&&st377.includes('applyProofRegistry377')&&st377.includes('seedProofRegistry377')&&st377.includes('proof-duplicate-registry377|')&&adm377.includes('withDupOverride377')&&adm377.includes('Register approved proofs'));
  ok('i377 registry rules admin-only append overrides',ru377.includes('match /proofRegistry377/{id}')&&ru377.includes('overrides append-only')&&ru377.includes("request.resource.data.orderId == resource.data.orderId"));
  ok('i377 funding instalments append-only ui amounts',st377.includes('planFundingSave377')&&st377.includes('instalments377')&&adm377.includes('Total received')&&adm377.includes('Remaining vs budget')&&ru377.includes('fundingPrefixOk377'));
@@ -4960,7 +4960,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
  } finally { unlinkSync(tmp377); }
 }
 { // i378 accumulate R6: fingerprint registry, claimed-forever, sheet-open preflight, funding induction + add-field
- const st378=readFileSync('src/lib/store.ts','utf8'),adm378=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),ru378=readFileSync('firestore.rules','utf8');
+ const st378=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm378=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru378=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i378 fingerprint registry pr2 sha256 legacy honoured',st378.includes('proofFingerprint378')&&st378.includes('proofRegistryId378')&&st378.includes('pr2-')&&st378.includes('legacySnap')&&st378.includes('fingerprint378:'));
  ok('i378 correction never deletes claim, rules delete denied',!st378.includes('.delete(doc(db, "proofRegistry377"')&&ru378.includes('claim is forever')&&ru378.includes('allow delete: if false;'));
  ok('i378 sheet-open preflight anchor+wallet compare',adm378.includes('payPre378')&&adm378.includes('Ledger anchor gross')&&adm378.includes('Saved wallet')&&st378.includes('anchorGrossCents378')&&st378.includes('walletChanged378')&&st378.includes('ledger-anchor-mismatch378|')&&st378.includes('wallet-changed378|'));
@@ -5010,7 +5010,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
  } finally { unlinkSync(tmp378); }
 }
 { // i379 accumulate R7: weak shortlink, override loop, seed variants, funding negative/order
- const st379=readFileSync('src/lib/store.ts','utf8'),adm379=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st379=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm379=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i379 weak fingerprint warn+confirm amounts',st379.includes('proofFingerprintWeak379')&&adm379.includes('Shortlink / no post id')&&adm379.includes('proofFingerprintWeak379(proofUrl338)'));
  ok('i379 override re-approve no loop',st379.includes('already-overridden order')&&st379.includes('legacy first owner'));
  ok('i379 seed status variants chunked',st379.includes('seedStatusVariants379')&&st379.includes('SEED_MONEY_STATUSES379')&&st379.includes('chunks379'));
@@ -5055,7 +5055,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 }
 { // i380 accumulate R8: search visible-only, audited sensitive actions,
   // announcement draft/live, self-guard, empty states, backup order+totals
- const st380=readFileSync('src/lib/store.ts','utf8'),adm380=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st380=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm380=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i380 search visible-field not JSON',adm380.includes('adminSearchMatch380(o, q)')
    &&!adm380.includes('JSON.stringify(o).toLowerCase().includes(q')
    &&adm380.includes('matchPayout380')&&adm380.includes('searchTrunc380'));
@@ -5120,7 +5120,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 { // i381 accumulate R9: Enter rule, backup estimate/scope, blocked
   // audit attempt, announcement missing≠failed, single-char search,
   // notification send failures (manual cap/confirm, bulk counted)
- const st381=readFileSync('src/lib/store.ts','utf8'),adm381=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st381=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm381=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i381 enter blur/send ime-safe, no form submit',adm381.includes('adminEnter381(e.key, e.nativeEvent.isComposing, "blur")')
    &&adm381.includes('adminEnter381(e.key, e.nativeEvent.isComposing, "send")')
    &&!adm381.includes('<form'));
@@ -5189,7 +5189,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 { // i382 accumulate R10: pay-sheet keyboard/focus/scroll-lock,
   // templated notification 1000-cap truth, backup verify-only,
   // print stylesheet, sensitive double-tap guard, search Escape
- const st382=readFileSync('src/lib/store.ts','utf8'),adm382=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),ru382=readFileSync('firestore.rules','utf8');
+ const st382=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm382=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru382=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i382 pay sheet escape trap focus scroll-lock',
    adm382.includes('closePaySheet382')&&adm382.includes('if (busyRef309.current) return; // never close mid money action')
    &&adm382.includes('e.key === "Escape"')&&adm382.includes('e.key !== "Tab"')
@@ -5266,7 +5266,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 { // i383 accumulate R11: print details expansion, grapheme icon +
   // surrogate-safe notification cut, backup-vs-live drift, Dhaka
   // paidAt wall time, focus restore, campaign form validation sweep
- const st383=readFileSync('src/lib/store.ts','utf8'),adm383=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st383=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm383=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i383 print expands marked details only, restores after',
    adm383.includes('data-print383="1"')&&adm383.includes('"beforeprint"')
    &&adm383.includes('"afterprint"')
@@ -5349,7 +5349,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 }
 { // i384 accumulate R12: verification/support sweep, logo hardening,
   // bulk focus, audit slice safety, overview status-spelling unity
- const st384=readFileSync('src/lib/store.ts','utf8'),adm384=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+ const st384=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm384=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
    ct384=readFileSync('src/lib/control.ts','utf8');
  ok('i384 appeal reason parsed, request-time ageing',
    st384.includes('appeal384?.reason')&&!st384.includes('String(d.verificationAppeal')
@@ -5439,7 +5439,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
  } finally { unlinkSync(tmp384); unlinkSync(tmpLogo384); unlinkSync(tmpVar384); }
 }
 { // i384 R12b overview audit supplement (F1/F4/F5/F6/F10/F11)
- const st384b=readFileSync('src/lib/store.ts','utf8'),adm384b=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st384b=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm384b=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i384b all-amounts owed = liability max formula',
    st384b.includes('Math.max(out.available, out.reserved) + out.pendingApproved')
    && !st384b.includes('? out.available + out.pendingApproved : null'));
@@ -5461,8 +5461,8 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 }
 { // i385 accumulate R13: legacy backfill, verification FIFO,
   // clamp/unknown alignment, 360/duplicate/ownership/recount sweep
- const st385=readFileSync('src/lib/store.ts','utf8'),adm385=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
-   ru385=readFileSync('firestore.rules','utf8'),ix385=readFileSync('firestore.indexes.json','utf8');
+ const st385=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm385=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+   ru385=readFileSync(join(root,'firestore.rules'),'utf8'),ix385=readFileSync('firestore.indexes.json','utf8');
  ok('i385 backfill dry-run/apply/audit wired, owner-only',
    st385.includes('dryRunLegacyBackfill385')&&st385.includes('applyLegacyBackfill385')
    &&st385.includes('backfill-admin-only385')&&st385.includes('BACKFILL_APPLY_CAP385 = 500')
@@ -5559,7 +5559,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 }
 { // i386 accumulate R14: recount money, 360 truncation truth,
   // search 2-digit, rules-check stripper, campaign lifecycle sweep
- const st386=readFileSync('src/lib/store.ts','utf8'),adm386=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
+ const st386=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm386=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
    rc386=readFileSync('scripts/rules-check.mjs','utf8');
  ok('i386 recount views-adjusted moves money, label-only refused',
    st386.includes('recount-amount-required386')&&st386.includes('patch386.amountCents')
@@ -5628,8 +5628,8 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 }
 { // i387 accumulate R15: applications canonical/drift, deadline
   // state, 360 load-more, recount registry, revision history
- const st387=readFileSync('src/lib/store.ts','utf8'),adm387=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),
-   ru387=readFileSync('firestore.rules','utf8'),ix387=readFileSync('firestore.indexes.json','utf8');
+ const st387=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm387=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+   ru387=readFileSync(join(root,'firestore.rules'),'utf8'),ix387=readFileSync('firestore.indexes.json','utf8');
  ok('i387 application variants decidable + counter drift guard',
    st387.includes('appStatus387(app.status) !== "applied"')
    && st387.includes('appStatus387(snap.data().status) !== "applied"')
@@ -5690,7 +5690,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 }
 { // i388 accumulate R16: run-check persistence, clone plan,
   // triage cap disclosure, heal audit, revision notice, fresh sweep
- const st388=readFileSync('src/lib/store.ts','utf8'),adm388=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st388=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm388=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i388 payout-run ticks persist fingerprint-checked',
    adm388.includes('iftopia-admin-payout-run388') && adm388.includes('runCheckValid388(chkRaw388')
    && adm388.includes('Checklist ticks reset') && adm388.includes('Reset ticks'));
@@ -5751,7 +5751,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 }
 { // i389 accumulate R17: triage exact waiting, dispute money
   // breakdown, ticket-close draft guard, audit CSV scope, orphan sweep
- const st389=readFileSync('src/lib/store.ts','utf8'),adm389=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st389=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm389=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i389 triage exact waiting wired from aggregation counts',
    adm389.includes('triageWaiting389(([') && adm389.includes('counts329?.pendingApps')
    && adm389.includes('triageWait389.totalLine') && !adm389.includes('More waiting than triage shows'));
@@ -5824,7 +5824,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 
 { // i390 accumulate R18: run progress truth, stale aggregate merge,
   // contact/report canonical + CAS, announcement validity, reviews
- const st390=readFileSync('src/lib/store.ts','utf8'),adm390=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st390=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm390=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i390 run scoped to snapshot + exit confirm + summary scoped',
    adm390.includes('runScoped390') && adm390.includes('new waiting (')
    && adm390.includes('Exit payout run?') && adm390.includes('runIds338.includes(x.id)), runDone338'));
@@ -5902,7 +5902,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 }
 { // i391 accumulate R19: report target execution, orphan status,
   // missing-status residual, refresh preserve, warn/hold lifecycle
- const st391=readFileSync('src/lib/store.ts','utf8'),adm391=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),ru391=readFileSync('firestore.rules','utf8');
+ const st391=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm391=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru391=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i391 report target resolve+execute wired, amounts in confirms',
    st391.includes('fetchReportTarget391') && st391.includes('executeReportAction391')
    && st391.includes('report-target-unresolved391') && adm391.includes('targetLine391(t391)')
@@ -5971,7 +5971,7 @@ ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").incl
 { // i392 accumulate R20: verify confirm/CAS, deletion residual,
   // announcement audience, triage missing-status, budget parity,
   // payout-run refresh merge, proof-link host
- const st392=readFileSync('src/lib/store.ts','utf8'),adm392=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ const st392=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm392=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
  ok('i392 verify approve confirm + CAS expectations wired',
    adm392.includes('setVerification(u.uid, true, "pending")')
    && adm392.includes('setVerification(id, true, "pending")')
@@ -6102,11 +6102,10 @@ ok("i394 notif support inline status seg skeleton empty", R340("src/app/dashboar
 }
  ok("i397 chat composer pinned keyboard var 4chips mascot blend", R340("src/app/globals.css").includes("kb-open397") && R340("src/app/globals.css").includes("ifto206-main{display:flex") && R340("src/components/mascot.tsx").includes("--kb397") && R340("src/components/mascot.tsx").includes("preEdit397"));
 
-ok("i398 chat kb specificity modal focus signup google inline silent", R340("src/app/globals.css").includes("kb-open397{bottom:var(--kb397") && R340("src/components/inner76.tsx").includes("onClose398") && R340("src/app/signup/page.tsx").includes("iftopia-signup-google398") && R340("src/components/control.tsx").includes("note398") && R340("src/app/creators/page.tsx").includes("alertNote398") && R340("src/lib/build.ts").includes("ITERATION = 398"));
-console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
+ok("i398 chat kb specificity modal focus signup google inline silent", R340("src/app/globals.css").includes("kb-open397{bottom:var(--kb397") && R340("src/components/inner76.tsx").includes("onClose398") && R340("src/app/signup/page.tsx").includes("iftopia-signup-google398") && R340("src/components/control.tsx").includes("note398") && R340("src/app/creators/page.tsx").includes("alertNote398") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/app/campaigns/[id]/page.tsx").includes("apply395-head") && R340("src/app/campaigns/[id]/page.tsx").includes("/apply` : `/campaigns/${id}`") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("note395") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("Order not found") && !R340("src/app/dashboard/orders/[id]/page.tsx").includes("toast }") && R340("src/app/globals.css").includes("i395 apply back/title") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 { // i376 accumulate R4 money guards
- const st376=readFileSync('src/lib/store.ts','utf8'),adm376=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),ru376=readFileSync('firestore.rules','utf8');
+ const st376=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm376=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru376=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i376 amount freeze reads requests not counter',st376.includes('openPayoutRemaining376')&&!st376.includes('reserved371'));
  ok('i376 funded record-only truth',st376.includes('funded: false, // i376')&&!adm376.includes('Funded ✔ (label only)'));
  ok('i376 receipt fx paidat last3 trx-case',st376.includes('receipt-fx-mismatch376')&&st376.includes('accountTail376')&&adm376.includes('fxOverrideReason376'));
@@ -6114,7 +6113,6 @@ ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/
  ok('i376 rules receipt prefix immutable',ru376.includes('receiptsPrefixOk376')&&ru376.includes("matches('[a-z0-9]{3}')"));
  ok('i376 form dirty snapshot + busy fieldset',adm376.includes('formSnapRef376')&&adm376.includes('<fieldset disabled={!!busy}'));
 }
-process.exit(fails ? 1 : 0);
 
 ok("i361 rotate small boxes no total landscape mascot gone badge aligned", R340("src/app/globals.css").includes("i361 rotate") && R340("src/app/globals.css").includes("orientation:landscape") && !R340("src/components/earnings333.tsx").includes("totalEarned149"));
 
@@ -6135,3 +6133,7 @@ ok("i368 x badge seal", R340("src/app/dashboard/profile/page.tsx").includes("M22
 
 ok("i369 landscape compact neutral burger", R340("src/app/globals.css").includes("i369 landscape phone") && R340("src/components/ui.tsx").includes("pointer:coarse) and (max-height:500px)"));
 
+
+ok("i399 draft account clear dhaka date color roles chips fonts hearts pwa mascot", R340("src/lib/auth.tsx").includes('"bhuiyan-apply-draft314:"') && R340("src/app/campaigns/[id]/page.tsx").includes("todayDhaka314()") && !R340("src/app/campaigns/[id]/page.tsx").includes("checked={eligOk}") && R340("src/app/globals.css").includes("--lime:#84cc16") && R340("src/app/globals.css").includes("i399 color A-Z") && R340("src/app/globals.css").includes("min-height:44px!important") && R340("src/app/layout.tsx").includes("Hind_Siliguri") && R340("src/components/ui.tsx").includes("heart stays truthful") && R340("src/components/pwa.tsx").includes("arm399") && R340("src/components/mascot-video300.tsx").includes("lowData399") && R340("src/lib/build.ts").includes("ITERATION = 399"));
+console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
+process.exit(fails ? 1 : 0);

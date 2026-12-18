@@ -36,8 +36,7 @@ export function SplashGate170() {
     let live216 = true; if (!saveData314) (video300Early ?? import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO)).then((v) => { if (live216 && v) setSrc(v); }).catch(() => {}); // i300 early clip; i314 pass5 save-data skips fetch
     try { router314.prefetch("/dashboard/campaigns"); router314.prefetch("/campaigns"); } catch {} // i314 real preload, no fake %
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (saveData314) setReduce(true); // i314 pass5 poster still on save-data/2g (hold below stays 4s)
-    setReduce(r);
+    setReduce(r || saveData314); // i399 single call, save-data not clobbered
     // i326 owner Mino pattern: splash stays VISIBLE while the page is
     // loading — minimum ~4s AND until the page is ready/interactive,
     // then it fades and leaves the DOM entirely (gone -> null), so no

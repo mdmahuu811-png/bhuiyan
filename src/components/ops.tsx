@@ -68,14 +68,14 @@ export function TopUpPanel({ amount, onRecord }: {
   const { t } = useLang();
   const [input, setInput] = useState("1000");
   const [method, setMethod] = useState(paymentMethods[0]);
-  const [done, setDone] = useState(0);
+  const [done, setDone] = useState(0); const [note399, setNote399] = useState("");
   const m = topUpMath(amount + done, Number(input) || 0);
   async function confirm() {
-    if (!m.valid) { toast(`Minimum top-up is ${fmt(TOPUP_MIN)}.`); return; }
+    setNote399(""); if (!m.valid) { setNote399(`Minimum top-up is ${fmt(TOPUP_MIN)}.`); return; }
     if (onRecord) {
-      try { await onRecord(m.topUp, m.newTotal); } catch { toast("Recorded on screen only — cloud sync failed."); }
+      try { await onRecord(m.topUp, m.newTotal); } catch { setNote399("Recorded on screen only — cloud sync failed."); } // i399 no false success
     }
-    setDone(done + m.topUp); toast(t("topUpDone"));
+    setDone(done + m.topUp);
   }
   return (
     <section className="panel" aria-label={t("topUp")} style={{ marginBottom: 18 }}>
@@ -99,7 +99,8 @@ export function TopUpPanel({ amount, onRecord }: {
       <p style={{ ...gray, fontSize: 13 }}>{fmt(amount + done)} + {fmt(m.topUp)} = {fmt(m.newTotal)}. Release/refund follow the same order terms and stage rules as the original deposit.</p>
       <button className="btn btn-purple" onClick={confirm} disabled={!m.valid}
         style={{ opacity: m.valid ? 1 : 0.55 }}>{t("topUpConfirm")}</button>
-      {done > 0 && <div className="ok" role="status" style={{ marginTop: 12 }}>✔ {t("topUpDone")} (+{fmt(done)})</div>}
+      {note399 && <div className="err" role="alert" style={{ marginTop: 12 }}>{note399}</div>}
+      {done > 0 && !note399 && <div className="ok" role="status" style={{ marginTop: 12 }}>✔ {t("topUpDone")} (+{fmt(done)})</div>}
     </section>
   );
 }
@@ -124,7 +125,7 @@ export function NotificationPrefsPanel() {
       try {
         const m = await import("@/lib/store");
         await m.saveNotifPrefs(user.uid, clean); setSynced(true); toast(t("digestSaved"));
-      } catch { toast(t("digestDevice")); }
+      } catch { setSynced(false); } // i399 heading stops claiming synced
     } else toast(t("digestDevice"));
   }
   const rows: [keyof NotifPrefs, string][] = [
@@ -176,12 +177,12 @@ export function ClaimRegistryPanel() {
 
 export function ReferralPanel() {
   const { t } = useLang(); const { user } = useAuth();
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false); const [copyErr399, setCopyErr399] = useState(false);
   const code = referralCode(user?.name || "");
   const link = typeof window !== "undefined" ? `${window.location.origin}/signup?ref=${code}` : `/signup?ref=${code}`;
   async function copy() {
-    try { await navigator.clipboard.writeText(link); setCopied(true); toast(t("copied")); }
-    catch { toast("Copy failed — select the link manually."); }
+    try { await navigator.clipboard.writeText(link); setCopied(true); setCopyErr399(false); }
+    catch { setCopied(false); setCopyErr399(true); } // i399 inline copy failure
   }
   return (
     <section className="panel ref294-panel" aria-label={t("referral")}>
@@ -194,6 +195,7 @@ export function ReferralPanel() {
             <input className="input ref292-link" readOnly value={link} aria-label={t("referralYourLink")} onFocus={(e) => e.target.select()} />
             <button className="btn btn-purple" onClick={copy}>{copied ? "✔ " + t("copied") : t("referralCopy")}</button>
           </div>
+          {copyErr399 && <p className="err" role="alert">Copy failed — select the link manually.</p>}
         </>
       ) : (
         <p>{t("referralLogin")} <Link href="/login?next=/referral" style={{ color: "var(--purple-deep)", fontWeight: 800 }}>{t("login")} →</Link></p>

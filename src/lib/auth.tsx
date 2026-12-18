@@ -18,7 +18,7 @@ const DEVICE_KEYS311 = ["bhuiyan-applied", "bhuiyan-withdrawn98", "bhuiyan-saved
   "bhuiyan-my-reports", "bhuiyan-recent", "bhuiyan-recent-searches", "bhuiyan-offers",
   "bhuiyan-holds", "bhuiyan-packages", "bhuiyan-digest-prefs", "bhuiyan-notif-prefs",
   "bhuiyan-audit", "bhuiyan-announcement"] // i314 admin audit/announcement never survive sign-out;
-const DEVICE_PREFIX311 = ["bhuiyan-iftopia-chats206-", "bhuiyan-proof-", "bhuiyan-brief-"];
+const DEVICE_PREFIX311 = ["bhuiyan-iftopia-chats206-", "bhuiyan-proof-", "bhuiyan-brief-", "bhuiyan-apply-draft314:"]; // i399 apply draft never survives sign-out/A->B; guest->login untouched
 export function clearDeviceAccountState(uid?: string | null) {
   try {
     DEVICE_KEYS311.forEach((k) => localStorage.removeItem(k));

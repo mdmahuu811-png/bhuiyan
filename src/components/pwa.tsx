@@ -25,7 +25,7 @@ export function PwaInstall() {
   const { t, lang } = useLang(); const l314 = L314[lang] || L314.en;
   const [deferred, setDeferred] = useState<BIP | null>(null);
   const [show, setShow] = useState(false); const close232 = useRef<HTMLButtonElement | null>(null);
-  const [updateReady, setUpdateReady] = useState<ServiceWorker | null>(null);
+  const [updateReady, setUpdateReady] = useState<ServiceWorker | null>(null); const [arm399, setArm399] = useState(false);
   const [iosHint314, setIosHint314] = useState(false);
   useEffect(() => { // i314 iOS-only, browser-only, cookie settled, not dismissed
     try {
@@ -63,6 +63,7 @@ export function PwaInstall() {
       });
     }
     (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate = () => { accepted = true; };
+    (window as unknown as { __iftopiaFormDirty399?: () => boolean }).__iftopiaFormDirty399 = () => dirty; // i399 banner reads dirty
     const on = (e: Event) => { e.preventDefault(); setDeferred(e as BIP); // i314 install sheet after a value moment, not on landing: cookie settled + 8s, dismiss snoozes 14d
       const snoozed314 = Date.now() - (+(localStorage.getItem("bhuiyan-pwa-dismissed") || "0")) < 14*24*60*60*1000;
       /* i321 owner: install prompt UI removed, SW/manifest kept */ };
@@ -83,7 +84,7 @@ export function PwaInstall() {
   if (updateReady) return (
     <div role="status" aria-label={t("updateReady240")} style={{ position: "relative", overflowWrap: "anywhere", maxWidth: 896, margin: "8px auto 0", width: "calc(100% - 16px)", background: "#fff", border: "1px solid var(--border)", borderRadius: 10, padding: "6px 10px", display: "flex", gap: 8, alignItems: "center" }}> {/* i241 in-flow bar above main, never covers controls */}
       <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 13 }}>{t("updateReady240")}</b><div style={{ color: "var(--gray)", fontSize: 12.5, lineHeight: 1.35 }}>{t("updateSub240")}</div></div>
-      <button className="btn btn-lime" style={{ padding: "10px 16px", minHeight: 44 }} onClick={() => { (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate?.(); updateReady.postMessage({ type: "SKIP_WAITING" }); }}>{t("reload240")}</button>
+      <button className="btn btn-lime" style={{ padding: "10px 16px", minHeight: 44 }} onClick={() => { const w399 = window as unknown as { __iftopiaAcceptUpdate?: () => void; __iftopiaFormDirty399?: () => boolean }; if (w399.__iftopiaFormDirty399?.() && !arm399) { setArm399(true); return; } w399.__iftopiaAcceptUpdate?.(); updateReady.postMessage({ type: "SKIP_WAITING" }); setTimeout(() => window.location.reload(), 1500); }}>{arm399 ? "Unsaved changes will be lost — tap again" : t("reload240")}</button>{/* i399 dirty-form two-step + dead-button fallback */}
       <button className="btn btn-ghost" style={{ padding: "10px 12px", minHeight: 44 }} onClick={() => { try { sessionStorage.setItem("iftopia-update-later241", "1"); localStorage.setItem("iftopia-update-later241-at", String(Date.now())); } catch {} setUpdateReady(null); }}>{t("later240")}</button>
     </div>);
   if (iosHint314 && !show) return (

@@ -38,8 +38,8 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   if (!c) return <div className="wrap empty"><div className="big80"><LineIcon name="search" size={44} /></div><h1>{L276.nfH}</h1><p>{L276.nfP}</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><Link className="btn btn-purple" href="/creators">{L276.browse}</Link><Link className="btn btn-ghost" href="/campaigns">{L276.camp}</Link><Link className="btn btn-ghost" href="/help">{L276.help}</Link><Link className="btn btn-ghost" href="/">{L276.home}</Link></div></div>;
   const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   function toggleSave() {
-    let cur: string[] = []; try { cur = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]; } catch { cur = []; }
-    const next = saved ? cur.filter((x) => x !== username) : [...cur, username];
+    let cur: string[] = []; try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); if (Array.isArray(v)) cur = v.filter((x) => typeof x === "string"); } catch { cur = []; } // i399 corrupt saved never crashes
+    const next = saved ? cur.filter((x) => x !== username) : [...new Set([...cur, username])];
     try { localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved); setSaveNote398(saved ? "Removed from saved" : "Saved promoter"); } catch { setSaveNote398("Could not save on this device — storage is unavailable."); } // i398 storage throw was uncaught + toast silent
   }
   return (

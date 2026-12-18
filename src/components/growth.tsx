@@ -60,8 +60,8 @@ export function DigestPanel() {
       try {
         const m = await import("@/lib/store");
         await m.saveDigestPrefs(user.uid, next); setSynced(true); toast(t("digestSaved"));
-      } catch { toast(t("digestDevice")); }
-    } else toast(t("digestDevice"));
+      } catch { setSynced(false); } // i399
+    } else setSynced(false);
   }
   const freq: [DigestPrefs["frequency"], string][] = [
     ["daily", t("digestDaily")], ["weekly", t("digestWeekly")], ["off", t("digestOff")],
@@ -103,7 +103,7 @@ export function HoldRequestPanel({ username, name }: { username: string; name: s
   const [date, setDate] = useState("");
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false); const [msg399, setMsg399] = useState("");
   const min = new Date(Date.now() + 86400_000).toISOString().slice(0, 10);
   async function send() {
     if (!user || !date || busy) return;
@@ -122,7 +122,7 @@ export function HoldRequestPanel({ username, name }: { username: string; name: s
         const cur = JSON.parse(localStorage.getItem("bhuiyan-holds") || "[]") as HoldRequest[];
         localStorage.setItem("bhuiyan-holds", JSON.stringify([hold, ...cur].slice(0, 50)));
       } catch { /* private mode */ }
-      toast(t("digestDevice"));
+      setMsg399(t("digestDevice")); // i399 inline, toast is no-op
     } finally { setBusy(false); }
   }
   return (
@@ -145,6 +145,7 @@ export function HoldRequestPanel({ username, name }: { username: string; name: s
         <p>{t("holdLogin")} <Link href={`/login?next=${encodeURIComponent("/" + username)}`}
           style={{ color: "var(--purple-deep)", fontWeight: 800 }}>{t("login")} →</Link></p>
       )}
+      {msg399 && <p className="err" role="alert">{msg399}</p>}
       <p style={{ color: "var(--gray)", fontSize: 13, lineHeight: 1.65, marginTop: 14 }}>
         <b>{t("responseTime")}:</b> {t("responseNote")}
       </p>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Hind_Siliguri, Noto_Sans_Devanagari } from "next/font/google"; // i399 bn/hi/ne real glyphs, self-hosted
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
@@ -19,6 +19,8 @@ const jakarta = Inter({
   display: "swap",
   variable: "--font-jakarta",
 });
+const bengali399 = Hind_Siliguri({ subsets: ["bengali"], weight: ["400","500","600","700"], display: "swap", variable: "--font-bengali", preload: false });
+const devanagari399 = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400","500","600","700","800"], display: "swap", variable: "--font-devanagari", preload: false });
 
 export const viewport: Viewport = { themeColor: "#6217ee", width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" } // i215 safe-area insets live on notched phones;
 export const metadata: Metadata = {
@@ -37,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={jakarta.variable}>
+    <html lang="en" className={`${jakarta.variable} ${bengali399.variable} ${devanagari399.variable}`}>
       <body>
         {/* i184/i185 theme pre-paint: saved White/Black only (no System —
             device-following flipped on click), applied before first paint;

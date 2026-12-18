@@ -12,14 +12,15 @@ import { useEffect, useRef, useState } from "react";
 // autoplay policy), explicit play() on mount/canplay/loadeddata
 // with catch + retry, preload auto. If autoplay is refused the
 // clean poster stays — never a native play button.
+export function lowData399() { try { const c = (navigator as any).connection; return !!(c?.saveData || /^(slow-2g|2g|3g)$/.test(c?.effectiveType || "")); } catch { return false; } } // i399 one Save-Data/slow gate for every mascot surface
 export function MascotVideo300({ src, poster, className, width, height, onError }: {
   src?: string; poster: string; className?: string; width: number; height: number; onError?: () => void;
 }) {
   const ref = useRef<HTMLVideoElement | null>(null);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(false); const [low399] = useState(() => typeof navigator !== "undefined" && lowData399());
   useEffect(() => { setPlaying(false); }, [src]);
   useEffect(() => {
-    const v = ref.current; if (!v || !src) return;
+    const v = ref.current; if (!v || !src || low399) return;
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     let tries = 0; let timer: ReturnType<typeof setTimeout> | undefined;
     const attempt = () => {
@@ -36,7 +37,7 @@ export function MascotVideo300({ src, poster, className, width, height, onError 
   return (
     <span className="mv300-wrap">
       <img className={`${className ?? ""} mv300-poster`} src={poster} alt="" aria-hidden width={width} height={height} onError={onError} />
-      {src ? (
+      {src && !low399 ? (
         <video ref={ref} className={`${className ?? ""} mv300-video${playing ? " mv300-on" : ""}`} src={src} poster={poster}
           autoPlay muted loop playsInline preload="auto" aria-hidden tabIndex={-1}
           disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"

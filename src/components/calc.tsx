@@ -34,7 +34,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
   }
   return (
     <div className="calc">
-      <span className="eyebrow" style={{ background: "rgba(255,255,255,.15)", color: "var(--lime)" }}>{t("viewsCalc")}</span>
+      <span className="eyebrow" style={{ background: "rgba(255,255,255,.15)", color: "var(--lime-bright)" }}>{t("viewsCalc")}</span>
       <h2 style={{ fontSize: compact ? 30 : 38, margin: "14px 0 8px" }}>{mode === "views" ? t("calcTitleViews") : t("calcTitleBudget")}</h2>
       <p style={{ color: "#e9d5ff", lineHeight: 1.65, maxWidth: 620 }}>
         {t("calcSub")}
@@ -50,7 +50,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
         <label className="lbl" style={{ color: "#fff", marginTop: 14 }}>{t("calcAmount241")}: {fmt(budget)}</label>
         <input type="range" min={50} max={5000} step={50} value={budget} onChange={(e) => setBudget(+e.target.value)} aria-label={t("calcAmount241")} aria-valuetext={fmt(budget)} />
         <p style={{ color: "#e9d5ff", fontSize: 13, lineHeight: 1.6, margin: "8px 0 0", maxWidth: 620 }}>{amtNote285}</p>{/* i285 amount semantics: earnings target example, never a payment/deposit/guarantee */}
-        <p style={{ color: "var(--lime)", fontWeight: 800, fontSize: 20, margin: "8px 0 0" }}>{`≈ ${rateValid283 ? (estViews / 1000000).toFixed(2) : "—"}M ${t("calcEst241")}`}</p>{/* i285 one template string, DOM never concatenates 50.00Mcounted */}
+        <p style={{ color: "var(--lime-bright)", fontWeight: 800, fontSize: 20, margin: "8px 0 0" }}>{`≈ ${rateValid283 ? (estViews / 1000000).toFixed(2) : "—"}M ${t("calcEst241")}`}</p>{/* i285 one template string, DOM never concatenates 50.00Mcounted */}
       </>)}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16, marginTop: 10 }}>
         <div><label className="lbl" style={{ color: "#fff" }} htmlFor="calc-rate249">{t("calcRate241")}</label>
@@ -58,7 +58,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
       </div>
       <div aria-live="polite" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 16 }}>
         <div><span style={{ color: "#d8b4fe", fontSize: 13, fontWeight: 700 }}>{t("calcTotalLabel")}</span><b style={{ display: "block", fontSize: 32 }}>{rateValid283 ? fmt(totalCents234 / 100) : "—"}</b></div>
-        {!(rateValid283 && totalCents234 === Math.round(rate * 100)) && <div><span style={{ color: "var(--lime)", fontSize: 13, fontWeight: 700 }}>{t("ratePerMillion")}</span><b style={{ display: "block", fontSize: 32 }}>{rateValid283 ? fmt(rate) : "—"}</b></div>}{/* i293 at exactly 1M views total equals rate — one estimate shown, never $20.00 beside $20.00 */}
+        {!(rateValid283 && totalCents234 === Math.round(rate * 100)) && <div><span style={{ color: "var(--lime-bright)", fontSize: 13, fontWeight: 700 }}>{t("ratePerMillion")}</span><b style={{ display: "block", fontSize: 32 }}>{rateValid283 ? fmt(rate) : "—"}</b></div>}{/* i293 at exactly 1M views total equals rate — one estimate shown, never $20.00 beside $20.00 */}
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 18 }}>
         <button className="btn btn-white" onClick={share} disabled={!rateValid283} aria-disabled={!rateValid283}><LineIcon name={copied ? "check" : "share"} size={17} />{copied ? t("copied") : t("shareCalc")}</button>

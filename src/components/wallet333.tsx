@@ -95,7 +95,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
   function save(m: string) {
     const holder = m === "Binance" ? "" : draftName.trim(); // Binance holder cleared
     if (w.nums[m] === draft148 && (w.holders[m] || "") === holder) {
-      setEdit(""); toast(t("unchanged150")); return; // unchanged re-save: no updatedAt bump
+      setEdit(""); setErr(t("unchanged150")); return; // i399 inline, toast no-op // unchanged re-save: no updatedAt bump
     }
     const holders = { ...w.holders }; if (holder) holders[m] = holder; else delete holders[m];
     const removedAt = { ...(w.removedAt || {}) }; delete removedAt[m];

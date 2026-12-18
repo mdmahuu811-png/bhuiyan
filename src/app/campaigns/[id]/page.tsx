@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useState , useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineLabel, campaignDeadlineDays, type Campaign } from "@/lib/data";
-import { fetchCampaign, submitApplicationDoc, fetchMyApplications } from "@/lib/store";
+import { fetchCampaign, submitApplicationDoc, fetchMyApplications , todayDhaka314 } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { DemoBadge, ShareButtons, toast } from "@/components/widgets";
 import { RightsMatrix, ReportBlock } from "@/components/proof";
@@ -105,7 +105,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   useEffect(() => { try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate) localStorage.setItem("bhuiyan-apply-draft314:" + id, JSON.stringify(f)); } catch {} }, [f, id]); // i314 autosave on change
   useEffect(() => { if (done) try { localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} }, [done, id]); // i314 submitted draft cleared
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
-  const [eligOk, setEligOk] = useState(true); // i354 eligibility check removed by owner
+  const prevUid399 = useRef<string | null | undefined>(undefined); // i399 mounted A->null/A->B blanks draft form
+  useEffect(() => { const uid = user?.uid ?? null; if (prevUid399.current && prevUid399.current !== uid) { setF({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" }); setDone(""); setErr(""); setApplied(false); setConfirmOpen(false); } prevUid399.current = uid; }, [user?.uid]);
   useEffect(() => { // i262 signed-in server state is authoritative: rejected/withdrawn can reapply, device mark never overrides it
     if (user) { fetchMyApplications(user.uid).then((mine) => setApplied(mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status)))).catch(() => {}); return; }
     try { const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
@@ -121,7 +122,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
     e.preventDefault(); if (busy) return; setErr(""); // i397 double-tap guard
     // i311 full validation inside submit (Enter key bypasses button checks)
     const views311 = Number(f.expectedViews);
-    const today311 = new Date().toISOString().slice(0, 10);
+    const today311 = todayDhaka314(); // i399 Dhaka calendar date
     if (f.pitch.trim().length < 10 || f.pitch.trim().length > 2000
       || !/^https:\/\/\S+\.\S+$/.test(f.platformLink.trim())
       || !Number.isInteger(views311) || views311 <= 0 || views311 > 1000000000
@@ -130,7 +131,6 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       setErr(t("applyNeed84")); setConfirmOpen(false); return;
     }
     if (id.startsWith("demo-")) { setErr(l.errSample); return; } // i217 demo never accepts applications
-    if (!eligOk) { setErr(l.errElig); return; }
     if (!user) try { const doneIds = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; // i262 device pre-check only signed-out; signed-in server decides duplicate/reapply
       const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
       if (doneIds.includes(id) && !wd230.includes(id)) { setErr(l.errDupDevice); return; } } catch {}
@@ -264,10 +264,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             </div>
             {+f.expectedViews > 0 && <p className="est107" aria-live="polite">{t("est107")}: <b>${Math.min(perCreator, (+f.expectedViews / 1000000) * campaignRate(c)).toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · {t("maxPer84")} ${perCreator.toLocaleString("en-US")}</p>}
             <div className="field"><label className="lbl" htmlFor="ddate">{l.ddate}</label>
-              <input id="ddate" className="input" type="date" required min={new Date().toISOString().slice(0,10)} max={c.deadlineDate ? c.deadlineDate.slice(0,10) : undefined} value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
-            <label className="elig354" style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
-              <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
-              <span>{l.eligOk}</span></label>
+              <input id="ddate" className="input" type="date" required min={todayDhaka314()} max={c.deadlineDate ? c.deadlineDate.slice(0,10) : undefined} value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
             {!user && !demo
               ? sample221 ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true">{t("apply")}</button>
               : <Link href={`/login?next=${encodeURIComponent("/campaigns/" + id + "/apply")}`} className="btn btn-purple" style={{ width: "100%", textAlign: "center" }}>{t("loginApply395")}</Link>
@@ -281,8 +278,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
                     if (f.pitch.trim().length < 10 || f.pitch.trim().length > 2000) { setErr(t("applyNeed84")); document.getElementById("pitch")?.focus(); return; }
                     if (!/^https:\/\/\S+\.\S+$/.test(f.platformLink.trim())) { setErr(t("applyNeed84")); document.getElementById("plink")?.focus(); return; }
                     if (!Number.isInteger(+f.expectedViews) || +f.expectedViews <= 0 || +f.expectedViews > 1000000000) { setErr(t("applyNeed84")); document.getElementById("views")?.focus(); return; }
-                    if (!f.deliveryDate || f.deliveryDate < new Date().toISOString().slice(0,10) || (c.deadlineDate && f.deliveryDate > c.deadlineDate.slice(0,10))) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
-                    if (!eligOk) { setErr(t("applyElig84")); return; }
+                    if (!f.deliveryDate || f.deliveryDate < todayDhaka314() || (c.deadlineDate && f.deliveryDate > c.deadlineDate.slice(0,10))) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
                     setErr(""); setConfirmOpen(true);
                   }}>{expired ? l.closedBtn : busy ? l.submitting : t("apply")}</button>}
             <Modal76 open={confirmOpen} onClose={() => setConfirmOpen(false)} title={t("confirmApply76")} sub={t("confirmApplySub76")}

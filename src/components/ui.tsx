@@ -212,8 +212,7 @@ export function CreatorCard({ c }: { c: Creator }) {
     const key = c.username ?? c.id;
     let cur: string[] = []; try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); if (Array.isArray(v)) cur = v.filter((x) => typeof x === "string"); } catch {} // i104 corrupt saved never crashes toggle
     const next = saved ? cur.filter((x) => x !== key) : [...new Set([...cur, key])];
-    try { localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); } catch {} setSaved(!saved);
-    toast(saved ? t("removedPromoter241") : t("savedPromoter241"));
+    try { localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved); } catch { /* i399 heart stays truthful on storage fail */ }
   }
   return (
     <article className="card creator" style={{ position: "relative" }}>
