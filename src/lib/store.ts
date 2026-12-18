@@ -1207,7 +1207,7 @@ export async function replyTicket(id: string, _from: string, text: string, statu
   }), 8000);
 }
 export async function setTicketStatus(id: string, status: string,
-    expectedReplies384?: number, expectedStatus402r11?: string) {
+    expectedReplies384?: number, expectedStatus402r11?: string): Promise<string> { // i402r12 "already402r12" = no transition, caller skips duplicate notify
   if (!["open", "answered", "closed"].includes(status)) throw new Error("ticket-status-invalid313");
   const { auth, db } = await import("@/lib/firebase");
   const me319 = auth.currentUser; // i319 answered/closed are admin-only transitions
@@ -1217,6 +1217,7 @@ export async function setTicketStatus(id: string, status: string,
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   // i384 close/reopen against the reply count admin actually saw: a
   // promoter follow-up since load must not be closed unseen.
+  let already402r12 = false;
   await timeout(runTransaction(db, async (tx) => {
     const ref384 = doc(db, "tickets", id);
     const snap384 = await tx.get(ref384);
@@ -1237,8 +1238,11 @@ export async function setTicketStatus(id: string, status: string,
         && String((r as Record<string, unknown>).text || "")).length;
       if (seen384 !== expectedReplies384) throw new Error("ticket-changed384");
     }
-    tx.update(ref384, { status, updatedAt: serverTimestamp() });
+    already402r12 = curStatus402r11 === status; // i402r12 repeat tap / other tab already did it
+    if (!already402r12)
+      tx.update(ref384, { status, updatedAt: serverTimestamp() });
   }), 8000);
+  return already402r12 ? "already402r12" : "changed402r12";
 }
 
 export type ReviewDoc = { id: string; name: string; stars: number; text: string; when: string; createdAt?: string };
@@ -2225,7 +2229,8 @@ export async function exportAdminBackup343(opts381?: {
       }
       data[col] = rows380;
       counts[col] = rows380.length;
-      if (backupTruncated380(totals380[col], rows380.length, BACKUP_CAP380))
+      if (backupTruncated380(totals380[col], rows380.length, BACKUP_CAP380,
+          Math.max(0, (Math.floor(opts381?.part402 || 1) - 1)) * BACKUP_CAP380)) // i402r13 complete part != PARTIAL
         truncated.push(col);
     } catch { failed.push(col); data[col] = rows380; counts[col] = rows380.length;
       if (rows380.length) partial402r11.push(col); // i402r11 partial rows kept + named, never zeroed
@@ -2238,7 +2243,9 @@ export async function exportAdminBackup343(opts381?: {
     totals380, cap380: BACKUP_CAP380,
     excluded398: ["threads", "savedSearches"], // i398 not in backup: rules are participant/owner-only
     part402: Math.max(1, Math.floor(opts381?.part402 || 1)),
-    manifest402r11: { included: [...cols], excluded: [{ col: "threads", reason: "participant-only rules" }, { col: "savedSearches", reason: "owner-only rules" }] }, scope381: opts381?.only381 || "all", data };
+    // i402r13 manifest included EXCLUDES failed collections (a
+    // failed col in "included" claimed completeness it never had)
+    manifest402r11: { included: cols.filter((c) => !failed.includes(c)), excluded: [{ col: "threads", reason: "participant-only rules" }, { col: "savedSearches", reason: "owner-only rules" }] }, scope381: opts381?.only381 || "all", data };
 }
 // i343 (2.2) reconciliation over loaded rows: paid vs paidCents vs held.
 export function reconcile343(payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[],
@@ -2446,8 +2453,12 @@ export function announcementState380(
 // i380 backup truncation truth: known total decides; unknown total
 // at the cap is reported truncated (might be more), never complete.
 export function backupTruncated380(total: number | null,
-    exported: number, cap: number): boolean {
-  return total !== null ? total > exported : exported >= cap;
+    exported: number, cap: number, offset402r13 = 0): boolean {
+  // i402r13 part-aware: a COMPLETE final part (offset+exported
+  // covers the total) is not truncated/PARTIAL; part 1 of a
+  // >cap collection still is. Unknown total at cap stays truncated.
+  return total !== null ? total > offset402r13 + exported
+    : exported >= cap;
 }
 // i380-pure-end
 // i381-pure-start (accumulate R9: backup size estimate / announcement
@@ -2592,6 +2603,62 @@ export function verifyBackup382(parsed: unknown,
     ? b.truncated.filter((x): x is string => typeof x === "string") : [];
   const failed = Array.isArray(b.failed)
     ? b.failed.filter((x): x is string => typeof x === "string") : [];
+  // i402r13 cross-check manifest/partial/part fields against
+  // failed/truncated/data — each field alone used to be trusted.
+  const part402r13 = Number.isInteger(b.part402)
+    && Number(b.part402) >= 1 ? Number(b.part402) : 1;
+  if (b.part402 !== undefined && part402r13 !== b.part402)
+    warnings.push(`part field invalid: ${String(b.part402)} / part ঠিক নেই`);
+  const cap402r13 = Number.isInteger(b.cap380)
+    && Number(b.cap380) > 0 ? Number(b.cap380) : 0;
+  const partialCols402r13 = Array.isArray(b.partial402r11)
+    ? b.partial402r11.filter((x): x is string => typeof x === "string")
+    : [];
+  if (partialCols402r13.length) { partial398 = true;
+    warnings.push(`PARTIAL rows kept for failed collections: ${partialCols402r13.join(", ")} / আংশিক row আছে`);
+    for (const c of partialCols402r13)
+      if (!failed.includes(c))
+        problems.push(`${c}: marked partial but not failed — inconsistent / partial অথচ failed নয়`); }
+  const manifest402r13 = (b.manifest402r11
+    && typeof b.manifest402r11 === "object"
+    && !Array.isArray(b.manifest402r11))
+    ? b.manifest402r11 as Record<string, unknown> : null;
+  if (!manifest402r13 && scope)
+    warnings.push("manifest missing (older backup?) — included/excluded cannot be cross-checked / manifest নেই");
+  if (manifest402r13) {
+    const inc402r13 = Array.isArray(manifest402r13.included)
+      ? manifest402r13.included.filter(
+          (x): x is string => typeof x === "string") : null;
+    const exc402r13 = Array.isArray(manifest402r13.excluded)
+      ? manifest402r13.excluded.flatMap((x) =>
+          x && typeof x === "object"
+            && typeof (x as Record<string, unknown>).col === "string"
+            ? [String((x as Record<string, unknown>).col)] : []) : null;
+    if (!inc402r13 || !exc402r13)
+      problems.push("manifest included/excluded malformed / manifest ঠিক নেই");
+    else {
+      for (const c of inc402r13) {
+        if (failed.includes(c))
+          problems.push(`${c}: manifest says included but export failed / manifest-এ included অথচ failed`);
+        if (!(c in dataRec))
+          problems.push(`${c}: manifest says included but no data in file / manifest-এ আছে, data নেই`);
+        if (exc402r13.includes(c))
+          problems.push(`${c}: manifest lists it included AND excluded / দুই জায়গাতেই আছে`);
+      }
+      for (const c of exc402r13)
+        if (c in dataRec)
+          warnings.push(`${c}: manifest says excluded but data is present / excluded অথচ data আছে`);
+      for (const c of Object.keys(dataRec))
+        if (!inc402r13.includes(c) && !failed.includes(c)
+            && !exc402r13.includes(c))
+          warnings.push(`${c}: data present but manifest does not list it included / manifest-এ নেই`);
+      const exc398_402r13 = Array.isArray(b.excluded398)
+        ? b.excluded398.filter((x): x is string => typeof x === "string")
+        : null;
+      if (exc398_402r13 && exc398_402r13.join(",") !== exc402r13.join(","))
+        warnings.push(`excluded lists disagree: excluded398=${exc398_402r13.join(",")} manifest=${exc402r13.join(",")} / excluded তালিকা মিলছে না`);
+    }
+  }
   if (failed.length) { partial398 = true;
     problems.push(`collections failed at export: ${failed.join(", ")} / export-এ ব্যর্থ`); }
   if (truncated.length) { partial398 = true;
@@ -2633,13 +2700,31 @@ export function verifyBackup382(parsed: unknown,
       problems.push(`${col}: counts says ${String(counts[col])}, data has ${rows.length} / হিসাব মিলছে না`);
     const total382 = totals?.[col];
     if (typeof total382 === "number") {
-      if (total382 < rows.length)
-        problems.push(`${col}: total ${total382} < exported ${rows.length} / total কম`);
-      else if (total382 > rows.length && !truncated.includes(col))
+      // i402r13 part-aware: part N covers docs
+      // [(N-1)*cap, N*cap); a complete final part legitimately
+      // exports fewer than the total and is NOT truncated.
+      const offset402r13 = cap402r13
+        ? (part402r13 - 1) * cap402r13 : 0;
+      if (rows.length > 0 && total382 < offset402r13 + rows.length
+          && !(part402r13 > 1 && !cap402r13)) // rows=0 past the offset = complete small collection
+        problems.push(`${col}: total ${total382} < part offset+exported ${offset402r13 + rows.length} / total কম`);
+      else if (cap402r13 && total382 > offset402r13 + rows.length
+          && !truncated.includes(col)
+          && rows.length < Math.min(cap402r13,
+            Math.max(0, total382 - offset402r13)))
+        warnings.push(`${col}: part ${part402r13} exported ${rows.length} of ${total382} total but not marked truncated / truncated চিহ্ন নেই`);
+      else if (!cap402r13 && total382 > rows.length
+          && !truncated.includes(col) && part402r13 === 1)
         warnings.push(`${col}: exported ${rows.length} of ${total382} but not marked truncated / truncated চিহ্ন নেই`);
+      if (cap402r13 && truncated.includes(col)
+          && total382 <= offset402r13 + rows.length)
+        warnings.push(`${col}: marked truncated but part ${part402r13} covers the total ${total382} — stale flag / truncated চিহ্ন পুরনো`);
     }
-    if (failed.includes(col) && rows.length > 0)
-      problems.push(`${col}: marked failed but has ${rows.length} docs / failed অথচ doc আছে`);
+    // i402r13 failed+rows is the r11 partial-rows shape, valid
+    // ONLY when named in partial402r11; otherwise inconsistent.
+    if (failed.includes(col) && rows.length > 0
+        && !partialCols402r13.includes(col))
+      problems.push(`${col}: marked failed but has ${rows.length} docs and is not named partial / failed অথচ doc আছে, partial বলা নেই`);
     const seen382 = new Set<string>(); let badId382 = 0; let dup382 = 0;
     let badMoney382 = 0;
     for (const row of rows) {
@@ -3026,6 +3111,24 @@ export type Promoter360_341 = { applications: { id: string; status: string; camp
   moneyPartial386?: boolean; // orders/payouts past the money cap
   moneyCap387?: number }; // i387 cap actually read (load-more)
 // i341 (1.5) bounded 360: 20 newest per collection, admin-only doc.
+// i402r13 totals>loaded forces partial even when the sentinel
+// said complete (count/rows can disagree after concurrent writes
+// or a merged legacy page): money must never badge "exact" then.
+export function promoter360Partial402r13(
+    totals: Record<string, number | null> | undefined,
+    loaded: Record<string, number>,
+    truncated: Record<string, boolean> | undefined):
+    { truncated: Record<string, boolean>; moneyPartial: boolean;
+      anyPartial: boolean } {
+  const out: Record<string, boolean> = {};
+  for (const k of Object.keys(loaded)) {
+    const t = totals?.[k];
+    out[k] = !!(truncated?.[k] || (t != null && t > loaded[k]));
+  }
+  return { truncated: out,
+    moneyPartial: !!(out.orders || out.payouts),
+    anyPartial: Object.values(out).some(Boolean) };
+}
 export async function fetchPromoter360_341(uid: string,
     moneyCap387 = 500): Promise<Promoter360_341> {
   // i387 bounded load-more: owner can raise the money cap in 500
@@ -3130,10 +3233,18 @@ export async function fetchPromoter360_341(uid: string,
     approx385,
     totals386: { applications: totApps, orders: totOrders,
       payouts: totPayouts, disputes: totDisputes, tickets: totTickets },
-    truncated386: { applications: appsQ.truncated, orders: ordersQ.truncated,
-      payouts: payoutsQ.truncated, disputes: disputesQ.truncated,
-      tickets: ticketsQ.truncated },
-    moneyPartial386: ordersQ.truncated || payoutsQ.truncated,
+    // i402r13 totals>loaded forces truncated/money-partial
+    ...(() => { const pp402r13 = promoter360Partial402r13(
+      { applications: totApps, orders: totOrders, payouts: totPayouts,
+        disputes: totDisputes, tickets: totTickets },
+      { applications: apps.length, orders: orders.length,
+        payouts: payouts.length, disputes: disputes.length,
+        tickets: tickets.length },
+      { applications: appsQ.truncated, orders: ordersQ.truncated,
+        payouts: payoutsQ.truncated, disputes: disputesQ.truncated,
+        tickets: ticketsQ.truncated });
+      return { truncated386: pp402r13.truncated,
+        moneyPartial386: pp402r13.moneyPartial }; })(),
     moneyCap387: cap387,
   };
 }
@@ -4015,7 +4126,8 @@ export function budgetCommitments392(
     if (od.proofApprovedAt308
         || ["approved", "pending payment", "payment pending",
           "completed", "complete", "paid", "payment sent",
-          "payout sent"].includes(st)) approvedCents += cents;
+          "payout sent", "paid out", "disbursed", "transferred",
+          "settled", "released"].includes(st)) approvedCents += cents; // i402r12 paid synonyms = committed money
   }
   const futureCapCents = Math.floor(newBudgetCents
       / Math.max(1, slots)) * Math.max(0, slots - selected);
@@ -4060,7 +4172,7 @@ export function linkHost392(raw: unknown):
 // Stored on order (admin-write path); graduated fake-view outcome label.
 export const RECOUNT_OUTCOMES341 = ["recount-ok", "views-adjusted", "fake-views-warning", "fake-views-strike"] as const;
 export async function setRecount341(orderId: string, status: string, note: string,
-    newAmountCents386?: number) { // i386 views-adjusted moves real money
+    newAmountCents386?: number, overrideReason402r13?: string) { // i386 views-adjusted moves real money; i402r13 upward override
   if (!["open", ...RECOUNT_OUTCOMES341].includes(status)) throw new Error("recount-status-invalid341");
   // i385 an outcome (incl. fake-views strike) needs a recorded
   // reason; reopening must not erase the previous outcome.
@@ -4120,6 +4232,29 @@ export async function setRecount341(orderId: string, status: string, note: strin
         grossCents: integ386.recomputedGrossCents,
         heldCents: integ386.heldCents });
       if (!plan386.ok) throw new Error(plan386.error);
+      // i402r13 UPWARD adjustment is new money: it needs a
+      // canonical proof link + own registry presence + amount
+      // within countedViews x rate, or a typed override reason
+      // (legacy missing link/registry, bonus above rate). The
+      // registry-presence half is checked after the registry
+      // read below; downward adjustments are unchanged.
+      const upward402r13 = Number(newAmountCents386) > centsOf250(d386);
+      const override402r13 = cutSafe384(
+        String(overrideReason402r13 || "").trim(), 500);
+      if (upward402r13 && override402r13.length < 3) {
+        const rate402r13 = Number(d386.ratePerMillion) || 0;
+        const views402r13 = typeof d386.countedViews === "number"
+          ? d386.countedViews : 0;
+        const suggested402r13 = rate402r13 > 0 && views402r13 > 0
+          ? Math.round(views402r13 * rate402r13 / 10000) : 0;
+        if (!proofCanonicalOf377(d386)
+            || !proofFingerprintOf378(d386)
+            || (suggested402r13 > 0
+              && Number(newAmountCents386) > suggested402r13 + 1))
+          throw new Error("recount-upward-override-required402r13");
+      }
+      if (upward402r13 && override402r13.length >= 3)
+        entry385.override402r13 = override402r13; // audited in history
       entry385.prevAmountCents386 = centsOf250(d386);
       entry385.newAmountCents386 = Number(newAmountCents386);
       patch386.amountCents = Number(newAmountCents386);
@@ -4183,6 +4318,14 @@ export async function setRecount341(orderId: string, status: string, note: strin
         // rewritten; recorded in history for the owner to see.
       }
       entry385.registry387 = regAction387;
+      // i402r13 registry presence: upward without THIS order's
+      // registry claim (none/foreign) needs the typed override.
+      // Throwing here aborts the whole tx — no registry/order
+      // write above commits.
+      if (upward402r13 && override402r13.length < 3
+          && !["update-pr2", "migrate-legacy", "update-legacy",
+            "append-override"].includes(regAction387))
+        throw new Error("recount-upward-override-required402r13");
     }
     tx.update(ref385, { ...patch386,
       recount341: { status: entry385.status,
@@ -4283,9 +4426,15 @@ export function payoutIntegrity324(input: { declaredGrossCents?: unknown; counte
   orders: { status?: unknown; amountCents?: unknown; amount?: unknown }[];
   payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[];
   thisRemainingCents?: number }): PayoutIntegrity324 {
-  // Available gross mirrors orderMoneyState311 "available" exactly.
+  // i402r12 admin gross list = orderMoneyState311 "available" PLUS
+  // paid synonyms (paid out/disbursed/transferred/settled/released):
+  // a legacy order already paid under a synonym spelling is real
+  // gross; excluding it understated gross and could hard-block a
+  // legitimate payout as declared-gross mismatch. orderMoneyState311
+  // itself (Earnings/Wallet display) is unchanged — owner call.
   const availStatus324 = ["completed", "complete", "pending payment", "payment pending",
-    "paid", "payment sent", "payout sent"];
+    "paid", "payment sent", "payout sent",
+    "paid out", "disbursed", "transferred", "settled", "released"];
   const recomputedGrossCents = input.orders
     .filter((o) => availStatus324.includes(String(o.status || "").trim().toLowerCase()
       .replace(/[_-]+/g, " ").replace(/\s+/g, " ")))
@@ -5806,7 +5955,7 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
     throw e;
   }
 }
-export async function updatePayoutStatus98(id: string, status: string, opts402?: { typedOverride402?: string; claimSession402?: string }) {
+export async function updatePayoutStatus98(id: string, status: string, opts402?: { typedOverride402?: string; claimSession402?: string }) { // i402r12 claim session
   // i234 failed transition releases the reservation counter atomically.
   // i322 (0.3) bare mark-paid is SEALED: money-sent goes through
   // recordPayoutPayment322 with a mandatory receipt. An old cached
@@ -5824,7 +5973,10 @@ export async function updatePayoutStatus98(id: string, status: string, opts402?:
     const d = snap.data();
     // i402r12 mark-failed must not bypass a payout claim: another
     // session may already have sent money externally; failing here
-    // returns the balance for a second send. Own session only.
+    // returns the balance for a second send. Own session only;
+    // same-session fail deletes its own claim in this tx below.
+    // Rules mirror: failed-class move needs no claim, or
+    // claimSession402 matching the claim doc.
     const claimSnap402r12 = await tx.get(doc(db, "payoutClaims402", id));
     if (["failed", "returned", "rejected", "cancelled", "canceled"].includes(status.toLowerCase())
         && claimSnap402r12.exists()
@@ -5865,7 +6017,13 @@ export async function updatePayoutStatus98(id: string, status: string, opts402?:
     // i374 truncated set must never rewrite counter/ledger (heal would corrupt)
     if ((pSnap324 && pSnap324.size >= 1000) || (oSnap371 && oSnap371.size >= 1000))
       throw new Error("payout-integrity-unverifiable324");
-    tx.update(ref, { status, updatedAt: serverTimestamp() });
+    tx.update(ref, { status, updatedAt: serverTimestamp(),
+      // i402r12 rules read this to match the claim doc pre-write;
+      // written only on failed-class moves, never on processing
+      ...(nowFailed && opts402?.claimSession402
+        ? { claimSession402: String(opts402.claimSession402).slice(0, 80) } : {}) });
+    if (nowFailed && claimSnap402r12.exists())
+      tx.delete(doc(db, "payoutClaims402", id)); // i402r12 own claim consumed by the fail
     if (uRef && release250 && pSnap324) {
       const heldAfter324 = pSnap324.docs.reduce((sum, x) => sum + payoutHeldCents322(
         (x.id === id ? { ...x.data(), status } : x.data()) as never), 0);
@@ -5890,15 +6048,39 @@ export type Announcement381 = { on: boolean; text: string;
 // that may hide a live banner). expired381 = saved ON but past its
 // Dhaka expiry date. fetchAnnouncement keeps the old null contract
 // for banner/health consumers.
+// i402r13 expired-aware CAS: value.on is the EFFECTIVE state
+// (expired stored-ON reads off), so CAS must compare the RAW
+// stored on/expiry/target — comparing effective-off against
+// stored-on bricked Turn on/off forever after an expiry. A save
+// whose desired state already equals stored (ambiguous-timeout
+// retry) passes; any other drift in on/text/expiry/target blocks.
+export function announcementCasOk402r13(
+    cur: { on: boolean; text: string; expiresAt342: string;
+      target342: string },
+    expected: { on?: boolean; text?: string;
+      expiresAt342?: string; target342?: string },
+    desired: { on: boolean; text: string; expiresAt342: string;
+      target342: string }): boolean {
+  if (cur.on === desired.on && cur.text === desired.text
+      && cur.expiresAt342 === desired.expiresAt342
+      && cur.target342 === desired.target342) return true;
+  return (expected.on === undefined || cur.on === expected.on)
+    && (expected.text === undefined || cur.text === expected.text)
+    && (expected.expiresAt342 === undefined
+      || cur.expiresAt342 === expected.expiresAt342)
+    && (expected.target342 === undefined
+      || cur.target342 === expected.target342);
+}
 export async function fetchAnnouncementState381(): Promise<{
     kind: AnnouncementKind381; value: Announcement381 | null;
     expired381: boolean; invalidExpiry390?: boolean;
-    targetInvalid390?: boolean }> {
+    targetInvalid390?: boolean; rawOn402r13: boolean }> {
   try {
     const { db } = await import("@/lib/firebase");
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await timeout(getDoc(doc(db, "siteConfig", "announcement")), 4000);
     if (!snap.exists()) return { kind: "missing", expired381: false,
+      rawOn402r13: false, // i402r13 raw stored state for CAS
       value: { on: false, text: "", expiresAt342: "", target342: "all" } };
     const d = snap.data(); const exp = String(d.expiresAt342 || "");
     // i368 expiry is an Asia/Dhaka calendar date, enforced here for
@@ -5911,10 +6093,12 @@ export async function fetchAnnouncementState381(): Promise<{
     const expired381 = d.on === true && !!exp
       && (invalidExpiry390 || exp < todayDhaka314());
     return { kind: "live", expired381, invalidExpiry390,
+      rawOn402r13: d.on === true, // i402r13 expired ON is still stored ON
       targetInvalid390: tgt390.invalid,
       value: { on: d.on === true && !expired381, text: String(d.text || ""),
         expiresAt342: exp, target342: tgt390.target } };
-  } catch { return { kind: "failed", value: null, expired381: false }; }
+  } catch { return { kind: "failed", value: null, expired381: false,
+    rawOn402r13: false }; }
 }
 export async function fetchAnnouncement(): Promise<Announcement381 | null> {
   const s381 = await fetchAnnouncementState381();
@@ -5935,7 +6119,7 @@ export async function fetchAnnouncementAudience392():
     cnt392("creators", [fs.where("verified", "==", true)])]);
   return { users, verified };
 }
-export async function saveAnnouncement(on:boolean, text:string, opts342?: { expiresAt342?: string; target342?: string; expectedOn402r11?: boolean; expectedText402r11?: string }) {
+export async function saveAnnouncement(on:boolean, text:string, opts342?: { expiresAt342?: string; target342?: string; expectedOn402r11?: boolean; expectedText402r11?: string; expectedExpires402r13?: string; expectedTarget402r13?: string }) {
   // i368 a past expiry can never be saved as ON (banner would be born
   // dead while admin shows ON); invalid date strings rejected too.
   const exp368 = String(opts342?.expiresAt342 || "").slice(0, 10);
@@ -5954,11 +6138,22 @@ export async function saveAnnouncement(on:boolean, text:string, opts342?: { expi
     const ref402r11 = doc(db, "siteConfig", "announcement");
     if (opts342?.expectedOn402r11 !== undefined) {
       const cur402r11 = await tx.get(ref402r11);
-      const curOn402r11 = cur402r11.exists() && cur402r11.data().on === true;
-      const curText402r11 = cur402r11.exists() ? String(cur402r11.data().text || "") : "";
-      if (curOn402r11 !== opts342.expectedOn402r11
-          || (opts342.expectedText402r11 !== undefined && curText402r11 !== opts342.expectedText402r11
-            && !(curOn402r11 === on && curText402r11 === text.trim())))
+      const curD402r13 = cur402r11.exists() ? cur402r11.data() : {};
+      // i402r13 CAS over RAW on + text + expiry + target (target
+      // normalised the same way fetch does, so an invalid stored
+      // target compares as its effective verified-only form)
+      if (!announcementCasOk402r13(
+        { on: curD402r13.on === true,
+          text: String(curD402r13.text || ""),
+          expiresAt342: String(curD402r13.expiresAt342 || "").slice(0, 10),
+          target342: announcementTarget390(curD402r13.target342).target },
+        { on: opts342.expectedOn402r11,
+          text: opts342.expectedText402r11,
+          expiresAt342: opts342.expectedExpires402r13,
+          target342: opts342.expectedTarget402r13 },
+        { on, text: text.trim(),
+          expiresAt342: String(opts342?.expiresAt342 || "").slice(0, 10),
+          target342: opts342?.target342 || "all" }))
         throw new Error("announcement-changed402r11");
     }
     tx.set(ref402r11, { on, text: text.trim(),
@@ -5973,7 +6168,8 @@ export async function saveAnnouncement(on:boolean, text:string, opts342?: { expi
 // i324 (2.3) kill switch: owner pauses applies / withdraws / payouts
 // separately (siteConfig/killSwitch324, public read, admin write).
 // Every money/apply transaction re-reads it fresh — a stale UI can
-// never slip past a pause. Missing doc = all open (tolerant deploy).
+// never slip past a pause. i402r12 missing/malformed doc = money
+// legs PAUSED (fail-closed); only explicit false opens a leg.
 export async function fetchKillSwitch324(): Promise<KillSwitch324> {
   const { db } = await import("@/lib/firebase");
   const { doc, getDoc } = await import("firebase/firestore");
@@ -5989,16 +6185,23 @@ export async function saveKillSwitch324(next: KillSwitch324, onlyKey374?: keyof 
   await timeout(runTransaction(db, async (tx) => {
     const ref = doc(db, "siteConfig", "killSwitch324");
     const raw402r12 = (await tx.get(ref)).data() || null;
-    // i402r12 fail-closed preserve: tolerant normalise turned a
-    // missing/malformed money leg into explicit false on save,
-    // silently reopening it. Paused unless explicit false.
-    const cur: KillSwitch324 = { applies: killPaused402(raw402r12, "applies"),
+    // i402r12 fail-closed preserve: current legs FAIL-CLOSED
+    // (killPaused402), never the tolerant normalise: toggling one
+    // leg on a missing/malformed doc used to write explicit false
+    // to the other money legs, silently REOPENING withdraws/payouts.
+    // Full save likewise: a leg opens only on explicit false in
+    // `next` (== killPaused402(next, leg)); single-key save coerces
+    // the toggled leg the same way instead of writing it raw.
+    const cur402r12: KillSwitch324 = {
+      applies: killPaused402(raw402r12, "applies"),
       withdraws: killPaused402(raw402r12, "withdraws"),
       payouts: killPaused402(raw402r12, "payouts") };
-    const merged = onlyKey374 ? { ...cur, [onlyKey374]: next[onlyKey374] }
-      : { applies: killPaused402(next, "applies"),
-          withdraws: killPaused402(next, "withdraws"),
-          payouts: killPaused402(next, "payouts") };
+    const merged = onlyKey374
+      ? { ...cur402r12, [onlyKey374]: onlyKey374 === "applies"
+          ? next.applies === true : next[onlyKey374] !== false }
+      : { applies: next.applies === true,
+          withdraws: next.withdraws !== false,
+          payouts: next.payouts !== false };
     tx.set(ref, { ...merged, updatedAt: serverTimestamp() }, { merge: true });
   }), 8000);
 }
@@ -6473,12 +6676,22 @@ export async function flushAuditOutbox402r11(): Promise<number> {
   try { const raw402r11 = JSON.parse(localStorage.getItem("bhuiyan-audit-outbox402r11") || "[]");
     q402r11 = Array.isArray(raw402r11) ? raw402r11 : []; } catch { return 0; }
   let done402r11 = 0; const left402r11: typeof q402r11 = [];
+  const doneIds402r12 = new Set<string>();
   for (const e402r11 of q402r11.slice(0, 20)) {
     try { await writeAuditRemote402r11(e402r11); done402r11++;
+      doneIds402r12.add(e402r11.id);
       try { localStorage.setItem(AUDIT_KEY, JSON.stringify(localAudit().map((x) => x.id === e402r11.id ? { ...x, remoteOk362: true } : x))); } catch {}
     } catch { left402r11.push(e402r11); }
   }
-  try { localStorage.setItem("bhuiyan-audit-outbox402r11", JSON.stringify([...left402r11, ...q402r11.slice(20)])); } catch {}
+  // i402r12 merge by id on the final write: entries logAudit added
+  // DURING the flush (prepended) must not be clobbered by the
+  // stale snapshot; only ids proven remote-done are dropped.
+  try { const cur402r12 = JSON.parse(localStorage.getItem("bhuiyan-audit-outbox402r11") || "[]");
+    const curList402r12 = (Array.isArray(cur402r12) ? cur402r12 : [])
+      .filter((e: { id?: string }) => e.id && !doneIds402r12.has(e.id)
+        && !left402r11.some((x) => x.id === e.id));
+    localStorage.setItem("bhuiyan-audit-outbox402r11",
+      JSON.stringify([...left402r11, ...curList402r12].slice(0, 100))); } catch {}
   return done402r11;
 }
 export async function logAudit(actorUid: string, actor: string, action: string, target: string, detail = "") {
@@ -6920,14 +7133,15 @@ export async function adminCreateCampaign308(f: CampaignForm308, idempotencyKey3
 // loaded base AND the form value is not already the new current
 // (owner re-typing the new value is fine). Pure for selftest sims.
 export type CampaignBase402 = { budgetCents: number; rateCents: number;
-  slots: number; deadlineDate: string; status: string };
+  slots: number; deadlineDate: string; status: string;
+  briefVersion402r12: string }; // i402r12 title/brand/category/desc/assetPack/rights too
 export function campaignBaseConflict402(cur: CampaignBase402,
     base: CampaignBase402, form: CampaignBase402): string[] {
   return (Object.keys(base) as (keyof CampaignBase402)[])
     .filter((k) => cur[k] !== base[k] && form[k] !== cur[k]);
 }
 export async function adminUpdateCampaign308(id: string, f: CampaignForm308, selectedCount: number,
-    base402?: CampaignBase402) {
+    base402: CampaignBase402) { // i402r12 base REQUIRED: no base = no guard = fail closed at compile time
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp, collection, query,
     where, limit: lim314 } = await import("firebase/firestore");
@@ -6936,21 +7150,46 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
     const snap = await tx.get(doc(db, "campaigns", id));
     if (!snap.exists()) throw new Error("campaign-not-found");
     const d = snap.data();
-    if (base402) { // i402r7 refuse stale-form overwrite, name fields
+    { // i402r7+i402r12 refuse stale-form overwrite, name fields
       const cur402: CampaignBase402 = {
         budgetCents: Number.isInteger(d.budgetCents) ? Number(d.budgetCents)
           : Math.round((Number(d.budget) || 0) * 100),
         rateCents: Number.isInteger(d.rateCents) ? Number(d.rateCents)
-          : Math.round((Number(d.ratePerMillion) || 0) * 100),
-        slots: Math.floor(Number(d.creatorsNeeded) || 0),
+          : Number.isInteger(d.ratePerMillionCents)
+            ? Number(d.ratePerMillionCents) // i402r12 legacy cents-only doc
+            : Math.round((Number(d.ratePerMillion) || 0) * 100),
+        slots: Math.max(1, Math.floor(Number(d.creatorsNeeded) || 1)), // i402r12 map/form floor
         deadlineDate: String(d.deadlineDate || "").slice(0, 10),
-        status: campaignStatus386(d.status) };
+        status: campaignStatus386(d.status),
+        // i402r12 brief recomputed from the doc with the SAME
+        // defaults/truncation the edit form loads (mapCampaign +
+        // loaded form): a legacy doc missing rights/category/
+        // platform must not false-conflict against form defaults,
+        // while a real title/brief/pack/rights change by another
+        // ID still moves this hash away from the loaded base.
+        briefVersion402r12: briefVersion311({
+          title: String(d.title || "Campaign").trim().slice(0, 160),
+          brand: String(d.brand || "Brand").trim().slice(0, 100),
+          category: String(d.category || "Comedy & Entertainment").slice(0, 80),
+          desc: String(d.desc || d.brief || "").trim().slice(0, 4000),
+          budgetCents: Number.isInteger(d.budgetCents) ? Number(d.budgetCents)
+            : Math.round((Number(d.budget) || 0) * 100),
+          slots: Math.max(1, Math.floor(Number(d.creatorsNeeded) || 1)),
+          rateCents: Number.isInteger(d.rateCents) ? Number(d.rateCents)
+            : Number.isInteger(d.ratePerMillionCents)
+              ? Number(d.ratePerMillionCents)
+              : Math.round((Number(d.ratePerMillion) || 0) * 100),
+          platform: String(d.platform || "Facebook").slice(0, 80),
+          deadlineDate: String(d.deadlineDate || ""),
+          assetPack: d.assetPack,
+          rights: normalizeRights(d.rights) }) };
       const form402: CampaignBase402 = {
         budgetCents: Number(data309.budgetCents || 0),
         rateCents: Number(data309.rateCents || 0),
         slots: f.creatorsNeeded,
         deadlineDate: String(data309.deadlineDate || "").slice(0, 10),
-        status: f.status };
+        status: f.status,
+        briefVersion402r12: String(data309.briefVersion || "") };
       // canonicalise status spellings on all three sides: a legacy
       // "Live" base must not false-conflict against canonical cur
       const conflict402 = campaignBaseConflict402(cur402,
@@ -7247,6 +7486,13 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     }
     if (amountMoves375 && cap309 <= 0 && amountCents > 0 && !overrideCap311) throw new Error("cap-unknown311"); // i311 unknown cap is not unlimited
     if (amountMoves375 && cap309 > 0 && amountCents > cap309) throw new Error("amount-above-cap309"); // per-slot cap is a hard cap
+    // i402r12 typed cap-override (owner typed the exact amount, act
+    // label .cap-override audits it): snapshot the typed amount as
+    // the recorded ceiling so rules orderMoneyGuard338 passes with
+    // a ceiling on record instead of denying capless (which the page
+    // misreported as registry-rules-pending). Never above typed.
+    const overrideCap402r12 = approve && overrideCap311 && cap309 <= 0
+      && amountCents > 0 ? amountCents : 0;
     const prevLedger = Array.isArray(d.viewLedger308) ? d.viewLedger308 : [];
     // i319 ledger sits on the promoter-readable order doc: its note is
     // internal, so new entries carry no note text (legacy entries stand).
@@ -7261,7 +7507,8 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     tx.update(doc(db, "orders", order.id), {
       countedViews: views, viewLedger308: ledger,
       ...(approve ? { amountCents } : {}), // i402m views-only: amount untouched
-      ...(derivedCap402 > 0 ? { capCents309: derivedCap402 } : {}), // snapshot derived cap
+      ...(derivedCap402 > 0 ? { capCents309: derivedCap402 }
+        : overrideCap402r12 > 0 ? { capCents309: overrideCap402r12 } : {}), // snapshot derived/typed-override cap i402r12
       // i309 "pending payment" is the available/withdrawable state in
       // Earnings+Wallet; plain "approved" there means still pending.
       ...(approve ? { status: "pending payment", proofApprovedAt308: new Date().toISOString() } : {}),
@@ -7321,7 +7568,10 @@ export type ProofRegistrySeed377 = { scanned: number; registered: number;
 // in <=30-value chunks, merge + dedupe, truncated if any chunk caps.
 export const SEED_MONEY_STATUSES379 = ["approved", "proof approved",
   "pending payment", "payment pending", "paid", "payment sent",
-  "payout sent", "completed", "complete"];
+  "payout sent", "completed", "complete",
+  // i402r12 paid synonyms: money already released under these
+  // spellings must seed its proof too, or a duplicate could pay again
+  "paid out", "disbursed", "transferred", "settled", "released"];
 export function statusSpellingVariants379(bases379: string[]): string[] {
   const out379 = new Set<string>();
   for (const base379 of bases379) {
@@ -7540,6 +7790,12 @@ export async function decideCancel308(order: OrderDoc, approve: boolean) {
     const d = snap.data();
     creator371 = String(d.creatorUid || ""); // i371
     if (d.cancelRequestStatus !== "requested") throw new Error("cancel-not-pending309");
+    // i402r12 cancel-approve must not close a DISPUTED order (slot
+    // freed + status cancelled under a live dispute = evidence/money
+    // freeze bypass); mirror decideExtension308. Rejecting the
+    // cancel request stays allowed — it changes nothing else.
+    if (approve && String(d.status || "").toLowerCase().includes("disput"))
+      throw new Error("order-in-dispute309");
     const money309 = orderMoneyState98(String(d.status || ""));
     const paidCents313 = Number.isInteger(d.paidCents311) ? Number(d.paidCents311) : 0;
     if (approve && (money309 === "paid" || money309 === "available" || paidCents313 > 0
@@ -8105,7 +8361,7 @@ export async function deleteReview308(id: string) {
 // proof-less release is blocked, the outcome record is written on the
 // dispute, and the slot is freed at most once.
 export async function resolveDispute308(disputeId: string, orderId: string, releaseToPromoter: boolean,
-  opts319?: { reason319?: string; confirmedAmountCents319?: number; forfeitTypedCents376?: number; dupOverrideReason377?: string }) { // i377 registry override
+  opts319?: { reason319?: string; confirmedAmountCents319?: number; forfeitTypedCents376?: number; dupOverrideReason377?: string; overrideReason402r13?: string }) { // i377 registry override; i402r13 stamp-only/unknown-cap override
   const reason319 = cutSafe384(String(opts319?.reason319 || "").trim(), 500);
   if (reason319.length < 3) throw new Error("dispute-reason-required319");
   const confirmed319 = opts319?.confirmedAmountCents319;
@@ -8196,6 +8452,17 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
       if ((String(od319.proofLink || "").trim() || proof319.trim())
           && (!canonical377 || !fingerprint378))
         throw new Error("proof-link-required377");
+      // i402r13 release must not be WEAKER than approve: a
+      // stamp-only proof (proofApprovedAt308, no canonical link,
+      // registry skipped) or a truly unknown cap (no snapshot, no
+      // derivable campaign cap) releases ONLY with a typed
+      // override reason, recorded on the dispute. Known-cap +
+      // canonical-link path is unchanged.
+      const stampOnly402r13 = !canonical377 && !!od319.proofApprovedAt308;
+      if ((stampOnly402r13 || cap398 <= 0)
+          && cutSafe384(String(opts319?.overrideReason402r13 || "")
+            .trim(), 500).length < 3)
+        throw new Error("dispute-release-override-required402r13");
     }
     if (!releaseToPromoter && od319) { // i311 close-without-release never erases paid/available money
       const paid311 = Number.isInteger(od319.paidCents311) ? Number(od319.paidCents311) : 0;
@@ -8227,6 +8494,9 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     tx.update(doc(db, "disputes", disputeId),
       { status: releaseToPromoter ? "resolved-promoter" : "resolved-closed",
         resolutionReason319: reason319,
+        ...(releaseToPromoter && opts319?.overrideReason402r13?.trim()
+          ? { releaseOverride402r13: cutSafe384(
+              opts319.overrideReason402r13.trim(), 500) } : {}), // i402r13 audited on the dispute doc
         resolvedAmountCents319: releaseToPromoter ? remaining371 : freshCents319, // i371 released = remaining
         updatedAt: serverTimestamp() });
     if (oRef && od319) tx.update(oRef, {

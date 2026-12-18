@@ -4779,7 +4779,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     && adm339.includes('bulkAct339("verify", "verification"')
     && adm339.includes('(id) => setVerification(id, true, "pending")')
     && adm339.includes('bulkAct339("processing", "payouts"')
-    && adm339.includes('(id) => updatePayoutStatus98(id, "processing")')
+    && adm339.includes('(id) => updatePayoutStatus98(id, "processing", { claimSession402 })') // i402r12 claim session
     && adm339.includes('(mark-paid) is NEVER bulk'));
  ok('i339 age stripes/chips on waiting queues, compact tap-expand rows',
     adm339.includes('adm339-stripe-critical') && adm339.includes('AgeChip339 kind="payout"')
@@ -6188,7 +6188,7 @@ ok("i402r7 debate fixes locks", (()=>{ const st=R340("src/lib/store.ts"), pg=R34
  ok('i402r8 liability KPI container clamp + opaque tabs + spaces',
    adm402r8.includes('container-type:inline-size')
    &&adm402r8.includes('10.5cqw')&&adm402r8.includes('.adm308-tabs{background:#faf9fc')
-   &&adm402r8.includes('Brand money recorded{" "}'));
+   &&adm402r8.includes('Brand money recorded${')); // i402r13 single-template space
  const src402r8=[
    st402r8.slice(st402r8.indexOf('export type OrderMoney311'),st402r8.indexOf('export function allocatePayout311')),
    st402r8.slice(st402r8.indexOf('// i250 shared ledger'),st402r8.indexOf('// i322-pure-end')),
@@ -6468,8 +6468,232 @@ ok("i402 stat icon only no white tile browse top boxes gone", R340("src/app/glob
    adm402r10.split('<DupBadge402').length-1>=3);
  ok('i402r10 verify/del360/bulk load race guards + refresh clear',
    adm402r10.includes('verifySeq402r10')&&adm402r10.includes('delSeq402r10')
-   &&adm402r10.includes('verifySeq402r10.current = {}; delSeq402r10.current = {}')
+   &&adm402r10.includes('m402r13[k402r13]++') // i402r13 monotonic bump, never reset {}
+   &&!adm402r10.includes('verifySeq402r10.current = {}')
    &&adm402r10.includes('freshNow402r10'));
+}
+
+{ // i402r12 round12: kill-save fail-closed, mark-failed claim, cancel dispute,
+  // campaign brief base, paid synonyms, capless decrease/override cap
+ const st12=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
+   adm12=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+   rl12=readFileSync(join(root,'firestore.rules'),'utf8');
+ const saveKill12=st12.slice(st12.indexOf('export async function saveKillSwitch324'),
+   st12.indexOf('export async function adminCorrectProof324'));
+ ok('i402r12 kill save fail-closed, no tolerant normalise on current',
+   saveKill12.includes('killPaused402(raw402r12, "withdraws")')
+   &&saveKill12.includes('withdraws: next.withdraws !== false')
+   &&saveKill12.includes('payouts: next.payouts !== false')
+   &&!saveKill12.includes('normaliseKillSwitch324')
+   &&!st12.includes('Missing doc = all open'));
+ const updPay12=st12.slice(st12.indexOf('export async function updatePayoutStatus98'),
+   st12.indexOf('// ---- Iteration 7'));
+ ok('i402r12 mark-failed claim guard client+rules+page session',
+   updPay12.includes('claimSnap402r12')&&updPay12.includes('payout-claimed402')
+   &&updPay12.includes('tx.delete(doc(db, "payoutClaims402", id))')
+   &&updPay12.includes('claimSession402: String(opts402.claimSession402)')
+   &&rl12.includes('mark-failed claim guard')
+   &&rl12.includes("hasOnly(['status','updatedAt','claimSession402'])")
+   &&adm12.split('claimSession402').length-1>=8
+   &&!adm12.includes('s402-nosession')
+   &&adm12.includes('claimSessionRef402r12')
+   &&adm12.includes('payout-claim-failed402r12')
+   &&adm12.includes('FAIL-CLOSED: any other claim error'));
+ const cancel12=st12.slice(st12.indexOf('export async function decideCancel308'),
+   st12.indexOf('function mapPayout329'));
+ ok('i402r12 cancel-approve dispute guard + confirm names dispute',
+   cancel12.includes('includes("disput")')
+   &&cancel12.includes('throw new Error("order-in-dispute309")')
+   &&adm12.includes('open DISPUTE blocks this'));
+ ok('i402r12 campaign base briefVersion required fail-closed',
+   st12.includes('briefVersion402r12: string')
+   &&st12.includes('base402: CampaignBase402')
+   &&st12.includes('SAME\n        // defaults/truncation the edit form loads')
+   &&adm12.includes('campaign-base-missing402r12')
+   &&adm12.includes('briefVersion311({')
+   &&!adm12.includes('catch { base402 = undefined; }'));
+ ok('i402r12 paid synonyms admin lists, orderMoneyState311 untouched',
+   st12.includes('"paid out", "disbursed", "transferred", "settled", "released"];')
+   &&st12.includes('"settled", "released"].includes(st)) approvedCents')
+   &&st12.includes('"paid out", "disbursed", "transferred", "settled", "released"];')
+   &&rl12.includes("'paid out','paid-out','paid_out','disbursed','transferred','settled','released'")
+   &&rl12.includes("'Paid out','disbursed','Disbursed'"));
+ ok('i402r12 capless decrease rules + typed override cap snapshot',
+   rl12.includes('i402r12 a strict DECREASE is always allowed')
+   &&rl12.includes("amount < resource.data.get('amountCents', -1)")
+   &&st12.includes('overrideCap402r12')
+   &&st12.includes('capCents309: overrideCap402r12'));
+ ok('i402r12 outbox merge-by-id + ticket already no duplicate notify',
+   st12.includes('doneIds402r12')&&st12.includes('merge by id on the final write')
+   &&st12.includes('"already402r12"')
+   &&adm12.includes('fnResult402r11 !== "already402r12"'));
+ // sims: integrity synonyms + killPaused + budget commitments + base conflict
+ const pure12=st12.slice(st12.indexOf('export const centsOf250'),
+   st12.indexOf('// i324-pure-end'));
+ const grab12=(name)=>{ const i=st12.indexOf('export function '+name);
+   return st12.slice(i, st12.indexOf('\n}\n', i)+3); };
+ const tmp12=join(root,'.selftest-i402r12.mjs');
+ writeFileSync(tmp12, ts.transpileModule(pure12 // budgetCommitments392 already in slice
+   +'\n'+grab12('campaignBaseConflict402'),
+   { compilerOptions:{ module:ts.ModuleKind.ESNext, target:ts.ScriptTarget.ES2022 } }).outputText);
+ try {
+  const m12=await import(tmp12+'?v='+Date.now());
+  const gross12=m12.payoutIntegrity324({ orders:[
+    {status:'Paid Out',amountCents:1000},{status:'disbursed',amountCents:2000},
+    {status:'transferred',amountCents:3000},{status:'settled',amountCents:4000},
+    {status:'released',amountCents:5000},{status:'approved',amountCents:9999}],
+    payouts:[] });
+  ok('i402r12 sim integrity gross counts paid synonyms only',
+    gross12.recomputedGrossCents===15000);
+  ok('i402r12 sim killPaused fail-closed legs',
+    m12.killPaused402(null,'withdraws')===true
+    &&m12.killPaused402(null,'payouts')===true
+    &&m12.killPaused402(null,'applies')===false
+    &&m12.killPaused402({withdraws:false},'withdraws')===false
+    &&m12.killPaused402({withdraws:'yes'},'withdraws')===true);
+  const bc12=m12.budgetCommitments392([
+    {status:'disbursed',capCents309:0,amountCents:2500},
+    {status:'settled',capCents309:0,amountCents:1500}],10000,2,2);
+  ok('i402r12 sim budget commitments approved counts synonyms',
+    bc12.approvedCents===4000);
+  const B12={budgetCents:400000,rateCents:1500,slots:10,deadlineDate:'2026-12-31',
+    status:'live',briefVersion402r12:'bv2-a'};
+  ok('i402r12 sim brief-only stale change conflicts, retyped new ok',
+    m12.campaignBaseConflict402({...B12,briefVersion402r12:'bv2-b'},B12,B12).join()==='briefVersion402r12'
+    &&m12.campaignBaseConflict402({...B12,briefVersion402r12:'bv2-b'},B12,
+      {...B12,briefVersion402r12:'bv2-b'}).length===0
+    &&m12.campaignBaseConflict402(B12,B12,{...B12,briefVersion402r12:'bv2-c'}).length===0);
+ } finally { unlinkSync(tmp12); }
+}
+
+{ // i402r13 round13: announcement expired CAS, seq generation,
+  // dispute/recount override, deletionRequest rules, 360 partial,
+  // backup part/manifest/verify, notify keys, ERR, More badge,
+  // verify dup confirm, visual copy
+ const st13=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
+   adm13=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+   rl13=readFileSync(join(root,'firestore.rules'),'utf8');
+ ok('i402r13 announcement raw CAS expiry+target page+store',
+   st13.includes('announcementCasOk402r13')&&st13.includes('rawOn402r13: d.on === true')
+   &&st13.includes('expectedExpires402r13')&&st13.includes('expectedTarget402r13')
+   &&adm13.includes('annLive380.rawOn402r13 ?? annLive380.on')
+   &&adm13.includes('expectedExpires402r13: annLive380?.expiresAt342'));
+ ok('i402r13 seq maps monotonic bump never reset',
+   adm13.includes('NEVER reset seq maps')
+   &&!adm13.includes('p360Seq402r8.current = {}')
+   &&!adm13.includes('delSeq402r10.current = {}'));
+ ok('i402r13 dispute stamp-only/unknown-cap typed override audited',
+   st13.includes('stampOnly402r13')&&st13.includes('dispute-release-override-required402r13')
+   &&st13.includes('releaseOverride402r13')
+   &&adm13.includes('releaseOverride402r13')&&adm13.includes('OVERRIDE402r13')
+   &&adm13.includes('proof319 || stampOnly402r13'));
+ ok('i402r13 recount upward link/registry/rate override',
+   st13.includes('recount-upward-override-required402r13')
+   &&st13.includes('entry385.override402r13')
+   &&st13.includes('views402r13 * rate402r13 / 10000')
+   &&adm13.includes('recount-upward-override-required402r13'));
+ ok('i402r13 deletionRequest owner requested-only rules',
+   rl13.includes("deletionRequest.get('status','') == 'requested'")
+   &&rl13.includes("hasOnly(['status','reason','at'])")
+   &&rl13.includes('stays admin-branch only')
+   &&rl13.includes('backdating does not'));
+ ok('i402r13 360 totals>loaded partial store+page+del',
+   st13.includes('promoter360Partial402r13')
+   &&adm13.includes('pp402r13.anyPartial')&&adm13.includes('ppDel402r13')
+   &&adm13.includes('moneyPartial402r13'));
+ ok('i402r13 backup part-offset manifest-excludes-failed verify cross-check',
+   st13.includes('offset402r13 + exported')
+   &&st13.includes('included: cols.filter((c) => !failed.includes(c))')
+   &&st13.includes('manifest says included but export failed')
+   &&st13.includes('marked partial but not failed')
+   &&st13.includes('part ${part402r13} covers the total'));
+ ok('i402r13 notify deterministic select/payout/manual-retry keys',
+   adm13.includes('application.select:${target}:${trans402r11}')
+   &&adm13.includes('"payout.paid", "payout.partial", "payout.failed"')
+   &&adm13.includes('manualNotifKey402r13'));
+ ok('i402r13 ERR entries + bn/en unknown fallback with code',
+   adm13.includes('"order-already-exists"')
+   &&adm13.includes('"campaign-commitments-unverifiable374"')
+   &&adm13.includes('"campaign-budget-below-commitments314"')
+   &&adm13.includes('known402r13')&&adm13.includes('(${m.slice(0, 120)})'));
+ ok('i402r13 More badge waiting-only kill indicator unknown aria',
+   adm13.includes('badge = WAITING only')
+   &&adm13.includes('moreUnknown402r13')&&adm13.includes('paused368')
+   &&adm13.includes('kill switch leg(s) paused'));
+ ok('i402r13 verify dup confirm single+bulk loaded scope',
+   adm13.split('dupConfirm402r13(u.uid)').length-1>=3
+   &&adm13.includes('loaded records only'));
+ ok('i402r13 visual brand space kill state-aware approve placement',
+   adm13.includes('Brand money recorded${')
+   &&adm13.includes('pausedDesc402r13')&&adm13.includes('openDesc402r13')
+   &&adm13.includes('placementWarn402r13')
+   &&adm13.includes('standard is upper-left, full duration'));
+ const grab13=(name)=>{ const i=st13.indexOf('export function '+name);
+   return st13.slice(i, st13.indexOf('\n}\n', i)+3); };
+ const src382_13=st13.slice(st13.indexOf('// i382-pure-start'),
+   st13.indexOf('// i382-pure-end'));
+ const tmp13=join(root,'.selftest-i402r13.mjs');
+ writeFileSync(tmp13, ts.transpileModule(
+   grab13('announcementCasOk402r13')+'\n'
+   +grab13('promoter360Partial402r13')+'\n'
+   +grab13('backupTruncated380')+'\n'+src382_13,
+   { compilerOptions:{ module:ts.ModuleKind.ESNext,
+     target:ts.ScriptTarget.ES2022 } }).outputText);
+ try {
+  const m13=await import(tmp13+'?v='+Date.now());
+  const cur13={on:true,text:'hi',expiresAt342:'2026-12-01',target342:'all'};
+  ok('i402r13 sim expired stored-ON CAS passes, stale expiry/target blocks',
+    m13.announcementCasOk402r13(cur13,
+      {on:true,text:'hi',expiresAt342:'2026-12-01',target342:'all'},
+      {on:false,text:'hi',expiresAt342:'2026-12-01',target342:'all'})===true
+    &&m13.announcementCasOk402r13(cur13,
+      {on:false,text:'hi',expiresAt342:'2026-12-01',target342:'all'},
+      {on:true,text:'new',expiresAt342:'',target342:'all'})===false
+    &&m13.announcementCasOk402r13(
+      {...cur13,expiresAt342:'2027-01-01',target342:'verified'},
+      {on:true,text:'hi',expiresAt342:'2026-12-01',target342:'all'},
+      {on:true,text:'new',expiresAt342:'',target342:'all'})===false
+    &&m13.announcementCasOk402r13(cur13,
+      {on:false,text:'x',expiresAt342:'',target342:'verified'},
+      cur13)===true);
+  const pp13=m13.promoter360Partial402r13(
+    {orders:501,payouts:3,disputes:25},
+    {orders:500,payouts:3,disputes:20},
+    {orders:false,payouts:false,disputes:false});
+  ok('i402r13 sim totals>loaded forces truncated+moneyPartial',
+    pp13.truncated.orders===true&&pp13.truncated.payouts===false
+    &&pp13.truncated.disputes===true&&pp13.moneyPartial===true
+    &&pp13.anyPartial===true);
+  ok('i402r13 sim backup part truncated offset-aware',
+    m13.backupTruncated380(6000,5000,5000,0)===true
+    &&m13.backupTruncated380(6000,1000,5000,5000)===false
+    &&m13.backupTruncated380(12000,5000,5000,5000)===true
+    &&m13.backupTruncated380(null,5000,5000,5000)===true);
+  const vb13=m13.verifyBackup382, cols13=['orders','users'];
+  const completePart13=vb13({at:'2026-12-18T00:00:00.000Z',
+    scope381:'all',part402:2,cap380:2,truncated:[],failed:[],
+    partial402r11:[],counts:{orders:1,users:0},
+    totals380:{orders:3,users:0},
+    manifest402r11:{included:['orders','users'],
+      excluded:[{col:'threads',reason:'x'}]},
+    excluded398:['threads'],
+    data:{orders:[{id:'o3'}],users:[]}}, cols13,
+    Date.parse('2026-12-18T12:00:00Z'));
+  ok('i402r13 sim verify complete final part not partial/problem',
+    completePart13.ok===true&&completePart13.partial398===false
+    &&completePart13.problems.length===0);
+  const badManifest13=vb13({at:'2026-12-18T00:00:00.000Z',
+    scope381:'all',part402:1,cap380:5000,truncated:[],
+    failed:['users'],partial402r11:['users'],
+    counts:{orders:0,users:1},totals380:{orders:0,users:null},
+    manifest402r11:{included:['orders','users'],excluded:[]},
+    data:{orders:[],users:[{id:'u1'}]}}, cols13,
+    Date.parse('2026-12-18T12:00:00Z'));
+  ok('i402r13 sim verify manifest-included-failed problem, partial rows allowed',
+    badManifest13.problems.some(x=>x.includes('manifest says included but export failed'))
+    &&!badManifest13.problems.some(x=>x.includes('not named partial'))
+    &&badManifest13.partial398===true);
+ } finally { unlinkSync(tmp13); }
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

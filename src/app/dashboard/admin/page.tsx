@@ -15,7 +15,7 @@ import {
   selectApplication239, updatePayoutStatus98, payoutStatus98,
   recordPayoutPayment322, claimPayout402, releasePayoutClaim402, forceReleasePayoutClaim402r9, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322,
   validateReceipt322, trxWarn322, bdtEcho322, groupAccount322, maskAccount322, maskTrx322,
-  orderMoneyState98, orderMoneyState311, centsOf250,
+  orderMoneyState98, orderMoneyState311, centsOf250, briefVersion311, // i402r12 edit base brief
   adminCreateCampaign308, adminUpdateCampaign308, fetchAdminApplications308,
   rejectApplication308, shortlistApplication308, fetchAdminOrders308,
   restoreApplication402, restoreOrderStatus402, // i402 unknown-status recovery
@@ -61,7 +61,7 @@ import {
   fetchAdminPayoutsByIds392, runMissingIds392, linkHost392,
   dryRunLegacyBackfill385, applyLegacyBackfill385, promoterMoney385,
   type BackfillReport385, // i385 R13
-  duplicateFlags341, searchAdminById402, queueIntegrity402, capRecon402, dupScope402, type AdminIdHit402, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, auditCsv368, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, warnPromoter379, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
+  duplicateFlags341, promoter360Partial402r13, searchAdminById402, queueIntegrity402, capRecon402, dupScope402, type AdminIdHit402, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, auditCsv368, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, warnPromoter379, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
   type TriageRow339, type TriageKind339, type BulkAction339,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
@@ -382,12 +382,14 @@ const ERR309: Record<string, string> = {
   "amount-above-cap309": "Amount is above the per-promoter cap (budget ÷ slots). Lower it or edit the campaign budget/slots first.",
   "amount-needs-views309": "Enter the counted views first — amount cannot be above $0 with 0 views.",
   "order-already-paid": "This order is already paid — views/amount are locked.",
-  "order-in-dispute309": "This order is in dispute — resolve the dispute first.",
+  "order-in-dispute309": "⛔ This order is in dispute — resolve the dispute first (cancel-approve, extension and amount changes stay blocked until then). Nothing changed. / এই order dispute-এ আছে — আগে dispute resolve করুন, তার আগে cancel-approve চলবে না। কিছু বদলায়নি।",
   "order-closed309": "This order is closed/cancelled.",
   "dispute-already-resolved309": "That dispute was already resolved. Refreshing…",
   "payout-terminal-failed309": "That payout already failed and the balance was returned — it cannot be changed.",
   "payout-terminal-paid268": "That payout is already paid — it cannot be changed.",
   "payout-unknown-receipts402": "⛔ Unknown payout status but receipts/paid money exist — type FAIL to override, nothing changed. / অজানা status কিন্তু receipt/paid টাকা আছে — override করতে FAIL লিখুন, কিছু বদলায়নি।",
+  "payout-claim-failed402r12": "⛔ Payout claim FAILED — the pay sheet did NOT open. Do NOT send money for this payout until the claim succeeds (check connection / rules). Nothing was sent or recorded. / Claim fail হয়েছে — pay sheet খোলেনি। Claim সফল না হওয়া পর্যন্ত এই payout-এর টাকা পাঠাবেন না।",
+  "campaign-base-missing402r12": "⛔ Edit form base could not be read — save blocked so a stale form cannot overwrite newer campaign values. Refresh, reopen Edit, then save. Nothing was saved. / Edit form-এর base পড়া যায়নি — save বন্ধ। Refresh করে আবার Edit খুলুন। কিছু save হয়নি।",
   "payout-claimed402": "⛔ Another admin session claimed this payout — it may already have been sent. Do NOT send again. Release only if you confirm the transfer did NOT happen. / অন্য session claim করেছে — টাকা পাঠানো হয়ে থাকতে পারে। আবার পাঠাবেন না।",
   "order-restore-paid402": "⛔ This order has paid/approved money evidence — restore blocked so it cannot be paid twice. / এই order-এ paid/approved টাকার প্রমাণ আছে — restore বন্ধ, দুইবার payment হবে না।",
   "promoter-not-verified309": "Only verified promoters can be shown publicly. Verify first.",
@@ -542,6 +544,12 @@ const ERR309: Record<string, string> = {
   "payout-ledger-not-seeded353": "⛔ Payout ledger is not seeded for this promoter yet — admin: tap Ledger sync on the promoter first, then the promoter can withdraw. Nothing was requested. / Ledger seed হয়নি — admin আগে Ledger sync করুন।",
   "ticket-replies-full398": "⛔ This ticket is near the 200-reply cap — admin reply stopped so the promoter can still reply. Close it and ask for a fresh ticket. Nothing was sent. / Ticket প্রায় 200 reply-এর সীমায় — promoter-এর reply-এর জায়গা রাখতে admin reply বন্ধ। কিছু পাঠানো হয়নি।",
   "report-already-actioned398": "⚠️ This report already had a different action executed — reopen it and check the target again before another action. Nothing was executed. / এই report-এ আগেই অন্য action হয়েছে — reopen করে আবার target যাচাই করুন।",
+  // i402r13 missing bn/en entries + override-required codes
+  "order-already-exists": "⛔ This order already exists — it was not created again. Refresh and open the existing order. / এই order আগেই আছে — আবার তৈরি হয়নি। Refresh করে আগের order খুলুন।",
+  "campaign-commitments-unverifiable374": "⛔ Campaign commitments could not be verified (orders could not be read) — budget was NOT saved. Refresh and try again. / Campaign-এর commitment যাচাই হয়নি — budget সেভ হয়নি। Refresh করে আবার চেষ্টা করুন।",
+  "campaign-budget-below-commitments314": "⛔ Budget is below existing commitments (selected promoters' caps / approved amounts) — raise the budget or reduce commitments first. Nothing was saved. / Budget আগের commitment-এর নিচে — আগে budget বাড়ান বা commitment কমান। কিছু সেভ হয়নি।",
+  "dispute-release-override-required402r13": "⛔ Release needs a typed override reason (stamp-only proof or unknown cap) — nothing was released. / Release-এ typed override কারণ লাগবে — কিছু ছাড়া হয়নি।",
+  "recount-upward-override-required402r13": "⛔ Upward recount needs a canonical proof link + registry record within views×rate, or a typed override reason — nothing was saved. / ঊর্ধ্বমুখী recount-এ proof link + registry অথবা typed override কারণ লাগবে — কিছু সেভ হয়নি।",
   "recount-below-held386": "⛔ Adjustment would make earned gross lower than money already held/paid out — that money cannot be un-earned. Nothing was saved. / এই adjustment-এ মোট earned, আগেই দেওয়া/held টাকার নিচে নেমে যাবে — বন্ধ। কিছু সেভ হয়নি।",
 };
 // i377 duplicate-proof block carries first order + both amounts.
@@ -586,9 +594,14 @@ const errText309 = (err: unknown) => {
     const [, status402r8, cents402r8] = m.split("|");
     return `⛔ This payout has unknown status "${status402r8 || "—"}" — paying ${money308(Number(cents402r8) || 0)} is blocked until its status is a known pending state. Nothing recorded. / অজানা status-এর payout পে করা বন্ধ — কিছু রেকর্ড হয়নি।`; }
   if (m.startsWith("campaign-changed402:")) // i402r7 stale edit form
-    return `⛔ This campaign changed (${m.slice(20).split(",").join(", ")}) after you opened the edit form — saving would overwrite the newer values. Nothing was saved. Refresh, reopen Edit, check the current budget/rate/slots/deadline/status, then re-apply your change. / Edit খোলার পর campaign বদলে গেছে — save করলে নতুন মান মুছে যেত। কিছু save হয়নি। Refresh করে আবার Edit খুলুন।`;
-  return dupProofText377(m) || payoutDetailText377(m) || ERR309[m] || ERR309[m.split("|")[0]] || m // i402r9 pipe-detail codes
-    || "sync error — check connection/permissions";
+    return `⛔ This campaign changed (${m.slice(20).split(",").join(", ")}) after you opened the edit form — saving would overwrite the newer values. Nothing was saved. Refresh, reopen Edit, check the current title/brief/budget/rate/slots/deadline/status, then re-apply your change. / Edit খোলার পর campaign বদলে গেছে — save করলে নতুন মান মুছে যেত। কিছু save হয়নি। Refresh করে আবার Edit খুলুন।`;
+  const known402r13 = dupProofText377(m) || payoutDetailText377(m)
+    || ERR309[m] || ERR309[m.split("|")[0]]; // i402r9 pipe-detail codes
+  if (known402r13) return known402r13;
+  // i402r13 unknown code: bn/en guidance, raw code kept in
+  // parentheses for diagnosis — never a bare English code alone.
+  if (m) return `⛔ Something went wrong — refresh and check the current state before retrying; do not repeat a money action blindly. / কিছু সমস্যা হয়েছে — refresh করে বর্তমান অবস্থা দেখে তারপর আবার চেষ্টা করুন; টাকার কাজ অন্ধভাবে আবার করবেন না। (${m.slice(0, 120)})`;
+  return "sync error — check connection/permissions / সংযোগ/permissions যাচাই করুন";
 };
 // i377 audited override retry: prompt reason with amounts, rerun once.
 async function withDupOverride377<T>(run: (reason: string) => Promise<T>,
@@ -685,7 +698,7 @@ export default function P() {
   const [deletions, setDeletions] = useState<DeletionReq308[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [ann, setAnn] = useState<{ on: boolean; text: string; expiresAt342?: string; target342?: string }>({ on: false, text: "", expiresAt342: "", target342: "all" }); // i380 draft being typed
-  const [annLive380, setAnnLive380] = useState<{ on: boolean; text: string; expiresAt342?: string; target342?: string } | null>(null); // i380 saved/live truth, null = unknown
+  const [annLive380, setAnnLive380] = useState<{ on: boolean; text: string; expiresAt342?: string; target342?: string; rawOn402r13?: boolean } | null>(null); // i380 saved/live truth, null = unknown; i402r13 raw stored on for CAS
   const annDirtyRef380 = useRef(false); // i380 refresh never wipes a typed draft
   const [annKind381, setAnnKind381] = useState<AnnouncementKind381>("unknown"); // i381 missing vs failed vs live
   const [annExpired381, setAnnExpired381] = useState(false); // i381 saved ON but past expiry
@@ -914,11 +927,25 @@ export default function P() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paySheetOpen382]);
-  const claimSession402 = (() => { try {
-    let v402 = sessionStorage.getItem("iftopia-claim-session402");
-    if (!v402) { v402 = "s402-" + Math.random().toString(36).slice(2, 12);
-      sessionStorage.setItem("iftopia-claim-session402", v402); }
-    return v402; } catch { return "s402-nosession"; } })();
+  // i402r12 claim session: stable per tab via sessionStorage; if
+  // storage is unavailable an in-memory crypto-random id per page
+  // load (useRef) — NEVER a shared constant, which made every
+  // storage-blocked session the "same" claimant and voided the guard.
+  const claimSessionRef402r12 = useRef("");
+  if (!claimSessionRef402r12.current) {
+    try {
+      let v402 = sessionStorage.getItem("iftopia-claim-session402");
+      if (!v402) { v402 = "s402-" + Math.random().toString(36).slice(2, 12);
+        sessionStorage.setItem("iftopia-claim-session402", v402); }
+      claimSessionRef402r12.current = v402;
+    } catch {
+      const buf402r12 = new Uint8Array(12);
+      crypto.getRandomValues(buf402r12);
+      claimSessionRef402r12.current = "s402-mem"
+        + [...buf402r12].map((b) => b.toString(36).padStart(2, "0")).join("");
+    }
+  }
+  const claimSession402 = claimSessionRef402r12.current;
   const openPaySheet322 = async (p: PayoutDoc) => {
     // i402m claim BEFORE the sheet (and account) shows: a second
     // session must never send the same payout externally.
@@ -937,7 +964,15 @@ export default function P() {
         try { await forceReleasePayoutClaim402r9(p.id);
           await claimPayout402(p.id, claimSession402); }
         catch { setResult362({ ok: false, text: ERR309["payout-claimed402"] }); return; }
-      } // rules not yet published: tolerant, claim enforces after publish
+      } else {
+        // i402r12 FAIL-CLOSED: any other claim error (network,
+        // permission, timeout) must NOT open the sheet — sending
+        // unclaimed is exactly the double-send the claim prevents.
+        // payoutClaims402 rules are published, so a claim error is
+        // a real failure, not a deploy-window tolerance case.
+        setResult362({ ok: false, text: ERR309["payout-claim-failed402r12"] });
+        return;
+      }
     }
     // i398 sheet shows the FULL account: audit-first, fail-closed,
     // before it opens (was: full account visible unaudited).
@@ -1170,6 +1205,8 @@ export default function P() {
       ? [...new Set([...(m[queue] || []), id])]
       : (m[queue] || []).filter((x) => x !== id) }));
   const campKeyRef311 = useRef(""); const notifNonceRef311 = useRef(0);
+  const manualNotifKey402r13 = useRef<{ sig: string; key: string }>(
+    { sig: "", key: "" }); // i402r13 manual retry reuses its key
   const newCampKey311 = () => { campKeyRef311.current = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); };
   const [notifText, setNotifText] = useState("");
 
@@ -1459,7 +1496,8 @@ export default function P() {
         annS381.targetInvalid390
           ? "saved target invalid — treated as Verified only" : ""]
         .filter(Boolean).join(" · ")); // i390
-      if (annS381.value) { setAnnLive380(annS381.value);
+      if (annS381.value) { setAnnLive380({ ...annS381.value,
+          rawOn402r13: annS381.rawOn402r13 }); // i402r13 expired stored-ON
         if (!annDirtyRef380.current) setAnn(annS381.expired381
           ? { ...annS381.value, expiresAt342: "" } // i390 past-expiry draft = Turn-on trap
           : annS381.value); } // i380 draft survives refresh
@@ -1488,8 +1526,14 @@ export default function P() {
     setReveal339({}); // i339 accounts re-mask on every refresh
     setSel339({}); // i339 bulk selection never survives a data refresh (bulk retain re-applies after)
     setP360_341({}); setDel360_369({}); setVerifyDoc369({}); // i371 360/verify caches never stale
-    p360Seq402r8.current = {}; // i402r8 in-flight 360 loads cannot repopulate
-    verifySeq402r10.current = {}; delSeq402r10.current = {}; // i402r10 same for verify/del
+    // i402r13 NEVER reset seq maps to {}: a pre-refresh in-flight
+    // seq=1 would collide with the first post-refresh seq=1 and a
+    // stale slow response could overwrite fresh data. Bump every
+    // existing generation instead — monotonic, collision-free.
+    for (const m402r13 of [p360Seq402r8.current,
+        verifySeq402r10.current, delSeq402r10.current])
+      for (const k402r13 of Object.keys(m402r13))
+        m402r13[k402r13]++;
     setRepTarget391({}); setOrphan391(null); setBackfill385(null); // i398 checked-target/orphan/dry-run never stale-actionable
     setSupportCamps360({}); setPreflight362(null); setLookupFail371([]);
     const tabOk375 = await loadTab329(active, true); // i371 last-updated only after queues actually loaded
@@ -1672,17 +1716,33 @@ export default function P() {
       // in store — say so here, never a silent cut (was 300).
       const notifyTrunc382 = notify?.uid
         ? notificationText382(notify.text) : null;
-      if (notify?.uid) { try {
+      // i402r12 already-in-state transition (e.g. ticket already
+      // closed by another tab): no duplicate promoter notification
+      if (notify?.uid && fnResult402r11 !== "already402r12") { try {
         // i402r11 once-only ONLY for contact convert, keyed by the
         // actual transition: re-select / repeat payout outcome /
         // reopened convert are NEW events the promoter must hear
         // about (old label:target key silently swallowed them).
         const once311 = label === "contact.to-ticket";
         const trans402r11 = typeof fnResult402r11 === "string" ? fnResult402r11 : "";
+        // i402r13 deterministic event keys where the event itself
+        // is once-only: select keyed by the created orderId (a
+        // re-select makes a NEW orderId = legit repeat, new key;
+        // an idempotent retry returns the same orderId = dedupe),
+        // payout outcome keyed by payout+exact text (paid/failed
+        // are terminal; partial text carries amount+remaining+
+        // TrxID, so each real partial differs). Everything else
+        // keeps the nonce — true repeat events must re-notify.
+        const det402r13 = label.startsWith("application.select")
+            && trans402r11
+          ? `application.select:${target}:${trans402r11}`
+          : ["payout.paid", "payout.partial", "payout.failed"]
+              .includes(label)
+            ? `${label}:${target}:${notify.text}` : "";
         await createNotification308(notify.uid, notify.icon, notify.text, notify.href,
-          once311 && trans402r11 !== "reopened"
+          det402r13 || (once311 && trans402r11 !== "reopened"
             ? label + ":" + target + ":" + (trans402r11 || "created")
-            : `${label}:${target}:${Date.now().toString(36)}${++notifNonceRef311.current}`);
+            : `${label}:${target}:${Date.now().toString(36)}${++notifNonceRef311.current}`));
       } catch { notifyFailed309 = true; } }
       const e = await logAudit(user?.uid || "admin", user?.name || "Admin", label, target, detail309);
       setAudit((prev) => [e, ...prev.filter((x) => x.id !== e.id)]);
@@ -2026,10 +2086,10 @@ export default function P() {
       case "campaigns": return counts329.draftCamps;
       case "promoters": return sum(counts329.pendingVerify, counts329.deletions); // i368 deletions badge
       case "support": return sum(counts329.openTickets, counts329.openContact);
-      case "more": { const paused368 = [kill324.applies, kill324.withdraws, kill324.payouts]
-          .filter(Boolean).length; // i368 kill-switch paused counts on More badge
-        const base368 = sum(counts329.openDisputes, counts329.openReports);
-        return base368 === null && !paused368 ? null : (base368 || 0) + paused368; }
+      case "more": // i402r13 badge = WAITING only (disputes+reports);
+        // paused kill legs get their own indicator in the tab row,
+        // never inflate the waiting count.
+        return sum(counts329.openDisputes, counts329.openReports);
       default: return null;
     }
   };
@@ -2037,6 +2097,17 @@ export default function P() {
   // i402r9 duplicate absence was silent: no badge meant clean,
   // unchecked, and user-not-loaded alike. Flags only cover loaded
   // user records, so absence is labelled with that scope.
+  // i402r13 duplicate state + loaded-only scope inside the
+  // verify confirm itself (badge alone was easy to miss/tap past)
+  const dupConfirm402r13 = (uid: string) => {
+    const flags402r13 = dupFlags341.get(uid) || [];
+    const scope402r13 = `loaded records only (${users.length} loaded${pageMeta329.promoters?.hasMore ? ` of ${pageMeta329.promoters.total ?? "?"} — more not loaded` : ""})`;
+    return flags402r13.length
+      ? `⚠️ Duplicate check (${scope402r13}): ${flags402r13.join(", ")}`
+      : users.some((x) => x.uid === uid)
+        ? `Duplicate check (${scope402r13}): none found`
+        : `⚠️ Duplicate check (${scope402r13}): promoter not loaded — unknown`;
+  };
   const DupBadge402 = ({ uid }: { uid: string }) => {
     const flags402 = dupFlags341.get(uid) || [];
     if (flags402.length) return <>{flags402.map((f) =>
@@ -2199,16 +2270,34 @@ export default function P() {
         // i402r7 loaded-form base: store refuses if budget/rate/
         // slots/deadline/status moved since Edit opened (another
         // ID/device) and this form would revert them
+        // i402r12 base is REQUIRED and fail-closed: an unreadable
+        // form snapshot blocks the save instead of silently saving
+        // with no stale guard. briefVersion covers title/brand/
+        // category/desc/platform/assetPack/rights on top of the
+        // money fields (same truncation as briefVersion308 in store).
         let base402: { budgetCents: number; rateCents: number; slots: number;
-          deadlineDate: string; status: string } | undefined;
+          deadlineDate: string; status: string; briefVersion402r12: string };
         try { const snap402 = JSON.parse(formSnapRef376.current || "null");
-          if (snap402) base402 = {
+          if (!snap402 || typeof snap402 !== "object")
+            throw new Error("campaign-base-missing402r12");
+          base402 = {
             budgetCents: Math.round((Number(snap402.budget) || 0) * 100),
             rateCents: Math.round((Number(snap402.ratePerMillion) || 0) * 100),
             slots: Math.floor(Number(snap402.creatorsNeeded) || 0),
             deadlineDate: String(snap402.deadlineDate || "").slice(0, 10),
-            status: String(snap402.status || "") };
-        } catch { base402 = undefined; }
+            status: String(snap402.status || ""),
+            briefVersion402r12: briefVersion311({
+              title: String(snap402.title || "").trim().slice(0, 160),
+              brand: String(snap402.brand || "").trim().slice(0, 100),
+              category: String(snap402.category || "").slice(0, 80),
+              desc: String(snap402.desc || "").trim().slice(0, 4000),
+              budgetCents: Math.round((Number(snap402.budget) || 0) * 100),
+              slots: Math.floor(Number(snap402.creatorsNeeded) || 0),
+              rateCents: Math.round((Number(snap402.ratePerMillion) || 0) * 100),
+              platform: String(snap402.platform || "").slice(0, 80),
+              deadlineDate: String(snap402.deadlineDate || ""),
+              assetPack: snap402.assetPack, rights: snap402.rights }) };
+        } catch { throw new Error("campaign-base-missing402r12"); }
         await adminUpdateCampaign308(editId, formToSave334, cur?.selected || 0, base402);
       } else { if (!campKeyRef311.current) newCampKey311();
         campId334 = await adminCreateCampaign308(formToSave334, campKeyRef311.current); }
@@ -2296,9 +2385,18 @@ export default function P() {
     if (!notifTo || !notifText.trim() || guard381.over > 0 || busy) return;
     const who381 = users.find((u) => u.uid === notifTo);
     if (!await confirm309(`Send notification to ${who381 ? `${who381.name}${who381.username ? " (@" + who381.username + ")" : ""}` : notifTo}?\n“${notifText.trim()}”\n(${guard381.chars}/${NOTIFICATION_MAX381})\n/ এই promoter-কে পাঠাবেন?`)) return;
+    // i402r13 one key per distinct draft: an ambiguous-failure
+    // retry of the SAME draft dedupes; after a success the key
+    // clears, so deliberately re-sending the same text is a new
+    // notification (legit repeat preserved).
+    const sig402r13 = notifTo + "|" + notifText.trim();
+    if (manualNotifKey402r13.current.sig !== sig402r13)
+      manualNotifKey402r13.current = { sig: sig402r13,
+        key: `manual-${Date.now().toString(36)}-${++notifNonceRef311.current}` };
     act("notification.manual", notifTo, async () => {
       await createNotification308(notifTo, "🔔", notifText.trim(), "/dashboard",
-        `manual-${Date.now().toString(36)}-${++notifNonceRef311.current}`, true); // i311 nonce + i381 strict
+        manualNotifKey402r13.current.key, true); // i381 strict
+      manualNotifKey402r13.current = { sig: "", key: "" };
       setNotifText("");
     }, undefined, who381 ? `${who381.name}${who381.username ? " (@" + who381.username + ")" : ""} ${guard381.chars} chars` : `${guard381.chars} chars`);
   };
@@ -2508,12 +2606,35 @@ export default function P() {
           </div>
         </div>}
         <nav className="adm308-tabs" aria-label="Admin sections">
-          {TABS308.map(([id, label]) => { const n = tabBadge329(id); return (
+          {TABS308.map(([id, label]) => { const n = tabBadge329(id);
+            // i402r13 More: paused kill legs = separate indicator;
+            // null dispute/report counts = unknown state shown,
+            // never hidden as if zero.
+            const paused368 = id === "more"
+              ? [kill324.applies, kill324.withdraws, kill324.payouts]
+                  .filter(Boolean).length : 0;
+            const moreUnknown402r13 = id === "more"
+              && (!counts329 || counts329.openDisputes === null
+                || counts329.openReports === null);
+            const aria402r13 = id === "more"
+              ? `${label}, ${n === null ? "waiting count unknown"
+                  : `${n} waiting${moreUnknown402r13
+                    ? " (count incomplete, may be more)" : ""}`}`
+                + (paused368
+                  ? `, ${paused368} kill switch leg(s) paused` : "")
+              : n ? `${label}, ${n} waiting` : label;
+            return (
             <button key={id} data-admtab398={id} className={`adm308-tab ${tab === id ? "on" : ""}`}
               aria-pressed={tab === id} aria-current={tab === id ? "page" : undefined}
-              aria-label={n ? `${label}, ${n} waiting` : label}
+              aria-label={aria402r13}
               onClick={(e) => goTab329(id, e.currentTarget)}>{label}
-              {!!n && <span className="adm329-count">{n > 99 ? "99+" : n}</span>}</button>
+              {(!!n || moreUnknown402r13) && <span className="adm329-count"
+                title={moreUnknown402r13
+                  ? "Waiting count incomplete/unknown — open More to check / হিসাব অজানা" : undefined}>
+                {n === null ? "?" : `${n > 99 ? "99+" : n}${moreUnknown402r13 ? "?" : ""}`}</span>}
+              {paused368 > 0 && <span className="badge red"
+                title="Kill switch paused leg(s) — not waiting items / Kill switch বন্ধ">
+                ⛔{paused368}</span>}</button>
           ); })}
         </nav>
         <div className="adm329-meta">
@@ -2654,7 +2775,7 @@ export default function P() {
               <div className="adm308-kpi"><b>{liabShow362 ? money308(liabShow362.reservedCents) : "—"}</b>
                 <span>Reserved (payout requested) / Reserved (পেআউট রিকোয়েস্ট)</span></div>
               <div className="adm308-kpi"><b>{liab334?.fundedRecordedCents != null ? money308(liab334.fundedRecordedCents) : "—"}</b>
-                <span>Brand money recorded{" "}{liab334?.fundedRecords != null ? `(${liab334.fundedRecords} records) ` : ""}/ রেকর্ড করা ব্র্যান্ডের টাকা</span></div>
+                <span>{`Brand money recorded${liab334?.fundedRecords != null ? ` (${liab334.fundedRecords} records)` : ""} / রেকর্ড করা ব্র্যান্ডের টাকা`}</span></div>
               <div className="adm308-kpi"><b>{liab334?.coverageCents != null ? money308(liab334.coverageCents) : "—"}</b>
                 <span>{liab334?.coverageCents != null && liab334.coverageCents < 0
                   ? "⚠️ Shortfall vs owed / দায়ের তুলনায় ঘাটতি" : "Coverage vs owed / দায়ের তুলনায় কভারেজ"}</span></div>
@@ -3187,8 +3308,8 @@ export default function P() {
                     if (override311 && !await confirm309("Campaign terms changed since this promoter applied. Select them under the UPDATED terms?")) return;
                     act("application.select" + (override311 ? ".brief-override" : "")
                       + (unfundedReason334 ? ".unfunded-override334" : ""), a.id,
-                    async () => { await selectApplication239(user?.uid || "admin", a.id,
-                      { overrideBrief311: override311, unfundedOverrideReason334: unfundedReason334 }); },
+                    async () => selectApplication239(user?.uid || "admin", a.id, // i402r13 orderId = notify event key
+                      { overrideBrief311: override311, unfundedOverrideReason334: unfundedReason334 }),
                     { uid: a.creatorUid, icon: "🎉", text: `You were selected for "${a.campaignTitle}"${override311 ? " under the updated campaign terms — please re-check the brief, rate and deadline" : ""}. Post the logo and submit proof from your order.`, href: "/dashboard/my-work?view=orders" });
                   }}>
                     ✔ Select promoter</button>
@@ -3419,7 +3540,23 @@ export default function P() {
                           setResult362({ ok: false, text: "⛔ Recount outcome needs a note (3+ characters). Nothing was saved. / Note লাগবে।" }); return; }
                         if (!await confirm309(`Adjust ${o.withName}'s amount ${money308(cur386)} → ${money308(newCents386)}? Earned/available recompute immediately; already paid ${money308(paidCents311)} does not move. Blocked while a payout request is open.\n/ Amount ${money308(cur386)} → ${money308(newCents386)} করবেন?`)) return;
                         act("order.recount.views-adjusted", o.id,
-                          () => setRecount341(o.id, st, note386, newCents386),
+                          async () => { // i402r13 upward gate: store
+                            // names the missing proof/registry/rate
+                            // cover; typed override reason retries once
+                            try { await setRecount341(o.id, st, note386, newCents386); }
+                            catch (e402r13) {
+                              if ((e402r13 as Error)?.message
+                                  !== "recount-upward-override-required402r13")
+                                throw e402r13;
+                              const typed402r13 = await prompt397(
+                                `⛔ Upward recount ${money308(cur386)} → ${money308(newCents386)} lacks cover: canonical proof link + registry record within counted views × rate could not all be verified.\nType the override reason to adjust anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
+                              if (!typed402r13
+                                  || typed402r13.trim().length < 3)
+                                throw e402r13;
+                              await setRecount341(o.id, st, note386,
+                                newCents386, typed402r13.trim());
+                            }
+                          },
                           { uid: o.creatorUid, icon: "🧮", text: `Recount adjustment for "${o.campaignTitle || o.title}": amount ${money308(cur386)} → ${money308(newCents386)}. Reason: ${note386.trim()}`, href: "/dashboard/payment" },
                           `${money308(cur386)}->${money308(newCents386)} ${note386.trim()}`);
                         return;
@@ -3449,7 +3586,7 @@ export default function P() {
                 🚫 Promoter requested cancellation.
                 <div className="adm308-acts">
                   {/* i402 was one-tap destructive: cancel frees the slot + closes the order */}
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={async () => { if (!await confirm309(`Approve cancellation — "${o.campaignTitle || o.title}"?\nPromoter: ${o.withName} · amount ${money308(centsOf250(o))} · counted views ${(o.countedViews || 0).toLocaleString("en-US")} · already paid ${money308(paidCents311)} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"}\nOrder closes and the slot frees. Approved/paid money blocks this in the store.\n/ Cancel approve করবেন? Slot খালি হবে।`)) return; act("order.cancel.approve", o.id,
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={async () => { if (!await confirm309(`Approve cancellation — "${o.campaignTitle || o.title}"?\nPromoter: ${o.withName} · amount ${money308(centsOf250(o))} · counted views ${(o.countedViews || 0).toLocaleString("en-US")} · already paid ${money308(paidCents311)} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"}\nOrder closes and the slot frees. Approved/paid money or an open DISPUTE blocks this in the store — resolve any dispute first.\n/ Cancel approve করবেন? Slot খালি হবে।`)) return; act("order.cancel.approve", o.id,
                     () => decideCancel308(o, true),
                     { uid: o.creatorUid, icon: "🚫", text: `Your order "${o.campaignTitle || o.title}" was cancelled.`, href: "/dashboard/my-work?view=orders" }); }}>Approve cancel</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={async () => { if (!await confirm309(`Reject cancellation — "${o.campaignTitle || o.title}"? Order stays open · amount ${money308(centsOf250(o))} · already paid ${money308(paidCents311)}.\n/ Cancel reject করবেন?`)) return; act("order.cancel.reject", o.id,
@@ -3495,7 +3632,15 @@ export default function P() {
                   <button className="btn btn-lime" disabled={!!busy || offline329 || verdictBlock338 || amtCents338 <= 0 || (!o.proofLink && !o.proof?.liveLink)} title={offline329 ? ERR309["offline329"] : amtCents338 <= 0 ? ERR309["approve-amount-zero362"] : undefined} onClick={async () => {
                     if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { setResult362({ ok: false, text: "Failed: " + ERR309["invalid-views-amount"] }); return; } // i313 NaN never reaches store
                     // i398 approve ALWAYS confirms with every figure
-                    if (!await confirm309(`✔ Approve proof?\nPromoter: ${o.creatorUsername ? "@" + o.creatorUsername : o.creatorUid} · Campaign: ${o.campaignTitle || o.title}\nAmount ${money308(amtCents338)} · counted views ${viewsEcho338(views)} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"} · already paid ${money308(paidCents311)} · remaining after approve ${money308(Math.max(0, amtCents338 - paidCents311))}\n/ Approve করবেন?`)) return;
+                    // i402r13 nonstandard logo placement/duration is
+                    // repeated IN the confirm (standard: upper-left,
+                    // full duration) — approving pays despite it.
+                    const placementWarn402r13 = o.proof
+                        && (!(/upper.?left|top.?left/i.test(o.proof.placement || ""))
+                          || o.proof.logoSeconds !== 0)
+                      ? `\n⚠️ Logo placement: ${o.proof.placement || "not recorded"} · logo ${o.proof.logoSeconds === 0 ? "full duration" : o.proof.logoSeconds + "s"} — standard is upper-left, full duration. Approving pays despite this. / Logo standard (upper-left, full duration) নয় — তবু approve করলে টাকা ছাড়বে।`
+                      : "";
+                    if (!await confirm309(`✔ Approve proof?\nPromoter: ${o.creatorUsername ? "@" + o.creatorUsername : o.creatorUid} · Campaign: ${o.campaignTitle || o.title}\nAmount ${money308(amtCents338)} · counted views ${viewsEcho338(views)} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"} · already paid ${money308(paidCents311)} · remaining after approve ${money308(Math.max(0, amtCents338 - paidCents311))}${placementWarn402r13}\n/ Approve করবেন?`)) return;
                     if (dup338.length && !await confirm309(`⚠️ Same proof link is on ${dup338.length} other order(s). Approve anyway? One post must not be paid twice. / একই প্রমাণ লিংক অন্য অর্ডারে আছে — তবু approve করবেন?`)) return; // i338 duplicate guard
                     if (proofUrl338 && proofFingerprintWeak379(proofUrl338) && !await confirm309(`⚠️ Shortlink proof — post id hidden, long-form duplicate would not auto-block. You opened it and verified this exact post? Approve ${money308(amtCents338)} anyway? / Shortlink — খুলে এই পোস্টটাই যাচাই করেছেন? ${money308(amtCents338)} approve করবেন?`)) return; // i379 weak fingerprint
                     if (overExpected338 && !await confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. You re-checked the live post? Approve anyway? / ভিউ আশার ৩ গুণের বেশি — লাইভ পোস্ট আবার দেখেছেন?`)) return; // i338 >3x guard
@@ -3660,7 +3805,7 @@ export default function P() {
                   onClick={() => bulkAct339("processing", "payouts",
                     chosen339.map((p) => ({ id: p.id,
                       label: `${money308(payoutRemainingCents322(p))} ${p.method} ${maskAccount322(p.account)}` })),
-                    (id) => updatePayoutStatus98(id, "processing"))}>
+                    (id) => updatePayoutStatus98(id, "processing", { claimSession402 }))}>
                   ⏳ Mark processing ({chosen339.length}) / processing করুন</button>
                 {!!chosen339.length && <button className="btn btn-ghost" disabled={!!busy}
                   onClick={(e) => { e.currentTarget.closest("[data-bulkbar384]")?.querySelector<HTMLElement>("[data-bulkselect384]")?.focus({ preventScroll: true }); setSel339((m) => ({ ...m, payouts: [] })); }}>Clear / বাদ দিন</button>}
@@ -3819,14 +3964,14 @@ export default function P() {
                   let typed402 = "";
                   if (paid322 > 0) { const t402 = await prompt397(`⚠️ Receipts/paid money exist on an unknown-status payout. Type FAIL to override / Override করতে FAIL লিখুন:`, ""); if (t402 !== "FAIL") return; typed402 = t402; }
                   act("payout.canonicalise398", p.id,
-                    () => updatePayoutStatus98(p.id, "processing", { typedOverride402: typed402 }),
+                    () => updatePayoutStatus98(p.id, "processing", { typedOverride402: typed402, claimSession402 }),
                     undefined, `${p.status} -> processing ${money308(remain322)} ${p.method} ${maskAccount322(p.account)}`); }}>
                   ✔ Make processing / Processing করুন</button>
                 <button className="btn adm329-danger" disabled={!!busy || offline329} onClick={async () => {
-                  if (!await confirm309(`Mark FAILED? Promoter: ${u ? u.name : p.ownerUid} · ${p.method} ${maskAccount322(p.account)} · remaining ${money308(remain322)} returns to balance${paid322 > 0 ? ` · ${money308(paid322)} already sent stays paid` : ""}. Cannot be undone. / Failed করবেন?`)) return;
+                  if (!await confirm309(`Mark FAILED? Promoter: ${u ? u.name : p.ownerUid} · ${p.method} ${maskAccount322(p.account)} · remaining ${money308(remain322)} returns to balance${paid322 > 0 ? ` · ${money308(paid322)} already sent stays paid` : ""}. Cannot be undone. If another admin session claimed this payout (may have sent it), failing is blocked. / Failed করবেন? অন্য session claim করে থাকলে fail বন্ধ হবে।`)) return;
                   let typed402 = "";
                   if (paid322 > 0) { const t402 = await prompt397(`⚠️ Receipts/paid money exist on an unknown-status payout — failing returns the remainder and could double-pay. Type FAIL to override / Override করতে FAIL লিখুন:`, ""); if (t402 !== "FAIL") return; typed402 = t402; }
-                  act("payout.failed", p.id, () => updatePayoutStatus98(p.id, "failed", { typedOverride402: typed402, claimSession402 }),
+                  act("payout.failed", p.id, () => updatePayoutStatus98(p.id, "failed", { typedOverride402: typed402, claimSession402 }), // i402r12 claim guard
                     { uid: p.ownerUid || "", icon: "⚠️", text: `Your ${p.method} payout could not be completed and the amount returned to your balance.`, href: "/dashboard/payment" },
                     `${money308(remain322)} returned ${p.method} unknown-status398`); }}>
                   ⚠️ Mark failed — returns {money308(remain322)} / failed করুন</button>
@@ -3839,12 +3984,12 @@ export default function P() {
                     await syncPayoutLedger353(p.ownerUid || "");
                     mergePreflight374(await fetchPayoutPreflight362([p.ownerUid || ""])); })}>🧮 Ledger sync</button>
                 {p.status.toLowerCase() !== "processing" && <button className="btn btn-ghost" disabled={!!busy || offline329} onClick={() => act("payout.processing", p.id,
-                  () => updatePayoutStatus98(p.id, "processing"))}>Processing</button>}
+                  () => updatePayoutStatus98(p.id, "processing", { claimSession402 }))}>Processing</button>}
                 <button className="btn adm329-danger" style={{ flexBasis: "100%", marginTop: 12 }}
                   disabled={!!busy || offline329} onClick={async () => { if (!await confirm309(paid322 > 0
                     ? `Mark FAILED? Promoter: ${u ? u.name : p.ownerUid} · ${p.method} ${maskAccount322(p.account)}. Only the unpaid remainder ${money308(remain322)} returns to the promoter balance. ${money308(paid322)} already sent stays paid. This cannot be undone.`
-                    : `Mark this payout FAILED? Promoter: ${u ? u.name : p.ownerUid} · ${p.method} ${maskAccount322(p.account)} · ${money308(remain322)} returns to the promoter balance and this cannot be undone.`)) return; act("payout.failed", p.id,
-                  () => updatePayoutStatus98(p.id, "failed", { claimSession402 }),
+                    : `Mark this payout FAILED? Promoter: ${u ? u.name : p.ownerUid} · ${p.method} ${maskAccount322(p.account)} · ${money308(remain322)} returns to the promoter balance and this cannot be undone. If another admin session claimed this payout (may have sent it), failing is blocked. / অন্য session claim করে থাকলে fail বন্ধ হবে।`)) return; act("payout.failed", p.id,
+                  () => updatePayoutStatus98(p.id, "failed", { claimSession402 }), // i402r12 another session's claim blocks the return
                   { uid: p.ownerUid || "", icon: "⚠️", text: paid322 > 0
                       ? `Your ${p.method} payout could not be completed in full. ${money308(paid322)} was already sent; the remaining ${money308(remain322)} returned to your balance.`
                       : `Your ${p.method} payout could not be completed and the amount returned to your balance. Check your payout details and request again.`, href: "/dashboard/payment" },
@@ -3910,7 +4055,7 @@ export default function P() {
                   <button className="btn btn-lime" disabled={!!busy || !chosen339.length || lookupFail371.includes("verification queue")}
                     onClick={() => bulkAct339("verify", "verification",
                       chosen339.map((u) => { const f392 = users.find((x) => x.uid === u.uid);
-                        return { id: u.uid, label: `${u.name}${u.username ? " (@" + u.username + ")" : ""} · ${u.category} · followers ${f392?.followers || "—"} · reserved ${f392?.payoutReservedCents234 != null ? money308(f392.payoutReservedCents234) : "unknown"}` }; }), // i392 amounts per person in bulk confirm
+                        return { id: u.uid, label: `${u.name}${u.username ? " (@" + u.username + ")" : ""} · ${u.category} · followers ${f392?.followers || "—"} · reserved ${f392?.payoutReservedCents234 != null ? money308(f392.payoutReservedCents234) : "unknown"} · ${dupConfirm402r13(u.uid)}` }; }), // i392 amounts + i402r13 duplicate state/scope per person in bulk confirm
                       (id) => setVerification(id, true, "pending"), // i392 CAS
                       (id) => ({ uid: id, icon: "✔",
                         text: "Your promoter profile is verified ✔. You can apply to campaigns now.",
@@ -3964,7 +4109,7 @@ export default function P() {
                   <button className="btn btn-lime" disabled={!!busy || !full313 || full313.suspended}
                     title={!full313 ? "Load the promoter profile first / আগে প্রোফাইল লোড করুন" : full313.suspended ? "Suspended / সাসপেন্ড করা" : undefined}
                     onClick={async () => { // i392 approve was one-tap, no confirm
-                      if (!await confirm309(`✔ Verify ${u.name}${u.username ? " @" + u.username : ""}?\n${u.category} · ${u.location}${full313?.platforms?.length ? ` · ${full313.platforms.join(", ")}` : ""} · followers ${full313?.followers || "—"}\nReserved ${full313?.payoutReservedCents234 != null ? money308(full313.payoutReservedCents234) : "unknown"} · profile stays ${full313?.publicVisible ? "public" : "hidden"} until shown${u.appeal314 ? `\nAppeal: ${u.appeal314}` : ""}\n/ Verify করবেন?`)) return;
+                      if (!await confirm309(`✔ Verify ${u.name}${u.username ? " @" + u.username : ""}?\n${u.category} · ${u.location}${full313?.platforms?.length ? ` · ${full313.platforms.join(", ")}` : ""} · followers ${full313?.followers || "—"}\nReserved ${full313?.payoutReservedCents234 != null ? money308(full313.payoutReservedCents234) : "unknown"} · profile stays ${full313?.publicVisible ? "public" : "hidden"} until shown${u.appeal314 ? `\nAppeal: ${u.appeal314}` : ""}\n${dupConfirm402r13(u.uid)}\n/ Verify করবেন?`)) return;
                       act("verify.approve", u.uid,
                     () => setVerification(u.uid, true, "pending"), // i392 CAS
                     { uid: u.uid, icon: "✔", text: "Your promoter profile is verified ✔. You can apply to campaigns now.", href: "/dashboard/campaigns" }); }}>
@@ -4029,7 +4174,7 @@ export default function P() {
                     () => setSuspendedAtomic368(u.uid, false), // i368 clears stale suspend reason
                     { uid: u.uid, icon: "✔", text: "Your suspension has been lifted. You can apply to campaigns again.", href: "/dashboard/campaigns" },
                     line391); }}>✔ Unsuspend</button>}
-                  {!u.verified && u.uid !== user?.uid && <button className="btn btn-lime" disabled={!!busy || u.suspended} title={u.suspended ? "Suspended — unsuspend first / Suspended — আগে unsuspend করুন" : undefined} onClick={async () => { if (!await confirm309(`✔ Verify ${u.name}${u.username ? " @" + u.username : ""}?\n${u.category} · ${u.location} · ${u.platforms.join(", ")} · followers ${u.followers}\nReserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"} · Verified badge only — profile stays ${u.publicVisible ? "public" : "hidden"} until shown. / Verify করবেন?`)) return; act("verify.approve", u.uid,
+                  {!u.verified && u.uid !== user?.uid && <button className="btn btn-lime" disabled={!!busy || u.suspended} title={u.suspended ? "Suspended — unsuspend first / Suspended — আগে unsuspend করুন" : undefined} onClick={async () => { if (!await confirm309(`✔ Verify ${u.name}${u.username ? " @" + u.username : ""}?\n${u.category} · ${u.location} · ${u.platforms.join(", ")} · followers ${u.followers}\nReserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"} · Verified badge only — profile stays ${u.publicVisible ? "public" : "hidden"} until shown.\n${dupConfirm402r13(u.uid)}\n/ Verify করবেন?`)) return; act("verify.approve", u.uid,
                     () => setVerification(u.uid, true, "unverified"), // i392 CAS
                     { uid: u.uid, icon: "✔", text: "Your promoter profile is verified.", href: "/dashboard/campaigns" }); }}>✔ Verify</button>}
                   {u.verified && u.uid !== user?.uid && <button className="btn adm329-danger" disabled={!!busy} onClick={async () => { if (!await confirm309(`Revoke verification for ${u.name}${u.username ? " @" + u.username : ""}? Reserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"}. Their profile will also be hidden. / Revoke করবেন?`)) return; act("verify.revoke", u.uid,
@@ -4054,19 +4199,29 @@ export default function P() {
                   // i386 exact truncation (sentinel) + true totals;
                   // money reads 500 orders/payouts, lists 20.
                   const trunc386 = d.truncated386 || {};
-                  const partial368 = Object.values(trunc386).some(Boolean);
+                  // i402r13 totals>loaded forces partial + kills
+                  // the "money exact" badge even if flags lag
+                  const pp402r13 = promoter360Partial402r13(
+                    d.totals386,
+                    { applications: d.applications.length,
+                      orders: d.orders.length,
+                      payouts: d.payouts.length,
+                      disputes: d.disputes.length,
+                      tickets: d.tickets.length }, trunc386);
+                  const partial368 = pp402r13.anyPartial;
+                  const moneyPartial402r13 = pp402r13.moneyPartial;
                   const tot386 = (k: string, loaded: number) => {
                     const t = d.totals386?.[k];
                     return t != null && t > loaded ? `${loaded} of ${t}`
                       : trunc386[k] ? `${loaded}+` : `${loaded}`; };
                   return <div className="adm308-muted" style={{ marginTop: 8, lineHeight: 1.7 }}>
-                    {partial368 && <><span className="badge amber">⚠️ Partial lists{d.approx385 ? " (order approximate)" : ""}{d.moneyPartial386 ? ` · ⚠️ money partial — latest ${d.moneyCap387 || 500} orders/payouts only` : ` · money exact (≤${d.moneyCap387 || 500} orders/payouts)`} / আংশিক</span><br /></>}
-                    Applications {tot386("applications", d.applications.length)} · Orders {tot386("orders", d.orders.length)} · Payouts {tot386("payouts", d.payouts.length)} ({money308(paid)} paid{bdtPaid368 ? ` · ${bdtEcho322(bdtPaid368)}` : ""}{d.moneyPartial386 ? " · partial" : ""}) · Disputes {tot386("disputes", d.disputes.length)} · Tickets {tot386("tickets", d.tickets.length)}
+                    {partial368 && <><span className="badge amber">⚠️ Partial lists{d.approx385 ? " (order approximate)" : ""}{moneyPartial402r13 ? ` · ⚠️ money partial — latest ${d.moneyCap387 || 500} orders/payouts only` : ` · money exact (≤${d.moneyCap387 || 500} orders/payouts)`} / আংশিক</span><br /></>}
+                    Applications {tot386("applications", d.applications.length)} · Orders {tot386("orders", d.orders.length)} · Payouts {tot386("payouts", d.payouts.length)} ({money308(paid)} paid{bdtPaid368 ? ` · ${bdtEcho322(bdtPaid368)}` : ""}{moneyPartial402r13 ? " · partial" : ""}) · Disputes {tot386("disputes", d.disputes.length)} · Tickets {tot386("tickets", d.tickets.length)}
                     <br />Available gross {money308(availGross368)} · Reserved {money308(reserved368)}
                     {" "}· <b>Available (unrequested) {money308(availGross368 - reserved368)}</b>
                     {" "}· Pending (approved) {money308(pending368)}
                     {" "}· Disputed {money308(money385.disputedCents)} · Checking (proof/views) {money308(money385.checkingCents)}
-                    {" "}· Views {d.orders.reduce((a, o) => a + o.countedViews, 0).toLocaleString("en-US")}{trunc386.orders ? " (partial)" : ""}
+                    {" "}· Views {d.orders.reduce((a, o) => a + o.countedViews, 0).toLocaleString("en-US")}{pp402r13.truncated.orders ? " (partial)" : ""}
                     {adm?.strikes341 ? <> · ⚠️ Strikes {adm.strikes341}</> : null}
                     {adm?.lastWarning341 ? <><br />⚠️ {adm.lastWarning341}</> : null}
                     {adm?.suspendReason341 ? <><br />⛔ {adm.suspendReason341}</> : null}
@@ -4179,8 +4334,17 @@ export default function P() {
                   .replace(/[_-]+/g, " ") === "open").length : 0; // i390 variants
               // i386 exact truncation incl. disputes (open-dispute
               // count under-stated past 20) + money-partial flag.
-              const partial369 = ready369 && (!!(dd369 as Promoter360_341).moneyPartial386
-                || !!(dd369 as Promoter360_341).truncated386?.disputes);
+              // i402r13 totals>loaded forces del360 partial too
+              const ppDel402r13 = ready369
+                ? promoter360Partial402r13(
+                    (dd369 as Promoter360_341).totals386,
+                    { orders: (dd369 as Promoter360_341).orders.length,
+                      payouts: (dd369 as Promoter360_341).payouts.length,
+                      disputes: (dd369 as Promoter360_341).disputes.length },
+                    (dd369 as Promoter360_341).truncated386)
+                : null;
+              const partial369 = ready369 && !!(ppDel402r13?.moneyPartial
+                || ppDel402r13?.truncated.disputes);
               return (
               <div className={`adm308-card ${item329 === d.uid ? "adm329-hit" : ""}`} id={`adm329-del-${d.uid}`} key={d.uid}>
                 <b>{users.find((u) => u.uid === d.uid)?.name || d.uid}</b>
@@ -4189,7 +4353,7 @@ export default function P() {
                   Login deletion: Firebase Console → Authentication.
                   {ready369 && <><br />Available gross <b>{money308(avail369)}</b> · Reserved <b>{money308(reserved369)}</b>
                     {" "}· Available (unrequested) <b>{money308(avail369 - reserved369)}</b> · Pending (approved) <b>{money308(pending369)}</b>
-                    {" "}· Paid <b>{money308(paid369)}</b> · Open disputes <b>{openDisp369}{(dd369 as Promoter360_341).truncated386?.disputes ? "+" : ""}</b>
+                    {" "}· Paid <b>{money308(paid369)}</b> · Open disputes <b>{openDisp369}{ppDel402r13?.truncated.disputes ? "+" : ""}</b>
                     {partial369 ? ` · ⚠️ Partial (orders ${(dd369 as Promoter360_341).orders.length}${(dd369 as Promoter360_341).totals386?.orders != null ? `/${(dd369 as Promoter360_341).totals386!.orders}` : ""} · payouts ${(dd369 as Promoter360_341).payouts.length}${(dd369 as Promoter360_341).totals386?.payouts != null ? `/${(dd369 as Promoter360_341).totals386!.payouts}` : ""}) / আংশিক` : ""}</>}
                   {dd369 === "loading" && <><br />⏳ Loading amounts… / হিসাব লোড হচ্ছে…</>}
                   {dd369 === "error" && <><br />⚠️ Amounts load failed — retry. / হিসাব লোড ব্যর্থ।</>}
@@ -4350,6 +4514,20 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
               const o319 = orders.find((x) => x.id === d.orderId);
               const cents319 = o319 ? centsOf250(o319) : 0;
               const proof319 = !!(o319 && (o319.proofLink || o319.proof?.liveLink));
+              // i402r13 stamp-only proof (approved stamp, no link)
+              // or unknown cap (no snapshot, no derivable campaign
+              // cap) = typed override reason before release
+              const stampOnly402r13 = !!o319 && !proof319
+                && !!o319.proofApprovedAt308;
+              const campCap402r13 = campOf360(o319?.campaignId);
+              const capKnown402r13 = (o319?.capCents309 || 0) > 0
+                || (!!campCap402r13
+                  && Number.isInteger(campCap402r13.creatorsNeeded)
+                  && (campCap402r13.creatorsNeeded || 0) >= 1
+                  && (campCap402r13.budgetCents
+                    ?? Math.round((campCap402r13.budget || 0) * 100)) > 0);
+              const releaseOverride402r13 = stampOnly402r13
+                || (o319 ? !capKnown402r13 : false);
               const reason319 = (disputeReason319[d.id] || "").trim();
               const reasonOk319 = reason319.length >= 3 && reason319.length <= 500; // i384 over-limit blocked, never silently cut
               // i389 every amount on card + confirms; lookup-failed
@@ -4375,7 +4553,11 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   {o319 ? <>Order state: <b>{o319.status}</b> · {moneyLine389}
                     {" "}· Proof: {proof319
                       ? <a href={safeHref309(o319.proof?.liveLink || o319.proofLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>submitted ↗</a>
-                      : <b>none submitted</b>}</>
+                      : stampOnly402r13
+                        ? <b>⚠️ approval stamp only, no proof link — override reason required to release</b>
+                        : <b>none submitted</b>}
+                    {o319 && !capKnown402r13
+                      ? <> · <b>⚠️ cap unknown — override reason required to release</b></> : null}</>
                     : orphan389
                       ? <>⚠️ Order record missing{d.orderId ? ` (${d.orderId.slice(0, 12)})` : " (no orderId on dispute)"} — gross/paid/held/cap/views unknown, release impossible. Close-without-release only (store re-checks $0 in-tx). / Order record নেই — শুধু close করা যাবে।</>
                       : <>Order not loaded yet — refresh before deciding. Amount at stake unknown here. / Order লোড হয়নি — refresh করুন।</>}
@@ -4390,15 +4572,23 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                     onChange={(e) => setDisputeReason319((prev384) => ({ ...prev384, [d.id]: e.target.value }))} />
                   <div className="adm308-muted" style={{ marginTop: 4 }}>{reason319.length}/500{reason319.length > 500 ? " — over limit, shorten / সীমার বেশি, ছোট করুন" : ""}</div>
                   <div className="adm308-acts">
-                    <button className="btn btn-lime" disabled={!!busy || offline329 || dispLookupFail389 || !reasonOk319 || !o319 || !proof319 || cents319 - (o319?.paidCents311 || 0) <= 0} // i371 remaining only; i389 lookup-failed = blind, off
-                      title={dispLookupFail389 ? "Lookup failed — refresh before deciding / Lookup ব্যর্থ — refresh করুন" : cents319 - (o319?.paidCents311 || 0) <= 0 ? "Release blocked at $0.00 remaining — close without release / $0 ছাড়া যাবে না" : !proof319 ? "No proof submitted — release is blocked / প্রমাণ নেই — টাকা ছাড়া বন্ধ" : undefined}
-                      onClick={async () => { if (!await confirm309(`Release remaining ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} to ${users.find((x) => x.uid === d.raisedBy)?.name || d.raisedBy.slice(0, 12)}?\nCampaign: ${o319?.campaignTitle || campOf360(o319?.campaignId)?.title || "—"}\n${moneyLine389}\nReason: ${reason319}\n/ Promoter-কে remaining ছাড়বেন?`)) return; act("dispute.release-promoter", d.id,
-                      () => withDupOverride377((dupReason377) => resolveDispute308(d.id, d.orderId, true, { reason319, confirmedAmountCents319: cents319, dupOverrideReason377: dupReason377 }), prompt397), // i377 registry
+                    <button className="btn btn-lime" disabled={!!busy || offline329 || dispLookupFail389 || !reasonOk319 || !o319 || !(proof319 || stampOnly402r13) || cents319 - (o319?.paidCents311 || 0) <= 0} // i371 remaining only; i389 lookup-failed = blind, off; i402r13 stamp-only releasable ONLY via typed override
+                      title={dispLookupFail389 ? "Lookup failed — refresh before deciding / Lookup ব্যর্থ — refresh করুন" : cents319 - (o319?.paidCents311 || 0) <= 0 ? "Release blocked at $0.00 remaining — close without release / $0 ছাড়া যাবে না" : !(proof319 || stampOnly402r13) ? "No proof submitted — release is blocked / প্রমাণ নেই — টাকা ছাড়া বন্ধ" : undefined}
+                      onClick={async () => { if (!await confirm309(`Release remaining ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} to ${users.find((x) => x.uid === d.raisedBy)?.name || d.raisedBy.slice(0, 12)}?\nCampaign: ${o319?.campaignTitle || campOf360(o319?.campaignId)?.title || "—"}\n${moneyLine389}\nReason: ${reason319}${releaseOverride402r13 ? `\n⚠️ ${stampOnly402r13 ? "Stamp-only proof (no canonical link, registry skipped)" : "Cap unknown"} — a typed override reason will be required next (audited).` : ""}\n/ Promoter-কে remaining ছাড়বেন?`)) return;
+                      let override402r13 = "";
+                      if (releaseOverride402r13) { // i402r13 typed override, audited
+                        const typed402r13 = await prompt397(
+                          `⛔ ${stampOnly402r13 ? "Stamp-only proof — no canonical proof link, duplicate registry cannot check this release" : "Per-promoter cap is UNKNOWN — no ceiling protects this release"}.\nReleasing remaining ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} of ${money308(cents319)} gross.\nType the override reason to release anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
+                        if (!typed402r13 || typed402r13.trim().length < 3) return;
+                        override402r13 = typed402r13.trim();
+                      }
+                      act("dispute.release-promoter" + (override402r13 ? ".override402r13" : ""), d.id,
+                      () => withDupOverride377((dupReason377) => resolveDispute308(d.id, d.orderId, true, { reason319, confirmedAmountCents319: cents319, dupOverrideReason377: dupReason377, overrideReason402r13: override402r13 }), prompt397), // i377 registry
                       { uid: d.raisedBy, icon: "⚖️", text: `Your dispute was resolved and ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} was released to your balance. Reason: ${reason319}`, href: "/dashboard/payment" },
-                      `${moneyLine389} · ${reason319}`); }}>
+                      `${moneyLine389} · ${reason319}${override402r13 ? ` · OVERRIDE402r13: ${override402r13}` : ""}`); }}>
                       Release remaining {money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} of {money308(cents319)} to promoter</button>
                   </div>
-                  {!proof319 && o319 && <p className="adm308-muted" style={{ marginTop: 6 }}>Release is blocked: no proof submitted on this order. / টাকা ছাড়া বন্ধ আছে: এই অর্ডারে প্রমাণ জমা হয়নি।</p>}
+                  {!proof319 && !stampOnly402r13 && o319 && <p className="adm308-muted" style={{ marginTop: 6 }}>Release is blocked: no proof submitted on this order. / টাকা ছাড়া বন্ধ আছে: এই অর্ডারে প্রমাণ জমা হয়নি।</p>}
                   {o319 && cents319 <= 0 && <p className="adm308-muted" style={{ marginTop: 6 }}>⛔ Release blocked: amount is $0.00 — close without release instead. / টাকা $0 — release ছাড়া close করুন।</p>}
                   <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px dashed var(--line,#ddd)" }}>
                     <p className="adm308-muted" style={{ margin: "0 0 8px" }}>⚠️ Danger zone / বিপদ এলাকা</p>
@@ -4575,13 +4765,23 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
             </div>
           </div>
           <div className="panel adm324-danger"><h3>⛔ Danger zone — kill switch / জরুরি বন্ধ</h3>
-            {([["applies", "New applications / নতুন আবেদন", "Promoters cannot apply to campaigns"],
-               ["withdraws", "Withdraw requests / উত্তোলন রিকোয়েস্ট", "Promoters cannot request a payout"],
-               ["payouts", "Record payouts / পেআউট রেকর্ড", "You cannot record a payment"]] as const).map(([k, label, desc]) => (
+            {([["applies", "New applications / নতুন আবেদন",
+                 "Promoters cannot apply to campaigns until reopened / Reopen না করলে promoter apply করতে পারবে না",
+                 "Promoters can apply to campaigns now / এখন promoter apply করতে পারবে"],
+               ["withdraws", "Withdraw requests / উত্তোলন রিকোয়েস্ট",
+                 "Promoters cannot request a payout until reopened / Reopen না করলে payout request করা যাবে না",
+                 "Promoters can request a payout now / এখন payout request করা যাবে"],
+               ["payouts", "Record payouts / পেআউট রেকর্ড",
+                 "You cannot record a payment until reopened / Reopen না করলে payment record করা যাবে না",
+                 "You can record payments now / এখন payment record করা যাবে"]] as const).map(([k, label, pausedDesc402r13, openDesc402r13]) => (
               <div className="adm324-killrow" key={k}>
                 <div><b>{label}</b> <span className={kill324[k] ? "badge red" : "badge green"}>
                   {!killLoaded374 ? "… unknown / অজানা" : kill324[k] ? "⛔ PAUSED / বন্ধ" : "✔ Open / চালু"}</span>
-                  <div className="adm308-muted">{desc}</div></div>
+                  {/* i402r13 description follows the actual state —
+                      an Open leg never reads "cannot ... until reopened" */}
+                  <div className="adm308-muted">{!killLoaded374
+                    ? "State unknown — loading / অবস্থা অজানা — লোড হচ্ছে"
+                    : kill324[k] ? pausedDesc402r13 : openDesc402r13}</div></div>
                 <button className={kill324[k] ? "btn btn-lime" : "btn btn-ghost"} disabled={!!busy || !killLoaded374}
                   aria-pressed={kill324[k]}
                   onClick={async () => { const next324 = { ...kill324, [k]: !kill324[k] };
@@ -4628,8 +4828,19 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 if (!await confirm309(`${annLive380?.on ? "Replace live announcement?" : "Turn announcement ON?"}\n${annLive380?.on ? `Now: “${annLive380.text}” · target ${annLive380.target342 || "all"} · expiry ${annLive380.expiresAt342 || "—"}\n` : ""}New: “${ann.text.trim()}” · target ${ann.target342 || "all"} · expiry ${ann.expiresAt342 || "—"}\nAudience: ${announcementAudience392(ann.target342 || "all", annAudience392)}\n/ Announcement চালু করবেন?`)) return;
                 act("announcement.on", "siteConfig", async () => {
                 const v = { on: true, text: ann.text.trim(), expiresAt342: ann.expiresAt342 || "", target342: ann.target342 || "all" };
-                await saveAnnouncement(true, v.text, { ...v, expectedOn402r11: annLive380?.on === true, expectedText402r11: annLive380?.text || "" }); // i309 remote first; i380 no silent truncate
-                annDirtyRef380.current = false; setAnn(v); setAnnLive380(v);
+                // i402r13 CAS on RAW stored on/expiry/target; a
+                // failed/unknown load already confirmed overwrite
+                // of the unseen banner, so no CAS then.
+                const cas402r13 = (annKind381 === "failed"
+                    || annKind381 === "unknown") ? {}
+                  : { expectedOn402r11: annLive380
+                        ? (annLive380.rawOn402r13 ?? annLive380.on) : false,
+                      expectedText402r11: annLive380?.text || "",
+                      expectedExpires402r13: annLive380?.expiresAt342 || "",
+                      expectedTarget402r13: annLive380?.target342 || "all" };
+                await saveAnnouncement(true, v.text, { ...v, ...cas402r13 }); // i309 remote first; i380 no silent truncate
+                annDirtyRef380.current = false; setAnn(v);
+                setAnnLive380({ ...v, rawOn402r13: true });
                 setAnnKind381("live"); setAnnExpired381(false); setAnnInvalid390(""); // i381+i390
                 try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
               }); }}>Turn on{st380.dirty && annLive380?.on ? " (update live)" : ""}</button>
@@ -4646,8 +4857,16 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 const live380 = annLive380 || { on: false, text: ann.text.trim(),
                   expiresAt342: ann.expiresAt342 || "", target342: ann.target342 || "all" };
                 const v = { ...live380, on: false };
-                await saveAnnouncement(false, v.text, { ...v, expectedOn402r11: annLive380?.on === true, expectedText402r11: annLive380?.text || "" });
-                setAnnLive380(v); setAnnKind381("live"); setAnnExpired381(false); setAnnInvalid390(""); // i381+i390
+                const cas402r13 = (annKind381 === "failed"
+                    || annKind381 === "unknown") ? {} // i402r13 confirmed unseen overwrite
+                  : { expectedOn402r11: annLive380
+                        ? (annLive380.rawOn402r13 ?? annLive380.on) : false,
+                      expectedText402r11: annLive380?.text || "",
+                      expectedExpires402r13: annLive380?.expiresAt342 || "",
+                      expectedTarget402r13: annLive380?.target342 || "all" };
+                await saveAnnouncement(false, v.text, { ...v, ...cas402r13 });
+                setAnnLive380({ ...v, rawOn402r13: false });
+                setAnnKind381("live"); setAnnExpired381(false); setAnnInvalid390(""); // i381+i390
                 try { localStorage.setItem("bhuiyan-announcement", JSON.stringify(v)); } catch {}
               }); }}>Turn off</button>
             </div>
