@@ -52,7 +52,27 @@ if (section("savedSearches").includes("isAdmin()")) {
 
 // i347: paren/brace balance (strings+comments stripped) — a missing
 // closing paren once blocked rules publish; catch it here free.
-const stripped = r.replace(/'(?:[^'\\]|\\.)*'/g, "''").replace(/\/\/.*/g, "");
+// i386 one-pass strip: the old two-regex version stripped
+// single-quoted strings FIRST, so an apostrophe inside a comment
+// ("others' orders", "instalment's delta") opened a fake string
+// that swallowed real code — including a closing brace — and
+// reported a false unbalanced-{} FAIL on valid rules. Comments
+// and both quote styles are now consumed in a single scan, so
+// comment text can never eat code (or hide a real imbalance).
+const stripped = (() => {
+  let out = "", i = 0;
+  while (i < r.length) {
+    if (r.startsWith("//", i)) {
+      const j = r.indexOf("\n", i);
+      i = j < 0 ? r.length : j;
+    } else if (r[i] === "'" || r[i] === '"') {
+      const q = r[i]; i++;
+      while (i < r.length && r[i] !== q) i += r[i] === "\\" ? 2 : 1;
+      i++; out += "''";
+    } else { out += r[i]; i++; }
+  }
+  return out;
+})();
 for (const [open, close] of [["(", ")"], ["[", "]"], ["{", "}"]]) {
   const o = stripped.split(open).length - 1, c = stripped.split(close).length - 1;
   if (o !== c) { console.log(`FAIL unbalanced ${open}${close}: ${o} open vs ${c} close`); fail++; }

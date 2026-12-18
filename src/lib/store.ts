@@ -215,17 +215,18 @@ export async function submitApplicationDoc(uid: string, f: Record<string, unknow
     const campSnap309 = await tx.get(doc(db, "campaigns", campaignId)); // i309 apply only to a live, in-deadline campaign
     if (!campSnap309.exists()) throw new Error("campaign-not-found");
     const camp309 = campSnap309.data();
-    if (String(camp309.status || "live").toLowerCase() !== "live") throw new Error("campaign-not-open");
-    const dl309 = typeof camp309.deadlineDate === "string" ? camp309.deadlineDate : "";
-    if (dl309 && dl309 < todayDhaka314()) throw new Error("campaign-deadline-passed");
+    if (campaignStatus386(camp309.status, true) !== "live") throw new Error("campaign-not-open"); // i387 "Closed"/"archived" variants blocked too
+    const dlState387 = deadlineState387(camp309.deadlineDate, todayDhaka314());
+    if (dlState387 === "passed") throw new Error("campaign-deadline-passed");
+    if (dlState387 === "invalid") throw new Error("campaign-deadline-invalid"); // i387 malformed date never string-compares open
     const me315 = await tx.get(doc(db, "users", uid)); // i315 suspended promoters cannot apply (rules enforce too; this gives a friendly error under both rule sets)
     if (me315.exists() && me315.data().suspended === true) throw new Error("account-suspended315");
     const kill324 = await tx.get(doc(db, "siteConfig", "killSwitch324")); // i324 (2.3) fresh kill-switch read
     if (kill324.exists() && normaliseKillSwitch324(kill324.data()).applies)
       throw new Error("kill-switch-applies324"); // owner paused new applications
     const snap = await tx.get(ref);
-    if (snap.exists() && !/withdraw|reject|declin/i.test(String(snap.data().status || "")))
-      throw new Error("duplicate-application");
+    if (snap.exists() && !["withdrawn", "rejected"].includes(appStatus387(snap.data().status)))
+      throw new Error("duplicate-application"); // i387 canonical: "Declined" reapplies, unknown never duplicates
     // i236 allowlist producer: legacy brandUid/caller extras never stored
     tx.set(ref, { campaignId, campaignTitle: String(f.campaignTitle || "Campaign").slice(0,160),
       pitch: String(f.pitch || "").slice(0,2000), price: 0, // i248 rate is Iftopia-set per million counted views; promoter never declares a price
@@ -467,7 +468,10 @@ export async function requestVerification(uid: string) {
   // so this creators write is not denied by the getAfter rule.
   await ownerWrite315(uid, {}, (tx, fs, db) => {
     tx.set(fs.doc(db, "users", uid), { verificationStatus: "pending", verificationRequestedAt: fs.serverTimestamp() }, { merge: true });
-    tx.set(fs.doc(db, "creators", uid), { verificationStatus: "pending" }, { merge: true });
+    // i384 request time on creators too (admin queue ages/orders by it,
+    // was account signup) + stale appeal cleared on a fresh request
+    tx.set(fs.doc(db, "creators", uid), { verificationStatus: "pending",
+      verificationRequestedAt: fs.serverTimestamp(), verificationAppeal: null }, { merge: true });
   });
 }
 export async function savePackages(uid: string, rawPkgs: PkgForm[]) {
@@ -491,7 +495,7 @@ export function dedupeApps236(items: AppDoc[]): AppDoc[] {
 export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string; platformLink?: string; deliveryDate?: string; shortlisted308?: boolean; briefVersion?: string; createdAt?: string };
 function mapApp(id: string, d: Record<string, unknown>): AppDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: s("status", "applied"), quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId"), platformLink: s("platformLink"), deliveryDate: s("deliveryDate"), shortlisted308: d.shortlisted308 === true, briefVersion: s("briefVersion") || undefined, createdAt: isoOf311(d.createdAt) || undefined };
+  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: appStatus387(s("status")) || s("status").trim().toLowerCase() || "applied", /* i387 canonical waiting/selected/rejected/withdrawn; unknown stays visible as-is */ quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId"), platformLink: s("platformLink"), deliveryDate: s("deliveryDate"), shortlisted308: d.shortlisted308 === true, briefVersion: s("briefVersion") || undefined, createdAt: isoOf311(d.createdAt) || undefined };
 }
 async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
   try {
@@ -509,9 +513,9 @@ export async function updateApplicationStatus(id: string, status: string) {
   await timeout(runTransaction(db, async (tx) => { // i311 selected withdraw would orphan slot+order
     const snap = await tx.get(doc(db, "applications", id));
     if (!snap.exists()) throw new Error("application-not-found");
-    const cur311 = String(snap.data().status || "").toLowerCase();
+    const cur311 = appStatus387(snap.data().status); // i387 variants canonical
     if (cur311 === "selected") throw new Error("application-selected-cannot-withdraw311");
-    if (!["applied", "shortlisted", "pending"].includes(cur311)) // i315 exactly the rules' withdrawable set; shortlist flag never revives rejected
+    if (cur311 !== "applied") // i315 waiting only; shortlist flag never revives rejected
       throw new Error("application-not-withdrawable311");
     tx.update(doc(db, "applications", id), { status, updatedAt: serverTimestamp() });
   }), 8000);
@@ -523,7 +527,8 @@ export async function updateApplicationStatus(id: string, status: string) {
 export async function selectApplication239(adminUid: string, applicationId: string,
   opts311?: { overrideBrief311?: boolean; unfundedOverrideReason334?: string }): Promise<string> {
   const { db } = await import("@/lib/firebase");
-  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const { doc, runTransaction, serverTimestamp, collection, query,
+    where, limit } = await import("firebase/firestore"); // i387 drift count
   const appRef = doc(db, "applications", applicationId);
   const baseOrderId314 = `ord-${applicationId}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 130);
   let orderId = baseOrderId314; // i314 may gain -rN suffix if a cancelled order exists
@@ -531,30 +536,67 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     const appSnap = await tx.get(appRef);
     if (!appSnap.exists()) throw new Error("application-not-found");
     const app = appSnap.data();
-    if (app.status === "selected" && typeof app.orderId === "string" && app.orderId) return; // idempotent retry
-    if (app.status !== "applied") throw new Error("application-not-selectable");
+    if (appStatus387(app.status) === "selected" && typeof app.orderId === "string" && app.orderId) return; // idempotent retry
+    if (appStatus387(app.status) !== "applied") throw new Error("application-not-selectable"); // i387 "Applied"/"pending" decidable
     const campRef = doc(db, "campaigns", String(app.campaignId || ""));
     const campSnap = await tx.get(campRef);
     if (!campSnap.exists()) throw new Error("campaign-not-found");
     const camp = campSnap.data();
-    if (["closed","expired","paused","completed","cancelled","canceled","draft","hidden"].includes(String(camp.status || "live"))) // i252 draft/hidden not selectable
+    // i386 canonical status, fail closed: "Closed"/"Paused"/
+    // "archived" used to slip the raw blocklist and stay selectable;
+    // missing status keeps the legacy live meaning.
+    if (campaignStatus386(camp.status, true) !== "live")
       throw new Error("campaign-not-open");
-    if (typeof camp.deadlineDate === "string" && camp.deadlineDate && camp.deadlineDate < todayDhaka314())
-      throw new Error("campaign-deadline-passed"); // i309
-    // i334 (1.1) unfunded/partial selection = warn + override with an
-    // audited reason (owner default: brand may pay late, never silent).
-    // The public funded flag is record-synced, so flag!=true here means
-    // not fully funded by recorded money; UI also prompts for legacy.
+    const dlSel387 = deadlineState387(camp.deadlineDate, todayDhaka314());
+    if (dlSel387 === "passed") throw new Error("campaign-deadline-passed"); // i309
+    if (dlSel387 === "invalid") throw new Error("campaign-deadline-invalid"); // i387
+    // i334+i376 unfunded/partial selection = warn + override with an
+    // audited reason. Truth comes from the campaignFunding RECORD read
+    // in-tx, never the bare funded flag (a legacy/manual label with $0
+    // recorded must not bypass the override at the store layer).
+    const fundSnap376 = await tx.get(doc(db, "campaignFunding", String(app.campaignId || "")));
+    const fundRec376 = fundSnap376.exists() && Number.isInteger(fundSnap376.data().amountCents)
+      ? { amountCents: Number(fundSnap376.data().amountCents),
+          receivedDate: String(fundSnap376.data().receivedDate || ""),
+          method: String(fundSnap376.data().method || ""),
+          reference: String(fundSnap376.data().reference || "") } : null;
     const unfundedReason334 = String(opts311?.unfundedOverrideReason334 || "").trim();
-    if (camp.funded !== true && unfundedReason334.length < 3)
+    if (fundedTruth334({ budgetCents: Number.isInteger(camp.budgetCents)
+          ? Number(camp.budgetCents) : Math.round((Number(camp.budget) || 0) * 100),
+        fundedFlag: camp.funded, record: fundRec376 }).state !== "funded"
+        && unfundedReason334.length < 3)
       throw new Error("unfunded-override-required334");
     const appBv311 = String(app.briefVersion || "");
     if (appBv311.startsWith("bv2-") && appBv311 !== briefVersionOfDoc311(camp) && !opts311?.overrideBrief311)
       throw new Error("brief-changed-since-application"); // i311 terms changed after apply; admin confirms override
     const capacity = Number.isFinite(Number(camp.creatorsNeeded)) ? Math.floor(Number(camp.creatorsNeeded)) : 0;
-    const selected = Number.isInteger(camp.selectedCount239) ? Number(camp.selectedCount239)
+    const counter387 = Number.isInteger(camp.selectedCount239) ? Number(camp.selectedCount239)
       : Number.isFinite(Number(camp.selected)) ? Math.floor(Number(camp.selected)) : 0; // i309 legacy selected counts too
+    // i387 counter drift guard: selectedCount239 is trusted for the
+    // slot cap, so a drifted-low counter (manual edit, legacy doc,
+    // lost increment) would over-select past slots/budget. Count
+    // real selected applications in-tx (bounded at capacity+1) and
+    // take the HIGHER figure; the write below heals the counter.
+    let counted387 = 0;
+    if (capacity > 0) {
+      const txGet387 = tx.get as unknown as (q: unknown) =>
+        Promise<{ docs: { data: () => Record<string, unknown> }[] }>;
+      const selSnap387 = await txGet387(query(collection(db, "applications"),
+        where("campaignId", "==", String(app.campaignId || "")),
+        where("status", "in", statusSpellingVariants379(["selected"])),
+        limit(capacity + 1)));
+      counted387 = selSnap387.docs
+        .filter((x) => appStatus387(x.data().status) === "selected").length;
+    }
+    const heal388 = selectedHeal388(counter387, counted387); // i388 named in audit below
+    const selected = heal388.selected;
     if (capacity <= 0 || selected >= capacity) throw new Error("campaign-full");
+    // i383 legacy campaign whose budget < slots would mint a $0-cap
+    // order (promoter works, approve blocked above $0): refuse select
+    // until budget/slots are fixed, instead of stranding the promoter.
+    const budgetCents383 = Number.isInteger(camp.budgetCents)
+      ? Number(camp.budgetCents) : Math.round((Number(camp.budget) || 0) * 100);
+    if (budgetCents383 < capacity) throw new Error("campaign-cap-zero383");
     // i314 a cancelled order (cancel approved / dispute closed) must not
     // block reselection forever: supersede it with a fresh order id.
     for (let r314 = 1; ; r314++) {
@@ -596,19 +638,21 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     tx.set(doc(db, "auditLogs", `audit-select-${hash311(orderId)}`),
       { actorUid: adminUid, actor: "admin", action: "application.select239", target: applicationId,
         detail: `order ${orderId} slot ${selected + 1}/${capacity}`
-          + (unfundedReason334 ? ` unfunded-override334: ${unfundedReason334.slice(0, 300)}` : ""),
+          + heal388.detail // i388 drift correction never silent
+          + (unfundedReason334 ? ` unfunded-override334: ${cutSafe384(unfundedReason334, 300)}` : ""),
         createdAt: serverTimestamp() }); // i334 override reason audited in-tx
   }), 8000);
   return orderId;
 }
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string; recount341?: { status: string; note: string; at: string } }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string; recount341?: { status: string; note: string; at: string }; recountHistory385?: { status: string; note: string; at: string; prevStatus: string; prevAmountCents386?: number; newAmountCents386?: number; registry387?: string }[]; revisionHistory387?: { note: string; at: string; prevStatus: string; amountCents: number }[]; proofApprovedAt308?: string }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
 // i319 (0.8) adminNote/adminFlag are admin-only surface: promoter-facing
 // reads never carry them in the mapped object (internal notes now live in
 // the admin-only adminNotes collection; legacy order.adminNote values are
 // promoter-visible outcome/revision text only — see resolveDispute308).
+// i391 admin never sees a fake demo state for a missing-status order
 function mapOrder(id: string, d: Record<string, unknown>, admin319 = false): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status", "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status") || (admin319 ? "unknown (no status)" : "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
       : Number.isInteger(d.ratePerMillionCents239) && Number(d.ratePerMillionCents239) > 0 ? Number(d.ratePerMillionCents239) / 100 : undefined, // i308 order stores cents239
       countedViews: typeof d.countedViews === "number" && Number.isFinite(d.countedViews) ? Math.max(0, d.countedViews) : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests), campaignTitle: s("campaignTitle") || undefined,
     adminNote: admin319 ? s("adminNote") || undefined : undefined,
@@ -622,7 +666,25 @@ function mapOrder(id: string, d: Record<string, unknown>, admin319 = false): Ord
     expectedViews338: typeof d.expectedViews338 === "number" && d.expectedViews338 > 0
       ? Math.floor(d.expectedViews338) : undefined, // i338 (1.3)
     logoLink338: normaliseAssetPack(d.assetPack314)?.logoLink || undefined, // i338 logo snapshot thumb
+    revisionHistory387: Array.isArray(d.revisionHistory387)
+      ? (d.revisionHistory387 as Record<string, unknown>[])
+          .filter((x) => x && typeof x === "object")
+          .map((x) => ({ note: String(x.note || ""), at: String(x.at || ""),
+            prevStatus: String(x.prevStatus || ""),
+            amountCents: Number.isInteger(x.amountCents) ? Number(x.amountCents) : 0 }))
+      : undefined, // i387 revision trail
+    proofApprovedAt308: s("proofApprovedAt308") || undefined, // i384 dispute close-block truth in UI
     recount341: (d.recount341 && typeof d.recount341 === "object") ? { status: String((d.recount341 as Record<string, unknown>).status || ""), note: String((d.recount341 as Record<string, unknown>).note || ""), at: String((d.recount341 as Record<string, unknown>).at || "") } : undefined,
+    recountHistory385: Array.isArray(d.recountHistory385)
+      ? (d.recountHistory385 as Record<string, unknown>[])
+        .filter((x) => x && typeof x === "object")
+        .map((x) => ({ status: String(x.status || ""),
+          note: String(x.note || ""), at: String(x.at || ""),
+          prevStatus: String(x.prevStatus || ""),
+          prevAmountCents386: Number.isInteger(x.prevAmountCents386)
+            ? Number(x.prevAmountCents386) : undefined,
+          newAmountCents386: Number.isInteger(x.newAmountCents386)
+            ? Number(x.newAmountCents386) : undefined })) : undefined,
     viewLedger308: Array.isArray(d.viewLedger308) ? (d.viewLedger308 as Record<string, unknown>[])
       .filter((l) => l && typeof l === "object")
       .map((l) => ({ date: String(l.date || ""), views: Number.isFinite(Number(l.views)) ? Math.max(0, Math.floor(Number(l.views))) : 0, note: String(l.note || "") })) : undefined }; // i309 malformed ledger never crashes render
@@ -695,35 +757,75 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
 
 export type PendingUser = { uid: string; name: string; username: string; category: string; location: string; status: string; createdAt?: string; appeal314?: string };
 function mapPending329(id: string, d: Record<string, unknown>): PendingUser {
+  // i384 appeal is stored as {reason, at} (requestVerificationAppeal);
+  // String(object) rendered "[object Object]" and admin decided
+  // appeals blind. Show the reason only while an appeal is actually
+  // pending (a stale appeal must not haunt a fresh request), and age
+  // the queue row from the REQUEST/appeal time, not account signup.
+  const appeal384 = d.verificationAppeal && typeof d.verificationAppeal === "object"
+    ? d.verificationAppeal as Record<string, unknown> : null;
+  const appealPending384 = String(d.verificationStatus || "")
+    .trim().toLowerCase().replace(/[\s-]+/g, "_") === "appeal_pending";
+  const appealReason384 = appealPending384
+    ? String(appeal384?.reason || d.appealReason || "") : "";
   return { uid: id, name: String(d.name || "Creator"), username: String(d.username || ""),
     category: String(d.category || ""), location: String(d.location || ""),
-    status: d.verificationStatus === "appeal_pending" ? "Appeal pending" : "Pending review",
-    appeal314: String(d.verificationAppeal || d.appealReason || "").slice(0, 500) || undefined, // i314 admin sees why
-    createdAt: isoOf311(d.createdAt) || undefined };
+    status: appealPending384 ? "Appeal pending" : "Pending review",
+    appeal314: cutSafe384(appealReason384, 500) || undefined, // i314 admin sees why
+    createdAt: isoOf311(d.verificationRequestedAt)
+      || (appealPending384 ? isoOf311(appeal384?.at) : "")
+      || isoOf311(d.createdAt) || undefined };
 }
 // i329 (0.9) verification queue: ordered, 50/page, cursor.
 export async function fetchPendingUsers(cursor329?: AdminCursor329 | null,
   totalHint329?: number | null): Promise<AdminPage329<PendingUser>> {
   return adminPage329({ col: "creators", totalHint: totalHint329,
-    baseWhere: [["verificationStatus", "in", ["pending", "appeal_pending"]]], // i308 appeals join the queue
+    // i385 FIFO by REQUEST time, not account signup: orderBy
+    // createdAt buried an old request from a new account behind
+    // fresh requests from old accounts. Legacy docs without
+    // verificationRequestedAt switch the queue to the unordered
+    // legacy path (client-sorted by request/appeal/signup fallback)
+    // so they never vanish or sink to the last page.
+    orderField385: "verificationRequestedAt",
+    baseWhere: [["verificationStatus", "in", VERIFY_PENDING_VARIANTS384]], // i308 appeals join; i384 spelling variants too
     map: mapPending329, key: (u) => u.uid,
     sort: (a, b) => byCreatedAsc311({ ...a, id: a.uid }, { ...b, id: b.uid }) }, cursor329); // i311 FIFO
 }
-export async function setVerification(uid: string, approved: boolean) {
+export async function setVerification(uid: string, approved: boolean,
+    expect392?: "pending" | "unverified" | "verified") { // i392 CAS vs stale tab
   const { db } = await import("@/lib/firebase");
-  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   // i268 rejection/revocation also unpublishes: a rejected promoter must
   // not stay publicVisible from an earlier approval. Approval alone does
   // not auto-publish (visibility stays a separate state).
-  const patch = { verified: approved, verificationStatus: approved ? "approved" : "rejected", verificationReviewedAt: serverTimestamp(),
-    ...(approved ? {} : { publicVisible: false }) };
-  const { writeBatch } = await import("firebase/firestore"); const b232 = writeBatch(db); // i232 atomic, never half-verified
-  b232.set(doc(db, "creators", uid), patch, { merge: true });
-  b232.set(doc(db, "users", uid), patch, { merge: true });
-  await timeout(b232.commit(), 8000);
+  // i384 transaction with existence + suspension preconditions: the old
+  // blind merge-write resurrected deleted promoters as zombie partial
+  // docs and could verify a suspended promoter from All-promoters,
+  // bypassing the queue guard. Manual verify from All-promoters stays
+  // allowed (any non-suspended status), stale/deleted does not.
+  await timeout(runTransaction(db, async (tx) => {
+    const cRef384 = doc(db, "creators", uid), uRef384 = doc(db, "users", uid);
+    const [cSnap384, uSnap384] = await Promise.all([tx.get(cRef384), tx.get(uRef384)]);
+    if (!cSnap384.exists()) throw new Error("verification-doc-missing384");
+    // i392 stale-tab guard: queue approve/reject expects a still-
+    // pending request, manual verify expects not-yet-verified,
+    // revoke expects verified — a decision landing in another tab
+    // is never silently overwritten by this one.
+    if (expect392 && !verifyExpect392(cSnap384.data().verificationStatus,
+        cSnap384.data().verified, expect392))
+      throw new Error("verification-changed392");
+    if (approved && (cSnap384.data().suspended === true
+        || (uSnap384.exists() && uSnap384.data().suspended === true)))
+      throw new Error("promoter-suspended-verify384");
+    const patch = { verified: approved, verificationStatus: approved ? "approved" : "rejected",
+      verificationReviewedAt: serverTimestamp(), verificationAppeal: null,
+      ...(approved ? {} : { publicVisible: false }) };
+    tx.update(cRef384, patch);
+    if (uSnap384.exists()) tx.update(uRef384, patch); // never mint a partial users doc
+  }), 8000);
 }
 export type AdminCampaign = { id: string; title: string; brand: string; budget: number; status: string; category?: string; desc?: string; creatorsNeeded?: number; selected?: number; applied?: number; ratePerMillion?: number; platform?: string; deadlineDate?: string; funded?: boolean; assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap; briefVersion?: string; createdAt?: string; budgetCents?: number; rateCents?: number;
-  funding334?: FundedRecord334 | null; fundingKnown334?: boolean; killFeePct342?: number }; // i360 kill-fee mapped, never lost on edit // i334 admin-only brand money record (campaignFunding/{id})
+  funding334?: FundedRecord334 | null; fundingKnown334?: boolean }; // i334 admin-only brand money record (campaignFunding/{id}); i377 kill-fee phantom field removed (no payer/event defined, never moved money)
 // i334 brand money record lives in admin-only campaignFunding/{id},
 // NEVER on the public-readable campaign doc (method/reference would
 // leak to promoters). Reads = records that exist (documentId-in);
@@ -734,30 +836,41 @@ async function attachFunding334(camps: AdminCampaign[]): Promise<AdminCampaign[]
   try {
     const docs = await fetchDocsByIds329("campaignFunding", camps.map((c) => c.id), 50);
     return camps.map((c) => { const d = docs.get(c.id);
-      return { ...c, fundingKnown334: true, funding334: d ? {
-        amountCents: Number.isInteger(d.amountCents) ? Math.max(0, Number(d.amountCents)) : 0,
-        receivedDate: String(d.receivedDate || "").slice(0, 10),
-        method: String(d.method || "").slice(0, 60),
-        reference: String(d.reference || "").slice(0, 120) } : null }; });
+      if (!d) return { ...c, fundingKnown334: true, funding334: null };
+      // i377 instalments are the history; total = their sum (top-level
+      // amountCents mirrors it for aggregates). Legacy doc = 1 instalment.
+      const instalments377 = mapFundingInstalments377(d.instalments377, d);
+      const last377 = instalments377[instalments377.length - 1];
+      return { ...c, fundingKnown334: true, funding334: {
+        // i379 raw sum, never clamped: a negative instalment sum is
+        // corrupt/over-corrected money and must show as-is (funded
+        // truth clamps for state only); clamping here made the form
+        // plan a different delta than the store appended.
+        amountCents: instalments377.length
+          ? fundingInstalmentsTotal377(instalments377)
+          : (Number.isInteger(d.amountCents) ? Number(d.amountCents) : 0),
+        receivedDate: last377 ? last377.receivedDate : String(d.receivedDate || "").slice(0, 10),
+        method: last377 ? last377.method : String(d.method || "").slice(0, 60),
+        reference: last377 ? last377.reference : String(d.reference || "").slice(0, 120),
+        instalments377 } }; });
   } catch { return camps.map((c) => ({ ...c, fundingKnown334: false, funding334: null })); }
 }
 function mapAdminCampaign329(id: string, d: Record<string, unknown>): AdminCampaign {
   const m = mapCampaign(id, d);
   return { id, title: m.title, brand: m.brand, budget: m.budget,
-    status: String(d.status || "draft"), category: m.category, desc: m.desc,
+    status: campaignStatus386(d.status) || String(d.status || "draft").trim().toLowerCase() || "draft", category: m.category, desc: m.desc, // i386 desc was dropped in mapping: Edit/Clone loaded an empty brief and a draft/paused save wiped it
     creatorsNeeded: m.creatorsNeeded, selected: m.selected, applied: m.applied,
     ratePerMillion: m.ratePerMillion, platform: m.platform,
     deadlineDate: m.deadlineDate, funded: m.funded, assetPack: m.assetPack,
     rights: m.rights, briefVersion: m.briefVersion, createdAt: m.createdAt,
-    budgetCents: m.budgetCents, rateCents: m.rateCents,
-    killFeePct342: Number.isFinite(Number(d.killFeePct342)) ? Math.min(100, Math.max(0, Number(d.killFeePct342))) : 0 }; // i360
+    budgetCents: m.budgetCents, rateCents: m.rateCents };
 }
 // i329 (0.9) campaigns: draft/paused (needs a decision) segment first,
 // then the rest oldest-first; 50/page cursor.
 export async function fetchAdminCampaigns(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<AdminCampaign>> {
   const page = await adminPage329({ col: "campaigns",
-    actionable: { field: "status", values: ["draft", "paused"] },
+    actionable: { field: "status", values: statusSpellingVariants379(["draft", "paused"]) },
     map: mapAdminCampaign329, key: (c) => c.id,
     sort: (a, b) => (a.status === "live" ? 0 : 1) - (b.status === "live" ? 0 : 1)
       || String(a.deadlineDate || "9999").localeCompare(String(b.deadlineDate || "9999"))
@@ -784,9 +897,10 @@ export async function setCampaignStatus(id: string, status: string) {
   await timeout(runTransaction(db, async (tx) => { // i313 Go-live cannot bypass live validation
     const snap = await tx.get(doc(db, "campaigns", id));
     if (!snap.exists()) throw new Error("campaign-not-found");
-    const curStatus360 = String(snap.data().status || "draft");
+    const curStatus360 = campaignStatus386(snap.data().status); // i386 legacy spellings
     if (curStatus360 !== status
-        && !(CAMPAIGN_TRANSITIONS360[curStatus360] || []).includes(status))
+        && !(CAMPAIGN_TRANSITIONS360[curStatus360] || []).includes(status)
+        && !(curStatus360 === "" && status === "draft")) // i386 unknown legacy status recovers to draft only
       throw new Error("campaign-transition-invalid360"); // i360 fresh-state guard
     if (status === "live") {
       const d = snap.data();
@@ -794,7 +908,8 @@ export async function setCampaignStatus(id: string, status: string) {
       const rateCents = Number.isInteger(d.rateCents) ? Number(d.rateCents)
         : Number.isInteger(d.ratePerMillionCents) ? Number(d.ratePerMillionCents) : Math.round(Number(d.ratePerMillion || 0) * 100);
       if (!String(d.title || "").trim() || !String(d.brand || "").trim()) throw new Error("campaign-title-brand-required");
-      if (budgetCents <= 0 || !Number.isInteger(d.creatorsNeeded) || Number(d.creatorsNeeded) < 1 || rateCents < 1)
+      if (budgetCents <= 0 || !Number.isInteger(d.creatorsNeeded) || Number(d.creatorsNeeded) < 1 || rateCents < 1
+          || budgetCents < Number(d.creatorsNeeded)) // i383 cap/promoter at least 1c, never a $0-cap live campaign
         throw new Error("campaign-numbers-required");
       if (!String(d.desc || d.brief || "").trim()) throw new Error("campaign-brief-required-live");
       const dl = String(d.deadlineDate || "").slice(0, 10);
@@ -895,9 +1010,17 @@ export function matchSavedSearch(s: SavedSearch, creatorList: Creator[], campaig
 export type TicketDoc = { id: string; subject: string; category: string; status: string; body: string; ownerUid: string; replies: { from: string; text: string }[]; createdAt?: string };
 function mapTicket(id: string, d: Record<string, unknown>): TicketDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, subject: s("subject", "Support ticket"), category: s("category", "General"), status: s("status", "open"),
+  // i384 replies sanitised entry-by-entry: one legacy/corrupt entry
+  // (null, object text) used to throw at render and kill the whole
+  // support tab. Status normalised so "Open" sorts/badges as open.
+  const replies384 = (Array.isArray(d.replies) ? d.replies : [])
+    .filter((r): r is Record<string, unknown> => !!r && typeof r === "object")
+    .map((r) => ({ from: String(r.from || "Promoter"), text: String(r.text || "") }))
+    .filter((r) => r.text);
+  return { id, subject: s("subject", "Support ticket"), category: s("category", "General"),
+    status: s("status", "open").trim().toLowerCase() || "open",
     body: s("body"), ownerUid: s("ownerUid"),
-    replies: Array.isArray(d.replies) ? (d.replies as { from: string; text: string }[]) : [],
+    replies: replies384,
     createdAt: isoOf311(d.createdAt) || undefined };
 }
 export async function createTicketDoc(uid: string, f: Record<string, unknown>): Promise<string> {
@@ -932,7 +1055,7 @@ export async function fetchMyTickets98(uid: string): Promise<{ items: TicketDoc[
 export async function fetchAdminTickets(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<TicketDoc>> {
   return adminPage329({ col: "tickets",
-    actionable: { field: "status", values: ["open"] },
+    actionable: { field: "status", values: OPEN_VARIANTS384 },
     map: (id, d) => mapTicket(id, d), key: (t) => t.id,
     sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
       || byCreatedAsc311(a, b) }, cursor329); // i311 open FIFO; failure throws, never fake-empty
@@ -941,7 +1064,8 @@ export async function fetchAdminTickets(cursor329?: AdminCursor329 | null):
 // Gmail only (mirrors auth.tsx OWNER_ADMIN_EMAIL304 + rules isAdmin email
 // arm). Caller-supplied status/from can never mint a Support reply.
 export const OWNER_ADMIN_EMAIL319 = "mdmahuu811@gmail.com";
-export async function replyTicket(id: string, _from: string, text: string, status313?: string) {
+export async function replyTicket(id: string, _from: string, text: string, status313?: string,
+    opts384?: { expectedReplies384?: number; replyId384?: string }) {
   // i234 sender identity is derived from Firebase Auth, never caller text.
   // i319 previously `from` keyed off caller-passed status313, so any
   // promoter passing "answered" forged a Support reply in the client.
@@ -953,10 +1077,13 @@ export async function replyTicket(id: string, _from: string, text: string, statu
     && (me.email || "").trim().toLowerCase() === OWNER_ADMIN_EMAIL319;
   if (!isSupport319 && status313 && status313 !== "open")
     throw new Error("ticket-status-admin-only319"); // i319 answered/closed are admin transitions
-  const clean239 = text.trim().slice(0, 4000);
+  // i384 over-limit reply throws, never silently cut at 4000 (admin
+  // textarea shows the count and blocks first; promoter keeps draft)
+  const clean239 = text.trim();
   if (!clean239) throw new Error("empty-reply");
+  if (clean239.length > 4000) throw new Error("reply-too-long384");
   // i319 a display name like "Support"/"Admin"/"Iftopia" is not identity.
-  const rawName319 = (me.displayName || "").trim().slice(0, 80);
+  const rawName319 = cutSafe384((me.displayName || "").trim(), 80);
   const from319 = isSupport319 ? "Support"
     : (!rawName319 || /(support|admin|iftopia|official|staff|moderator)/i.test(rawName319) // i319 contains-based, mirrors rules
       ? "Promoter" : rawName319);
@@ -967,25 +1094,55 @@ export async function replyTicket(id: string, _from: string, text: string, statu
     if (!isSupport319 && String(snap.data().ownerUid || "") !== me.uid)
       throw new Error("ticket-not-yours319"); // i319 friendly mirror of rules owner check
     const replies = Array.isArray(snap.data().replies) ? snap.data().replies : [];
+    // i384 idempotent retry: same draft id already appended (timeout
+    // after save) = success without a duplicate Support reply.
+    const replyId384 = String(opts384?.replyId384 || "").slice(0, 80);
+    if (replyId384 && replies.some((r: unknown) => !!r && typeof r === "object"
+        && String((r as Record<string, unknown>).id384 || "") === replyId384)) return;
+    // i384 admin saw N replies; a promoter follow-up since then must
+    // not be silently answered/closed unseen — abort for a refresh.
+    if (isSupport319 && typeof opts384?.expectedReplies384 === "number") {
+      const seen384 = replies.filter((r: unknown) => !!r && typeof r === "object"
+        && String((r as Record<string, unknown>).text || "")).length;
+      if (seen384 !== opts384.expectedReplies384)
+        throw new Error("ticket-changed384");
+    }
     // i315 owner reply reopens a closed/answered ticket to "open" in the
     // same update (replies preserved); admin reply keeps its status313.
     const cur315 = String(snap.data().status || "open").toLowerCase();
     const next315 = isSupport319 && status313 ? status313
       : (["closed", "answered"].includes(cur315) ? "open" : cur315);
     tx.update(ref239, { replies: [...replies, { from: from319, fromUid: me.uid, // i314 never expose admin email to promoters
+      ...(replyId384 ? { id384: replyId384 } : {}),
       text: clean239, at: new Date().toISOString() }],
       status: next315, updatedAt: serverTimestamp() }); // i313 reply+status atomic, retry never duplicates
   }), 8000);
 }
-export async function setTicketStatus(id: string, status: string) {
+export async function setTicketStatus(id: string, status: string,
+    expectedReplies384?: number) {
   if (!["open", "answered", "closed"].includes(status)) throw new Error("ticket-status-invalid313");
   const { auth, db } = await import("@/lib/firebase");
   const me319 = auth.currentUser; // i319 answered/closed are admin-only transitions
   if (status !== "open" && !(me319?.emailVerified === true
       && (me319.email || "").trim().toLowerCase() === OWNER_ADMIN_EMAIL319))
     throw new Error("ticket-status-admin-only319");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "tickets", id), { status, updatedAt: serverTimestamp() }), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  // i384 close/reopen against the reply count admin actually saw: a
+  // promoter follow-up since load must not be closed unseen.
+  await timeout(runTransaction(db, async (tx) => {
+    const ref384 = doc(db, "tickets", id);
+    const snap384 = await tx.get(ref384);
+    if (!snap384.exists()) throw new Error("ticket-not-found");
+    if (typeof expectedReplies384 === "number") {
+      const replies384 = Array.isArray(snap384.data().replies)
+        ? snap384.data().replies : [];
+      const seen384 = replies384.filter((r: unknown) => !!r
+        && typeof r === "object"
+        && String((r as Record<string, unknown>).text || "")).length;
+      if (seen384 !== expectedReplies384) throw new Error("ticket-changed384");
+    }
+    tx.update(ref384, { status, updatedAt: serverTimestamp() });
+  }), 8000);
 }
 
 export type ReviewDoc = { id: string; name: string; stars: number; text: string; when: string; createdAt?: string };
@@ -1037,7 +1194,8 @@ export async function createDisputeDoc(uid: string, f: Record<string, unknown>):
 function mapDispute329(id: string, d: Record<string, unknown>): DisputeDoc {
   const str = (k: string) => String(d[k] || "");
   return { id, orderId: str("orderId"), reason: str("reason"), detail: str("detail"),
-    evidenceLink: str("evidenceLink"), status: str("status") || "open",
+    evidenceLink: str("evidenceLink"), // i384 "Open" sorts/badges as open
+    status: str("status").trim().toLowerCase() || "open",
     raisedBy: str("raisedBy"),
     resolutionReason319: str("resolutionReason319") || undefined, // i319
     resolvedAmountCents319: Number.isInteger(d.resolvedAmountCents319)
@@ -1048,7 +1206,7 @@ function mapDispute329(id: string, d: Record<string, unknown>): DisputeDoc {
 export async function fetchAdminDisputes(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<DisputeDoc>> {
   return adminPage329({ col: "disputes",
-    actionable: { field: "status", values: ["open"] },
+    actionable: { field: "status", values: OPEN_VARIANTS384 },
     map: mapDispute329, key: (d) => d.id,
     sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
       || byCreatedAsc311(a, b) }, cursor329); // i311 open FIFO
@@ -1103,6 +1261,12 @@ export function payoutPaidCents322(p: { status?: unknown; amountCents?: unknown;
 }
 export const payoutRemainingCents322 = (p: Parameters<typeof payoutPaidCents322>[0]): number =>
   Math.max(0, centsOf250(p) - payoutPaidCents322(p));
+// i376 open (still-owed) remainder across a promoter's payout requests:
+// pending/unknown hold their remainder; paid remainder is 0 and failed
+// remainder was refunded, so both are excluded. Unknown fails closed.
+export const openPayoutRemaining376 = (ps: Parameters<typeof payoutPaidCents322>[0][]): number =>
+  ps.reduce((sum, p) => ["pending", "unknown"].includes(payoutStatus98(String(p.status || "")))
+    ? sum + payoutRemainingCents322(p) : sum, 0);
 // Money that must stay out of "available": pending/unknown hold the full
 // request, paid holds full gross, failed holds ONLY the part already
 // sent (0.4: failed partial refunds only the unpaid remainder).
@@ -1138,19 +1302,42 @@ export const trxWarn322 = (method: string, trxId: string): boolean => {
 };
 export type ReceiptInput322 = { trxId: string; paidAt: string; bdtPaisa: number; fxRate: number;
   method: string; usdCents: number; nameMatch: boolean; accountLast3: string };
-export function validateReceipt322(r: ReceiptInput322, ctx: { method: string; account: string }): string[] {
+// i376 canonical last-3: email accounts verify the local part tail
+// (typing "com" verified nothing); everything lowercased so a stored
+// "COM"/"ABC" never false-rejects. bKash/Nagad digits unchanged.
+export const accountTail376 = (account: string): string => {
+  const a = account.replace(/\s+/g, "");
+  const local = a.includes("@") ? a.split("@")[0] : a;
+  return local.replace(/[^A-Za-z0-9]/g, "").slice(-3).toLowerCase();
+};
+export function validateReceipt322(r: ReceiptInput322, ctx: { method: string; account: string;
+  enforceFx376?: boolean; createdAtMs376?: number | null }): string[] {
   const errs: string[] = []; // error codes, UI maps to bn/en
   if (!["bKash", "Nagad", "Binance"].includes(r.method)) errs.push("receipt-method322");
   else if (r.method !== ctx.method) errs.push("receipt-method-mismatch322"); // paid rail must be the requested rail
   if (normalizeTrx371(r.method, r.trxId).length < 8 || normalizeTrx371(r.method, r.trxId).length > 80) errs.push("receipt-trxid322"); // i371 normalized
   const at = Date.parse(r.paidAt);
-  if (!r.paidAt || Number.isNaN(at) || at > Date.now() + 24 * 3600 * 1000) errs.push("receipt-paidat322");
+  // i376 paidAt bounded both ways: not future, not ancient, and never
+  // before the payout request existed (24h clock-skew grace).
+  if (!r.paidAt || Number.isNaN(at) || at > Date.now() + 24 * 3600 * 1000
+      || at < Date.now() - 90 * 24 * 3600 * 1000
+      || (ctx.createdAtMs376 != null && at < ctx.createdAtMs376 - 24 * 3600 * 1000))
+    errs.push("receipt-paidat322");
   if (!Number.isInteger(r.bdtPaisa) || r.bdtPaisa <= 0) errs.push("receipt-bdt322");
   if (!Number.isFinite(r.fxRate) || r.fxRate <= 0 || r.fxRate >= 100000) errs.push("receipt-fx322");
   if (!Number.isInteger(r.usdCents) || r.usdCents <= 0) errs.push("payout-amount-invalid322");
   if (r.nameMatch !== true) errs.push("receipt-namematch322");
-  const tail = ctx.account.replace(/\s+/g, "").slice(-3);
-  if (!tail || r.accountLast3.trim() !== tail) errs.push("receipt-last3-322");
+  // i376 BDT must match USD x FX within 1% (min ৳1 slack) when enforced
+  // (store, unless the owner recorded an audited override reason).
+  if (ctx.enforceFx376 && Number.isInteger(r.bdtPaisa) && r.bdtPaisa > 0
+      && Number.isFinite(r.fxRate) && r.fxRate > 0
+      && Number.isInteger(r.usdCents) && r.usdCents > 0) {
+    const expected376 = Math.round(r.usdCents * r.fxRate);
+    if (Math.abs(r.bdtPaisa - expected376) > Math.max(100, expected376 * 0.01))
+      errs.push("receipt-fx-mismatch376");
+  }
+  const tail = accountTail376(ctx.account);
+  if (!tail || r.accountLast3.trim().toLowerCase() !== tail) errs.push("receipt-last3-322");
   return errs;
 }
 // ৳ echo with lakh grouping (en-IN): ৳1,23,456.50 — display only.
@@ -1261,7 +1448,7 @@ export function duplicateProof338(
   Map<string, string[]> {
   const byCanon338 = new Map<string, string[]>();
   for (const o of orders) {
-    const c = canonicalProofUrl338(o.liveLink || o.proofLink || "");
+    const c = proofFingerprint378(o.liveLink || o.proofLink || ""); // i378 platform:id variants group together
     if (!c) continue;
     byCanon338.set(c, [...(byCanon338.get(c) || []), o.id]);
   }
@@ -1270,6 +1457,238 @@ export function duplicateProof338(
     if (ids.length > 1) for (const id of ids)
       out338.set(id, ids.filter((x) => x !== id));
   return out338;
+}
+// i378 platform content-id fingerprint: the same post shared via
+// different URL shapes (TikTok @user/video vs share params, Facebook
+// watch?v= vs /videos/ vs /reel/, YouTube shorts vs watch vs youtu.be,
+// Instagram reel vs p) must be ONE registry claim. Extractable
+// platform:id wins; anything else falls back to the canonical URL.
+// Shortlinks that hide the id (vm./vt.tiktok.com, fb.watch, FB
+// /share/v/ codes) cannot be resolved client-side, so they claim by
+// canonical shortlink only — a shortlink and its long form of the
+// same post still differ (documented remainder, loaded-duplicate
+// banner + owner override are the soft net).
+export function proofFingerprint378(raw: unknown): string {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  let u: URL;
+  try { u = new URL(s); } catch { return ""; }
+  if (!/^https?:$/.test(u.protocol)) return "";
+  const host = u.hostname.toLowerCase().replace(/^(www|m|mobile)\./, "");
+  const path = u.pathname.replace(/\/+$/, "") || "/";
+  const params = new URLSearchParams(u.search);
+  const yt378 = host === "youtu.be" ? path.slice(1).split("/")[0]
+    : (host === "youtube.com" || host.endsWith(".youtube.com")
+        || host === "youtube-nocookie.com")
+      ? (path === "/watch" ? params.get("v") || ""
+        : (path.match(/^\/(?:shorts|live|embed|v)\/([^/]+)/) || [])[1] || "")
+      : "";
+  if (/^[A-Za-z0-9_-]{6,20}$/.test(yt378)) return `youtube:${yt378}`;
+  if (host === "tiktok.com") {
+    const m378 = path.match(/\/(?:video|photo)\/(\d{6,25})(?:\/|$)/)
+      || path.match(/^\/embed\/v2\/(\d{6,25})/)
+      || path.match(/^\/share\/video\/(\d{6,25})/);
+    if (m378) return `tiktok:${m378[1]}`;
+    const item378 = params.get("item_id") || params.get("aweme_id") || "";
+    if (/^\d{6,25}$/.test(item378)) return `tiktok:${item378}`;
+  }
+  if (host === "facebook.com" || host.endsWith(".facebook.com")
+      || host === "fb.com") {
+    const v378 = params.get("v") || params.get("video_id") || "";
+    if (/^\d{6,25}$/.test(v378) && (path === "/watch" || path.startsWith("/watch/")))
+      return `facebook:${v378}`;
+    const m378 = path.match(/\/(?:videos|reel|reels)\/(\d{6,25})(?:\/|$)/)
+      || path.match(/\/posts\/(\d{6,25})(?:\/|$)/);
+    if (m378) return `facebook:${m378[1]}`;
+    const fbid378 = params.get("story_fbid") || params.get("fbid") || "";
+    if (/^\d{6,25}$/.test(fbid378)) return `facebook:${fbid378}`;
+  }
+  if (host === "instagram.com") {
+    const m378 = path.match(/^\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]{5,30})(?:\/|$)/);
+    if (m378) return `instagram:${m378[1]}`;
+  }
+  const c378 = canonicalProofUrl338(s);
+  return c378 ? `url:${c378}` : "";
+}
+// i379 weak fingerprint: shortlinks / platform links with no
+// extractable post id claim by canonical URL only, so the same post
+// via its long form would NOT collide in the registry. Client-side
+// mitigation (no server resolve): admin UI warns + confirms with the
+// amount before money releases on a weak link. Generic url: links on
+// unknown hosts are NOT weak (canonical URL is their identity).
+export function proofFingerprintWeak379(raw: unknown): boolean {
+  const fp379 = proofFingerprint378(raw);
+  if (!fp379.startsWith("url:")) return false;
+  let u379: URL;
+  try { u379 = new URL(String(raw || "").trim()); } catch { return true; }
+  const host379 = u379.hostname.toLowerCase().replace(/^(www|m|mobile)\./, "");
+  const path379 = u379.pathname.toLowerCase();
+  if (["vm.tiktok.com", "vt.tiktok.com", "fb.watch", "bit.ly",
+       "tinyurl.com", "t.co", "goo.gl", "rb.gy", "cutt.ly",
+       "shorturl.at", "is.gd", "s.id"].includes(host379)) return true;
+  if (host379 === "tiktok.com" && /^\/t\//.test(path379)) return true;
+  if ((host379 === "facebook.com" || host379.endsWith(".facebook.com")
+       || host379 === "instagram.com") && path379.startsWith("/share/"))
+    return true;
+  // known platform host but no post id extracted = identity unknown
+  return ["tiktok.com", "facebook.com", "instagram.com", "youtube.com",
+    "youtu.be", "fb.com"].some((h379) => host379 === h379
+    || host379.endsWith("." + h379));
+}
+// i378 synchronous SHA-256 (pure, selftest-vector-verified): registry
+// doc ids must not collide on long/encoded URLs the way the short
+// i377 hash could; sync so transaction write phases stay sync.
+export function sha256Hex378(text: string): string {
+  const K378 = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const bytes378 = new TextEncoder().encode(text);
+  const bitLen378 = bytes378.length * 8;
+  const padded378 = new Uint8Array(((bytes378.length + 9 + 63) >> 6) << 6);
+  padded378.set(bytes378); padded378[bytes378.length] = 0x80;
+  const dv378 = new DataView(padded378.buffer);
+  dv378.setUint32(padded378.length - 4, bitLen378 >>> 0);
+  dv378.setUint32(padded378.length - 8, Math.floor(bitLen378 / 4294967296));
+  let h378 = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w378 = new Uint32Array(64);
+  const rotr378 = (x: number, n: number) => (x >>> n) | (x << (32 - n));
+  for (let off378 = 0; off378 < padded378.length; off378 += 64) {
+    for (let i378 = 0; i378 < 16; i378++)
+      w378[i378] = dv378.getUint32(off378 + i378 * 4);
+    for (let i378 = 16; i378 < 64; i378++) {
+      const s0378 = rotr378(w378[i378 - 15], 7) ^ rotr378(w378[i378 - 15], 18)
+        ^ (w378[i378 - 15] >>> 3);
+      const s1378 = rotr378(w378[i378 - 2], 17) ^ rotr378(w378[i378 - 2], 19)
+        ^ (w378[i378 - 2] >>> 10);
+      w378[i378] = (w378[i378 - 16] + s0378 + w378[i378 - 7] + s1378) >>> 0;
+    }
+    let [a378, b378, c378, d378, e378, f378, g378, hh378] = h378;
+    for (let i378 = 0; i378 < 64; i378++) {
+      const t1378 = (hh378 + (rotr378(e378, 6) ^ rotr378(e378, 11) ^ rotr378(e378, 25))
+        + ((e378 & f378) ^ (~e378 & g378)) + K378[i378] + w378[i378]) >>> 0;
+      const t2378 = ((rotr378(a378, 2) ^ rotr378(a378, 13) ^ rotr378(a378, 22))
+        + ((a378 & b378) ^ (a378 & c378) ^ (b378 & c378))) >>> 0;
+      hh378 = g378; g378 = f378; f378 = e378; e378 = (d378 + t1378) >>> 0;
+      d378 = c378; c378 = b378; b378 = a378; a378 = (t1378 + t2378) >>> 0;
+    }
+    h378 = h378.map((x378, i378) =>
+      (x378 + [a378, b378, c378, d378, e378, f378, g378, hh378][i378]) >>> 0);
+  }
+  return h378.map((x378) => x378.toString(16).padStart(8, "0")).join("");
+}
+// i377 durable duplicate-proof registry, i378 fingerprint-keyed:
+// duplicateProof338 only sees LOADED orders, so the same post approved
+// on two campaigns/promoters (one unloaded) could be paid twice.
+// proofRegistry377/{pr2-sha256(fingerprint)} is written in the SAME
+// transaction that releases money (proof approve, dispute release,
+// frozen-proof correction): first approval registers the fingerprint;
+// a later approval of the same fingerprint on a DIFFERENT order blocks
+// with the first order + amount shown, unless the owner records an
+// audited override reason (appended to overrides377, first
+// registration never overwritten). Legacy i377 entries
+// (pr-hash(canonical)) are read in the same tx and honoured as claims,
+// so pre-i378 registrations still block; own legacy entries migrate
+// to the pr2 doc on touch. Claims are NEVER deleted (i378): a
+// corrected-away proof stays claimed forever, so the old post can
+// never be paid again on another order; legitimate reuse goes through
+// the audited override reason. Registry failure fails the tx closed.
+export const proofRegistryId377 = (canonical: string): string =>
+  `pr-${hash311(canonical)}`; // i378 legacy i377 doc id (read-only compat)
+export const proofRegistryId378 = (fingerprint: string): string =>
+  `pr2-${sha256Hex378(fingerprint)}`;
+const proofLinkOf378 = (d: Record<string, unknown>): string =>
+  (d.proof && typeof d.proof === "object"
+    ? String((d.proof as Record<string, unknown>).liveLink || "") : "")
+  || String(d.proofLink || "");
+export const proofCanonicalOf377 = (d: Record<string, unknown>): string =>
+  canonicalProofUrl338(proofLinkOf378(d));
+export const proofFingerprintOf378 = (d: Record<string, unknown>): string =>
+  proofFingerprint378(proofLinkOf378(d));
+type ProofRegArgs377 = { orderId: string; creatorUid: string; campaignId: string;
+  amountCents: number; views: number; canonical: string; fingerprint: string;
+  overrideReason?: string; actorUid?: string };
+type ProofRegSnap378 = { exists: () => boolean;
+  data: () => Record<string, unknown> };
+type ProofRegSnaps378 = { snap: ProofRegSnap378 | null;
+  legacySnap: ProofRegSnap378 | null };
+// Read phase (before any tx write): new pr2 doc + legacy i377 doc.
+async function readProofRegistry377(tx: { get: (r: never) => Promise<never> },
+  db: unknown, doc: (...a: never[]) => never,
+  canonical: string, fingerprint: string): Promise<ProofRegSnaps378> {
+  if (!fingerprint) return { snap: null, legacySnap: null };
+  const snap = await tx.get(doc(db as never, "proofRegistry377" as never,
+    proofRegistryId378(fingerprint) as never) as never) as ProofRegSnap378;
+  const legacySnap = canonical ? await tx.get(doc(db as never,
+    "proofRegistry377" as never,
+    proofRegistryId377(canonical) as never) as never) as ProofRegSnap378 : null;
+  return { snap, legacySnap };
+}
+// Write phase: register / refresh own entry / audited override / block.
+function applyProofRegistry377(tx: {
+    set: (r: never, d: never) => void; update: (r: never, d: never) => void },
+  db: unknown, doc: (...a: never[]) => never,
+  serverTimestamp: () => unknown,
+  snaps: ProofRegSnaps378 | null,
+  a: ProofRegArgs377): void {
+  if (!a.fingerprint) return;
+  const ref = doc(db as never, "proofRegistry377" as never,
+    proofRegistryId378(a.fingerprint) as never);
+  const create378 = () => tx.set(ref as never, {
+    canonical377: a.canonical.slice(0, 500),
+    fingerprint378: a.fingerprint.slice(0, 600),
+    orderId: a.orderId, creatorUid: a.creatorUid.slice(0, 128),
+    campaignId: a.campaignId.slice(0, 200), amountCents: a.amountCents,
+    views377: a.views, overrides377: [],
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp() } as never);
+  const blocker378 = snaps?.snap?.exists() ? snaps.snap
+    : snaps?.legacySnap?.exists() ? snaps.legacySnap : null;
+  if (!blocker378) { create378(); return; }
+  const reg = blocker378.data();
+  const isNew378 = blocker378 === snaps?.snap;
+  if (isNew378 && String(reg.fingerprint378 || "") !== a.fingerprint)
+    throw new Error("proof-registry-collision377"); // hash collision: fail closed
+  if (!isNew378 && String(reg.canonical377 || "") !== a.canonical)
+    throw new Error("proof-registry-collision377"); // legacy hash collision
+  // i379 re-approve must not loop: an order already recorded as an
+  // audited override (or the legacy first owner after an override
+  // created the pr2 doc under the other order) releases again
+  // without re-typing the reason. No write: first registration and
+  // the append-only overrides list stay untouched (rules prefix).
+  const regs379 = [snaps?.snap, snaps?.legacySnap]
+    .filter((x379) => x379?.exists())
+    .map((x379) => x379!.data());
+  if (regs379.some((r379) => Array.isArray(r379.overrides377)
+      && r379.overrides377.some((x379) => x379 && typeof x379 === "object"
+        && String((x379 as Record<string, unknown>).orderId || "") === a.orderId)))
+    return; // i379 already-overridden order: audited once, no loop
+  if (String(reg.orderId || "") === a.orderId) {
+    if (isNew378) tx.update(ref as never, { amountCents: a.amountCents,
+      views377: a.views, updatedAt: serverTimestamp() } as never);
+    else create378(); // i378 own legacy claim migrates to pr2 doc
+    return;
+  }
+  if (regs379.some((r379) => String(r379.orderId || "") === a.orderId))
+    return; // i379 legacy first owner; pr2 doc belongs to the override
+  const reason = cutSafe384(String(a.overrideReason || "").trim(), 300);
+  const prevOverrides = Array.isArray(reg.overrides377) ? reg.overrides377 : [];
+  if (reason.length < 3 || prevOverrides.length >= 20)
+    throw new Error(`proof-duplicate-registry377|${String(reg.orderId || "")}`
+      + `|${Number.isInteger(reg.amountCents) ? Number(reg.amountCents) : 0}`
+      + `|${String(reg.campaignId || "")}|${String(reg.creatorUid || "")}`
+      + `|${a.amountCents}`);
+  if (isNew378) {
+    if (!prevOverrides.some((x) => x && typeof x === "object"
+        && String((x as Record<string, unknown>).orderId || "") === a.orderId))
+      tx.update(ref as never, { overrides377: [...prevOverrides,
+        { orderId: a.orderId, amountCents: a.amountCents, reason,
+          at: new Date().toISOString() }], updatedAt: serverTimestamp() } as never);
+  } else create378(); // i378 override vs legacy claim: pr2 doc + audit below
+  tx.set(doc(db as never, "auditLogs" as never,
+    `audit-proof-dup-override377-${hash311(a.orderId + "|" + a.fingerprint)}` as never) as never,
+    { actorUid: a.actorUid || "admin", actor: "admin",
+      action: "proof.duplicate-override377", target: a.orderId.slice(0, 160),
+      detail: `${reason} · first ${String(reg.orderId || "")} `
+        + `${Number.isInteger(reg.amountCents) ? Number(reg.amountCents) : 0}c `
+        + `· this ${a.amountCents}c · ${a.fingerprint.slice(0, 120)}`.slice(0, 500),
+      createdAt: serverTimestamp() } as never);
 }
 // 1.4 payout run: pending only, grouped bKash -> Nagad -> Binance (owner
 // does one app at a time), oldest first inside a group. Unknown legacy
@@ -1318,7 +1737,7 @@ export function payoutCsv338(rows: PayoutCsvRow338[],
     (p.receipts322 || []).map((r) => maskTrx322(r.trxId)).join(" "),
     ((p.receipts322 || []).reduce((sum, r) => sum + (r.bdtPaisa || 0), 0) / 100).toFixed(2),
     (p.receipts322 || []).length ? p.receipts322![p.receipts322!.length - 1].paidAt : ""]);
-  return { csv: "\uFEFF" + [head338, ...body338].map((r) => r.map(csvCell338).join(",")).join("\n"),
+  return { csv: "\uFEFF" + [head338, ...body338].map((r) => r.map(csvCell338).join(",")).join("\r\n"), // i381 CRLF
     count: kept338.length }; // BOM: Bengali names open correctly in Excel
 }
 // Masked run summary for share/copy (1.4): counts + remaining per method,
@@ -1432,41 +1851,50 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
       return Math.round(sumField ? (d.s || 0) : (d.n || 0)); // i371 no clamp, negative truth shown
     } catch { return null; }
   };
-  const pend = ["requested", "processing", "pending", "approved", "scheduled", "in progress", "Requested", "Processing", "Pending", "Approved", "Scheduled", "In progress"]; // i371 variants
-  const avail = ["pending payment", "payment pending", "completed", "complete"];
+  const pend = PAYOUT_PENDING_VARIANTS379; // i384 same spellings as queue/triage
+  const avail = ORDER_AVAILABLE_VARIANTS384;
   const entries: [string, Promise<number | null>][] = [
     ["budgetAll", agg("campaigns", null, null, "budgetCents")],
-    ["budgetLive", agg("campaigns", "status", ["live"], "budgetCents")],
-    ["budgetPaused", agg("campaigns", "status", ["paused"], "budgetCents")],
-    ["budgetDraft", agg("campaigns", "status", ["draft"], "budgetCents")],
-    ["budgetClosed", agg("campaigns", "status", ["closed", "completed", "cancelled"], "budgetCents")],
-    ["campsAll", agg("campaigns", null, null)], ["campsLive", agg("campaigns", "status", ["live"])],
-    ["campsDraft", agg("campaigns", "status", ["draft"])], ["campsPaused", agg("campaigns", "status", ["paused"])],
-    ["campsClosed", agg("campaigns", "status", ["closed", "completed", "cancelled"])],
+    ["budgetLive", agg("campaigns", "status", statusSpellingVariants379(["live"]), "budgetCents")],
+    ["budgetPaused", agg("campaigns", "status", statusSpellingVariants379(["paused"]), "budgetCents")],
+    ["budgetDraft", agg("campaigns", "status", statusSpellingVariants379(["draft"]), "budgetCents")],
+    ["budgetClosed", agg("campaigns", "status", statusSpellingVariants379(["closed", "completed", "cancelled"]), "budgetCents")],
+    ["campsAll", agg("campaigns", null, null)], ["campsLive", agg("campaigns", "status", statusSpellingVariants379(["live"]))],
+    ["campsDraft", agg("campaigns", "status", statusSpellingVariants379(["draft"]))], ["campsPaused", agg("campaigns", "status", statusSpellingVariants379(["paused"]))],
+    ["campsClosed", agg("campaigns", "status", statusSpellingVariants379(["closed", "completed", "cancelled"]))],
     ["funded", agg("campaignFunding", null, null, "amountCents")],
     ["ordersAll", agg("orders", null, null)],
     ["ordersAmount", agg("orders", null, null, "amountCents")],
     ["ordersPaid", agg("orders", null, null, "paidCents311")],
     ["ordersViews", agg("orders", null, null, "countedViews")],
     ["availAmount", agg("orders", "status", avail, "amountCents")],
-    ["pendAmount360", agg("orders", "status", ["approved", "proof approved"], "amountCents")],
-    ["pendPaid360", agg("orders", "status", ["approved", "proof approved"], "paidCents311")],
+    ["pendAmount360", agg("orders", "status", ORDER_PENDING_VARIANTS384, "amountCents")],
+    ["pendPaid360", agg("orders", "status", ORDER_PENDING_VARIANTS384, "paidCents311")],
     ["availPaid", agg("orders", "status", avail, "paidCents311")],
-    ["proofWaiting", agg("orders", "status", ["proof_submitted", "Proof submitted", "submitted", "under review"])],
-    ["selectedApps", agg("applications", "status", ["selected"])],
-    ["appliedApps", agg("applications", "status", ["applied"])],
-    ["rejectedApps", agg("applications", "status", ["rejected"])],
+    ["proofWaiting", agg("orders", "status", ORDER_PROOF_VARIANTS384)],
+    // i375 disputed at-stake (same status set as liability board;
+    // orders status+amountCents / status+paidCents311 indexes exist)
+    ["disputedCount375", agg("orders", "status", ORDER_DISPUTED_VARIANTS384)],
+    ["disputedAmount375", agg("orders", "status", ORDER_DISPUTED_VARIANTS384, "amountCents")],
+    ["disputedPaid375", agg("orders", "status", ORDER_DISPUTED_VARIANTS384, "paidCents311")],
+    ["selectedApps", agg("applications", "status", statusSpellingVariants379(["selected"]))],
+    ["appliedApps", agg("applications", "status", statusSpellingVariants379(["applied"]))],
+    ["rejectedApps", agg("applications", "status", statusSpellingVariants379(["rejected"]))],
+    ["withdrawnApps384", agg("applications", "status", statusSpellingVariants379(["withdrawn"]))],
+    ["appsAll384", agg("applications", null, null)],
+    ["payoutPaidGross384", agg("payoutRequests", "status", PAYOUT_PAID_VARIANTS384, "amountCents")],
+    ["payoutPaidStatusPaid384", agg("payoutRequests", "status", PAYOUT_PAID_VARIANTS384, "paidCents322")],
     ["payoutGross", agg("payoutRequests", null, null, "amountCents")],
     ["payoutPaid", agg("payoutRequests", null, null, "paidCents322")],
     ["payoutPendingGross", agg("payoutRequests", "status", pend, "amountCents")],
     ["payoutPendingPaid", agg("payoutRequests", "status", pend, "paidCents322")],
-    ["payoutFailed", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled", "canceled", "failure", "declined", "Failed", "Returned", "Rejected", "Cancelled", "Canceled"])],
-    ["payoutFailedGross", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled", "canceled", "failure", "declined", "Failed", "Returned", "Rejected", "Cancelled", "Canceled"], "amountCents")],
-    ["payoutFailedPaid", agg("payoutRequests", "status", ["failed", "returned", "rejected", "cancelled", "canceled", "failure", "declined", "Failed", "Returned", "Rejected", "Cancelled", "Canceled"], "paidCents322")], // i368 sent part of failed
+    ["payoutFailed", agg("payoutRequests", "status", PAYOUT_FAILED_VARIANTS384)],
+    ["payoutFailedGross", agg("payoutRequests", "status", PAYOUT_FAILED_VARIANTS384, "amountCents")],
+    ["payoutFailedPaid", agg("payoutRequests", "status", PAYOUT_FAILED_VARIANTS384, "paidCents322")], // i368 sent part of failed
     ["bkashPaid", agg("payoutRequests", "method", ["bKash"], "paidCents322")], // i368 method paid USD
     ["nagadPaid", agg("payoutRequests", "method", ["Nagad"], "paidCents322")],
     ["binancePaid", agg("payoutRequests", "method", ["Binance"], "paidCents322")],
-    ["payoutPaidCount", agg("payoutRequests", "status", ["paid"])],
+    ["payoutPaidCount", agg("payoutRequests", "status", PAYOUT_PAID_VARIANTS384)],
     ["bkashPendingGross", agg("payoutRequests", "status", pend, "amountCents", ["method", "bKash"])],
     ["bkashPendingPaid", agg("payoutRequests", "status", pend, "paidCents322", ["method", "bKash"])],
     ["bkashGross", agg("payoutRequests", "method", ["bKash"], "amountCents")],
@@ -1486,19 +1914,52 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
   const sub = (a: string, b: string) => out[a] !== null && out[b] !== null ? out[a]! - out[b]! : null; // i371 no clamp
   out.available = sub("availAmount", "availPaid"); // gross, INCL. reserved slice
   out.pendingApproved = sub("pendAmount360", "pendPaid360"); // i360 approved, not available
-  out.owedTotal = out.available !== null && out.pendingApproved !== null
-    ? out.available + out.pendingApproved : null; // i360 = liability Σ owed
   out.reserved = sub("payoutPendingGross", "payoutPendingPaid");
-  out.availableUnrequested = out.available !== null && out.reserved !== null
-    ? out.available - out.reserved : null; // i360 negative = over-reserved, shown
+  // i384 Σ owed = liability board formula exactly (owed/coverage are
+  // finalised below, after the i385 unknown-status remainder joins
+  // reserved — both boards must count the same claims).
   out.ordersRemaining = sub("ordersAmount", "ordersPaid");
+  out.disputed375 = sub("disputedAmount375", "disputedPaid375"); // i375 at stake, not in Σ owed
   out.payoutRemaining = sub("payoutPendingGross", "payoutPendingPaid"); // i355 failed/paid never counted remaining
   out.payoutFailedReturned = sub("payoutFailedGross", "payoutFailedPaid"); // i368 remainder returned to balance
   out.bkashPending = sub("bkashPendingGross", "bkashPendingPaid");
   out.nagadPending = sub("nagadPendingGross", "nagadPendingPaid");
   out.binancePending = sub("binancePendingGross", "binancePendingPaid");
+  // i384 residual buckets so every tile reconciles: unknown-status
+  // payout money (held as owed by the loaded fallback, previously
+  // invisible here), other-method money, other-status order amount
+  const resid384 = (total: string, parts: string[]) =>
+    out[total] !== null && parts.every((k) => out[k] !== null)
+      ? out[total]! - parts.reduce((a, k) => a + out[k]!, 0) : null;
+  out.payoutUnknownGross384 = resid384("payoutGross",
+    ["payoutPendingGross", "payoutFailedGross", "payoutPaidGross384"]);
+  out.payoutUnknownPaid384 = resid384("payoutPaid",
+    ["payoutPendingPaid", "payoutFailedPaid", "payoutPaidStatusPaid384"]);
+  out.payoutUnknownRemaining384 = out.payoutUnknownGross384 !== null
+      && out.payoutUnknownPaid384 !== null
+    ? out.payoutUnknownGross384 - out.payoutUnknownPaid384 : null;
+  out.otherMethodPending384 = out.payoutRemaining !== null
+      && [out.bkashPending, out.nagadPending, out.binancePending]
+        .every((v) => v !== null)
+    ? out.payoutRemaining - out.bkashPending! - out.nagadPending!
+      - out.binancePending! : null;
+  out.otherMethodPaid384 = resid384("payoutPaid",
+    ["bkashPaid", "nagadPaid", "binancePaid"]);
+  out.otherMethodGross384 = resid384("payoutGross",
+    ["bkashGross", "nagadGross", "binanceGross"]);
+  out.ordersOtherAmount384 = resid384("ordersAmount",
+    ["availAmount", "pendAmount360", "disputedAmount375"]);
+  // i385 reserved = pending + unknown-status remainder, exactly the
+  // liability board + loaded fallback; Σ owed/coverage from that.
+  out.reserved = out.reserved !== null && out.payoutUnknownRemaining384 !== null
+    ? out.reserved + out.payoutUnknownRemaining384 : null;
+  out.owedTotal = out.available !== null && out.pendingApproved !== null
+      && out.reserved !== null
+    ? Math.max(out.available, out.reserved) + out.pendingApproved : null;
+  out.availableUnrequested = out.available !== null && out.reserved !== null
+    ? out.available - out.reserved : null; // negative = over-reserved, shown
   out.coverage = out.funded !== null && out.owedTotal !== null && out.payoutPaid !== null
-    ? out.funded - out.payoutPaid - out.owedTotal : null; // i371 coverage = funded - already paid - owed
+    ? out.funded - out.payoutPaid - out.owedTotal : null; // i371 funded - paid - owed
   return out;
 }
 
@@ -1508,25 +1969,81 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
 // queue); one collection failing (e.g. rules not yet published) never
 // kills the whole backup — it is named in `failed`, counts per
 // collection ride along, truncation stays explicit.
-export async function exportAdminBackup343(): Promise<{ at: string; truncated: string[];
-  failed: string[]; counts: Record<string, number>; data: Record<string, unknown[]> }> {
+export const BACKUP_CAP380 = 5000; // i380 per-collection export cap
+// i381 one collection list for export + count preflight + UI scope
+// picker, so the three can never drift apart.
+export const BACKUP_COLS381 = ["campaigns", "applications", "orders", "payoutRequests", "creators", "users",
+  "tickets", "disputes", "reports", "auditLogs", "campaignFunding", "promoterAdmin341",
+  "contactMessages", "reviews", "notifications", "siteConfig", "payoutLedger353",
+  "payoutTrxIds353", "adminNotes", "mailQueue343", "proofRegistry377",
+  "reportStatus", "usernames"] as const; // i368+i377+i379 every live collection
+// i381 count-only preflight: warn BEFORE downloading a huge JSON on
+// a phone (23 collections × 5000 cap). Aggregates only, no doc reads;
+// a failed count is null = unknown, never guessed as 0.
+export async function fetchBackupCounts381(only381?: string):
+    Promise<Record<string, number | null>> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
-  const cols = ["campaigns", "applications", "orders", "payoutRequests", "creators", "users",
-    "tickets", "disputes", "reports", "auditLogs", "campaignFunding", "promoterAdmin341",
-    "contactMessages", "reviews", "notifications", "siteConfig", "payoutLedger353",
-    "payoutTrxIds353", "adminNotes", "mailQueue343"]; // i368 missing collections added
+  const cols = BACKUP_COLS381.filter((c) => !only381 || c === only381);
+  const out: Record<string, number | null> = {};
+  await Promise.all(cols.map(async (col) => {
+    try { const c = await timeout(
+        fs.getCountFromServer(fs.collection(db, col)));
+      out[col] = c.data().count;
+    } catch { out[col] = null; }
+  }));
+  return out;
+}
+export async function exportAdminBackup343(opts381?: {
+    only381?: string; // i381 single-collection chunk (phone-safe)
+    onProgress381?: (col: string, doneCols: number, totalCols: number) => void;
+  }): Promise<{ at: string; truncated: string[];
+  failed: string[]; counts: Record<string, number>;
+  totals380: Record<string, number | null>; cap380: number;
+  scope381: string; data: Record<string, unknown[]> }> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const cols = BACKUP_COLS381.filter((c) =>
+    !opts381?.only381 || c === opts381.only381);
   const data: Record<string, unknown[]> = {}; const truncated: string[] = [];
   const failed: string[] = []; const counts: Record<string, number> = {};
+  const totals380: Record<string, number | null> = {};
   for (const col of cols) {
     try {
-      const snap = await timeout(fs.getDocs(fs.query(fs.collection(db, col), fs.limit(501))));
-      if (snap.size > 500) truncated.push(col);
-      data[col] = snap.docs.slice(0, 500).map((d) => ({ id: d.id, ...d.data() }));
-      counts[col] = data[col].length;
-    } catch { failed.push(col); data[col] = []; counts[col] = 0; } // i368 named, never silent
+      // i380 deterministic documentId order + cursor pagination to
+      // the cap (was: unordered first-500, arbitrary subset, silent
+      // beyond the name). Total from count aggregate so truncation
+      // carries the real missing count, not just a collection name.
+      try { const c380 = await timeout(
+          fs.getCountFromServer(fs.collection(db, col)));
+        totals380[col] = c380.data().count;
+      } catch { totals380[col] = null; } // unknown total, named below
+      const rows380: unknown[] = [];
+      let after380: unknown = null;
+      while (rows380.length < BACKUP_CAP380) {
+        const want380 = Math.min(500, BACKUP_CAP380 - rows380.length);
+        const cons380: unknown[] = [fs.orderBy(fs.documentId())];
+        if (after380) cons380.push(fs.startAfter(after380 as never));
+        cons380.push(fs.limit(want380));
+        const snap = await timeout(fs.getDocs(
+          fs.query(fs.collection(db, col), ...(cons380 as never[]))));
+        rows380.push(...snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        if (snap.size < want380) break; // exhausted
+        after380 = snap.docs[snap.docs.length - 1];
+      }
+      data[col] = rows380;
+      counts[col] = rows380.length;
+      if (backupTruncated380(totals380[col], rows380.length, BACKUP_CAP380))
+        truncated.push(col);
+    } catch { failed.push(col); data[col] = []; counts[col] = 0;
+      if (!(col in totals380)) totals380[col] = null; } // i368 named, never silent
+    // i381 progress per finished collection (phone never looks frozen)
+    try { opts381?.onProgress381?.(col,
+      Object.keys(counts).length, cols.length); } catch {}
   }
-  return { at: new Date().toISOString(), truncated, failed, counts, data };
+  return { at: new Date().toISOString(), truncated, failed, counts,
+    totals380, cap380: BACKUP_CAP380,
+    scope381: opts381?.only381 || "all", data };
 }
 // i343 (2.2) reconciliation over loaded rows: paid vs paidCents vs held.
 export function reconcile343(payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[],
@@ -1544,8 +2061,530 @@ export function auditCsv368(rows: { when?: string; actor?: string; action: strin
   target: string; detail?: string }[]): string {
   const head368 = ["when", "actor", "action", "target", "detail"];
   const body368 = rows.map((e) => [e.when || "", e.actor || "", e.action, e.target, e.detail || ""]);
-  return "\uFEFF" + [head368, ...body368].map((r) => r.map(csvCell338).join(",")).join("\n");
+  return "\uFEFF" + [head368, ...body368].map((r) => r.map(csvCell338).join(",")).join("\r\n"); // i381 CRLF
 }
+// i380-pure-start (accumulate R8: admin search / self-guard /
+// announcement draft-vs-live / backup truncation). Pure only —
+// selftest extracts this block standalone.
+// i380 admin search: match VISIBLE meaningful fields only. The old
+// JSON.stringify match hit hidden/internal fields (wallet numbers,
+// rights maps, brief versions, funding internals) and missed what
+// the owner actually sees/types: "$1,250.50" vs amountCents 125050,
+// "@md_mahuu" vs "md mahuu", promoter name looked up outside the
+// payout row, Dhaka calendar date vs UTC stamp.
+const norm380 = (s: unknown): string => String(s ?? "")
+  .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const compact380 = (s: string): string =>
+  s.replace(/[^a-z0-9\u0980-\u09ff]+/g, "");
+const spaced380 = (s: string): string =>
+  s.replace(/[@_.\-/]+/g, " ").replace(/\s+/g, " ").trim();
+const moneyForms380 = (cents: number): string[] => {
+  if (!Number.isFinite(cents)) return [];
+  const d = cents / 100;
+  return [String(cents), d.toFixed(2),
+    d.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    "$" + d.toFixed(2),
+    "$" + d.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    ...(Number.isInteger(d) ? [String(d),
+      d.toLocaleString("en-US")] : [])];
+};
+const countForms380 = (n: number): string[] => {
+  if (!Number.isFinite(n)) return [];
+  const out = [String(n), n.toLocaleString("en-US")];
+  if (n >= 1000) out.push((n / 1000).toFixed(n % 1000 ? 1 : 0) + "k");
+  if (n >= 1e6) out.push((n / 1e6).toFixed(n % 1e6 ? 1 : 0) + "m");
+  return out;
+};
+const dhakaDate380 = (iso: string): string => {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  try { return new Intl.DateTimeFormat("en-CA",
+    { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(new Date(t)); } catch { return ""; }
+};
+// Top-level string fields shown on admin cards (or in their detail).
+export const ADMIN_SEARCH_KEYS380 = ["id", "uid", "ownerUid", "creatorUid",
+  "campaignId", "orderId", "applicationId", "targetId", "raisedBy",
+  "reporterUid", "senderUid", "name", "username", "creatorName",
+  "creatorUsername", "withName", "holderName", "title", "campaignTitle",
+  "brand", "category", "location", "status", "method", "reference",
+  "subject", "body", "topic", "email", "message", "reason", "detail",
+  "text", "targetName", "targetType", "contact", "urgency", "platform",
+  "platformLink", "proofLink", "pitch", "expectedViews", "deliveryDate",
+  "deadlineDate", "desc", "bio", "followers", "appeal314", "adminNote",
+  "adminFlag", "brand311", "platform311", "cancelRequestStatus",
+  "verificationStatus", "actor", "action", "target"] as const;
+const CENTS_KEYS380 = ["amountCents", "budgetCents", "rateCents",
+  "paidCents322", "paidCents311", "capCents309", "grossCents234",
+  "resolvedAmountCents319", "payoutReservedCents234"];
+const DOLLAR_KEYS380 = ["amount", "budget", "quote", "ratePerMillion"];
+export function adminSearchText380(o: unknown, extra380: unknown[] = []): string {
+  const parts: string[] = [];
+  const add = (v: unknown) => {
+    if (v === null || v === undefined || v === "") return;
+    const s = norm380(v);
+    parts.push(s, spaced380(s), compact380(s));
+  };
+  extra380.forEach(add);
+  if (!o || typeof o !== "object") { add(o); return parts.join("\n"); }
+  const r = o as Record<string, unknown>;
+  for (const k of ADMIN_SEARCH_KEYS380) add(r[k]);
+  for (const k of CENTS_KEYS380)
+    if (typeof r[k] === "number") moneyForms380(r[k] as number).forEach(add);
+  for (const k of DOLLAR_KEYS380)
+    if (typeof r[k] === "number")
+      moneyForms380(Math.round((r[k] as number) * 100)).forEach(add);
+  for (const k of ["countedViews", "expectedViews338", "creatorsNeeded",
+      "selected", "applied", "stars"])
+    if (typeof r[k] === "number") countForms380(r[k] as number).forEach(add);
+  // Visible badge words for boolean state (never the raw true/false).
+  if (r.suspended === true) add("suspended");
+  if (r.verified === true) add("verified");
+  if (r.publicVisible === true) add("public");
+  if (r.publicVisible === false && "publicVisible" in r) add("hidden");
+  if (r.funded === true) add("funded");
+  if (r.shortlisted308 === true) add("shortlisted");
+  if (r.blockRequested === true) add("block requested");
+  if (r.freezeRequested === true) add("freeze requested");
+  // Account: masked-visible parts only (last 3 / email domain) — the
+  // full number is reveal/copy territory, not a search key.
+  if (typeof r.account === "string" && r.account) {
+    const a = r.account.replace(/\s+/g, "");
+    add(a.includes("@") ? a.split("@")[1] : a.slice(-3));
+  }
+  if (Array.isArray(r.platforms)) r.platforms.forEach(add);
+  if (r.socials && typeof r.socials === "object")
+    Object.entries(r.socials as Record<string, unknown>)
+      .forEach(([k, v]) => { if (v) { add(k); add(v); } });
+  const proof = r.proof as Record<string, unknown> | undefined;
+  if (proof) { add(proof.liveLink); add(proof.status); }
+  if (Array.isArray(r.replies))
+    r.replies.forEach((x) => { const y = x as Record<string, unknown>;
+      add(y.from); add(y.text); });
+  if (Array.isArray(r.receipts322))
+    r.receipts322.forEach((x) => { const y = x as Record<string, unknown>;
+      add(y.trxId); add(y.method); add(y.accountLast3);
+      if (typeof y.usdCents === "number") moneyForms380(y.usdCents).forEach(add);
+      if (typeof y.bdtPaisa === "number") moneyForms380(y.bdtPaisa).forEach(add); });
+  const fund = r.funding334 as Record<string, unknown> | null | undefined;
+  if (fund) { add(fund.method); add(fund.reference); add(fund.receivedDate);
+    if (typeof fund.amountCents === "number")
+      moneyForms380(fund.amountCents).forEach(add);
+    if (Array.isArray(fund.instalments377))
+      fund.instalments377.forEach((x) => { const y = x as Record<string, unknown>;
+        add(y.method); add(y.reference); add(y.receivedDate);
+        if (typeof y.amountCents === "number")
+          moneyForms380(y.amountCents).forEach(add); }); }
+  const recount = r.recount341 as Record<string, unknown> | undefined;
+  if (recount) { add(recount.status); add(recount.note); }
+  for (const k of ["createdAt", "when", "at"])
+    if (typeof r[k] === "string" && r[k]) {
+      add((r[k] as string).slice(0, 10)); add(dhakaDate380(r[k] as string)); }
+  return parts.join("\n");
+}
+export function adminSearchMatch380(o: unknown, q: string,
+    extra380: unknown[] = []): boolean {
+  const raw = norm380(q).trim();
+  if (!raw) return true;
+  const hay = adminSearchText380(o, extra380);
+  // i381 single-char guard: "5" / "a" / "$" as a substring matches
+  // nearly every row (ids, dates, amounts) — useless and misleading.
+  // A lone character matches only an EXACT visible token/part: an
+  // exact $5 amount form, a 1-char name/status token. Two+ chars
+  // keep substring behaviour (partial amounts/ids stay findable).
+  if (raw.length === 1) {
+    const parts381 = hay.split("\n");
+    if (parts381.some((p) => p === raw)) return true;
+    return hay.split(/[^a-z0-9\u0980-\u09ff$]+/)
+      .some((t) => t === raw);
+  }
+  // i386 two-digit numeric query: substring matched ids/dates/
+  // interiors ("12" hit $512, abc12, every December row). Now a
+  // 2-digit query matches an exact numeric token or a numeric
+  // token it PREFIXES — partial-amount search as typed from the
+  // start ("12" -> $12, $12.50, $125, $1,250.50, 12k views) and
+  // exact parts ("50" -> the .50 of $1,250.50) still work; the
+  // interior of $150 for "50" deliberately no longer matches.
+  if (/^\d{2}$/.test(raw))
+    // date lines skipped: "12" must not match every December row
+    // (full-date search "2026-12" still works via substring below)
+    return hay.split("\n")
+      .filter((line386) => !/^\d{4}[- ]\d{2}[- ]\d{2}$/.test(line386.trim()))
+      .join("\n").split(/[^a-z0-9\u0980-\u09ff]+/)
+      .some((t) => /^\d+$/.test(t) && t.startsWith(raw));
+  const variants = [raw, spaced380(raw), compact380(raw)];
+  const amt = raw.replace(/[$,\s]/g, "");
+  if (/^\d+(\.\d{1,2})?$/.test(amt))
+    variants.push(...moneyForms380(Math.round(Number(amt) * 100)), amt);
+  if (variants.some((v) => v && hay.includes(v))) return true;
+  // Multi-word: every token must appear somewhere visible
+  // ("rahim bkash", "logo pending") — phrase adjacency not required.
+  const tokens = spaced380(raw).split(" ")
+    .filter((t) => t.length >= 2 || /^\d$/.test(t));
+  return tokens.length > 1 && tokens.every((t) =>
+    hay.includes(t) || hay.includes(compact380(t)));
+}
+// i380 self-guard: the sole owner must never warn/hold/suspend
+// themselves, by uid OR by owner email (a second doc with the owner
+// email is still the owner). Pure so UI + store share one rule.
+export function isSelfTarget380(targetUid: unknown, targetEmail: unknown,
+    myUid: unknown, myEmail: unknown): boolean {
+  const tu = String(targetUid || ""), mu = String(myUid || "");
+  if (tu && mu && tu === mu) return true;
+  const te = norm380(targetEmail).trim(), me = norm380(myEmail).trim();
+  return !!te && !!me && te === me;
+}
+// i380 announcement: draft (being typed) vs live (saved) are
+// different truths. Dirty = draft differs from live; over = chars
+// past the 300 cap (blocked visibly, never silently truncated).
+export const ANNOUNCEMENT_MAX380 = 300;
+export function announcementState380(
+    live: { on: boolean; text: string; expiresAt342?: string; target342?: string } | null,
+    draft: { text: string; expiresAt342?: string; target342?: string }):
+    { dirty: boolean; chars: number; over: number } {
+  const chars = draft.text.trim().length;
+  const dirty = !live || live.text.trim() !== draft.text.trim()
+    || (live.expiresAt342 || "") !== (draft.expiresAt342 || "")
+    || (live.target342 || "all") !== (draft.target342 || "all");
+  return { dirty, chars, over: Math.max(0, chars - ANNOUNCEMENT_MAX380) };
+}
+// i380 backup truncation truth: known total decides; unknown total
+// at the cap is reported truncated (might be more), never complete.
+export function backupTruncated380(total: number | null,
+    exported: number, cap: number): boolean {
+  return total !== null ? total > exported : exported >= cap;
+}
+// i380-pure-end
+// i381-pure-start (accumulate R9: backup size estimate / announcement
+// live-kind label / manual-notification guard / Enter-key rule).
+// Pure only — selftest extracts this block standalone.
+// i381 backup estimate from count preflight: docs actually exported
+// = Σ min(total, cap); unknown totals stay unknown (never 0). Size
+// is a labelled RANGE (~0.5–2.5 KB/doc compact JSON), not a promise.
+// Warn threshold: >8000 docs or any unknown total on a full backup.
+export function backupEstimate381(
+    totals: Record<string, number | null>, cap: number): {
+  docs: number; unknownCols: string[]; truncatedCols: string[];
+  lowBytes: number; highBytes: number; needsWarn: boolean } {
+  let docs = 0; const unknownCols: string[] = [];
+  const truncatedCols: string[] = [];
+  for (const [col, total] of Object.entries(totals)) {
+    if (total === null || !Number.isFinite(total)) {
+      unknownCols.push(col); docs += cap; // worst case at cap
+    } else { docs += Math.min(total, cap);
+      if (total > cap) truncatedCols.push(col); }
+  }
+  return { docs, unknownCols, truncatedCols,
+    lowBytes: docs * 512, highBytes: docs * 2560,
+    needsWarn: docs > 8000 || unknownCols.length > 0 };
+}
+export function formatBytes381(n: number): string {
+  if (!Number.isFinite(n) || n < 0) return "?";
+  if (n < 1024) return `${Math.round(n)} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+// i381 announcement live truth: doc-missing (nothing ever saved) is
+// NOT fetch-failed (unknown — a live banner may exist unseen), and
+// expired-ON is not manually-OFF. One label rule for the admin UI.
+export type AnnouncementKind381 = "unknown" | "live" | "missing" | "failed";
+export function announcementLiveLabel381(kind: AnnouncementKind381,
+    live: { on: boolean } | null, expired: boolean,
+    hasStaleLive: boolean): string {
+  if (kind === "missing") return "OFF — nothing saved yet / এখনো কিছু সেভ নেই";
+  if (kind === "failed") return hasStaleLive
+    ? "⚠️ refresh failed — showing last known / রিফ্রেশ ব্যর্থ — আগের জানা অবস্থা"
+    : "… unknown — load failed, Refresh / অজানা — লোড ব্যর্থ, Refresh করুন";
+  if (kind === "live" && live)
+    return live.on ? "ON" : expired ? "OFF (expired / মেয়াদ শেষ)" : "OFF";
+  return "… unknown / অজানা";
+}
+// i381 manual notification: same 300 cap the store slices to, but
+// surfaced BEFORE send — owner text is never silently cut.
+export const NOTIFICATION_MAX381 = 300;
+export function notificationGuard381(text: string):
+    { chars: number; over: number } {
+  const chars = text.trim().length;
+  return { chars, over: Math.max(0, chars - NOTIFICATION_MAX381) };
+}
+// i381 Enter key: no <form> wraps admin, so Enter never submitted —
+// verified. Rule now explicit: search/announcement Enter only
+// dismisses the keyboard (blur, never Turn-on); notification Enter
+// = deliberate send (confirm-gated by caller). IME composition
+// (Bangla keyboard) Enter never triggers either.
+export function adminEnter381(key: string, isComposing: boolean,
+    mode: "blur" | "send"): "blur" | "send" | null {
+  if (key !== "Enter" || isComposing) return null;
+  return mode;
+}
+// i381-pure-end
+// i382-pure-start (accumulate R10: templated-notification cap truth /
+// backup verify-only check). Pure only — selftest extracts standalone.
+// i382 internal templated notices (reject/revision/warn/dispute
+// reasons) were silently slice(0,300): a long reason lost its tail
+// with no sign to admin or promoter. Firestore rules cap NOTHING on
+// notifications (create is admin-only, no text size rule), and the
+// promoter notifications page renders full text — so the store cap
+// rises to 1000 for templated notices, truncation (past 1000) ends
+// with a visible … and is reported back to the admin result line.
+// Manual send keeps its stricter 300 owner-facing cap (i381).
+export const NOTIFICATION_STORE_MAX382 = 1000;
+export function notificationText382(text: string): {
+  text: string; truncated: boolean; originalChars: number; cap: number } {
+  const trimmed = String(text ?? "").trim();
+  const cap = NOTIFICATION_STORE_MAX382;
+  if (trimmed.length <= cap)
+    return { text: trimmed, truncated: false,
+      originalChars: trimmed.length, cap };
+  // i383 cut on a code-point boundary: slice(cap-1) could split an
+  // emoji surrogate pair at the boundary, storing a lone surrogate.
+  let cut383 = trimmed.slice(0, cap - 1);
+  const last383 = cut383.charCodeAt(cut383.length - 1);
+  if (last383 >= 0xd800 && last383 <= 0xdbff) cut383 = cut383.slice(0, -1);
+  return { text: cut383 + "…", truncated: true,
+    originalChars: trimmed.length, cap };
+}
+// i382 backup VERIFY-ONLY: parse-check a backup JSON the owner picks
+// (collections/counts/schema problems) with ZERO writes — there is
+// deliberately no restore/import-write path (destructive restore
+// needs its own owner-approved design). Shape = exportAdminBackup343
+// output {at, truncated, failed, counts, totals380, cap380, scope381,
+// data:{col:[{id,...}]}}. Problems = would make a future restore
+// unsafe/incomplete; warnings = readable but noteworthy.
+export function verifyBackup382(parsed: unknown,
+    knownCols: readonly string[], nowMs382?: number): {
+  ok: boolean; at: string; scope: string; totalDocs: number;
+  collections: { name: string; docs: number }[];
+  problems: string[]; warnings: string[] } {
+  const problems: string[] = []; const warnings: string[] = [];
+  const done382 = (at: string, scope: string,
+      collections: { name: string; docs: number }[]) => ({
+    ok: problems.length === 0, at, scope,
+    totalDocs: collections.reduce((s, c) => s + c.docs, 0),
+    collections, problems: problems.slice(0, 50),
+    warnings: warnings.slice(0, 50) });
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    problems.push("not a backup object / backup object নয়");
+    return done382("", "", []);
+  }
+  const b = parsed as Record<string, unknown>;
+  const at = typeof b.at === "string" ? b.at : "";
+  if (!at || !Number.isFinite(Date.parse(at)))
+    warnings.push("backup time (at) missing/invalid / backup-এর সময় নেই");
+  else if (nowMs382 !== undefined && Date.parse(at) > nowMs382 + 86400e3)
+    warnings.push(`backup time is in the future: ${at} / ভবিষ্যতের সময়`);
+  const scope = typeof b.scope381 === "string" ? b.scope381 : "";
+  if (!scope) warnings.push("scope missing (older backup?) / scope নেই");
+  else if (scope !== "all" && !knownCols.includes(scope))
+    warnings.push(`unknown scope: ${scope} / অজানা scope`);
+  const data = b.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    problems.push("data missing — no collections / data নেই");
+    return done382(at, scope, []);
+  }
+  const dataRec = data as Record<string, unknown>;
+  const counts = (b.counts && typeof b.counts === "object"
+    && !Array.isArray(b.counts))
+    ? b.counts as Record<string, unknown> : null;
+  if (!counts) warnings.push("counts missing (older backup?) / counts নেই");
+  const totals = (b.totals380 && typeof b.totals380 === "object"
+    && !Array.isArray(b.totals380))
+    ? b.totals380 as Record<string, unknown> : null;
+  const truncated = Array.isArray(b.truncated)
+    ? b.truncated.filter((x): x is string => typeof x === "string") : [];
+  const failed = Array.isArray(b.failed)
+    ? b.failed.filter((x): x is string => typeof x === "string") : [];
+  if (failed.length)
+    problems.push(`collections failed at export: ${failed.join(", ")} / export-এ ব্যর্থ`);
+  if (truncated.length)
+    warnings.push(`truncated at cap: ${truncated.join(", ")} — backup is partial / আংশিক backup`);
+  const expected382 = scope && scope !== "all" && knownCols.includes(scope)
+    ? [scope] : [...knownCols];
+  for (const col of expected382)
+    if (!(col in dataRec))
+      problems.push(`missing collection: ${col} / collection নেই`);
+  const collections: { name: string; docs: number }[] = [];
+  const ordered382 = [...knownCols.filter((c) => c in dataRec),
+    ...Object.keys(dataRec).filter((c) => !knownCols.includes(c))];
+  for (const col of ordered382) {
+    if (!knownCols.includes(col))
+      warnings.push(`unknown collection (newer backup?): ${col} / অজানা collection`);
+    const rows = dataRec[col];
+    if (!Array.isArray(rows)) {
+      problems.push(`${col}: not a list / list নয়`);
+      collections.push({ name: col, docs: 0 }); continue;
+    }
+    collections.push({ name: col, docs: rows.length });
+    if (counts && counts[col] !== undefined && counts[col] !== rows.length)
+      problems.push(`${col}: counts says ${String(counts[col])}, data has ${rows.length} / হিসাব মিলছে না`);
+    const total382 = totals?.[col];
+    if (typeof total382 === "number") {
+      if (total382 < rows.length)
+        problems.push(`${col}: total ${total382} < exported ${rows.length} / total কম`);
+      else if (total382 > rows.length && !truncated.includes(col))
+        warnings.push(`${col}: exported ${rows.length} of ${total382} but not marked truncated / truncated চিহ্ন নেই`);
+    }
+    if (failed.includes(col) && rows.length > 0)
+      problems.push(`${col}: marked failed but has ${rows.length} docs / failed অথচ doc আছে`);
+    const seen382 = new Set<string>(); let badId382 = 0; let dup382 = 0;
+    let badMoney382 = 0;
+    for (const row of rows) {
+      if (!row || typeof row !== "object" || Array.isArray(row)) {
+        badId382++; continue; }
+      const r = row as Record<string, unknown>;
+      if (typeof r.id !== "string" || !r.id) badId382++;
+      else if (seen382.has(r.id)) dup382++;
+      else seen382.add(r.id);
+      for (const f382 of ["amountCents", "paidCents322", "paidCents311"])
+        if (r[f382] !== undefined
+            && (!Number.isInteger(r[f382]) || (r[f382] as number) < 0))
+          badMoney382++;
+      if (r.receipts322 !== undefined && !Array.isArray(r.receipts322))
+        badMoney382++;
+    }
+    if (badId382) problems.push(`${col}: ${badId382} doc(s) without a valid id / id ছাড়া doc`);
+    if (dup382) problems.push(`${col}: ${dup382} duplicate id(s) / একই id একাধিকবার`);
+    if (badMoney382) problems.push(`${col}: ${badMoney382} bad money field(s) (non-integer/negative cents) / টাকার field খারাপ`);
+  }
+  return done382(at, scope, collections);
+}
+// i382-pure-end
+
+// i383-pure-start (accumulate R11: grapheme-safe icon / Dhaka paidAt
+// wall time / backup-vs-live drift / campaign number+text guards).
+// Pure only — selftest extracts this block standalone.
+// i383 notification icon: slice(0,8) could split a ZWJ/flag/skin-tone
+// emoji into a lone surrogate. Keep the FIRST grapheme cluster only
+// (all current callers pass one emoji); empty/junk falls back to 🔔.
+export function notificationIcon383(icon: string): string {
+  const t = String(icon ?? "").trim();
+  if (!t) return "🔔";
+  try {
+    const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    const first = seg.segment(t)[Symbol.iterator]().next().value;
+    if (first?.segment) return first.segment;
+  } catch { /* older engine: code-point fallback below */ }
+  const cps = Array.from(t);
+  let out = cps[0] || "🔔";
+  for (let i = 1; i < cps.length; i++) {
+    const cp = cps[i].codePointAt(0) || 0;
+    // variation selector, skin tone, ZWJ chain, regional-indicator pair
+    if (cp === 0xfe0f || (cp >= 0x1f3fb && cp <= 0x1f3ff)) { out += cps[i]; continue; }
+    if (cp === 0x200d && cps[i + 1]) { out += cps[i] + cps[i + 1]; i++; continue; }
+    if (cp >= 0x1f1e6 && cp <= 0x1f1ff
+        && (out.codePointAt(0) || 0) >= 0x1f1e6
+        && Array.from(out).length === 1) { out += cps[i]; continue; }
+    break;
+  }
+  return out;
+}
+// i383 paidAt entry is Asia/Dhaka wall time, matching the Dhaka label
+// receipts are displayed with. The old device-tz interpretation meant
+// a phone outside Dhaka stored a shifted paidAt (entered 14:00, shown
+// 20:00 Dhaka). Bangladesh is UTC+6 year-round (no DST since 2009),
+// so wall->UTC is a fixed -6h once the date itself is validated.
+export function dhakaWall383(ms: number): string {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms));
+  const g = (t: string) => parts.find((x) => x.type === t)?.value || "00";
+  const hh = g("hour") === "24" ? "00" : g("hour"); // some engines emit 24
+  return `${g("year")}-${g("month")}-${g("day")}T${hh}:${g("minute")}`;
+}
+export function dhakaWallToIso383(wall: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/
+    .exec(String(wall || "").trim());
+  if (!m) return "";
+  const [y, mo, d, h, mi, sec] = [m[1], m[2], m[3], m[4], m[5], m[6] || "00"]
+    .map(Number);
+  const utc = Date.UTC(y, mo - 1, d, h, mi, sec);
+  const back = new Date(utc); // reject 2026-02-31 / 25:00 rollovers
+  if (back.getUTCFullYear() !== y || back.getUTCMonth() !== mo - 1
+      || back.getUTCDate() !== d || back.getUTCHours() !== h
+      || back.getUTCMinutes() !== mi) return "";
+  return new Date(utc - 6 * 3600e3).toISOString();
+}
+// i383 backup verify vs LIVE counts: drift is information, not a
+// problem (data legitimately changed since export). Unknown live
+// counts stay unknown, never read as 0/deleted.
+export function backupDrift383(
+    collections: { name: string; docs: number }[],
+    live: Record<string, number | null>): {
+  rows: { name: string; backup: number; live: number; delta: number }[];
+  unknown: string[]; changed: number } {
+  const rows: { name: string; backup: number; live: number; delta: number }[] = [];
+  const unknown: string[] = [];
+  for (const c of collections) {
+    const lv = live[c.name];
+    if (typeof lv !== "number" || !Number.isFinite(lv)) { unknown.push(c.name); continue; }
+    if (lv !== c.docs) rows.push({ name: c.name, backup: c.docs, live: lv, delta: lv - c.docs });
+  }
+  return { rows, unknown, changed: rows.length };
+}
+// i383 campaign numbers: exact cents only (10.005 silently rounding
+// to $10.00/$10.01 is a money lie), sane bounds, and budget must give
+// every slot a cap of at least 1 cent (budget $0.01 x 100000 slots
+// used to go live with a $0.00 cap/promoter).
+export function campaignNumbers383(f: { budget: number;
+    creatorsNeeded: number; ratePerMillion: number }): string | null {
+  const exactCents383 = (n: number) => Number.isFinite(n)
+    && Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
+  if (!exactCents383(f.budget) || Math.round(f.budget * 100) < 1
+      || f.budget > 10000000
+      || !Number.isInteger(f.creatorsNeeded) || f.creatorsNeeded < 1
+      || f.creatorsNeeded > 100000
+      || !exactCents383(f.ratePerMillion)
+      || Math.round(f.ratePerMillion * 100) < 1 || f.ratePerMillion > 1000000)
+    return "campaign-numbers-required";
+  if (Math.round(f.budget * 100) < f.creatorsNeeded)
+    return "campaign-cap-zero383";
+  return null;
+}
+// i383 campaign text limits (the lengths campaignDoc308 stores):
+// over-limit throws with live counts in the form, never a silent cut
+// of the title/brief/logo link promoters work from.
+export const CAMPAIGN_TEXT_MAX383: Record<string, number> = {
+  title: 160, brand: 100, category: 80, platform: 80, desc: 4000,
+  logoLink: 300, tagline: 80, donts: 200 };
+export function campaignText383(f: { title: string; brand: string;
+    category: string; platform: string; desc: string;
+    assetPack?: { logoLink: string; tagline: string; donts: string } })
+    : string | null {
+  const vals: Record<string, string> = { title: f.title.trim(),
+    brand: f.brand.trim(), category: f.category, platform: f.platform,
+    desc: f.desc.trim(), logoLink: (f.assetPack?.logoLink || "").trim(),
+    tagline: (f.assetPack?.tagline || "").trim(),
+    donts: (f.assetPack?.donts || "").trim() };
+  for (const k of Object.keys(CAMPAIGN_TEXT_MAX383))
+    if (vals[k].length > CAMPAIGN_TEXT_MAX383[k]) return k;
+  return null;
+}
+// i383-pure-end
+// i384-pure-start (accumulate R12: grapheme-safe caps). Pure only —
+// selftest extracts this block standalone.
+// i384 raw .slice(0, cap) cuts UTF-16 code units: an emoji/Bangla
+// conjunct straddling the cap leaves a lone surrogate (�) in audit
+// details and decision reasons. cutSafe384 keeps whole grapheme
+// clusters while the total stays within cap code units, so existing
+// size caps (incl. rules mirrors) still hold exactly.
+export function cutSafe384(s: unknown, cap: number): string {
+  const t = String(s ?? "");
+  if (t.length <= cap) return t;
+  try {
+    const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    let out = "";
+    for (const part of seg.segment(t)) {
+      if (out.length + part.segment.length > cap) break;
+      out += part.segment;
+    }
+    return out;
+  } catch { // older engine: at least never leave a lone high surrogate
+    const cut = t.slice(0, cap);
+    const last = cut.charCodeAt(cut.length - 1);
+    return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
+  }
+}
+// i384-pure-end
 // i368 announcement target probe: is this signed-in promoter verified?
 // One creators read, only when a verified-only banner is live.
 export async function fetchMyVerified368(uid: string): Promise<boolean> {
@@ -1577,28 +2616,93 @@ export async function contactToTicket342(m: { id: string; topic: string; message
   // i371 guest contact has no account: a ticket owned by "guest" is an
   // orphan nobody can read/reply to — block it, email reply only.
   if (!m.senderUid || m.senderUid === "guest") throw new Error("contact-guest371");
-  const subject = (m.topic || "Contact").trim().slice(0, 119) || "Contact";
-  const body = m.message.trim().slice(0, 4000);
-  if (!body) throw new Error("empty-ticket");
   const { db } = await import("@/lib/firebase");
-  const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   const id = `ct-${m.id}`.slice(0, 200); // i371 deterministic: retry never duplicates
-  const ref = doc(db, "tickets", id);
-  const existing = await timeout(getDoc(ref));
-  if (!existing.exists())
-    await timeout(setDoc(ref, { subject, category: "contact", body,
-      ownerUid: m.senderUid, status: "open", replies: [],
-      createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
-  await setContactStatus308(m.id, "closed");
-  return id;
+  // i390 ONE transaction over contact + ticket, fresh-read: ticket
+  // creation and contact closure were separate writes (close could
+  // fail after create -> Failed + retry + duplicate notification),
+  // and a stale card could convert a contact closed/reassigned/
+  // deleted in another tab. Fresh topic/message/sender win; an
+  // over-long legacy message blocks instead of silently truncating.
+  let transition390 = "already-open";
+  await timeout(runTransaction(db, async (tx) => {
+    const cRef = doc(db, "contactMessages", m.id);
+    const cSnap = await tx.get(cRef);
+    if (!cSnap.exists()) throw new Error("contact-missing390");
+    const c = cSnap.data() as Record<string, unknown>;
+    if (String(c.senderUid || "") !== m.senderUid)
+      throw new Error("contact-changed390");
+    const topic390 = String(c.topic || "Contact").trim();
+    const message390 = String(c.message || "").trim();
+    if (topic390.length > 119 || message390.length > 4000)
+      throw new Error("contact-too-long390");
+    if (!message390) throw new Error("empty-ticket");
+    const ref = doc(db, "tickets", id);
+    const existing = await tx.get(ref);
+    const contactClosed390 = contactStatus390(c.status) === "closed";
+    if (!existing.exists()) {
+      tx.set(ref, { subject: topic390 || "Contact", category: "contact",
+        body: message390, ownerUid: m.senderUid, status: "open",
+        replies: [], createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp() });
+      transition390 = "created";
+    } else if (String(existing.data().status || "open").trim().toLowerCase() !== "open") {
+      // i384 re-converting after the ticket was closed used to no-op
+      const replies384 = Array.isArray(existing.data().replies)
+        ? existing.data().replies : [];
+      tx.update(ref, { status: "open", updatedAt: serverTimestamp(),
+        replies: [...replies384, { from: "Support",
+          text: "Reopened from your contact message. / আপনার contact message থেকে আবার খোলা হয়েছে।",
+          at: new Date().toISOString() }] });
+      transition390 = "reopened";
+    } else if (contactClosed390) transition390 = "already-open";
+    else transition390 = "already-open";
+    if (!contactClosed390)
+      tx.update(cRef, { status: "closed", updatedAt: serverTimestamp() });
+  }), 8000);
+  return { id, transition390 };
 }
 // i341 (1.5) Promoter 360 duplicate signals: warn-only, never
 // auto-suspend. Canonical channel/wallet identity across loaded users.
 export const canonicalChannel341 = (raw: unknown): string => {
-  const t = String(raw || "").trim().toLowerCase()
-    .replace(/^https?:\/\//, "").replace(/^www\./, "")
-    .replace(/[?#].*$/, "").replace(/\/+$/, "");
+  let t = String(raw || "").trim().toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^(www\.|m\.|mobile\.|l\.)/, "")
+    .replace(/\/+$/, "");
+  // i385 identity segment only: the same channel pasted as
+  // facebook.com/name, m.facebook.com/name/posts/123 or
+  // facebook.com/profile.php?id=123 is ONE channel; a video/post
+  // URL is not a channel identity (youtu.be/<video> flagged two
+  // promoters sharing one video as "same channel").
+  const fbId385 = t.match(/^facebook\.com\/profile\.php\?id=(\d+)/);
+  if (fbId385) return "facebook.com/id:" + fbId385[1];
+  t = t.replace(/[?#].*$/, "");
+  const seg385 = t.split("/").filter(Boolean);
+  const host385 = seg385[0] || "";
+  const first385 = (seg385[1] || "").replace(/^@/, "");
+  if (["youtube.com", "tiktok.com"].includes(host385))
+    return first385 && !["watch", "shorts", "video", "embed"].includes(first385)
+      ? host385 + "/@" + first385 : "";
+  if (host385 === "youtu.be" || host385 === "vm.tiktok.com"
+      || host385 === "vt.tiktok.com" || host385 === "fb.watch") return "";
+  if (["instagram.com", "facebook.com", "x.com", "twitter.com"]
+      .includes(host385))
+    return first385 && !["p", "reel", "reels", "posts", "videos",
+      "watch", "share", "groups", "pages", "profile.php"].includes(first385)
+      ? host385 + "/" + first385 : "";
   return t.length >= 4 ? t : "";
+};
+// i385 wallet identity: +8801… and 01… are the same BD wallet;
+// an email keeps its dots/@ (stripping them merged a.b@ and ab@
+// into a false duplicate); a bare numeric UID stays digits.
+export const canonicalWallet385 = (raw: unknown): string => {
+  const t = String(raw || "").trim().toLowerCase().replace(/\s+/g, "");
+  if (t.includes("@")) return t.length >= 6 ? t : "";
+  const digits385 = t.replace(/[^0-9]/g, "");
+  if (/^8801[3-9]\d{8}$/.test(digits385)) return "0" + digits385.slice(3);
+  if (/^01[3-9]\d{8}$/.test(digits385)) return digits385;
+  return digits385.length >= 6 ? digits385 : "";
 };
 export function duplicateFlags341(users: { uid: string; socials?: Record<string, string>;
   walletNums324?: Record<string, string> }[]): Map<string, string[]> {
@@ -1616,11 +2720,18 @@ export function duplicateFlags341(users: { uid: string; socials?: Record<string,
   for (const u of users) {
     for (const [k, v] of Object.entries(u.socials || {})) {
       const c = canonicalChannel341(v);
-      if (c) push("ch:" + c, u.uid, `⚠️ Same channel (${k})`);
+      // i385 a bare handle carries no host, so it only matches the
+      // same platform field — @rahim on Facebook vs @rahim on
+      // TikTok is not evidence of one channel.
+      if (c) push("ch:" + (c.includes(".") ? c : k.toLowerCase() + ":" + c),
+        u.uid, `⚠️ Same channel (${k})`);
     }
     for (const [k, v] of Object.entries(u.walletNums324 || {})) {
-      const n = String(v || "").replace(/[^0-9a-z]/gi, "").toLowerCase();
-      if (n.length >= 6) push("wal:" + k + ":" + n, u.uid, `⚠️ Same ${k} destination`);
+      const n = canonicalWallet385(v);
+      const label385 = { bkash: "bKash", nagad: "Nagad",
+        binance: "Binance" }[k.toLowerCase()] || k; // i385 one casing
+      if (n) push("wal:" + k.toLowerCase() + ":" + n, u.uid,
+        `⚠️ Same ${label385} destination`);
     }
   }
   return out;
@@ -1632,30 +2743,90 @@ export type Promoter360_341 = { applications: { id: string; status: string; camp
   disputes: { id: string; status: string; createdAt?: string }[];
   tickets: { id: string; status: string; subject: string; createdAt?: string }[];
   admin: { ownershipCode341: string; ownershipVerified341: boolean; strikes341: number;
-    lastWarning341: string; suspendReason341: string; payoutHold343: boolean; reservePct343: number } | null };
+    lastWarning341: string; suspendReason341: string; payoutHold343: boolean; reservePct343: number;
+    holdReason391: string; holdAt391: string; lastStrikeChange391: string } | null; // i391 hold/strike record
+  approx385?: boolean; // i385 a list hit the bound without true newest-first order
+  // i386 truncation truth: true totals (null = count failed, never
+  // shown as the loaded length) + per-list truncated flags from a
+  // cap+1 sentinel (exactly-at-cap is NOT partial any more).
+  totals386?: Record<string, number | null>;
+  truncated386?: Record<string, boolean>;
+  moneyPartial386?: boolean; // orders/payouts past the money cap
+  moneyCap387?: number }; // i387 cap actually read (load-more)
 // i341 (1.5) bounded 360: 20 newest per collection, admin-only doc.
-export async function fetchPromoter360_341(uid: string): Promise<Promoter360_341> {
+export async function fetchPromoter360_341(uid: string,
+    moneyCap387 = 500): Promise<Promoter360_341> {
+  // i387 bounded load-more: owner can raise the money cap in 500
+  // steps (UI caps at 2000); totals/partial flags recompute over
+  // the larger set, so amounts only get MORE exact, never break.
+  const cap387 = Math.min(2000, Math.max(500,
+    Math.floor(moneyCap387) || 500));
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
-  const q = async (col: string, field: string) => {
-    // i371 newest 20 by createdAt desc (composite indexes in repo);
+  let approx385 = false;
+  // i386 list cap 20, money cap 500 (orders/payouts): 360 amounts
+  // were computed over the latest 20 only, so a promoter with 21+
+  // orders showed understated available/paid as if they were
+  // totals. Money now reads up to 500 (same bound family as the
+  // ledger sync 1000) and anything past that is labelled partial
+  // with true counts; the cap+1 sentinel makes truncation exact.
+  const q = async (col: string, field: string, cap386: number) => {
+    // i371 newest by createdAt desc (composite indexes in repo);
     // until indexes publish, fall back to unordered + client sort.
+    // i385 legacy docs without createdAt are invisible to the
+    // ordered query: merge an unordered page (dedupe) so legacy
+    // orders/payouts never vanish from the 360 money.
+    const rows385 = (docs: { id: string;
+      data: () => Record<string, unknown> }[]) =>
+      docs.map((d) => ({ id: d.id, ...d.data() } as
+        Record<string, unknown> & { id: string }));
     try {
       const snap = await timeout(fs.getDocs(fs.query(fs.collection(db, col),
-        fs.where(field, "==", uid), fs.orderBy("createdAt", "desc"), fs.limit(20))));
-      return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) } as Record<string, unknown> & { id: string }));
+        fs.where(field, "==", uid), fs.orderBy("createdAt", "desc"),
+        fs.limit(cap386 + 1)))); // i386 sentinel
+      const ordered385 = rows385(snap.docs as never);
+      if (ordered385.length > cap386)
+        return { rows: ordered385.slice(0, cap386), truncated: true };
+      try {
+        const extra385 = await timeout(fs.getDocs(fs.query(
+          fs.collection(db, col), fs.where(field, "==", uid),
+          fs.limit(cap386 + 1))));
+        const seen385 = new Set(ordered385.map((x) => x.id));
+        const merged385 = [...ordered385,
+          ...rows385(extra385.docs as never).filter((x) => !seen385.has(x.id))];
+        if (merged385.length > cap386) approx385 = true;
+        return { rows: merged385.slice(0, cap386),
+          truncated: merged385.length > cap386 };
+      } catch { return { rows: ordered385, truncated: false }; }
     } catch {
       const snap = await timeout(fs.getDocs(fs.query(fs.collection(db, col),
-        fs.where(field, "==", uid), fs.limit(20))));
-      return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) } as Record<string, unknown> & { id: string }));
+        fs.where(field, "==", uid), fs.limit(cap386 + 1))));
+      if (snap.docs.length > cap386) approx385 = true;
+      return { rows: rows385(snap.docs as never).slice(0, cap386),
+        truncated: snap.docs.length > cap386 };
     }
   };
-  const [apps, orders, payouts, disputes, tickets, adm] = await Promise.all([
-    q("applications", "creatorUid"), q("orders", "creatorUid"),
-    q("payoutRequests", "ownerUid"), q("disputes", "raisedBy"),
-    q("tickets", "ownerUid"),
+  const count386 = async (col: string, field: string) => {
+    try {
+      const snap = await timeout(fs.getCountFromServer(fs.query(
+        fs.collection(db, col), fs.where(field, "==", uid))));
+      return snap.data().count;
+    } catch { return null; } // unknown total, never loaded length
+  };
+  const [appsQ, ordersQ, payoutsQ, disputesQ, ticketsQ, adm,
+    totApps, totOrders, totPayouts, totDisputes, totTickets] =
+    await Promise.all([
+    q("applications", "creatorUid", 20), q("orders", "creatorUid", cap387),
+    q("payoutRequests", "ownerUid", cap387), // i387 load-more cap
+    q("disputes", "raisedBy", 20),
+    q("tickets", "ownerUid", 20),
     timeout(fs.getDoc(fs.doc(db, "promoterAdmin341", uid))).catch(() => null),
+    count386("applications", "creatorUid"), count386("orders", "creatorUid"),
+    count386("payoutRequests", "ownerUid"), count386("disputes", "raisedBy"),
+    count386("tickets", "ownerUid"),
   ]);
+  const apps = appsQ.rows, orders = ordersQ.rows, payouts = payoutsQ.rows,
+    disputes = disputesQ.rows, tickets = ticketsQ.rows;
   const byNew = <T extends { createdAt?: string }>(x: T[]) =>
     x.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
   const ad = adm && adm.exists() ? adm.data() : null;
@@ -1679,14 +2850,116 @@ export async function fetchPromoter360_341(uid: string): Promise<Promoter360_341
       ownershipVerified341: ad.ownershipVerified341 === true,
       strikes341: Number.isInteger(ad.strikes341) ? Number(ad.strikes341) : 0,
       lastWarning341: String(ad.lastWarning341 || ""),
-      suspendReason341: String(ad.suspendReason341 || ""), payoutHold343: ad.payoutHold343 === true, reservePct343: Number(ad.reservePct343) || 0 } : null,
+      suspendReason341: String(ad.suspendReason341 || ""), payoutHold343: ad.payoutHold343 === true, reservePct343: Number(ad.reservePct343) || 0,
+      holdReason391: String(ad.holdReason391 || ""), holdAt391: String(ad.holdAt391 || ""),
+      lastStrikeChange391: String(ad.lastStrikeChange391 || "") } : null,
+    approx385,
+    totals386: { applications: totApps, orders: totOrders,
+      payouts: totPayouts, disputes: totDisputes, tickets: totTickets },
+    truncated386: { applications: appsQ.truncated, orders: ordersQ.truncated,
+      payouts: payoutsQ.truncated, disputes: disputesQ.truncated,
+      tickets: ticketsQ.truncated },
+    moneyPartial386: ordersQ.truncated || payoutsQ.truncated,
+    moneyCap387: cap387,
   };
 }
 export async function setPromoterAdmin341(uid: string, patch: Record<string, unknown>) {
+  // i380 self-guard: payout hold ON against the owner is blocked in
+  // the store too (UI hides it; a stale/other tab must not slip it).
+  // Hold OFF stays allowed — recovery is never blocked.
+  if (patch.payoutHold343 === true) {
+    const { auth } = await import("@/lib/firebase");
+    if (isSelfTarget380(uid, "", auth.currentUser?.uid, ""))
+      throw new Error("cannot-hold-self380");
+  }
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
   await timeout(setDoc(doc(db, "promoterAdmin341", uid),
     { uid, ...patch, updatedAt: serverTimestamp() }, { merge: true }), 8000);
+}
+// i379 warn/strike atomic: fresh-read increment in a transaction,
+// never a stale 360 snapshot overwrite (two tabs/devices lost a
+// strike + lastWarning while both notifications/audits recorded).
+export async function warnPromoter379(uid: string, reason: string):
+  Promise<number> {
+  // i380 self-guard: owner can never warn/strike themselves.
+  const { auth } = await import("@/lib/firebase");
+  if (isSelfTarget380(uid, "", auth.currentUser?.uid, ""))
+    throw new Error("cannot-warn-self380");
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } =
+    await import("firebase/firestore");
+  let strikes379 = 0;
+  await timeout(runTransaction(db, async (tx) => {
+    const ref379 = doc(db, "promoterAdmin341", uid);
+    const snap379 = await tx.get(ref379);
+    const cur379 = snap379.exists()
+      && Number.isInteger(snap379.data().strikes341)
+      ? Number(snap379.data().strikes341) : 0;
+    const plan391 = strikeChange391(cur379, 1); // i391 rules cap 99
+    if (!plan391.ok) throw new Error(plan391.error);
+    strikes379 = plan391.next;
+    tx.set(ref379, { uid, strikes341: strikes379,
+      lastWarning341: cutSafe384(reason, 500),
+      lastStrikeChange391: cutSafe384(
+        `+1 strike (${cur379}→${strikes379}): ${reason}`, 500),
+      updatedAt: serverTimestamp() }, { merge: true });
+  }), 8000);
+  return strikes379;
+}
+// i391 strike mistake-correction: a warn was permanent — no path
+// ever removed a strike, even a mis-tap on the wrong promoter.
+// Atomic decrement, reason recorded, never below zero.
+export async function removeStrike391(uid: string, reason: string):
+    Promise<number> {
+  const { auth } = await import("@/lib/firebase");
+  if (isSelfTarget380(uid, "", auth.currentUser?.uid, ""))
+    throw new Error("cannot-warn-self380");
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } =
+    await import("firebase/firestore");
+  let next391 = 0;
+  await timeout(runTransaction(db, async (tx) => {
+    const ref = doc(db, "promoterAdmin341", uid);
+    const snap = await tx.get(ref);
+    const cur = snap.exists()
+      && Number.isInteger(snap.data().strikes341)
+      ? Number(snap.data().strikes341) : 0;
+    const plan = strikeChange391(cur, -1);
+    if (!plan.ok) throw new Error(plan.error);
+    next391 = plan.next;
+    tx.set(ref, { uid, strikes341: next391,
+      lastStrikeChange391: cutSafe384(
+        `-1 strike (${cur}→${next391}): ${reason}`, 500),
+      updatedAt: serverTimestamp() }, { merge: true });
+  }), 8000);
+  return next391;
+}
+// i391 payout hold with compare-and-set + recorded reason: the old
+// toggle flipped a stale 360 snapshot with no confirm, no reason,
+// no promoter notice and an empty audit detail.
+export async function setPayoutHold391(uid: string, on: boolean,
+    expected: boolean, reason = ""): Promise<"applied" | "noop"> {
+  const { auth } = await import("@/lib/firebase");
+  if (on && isSelfTarget380(uid, "", auth.currentUser?.uid, ""))
+    throw new Error("cannot-hold-self380");
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } =
+    await import("firebase/firestore");
+  let result: "applied" | "noop" = "applied";
+  await timeout(runTransaction(db, async (tx) => {
+    const ref = doc(db, "promoterAdmin341", uid);
+    const snap = await tx.get(ref);
+    const cur = snap.exists() && snap.data().payoutHold343 === true;
+    const plan = holdPlan391(cur, on, expected);
+    if (plan === "conflict") throw new Error("hold-changed391");
+    if (plan === "noop") { result = "noop"; return; }
+    tx.set(ref, { uid, payoutHold343: on,
+      holdReason391: on ? cutSafe384(reason, 500) : "",
+      holdAt391: on ? new Date().toISOString() : "",
+      updatedAt: serverTimestamp() }, { merge: true });
+  }), 8000);
+  return result;
 }
 // i353 admin syncs the payout ledger anchor from recomputed truth.
 export async function syncPayoutLedger353(uid: string) {
@@ -1698,25 +2971,911 @@ export async function syncPayoutLedger353(uid: string) {
   if (oSnap.size >= 1000 || pSnap.size >= 1000) throw new Error("payout-integrity-unverifiable324");
   const integ = payoutIntegrity324({ orders: oSnap.docs.map((x) => x.data()),
     payouts: pSnap.docs.map((x) => x.data()) });
-  await timeout(fs.setDoc(fs.doc(db, "payoutLedger353", uid), { uid,
-    grossCents353: integ.recomputedGrossCents, heldCents353: integ.heldCents,
-    updatedAt: fs.serverTimestamp() }, { merge: true }), 8000);
+  // i374 repair BOTH anchors together: ledger + reservation counter,
+  // so one Ledger-sync click heals counter drift (was ledger-only)
+  await timeout(fs.runTransaction(db, async (tx) => {
+    const uRef = fs.doc(db, "users", uid);
+    const uSnap = await tx.get(uRef);
+    tx.set(fs.doc(db, "payoutLedger353", uid), { uid,
+      grossCents353: integ.recomputedGrossCents, heldCents353: integ.heldCents,
+      updatedAt: fs.serverTimestamp() }, { merge: true });
+    if (uSnap.exists()) tx.update(uRef,
+      { payoutReservedCents234: integ.heldCents, updatedAt: fs.serverTimestamp() });
+  }), 8000);
   return integ;
 }
-export const newOwnershipCode341 = (): string =>
-  "IFT-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+// i385 crypto code, always 8 chars: Math.random().toString(36)
+// can return a 1-2 char tail ("0.5" -> "5"), a guessable code.
+export const newOwnershipCode341 = (): string => {
+  const alphabet385 = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const buf385 = new Uint8Array(8);
+  globalThis.crypto.getRandomValues(buf385);
+  return "IFT-" + [...buf385].map((b) => alphabet385[b % alphabet385.length]).join("");
+};
+// i386-pure-start (accumulate R14: recount money adjustment plan +
+// campaign status canonicalisation). Pure only — selftest extracts.
+// i386 recount "views-adjusted" used to be a LABEL ONLY: amount,
+// earned/held/available never moved, and after approval the amount
+// was frozen (pending payment) with no downward path at all. The
+// plan below is the one gate for a real adjustment: approved /
+// available orders only, never below already-paid, never while a
+// payout request is open (its declared gross would go stale and
+// mark-paid would block), never making gross < held (already-paid
+// money cannot be un-earned), cap + views rules mirror the rules
+// orderMoneyGuard338 so the write is never rules-denied.
+export function recountAdjustPlan386(input: { status: string;
+  oldCents: number; newCents: number; paidCents311: number;
+  countedViews: number; capCents: number; openRemainingCents: number;
+  grossCents: number; heldCents: number }):
+  { ok: true; deltaCents: number; newGrossCents: number;
+    availableAfterCents: number } | { ok: false; error: string } {
+  const bad = (error: string) => ({ ok: false as const, error });
+  if (!Number.isInteger(input.newCents) || input.newCents < 0)
+    return bad("recount-amount-invalid386");
+  if (input.newCents === input.oldCents)
+    return bad("recount-amount-unchanged386");
+  const money386 = orderMoneyState311(input.status);
+  if (money386 === "disputed") return bad("order-in-dispute309");
+  if (orderMoneyState98(input.status) === "paid")
+    return bad("order-already-paid");
+  if (money386 === "excluded") return bad("order-closed309");
+  if (money386 !== "available" && money386 !== "pending")
+    return bad("recount-not-approved386"); // checking/unknown: approve form owns the amount
+  if (input.newCents < Math.max(0, input.paidCents311 || 0))
+    return bad("amount-below-paid311");
+  if (input.newCents > 0 && !(input.countedViews > 0))
+    return bad("amount-needs-views309");
+  if (input.capCents > 0 && input.newCents > input.capCents)
+    return bad("amount-above-cap309");
+  if (input.newCents > input.oldCents && input.capCents <= 0)
+    return bad("cap-unknown311"); // upward with no ceiling: never
+  if (input.openRemainingCents > 0)
+    return bad("recount-payout-open386");
+  const deltaCents = input.newCents - input.oldCents;
+  // i386 only available orders sit in gross; a pending (approved)
+  // order adjustment changes pending owed, not gross/held yet.
+  const newGrossCents = input.grossCents
+    + (money386 === "available" ? deltaCents : 0);
+  if (newGrossCents < input.heldCents)
+    return bad("recount-below-held386");
+  return { ok: true, deltaCents, newGrossCents,
+    availableAfterCents: newGrossCents - input.heldCents };
+}
+// i386 campaign status canonicalisation: legacy spellings ("Live",
+// "closed ", "expired", "archived", "active", "hidden", "canceled")
+// used to strand a campaign — card buttons keyed on the normalised
+// status while the store transition map keyed on the raw string, so
+// Pause/Reopen/edit all threw transition-invalid; selectApplication
+// blocklist missed "Closed"/"Paused" entirely (selectable when
+// closed). One canonical form everywhere; unknown = "" (fail
+// closed), missing = draft for admin, live only where the caller
+// passes the legacy no-status-means-live rule.
+export function campaignStatus386(raw: unknown,
+    missingAsLive386 = false): string {
+  const v = String(raw ?? "").trim().toLowerCase()
+    .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  if (!v) return missingAsLive386 ? "live" : "draft";
+  const map386: Record<string, string> = { draft: "draft", live: "live",
+    active: "live", open: "live", published: "live", paused: "paused",
+    closed: "closed", expired: "closed", archived: "closed",
+    completed: "completed", complete: "completed",
+    cancelled: "cancelled", canceled: "cancelled", hidden: "draft" };
+  return map386[v] || "";
+}
+// i386-pure-end
+
+// i387-pure-start (accumulate R15: application status canonical,
+// deadline state, revision plan, recount registry decision).
+// Pure only — selftest extracts this block.
+// i387 legacy application spellings ("Applied", "APPLIED", "pending",
+// "shortlisted" as a STATUS, "Declined") were fetched/shown as
+// waiting (mapApp lowercased, queue query uses spelling variants)
+// but select/reject/shortlist compared the RAW string to "applied",
+// so those promoters could never be decided — every click failed
+// "no longer waiting" forever. One canonical form for every
+// application transition; unknown = "" (fail closed, never waiting).
+export function appStatus387(raw: unknown): string {
+  const v = String(raw ?? "").trim().toLowerCase()
+    .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  if (["applied", "pending", "shortlisted", "waiting", "new"].includes(v))
+    return "applied";
+  if (v === "selected") return "selected";
+  if (["rejected", "declined", "not selected"].includes(v)) return "rejected";
+  if (v === "withdrawn") return "withdrawn";
+  return "";
+}
+// i387 deadline truth in one place: a malformed legacy deadline
+// ("2026-13-99", "18/12/2026") string-compared GREATER than today,
+// so select/apply stayed open on a nonsense date. Invalid is its
+// own state and blocks like passed; empty = no deadline recorded.
+export function deadlineState387(raw: unknown, today: string):
+    "none" | "invalid" | "passed" | "today" | "open" {
+  const dl = String(raw ?? "").slice(0, 10);
+  if (!dl) return "none";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dl)) return "invalid";
+  const d = new Date(dl + "T00:00:00Z");
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== dl)
+    return "invalid"; // 2026-02-31 is not a date
+  if (dl < today) return "passed";
+  if (dl === today) return "today";
+  return "open";
+}
+// i387 revision gate: only a submitted proof can be sent back, and
+// the promoter-visible reason is 3..500 chars — over-limit used to
+// be silently cut at 500 in the store while the notification
+// carried the full text, so promoter and order disagreed.
+export function revisionPlan387(status: string, note: string):
+    { ok: true } | { ok: false; error: string } {
+  const v = String(status || "").trim().toLowerCase()
+    .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  if (!["proof submitted", "submitted", "under review",
+      "revision requested"].includes(v))
+    return { ok: false, error: "proof-not-submitted309" };
+  const n = String(note || "").trim();
+  if (n.length < 3) return { ok: false, error: "revision-note-required" };
+  if (n.length > 500)
+    return { ok: false, error: "revision-note-too-long387" };
+  return { ok: true };
+}
+// i387 recount registry decision: the registry stores amountCents,
+// so a recount adjustment must move it in the same tx or the next
+// duplicate block quotes a stale amount. Own pr2 entry: update.
+// Own legacy entry only: migrate to pr2 with the new amount (and
+// refresh the legacy amount too). This order is an audited
+// override on someone else's claim: overrides are rules
+// prefix-immutable, so append a recount entry with the new amount
+// (cap 20). Foreign claim with no override (pre-registry approval
+// / seed gap): never touch another order's claim.
+export function registryRecount387(input: {
+  orderId: string;
+  pr2: { orderId: string; overrideOrderIds: string[] } | null;
+  legacy: { orderId: string } | null;
+}): "update-pr2" | "migrate-legacy" | "update-legacy"
+  | "append-override" | "foreign-claim" | "none" {
+  const { orderId, pr2, legacy } = input;
+  if (pr2 && pr2.orderId === orderId) return "update-pr2";
+  if (pr2 && pr2.overrideOrderIds.includes(orderId))
+    return "append-override";
+  if (!pr2 && legacy && legacy.orderId === orderId)
+    return "migrate-legacy";
+  if (pr2 && legacy && legacy.orderId === orderId)
+    return "update-legacy"; // pr2 belongs to the override order
+  if (pr2 || legacy) return "foreign-claim";
+  return "none";
+}
+// i387-pure-end
+
+// i388-pure-start (accumulate R16: payout-run checklist persistence,
+// campaign clone plan, selected-counter heal audit, revision notice,
+// macro append, announcement turn-off, lite preference).
+// Pure only — selftest extracts this block.
+// i388 payout-run ticks lived in useState only: a refresh (phone
+// browser reclaim, accidental reload) mid-run wiped copied/name/
+// amount ticks AND the run snapshot, so the owner could re-copy /
+// re-check from zero with no memory of what was already verified
+// in the payment app — double-pay confusion risk. Ticks now persist
+// on-device keyed by payout id + a fingerprint of method+remaining+
+// account (hash only, never the account itself); if amount/account
+// changed since the tick, the fingerprint mismatches and the tick
+// is invalid — re-check, never silently trusted. 48h expiry.
+export type RunCheck388 = { fp: string; copied?: boolean;
+  name?: boolean; amount?: boolean; at: number };
+export function runCheckFingerprint388(method: string,
+    remainingCents: number, account: string): string {
+  const s = `${String(method || "")}|${Math.round(remainingCents)}|`
+    + String(account || "").replace(/\s+/g, "").toLowerCase();
+  let h = 5381;
+  for (let i = 0; i < s.length; i++)
+    h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return "fp388-" + h.toString(36);
+}
+export function parseRunChecks388(raw: unknown, nowMs: number):
+    Record<string, RunCheck388> {
+  const out: Record<string, RunCheck388> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!v || typeof v !== "object") continue;
+    const e = v as Record<string, unknown>;
+    const at = Number(e.at);
+    if (typeof e.fp !== "string" || !e.fp || !Number.isFinite(at)
+        || nowMs - at > 48 * 3600e3 || at > nowMs + 3600e3) continue;
+    out[id] = { fp: e.fp, copied: e.copied === true,
+      name: e.name === true, amount: e.amount === true, at };
+  }
+  return out;
+}
+export function runCheckValid388(entry: RunCheck388 | undefined,
+    method: string, remainingCents: number, account: string): boolean {
+  return !!entry && entry.fp
+    === runCheckFingerprint388(method, remainingCents, account);
+}
+// i388 clone: funded/selected already reset (i334/i311), but the
+// deadline copied verbatim — cloning an expired campaign silently
+// produced a draft that could never go live, and " (copy)" on a
+// 160-char title made the clone unsavable (over-limit throw with
+// no hint why). Passed/invalid deadline clears (owner re-picks,
+// confirm says so); title is fitted inside the cap.
+export function cloneTitle388(title: string, max: number): string {
+  const suffix = " (copy)";
+  const t = String(title || "").trim();
+  if ((t + suffix).length <= max) return t + suffix;
+  return t.slice(0, Math.max(0, max - suffix.length)).trimEnd() + suffix;
+}
+export function cloneDeadline388(deadline: string, today: string):
+    { deadline: string; cleared: "" | "passed" | "invalid" } {
+  const st = deadlineState387(deadline, today);
+  if (st === "passed" || st === "invalid")
+    return { deadline: "", cleared: st };
+  return { deadline: String(deadline || "").slice(0, 10), cleared: "" };
+}
+// i388 selected-counter heal (i387) was silent: the audit said only
+// "slot N/cap", so a drifted counter healed (or a high-drift counter
+// kept blocking slots) with no trace. One detail string for the
+// in-tx audit; high drift stays conservative (max) but is named.
+export function selectedHeal388(counter: number, counted: number):
+    { selected: number; drift: number; detail: string } {
+  const selected = Math.max(counter, counted);
+  const drift = counted - counter;
+  const detail = drift > 0
+    ? ` counter-heal388 counter ${counter} counted ${counted} healed to ${counted}`
+    : drift < 0
+      ? ` counter-high388 counter ${counter} counted ${counted} kept ${counter} (conservative)`
+      : "";
+  return { selected, drift, detail };
+}
+// i388 revision notification carried the reason but no amount /
+// revision number — the promoter could not tell which money was
+// held or whether this was round 1 or 5. Notice now carries both.
+export function revisionNotice388(input: { title: string;
+    reason: string; amountCents: number; countedViews: number;
+    capCents: number; revisionNo: number }): string {
+  const usd = (c: number) => "$" + (Math.max(0, Math.round(c)) / 100)
+    .toFixed(2);
+  return `Revision #${input.revisionNo} requested for "${input.title}": `
+    + `${input.reason.trim()} · Amount held ${usd(input.amountCents)}`
+    + ` · counted views ${Math.max(0, Math.floor(input.countedViews)).toLocaleString("en-US")}`
+    + (input.capCents > 0 ? ` · cap ${usd(input.capCents)}` : "")
+    + ". Fix and resubmit proof from your order.";
+}
+// i388 support macro double-tap appended the same macro twice into
+// the reply draft (sent duplicated to the promoter). Appending a
+// macro the draft already ends with is a no-op.
+export function macroAppend388(draft: string, macro: string): string {
+  const d = String(draft || "");
+  if (d.trimEnd().endsWith(macro)) return d;
+  return d.trim() ? d.replace(/\s+$/, "") + "\n" + macro : macro;
+}
+// i388 announcement Turn-off was disabled whenever the live state
+// had not loaded as ON — if the fetch failed while a banner WAS
+// live, the owner had no way to turn it off. Unknown/failed can
+// turn off (confirm first); known-off stays disabled.
+export function announcementTurnOff388(kind: string,
+    liveOn: boolean | null): { can: boolean; confirm: boolean } {
+  if (liveOn === true) return { can: true, confirm: false };
+  if (kind === "failed" || kind === "unknown")
+    return { can: true, confirm: true };
+  return { can: false, confirm: false };
+}
+// i388 lite mode was useState only: manual choice lost on refresh,
+// and the slow-network auto-enable re-fired. Stored "1"/"0" wins;
+// absent = auto-detect as before.
+export function litePref388(stored: string | null,
+    autoSlow: boolean): boolean {
+  if (stored === "1") return true;
+  if (stored === "0") return false;
+  return autoSlow;
+}
+// i388-pure-end
+// i389-pure-start (accumulate R17: triage exact waiting counts,
+// dispute money breakdown, ticket-close draft guard, audit CSV
+// scope, orphan-dispute close gate). Pure only — selftest extracts
+// this block.
+// i389 triage showed capped queues by name only (i388) and a
+// "Top 12 of N fetched" footer that reads like the waiting total.
+// Exact waiting per queue already exists via getCountFromServer
+// (fetchAdminCounts329, same status variants); triage now pairs
+// exact waiting with shown-oldest per queue. A missing/stale count
+// (null, or below the rows actually shown) is disclosed as "N+",
+// never presented as exact.
+export type TriageQueue389 = { label: string; waiting: number | null;
+  shown: number; failed?: boolean };
+export function triageWaiting389(queues: TriageQueue389[]):
+    { lines: string[]; totalShown: number; unknown: string[];
+      totalWaiting: number | null; totalLine: string } {
+  const lines: string[] = [], unknown: string[] = [];
+  let totalShown = 0, lower389 = 0; // exact sum + shown for unknown
+  for (const q of queues) {
+    const shown = Math.max(0, Math.floor(q.shown) || 0);
+    totalShown += shown;
+    const exact = q.waiting !== null && Number.isFinite(q.waiting)
+      && q.waiting >= shown ? Math.floor(q.waiting) : null;
+    if (exact === null) { unknown.push(q.label); lower389 += shown; }
+    else lower389 += exact;
+    if (q.failed) lines.push(`${q.label}: ${exact !== null ? exact : shown + "+"} waiting, triage load failed — open the tab / tab খুলুন`);
+    else if (exact !== null && exact > shown)
+      lines.push(`${q.label}: ${exact} waiting, triage shows ${shown} oldest / মোট ${exact}, triage-তে ${shown}`);
+    else if (exact === null && shown > 0)
+      lines.push(`${q.label}: ${shown}+ waiting (exact count unavailable), triage shows ${shown} / সঠিক হিসাব পাওয়া যায়নি`);
+  }
+  return { lines, totalShown, unknown,
+    totalWaiting: unknown.length ? null : lower389,
+    totalLine: unknown.length
+      ? `Waiting: ${lower389}+ (exact total unknown — ${unknown.join(", ")}) · triage shows ${totalShown} oldest / মোট waiting সঠিক জানা নেই`
+      : `Waiting total: ${lower389} exact · triage shows ${totalShown} oldest / মোট waiting ${lower389} (সঠিক)` };
+}
+// i389 dispute confirms showed only remaining (release) or gross
+// (close): cap, views, already-paid and held were invisible at the
+// decision moment, and paid was hidden on the card when $0. One
+// breakdown line now carries every amount for card + all confirms.
+// Held = remaining frozen by the dispute (not available to payout).
+export function disputeMoney389(input: { grossCents: number;
+    paidCents: number; capCents?: number | null;
+    countedViews?: number; ratePerMillion?: number }) {
+  const grossCents = Math.max(0, Math.floor(input.grossCents) || 0);
+  const paidCents = Math.max(0, Math.floor(input.paidCents) || 0);
+  const remainingCents = Math.max(0, grossCents - paidCents);
+  const capCents = input.capCents && input.capCents > 0
+    ? Math.floor(input.capCents) : null;
+  return { grossCents, paidCents, remainingCents,
+    heldCents: remainingCents,
+    overpaidCents: Math.max(0, paidCents - grossCents),
+    capCents, capLeftCents: capCents === null ? null : capCents - grossCents,
+    countedViews: Math.max(0, Math.floor(input.countedViews || 0)),
+    ratePerMillion: input.ratePerMillion && input.ratePerMillion > 0
+      ? input.ratePerMillion : null };
+}
+export function disputeMoneyLine389(
+    b: ReturnType<typeof disputeMoney389>): string {
+  const usd389 = (c: number) => (c < 0 ? "-$" : "$")
+    + (Math.abs(c) / 100).toLocaleString("en-US",
+      { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `Gross ${usd389(b.grossCents)} · already paid ${usd389(b.paidCents)}`
+    + ` · held (frozen by dispute) ${usd389(b.heldCents)}`
+    + ` · remaining ${usd389(b.remainingCents)}`
+    + (b.capCents !== null
+      ? ` · cap ${usd389(b.capCents)} (cap left ${usd389(b.capLeftCents ?? 0)})`
+      : " · cap unknown")
+    + ` · counted views ${b.countedViews.toLocaleString("en-US")}`
+    + (b.ratePerMillion !== null
+      ? ` · rate $${b.ratePerMillion.toFixed(2)} per 1M views` : "")
+    + (b.overpaidCents > 0
+      ? ` · ⚠️ OVERPAID by ${usd389(b.overpaidCents)}` : "");
+}
+// i389 ticket Close had no confirm at all: an unsent draft reply
+// closed silently (draft survives only in page state, lost on
+// reload, promoter never sees it). Close with a draft now confirms
+// with the draft length and exactly what happens to it.
+export function ticketCloseGuard389(draft: string):
+    { chars: number; needsConfirm: boolean; message: string } {
+  const chars = String(draft || "").trim().length;
+  return { chars, needsConfirm: chars > 0,
+    message: chars
+      ? `Close this ticket with an UNSENT draft reply (${chars} chars)?\nThe draft is NOT sent. It stays in the reply box on this screen only and is lost on reload.\n/ খসড়া reply (${chars} অক্ষর) পাঠানো হয়নি — তবু Close করবেন? Reload হলে খসড়া হারাবে।`
+      : "" };
+}
+// i389 audit CSV exported filter+search rows but recorded only
+// "N rows filter=X" and never confirmed truncation (payout CSV
+// does both). Scope line now feeds confirm + audit entry alike.
+export function auditExportScope389(input: { rows: number;
+    filter: string; search: string; loaded: number;
+    total: number | null; hasMore: boolean }) {
+  const search = String(input.search || "").trim().slice(0, 80);
+  const scope = `${input.rows} rows · filter=${input.filter}`
+    + ` · search=${search ? `"${search}"` : "none"}`
+    + ` · loaded ${input.loaded} of ${input.total ?? "unknown total"}`
+    + (input.hasMore ? " · TRUNCATED (more in queue)" : "");
+  return { scope, truncated: input.hasMore,
+    needsConfirm: input.hasMore || !!search,
+    confirmText: `Export audit CSV?\n${scope}\n`
+      + (input.hasMore
+        ? "Load more first for a fuller export, or continue with loaded rows only.\n/ শুধু লোড করা row যাবে — চালিয়ে যাবেন?"
+        : "Only rows matching the search are exported.\n/ শুধু search-এ মেলা row যাবে।"),
+    auditDetail: scope };
+}
+// i389 a dispute whose order record is missing/deleted (or legacy
+// with no orderId) could never be decided: both buttons required a
+// loaded order, forever. Close-without-release is safe only once
+// the queue + order lookup actually finished clean — the store tx
+// still fail-closes (confirmed $0 must equal fresh cents, so a
+// real amount appearing throws dispute-amount-changed319).
+export function disputeOrphanClose389(input: { hasOrder: boolean;
+    queueLoaded: boolean; queueLoading: boolean;
+    lookupFailed: boolean }): boolean {
+  return !input.hasOrder && input.queueLoaded && !input.queueLoading
+    && !input.lookupFailed;
+}
+// i389-pure-end
+
+// i390-pure-start (accumulate R18: payout-run progress truth, stale
+// aggregate merge, contact/report status canonical, announcement
+// expiry/target validity, review stars, mailto). Pure only —
+// selftest extracts this block standalone.
+// i390 run progress counted every snapshot id missing from the
+// loaded page as "done": a FAILED item (money returned, not paid)
+// and an item merely beyond the loaded page both inflated done.
+// Progress now splits paid / failed / waiting / unknown (not in
+// loaded queue — never counted done), with waiting+failed amounts.
+export type RunRow390 = { id: string; state: string;
+  remainingCents: number; paidCents?: number };
+export function runProgress390(ids: string[], rows: RunRow390[]):
+    { total: number; paid: number; failed: number; waiting: number;
+      unknown: number; other: number; waitingCents: number;
+      failedCents: number; paidCents: number } {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const uniq = [...new Set(ids.filter(Boolean))];
+  let paid = 0, failed = 0, waiting = 0, unknown = 0, other = 0;
+  let waitingCents = 0, failedCents = 0, paidCents = 0;
+  for (const id of uniq) {
+    const r = byId.get(id);
+    if (!r) { unknown++; continue; }
+    const cents = Math.max(0, Math.round(r.remainingCents) || 0);
+    if (r.state === "paid") { paid++;
+      paidCents += Math.max(0, Math.round(r.paidCents || 0)); }
+    else if (r.state === "failed") { failed++; failedCents += cents; }
+    else if (r.state === "pending") { waiting++; waitingCents += cents; }
+    else other++;
+  }
+  return { total: uniq.length, paid, failed, waiting, unknown, other,
+    waitingCents, failedCents, paidCents };
+}
+// i390 persisted run restore accepted a future timestamp (age
+// negative = never expires), duplicate ids (denominator inflated)
+// and non-string ids (0-item run shown "complete"). Validate all.
+export function runSnapshot390(raw: unknown, nowMs: number):
+    { ids: string[]; checks: unknown } | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const at = Number(r.at);
+  if (!Number.isFinite(at) || at > nowMs + 3600e3
+      || nowMs - at > 48 * 3600e3) return null;
+  if (!Array.isArray(r.ids)) return null;
+  const ids = [...new Set(r.ids.filter((x): x is string =>
+    typeof x === "string" && x.trim().length > 0))].slice(0, 500);
+  if (!ids.length) return null;
+  return { ids, checks: r.checks };
+}
+// i390 aggregate fetches (liability / all-amounts / counts) catch
+// per-query and return null fields — they never reject, so the
+// stale-on-failure label never fired and a partial refresh replaced
+// good figures with "—" (or a truncated loaded-queue fallback).
+// Merge: a null new field keeps the previous figure and is named
+// stale; a real new figure always wins.
+export function mergeStale390<T extends Record<string, unknown>>(
+    prev: T | null, next: T): { merged: T; staleKeys: string[] } {
+  if (!prev) return { merged: next,
+    staleKeys: Object.keys(next).filter((k) => next[k] == null) };
+  const merged = { ...next } as Record<string, unknown>;
+  const staleKeys: string[] = [];
+  for (const k of Object.keys(next))
+    if (next[k] == null && prev[k] != null) {
+      merged[k] = prev[k]; staleKeys.push(k);
+    } else if (next[k] == null) staleKeys.push(k);
+  return { merged: merged as T, staleKeys };
+}
+const norm390 = (s: unknown) => String(s || "").trim().toLowerCase()
+  .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+// i390 contact statuses were trim/lower only: "new"/"pending"/
+// "unread" sat in the done segment with no age chip, uncounted;
+// "resolved" still offered Ticket/Mark-closed. Canonicalise.
+export function contactStatus390(raw: unknown): string {
+  const v = norm390(raw);
+  if (!v || ["open", "new", "pending", "unread"].includes(v))
+    return "open";
+  if (["closed", "resolved", "done", "complete", "completed"]
+      .includes(v)) return "closed";
+  return v;
+}
+// i390 report status was raw: "Open"/"under_review" missed the
+// open segment and every action button stayed enabled. Canonical.
+export function reportStatus390(raw: unknown): string {
+  const v = norm390(raw);
+  if (!v || ["open", "new", "pending"].includes(v)) return "open";
+  if (["under review", "reviewing", "in review"].includes(v))
+    return "under-review";
+  if (["action taken", "resolved", "done"].includes(v))
+    return "action-taken";
+  if (["dismissed", "rejected", "closed"].includes(v))
+    return "dismissed";
+  return v;
+}
+// i390 announcement expiry regex accepted 2026-13-99 / 2026-02-30:
+// string-compare never expires those, banner lives forever. Real
+// calendar dates only (leap-aware).
+export function validDate390(s: unknown): boolean {
+  const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1) return false;
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  return d <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30,
+    31][mo - 1];
+}
+// i390 unknown announcement target (legacy/manual doc) fell through
+// every consumer check = shown to ALL, while admin labelled it as
+// stored. Fail closed to verified-only and flag it for admin.
+export function announcementTarget390(raw: unknown):
+    { target: string; invalid: boolean } {
+  const v = String(raw || "all").trim().toLowerCase();
+  if (["all", "promoters", "verified"].includes(v))
+    return { target: v, invalid: false };
+  return { target: "verified", invalid: true };
+}
+// i390 review stars: NaN rendered zero stars, 4.7 rendered four.
+// Integer 1-5, anything unusable = 0 (shown as no rating, never
+// invented as 5).
+export function reviewStars390(n: unknown): number {
+  const v = typeof n === "number" ? n : NaN;
+  if (!Number.isFinite(v)) return 0;
+  return Math.max(1, Math.min(5, Math.round(v)));
+}
+// i390 contact Reply-by-email used encodeURIComponent on the whole
+// address (%40 for @ — some mail clients open an empty To) and no
+// subject. Validated address verbatim + encoded Re: subject.
+export function mailto390(email: unknown, topic: unknown):
+    string | null {
+  const e = String(email || "").trim();
+  if (!/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(e)) return null;
+  const t = String(topic || "").trim();
+  return "mailto:" + e + (t
+    ? "?subject=" + encodeURIComponent("Re: " + t.slice(0, 120)) : "");
+}
+// i390-pure-end
+
+// i391-pure-start (accumulate R19: report target execution plan,
+// missing-status canonical defaults, refresh page preservation,
+// capped-read exactness, strike/hold lifecycle plans).
+// Pure only — selftest extracts this block standalone.
+// i391 a report targetId is GUEST-typed free text (public page sends
+// username / campaign id / order id; manual reports can type
+// anything). It is never trusted as a uid: kind+id shape is checked
+// here, identity is resolved against real docs before any action,
+// and an unresolved/ambiguous target can only be status-decided.
+export function reportTarget391(targetType: unknown, targetId: unknown):
+    { kind: "promoter" | "campaign" | "order" | "other"; id: string;
+      valid: boolean } {
+  const kind = ["promoter", "campaign", "order"].includes(
+    String(targetType || "").trim().toLowerCase())
+    ? String(targetType).trim().toLowerCase() as
+      "promoter" | "campaign" | "order" : "other";
+  const id = String(targetId || "").trim();
+  return { kind, id, valid: kind !== "other" && id.length > 0
+    && id.length <= 160 && !id.includes("/") };
+}
+// i391 which enforcement a resolved report target can receive.
+// Order freeze = payout hold on its creator (no fake order status);
+// campaign = pause only; promoter = suspend or payout hold.
+export function reportActions391(kind: string): string[] {
+  if (kind === "promoter") return ["suspend", "payout-hold"];
+  if (kind === "campaign") return ["pause-campaign"];
+  if (kind === "order") return ["payout-hold"];
+  return [];
+}
+// i391 missing/empty status canonical default per admin queue: the
+// doc must land in the actionable segment with an honest label,
+// never vanish and never invent a decided state. Unknown non-empty
+// spellings stay visible as-is (lowercased) for owner decision.
+export function queueStatus391(col: string, raw: unknown): string {
+  const v = String(raw ?? "").trim().toLowerCase()
+    .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  if (v) return v;
+  const dflt: Record<string, string> = { campaigns: "draft",
+    applications: "applied", orders: "unknown", payoutRequests: "unknown",
+    tickets: "open", disputes: "open", contactMessages: "open",
+    reports: "open", creators: "pending", users: "requested" };
+  return dflt[col] || "unknown";
+}
+export function deletionStatus391(raw: unknown): string {
+  const v = String(raw ?? "").trim().toLowerCase()
+    .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  if (["requested", "pending", "open", "new"].includes(v))
+    return "requested";
+  if (["handled", "done", "closed", "completed"].includes(v))
+    return "handled";
+  return v;
+}
+// i391 refresh must not collapse a queue the owner paged deep into
+// back to page 1 mid-work: refetch enough pages to cover the rows
+// already loaded, bounded so a huge queue cannot turn every action
+// into an unbounded reread (footer still shows loaded/total).
+export function refreshPages391(loadedRows: number, pageSize = 50,
+    capRows = 500): number {
+  const n = Number.isFinite(loadedRows) ? Math.max(0,
+    Math.floor(loadedRows)) : 0;
+  const size = pageSize > 0 ? Math.floor(pageSize) : 50;
+  return Math.max(1, Math.min(Math.ceil(capRows / size),
+    Math.ceil(n / size)));
+}
+// i391 a capped read is exact ONLY below its cap: at/above the cap
+// the figure is a floor, never a total a money decision may use.
+export function cappedExact391(size: number, cap: number):
+    { exact: boolean; truncated: boolean } {
+  const exact = Number.isInteger(size) && Number.isInteger(cap)
+    && cap > 0 && size >= 0 && size < cap;
+  return { exact, truncated: !exact };
+}
+// i391 strike lifecycle: warn +1 (rules cap 99), mistake-correction
+// -1 never below 0; anything else is refused, never clamped silently.
+export function strikeChange391(current: unknown, delta: number):
+    { ok: true; next: number } | { ok: false; error: string } {
+  const cur = Number.isInteger(current) ? Number(current) : 0;
+  if (delta !== 1 && delta !== -1)
+    return { ok: false, error: "strike-delta-invalid391" };
+  if (delta === 1 && cur >= 99)
+    return { ok: false, error: "strike-cap391" };
+  if (delta === -1 && cur <= 0)
+    return { ok: false, error: "strike-none391" };
+  return { ok: true, next: cur + delta };
+}
+// i391 payout-hold toggle was a blind stale-snapshot flip: two tabs
+// could both "toggle" to the same state while both audits claimed a
+// change. Compare-and-set against the state the owner actually saw.
+export function holdPlan391(current: boolean, desired: boolean,
+    expected: boolean): "apply" | "noop" | "conflict" {
+  if (current !== expected) return "conflict";
+  return current === desired ? "noop" : "apply";
+}
+// i391-pure-end
+// i392-pure-start (accumulate R20: verify CAS expectation, deletion
+// residual, announcement audience, triage missing-status, budget
+// commitment parity, payout-run missing ids, proof-link host).
+// Pure only — selftest extracts this block; no outside references.
+export function verifyExpect392(verificationStatus: unknown,
+    verified: unknown, expect: string): boolean {
+  const v = String(verificationStatus ?? "").trim().toLowerCase()
+    .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  if (expect === "pending")
+    return ["pending", "appeal pending", "under review", "requested"]
+      .includes(v) && verified !== true;
+  if (expect === "unverified") return verified !== true;
+  if (expect === "verified") return verified === true;
+  return true; // no expectation stated: legacy callers unchanged
+}
+// i392 deletionRequest present but status missing/unknown (or a
+// spelling the queue query never matches, e.g. "open"): the doc was
+// unreachable in queue+count+triage. Residual = owner must see it;
+// handled/requested spellings the queue already covers are not.
+export function deletionResidual392(raw: unknown): boolean {
+  const v = String(raw ?? "").trim().toLowerCase()
+    .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  if (["requested", "pending"].includes(v)) return false;
+  if (["handled", "done", "closed", "completed"].includes(v))
+    return false;
+  return true; // missing, empty, "open"/"new", anything unknown
+}
+// i392 missing-status count = total - docs carrying a non-null
+// status; either count failing stays unknown (null), never a fake 0.
+export function missingStatus392(total: number | null,
+    withStatus: number | null): number | null {
+  if (total === null || withStatus === null
+      || !Number.isInteger(total) || !Number.isInteger(withStatus)
+      || withStatus > total) return null;
+  return total - withStatus;
+}
+// i392 announcement audience line: exact counts where countable.
+// "all" includes guests (uncountable, said so); promoters = signed-in
+// accounts (users docs); verified = creators.verified. Null = the
+// count failed, shown unknown — never the loaded-page size.
+export function announcementAudience392(target: string,
+    a: { users: number | null; verified: number | null } | null): string {
+  if (target === "verified")
+    return a && a.verified !== null
+      ? `${a.verified} verified promoter(s) / ${a.verified} verified`
+      : "verified promoters (count unknown / সংখ্যা জানা নেই)";
+  if (target === "promoters")
+    return a && a.users !== null
+      ? `${a.users} signed-in account(s) / ${a.users} signed-in`
+      : "signed-in accounts (count unknown / সংখ্যা জানা নেই)";
+  return "everyone incl. guests / সবাই (guest সহ)";
+}
+// i392 ONE budget-commitment formula for the edit confirm AND the
+// tx sentinel (was: confirm showed budget/cap only, tx enforced
+// caps+future-cap+approved the owner never saw). Orders are raw
+// docs or mapped rows; cents mirror centsOf250 exactly.
+export function budgetCommitments392(
+    orders: { status?: unknown; capCents309?: unknown;
+      amountCents?: unknown; amount?: unknown;
+      proofApprovedAt308?: unknown }[],
+    newBudgetCents: number, slots: number, selected: number):
+    { capsCents: number; approvedCents: number; futureCapCents: number;
+      totalCents: number; headroomCents: number; ok: boolean } {
+  let capsCents = 0, approvedCents = 0;
+  for (const od of orders) {
+    const st = String(od.status || "").trim().toLowerCase()
+      .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+    if (["cancelled", "canceled", "rejected", "declined",
+      "expired", "withdrawn"].includes(st)) continue;
+    const cents = Number.isInteger(od.amountCents)
+      ? Math.max(0, Number(od.amountCents))
+      : Math.round(Math.max(0, Number.isFinite(Number(od.amount))
+        ? Number(od.amount) : 0) * 100);
+    capsCents += Math.max(
+      Number.isInteger(od.capCents309) ? Number(od.capCents309) : 0,
+      cents);
+    if (od.proofApprovedAt308
+        || ["approved", "pending payment", "payment pending",
+          "completed", "complete", "paid", "payment sent",
+          "payout sent"].includes(st)) approvedCents += cents;
+  }
+  const futureCapCents = Math.floor(newBudgetCents
+      / Math.max(1, slots)) * Math.max(0, slots - selected);
+  const totalCents = capsCents + futureCapCents;
+  return { capsCents, approvedCents, futureCapCents, totalCents,
+    headroomCents: newBudgetCents - totalCents,
+    ok: newBudgetCents >= approvedCents
+      && totalCents <= newBudgetCents + slots };
+}
+// i392 payout-run snapshot ids absent from the loaded queue (paid
+// rows fall out of the preserved refresh pages): fetch exactly
+// these by id so progress never strands at "unknown".
+export function runMissingIds392(ids: string[],
+    loadedIds: string[]): string[] {
+  const loaded = new Set(loadedIds);
+  return [...new Set(ids.filter(Boolean))].filter((id) => !loaded.has(id));
+}
+// i392 proof/social link destination truth for the admin tap: host
+// shown before opening; http, embedded credentials and private /
+// loopback hosts are warned, never silently trusted. Parsing only.
+export function linkHost392(raw: unknown):
+    { host: string; warn: "" | "http" | "credentials" | "private"
+      | "invalid" } {
+  const v = typeof raw === "string" ? raw.trim() : "";
+  let u: URL;
+  try { u = new URL(v); } catch { return { host: "", warn: "invalid" }; }
+  if (u.protocol !== "https:" && u.protocol !== "http:")
+    return { host: "", warn: "invalid" };
+  const host = u.hostname.toLowerCase();
+  if (u.username || u.password) return { host, warn: "credentials" };
+  const priv = host === "localhost" || host.endsWith(".local")
+    || /^127\./.test(host) || /^10\./.test(host)
+    || /^192\.168\./.test(host) || /^169\.254\./.test(host)
+    || /^172\.(1[6-9]|2\d|3[01])\./.test(host) || host === "::1"
+    || host.startsWith("[::1") || /^0\./.test(host);
+  if (priv) return { host, warn: "private" };
+  if (u.protocol === "http:") return { host, warn: "http" };
+  return { host, warn: "" };
+}
+// i392-pure-end
 // i341 (1.6) recount case: separate from dispute, never freezes money.
 // Stored on order (admin-write path); graduated fake-view outcome label.
 export const RECOUNT_OUTCOMES341 = ["recount-ok", "views-adjusted", "fake-views-warning", "fake-views-strike"] as const;
-export async function setRecount341(orderId: string, status: string, note: string) {
+export async function setRecount341(orderId: string, status: string, note: string,
+    newAmountCents386?: number) { // i386 views-adjusted moves real money
   if (!["open", ...RECOUNT_OUTCOMES341].includes(status)) throw new Error("recount-status-invalid341");
+  // i385 an outcome (incl. fake-views strike) needs a recorded
+  // reason; reopening must not erase the previous outcome.
+  if (status !== "open" && cutSafe384(note, 500).trim().length < 3)
+    throw new Error("recount-note-required385");
+  // i386 views-adjusted without an amount was the old label-only
+  // trap: refuse it so a stale tab can never record a fake fix.
+  if (status === "views-adjusted"
+      && !Number.isInteger(newAmountCents386))
+    throw new Error("recount-amount-required386");
   const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "orders", orderId),
-    { recount341: { status, note: note.slice(0, 500), at: new Date().toISOString() },
-      updatedAt: serverTimestamp() }), 8000);
+  const { doc, runTransaction, serverTimestamp, collection, query,
+    where, limit } = await import("firebase/firestore");
+  let creator386 = "";
+  await timeout(runTransaction(db, async (tx) => {
+    const ref385 = doc(db, "orders", orderId);
+    const snap385 = await tx.get(ref385);
+    if (!snap385.exists()) throw new Error("recount-order-missing385");
+    const d386 = snap385.data();
+    const prev385 = d386.recount341 as
+      Record<string, unknown> | undefined;
+    const history385 = Array.isArray(d386.recountHistory385)
+      ? d386.recountHistory385 as unknown[] : [];
+    const entry385: Record<string, unknown> = { status,
+      note: cutSafe384(note, 500),
+      at: new Date().toISOString(),
+      prevStatus: String(prev385?.status || "") };
+    const patch386: Record<string, unknown> = {};
+    if (status === "views-adjusted") {
+      creator386 = String(d386.creatorUid || "");
+      if (!creator386) throw new Error("recount-payout-open386");
+      const txGet386 = tx.get as unknown as (q: unknown) =>
+        Promise<{ docs: { id: string;
+          data: () => Record<string, unknown> }[]; size: number }>;
+      const [oSnap386, pSnap386] = await Promise.all([
+        txGet386(query(collection(db, "orders"),
+          where("creatorUid", "==", creator386), limit(1000))),
+        txGet386(query(collection(db, "payoutRequests"),
+          where("ownerUid", "==", creator386), limit(1000)))]);
+      if (oSnap386.size >= 1000 || pSnap386.size >= 1000)
+        throw new Error("payout-integrity-unverifiable324");
+      const integ386 = payoutIntegrity324({
+        orders: oSnap386.docs.map((x) => x.data()),
+        payouts: pSnap386.docs.map((x) => x.data()) });
+      const plan386 = recountAdjustPlan386({
+        status: String(d386.status || ""),
+        oldCents: centsOf250(d386),
+        newCents: Number(newAmountCents386),
+        paidCents311: Number.isInteger(d386.paidCents311)
+          ? Number(d386.paidCents311) : 0,
+        countedViews: typeof d386.countedViews === "number"
+          ? d386.countedViews : 0,
+        capCents: Number.isInteger(d386.capCents309)
+          ? Number(d386.capCents309) : 0,
+        openRemainingCents: openPayoutRemaining376(
+          pSnap386.docs.map((x) => x.data())),
+        grossCents: integ386.recomputedGrossCents,
+        heldCents: integ386.heldCents });
+      if (!plan386.ok) throw new Error(plan386.error);
+      entry385.prevAmountCents386 = centsOf250(d386);
+      entry385.newAmountCents386 = Number(newAmountCents386);
+      patch386.amountCents = Number(newAmountCents386);
+      // i387 registry amountCents must move with the recount in the
+      // SAME tx (reads before writes): a stale registry amount is
+      // what the next duplicate-proof block quotes to the owner.
+      const fp387 = proofFingerprintOf378(d386);
+      const can387 = proofCanonicalOf377(d386);
+      let regAction387 = "none";
+      if (fp387) {
+        const snaps387 = await readProofRegistry377(
+          tx as never, db, doc as never, can387, fp387);
+        const pr2_387 = snaps387.snap?.exists() ? snaps387.snap.data() : null;
+        const leg387 = snaps387.legacySnap?.exists()
+          ? snaps387.legacySnap.data() : null;
+        const decision387 = registryRecount387({ orderId,
+          pr2: pr2_387 ? { orderId: String(pr2_387.orderId || ""),
+            overrideOrderIds: (Array.isArray(pr2_387.overrides377)
+              ? pr2_387.overrides377 : [])
+              .filter((x) => x && typeof x === "object")
+              .map((x) => String((x as Record<string, unknown>).orderId || "")) }
+            : null,
+          legacy: leg387 ? { orderId: String(leg387.orderId || "") } : null });
+        regAction387 = decision387;
+        const newCents387 = Number(newAmountCents386);
+        const views387 = typeof d386.countedViews === "number"
+          ? d386.countedViews : 0;
+        if (decision387 === "update-pr2")
+          tx.update(doc(db, "proofRegistry377", proofRegistryId378(fp387)),
+            { amountCents: newCents387, views377: views387,
+              updatedAt: serverTimestamp() });
+        else if (decision387 === "migrate-legacy") {
+          tx.set(doc(db, "proofRegistry377", proofRegistryId378(fp387)), {
+            canonical377: can387.slice(0, 500),
+            fingerprint378: fp387.slice(0, 600), orderId,
+            creatorUid: creator386.slice(0, 128),
+            campaignId: String(d386.campaignId || "").slice(0, 200),
+            amountCents: newCents387, views377: views387,
+            overrides377: [], createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp() });
+          tx.update(doc(db, "proofRegistry377", proofRegistryId377(can387)),
+            { amountCents: newCents387, views377: views387,
+              updatedAt: serverTimestamp() });
+        } else if (decision387 === "update-legacy")
+          tx.update(doc(db, "proofRegistry377", proofRegistryId377(can387)),
+            { amountCents: newCents387, views377: views387,
+              updatedAt: serverTimestamp() });
+        else if (decision387 === "append-override" && pr2_387) {
+          const prev387 = Array.isArray(pr2_387.overrides377)
+            ? pr2_387.overrides377 : [];
+          if (prev387.length < 20) // rules cap; full = documented stale
+            tx.update(doc(db, "proofRegistry377",
+              proofRegistryId378(fp387)),
+              { overrides377: [...prev387, { orderId,
+                  amountCents: newCents387, reason: "recount387",
+                  at: new Date().toISOString() }],
+                updatedAt: serverTimestamp() });
+          else regAction387 = "append-override-full387";
+        }
+        // foreign-claim / none: another order's claim is never
+        // rewritten; recorded in history for the owner to see.
+      }
+      entry385.registry387 = regAction387;
+    }
+    tx.update(ref385, { ...patch386,
+      recount341: { status: entry385.status,
+        note: entry385.note, at: entry385.at },
+      recountHistory385: [...history385.slice(-19), entry385],
+      updatedAt: serverTimestamp() });
+  }), 8000);
+  if (status === "views-adjusted" && creator386) {
+    // i386 gross moved: re-anchor ledger + reservation counter, or
+    // the next payout create/mark-paid sees a stale anchor.
+    try { await syncPayoutLedger353(creator386); }
+    catch { throw new Error("ledger-sync-failed362"); }
+  }
 }
-
 export const mapReceipts322 = (v: unknown): PayoutReceipt322[] =>
   (Array.isArray(v) ? v : []).filter((r): r is Record<string, unknown> => !!r && typeof r === "object")
     .map((r) => ({ trxId: String(r.trxId || ""), paidAt: String(r.paidAt || ""),
@@ -1890,8 +4049,10 @@ export const ADMIN_READ_BUDGET329 = 150;
 // record validation, and liability sums with NO double counting:
 // reserved (payout requested, unpaid remainder) is a slice of the
 // available gross, so available-unrequested = gross - reserved.
+export type FundingInstalment377 = { amountCents: number; receivedDate: string;
+  method: string; reference: string }; // i377 one brand-money instalment (delta; negative = correction/clear)
 export type FundedRecord334 = { amountCents: number; receivedDate: string;
-  method: string; reference: string };
+  method: string; reference: string; instalments377?: FundingInstalment377[] };
 export type FundedState334 = "unfunded" | "partial" | "funded" | "legacy" | "unknown";
 export function fundedTruth334(input: { budgetCents?: unknown; fundedFlag?: unknown;
   record?: FundedRecord334 | null; recordKnown?: boolean }):
@@ -1938,6 +4099,84 @@ export function validateFundedRecord334(r: { amountCents: number;
   if (reference.length > 120) errs.push("funded-reference334");
   return [...new Set(errs)];
 }
+// i377 append-only funding instalments: the record total is the SUM of
+// instalments377; top-level amountCents stays that sum so aggregates /
+// liability / funded truth are unchanged. The admin form still edits
+// the TOTAL; saving diffs against history and appends only the delta
+// (positive = new money, negative = correction, clear = full reversal,
+// metadata-only edit = zero-amount note). History is never rewritten:
+// a legacy single-record doc synthesises instalment #1 from its fields
+// on first save, so prior money is preserved, not overwritten.
+export const FUNDING_INSTALMENTS_MAX377 = 50;
+export function mapFundingInstalments377(raw: unknown,
+  legacy?: { amountCents?: unknown; receivedDate?: unknown; method?: unknown;
+    reference?: unknown } | null): FundingInstalment377[] {
+  const list = (Array.isArray(raw) ? raw : [])
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
+    .filter((x) => Number.isInteger(x.amountCents))
+    .map((x) => ({ amountCents: Number(x.amountCents),
+      receivedDate: String(x.receivedDate || "").slice(0, 10),
+      method: String(x.method || "").slice(0, 60),
+      reference: String(x.reference || "").slice(0, 120) }))
+    .slice(0, FUNDING_INSTALMENTS_MAX377);
+  if (!list.length && legacy && Number.isInteger(legacy.amountCents)
+      && Number(legacy.amountCents) > 0)
+    return [{ amountCents: Number(legacy.amountCents),
+      receivedDate: String(legacy.receivedDate || "").slice(0, 10),
+      method: String(legacy.method || "").slice(0, 60),
+      reference: String(legacy.reference || "").slice(0, 120) }];
+  return list;
+}
+export const fundingInstalmentsTotal377 = (list: FundingInstalment377[]): number =>
+  list.reduce((sum, x) => sum + x.amountCents, 0);
+export function planFundingSave377(existing: FundingInstalment377[],
+  rec: FundedRecord334, today: string):
+  { instalments: FundingInstalment377[]; totalCents: number;
+    appended: FundingInstalment377 | null } {
+  const existingTotal = fundingInstalmentsTotal377(existing);
+  const delta = rec.amountCents - existingTotal;
+  const last = existing[existing.length - 1];
+  let appended: FundingInstalment377 | null = null;
+  if (delta !== 0) {
+    appended = { amountCents: delta,
+      receivedDate: (rec.receivedDate || today).slice(0, 10),
+      method: rec.method.trim().slice(0, 60)
+        || (rec.amountCents === 0 ? "cleared" : "correction"),
+      reference: rec.reference.trim().slice(0, 120) };
+  } else if (rec.amountCents > 0 && last
+      && (last.receivedDate !== rec.receivedDate.slice(0, 10)
+        || last.method !== rec.method.trim().slice(0, 60)
+        || last.reference !== rec.reference.trim().slice(0, 120))) {
+    appended = { amountCents: 0, receivedDate: rec.receivedDate.slice(0, 10),
+      method: rec.method.trim().slice(0, 60),
+      reference: rec.reference.trim().slice(0, 120) }; // metadata note, $0
+  }
+  if (appended && existing.length >= FUNDING_INSTALMENTS_MAX377)
+    throw new Error("funded-instalments-full377"); // history full: never truncate money history
+  const instalments = appended ? [...existing, appended] : existing;
+  return { instalments, totalCents: fundingInstalmentsTotal377(instalments), appended };
+}
+// i379 funding save guard (pure, page + selftest): every invalid
+// combination is decided BEFORE the correction-reason prompt, and an
+// add-instalment on a negative existing sum is blocked (the appended
+// delta would silently exceed the typed instalment); Correct total
+// is the only path out of a negative sum. Returns error code|null.
+export function fundingSaveGuard379(input: { existingTotalCents: number;
+  addCents: number; correctionCents: number | null;
+  recordKnown: boolean; isEdit: boolean }): string | null {
+  if (!Number.isFinite(input.addCents) || input.addCents < 0
+      || (input.correctionCents !== null
+        && (!Number.isFinite(input.correctionCents)
+          || input.correctionCents < 0)))
+    return "funded-add-negative378";
+  if (input.addCents !== 0 && input.correctionCents !== null)
+    return "funded-add-or-correction378";
+  if (input.isEdit && !input.recordKnown)
+    return "funded-record-unknown378";
+  if (input.existingTotalCents < 0 && input.addCents !== 0)
+    return "funded-negative-existing379";
+  return null;
+}
 export type Liability334 = { availableCents: number; pendingCents: number;
   reservedCents: number; disputedCents: number | null; totalOwedCents: number;
   overReservedCents: number };
@@ -1953,7 +4192,10 @@ export function liability334(input: { availableGrossCents: number;
   const availableCents = gross - reservedCents; // unrequested slice (negative = over-reserved)
   return { availableCents, pendingCents, reservedCents, disputedCents,
     // disputed is money at stake, NOT owed yet: excluded from the total.
-    totalOwedCents: availableCents + pendingCents + reservedCents,
+    // i377 over-reserved: total owed = the FULL claim (max of gross /
+    // reserved) + pending. available+pending+reserved collapsed to
+    // gross+pending and understated owed by the over-reserved slice.
+    totalOwedCents: Math.max(gross, reservedCents) + pendingCents,
     overReservedCents: Math.max(0, reservedCents - gross) }; // data inconsistency, shown not hidden
 }
 // Same sums from loaded admin docs (orders + payouts). Available =
@@ -1966,23 +4208,295 @@ export function liabilityFromDocs334(
   Liability334 & { counts: { available: number; pending: number; reserved: number; disputed: number } } {
   let gross = 0, pending = 0, disputed = 0;
   const counts = { available: 0, pending: 0, reserved: 0, disputed: 0 };
+  // i385 aggregate parity: the board's aggregate sums are RAW field
+  // sums (negative/corrupt cents included, i371 no clamp), so the
+  // loaded fallback must do the same raw arithmetic — per-doc
+  // clamping here made the two boards disagree exactly when data is
+  // corrupt, hiding the corruption in the fallback. Legacy decimal
+  // amount still converts via centsOf250 (aggregates exclude it;
+  // the disclosure line says so). Disputed = the aggregate's exact
+  // status set, not any status containing "disput".
+  const rawCents385 = (v: unknown, d: { amountCents?: unknown; amount?: unknown }) =>
+    Number.isInteger(v) ? Number(v) : centsOf250(d as never);
   for (const o of orders) {
     const st = orderMoneyState311(String(o.status || ""));
-    const paid311 = Number.isInteger(o.paidCents311) ? Math.max(0, Number(o.paidCents311)) : 0;
-    const rest = Math.max(0, centsOf250(o as never) - paid311);
+    const paid311 = Number.isInteger(o.paidCents311) ? Number(o.paidCents311) : 0;
+    const rest = rawCents385(o.amountCents, o) - paid311; // i385 raw, no clamp
     if (orderMoneyState98(String(o.status || "")) === "available") { gross += rest; counts.available++; }
     else if (st === "pending") { pending += rest; counts.pending++; }
-    else if (st === "disputed") { disputed += rest; counts.disputed++; }
+    else if (["dispute open", "disputed", "dispute"].includes(normStatus98(String(o.status || ""))))
+      { disputed += rest; counts.disputed++; }
   }
   let reserved = 0;
   for (const p of payouts) {
     const st = payoutStatus98(String(p.status || ""));
-    if (st === "pending" || st === "unknown") { reserved += payoutRemainingCents322(p as never); counts.reserved++; }
+    if (st === "pending" || st === "unknown") {
+      const grossP385 = rawCents385(p.amountCents, p);
+      const paidP385 = Number.isInteger(p.paidCents322)
+        ? Number(p.paidCents322) : 0; // pending/unknown: no legacy paid
+      reserved += grossP385 - paidP385; counts.reserved++; // i385 raw remainder
+    }
   }
   return { ...liability334({ availableGrossCents: gross, pendingCents: pending,
     reservedCents: reserved, disputedCents: disputed }), counts };
 }
 // i334-pure-end
+// i385-pure-start (legacy cents backfill planner; selftest extracts
+// this block). Pure only: given raw docs, decide the ONLY patches
+// that are safely derivable — a canonical cents field is filled
+// from the legacy decimal/status/receipts the code already
+// interprets today, never guessed. Anything ambiguous (unknown
+// status, unknown allocation, corrupt/non-numeric money, receipts
+// that do not reconcile) is counted and reported, never written.
+// $0-derivable fields are counted but not written (no aggregate
+// changes; writing them is pure churn/risk). Existing integer
+// cents are never overwritten; a decimal that disagrees with the
+// canonical cents is a reported mismatch, not a rewrite.
+export type BackfillWrite385 = { col: string; id: string;
+  patch: Record<string, number> };
+export type BackfillReport385 = {
+  scanned: Record<string, number>; writes: BackfillWrite385[];
+  fieldCounts: Record<string, { n: number; cents: number }>;
+  zeroSkip385: number; subCent385: number; mismatch385: number;
+  corrupt385: number;
+  unknownAlloc385: { n: number; cents: number };
+  unknownStatus385: { n: number; cents: number };
+  bdtKnownPaisa385: number;
+  bdtUnknown385: { n: number; usdCents: number };
+  fundingReport385: { n: number; cents: number };
+  truncated385: string[] };
+export const BACKFILL_COLS385 = ["campaigns", "orders",
+  "payoutRequests", "campaignFunding"] as const;
+export const BACKFILL_SCAN_CAP385 = 2000; // per collection, dry-run
+export const BACKFILL_APPLY_CAP385 = 500; // docs per apply run
+export function planLegacyBackfill385(
+  docs385: { col: string; id: string; data: Record<string, unknown> }[],
+  truncated385: string[] = []): BackfillReport385 {
+  const rep: BackfillReport385 = { scanned: {}, writes: [],
+    fieldCounts: {}, zeroSkip385: 0, subCent385: 0, mismatch385: 0,
+    corrupt385: 0, unknownAlloc385: { n: 0, cents: 0 },
+    unknownStatus385: { n: 0, cents: 0 }, bdtKnownPaisa385: 0,
+    bdtUnknown385: { n: 0, usdCents: 0 },
+    fundingReport385: { n: 0, cents: 0 }, truncated385 };
+  const dec385 = (v: unknown): { cents: number; sub: boolean } | null =>
+    typeof v === "number" && Number.isFinite(v) && v >= 0
+      ? { cents: Math.round(v * 100),
+          sub: Math.abs(v * 100 - Math.round(v * 100)) > 0.01 } : null;
+  const badNum385 = (v: unknown) => v !== undefined && v !== null
+    && !(typeof v === "number" && Number.isFinite(v) && v >= 0);
+  // Fill `field` from legacy decimal `legacyField` (or an integer
+  // alias). Returns the effective cents, or null when unknown.
+  const fill385 = (patch: Record<string, number>, d: Record<string, unknown>,
+    field: string, legacyField: string, aliasInt?: unknown): number | null => {
+    const cur = d[field];
+    const dec = dec385(d[legacyField]);
+    if (Number.isInteger(cur)) {
+      if (dec && dec.cents !== Number(cur)) rep.mismatch385++;
+      return Number(cur);
+    }
+    if (cur !== undefined && cur !== null) rep.corrupt385++; // float/string cents
+    if (Number.isInteger(aliasInt) && Number(aliasInt) >= 0) {
+      if (Number(aliasInt) > 0) patch[field] = Number(aliasInt);
+      else rep.zeroSkip385++;
+      return Number(aliasInt);
+    }
+    if (!dec) {
+      if (badNum385(d[legacyField])) rep.corrupt385++;
+      return null;
+    }
+    if (dec.sub) rep.subCent385++; // rounded exactly as readers do
+    if (dec.cents > 0) patch[field] = dec.cents; else rep.zeroSkip385++;
+    return dec.cents;
+  };
+  for (const { col, id, data: d } of docs385) {
+    rep.scanned[col] = (rep.scanned[col] || 0) + 1;
+    const patch: Record<string, number> = {};
+    if (col === "campaigns") {
+      fill385(patch, d, "budgetCents", "budget");
+      fill385(patch, d, "rateCents", "ratePerMillion",
+        d.ratePerMillionCents);
+    } else if (col === "orders") {
+      const amount = fill385(patch, d, "amountCents", "amount");
+      if (!Number.isInteger(d.paidCents311)) {
+        if (d.paidCents311 !== undefined && d.paidCents311 !== null)
+          rep.corrupt385++;
+        // Only a paid-status order's allocation is derivable (full).
+        // A completed/approved order may carry a legacy partial
+        // allocation nobody recorded — unknown, never written as 0.
+        if (amount !== null && amount > 0
+            && orderMoneyState98(String(d.status || "")) === "paid")
+          patch.paidCents311 = amount;
+        else if (amount !== null && amount > 0) {
+          rep.unknownAlloc385.n++; rep.unknownAlloc385.cents += amount;
+        } else if (amount === 0) rep.zeroSkip385++;
+      }
+    } else if (col === "payoutRequests") {
+      const gross = fill385(patch, d, "amountCents", "amount");
+      const st = payoutStatus98(String(d.status || ""));
+      const receipts = Array.isArray(d.receipts322) ? d.receipts322 : [];
+      let receiptUsd = 0, receiptBdt = 0, receiptsOk = true;
+      for (const r of receipts as Record<string, unknown>[]) {
+        if (!r || typeof r !== "object"
+            || !Number.isInteger(r.usdCents) || Number(r.usdCents) <= 0
+            || !Number.isInteger(r.bdtPaisa) || Number(r.bdtPaisa) < 0)
+          { receiptsOk = false; break; }
+        receiptUsd += Number(r.usdCents);
+        receiptBdt += Number(r.bdtPaisa);
+      }
+      if (receiptsOk && !(gross !== null && receiptUsd > gross))
+        rep.bdtKnownPaisa385 += receiptBdt; // i385 corrupt receipts excluded
+      if (!Number.isInteger(d.paidCents322)) {
+        if (d.paidCents322 !== undefined && d.paidCents322 !== null)
+          rep.corrupt385++;
+        if (!receiptsOk || (gross !== null && receiptUsd > gross)) {
+          rep.corrupt385++; // receipts do not reconcile: report only
+        } else if (gross !== null && gross > 0 && receiptUsd > 0) {
+          // Receipts prove the sent part; a paid status proves the
+          // full gross, with the unreceipted remainder's BDT unknown.
+          patch.paidCents322 = st === "paid" ? gross : receiptUsd;
+          if (st === "paid" && receiptUsd < gross) {
+            rep.bdtUnknown385.n++;
+            rep.bdtUnknown385.usdCents += gross - receiptUsd;
+          }
+        } else if (gross !== null && gross > 0 && st === "paid") {
+          patch.paidCents322 = gross; // pre-receipt era: BDT unknown
+          rep.bdtUnknown385.n++; rep.bdtUnknown385.usdCents += gross;
+        } else if (gross !== null && gross > 0 && st === "unknown") {
+          // Writing 0 here would erase the legacy paid interpretation
+          // if the status is later corrected — report, never write.
+          rep.unknownStatus385.n++; rep.unknownStatus385.cents += gross;
+        } else if (gross !== null) rep.zeroSkip385++; // pending/failed, $0 sent
+      }
+    } else if (col === "campaignFunding") {
+      // Report-only: rules bind the whole funding shape (instalment
+      // prefix/sum/metadata), so a cents-only patch is not safely
+      // writable from here; the card reader already derives the sum.
+      if (!Number.isInteger(d.amountCents)) {
+        const inst = Array.isArray(d.instalments377)
+          ? d.instalments377 as Record<string, unknown>[] : [];
+        if (inst.length && inst.every((x) => x && typeof x === "object"
+            && Number.isInteger(x.amountCents))) {
+          rep.fundingReport385.n++;
+          rep.fundingReport385.cents += inst.reduce(
+            (s, x) => s + Number(x.amountCents), 0);
+        } else rep.corrupt385++;
+      }
+    }
+    if (Object.keys(patch).length) {
+      rep.writes.push({ col, id, patch });
+      for (const [f, v] of Object.entries(patch)) {
+        const key = col + "." + f;
+        rep.fieldCounts[key] = rep.fieldCounts[key] || { n: 0, cents: 0 };
+        rep.fieldCounts[key].n++; rep.fieldCounts[key].cents += v;
+      }
+    }
+  }
+  return rep;
+}
+// i385 promoter money from 360 lists: a legacy paid-status order
+// (no paidCents311) contributes $0 available — it was already paid,
+// never available again; unknown-status payout remainder is
+// reserved, exactly like the liability board.
+export function promoterMoney385(
+  orders: { status: string; amountCents: number; paidCents311: number }[],
+  payouts: { status: string; amountCents: number; paidCents322: number }[]):
+  { availGrossCents: number; reservedCents: number; pendingCents: number;
+    paidCents: number } {
+  let availGrossCents = 0, pendingCents = 0, reservedCents = 0, paidCents = 0;
+  for (const o of orders) {
+    const st98 = orderMoneyState98(o.status);
+    const effPaid = st98 === "paid"
+      ? o.amountCents : o.paidCents311; // i385 paid status = fully paid
+    const rest = Math.max(0, o.amountCents - effPaid);
+    if (st98 === "available" || st98 === "paid") availGrossCents += rest;
+    else if (orderMoneyState311(o.status) === "pending") pendingCents += rest;
+  }
+  for (const p of payouts) {
+    paidCents += p.paidCents322;
+    const st = payoutStatus98(p.status);
+    if (st === "pending" || st === "unknown")
+      reservedCents += Math.max(0, p.amountCents - p.paidCents322);
+  }
+  return { availGrossCents, reservedCents, pendingCents, paidCents };
+}
+// i385-pure-end
+// i385 legacy backfill runner: owner-admin only, dry-run first
+// (bounded scan, no writes), apply re-plans every doc inside its
+// own transaction so a doc changed since the dry-run is never
+// overwritten with a stale patch. Idempotent: a second dry-run
+// after apply plans zero writes for the same docs.
+async function assertOwnerAdmin385() {
+  const { auth } = await import("@/lib/firebase");
+  if (!isOwnerAdmin324(auth.currentUser?.email,
+      auth.currentUser?.emailVerified))
+    throw new Error("backfill-admin-only385");
+}
+export async function dryRunLegacyBackfill385(): Promise<BackfillReport385> {
+  await assertOwnerAdmin385();
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const docs385: { col: string; id: string;
+    data: Record<string, unknown> }[] = [];
+  const truncated385: string[] = [];
+  for (const col of BACKFILL_COLS385) {
+    let cursor385: unknown = null, scanned385 = 0;
+    for (;;) {
+      const want385 = Math.min(500, BACKFILL_SCAN_CAP385 - scanned385);
+      if (want385 <= 0) { truncated385.push(col); break; }
+      const cons385: unknown[] = [fs.orderBy(fs.documentId())];
+      if (cursor385) cons385.push(fs.startAfter(cursor385 as never));
+      cons385.push(fs.limit(want385 + 1)); // +1 probe = truncation truth
+      const snap385 = await timeout(fs.getDocs(fs.query(
+        fs.collection(db, col), ...(cons385 as never[]))), 15000);
+      const page385 = snap385.docs.slice(0, want385);
+      for (const d385 of page385)
+        docs385.push({ col, id: d385.id,
+          data: d385.data() as Record<string, unknown> });
+      scanned385 += page385.length;
+      if (snap385.docs.length <= want385) break; // exhausted
+      cursor385 = page385[page385.length - 1];
+      if (scanned385 >= BACKFILL_SCAN_CAP385) {
+        truncated385.push(col); break;
+      }
+    }
+  }
+  return planLegacyBackfill385(docs385, truncated385);
+}
+export async function applyLegacyBackfill385(
+  writes385: BackfillWrite385[]): Promise<{ applied: number;
+    skippedChanged: number; failed: number; remaining: number;
+    firstError: string }> {
+  await assertOwnerAdmin385();
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const batch385 = writes385.slice(0, BACKFILL_APPLY_CAP385);
+  let applied = 0, skippedChanged = 0, failed = 0, firstError = "";
+  for (let i385 = 0; i385 < batch385.length; i385 += 10) {
+    await Promise.all(batch385.slice(i385, i385 + 10).map(async (w385) => {
+      try {
+        const did385 = await timeout(fs.runTransaction(db, async (tx) => {
+          const ref385 = fs.doc(db, w385.col, w385.id);
+          const snap385 = await tx.get(ref385);
+          if (!snap385.exists()) return false;
+          const fresh385 = planLegacyBackfill385([{ col: w385.col,
+            id: w385.id, data: snap385.data() as Record<string, unknown> }]);
+          const patch385 = fresh385.writes[0]?.patch;
+          if (!patch385 || !Object.keys(patch385).length) return false;
+          tx.update(ref385, { ...patch385,
+            updatedAt: fs.serverTimestamp() });
+          return true;
+        }), 15000);
+        if (did385) applied++; else skippedChanged++;
+      } catch (e385) {
+        failed++;
+        if (!firstError)
+          firstError = String((e385 as Error)?.message || e385).slice(0, 160);
+      }
+    }));
+  }
+  return { applied, skippedChanged, failed,
+    remaining: writes385.length - batch385.length, firstError };
+}
 // i329 (0.9) ordered cursor pagination engine for every admin queue:
 // orderBy createdAt (oldest first = FIFO), 50/page, actionable segment
 // first where statuses are canonical (a pending payout can never hide
@@ -2001,6 +4515,7 @@ export type AdminPage329<T> = { items: T[]; cursor: AdminCursor329 | null;
 type AdminQueueCfg329<T> = { col: string; totalHint?: number | null;
   baseWhere?: [string, string, unknown][];
   actionable?: { field: string; values: string[] };
+  orderField385?: string; // i385 order field override (default createdAt)
   dir?: "asc" | "desc";
   map: (id: string, d: Record<string, unknown>) => T;
   key: (x: T) => string; sort?: (a: T, b: T) => number };
@@ -2019,6 +4534,19 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
     : cfg.totalHint !== undefined ? cfg.totalHint : await countOf(baseCons());
   let mode: "ordered" | "unordered" = cursorIn?.mode || "ordered";
   let legacy329 = !!cursorIn?.legacy329;
+  // i385 custom order field: docs missing it are invisible to the
+  // ordered query. Detect them UP FRONT (count with field != null
+  // vs total) and go unordered+legacy immediately, instead of
+  // burying them after every dated doc. Count failure (index not
+  // published yet) falls through to the ordered fetch, whose index
+  // error switches to unordered+indexPending as before.
+  if (!cursorIn && cfg.orderField385 && total !== null && total > 0) {
+    const dated385 = await countOf([...baseCons(),
+      fs.where(cfg.orderField385, "!=", null)]);
+    if (dated385 !== null && dated385 < total) {
+      mode = "unordered"; legacy329 = true;
+    }
+  }
   let indexPending329 = !!cursorIn?.indexPending329;
   const seen = new Set(cursorIn?.seen || []);
   let seg = cursorIn?.seg ?? (cfg.actionable ? 0 : 1);
@@ -2034,7 +4562,7 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
         cons.push(fs.where(cfg.actionable.field, "not-in", cfg.actionable.values));
         cons.push(fs.orderBy(cfg.actionable.field)); // first orderBy = inequality field
       }
-      cons.push(fs.orderBy("createdAt", dir));
+      cons.push(fs.orderBy(cfg.orderField385 || "createdAt", dir)); // i385
     }
     if (snap) cons.push(fs.startAfter(snap as never));
     cons.push(fs.limit(want + (total === null ? 1 : 0))); // probe only if total unknown
@@ -2070,11 +4598,21 @@ async function adminPage329<T>(cfg: AdminQueueCfg329<T>,
         // ordered segments: rescan unordered (dedupe vs seen) so
         // nothing hides. Flagged honestly in the UI.
         mode = "unordered"; legacy329 = true; seg = 9; snap = null;
+      } else if (mode === "ordered" && total === null) {
+        // i391 count query failed: total unknown, so seen<total can
+        // never prove the ordered segments saw everything — docs
+        // missing status/createdAt (excluded by in/not-in/orderBy)
+        // were silently unreachable with hasMore=false. Rescan
+        // unordered once (dedupe vs seen) before declaring done.
+        mode = "unordered"; legacy329 = true; seg = 9; snap = null;
       } else exhausted = true;
     }
   }
   if (cfg.sort) items.sort(cfg.sort);
   const loadedCount = seen.size;
+  // i379 exact-multiple queue (50/100/...): everything is loaded,
+  // never report truncated / demand an empty Load-more click.
+  if (total !== null && loadedCount >= total) exhausted = true;
   if (exhausted && total !== null && loadedCount < total) legacy329 = true; // status/date-less legacy docs exist
   const hasMore = probeMore || !exhausted;
   return { items, total, hasMore, indexPending329, legacy329,
@@ -2091,7 +4629,10 @@ export type AdminCounts329 = { promoters: number | null; liveCamps: number | nul
   pendingPayouts: number | null; pendingPayoutCents: number | null;
   paidCents: number | null; openTickets: number | null; openContact: number | null;
   openDisputes: number | null; openReports: number | null;
-  pendingVerify: number | null; deletions: number | null };
+  pendingVerify: number | null; deletions: number | null;
+  // i392 docs with NO status: invisible to triage/count variants
+  missing392: { orders: number | null; payouts: number | null;
+    disputes: number | null } };
 export async function fetchAdminCounts329(): Promise<AdminCounts329> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
@@ -2099,39 +4640,64 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
     try { const s = await timeout(fs.getCountFromServer(
       fs.query(fs.collection(db, col), ...(cons as never[]))));
       return s.data().count; } catch { return null; } };
-  const pendingStatus329 = ["requested", "processing", "pending", "approved", "scheduled", "in progress", "Requested", "Processing", "Pending", "Approved", "Scheduled", "In progress"]; // i371
+  const pendingStatus329 = PAYOUT_PENDING_VARIANTS379; // i384 same spellings as queue/triage/money
   const agg = async (): Promise<{ pending: number | null; paid: number | null }> => {
     try {
-      const [p, paid] = await Promise.all([
-        timeout(fs.getAggregateFromServer(fs.query(fs.collection(db, "payoutRequests"),
-          fs.where("status", "in", pendingStatus329)),
-          { amt: fs.sum("amountCents"), paidPart: fs.sum("paidCents322") })),
-        timeout(fs.getAggregateFromServer(fs.collection(db, "payoutRequests"),
-          { paidPart: fs.sum("paidCents322") })),
-      ]);
-      return { pending: (p.data().amt || 0) - (p.data().paidPart || 0), // i371 no clamp
-        paid: paid.data().paidPart || 0 };
+      // i374 one sum per query: two sums in one aggregate needs a
+      // composite index that does not exist -> both totals were null
+      const one374 = async (cons: unknown[], field: string) =>
+        (await timeout(fs.getAggregateFromServer(fs.query(
+          fs.collection(db, "payoutRequests"), ...(cons as never[])),
+          { v: fs.sum(field) }))).data().v || 0;
+      const pend374 = [fs.where("status", "in", pendingStatus329)];
+      const [amt374, paidPart374, paid374] = await Promise.all([
+        one374(pend374, "amountCents"), one374(pend374, "paidCents322"),
+        one374([], "paidCents322")]);
+      return { pending: amt374 - paidPart374, paid: paid374 }; // i371 no clamp
     } catch { return { pending: null, paid: null }; } };
   const [promoters, liveCamps, draftCamps, pendingApps, pendingProofs,
     pendingPayouts, openTickets, openContact, openDisputes, openReports,
-    pendingVerify, deletions, sums] = await Promise.all([
-    cnt("creators"), cnt("campaigns", [fs.where("status", "==", "live")]),
-    cnt("campaigns", [fs.where("status", "==", "draft")]),
-    cnt("applications", [fs.where("status", "==", "applied")]),
-    cnt("orders", [fs.where("status", "in",
-      ["proof_submitted", "Proof submitted", "submitted", "under review"])]),
+    pendingVerify, deletions, sums, delAll392, delHandled392,
+    ordAll392, ordStatus392, payAll392, payStatus392,
+    disAll392, disStatus392] = await Promise.all([
+    cnt("creators"), cnt("campaigns", [fs.where("status", "in", statusSpellingVariants379(["live"]))]),
+    cnt("campaigns", [fs.where("status", "in", statusSpellingVariants379(["draft"]))]),
+    cnt("applications", [fs.where("status", "in", statusSpellingVariants379(["applied"]))]),
+    cnt("orders", [fs.where("status", "in", ORDER_PROOF_VARIANTS384)]),
     cnt("payoutRequests", [fs.where("status", "in", pendingStatus329)]),
-    cnt("tickets", [fs.where("status", "==", "open")]),
-    cnt("contactMessages", [fs.where("status", "==", "open")]),
-    cnt("disputes", [fs.where("status", "==", "open")]),
-    cnt("reports", [fs.where("status", "in", ["open", "under-review"])]),
-    cnt("creators", [fs.where("verificationStatus", "in", ["pending", "appeal_pending"])]),
-    cnt("users", [fs.where("deletionRequest.status", "==", "requested")]),
+    cnt("tickets", [fs.where("status", "in", OPEN_VARIANTS384)]),
+    cnt("contactMessages", [fs.where("status", "in", OPEN_VARIANTS384)]),
+    cnt("disputes", [fs.where("status", "in", OPEN_VARIANTS384)]),
+    cnt("reports", [fs.where("status", "in", REPORT_OPEN_VARIANTS384)]),
+    cnt("creators", [fs.where("verificationStatus", "in", VERIFY_PENDING_VARIANTS384)]),
+    cnt("users", [fs.where("deletionRequest.status", "in",
+      statusSpellingVariants379(["requested", "pending"]))]), // i391 variants counted too
     agg(),
+    // i392 deletion residual: every deletionRequest doc minus the
+    // handled spellings minus the queue-covered requested spellings
+    cnt("users", [fs.where("deletionRequest", "!=", null)]),
+    cnt("users", [fs.where("deletionRequest.status", "in",
+      statusSpellingVariants379(["handled", "done", "closed",
+        "completed"]))]),
+    // i392 missing-status probes (total vs status-carrying)
+    cnt("orders"), cnt("orders", [fs.where("status", "!=", null)]),
+    cnt("payoutRequests"),
+    cnt("payoutRequests", [fs.where("status", "!=", null)]),
+    cnt("disputes"), cnt("disputes", [fs.where("status", "!=", null)]),
   ]);
+  const delResidual392 = delAll392 === null || delHandled392 === null
+      || deletions === null ? null
+    : Math.max(0, delAll392 - delHandled392 - deletions);
   return { promoters, liveCamps, draftCamps, pendingApps, pendingProofs,
     pendingPayouts, pendingPayoutCents: sums.pending, paidCents: sums.paid,
-    openTickets, openContact, openDisputes, openReports, pendingVerify, deletions };
+    openTickets, openContact, openDisputes, openReports, pendingVerify,
+    // i392 residual deletion docs count as waiting too; a failed
+    // probe keeps the queue count (never inflated, never fake-zero)
+    deletions: deletions === null ? null
+      : deletions + (delResidual392 ?? 0),
+    missing392: { orders: missingStatus392(ordAll392, ordStatus392),
+      payouts: missingStatus392(payAll392, payStatus392),
+      disputes: missingStatus392(disAll392, disStatus392) } };
 }
 // i339 (1.2) needs-me-now triage feed: the OLDEST actionable items of
 // every waiting queue, bounded (≤58 docs + ≤6 dispute orders) so
@@ -2144,7 +4710,7 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
 // join an ordered read — they stay visible in their own tab (the UI
 // says so) and the count badges still include them.
 export type AdminTriage339 = { rows: TriageRow339[]; failed: string[];
-  approximate: boolean };
+  approximate: boolean }; // i390 capped388 removed: stored, never shown; i389 exact waiting supersedes
 export async function fetchAdminTriage339(): Promise<AdminTriage339> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
@@ -2154,16 +4720,16 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
     map: (id: string, d: Record<string, unknown>) => TriageRow339 };
   const cfgs339: Cfg339[] = [
     { label: "payouts", col: "payoutRequests", field: "status",
-      values: ["requested", "processing", "pending", "approved", "scheduled", "in progress"], // i371
+      values: PAYOUT_PENDING_VARIANTS379, // i371+i379 variants
       limit: 12, map: (id, d) => { const p = mapPayout329(id, d); return {
         kind: "payout", id, tab: "payouts", title: `${p.method || "Payout"} payout`,
         detail: p.holderName || "holder name not recorded",
         status: p.status, createdAt: p.createdAt,
         moneyCents: payoutRemainingCents322(p) }; } },
     { label: "proofs", col: "orders", field: "status",
-      values: ["proof_submitted", "Proof submitted", "submitted", "under review"],
+      values: ORDER_PROOF_VARIANTS384,
       limit: 8, map: (id, d) => { const o = mapOrder(id, d, true);
-        const cents = centsOf250(o); return {
+        const cents = Math.max(0, centsOf250(o) - (o.paidCents311 || 0)); return { // i384 remaining, not gross
         kind: "proof", id, tab: "orders",
         title: o.campaignTitle || o.title || "Order",
         detail: `${o.withName || "promoter"}${o.countedViews
@@ -2171,30 +4737,30 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
         status: o.status, createdAt: o.createdAt,
         moneyCents: cents > 0 ? cents : null }; } },
     { label: "applications", col: "applications", field: "status",
-      values: ["applied"], limit: 8, map: (id, d) => { const a = mapApp(id, d); return {
+      values: statusSpellingVariants379(["applied"]), limit: 8, map: (id, d) => { const a = mapApp(id, d); return {
         kind: "application", id, tab: "applications",
         title: a.creatorName || "Promoter", detail: a.campaignTitle
           + (a.expectedViews ? ` · expected views ${a.expectedViews}` : "")
           + (a.shortlisted308 ? " · ⭐ shortlisted" : ""),
         status: a.status, createdAt: a.createdAt, moneyCents: null }; } },
     { label: "disputes", col: "disputes", field: "status",
-      values: ["open"], limit: 6, map: (id, d) => { const x = mapDispute329(id, d); return {
+      values: OPEN_VARIANTS384, limit: 6, map: (id, d) => { const x = mapDispute329(id, d); return {
         kind: "dispute", id, tab: "more", title: x.reason || "Dispute",
-        detail: x.detail.slice(0, 120), status: x.status,
+        detail: cutSafe384(x.detail, 120), status: x.status,
         createdAt: x.createdAt, moneyCents: null }; } },
     { label: "tickets", col: "tickets", field: "status",
-      values: ["open"], limit: 6, map: (id, d) => { const t = mapTicket(id, d); return {
+      values: OPEN_VARIANTS384, limit: 6, map: (id, d) => { const t = mapTicket(id, d); return {
         kind: "ticket", id, tab: "support", title: t.subject,
         detail: t.category, status: t.status, createdAt: t.createdAt,
         moneyCents: null }; } },
     { label: "verification", col: "creators", field: "verificationStatus",
-      values: ["pending", "appeal_pending"], limit: 6,
+      values: VERIFY_PENDING_VARIANTS384, limit: 6,
       map: (id, d) => { const u = mapPending329(id, d); return {
         kind: "verification", id, tab: "promoters", title: u.name,
         detail: `@${u.username} · ${u.category} · ${u.location}`,
         status: u.status, createdAt: u.createdAt, moneyCents: null }; } },
     { label: "reports", col: "reports", field: "status",
-      values: ["open", "under-review"], limit: 6,
+      values: REPORT_OPEN_VARIANTS384, limit: 6,
       map: (id, d) => { const r = mapReport(id, d); return {
         kind: "report", id, tab: "more", title: r.reason || "Report",
         detail: (r.targetName || r.targetId)
@@ -2202,26 +4768,31 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
           + (r.freezeRequested ? " · ❄ freeze requested" : ""),
         status: r.status, createdAt: r.createdAt, moneyCents: null }; } },
     { label: "contact inbox", col: "contactMessages", field: "status",
-      values: ["open"], limit: 6, map: (id, d) => ({
+      values: OPEN_VARIANTS384, limit: 6, map: (id, d) => ({
         kind: "contact", id, tab: "support",
         title: String(d.topic || "Contact message"), detail: "contact inbox",
         status: String(d.status || "open"),
         createdAt: isoOf311(d.createdAt) || undefined, moneyCents: null }) },
   ];
+  // i390 capped388 probe removed (dead: never rendered; i389 exact
+  // per-queue waiting counts disclose caps truthfully).
   const run339 = async (cfg: Cfg339): Promise<TriageRow339[]> => {
     const base339 = () => fs.query(fs.collection(db, cfg.col),
       fs.where(cfg.field, "in", cfg.values));
+    const take388 = (docs: { id: string;
+        data: () => Record<string, unknown> }[]) =>
+      docs.slice(0, cfg.limit).map((x) => cfg.map(x.id, x.data()));
     try {
       const snap = await timeout(fs.getDocs(fs.query(base339(),
         fs.orderBy("createdAt", "asc"), fs.limit(cfg.limit))));
-      return snap.docs.map((x) => cfg.map(x.id, x.data() as Record<string, unknown>));
+      return take388(snap.docs as never);
     } catch (e) {
       const code = String((e as { code?: string })?.code
         || (e as Error)?.message || "");
       if (!/failed-precondition|index/i.test(code)) throw e;
       approximate = true; // index publish pending: bounded, flagged, nothing hidden
       const snap = await timeout(fs.getDocs(fs.query(base339(), fs.limit(cfg.limit))));
-      return snap.docs.map((x) => cfg.map(x.id, x.data() as Record<string, unknown>));
+      return take388(snap.docs as never);
     }
   };
   const settled339 = await Promise.allSettled(cfgs339.map(run339));
@@ -2239,7 +4810,8 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
       const orderIds339 = [...disputeDocs339.values()]
         .map((d) => String(d.orderId || "")).filter(Boolean);
       const orders339 = await fetchAdminOrdersByIds329(orderIds339);
-      const byOrder339 = new Map(orders339.map((o) => [o.id, centsOf250(o)]));
+      const byOrder339 = new Map(orders339.map((o) => [o.id,
+        Math.max(0, centsOf250(o) - (o.paidCents311 || 0))])); // i384 at-stake remaining = liability disputed tile
       for (const row of rows) if (row.kind === "dispute") {
         const oid = String(disputeDocs339.get(row.id)?.orderId || "");
         const cents = byOrder339.get(oid);
@@ -2251,8 +4823,11 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
 }
 // i334 (1.1) save/clear the brand money record + sync the public
 // funded flag from record-vs-budget truth, audit in the SAME tx
-// (flip and every record change). Clearing (amount 0, all empty)
-// deletes the record and un-funds. Rules-not-published surfaces as
+// (flip and every record change). i377 append-only instalments: the
+// form edits the TOTAL; the tx reads existing history and appends
+// only the delta, so a second brand payment never overwrites the
+// first. Clearing appends a full reversal (history kept, total $0);
+// only a never-funded record deletes. Rules-not-published surfaces as
 // funded-record-rules-pending334, never a silent half-save claim.
 export async function saveCampaignFunding334(adminUid: string, campaignId: string,
   rec: FundedRecord334, nonce334: string):
@@ -2269,26 +4844,42 @@ export async function saveCampaignFunding334(adminUid: string, campaignId: strin
       const camp = campSnap.data();
       const budgetCents = Number.isInteger(camp.budgetCents) ? Math.max(0, Number(camp.budgetCents))
         : Math.round(Math.max(0, Number(camp.budget) || 0) * 100);
+      const fundSnap377 = await tx.get(doc(db, "campaignFunding", campaignId));
+      const existing377 = fundSnap377.exists()
+        ? mapFundingInstalments377(fundSnap377.data().instalments377, fundSnap377.data())
+        : [];
+      const plan377 = planFundingSave377(existing377, rec, todayDhaka314());
+      // i378 funding docs are never deleted (rules deny): a legacy
+      // zero doc with no instalments gets a $0 cleared note instead;
+      // a never-funded campaign simply writes no funding doc.
+      const instalments378 = plan377.instalments.length ? plan377.instalments
+        : fundSnap377.exists() ? [{ amountCents: 0,
+            receivedDate: todayDhaka314(), method: "cleared", reference: "" }]
+        : [];
+      const last377 = instalments378[instalments378.length - 1];
       const truth = fundedTruth334({ budgetCents, fundedFlag: camp.funded,
-        record: rec.amountCents > 0 ? rec : null, recordKnown: true });
+        record: plan377.totalCents > 0
+          ? { ...rec, amountCents: plan377.totalCents } : null, recordKnown: true });
       const newFunded = truth.state === "funded"; // partial/legacy never public-funded
       const flipped = (camp.funded === true) !== newFunded;
-      if (rec.amountCents > 0)
+      if (instalments378.length)
         tx.set(doc(db, "campaignFunding", campaignId), { campaignId,
-          amountCents: rec.amountCents, receivedDate: rec.receivedDate.slice(0, 10),
-          method: rec.method.trim().slice(0, 60), reference: rec.reference.trim().slice(0, 120),
+          amountCents: plan377.totalCents, // i377 = instalments sum, aggregates unchanged
+          receivedDate: last377.receivedDate, method: last377.method,
+          reference: last377.reference, instalments377: instalments378,
           updatedBy: String(adminUid || "admin").slice(0, 128), updatedAt: serverTimestamp() });
-      else tx.delete(doc(db, "campaignFunding", campaignId));
+      // i378 no instalments + no existing doc = no write (never delete)
       if (flipped) tx.update(doc(db, "campaigns", campaignId),
         { funded: newFunded, updatedAt: serverTimestamp() });
       tx.set(doc(db, "auditLogs", `audit-funded334-${hash311(campaignId + "|" + nonce334)}`),
         { actorUid: adminUid, actor: "admin",
           action: flipped ? "campaign.funded-flip334" : "campaign.funded-record334",
           target: campaignId,
-          detail: `state ${truth.state} recorded ${rec.amountCents}c budget ${budgetCents}c`
-            + (rec.amountCents > 0 ? ` ${rec.method.trim().slice(0, 60)} ${rec.receivedDate.slice(0, 10)}` : " cleared"),
+          detail: `state ${truth.state} recorded ${plan377.totalCents}c budget ${budgetCents}c`
+            + ` instalments ${instalments378.length}`
+            + (plan377.appended ? ` delta ${plan377.appended.amountCents}c ${plan377.appended.method} ${plan377.appended.receivedDate}` : " no-delta"),
           createdAt: serverTimestamp() }); // i334 reference stays out of audit detail
-      out = { state: truth.state, recordedCents: rec.amountCents, flipped };
+      out = { state: truth.state, recordedCents: plan377.totalCents, flipped };
     }), 8000);
   } catch (e) {
     if (isPermissionDenied315(e)) throw new Error("funded-record-rules-pending334");
@@ -2333,30 +4924,49 @@ export async function fetchLiability334(): Promise<LiabilityBoard334> {
         const s = await timeout(fs.getAggregateFromServer(
           fs.collection(db, col) as never, { n334: fs.count() } as never));
         out.n334 = Math.max(0, Math.round((s.data() as Record<string, number>).n334 || 0));
-      } catch { return null; }
+      } catch { out.n334 = -1; } // i385 count failure never nulls the money sum
     }
     return out; };
-  const [avail, pend, disp, reserved, funded, liveBudget, paidOut371] = await Promise.all([
-    agg("orders", ["pending payment", "payment pending", "completed", "complete"],
-      ["amountCents", "paidCents311"]),
-    agg("orders", ["approved", "proof approved"], ["amountCents", "paidCents311"]),
-    agg("orders", ["Dispute open", "disputed", "Dispute"], ["amountCents", "paidCents311"]),
-    agg("payoutRequests", ["requested", "processing", "pending", "approved", "scheduled", "in progress", "Requested", "Processing", "Pending", "Approved", "Scheduled", "In progress"],
-      ["amountCents", "paidCents322"]), // i371 in-progress variants reserved too
+  const [avail, pend, disp, reserved, funded, liveBudget, paidOut371,
+    payAll385, payFailed385, payPaid385, fundedNonZero385] = await Promise.all([
+    agg("orders", ORDER_AVAILABLE_VARIANTS384, ["amountCents", "paidCents311"]),
+    agg("orders", ORDER_PENDING_VARIANTS384, ["amountCents", "paidCents311"]),
+    agg("orders", ORDER_DISPUTED_VARIANTS384, ["amountCents", "paidCents311"]),
+    agg("payoutRequests", PAYOUT_PENDING_VARIANTS379,
+      ["amountCents", "paidCents322"]), // i384 every pending spelling reserved
     agg("campaignFunding", null, ["amountCents"]),
-    agg("campaigns", ["live", "paused"], ["budgetCents"]),
+    agg("campaigns", statusSpellingVariants379(["live", "paused"]), ["budgetCents"]),
     agg("payoutRequests", null, ["paidCents322"]), // i371 already-paid for coverage
+    // i385 unknown-status payout remainder (residual) is reserved too:
+    // the loaded fallback always held it as owed, the aggregate board
+    // silently excluded it, so Σ owed changed with the data path.
+    agg("payoutRequests", null, ["amountCents", "paidCents322"]),
+    agg("payoutRequests", PAYOUT_FAILED_VARIANTS384, ["amountCents", "paidCents322"]),
+    agg("payoutRequests", PAYOUT_PAID_VARIANTS384, ["amountCents", "paidCents322"]),
+    // i385 "(N records)" counts records carrying money, not $0
+    // cleared docs; a failed count nulls only the count, not the sum.
+    (async (): Promise<number | null> => { try {
+      const s = await timeout(fs.getCountFromServer(fs.query(
+        fs.collection(db, "campaignFunding"),
+        fs.where("amountCents", "!=", 0)) as never));
+      return s.data().count; } catch { return null; } })(),
   ]);
   const gross = avail ? avail.amountCents - avail.paidCents311 : null; // i371 no clamp
-  const liability = gross !== null && pend && reserved
+  const unknownRemain385 = payAll385 && reserved && payFailed385 && payPaid385
+    ? (payAll385.amountCents - reserved.amountCents - payFailed385.amountCents
+        - payPaid385.amountCents)
+      - (payAll385.paidCents322 - reserved.paidCents322 - payFailed385.paidCents322
+        - payPaid385.paidCents322) : null;
+  const liability = gross !== null && pend && reserved && unknownRemain385 !== null
     ? liability334({ availableGrossCents: gross,
         pendingCents: pend.amountCents - pend.paidCents311,
-        reservedCents: reserved.amountCents - reserved.paidCents322,
+        reservedCents: (reserved.amountCents - reserved.paidCents322)
+          + unknownRemain385, // i385 pending + unknown, like loaded
         disputedCents: disp ? disp.amountCents - disp.paidCents311 : null }) // i371 disputed unknown = null
     : null;
   const fundedRecordedCents = funded ? funded.amountCents : null;
   return { liability, availableGrossCents: gross, fundedRecordedCents,
-    fundedRecords: funded ? funded.n334 : null,
+    fundedRecords: fundedNonZero385,
     liveBudgetCents: liveBudget ? liveBudget.budgetCents : null,
     coverageCents: liability && fundedRecordedCents !== null && paidOut371
       ? fundedRecordedCents - paidOut371.paidCents322 - liability.totalOwedCents : null }; // i371 funded-paid-owed
@@ -2511,7 +5121,8 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
 // cumulative == gross, remainder stays payable. Allocation to orders is
 // for the delta only, in the same transaction.
 export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
-  opts324?: { walletOverrideReason324?: string }) {
+  opts324?: { walletOverrideReason324?: string; fxOverrideReason376?: string;
+    walletChangedReason378?: string }) { // i378 request-vs-saved wallet ack
   // i324 (0.1) integrity mismatch = hard block, NO override exists.
   // i324 (0.5) wallet cooling blocks unless the owner overrides with a
   // written reason, audited in the SAME transaction. Suspended owner
@@ -2521,7 +5132,7 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
   const ref = doc(db, "payoutRequests", id);
   const receipt: PayoutReceipt322 = { trxId: normalizeTrx371(input.method, input.trxId), paidAt: input.paidAt, // i371 canonical stored
     bdtPaisa: input.bdtPaisa, fxRate: input.fxRate, method: input.method,
-    usdCents: input.usdCents, nameMatch: input.nameMatch === true, accountLast3: input.accountLast3.trim() }; // i353 true tick stored
+    usdCents: input.usdCents, nameMatch: input.nameMatch === true, accountLast3: input.accountLast3.trim().toLowerCase() }; // i353+i376 canonical tail
   try {
     await timeout(runTransaction(db, async (tx) => {
       const snap = await tx.get(ref); if (!snap.exists()) throw new Error("payout-not-found");
@@ -2532,14 +5143,26 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
       const st371 = payoutStatus98(String(d.status || "")); // i371 legacy variants too
       if (st371 === "paid") throw new Error("payout-terminal-paid268"); // completed/success/sent
       if (st371 === "failed") throw new Error("payout-terminal-failed309"); // failure/declined/...
-      const errs = validateReceipt322(receipt, { method: String(d.method || ""), account: String(d.account || "") });
+      const fxOverride376 = cutSafe384(String(opts324?.fxOverrideReason376 || "").trim(), 300);
+      const createdMs376 = (() => { const t = d.createdAt as { toMillis?: () => number } | string | undefined;
+        if (typeof t === "string") { const n = Date.parse(t); return Number.isNaN(n) ? null : n; }
+        try { return t?.toMillis ? t.toMillis() : null; } catch { return null; } })();
+      const errs = validateReceipt322(receipt, { method: String(d.method || ""), account: String(d.account || ""),
+        enforceFx376: fxOverride376.length < 3, createdAtMs376: createdMs376 }); // i376
       if (errs.length) throw new Error(errs[0]);
       const gross = centsOf250(d);
       const already = payoutPaidCents322(d as never);
-      const plan = planPartialPay322(gross, already, receipt.usdCents); // overpay / full-after-partial impossible
+      let plan: ReturnType<typeof planPartialPay322>;
+      try { plan = planPartialPay322(gross, already, receipt.usdCents); }
+      catch (e377) { // i377 amounts shown on block, never generic
+        if ((e377 as Error)?.message === "payout-overpay322")
+          throw new Error(`payout-overpay322|${receipt.usdCents}|${gross - already}|${gross}|${already}`);
+        throw e377;
+      }
       const oldReceipts = Array.isArray(d.receipts322) ? (d.receipts322 as PayoutReceipt322[]) : [];
-      if (oldReceipts.some((r) => normalizeTrx371(String(d.method || ""), String(r?.trxId || "")) === receipt.trxId)) // i371
-        throw new Error("payout-duplicate-trxid322"); // retry after timeout never double-allocates
+      if (oldReceipts.some((r) => normalizeTrx371(String(d.method || ""), String(r?.trxId || "")).toLowerCase()
+          === receipt.trxId.toLowerCase())) // i371+i376 Binance case variant is the SAME TrxID
+        throw new Error(`payout-duplicate-trxid322|${id}|${receipt.usdCents}`); // retry after timeout never double-allocates
       if (oldReceipts.length >= 20) throw new Error("payout-receipts-full322");
       const owner = typeof d.ownerUid === "string" ? d.ownerUid : "";
       if (!owner) throw new Error("payout-allocation-stale");
@@ -2552,8 +5175,9 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
       const killSnap324 = await tx.get(doc(db, "siteConfig", "killSwitch324"));
       const trxKey353 = String(d.method || "") + "-" + hash311(normalizeTrx371(String(d.method || ""), receipt.trxId).toLowerCase()); // i371
       const trxSnap353 = await tx.get(doc(db, "payoutTrxIds353", trxKey353)); // i353 global TrxID uniqueness
-      if (trxSnap353.exists() && String(trxSnap353.data().payoutId || "") !== id)
-        throw new Error("payout-duplicate-trxid322");
+      const ledgerSnap378 = await tx.get(doc(db, "payoutLedger353", owner)); // i378 anchor vs recomputed
+      if (trxSnap353.exists()) // i376 ANY registry hit = already recorded (incl. same payout retry in another case)
+        throw new Error(`payout-duplicate-trxid322|${String(trxSnap353.data().payoutId || "")}|${receipt.usdCents}`); // i377 existing payout shown
       if (oSnap.size >= 1000 || pSnap324.size >= 1000)
         throw new Error("payout-integrity-unverifiable324"); // truncated ledger never pays
       if (killSnap324.exists() && normaliseKillSwitch324(killSnap324.data()).payouts)
@@ -2564,7 +5188,10 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
         counterCents: u324.payoutReservedCents234,
         orders: oSnap.docs.map((x) => x.data()), payouts: pSnap324.docs.map((x) => x.data()),
         thisRemainingCents: gross - already });
-      if (integrity324.mismatch) throw new Error("payout-integrity-mismatch324"); // i324 hard block, no override
+      if (integrity324.mismatch) // i324 hard block, no override; i377 exact figures shown
+        throw new Error(`payout-integrity-mismatch324|${integrity324.declaredGrossCents ?? -1}`
+          + `|${integrity324.recomputedGrossCents}|${integrity324.heldCents}`
+          + `|${integrity324.counterCents ?? -1}|${gross - already}|${receipt.usdCents}`);
       const tsMs324 = (v: unknown): number | null => {
         const t = v as { toMillis?: () => number } | string | undefined;
         if (typeof t === "string") { const n = Date.parse(t); return Number.isNaN(n) ? null : n; }
@@ -2573,17 +5200,50 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
         firstAtMs: tsMs324(u324.walletFirstAt324),
         changeCount: Number.isInteger(u324.walletChangeCount324) ? Number(u324.walletChangeCount324) : null,
         nowMs: Date.now() });
-      const overrideReason324 = String(opts324?.walletOverrideReason324 || "").trim().slice(0, 300);
+      const overrideReason324 = cutSafe384(String(opts324?.walletOverrideReason324 || "").trim(), 300);
       if (cooling324.cooling && overrideReason324.length < 3)
         throw new Error("wallet-cooling324"); // i324 (0.5) override needs a written reason
       const coolingOverride324 = cooling324.cooling && overrideReason324.length >= 3;
+      // i378 ledger anchor must never claim MORE gross than orders
+      // prove, and anchor held must equal recomputed held exactly
+      // (every withdraw/pay/fail/sync maintains it). Anchor gross
+      // BELOW recomputed is normal new earnings, not a block. Drift
+      // blocks until the owner taps Ledger sync (repairs both).
+      if (ledgerSnap378.exists()) {
+        const anchor378 = ledgerSnap378.data();
+        const ag378 = Number.isInteger(anchor378.grossCents353)
+          ? Number(anchor378.grossCents353) : -1;
+        const ah378 = Number.isInteger(anchor378.heldCents353)
+          ? Number(anchor378.heldCents353) : -1;
+        if (ag378 < 0 || ah378 < 0
+            || ag378 > integrity324.recomputedGrossCents
+            || ah378 !== integrity324.heldCents)
+          throw new Error(`ledger-anchor-mismatch378|${ag378}`
+            + `|${integrity324.recomputedGrossCents}|${ah378}`
+            + `|${integrity324.heldCents}|${receipt.usdCents}`);
+      }
+      // i378 request account vs promoter's CURRENT saved wallet: a
+      // wallet swapped after the request must be explicitly
+      // acknowledged with a typed reason (audited in this tx) —
+      // paying the stale request account blind is how drains land.
+      const savedWallet378 = sanitizeWallet177(u324.payoutWallet177);
+      const savedNum378 = savedWallet378.nums[String(d.method || "")] || "";
+      const walletChanged378 = !!savedNum378
+        && normDest150(String(d.method || ""), savedNum378)
+          !== normDest150(String(d.method || ""), String(d.account || ""));
+      const walletChangedReason378 =
+        cutSafe384(String(opts324?.walletChangedReason378 || "").trim(), 300);
+      if (walletChanged378 && walletChangedReason378.length < 3)
+        throw new Error(`wallet-changed378|${maskAccount322(String(d.account || ""))}`
+          + `|${maskAccount322(savedNum378)}|${receipt.usdCents}`);
       const rows = oSnap.docs.map((x) => { const od = x.data(); return {
         id: x.id, status: String(od.status || ""), amountCents: centsOf250(od),
         paidCents311: Number.isInteger(od.paidCents311) ? Number(od.paidCents311) : 0,
         createdAt: isoOf311(od.createdAt) }; });
       const res = allocatePayout311(rows, receipt.usdCents); // delta only
-      if (res.totalRemaining < receipt.usdCents) throw new Error("payout-allocation-stale");
-      if (!trxSnap353.exists()) (tx as unknown as { create: (r: unknown, d: unknown) => void }).create(doc(db, "payoutTrxIds353", trxKey353),
+      if (res.totalRemaining < receipt.usdCents) // i377 exact figures shown
+        throw new Error(`payout-allocation-stale|${receipt.usdCents}|${res.totalRemaining}|${integrity324.recomputedGrossCents}|${integrity324.heldCents}`);
+      (tx as unknown as { create: (r: unknown, d: unknown) => void }).create(doc(db, "payoutTrxIds353", trxKey353),
         { payoutId: id, ownerUid: owner, method: String(d.method || ""), createdAt: serverTimestamp() }); // i353 create-only registry
       tx.set(doc(db, "payoutLedger353", owner), { uid: owner,
         grossCents353: integrity324.recomputedGrossCents, heldCents353: integrity324.heldCents,
@@ -2593,11 +5253,24 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
         updatedAt: serverTimestamp() });
       if (!Number.isInteger(u324.payoutReservedCents234)) // i324 legacy counter seeded exact
         tx.set(doc(db, "users", owner), { payoutReservedCents234: integrity324.heldCents }, { merge: true });
+      if (fxOverride376.length >= 3) // i376 BDT/FX mismatch override audited in-tx
+        tx.set(doc(db, "auditLogs", `audit-fx-override376-${hash311(id + "|" + receipt.trxId)}`),
+          { actorUid: auth.currentUser?.uid || "admin", actor: "admin",
+            action: "payout.fx-mismatch-override376", target: id.slice(0, 160),
+            detail: cutSafe384(`${fxOverride376} · ${receipt.usdCents}c @${receipt.fxRate} = ${receipt.bdtPaisa} paisa`, 500),
+            createdAt: serverTimestamp() });
+      if (walletChanged378) // i378 wallet-changed ack audited in-tx, masked
+        tx.set(doc(db, "auditLogs", `audit-wallet-changed378-${hash311(id + "|" + receipt.trxId)}`),
+          { actorUid: auth.currentUser?.uid || "admin", actor: "admin",
+            action: "payout.wallet-changed-ack378", target: id.slice(0, 160),
+            detail: cutSafe384(`${walletChangedReason378} · request ${maskAccount322(String(d.account || ""))}`
+              + ` · saved ${maskAccount322(savedNum378)} · ${receipt.usdCents}c`, 500), // i384 cap whole detail (rules 500)
+            createdAt: serverTimestamp() });
       if (coolingOverride324) // i324 override audit in the SAME transaction
         tx.set(doc(db, "auditLogs", `audit-wallet-override324-${hash311(id + "|" + receipt.trxId)}`),
           { actorUid: auth.currentUser?.uid || "admin", actor: "admin",
             action: "payout.wallet-cooling-override324", target: id.slice(0, 160),
-            detail: overrideReason324.slice(0, 500), createdAt: serverTimestamp() });
+            detail: cutSafe384(overrideReason324, 500), createdAt: serverTimestamp() });
       for (const a of res.alloc)
         tx.update(doc(db, "orders", a.id), { paidCents311: a.newPaidCents,
           lastPayoutId311: id, status: a.fullyPaid ? "paid" : "pending payment",
@@ -2644,6 +5317,9 @@ export async function updatePayoutStatus98(id: string, status: string) {
       query(collection(db, "payoutRequests"), where("ownerUid", "==", d.ownerUid), limit(1000))) : null;
     const oSnap371 = release250 ? await txGet371( // i371 ledger gross recomputed, full shape
       query(collection(db, "orders"), where("creatorUid", "==", d.ownerUid), limit(1000))) : null;
+    // i374 truncated set must never rewrite counter/ledger (heal would corrupt)
+    if ((pSnap324 && pSnap324.size >= 1000) || (oSnap371 && oSnap371.size >= 1000))
+      throw new Error("payout-integrity-unverifiable324");
     tx.update(ref, { status, updatedAt: serverTimestamp() });
     if (uRef && release250 && pSnap324) {
       const heldAfter324 = pSnap324.docs.reduce((sum, x) => sum + payoutHeldCents322(
@@ -2662,29 +5338,76 @@ export async function updatePayoutStatus98(id: string, status: string) {
 // ---- Iteration 7: site config, admin bootstrap claims, public health ----
 // siteConfig/announcement: public read, admin write (rules file updated;
 // redeploy rules in Firebase console for server-wide banner + claims).
-export async function fetchAnnouncement(): Promise<{on:boolean;text:string;expiresAt342?:string;target342?:string}|null> {
+export type Announcement381 = { on: boolean; text: string;
+  expiresAt342?: string; target342?: string };
+// i381 doc-missing vs fetch-failed are different truths (admin must
+// not show "unknown" for never-saved, nor "OFF" for a failed load
+// that may hide a live banner). expired381 = saved ON but past its
+// Dhaka expiry date. fetchAnnouncement keeps the old null contract
+// for banner/health consumers.
+export async function fetchAnnouncementState381(): Promise<{
+    kind: AnnouncementKind381; value: Announcement381 | null;
+    expired381: boolean; invalidExpiry390?: boolean;
+    targetInvalid390?: boolean }> {
   try {
     const { db } = await import("@/lib/firebase");
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await timeout(getDoc(doc(db, "siteConfig", "announcement")), 4000);
-    if (snap.exists()) { const d=snap.data(); const exp=String(d.expiresAt342||"");
-      // i368 expiry is an Asia/Dhaka calendar date, enforced here for
-      // every consumer (banner + admin + health), never UTC-shifted.
-      return { on: d.on===true && (!exp || exp >= todayDhaka314()), text: String(d.text||""), expiresAt342: exp, target342: String(d.target342||"all") }; }
-  } catch { /* local fallback in UI */ }
-  return null;
+    if (!snap.exists()) return { kind: "missing", expired381: false,
+      value: { on: false, text: "", expiresAt342: "", target342: "all" } };
+    const d = snap.data(); const exp = String(d.expiresAt342 || "");
+    // i368 expiry is an Asia/Dhaka calendar date, enforced here for
+    // every consumer (banner + admin + health), never UTC-shifted.
+    // i390 an impossible date (2026-13-99) never string-expires:
+    // fail closed (banner off) and flag it; unknown target fails
+    // closed to verified-only instead of leaking to all.
+    const invalidExpiry390 = !!exp && !validDate390(exp);
+    const tgt390 = announcementTarget390(d.target342);
+    const expired381 = d.on === true && !!exp
+      && (invalidExpiry390 || exp < todayDhaka314());
+    return { kind: "live", expired381, invalidExpiry390,
+      targetInvalid390: tgt390.invalid,
+      value: { on: d.on === true && !expired381, text: String(d.text || ""),
+        expiresAt342: exp, target342: tgt390.target } };
+  } catch { return { kind: "failed", value: null, expired381: false }; }
+}
+export async function fetchAnnouncement(): Promise<Announcement381 | null> {
+  const s381 = await fetchAnnouncementState381();
+  return s381.kind === "live" ? s381.value : null;
+}
+// i392 exact announcement audience counts (aggregation, 1 read
+// each); failure = null = "count unknown", never loaded-page size.
+export async function fetchAnnouncementAudience392():
+    Promise<{ users: number | null; verified: number | null }> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const cnt392 = async (col: string, cons: unknown[] = []) => {
+    try { return (await timeout(fs.getCountFromServer(
+      fs.query(fs.collection(db, col), ...(cons as never[])))))
+      .data().count; } catch { return null; } };
+  const [users, verified] = await Promise.all([
+    cnt392("users"),
+    cnt392("creators", [fs.where("verified", "==", true)])]);
+  return { users, verified };
 }
 export async function saveAnnouncement(on:boolean, text:string, opts342?: { expiresAt342?: string; target342?: string }) {
   // i368 a past expiry can never be saved as ON (banner would be born
   // dead while admin shows ON); invalid date strings rejected too.
   const exp368 = String(opts342?.expiresAt342 || "").slice(0, 10);
-  if (exp368 && !/^\d{4}-\d{2}-\d{2}$/.test(exp368)) throw new Error("announcement-expiry-invalid368");
+  if (exp368 && !validDate390(exp368)) throw new Error("announcement-expiry-invalid368"); // i390 real calendar date
   if (on && exp368 && exp368 < todayDhaka314()) throw new Error("announcement-expiry-past368");
+  // i380 over-limit text is rejected, never silently truncated to
+  // 300 (owner saw the full draft, promoters saw a cut sentence).
+  if (text.trim().length > ANNOUNCEMENT_MAX380)
+    throw new Error("announcement-too-long380");
+  if (opts342?.target342
+      && !["all", "promoters", "verified"].includes(opts342.target342))
+    throw new Error("announcement-target-invalid390"); // i390 never coerce to all
   const { db } = await import("@/lib/firebase");
   const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(setDoc(doc(db,"siteConfig","announcement"),{on,text: text.slice(0,300),
+  await timeout(setDoc(doc(db,"siteConfig","announcement"),{on,text: text.trim(), // i384 checked text is stored text
     expiresAt342: String(opts342?.expiresAt342||"").slice(0,10),
-    target342: ["all","promoters","verified"].includes(String(opts342?.target342)) ? opts342!.target342 : "all",
+    target342: opts342?.target342 || "all", // i390 invalid rejected above, never coerced to all
     updatedAt:serverTimestamp()},{merge:true}),8000);
 }
 // i324 (2.3) adminClaims grant path REMOVED: there is no admin
@@ -2701,18 +5424,25 @@ export async function fetchKillSwitch324(): Promise<KillSwitch324> {
   const snap = await timeout(getDoc(doc(db, "siteConfig", "killSwitch324")), 4000);
   return normaliseKillSwitch324(snap.exists() ? snap.data() : null);
 }
-export async function saveKillSwitch324(next: KillSwitch324) {
+export async function saveKillSwitch324(next: KillSwitch324, onlyKey374?: keyof KillSwitch324) {
   const { db } = await import("@/lib/firebase");
-  const { doc, setDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(setDoc(doc(db, "siteConfig", "killSwitch324"),
-    { ...normaliseKillSwitch324(next), updatedAt: serverTimestamp() }, { merge: true }), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  // i374 fresh-read transaction; single-key toggle can never reopen
+  // another leg from stale UI state
+  await timeout(runTransaction(db, async (tx) => {
+    const ref = doc(db, "siteConfig", "killSwitch324");
+    const cur = normaliseKillSwitch324((await tx.get(ref)).data() || null);
+    const merged = onlyKey374 ? { ...cur, [onlyKey374]: next[onlyKey374] }
+      : normaliseKillSwitch324(next);
+    tx.set(ref, { ...merged, updatedAt: serverTimestamp() }, { merge: true });
+  }), 8000);
 }
 // i324 (0.2) admin-only proof correction on a FROZEN order: reason is
 // mandatory, the corrected link appends a version (by="admin") and the
 // admin page act() helper writes the audit entry. Promoters can never
 // call this — rules orders update is admin-or-owner-scoped and the
 // owner scope excludes proofVersions324/frozen proof fields.
-export async function adminCorrectProof324(orderId: string, link: string, reason: string) {
+export async function adminCorrectProof324(orderId: string, link: string, reason: string, dupOverrideReason377 = "") { // i377 registry move/override
   const cleanLink324 = link.trim().slice(0, 500);
   if (!/^https:\/\/[^\s]+$/.test(cleanLink324)) throw new Error("proof-correction-link324");
   if (reason.trim().length < 3) throw new Error("proof-correction-reason324");
@@ -2731,12 +5461,30 @@ export async function adminCorrectProof324(orderId: string, link: string, reason
     const curLink362 = String((d.proof as Record<string, unknown> | undefined)?.liveLink || d.proofLink || "");
     if (curLink362.trim() === cleanLink324)
       throw new Error("proof-correction-same362"); // i362 no-op correction is an error, not a version
+    // i377+i378 registry follows the correction: new link must not
+    // belong to another order (block/override). The OLD proof's claim
+    // is deliberately NOT deleted or released (i378): it stays claimed
+    // forever so the corrected-away post can never be paid again on
+    // another order; legitimate reuse needs the audited override.
+    const newCanonical377 = canonicalProofUrl338(cleanLink324);
+    const newFingerprint378 = proofFingerprint378(cleanLink324);
+    if (!newCanonical377 || !newFingerprint378)
+      throw new Error("proof-link-required377");
+    const newReg377 = await readProofRegistry377(tx as never, db, doc as never,
+      newCanonical377, newFingerprint378);
     const versions324 = appendProofVersion324(d.proofVersions324, {
       link: cleanLink324,
       screenshot: String((d.proof as Record<string, unknown> | undefined)?.screenshotLink || ""),
       at: new Date().toISOString(), by: "admin" });
     const proofObj362 = (d.proof && typeof d.proof === "object")
       ? { ...(d.proof as Record<string, unknown>), liveLink: cleanLink324 } : undefined;
+    applyProofRegistry377(tx as never, db, doc as never, serverTimestamp,
+      newReg377, { orderId, creatorUid: String(d.creatorUid || ""),
+        campaignId: String(d.campaignId || ""), amountCents: centsOf250(d),
+        views: typeof d.countedViews === "number" ? d.countedViews : 0,
+        canonical: newCanonical377, fingerprint: newFingerprint378,
+        overrideReason: dupOverrideReason377,
+        actorUid: me324?.uid || "admin" }); // i377 throws on other-order duplicate
     tx.update(doc(db, "orders", orderId), { proofLink: cleanLink324,
       ...(proofObj362 ? { proof: proofObj362 } : {}), // i362 liveLink corrected too (UI reads it first)
       proofVersions324: versions324, updatedAt: serverTimestamp() });
@@ -2780,7 +5528,8 @@ function mapReport(id: string, d: Record<string, unknown>): ReportDoc {
     reason: s("reason"), detail: s("detail"), evidenceLink: s("evidenceLink"), contact: s("contact"),
     blockRequested: d.blockRequested === true, urgency: s("urgency") || "normal",
     freezeRequested: d.freezeRequested === true,
-    status: s("status") || "open", reporterUid: s("reporterUid"),
+    status: reportStatus390(d.status), // i390 canonical variants
+    reporterUid: s("reporterUid"),
     when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "",
     createdAt: isoOf311(d.createdAt) || undefined };
 }
@@ -2823,19 +5572,298 @@ export async function fetchReportStatus(ref: string): Promise<ReportDoc | null> 
 export async function fetchAdminReports(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<ReportDoc>> {
   return adminPage329({ col: "reports",
-    actionable: { field: "status", values: ["open", "under-review"] },
+    actionable: { field: "status", values: REPORT_OPEN_VARIANTS384 },
     map: (id, d) => mapReport(id, d), key: (r) => r.id,
     sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
       || byCreatedAsc311(a, b) }, cursor329); // i311
 }
-export async function setReportStatus(id: string, status: string) {
+export async function setReportStatus(id: string, status: string,
+    expected390?: string) {
   if (!["open", "under-review", "action-taken", "dismissed"].includes(status)) throw new Error("report-status-invalid313");
   const { db } = await import("@/lib/firebase");
-  const { doc, writeBatch, serverTimestamp } = await import("firebase/firestore");
-  const batch = writeBatch(db); // i287 keep private report + public status in step
-  batch.update(doc(db, "reports", id), { status, updatedAt: serverTimestamp() });
-  batch.set(doc(db, "reportStatus", id), { status, updatedAt: serverTimestamp() }, { merge: true });
-  await timeout(batch.commit(), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  // i390 compare-and-set: a stale tab silently overwrote a newer
+  // decision; same-status click now resyncs the public doc with
+  // FULL public fields (a missing reportStatus was recreated
+  // sparse — reason/target/createdAt lost in the public view).
+  await timeout(runTransaction(db, async (tx) => {
+    const ref = doc(db, "reports", id);
+    const snap = await tx.get(ref);
+    if (!snap.exists()) throw new Error("report-missing390");
+    const d = snap.data() as Record<string, unknown>;
+    if (expected390 !== undefined
+        && reportStatus390(d.status) !== reportStatus390(expected390)
+        && reportStatus390(d.status) !== status)
+      throw new Error("report-status-changed390");
+    tx.update(ref, { status, updatedAt: serverTimestamp() });
+    tx.set(doc(db, "reportStatus", id), { status,
+      targetType: String(d.targetType || "other"),
+      reason: String(d.reason || ""),
+      ...(d.createdAt ? { createdAt: d.createdAt } : {}),
+      updatedAt: serverTimestamp() }, { merge: true });
+  }), 8000);
+}
+// i391 report block/freeze EXECUTION. Until now "action-taken" was
+// status-only: a freeze/block request changed nothing on the target
+// and the owner was never shown the target's amounts. Resolution is
+// read-only and fail-closed (guest-typed targetId is untrusted):
+// promoter by uid doc, else username registry, else a UNIQUE
+// creators username match (2+ = ambiguous, no action); campaign /
+// order by exact doc id. Amounts are bounded reads with a 501
+// sentinel — partial is labelled, never presented as a total.
+export type ReportTarget391 = { kind: string; id: string;
+  found: boolean; ambiguous: boolean; uid: string; name: string;
+  username: string; status: string; suspended: boolean;
+  payoutHold: boolean; strikes: number;
+  availGrossCents: number; reservedCents: number;
+  pendingCents: number; paidCents: number; partial: boolean;
+  budgetCents: number; selected: number; slots: number;
+  rateCents: number; orderAmountCents: number;
+  orderPaidCents: number; orderViews: number; capCents: number };
+const emptyTarget391 = (kind: string, id: string): ReportTarget391 => ({
+  kind, id, found: false, ambiguous: false, uid: "", name: "",
+  username: "", status: "", suspended: false, payoutHold: false,
+  strikes: 0, availGrossCents: 0, reservedCents: 0, pendingCents: 0,
+  paidCents: 0, partial: false, budgetCents: 0, selected: 0,
+  slots: 0, rateCents: 0, orderAmountCents: 0, orderPaidCents: 0,
+  orderViews: 0, capCents: 0 });
+async function promoterSummary391(uid: string):
+    Promise<Partial<ReportTarget391>> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const [oSnap, pSnap, admSnap] = await Promise.all([
+    timeout(fs.getDocs(fs.query(fs.collection(db, "orders"),
+      fs.where("creatorUid", "==", uid), fs.limit(501)))),
+    timeout(fs.getDocs(fs.query(fs.collection(db, "payoutRequests"),
+      fs.where("ownerUid", "==", uid), fs.limit(501)))),
+    timeout(fs.getDoc(fs.doc(db, "promoterAdmin341", uid)))]);
+  const money = promoterMoney385(
+    oSnap.docs.slice(0, 500).map((x) => { const d = x.data();
+      return { status: String(d.status || ""),
+        amountCents: centsOf250(d as never),
+        paidCents311: Number.isInteger(d.paidCents311)
+          ? Number(d.paidCents311) : 0 }; }),
+    pSnap.docs.slice(0, 500).map((x) => { const d = x.data();
+      return { status: String(d.status || ""),
+        amountCents: centsOf250(d as never),
+        paidCents322: payoutPaidCents322(d as never) }; }));
+  const adm = admSnap.exists() ? admSnap.data() : {};
+  return { ...money, partial: oSnap.size > 500 || pSnap.size > 500,
+    payoutHold: adm.payoutHold343 === true,
+    strikes: Number.isInteger(adm.strikes341)
+      ? Number(adm.strikes341) : 0 };
+}
+export async function fetchReportTarget391(targetType: string,
+    targetId: string): Promise<ReportTarget391> {
+  const t391 = reportTarget391(targetType, targetId);
+  const out = emptyTarget391(t391.kind, t391.id);
+  if (!t391.valid) return out;
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  if (t391.kind === "promoter") {
+    let uid = "";
+    const [uSnap, cSnap] = await Promise.all([
+      timeout(fs.getDoc(fs.doc(db, "users", t391.id))),
+      timeout(fs.getDoc(fs.doc(db, "creators", t391.id)))]);
+    if (uSnap.exists() || cSnap.exists()) uid = t391.id;
+    else {
+      const un = normUsername315(t391.id.replace(/^@/, ""));
+      if (un) {
+        const reg = await timeout(fs.getDoc(
+          fs.doc(db, "usernames", un))).catch(() => null);
+        if (reg?.exists() && String(reg.data().uid || ""))
+          uid = String(reg.data().uid);
+        else {
+          const q = await timeout(fs.getDocs(fs.query(
+            fs.collection(db, "creators"),
+            fs.where("username", "==", un), fs.limit(2))));
+          if (q.size > 1) return { ...out, ambiguous: true };
+          if (q.size === 1) uid = q.docs[0].id;
+        }
+      }
+    }
+    if (!uid) return out;
+    const [u2, c2] = uid === t391.id ? [uSnap, cSnap]
+      : await Promise.all([
+        timeout(fs.getDoc(fs.doc(db, "users", uid))),
+        timeout(fs.getDoc(fs.doc(db, "creators", uid)))]);
+    if (!u2.exists() && !c2.exists()) return out;
+    const u = u2.exists() ? u2.data() : {};
+    const c = c2.exists() ? c2.data() : {};
+    return { ...out, found: true, uid,
+      name: String(c.name || u.name || "Promoter"),
+      username: String(c.username || u.username || ""),
+      suspended: u.suspended === true,
+      status: u.suspended === true ? "suspended"
+        : String(c.verificationStatus || u.verificationStatus || ""),
+      ...(await promoterSummary391(uid)) };
+  }
+  if (t391.kind === "campaign") {
+    const snap = await timeout(fs.getDoc(
+      fs.doc(db, "campaigns", t391.id)));
+    if (!snap.exists()) return out;
+    const d = snap.data();
+    const oSnap = await timeout(fs.getDocs(fs.query(
+      fs.collection(db, "orders"),
+      fs.where("campaignId", "==", t391.id), fs.limit(501))));
+    let amt = 0, paid = 0;
+    for (const x of oSnap.docs.slice(0, 500)) {
+      const od = x.data(); amt += centsOf250(od as never);
+      paid += Number.isInteger(od.paidCents311)
+        ? Number(od.paidCents311) : 0;
+    }
+    return { ...out, found: true, uid: "",
+      name: String(d.title || "Campaign"),
+      status: campaignStatus386(d.status) || String(d.status || "unknown"),
+      budgetCents: Number.isInteger(d.budgetCents)
+        ? Number(d.budgetCents)
+        : Math.round((Number(d.budget) || 0) * 100),
+      selected: Number.isInteger(d.selectedCount239)
+        ? Number(d.selectedCount239)
+        : Math.floor(Number(d.selected) || 0),
+      slots: Math.floor(Number(d.creatorsNeeded) || 0),
+      rateCents: Number.isInteger(d.rateCents)
+        ? Number(d.rateCents)
+        : Math.round((Number(d.ratePerMillion) || 0) * 100),
+      orderAmountCents: amt, orderPaidCents: paid,
+      partial: oSnap.size > 500 };
+  }
+  // order
+  const snap = await timeout(fs.getDoc(fs.doc(db, "orders", t391.id)));
+  if (!snap.exists()) return out;
+  const d = snap.data();
+  const uid = String(d.creatorUid || "");
+  return { ...out, found: true, uid,
+    name: String(d.campaignTitle || d.title || "Order"),
+    username: String(d.creatorUsername || ""),
+    status: String(d.status || "unknown"),
+    orderAmountCents: centsOf250(d as never),
+    orderPaidCents: Number.isInteger(d.paidCents311)
+      ? Number(d.paidCents311) : 0,
+    orderViews: typeof d.countedViews === "number"
+      ? Math.max(0, d.countedViews) : 0,
+    capCents: Number.isInteger(d.capCents309)
+      ? Number(d.capCents309) : 0,
+    ...(uid ? await promoterSummary391(uid) : {}) };
+}
+// i391 execute one enforcement from a report, atomically with the
+// report decision: target change + report action-taken + public
+// status in ONE transaction, re-reading report and target fresh.
+// Dismissed reports cannot execute (reopen first); the owner can
+// never be the target; already-suspended/held/paused is a labelled
+// no-op state, still recorded on the report.
+export async function executeReportAction391(reportId: string,
+    action: "suspend" | "payout-hold" | "pause-campaign",
+    reason391 = ""): Promise<{ uid: string; already: boolean }> {
+  const { auth, db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const rSnap = await timeout(fs.getDoc(fs.doc(db, "reports", reportId)));
+  if (!rSnap.exists()) throw new Error("report-missing390");
+  const rd = rSnap.data();
+  const target = await fetchReportTarget391(
+    String(rd.targetType || ""), String(rd.targetId || ""));
+  if (!target.found || target.ambiguous)
+    throw new Error("report-target-unresolved391");
+  if (!reportActions391(target.kind).includes(action))
+    throw new Error("report-action-invalid391");
+  if (target.uid && auth.currentUser?.uid === target.uid)
+    throw new Error("report-target-self391");
+  let already = false;
+  await timeout(fs.runTransaction(db, async (tx) => {
+    const rRef = fs.doc(db, "reports", reportId);
+    const fresh = await tx.get(rRef);
+    if (!fresh.exists()) throw new Error("report-missing390");
+    const fd = fresh.data();
+    if (String(fd.targetType || "") !== String(rd.targetType || "")
+        || String(fd.targetId || "") !== String(rd.targetId || ""))
+      throw new Error("report-target-changed391");
+    const st = reportStatus390(fd.status);
+    if (st === "dismissed") throw new Error("report-dismissed391");
+    const note = cutSafe384(
+      `Report ${reportId}: ${String(fd.reason || "")}`
+      + (reason391.trim() ? ` — ${reason391.trim()}` : ""), 500);
+    if (action === "pause-campaign") {
+      const cRef = fs.doc(db, "campaigns", target.id);
+      const cSnap = await tx.get(cRef);
+      if (!cSnap.exists()) throw new Error("report-target-unresolved391");
+      const cur = campaignStatus386(cSnap.data().status);
+      if (cur === "paused") already = true;
+      else if (cur !== "live") throw new Error("report-campaign-not-live391");
+      else tx.update(cRef, { status: "paused",
+        updatedAt: fs.serverTimestamp() });
+    } else {
+      const uid = target.uid;
+      if (!uid) throw new Error("report-target-unresolved391");
+      const uRef = fs.doc(db, "users", uid);
+      const cRef = fs.doc(db, "creators", uid);
+      const aRef = fs.doc(db, "promoterAdmin341", uid);
+      const [uSnap, cSnap, aSnap] = await Promise.all(
+        [tx.get(uRef), tx.get(cRef), tx.get(aRef)]);
+      if (!uSnap.exists() && !cSnap.exists())
+        throw new Error("report-target-unresolved391");
+      if (action === "suspend") {
+        if (uSnap.exists() && uSnap.data().suspended === true)
+          already = true;
+        else {
+          tx.set(uRef, { suspended: true, publicVisible: false,
+            suspendedUpdatedAt: fs.serverTimestamp() }, { merge: true });
+          if (cSnap.exists()) tx.update(cRef, { publicVisible: false });
+          tx.set(aRef, { uid, suspendReason341: note,
+            updatedAt: fs.serverTimestamp() }, { merge: true });
+        }
+      } else { // payout-hold freeze
+        if (aSnap.exists() && aSnap.data().payoutHold343 === true)
+          already = true;
+        else tx.set(aRef, { uid, payoutHold343: true,
+          holdReason391: note, holdAt391: new Date().toISOString(),
+          updatedAt: fs.serverTimestamp() }, { merge: true });
+      }
+    }
+    tx.update(rRef, { status: "action-taken",
+      action391: action, actionTarget391: target.uid || target.id,
+      actionAlready391: already, actionAt391: fs.serverTimestamp(),
+      updatedAt: fs.serverTimestamp() });
+    tx.set(fs.doc(db, "reportStatus", reportId),
+      { status: "action-taken", updatedAt: fs.serverTimestamp() },
+      { merge: true });
+  }), 8000);
+  return { uid: target.uid, already };
+}
+// i391 orphan public status: reportStatus doc whose private report
+// is gone (deleted/legacy) sat "open" on the public page forever
+// with NO admin surface — the queue reads reports only. Bounded
+// scan (501 sentinel, truncation disclosed), existence checked by
+// id chunks; close is tx-guarded so a live report can never be
+// closed through the orphan path.
+export async function fetchOrphanReportStatus391(): Promise<{
+    orphans: { id: string; status: string; reason: string;
+      targetType: string }[]; scanned: number; truncated: boolean }> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const snap = await timeout(fs.getDocs(fs.query(
+    fs.collection(db, "reportStatus"), fs.limit(501))));
+  const rows = snap.docs.slice(0, 500);
+  const live = await fetchDocsByIds329("reports",
+    rows.map((x) => x.id), 500);
+  return { scanned: rows.length, truncated: snap.size > 500,
+    orphans: rows.filter((x) => !live.has(x.id)).map((x) => {
+      const d = x.data();
+      return { id: x.id, status: reportStatus390(d.status),
+        reason: String(d.reason || ""),
+        targetType: String(d.targetType || "other") }; }) };
+}
+export async function closeOrphanReportStatus391(id: string) {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  await timeout(fs.runTransaction(db, async (tx) => {
+    const sRef = fs.doc(db, "reportStatus", id);
+    const [sSnap, rSnap] = await Promise.all(
+      [tx.get(sRef), tx.get(fs.doc(db, "reports", id))]);
+    if (!sSnap.exists()) throw new Error("report-missing390");
+    if (rSnap.exists()) throw new Error("report-not-orphan391");
+    tx.update(sRef, { status: "dismissed",
+      updatedAt: fs.serverTimestamp() });
+  }), 8000);
 }
 // Audit log: every admin action is recorded who/when/what. Local copy always;
 // Firestore `auditLogs` best-effort (admin-only create/read in rules file).
@@ -2845,11 +5873,32 @@ export function localAudit(): AuditEntry[] {
   try { return JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]") as AuditEntry[]; } catch { return []; }
 }
 export async function logAudit(actorUid: string, actor: string, action: string, target: string, detail = "") {
-  const entry: AuditEntry = { id: "a" + Date.now().toString(36), actor, action, target, detail, when: new Date().toISOString() };
+  // i384 grapheme-safe caps, local copy identical to remote (was:
+  // raw slice could split an emoji, local kept the uncapped text)
+  const entry: AuditEntry = { id: "a" + Date.now().toString(36),
+    actor: cutSafe384(actor, 80), action: cutSafe384(action, 80),
+    target: cutSafe384(target, 160), detail: cutSafe384(detail, 500),
+    when: new Date().toISOString() };
   try { localStorage.setItem(AUDIT_KEY, JSON.stringify([entry, ...localAudit()].slice(0, 200))); } catch { /* device full */ }
-  try { await addDocTo("auditLogs", { actorUid, actor: actor.slice(0,80), action: action.slice(0,80), target: target.slice(0,160), detail: detail.slice(0,500) });
+  try { await addDocTo("auditLogs", { actorUid, actor: entry.actor, action: entry.action, target: entry.target, detail: entry.detail });
     entry.remoteOk362 = true; } catch { entry.remoteOk362 = false; /* local copy kept; caller surfaces it */ } // i239 caps; i362 failure separate
+  // i379 persist remote truth locally: fetchAuditLogs merges ONLY
+  // known-failed local entries, so remote-backed ones never
+  // duplicate on Load more and same-minute entries never suppress.
+  try { localStorage.setItem(AUDIT_KEY, JSON.stringify(
+    localAudit().map((e379) => e379.id === entry.id
+      ? { ...e379, remoteOk362: entry.remoteOk362 } : e379))); } catch { /* device full */ }
   return entry;
+}
+// i381 a blocked sensitive attempt (audit-first, remote save failed,
+// action NOT done) must read as blocked in the local copy forever —
+// never as a successful reveal/copy/export. Remote copy does not
+// exist in this path, so local is the only record to mark.
+export function markAuditBlocked381(id: string, suffix: string) {
+  try { localStorage.setItem(AUDIT_KEY, JSON.stringify(
+    localAudit().map((e) => e.id === id
+      ? { ...e, detail: cutSafe384(e.detail + suffix, 500),
+          remoteOk362: false } : e))); } catch { /* device full */ }
 }
 function mapAudit329(id: string, d: Record<string, unknown>): AuditEntry {
   const str = (k: string) => String(d[k] || "");
@@ -2868,10 +5917,16 @@ export async function fetchAuditLogs(cursor329?: AdminCursor329 | null):
       map: mapAudit329, key: (e) => e.id,
       sort: (a, b) => b.when.localeCompare(a.when) }, cursor329);
     if (!cursor329) {
-      const local = localAudit();
-      const seen = new Set(page.items.map((e) => e.action + e.target + e.when.slice(0, 16)));
-      page.items = [...page.items,
-        ...local.filter((e) => !seen.has(e.action + e.target + e.when.slice(0, 16)))]
+      // i379 merge known-failed local entries only (remoteOk362 ===
+      // false); legacy entries without the flag merge only when
+      // newer than the oldest remote row, so they cannot duplicate
+      // a remote row sitting beyond page 1.
+      const oldest379 = page.items.length
+        ? page.items[page.items.length - 1].when : "";
+      const local = localAudit().filter((e) => e.remoteOk362 === false
+        || (e.remoteOk362 === undefined && (!page.hasMore
+          || e.when > oldest379)));
+      page.items = [...page.items, ...local]
         .sort((a, b) => b.when.localeCompare(a.when));
     }
     return page;
@@ -3028,7 +6083,7 @@ export async function saveMyPayoutMethods(uid: string, list: PayoutMethod[]) {
 export async function requestVerificationAppeal(uid: string, reason: string) {
   if (reason.trim().length < 10) throw new Error("appeal-reason-too-short268"); // i268 evidence-bearing appeal only
   const patch311 = { verificationStatus: "appeal_pending",
-    verificationAppeal: { reason: reason.trim().slice(0, 500), at: new Date().toISOString() } };
+    verificationAppeal: { reason: cutSafe384(reason.trim(), 500), at: new Date().toISOString() } };
   await ownerWrite315(uid, {}, (tx, fs, db) => { // i311 admin reads creators, appeal must land there too; i315 registry claim rides along
     tx.set(fs.doc(db, "users", uid), patch311, { merge: true });
     tx.set(fs.doc(db, "creators", uid), patch311, { merge: true });
@@ -3056,7 +6111,7 @@ export async function saveContactPhone149(uid: string, phone: string) {
 // i177 payout wallet account sync (Binance/Fiverr bar: methods follow
 // the account, not one device). Private users/{uid} field only —
 // owner + admin read under deployed rules, never on public creators doc.
-import { mergeWallet177, sanitizeWallet177, type Wallet150 } from "@/lib/wallet150";
+import { mergeWallet177, sanitizeWallet177, normDest150, type Wallet150 } from "@/lib/wallet150"; // i378 normDest for wallet-changed compare
 export async function syncPayoutWallet177(uid: string, local: Wallet150): Promise<Wallet150> {
   const d = await myUserDoc(uid);
   const server = sanitizeWallet177(d.payoutWallet177);
@@ -3164,8 +6219,11 @@ export type CampaignForm308 = {
   assetPack?: import("@/lib/control").AssetPack; rights?: RightsMap;
   // i334 brand money record (admin-only collection, never written to
   // the campaign doc by campaignDoc308); amount as typed USD string.
-  fundedRecord334?: { amountUsd: string; receivedDate: string; method: string; reference: string };
-  killFeePct342?: number; // i342 default 0, owner-set
+  // i378 amountUsd = ADD-instalment amount (blank = no change);
+  // correctionUsd = explicit correct-total-to (blank = none, reason
+  // prompted in admin page). Never a silent total overwrite.
+  fundedRecord334?: { amountUsd: string; correctionUsd?: string;
+    receivedDate: string; method: string; reference: string };
 };
 const briefVersion308 = (f: CampaignForm308) => briefVersion311({ // i311 canonical bv2, same truncation as stored doc
   title: f.title.trim().slice(0, 160), brand: f.brand.trim().slice(0, 100),
@@ -3174,12 +6232,13 @@ const briefVersion308 = (f: CampaignForm308) => briefVersion311({ // i311 canoni
   rateCents: Math.round(f.ratePerMillion * 100), platform: f.platform.slice(0, 80),
   deadlineDate: f.deadlineDate, assetPack: f.assetPack, rights: f.rights });
 function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
-  const title = f.title.trim().slice(0, 160), brand = f.brand.trim().slice(0, 100);
+  const title = f.title.trim(), brand = f.brand.trim();
   if (!title || !brand) throw new Error("campaign-title-brand-required");
-  if (!Number.isFinite(f.budget) || Math.round(f.budget * 100) < 1 || f.budget > 10000000 // i314 $0.001 is not a budget
-      || !Number.isInteger(f.creatorsNeeded) || f.creatorsNeeded < 1 || f.creatorsNeeded > 100000
-      || !Number.isFinite(f.ratePerMillion) || Math.round(f.ratePerMillion * 100) < 1 || f.ratePerMillion > 1000000)
-    throw new Error("campaign-numbers-required"); // admin enters real budget/slots/rate (i309 finite, whole slots, rate at least 1 cent)
+  // i383 over-limit text throws instead of silently truncating the
+  // brief/title/logo promoters rely on (form shows live counts).
+  if (campaignText383(f)) throw new Error("campaign-text-too-long383");
+  const numErr383 = campaignNumbers383(f);
+  if (numErr383) throw new Error(numErr383); // i309+i314+i383 exact cents, cap >= 1c/slot
   const dl309 = (f.deadlineDate || "").slice(0, 10);
   if (dl309 && (!/^\d{4}-\d{2}-\d{2}$/.test(dl309)
       || new Date(dl309 + "T00:00:00Z").toISOString().slice(0, 10) !== dl309))
@@ -3201,8 +6260,7 @@ function campaignDoc308(f: CampaignForm308): Record<string, unknown> {
     ratePerMillionCents: Math.round(f.ratePerMillion * 100), // i308 both forms: selectApplication239 reads cents
     platform: f.platform.slice(0, 80), deadlineDate: f.deadlineDate.slice(0, 10),
     deadline: f.deadlineDate ? f.deadlineDate : "Open",
-    funded: f.funded === true,
-    killFeePct342: Number.isFinite(f.killFeePct342) ? Math.min(100, Math.max(0, Number(f.killFeePct342))) : 0,
+    funded: false, // i376 label never writes funded; only the brand-money record derives it
     status: ["draft", "live", "paused", "closed", "completed", "cancelled"].includes(f.status) ? f.status : "draft",
     briefVersion: briefVersion308(f),
     ...(pack ? { assetPack: pack } : {}),
@@ -3236,32 +6294,51 @@ export async function adminCreateCampaign308(f: CampaignForm308, idempotencyKey3
 }
 export async function adminUpdateCampaign308(id: string, f: CampaignForm308, selectedCount: number) {
   const { db } = await import("@/lib/firebase");
-  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const { doc, runTransaction, serverTimestamp, collection, query,
+    where, limit: lim314 } = await import("firebase/firestore");
   const data309 = campaignDoc308(f);
-  const { collection, getDocs, query, where, limit: lim314 } = await import("firebase/firestore");
-  const orders314 = await timeout(getDocs(query(collection(db, "orders"), where("campaignId", "==", id), lim314(500)))); // i314 commitments read before tx
   await timeout(runTransaction(db, async (tx) => { // i309 re-read selected count, never trust stale UI
     const snap = await tx.get(doc(db, "campaigns", id));
     if (!snap.exists()) throw new Error("campaign-not-found");
     const d = snap.data();
-    const curStatus360 = String(d.status || "draft");
+    const curStatus360 = campaignStatus386(d.status); // i386 legacy spellings
     if (curStatus360 !== f.status
-        && !(CAMPAIGN_TRANSITIONS360[curStatus360] || []).includes(f.status))
+        && !(CAMPAIGN_TRANSITIONS360[curStatus360] || []).includes(f.status)
+        && !(curStatus360 === "" && f.status === "draft")) // i386 unknown -> draft recovery
       throw new Error("campaign-transition-invalid360"); // i360 edit cannot jump states
     const sel309 = Number.isInteger(d.selectedCount239) ? Number(d.selectedCount239)
       : Number.isFinite(Number(d.selected)) ? Math.floor(Number(d.selected)) : selectedCount;
     if (f.creatorsNeeded < sel309) throw new Error("slots-below-selected");
     if (sel309 > 0) { // i314 edit cannot break budget: existing caps + future slots must fit
-      let caps314 = 0, approved314 = 0;
-      orders314.forEach((o) => { const od = o.data(); const st = String(od.status || "").toLowerCase();
-        if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(st)) return;
-        caps314 += Number.isInteger(od.capCents309) ? Number(od.capCents309) : 0;
-        if (od.proofApprovedAt308) approved314 += centsOf250(od); });
+      // i386 commitments read INSIDE the tx: the old pre-tx read let
+      // a select/approve landing between read and commit slip a
+      // budget cut under fresh commitments.
+      const txGet386 = tx.get as unknown as (q: unknown) =>
+        Promise<{ docs: { data: () => Record<string, unknown> }[];
+          size: number }>;
+      const orders314 = await txGet386(query(collection(db, "orders"),
+        where("campaignId", "==", id), lim314(501))); // i386 sentinel
+      if (orders314.size > 500)
+        throw new Error("campaign-commitments-unverifiable374");
+      // i392 same pure formula the edit confirm shows the owner
+      // (caps incl. i386 legacy-amount floor, approved, future cap)
       const newBudget314 = Number(data309.budgetCents || 0);
-      const futureCap314 = Math.floor(newBudget314 / Math.max(1, f.creatorsNeeded)) * Math.max(0, f.creatorsNeeded - sel309);
-      if (newBudget314 < approved314 || caps314 + futureCap314 > newBudget314 + f.creatorsNeeded)
+      const commit392 = budgetCommitments392(
+        orders314.docs.map((o) => o.data()), newBudget314,
+        f.creatorsNeeded, sel309);
+      if (!commit392.ok)
         throw new Error("campaign-budget-below-commitments314");
     }
+    // i376 funded re-derived from the record vs the NEW budget on every
+    // edit: budget raise / legacy label self-corrects, never stale-true.
+    const fundSnap376 = await tx.get(doc(db, "campaignFunding", id));
+    const fundRec376 = fundSnap376.exists() && Number.isInteger(fundSnap376.data().amountCents)
+      ? { amountCents: Number(fundSnap376.data().amountCents),
+          receivedDate: String(fundSnap376.data().receivedDate || ""),
+          method: String(fundSnap376.data().method || ""),
+          reference: String(fundSnap376.data().reference || "") } : null;
+    data309.funded = fundedTruth334({ budgetCents: Number(data309.budgetCents || 0),
+      record: fundRec376 }).state === "funded";
     tx.update(doc(db, "campaigns", id), { ...data309, updatedAt: serverTimestamp() });
   }), 8000);
 }
@@ -3273,13 +6350,15 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
 export async function fetchAdminApplications308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<AppDoc>> {
   return adminPage329({ col: "applications",
-    actionable: { field: "status", values: ["applied"] },
+    actionable: { field: "status", values: statusSpellingVariants379(["applied"]) },
     map: (id, d) => mapApp(id, d), key: (a) => a.id,
     sort: (a, b) => (a.status === "applied" ? (a.shortlisted308 ? 0 : 1) : 2)
       - (b.status === "applied" ? (b.shortlisted308 ? 0 : 1) : 2)
       || byCreatedAsc311(a, b) }, cursor329); // i311 actionable FIFO
 }
 export async function rejectApplication308(id: string, reason: string) {
+  if (reason.trim().length > 500) // i387 was silently cut; notification carried full text
+    throw new Error("reject-reason-too-long387");
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   // rejected promoter may reapply (submitApplicationDoc allows it);
@@ -3287,9 +6366,10 @@ export async function rejectApplication308(id: string, reason: string) {
   await timeout(runTransaction(db, async (tx) => {
     const snap = await tx.get(doc(db, "applications", id));
     if (!snap.exists()) throw new Error("application-not-found");
-    if (snap.data().status !== "applied") throw new Error("application-not-rejectable");
+    if (appStatus387(snap.data().status) !== "applied") throw new Error("application-not-rejectable"); // i387 variants
     tx.update(doc(db, "applications", id),
-      { status: "rejected", rejectionReason: reason.trim().slice(0, 500), updatedAt: serverTimestamp() });
+      { status: "rejected", shortlisted308: false, // i387 no stale star on a rejected card
+        rejectionReason: cutSafe384(reason.trim(), 500), updatedAt: serverTimestamp() });
   }), 8000);
 }
 export async function shortlistApplication308(id: string, on: boolean) {
@@ -3299,7 +6379,7 @@ export async function shortlistApplication308(id: string, on: boolean) {
   const { runTransaction } = await import("firebase/firestore");
   await timeout(runTransaction(db, async (tx) => { // i309 shortlist only while applied
     const snap = await tx.get(doc(db, "applications", id));
-    if (!snap.exists() || snap.data().status !== "applied") throw new Error("application-not-shortlistable");
+    if (!snap.exists() || appStatus387(snap.data().status) !== "applied") throw new Error("application-not-shortlistable"); // i387 variants
     tx.update(doc(db, "applications", id), { shortlisted308: on, updatedAt: serverTimestamp() });
   }), 8000);
 }
@@ -3311,8 +6391,8 @@ export async function fetchAdminOrders308(cursor329?: AdminCursor329 | null):
   const rank311 = (o: OrderDoc) => /proof submitted|submitted|under review/i.test(o.status) ? 0
     : orderMoneyState311(o.status) === "disputed" ? 1 : o.cancelRequestStatus === "requested" ? 2 : 3;
   const page = await adminPage329({ col: "orders",
-    actionable: { field: "status", values:
-      ["proof_submitted", "Proof submitted", "submitted", "under review", "Dispute open"] },
+    actionable: { field: "status", values: // i384 every proof/dispute spelling
+      [...ORDER_PROOF_VARIANTS384, ...statusSpellingVariants379(["dispute open"])] },
     map: (id, d) => mapOrder(id, d, true), key: (o) => o.id, // i319 admin read keeps adminNote/adminFlag
     sort: (a, b) => rank311(a) - rank311(b) || byCreatedAsc311(a, b) }, cursor329); // i311 proof queue FIFO
   try { // i319 internal counted-views notes live in admin-only adminNotes;
@@ -3349,14 +6429,16 @@ export async function fetchAdminExpectedViews338(applicationIds: string[]):
 // i308 counted views + amount: admin confirms real counted views; amount
 // is integer cents, capped by caller at budget/creatorsNeeded. Ledger
 // entry appended every time; correction allowed only before paid.
-export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean, capCents309 = 0, overrideCap311 = false) {
+export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean, capCents309 = 0, overrideCap311 = false, dupOverrideReason377 = "") { // i376 freeze reads requests; i377 registry override reason
   if (!Number.isInteger(views) || views < 0 || !Number.isInteger(amountCents) || amountCents < 0)
     throw new Error("invalid-views-amount");
-  if (amountCents > 0 && views === 0) throw new Error("amount-needs-views309"); // i309 no money for zero counted views
+  // i375 amount-needs-views is enforced in-tx: a views-only save that
+  // leaves a legacy amount untouched must not be blocked by it.
   if (approve && amountCents <= 0) throw new Error("approve-amount-zero362"); // i362 approve never releases $0
-  const { db } = await import("@/lib/firebase");
-  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
-  const note319 = note.trim().slice(0, 500);
+  if (approve && amountCents > 0 && views === 0) throw new Error("amount-needs-views309"); // i309 approve never releases money for zero counted views
+  const { auth, db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp, collection, query, where, limit } = await import("firebase/firestore");
+  const note319 = cutSafe384(note.trim(), 500);
   const run319 = (withNote319: boolean) => timeout(runTransaction(db, async (tx) => { // i309 fresh state + ledger, never stale UI
     const snap = await tx.get(doc(db, "orders", order.id));
     if (!snap.exists()) throw new Error("order-not-found");
@@ -3368,6 +6450,15 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     if (st309.includes("disput")) throw new Error("order-in-dispute309"); // dispute freeze cannot be bypassed
     if (approve && !["proof submitted", "proof_submitted", "submitted", "under review", "approved", "pending payment", "payment pending"].includes(st309))
       throw new Error("proof-not-submitted309"); // approve only real submitted proof (or correction)
+    // i377 approve releases money: canonical proof link must register
+    // durably in this tx (duplicate across ALL orders, not just loaded).
+    const canonical377 = approve ? proofCanonicalOf377(d) : "";
+    const fingerprint378 = approve ? proofFingerprintOf378(d) : "";
+    if (approve && (!canonical377 || !fingerprint378))
+      throw new Error("proof-link-required377");
+    const regSnap377 = approve
+      ? await readProofRegistry377(tx as never, db, doc as never,
+          canonical377, fingerprint378) : null;
     const prevViews338 = typeof d.countedViews === "number" && Number.isFinite(d.countedViews)
       ? d.countedViews : 0;
     if (views < prevViews338) throw new Error("views-decreased338"); // i338 (1.3) counted views monotonic — lower the amount instead, never rewrite counted history
@@ -3379,21 +6470,40 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     if (amountCents !== centsOf250(d)
         && ["pending payment", "payment pending"].includes(st309))
       throw new Error("amount-frozen371");
-    if (amountCents !== centsOf250(d) && typeof d.creatorUid === "string" && d.creatorUid) {
-      const uSnap371 = await tx.get(doc(db, "users", d.creatorUid));
-      const reserved371 = uSnap371.exists()
-        && Number.isInteger(uSnap371.data().payoutReservedCents234)
-        ? Number(uSnap371.data().payoutReservedCents234) : 0;
-      if (reserved371 > 0) throw new Error("amount-frozen371");
+    // i376 freeze truth = the promoter's actual payout REQUESTS, not
+    // the reserved counter (counter includes paid gross forever =
+    // permanent over-freeze; missing/drifted counter = under-freeze).
+    if (amountCents !== centsOf250(d)) {
+      if (typeof d.creatorUid !== "string" || !d.creatorUid)
+        throw new Error("amount-frozen371"); // owner unknown: fail closed
+      const txGet376 = tx.get as unknown as (q: unknown) =>
+        Promise<{ docs: { data: () => Record<string, unknown> }[]; size: number }>;
+      const pSnap376 = await txGet376(query(collection(db, "payoutRequests"),
+        where("ownerUid", "==", d.creatorUid), limit(1000)));
+      if (pSnap376.size >= 1000) throw new Error("payout-integrity-unverifiable324");
+      if (openPayoutRemaining376(pSnap376.docs.map((x) => x.data())) > 0)
+        throw new Error("amount-frozen371");
     }
+    // i375 views-only save (amount unchanged, no approve) never moves
+    // money, so cap / zero-views guards must not block it — they bind
+    // only when the amount changes or money is released (approve).
+    const amountMoves375 = approve || amountCents !== centsOf250(d);
+    if (amountMoves375 && amountCents > 0 && views === 0)
+      throw new Error("amount-needs-views309"); // i309 no money for zero counted views
     const cap309 = Number.isInteger(d.capCents309) && Number(d.capCents309) > 0 ? Number(d.capCents309) : capCents309;
-    if (cap309 <= 0 && amountCents > 0 && !overrideCap311) throw new Error("cap-unknown311"); // i311 unknown cap is not unlimited
-    if (cap309 > 0 && amountCents > cap309) throw new Error("amount-above-cap309"); // per-slot cap is a hard cap
+    if (amountMoves375 && cap309 <= 0 && amountCents > 0 && !overrideCap311) throw new Error("cap-unknown311"); // i311 unknown cap is not unlimited
+    if (amountMoves375 && cap309 > 0 && amountCents > cap309) throw new Error("amount-above-cap309"); // per-slot cap is a hard cap
     const prevLedger = Array.isArray(d.viewLedger308) ? d.viewLedger308 : [];
     // i319 ledger sits on the promoter-readable order doc: its note is
     // internal, so new entries carry no note text (legacy entries stand).
     const ledger = [...prevLedger,
       { date: new Date().toISOString().slice(0, 10), views, note: "" }].slice(-50);
+    if (approve) applyProofRegistry377(tx as never, db, doc as never,
+      serverTimestamp, regSnap377, { orderId: order.id,
+        creatorUid: String(d.creatorUid || ""), campaignId: String(d.campaignId || ""),
+        amountCents, views, canonical: canonical377,
+        fingerprint: fingerprint378, overrideReason: dupOverrideReason377,
+        actorUid: auth.currentUser?.uid || "admin" }); // i377 block/override/register
     tx.update(doc(db, "orders", order.id), {
       countedViews: views, amountCents, viewLedger308: ledger,
       // i309 "pending payment" is the available/withdrawable state in
@@ -3419,22 +6529,180 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     // note write is denied; money/views must not be blocked by note
     // storage, so retry without the note anywhere and say so honestly.
     const code319 = String((e319 as { code?: string })?.code || (e319 as Error)?.message || "");
-    if (!note319 || !/permission-denied|PERMISSION_DENIED/.test(code319)) throw e319;
-    await run319(false);
+    if (!/permission-denied|PERMISSION_DENIED/.test(code319)) throw e319;
+    if (!note319) // i377 approve denied with no note write = registry rules pending; nothing saved
+      if (approve) throw new Error("proof-registry-rules-pending377");
+      throw e319;
+    try { await run319(false); }
+    catch (e377) { // note-free retry still denied on approve = registry, not the note
+      const c377 = String((e377 as { code?: string })?.code || (e377 as Error)?.message || "");
+      if (approve && /permission-denied|PERMISSION_DENIED/.test(c377))
+        throw new Error("proof-registry-rules-pending377");
+      throw e377;
+    }
+    // i375 fallback must still re-anchor the ledger on approve (was
+    // skipped, leaving a stale anchor behind a "Failed" message).
+    if (approve && order.creatorUid) {
+      try { await syncPayoutLedger353(order.creatorUid); }
+      catch { throw new Error("ledger-sync-failed362"); } // saved, sync failed wins
+    }
     throw new Error("admin-note-rules-pending319"); // views saved, note NOT saved
   }
 }
+// i377 one-tap seed: register proofs of already money-released orders
+// (pre-registry approvals) so a duplicate submitted later blocks.
+// Never overwrites an existing registration; collisions/duplicates are
+// REPORTED with both amounts for owner decision. Bounded scan (501),
+// truncated flag honest. i379 legacy status spellings enumerated.
+export type ProofRegistrySeed377 = { scanned: number; registered: number;
+  already: number; truncated: boolean;
+  duplicates: { orderId: string; amountCents: number;
+    existingOrderId: string; existingAmountCents: number }[] };
+// i379 seed status spellings: Firestore `in` is exact-match, so
+// legacy variants (Title Case, UPPER, pending_payment, payment-sent,
+// complete, payment/payout sent) were silently missed by the seed
+// and their proofs stayed unregistered. Enumerate spellings, query
+// in <=30-value chunks, merge + dedupe, truncated if any chunk caps.
+export const SEED_MONEY_STATUSES379 = ["approved", "proof approved",
+  "pending payment", "payment pending", "paid", "payment sent",
+  "payout sent", "completed", "complete"];
+export function statusSpellingVariants379(bases379: string[]): string[] {
+  const out379 = new Set<string>();
+  for (const base379 of bases379) {
+    const title379 = base379.replace(/\b\w/g, (c379) => c379.toUpperCase());
+    for (const v379 of [base379, title379, base379.toUpperCase(),
+        base379.replace(/ /g, "_"), base379.replace(/ /g, "-"),
+        title379.replace(/ /g, "_")]) out379.add(v379);
+  }
+  return [...out379];
+}
+export const seedStatusVariants379 = (): string[] =>
+  statusSpellingVariants379(SEED_MONEY_STATUSES379);
+// i379 payout pending spellings for actionable segment + triage:
+// counts/money already accept Title/UPPER/underscore variants, so a
+// "Requested" payout was counted pending but buried behind history.
+export const PAYOUT_PENDING_VARIANTS379 = statusSpellingVariants379(
+  ["requested", "processing", "pending", "approved", "scheduled",
+   "in progress"]);
+// i384 ONE spelling set per money/queue state, shared by counts,
+// All-amounts, liability board, triage and queue segments. Before:
+// triage/queue accepted UPPER/underscore spellings (i379) while
+// counts/money/liability matched only lower+Title, so a "PENDING" /
+// "in_progress" payout showed actionable in its queue but was
+// missing from Overview waiting/reserved/owed — two figures on the
+// same screen disagreed. Every list stays <=30 (Firestore in cap).
+export const ORDER_AVAILABLE_VARIANTS384 = statusSpellingVariants379(
+  ["pending payment", "payment pending", "completed", "complete"]);
+export const ORDER_PENDING_VARIANTS384 = statusSpellingVariants379(
+  ["approved", "proof approved"]);
+export const ORDER_DISPUTED_VARIANTS384 = statusSpellingVariants379(
+  ["dispute open", "disputed", "dispute"]);
+export const ORDER_PROOF_VARIANTS384 = statusSpellingVariants379(
+  ["proof submitted", "submitted", "under review"]);
+export const PAYOUT_FAILED_VARIANTS384 = statusSpellingVariants379(
+  ["failed", "failure", "returned", "rejected", "declined",
+   "cancelled", "canceled"]);
+export const PAYOUT_PAID_VARIANTS384 = statusSpellingVariants379(
+  ["paid", "completed", "complete", "success", "successful", "sent"]);
+export const OPEN_VARIANTS384 = statusSpellingVariants379(["open"]);
+export const REPORT_OPEN_VARIANTS384 = statusSpellingVariants379(
+  ["open", "under review"]); // includes canonical under-review
+export const VERIFY_PENDING_VARIANTS384 = statusSpellingVariants379(
+  // i391 "under review"/"requested" legacy spellings sat outside the
+  // queue+count+triage entirely (baseWhere queue: no residual page)
+  ["pending", "appeal pending", "under review", "requested"]);
+export async function seedProofRegistry377(): Promise<ProofRegistrySeed377> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const variants379 = seedStatusVariants379();
+  const chunks379: string[][] = [];
+  for (let i379 = 0; i379 < variants379.length; i379 += 30)
+    chunks379.push(variants379.slice(i379, i379 + 30));
+  const snaps379 = await Promise.all(chunks379.map((chunk379) =>
+    timeout(fs.getDocs(fs.query(fs.collection(db, "orders"),
+      fs.where("status", "in", chunk379), fs.limit(501))))));
+  const byId379 = new Map<string, { id: string; data: () => Record<string, unknown> }>();
+  for (const s379 of snaps379) for (const d379 of s379.docs)
+    if (SEED_MONEY_STATUSES379.includes(
+        normStatus98(String(d379.data().status || ""))))
+      byId379.set(d379.id, d379 as never);
+  const snap = { docs: [...byId379.values()],
+    size: snaps379.some((s379) => s379.size > 500) ? 501 : byId379.size };
+  const rows = snap.docs.map((x) => ({ id: x.id, d: x.data() as Record<string, unknown> }))
+    .map((r) => ({ ...r, canonical: proofCanonicalOf377(r.d),
+      fingerprint: proofFingerprintOf378(r.d) }))
+    .filter((r) => r.canonical && r.fingerprint);
+  // i378 seed writes pr2 fingerprint docs and honours legacy i377
+  // claims (either doc naming another order = reported duplicate).
+  const [existing, legacyExisting378] = await Promise.all([
+    fetchDocsByIds329("proofRegistry377",
+      rows.map((r) => proofRegistryId378(r.fingerprint)), 501),
+    fetchDocsByIds329("proofRegistry377",
+      rows.map((r) => proofRegistryId377(r.canonical)), 501)]);
+  const seen = new Map<string, { orderId: string; amountCents: number }>();
+  const duplicates: ProofRegistrySeed377["duplicates"] = [];
+  let already = 0;
+  const toCreate: typeof rows = [];
+  for (const r of rows) {
+    const amountCents = centsOf250(r.d);
+    const regNew378 = existing.get(proofRegistryId378(r.fingerprint));
+    const reg = regNew378
+      || legacyExisting378.get(proofRegistryId377(r.canonical));
+    if (reg && (regNew378 || String(reg.orderId || "") !== r.id)) {
+      // i378 own LEGACY-only claim falls through to create the pr2 doc
+      // (migration), so URL variants of this post block from now on.
+      if (String(reg.orderId || "") === r.id) already++;
+      else duplicates.push({ orderId: r.id, amountCents,
+        existingOrderId: String(reg.orderId || ""),
+        existingAmountCents: Number.isInteger(reg.amountCents) ? Number(reg.amountCents) : 0 });
+      continue;
+    }
+    const first = seen.get(r.fingerprint);
+    if (first) { duplicates.push({ orderId: r.id, amountCents,
+      existingOrderId: first.orderId, existingAmountCents: first.amountCents }); continue; }
+    seen.set(r.fingerprint, { orderId: r.id, amountCents });
+    toCreate.push(r);
+  }
+  for (let i = 0; i < toCreate.length; i += 400) {
+    const batch = fs.writeBatch(db);
+    for (const r of toCreate.slice(i, i + 400))
+      batch.set(fs.doc(db, "proofRegistry377", proofRegistryId378(r.fingerprint)), {
+        canonical377: r.canonical.slice(0, 500),
+        fingerprint378: r.fingerprint.slice(0, 600), orderId: r.id,
+        creatorUid: String(r.d.creatorUid || "").slice(0, 128),
+        campaignId: String(r.d.campaignId || "").slice(0, 200),
+        amountCents: centsOf250(r.d),
+        views377: typeof r.d.countedViews === "number" ? r.d.countedViews : 0,
+        overrides377: [], createdAt: fs.serverTimestamp(),
+        updatedAt: fs.serverTimestamp() });
+    await timeout(batch.commit(), 8000);
+  }
+  return { scanned: rows.length, registered: toCreate.length, already,
+    truncated: snap.size > 500, duplicates };
+}
 export async function requestRevision308(id: string, note: string) {
-  if (!note.trim()) throw new Error("revision-note-required");
+  const noteErr387 = revisionPlan387("submitted", note); // i387 note bounds
+  if (!noteErr387.ok) throw new Error(noteErr387.error);
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   await timeout(runTransaction(db, async (tx) => { // i309 revision only from submitted proof
     const snap = await tx.get(doc(db, "orders", id));
     if (!snap.exists()) throw new Error("order-not-found");
-    const st309 = normStatus98(String(snap.data().status || ""));
-    if (!["proof submitted", "proof_submitted", "submitted", "under review", "revision requested"].includes(st309))
-      throw new Error("proof-not-submitted309");
-    tx.update(doc(db, "orders", id), { status: "Revision requested", adminNote: note.trim().slice(0, 500), updatedAt: serverTimestamp() });
+    const plan387 = revisionPlan387(String(snap.data().status || ""), note);
+    if (!plan387.ok) throw new Error(plan387.error); // i387 fresh status
+    // i387 revision history: repeat revisions used to overwrite
+    // adminNote with no count/trail, so round 1 vs round 5 (and
+    // what was asked each time) was invisible to the owner.
+    const hist387 = Array.isArray(snap.data().revisionHistory387)
+      ? snap.data().revisionHistory387 as unknown[] : [];
+    tx.update(doc(db, "orders", id), { status: "Revision requested",
+      adminNote: cutSafe384(note.trim(), 500),
+      revisionHistory387: [...hist387.slice(-19),
+        { note: cutSafe384(note.trim(), 500),
+          at: new Date().toISOString(),
+          prevStatus: String(snap.data().status || ""),
+          amountCents: centsOf250(snap.data()) }],
+      updatedAt: serverTimestamp() });
   }), 8000);
 }
 export async function decideExtension308(order: OrderDoc, index: number, confirm: boolean) {
@@ -3482,7 +6750,7 @@ export async function decideCancel308(order: OrderDoc, approve: boolean) {
     });
     // i319 no double slot-free: decrement ONLY while the application is
     // still selected (a prior cancel/dispute close already freed it).
-    if (appRef309 && appSnap309?.exists() && appSnap309.data().status === "selected") {
+    if (appRef309 && appSnap309?.exists() && appStatus387(appSnap309.data().status) === "selected") {
       if (campRef309 && campSnap309?.exists()) {
         const sel309 = Number.isInteger(campSnap309.data().selectedCount239) ? Number(campSnap309.data().selectedCount239) : 0;
         tx.update(campRef309, { selectedCount239: Math.max(0, sel309 - 1), updatedAt: serverTimestamp() });
@@ -3499,7 +6767,7 @@ function mapPayout329(id: string, d: Record<string, unknown>): PayoutDoc {
   const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
   return { id, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined,
     amount: centsOf250(d) / 100, method: String(d.method || ""),
-    account: String(d.account || ""), status: String(d.status || "requested"),
+    account: String(d.account || ""), status: String(d.status || "unknown"), // i391 missing status is unknown-held, never labelled requested
     ownerUid: String(d.ownerUid || ""),
     createdAt: typeof ca === "string" ? ca : ca?.toDate ? ca.toDate().toISOString() : undefined,
     reference: typeof d.reference === "string" ? d.reference : undefined,
@@ -3511,11 +6779,19 @@ function mapPayout329(id: string, d: Record<string, unknown>): PayoutDoc {
 // i329 (0.9) payouts: pending segment FIRST oldest (a pending payout
 // can never hide past the cap behind paid history), then the rest;
 // 50/page cursor. Pending count/total come from count queries.
+// i392 payout-run snapshot rows by id (bounded 500, chunked inside
+// fetchDocsByIds329): refresh-preserve pages are actionable-first,
+// so paid run rows can fall out of the loaded queue and strand run
+// progress at "unknown" — merge exactly the missing snapshot ids.
+export async function fetchAdminPayoutsByIds392(ids: string[]):
+    Promise<PayoutDoc[]> {
+  const docs = await fetchDocsByIds329("payoutRequests", ids, 500);
+  return [...docs.entries()].map(([id, d]) => mapPayout329(id, d));
+}
 export async function fetchAdminPayouts308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<PayoutDoc>> {
   return adminPage329({ col: "payoutRequests",
-    actionable: { field: "status",
-      values: ["requested", "processing", "pending", "approved", "scheduled", "in progress"] }, // i371
+    actionable: { field: "status", values: PAYOUT_PENDING_VARIANTS379 }, // i371+i379 variants
     map: mapPayout329, key: (x) => x.id,
     sort: (a, b) => { const pa = payoutStatus98(a.status), pb = payoutStatus98(b.status); // i311 pending oldest, paid newest
       const rank = (x: string) => x === "pending" ? 0 : x === "unknown" ? 1 : x === "paid" ? 2 : 3;
@@ -3524,8 +6800,16 @@ export async function fetchAdminPayouts308(cursor329?: AdminCursor329 | null):
         : byCreatedAsc311(a, b); } }, cursor329);
 }
 // i308 admin notification producer (rules: notifications create is admin-only)
-export async function createNotification308(ownerUid: string, icon: string, text: string, href = "/dashboard", eventKey311?: string) {
+export async function createNotification308(ownerUid: string, icon: string, text: string, href = "/dashboard", eventKey311?: string, strict381 = false) {
   if (!ownerUid || !text.trim()) return;
+  // i381 manual send is strict: over-cap text throws instead of a
+  // silent slice (the manual UI blocks over-cap before this).
+  // i382 templated notices: rules cap nothing, so store cap is 1000
+  // with a visible … past it (notificationText382); the admin result
+  // line reports truncation — never a silent cut at 300 again.
+  if (strict381 && text.trim().length > NOTIFICATION_MAX381)
+    throw new Error("notification-too-long381");
+  const body382 = notificationText382(text).text;
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   // i311 deterministic id from event key (once-only transitions dedupe);
@@ -3535,7 +6819,7 @@ export async function createNotification308(ownerUid: string, icon: string, text
   await timeout(runTransaction(db, async (tx) => {
     const ref311 = doc(db, "notifications", id311);
     if ((await tx.get(ref311)).exists()) return; // create-if-absent no-op
-    tx.set(ref311, { ownerUid, icon: icon.slice(0, 8), text: text.trim().slice(0, 300),
+    tx.set(ref311, { ownerUid, icon: notificationIcon383(icon), text: body382, // i382 1000-cap, …-marked; i383 grapheme-safe icon
       href: safeInternalHref311(href), read: false, createdAt: serverTimestamp() });
   }), 8000);
 }
@@ -3599,9 +6883,19 @@ export async function fetchPayoutPreflight362(uids: string[]):
   Promise<{ ok: boolean; holds: Record<string, boolean>;
     ledgers: Record<string, { grossCents: number; heldCents: number } | null> }> {
   try {
-    const [adm, led] = await Promise.all([
-      fetchDocsByIds329("promoterAdmin341", uids, 50),
-      fetchDocsByIds329("payoutLedger353", uids, 50)]);
+    // i391 chunk past the 50-id lookup cap: a preserved refresh can
+    // carry >50 pending owners; hold/ledger truth must not stop at 50
+    const uniq391 = [...new Set(uids.filter(Boolean))];
+    const adm = new Map<string, Record<string, unknown>>();
+    const led = new Map<string, Record<string, unknown>>();
+    for (let i391 = 0; i391 < uniq391.length; i391 += 50) {
+      const chunk391 = uniq391.slice(i391, i391 + 50);
+      const [a391, l391] = await Promise.all([
+        fetchDocsByIds329("promoterAdmin341", chunk391, 50),
+        fetchDocsByIds329("payoutLedger353", chunk391, 50)]);
+      a391.forEach((v, k) => adm.set(k, v));
+      l391.forEach((v, k) => led.set(k, v));
+    }
     const holds: Record<string, boolean> = {};
     const ledgers: Record<string, { grossCents: number; heldCents: number } | null> = {};
     for (const uid of [...new Set(uids.filter(Boolean))]) {
@@ -3612,6 +6906,136 @@ export async function fetchPayoutPreflight362(uids: string[]):
     }
     return { ok: true, holds, ledgers };
   } catch { return { ok: false, holds: {}, ledgers: {} }; }
+}
+// i377 exact Pay preflight: fresh reads (never the loaded queue) of
+// the payout request, promoter orders+payouts, user, hold, kill switch
+// and TrxID registry, recomputing earned/held/available/allocation.
+// The payment tx re-verifies everything again; this exists so the
+// owner sees exact figures and a block BEFORE money commits, instead
+// of a generic failure after tapping Pay on stale sheet figures.
+export type PayoutExactPreflight377 = { blockers: string[];
+  status: string; grossCents: number; paidCents: number; remainingCents: number;
+  method: string; account: string; ownerUid: string;
+  earnedGrossCents: number; heldCents: number; availableCents: number;
+  declaredGrossCents: number | null; counterCents: number | null;
+  allocationRemainingCents: number; cooling: boolean;
+  // i378 sheet-open comparisons: ledger anchor vs recomputed, and
+  // request account vs the promoter's current saved wallet.
+  warnings378: string[]; anchorGrossCents378: number | null;
+  anchorHeldCents378: number | null; savedAccountMasked378: string;
+  savedHolder378: string; walletKnown378: boolean;
+  walletChanged378: boolean };
+export async function fetchPayoutExactPreflight377(id: string,
+  payCents: number, trxId: string): Promise<PayoutExactPreflight377> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const snap = await timeout(fs.getDoc(fs.doc(db, "payoutRequests", id)));
+  if (!snap.exists()) throw new Error("payout-not-found");
+  const d = snap.data();
+  const owner = typeof d.ownerUid === "string" ? d.ownerUid : "";
+  const grossCents = centsOf250(d);
+  const paidCents = payoutPaidCents322(d as never);
+  const remainingCents = Math.max(0, grossCents - paidCents);
+  const method = String(d.method || "");
+  const trxKey377 = method + "-" + hash311(normalizeTrx371(method, trxId).toLowerCase());
+  const [oSnap, pSnap, uSnap, holdSnap, killSnap, trxSnap, ledgerSnap378] =
+    await Promise.all([
+    owner ? timeout(fs.getDocs(fs.query(fs.collection(db, "orders"),
+      fs.where("creatorUid", "==", owner), fs.limit(1000)))) : null,
+    owner ? timeout(fs.getDocs(fs.query(fs.collection(db, "payoutRequests"),
+      fs.where("ownerUid", "==", owner), fs.limit(1000)))) : null,
+    owner ? timeout(fs.getDoc(fs.doc(db, "users", owner))) : null,
+    owner ? timeout(fs.getDoc(fs.doc(db, "promoterAdmin341", owner))) : null,
+    timeout(fs.getDoc(fs.doc(db, "siteConfig", "killSwitch324"))),
+    trxId.trim() ? timeout(fs.getDoc(fs.doc(db, "payoutTrxIds353", trxKey377))) : null,
+    owner ? timeout(fs.getDoc(fs.doc(db, "payoutLedger353", owner))) : null,
+  ]);
+  const orders = oSnap ? oSnap.docs.map((x) => x.data()) : [];
+  const payouts = pSnap ? pSnap.docs.map((x) => x.data()) : [];
+  const u = uSnap?.exists() ? uSnap.data() : {};
+  const integrity = payoutIntegrity324({ declaredGrossCents: d.grossCents234,
+    counterCents: u.payoutReservedCents234, orders, payouts,
+    thisRemainingCents: remainingCents });
+  const allocRows = (oSnap ? oSnap.docs : []).map((x) => { const od = x.data(); return {
+    id: x.id, status: String(od.status || ""), amountCents: centsOf250(od),
+    paidCents311: Number.isInteger(od.paidCents311) ? Number(od.paidCents311) : 0,
+    createdAt: isoOf311(od.createdAt) }; });
+  const allocationRemainingCents = payCents > 0
+    ? allocatePayout311(allocRows, payCents).totalRemaining : 0;
+  const tsMs = (v: unknown): number | null => {
+    const t = v as { toMillis?: () => number } | string | undefined;
+    if (typeof t === "string") { const n = Date.parse(t); return Number.isNaN(n) ? null : n; }
+    try { return t?.toMillis ? t.toMillis() : null; } catch { return null; } };
+  const cooling = walletCooling324({ changedAtMs: tsMs(u.walletChangedAt324),
+    firstAtMs: tsMs(u.walletFirstAt324),
+    changeCount: Number.isInteger(u.walletChangeCount324) ? Number(u.walletChangeCount324) : null,
+    nowMs: Date.now() }).cooling;
+  const receipts = Array.isArray(d.receipts322) ? d.receipts322 : [];
+  const blockers: string[] = [];
+  const st = payoutStatus98(String(d.status || ""));
+  if (!owner) blockers.push("payout-owner-missing377");
+  if (st === "paid") blockers.push("payout-terminal-paid268");
+  if (st === "failed") blockers.push("payout-terminal-failed309");
+  if (!Number.isInteger(payCents) || payCents <= 0) blockers.push("payout-amount-invalid322");
+  if (payCents > remainingCents) blockers.push("payout-overpay322");
+  if (killSnap.exists() && normaliseKillSwitch324(killSnap.data()).payouts)
+    blockers.push("kill-switch-payouts324");
+  if (holdSnap?.exists() && holdSnap.data().payoutHold343 === true)
+    blockers.push("payout-hold343");
+  if (u.suspended === true) blockers.push("promoter-suspended-payout324");
+  if ((oSnap && oSnap.size >= 1000) || (pSnap && pSnap.size >= 1000))
+    blockers.push("payout-integrity-unverifiable324");
+  if (integrity.mismatch) blockers.push("payout-integrity-mismatch324");
+  if (trxSnap?.exists() || receipts.some((r) => r && typeof r === "object"
+      && normalizeTrx371(method, String((r as Record<string, unknown>).trxId || "")).toLowerCase()
+        === normalizeTrx371(method, trxId).toLowerCase()))
+    blockers.push("payout-duplicate-trxid322");
+  if (payCents > 0 && allocationRemainingCents < payCents)
+    blockers.push("payout-allocation-stale");
+  // i378 anchor vs recomputed (same rule the payment tx enforces):
+  // anchor gross above recomputed or anchor held != recomputed held
+  // blocks; anchor gross below recomputed = new earnings (warning
+  // with the exact gap shown in the sheet); no anchor = warning.
+  const warnings378: string[] = [];
+  const anchor378 = ledgerSnap378?.exists() ? ledgerSnap378.data() : null;
+  const anchorGrossCents378 = anchor378
+    && Number.isInteger(anchor378.grossCents353)
+    ? Number(anchor378.grossCents353) : null;
+  const anchorHeldCents378 = anchor378
+    && Number.isInteger(anchor378.heldCents353)
+    ? Number(anchor378.heldCents353) : null;
+  if (!anchor378) warnings378.push("ledger-anchor-missing378");
+  else if (anchorGrossCents378 === null || anchorHeldCents378 === null
+      || anchorGrossCents378 < 0 || anchorHeldCents378 < 0)
+    blockers.push("ledger-anchor-invalid378");
+  else {
+    if (anchorGrossCents378 > integrity.recomputedGrossCents)
+      blockers.push("ledger-anchor-gross378");
+    else if (anchorGrossCents378 < integrity.recomputedGrossCents)
+      warnings378.push("ledger-anchor-behind378");
+    if (anchorHeldCents378 !== integrity.heldCents)
+      blockers.push("ledger-anchor-held378");
+  }
+  // i378 request account vs current saved wallet (masked for display;
+  // changed = typed acknowledgement required at submit, tx-enforced).
+  const savedWallet378 = sanitizeWallet177(u.payoutWallet177);
+  const savedNum378 = savedWallet378.nums[method] || "";
+  const walletKnown378 = !!savedNum378;
+  const walletChanged378 = walletKnown378
+    && normDest150(method, savedNum378)
+      !== normDest150(method, String(d.account || ""));
+  if (!walletKnown378) warnings378.push("wallet-unknown378");
+  else if (walletChanged378) warnings378.push("wallet-changed378");
+  return { blockers, status: String(d.status || ""), grossCents, paidCents,
+    remainingCents, method, account: String(d.account || ""), ownerUid: owner,
+    earnedGrossCents: integrity.recomputedGrossCents, heldCents: integrity.heldCents,
+    availableCents: integrity.availableCents,
+    declaredGrossCents: integrity.declaredGrossCents,
+    counterCents: integrity.counterCents, allocationRemainingCents, cooling,
+    warnings378, anchorGrossCents378, anchorHeldCents378,
+    savedAccountMasked378: savedNum378 ? maskAccount322(savedNum378) : "",
+    savedHolder378: savedWallet378.holders[method] || "",
+    walletKnown378, walletChanged378 };
 }
 export async function setPublicVisible308(uid: string, visible: boolean) {
   const { db } = await import("@/lib/firebase");
@@ -3662,7 +7086,7 @@ export async function setSuspendedAtomic368(uid: string, suspended: boolean, rea
   if (suspended)
     b368.set(doc(db, "creators", uid), { publicVisible: false }, { merge: true });
   b368.set(doc(db, "promoterAdmin341", uid),
-    { uid, suspendReason341: suspended ? reason368.trim().slice(0, 500) : "",
+    { uid, suspendReason341: suspended ? cutSafe384(reason368.trim(), 500) : "",
       updatedAt: serverTimestamp() }, { merge: true }); // i368 cleared on unsuspend
   await timeout(b368.commit(), 8000);
 }
@@ -3670,65 +7094,147 @@ export type DeletionReq308 = { uid: string; reason: string; at: string; status: 
 // i329 (0.9) deletion requests: filtered + ordered, 50/page.
 export async function fetchDeletionRequests308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<DeletionReq308>> {
-  return adminPage329({ col: "users",
-    baseWhere: [["deletionRequest.status", "==", "requested"]],
+  const page392 = await adminPage329({ col: "users",
+    orderField385: "deletionRequest.at", // i390 request-time FIFO (index publish at upload; unordered fallback until then)
+    baseWhere: [["deletionRequest.status", "in",
+      statusSpellingVariants379(["requested", "pending"])]], // i391 "Requested"/"pending" no longer vanish (baseWhere queue has no residual page)
     map: (id, d) => { const r = (d.deletionRequest || {}) as Record<string, unknown>;
       return { uid: id, reason: String(r.reason || ""), at: String(r.at || ""),
         status: String(r.status || "") }; },
     key: (x) => x.uid,
     sort: (a, b) => String(a.at || "9999").localeCompare(String(b.at || "9999")) }, cursor329); // i311
+  if (cursor329) return page392;
+  // i392 residual scan (first page only, bounded 501): a
+  // deletionRequest with missing/unknown status matched no queue
+  // query and was unreachable. Merge those rows in, labelled by
+  // their raw status; scan failure/truncation flags legacy329 so
+  // the footer warns instead of claiming completeness.
+  try {
+    const { db } = await import("@/lib/firebase");
+    const fs392 = await import("firebase/firestore");
+    const snap392 = await timeout(fs392.getDocs(fs392.query(
+      fs392.collection(db, "users"),
+      fs392.where("deletionRequest", "!=", null), fs392.limit(501))));
+    const seen392 = new Set(page392.items.map((x) => x.uid));
+    const residual392 = snap392.docs.flatMap((d) => {
+      const r = (d.data().deletionRequest || {}) as
+        Record<string, unknown>;
+      return !seen392.has(d.id) && deletionResidual392(r.status)
+        ? [{ uid: d.id, reason: String(r.reason || ""),
+            at: String(r.at || ""), status: String(r.status || "") }]
+        : []; });
+    if (!residual392.length && snap392.size <= 500) return page392;
+    return { ...page392,
+      items: [...residual392, ...page392.items]
+        .sort((a, b) => String(a.at || "9999")
+          .localeCompare(String(b.at || "9999"))),
+      total: page392.total === null ? null
+        : page392.total + residual392.length,
+      legacy329: page392.legacy329 || snap392.size > 500 };
+  } catch { return { ...page392, legacy329: true }; }
 }
-export async function markDeletionHandled308(uid: string) {
+export async function markDeletionHandled308(uid: string,
+    allowResidual392 = false) { // i392 typed-HANDLE path only
   // Auth-account deletion itself stays in Firebase console (no server here)
-  const { db } = await import("@/lib/firebase");
-  const { doc, setDoc } = await import("firebase/firestore");
-  const { getDoc, writeBatch } = await import("firebase/firestore");
-  const snap309 = await timeout(getDoc(doc(db, "users", uid)));
+  const { auth, db } = await import("@/lib/firebase");
+  if (auth.currentUser?.uid === uid)
+    throw new Error("deletion-self390"); // i390 store self-guard, like warn/hold
+  const fs390 = await import("firebase/firestore");
+  const snap309 = await timeout(fs390.getDoc(fs390.doc(db, "users", uid)));
   const prev309 = (snap309.data()?.deletionRequest || {}) as Record<string, unknown>;
-  if (prev309.status === "handled") return; // i313 idempotent
-  if (prev309.status !== "requested") throw new Error("deletion-not-requested313"); // i313 never hide a profile without a request
-  { // i353 fail-closed settlement check, targeted existence queries.
-    const fs353 = await import("firebase/firestore");
-    const exists353 = async (col: string, field: string, values: string[]) => {
-      const snap = await timeout(fs353.getDocs(fs353.query(fs353.collection(db, col),
-        fs353.where(field, "==", uid), fs353.where("status", "in", values), fs353.limit(1))));
-      return !snap.empty; };
+  if (deletionStatus391(prev309.status) === "handled") return; // i313 idempotent
+  // i392 residual (missing/unknown status) handled ONLY via the
+  // typed-HANDLE confirm; settlement checks below still run.
+  if (deletionStatus391(prev309.status) !== "requested"
+      && !(allowResidual392 && deletionResidual392(prev309.status)))
+    throw new Error("deletion-not-requested313"); // i391 variant spellings decidable; never hide a profile without a request
+  { // i390 settlement: canonical status handling + BALANCE-based.
+    // Was raw lowercase existence lists: "PENDING"/"Open"/"Completed"
+    // variants and approved-pending money slipped through, while a
+    // fully-paid legacy "completed" order blocked forever at $0.
+    // Bounded per-uid reads, fail-closed past the cap.
+    const rows390 = async (col: string, field: string) => {
+      const snap = await timeout(fs390.getDocs(fs390.query(
+        fs390.collection(db, col), fs390.where(field, "==", uid),
+        fs390.limit(501))));
+      if (snap.size > 500)
+        throw new Error("deletion-settlement-unverifiable353");
+      return snap.docs.map((d) => d.data() as Record<string, unknown>);
+    };
     try {
-      if (await exists353("payoutRequests", "ownerUid",
-            ["requested", "processing", "approved", "pending", "scheduled", "in progress"])
-        || await exists353("disputes", "raisedBy", ["open"])
-        || await exists353("orders", "creatorUid",
-            ["pending payment", "payment pending", "completed", "complete"]))
+      const [payouts390, disputes390, orders390] = await Promise.all([
+        rows390("payoutRequests", "ownerUid"),
+        rows390("disputes", "raisedBy"),
+        rows390("orders", "creatorUid")]);
+      const payoutOwed390 = payouts390.some((x) =>
+        ["pending", "unknown"].includes(payoutStatus98(String(x.status || "")))
+        && payoutRemainingCents322(x as never) > 0);
+      const disputeOpen390 = disputes390.some((x) =>
+        normStatus98(String(x.status || "")) === "open");
+      const orderOwed390 = orders390.some((x) => {
+        const st390 = String(x.status || "");
+        const money390 = orderMoneyState98(st390) === "available"
+          || orderMoneyState311(st390) === "pending"; // incl. approved-pending
+        const rest390 = centsOf250(x as never)
+          - (Number.isInteger(x.paidCents311) ? Number(x.paidCents311) : 0);
+        return money390 && rest390 > 0;
+      });
+      if (payoutOwed390 || disputeOpen390 || orderOwed390)
         throw new Error("deletion-balance343");
     } catch (e353) {
       if ((e353 as Error)?.message === "deletion-balance343") throw e353;
       throw new Error("deletion-settlement-unverifiable353");
     } }
-  const b309 = writeBatch(db); // i309 keep reason/at, and unpublish the profile
-  b309.set(doc(db, "users", uid),
-    { deletionRequest: { ...prev309, status: "handled", handledAt: new Date().toISOString() }, publicVisible: false }, { merge: true });
-  b309.set(doc(db, "creators", uid), { publicVisible: false }, { merge: true });
-  await timeout(b309.commit(), 8000);
+  // i390 tx re-read: a re-request (new reason/at) landing between
+  // check and commit is never silently overwritten/handled unseen.
+  await timeout(fs390.runTransaction(db, async (tx) => {
+    const ref390 = fs390.doc(db, "users", uid);
+    const cur390 = ((await tx.get(ref390)).data()?.deletionRequest
+      || {}) as Record<string, unknown>;
+    if (deletionStatus391(cur390.status) === "handled") return;
+    if ((deletionStatus391(cur390.status) !== "requested"
+        && !(allowResidual392 && deletionResidual392(cur390.status)))
+        || String(cur390.at || "") !== String(prev309.at || ""))
+      throw new Error("deletion-changed390");
+    tx.set(ref390, { deletionRequest: { ...cur390, status: "handled",
+      handledAt: new Date().toISOString() }, publicVisible: false },
+      { merge: true });
+    tx.set(fs390.doc(db, "creators", uid),
+      { publicVisible: false }, { merge: true });
+  }), 8000);
 }
 export type ContactMsg308 = { id: string; topic: string; email: string; reference: string; message: string; status: string; senderUid: string; createdAt?: string };
 // i329 (0.9) contact inbox: open segment first, ordered, 50/page.
 export async function fetchAdminContactMessages308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<ContactMsg308>> {
   return adminPage329({ col: "contactMessages",
-    actionable: { field: "status", values: ["open"] },
+    actionable: { field: "status", values: OPEN_VARIANTS384 },
     map: (id, d) => ({ id, topic: String(d.topic || ""), email: String(d.email || ""),
       reference: String(d.reference || ""), message: String(d.message || ""),
-      status: String(d.status || "open"), senderUid: String(d.senderUid || ""),
+      status: contactStatus390(d.status), // i390 canonical variants
+      senderUid: String(d.senderUid || ""),
       createdAt: isoOf311(d.createdAt) || undefined }),
     key: (m) => m.id,
     sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
       || byCreatedAsc311(a, b) }, cursor329); // i311 open FIFO
 }
-export async function setContactStatus308(id: string, status: string) {
+export async function setContactStatus308(id: string, status: string,
+    expected390?: string) {
   if (!["open", "closed"].includes(status)) throw new Error("contact-status-invalid313");
   const { db } = await import("@/lib/firebase");
-  const { doc, updateDoc, serverTimestamp } = await import("firebase/firestore");
-  await timeout(updateDoc(doc(db, "contactMessages", id), { status, updatedAt: serverTimestamp() }), 8000);
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  // i390 compare-and-set vs stale-tab overwrite (see setReportStatus)
+  await timeout(runTransaction(db, async (tx) => {
+    const ref = doc(db, "contactMessages", id);
+    const snap = await tx.get(ref);
+    if (!snap.exists()) throw new Error("contact-missing390");
+    const cur390 = contactStatus390(
+      (snap.data() as Record<string, unknown>).status);
+    if (expected390 !== undefined
+        && cur390 !== contactStatus390(expected390) && cur390 !== status)
+      throw new Error("contact-status-changed390");
+    tx.update(ref, { status, updatedAt: serverTimestamp() });
+  }), 8000);
 }
 export type AdminReview308 = ReviewDoc & { creatorUsername: string };
 // i329 (0.9) reviews: newest first, 50/page.
@@ -3736,7 +7242,7 @@ export async function fetchAdminReviews308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<AdminReview308>> {
   return adminPage329({ col: "reviews", dir: "desc",
     map: (id, d) => ({ id, name: String(d.brandName || d.name || "Review"),
-      stars: typeof d.stars === "number" ? d.stars : 5, text: String(d.text || ""),
+      stars: reviewStars390(d.stars), text: String(d.text || ""), // i390 NaN/fractional truth
       creatorUsername: String(d.creatorUsername || ""),
       createdAt: isoOf311(d.createdAt) || undefined,
       when: (d.createdAt as { toDate?: () => Date })?.toDate
@@ -3759,23 +7265,29 @@ export async function deleteReview308(id: string) {
 // proof-less release is blocked, the outcome record is written on the
 // dispute, and the slot is freed at most once.
 export async function resolveDispute308(disputeId: string, orderId: string, releaseToPromoter: boolean,
-  opts319?: { reason319?: string; confirmedAmountCents319?: number }) {
-  const reason319 = String(opts319?.reason319 || "").trim().slice(0, 500);
+  opts319?: { reason319?: string; confirmedAmountCents319?: number; forfeitTypedCents376?: number; dupOverrideReason377?: string }) { // i377 registry override
+  const reason319 = cutSafe384(String(opts319?.reason319 || "").trim(), 500);
   if (reason319.length < 3) throw new Error("dispute-reason-required319");
   const confirmed319 = opts319?.confirmedAmountCents319;
   if (!Number.isInteger(confirmed319) || Number(confirmed319) < 0)
     throw new Error("dispute-amount-confirm-required319");
-  const { db } = await import("@/lib/firebase");
+  const { auth, db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   let creator371 = "";
   await timeout(runTransaction(db, async (tx) => { // i309 open disputes only, paid orders untouched
     const dSnap = await tx.get(doc(db, "disputes", disputeId));
     if (!dSnap.exists()) throw new Error("dispute-not-found");
-    if (String(dSnap.data().status || "") !== "open") throw new Error("dispute-already-resolved309");
+    if (String(dSnap.data().status || "").trim().toLowerCase() !== "open") throw new Error("dispute-already-resolved309"); // i384 variant spelling still open
     if (orderId && String(dSnap.data().orderId || "") !== orderId) throw new Error("dispute-order-mismatch313"); // i313 pair must match
     const oRef = orderId ? doc(db, "orders", orderId) : null;
     const oSnap = oRef ? await tx.get(oRef) : null;
     const od319 = oSnap?.exists() ? oSnap.data() : null;
+    // i384 order must still BE in this dispute: a second/stale dispute
+    // doc on an already-released order could re-release, or forfeit-
+    // cancel money the first decision granted
+    if (od319 && !String(od319.status || "").toLowerCase().includes("disput")
+        && String(od319.disputeId || "") !== disputeId)
+      throw new Error("dispute-order-mismatch313");
     creator371 = String(od319?.creatorUid || dSnap.data().raisedBy || ""); // i371 ledger sync target
     const freshCents319 = od319 ? centsOf250(od319) : 0;
     if (confirmed319 !== freshCents319) throw new Error("dispute-amount-changed319"); // i319 confirm = fresh cents
@@ -3786,6 +7298,15 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     const appRef314 = !releaseToPromoter && od319?.applicationId
       ? doc(db, "applications", String(od319.applicationId)) : null;
     const appSnap314 = appRef314 ? await tx.get(appRef314) : null;
+    // i377 release releases money: registry check/register in this tx.
+    // Legacy release with only an approval stamp (no canonical link)
+    // cannot register — allowed, amount already owner-confirmed exact.
+    const canonical377 = releaseToPromoter && od319 ? proofCanonicalOf377(od319) : "";
+    const fingerprint378 = releaseToPromoter && od319
+      ? proofFingerprintOf378(od319) : "";
+    const regSnap377 = canonical377 && fingerprint378
+      ? await readProofRegistry377(tx as never, db, doc as never,
+          canonical377, fingerprint378) : null;
     if (od319 && orderMoneyState98(String(od319.status || "")) === "paid")
       throw new Error("order-already-paid");
     if (releaseToPromoter && od319
@@ -3808,7 +7329,26 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
         throw new Error("dispute-close-blocked311");
       // money available before dispute froze it: amount set + proof was approved
       if (centsOf250(od319) > 0 && od319.proofApprovedAt308) throw new Error("dispute-close-blocked311");
+      // i376 legacy hole: amount>0 + proof/views but NO proofApprovedAt308
+      // stamp (pre-i308) used to close+cancel and erase earned money on
+      // one tap. Deliberate forfeit now needs the exact remaining amount
+      // typed by the owner (page prompts) + a real reason.
+      const proofLink376 = String(od319.proofLink || "").trim()
+        || (od319.proof && typeof od319.proof === "object"
+          ? String((od319.proof as Record<string, unknown>).liveLink || "").trim() : "");
+      const earned376 = !!(proofLink376 || Number(od319.countedViews) > 0 || od319.proofApprovedAt308);
+      if (remaining371 > 0 && earned376
+          && (opts319?.forfeitTypedCents376 !== remaining371 || reason319.length < 10))
+        throw new Error("dispute-close-forfeit-required376");
     }
+    if (releaseToPromoter && od319 && canonical377)
+      applyProofRegistry377(tx as never, db, doc as never, serverTimestamp,
+        regSnap377, { orderId, creatorUid: String(od319.creatorUid || ""),
+          campaignId: String(od319.campaignId || ""), amountCents: freshCents319,
+          views: typeof od319.countedViews === "number" ? od319.countedViews : 0,
+          canonical: canonical377, fingerprint: fingerprint378,
+          overrideReason: opts319?.dupOverrideReason377,
+          actorUid: auth.currentUser?.uid || "admin" }); // i377 duplicate release blocks
     tx.update(doc(db, "disputes", disputeId),
       { status: releaseToPromoter ? "resolved-promoter" : "resolved-closed",
         resolutionReason319: reason319,
@@ -3824,7 +7364,7 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     });
     // i319 no double slot-free: decrement ONLY while the application is
     // still selected (cancel/dispute-close may already have freed it).
-    if (appRef314 && appSnap314?.exists() && appSnap314.data().status === "selected") {
+    if (appRef314 && appSnap314?.exists() && appStatus387(appSnap314.data().status) === "selected") {
       if (campRef314 && campSnap314?.exists()) {
         const sel314 = Number.isInteger(campSnap314.data().selectedCount239) ? Number(campSnap314.data().selectedCount239) : 0;
         tx.update(campRef314, { selectedCount239: Math.max(0, sel314 - 1), updatedAt: serverTimestamp() });

@@ -48,7 +48,27 @@ service cloud.firestore {
             && (!(prevViews is number) || views >= prevViews)
             && amount is int && amount >= 0
             && (amount == 0 || views > 0)
-            && (!(cap is int) || cap <= 0 || amount <= cap));
+            && (!(cap is int) || cap <= 0 || amount <= cap))
+        // i385 legacy cents backfill: fill amountCents ONLY from the
+        // legacy decimal amount (within float rounding), never
+        // overwrite an existing integer amountCents, paidCents311
+        // only filled when absent and never above the amount, no
+        // other field moves. A legacy amount above cap / without
+        // views is recorded truth, not a new money decision.
+        || (request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['amountCents', 'paidCents311', 'updatedAt'])
+            && amount is int && amount > 0
+            && (!(resource.data.get('amountCents', 0) is int)
+                || amount == resource.data.get('amountCents', 0))
+            && resource.data.get('amount', -1) is number
+            && amount >= resource.data.get('amount', 0) * 100 - 1
+            && amount <= resource.data.get('amount', 0) * 100 + 1
+            && (!(request.resource.data.get('paidCents311', 0) is int)
+                || (request.resource.data.get('paidCents311', 0) >= 0
+                    && request.resource.data.get('paidCents311', 0) <= amount
+                    && (!(resource.data.get('paidCents311', 0) is int)
+                        || request.resource.data.get('paidCents311', 0)
+                           == resource.data.get('paidCents311', 0)))));
     }
     function walletNums324(data) {
       return (data.get('payoutWallet177', {}) is map)
@@ -71,14 +91,102 @@ service cloud.firestore {
     function receiptOk322(r, method, delta) {
       return r is map
         && r.keys().hasOnly(['trxId','paidAt','bdtPaisa','fxRate','method','usdCents','nameMatch','accountLast3'])
-        && r.get('trxId', '') is string && r.get('trxId', '').size() >= 8 && r.get('trxId', '').size() <= 80
-        && r.get('paidAt', '') is string && r.get('paidAt', '').size() >= 10 && r.get('paidAt', '').size() <= 40
+        // i376 canonical TrxID only (spaces/hyphens stripped client-side;
+        // bKash/Nagad uppercased, Binance alphanumeric)
+        && r.get('trxId', '') is string
+        && (method == 'Binance' ? r.get('trxId', '').matches('[A-Za-z0-9]{8,80}')
+                                : r.get('trxId', '').matches('[A-Z0-9]{8,80}'))
+        && r.get('paidAt', '') is string
+        && r.get('paidAt', '').matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}.*')
+        && r.get('paidAt', '').size() <= 40
         && r.get('bdtPaisa', 0) is int && r.get('bdtPaisa', 0) > 0
         && r.get('fxRate', 0) is number && r.get('fxRate', 0) > 0 && r.get('fxRate', 0) < 100000
+        // i376 BDT sanity vs USD x FX (wide band: store enforces 1% +
+        // audited override; rules catch garbage like 1 paisa)
+        && r.get('bdtPaisa', 0) >= delta * r.get('fxRate', 0) * 0.5 - 100
+        && r.get('bdtPaisa', 0) <= delta * r.get('fxRate', 0) * 1.5 + 100
         && r.get('method', '') == method
         && r.get('usdCents', 0) is int && r.get('usdCents', 0) == delta && delta > 0
         && r.get('nameMatch', false) == true
-        && r.get('accountLast3', '') is string && r.get('accountLast3', '').size() == 3;
+        && r.get('accountLast3', '') is string
+        && r.get('accountLast3', '').matches('[a-z0-9]{3}'); // i376 canonical tail
+    }
+    // i376 prior receipts are evidence: prefix must be byte-identical,
+    // only ONE new receipt may be appended (unrolled; old size <= 19).
+    function receiptsPrefixOk376(nw, old) {
+      return (old.size() <= 0 || nw[0] == old[0])
+        && (old.size() <= 1 || nw[1] == old[1])
+        && (old.size() <= 2 || nw[2] == old[2])
+        && (old.size() <= 3 || nw[3] == old[3])
+        && (old.size() <= 4 || nw[4] == old[4])
+        && (old.size() <= 5 || nw[5] == old[5])
+        && (old.size() <= 6 || nw[6] == old[6])
+        && (old.size() <= 7 || nw[7] == old[7])
+        && (old.size() <= 8 || nw[8] == old[8])
+        && (old.size() <= 9 || nw[9] == old[9])
+        && (old.size() <= 10 || nw[10] == old[10])
+        && (old.size() <= 11 || nw[11] == old[11])
+        && (old.size() <= 12 || nw[12] == old[12])
+        && (old.size() <= 13 || nw[13] == old[13])
+        && (old.size() <= 14 || nw[14] == old[14])
+        && (old.size() <= 15 || nw[15] == old[15])
+        && (old.size() <= 16 || nw[16] == old[16])
+        && (old.size() <= 17 || nw[17] == old[17])
+        && (old.size() <= 18 || nw[18] == old[18]);
+    }
+    // i377 funding instalments are evidence: prefix byte-identical,
+    // append-only (unrolled; old size <= 49, cap 50 in store).
+    function fundingPrefixOk377(nw, old) {
+      return (old.size() <= 0 || nw[0] == old[0])
+        && (old.size() <= 1 || nw[1] == old[1])
+        && (old.size() <= 2 || nw[2] == old[2])
+        && (old.size() <= 3 || nw[3] == old[3])
+        && (old.size() <= 4 || nw[4] == old[4])
+        && (old.size() <= 5 || nw[5] == old[5])
+        && (old.size() <= 6 || nw[6] == old[6])
+        && (old.size() <= 7 || nw[7] == old[7])
+        && (old.size() <= 8 || nw[8] == old[8])
+        && (old.size() <= 9 || nw[9] == old[9])
+        && (old.size() <= 10 || nw[10] == old[10])
+        && (old.size() <= 11 || nw[11] == old[11])
+        && (old.size() <= 12 || nw[12] == old[12])
+        && (old.size() <= 13 || nw[13] == old[13])
+        && (old.size() <= 14 || nw[14] == old[14])
+        && (old.size() <= 15 || nw[15] == old[15])
+        && (old.size() <= 16 || nw[16] == old[16])
+        && (old.size() <= 17 || nw[17] == old[17])
+        && (old.size() <= 18 || nw[18] == old[18])
+        && (old.size() <= 19 || nw[19] == old[19])
+        && (old.size() <= 20 || nw[20] == old[20])
+        && (old.size() <= 21 || nw[21] == old[21])
+        && (old.size() <= 22 || nw[22] == old[22])
+        && (old.size() <= 23 || nw[23] == old[23])
+        && (old.size() <= 24 || nw[24] == old[24])
+        && (old.size() <= 25 || nw[25] == old[25])
+        && (old.size() <= 26 || nw[26] == old[26])
+        && (old.size() <= 27 || nw[27] == old[27])
+        && (old.size() <= 28 || nw[28] == old[28])
+        && (old.size() <= 29 || nw[29] == old[29])
+        && (old.size() <= 30 || nw[30] == old[30])
+        && (old.size() <= 31 || nw[31] == old[31])
+        && (old.size() <= 32 || nw[32] == old[32])
+        && (old.size() <= 33 || nw[33] == old[33])
+        && (old.size() <= 34 || nw[34] == old[34])
+        && (old.size() <= 35 || nw[35] == old[35])
+        && (old.size() <= 36 || nw[36] == old[36])
+        && (old.size() <= 37 || nw[37] == old[37])
+        && (old.size() <= 38 || nw[38] == old[38])
+        && (old.size() <= 39 || nw[39] == old[39])
+        && (old.size() <= 40 || nw[40] == old[40])
+        && (old.size() <= 41 || nw[41] == old[41])
+        && (old.size() <= 42 || nw[42] == old[42])
+        && (old.size() <= 43 || nw[43] == old[43])
+        && (old.size() <= 44 || nw[44] == old[44])
+        && (old.size() <= 45 || nw[45] == old[45])
+        && (old.size() <= 46 || nw[46] == old[46])
+        && (old.size() <= 47 || nw[47] == old[47])
+        && (old.size() <= 48 || nw[48] == old[48])
+        && (old.size() <= 49 || nw[49] == old[49]);
     }
     // i315 suspension: admin-set flag on users/{uid}.suspended.
     function isSuspended(uid) {
@@ -281,6 +389,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.creatorUid == request.auth.uid
         && !killPaused324('applies') // i324 (2.3) owner paused new applications
         && !isSuspended(request.auth.uid) // i315 suspended promoters cannot apply
+        && request.resource.data.createdAt == request.time // i375 no backdated queue position
         && request.resource.data.status == 'applied'
         && request.resource.data.get('price', 0) == 0 // i248 rate is Iftopia-set per million, never promoter-declared
         && request.resource.data.get('pitch', '') is string && request.resource.data.get('pitch', '').size() <= 2000
@@ -294,10 +403,12 @@ service cloud.firestore {
         && id == 'app-' + request.auth.uid + '-' + request.resource.data.campaignId // i232 deterministic id, one per promoter+campaign
         && !('brandUid' in request.resource.data) // i236 brandUid field banned
         && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','platformLink','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt'])
-        // i234 campaign must exist and be open (not closed/expired/paused)
+        // i234+i387 campaign must exist and be open; status compared
+      // lowercased so "Closed"/"Paused"/"archived" cannot be applied to
         && exists(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId))
-        && !(get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live')
-             in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled', 'draft', 'hidden']); // i253 paren restored (i252 comment had swallowed it)
+        && (get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live') is string
+             && !(get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live').lower()
+             in ['closed', 'expired', 'archived', 'paused', 'completed', 'complete', 'cancelled', 'canceled', 'draft', 'hidden'])); // i253 paren restored (i252 comment had swallowed it)
       // i226 promoter may only withdraw own application; selection is admin.
       // i319 (0.6) admin selection (->selected) is denied when the
       // promoter is suspended or the campaign is not open, mirroring
@@ -310,10 +421,17 @@ service cloud.firestore {
                      || isSuspended(resource.data.creatorUid)
                      || !(resource.data.get('campaignId', '') is string)
                      || !(exists(/databases/$(database)/documents/campaigns/$(resource.data.campaignId))
-                          && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live')
-                               in ['closed','expired','paused','completed','cancelled','canceled','draft','hidden']))))
+                          && (get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live') is string
+                               && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live').lower()
+                               in ['closed','expired','archived','paused','completed','complete','cancelled','canceled','draft','hidden']))
+                          // i387 select only FROM waiting (store mirror):
+                          // a rejected/withdrawn application can never
+                          // be flipped to selected by a direct write.
+                          && resource.data.get('status', '') is string
+                          && resource.data.get('status', '').lower()
+                               in ['applied','pending','shortlisted','waiting'])))
         || (signedIn() && resource.data.creatorUid == request.auth.uid
-            && resource.data.get('status', '') in ['applied','shortlisted','pending'] // i315 selected (or later) cannot withdraw; pending = legacy alias
+            && resource.data.get('status', '') is string && resource.data.get('status', '').lower() in ['applied','shortlisted','pending','waiting'] // i387 case variants // i315 selected (or later) cannot withdraw; pending = legacy alias
             && request.resource.data.status == 'withdrawn'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']))
         // i236 reapply only from withdrawn/rejected, same deterministic doc,
@@ -321,7 +439,7 @@ service cloud.firestore {
         || (signedIn() && resource.data.creatorUid == request.auth.uid
             && !killPaused324('applies') // i371 kill switch pauses reapplies too, not only first applies
             && !isSuspended(request.auth.uid) // i315 reapply is a new application
-            && resource.data.status in ['withdrawn','rejected','declined']
+            && resource.data.get('status', '') is string && resource.data.get('status', '').lower() in ['withdrawn','rejected','declined','not selected'] // i387 case variants reapply
             && request.resource.data.status == 'applied'
             && request.resource.data.creatorUid == resource.data.creatorUid
             && request.resource.data.campaignId == resource.data.campaignId
@@ -336,8 +454,9 @@ service cloud.firestore {
             && request.resource.data.get('briefVersion', '') is string && request.resource.data.get('briefVersion', '').size() <= 80
         && request.resource.data.get('platformLink', '') is string && request.resource.data.get('platformLink', '').size() <= 300 // i273 profile link capped, stored not discarded
             && exists(/databases/$(database)/documents/campaigns/$(resource.data.campaignId))
-            && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live')
-                 in ['closed', 'expired', 'paused', 'completed', 'cancelled', 'canceled', 'draft', 'hidden']))); // i347 paren fixed to match published rules
+            && (get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live') is string
+                 && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live').lower()
+                 in ['closed', 'expired', 'archived', 'paused', 'completed', 'complete', 'cancelled', 'canceled', 'draft', 'hidden'])))); // i347 paren fixed to match published rules
     }
     match /orders/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
@@ -345,6 +464,7 @@ service cloud.firestore {
       // a forged create cannot start with money but no counted views,
       // nor above its own recorded cap.
       allow create: if isAdmin()
+        && request.resource.data.createdAt == request.time // i375 server-stamped only
         && request.resource.data.get('countedViews', 0) is int
         && request.resource.data.get('countedViews', 0) >= 0
         && request.resource.data.get('amountCents', 0) is int
@@ -366,10 +486,10 @@ service cloud.firestore {
             // i319 (0.7) hard-terminal orders (paid/cancelled/closed)
             // accept NO promoter update at all — the old i267 dispute
             // exception is removed; paid money cannot re-enter dispute.
-            && !(resource.data.get('status', '') in ['paid','Paid','payment sent','payout sent','cancelled','canceled','Cancelled','rejected','Rejected','declined','expired','withdrawn','refunded','Refunded'])
+            && !(resource.data.get('status', '').lower() in ['paid','payment sent','payment-sent','payout sent','payout-sent','cancelled','canceled','rejected','declined','expired','withdrawn','refunded','closed'])
             // i319 completed = unpaid available money: the ONLY promoter
             // update left is opening a dispute (status+link), nothing else.
-            && (!(resource.data.get('status', '') in ['completed','Completed','complete'])
+            && (!(resource.data.get('status', '').lower() in ['completed','complete'])
                 || (request.resource.data.get('status', '') == 'Dispute open'
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','disputeId','updatedAt'])))
             // i324 (0.2) proof freeze: approved/pending-payment/paid/
@@ -377,18 +497,18 @@ service cloud.firestore {
             // the promoter — proofLink/proof/versions are immutable
             // (admin correction only, audited). Under-review proof
             // cannot be swapped either; revision reopens it.
-            && (!(resource.data.get('status', '') in ['approved','proof approved','pending payment','payment pending','paid','Paid','payment sent','payout sent','completed','Completed','complete','Dispute open','dispute open'])
+            && (!(resource.data.get('status', '').lower() in ['approved','proof approved','proof_approved','proof-approved','pending payment','pending-payment','pending_payment','payment pending','payment-pending','payment_pending','paid','payment sent','payment-sent','payout sent','payout-sent','completed','complete','dispute open','dispute_open','dispute-open'])
                 || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','disputeId','updatedAt'])
                     && request.resource.data.get('status', resource.data.status)
                          in [resource.data.status, 'Dispute open'])) // i371 frozen: same status or dispute-open ONLY, no Proof-submitted/Revision escape
-            && (!(resource.data.get('status', '') in ['proof submitted','Proof submitted','submitted','under review'])
+            && (!(resource.data.get('status', '').lower() in ['proof submitted','proof_submitted','proof-submitted','submitted','under review','under_review','under-review'])
                 || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['proofLink','proof','proofVersions324'])) // i371 under-review swap closed, no same-write status escape
             && request.resource.data.get('proofVersions324', []) is list
             && request.resource.data.get('proofVersions324', []).size() <= 20
             && (!('proofVersions324' in request.resource.data.diff(resource.data).affectedKeys())
                 || request.resource.data.proofVersions324.size() >= resource.data.get('proofVersions324', []).size()) // i324 history never shrinks
             // i267 promoter cannot exit Dispute open (admin resolves)
-            && (resource.data.get('status', '') != 'Dispute open'
+            && (!(resource.data.get('status', '').lower() in ['dispute open','dispute_open','dispute-open'])
                 || request.resource.data.get('status', resource.data.status) == resource.data.status)
             && request.resource.data.get('proof', {}) is map
             && request.resource.data.get('rights', {}) is map
@@ -486,6 +606,7 @@ service cloud.firestore {
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() > 0
             && request.resource.data.replies[request.resource.data.replies.size() - 1].text.size() <= 4000);
       allow create: if (isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid)) // i353 admin contact->ticket
+        && request.resource.data.createdAt == request.time // i375 no backdated ticket
         && request.resource.data.status == 'open' && request.resource.data.get('replies', []).size() == 0 // i315 replies optional at create, still empty
         && request.resource.data.keys().hasOnly(['subject','category','body','ownerUid','status','replies','createdAt','updatedAt']) // i371 ct- deterministic ticket
         && request.resource.data.get('category','General') is string && request.resource.data.get('category','General').size() <= 60
@@ -520,6 +641,7 @@ service cloud.firestore {
             && request.resource.data.get('evidenceLink', '') is string && request.resource.data.get('evidenceLink', '').size() <= 500);
       // Order must exist and belong to the raiser (no dispute on others' orders).
       allow create: if signedIn() && request.resource.data.raisedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time // i375 no backdated dispute
         && request.resource.data.status == 'open'
         && id == 'disp-' + request.auth.uid + '-' + request.resource.data.orderId // i239 deterministic
         && request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() <= 160
@@ -544,13 +666,13 @@ service cloud.firestore {
         && !isSuspended(request.auth.uid) // i324 (0.5) suspended cannot withdraw
         && !killPaused324('withdraws') // i324 (2.3) owner paused withdraws
         && !walletCooling324(request.auth.uid) // i324 (0.5) 48h wallet cooling, first wallet exempt
+        && request.resource.data.createdAt == request.time // i375 no backdated payout queue position
         && request.resource.data.status == 'requested'
         && request.resource.data.method in ['bKash','Nagad','Binance']
         && !('amount' in request.resource.data)
         && request.resource.data.amountCents is int && request.resource.data.amountCents > 0
         && request.resource.data.amountCents <= 1000000 // i353 sane cap $10,000
         && request.resource.data.grossCents234 is int && request.resource.data.grossCents234 >= request.resource.data.amountCents // i250 gross snapshot bound
-        && request.resource.data.grossCents234 <= 1000000
         && exists(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid))
         && request.resource.data.grossCents234 == get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('grossCents353', -1)
         && request.resource.data.amountCents <= get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('grossCents353', 0)
@@ -603,7 +725,32 @@ service cloud.firestore {
       //    status 'paid' IFF paidCents322 == gross (else 'processing',
       //    remainder stays payable; never mark-full-after-partial).
       allow update: if isAdmin() && (
-        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        // i385 C) legacy cents backfill: fill amountCents from the
+        // legacy decimal amount and/or paidCents322 when absent;
+        // existing integer cents never overwritten, status/receipts
+        // never move, paid never above gross.
+        (request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['amountCents','paidCents322','updatedAt'])
+          && request.resource.data.get('amountCents', 0) is int
+          && request.resource.data.get('amountCents', 0) > 0
+          && (!(resource.data.get('amountCents', 0) is int)
+              || request.resource.data.get('amountCents', 0)
+                 == resource.data.get('amountCents', 0))
+          && (!(resource.data.get('amountCents', 0) is int)
+              ? (resource.data.get('amount', -1) is number
+                 && request.resource.data.get('amountCents', 0)
+                    >= resource.data.get('amount', 0) * 100 - 1
+                 && request.resource.data.get('amountCents', 0)
+                    <= resource.data.get('amount', 0) * 100 + 1)
+              : true)
+          && (!(request.resource.data.get('paidCents322', 0) is int)
+              || (request.resource.data.get('paidCents322', 0) >= 0
+                  && request.resource.data.get('paidCents322', 0)
+                     <= request.resource.data.get('amountCents', 0)
+                  && (!(resource.data.get('paidCents322', 0) is int)
+                      || request.resource.data.get('paidCents322', 0)
+                         == resource.data.get('paidCents322', 0)))))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
           && request.resource.data.status in ['requested','processing','approved','failed','returned','rejected','cancelled','canceled']
           && !(resource.data.get('status', '') in ['paid','Paid','payment sent','payout sent','completed','Completed','complete','success','successful','sent']) // i371 legacy paid variants terminal
           && (!(resource.data.get('status', '') in ['failed','returned','rejected','cancelled','canceled','failure','declined','Failed','Returned','Rejected','Cancelled','Canceled'])
@@ -634,6 +781,8 @@ service cloud.firestore {
           && request.resource.data.get('receipts322', []).size()
                == resource.data.get('receipts322', []).size() + 1
           && request.resource.data.get('receipts322', []).size() <= 20
+          && receiptsPrefixOk376(request.resource.data.get('receipts322', []),
+               resource.data.get('receipts322', [])) // i376 history immutable
           && receiptOk322(
                request.resource.data.receipts322[request.resource.data.receipts322.size() - 1],
                resource.data.get('method', ''),
@@ -706,11 +855,17 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('targetType', '') == request.resource.data.targetType
         && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('reason', '') == request.resource.data.reason
         && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('status', '') == 'open')
-        || (isAdmin() && request.resource.data.keys().hasOnly(['status', 'updatedAt'])
-        && request.resource.data.status in ['open', 'under-review', 'action-taken', 'dismissed']));
+        || (isAdmin() && request.resource.data.keys().hasOnly(['status', 'updatedAt', 'targetType', 'reason', 'createdAt'])
+        && request.resource.data.status in ['open', 'under-review', 'action-taken', 'dismissed']
+        && request.resource.data.get('targetType', 'other') in ['promoter','campaign','order','other']
+        && request.resource.data.get('reason', '') is string
+        && request.resource.data.get('reason', '').size() < 200)); // i391 admin resync may recreate a missing public doc with its full public fields
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
-        && request.resource.data.status in ['open', 'under-review', 'action-taken', 'dismissed'];
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'targetType', 'reason', 'createdAt'])
+        && request.resource.data.status in ['open', 'under-review', 'action-taken', 'dismissed']
+        && request.resource.data.get('targetType', 'other') in ['promoter','campaign','order','other']
+        && request.resource.data.get('reason', '') is string
+        && request.resource.data.get('reason', '').size() < 200; // i391 resync fills missing public fields, still nothing private
       allow delete: if isAdmin();
     }
     // Admin audit log (iteration 9): admins append who/when/what; entries
@@ -740,6 +895,7 @@ service cloud.firestore {
             && request.resource.data.senderUid == resource.data.senderUid
             && request.resource.data.idempotencyKey == resource.data.idempotencyKey);
       allow create: if request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time // i375 no backdated contact
         && request.resource.data.senderUid == (request.auth == null ? 'guest' : request.auth.uid)
         && request.resource.data.idempotencyKey is string
         && request.resource.data.idempotencyKey.matches('[A-Za-z0-9_-]{12,80}') // i255 bounded key
@@ -762,6 +918,62 @@ service cloud.firestore {
         && request.resource.data.get('countedViewsNote319', '').size() <= 500;
       allow delete: if isAdmin();
     }
+    // i378 funding total induction: amountCents must equal the exact
+    // instalments sum (unrolled, cap 50). With prefix-immutable +
+    // size old-or-old+1 below, total can only move by the appended
+    // instalment's delta — never rewritten, never double-added.
+    function fundingSum378(list) {
+      return (list.size() > 0 ? list[0].get('amountCents', 0) : 0)
+        + (list.size() > 1 ? list[1].get('amountCents', 0) : 0)
+        + (list.size() > 2 ? list[2].get('amountCents', 0) : 0)
+        + (list.size() > 3 ? list[3].get('amountCents', 0) : 0)
+        + (list.size() > 4 ? list[4].get('amountCents', 0) : 0)
+        + (list.size() > 5 ? list[5].get('amountCents', 0) : 0)
+        + (list.size() > 6 ? list[6].get('amountCents', 0) : 0)
+        + (list.size() > 7 ? list[7].get('amountCents', 0) : 0)
+        + (list.size() > 8 ? list[8].get('amountCents', 0) : 0)
+        + (list.size() > 9 ? list[9].get('amountCents', 0) : 0)
+        + (list.size() > 10 ? list[10].get('amountCents', 0) : 0)
+        + (list.size() > 11 ? list[11].get('amountCents', 0) : 0)
+        + (list.size() > 12 ? list[12].get('amountCents', 0) : 0)
+        + (list.size() > 13 ? list[13].get('amountCents', 0) : 0)
+        + (list.size() > 14 ? list[14].get('amountCents', 0) : 0)
+        + (list.size() > 15 ? list[15].get('amountCents', 0) : 0)
+        + (list.size() > 16 ? list[16].get('amountCents', 0) : 0)
+        + (list.size() > 17 ? list[17].get('amountCents', 0) : 0)
+        + (list.size() > 18 ? list[18].get('amountCents', 0) : 0)
+        + (list.size() > 19 ? list[19].get('amountCents', 0) : 0)
+        + (list.size() > 20 ? list[20].get('amountCents', 0) : 0)
+        + (list.size() > 21 ? list[21].get('amountCents', 0) : 0)
+        + (list.size() > 22 ? list[22].get('amountCents', 0) : 0)
+        + (list.size() > 23 ? list[23].get('amountCents', 0) : 0)
+        + (list.size() > 24 ? list[24].get('amountCents', 0) : 0)
+        + (list.size() > 25 ? list[25].get('amountCents', 0) : 0)
+        + (list.size() > 26 ? list[26].get('amountCents', 0) : 0)
+        + (list.size() > 27 ? list[27].get('amountCents', 0) : 0)
+        + (list.size() > 28 ? list[28].get('amountCents', 0) : 0)
+        + (list.size() > 29 ? list[29].get('amountCents', 0) : 0)
+        + (list.size() > 30 ? list[30].get('amountCents', 0) : 0)
+        + (list.size() > 31 ? list[31].get('amountCents', 0) : 0)
+        + (list.size() > 32 ? list[32].get('amountCents', 0) : 0)
+        + (list.size() > 33 ? list[33].get('amountCents', 0) : 0)
+        + (list.size() > 34 ? list[34].get('amountCents', 0) : 0)
+        + (list.size() > 35 ? list[35].get('amountCents', 0) : 0)
+        + (list.size() > 36 ? list[36].get('amountCents', 0) : 0)
+        + (list.size() > 37 ? list[37].get('amountCents', 0) : 0)
+        + (list.size() > 38 ? list[38].get('amountCents', 0) : 0)
+        + (list.size() > 39 ? list[39].get('amountCents', 0) : 0)
+        + (list.size() > 40 ? list[40].get('amountCents', 0) : 0)
+        + (list.size() > 41 ? list[41].get('amountCents', 0) : 0)
+        + (list.size() > 42 ? list[42].get('amountCents', 0) : 0)
+        + (list.size() > 43 ? list[43].get('amountCents', 0) : 0)
+        + (list.size() > 44 ? list[44].get('amountCents', 0) : 0)
+        + (list.size() > 45 ? list[45].get('amountCents', 0) : 0)
+        + (list.size() > 46 ? list[46].get('amountCents', 0) : 0)
+        + (list.size() > 47 ? list[47].get('amountCents', 0) : 0)
+        + (list.size() > 48 ? list[48].get('amountCents', 0) : 0)
+        + (list.size() > 49 ? list[49].get('amountCents', 0) : 0);
+    }
     // i334 (Phase 1.1) brand money record: admin read/write ONLY.
     // Kept off the public-readable campaign doc so method/reference
     // never leak to promoters. Doc id = campaign id. Amount is
@@ -770,13 +982,20 @@ service cloud.firestore {
     // synced by the admin client from record-vs-budget truth and the
     // flip is audited in the same transaction (auditLogs rules above
     // enforce the audit fields); campaigns themselves stay admin-write.
+    // i377 append-only instalments377: amountCents = instalments sum
+    // (0 allowed only as cleared-with-history). Update may only APPEND
+    // (prefix immutable); a legacy doc's first instalment must equal
+    // its recorded amount, so migration cannot rewrite prior money.
+    // i378 delete DENIED (history is evidence; clear = reversal
+    // instalment); sum/size induction binds total = old + delta.
     match /campaignFunding/{campaignId} {
-      allow read, delete: if isAdmin();
+      allow read: if isAdmin();
+      allow delete: if false;
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['campaignId','amountCents','receivedDate','method','reference','updatedBy','updatedAt'])
+        && request.resource.data.keys().hasOnly(['campaignId','amountCents','receivedDate','method','reference','instalments377','updatedBy','updatedAt'])
         && request.resource.data.get('campaignId', campaignId) == campaignId
         && request.resource.data.amountCents is int
-        && request.resource.data.amountCents > 0
+        && request.resource.data.amountCents >= 0
         && request.resource.data.amountCents <= 1000000000
         && request.resource.data.receivedDate is string
         && request.resource.data.receivedDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
@@ -786,14 +1005,42 @@ service cloud.firestore {
         && request.resource.data.get('reference', '') is string
         && request.resource.data.get('reference', '').size() <= 120
         && request.resource.data.get('updatedBy', '') is string
-        && request.resource.data.get('updatedBy', '').size() <= 128;
+        && request.resource.data.get('updatedBy', '').size() <= 128
+        && request.resource.data.get('instalments377', []) is list
+        && request.resource.data.get('instalments377', []).size() >= 1
+        && request.resource.data.get('instalments377', []).size() <= 50
+        && request.resource.data.instalments377[request.resource.data.instalments377.size() - 1] is map
+        && request.resource.data.instalments377[request.resource.data.instalments377.size() - 1].keys().hasOnly(['amountCents','receivedDate','method','reference'])
+        && request.resource.data.instalments377[request.resource.data.instalments377.size() - 1].get('amountCents', 0) is int
+        && request.resource.data.instalments377[0] is map
+        && request.resource.data.instalments377[0].keys().hasOnly(['amountCents','receivedDate','method','reference'])
+        && request.resource.data.amountCents
+             == fundingSum378(request.resource.data.instalments377)
+        && request.resource.data.receivedDate
+             == request.resource.data.instalments377[request.resource.data.instalments377.size() - 1].get('receivedDate', '')
+        && request.resource.data.method
+             == request.resource.data.instalments377[request.resource.data.instalments377.size() - 1].get('method', '')
+        && request.resource.data.get('reference', '')
+             == request.resource.data.instalments377[request.resource.data.instalments377.size() - 1].get('reference', '')
+        && (resource == null
+            ? (request.resource.data.instalments377.size() == 1
+               && request.resource.data.amountCents > 0)
+            : (resource.data.get('instalments377', []).size() > 0
+               ? ((request.resource.data.instalments377.size()
+                     == resource.data.instalments377.size()
+                   || request.resource.data.instalments377.size()
+                     == resource.data.instalments377.size() + 1)
+                  && fundingPrefixOk377(request.resource.data.instalments377, resource.data.instalments377))
+               : (request.resource.data.instalments377.size() >= 1
+                  && request.resource.data.instalments377.size() <= 2
+                  && request.resource.data.instalments377[0].get('amountCents', -1) == resource.data.get('amountCents', -2))));
     }
     // i341 (1.5) promoter admin record: ownership code/strikes/warnings.
     // Admin read/write ONLY — code never on public creator doc.
     match /promoterAdmin341/{uid} {
       allow read, delete: if isAdmin();
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['uid','ownershipCode341','ownershipVerified341','strikes341','lastWarning341','suspendReason341','payoutHold343','reservePct343','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','ownershipCode341','ownershipVerified341','strikes341','lastWarning341','suspendReason341','payoutHold343','reservePct343','holdReason391','holdAt391','lastStrikeChange391','updatedAt']) // i391 hold/strike record
         && request.resource.data.get('uid', uid) == uid
         && request.resource.data.get('ownershipCode341', '') is string
         && request.resource.data.get('ownershipCode341', '').size() <= 20
@@ -803,7 +1050,16 @@ service cloud.firestore {
         && request.resource.data.get('lastWarning341', '') is string
         && request.resource.data.get('lastWarning341', '').size() <= 500
         && request.resource.data.get('suspendReason341', '') is string
-        && request.resource.data.get('suspendReason341', '').size() <= 500;
+        && request.resource.data.get('suspendReason341', '').size() <= 500
+        && request.resource.data.get('reservePct343', 0) is number // i376 dead field, still range-bound
+        && request.resource.data.get('reservePct343', 0) >= 0
+        && request.resource.data.get('reservePct343', 0) <= 100
+        && request.resource.data.get('holdReason391', '') is string
+        && request.resource.data.get('holdReason391', '').size() <= 500
+        && request.resource.data.get('holdAt391', '') is string
+        && request.resource.data.get('holdAt391', '').size() <= 40
+        && request.resource.data.get('lastStrikeChange391', '') is string
+        && request.resource.data.get('lastStrikeChange391', '').size() <= 500;
     }
     // i343 (2.7) money-email queue: admin only, sending off.
     match /mailQueue343/{id} {
@@ -843,6 +1099,59 @@ service cloud.firestore {
         && request.resource.data.ownerUid is string && request.resource.data.ownerUid.size() <= 128
         && request.resource.data.method in ['bKash','Nagad','Binance'];
       allow update, delete: if false;
+    }
+    // i377 duplicate-proof registry: admin read/write ONLY (canonical
+    // link + amounts never leak to promoters). Create registers the
+    // first money-released order for a canonical proof link; update
+    // may only refresh that same order's amount/views or APPEND an
+    // audited override (prefix immutable) — first registration can
+    // never be overwritten by a duplicate.
+    // i378 delete DENIED: a claim is forever, so a corrected-away
+    // proof can never be paid again; legitimate reuse is the audited
+    // override, never a release. Doc id pr2-sha256 of fingerprint378
+    // (platform:id); legacy pr- docs stay read-only claims.
+    match /proofRegistry377/{id} {
+      allow read: if isAdmin();
+      allow delete: if false;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['canonical377','fingerprint378','orderId','creatorUid','campaignId','amountCents','views377','overrides377','createdAt','updatedAt'])
+        && request.resource.data.fingerprint378 is string
+        && request.resource.data.fingerprint378.size() >= 3
+        && request.resource.data.fingerprint378.size() <= 600
+        && request.resource.data.canonical377 is string
+        && request.resource.data.canonical377.size() >= 3
+        && request.resource.data.canonical377.size() <= 500
+        && request.resource.data.orderId is string
+        && request.resource.data.orderId.size() >= 1
+        && request.resource.data.orderId.size() <= 200
+        && request.resource.data.get('creatorUid', '') is string
+        && request.resource.data.get('creatorUid', '').size() <= 128
+        && request.resource.data.get('campaignId', '') is string
+        && request.resource.data.get('campaignId', '').size() <= 200
+        && request.resource.data.amountCents is int
+        && request.resource.data.amountCents >= 0
+        && request.resource.data.amountCents <= 1000000000
+        && request.resource.data.get('views377', 0) is number
+        && request.resource.data.get('views377', 0) >= 0
+        && request.resource.data.get('overrides377', []) is list
+        && request.resource.data.get('overrides377', []).size() == 0;
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['canonical377','fingerprint378','orderId','creatorUid','campaignId','amountCents','views377','overrides377','createdAt','updatedAt'])
+        && request.resource.data.get('fingerprint378', '')
+             == resource.data.get('fingerprint378', '')
+        && request.resource.data.canonical377 == resource.data.canonical377
+        && request.resource.data.orderId == resource.data.orderId
+        && request.resource.data.get('creatorUid', '') == resource.data.get('creatorUid', '')
+        && request.resource.data.get('campaignId', '') == resource.data.get('campaignId', '')
+        && request.resource.data.amountCents is int
+        && request.resource.data.amountCents >= 0
+        && request.resource.data.amountCents <= 1000000000
+        && request.resource.data.get('overrides377', []) is list
+        && request.resource.data.get('overrides377', []).size() <= 20
+        && request.resource.data.get('overrides377', []).size()
+             >= resource.data.get('overrides377', []).size()
+        && fundingPrefixOk377(request.resource.data.get('overrides377', []),
+             resource.data.get('overrides377', [])); // i377 overrides append-only
     }
     match /{document=**} { allow read, write: if false; }
   }

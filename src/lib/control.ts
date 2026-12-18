@@ -29,16 +29,48 @@ export const ASSET_PACK_NOTE =
   "Use a public https link — the final logo file is still supplied in " +
   "the order room after selection.";
 
+// i384 logo URL hardening: the stored link sits on a public-readable
+// campaign doc and is loaded by admin + promoter browsers, so it must
+// be a plain public https URL — no embedded credentials (password
+// would be world-readable + sent as Basic auth), no private/reserved
+// IP or local hostname (brand-supplied link must not probe the
+// viewer's network), no whitespace/control/backslash smuggling (the
+// raw string is stored, so what validates must be what renders).
+// Hostname is parsed, not substring-matched: 10.evil.com is public,
+// 172.16.0.5 / [::1] / 169.254.169.254 are not.
+export function logoUrlOk384(raw: string): boolean {
+  const v = String(raw || "").trim();
+  if (!v || /[\s\u0000-\u001f\u007f\\]/.test(v)) return false;
+  let u: URL;
+  try { u = new URL(v); } catch { return false; }
+  if (u.protocol !== "https:" || u.username || u.password) return false;
+  const host = u.hostname.toLowerCase().replace(/\.$/, "");
+  if (!host || host === "localhost" || host.endsWith(".localhost")
+      || host.endsWith(".local") || host.endsWith(".internal")) return false;
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    if (a === 0 || a === 10 || a === 127 || a >= 240
+        || (a === 100 && b >= 64 && b <= 127) // CGNAT 100.64/10
+        || (a === 169 && b === 254) // link-local / cloud metadata
+        || (a === 172 && b >= 16 && b <= 31) // 172.16/12
+        || (a === 192 && b === 168)
+        || (a === 198 && (b === 18 || b === 19))) return false; // benchmarking
+    return true;
+  }
+  if (host.startsWith("[")) { // IPv6 literal (hostname keeps brackets)
+    const h6 = host.slice(1, -1);
+    if (h6 === "::1" || h6 === "::" || /^fe[89ab]/.test(h6) // loopback/unspec/link-local fe80::/10
+        || /^f[cd]/.test(h6) // unique-local fc00::/7
+        || h6.startsWith("::ffff:")) return false; // v4-mapped: judge the v4 form, never trust it
+    return true;
+  }
+  return host.includes("."); // bare intranet name (https://router/logo.png) is not public
+}
+
 export function validateAssetPack(p: AssetPack): string[] {
   const errs: string[] = [];
-  if (p.logoLink.trim()) {
-    let ok = false;
-    try {
-      const u = new URL(p.logoLink.trim());
-      ok = u.protocol === "https:" && !/localhost|127\.0\.0\.1|192\.168\.|10\./.test(u.hostname);
-    } catch { ok = false; }
-    if (!ok) errs.push("assetErrLink");
-  }
+  if (p.logoLink.trim() && !logoUrlOk384(p.logoLink)) errs.push("assetErrLink");
   if (p.colour.trim() && !/^#?[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(p.colour.trim())) errs.push("assetErrColour");
   if (p.tagline.trim().length > 80) errs.push("assetErrTagline");
   if (p.donts.trim().length > 200) errs.push("assetErrDonts");
