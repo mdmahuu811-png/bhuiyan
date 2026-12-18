@@ -8016,3 +8016,20 @@ html[data-theme="dark"] .pf306-cam,html[data-theme="dark"] .dash-in77 .pf306-cam
  .camp404-sec .camp298-toolbar,.camp404-sec .camp299-toolbar,.camp404-sec .camp302-toolbar,.camp404-sec .camp303-toolbar,.camp404-sec .camp302-pillsrow{position:static}
  .camp404-sec .camp302-pillsrow{padding:10px 0}
 }
+
+/* i402 owner 2026-12-18: category pill never overlaps logo.
+   Hero becomes a two-column grid: pill row + title in the left
+   column, logo fully visible in its own right column with a clear
+   gap. Pill can wrap below itself, never over the logo. */
+.camp403-hero{display:grid;grid-template-columns:minmax(0,1fr) 84px;column-gap:10px;padding:10px 12px 0;overflow:hidden}
+.camp403-logo{position:static;grid-column:2;grid-row:1/span 2;align-self:start;justify-self:end;width:84px;height:30px;margin:0}
+.camp403-mono{grid-column:2;grid-row:1/span 2;position:static;transform:none;align-self:start;justify-self:center;line-height:30px}
+.camp403-top{grid-column:1;grid-row:1;flex-wrap:wrap;row-gap:5px;margin-bottom:4px;min-width:0}
+.camp403-cat{max-width:100%;flex:0 1 auto}
+.camp403-topright{flex:none}
+.camp403-title{grid-column:1;grid-row:2;min-width:0}
+.camp403-desc{display:none}
+@media(max-width:480px){
+ .camp403-hero{grid-template-columns:minmax(0,1fr) 74px;column-gap:9px;padding:9px 11px 0}
+ .camp403-logo{width:74px;height:28px}
+}
