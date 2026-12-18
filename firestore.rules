@@ -195,6 +195,47 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(uid))
         && get(/databases/$(database)/documents/users/$(uid)).data.get('suspended', false) == true;
     }
+    // i402 path interpolation fix: Firestore rules paths accept a
+    // single variable only, never a dotted field expression —
+    // that is a compile error. These helpers take
+    // the id as a parameter and use $(campaignId) etc. Logic identical
+    // to the inlined checks they replace.
+    function campaignOpen402(campaignId) {
+      return exists(/databases/$(database)/documents/campaigns/$(campaignId))
+        && get(/databases/$(database)/documents/campaigns/$(campaignId)).data.get('status', 'live') is string
+        && !(get(/databases/$(database)/documents/campaigns/$(campaignId)).data.get('status', 'live').lower()
+             in ['closed', 'expired', 'archived', 'paused', 'completed', 'complete', 'cancelled', 'canceled', 'draft', 'hidden']);
+    }
+    function campaignDeadlineOk402(campaignId, deliveryDate) {
+      return !(get(/databases/$(database)/documents/campaigns/$(campaignId)).data.get('deadlineDate', '') is string)
+        || get(/databases/$(database)/documents/campaigns/$(campaignId)).data.get('deadlineDate', '').size() < 10
+        || deliveryDate <= get(/databases/$(database)/documents/campaigns/$(campaignId)).data.get('deadlineDate', '');
+    }
+    function orderDisputable402(orderId, uid) {
+      return exists(/databases/$(database)/documents/orders/$(orderId))
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.creatorUid == uid
+        && !(get(/databases/$(database)/documents/orders/$(orderId)).data.get('status', '')
+             in ['paid','Paid','payment sent','payout sent','cancelled','canceled','Cancelled','rejected','Rejected','declined','expired','withdrawn','refunded','Refunded']);
+    }
+    function payoutHold402(ownerUid) {
+      return exists(/databases/$(database)/documents/promoterAdmin341/$(ownerUid))
+        && get(/databases/$(database)/documents/promoterAdmin341/$(ownerUid)).data.get('payoutHold343', false) == true;
+    }
+    function ledgerExists402(uid) {
+      return exists(/databases/$(database)/documents/payoutLedger353/$(uid));
+    }
+    function ledgerData402(uid) {
+      return get(/databases/$(database)/documents/payoutLedger353/$(uid)).data;
+    }
+    function ledgerAfterData402(uid) {
+      return getAfter(/databases/$(database)/documents/payoutLedger353/$(uid)).data;
+    }
+    function userData402(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+    function userAfterData402(uid) {
+      return getAfter(/databases/$(database)/documents/users/$(uid)).data;
+    }
     // i315 username registry ownership. getAfter/existsAfter so claiming
     // usernames/{name} in the SAME batch/transaction as the profile save
     // passes; an already-owned registry doc also passes unchanged.
@@ -408,13 +449,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','platformLink','platform','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt']) && request.resource.data.get('platform', '') in ['', 'Facebook', 'TikTok', 'YouTube'] // i402 chosen platform
         // i234+i387 campaign must exist and be open; status compared
       // lowercased so "Closed"/"Paused"/"archived" cannot be applied to
-        && exists(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId))
-        && (get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live') is string
-             && !(get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('status', 'live').lower()
-             in ['closed', 'expired', 'archived', 'paused', 'completed', 'complete', 'cancelled', 'canceled', 'draft', 'hidden']))
-        && (!(get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('deadlineDate', '') is string)
-             || get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('deadlineDate', '').size() < 10
-             || request.resource.data.get('deliveryDate', '') <= get(/databases/$(database)/documents/campaigns/$(request.resource.data.campaignId)).data.get('deadlineDate', '')); // i401 delivery never after campaign deadline (ISO lexical)
+        && campaignOpen402(request.resource.data.campaignId)
+        && campaignDeadlineOk402(request.resource.data.campaignId, request.resource.data.get('deliveryDate', '')); // i401 delivery never after campaign deadline (ISO lexical)
       // i226 promoter may only withdraw own application; selection is admin.
       // i319 (0.6) admin selection (->selected) is denied when the
       // promoter is suspended or the campaign is not open, mirroring
@@ -426,10 +462,7 @@ service cloud.firestore {
                      || resource.data.get('creatorUid', '').size() == 0
                      || isSuspended(resource.data.creatorUid)
                      || !(resource.data.get('campaignId', '') is string)
-                     || !(exists(/databases/$(database)/documents/campaigns/$(resource.data.campaignId))
-                          && (get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live') is string
-                               && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live').lower()
-                               in ['closed','expired','archived','paused','completed','complete','cancelled','canceled','draft','hidden']))
+                     || !campaignOpen402(resource.data.campaignId)
                           // i387 select only FROM waiting (store mirror):
                           // a rejected/withdrawn application can never
                           // be flipped to selected by a direct write.
@@ -461,13 +494,8 @@ service cloud.firestore {
             && request.resource.data.get('deliveryDate', '') is string && request.resource.data.get('deliveryDate', '').matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
             && request.resource.data.get('briefVersion', '') is string && request.resource.data.get('briefVersion', '').size() <= 80
         && request.resource.data.get('platformLink', '') is string && request.resource.data.get('platformLink', '').size() <= 300 && request.resource.data.get('platformLink', '').matches('https://[^ ]+[.][^ ]+') // i401m reapply https parity
-            && exists(/databases/$(database)/documents/campaigns/$(resource.data.campaignId))
-            && (get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live') is string
-                 && !(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('status', 'live').lower()
-                 in ['closed', 'expired', 'archived', 'paused', 'completed', 'complete', 'cancelled', 'canceled', 'draft', 'hidden']))
-            && (!(get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('deadlineDate', '') is string)
-                 || get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('deadlineDate', '').size() < 10
-                 || request.resource.data.get('deliveryDate', '') <= get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.get('deadlineDate', ''))); // i401m reapply delivery never after deadline
+            && campaignOpen402(resource.data.campaignId)
+            && campaignDeadlineOk402(resource.data.campaignId, request.resource.data.get('deliveryDate', ''))); // i401m reapply delivery never after deadline
     }
     match /orders/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid); // i232 promoter-only
@@ -660,13 +688,10 @@ service cloud.firestore {
         && request.resource.data.detail is string && request.resource.data.detail.size() > 0 && request.resource.data.detail.size() <= 4000
         && request.resource.data.evidenceLink is string && request.resource.data.evidenceLink.size() <= 500
         && request.resource.data.keys().hasOnly(['orderId', 'reason', 'detail', 'evidenceLink', 'raisedBy', 'status', 'createdAt'])
-        && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderId))
-        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.creatorUid == request.auth.uid
         // i319 (0.7) dispute create denied on a hard-terminal order
         // (paid/cancelled/closed); completed/pending-payment stay
         // disputable, mirroring createDisputeDoc.
-        && !(get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.get('status', '')
-             in ['paid','Paid','payment sent','payout sent','cancelled','canceled','Cancelled','rejected','Rejected','declined','expired','withdrawn','refunded','Refunded']);
+        && orderDisputable402(request.resource.data.orderId, request.auth.uid);
     }
     // Payout requests: owner creates/reads, admin processes.
     match /payoutRequests/{id} {
@@ -685,14 +710,14 @@ service cloud.firestore {
         && request.resource.data.amountCents is int && request.resource.data.amountCents > 0
         && request.resource.data.amountCents <= 1000000 // i353 sane cap $10,000
         && request.resource.data.grossCents234 is int && request.resource.data.grossCents234 >= request.resource.data.amountCents // i250 gross snapshot bound
-        && exists(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid))
-        && request.resource.data.grossCents234 == get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('grossCents353', -1)
-        && request.resource.data.amountCents <= get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('grossCents353', 0)
-             - get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('heldCents353', 0)
-        && getAfter(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('grossCents353', -1)
-             == get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('grossCents353', -2)
-        && getAfter(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('heldCents353', -1)
-             == get(/databases/$(database)/documents/payoutLedger353/$(request.auth.uid)).data.get('heldCents353', 0) + request.resource.data.amountCents
+        && ledgerExists402(request.auth.uid)
+        && request.resource.data.grossCents234 == ledgerData402(request.auth.uid).get('grossCents353', -1)
+        && request.resource.data.amountCents <= ledgerData402(request.auth.uid).get('grossCents353', 0)
+             - ledgerData402(request.auth.uid).get('heldCents353', 0)
+        && ledgerAfterData402(request.auth.uid).get('grossCents353', -1)
+             == ledgerData402(request.auth.uid).get('grossCents353', -2)
+        && ledgerAfterData402(request.auth.uid).get('heldCents353', -1)
+             == ledgerData402(request.auth.uid).get('heldCents353', 0) + request.resource.data.amountCents
         && request.resource.data.idempotencyKey is string && request.resource.data.idempotencyKey.matches('[A-Za-z0-9_-]{16,80}')
         && id == 'pay-' + request.auth.uid + '-' + request.resource.data.idempotencyKey
         && request.resource.data.keys().hasOnly(['amountCents', 'method', 'account', 'holderName', 'reference', 'ownerUid', 'status', 'idempotencyKey', 'grossCents234', 'createdAt'])
@@ -701,9 +726,9 @@ service cloud.firestore {
         // i371 destination must equal the SAVED wallet for the method
         // (when one is saved) — a fresh unsaved destination can never
         // drain a payout, mirroring createPayoutDocIdempotent98.
-        && (walletNums324(get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+        && (walletNums324(userData402(request.auth.uid))
               .get(request.resource.data.method, '') == ''
-            || walletNums324(get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+            || walletNums324(userData402(request.auth.uid))
               .get(request.resource.data.method, '') == request.resource.data.account)
         // i255 destination format matches producer (wallet150): BD wallet
         // is 01[3-9]xxxxxxxx with a holder name; Binance is email or
@@ -722,11 +747,11 @@ service cloud.firestore {
         // above the (recomputed) gross snapshot; the client writes
         // the exact recomputed held+amount, and any drift between
         // counter and payout docs hard-blocks payment at record time.
-        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0) is int
-        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
-             == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
+        && userAfterData402(request.auth.uid).get('payoutReservedCents234', 0) is int
+        && userAfterData402(request.auth.uid).get('payoutReservedCents234', 0)
+             == userData402(request.auth.uid).get('payoutReservedCents234', 0)
                 + request.resource.data.amountCents // i353 exact increase only
-        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('payoutReservedCents234', 0)
+        && userAfterData402(request.auth.uid).get('payoutReservedCents234', 0)
              <= request.resource.data.grossCents234;
       // i322 (0.3+0.4) admin update, two shapes only:
       // A) non-money status move (status/updatedAt): never INTO paid
@@ -775,8 +800,7 @@ service cloud.firestore {
           && resource.data.get('status', '') in ['requested','processing','approved','pending','scheduled','in progress','Requested','Processing','Approved','Pending','Scheduled','In progress','PENDING','in_progress','IN PROGRESS','In Progress','REQUESTED','PROCESSING','APPROVED','SCHEDULED'] // i322+i371 legacy pending variants payable, terminal variants excluded
           && !killPaused324('payouts') // i353 kill switch payouts leg in rules
           && !(resource.data.ownerUid is string
-               && exists(/databases/$(database)/documents/promoterAdmin341/$(resource.data.ownerUid))
-               && get(/databases/$(database)/documents/promoterAdmin341/$(resource.data.ownerUid)).data.get('payoutHold343', false) == true) // i353 hold backstop
+               && payoutHold402(resource.data.ownerUid)) // i353 hold backstop
           && request.resource.data.get('paidCents322', 0) is int
           && request.resource.data.get('paidCents322', 0) > resource.data.get('paidCents322', 0)
           && request.resource.data.get('paidCents322', 0)
