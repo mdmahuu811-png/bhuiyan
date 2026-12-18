@@ -54,7 +54,7 @@ import {
   fetchReportTarget391, executeReportAction391, type ReportTarget391, // i391 R19
   fetchOrphanReportStatus391, closeOrphanReportStatus391,
   setPayoutHold391, removeStrike391, refreshPages391,
-  deletionResidual392, announcementAudience392, // i392 R20
+  deletionResidual392, announcementAudience392, deletionActiveOrders398, // i392 R20 + i402 shared deletion-active
   fetchAnnouncementAudience392, budgetCommitments392,
   fetchAdminPayoutsByIds392, runMissingIds392, linkHost392,
   dryRunLegacyBackfill385, applyLegacyBackfill385, promoterMoney385,
@@ -255,6 +255,7 @@ html[data-theme="dark"] .adm339-triage-row:hover{background:#1e1a38}
 @media(pointer:coarse) and (max-height:500px){.adm308{--adm371-hdr:52px;--adm371-tab:68px}}
 .adm308-tabs{top:calc(var(--adm371-hdr) + env(safe-area-inset-top))}
 .adm371-result{position:sticky;top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 70px);z-index:7;margin-bottom:12px}
+@media(min-width:1024px){.adm371-result{position:static} .adm308-card,.adm308 .panel{scroll-margin-top:calc(var(--adm371-hdr) + 150px)}} /* i402 wrapped desktop tab bar: result never overlaps it, anchors clear it */
 .adm308-card{scroll-margin-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 140px)}
 .adm308-sticky{bottom:calc(var(--adm371-tab) + env(safe-area-inset-bottom))}
 .adm371-preview{position:sticky;bottom:calc(var(--adm371-tab) + env(safe-area-inset-bottom) + 8px);z-index:3}
@@ -262,7 +263,7 @@ html[data-theme="dark"] .adm339-triage-row:hover{background:#1e1a38}
 .adm308 .badge{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.35;align-items:center;justify-content:center}
 .adm308 .badge.amber{background:#fffbeb!important;color:#b45309!important}
 html[data-theme="dark"] .adm308 .badge.amber{background:#2a2110!important;color:#fcd34d!important}
-.adm308-kpi b{font-size:clamp(17px,5.2vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.25}
+.adm308-kpi b{font-size:clamp(15px,4.6vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25} /* i402 $17,000.00 never wraps mid-number */
 @media(min-width:720px){.adm308-kpi b{font-size:clamp(20px,2.4vw,28px)}}
 @media(min-width:1200px){.adm308-kpi b{font-size:clamp(24px,2.2vw,32px)}}
 .adm308 summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;overflow-wrap:anywhere}
@@ -505,6 +506,10 @@ const ERR309: Record<string, string> = {
   "recount-amount-unchanged386": "⛔ New amount equals the current amount — nothing to adjust. / নতুন amount আগেরটাই — বদলানোর কিছু নেই।",
   "recount-not-approved386": "⛔ Recount adjustment is for approved/available orders only — before approval, set the amount in the Approve form. Nothing was saved. / Approve-এর আগে Approve form-এই amount ঠিক করুন। কিছু সেভ হয়নি।",
   "recount-payout-open386": "⛔ A payout request is open for this promoter — complete or fail it first, then adjust. Nothing was saved. / এই promoter-এর payout request খোলা আছে — আগে সেটা শেষ/fail করুন, তারপর adjust। কিছু সেভ হয়নি।",
+  "insufficient-available": "⛔ Withdraw amount is more than the available balance (recomputed from approved orders minus held/paid). Nothing was requested. / Available balance-এর বেশি withdraw হবে না — কিছু রিকোয়েস্ট হয়নি।",
+  "invalid-payout-request": "⛔ Withdraw request is invalid — check method, amount, account number and holder name. Nothing was requested. / Withdraw তথ্য ঠিক নেই — method/amount/account/name যাচাই করুন।",
+  "payout-idempotency-mismatch": "⛔ This withdraw retry carries different amount/method/account than the original request — refresh and check the existing request before trying again. Nothing new was requested. / Retry-তে আগের request-এর সঙ্গে amount/method/account মিলছে না — refresh করে আগেরটা দেখুন।",
+  "payout-ledger-not-seeded353": "⛔ Payout ledger is not seeded for this promoter yet — admin: tap Ledger sync on the promoter first, then the promoter can withdraw. Nothing was requested. / Ledger seed হয়নি — admin আগে Ledger sync করুন।",
   "ticket-replies-full398": "⛔ This ticket is near the 200-reply cap — admin reply stopped so the promoter can still reply. Close it and ask for a fresh ticket. Nothing was sent. / Ticket প্রায় 200 reply-এর সীমায় — promoter-এর reply-এর জায়গা রাখতে admin reply বন্ধ। কিছু পাঠানো হয়নি।",
   "report-already-actioned398": "⚠️ This report already had a different action executed — reopen it and check the target again before another action. Nothing was executed. / এই report-এ আগেই অন্য action হয়েছে — reopen করে আবার target যাচাই করুন।",
   "recount-below-held386": "⛔ Adjustment would make earned gross lower than money already held/paid out — that money cannot be un-earned. Nothing was saved. / এই adjustment-এ মোট earned, আগেই দেওয়া/held টাকার নিচে নেমে যাবে — বন্ধ। কিছু সেভ হয়নি।",
@@ -537,8 +542,13 @@ const payoutDetailText377 = (msg: string): string | null => {
 };
 const errText309 = (err: unknown) => {
   const m = (err as Error)?.message || "";
-  if (m.startsWith("deletion-active-orders398|")) // i398 active count named
-    return `⛔ ${m.split("|")[1] || "?"} active order(s) still open (checking/pending/disputed/unknown) — deletion cannot be marked handled until every order is paid or closed. Nothing was handled. / এখনো active order খোলা আছে — সব order paid/closed না হলে deletion handled হবে না।`;
+  if (m.startsWith("funding-nonce-amount-mismatch398|")) { // i402 changed amount after ambiguous timeout
+    const [, marker398, attempted398, current398] = m.split("|").map(Number);
+    return `⛔ This funding save already went through with total ${marker398 < 0 ? "unknown" : money308(marker398)} — your changed total ${money308(attempted398 || 0)} was NOT added (current recorded total ${money308(current398 || 0)}). Nothing was double-added. Refresh, reopen the campaign, check the instalment history, then add only the difference as a new instalment. / আগের save-টাই recorded হয়েছে — বদলানো amount যোগ হয়নি, double-ও হয়নি। Refresh করে campaign আবার খুলে history দেখে শুধু পার্থক্যটা নতুন instalment হিসেবে যোগ করুন।`; }
+  if (m.startsWith("deletion-active-orders398|")) { // i402 active count + amounts named
+    const [, count398, gross398, paid398, rest398, unknown398] =
+      m.split("|").map(Number);
+    return `⛔ ${count398 || "?"} active order(s) still open (checking/pending/disputed/unknown) — gross ${money308(gross398 || 0)} · paid ${money308(paid398 || 0)} · remaining ${money308(rest398 || 0)}${unknown398 ? ` · ⚠️ ${unknown398} order(s) with unknown amount` : ""}. Deletion cannot be marked handled until every order is paid or closed. Nothing was handled. / এখনো active order খোলা আছে — সব order paid/closed না হলে deletion handled হবে না।`; }
   return dupProofText377(m) || payoutDetailText377(m) || ERR309[m] || m
     || "sync error — check connection/permissions";
 };
@@ -1791,6 +1801,20 @@ export default function P() {
       .forEach((a) => m.set(a.campaignId, (m.get(a.campaignId) || 0) + 1));
     return m;
   }, [apps]);
+  // i402 applied counter truth: not-loaded = "…", truncated = "N+",
+  // never a fake 0 while the applications queue is still loading.
+  const appliedLabel402 = (campId: string) => !pageMeta329.applications?.loaded
+    ? "…" : `${appliedCount.get(campId) || 0}${pageMeta329.applications?.hasMore ? "+" : ""}`;
+  // i402 committed cap exposure: selected promoters can each earn up
+  // to cap — Σ selected × floor(budget/slots) over live+paused.
+  // Unknown (—) until campaigns queue is fully loaded.
+  const capExposure402 = pageMeta329.campaigns?.loaded
+      && !pageMeta329.campaigns?.hasMore
+    ? camps.filter((c) => ["live", "paused"].includes(c.status))
+        .reduce((sum, c) => sum + (c.creatorsNeeded
+          ? Math.floor((c.budgetCents ?? Math.round((c.budget || 0) * 100))
+              / c.creatorsNeeded) * (c.selected || 0) : 0), 0)
+    : null;
   const liabFallback362 = (!liab334?.liability
       && pageMeta329.orders?.loaded && pageMeta329.payouts?.loaded)
     ? liabilityFromDocs334(orders, payouts) : null; // i390 one-sided fallback understated Σ owed
@@ -2429,6 +2453,8 @@ export default function P() {
                   ? "⚠️ Shortfall vs owed / দায়ের তুলনায় ঘাটতি" : "Coverage vs owed / দায়ের তুলনায় কভারেজ"}</span></div>
               <div className="adm308-kpi"><b>{liab334?.liveBudgetCents != null ? money308(liab334.liveBudgetCents) : "—"}</b>
                 <span>Live + paused campaign budgets / Live + paused বাজেট</span></div>
+              <div className="adm308-kpi"><b>{capExposure402 !== null ? money308(capExposure402) : "—"}</b>
+                <span>Committed cap exposure, live+paused (selected × cap) / Committed cap exposure{capExposure402 === null ? " — campaigns not fully loaded / পুরো লোড হয়নি" : ""}</span></div>
               <div className="adm308-kpi"><b>{liabShow362 && liabShow362.disputedCents !== null ? money308(liabShow362.disputedCents) : "—"}</b>
                 <span>Disputed (at stake, not in Σ owed) / Disputed (মোট দায়ে নেই)</span></div>
             </div>
@@ -2549,7 +2575,7 @@ export default function P() {
             </div>}
           </div>
           <div className="adm308-acts">
-            <button className="btn btn-purple" disabled={!!busy} onClick={async () => { if (!(await discardForm309())) return; newCampKey311(); setShowForm(true); setEditId(null); setCloneFrom388(""); setForm(emptyForm308()); syncCampRaw383(emptyForm308()); formSnapRef376.current=JSON.stringify(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; goTab329("campaigns"); }}>＋ New Campaign</button>
+            <button className="btn btn-purple" disabled={!!busy} onClick={async () => { if (!(await discardForm309())) return; newCampKey311(); fundNonceRef398.current = ""; setShowForm(true); setEditId(null); setCloneFrom388(""); setForm(emptyForm308()); syncCampRaw383(emptyForm308()); formSnapRef376.current=JSON.stringify(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; goTab329("campaigns"); }}>＋ New Campaign</button>
             <button className="btn btn-ghost" disabled={!!busy || refreshing390 > 0} onClick={() => refresh()}>{refreshing390 > 0 ? "↻ Refreshing… / রিফ্রেশ হচ্ছে…" : "↻ Refresh data"}</button>
           </div>
         </>}
@@ -2558,7 +2584,7 @@ export default function P() {
           <div className="panel"><h3>Campaign moderation</h3>
             {pageMeta329.applications?.hasMore && <p className="adm308-muted">⚠️ Applied counts: loaded applications only.</p>}
             <div className="adm308-acts">
-              <button className="btn btn-purple" disabled={!!busy} onClick={async () => { if (showForm && !(await discardForm309())) return; if (!showForm) newCampKey311(); setShowForm(!showForm); setEditId(null); setCloneFrom388(""); setForm(emptyForm308()); syncCampRaw383(emptyForm308()); formSnapRef376.current=JSON.stringify(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; }}>
+              <button className="btn btn-purple" disabled={!!busy} onClick={async () => { if (showForm && !(await discardForm309())) return; if (!showForm) { newCampKey311(); fundNonceRef398.current = ""; } setShowForm(!showForm); setEditId(null); setCloneFrom388(""); setForm(emptyForm308()); syncCampRaw383(emptyForm308()); formSnapRef376.current=JSON.stringify(emptyForm308()); fundInitialRef334.current=JSON.stringify(emptyForm308().fundedRecord334); fundKnownRef334.current=true; }}>
                 {showForm ? "Close form" : "＋ New Campaign"}</button>
             </div>
             {showForm && <fieldset disabled={!!busy} style={{ marginTop: 16, border: 0, padding: 0, minWidth: 0 }}>
@@ -2723,7 +2749,7 @@ export default function P() {
                     : c.fundingKnown334 === false
                       ? <>🏦 Funding record unknown<br /></>
                       : <>🏦 No brand money record yet / এখনো টাকার রেকর্ড নেই<br /></>}
-                Slots {c.selected || 0}/{c.creatorsNeeded || 0} selected · {appliedCount.get(c.id) || 0} applied<br />
+                Slots {c.selected || 0}/{c.creatorsNeeded || 0} selected · {appliedLabel402(c.id)} applied<br />
                 Cap / promoter {c.creatorsNeeded ? money308(Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded)) : "—"}
                 {" "}· Cap exposure (selected × cap) {c.creatorsNeeded ? money308(Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded) * (c.selected || 0)) : "—"}
                 {" "}· Budget − cap exposure {money308((c.budgetCents ?? Math.round(c.budget * 100)) - (c.creatorsNeeded ? Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded) * (c.selected || 0) : 0))}
@@ -2747,7 +2773,7 @@ export default function P() {
                   const cap387 = c.creatorsNeeded
                     ? Math.floor((c.budgetCents ?? Math.round(c.budget * 100)) / c.creatorsNeeded) : 0;
                   return <><br /><span className="badge red">⛔ {deadlineState387(c.deadlineDate, todayDhaka314()) === "invalid" ? "Deadline invalid" : "Deadline passed"} — still live</span>
-                    {" "}Waiting applications {appliedCount.get(c.id) || 0} (loaded, cannot select)
+                    {" "}Waiting applications {appliedLabel402(c.id)} (loaded, cannot select)
                     {" "}· Selected-not-submitted {notSub387.length} (loaded orders)
                     {" "}· Cap at risk {money308(cap387 * notSub387.length)}
                     {pageMeta329.orders?.hasMore ? " (loaded orders only)" : ""}</>; })()}
@@ -2824,6 +2850,7 @@ export default function P() {
                   <b>{u?.name || a.creatorName || "Promoter"}</b> <SB329 status={a.status} /><ItemLink329 id={a.id} />
                   {a.status === "applied" && <> <AgeChip339 kind="application" createdAt={a.createdAt} /></>}
                   {u?.suspended && <span className="badge red">⛔ Suspended</span>}
+                  {(dupFlags341.get(a.creatorUid) || []).map((f) => <span key={f} className="badge amber">⚠️ duplicate: {f}</span>)}
                   {a.shortlisted308 && <span className="badge blue">⭐ shortlisted</span>}
                   {briefState311 === "changed" && <span className="badge amber"> ⚠️ terms changed since application</span>}
                   {briefState311 === "legacy" && <span className="badge gray"> brief version unknown (legacy)</span>}
@@ -3014,14 +3041,15 @@ export default function P() {
               {(o.proofLink || o.proof?.liveLink) && <div className="adm308-muted">
                 Proof: <a href={safeHref309(o.proof?.liveLink || o.proofLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>live post ↗</a><LinkHost392 url={o.proof?.liveLink || o.proofLink} />
                 {o.proof?.screenshotLink ? <> · <a href={safeHref309(o.proof.screenshotLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>screenshot ↗</a><LinkHost392 url={o.proof.screenshotLink} /></> : null}
-                {o.proof ? <><br />Placement: {o.proof.placement} · Logo {o.proof.logoSeconds}s
+                {o.proof ? <><br />Placement: {o.proof.placement} · Logo {o.proof.logoSeconds === 0 ? "full duration ✔" : `${o.proof.logoSeconds}s ⚠️ not full duration`}
+                  {!(/upper.?left|top.?left/i.test(o.proof.placement || "")) ? " ⚠️ placement is not upper-left — check against standard" : ""}
                   · Disclosure {o.proof.disclosureShown ? "✔" : "✖"} · Pinned comment {o.proof.pinnedComment ? "✔" : "✖"}</> : null}
               </div>}
               {/* i338 (1.3) one-glance verdict: proof + views + amount + cap */}
               <div className="adm338-verdict">
                 <div className="adm338-cell"><span>Proof / প্রমাণ</span>
                   <b>{proofUrl338 ? "✔ Submitted" : "— Not yet"}</b>
-                  <span>{o.proof ? `${o.proof.placement} · logo ${o.proof.logoSeconds}s` : proofUrl338 ? "live link below" : "waiting for promoter"}</span></div>
+                  <span>{o.proof ? `${o.proof.placement} · logo ${o.proof.logoSeconds === 0 ? "full duration" : o.proof.logoSeconds + "s ⚠️"}` : proofUrl338 ? "live link below" : "waiting for promoter"}</span></div>
                 <div className="adm338-cell"><span>Counted views / গণনা করা ভিউ</span>
                   <b>{viewsParseErr338 ? "⚠️ unreadable" : viewsEcho338(views)}</b>
                   <span>saved {viewsEcho338(o.countedViews || 0)}</span></div>
@@ -3429,6 +3457,7 @@ export default function P() {
               {run338 && p.id === nextRunId338 && <span className="badge green">▶ Next / পরেরটা</span>}
               {paid322 > 0 && st !== "paid" && <span className="badge amber">আংশিক পেইড · Partially paid</span>}
               {u?.suspended && <span className="badge red">⛔ Suspended / সাসপেন্ড</span>}
+              {(dupFlags341.get(p.ownerUid || "") || []).map((f) => <span key={f} className="badge amber">⚠️ duplicate: {f}</span>)}
               {cool324.cooling && <span className="badge amber">🧊 Wallet changed {ageText324(cool324.ageMs)} — cooling 48h / ওয়ালেট বদলেছে, cooling চলছে</span>}
               {!cool324.cooling && u?.walletChangedAt324 && <span className="badge">Wallet changed {ageText324(cool324.ageMs)}</span>}
               {changedBeforeWithdraw324 && <span className="badge amber">⚠️ Wallet changed after this request / রিকোয়েস্টের পর ওয়ালেট বদলেছে</span>}
@@ -3896,7 +3925,7 @@ export default function P() {
                       if (!await confirm309(
                       `Mark deletion handled for ${users.find((u) => u.uid === d.uid)?.name || d.uid}?
 `
-                      + `Active orders ${ready369 ? (dd369 as Promoter360_341).orders.filter((x) => !["paid", "payment sent", "payout sent", "cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(String(x.status || "").trim().toLowerCase().replace(/[_-]+/g, " "))).length : 0} · Available (unrequested) ${money308(avail369 - reserved369)} · Pending (approved) ${money308(pending369)} · Reserved ${money308(reserved369)} · Paid ${money308(paid369)} · Open disputes ${openDisp369}`
+                      + `Active orders ${ready369 ? (() => { const da402 = deletionActiveOrders398((dd369 as Promoter360_341).orders); return `${da402.count} (gross ${money308(da402.grossCents)} · paid ${money308(da402.paidCents)} · remaining ${money308(da402.remainingCents)}${da402.unknownCount ? ` · ⚠️ ${da402.unknownCount} unknown amount` : ""})`; })() : "?"} · Available (unrequested) ${money308(avail369 - reserved369)} · Pending (approved) ${money308(pending369)} · Reserved ${money308(reserved369)} · Paid ${money308(paid369)} · Open disputes ${openDisp369}`
                       + `${partial369 ? " (partial history — store re-checks settlement fresh)" : ""}
 Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                       act("deletion.handled", d.uid, () => markDeletionHandled308(d.uid, residual392),
@@ -3915,7 +3944,8 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
         {tab === "support" && <>
           <div className="panel"><h3>🎧 Support ticket queue</h3>
             {[...oldestFirst339(tickets.filter((t) => t.status === "open")),
-              ...oldestFirst339(tickets.filter((t) => t.status !== "open"))]
+              ...oldestFirst339(tickets.filter((t) => t.status === "answered")),
+              ...oldestFirst339(tickets.filter((t) => !["open", "answered"].includes(t.status)))]
               .filter(matchTicket380).map((tk) => {
               const expKey339 = "ticket:" + tk.id;
               const open339 = exp339[expKey339] ?? item329 === tk.id;
@@ -3924,7 +3954,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 <div className="adm339-row">
                   <span className="adm339-row-main">
                     <b>{tk.subject}</b> <SB329 status={tk.status} /><ItemLink329 id={tk.id} />
-                    {tk.status === "open" && <> <AgeChip339 kind="ticket" createdAt={tk.createdAt} /></>}
+                    {["open", "answered"].includes(tk.status) && <> <AgeChip339 kind="ticket" createdAt={tk.createdAt} /></>}
                     {/* i385 unsent draft visible while collapsed */}
                     {!open339 && (reply[tk.id] || "").trim() &&
                       <> <span className="badge amber">✏️ Draft ({(reply[tk.id] || "").trim().length}) / খসড়া</span></>}
@@ -3944,6 +3974,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 <div className="adm308-acts">{SUPPORT_MACROS342.map((m) => <button key={m} type="button" className="btn btn-ghost"
                   onClick={async () => setReply((prev384) => ({ ...prev384, [tk.id]:
                     macroAppend388(prev384[tk.id] || "", m) }))}>{cutSafe384(m.split(" / ")[0], 28)}…</button>)}</div>
+                {tk.status === "closed" && <p className="adm324-warn" role="alert">🔒 Ticket closed — Reopen first, then reply (reply never silently reopens). / Ticket closed — আগে Reopen, তারপর reply।</p>}
                 {!tk.ownerUid && <p className="adm324-warn" role="alert">⛔ No promoter account on this ticket — reply would reach nobody. / এই টিকিটে promoter account নেই — reply কারো কাছে যাবে না।</p>}
                 <textarea className="input" style={{ marginTop: 10 }} rows={3} placeholder="Reply as Support…"
                   id={`reply384-${tk.id}`}
@@ -3951,7 +3982,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   onChange={(e) => setReply((prev384) => ({ ...prev384, [tk.id]: e.target.value }))} />
                 <div className="adm308-muted" style={{ marginTop: 4 }}>{(reply[tk.id] || "").trim().length}/4000{(reply[tk.id] || "").trim().length > 4000 ? " — over limit, shorten / সীমার বেশি, ছোট করুন" : ""} · replies {tk.replies.length}/200{tk.replies.length >= 190 ? " ⛔ near cap — admin reply stopped so promoter can still reply / সীমার কাছে" : ""}</div>
                 <div className="adm308-acts">
-                  <button className="btn btn-purple" disabled={!!busy || !tk.ownerUid || tk.replies.length >= 190 || !(reply[tk.id] || "").trim() || (reply[tk.id] || "").trim().length > 4000} onClick={async () => {
+                  <button className="btn btn-purple" disabled={!!busy || tk.status === "closed" || !tk.ownerUid || tk.replies.length >= 190 || !(reply[tk.id] || "").trim() || (reply[tk.id] || "").trim().length > 4000} onClick={async () => {
                     const text = (reply[tk.id] || "").trim(); if (!text) return;
                     if (!replyIdRef384.current[tk.id])
                       replyIdRef384.current[tk.id] = "r384-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -4239,7 +4270,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 <option value="">Choose promoter…</option>
                 {notifTo && !users.some((u) => u.uid === notifTo) &&
                   <option value={notifTo}>Selected promoter ({notifTo.slice(0, 12)}…)</option>}
-                {users.map((u) => <option key={u.uid} value={u.uid}>{u.name}{u.username ? ` (@${u.username})` : ""}</option>)}
+                {[...users].sort((x, y) => (x.name || "").localeCompare(y.name || "") || (x.username || "").localeCompare(y.username || "")).map((u) => <option key={u.uid} value={u.uid}>{u.name}{u.username ? ` (@${u.username})` : ""} · {u.uid.slice(0, 6)}</option>)}
               </select></label>
               <label>Message<input className="input" value={notifText} onChange={(e) => setNotifText(e.target.value)}
                 placeholder="Message shown in their notifications"

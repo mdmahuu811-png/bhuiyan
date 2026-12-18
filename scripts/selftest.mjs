@@ -6191,5 +6191,13 @@ ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa
  ok('i402 lookalike hosts rejected',pl402.includes('host.endsWith(".facebook.com")')&&pl402.includes('host.endsWith(".tiktok.com")'));
  ok('i402 binance usd receipt no invented bdt',adm402.includes('binance402')&&adm402.includes('Binance USD: leave blank'));
 }
+{ // i402 admin audit round locks
+ const st402b=readFileSync('src/lib/store.ts','utf8'),adm402b=readFileSync('src/app/dashboard/admin/page.tsx','utf8');
+ ok('i402 funding nonce amount-bound',st402b.includes('fundingMarkerAmount398')&&st402b.includes('funding-nonce-amount-mismatch398')&&adm402b.includes('funding-nonce-amount-mismatch398|'));
+ ok('i402 deletion shared helper',st402b.includes('export function deletionActiveOrders398')&&adm402b.includes('deletionActiveOrders398((dd369'));
+ ok('i402 cap tile applied label dup cards',adm402b.includes('capExposure402')&&adm402b.includes('appliedLabel402')&&adm402b.includes('dupFlags341.get(a.creatorUid)')&&adm402b.includes('dupFlags341.get(p.ownerUid'));
+ ok('i402 withdraw errors notif sort ticket guard',adm402b.includes('"insufficient-available"')&&adm402b.includes('localeCompare(y.name')&&adm402b.includes('tk.status === "closed" || !tk.ownerUid'));
+ ok('i402 money nowrap sticky proof flag',adm402b.includes('white-space:nowrap')&&adm402b.includes('.adm371-result{position:static}')&&adm402b.includes('not full duration'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -1260,6 +1260,44 @@ export function orderMoneyState98(status: string): OrderMoney98 {
   return "held";
 }
 export const isHeldOrder98 = (status: string) => orderMoneyState98(status) === "held";
+// i402 ONE deletion-active definition (admin confirm + store check
+// share this, never two status lists): paid/excluded are finished;
+// a fully-paid legacy completed/pending-payment order (known
+// amounts, paid >= gross) is finished too and must not brick
+// deletion forever. Everything else blocks — checking/approved/
+// disputed/unknown work can still earn or be owed — and unknown
+// amounts fail closed (counted, flagged, never treated as $0 paid).
+export function deletionActiveOrders398(
+  orders: { status?: unknown; amountCents?: unknown; amount?: unknown;
+    paidCents311?: unknown }[]):
+  { count: number; grossCents: number; paidCents: number;
+    remainingCents: number; unknownCount: number } {
+  let count = 0, grossCents = 0, paidCents = 0, remainingCents = 0,
+    unknownCount = 0;
+  for (const o of orders || []) {
+    const st398 = orderMoneyState98(String(o?.status || ""));
+    if (st398 === "paid" || st398 === "excluded"
+        || orderMoneyState311(String(o?.status || "")) === "excluded") continue;
+    const grossKnown398 = o.amountCents !== undefined && o.amountCents !== null
+      ? Number.isInteger(o.amountCents) && Number(o.amountCents) >= 0
+      : (typeof o.amount === "number" && Number.isFinite(o.amount)
+          && o.amount >= 0)
+        || (typeof o.amount === "string" && o.amount.trim() !== ""
+          && Number.isFinite(Number(o.amount)) && Number(o.amount) >= 0);
+    const paidKnown398 = o.paidCents311 === undefined || o.paidCents311 === null
+      || (Number.isInteger(o.paidCents311) && Number(o.paidCents311) >= 0);
+    const gross398 = grossKnown398 ? centsOf250(o as never) : 0;
+    const paid398 = paidKnown398 && Number.isInteger(o.paidCents311)
+      ? Number(o.paidCents311) : 0;
+    if (st398 === "available" && grossKnown398 && paidKnown398
+        && paid398 >= gross398) continue; // fully-paid legacy spelling
+    count++; grossCents += gross398; paidCents += paid398;
+    if (grossKnown398 && paidKnown398)
+      remainingCents += Math.max(0, gross398 - paid398);
+    else unknownCount++; // unknown amount: block, never fake $0
+  }
+  return { count, grossCents, paidCents, remainingCents, unknownCount };
+}
 export type PayoutState98 = "paid" | "pending" | "failed" | "unknown";
 export function payoutStatus98(status: string): PayoutState98 {
   const v = normStatus98(status).replace(/\(demo\)/g, "").trim();
@@ -4209,6 +4247,16 @@ export function fundingSaveGuard379(input: { existingTotalCents: number;
     return "funded-negative-existing379";
   return null;
 }
+// i402 funding idempotency marker amount: the audit detail carries
+// the attempted total (recorded total on markers written before the
+// attempted field existed). Null = unreadable marker, fail closed —
+// a retry must never silently succeed on an unverifiable amount.
+export function fundingMarkerAmount398(detail: unknown): number | null {
+  const text398 = String(detail || "");
+  const m398 = /\battempted (-?\d+)c\b/.exec(text398)
+    || /\brecorded (-?\d+)c\b/.exec(text398);
+  return m398 ? Number(m398[1]) : null;
+}
 export type Liability334 = { availableCents: number; pendingCents: number;
   reservedCents: number; disputedCents: number | null; totalOwedCents: number;
   overReservedCents: number };
@@ -4917,6 +4965,13 @@ export async function saveCampaignFunding334(adminUid: string, campaignId: strin
               fundSnap377.data())
               .reduce((sum398, x398) => sum398 + x398.amountCents, 0)
           : 0;
+        // i402 same nonce + CHANGED amount must never silently
+        // succeed (new instalment lost on form reset) nor double-add.
+        const marker398 = fundingMarkerAmount398(
+          auditSnap398.data().detail);
+        if (marker398 === null || marker398 !== rec.amountCents)
+          throw new Error("funding-nonce-amount-mismatch398|"
+            + `${marker398 === null ? -1 : marker398}|${rec.amountCents}|${cur398}`);
         const truth398 = fundedTruth334({ budgetCents,
           fundedFlag: camp.funded,
           record: cur398 > 0 ? { ...rec, amountCents: cur398 } : null,
@@ -4955,7 +5010,7 @@ export async function saveCampaignFunding334(adminUid: string, campaignId: strin
         { actorUid: adminUid, actor: "admin",
           action: flipped ? "campaign.funded-flip334" : "campaign.funded-record334",
           target: campaignId,
-          detail: `state ${truth.state} recorded ${plan377.totalCents}c budget ${budgetCents}c`
+          detail: `state ${truth.state} recorded ${plan377.totalCents}c attempted ${rec.amountCents}c budget ${budgetCents}c`
             + ` instalments ${instalments378.length}`
             + (plan377.appended ? ` delta ${plan377.appended.amountCents}c ${plan377.appended.method} ${plan377.appended.receivedDate}` : " no-delta"),
           createdAt: serverTimestamp() }); // i334 reference stays out of audit detail
@@ -7296,15 +7351,11 @@ export async function markDeletionHandled308(uid: string,
       // unknown) blocks handled — a $0 checking order today can
       // still earn tomorrow; hiding the profile under it strands
       // the work. Only paid/excluded orders are truly finished.
-      const activeOrders398 = orders390.filter((x) => {
-        const st398 = String(x.status || "");
-        return orderMoneyState98(st398) !== "paid"
-          && orderMoneyState311(st398) !== "excluded";
-      }).length;
+      const active398 = deletionActiveOrders398(orders390);
       if (payoutOwed390 || disputeOpen390 || orderOwed390
-          || activeOrders398 > 0)
-        throw new Error(activeOrders398 > 0 && !orderOwed390
-          ? `deletion-active-orders398|${activeOrders398}`
+          || active398.count > 0)
+        throw new Error(active398.count > 0 && !orderOwed390
+          ? `deletion-active-orders398|${active398.count}|${active398.grossCents}|${active398.paidCents}|${active398.remainingCents}|${active398.unknownCount}`
           : "deletion-balance343");
     } catch (e353) {
       if ((e353 as Error)?.message === "deletion-balance343"
