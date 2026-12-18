@@ -313,11 +313,9 @@ html[data-theme="dark"] .adm322-acts{background:#17142b;border-top-color:#2e2a45
 html[data-theme="dark"] .adm397-box{background:#17142b;color:#f1f5f9}
 .adm397-msg{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.65;font-weight:600}
 .adm397-in{width:100%;min-height:54px;border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:14px;background:transparent;color:inherit}
-.adm397-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:0;background:inherit;padding:12px 0 calc(4px + env(safe-area-inset-bottom));z-index:2} /* i402 sticky: long confirm never pushes Cancel below fold */
+.adm397-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .adm397-acts .btn{flex:1 1 150px;min-height:54px;font-size:16px}
 @media print{.adm397-ovl{display:none!important}}
-.adm402-printonly{display:none}
-@media print{.adm402-screenonly{display:none!important}.adm402-printonly{display:inline!important}} /* i402 revealed account never prints full */
 `;
 const TABS308 = [ // i329 (0.10) money-first order, badges show waiting counts
   ["overview", "🏠 Overview"], ["payouts", "💰 Payouts"], ["orders", "🎬 Orders & Proof"],
@@ -690,8 +688,7 @@ export default function P() {
   const [annInvalid390, setAnnInvalid390] = useState(""); // i390 invalid expiry/target in saved doc
   const [annAudience392, setAnnAudience392] = useState<{ users: number | null; verified: number | null } | null>(null); // i392 exact recipient counts
   const [refreshing390, setRefreshing390] = useState(0); // i390 refresh in-flight count (button busy)
-  const [backupScope381, setBackupScope381] = useState("");
-  const [backupPart402, setBackupPart402] = useState(1); // i402 part export beyond cap // i381 "" = all collections, else one chunk
+  const [backupScope381, setBackupScope381] = useState(""); // i381 "" = all collections, else one chunk
   const [auditFilter342, setAuditFilter342] = useState("all");
   const [backupMsg368, setBackupMsg368] = useState(""); // i368 inline backup truth, never toast-only
   const [backupVerify382, setBackupVerify382] = useState(""); // i382 verify-only result, no writes
@@ -1130,19 +1127,30 @@ export default function P() {
   const [del360_369, setDel360_369] = useState<Record<string, Promoter360_341 | "loading" | "error">>({});
   const [exp339, setExp339] = useState<Record<string, boolean>>({});
   const [reveal339, setReveal339] = useState<Record<string, boolean>>({});
+  const verifySeq402r10 = useRef<Record<string, number>>({}); // i402r10 verify-doc race
+  const delSeq402r10 = useRef<Record<string, number>>({}); // i402r10 del360 race
   const loadVerifyDoc369 = async (uid: string) => { // i369 one promoter doc
+    // i402r10 slow earlier load / pre-refresh load never repopulates
+    const seq402r10 = (verifySeq402r10.current[uid] =
+      (verifySeq402r10.current[uid] || 0) + 1);
     setVerifyDoc369((m) => ({ ...m, [uid]: "loading" }));
     try { const found = await fetchAdminUsersByIds329([uid]);
+      if (verifySeq402r10.current[uid] !== seq402r10) return;
       if (found.length) { upsert329(setUsers, found, (u) => u.uid);
         setVerifyDoc369((m) => { const n = { ...m }; delete n[uid]; return n; }); }
       else setVerifyDoc369((m) => ({ ...m, [uid]: "missing" })); }
-    catch { setVerifyDoc369((m) => ({ ...m, [uid]: "error" })); }
+    catch { if (verifySeq402r10.current[uid] === seq402r10)
+      setVerifyDoc369((m) => ({ ...m, [uid]: "error" })); }
   };
   const loadDelAmounts369 = async (uid: string) => { // i369 deletion amounts first
+    const seq402r10 = (delSeq402r10.current[uid] =
+      (delSeq402r10.current[uid] || 0) + 1); // i402r10 stale amounts never actionable
     setDel360_369((m) => ({ ...m, [uid]: "loading" }));
     try { const d = await fetchPromoter360_341(uid);
-      setDel360_369((m) => ({ ...m, [uid]: d })); }
-    catch { setDel360_369((m) => ({ ...m, [uid]: "error" })); }
+      if (delSeq402r10.current[uid] === seq402r10)
+        setDel360_369((m) => ({ ...m, [uid]: d })); }
+    catch { if (delSeq402r10.current[uid] === seq402r10)
+      setDel360_369((m) => ({ ...m, [uid]: "error" })); }
   };
   const toggleSel339 = (queue: string, id: string, on: boolean) =>
     setSel339((m) => ({ ...m, [queue]: on
@@ -1468,6 +1476,7 @@ export default function P() {
     setSel339({}); // i339 bulk selection never survives a data refresh (bulk retain re-applies after)
     setP360_341({}); setDel360_369({}); setVerifyDoc369({}); // i371 360/verify caches never stale
     p360Seq402r8.current = {}; // i402r8 in-flight 360 loads cannot repopulate
+    verifySeq402r10.current = {}; delSeq402r10.current = {}; // i402r10 same for verify/del
     setRepTarget391({}); setOrphan391(null); setBackfill385(null); // i398 checked-target/orphan/dry-run never stale-actionable
     setSupportCamps360({}); setPreflight362(null); setLookupFail371([]);
     const tabOk375 = await loadTab329(active, true); // i371 last-updated only after queues actually loaded
@@ -1495,7 +1504,7 @@ export default function P() {
     const same398 = tabRef329.current === id; // i398 same-tab tap: no duplicate history, search kept
     tabRef329.current = id; setTab(id);
     if (!same398) { setQ(""); setItem329(""); setItemMiss398(""); // i313 search is per-section
-      setReveal339({}); setSel339({}); setResult362(null); // i402r8+i402 reveal/bulk/result never survive a tab switch
+      setReveal339({}); setSel339({}); // i402r8 revealed accounts + bulk picks never survive a tab switch invisibly
       try { window.history.pushState(null, "", `?tab=${id}`); } catch {}
       window.scrollTo({ top: 0 }); } // i374 tab switch never leaves owner deep in old queue
     el?.scrollIntoView({ block: "nearest", inline: "center",
@@ -1762,23 +1771,6 @@ export default function P() {
     more: ["disputes", "reports", "reviews", "audit log"], overview: [] };
   const searchTrunc380 = (TAB_QUEUES380[tab] || [])
     .filter((n) => trunc311.includes(n));
-  // i402 search match count per queue on this tab (loaded scope)
-  const searchCounts402: [string, number, number][] = !q.trim() ? [] : ({
-    payouts: [["payouts", payouts.filter(matchPayout380).length, payouts.length]],
-    orders: [["orders", orders.filter(matchOrder380).length, orders.length]],
-    applications: [["applications", apps.filter(match).length, apps.length]],
-    campaigns: [["campaigns", camps.filter(match).length, camps.length]],
-    promoters: [["verification", pending.filter(match).length, pending.length],
-      ["promoters", users.filter(match).length, users.length],
-      ["deletions", deletions.filter(matchDeletion380).length, deletions.length]],
-    support: [["tickets", tickets.filter(matchTicket380).length, tickets.length],
-      ["contact", contact.filter(match).length, contact.length]],
-    more: [["disputes", disputes.filter(matchDispute380).length, disputes.length],
-      ["reports", reports.filter(match).length, reports.length],
-      ["reviews", reviews.filter(match).length, reviews.length],
-      ["audit", audit.filter(match).length, audit.length]],
-    overview: [],
-  } as Record<string, [string, number, number][]>)[tab] || [];
   // i339 (1.2) triage tap: open the item's tab with ?tab=&item= sync.
   const goItem339 = (tabId: Tab308, id: string) => {
     tabRef329.current = tabId; setTab(tabId); setQ(""); setItem329(id);
@@ -2306,13 +2298,13 @@ export default function P() {
         return;
       }
       await act("admin.backup", "backup", async () => {
-        const b = await exportAdminBackup343({ only381: scope381, part402: backupPart402,
+        const b = await exportAdminBackup343({ only381: scope381,
           onProgress381: (col, done, total) =>
             setBackupMsg368(`💾 ${col} ✔ ${done}/${total} collections…`) });
         const blob381 = new Blob([JSON.stringify(b)],
           { type: "application/json" }); // i381 compact, not pretty
         downloadBlob381(blob381,
-          `iftopia-backup${scope381 ? `-${scope381}` : ""}${backupPart402 > 1 ? `-part${backupPart402}` : ""}-${stampDhaka381()}.json`);
+          `iftopia-backup${scope381 ? `-${scope381}` : ""}-${stampDhaka381()}.json`);
         const trunc380 = b.truncated.map((c) =>
           `${c} ${b.counts[c]}/${b.totals380[c] ?? "?"}`).join(", ");
         const detailAudit380 = await logAudit(user?.uid || "admin", user?.name || "Admin",
@@ -2466,10 +2458,10 @@ export default function P() {
               aria-label="Type here / এখানে লিখুন" />}
             <div className="adm397-acts">
               {dlg397.kind !== "alert" &&
-                <button type="button" className="btn btn-ghost" autoFocus={dlg397.kind === "confirm"}
+                <button type="button" className="btn btn-ghost"
                   onClick={() => dlg397.resolve(dlg397.kind === "prompt" ? null : false)}>
                   ✖ Cancel / বাতিল</button>}
-              <button type="button" autoFocus={dlg397.kind === "alert"} /* i402 confirm focuses Cancel: stray Enter never executes */
+              <button type="button" autoFocus={dlg397.kind !== "prompt"}
                 className={"btn " + (dlg397.msg.includes("⛔") ? "adm329-danger" : "btn-purple")}
                 onClick={() => dlg397.resolve(dlg397.kind === "prompt" ? dlgIn397 : true)}>
                 ✔ {dlg397.kind === "confirm" ? "Confirm / নিশ্চিত" : "OK / ঠিক আছে"}</button>
@@ -2528,7 +2520,7 @@ export default function P() {
           <button type="button" className="btn btn-ghost" style={{ minHeight: 44 }}
             onClick={() => setQ("")}>✖ Clear search / সার্চ মুছুন (“{q}”)</button></div>}
         {q.trim() && <p className="adm308-muted" role="status">
-          🔎 {searchCounts402.map(([n402, m402, t402]) => `${n402} ${m402}/${t402}`).join(" · ")} match — Search checks loaded records only{searchTrunc380.length > 0
+          🔎 Search checks loaded records only{searchTrunc380.length > 0
             ? ` — ⚠️ ${searchTrunc380.join(", ")} truncated, Load more or use full search below`
             : ""}. / সার্চ শুধু লোড করা রেকর্ডে।
           {" "}<button type="button" className="btn btn-ghost" style={{ minHeight: 44 }}
@@ -3702,7 +3694,7 @@ export default function P() {
                   reveal is a deliberate tap (audited), copy still works
                   masked, and the receipt sheet shows it at pay moment. */}
               <div className="adm308-muted">{p.method} · {reveal339[p.id]
-                ? <><span className="adm402-screenonly">{groupAccount322(p.account)}</span><span className="adm402-printonly">{maskAccount322(p.account)} (masked)</span></>
+                ? groupAccount322(p.account)
                 : `${maskAccount322(p.account)} (masked / masked আছে)`}
                 <button type="button" className="btn btn-ghost adm339-reveal"
                   aria-pressed={!!reveal339[p.id]}
@@ -3846,14 +3838,20 @@ export default function P() {
                     aria-busy={unknown369.some((u) =>
                       verifyDoc369[u.uid] === "loading")}
                     onClick={async () => { const uids369 = unknown369.map((u) => u.uid);
+                      const seqs402r10 = uids369.map((id) => // i402r10 bulk race guard
+                        verifySeq402r10.current[id] = (verifySeq402r10.current[id] || 0) + 1);
                       uids369.forEach((id) => setVerifyDoc369((m) => ({ ...m, [id]: "loading" })));
                       try { const found = await fetchAdminUsersByIds329(uids369);
-                        upsert329(setUsers, found, (u) => u.uid);
+                        const freshNow402r10 = uids369.filter((id, i) =>
+                          verifySeq402r10.current[id] === seqs402r10[i]);
+                        upsert329(setUsers, found.filter((f) =>
+                          freshNow402r10.includes(f.uid)), (u) => u.uid);
                         setVerifyDoc369((m) => { const n = { ...m };
-                          uids369.forEach((id) => { if (found.some((f) => f.uid === id)) delete n[id];
+                          freshNow402r10.forEach((id) => { if (found.some((f) => f.uid === id)) delete n[id];
                             else n[id] = "missing"; }); return n; }); }
                       catch { setVerifyDoc369((m) => { const n = { ...m };
-                        uids369.forEach((id) => { n[id] = "error"; }); return n; }); }
+                        uids369.filter((id, i) => verifySeq402r10.current[id] === seqs402r10[i])
+                          .forEach((id) => { n[id] = "error"; }); return n; }); }
                       // i385 success unmounts this button: restore
                       // keyboard place (Select-oldest, else heading)
                       setTimeout(() => {
@@ -3895,6 +3893,7 @@ export default function P() {
                   <span className="adm339-row-main">
                     <b>{u.name}</b> <SB329 status={u.status} /> <AgeChip339 kind="verification" createdAt={u.createdAt} />
                     {full313?.suspended && <span className="badge red">⛔ Suspended</span>}
+                    <DupBadge402 uid={u.uid} />{/* i402r10 duplicate state on the decision card itself */}
                     <br /><span className="adm308-muted">{u.username ? "@" + u.username : "no username"} · {u.category} · {u.location}</span>
                   </span>
                   <button type="button" className="btn btn-ghost adm339-expand"
@@ -3959,7 +3958,6 @@ export default function P() {
                   {Object.entries(u.socials).filter(([, v]) => v).map(([k, v]) => (
                     <span key={k}> · <a href={safeHref309(v)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a><LinkHost392 url={v} /></span>))}
                 </div>
-                <div className="adm308-muted">Reserved {u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown / অজানা"} · followers {u.followers || "—"}</div>
                 {(dupFlags341.get(u.uid) || []).map((f) => <span key={f} className="badge amber">{f}</span>)}
                 <span className="adm308-muted">{dupScope402(dupFlags341.get(u.uid) || [],
                   users.length, pageMeta329.promoters?.total ?? null)}</span>
@@ -4035,7 +4033,7 @@ export default function P() {
                     {adm?.suspendReason341 ? <><br />⛔ {adm.suspendReason341}</> : null}
                     {adm?.payoutHold343 ? <><br />❄ Payout hold ON{adm.holdAt391 ? ` · ${adm.holdAt391.slice(0, 10)}` : ""}{adm.holdReason391 ? ` · ${adm.holdReason391}` : ""}</> : null}
                     {adm?.lastStrikeChange391 ? <><br />⚠️ {adm.lastStrikeChange391}</> : null}
-                    <br />{adm?.ownershipVerified341 ? `✔ Channel ownership${adm.ownershipChannel402 ? ` · ${adm.ownershipChannel402}` : " (channel not recorded — re-verify)"}${adm.ownershipAt402 ? ` · ${adm.ownershipAt402.slice(0, 10)}` : ""}` : adm?.ownershipCode341 ? `Ownership code: ${adm.ownershipCode341}` : "Channel ownership: —"}
+                    <br />{adm?.ownershipVerified341 ? "✔ Channel ownership" : adm?.ownershipCode341 ? `Ownership code: ${adm.ownershipCode341}` : "Channel ownership: —"}
                     <div className="adm308-acts">
                       {!adm?.ownershipVerified341 && <button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
                         const code356 = adm?.ownershipCode341 || newOwnershipCode341(); // i356 code generated BEFORE notify
@@ -4049,10 +4047,8 @@ export default function P() {
                         await setPromoterAdmin341(u.uid, { ownershipCode341: code385, ownershipVerified341: false });
                         await load360_341(u.uid); }, { uid: u.uid, icon: "🔑", text: `Channel ownership check: put this code in your channel bio/about, then tell Support: ${code385}`, href: "/dashboard/support" }); }}>↻ New code</button>}
                       {!adm?.ownershipVerified341 && adm?.ownershipCode341 && <button className="btn btn-lime" disabled={!!busy} onClick={async () => { if (!await confirm309(`Code ${adm.ownershipCode341} seen on ${u.name}'s channel?`)) return;
-                        act("promoter.ownership-verified", u.uid, async () => { await setPromoterAdmin341(u.uid, { ownershipVerified341: true, ownershipCode341: "", ownershipChannel402: Object.entries(u.socials).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(" · ").slice(0, 600), ownershipAt402: new Date().toISOString() }); await load360_341(u.uid); },
+                        act("promoter.ownership-verified", u.uid, async () => { await setPromoterAdmin341(u.uid, { ownershipVerified341: true, ownershipCode341: "" }); await load360_341(u.uid); },
                         { uid: u.uid, icon: "✔", text: "Channel ownership verified ✔", href: "/dashboard/profile" }); }}>✔ Code seen</button>}
-                      {adm?.ownershipVerified341 && <button className="btn adm329-danger" disabled={!!busy} onClick={async () => { if (!await confirm309(`⛔ Revoke channel ownership for ${u.name}?\nRecorded: ${adm.ownershipChannel402 || "—"}\nThey must redo the code check. / Ownership বাতিল করবেন?`)) return;
-                        act("promoter.ownership-revoked402", u.uid, async () => { await setPromoterAdmin341(u.uid, { ownershipVerified341: false, ownershipCode341: "", ownershipChannel402: "", ownershipAt402: "" }); await load360_341(u.uid); }); }}>⛔ Revoke ownership</button>}
                       {isSelfTarget380(u.uid, (u as { email?: string }).email, user?.uid, user?.email)
                         ? <span className="badge">You / আপনি — warn/hold blocked</span>
                         : <><button className="btn btn-ghost" disabled={!!busy} onClick={async () => {
@@ -4665,8 +4661,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
               && !audit.some((e) => (auditFilter342 === "all" || e.action.includes(auditFilter342)) && match(e))
               && <p className="adm308-muted">No audit entries match filter “{auditFilter342}”{q.trim() ? ` + search “${q}”` : ""} in loaded {audit.length}. / মিল নেই।</p>}
           </details>
-          <div className="panel"><h3>💾 Backup export (inspection only — no restore yet) · Reconciliation</h3>
-            <p className="adm308-muted">⚠️ Export for inspection/record only: there is NO restore button yet, so this file alone cannot rebuild the site. Cap {BACKUP_CAP380.toLocaleString("en-US")} docs/collection (truncated collections are named, never silent); threads, savedSearches and Auth accounts are excluded. / Restore এখনো নেই — এই ফাইল দিয়ে site ফেরত আনা যাবে না।</p>
+          <div className="panel"><h3>💾 Backup · Reconciliation</h3>
             {backupMsg368 && <p className="adm324-warn" role="status">{backupMsg368}</p>}
             <div className="adm308-muted">{(() => { const r = reconcile343(payouts, orders);
               const full356 = money345?.payoutPaid != null && money345?.ordersPaid != null;
@@ -4689,11 +4684,8 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 <option value="">All collections ({BACKUP_COLS381.length})</option>
                 {BACKUP_COLS381.map((c) => <option key={c} value={c}>{c} only</option>)}
               </select></label>
-              <label>Part<input className="input" type="number" min="1" max="99" value={backupPart402}
-                aria-label="Backup part number" style={{ width: 72 }}
-                onChange={(e) => setBackupPart402(Math.max(1, Math.min(99, Math.floor(Number(e.target.value) || 1))))} /></label>
               <button className="btn btn-purple" disabled={!!busy}
-                onClick={runBackup381}>💾 Backup JSON{backupPart402 > 1 ? ` part ${backupPart402}` : ""}</button>
+                onClick={runBackup381}>💾 Backup JSON</button>
               {/* i382 verify-only: parse/check a backup file, no writes */}
               <label className="btn btn-ghost" style={{ minHeight: 48, display: "inline-flex", alignItems: "center", cursor: "pointer" }}>
                 🔎 Verify backup file / যাচাই
@@ -4824,13 +4816,8 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 ? "UID / email matched in the Binance app before sending / পাঠানোর আগে Binance অ্যাপে UID/ইমেইল মিলিয়েছি"
                 : `Holder name matched in the ${paySheet322.method} app before sending / পাঠানোর আগে ${paySheet322.method} অ্যাপে নাম মিলিয়েছি`}</span>
             </label>
-            {(sheetErrs322.length > 0 || payPre378?.loading || payPreHard378(paySheet322).length > 0) &&
-              <div className="adm322-warn" role="alert">{[ // i402 Save-disabled reasons always shown, never hidden
-                ...(payPre378?.loading ? ["⏳ Preflight checking… / যাচাই চলছে"] : []),
-                ...payPreHard378(paySheet322).map((c402) => errText309(new Error(c402))),
-                ...sheetErrs322.slice(0, 3).map((c402) => errText309(new Error(c402))),
-                ...(sheetErrs322.length > 3 ? [`+${sheetErrs322.length - 3} more / আরো আছে`] : []),
-              ].join(" · ")}</div>}
+            {sheetErrs322.length > 0 && (payForm322.trx.trim() !== "" || payForm322.fx !== "" || payForm322.last3 !== "") &&
+              <p className="adm322-warn" role="alert">{errText309(new Error(sheetErrs322[0]))}</p>}
             <div className="adm322-acts">
               <button type="button" className="btn btn-ghost" disabled={!!busy} onClick={closePaySheet382}>Cancel / বাতিল</button>
               <button type="button" className="btn btn-lime" disabled={!!busy || sheetErrs322.length > 0 || !!payPre378?.loading || payPreHard378(paySheet322).length > 0} onClick={submitPaySheet322}>

@@ -2158,13 +2158,12 @@ export async function fetchBackupCounts381(only381?: string):
 }
 export async function exportAdminBackup343(opts381?: {
     only381?: string; // i381 single-collection chunk (phone-safe)
-    part402?: number; // i402 part N (1-based): skip (N-1)*cap docs so >cap collections export fully in parts
     onProgress381?: (col: string, doneCols: number, totalCols: number) => void;
   }): Promise<{ at: string; truncated: string[];
   failed: string[]; excluded398: string[];
   counts: Record<string, number>;
   totals380: Record<string, number | null>; cap380: number;
-  scope381: string; part402: number; data: Record<string, unknown[]> }> {
+  scope381: string; data: Record<string, unknown[]> }> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
   const cols = BACKUP_COLS381.filter((c) =>
@@ -2184,22 +2183,6 @@ export async function exportAdminBackup343(opts381?: {
       } catch { totals380[col] = null; } // unknown total, named below
       const rows380: unknown[] = [];
       let after380: unknown = null;
-      // i402 part export: cursor-skip earlier parts (reads only,
-      // discarded) so part 2+ reaches docs beyond the cap instead
-      // of the newest money records being unreachable forever.
-      let skip402 = Math.max(0, (Math.floor(opts381?.part402 || 1) - 1)) * BACKUP_CAP380;
-      while (skip402 > 0) {
-        const wantSkip402 = Math.min(500, skip402);
-        const consSkip402: unknown[] = [fs.orderBy(fs.documentId())];
-        if (after380) consSkip402.push(fs.startAfter(after380 as never));
-        consSkip402.push(fs.limit(wantSkip402));
-        const snapSkip402 = await timeout(fs.getDocs(
-          fs.query(fs.collection(db, col), ...(consSkip402 as never[]))));
-        if (!snapSkip402.size) break;
-        after380 = snapSkip402.docs[snapSkip402.docs.length - 1];
-        skip402 -= snapSkip402.size;
-        if (snapSkip402.size < wantSkip402) break;
-      }
       while (rows380.length < BACKUP_CAP380) {
         const want380 = Math.min(500, BACKUP_CAP380 - rows380.length);
         const cons380: unknown[] = [fs.orderBy(fs.documentId())];
@@ -2224,7 +2207,7 @@ export async function exportAdminBackup343(opts381?: {
   return { at: new Date().toISOString(), truncated, failed, counts,
     totals380, cap380: BACKUP_CAP380,
     excluded398: ["threads", "savedSearches"], // i398 not in backup: rules are participant/owner-only
-    scope381: opts381?.only381 || "all", part402: Math.max(1, Math.floor(opts381?.part402 || 1)), data };
+    scope381: opts381?.only381 || "all", data };
 }
 // i343 (2.2) reconciliation over loaded rows: paid vs paidCents vs held.
 export function reconcile343(payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[],
@@ -3000,7 +2983,7 @@ export type Promoter360_341 = { applications: { id: string; status: string; camp
     paidCents322: number; bdtPaisa: number }[]; // i368 paid-so-far + BDT receipts
   disputes: { id: string; status: string; createdAt?: string }[];
   tickets: { id: string; status: string; subject: string; createdAt?: string }[];
-  admin: { ownershipCode341: string; ownershipVerified341: boolean; ownershipChannel402: string; ownershipAt402: string; strikes341: number;
+  admin: { ownershipCode341: string; ownershipVerified341: boolean; strikes341: number;
     lastWarning341: string; suspendReason341: string; payoutHold343: boolean; reservePct343: number;
     holdReason391: string; holdAt391: string; lastStrikeChange391: string } | null; // i391 hold/strike record
   approx385?: boolean; // i385 a list hit the bound without true newest-first order
@@ -3106,8 +3089,6 @@ export async function fetchPromoter360_341(uid: string,
       subject: String(d.subject || ""), createdAt: isoOf311(d.createdAt) || undefined }))),
     admin: ad ? { ownershipCode341: String(ad.ownershipCode341 || ""),
       ownershipVerified341: ad.ownershipVerified341 === true,
-      ownershipChannel402: String(ad.ownershipChannel402 || ""),
-      ownershipAt402: String(ad.ownershipAt402 || ""),
       strikes341: Number.isInteger(ad.strikes341) ? Number(ad.strikes341) : 0,
       lastWarning341: String(ad.lastWarning341 || ""),
       suspendReason341: String(ad.suspendReason341 || ""), payoutHold343: ad.payoutHold343 === true, reservePct343: Number(ad.reservePct343) || 0,
@@ -4203,15 +4184,6 @@ export type KillSwitch324 = { applies: boolean; withdraws: boolean; payouts: boo
 export const normaliseKillSwitch324 = (v: unknown): KillSwitch324 => {
   const d = (v && typeof v === "object") ? v as Record<string, unknown> : {};
   return { applies: d.applies === true, withdraws: d.withdraws === true, payouts: d.payouts === true };
-};
-// i402 fail-closed money legs: missing doc/flag or malformed value
-// pauses withdraws+payouts (only explicit false opens). Applies
-// stays tolerant (only explicit true pauses) so a missing doc can
-// never silently stop applications.
-export const killPaused402 = (v: unknown, key: keyof KillSwitch324): boolean => {
-  const d = (v && typeof v === "object") ? v as Record<string, unknown> : null;
-  if (key === "applies") return d?.applies === true;
-  return !d || d[key] !== false;
 };
 // i324 (2.3) sole admin identity: verified owner Gmail ONLY. A
 // Firestore role="admin" field grants nothing anywhere any more.
@@ -5526,7 +5498,7 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
       throw new Error("payout-integrity-unverifiable324"); // truncated ledger is never spendable
     const u324 = uSnap.exists() ? uSnap.data() : {};
     if (u324.suspended === true) throw new Error("promoter-suspended-withdraw324"); // i324 (0.5)
-    if (killPaused402(killSnap324.exists() ? killSnap324.data() : null, "withdraws"))
+    if (killSnap324.exists() && normaliseKillSwitch324(killSnap324.data()).withdraws)
       throw new Error("kill-switch-withdraw324"); // i324 (2.3) owner paused withdraws
     const tsMs324 = (v: unknown): number | null => {
       const t = v as { toMillis?: () => number } | string | undefined;
@@ -5688,7 +5660,7 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
         throw new Error(`payout-duplicate-trxid322|${String(trxSnap353.data().payoutId || "")}|${receipt.usdCents}`); // i377 existing payout shown
       if (oSnap.size >= 1000 || pSnap324.size >= 1000)
         throw new Error("payout-integrity-unverifiable324"); // truncated ledger never pays
-      if (killPaused402(killSnap324.exists() ? killSnap324.data() : null, "payouts"))
+      if (killSnap324.exists() && normaliseKillSwitch324(killSnap324.data()).payouts)
         throw new Error("kill-switch-payouts324"); // i324 (2.3) owner paused payouts
       const u324 = uSnap324.exists() ? uSnap324.data() : {};
       if (u324.suspended === true) throw new Error("promoter-suspended-payout324"); // i324 unsuspend to pay
@@ -5945,8 +5917,7 @@ export async function fetchKillSwitch324(): Promise<KillSwitch324> {
   const { db } = await import("@/lib/firebase");
   const { doc, getDoc } = await import("firebase/firestore");
   const snap = await timeout(getDoc(doc(db, "siteConfig", "killSwitch324")), 4000);
-  const kd402 = snap.exists() ? snap.data() : null;
-  return { applies: killPaused402(kd402, "applies"), withdraws: killPaused402(kd402, "withdraws"), payouts: killPaused402(kd402, "payouts") };
+  return normaliseKillSwitch324(snap.exists() ? snap.data() : null);
 }
 export async function saveKillSwitch324(next: KillSwitch324, onlyKey374?: keyof KillSwitch324) {
   const { db } = await import("@/lib/firebase");
@@ -6426,14 +6397,8 @@ export async function logAudit(actorUid: string, actor: string, action: string, 
     target: cutSafe384(target, 160), detail: cutSafe384(detail, 500),
     when: new Date().toISOString() };
   try { localStorage.setItem(AUDIT_KEY, JSON.stringify([entry, ...localAudit()].slice(0, 200))); } catch { /* device full */ }
-  // i402 audit atomicity: one immediate retry on remote failure (caps; i362)
-  // (transient network/rules blip must not lose the only record);
-  // still failing = honest local-only, caller surfaces it.
-  entry.remoteOk362 = false;
-  for (let try402 = 0; try402 < 2 && !entry.remoteOk362; try402++) {
-    try { await addDocTo("auditLogs", { actorUid, actor: entry.actor, action: entry.action, target: entry.target, detail: entry.detail });
-      entry.remoteOk362 = true; } catch { /* retry once, then local copy kept */ }
-  }
+  try { await addDocTo("auditLogs", { actorUid, actor: entry.actor, action: entry.action, target: entry.target, detail: entry.detail });
+    entry.remoteOk362 = true; } catch { entry.remoteOk362 = false; /* local copy kept; caller surfaces it */ } // i239 caps; i362 failure separate
   // i379 persist remote truth locally: fetchAuditLogs merges ONLY
   // known-failed local entries, so remote-backed ones never
   // duplicate on Load more and same-minute entries never suppress.
@@ -7718,7 +7683,7 @@ export async function fetchPayoutExactPreflight377(id: string,
   if (st === "failed") blockers.push("payout-terminal-failed309");
   if (!Number.isInteger(payCents) || payCents <= 0) blockers.push("payout-amount-invalid322");
   if (payCents > remainingCents) blockers.push("payout-overpay322");
-  if (killPaused402(killSnap.exists() ? killSnap.data() : null, "payouts"))
+  if (killSnap.exists() && normaliseKillSwitch324(killSnap.data()).payouts)
     blockers.push("kill-switch-payouts324");
   if (holdSnap?.exists() && holdSnap.data().payoutHold343 === true)
     blockers.push("payout-hold343");
@@ -8071,6 +8036,25 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     const appRef314 = !releaseToPromoter && od319?.applicationId
       ? doc(db, "applications", String(od319.applicationId)) : null;
     const appSnap314 = appRef314 ? await tx.get(appRef314) : null;
+    // i402r10 dispute release cap parity with approve: a capless
+    // legacy order derives per-slot cap from its campaign in-tx;
+    // amount above it must not release. Truly unknown (campaign
+    // gone/no budget/slots) stays owner-confirmed-exact, never trapped.
+    let derivedCap402r10 = 0;
+    if (releaseToPromoter && od319
+        && !(Number.isInteger(od319.capCents309) && Number(od319.capCents309) > 0)
+        && typeof od319.campaignId === "string" && od319.campaignId) {
+      const campSnap402r10 = await tx.get(doc(db, "campaigns", od319.campaignId));
+      if (campSnap402r10.exists()) {
+        const camp402r10 = campSnap402r10.data();
+        const slots402r10 = Number(camp402r10.creatorsNeeded);
+        const budget402r10 = Number.isInteger(camp402r10.budgetCents)
+          ? Number(camp402r10.budgetCents)
+          : Math.round(Number(camp402r10.budget || 0) * 100);
+        if (Number.isInteger(slots402r10) && slots402r10 >= 1 && budget402r10 > 0)
+          derivedCap402r10 = Math.floor(budget402r10 / slots402r10);
+      }
+    }
     // i377 release releases money: registry check/register in this tx.
     // Legacy release with only an approval stamp (no canonical link)
     // cannot register — allowed, amount already owner-confirmed exact.
@@ -8099,7 +8083,8 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
       // proof link with no canonical fingerprint (unregistrable =
       // duplicate could pay again) must NOT silently release.
       const cap398 = Number.isInteger(od319.capCents309)
-        && Number(od319.capCents309) > 0 ? Number(od319.capCents309) : 0;
+        && Number(od319.capCents309) > 0 ? Number(od319.capCents309)
+        : derivedCap402r10; // i402r10 derived cap binds release too
       if (cap398 > 0 && freshCents319 > cap398)
         throw new Error("amount-above-cap309");
       const views398 = typeof od319.countedViews === "number"
@@ -8148,6 +8133,8 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
       status: releaseToPromoter ? "pending payment" : "cancelled",
       adminNote: (releaseToPromoter ? "Dispute resolved: earnings released." : "Dispute closed without release.")
         + " Reason: " + reason319, // i319 promoter-visible outcome text only
+      ...(releaseToPromoter && derivedCap402r10 > 0
+        ? { capCents309: derivedCap402r10 } : {}), // i402r10 snapshot derived cap
       updatedAt: serverTimestamp(),
     });
     // i319 no double slot-free: decrement ONLY while the application is
