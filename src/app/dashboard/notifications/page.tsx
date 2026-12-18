@@ -11,7 +11,8 @@ import {
   fetchSavedSearches, deleteSavedSearch, matchSavedSearch, fetchCreators, fetchCampaigns,
   type NotifDoc, type SavedSearch,
 } from "@/lib/store";
-import { DemoBadge, toast } from "@/components/widgets";
+import { DemoBadge } from "@/components/widgets"; // i394 inline status, toast is no-op
+import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
 import { LineIcon } from "@/components/line-icon";
 
 const demoNotifs: NotifDoc[] = demoNotifications.map((n, i) => ({ id: "demo-n" + i, icon: n.icon, text: n.text, href: "/dashboard", read: false, when: n.when }));
@@ -25,6 +26,7 @@ export default function P() {
   const [loadErr238, setLoadErr238] = useState(false); const [retry238, setRetry238] = useState(0); const [truncated247, setTruncated247] = useState(false);
   const [alerts, setAlerts] = useState<{ s: SavedSearch; creators: number; campaigns: number }[]>([]);
   const [alertsLive, setAlertsLive] = useState(false);
+  const [status394, setStatus394] = useState<{msg:string;err?:boolean}|null>(null); const [alertsLoading394,setAlertsLoading394]=useState(false); const [filter394, setFilter394] = useState<"all"|"unread">("all"); // i394
   useEffect(() => {
     // i275 account switch/sign-out: previous account rows never linger
     setNotifs([]); setLive(false); setTruncated247(false); setAlerts([]); setAlertsLive(false);
@@ -34,9 +36,9 @@ export default function P() {
       if (!alive275) return; setLoading275(false);
       if (!r.ok) { setLoadErr238(true); setNotifs([]); return; } // i275 failure is not demo data
       setLoadErr238(false); setNotifs(r.items); setLive(true); setTruncated247(!!r.truncated); }).catch(() => { if (alive275) { setLoading275(false); setLoadErr238(true); setNotifs([]); } }); /* i247/i275 */
-    (async () => {
+    (async () => { setAlertsLoading394(true);
       const [saved, cr, ca] = await Promise.all([fetchSavedSearches(user.uid), fetchCreators(), fetchCampaigns()]);
-      if (!alive275) return; // i275 stale account alerts discarded
+      setAlertsLoading394(false); if (!alive275) return; // i275 stale account alerts discarded
       if (saved.length) {
         setAlertsLive(true);
         setAlerts(saved.map((s) => { const m = matchSavedSearch(s, cr.items, ca.items); return { s, creators: m.creators.length, campaigns: m.campaigns.length }; }));
@@ -60,17 +62,17 @@ export default function P() {
   async function markOne(n: NotifDoc) {
     const prev266 = notifs;
     setNotifs(notifs.map((x) => x.id === n.id ? { ...x, read: true } : x));
-    if (live) { try { await markNotificationRead(n.id); } catch { setNotifs(prev266); toast(L266, "error"); } } // i266 rollback
+    if (live) { try { await markNotificationRead(n.id); } catch { setNotifs(prev266); setStatus394({msg:L266,err:true}); } } // i266 rollback
   }
   async function markAll() {
     const prev266 = notifs;
     const unread = notifs.filter((n) => !n.read).map((n) => n.id);
     setNotifs(notifs.map((n) => ({ ...n, read: true })));
-    if (live && unread.length) { try { await markAllNotificationsRead(unread); toast(t("markAll73")); } catch { setNotifs(prev266); toast(L266, "error"); } } // i266 rollback, retry-safe
+    if (live && unread.length) { try { await markAllNotificationsRead(unread); setStatus394({msg:t("markAll73")}); } catch { setNotifs(prev266); setStatus394({msg:L266,err:true}); } } // i266 rollback, retry-safe
   }
   async function removeAlert(id: string) {
     setAlerts(alerts.filter((a) => a.s.id !== id));
-    if (alertsLive) { try { await deleteSavedSearch(id); toast("Alert removed"); } catch { toast("Removed on screen only — cloud sync failed."); } }
+    if (alertsLive) { try { await deleteSavedSearch(id); setStatus394({msg:"Alert removed"}); } catch { setStatus394({msg:"Removed on screen only — cloud sync failed.",err:true}); } }
   }
   const unread = notifs.filter((n) => !n.read).length;
   useEffect(() => { try { const nav = navigator as unknown as { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> }; // i314 icon badge = unread inbox, cleared at zero
@@ -84,8 +86,13 @@ export default function P() {
       <div className="panel notif73-page">
         <div className="notif73-head"><b>{t("notifications")}</b>
           {unread > 0 && <button type="button" className="notif73-markall" onClick={markAll}><LineIcon name="checkcheck" size={16} />{t("markAll73")}</button>}</div>
-        {loading275 && user ? <p role="status" aria-busy="true" style={{ padding: 16, color: "var(--gray)" }}>{L275.loading}</p> : !notifs.length && !loadErr238 ? <p role="status" style={{ padding: 16, color: "var(--gray)" }}>{L275.empty}</p> : null}
-        {notifs.map((n) => (
+        {status394 && <p className={status394.err?"err":"ok"} role={status394.err?"alert":"status"} aria-live="polite" style={{margin:"8px 8px 0"}}>{status394.msg}</p>}
+        <div className="seg74 seg394" role="tablist" aria-label={t("notifications")} style={{margin:"10px 8px 4px",display:"flex"}}>
+          <button type="button" role="tab" aria-selected={filter394==="all"} className={filter394==="all"?"on":""} onClick={()=>setFilter394("all")}>All <span className="seg74-count">{notifs.length}</span></button>
+          <button type="button" role="tab" aria-selected={filter394==="unread"} className={filter394==="unread"?"on":""} onClick={()=>setFilter394("unread")}>{L275.unread} <span className="seg74-count">{unread}</span></button>
+        </div>
+        {loading275 && user ? <div role="status" aria-busy="true" aria-label={L275.loading} style={{padding:16}}><div className="skel393" style={{marginTop:0,width:"100%"}} aria-hidden="true"><i /><i /><i /></div></div> : !(filter394==="unread"?unread:notifs.length) && !loadErr238 ? <div role="status" className="empty394"><img src={MASCOT_FINAL178} alt="" width={64} height={52} /><p>{filter394==="unread"?"All caught up — no unread notifications.":L275.empty}</p>{filter394!=="unread" && <Link href="/dashboard/campaigns" className="btn btn-purple">Browse campaigns</Link>}</div> : null}
+        {notifs.filter((n)=>filter394==="all"||!n.read).map((n) => (
           <Link key={n.id} href={safeInternalHref311(n.href)} onClick={() => markOne(n)} className={`notif73-row${n.read ? "" : " unread"}`}>
             <span className="notif73-ico"><LineIcon name="bell" size={18} /></span>
             <span className="notif73-txt"><b>{n.text}</b><small>{n.when}</small></span>
@@ -99,7 +106,7 @@ export default function P() {
           Matches are checked on this page against current promoters and campaigns
           {alertsLive ? " from your saved alerts" : ""}. {L275.push}
         </p>
-        {alerts.length ? alerts.map(({ s, creators, campaigns }) => (
+        {alertsLoading394 ? <div role="status" aria-busy="true" aria-label="Loading saved alerts"><div className="skel393" style={{marginTop:0,width:"100%"}} aria-hidden="true"><i /><i /></div></div> : alerts.length ? alerts.map(({ s, creators, campaigns }) => (
           <div className="row" key={s.id}>
             <span>
               <b>{s.q || s.cats.join(", ") || "All promoters"}</b>
@@ -108,9 +115,9 @@ export default function P() {
               <span className="badge">{campaigns} campaigns {t("matchesNow")}</span>
             </span>
             <span style={{ display: "flex", gap: 8 }}>
-              <Link className="btn btn-purple" style={{ padding: "8px 16px", fontSize: 14 }}
+              <Link className="btn btn-purple" style={{ padding: "8px 16px", fontSize: 14, minHeight: 44, display:"inline-flex", alignItems:"center" }}
                 href={`/creators${s.q ? `?q=${encodeURIComponent(s.q)}` : ""}`}>View</Link>
-              <button className="btn btn-ghost" style={{ padding: "8px 16px", fontSize: 14 }} onClick={() => removeAlert(s.id)}>Remove</button>
+              <button className="btn btn-ghost" style={{ padding: "8px 16px", fontSize: 14, minHeight: 44, display:"inline-flex", alignItems:"center" }} onClick={() => removeAlert(s.id)}>Remove</button>
             </span>
           </div>
         )) : (

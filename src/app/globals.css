@@ -7521,3 +7521,12 @@ html[data-theme="dark"] input:-webkit-autofill,html[data-theme="dark"] input:-we
 .skel393 i:nth-child(2){width:72%}.skel393 i:nth-child(3){width:48%}
 @keyframes skel393{from{background-position:200% 0}to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.skel393 i{animation:none}}
+
+/* i394 notifications/support app-feel: equal segmented, empty mascot, 44px mark-all */
+.seg394 button{flex:1;justify-content:center;min-height:44px}
+.empty394{display:grid;justify-items:center;gap:10px;text-align:center;padding:28px 18px;color:var(--gray)}
+.empty394 p{margin:0;line-height:1.6;max-width:340px}
+.notif73-markall{min-height:44px;padding:4px 10px}
+@media(max-width:430px){.empty394{padding:22px 12px}}
+.notif394-viewall{display:flex;align-items:center;justify-content:center;min-height:44px;border-top:1px solid var(--line,#e5e7eb);color:#6217ee;font-weight:700;text-decoration:none}
+@media(max-width:900px){.chips314 button,.feed328-chips a,.chip-row button,.chips99 button{min-height:44px}}
