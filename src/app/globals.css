@@ -7928,3 +7928,31 @@ html[data-theme="dark"] .pf306-cam,html[data-theme="dark"] .dash-in77 .pf306-cam
  .camp403-rate b{font-size:18px}
  .camp403-apply{min-height:42px;padding:0 14px}
 }
+
+/* i402 owner 2026-12-18 stronger: truly compact minimalist card.
+   No purple banner half-card: slim white head, small contained logo,
+   dark title + 1-line desc, readable rate/slots/deadline/Apply. */
+.camp403{border-top:3px solid #6217ee;border-radius:13px}
+.camp403-hero{background:#fff;color:#1c1430;padding:9px 112px 2px 12px;min-height:0;overflow:visible}
+.camp403-fade{display:none}
+.camp403-logo{width:92px;height:36px;top:9px;right:12px;padding:5px 8px;background:#f7f5ff;border:1px solid #eee9fb;border-radius:9px;object-fit:contain;opacity:1}
+.camp403-mono{right:34px;top:12px;transform:none;font-size:26px;color:#6217ee}
+.camp403-top{margin-bottom:5px}
+.camp403-cat{background:#f3f0ff;border:1px solid #ddd3ff;color:#6217ee}
+.camp403-spots{background:#f0fdf4;color:#15803d}
+.camp403-heart{background:#f7f5ff;color:#6217ee}
+.camp403-title{max-width:100%;font-size:15.5px!important;line-height:1.2!important;margin:0 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camp403-title a{color:#1c1430!important}
+.camp403-desc{max-width:100%;color:#5b5470;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.camp403-body{padding:7px 12px 9px}
+.camp403-rate b{font-size:18px}
+.camp403-apply{min-height:38px;padding:0 14px}
+.camp403-foot{margin-top:7px;padding-top:7px}
+.camp298-toolbar,.camp299-toolbar{background:rgba(250,249,247,.97);z-index:40;box-shadow:0 6px 16px rgba(42,16,101,.08)}
+@media(max-width:480px){
+ .camp403-hero{padding:8px 96px 1px 11px}
+ .camp403-logo{width:78px;height:33px;top:8px;right:10px;padding:4px 6px}
+ .camp403-title{font-size:15px!important}
+ .camp403-body{padding:6px 11px 8px}
+ .camp403-apply{min-height:40px}
+}
