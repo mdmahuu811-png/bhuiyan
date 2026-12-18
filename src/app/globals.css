@@ -7699,23 +7699,33 @@ html[data-theme="dark"] .tab328-center,html[data-theme="dark"] .tab328-ai.on .ta
 @media(pointer:coarse){.chips314 button,.feed328-chips a,.check401-row{min-height:44px}.creator .save397,.save397{min-width:44px}}
 @media(pointer:coarse) and (min-width:901px){.seg74 button{min-height:44px}}
 
-/* i402 portrait AI blank ROOT: <=768px .dash-in77 page-enter
-   animation (transform) made it the containing block for the
-   fixed chat shell, collapsing it against a 0-height ancestor;
-   landscape >768px has no such animation, so rotate "fixed" it.
-   Chat page: no ancestor transform/animation ever, shell sized
-   explicitly in svh (not dvh-dependent), above header. */
-@media(max-width:900px),(pointer:coarse) and (max-height:500px){
- body:has(.ifto58-page) .dash-in77,body:has(.ifto58-page) .dash-main,body:has(.ifto58-page) main{animation:none!important;transform:none!important;opacity:1!important;filter:none!important}
- body:has(.ifto58-page){height:auto!important;min-height:100svh}
- /* canonical ONE shell rule (i341/i361/i370/i372/i397 cascade ends here) */
- .ifto58-page .mascot-chat.ifto206-full{position:fixed!important;inset:0 0 calc(72px + env(safe-area-inset-bottom)) 0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;z-index:65!important;visibility:visible!important;opacity:1!important;display:flex!important;flex-direction:column}
- .ifto58-page .ifto206-wrap{flex:1 1 auto!important;min-height:0!important}
- .ifto58-page .ifto206-main{flex:1 1 auto!important;min-height:0!important;min-width:0!important}
- .ifto58-page .mascot-msgs{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
- .ifto58-page .mascot-chat.ifto206-full.kb-open397{inset:auto 0 var(--kb397,0px) 0!important;height:auto!important;min-height:0!important}
- .ifto58-page .mascot-chat.ifto206-full.chat402-force{height:calc(100vh - 72px)!important;min-height:calc(100vh - 72px)!important}
-}
-/* i402 stat icons: NO colored background tile, just the icon */
-.earn181-card .stat74-tile,.apps348-stats .stat74-tile,.apps348-stats .stat76-amber .stat74-tile,.dash-in77[data-path="/dashboard/payment"] .earn181-card .stat74-tile{background:transparent!important;box-shadow:none!important}
-html[data-theme="dark"] .earn181-card .stat74-tile,html[data-theme="dark"] .apps348-stats .stat74-tile{background:transparent!important;box-shadow:none!important}
+/* i402 card visual fix: Variant A boxes, simple elegant, balanced
+   at 360px mobile and desktop, logo contained never cut, name clean */
+.camp402a{padding:0!important;overflow:hidden;border-radius:20px;background:#fff;color:#1c1430;box-shadow:0 10px 28px rgba(42,16,101,.12)}
+.camp402a-hero{position:relative;padding:16px 18px 14px;min-height:132px;overflow:hidden;color:#fff}
+.camp402a-logo{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:min(42%,150px);max-height:96px;object-fit:contain;object-position:right center;opacity:.95;pointer-events:none;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
+.camp402a-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(42,16,101,.55) 0%,rgba(42,16,101,.18) 55%,transparent 80%);pointer-events:none}
+.camp402a-hero>*{position:relative;z-index:1}
+.camp402a-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.camp402a-topright{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.camp402a-spots{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(200,241,105,.5);color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+.camp402a-spots i{width:7px;height:7px;border-radius:50%;background:#84cc16}
+.camp402a-heart{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.camp402a-cat{margin-bottom:8px}
+.camp402a-hero h3{max-width:62%;font-size:19px!important;line-height:1.25!important;margin:0 0 6px;overflow-wrap:anywhere}
+.camp402a-hero h3 a{color:#fff;text-decoration:none}
+.camp402a-desc{max-width:62%;font-size:13px;line-height:1.45;color:rgba(255,255,255,.9);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.camp402a-body{padding:14px 18px 16px;background:#fff}
+.camp402a-rate-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.camp402a-rate b{font-size:25px;font-weight:900;color:#2a1065;letter-spacing:-.02em}
+.camp402a-rate small{font-size:12px;font-weight:700;color:#65a30d}
+.camp402a-meta{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#5b5470;font-weight:600}
+.camp402a-badge{margin-left:auto}
+.camp402a-progress{background:rgba(98,23,238,.12)}
+.camp402a-cta{display:flex;gap:10px;margin-top:12px}
+.camp402a-cta .btn{flex:1;justify-content:center;min-height:44px}
+.camp402a .btn-details72{background:#f3f0ff;border:1px solid #ddd3ff;color:#2a1065}
+.camp402a .btn-apply72{background:#84cc16;color:#1a2b05;border:0;font-weight:800}
+.camp402a-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:12px 0 0;font-size:12px;color:#5b5470}
+.camp402a-days{margin-left:auto;font-weight:800;color:#6217ee}
+@media(max-width:480px){.camp402a-hero{padding:14px 14px 12px;min-height:124px}.camp402a-logo{right:10px;width:38%;max-height:84px}.camp402a-hero h3{max-width:60%;font-size:17px!important}.camp402a-desc{max-width:60%;font-size:12px}.camp402a-body{padding:12px 14px 14px}.camp402a-rate b{font-size:22px}}
