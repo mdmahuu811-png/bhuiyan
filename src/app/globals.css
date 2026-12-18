@@ -7729,3 +7729,31 @@ html[data-theme="dark"] .tab328-center,html[data-theme="dark"] .tab328-ai.on .ta
 .camp402-progress{height:6px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;margin:8px 0 0}
 .camp402-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6217ee,#84cc16)}
 @media(max-width:640px){.camp402{padding:18px!important}.camp402 h3{font-size:19px!important}.camp402-rate{font-size:23px!important}}
+
+/* i402 Variant A owner reference box: purple logo hero + white rate zone, previous size */
+.camp402a{padding:0!important;background:#fff;color:#241243;border-radius:18px;box-shadow:0 14px 34px rgba(98,23,238,.22),0 0 0 1px rgba(98,23,238,.18),0 0 18px rgba(132,204,22,.12)}
+.camp402a-hero{position:relative;overflow:hidden;padding:16px 18px 15px;color:#fff;min-height:132px}
+.camp402a-logo{position:absolute;right:-4%;top:50%;transform:translateY(-50%);width:72%;height:118%;object-fit:contain;object-position:center right;opacity:.92;pointer-events:none;filter:drop-shadow(0 8px 22px rgba(0,0,0,.35))}
+.camp402a-shade{position:absolute;inset:0;background:linear-gradient(96deg,rgba(42,16,101,.92) 0%,rgba(42,16,101,.66) 46%,rgba(42,16,101,.14) 100%);pointer-events:none}
+.camp402a-hero>*{position:relative;z-index:1}
+.camp402a-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:35px}
+.camp402a-topright{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.camp402a-spots{display:inline-flex;align-items:center;gap:6px;min-height:27px;padding:0 10px;border-radius:999px;background:rgba(20,8,48,.55);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap}
+.camp402a-spots i{width:7px;height:7px;border-radius:50%;background:#84cc16;box-shadow:0 0 8px #84cc16}
+.camp402a-heart{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.camp402a-cat{margin-top:10px}
+.camp402a-hero h3{margin:8px 0 4px;font-size:20px!important}
+.camp402a-desc{margin:0;max-width:88%}
+.camp402a-body{padding:13px 18px 15px;background:#fff}
+.camp402a-rate-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.camp402a-rate b{font-size:27px;line-height:1;font-weight:900;color:#2a1065;letter-spacing:-.02em}
+.camp402a-rate small{font-size:12.5px;color:#6b6285;font-weight:600}
+.camp402a-meta{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:#554a73;white-space:nowrap}
+.camp402a-badge{margin-left:auto}
+.camp402a-progress{background:rgba(98,23,238,.14)}
+.camp402a-cta{margin-top:11px}
+.camp402a .btn-details72{background:#f4f0ff;border:1px solid rgba(98,23,238,.25);color:#6217ee}
+.camp402a-foot{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:11px 0 0;padding-top:10px;border-top:1px solid #eee9fb;font-size:12.5px;color:#6b6285}
+.camp402a-foot b{color:#2a1065}
+.camp402a-days{margin-left:auto;color:#65a30d;font-weight:800}
+@media(max-width:640px){.camp402a-hero{padding:14px 16px 13px;min-height:124px}.camp402a-body{padding:12px 16px 14px}.camp402a-rate b{font-size:24px}.camp402a-desc{max-width:100%}}

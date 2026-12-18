@@ -279,38 +279,44 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const logo402 = /^https:\/\/[^\s"'<>\\]+$/.test(logoRaw402) || /^\/logos\/[A-Za-z0-9._-]+$/.test(logoRaw402) ? logoRaw402 : "";
   const hue402 = [...String(c.category || c.brand || c.id)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360;
   return (
-    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126 camp402" style={{ position: "relative", background: `linear-gradient(135deg,#2a1065 0%,#6217ee 58%,hsl(${hue402} 45% 22%) 130%)`, boxShadow: "0 16px 38px rgba(98,23,238,.32),0 0 0 1px rgba(98,23,238,.35),0 0 22px rgba(132,204,22,.14)" }}>
-      {logo402 && <img className="camp402-logo" src={logo402} alt="" aria-hidden="true" loading="lazy" />}
-      <div className="camp402-shade" aria-hidden="true" />
-      <div className="camp402-shine" aria-hidden="true" />
-      <div className="camp84-top">
-        <PlatTiles112 platform={c.platform} />
-        {c.category && <span className="camp402-cat">{c.category}</span>}
-        {!sample217 && dLeft109 >= 0 && <span className="camp402-days">◷ {dLeft109}{t("dLeft109")}</span>}
-        <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? "✕ " + t("campaignClosed") : slots === 0 ? "✕ " + t("full84") : "✓ " + t("active84")}</span>
-        {onSave && <button type="button" className="save397" aria-pressed={!!saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}{/* i397 saved chip needs a way to save */}
+    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126 camp402 camp402a" style={{ position: "relative" }}>
+      {/* i402 Variant A owner reference: purple logo hero zone on top,
+          clean white rate/Apply zone below, previous card size kept. */}
+      <div className="camp402a-hero" style={{ background: `linear-gradient(120deg,#2a1065 0%,#6217ee 62%,hsl(${hue402} 45% 26%) 135%)` }}>
+        {logo402 && <img className="camp402a-logo" src={logo402} alt="" aria-hidden="true" loading="lazy" />}
+        <div className="camp402a-shade" aria-hidden="true" />
+        <div className="camp402-shine" aria-hidden="true" />
+        <div className="camp402a-top">
+          <PlatTiles112 platform={c.platform} />
+          <span className="camp402a-topright">
+            {!sample217 && !closed && slots > 0 && <span className="camp402a-spots"><i />{slots} {t("slots109")}</span>}
+            {onSave && <button type="button" className="save397 camp402a-heart" aria-pressed={!!saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}
+          </span>
+        </div>
+        {c.category && <span className="camp402-cat camp402a-cat">{catKey63ui[c.category] ? t(catKey63ui[c.category]) : c.category}</span>}
+        <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
+        <p className="camp84-desc camp124-desc camp299-desc camp402a-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
       </div>
-      <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
-      {/* i108 brand meta line dropped */}
-      <p className="camp84-desc camp124-desc camp299-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
-      {/* i110 stats rows wrap safely inside card padding, never clipped at right edge; fmt107 guard never $NaN */}
-      <div className="camp109-stats">
-        <p className="camp109-row"><span><b className="camp109-rate camp402-rate">${fmt107(campaignRate(c))}</b> {t("perMillion")}</span>{!sample217 && <span>{t("max109")} <b>${fmt107(maxPer)}</b></span>}{!sample217 && !closed && slots > 0 && slots <= 3 && <span className="camp402-urgent">🔥 {slots} {t("slots109")}</span>}</p>
-        {/* i292 one prominent Sample disclosure (top badge) + disabled button; no repeats in stats rows */}
-        {!sample217 && <p className="camp109-row camp112-row2 camp113-row2 camp114-row2 camp115-row2 camp124-row2"><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>}
-      </div>
-      {!sample217 && c.creatorsNeeded > 0 && <div className="camp402-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, ((c.selected ?? 0) / c.creatorsNeeded) * 100))}%` }} /></div>}
-      <div className="camp-cta72 camp84-cta">
-        <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>
-        {/* i294 badge is the one Sample label; button names the blocked action */}
-        {sample217
-          ? <button type="button" className="btn camp84-applied" disabled aria-label={t("apply")}>{t("apply")}</button>
-          : applied
-          ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>
-          : closed || slots === 0
-            ? <button type="button" className="btn camp84-applied" disabled>{closed ? t("campaignClosed") : t("full84")}</button>
-            : <Link href={`/campaigns/${encodeURIComponent(c.id)}/apply`} className="btn btn-apply72"><LineIcon name="check" size={15} />{t("apply")}</Link>}
-        {/* i111/i112 owner 100pct: no save heart, text-only buttons, Ajgubi card has neither */}
+      <div className="camp402a-body">
+        <div className="camp402a-rate-row">
+          <span className="camp402a-rate"><b>${fmt107(campaignRate(c))}</b><small> {t("perMillion")}</small></span>
+          {!sample217 && <span className="camp402a-meta">{t("max109")} <b>${fmt107(maxPer)}</b></span>}
+          {!sample217 && <span className="camp402a-meta"><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109}` : t("overdue87")}</span>}
+          {!sample217 && !closed && slots > 0 && slots <= 3 && <span className="camp402-urgent">🔥 {slots} {t("slots109")}</span>}
+          <span className={closed || slots === 0 ? "badge gray camp84-badge camp402a-badge" : "badge green camp84-badge camp402a-badge"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
+        </div>
+        {!sample217 && c.creatorsNeeded > 0 && <div className="camp402-progress camp402a-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, ((c.selected ?? 0) / c.creatorsNeeded) * 100))}%` }} /></div>}
+        <div className="camp-cta72 camp84-cta camp402a-cta">
+          <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>
+          {sample217
+            ? <button type="button" className="btn camp84-applied" disabled aria-label={t("apply")}>{t("apply")}</button>
+            : applied
+            ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>
+            : closed || slots === 0
+              ? <button type="button" className="btn camp84-applied" disabled>{closed ? t("campaignClosed") : t("full84")}</button>
+              : <Link href={`/campaigns/${encodeURIComponent(c.id)}/apply`} className="btn btn-apply72"><LineIcon name="check" size={15} />{t("apply")} →</Link>}
+        </div>
+        {(c.brand || c.category) && <p className="camp402a-foot">{c.brand && <b>{c.brand}</b>}{c.brand && c.category && <span aria-hidden="true"> · </span>}{c.category && <span>{catKey63ui[c.category] ? t(catKey63ui[c.category]) : c.category}</span>}{!sample217 && dLeft109 >= 0 && <span className="camp402a-days">{dLeft109}{t("dLeft109")}</span>}</p>}
       </div>
     </article>
   );
