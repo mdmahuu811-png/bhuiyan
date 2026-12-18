@@ -12,7 +12,7 @@ import { AuthSkeleton295 } from "@/components/auth295"; // i295 logo first paint
 
 function Inner() {
   const router = useRouter(); const params = useSearchParams();
-  const rawNext274 = params.get("next"); const next = safeNext(rawNext274);
+  const rawNext274 = params.get("next"); const next = safeNext(rawNext274, "/dashboard/settings"); // i402 owner: login lands direct Settings (deep link next preserved); signup lands Browse Campaigns
   const { user: signedIn311, loading: authLoading311 } = useAuth();
   const submittingRef311 = useRef(false);
   useEffect(() => { if (!authLoading311 && signedIn311 && !submittingRef311.current) router.replace(next); }, [authLoading311, signedIn311, next, router]); // i311 signed-in redirect, never races profile save
