@@ -7888,3 +7888,10 @@ html[data-theme="dark"] .pf306-cam,html[data-theme="dark"] .dash-in77 .pf306-cam
 .camp403-logo{-webkit-mask-image:none;mask-image:none;width:42%;padding:14px;background:rgba(255,255,255,.14);border-radius:14px;top:12px;right:12px;height:calc(100% - 24px);object-fit:contain}
 .camp298-toolbar,.camp299-toolbar{top:84px!important}
 @media(max-width:900px){.camp298-toolbar,.camp299-toolbar{top:calc(72px + env(safe-area-inset-top))!important}.camp403-logo{width:40%;padding:10px}}
+
+/* i402 owner bug: login/signup mascot white patches + unbalanced seating */
+.auth402-stage{position:relative;display:inline-block;line-height:0}
+.auth402-stage::after{content:"";position:absolute;left:16%;right:12%;bottom:1%;height:18px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(24,4,66,.45),transparent 68%);filter:blur(4px);z-index:0}
+.auth402-mascot{position:relative;z-index:1;object-fit:contain!important;background:transparent!important;filter:drop-shadow(0 10px 18px rgba(24,4,66,.28))}
+.auth298-side .auth402-mascot{width:200px!important;height:auto!important;aspect-ratio:470/509}
+@media(max-width:900px){.auth298-side .auth402-mascot{width:138px!important}}

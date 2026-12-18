@@ -276,7 +276,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <div className="field"><label className="lbl" htmlFor="platform354">Platform</label>
               <select id="platform354" className="input" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}><option>Facebook</option><option>TikTok</option><option>YouTube</option></select></div>
             <div className="field"><label className="lbl" htmlFor="plink">{l.plink}</label>
-              <input id="plink" className="input" type="url" required value={f.platformLink} onChange={(e) => setF({ ...f, platformLink: e.target.value })} placeholder="https://facebook.com/yourpage" /></div>
+              <input id="plink" className="input" type="url" required value={f.platformLink} onChange={(e) => setF({ ...f, platformLink: e.target.value })} placeholder={f.platform === "TikTok" ? "https://tiktok.com/@yourhandle" : f.platform === "YouTube" ? "https://youtube.com/@yourchannel" : "https://facebook.com/yourpage"} /></div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div className="field"><label className="lbl" htmlFor="views">{l.views}</label>
                 <input id="views" className="input" type="number" min={1} max={1000000000} step={1} inputMode="numeric" required value={f.expectedViews} onChange={(e) => setF({ ...f, expectedViews: e.target.value })} placeholder="150000" /></div>

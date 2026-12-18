@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { MASCOT_AUTH402 } from "@/lib/mascot-auth402";
 
 // i300 owner photo bug: on his phone the splash mascot showed the
 // browser's native video play-button overlay — the lazy src arrived
@@ -53,8 +54,8 @@ export function MascotVideo300({ src, poster, className, width, height, onError 
 // their own motion.
 export function AuthMascot401() {
   return (
-    <span className="mv300-wrap">
-      <img className="login189-video mv300-poster" src="/api/img224/mascot?v=234" alt="" aria-hidden width={170} height={170} />
+    <span className="mv300-wrap auth402-stage">
+      <img className="login189-video mv300-poster auth402-mascot" src={MASCOT_AUTH402} alt="" aria-hidden width={170} height={184} />
     </span>
   );
 }

@@ -35,7 +35,8 @@ export default function HelpPage() {
   const q272 = q.trim().toLowerCase();
   const qTokens397 = (syn314[q272] || q272).split(/\s+/).filter(Boolean)
     .flatMap((w) => (syn314[w] || w).split(/\s+/)); // i397 "payment ashe nai" matches via tokens
-  const match397 = (text: string) => !qTokens397.length || qTokens397.every((w) => text.toLowerCase().includes(w) || text.toLowerCase().includes(syn314[w] || w));
+  const alias402: Record<string, string[]> = { proof: ["proof", "live link", "screenshot", "submit"], video: ["video", "live link", "proof", "publish"] }; // i402 proof/video findable in help search
+  const match397 = (text: string) => !qTokens397.length || qTokens397.every((w) => { const low = text.toLowerCase(); return low.includes(w) || low.includes(syn314[w] || w) || (alias402[w] || []).some((a) => low.includes(a)); });
   const shown = faqItems238.filter((f) => (match397(`${f.q} ${f.a}`)
     && (!topic233 || (topicFaq238[topic233] || []).includes(f.n))));
   const articles233 = helpArticles.filter((a) => { const f = a as HelpArticleFull;

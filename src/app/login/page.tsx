@@ -27,8 +27,9 @@ function Inner() {
     ne:{account:"खाता",newHere:"यहाँ नयाँ हुनुहुन्छ?",create:"खाता बनाउनुहोस्",email:"इमेल",password:"पासवर्ड",pwPh:"तपाईंको पासवर्ड",wait:"कृपया पर्खनुहोस्…",or:"वा",google:"Google बाट जारी राख्नुहोस्",badLogin:"लग इन भएन। आफ्नो इमेल र पासवर्ड जाँच्नुहोस्, वा नयाँ हुनुहुन्छ भने साइन अप गर्नुहोस्।",badGoogle:"Google लग इन पूरा भएन। फेरि प्रयास गर्नुहोस्।",needEmail:"पहिले आफ्नो इमेल लेख्नुहोस्, त्यसपछि रिसेट थिच्नुहोस्।",resetAsk:(e:string)=>`यो इमेलमा पासवर्ड रिसेट लिङ्क पठाउने: ${e}?`,yes:"हो, पठाउनुहोस्",cancel:"रद्द गर्नुहोस्"}} as Record<string,any>)[lang]; // i285 login shell localised en/bn/hi/ne (was en/bn only)
   useEffect(() => { try { const v = localStorage.getItem("bhuiyan-remember120"); if (v) setEmail(v); } catch {} }, []);
   useEffect(() => { // i323 phone Google redirect return (popup fails in many mobile/PWA browsers)
-    (async () => { try { const { auth } = await import("@/lib/firebase"); const { getRedirectResult } = await import("firebase/auth");
-      const r = await getRedirectResult(auth); if (r?.user) router.replace(next); } catch (e:any) { const c=String(e?.code||""); setErr(c.includes("popup") ? "Google window was blocked or closed — try again, or log in with email and password." : c.includes("unauthorized-domain") ? "This web address is not allowed for Google login yet — tell Iftopia support." : L285.badGoogle); } })();
+    (async () => { let pending402 = false; try { pending402 = sessionStorage.getItem("bhuiyan-google-redirect402") === "1"; sessionStorage.removeItem("bhuiyan-google-redirect402"); } catch {} // i402 stale banner: redirect error only after a real redirect attempt, one-shot cleared
+      try { const { auth } = await import("@/lib/firebase"); const { getRedirectResult } = await import("firebase/auth");
+      const r = await getRedirectResult(auth); if (r?.user) router.replace(next); } catch (e:any) { if (!pending402) return; const c=String(e?.code||""); setErr(c.includes("popup") ? "Google window was blocked or closed — try again, or log in with email and password." : c.includes("unauthorized-domain") ? "This web address is not allowed for Google login yet — tell Iftopia support." : L285.badGoogle); } })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps // i291 remember-me checkbox always starts OFF (even when a saved email is prefilled) — user must opt in each login; email only, never password
   async function submit(e: React.FormEvent) {
     e.preventDefault(); submittingRef311.current = true; setErr(""); setOk(""); setShow(false); // i398 ok+err never together setBusy(true); // i285 password never stays visible through submit
@@ -49,7 +50,7 @@ function Inner() {
       const { GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence } = await import("firebase/auth"); await setPersistence(auth, browserLocalPersistence).catch(() => {});
       const standalone323 = window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
       const mobile323 = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (standalone323 || mobile323) { await signInWithRedirect(auth, new GoogleAuthProvider()); return; } // i323 popup blocked/closed on phones
+      if (standalone323 || mobile323) { try { sessionStorage.setItem("bhuiyan-google-redirect402", "1"); } catch {} await signInWithRedirect(auth, new GoogleAuthProvider()); return; } // i323 popup blocked/closed on phones
       await signInWithPopup(auth, new GoogleAuthProvider());
       router.push(next);
     } catch (e:any) { const c=String(e?.code||""); setErr(c.includes("popup") ? "Google window was blocked or closed — try again, or log in with email and password." : c.includes("unauthorized-domain") ? "This web address is not allowed for Google login yet — tell Iftopia support." : L285.badGoogle); }
