@@ -655,6 +655,11 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   }, [msgs.length, typing, activeId]);
   useEffect(() => { resetTransient309(); try { setQ(sessionStorage.getItem(`draft367-${chatKey232}`) || ""); } catch { setQ(""); } }, [chatKey232]); // i367 draft367 restore per account
   useEffect(() => { try { if (q) sessionStorage.setItem(`draft367-${chatKey232}`, q.slice(0,2000)); else sessionStorage.removeItem(`draft367-${chatKey232}`); } catch {} }, [q, chatKey232]);
+  useEffect(() => { // i402 portrait blank watchdog: shell must have real height, else force vh sizing
+    if (!full) return; const check402 = () => { const el = sectionRef311.current; if (el && el.getBoundingClientRect().height < 300) el.classList.add("chat402-force"); };
+    const t402 = setTimeout(check402, 350); window.addEventListener("resize", check402); window.addEventListener("orientationchange", check402);
+    return () => { clearTimeout(t402); window.removeEventListener("resize", check402); window.removeEventListener("orientationchange", check402); };
+  }, [full]);
   useEffect(() => { // i311 iOS keyboard: shrink full chat box to visual viewport, restore after
     if (!full || typeof window === "undefined" || !window.visualViewport) return;
     const vv = window.visualViewport; let raf311 = 0;
