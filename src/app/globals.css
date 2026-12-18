@@ -7793,3 +7793,24 @@ html[data-theme="dark"] .tab328-center,html[data-theme="dark"] .tab328-ai.on .ta
 .camp402a-spots{min-height:22px;font-size:10px}
 .camp402a-heart{width:30px;height:30px}
 @media(max-width:480px){.camp402a-hero{min-height:66px!important;padding:9px 12px!important}.camp402b-tile{height:38px;min-width:70px}.camp402b-logo{max-height:25px}.camp402a-body{padding:9px 12px 11px}.camp402a .camp402b-title{font-size:15px!important}.camp402a-rate b{font-size:18px}}
+
+/* i402 portrait AI blank ROOT: <=768px .dash-in77 page-enter
+   animation (transform) made it the containing block for the
+   fixed chat shell, collapsing it against a 0-height ancestor;
+   landscape >768px has no such animation, so rotate "fixed" it.
+   Chat page: no ancestor transform/animation ever, shell sized
+   explicitly in svh (not dvh-dependent), above header. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ body:has(.ifto58-page) .dash-in77,body:has(.ifto58-page) .dash-main,body:has(.ifto58-page) main{animation:none!important;transform:none!important;opacity:1!important;filter:none!important}
+ body:has(.ifto58-page){height:auto!important;min-height:100svh}
+ /* canonical ONE shell rule (i341/i361/i370/i372/i397 cascade ends here) */
+ .ifto58-page .mascot-chat.ifto206-full{position:fixed!important;inset:0 0 calc(72px + env(safe-area-inset-bottom)) 0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;z-index:65!important;visibility:visible!important;opacity:1!important;display:flex!important;flex-direction:column}
+ .ifto58-page .ifto206-wrap{flex:1 1 auto!important;min-height:0!important}
+ .ifto58-page .ifto206-main{flex:1 1 auto!important;min-height:0!important;min-width:0!important}
+ .ifto58-page .mascot-msgs{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+ .ifto58-page .mascot-chat.ifto206-full.kb-open397{inset:auto 0 var(--kb397,0px) 0!important;height:auto!important;min-height:0!important}
+ .ifto58-page .mascot-chat.ifto206-full.chat402-force{height:calc(100vh - 72px)!important;min-height:calc(100vh - 72px)!important}
+}
+/* i402 stat icons: NO colored background tile, just the icon */
+.earn181-card .stat74-tile,.apps348-stats .stat74-tile,.apps348-stats .stat76-amber .stat74-tile,.dash-in77[data-path="/dashboard/payment"] .earn181-card .stat74-tile{background:transparent!important;box-shadow:none!important}
+html[data-theme="dark"] .earn181-card .stat74-tile,html[data-theme="dark"] .apps348-stats .stat74-tile{background:transparent!important;box-shadow:none!important}
