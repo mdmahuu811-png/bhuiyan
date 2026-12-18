@@ -5616,8 +5616,8 @@ html[data-theme="dark"] .ifto206 .ifto303-id small{color:#a8b3c7}
    focus-visible purple rings, edit-button lift — no layout change. */
 .pf306-id,.pf306-chans{border-color:var(--border);box-shadow:0 1px 3px rgba(42,16,101,.05);transition:border-color .18s ease,box-shadow .18s ease}
 .pf306-avatar{background:var(--lav);color:var(--purple);box-shadow:0 0 0 5px var(--lav)}
-.pf306-cam{background:var(--purple);transition:background .15s ease,transform .15s ease}
-.pf306-cam:hover{background:var(--purple-deep);transform:scale(1.06)}
+.pf306-cam{background:#fff;color:#6217ee;border:2px solid #ede9fe;box-shadow:0 4px 12px rgba(98,23,238,.16);transition:background .15s ease,transform .15s ease} /* owner 2026-12-18: desktop pencil = mobile style (white circle, purple pencil) */
+.pf306-cam:hover{background:#f1ebfe;transform:scale(1.06)}
 .pf306-name,.pf306-chans-head h2,.pf306-chan,.pf306-strength-txt b,.pf306-ring b{color:var(--ink)}
 .pf306-verified{background:var(--purple)}
 .pf306-verifbadge{color:var(--purple-deep);background:var(--lav)}

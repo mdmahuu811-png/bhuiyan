@@ -243,7 +243,6 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
           fee/minimum/timing). Vault line above kept as-is. */}
       <section className="pay349-fill" aria-label={t("methodsReady149").replace("{n}", String(readyCount))}>
         {/* i356 duplicate plus/Add tiles removed: one add/edit path in rows above */}
-        <p className="pay349-how">{t("howEarnBody149")}</p>
         <p className="pay349-how"><b>{t("checkPayout150")}</b>{t("securityNote149")}</p>
       </section>
             {!embedded333 && user && <section className="w159-history"><h3>{t("payoutHistory153")}</h3>
