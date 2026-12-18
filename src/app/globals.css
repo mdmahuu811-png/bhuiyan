@@ -7738,3 +7738,13 @@ html[data-theme="dark"] .tab328-center,html[data-theme="dark"] .tab328-ai.on .ta
 .camp402a-top{justify-content:flex-end;min-height:34px;margin-bottom:6px}
 .camp402a-hero h3,.camp402a-desc{max-width:58%}
 @media(max-width:480px){.camp402a-logo{right:12px;width:34%;max-height:64px;padding:8px 10px}.camp402a-hero h3,.camp402a-desc{max-width:60%}}
+
+/* i402 Variant A exact minimalist box: logo top-left, spots+heart
+   top-right, category pill, big title, subtitle, white rate row */
+.camp402a-hero{min-height:150px;padding:16px 18px}
+.camp402a-logo{left:18px;right:auto;top:14px;transform:none;width:auto;max-width:150px;height:36px;max-height:36px;object-fit:contain;object-position:left center;background:transparent;border-radius:0;padding:0;box-shadow:none}
+.camp402a-top{min-height:36px;margin-bottom:14px}
+.camp402a-hero h3{max-width:94%;font-size:22px!important;margin-top:2px}
+.camp402a-desc{max-width:94%}
+.camp402a-cta .btn-apply72{flex:0 0 auto;min-width:118px}
+@media(max-width:480px){.camp402a-hero{min-height:142px;padding:14px}.camp402a-logo{left:14px;top:12px;max-width:118px;height:30px;max-height:30px}.camp402a-hero h3{font-size:20px!important;max-width:96%}.camp402a-desc{max-width:96%}}
