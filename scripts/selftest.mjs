@@ -4145,7 +4145,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const bd320=readFileSync('src/lib/build.ts','utf8'),gl320=readFileSync('src/app/globals.css','utf8'),
   st320=readFileSync(join(root,'src/lib/store.ts'),'utf8'),sp320=readFileSync('src/app/dashboard/support/page.tsx','utf8'),
   ds320=readFileSync('src/components/dash.tsx','utf8'),mf320=readFileSync('src/app/manifest.ts','utf8');
- ok('i320 provenance (i325 upstream, i326 current)',/ITERATION = \d+/.test(bd320)&&/local-3(2[1-9]|[3-9]\d)/.test(bd320));
+ ok('i320 provenance (i325 upstream, i326 current)',/ITERATION = \d+/.test(bd320)&&/local-\d+/.test(bd320));
  ok('i320 mobile tabs + remote chat css both kept',ds320.includes('tab328') /* i328 shell */&&gl320.includes('.tab307 button.on')&&gl320.includes('.ifto314-reply'));
  ok('i320 closed detail + draft containment',st320.includes('closed/completed/expired detail shows closed state')&&st320.includes('permission-denied'));
  ok('i320 support who-next + aim both kept',sp320.includes('who replies next')&&sp320.includes('an aim, not a guarantee')&&sp320.includes('SUPPORT_REPLY_AIM'));
@@ -6134,6 +6134,7 @@ ok("i368 x badge seal", R340("src/app/dashboard/profile/page.tsx").includes("M22
 ok("i369 landscape compact neutral burger", R340("src/app/globals.css").includes("i369 landscape phone") && R340("src/components/ui.tsx").includes("pointer:coarse) and (max-height:500px)"));
 
 
-ok("i399 draft account clear dhaka date color roles chips fonts hearts pwa mascot", R340("src/lib/auth.tsx").includes('"bhuiyan-apply-draft314:"') && R340("src/app/campaigns/[id]/page.tsx").includes("todayDhaka314()") && !R340("src/app/campaigns/[id]/page.tsx").includes("checked={eligOk}") && R340("src/app/globals.css").includes("--lime:#84cc16") && R340("src/app/globals.css").includes("i399 color A-Z") && R340("src/app/globals.css").includes("min-height:44px!important") && R340("src/app/layout.tsx").includes("Hind_Siliguri") && R340("src/components/ui.tsx").includes("heart stays truthful") && R340("src/components/pwa.tsx").includes("arm399") && R340("src/components/mascot-video300.tsx").includes("lowData399") && R340("src/lib/build.ts").includes("ITERATION = 399"));
+ok("i399 draft account clear dhaka date color roles chips fonts hearts pwa mascot", R340("src/lib/auth.tsx").includes('"bhuiyan-apply-draft314:"') && R340("src/app/campaigns/[id]/page.tsx").includes("todayDhaka314()") && !R340("src/app/campaigns/[id]/page.tsx").includes("checked={eligOk}") && R340("src/app/globals.css").includes("--lime:#84cc16") && R340("src/app/globals.css").includes("i399 color A-Z") && R340("src/app/globals.css").includes("min-height:44px!important") && R340("src/app/layout.tsx").includes("Hind_Siliguri") && R340("src/components/ui.tsx").includes("heart stays truthful") && R340("src/components/pwa.tsx").includes("arm399") && R340("src/components/mascot-video300.tsx").includes("lowData399") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i400 draft scoped claim consent color round2", R340("src/app/campaigns/[id]/page.tsx").includes("draftKey400") && R340("src/app/campaigns/[id]/page.tsx").includes("Use draft") && R340("src/app/globals.css").includes("i400 color debate") && R340("src/lib/build.ts").includes("ITERATION = 400"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

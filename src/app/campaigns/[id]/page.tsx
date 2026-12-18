@@ -96,14 +96,23 @@ const L273: Record<Lang, Record<string, string>> = {
 };
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const router = useRouter(); const pathname355 = usePathname(); const applyOnly355 = !!pathname355?.endsWith("/apply"); const { user, demo } = useAuth(); const { t, lang } = useLang(); const l = L273[lang];
+  const router = useRouter(); const pathname355 = usePathname(); const applyOnly355 = !!pathname355?.endsWith("/apply"); const { user, demo, loading: authLoading400 } = useAuth(); const { t, lang } = useLang(); const l = L273[lang];
   const [c, setC] = useState<Campaign | null>(null); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true); const [loadErr398, setLoadErr398] = useState(false); const [retry398, setRetry398] = useState(0);
   const [f, setF] = useState({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" });
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
-  useEffect(() => { try { const d = JSON.parse(localStorage.getItem("bhuiyan-apply-draft314:" + id) || "null"); // i314 draft autosave restore, device only
-    if (d && typeof d === "object") setF((v) => ({ ...v, pitch: String(d.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(d.platform)) ? String(d.platform) : v.platform, platformLink: String(d.platformLink || ""), expectedViews: String(d.expectedViews || ""), deliveryDate: String(d.deliveryDate || "") })); } catch {} }, [id]); // i398 draft platform restored
-  useEffect(() => { try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate) localStorage.setItem("bhuiyan-apply-draft314:" + id, JSON.stringify(f)); } catch {} }, [f, id]); // i314 autosave on change
-  useEffect(() => { if (done) try { localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} }, [done, id]); // i314 submitted draft cleared
+  const [claim400, setClaim400] = useState<Record<string, string> | null>(null); // i400 guest draft claim consent
+  const draftKey400 = user ? `bhuiyan-apply-draft314:user:${user.uid}:${id}` : `bhuiyan-apply-draft314:guest:${id}`; // i400 account-scoped drafts
+  useEffect(() => { if (authLoading400) return; try { // i400 restore own draft only; guest draft needs consent, never overwrites account draft
+    const own = JSON.parse(localStorage.getItem(draftKey400) || "null");
+    const guestRaw = localStorage.getItem(`bhuiyan-apply-draft314:guest:${id}`) || localStorage.getItem("bhuiyan-apply-draft314:" + id);
+    const guest = guestRaw ? JSON.parse(guestRaw) : null;
+    const applyDraft400 = (d: any) => { if (d && typeof d === "object") setF((v) => ({ ...v, pitch: String(d.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(d.platform)) ? String(d.platform) : v.platform, platformLink: String(d.platformLink || ""), expectedViews: String(d.expectedViews || ""), deliveryDate: String(d.deliveryDate || "") })); };
+    if (own && typeof own === "object") { applyDraft400(own); if (user && guest) { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } }
+    else if (user && guest && typeof guest === "object" && (guest.pitch || guest.platformLink)) setClaim400(guest);
+    else if (!user && guest) applyDraft400(guest);
+  } catch {} }, [id, user?.uid, authLoading400]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (authLoading400) return; try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate) localStorage.setItem(draftKey400, JSON.stringify(f)); } catch {} }, [f, draftKey400, authLoading400]); // i400 autosave own key only
+  useEffect(() => { if (done) try { localStorage.removeItem(draftKey400); localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} }, [done, draftKey400, id]); // submitted draft cleared
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
   const prevUid399 = useRef<string | null | undefined>(undefined); // i399 mounted A->null/A->B blanks draft form
   useEffect(() => { const uid = user?.uid ?? null; if (prevUid399.current && prevUid399.current !== uid) { setF({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" }); setDone(""); setErr(""); setApplied(false); setConfirmOpen(false); } prevUid399.current = uid; }, [user?.uid]);
@@ -251,6 +260,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
           <form id="apply397-form" onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
+            {claim400 && <div className="ok" role="status" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><span style={{ flex: 1, minWidth: 200 }}>You wrote a draft before login. Use it?</span><button type="button" className="btn btn-purple" style={{ minHeight: 44 }} onClick={() => { setF((v) => ({ ...v, pitch: String(claim400.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(claim400.platform)) ? String(claim400.platform) : v.platform, platformLink: String(claim400.platformLink || ""), expectedViews: String(claim400.expectedViews || ""), deliveryDate: String(claim400.deliveryDate || "") })); try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>Use draft</button><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>Discard</button></div>}
             {err && <div className="err" role="alert" ref={(el)=>{ el?.scrollIntoView({block:"center",behavior:"smooth"}); }}>{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
               <textarea id="pitch" className="input" rows={3} required maxLength={2000} value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>

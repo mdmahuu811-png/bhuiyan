@@ -7648,3 +7648,15 @@ html[data-theme="dark"] .save397[aria-pressed="true"]{color:var(--lime)}
  .ifto58-page .mascot-chips.ifto321-chips button,.ifto58-page .mascot-chips.ifto206-follow button{min-height:44px!important}
 }
 :lang(bn),:lang(hi),:lang(ne){letter-spacing:0;line-height:1.7}
+
+/* i400 color debate round2: lime only positive/completed/payment CTA;
+   hover/selected/focus/dot = purple, signout = danger tint, hero lock excluded */
+.btn-ghost:hover,.btn-details72:hover,.notif73-row:hover,.ov83-collapse:hover,.drawer103-foot button:hover{background:#f5f3ff!important;border-color:var(--purple)!important;color:var(--purple-deep)!important}
+.side-signout a:hover{background:#fef2f2!important;color:#b91c1c!important;border-color:#fecaca!important}
+html body .notif73-dot,.tab307 i{background:var(--purple)}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.mascot-msg.me{background:var(--purple);color:#fff}
+.dash-in77[data-path="/dashboard/payment"] .pay348-defrow{border-color:var(--purple)!important;box-shadow:0 0 0 1px var(--purple) inset}
+html[data-theme="dark"] .save397{color:#b79cff}
+html[data-theme="dark"] .btn-ghost:hover,html[data-theme="dark"] .notif73-row:hover{background:#241b3d!important;color:#c4b5fd!important}
+html[data-theme="dark"] .drawer103-foot button:hover{background:#241b3d!important;color:#c4b5fd!important}
