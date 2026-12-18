@@ -75,7 +75,7 @@ import {
 const CSS308 = `
 .adm308{max-width:100%;overflow-x:clip;scroll-padding-bottom:140px;scroll-padding-top:150px} /* i398 anchored cards clear sticky tab bar */
 .adm308-card,.adm308 .panel{scroll-margin-top:150px} /* i398 */ /* i309 clip preserves sticky; i311 sticky bar never covers fields */
-.adm308-tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 6px 12px;scroll-padding-inline:8px;scrollbar-width:none;position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:6;background:var(--canvas54,#faf9fc);box-shadow:0 6px 14px rgba(42,16,101,.06);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)} /* i309 below site header, scroll cue */
+.adm308-tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 36px 12px 6px;scroll-padding-inline:8px; /* i402r17 last tab clears fade mask */scrollbar-width:none;position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:6;background:var(--canvas54,#faf9fc);box-shadow:0 6px 14px rgba(42,16,101,.06);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)} /* i309 below site header, scroll cue */
 .adm308-tabs::-webkit-scrollbar{display:none}
 .adm308-tab{flex:0 0 auto;min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:#fff;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
 .adm308-tab.on{background:var(--purple,#6217ee);color:#fff;border-color:transparent}
@@ -106,7 +106,7 @@ html[data-theme="dark"] .adm308-muted{color:#b6c2d9}
 .adm308-kpi{border-top:4px solid var(--purple);box-shadow:0 6px 18px rgba(42,16,101,.05)}
 .adm308-kpi:nth-child(2n){border-top-color:var(--lime-dark)}
 .adm308-kpi b{color:var(--purple-dark)}
-.adm308 .badge{vertical-align:2px}
+.adm308 .badge{vertical-align:2px;margin:2px 4px 2px 0} /* i402r17 badges glued pill-to-pill */
 @media(min-width:1024px){.adm308 .panel{padding:28px}.adm308-card{padding:20px 22px}
  .adm308-kpis{gap:14px}.adm308-kpi{padding:20px}.adm308-kpi b{font-size:28px}
  .adm308-form{gap:16px}.adm308-tabs{padding-bottom:14px}}
@@ -141,7 +141,7 @@ html[data-theme="dark"] .adm322-copy code{background:#12101f}
 @media(min-width:560px){.adm322-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.adm322-wide{grid-column:1/-1}}
 .adm322-grid label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:6px}
 .adm322-grid input{min-height:52px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:transparent;color:inherit}
-.adm322-check{display:flex;gap:12px;align-items:flex-start;font-weight:700;font-size:15px;line-height:1.5;margin-top:14px;cursor:pointer}
+.adm322-check{display:flex;gap:12px;align-items:center;min-height:48px; /* i402r17 tap target */font-weight:700;font-size:15px;line-height:1.5;margin-top:14px;cursor:pointer}
 .adm322-check input{width:26px;height:26px;flex:0 0 auto;accent-color:var(--purple,#6217ee)}
 .adm322-warn{color:#b45309;font-weight:700;font-size:14px;line-height:1.5}
 html[data-theme="dark"] .adm322-warn{color:#fbbf24}
@@ -193,8 +193,8 @@ html[data-theme="dark"] .adm308 .btn.adm329-danger{background:#2a1215;color:#fca
 .adm329-linkbtn{min-width:44px;min-height:44px;border:1px solid var(--border);border-radius:10px;background:transparent;cursor:pointer;font-size:16px;vertical-align:middle;margin-left:6px}
 .adm329-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .adm329-meta .btn{min-height:48px}
-@media(max-width:900px){.adm308{scroll-padding-bottom:190px}
- .adm371-campform{padding-bottom:170px}}
+@media(max-width:900px){.adm308{scroll-padding-bottom:222px}
+ .adm371-campform{padding-bottom:202px}} /* i402r17 match raised save bar */
 @media(min-width:1200px){.adm308 .panel{padding:32px}.adm308-card{padding:24px}
  .adm308-kpi b{font-size:32px}.adm308-tab{min-height:52px;font-size:16px}}
 /* i338 (1.3+1.4) verdict strip, thumbnails, payout run — same card pattern */
@@ -207,7 +207,7 @@ html[data-theme="dark"] .adm338-cell{border-color:#2e2a45}
 html[data-theme="dark"] .adm338-cell span{color:#b6c2d9}
 .adm338-thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .adm338-thumb{width:128px;max-width:42vw}
-.adm338-thumb img{width:100%;height:84px;object-fit:contain;background:#9ca3af;border-radius:12px;border:1px solid var(--line,#e5e7eb);display:block}
+.adm338-thumb img{width:100%;height:84px;object-fit:contain;background:#fff;padding:6px;box-sizing:border-box; /* i402r17 cover cropped wordmark logos admin must verify */border-radius:12px;border:1px solid var(--line,#e5e7eb);display:block}
 .adm338-thumb span{font-size:12px;color:#475569;font-weight:700}
 html[data-theme="dark"] .adm338-thumb span{color:#b6c2d9}
 .adm338-broken{height:84px;border-radius:12px;border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:8px}
@@ -252,9 +252,9 @@ html[data-theme="dark"] .adm339-triage-row:hover{background:#1e1a38}
    badge wrap no clip, KPI clamp tabular, summary 48, pressed state,
    pay-sheet sticky footer, amber badge admin scope (dash-in77 pastel
    override must not wash out admin warning badges) */
-.adm308{--adm371-hdr:64px;--adm371-tab:76px;scroll-padding-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 140px)}
+.adm308{--adm371-hdr:64px;--adm371-tab:108px; /* i402r17 clear centre-mascot hit circle (32px above nav) or centre Save tap navigates away */scroll-padding-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 140px)}
 @media(min-width:901px){.adm308{--adm371-hdr:67px;--adm371-tab:0px}} /* i402r14 real desktop header 67, was stale 92 (25px gap) */
-@media(pointer:coarse) and (max-height:500px){.adm308{--adm371-hdr:64px;--adm371-tab:68px}} /* i402r14 landscape header never shrinks to 52 (tabs clipped) */
+@media(pointer:coarse) and (max-height:500px){.adm308{--adm371-hdr:64px;--adm371-tab:100px}} /* i402r17 mascot hit area, landscape too */ /* i402r14 landscape header never shrinks to 52 (tabs clipped) */
 @media(min-width:901px) and (pointer:coarse) and (max-height:500px){.adm308{--adm371-hdr:67px}}
 .adm308-tabs{overscroll-behavior-x:contain} /* i402r14 rail end-swipe never chains to back-nav */
 .adm308 :is(a,button,input,select,textarea,summary,[tabindex]):not(.adm308-tab){scroll-margin-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 76px)} /* i402r14 focused control never under header+tabs */
@@ -266,6 +266,7 @@ html[data-theme="dark"] .adm339-triage-row:hover{background:#1e1a38}
 .adm308-card{scroll-margin-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 140px)}
 .adm308-sticky{bottom:calc(var(--adm371-tab) + env(safe-area-inset-bottom))}
 .adm371-preview{position:sticky;bottom:calc(var(--adm371-tab) + env(safe-area-inset-bottom) + 8px);z-index:3}
+@media(max-width:900px){.adm371-preview{position:static}} /* i402r17 preview slid under save bar, toggle hidden */
 @media(pointer:coarse) and (max-height:500px){.adm308{scroll-padding-bottom:170px}.adm371-campform{padding-bottom:150px}}
 .adm308 .badge{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.35;align-items:center;justify-content:center}
 .adm308 .badge.amber{background:#fffbeb!important;color:#b45309!important}
@@ -280,7 +281,7 @@ html[data-theme="dark"] .adm308 .badge.amber{background:#2a2110!important;color:
 .adm308-kpi b{font-size:clamp(13px,10.5cqw,28px);max-width:100%}
 .adm308-kpi span{display:block;overflow-wrap:anywhere;line-height:1.45}
 .adm324-cell,.adm338-cell{container-type:inline-size;overflow:hidden}
-.adm324-cell b,.adm338-cell b{font-size:clamp(13px,9cqw,18px);white-space:nowrap;max-width:100%}
+.adm324-cell b,.adm338-cell b{font-size:clamp(13px,9cqw,18px);white-space:normal;overflow-wrap:anywhere;max-width:100%} /* i402r17 $400.00 (100% of cap) clipped at 360px */
 /* i402r8 sticky tab bar fully opaque (canvas var was translucent,
    card text bled through the top edge) + clear separation. */
 .adm308-tabs{background:#faf9fc;border-bottom:1px solid var(--border,#e5e7eb);box-shadow:0 8px 18px rgba(42,16,101,.10)}
@@ -2147,6 +2148,24 @@ export default function P() {
       default: return null;
     }
   };
+  // i402r17 badge unknown never hides as zero (More pattern for all):
+  // null leg = "?", known + unknown leg = "N+?".
+  const tabUnknown402r17 = (id: Tab308): boolean => {
+    if (!counts329) return id !== "overview";
+    switch (id) {
+      case "payouts": return counts329.pendingPayouts === null;
+      case "orders": return counts329.pendingProofs === null;
+      case "applications": return counts329.pendingApps === null;
+      case "campaigns": return counts329.draftCamps === null;
+      case "promoters": return counts329.pendingVerify === null
+        || counts329.deletions === null;
+      case "support": return counts329.openTickets === null
+        || counts329.openContact === null;
+      case "more": return counts329.openDisputes === null
+        || counts329.openReports === null;
+      default: return false;
+    }
+  };
   // i329 (0.10) status badge: colour truth + icon + text together.
   // i402r9 duplicate absence was silent: no badge meant clean,
   // unchecked, and user-not-loaded alike. Flags only cover loaded
@@ -2193,8 +2212,8 @@ export default function P() {
     const m = pageMeta329[name];
     if (!m?.loaded && !m?.loading) return null;
     return <div className="adm329-loadmore">
-      {(m.total !== null || m.hasMore) && <p className="adm308-muted" role="status" style={{ margin: 0 }}>
-        Showing {count.toLocaleString("en-US")}{m.total !== null ? ` of ${m.total.toLocaleString("en-US")}${m.hasMore && count >= m.total ? "+" : ""}` : ""}
+      {(m.total !== null || m.hasMore || m.loaded) && <p className="adm308-muted" role="status" style={{ margin: 0 }}>
+        Showing {count.toLocaleString("en-US")}{m.total !== null ? ` of ${m.total.toLocaleString("en-US")}${m.hasMore && count >= m.total ? "+" : ""}` : " · total unknown / মোট অজানা"}
         {m.hasMore ? " (Truncated: more below — Load more / আরও আছে)" : ""}
         {lastUpdated329 ? ` · Last updated ${lastUpdated329} (Asia/Dhaka)` : ""}</p>}
       {queueIntegrity402(count, m.total, m.hasMore) && <p className="adm324-warn" role="alert" style={{ margin: 0 }}>
@@ -2672,18 +2691,16 @@ export default function P() {
             const paused368 = id === "more"
               ? [kill324.applies, kill324.withdraws, kill324.payouts]
                   .filter(Boolean).length : 0;
-            const moreUnknown402r13 = id === "more"
-              && (!counts329 || counts329.openDisputes === null
-                || counts329.openReports === null);
+            const moreUnknown402r13 = tabUnknown402r17(id); // i402r17 all tabs
             const aria402r13 = id === "more"
               ? `${label}, ${counts329?.openDisputes ?? "?"} disputes + ${counts329?.openReports ?? "?"} reports waiting`
                 + (paused368
                   ? `, ${paused368} kill switch leg(s) paused` : "")
-              : id === "support" && n
+              : id === "support" && (n || moreUnknown402r13)
                 ? `${label}, ${counts329?.openTickets ?? "?"} tickets + ${counts329?.openContact ?? "?"} contact waiting`
-              : id === "promoters" && n
+              : id === "promoters" && (n || moreUnknown402r13)
                 ? `${label}, ${counts329?.pendingVerify ?? "?"} verification + ${counts329?.deletions ?? "?"} deletions waiting`
-              : n ? `${label}, ${n} waiting` : label;
+              : n ? `${label}, ${n} waiting` : moreUnknown402r13 ? `${label}, waiting count unknown` : label;
             return (
             <button key={id} data-admtab398={id} className={`adm308-tab ${tab === id ? "on" : ""}`}
               aria-pressed={tab === id} aria-current={tab === id ? "page" : undefined}
@@ -3771,7 +3788,7 @@ export default function P() {
             <div className="adm308-kpi"><b>{kpi329(stats.pendingPayoutCount)}</b><span>Waiting</span></div>
             <div className="adm308-kpi"><b>{kpiMoney329(stats.pendingPayoutCents)}</b><span>Pending total</span></div>
             <div className="adm308-kpi"><b>{kpiMoney329(stats.paidTotal)}</b><span>Paid (receipts recorded)</span></div>
-            <div className="adm308-kpi"><b>{kpi329(pageMeta329.payouts?.total ?? (payouts.length || null))}</b><span>All requests</span></div>
+            <div className="adm308-kpi"><b>{kpi329(pageMeta329.payouts?.total ?? null)}</b><span>All requests</span></div>
             {/* i368 failed + method pending/paid (aggregates, all requests) */}
             <div className="adm308-kpi"><b>{money345?.payoutFailed != null ? money345.payoutFailed.toLocaleString("en-US") : "—"}</b><span>Failed payouts / Failed সংখ্যা</span></div>
             <div className="adm308-kpi"><b>{money345?.payoutFailedGross != null ? money308(money345.payoutFailedGross) : "—"}</b><span>Failed gross / Failed মোট</span></div>

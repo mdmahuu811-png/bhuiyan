@@ -3075,10 +3075,14 @@ export async function contactToTicket342(m: { id: string; topic: string; message
       // i384 re-converting after the ticket was closed used to no-op
       const replies384 = Array.isArray(existing.data().replies)
         ? existing.data().replies : [];
+      // i402r17 never append past the 200-reply cap (bricks ticket):
+      // near cap reopen status-only, parity with replyTicket 190.
       tx.update(ref, { status: "open", updatedAt: serverTimestamp(),
-        replies: [...replies384, { from: "Support",
-          text: "Reopened from your contact message. / আপনার contact message থেকে আবার খোলা হয়েছে।",
-          at: new Date().toISOString() }] });
+        ...(replies384.length < 190
+          ? { replies: [...replies384, { from: "Support",
+              text: "Reopened from your contact message. / আপনার contact message থেকে আবার খোলা হয়েছে।",
+              at: new Date().toISOString() }] }
+          : {}) });
       transition390 = "reopened";
     } else if (contactClosed390) transition390 = "already-open";
     else transition390 = "already-open";
@@ -5293,7 +5297,22 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
     try { const s = await timeout(fs.getCountFromServer(
       fs.query(fs.collection(db, col), ...(cons as never[]))));
       return s.data().count; } catch { return null; } };
-  const pendingStatus329 = PAYOUT_PENDING_VARIANTS379; // i384 same spellings as queue/triage/money
+  // i402r17 counts/triage use EXPANDED spellings chunked <=30, like
+  // money/liability aggregates: padded/UPPER_/Title- legacy docs were
+  // counted in All-amounts but invisible to badges/triage/KPIs.
+  const cntVar402r17 = async (col: string, field: string,
+      bases: string[]): Promise<number | null> => {
+    const vars = expandedStatusVariants402r9(bases);
+    const chunks: string[][] = [];
+    for (let i = 0; i < vars.length; i += 30) chunks.push(vars.slice(i, i + 30));
+    const vals = await Promise.all(chunks.map((c) =>
+      cnt(col, [fs.where(field, "in", c)])));
+    return vals.some((v) => v === null) ? null
+      : vals.reduce<number>((a, v) => a + (v as number), 0);
+  };
+  const pendingBases402r17 = ["requested", "processing", "pending",
+    "pending payment", "approved", "scheduled", "in progress"];
+  const pendingStatus329 = expandedStatusVariants402r9(pendingBases402r17);
   const agg = async (): Promise<{ pending: number | null; paid: number | null }> => {
     try {
       // i374 one sum per query: two sums in one aggregate needs a
@@ -5302,36 +5321,61 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
         (await timeout(fs.getAggregateFromServer(fs.query(
           fs.collection(db, "payoutRequests"), ...(cons as never[])),
           { v: fs.sum(field) }))).data().v || 0;
-      const pend374 = [fs.where("status", "in", pendingStatus329)];
-      const [amt374, paidPart374, paid374] = await Promise.all([
-        one374(pend374, "amountCents"), one374(pend374, "paidCents322"),
-        one374([], "paidCents322")]);
-      return { pending: amt374 - paidPart374, paid: paid374 }; // i371 no clamp
+      const chunks402r17: string[][] = [];
+      for (let i = 0; i < pendingStatus329.length; i += 30)
+        chunks402r17.push(pendingStatus329.slice(i, i + 30));
+      const sumChunks402r17 = async (field: string) => {
+        const vals = await Promise.all(chunks402r17.map((c) =>
+          one374([fs.where("status", "in", c)], field)));
+        return vals.reduce((a, v) => a + v, 0);
+      };
+      // i402r17 legacy paid docs without paidCents322 contribute 0
+      // to sum() but per-doc truth is full gross: correction term
+      // paidStatusGross - paidStatusPaid (no scan needed).
+      const paidVars402r17 = expandedStatusVariants402r9(
+        ["paid", "paid out", "completed", "complete", "success",
+         "successful", "sent", "disbursed", "payment sent", "payout sent",
+         "transferred", "settled", "released"]);
+      const paidChunks402r17: string[][] = [];
+      for (let i = 0; i < paidVars402r17.length; i += 30)
+        paidChunks402r17.push(paidVars402r17.slice(i, i + 30));
+      const sumPaid402r17 = async (field: string) => {
+        const vals = await Promise.all(paidChunks402r17.map((c) =>
+          one374([fs.where("status", "in", c)], field)));
+        return vals.reduce((a, v) => a + v, 0);
+      };
+      const [amt374, paidPart374, paid374, paidGross402r17, paidPaid402r17] =
+        await Promise.all([
+          sumChunks402r17("amountCents"), sumChunks402r17("paidCents322"),
+          one374([], "paidCents322"),
+          sumPaid402r17("amountCents"), sumPaid402r17("paidCents322")]);
+      const legacyPaid402r17 = Math.max(0, paidGross402r17 - paidPaid402r17);
+      return { pending: amt374 - paidPart374,
+        paid: paid374 + legacyPaid402r17 }; // i371 no clamp
     } catch { return { pending: null, paid: null }; } };
   const [promoters, liveCamps, draftCamps, pendingApps, pendingProofs,
     pendingPayouts, openTickets, openContact, openDisputes, openReports,
     pendingVerify, deletions, sums, delAll392, delHandled392,
     ordAll392, ordStatus392, payAll392, payStatus392,
     disAll392, disStatus392, appAll402, appStatus402] = await Promise.all([
-    cnt("creators"), cnt("campaigns", [fs.where("status", "in", statusSpellingVariants379(["live"]))]),
-    cnt("campaigns", [fs.where("status", "in", statusSpellingVariants379(["draft"]))]),
-    cnt("applications", [fs.where("status", "in", APP_WAITING_VARIANTS402)]),
-    cnt("orders", [fs.where("status", "in", ORDER_PROOF_VARIANTS384)]),
-    cnt("payoutRequests", [fs.where("status", "in", pendingStatus329)]),
-    cnt("tickets", [fs.where("status", "in", OPEN_VARIANTS384)]),
-    cnt("contactMessages", [fs.where("status", "in", OPEN_VARIANTS384)]),
-    cnt("disputes", [fs.where("status", "in", OPEN_VARIANTS384)]),
-    cnt("reports", [fs.where("status", "in", REPORT_OPEN_VARIANTS384)]),
-    cnt("creators", [fs.where("verificationStatus", "in", VERIFY_PENDING_VARIANTS384)]),
-    cnt("users", [fs.where("deletionRequest.status", "in",
-      statusSpellingVariants379(["requested", "pending"]))]), // i391 variants counted too
+    cnt("creators"), cntVar402r17("campaigns", "status", ["live", "active", "open", "published"]),
+    cntVar402r17("campaigns", "status", ["draft"]),
+    cntVar402r17("applications", "status", ["applied", "pending", "shortlisted", "waiting", "new"]),
+    cntVar402r17("orders", "status", ["proof submitted", "submitted", "under review"]),
+    cntVar402r17("payoutRequests", "status", pendingBases402r17),
+    cntVar402r17("tickets", "status", ["open"]),
+    cntVar402r17("contactMessages", "status", ["open", "new", "pending", "unread"]),
+    cntVar402r17("disputes", "status", ["open"]),
+    cntVar402r17("reports", "status", ["open", "under review", "new", "pending", "reviewing", "in review"]),
+    cntVar402r17("creators", "verificationStatus", ["pending", "appeal pending", "under review", "requested"]),
+    cntVar402r17("users", "deletionRequest.status",
+      ["requested", "pending"]), // i402r17 expanded spellings too
     agg(),
     // i392 deletion residual: every deletionRequest doc minus the
     // handled spellings minus the queue-covered requested spellings
     cnt("users", [fs.where("deletionRequest", "!=", null)]),
-    cnt("users", [fs.where("deletionRequest.status", "in",
-      statusSpellingVariants379(["handled", "done", "closed",
-        "completed"]))]),
+    cntVar402r17("users", "deletionRequest.status",
+      ["handled", "done", "closed", "completed"]),
     // i392 missing-status probes (total vs status-carrying)
     cnt("orders"), cnt("orders", [fs.where("status", "!=", null)]),
     cnt("payoutRequests"),
@@ -5376,14 +5420,14 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
     map: (id: string, d: Record<string, unknown>) => TriageRow339 };
   const cfgs339: Cfg339[] = [
     { label: "payouts", col: "payoutRequests", field: "status",
-      values: PAYOUT_PENDING_VARIANTS379, // i371+i379 variants
+      values: expandedStatusVariants402r9(["requested", "processing", "pending", "pending payment", "approved", "scheduled", "in progress"]), // i402r17 expanded
       limit: 12, map: (id, d) => { const p = mapPayout329(id, d); return {
         kind: "payout", id, tab: "payouts", title: `${p.method || "Payout"} payout`,
         detail: p.holderName || "holder name not recorded",
         status: p.status, createdAt: p.createdAt,
         moneyCents: payoutRemainingCents322(p) }; } },
     { label: "proofs", col: "orders", field: "status",
-      values: ORDER_PROOF_VARIANTS384,
+      values: expandedStatusVariants402r9(["proof submitted", "submitted", "under review"]),
       limit: 8, map: (id, d) => { const o = mapOrder(id, d, true);
         const cents = Math.max(0, centsOf250(o) - (o.paidCents311 || 0)); return { // i384 remaining, not gross
         kind: "proof", id, tab: "orders",
@@ -5393,30 +5437,30 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
         status: o.status, createdAt: o.createdAt,
         moneyCents: cents > 0 ? cents : null }; } },
     { label: "applications", col: "applications", field: "status",
-      values: APP_WAITING_VARIANTS402, limit: 8, map: (id, d) => { const a = mapApp(id, d); return {
+      values: expandedStatusVariants402r9(["applied", "pending", "shortlisted", "waiting", "new"]), limit: 8, map: (id, d) => { const a = mapApp(id, d); return {
         kind: "application", id, tab: "applications",
         title: a.creatorName || "Promoter", detail: a.campaignTitle
           + (a.expectedViews ? ` · expected views ${a.expectedViews}` : "")
           + (a.shortlisted308 ? " · ⭐ shortlisted" : ""),
         status: a.status, createdAt: a.createdAt, moneyCents: null }; } },
     { label: "disputes", col: "disputes", field: "status",
-      values: OPEN_VARIANTS384, limit: 6, map: (id, d) => { const x = mapDispute329(id, d); return {
+      values: expandedStatusVariants402r9(["open"]), limit: 6, map: (id, d) => { const x = mapDispute329(id, d); return {
         kind: "dispute", id, tab: "more", title: x.reason || "Dispute",
         detail: cutSafe384(x.detail, 120), status: x.status,
         createdAt: x.createdAt, moneyCents: null }; } },
     { label: "tickets", col: "tickets", field: "status",
-      values: OPEN_VARIANTS384, limit: 6, map: (id, d) => { const t = mapTicket(id, d); return {
+      values: expandedStatusVariants402r9(["open"]), limit: 6, map: (id, d) => { const t = mapTicket(id, d); return {
         kind: "ticket", id, tab: "support", title: t.subject,
         detail: t.category, status: t.status, createdAt: t.createdAt,
         moneyCents: null }; } },
     { label: "verification", col: "creators", field: "verificationStatus",
-      values: VERIFY_PENDING_VARIANTS384, limit: 6,
+      values: expandedStatusVariants402r9(["pending", "appeal pending", "under review", "requested"]), limit: 6,
       map: (id, d) => { const u = mapPending329(id, d); return {
         kind: "verification", id, tab: "promoters", title: u.name,
         detail: `${u.username ? "@" + u.username : "no username"} · ${u.category} · ${u.location}`,
         status: u.status, createdAt: u.createdAt, moneyCents: null }; } },
     { label: "reports", col: "reports", field: "status",
-      values: REPORT_OPEN_VARIANTS384, limit: 6,
+      values: expandedStatusVariants402r9(["open", "under review", "new", "pending", "reviewing", "in review"]), limit: 6,
       map: (id, d) => { const r = mapReport(id, d); return {
         kind: "report", id, tab: "more", title: r.reason || "Report",
         detail: (r.targetName || r.targetId)
@@ -5424,7 +5468,7 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
           + (r.freezeRequested ? " · ❄ freeze requested" : ""),
         status: r.status, createdAt: r.createdAt, moneyCents: null }; } },
     { label: "contact inbox", col: "contactMessages", field: "status",
-      values: OPEN_VARIANTS384, limit: 6, map: (id, d) => ({
+      values: expandedStatusVariants402r9(["open", "new", "pending", "unread"]), limit: 6, map: (id, d) => ({
         kind: "contact", id, tab: "support",
         title: String(d.topic || "Contact message"), detail: "contact inbox",
         status: String(d.status || "open"),
@@ -5433,23 +5477,35 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
   // i390 capped388 probe removed (dead: never rendered; i389 exact
   // per-queue waiting counts disclose caps truthfully).
   const run339 = async (cfg: Cfg339): Promise<TriageRow339[]> => {
-    const base339 = () => fs.query(fs.collection(db, cfg.col),
-      fs.where(cfg.field, "in", cfg.values));
-    const take388 = (docs: { id: string;
-        data: () => Record<string, unknown> }[]) =>
-      docs.slice(0, cfg.limit).map((x) => cfg.map(x.id, x.data()));
-    try {
-      const snap = await timeout(fs.getDocs(fs.query(base339(),
-        fs.orderBy("createdAt", "asc"), fs.limit(cfg.limit))));
-      return take388(snap.docs as never);
-    } catch (e) {
-      const code = String((e as { code?: string })?.code
-        || (e as Error)?.message || "");
-      if (!/failed-precondition|index/i.test(code)) throw e;
-      approximate = true; // index publish pending: bounded, flagged, nothing hidden
-      const snap = await timeout(fs.getDocs(fs.query(base339(), fs.limit(cfg.limit))));
-      return take388(snap.docs as never);
-    }
+    // i402r17 expanded lists exceed the 30-value in cap: chunk,
+    // merge + dedupe by id, oldest first, slice to limit.
+    const chunks402r17: string[][] = [];
+    for (let i = 0; i < cfg.values.length; i += 30)
+      chunks402r17.push(cfg.values.slice(i, i + 30));
+    const runChunk402r17 = async (vals: string[]) => {
+      const base339 = () => fs.query(fs.collection(db, cfg.col),
+        fs.where(cfg.field, "in", vals));
+      try {
+        const snap = await timeout(fs.getDocs(fs.query(base339(),
+          fs.orderBy("createdAt", "asc"), fs.limit(cfg.limit))));
+        return snap.docs as { id: string; data: () => Record<string, unknown> }[];
+      } catch (e) {
+        const code = String((e as { code?: string })?.code
+          || (e as Error)?.message || "");
+        if (!/failed-precondition|index/i.test(code)) throw e;
+        approximate = true;
+        const snap = await timeout(fs.getDocs(fs.query(base339(), fs.limit(cfg.limit))));
+        return snap.docs as { id: string; data: () => Record<string, unknown> }[];
+      }
+    };
+    const parts402r17 = await Promise.all(chunks402r17.map(runChunk402r17));
+    const seen402r17 = new Set<string>();
+    const docs402r17 = parts402r17.flat().filter((x) =>
+      !seen402r17.has(x.id) && (seen402r17.add(x.id), true));
+    const rows402r17 = docs402r17.map((x) => cfg.map(x.id, x.data()));
+    rows402r17.sort((a, b) =>
+      String(a.createdAt || "9999").localeCompare(String(b.createdAt || "9999")));
+    return rows402r17.slice(0, cfg.limit);
   };
   const settled339 = await Promise.allSettled(cfgs339.map(run339));
   const rows: TriageRow339[] = [], failed: string[] = [];
@@ -7827,7 +7883,7 @@ export function statusSpellingVariants379(bases379: string[]): string[] {
   return [...out379];
 }
 export const seedStatusVariants379 = (): string[] =>
-  statusSpellingVariants379(SEED_MONEY_STATUSES379);
+  expandedStatusVariants402r9(SEED_MONEY_STATUSES379); // i402r17 padded/UPPER_ paid proof must seed too
 // i402r9 expanded spellings for AGGREGATE / slot-count queries only:
 // statusSpellingVariants379 misses padded (" selected"), UPPER_
 // underscore/hyphen and Title-Hyphen forms, so a legacy doc in one

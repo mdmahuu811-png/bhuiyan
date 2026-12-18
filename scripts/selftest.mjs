@@ -4421,7 +4421,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     &&adm329.includes('Recheck (1 read)'));
  ok('i329 danger separated + amount-labelled + save bar above bottom tab bar + webview banner',
     adm329.includes('adm329-danger')&&adm329.includes('Mark failed — returns')
-    &&adm329.includes('--adm371-tab:76px')&&adm329.includes('bottom:calc(var(--adm371-tab) + env(safe-area-inset-bottom))')
+    &&adm329.includes('--adm371-tab:108px') /* i402r17 mascot clearance */&&adm329.includes('bottom:calc(var(--adm371-tab) + env(safe-area-inset-bottom))')
     &&adm329.includes('adm329-webview')&&adm329.includes('Open Admin in Chrome')
     &&adm329.includes('@media(min-width:1200px)'));
 }
@@ -5382,7 +5382,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    &&!st384.includes('detail: detail.slice(0,500)'));
  ok('i384 overview one spelling set everywhere',
    st384.includes('const pend = expandedStatusVariants402r9(')
-   &&st384.includes('const pendingStatus329 = PAYOUT_PENDING_VARIANTS379')
+   &&st384.includes('const pendingStatus329 = expandedStatusVariants402r9(pendingBases402r17)') /* i402r17 counts expanded too */
    &&st384.includes('agg("orders", "status", avail, "amountCents")')
    &&st384.includes('expandedStatusVariants402r9')
    &&adm384.includes('+? = one count unknown'));
@@ -5699,7 +5699,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    && adm388.includes('cloneTitle388(c.title'));
  ok('i388 triage capped queues named + footer/bulk truncation',
    !st388.includes('capped388.push') && adm388.includes('triageWait389.lines') /* i390 capped388 dead code removed; i389 exact waiting supersedes */
-   && adm388.includes('loaded ${apps.length} of') && adm388.includes('(m.total !== null || m.hasMore)'));
+   && adm388.includes('loaded ${apps.length} of') && adm388.includes('(m.total !== null || m.hasMore || m.loaded)') /* i402r17 total unknown shown */);
  ok('i388 selected-counter heal audited in select tx',
    st388.includes('heal388.detail') && st388.includes('counter-heal388'));
  ok('i388 revision notice amount+round + history list',
@@ -6343,7 +6343,7 @@ ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa
    adm402r.includes('refreshInnerRef402')&&adm402r.includes('Liability could not load')
    &&adm402r.includes('duplicate: none in loaded records'));
  ok('i402r waiting variants one list counts triage queue liability',
-   st402r.split('APP_WAITING_VARIANTS402').length>=5
+   st402r.includes('cntVar402r17("applications"') /* i402r17 expanded waiting */
    &&!st402r.includes('statusSpellingVariants379(["applied"])'));
  ok('i402r applications missing-status probe + overview line',
    st402r.includes('applications: missingStatus392(appAll402, appStatus402)')
@@ -6744,6 +6744,18 @@ ok("i402 AI route ip x-real-ip last hop not spoofable first XFF",
 ok("i402 malformed telemetry validated before rate limit quota",
   R340("src/app/api/client-errors/route.ts").indexOf("JSON.parse(raw)")
   < R340("src/app/api/client-errors/route.ts").indexOf("if (limited402(ip))"));
+ok("i402r17 counts expanded variants chunked + campaign synonyms",
+  R340("src/lib/store.ts").includes("cntVar402r17")
+  && R340("src/lib/store.ts").includes('["live", "active", "open", "published"]'));
+ok("i402r17 receipt claim guard rules+store session written",
+  R340("firestore.rules").includes("receipt claim mirror")
+  && R340("src/lib/store.ts").includes("claim session stamped so rules can mirror"));
+ok("i402r17 dispute release views-rate gate",
+  R340("src/lib/store.ts").includes("ONE proof/views rule: release also passes"));
+ok("i402r17 mascot save offset + preview static + badge unknown",
+  R340("src/app/dashboard/admin/page.tsx").includes("--adm371-tab:108px")
+  && R340("src/app/dashboard/admin/page.tsx").includes("tabUnknown402r17")
+  && R340("src/app/dashboard/admin/page.tsx").includes("object-fit:contain"));
 ok("i402 telemetry schema null/array/type 400 before quota no crash",
   R340("src/app/api/client-errors/route.ts").includes("Array.isArray(parsed402)")
   && R340("src/app/api/client-errors/route.ts").indexOf("bad402")
