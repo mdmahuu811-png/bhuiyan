@@ -7709,3 +7709,10 @@ html[data-theme="dark"] .check401-row.done{color:#a79fc0}
 .camp402-days{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border-radius:999px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12px;font-weight:700;backdrop-filter:blur(6px)}
 .camp402-progress{height:6px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;margin:10px 0 2px}
 .camp402-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f97316,#a3e635)}
+/* i402 palette balance: site purple #6217ee / lime #84CC16 harmonise */
+.camp402-shade{background:linear-gradient(100deg,rgba(42,16,101,.86) 0%,rgba(42,16,101,.58) 52%,rgba(42,16,101,.20) 100%),linear-gradient(0deg,rgba(42,16,101,.74),transparent 55%)}
+.camp402-shine{background:linear-gradient(105deg,transparent,rgba(255,255,255,.16),transparent)}
+.camp402 .camp109-rate{color:#c8f169!important}
+.camp402 .btn-apply72{background:#84cc16;color:#1a2b05}
+.camp402-progress span{background:linear-gradient(90deg,#6217ee,#84cc16)}
+.camp402-cat{border-color:rgba(200,241,105,.45)}

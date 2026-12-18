@@ -279,7 +279,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const logo402 = /^https:\/\/[^\s"'<>\\]+$/.test(logoRaw402) || /^\/logos\/[A-Za-z0-9._-]+$/.test(logoRaw402) ? logoRaw402 : "";
   const hue402 = [...String(c.category || c.brand || c.id)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360;
   return (
-    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126 camp402" style={{ position: "relative", background: `linear-gradient(135deg,hsl(${hue402} 72% 26%),hsl(${(hue402 + 50) % 360} 78% 14%))`, boxShadow: `0 18px 44px hsla(${hue402},85%,45%,.45),0 0 0 1px hsla(${hue402},90%,65%,.55),0 0 28px hsla(${hue402},90%,55%,.35)` }}>
+    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126 camp402" style={{ position: "relative", background: `linear-gradient(135deg,#2a1065 0%,#6217ee 58%,hsl(${hue402} 45% 22%) 130%)`, boxShadow: "0 16px 38px rgba(98,23,238,.32),0 0 0 1px rgba(98,23,238,.35),0 0 22px rgba(132,204,22,.14)" }}>
       {logo402 && <img className="camp402-logo" src={logo402} alt="" aria-hidden="true" loading="lazy" />}
       <div className="camp402-shade" aria-hidden="true" />
       <div className="camp402-shine" aria-hidden="true" />
