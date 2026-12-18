@@ -34,7 +34,7 @@ export default function P() {
     try {
       const { submitContactMessage } = await import("@/lib/store");
       await submitContactMessage({ topic, email, reference, message: msg, idempotencyKey: keyRef.current });
-      setDone(true); // success only after real Firestore save (i235)
+      window.dispatchEvent(new Event("iftopia-form-saved402")); setDone(true); // success only after real Firestore save (i235)
     } catch {
       setErr({ form: L271.fail });
     } finally { setBusy(false); }

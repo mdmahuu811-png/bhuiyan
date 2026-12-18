@@ -44,8 +44,22 @@ export function PwaInstall() {
     // accepts or no dirty form (controllerchange guarded).
     let dirty = false; let accepted = false;
     const onInput = (e: Event) => { if ((e.target as HTMLElement)?.closest?.("form")) dirty = true; }; // i401m search/filter typing is not unsaved form data
-    const onSubmit401 = (e: Event) => { setTimeout(() => { if (!e.defaultPrevented) dirty = false; }, 0); }; // i401m clear only when submit actually went through, never on validation-blocked submit
-    document.addEventListener("submit", onSubmit401);
+    // i402 React forms always preventDefault, so submit event can never
+    // prove success. Success callbacks dispatch iftopia-form-saved402;
+    // route change also clears (user intentionally left the form).
+    const onSaved402 = () => { dirty = false; };
+    // i402 client error telemetry: capped local ring, no PII/message text
+    // beyond error name, so blank-screen causes are diagnosable on device.
+    const onErr402 = (e: ErrorEvent | PromiseRejectionEvent) => { try {
+      const name = ("reason" in e ? (e.reason as Error)?.name : e.error?.name) || "Error";
+      const prev = JSON.parse(localStorage.getItem("iftopia-client-errors402") || "[]");
+      const next = [...(Array.isArray(prev) ? prev : []), { at: Date.now(), path: window.location.pathname, name: String(name).slice(0, 60) }].slice(-10);
+      localStorage.setItem("iftopia-client-errors402", JSON.stringify(next));
+    } catch {} };
+    window.addEventListener("error", onErr402); window.addEventListener("unhandledrejection", onErr402);
+    window.addEventListener("iftopia-form-saved402", onSaved402);
+    let path402 = window.location.pathname;
+    const pathIv402 = setInterval(() => { if (window.location.pathname !== path402) { path402 = window.location.pathname; dirty = false; } }, 800);
     document.addEventListener("input", onInput, true);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((reg) => {
@@ -70,7 +84,7 @@ export function PwaInstall() {
       const snoozed314 = Date.now() - (+(localStorage.getItem("bhuiyan-pwa-dismissed") || "0")) < 14*24*60*60*1000;
       /* i321 owner: install prompt UI removed, SW/manifest kept */ };
     window.addEventListener("beforeinstallprompt", on);
-    return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); document.removeEventListener("submit", onSubmit401); };
+    return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); window.removeEventListener("iftopia-form-saved402", onSaved402); window.removeEventListener("error", onErr402); window.removeEventListener("unhandledrejection", onErr402); clearInterval(pathIv402); };
   }, []);
   // i241 update notice is in normal layout flow above <main> (layout.tsx),
   // never a fixed overlay — it cannot cover help topics, filters or

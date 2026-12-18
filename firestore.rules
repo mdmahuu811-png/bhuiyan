@@ -435,7 +435,7 @@ service cloud.firestore {
                           // be flipped to selected by a direct write.
                           && resource.data.get('status', '') is string
                           && resource.data.get('status', '').lower()
-                               in ['applied','pending','shortlisted','waiting','new']))))
+                               in ['applied','pending','shortlisted','waiting','new'])))
         || (signedIn() && resource.data.creatorUid == request.auth.uid
             && resource.data.get('status', '') is string && resource.data.get('status', '').lower() in ['applied','shortlisted','pending','waiting'] // i387 case variants // i315 selected (or later) cannot withdraw; pending = legacy alias
             && request.resource.data.status == 'withdrawn'
@@ -449,6 +449,8 @@ service cloud.firestore {
             && request.resource.data.status == 'applied'
             && request.resource.data.creatorUid == resource.data.creatorUid
             && request.resource.data.campaignId == resource.data.campaignId
+            && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null) // i402 reapply never rewrites original createdAt
+            && request.resource.data.get('updatedAt', null) == request.time // i402 reapply updatedAt server-stamped only
             && id == 'app-' + request.auth.uid + '-' + resource.data.campaignId
             && !('brandUid' in request.resource.data)
             && request.resource.data.keys().hasOnly(['campaignId','campaignTitle','pitch','price','platformLink','platform','expectedViews','deliveryDate','briefVersion','creatorUid','status','createdAt','updatedAt']) && request.resource.data.get('platform', '') in ['', 'Facebook', 'TikTok', 'YouTube'] // i402 chosen platform

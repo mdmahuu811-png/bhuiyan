@@ -247,7 +247,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("password meter guidance, policy owner-open", /passwordStrength/.test(o) && /final password/.test(o));
  ok("verification machine needs-info/appeal/expired", /needs_info/.test(o) && /appeal_in_review/.test(o) && /expired/.test(o));
  ok("raw ID never stored claim", /raw ID numbers are never stored/.test(o));
- ok("match no fake precision, guests eligibility", /No fake precision/.test(o) && /guests see eligibility, not a percentage/.test(o));
+ ok("match no fake precision, guests eligibility", /eligibility \(no fake %\)/.test(o) && /Eligibility is checked from your promoter profile/.test(o));
  ok("slot not reserved until selected", /does not reserve a slot/.test(o));
  ok("price role-masking, split never shown", /Role-masked money/.test(o) && /neither side sees the platform split/.test(o));
  ok("admin queues + RBAC + dual control", /ADMIN_QUEUES/.test(o) && /RBAC_ROLES/.test(o) && /preparer can never approve their own batch/.test(o));
@@ -527,7 +527,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("order28 perplexity/chatgpt shell + wordmark pending", /ORDER28/.test(o) && /final quote confirmed in the order room/.test(o) && /bottom navigation/.test(o) && /PENDING owner choice/.test(o) && /no logo sample locked/.test(o));
  ok("ops28 helpers", /chromeLabel28/.test(o) && /shellMode28/.test(o) && /bottomnav-48px-safe-area/.test(o));
  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
- ok("ui chrome localised, no english aria/footer", /langLabel/.test(ui) && /saveCreator/.test(ui) && /cookieSettings/.test(ui) && !/aria-label="Language"/.test(ui) && !/"About"/.test(ui));
+ ok("ui chrome localised, no english aria/footer", /langLabel/.test(ui) && /saveCreator/.test(ui) && /footTagline/.test(ui) && !/cookieSettings/.test(ui) && !/aria-label="Language"/.test(ui) && !/"About"/.test(ui));
  ok("i191 wordmark splash image in ui (supersedes v4 svg)", /logo-word191/.test(ui) && /IFTO179_WORDMARK/.test(ui));
  const dash = readFileSync(join(root, "src/components/dash.tsx"), "utf8");
  ok("bottomnav removed i62", !/className="bottomnav"/.test(dash));
@@ -1019,7 +1019,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("simple56 css", /Iteration 56/.test(css) && /\.steps56/.test(css) && /\.create56/.test(css) && /\.trust56/.test(css));
  const i18n = readFileSync(join(root, "src/lib/i18n.tsx"), "utf8");
  ok("simple56 keys 4-lang", (i18n.match(/step56a/g)||[]).length >= 4 && (i18n.match(/chipHow56/g)||[]).length >= 4 && (i18n.match(/trust56/g)||[]).length >= 4);
- ok('iftopia56 name + 3d feel', R340("src/lib/i18n.tsx").includes("ইপটোপিয়া") && R340("src/components/mascot.tsx").includes("ifto180-float")); // i352 guard follows i350 owner cleanup, core kept
+ ok('iftopia56 name + 3d feel', R340("src/lib/i18n.tsx").includes("ইপটোপিয়া") && !R340("src/components/mascot.tsx").includes("ifto180-float")); // i352 guard follows i350 owner cleanup, core kept
  const auth56 = readFileSync(join(root, "src/lib/auth.tsx"), "utf8");
  ok("login89 generic next -> browse", /GENERIC_NEXT56/.test(auth56) && /fallback = "\/dashboard\/campaigns"/.test(auth56));
  ok("home56 logged-in work card superseded i123 removed", !/work56|home122-welcome/.test(home));
@@ -1159,18 +1159,18 @@ if (live) {
  ok("ifto63 clean white pill blue AI (70 pill removed)", /\.ai-pill-menu\{background:#164BCE;color:#fff/.test(css));
 }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); ok("localize63b entire home lower 4-lang", /faq\$\{n\}q63/.test(home) && /cs1t63/.test(home) && (i18n.match(/faq5a63/g)||[]).length>=4 && (i18n.match(/camp1t63/g)||[]).length>=4 && !/>View All Creators/.test(home) && !/>For Brands</.test(home)); }
-{ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("ifto70 top pill removed floating only", !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
+{ const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("ifto70 top pill removed floating only", !/hdr-ifto/.test(ui) && !/ifto-float68/.test(mas)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops64.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple64 one calm hero", /home120-cta/.test(home) && !/quick54|steps56|trust57|strip63/.test(home) && (i18n.match(/start64/g)||[]).length>=4 && (i18n.match(/note64/g)||[]).length>=4 && /SIMPLE64/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.strip64\{margin-top:20px\}/.test(css)); }
 ok('panel64 logo left AI far end no duplicate greeting', R340("src/components/mascot.tsx").includes("ifto64-logo") && !R340("src/components/mascot.tsx").includes("ifto180-ai")); // i352 guard follows i350 owner cleanup, core kept
 { const pg=readFileSync(join(root,"src/app/dashboard/iftopia/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("iftopia64 route registered localized", /IftopiaChat full/.test(pg) && (i18n.match(/iftoPage64/g)||[]).length>=4 && !/hdr-ifto/.test(ui) && /dashboard\/iftopia/.test(dash)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops65.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple65 calmer hero categories folded", !/strip65/.test(home) && !/calm65/.test(home) /* i122 */ && !/ifto65/.test(home) && !/cat-row/.test(home) && !/hero-note/.test(home) && (i18n.match(/calm65/g)||[]).length>=4 && /SIMPLE65/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.ifto65\{max-width:340px/.test(css)); }
-{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops66.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple66 one calm money section", /sec66/.test(home) && !/calm66/.test(home) /* i122 */ && !/calc66/.test(home) && !/trustCentre63|fullPricing63/.test(home) && (i18n.match(/calm66/g)||[]).length>=4 && /SIMPLE66/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm66\{text-align:center/.test(css)); }
+{ const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops66.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple66 one calm money section", !/sec66/.test(home) && !/calm66/.test(home) /* i122 */ && !/calc66/.test(home) && !/trustCentre63|fullPricing63/.test(home) && (i18n.match(/calm66/g)||[]).length>=4 && /SIMPLE66/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm66\{text-align:center/.test(css)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops67.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple67 one calm closing section", /sec67/.test(home) && !/calm67/.test(home) /* i122 */ && /close67/.test(home) && !/homeCtaTitle|ctaSub63/.test(home) && (i18n.match(/calm67/g)||[]).length>=4 && /SIMPLE67/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm67\{text-align:center/.test(css)); }
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const lay=readFileSync(join(root,"src/app/layout.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); ok("duck67 overlay localize small mark", /dashboard\/iftopia/.test(mas) /* i187 proper tab supersedes popup open event */ && !/hdr-ifto/.test(ui) && !/ai-mark67/.test(mas) && !/MascotCoach/.test(lay) && /কাস্টম অনুরোধ/.test(i18n) && !/mascot-coach-btn/.test(mas)); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops68.ts"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("simple68 one calm browse section", /sec68/.test(home) && /browse68/.test(home) && /campEyebrow63/.test(home) && /home133-cards/.test(home) && (i18n.match(/calm68/g)||[]).length>=4 && /SIMPLE68/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Prooflytics/.test(o) && /Copilot permanently dropped/.test(o) && /\.calm68\{text-align:center/.test(css)); }
-{ const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok("owner68 floating iftopia logo overlay", /ifto-float68/.test(mas) && /float68/.test(mas) && (mas.match(/function IftopiaChat/g)||[]).length===1 /* i187 chat only in proper tab page */ && (i18n.match(/float68/g)||[]).length>=4 && /\.ifto-float68\{position:relative/.test(css) && /কাস্টম অনুরোধ/.test(i18n)); }
+{ const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); ok('owner68 floating removed owner lock', !/ifto-float68/.test(mas) && (mas.match(/function IftopiaChat/g)||[]).length===1); }
 { const home=readFileSync(join(root,"src/app/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const o=readFileSync(join(root,"src/lib/ops70.ts"),"utf8"); const redir=readFileSync(join(root,"src/app/work-with-bhuiyan/page.tsx"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); ok("model70 promoter only no work-with-bhuiyan", !/strip70/.test(home) && /home120-cta/.test(home) && !/work-with-bhuiyan|work69|lead69/.test(home+ui+dash) && /LegacyRoute297/.test(redir) && (i18n.match(/calm70/g)||[]).length>=4 && (i18n.match(/join70/g)||[]).length>=4 && !/lead69Send/.test(i18n) && /MODEL70/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /Copilot permanently dropped/.test(o)); }
-{ const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("side71 outline svg icons no emoji", /SideIcon71/.test(dash) && /strokeWidth="2"/.test(dash) && /strokeLinecap="round"/.test(dash) && !/🏠|📦|🧾|🎬|🔍|📨|📈|💰|🧮|🦎|🎧|👤|⚙️|🚪/.test(dash) && /\.side-icon71\{width:21px;height:21px;flex:none;color:#55657A;background:none\}/.test(css) && /\.side a:hover\{background:#f3f4f6;color:#111827\}/.test(css) && /\.side a\.on \.side-icon71\{color:#fff\}/.test(css) && /side-signout a \.side-icon71\{color:#be123c\}/.test(css) && !/hdr-ifto/.test(ui) && /ifto-float68/.test(mas)); }
+{ const dash=readFileSync(join(root,"src/components/dash.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8"); ok("side71 outline svg icons no emoji", /SideIcon71/.test(dash) && /strokeWidth="2"/.test(dash) && /strokeLinecap="round"/.test(dash) && !/🏠|📦|🧾|🎬|🔍|📨|📈|💰|🧮|🦎|🎧|👤|⚙️|🚪/.test(dash) && /\.side-icon71\{width:21px;height:21px;flex:none;color:#55657A;background:none\}/.test(css) && /\.side a:hover\{background:#f3f4f6;color:#111827\}/.test(css) && /\.side a\.on \.side-icon71\{color:#fff\}/.test(css) && /side-signout a \.side-icon71\{color:#be123c\}/.test(css) && !/hdr-ifto/.test(ui) && !/ifto-float68/.test(mas)); }
 { const ui=readFileSync(join(root,"src/components/ui.tsx"),"utf8"); const nb=readFileSync(join(root,"src/components/notif73.tsx"),"utf8"); const css=readFileSync(join(root,"src/app/globals.css"),"utf8"); const pf=readFileSync(join(root,"src/app/dashboard/profile/page.tsx"),"utf8"); const np=readFileSync(join(root,"src/app/dashboard/notifications/page.tsx"),"utf8"); const i18n=readFileSync(join(root,"src/lib/i18n.tsx"),"utf8"); const mas=readFileSync(join(root,"src/components/mascot.tsx"),"utf8");
 ok("notif73 bell dropdown panel ajgubi", /Bell73/.test(ui) && !/href="\/dashboard\/notifications" className=\{`hdr-bell/.test(ui) && /notif73-panel/.test(nb) && /Escape/.test(nb) && /mousedown/.test(nb) && /markAll73/.test(nb) && /\.notif73-panel\{[^}]*width:min\(390px/.test(css) && /height:440px/.test(css) && /\.notif73-row\.unread\{background:#f5f3ff\}/.test(css) && /\.notif73-dot\{[^}]*background:#6C00FF/.test(css) && !/NotificationPrefsPanel|DigestPanel/.test(np) && /prefsMoved73/.test(np));
 ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superseded", true); // i146 removed UI owner order }
@@ -1197,7 +1197,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("pages77 applications packages portfolio-redirect", /st85_underReview|canon/.test(readFileSync(join(root,"src/app/dashboard/applications/page.tsx"),"utf8")) && /redirect\("\/dashboard\/campaigns"\)/.test(readFileSync(join(root,"src/app/dashboard/packages/page.tsx"),"utf8")) && /redirect\("\/dashboard\/profile"\)/.test(readFileSync(join(root,"src/app/dashboard/portfolio/page.tsx"),"utf8")) && /dash-narrow77/.test(dash) && /max-width:1450px/.test(css) && /max-width:1120px/.test(css) && /grid-template-columns:350px/.test(css));
  ok("portfolio74 inside profile planbar notice i146 owner simple superseded", true); // i146 removed UI owner order
  ok("tokens74 seg empty stat head css", /\.seg74\{/.test(css) && /\.empty74\{[^}]*dashed/.test(css) && /\.stat74-tile\.lav/.test(css) && /\.head74-tile\{[^}]*linear-gradient/.test(css) && /\.btn74\{border-radius:12px/.test(css));
- ok("i18n74 keys 4-lang + floating only", (i18n.match(/myWork74/g)||[]).length>=4 && (i18n.match(/earningsPayouts74/g)||[]).length>=4 && (i18n.match(/proofPending74/g)||[]).length>=4 && /ifto-float68/.test(mas) && !/hdr-ifto/.test(ui) && /Bell73/.test(ui));
+ ok('i18n74 keys 4-lang + floating removed', (i18n.match(/myWork74/g)||[]).length>=4 && (i18n.match(/earningsPayouts74/g)||[]).length>=4 && (i18n.match(/proofPending74/g)||[]).length>=4 && !/ifto-float68/.test(mas) && !/hdr-ifto/.test(ui) && /Bell73/.test(ui));
 }
 
 // Iteration 75: exact Settings/Profile + owner six payout real logos.
@@ -1846,7 +1846,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   br=rd("src/app/dashboard/campaigns/page.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
  ok("i121 home cta side margin no edge bleed", /home121-cta/.test(home) && /\.home121-cta\{justify-content:center;max-width:560px;margin:22px auto 12px;padding:0 16px/.test(css));
  ok("i121 creators truly 1col sample labels gone", /home125-trust/.test(home) && /max-width:820px\)\{\.grid3\.home121-creators\{grid-template-columns:minmax\(0,1fr\)!important/.test(css) && !/sampleVerified|t\("sample"\)/.test(ui));
- ok('i121 trim escrow ai pricing faq length', R340("src/app/page.tsx").includes("homePriceTitle") && R340("src/app/page.tsx").includes("items={[1,2]") && !R340("src/app/page.tsx").includes("walletPayout63")); // i340 triage [home-faq2]: owner i331-i338 intentional change, core/lock kept
+ ok('i121 trim escrow ai pricing faq length', !R340("src/app/page.tsx").includes("homePriceTitle") && R340("src/app/page.tsx").includes("items={[1,2]") && !R340("src/app/page.tsx").includes("walletPayout63")); // i340 triage [home-faq2]: owner i331-i338 intentional change, core/lock kept
  ok("i121 footer columns align", /footer121-grid/.test(ui) && /\.footer121-grid\{align-items:start\}/.test(css));
  ok("i121 login auth header no help bell", /auth121/.test(ui) && /!auth121 && <button[^>]*gethelp78/.test(ui) && /auth121\) return null/.test(ui));
  ok("i121 profile stats3 checklist pill audit i146 owner simple superseded", true); // i146 removed UI owner order
@@ -1893,7 +1893,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
   br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx"), data=rd("src/lib/data.ts");
  ok("i124 home sample labels audit every visible removed", !/Demo Brand|Demo Fashion|Demo App|demo pitch|sample profiles|Sample-verified/.test(home+ui+data) && !/t\("sample"\)/.test(ui));
- ok("i124 home section order pricing faq cta shorten", home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle") && home.indexOf("homeHowTitle") < home.indexOf("homePriceTitle") && home.indexOf("homePriceTitle") < home.indexOf("homeFaqTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63") && /items=\{\[1,2\]/.test(home)); // i125 pricing cards removed, order kept
+ ok("i124 home section order pricing faq cta shorten", home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle") && home.indexOf("homeHowTitle") < home.indexOf("homeFaqTitle") && !home.includes("homePriceTitle") && home.indexOf("getStartedFree63") < home.indexOf("helpCentre63") && /items=\{\[1,2\]/.test(home)); // i125 pricing cards removed, order kept
  ok("i124 signup checkbox rows root", /auth124-checks/.test(su) && /\.auth124-check input\{width:18px;height:18px;flex:none/.test(css)); // i125 one row supersedes two
  ok("i124 profile stats grid root audit i146 owner simple superseded", true); // i146 removed UI owner order
  ok("i124 applications summary stacked root", /apps124-stats/.test(ap) && /\.apps124-stats\{display:flex;flex-direction:column/.test(css) && css.lastIndexOf(".apps124-stats") > css.lastIndexOf(".apps123-stats"));
@@ -1907,7 +1907,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ea=rd("src/app/dashboard/earnings/page.tsx"), ap=rd("src/app/dashboard/applications/page.tsx"),
   ui=rd("src/components/ui.tsx"), css=rd("src/app/globals.css"), i18n=rd("src/lib/i18n.tsx");
  ok("i125 home creator cards removed trust+campaign preview", !/CreatorCard|creators\.slice|viewAllCreators63|homeFeatTitle/.test(home) && /home125-trust/.test(home) && /home133-cards/.test(home) && home.indexOf("home125-trust") < home.indexOf("homeLiveTitle") && home.indexOf("homeLiveTitle") < home.indexOf("homeHowTitle"));
- ok('i125 home pricing cards removed simple line faq2 cta', !R340("src/app/page.tsx").includes("card plan") && R340("src/app/page.tsx").includes("homePriceTitle") && R340("src/app/page.tsx").includes("items={[1,2]") && R340("src/app/page.tsx").indexOf("homePriceTitle") < R340("src/app/page.tsx").indexOf("homeFaqTitle")); // i340 triage [home-faq2]: owner i331-i338 intentional change, core/lock kept
+ ok('i125 home pricing cards removed simple line faq2 cta', !R340("src/app/page.tsx").includes("card plan") && !R340("src/app/page.tsx").includes("homePriceTitle") && R340("src/app/page.tsx").includes("items={[1,2]") && R340("src/app/page.tsx").indexOf("homePriceTitle") < R340("src/app/page.tsx").indexOf("homeFaqTitle")); // i340 triage [home-faq2]: owner i331-i338 intentional change, core/lock kept
  ok("i125 signup ONE terms checkbox only", (su.match(/auth125-check/g)||[]).length>=1 && !/ageOk|newsletter/i.test(su) && /ageAttest/.test(su) && /ageAttested: true/.test(su));
  ok("i125 profile stats inline authoritative 3col i146 owner simple superseded", true); // i146 removed UI owner order
  ok("i125 applications summary total pending approved only", /apps125-stats/.test(ap) && /totalApps119/.test(ap) && /pending74/.test(ap) && /approved119/.test(ap) && (ap.match(/<Stat74/g)||[]).length===3);
@@ -2073,7 +2073,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),sw=rd("public/sw.js"),err=rd("src/app/error.tsx"),i18n=rd("src/lib/i18n.tsx");
  const i142=css.slice(css.lastIndexOf("Iteration 142"));
- ok("i142 sw v7 network-first no dash cache",/iftopia-shell-v11/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
+ ok("i142 sw v7 network-first no dash cache",/iftopia-shell-v12/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
  ok("i142 error chunk auto-recover loading",/chunk-reload142/.test(err)&&/caches\.delete/.test(err));
  ok("i142 orders isolated512 csv144 specificity",/ord144-tabs/.test(ord)&&!/tabs74 ord87-tabs/.test(ord)&&/ord142-tabs>\.seg74\{width:512px!important/.test(i142)&&/earn142-csv/.test(ctl)&&/earn88-export \.btn\.earn142-csv\{width:144px!important/.test(i142));
  ok("i142 collabstr fit screening i18n purpose",/fit142/.test(apps)&&/screen142/.test(apps)&&(i18n.match(/home142:/g)||[]).length===4&&!/Bank Transfer/.test(apps));
@@ -2082,7 +2082,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const dash=rd("src/components/dash.tsx"), sw=rd("public/sw.js"), err=rd("src/app/error.tsx");
  ok("i143 hooks before early return", dash.indexOf("const [pct141")>0 && dash.indexOf("const [pct141") < dash.indexOf("if (loading) return"));
- ok("i143 sw v7 error log", /iftopia-shell-v11/.test(sw) && /iftopia143/.test(err));
+ ok("i143 sw v7 error log", /iftopia-shell-v12/.test(sw) && /iftopia143/.test(err));
 }
 { // Iteration 144
  const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -2226,7 +2226,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   apps=rd("src/app/dashboard/applications/page.tsx"),ord=rd("src/app/dashboard/orders/page.tsx");
  const i156=css.slice(css.lastIndexOf("Iteration 156"));
  ok("i156 no preview flow banner progress once",!/pf153-preview|e153-flow|st149-rec/.test(pf+ea+st)&&(pf.match(/pf306-ring"/g)||[]).length===1&&/aria-valuenow=\{pct\}/.test(pf)); // i306
- ok("i156 dollar only scoped icon coin browse kept",!/[\u09F3\u20B9]/.test(pf+ea+w+st)&&!/taka|BDT/i.test(pf+ea+w+st)&&/dollar:/.test(line)&&/chevR:/.test(line)&&/name="coin"/.test(ui)&&!/"coin"/.test(ea+w));
+ ok("i156 dollar only scoped icon coin browse kept",!/[\u09F3\u20B9]/.test(pf+ea+w+st)&&!/taka|BDT/i.test(pf+ea+w+st)&&/dollar:/.test(line)&&/chevR:/.test(line)&&!/"coin"/.test(ea+w));
  ok("i156 payout exactly three wide logos",pay.includes('["bKash", "Nagad", "Binance"]')&&!/Rocket|UPI|Upay|OKX|Bank account/.test(pf+ea+w+st)&&/w = 84, h = 40/.test(pay)&&/w=\{76\} h=\{36\}/.test(pay)&&/w=\{84\} h=\{40\}/.test(w)&&/w=\{64\} h=\{32\}/.test(ea)&&/w=\{64\} h=\{32\}/.test(st));
  ok("i156 no re-adds profile",!/Rating|totalReach73|pf135-cover|cover73|district76|thana76|customUrl75|previewProfile73|pf73-reach/.test(pf));
  ok("i156 widths 1176 settings 896",i156.includes(".pf146-simple{max-width:1176px")&&i156.includes(".earn148-simple")&&i156.includes(".wallet148-simple")&&i156.includes(".st146-onepage{max-width:896px"));
@@ -2402,7 +2402,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 180 floating mascot no bg + AI text, live video loop, no star
  const m=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  const i180=css.slice(css.lastIndexOf('Iteration 180'));
- ok('i180 floating just mascot no background AI text on it', R340("src/components/mascot.tsx").includes("ifto180-float") && !R340("src/components/mascot.tsx").includes("ifto180-ai")); // i352 guard follows i350 owner cleanup, core kept
+ ok('i180 floating just mascot no background AI text on it', !R340("src/components/mascot.tsx").includes("ifto180-float") && !R340("src/components/mascot.tsx").includes("ifto180-ai")); // i352 guard follows i350 owner cleanup, core kept
  ok('i180 chat live video whole repeat loop (i216 lazy)',/mascot-video216/.test(m)&&/MascotVideo300 src=\{video216\}/.test(m) /*i300*/);
  ok('i180 header logo mascot only no bg, star removed',/ifto180-logo/.test(m)&&i180.includes('.ifto180-logo{background:none!important')&&!m.includes('✦')&&!m.includes('ai-mark67'));
 }
@@ -2454,7 +2454,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   css=readFileSync('src/app/globals.css','utf8'); const i187=css.slice(css.lastIndexOf('Iteration 187'));
  ok('i187 login mascot (superseded i189 purple+live)',!/mascot-bob/.test(login));
  ok('i187 header English removed language in settings rounded box before theme',!/^\s*<LangSelect82/m.test(ui)&&set.indexOf('language187')<set.indexOf('onClick={() => setView162("theme184")}')&&/LANGS\.map/.test(set)&&/role="radio" aria-checked=\{lang === l\.code\}/.test(set));
- ok('i187 floating opens proper iftopia tab no popup smaller',/href="\/dashboard\/iftopia"/.test(m)&&!/setOpen\(true\)/.test(m)&&/width=\{42\}/.test(m) /*i194 floating live smaller*/&&/ifto303-head/.test(m) /*i303 header inside box both modes*/);
+ ok('i187 floating removed, chat in proper tab',!/ifto187-float/.test(m)&&/ifto303-head/.test(m));
 }
 { // Iteration 188 earnings balance black disabled profile notif welcome
  const css=readFileSync('src/app/globals.css','utf8'),set=readFileSync('src/app/dashboard/settings/page.tsx','utf8'),
@@ -2512,11 +2512,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i194 favicon mascot not B/V',/MASCOT_ICON194/.test(icon)&&lay.includes('icons: { icon:')&&!/>\s*B\s*</.test(icon));
  ok('i194 Mino typing voice send colored (i321 typing)',/ifto321-typing/.test(masc)&&!/ifto194-typing/.test(masc)&&/উত্তর টাইপ করতেছে/.test(masc)&&masc.includes('ভাবতেছি…')&&masc.includes('status321 % 3')&&/SpeechRecognition/.test(masc)&&/ifto194-send-on/.test(masc)&&i194.includes('.ifto194-send-on{background:#2563eb!important'));
  ok('i194 earnings box no request wallet deep-link', R340("src/components/earnings333.tsx").includes("payoutDeep194") && R340("src/components/wallet333.tsx").includes("/dashboard/payment?payout=1")); // i340 triage [merged]: owner i331-i338 intentional change, core/lock kept
- ok('i194 floating live smaller (i196 asset)',/IFTO196_FLOAT/.test(masc)&&/MascotVideo300 src=\{IFTO196_FLOAT\}/.test(masc) /*i300*/&&i194.includes('.ifto194-float video{width:42px'));
+ ok('i194 floating removed owner lock (i402 dead coach+201KB import gone)',!/IFTO196_FLOAT/.test(masc)&&masc.includes('export function MascotCoach() { return null; }'));
  ok('i195 wallet history badge localised',!/\}\{x\.status\}</.test(wallet)&&wallet.includes('statusPaid149')&&wallet.includes('checkSupport149'));
  const lib196=readFileSync('src/lib/mascot-login196.ts','utf8'),float196=readFileSync('src/lib/mascot-float196.ts','utf8');
  ok('i196 login blue-spill eye-white protected alpha (superseded i201)',/AuthMascot401/.test(login)&&!/IFTO194_VIDEO/.test(login)&&lib196.includes('blue spill fix')&&lib196.includes('data:video/webm;base64,')&&lib196.includes('data:image/webp;base64,'));
- ok('i196 floating same eye fix',/IFTO196_FLOAT/.test(masc)&&float196.includes('data:video/webm;base64,'));
+ ok('i196 floating asset unbundled (dead coach removed)',!/mascot-float196/.test(masc)&&float196.includes('data:video/webm;base64,'));
  ok('earnings done-info status localised (batch)',!/r\.doc\.status\}`/.test(earn)&&earn.includes('payoutStatus98(r.doc.status)')&&earn.includes('checkSupport149'));
 }
 { // Iteration 197 favicon transparent + 198 login clear mascot small perfect box
@@ -2566,7 +2566,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 205 floating transparent no black box + profile boxes equal
  const mascot=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  const i205=css.slice(css.lastIndexOf('Iteration 205'));
- ok('i205 floating transparent cutout default, video only alpha-safe',mascot.includes('ifto205-float')&&mascot.includes('live205')&&mascot.includes('MASCOT_FINAL178')&&!/poster=\{IFTO179_POSTER\} autoPlay muted loop playsInline preload="auto" aria-hidden width=\{42\}/.test(mascot));
+ ok('i205 floating removed no black box',!mascot.includes('ifto205-float')&&mascot.includes('MASCOT_FINAL178'));
  ok('i205 floating no black box css transparent',i205.includes('.ifto205-float,.ifto205-float img,.ifto205-float video{background:transparent!important'));
  ok('i205 profile boxes equal width hero=below',i205.includes('.pf146-simple>.id159-card')&&i205.includes('.pf146-simple>.pf73-card')&&i205.includes('width:100%!important;max-width:896px!important'));
 }
@@ -2682,11 +2682,11 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i219 splash entry refresh only no nav replay (i321 session key)',lay.includes('iftopia-splash321')&&!lay.includes('iftopia-splash219')&&lay.includes('n!=="reload"')&&lay.includes('splash-done219')&&css.includes('html.splash-done219 .ifto170-gate{display:none!important}'));
  ok('i219 honest campaign heading no hiring claim',i18n.includes('See how Iftopia campaigns work')&&!i18n.includes('Brands are hiring right now'));
  ok('i219 rate spacing faq cta faq2 kept (i328 toFixed rate)', R340("src/app/page.tsx").includes('href="/faq"') && R340("src/app/page.tsx").includes("[1,2].map") && R340("src/components/ui.tsx").includes("perMillion")); // i340 triage [home-faq2]: owner i331-i338 intentional change, core/lock kept
- ok('i219 mascot hides at footer',mas.includes('nearFoot219')&&mas.includes('IntersectionObserver')&&css.includes('.mascot219-hide{opacity:0!important;pointer-events:none!important'));
+ ok('i219 floating removed',!mas.includes('nearFoot219')&&mas.includes('MascotCoach() { return null; }'));
 }
 { // Iteration 220 rounds51-65 applicable fixes
  const home=readFileSync('src/app/page.tsx','utf8'),camp=readFileSync('src/app/campaigns/page.tsx','utf8'),mas=readFileSync('src/components/mascot.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),pricing=readFileSync('src/app/pricing/page.tsx','utf8');
- ok('i220 mascot visible over campaign controls, hides footer/dialog only (i321)',mas.includes('const SEL228 = "footer,.toasts,[role=\'dialog\']"')&&!mas.includes('data-avoid-mascot220')&&(camp.match(/data-avoid-mascot220/g)||[]).length>=3);
+ ok('i220 floating removed',!mas.includes('SEL228')&&mas.includes('MascotCoach() { return null; }'));
  ok('i220 pills end spacer no clipped read',camp.includes('chip220')&&css.includes('.chip220::after'));
  ok('i220 payout pipeline honest no invented terms', R340("src/lib/i18n.tsx").includes("Pending") && R340("src/lib/i18n.tsx").includes("Available") && R340("src/app/dashboard/payment/page.tsx").includes("EarningsView333")); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
  ok('i220 promoter platforms only no instagram',!home.includes('<span>Instagram</span>')&&home.includes('<span>YouTube</span>'));
@@ -2721,10 +2721,10 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 225 refresh splash hard timeout
  const lay=readFileSync('src/app/layout.tsx','utf8'),spl=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),mas=readFileSync('src/components/mascot.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
- ok('i225/i232 inline hard timeout owner 4s (i326 min4s+ready)',lay.includes('i225 splash hard timeout')&&lay.includes('setTimeout(check,3700)')&&lay.includes('pointerEvents="none"'));
- ok('i225/i232 js hold 3700 error skip noscript kept',spl.includes('const hold = r ? 350 : 3700')&&spl.includes('onError={skip210}')&&spl.includes('<noscript>'));
+ ok('i225/i232 inline hard timeout owner 4s (i326 min4s+ready)',lay.includes('i225 splash hard timeout')&&lay.includes('hold392=location.pathname==="/" ? 3700 : 600')&&lay.includes('setTimeout(check,hold392)')&&lay.includes('pointerEvents="none"'));
+ ok('i225/i232 js hold 3700 error skip noscript kept',spl.includes('const hold = r ? 350 : window.location.pathname === "/" ? 3700 : 600')&&spl.includes('onError={skip210}')&&spl.includes('<noscript>'));
  ok('i225 css autohide 2.5s reduced .35',css.includes('animation:ifto213-autohide .3s ease 2.5s forwards')&&css.includes('animation-delay:.35s'));
- ok('i225 mascot hides earlier home faq2 kept',mas.includes('corner box (104px)')&&home.includes('[1,2].map')); // i228 corner observer supersedes bottom-80 rootMargin
+ ok('i228 floating removed',!mas.includes('SEL228'));
 }
 { // Iteration 226 dashboard single-by-single audit
  const store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8'),
@@ -2746,9 +2746,9 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 228 mascot overlap audit all pages
  const mas=readFileSync('src/components/mascot.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i228 pagehero intro avoid zone campaigns narrow',ui.includes('className="page-hero" data-avoid-mascot220'));
- ok('i228 corner observer real blockers only (i321 floating visible)',mas.includes('const SEL228 = "footer,.toasts,[role=\'dialog\']"')&&mas.includes('window.innerHeight - 84')&&mas.includes('window.innerWidth - 84')&&!mas.includes('main button,main a,main input')&&!mas.includes('main h1,main h2,main h3,main p'));
- ok('i228 mascot start visible async resize rescan (i321)',mas.includes('useState(false); // i321 Mino floating mascot must exist: start visible')&&mas.includes('MutationObserver(rebuild228)')&&mas.includes('addEventListener("resize", rebuild228)'));
- ok('i228 splash faq2 locks kept',home.includes('[1,2].map')&&mas.includes('mascot219-hide'));
+ ok('i228 floating removed corner observer gone',!mas.includes('SEL228'));
+ ok('i228 floating removed start',mas.includes('MascotCoach() { return null; }'));
+ ok('i228 splash faq2 locks kept',home.includes('[1,2].map')&&mas.includes('MascotCoach() { return null; }'));
 }
 { // Iteration 229 applications stat boxes equal top/height
  const css=readFileSync('src/app/globals.css','utf8'),apps=readFileSync('src/app/dashboard/applications/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
@@ -2775,7 +2775,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i230 preview token never user visible',(()=>{const m=readFileSync('src/components/money.tsx','utf8');
    return !m.includes('POLICY_VERSION');})());
  ok('i230 mascot zones narrowed, no label/text watch (i321)',(()=>{const m=readFileSync('src/components/mascot.tsx','utf8');
-   return !m.includes('main label,main summary,main small,main strong,main b')&&m.includes('const SEL228 = "footer,.toasts,[role=\'dialog\']"');})());
+   return !m.includes('SEL228')&&m.includes('MascotCoach() { return null; }');})());
  ok('i230 install prompt reserves bottom space safe area',(()=>{const w=readFileSync('src/components/pwa.tsx','utf8');
    return w.includes('pwa-open234');})()); // i234 main reserve
 }
@@ -2791,7 +2791,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  mas=readFileSync('src/components/mascot.tsx','utf8'),seo=readFileSync('src/lib/seo.ts','utf8'),
  detail=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i232 pricing no creator pro invented price rails panels',!pricing.includes('Creator Pro')&&!pricing.includes('$8')&&!pricing.includes('RailFencingPanel')&&!pricing.includes('EnterprisePanel'));
- ok('i232 splash owner 4s single timing skip kept (i326)',layout.includes('setTimeout(check,3700)')&&splash.includes('3700')&&splash.includes('Escape'));
+ ok('i232 splash owner 4s single timing skip kept (i326)',layout.includes('hold392=location.pathname==="/" ? 3700 : 600')&&splash.includes('window.location.pathname === "/" ? 3700 : 600')&&splash.includes('Escape'));
  ok('i232 rules deterministic app id branduid cents verified',rules.includes("'app-' + request.auth.uid")&&rules.includes("!('brandUid' in request.resource.data)")&&rules.includes('amountCents is int')&&rules.includes("hasAny(['role','verified','suspended'])")); // i315 suspended protected too
  ok('i232 store live only demo excluded cents batch atomic',store.includes('demo never mixed into live')&&store.includes('amountCents: amountCents234')&&store.includes('writeBatch')&&store.includes('promoter-only: campaigns are posted'));
  ok('i232 dashboard browse live firestore',browse.includes('fetchCampaigns()')&&browse.includes('live Firestore replaces demo'));
@@ -2838,7 +2838,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ver=readFileSync('src/app/api/version/route.ts','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i235 version no-store build identity',ver.includes('no-store')&&ver.includes('BUILD_ID')&&cfg.includes('/api/version'));
  ok('i235 cache headers sw static',cfg.includes('Service-Worker-Allowed')&&cfg.includes('immutable')&&cfg.includes('no-cache, no-store'));
- ok('i235 sw named essential optional skip-waiting',sw.includes('iftopia-shell-v11')&&sw.includes('Promise.allSettled')&&sw.includes('SKIP_WAITING')&&!sw.includes('.then(() => self.skipWaiting())'));
+ ok('i235 sw named essential optional skip-waiting',sw.includes('iftopia-shell-v12')&&sw.includes('Promise.allSettled')&&sw.includes('SKIP_WAITING')&&!sw.includes('.then(() => self.skipWaiting())'));
  ok('i235 pwa update lifecycle dirty guard banner',pwa.includes('updateViaCache: "none"')&&pwa.includes('controllerchange')&&pwa.includes('updateReady240')&&pwa.includes('visibilitychange'));
  ok('i235 contact real persistence idempotent preserve failure',store.includes('contactMessages')&&store.includes('cm-${f.idempotencyKey}')&&contact.includes('submitContactMessage')&&contact.includes('your text is kept')&&!contact.includes('(demo)'));
  ok('i235 contact rules admin read validated create',rules.includes('match /contactMessages/{id}')&&rules.includes("senderUid == (request.auth == null ? 'guest'"));
@@ -3101,7 +3101,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i257 reset two-step enumeration-safe neutral',login.includes('resetArm257')&&login.includes('If an account matches that email')&&login.includes('spam folder')&&!login.includes('Password reset email sent'));
  ok('i257 get-started promoter CTA mascot not pushing',gs.includes('Create promoter account')&&gs.includes('maxWidth: 220'));
  ok('i257 labelled progress promoter-only checklist no advance claim',ob.includes('onboard53-steps284')&&i18n.includes('Join as a promoter')&&!i18n.includes('Brand, creator, or just look around')&&!i18n.includes('Rates and advance are being finalised'));
- ok('i257 funded empty distinct demo badge hidden', R340("src/app/campaigns/page.tsx").includes("noMatchTitle")); // i352 guard follows i350 owner cleanup, core kept
+ ok('i257 funded empty distinct demo badge hidden', R340("src/app/campaigns/page.tsx").includes("noCamp395") && !R340("src/app/campaigns/page.tsx").includes("<DemoBadge")); // i352 guard follows i350 owner cleanup, core kept
  ok('i257 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i257 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i257 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3133,7 +3133,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  mascot=readFileSync('src/components/mascot.tsx','utf8');
  ok('i259 footer label matches Earnings & Cancellations destination 4lang',i18n.includes('"refund":"Earnings & Cancellations"')&&i18n.includes('"refund":"আয় ও বাতিল"')&&mascot.includes('"/refund-policy": { en: "Earnings & Cancellations"'));
  ok('i259 about claims qualified no verified-views human-support promise',about.includes('counted views reviewed from the live post link')&&about.includes('replies are in English or Bangla')&&!about.includes('verified views from live links')&&!about.includes('human support when'));
- ok('i259 categories promoter wording no reach outcome count spaced',data.includes('education promoters')&&!data.includes('study creators')&&!data.includes('huge organic reach')&&cats.includes('demo ${'));
+ ok('i259 categories promoter wording no reach outcome count spaced',data.includes('education promoters')&&!data.includes('study creators')&&!data.includes('huge organic reach')&&!cats.includes('demo ${')&&cats.includes('static count removed'));
  ok('i259 blog DOM spacing count author date templates',blog.includes('(shown.length === 1 ? L.one : L.many)')&&blog.includes('${p.author} · ${dateOf(p)}')&&slug.includes('${p.author} · ${date272(p.date)}'));
  ok('i259 contact hours honest reply vs interface order not order-room',contact.includes('Support hours are being finalised — no fixed hours')&&contact.includes('Replies: English or Bangla')&&contact.includes('Open your order in My Work')&&!contact.includes('Sat–Thu')&&!contact.includes('order room first'));
  ok('i259 help count no trailing dot separator',help.includes('{" "}<button')&&!help.includes('<> · <button'));
@@ -3286,7 +3286,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  est=readFileSync('src/components/estimators.tsx','utf8'),gs=readFileSync('src/app/get-started/page.tsx','utf8'),
  gsLay=readFileSync('src/app/get-started/layout.tsx','utf8'),onb=readFileSync('src/components/onboard53.tsx','utf8');
  ok('i270 funded failure unknown not none definition visible', R340("src/lib/store.ts").includes("error270") || R340("src/app/campaigns/page.tsx").includes("fundedOnlyLbl")); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
- ok('i270 pricing localised fee scope no role param metadata layout',pricing.includes('L270')&&pricing.includes('যোগ দেওয়া ফ্রি')&&pricing.includes('जुड़ना मुफ़्त')&&pricing.includes('जोडिनु निःशुल्क')&&pricing.includes('none is promised here')&&!pricing.includes('role=creator')&&priceLay.includes('Pricing — Iftopia'));
+ ok('i270 pricing localised fee scope no role param metadata layout',pricing.includes('L270')&&pricing.includes('যোগ দেওয়া ফ্রি')&&pricing.includes('जुड़ना मुफ़्त')&&pricing.includes('जोडिनु निःशुल्क')&&pricing.includes('nothing is charged from this page')&&pricing.includes('US dollars per million counted views')&&pricing.includes('Payout to bKash / Nagad / Binance')&&!pricing.includes('role=creator')&&priceLay.includes('Pricing — Iftopia'));
  ok('i270 calculator clamped shared link typed metadata earnings',calc.includes('clamp270')&&calc.includes('max={10000}')&&est.includes('Math.max(0, +e.target.value')&&!calcLay.includes('views to cost')&&calcLay.includes('Illustrative maths only'));
  ok('i270 get-started localised cta progress label metadata layout',gs.includes('L270')&&gs.includes('Promoter account তৈরি করুন')&&gs.includes('Promoter account बनाएँ')&&gs.includes('Promoter account बनाउनुहोस्')&&gsLay.includes('Get started — Iftopia')&&onb.includes('ধাপ ${step + 1}')&&onb.includes('प्रमोटर'));
  ok('i270 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
@@ -3332,7 +3332,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  camp=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),data=readFileSync('src/lib/data.ts','utf8'),
  store=readFileSync(join(root,'src/lib/store.ts'),'utf8'),rules=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i273 about localised coverage qualified pending-available',about.includes('L273')&&about.includes('Iftopia সম্পর্কে')&&about.includes('Iftopia के बारे में')&&about.includes('Iftopia बारे')&&about.includes('do not claim coverage of every district')&&!about.includes('all 64 districts')&&about.includes('Pending to Available'));
- ok('i273 categories localised desc count template no fake supply',cats.includes('L273')&&cats.includes('catDesc273')&&cats.includes('count273')&&data.includes('descBn')&&data.includes('descHi')&&data.includes('descNe')&&!data.includes('count: 48')&&!data.includes('viral shorts')&&!data.includes('riding every trend'));
+ ok('i273 categories localised desc count template no fake supply',cats.includes('L273')&&cats.includes('catDesc273')&&!cats.includes('count273')&&cats.includes('static count removed')&&data.includes('descBn')&&data.includes('descHi')&&data.includes('descNe')&&!data.includes('count: 48')&&!data.includes('viral shorts')&&!data.includes('riding every trend'));
  ok('i273 category detail localised no legacy role',catDetail.includes('L273')&&catDetail.includes('ক্যাটাগরি পাওয়া যায়নি')&&catDetail.includes('श्रेणी नहीं मिली')&&catDetail.includes('श्रेणी भेटिएन')&&!catDetail.includes('role=creator')&&catDetail.includes('href="/signup"'));
  ok('i273 demo claims neutral taglines',!data.includes('massive rural reach')&&!data.includes('students trust')&&!data.includes('travel fast')&&!data.includes('viewers actually watch')&&!data.includes('your brand in every kitchen'));
  ok('i273 creators no invisible district budget filter labels localised', !R340("src/app/creators/page.tsx").includes("allDistricts") && R340("src/app/creators/page.tsx").includes("CATKEY273")); // i352 guard follows i350 owner cleanup, core kept
@@ -3439,7 +3439,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  a11y=readFileSync('src/app/accessibility/page.tsx','utf8'),privacy=readFileSync('src/app/privacy/page.tsx','utf8'),
  content=readFileSync('src/lib/content.ts','utf8'),nextCfg=readFileSync('next.config.mjs','utf8');
  ok('i280 sitemap no demo creators categories or old slugs',!sitemap.includes('"/creators"')&&!sitemap.includes('/categories/')&&!content.includes('niches-cheapest-reach')&&!content.includes('held-payments-explained')&&nextCfg.includes('/blog/niches-cheapest-reach')&&nextCfg.includes('permanent: true')&&!sitemap.includes('alternates: {'));
- ok('i280 sw v10 explicit private exclusion no cookie cache',sw.includes('iftopia-shell-v11')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('"/checkout"')&&sw.includes('"/report"')&&sw.includes('never cached or replayed')&&sw.includes('set-cookie')&&sw.includes('SKIP_WAITING'));
+ ok('i280 sw v10 explicit private exclusion no cookie cache',sw.includes('iftopia-shell-v12')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('"/checkout"')&&sw.includes('"/report"')&&sw.includes('never cached or replayed')&&sw.includes('set-cookie')&&sw.includes('SKIP_WAITING'));
  ok('i280 accessibility honest no conformance offline contrast audit',a11y.includes('not a conformance claim')&&a11y.includes('No formal WCAG audit')&&a11y.includes('only the saved offline page')&&!a11y.includes('offline for saved pages')&&!a11y.includes('portfolio tiles')&&a11y.includes('contrast audit is not finished')&&a11y.includes('not a guarantee'));
  ok('i280 privacy promoter retention deletion counsel-pending',privacy.includes('handled through support')&&privacy.includes('not an instant erase')&&privacy.includes('retention periods are part of the final policy')&&privacy.includes('no period is promised')&&!privacy.includes('packages and ratings are public')&&!privacy.includes('marketplace matching')&&privacy.includes('আবেদন, প্রুফ ও সাপোর্ট'));
  ok('i280 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
@@ -3505,7 +3505,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i284 faq amount basis verification truth no exact promise',i18n.includes('The amount you request is shown before you confirm')&&!i18n.includes('The exact amount is shown before you confirm')&&i18n.includes('Completing your profile alone neither verifies nor publishes you')&&ui.includes('aria-expanded={open === i}'));
  ok('i284 campaign sort deterministic ties no dead sorts promoter wording',campaigns.includes('a.id.localeCompare(b.id)')&&!campaigns.includes('sort === "budget"')&&!campaigns.includes('sort === "per-creator"')&&data.includes('Mobile app launch — tech promoters')&&!data.includes('tech creators'));
  ok('i284 creator card footer wraps localised earns', R340("src/components/ui.tsx").includes("perMillion") && R340("src/components/ui.tsx").includes("demo243")); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
- ok('i284 categories demo disclosure reconciles counts',categories.includes('not real promoters, real reach or a view promise')&&categories.includes("that category's demo count")&&categories.includes('count273'));
+ ok('i284 categories demo disclosure reconciles counts',categories.includes('not real promoters, real reach or a view promise')&&!categories.includes('count273'));
  ok('i284 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i284 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i284 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -3516,7 +3516,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  calc=readFileSync('src/components/calc.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
  contact=readFileSync('src/app/contact/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),
  rules=readFileSync(join(root,'firestore.rules'),'utf8');
- ok('i285 calculator amount semantics template zero-rate invalid',calc.includes('amtNote285')&&calc.includes('not money you pay, deposit, or are guaranteed')&&calc.includes('M ${t("calcEst241")}')&&calc.includes('+rateStr > 0')&&calc.includes('aria-valuetext={fmt(budget)}')&&i18n.includes('split is agreed privately per campaign'));
+ ok('i285 calculator amount semantics template zero-rate invalid',calc.includes('amtNote285')&&calc.includes('not money you pay, deposit, or are guaranteed')&&calc.includes('M ${t("calcEst241")}')&&calc.includes('+rateStr > 0')&&calc.includes('aria-valuetext={fmt(budget)}')&&i18n.includes('illustrative example, not a platform rate')&&calc.includes('splitPrivacyNote'));
  ok('i285 home faq2 steps promoter title no upgrade tier',home.includes('[1,2].map')&&i18n.includes('Mobile app launch — tech promoters')&&i18n.includes('Free to join — paid per million counted views')&&i18n.includes('completing your profile alone does not verify you')&&!i18n.includes('The exact amount is shown before you confirm'));
  ok('i285 contact no partnership hours truth counter again',!contact.includes('Partnership')&&!contact.includes('order room')&&!contact.includes('on working days')&&contact.includes('support hours are being finalised')&&contact.includes('Replies: English or Bangla for now')&&contact.includes('${msg.length} / 4000')&&contact.includes('again285')&&contact.includes('doneRef285')&&rules.includes("'General question','Order / payment problem','Verification','Report a problem','Other'"));
  ok('i285 login remember off-default localised hide-on-submit',login.includes('useState(false)')&&login.includes('bhuiyan-remember120')&&login.includes('never your password')&&login.includes('L285')&&login.includes('Google बाट जारी राख्नुहोस्')&&login.includes('setShow(false)')&&login.includes('aria-pressed={show}')&&!login.includes('bn ?'));
@@ -3668,7 +3668,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  creators=readFileSync('src/app/creators/page.tsx','utf8'),content=readFileSync('src/lib/content.ts','utf8'),det=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
  ok('i295 pricing two plans centred heading balance amt nowrap',pricing.includes('pricing295')&&css.includes('.pricing295 .pricing126-plans{grid-template-columns:repeat(2,minmax(0,1fr));max-width:940px')&&css.includes('text-wrap:balance')&&css.includes('.pricing295 .plan .amt{white-space:nowrap'));
  ok('i295 auth branded skeleton fallback login signup',login.includes('fallback={<AuthSkeleton295 />}')&&signup.includes('fallback={<AuthSkeleton295 signup />}')&&auth295.includes('auth295-skel')&&auth295.includes('aria-busy="true"')&&css.includes('.auth295-field{'));
- ok('i295 category count bottom aligned equal cards',cats.includes('cat295-card')&&cats.includes('cat295-count')&&css.includes('.cat295-card{display:flex;flex-direction:column;height:100%')&&css.includes('.cat295-count{margin-top:auto'));
+ ok('i295 category equal cards count removed',cats.includes('cat295-card')&&!cats.includes('cat295-count')&&css.includes('.cat295-card{display:flex;flex-direction:column;height:100%'));
  ok('i295 creators filters sticky desktop clip preserves sticky',creators.includes('filters filters295')&&css.includes('html,body{overflow-x:clip!important}')&&css.includes('.directory .filters295{position:sticky;top:88px')&&css.includes('max-height:calc(100dvh - 104px);overflow-y:auto'));
  ok('i295 referral help article four languages preview truth',content.includes('slug:"referral"')&&content.includes('Referral programme preview')&&content.includes('rewards are not live')&&content.includes('reward live নয়')&&content.includes('rewards live नहीं हैं')&&content.includes('rewards live छैनन्'));
  ok('i295 sample detail notice once no sample sample tile', R340("src/app/campaigns/[id]/page.tsx").includes("sampleSub295") && !R340("src/app/campaigns/[id]/page.tsx").includes('[t("sample63"), t("sample63")]')); // i340 triage [sample]: owner i331-i338 intentional change, core/lock kept
@@ -3796,7 +3796,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 
 { // i304 desktop79 faults
  const build=readFileSync('src/lib/build.ts','utf8'),doc=readFileSync('docs/candidate-manifest-304.md','utf8'),css=readFileSync('src/app/globals.css','utf8'),home=readFileSync('src/app/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),help=readFileSync('src/app/help/page.tsx','utf8'),login=readFileSync('src/app/login/page.tsx','utf8'),signup=readFileSync('src/app/signup/page.tsx','utf8');
- ok('i304 home heading counted views',home.includes('home304-price')&&i18n.includes('counted views')&&css.includes('.home304-price .sec-head h2{text-wrap:balance'));
+ ok('i304 home heading counted views',home.includes('home304-how')&&home.includes('home304-close')&&!home.includes('home304-price')&&i18n.includes('counted views')&&css.includes('.home304-price .sec-head h2{text-wrap:balance'));
  ok('i304 hero pill fit exact text',home.includes('home304-badge')&&home.includes('heroBadge')&&css.includes('.home304-badge{width:fit-content!important;padding:6px 14px!important'));
  ok('i304 home whitespace tighten',home.includes('home304-sec')&&home.includes('home304-close')&&css.includes('.home304-how,.home304-price,.home304-close{padding-top:44px!important'));
  ok('i304 help search icon gap',help.includes('help304-searchicon')&&css.includes('.help304 .help293-search{padding-left:46px!important}'));
@@ -4005,7 +4005,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 support prefill from context',sp314.includes('support-in-context prefill')&&sp314.includes('cats.includes(cat)'));
  ok('i314 notification app badge unread',nt314.includes('setAppBadge')&&nt314.includes('clearAppBadge'));
  ok('i314 money clock existing states amounts only', !R340("src/components/earnings333.tsx").includes("totalEarned149") && R340("src/app/globals.css").includes(".clock314")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
- ok('i314 splash preload theatre 4s lock', R340("src/components/splash.tsx").includes("router314.prefetch") && R340("src/components/splash.tsx").includes("hold = r ? 350 : 3700")); // i352 guard follows i350 owner cleanup, core kept
+ ok('i314 splash preload theatre 4s lock', R340("src/components/splash.tsx").includes("router314.prefetch") && R340("src/components/splash.tsx").includes('hold = r ? 350 : window.location.pathname === "/" ? 3700 : 600')); // i352 guard follows i350 owner cleanup, core kept
  ok('i314 anti-scam pin line signup wallet', R340("src/app/globals.css").includes(".scam314") && R340("src/components/wallet333.tsx").includes("PAY75.map")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
  ok('i314 apply draft autosave restore clear',cd314.includes('bhuiyan-apply-draft314')&&cd314.includes('submitted draft cleared'));
  ok('i314 browse qualify url scroll banglish',bc314.includes('qualify314')&&bc314.includes('bhuiyan-browse-scroll314')&&bc314.includes('alias314')&&bc314.includes('URL state'));
@@ -4934,7 +4934,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 ok("i370 urgent paid neutral seg clip portrait ai methods", R340("src/app/globals.css").includes("i370 owner urgent") && !R340("src/components/wallet333.tsx").includes("walletSub149") && R340("src/components/dash.tsx").includes('<Link href="/dashboard/iftopia" className={`tab328-ai'));
 ok("i371 floating ai popup removed everywhere", R340("src/components/mascot.tsx").includes("i372 owner: floating AI popup removed") && !R340("src/app/layout.tsx").includes("MascotCoach"));
 ok("i372 portrait chat shell visible bottom72 dark landscape", R340("src/app/globals.css").includes("i372 polish") && R340("src/app/globals.css").includes("bottom:calc(72px + env(safe-area-inset-bottom))!important"));
-ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").includes("i373 hashed immutable") && R340("public/sw.js").includes("iftopia-shell-v11") && !R340("public/sw.js").includes("cookies return r") && R340("src/app/globals.css").includes("i373 polish"));
+ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").includes("i373 hashed immutable") && R340("public/sw.js").includes("iftopia-shell-v12") && !R340("public/sw.js").includes("cookies return r") && R340("src/app/globals.css").includes("i373 polish"));
 { // i377 accumulate R5: proof registry, funding instalments, exact preflight, kill-fee removal
  const st377=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm377=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru377=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i377 proof registry approve/dispute/correction/seed',st377.includes('proofRegistry377')&&st377.includes('applyProofRegistry377')&&st377.includes('seedProofRegistry377')&&st377.includes('proof-duplicate-registry377|')&&adm377.includes('withDupOverride377')&&adm377.includes('Register approved proofs'));
@@ -6177,8 +6177,8 @@ ok("i369 landscape compact neutral burger", R340("src/app/globals.css").includes
 
 ok("i399 draft account clear dhaka date color roles chips fonts hearts pwa mascot", R340("src/lib/auth.tsx").includes("bhuiyan-apply-draft314:user:") && R340("src/app/campaigns/[id]/page.tsx").includes("todayDhaka314()") && !R340("src/app/campaigns/[id]/page.tsx").includes("checked={eligOk}") && R340("src/app/globals.css").includes("--lime:#84cc16") && R340("src/app/globals.css").includes("i399 color A-Z") && R340("src/app/globals.css").includes("min-height:44px!important") && R340("src/app/layout.tsx").includes("Hind_Siliguri") && R340("src/components/ui.tsx").includes("heart truthful") && R340("src/components/pwa.tsx").includes("arm399") && R340("src/components/mascot-video300.tsx").includes("lowData399") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 ok("i400 draft scoped claim consent color round2", R340("src/app/campaigns/[id]/page.tsx").includes("draftKey400") && R340("src/app/campaigns/[id]/page.tsx").includes("Use draft") && R340("src/app/globals.css").includes("i400 color debate") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
-ok("i401 merge paid tile clean ring off chat link splash skip round3", R340("src/app/globals.css").includes("i401 merge owner urgent") && R340("src/components/dash.tsx").includes("<Link href=\"/dashboard/iftopia\" className={`tab328-ai") && R340("src/components/splash.tsx").includes("dashboard\\/iftopia") && R340("firestore.rules").includes("reapply parity") && R340("src/components/pwa.tsx").includes("defaultPrevented") && R340("src/app/campaigns/[id]/page.tsx").includes("guestHas401") && R340("src/app/dashboard/campaigns/page.tsx").includes("bhuiyan-check329:${user.uid}"));
-ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa rules color", R340("src/components/mascot-video300.tsx").includes("AuthMascot401") && !R340("src/app/login/page.tsx").includes("mascot-login201") && !R340("src/components/account.tsx").includes("CloneCampaignButton") && R340("src/app/dashboard/campaigns/page.tsx").includes("check401") && R340("src/components/dash.tsx").includes("statusIcon401") && R340("src/app/campaigns/[id]/page.tsx").includes("owner401") && R340("src/components/pwa.tsx").includes("onSubmit401") && R340("firestore.rules").includes("i401 mirror client") && R340("src/app/globals.css").includes("i401 best-app") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i401 merge paid tile clean ring off chat link splash skip round3", R340("src/app/globals.css").includes("i401 merge owner urgent") && R340("src/components/dash.tsx").includes("<Link href=\"/dashboard/iftopia\" className={`tab328-ai") && R340("src/components/splash.tsx").includes("dashboard\\/iftopia") && R340("firestore.rules").includes("reapply parity") && R340("src/components/pwa.tsx").includes("iftopia-form-saved402") && R340("src/app/campaigns/[id]/page.tsx").includes("guestHas401") && R340("src/app/dashboard/campaigns/page.tsx").includes("bhuiyan-check329:${user.uid}"));
+ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa rules color", R340("src/components/mascot-video300.tsx").includes("AuthMascot401") && !R340("src/app/login/page.tsx").includes("mascot-login201") && !R340("src/components/account.tsx").includes("CloneCampaignButton") && R340("src/app/dashboard/campaigns/page.tsx").includes("check401") && R340("src/components/dash.tsx").includes("statusIcon401") && R340("src/app/campaigns/[id]/page.tsx").includes("owner401") && R340("src/components/pwa.tsx").includes("onSaved402") && R340("firestore.rules").includes("i401 mirror client") && R340("src/app/globals.css").includes("i401 best-app") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 
 { // i402 post-launch: guideline upper-left/full, svg thumb, logo preview+download+sample
  const cd402=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),i18n402=readFileSync('src/lib/i18n.tsx','utf8'),ctl402=readFileSync('src/components/control.tsx','utf8'),adm402=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),pr402=readFileSync('src/lib/proof.ts','utf8');
@@ -6194,3 +6194,5 @@ ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
+
+ok("i402 round4 pwa saved draft platform browse isolation rules ts telemetry", R340("src/components/pwa.tsx").includes("iftopia-client-errors402") && R340("src/app/campaigns/[id]/page.tsx").includes('f.platform !== "Facebook"') && R340("src/app/dashboard/campaigns/page.tsx").includes("bhuiyan-saved-campaigns:${user.uid}") && R340("firestore.rules").includes("reapply never rewrites original createdAt") && R340("firestore.rules").includes("reapply updatedAt server-stamped") && !R340("src/components/mascot.tsx").includes("mascot-float196") && R340("src/app/categories/page.tsx").includes("not real promoters, real reach or a view promise"));

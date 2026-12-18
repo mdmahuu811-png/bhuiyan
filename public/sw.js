@@ -3,10 +3,10 @@
 // dirty form is never reloaded under the user. Navigations network-first.
 // i280 private routes are explicitly excluded in code below, not just in
 // this comment: their HTML/data is never written to any cache.
-const SHELL_CACHE = "iftopia-shell-v11";
-const RUNTIME_CACHE = "iftopia-runtime-v11";
+const SHELL_CACHE = "iftopia-shell-v12";
+const RUNTIME_CACHE = "iftopia-runtime-v12";
 const ESSENTIAL = ["/offline"];
-const OPTIONAL = ["/icon.svg"];
+const OPTIONAL = ["/icon.svg", "/api/img224/poster?v=234", "/api/img224/mascot?v=234", "/api/img224/wordmark?v=234"]; // i402 auth poster precached for cold PWA
 const MAX_ENTRIES = 80, IMG_TTL = 7 * 24 * 3600 * 1000;
 async function trim(cache) { const ks = await cache.keys(); for (const k of ks.slice(0, Math.max(0, ks.length - MAX_ENTRIES))) await cache.delete(k); }
 async function putStamped(cache, request, response) {
@@ -27,6 +27,7 @@ self.addEventListener("fetch", (e) => {
   const { request } = e;
   if (request.method !== "GET" || !request.url.startsWith(self.location.origin)) return;
   const url = new URL(request.url);
+  if (url.pathname.startsWith("/api/img224/")) { e.respondWith(caches.match(request).then((r) => r || fetch(request))); return; } // i402 immutable mascot images only
   if (url.pathname.startsWith("/api/") || url.pathname === "/sw.js") return; // i265 never cache identity/API/SW
   // i280 explicit private exclusion: account, money, report and auth routes
   // are network-only. A navigation may fall back to the saved offline page,

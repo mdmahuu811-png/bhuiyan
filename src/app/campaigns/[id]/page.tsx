@@ -108,12 +108,12 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
     const guestRaw = localStorage.getItem(`bhuiyan-apply-draft314:guest:${id}`) || localStorage.getItem("bhuiyan-apply-draft314:" + id);
     const guest = guestRaw ? JSON.parse(guestRaw) : null;
     const applyDraft400 = (d: any) => { if (d && typeof d === "object") setF((v) => ({ ...v, pitch: String(d.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(d.platform)) ? String(d.platform) : v.platform, platformLink: String(d.platformLink || ""), expectedViews: String(d.expectedViews || ""), deliveryDate: String(d.deliveryDate || "") })); };
-    const guestHas401 = guest && typeof guest === "object" && [guest.pitch, guest.platform, guest.platformLink, guest.expectedViews, guest.deliveryDate].some((v) => String(v || "").trim()); // i401m claim detection all 4+ fields
+    const guestHas401 = guest && typeof guest === "object" && [guest.pitch, guest.platform !== "Facebook" ? guest.platform : "", guest.platformLink, guest.expectedViews, guest.deliveryDate].some((v) => String(v || "").trim()); // i401m claim detection all 4+ fields
     if (own && typeof own === "object") { applyDraft400(own); if (user && guestHas401) setClaim400(guest); } // i401 guest draft never silently deleted when account draft exists; consent chooses
     else if (user && guestHas401) setClaim400(guest);
     else if (!user && guest) applyDraft400(guest);
   } catch {} }, [id, user?.uid, authLoading400]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (authLoading400) return; try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate) localStorage.setItem(draftKey400, JSON.stringify(f)); } catch {} }, [f, draftKey400, authLoading400]); // i400 autosave own key only
+  useEffect(() => { if (authLoading400) return; try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate || f.platform !== "Facebook") localStorage.setItem(draftKey400, JSON.stringify(f)); } catch {} }, [f, draftKey400, authLoading400]); // i400 autosave own key only
   useEffect(() => { if (done) try { localStorage.removeItem(draftKey400); localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} }, [done, draftKey400, id]); // submitted draft cleared
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false); const [appliedErr401, setAppliedErr401] = useState(false);
   useEffect(() => { setApplied(false); setConfirmOpen(false); setAppliedErr401(false); }, [user?.uid, id]); // i401 applied/confirm never carry across accounts
@@ -162,7 +162,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       } else setDone(l.doneDemo);
       try { const d = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; localStorage.setItem("bhuiyan-applied", JSON.stringify([...new Set([...d, id])]));
         const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[]; localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify(wd230.filter((x) => x !== id))); } catch {} // i230 fresh application clears withdrawn mark
-      setApplied(true); setConfirmOpen(false); router.push("/dashboard/my-work?view=applications"); // i354 success -> My Applications, no toast
+      setApplied(true); setConfirmOpen(false); window.dispatchEvent(new Event("iftopia-form-saved402")); router.push("/dashboard/my-work?view=applications"); // i354 success -> My Applications, no toast
     } catch (e) { // i315 clear reason, never a bare save failure for known states
       const msg315 = (e as Error)?.message || "";
       const code315 = String((e as { code?: string })?.code || "");

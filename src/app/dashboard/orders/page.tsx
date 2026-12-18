@@ -1,10 +1,7 @@
-"use client";
-// i332 old route -> My Work
-import { useEffect } from "react";
-export default function P() { // i332 old list route -> My Work; /orders/[id] detail unchanged
-  useEffect(() => { const sp = new URLSearchParams(window.location.search); const u = new URLSearchParams({ view: "orders" });
-    const tb = sp.get("tab") || sp.get("otab"); if (tb) u.set("otab", tb);
-    const q = sp.get("q"); if (q) u.set("q", q);
-    window.location.replace(`/dashboard/my-work?${u}`); }, []);
-  return null;
+import { redirect } from "next/navigation";
+export default async function P({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams; const u = new URLSearchParams({ view: "orders" });
+  const tb = sp.tab || sp.otab; if (typeof tb === "string" && tb) u.set("otab", tb);
+  if (typeof sp.q === "string" && sp.q) u.set("q", sp.q);
+  redirect(`/dashboard/my-work?${u}`);
 }

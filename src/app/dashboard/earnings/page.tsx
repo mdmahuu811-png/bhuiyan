@@ -1,10 +1,5 @@
-"use client";
-// i333 old route -> Payment (payout=1 deep link preserved)
-import { useEffect } from "react";
-export default function P() {
-  useEffect(() => { const sp = new URLSearchParams(window.location.search);
-    const u = new URLSearchParams();
-    if (sp.get("payout") === "1") u.set("payout", "1");
-    window.location.replace(`/dashboard/payment${u.toString() ? "?" + u : ""}`); }, []);
-  return null;
+import { redirect } from "next/navigation";
+export default async function P({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  redirect(sp.payout === "1" ? "/dashboard/payment?payout=1" : "/dashboard/payment");
 }

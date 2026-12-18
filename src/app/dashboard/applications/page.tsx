@@ -1,9 +1,7 @@
-"use client";
-// i332 old route -> My Work
-import { useEffect } from "react";
-export default function P() { // i332 old route -> My Work (deep links/notifications keep working)
-  useEffect(() => { const sp = new URLSearchParams(window.location.search); const u = new URLSearchParams({ view: "applications" });
-    const tb = sp.get("tab") || sp.get("atab"); if (tb) u.set("atab", tb);
-    window.location.replace(`/dashboard/my-work?${u}`); }, []);
-  return null;
+import { redirect } from "next/navigation";
+// i402 server redirect: old deep links never flash blank white
+export default async function P({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams; const u = new URLSearchParams({ view: "applications" });
+  const tb = sp.tab || sp.atab; if (typeof tb === "string" && tb) u.set("atab", tb);
+  redirect(`/dashboard/my-work?${u}`);
 }

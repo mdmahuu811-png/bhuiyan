@@ -21,13 +21,14 @@ export default function P() {
   const [q, setQ] = useState(""); const [cat, setCat] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
   const [appliedIds, setAppliedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]); const [savedOnly107, setSavedOnly107] = useState(false); // i107 slim saved toggle, no tab clutter
-  const [qualify314, setQualify314] = useState(false); const [hideCheck329, setHideCheck329] = useState(false); const [myPlats314, setMyPlats314] = useState<string[]>([]);
+  const [qualify314, setQualify314] = useState(false); const [hideCheck329, setHideCheck329] = useState(true); // i402 no checklist flash before dismiss state reads
+  const [myPlats314, setMyPlats314] = useState<string[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]); const [live264, setLive264] = useState<boolean | null>(null); // i264 live Firestore replaces demo; never seed demo as if live
   const [real, setReal] = useState<AppDoc[] | null>(null); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
   useEffect(() => { track314("campaign_list_viewed", { route_template: "/dashboard/campaigns" }); }, []); // i314 pass2: no-op unless cookies accepted
   useEffect(() => {
     const arr100 = (k: string) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x))] : []; } catch { return []; } };
-    setSavedIds(arr100("bhuiyan-saved-campaigns"));
+    setSavedIds(arr100(user ? `bhuiyan-saved-campaigns:${user.uid}` : "bhuiyan-saved-campaigns")); // i402 saved hearts are per-account, never A->B
     try { const sp = new URLSearchParams(window.location.search); // i314 URL state: filters survive back/share
       if (sp.get("plat")) setPlat(sp.get("plat") || ""); if (sp.get("cat")) setCat(sp.get("cat") || "");
       if (sp.get("sort")) setSort(sp.get("sort") || "new"); if (sp.get("q")) setQ(sp.get("q") || "");
@@ -36,8 +37,8 @@ export default function P() {
     } catch {}
     const withdrawn100 = new Set(arr100("bhuiyan-withdrawn98"));
     
-    setAppliedIds(arr100("bhuiyan-applied").filter((id) => !withdrawn100.has(id)));
-  }, []);
+    setAppliedIds(user ? [] : arr100("bhuiyan-applied").filter((id) => !withdrawn100.has(id))); // i402 signed-in applied state is server-only, device marks never leak across accounts
+  }, [user?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try{ setHideCheck329(!!user && localStorage.getItem(`bhuiyan-check329:${user.uid}`)==="1"); }catch{} }, [user?.uid]); // i401m checklist dismiss is per-account
   useEffect(() => { // i397 qualify reads the signed-in profile key, not demo
     try { const d = JSON.parse(localStorage.getItem(profileKey150(user?.uid)) || "null") || {}; const chans = d.channels || {};
@@ -45,10 +46,11 @@ export default function P() {
         .filter(([, u]) => /(facebook\.com|fb\.com|tiktok\.com|youtube\.com|youtu\.be)\//.test(String(u || ""))).map(([n]) => n as string)); } catch { setMyPlats314([]); }
   }, [user?.uid]);
   useEffect(() => { let alive232 = true; fetchCampaigns().then((r) => { if (alive232) { setCampaigns(r.items); setLive264(r.live); const y398 = +(sessionStorage.getItem("bhuiyan-browse-scroll314") || "0"); if (y398 > 0) requestAnimationFrame(() => window.scrollTo(0, y398)); } }).catch(() => { if (alive232) { setCampaigns(demoCampaigns232); setLive264(false); } }); return () => { alive232 = false; }; }, []); // i264 loading/sample states explicit, failure never silent demo
-  useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites newer account/reload
+  useEffect(() => { setReal(null); setLoadErr98(false); if (!user) return; let alive106 = true; // i402 previous account applications cleared before fetch
+    fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites newer account/reload
   const [saveErr399, setSaveErr399] = useState("");
   function toggleSave(id: string) { const next = savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id]; // i399 persist first, heart never lies, rapid heart taps never lose a save
-    try { localStorage.setItem("bhuiyan-saved-campaigns", JSON.stringify(next)); setSavedIds(next); setSaveErr399(""); } catch { setSaveErr399("Could not save on this device — storage is unavailable."); } }
+    try { localStorage.setItem(user ? `bhuiyan-saved-campaigns:${user.uid}` : "bhuiyan-saved-campaigns", JSON.stringify(next)); setSavedIds(next); setSaveErr399(""); } catch { setSaveErr399("Could not save on this device — storage is unavailable."); requestAnimationFrame(() => document.getElementById("save-err399")?.scrollIntoView({ behavior: "smooth", block: "center" })); } }
   const days = (c: (typeof campaigns)[number]) => { const d = campaignDeadlineDays(c); return Number.isFinite(d) ? d : 9999; }; // i103 invalid deadline never scrambles sort
   const alias314: Record<string, string> = { hashi: "comedy", moja: "comedy", khabar: "food", ranna: "food", khela: "sports", cricket314: "cricket", saj: "beauty", rup: "beauty", porashona: "education", shikkha: "education", gan: "music", gaan: "music", poshak: "fashion", jama: "fashion", shari: "fashion", mobile: "gadget", phone: "gadget", gram: "village", bebsha: "business", byabsha: "business", nach: "dance", byayam: "fitness" } // i314 pass9 taxonomy aliases; // i314 Banglish search aliases, curated
   const q314 = q.trim().toLowerCase().split(/\s+/).map((w) => alias314[w] || w).join(" ");
@@ -85,7 +87,19 @@ export default function P() {
             options={[{ value: "", label: `${t("all74")} · ${t("categories")}` }, ...categories.map((c) => ({ value: c.name, label: c.name }))]} />
         </div>
       </section>
-{/* i402 owner: Getting started checklist removed completely */}
+      {/* i401 first-run checklist: real state only, dismissible, auto-hide when done */}
+      {user && !hideCheck329 && (() => { const rows401: [boolean, string, string][] = [
+        [myPlats314.length > 0, { en: "Link your channel in your profile", bn: "Profile-এ channel link করুন", hi: "Profile में channel link करें", ne: "Profile मा channel link गर्नुहोस्" }[lang], "/dashboard/profile"],
+        [PAY150.some((m) => ready150(m, loadWallet150(user.uid))), { en: "Add a payout method (bKash / Nagad / Binance)", bn: "Payout method যোগ করুন (bKash / Nagad / Binance)", hi: "Payout method जोड़ें (bKash / Nagad / Binance)", ne: "Payout method थप्नुहोस् (bKash / Nagad / Binance)" }[lang], "/dashboard/payment?view=methods"],
+        [appliedSet.size > 0, { en: "Apply to your first campaign", bn: "প্রথম campaign-এ apply করুন", hi: "पहले campaign में apply करें", ne: "पहिलो campaign मा apply गर्नुहोस्" }[lang], "/dashboard/campaigns"],
+      ]; if (rows401.every((r) => r[0])) return null; return (
+        <section className="check401" aria-label={{ en: "Getting started", bn: "শুরু করুন", hi: "शुरू करें", ne: "सुरु गर्नुहोस्" }[lang]}>
+          <div className="check401-head"><b>{{ en: "Getting started", bn: "শুরু করুন", hi: "शुरू करें", ne: "सुरु गर्नुहोस्" }[lang]}</b><span>{rows401.filter((r) => r[0]).length}/{rows401.length}</span>
+            <button type="button" aria-label="Dismiss getting started" onClick={() => { setHideCheck329(true); try { localStorage.setItem(`bhuiyan-check329:${user.uid}`, "1"); } catch {} }}>✕</button></div>
+          {rows401.map(([done, label, href]) => done
+            ? <p key={label} className="check401-row done"><span aria-hidden>✓</span> {label}</p>
+            : <Link key={label} href={href} className="check401-row"><span aria-hidden>○</span> {label} <span aria-hidden>›</span></Link>)}
+        </section>); })()}
       {/* i314 worldwide pattern: mobile filter chips (platform + closing + rate), desktop keeps dropdowns */}
       <div className="chips314" role="group" aria-label={t("platform84")}>
         {[["", t("all74")], ["Facebook", "Facebook"], ["TikTok", "TikTok"], ["YouTube", "YouTube"]].map(([v, l]) => (
@@ -98,7 +112,7 @@ export default function P() {
       </div>
       {/* i314 to-do strip: only real existing counts, hidden when nothing to do */}
       {/* i111 owner 100pct match: no results/sort/saved row, Ajgubi has none */}
-      {saveErr399 && <p className="load98-err" role="alert">{saveErr399}</p>}
+      {saveErr399 && <p id="save-err399" className="load98-err" role="alert">{saveErr399}</p>}
       {loadErr98 && <p className="load98-err" role="alert">{t("loadErr98")} <button type="button" onClick={() => setReload98(reload98 + 1)}>{t("retry97")}</button></p>}
       {live264 === null && <div className="grid74" role="status" aria-busy="true" aria-label={t("loadingEarn156")}>{[0,1,2,3].map((i) => <div key={i} className="skel314" aria-hidden="true"><i className="w40" /><i className="w70" /><i /><i className="w40" /></div>)}</div>}
       <div className="sect330"><b>{t("browseCampaigns")}</b><small role="status" aria-live="polite">{live264 === null ? "…" : shown.length}</small></div>{/* i393 result count announced on filter change */}

@@ -12,7 +12,6 @@ import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
 import { safeInternalHref311 } from "@/lib/data"; // i311 chat href sanitizer
 import { IFTO179_POSTER } from "@/lib/mascot-url224"; // i216 video lazy below
 import { LineIcon } from "@/components/line-icon";
-import { IFTO196_FLOAT } from "@/lib/mascot-float196"; // i196 floating live mascot eye fix
 import { MascotVideo300 } from "@/components/mascot-video300"; // i300 no native play overlay
 type QA = { keys: string[]; href?: string; a: Record<Lang, string> };
 const FAQ: QA[] = [
@@ -980,57 +979,6 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
   );
 }
 export function MascotCoach() { return null; } // i372 owner: floating AI popup removed everywhere (no hooks, never mounts)
-function MascotCoachInner311({ pathname }: { pathname: string | null }) {
-  const { t } = useLang();
-  // i205  phone-এ floating mascot-এর পিছনে black box. Root cause:
-  // alpha WebM (VP9) Safari/iOS-এ transparent হয় না, video element black
-  // box হয়ে যায়. Fix: default transparent cutout image (কোনো box নেই,
-  // সব phone-এ), live alpha video শুধু যেখানে সত্যিই transparent চলে
-  // (Chrome/Android/desktop), Safari/iOS-এ কখনো না.
-  const [live205, setLive205] = useState(false);
-  const [nearFoot219, setNearFoot219] = useState(false); // i321 Mino floating mascot must exist: start visible
-  // i228 audit: avoid-zones were only footer/home+campaigns sections, so
-  // PageHero intros (campaigns intro word, narrow view) and every other
-  // public/dashboard page's bottom-right text/controls sat under the
-  // floating mascot. Now the observer root is shrunk to the mascot's own
-  // bottom-right corner box (104px) and watches intro/avoid zones plus
-  // all main text and controls on every page; mascot hides only when
-  // something actually enters its corner, and reappears in clear space.
-  useEffect(() => {
-    if (!("IntersectionObserver" in window)) { setNearFoot219(false); return; }
-    const SEL228 = "footer,.toasts,[role='dialog']"; // i321 only real corner blockers hide it (all-text watch hid it permanently)
-    let io: IntersectionObserver | null = null; const seen = new Set<Element>(); const watched = new Set<Element>();
-    const build228 = () => {
-      io?.disconnect(); seen.clear(); watched.clear();
-      const top228 = Math.max(0, window.innerHeight - 84), left228 = Math.max(0, window.innerWidth - 84);
-      io = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); setNearFoot219(seen.size > 0); }, { rootMargin: `-${top228}px 0px 0px -${left228}px` });
-      document.querySelectorAll(SEL228).forEach((el) => { if (!el.closest(".mascot-coach")) { watched.add(el); io!.observe(el); } });
-      if (!watched.size) setNearFoot219(false);
-    };
-    build228();
-    let t228 = 0; const rebuild228 = () => { window.clearTimeout(t228); t228 = window.setTimeout(build228, 120); };
-    const mo228 = new MutationObserver(rebuild228); mo228.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener("resize", rebuild228);
-    return () => { window.clearTimeout(t228); mo228.disconnect(); window.removeEventListener("resize", rebuild228); io?.disconnect(); };
-  }, [pathname]);
-  useEffect(() => {
-    const ua = navigator.userAgent;
-    const ios205 = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const safari205 = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(ua);
-    const reduce205 = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setLive205(!ios205 && !safari205 && !reduce205);
-  }, []);
-  // i187  floating mascot stays, click opens proper Iftopia tab
-  // (like Wallet/Earnings/Orders), never a popup.
-  return (
-    <div className={`mascot-coach${nearFoot219 ? " mascot219-hide" : ""}`} aria-hidden={nearFoot219 || undefined}>
-      <Link href="/dashboard/iftopia" tabIndex={nearFoot219 ? -1 : undefined} className="ifto-float68 ifto180-float ifto187-float ifto194-float ifto205-float" aria-label={t("float68")} title={t("float68")}>{live205
-        ? <MascotVideo300 src={IFTO196_FLOAT} poster={MASCOT_FINAL178} width={42} height={42} />
-        : <img src={MASCOT_FINAL178} alt="" aria-hidden width={42} height={42} />}{/* i347 owner: floating mascot clean, no AI text badge */}</Link>
-    </div>
-  );
-}
-
 /** Coach hint (Mino system): personality at help moments only, never dense grids. */
 export function MascotHint({ textKey }: { textKey: string }) {
   const { t } = useLang();

@@ -300,7 +300,7 @@ export default function P() {
         visible, pct); // i152 profile save never silently flips public visibility
       cacheLocal152(); // i152 cache only after server success — failed save never looks saved
       setEverSaved151(true); setF(clean); setSnap(JSON.stringify(clean));
-      setSavedAt(time152()); setMsg(t("savedAccount73")); setEditUrl200(false);
+      setSavedAt(time152()); window.dispatchEvent(new Event("iftopia-form-saved402")); setMsg(t("savedAccount73")); setEditUrl200(false);
     } catch { setErr(t("saveFail98")); }
     finally { setBusy(false); }
   }

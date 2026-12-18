@@ -205,7 +205,7 @@ export default function P() {
       const u = auth.currentUser; if (!u || !u.email) { setErr(t("passNoUser150")); return; }
       await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, curPass));
       await updatePassword(u, newPass);
-      setMsg(t("passChanged90")); closePass150(); setView162("security");
+      window.dispatchEvent(new Event("iftopia-form-saved402")); setMsg(t("passChanged90")); closePass150(); setView162("security");
     } catch (e) {
       const code = (e as { code?: string })?.code || "";
       setErr(t(code.includes("weak-password") ? "passWeak150"
