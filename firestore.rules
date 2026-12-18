@@ -851,12 +851,23 @@ service cloud.firestore {
               || (request.resource.data.get('claimSession402', '') != ''
                   && get(/databases/$(database)/documents/payoutClaims402/$(id)).data.get('session402', '')
                      == request.resource.data.get('claimSession402', '')))
-          && !(resource.data.get('status', '') in ['paid','Paid','paid out','Paid out','disbursed','Disbursed','transferred','Transferred','settled','Settled','released','Released','payment sent','payout sent','completed','Completed','complete','success','successful','sent']) // i371+i402r12 legacy paid variants terminal
-          && (!(resource.data.get('status', '') in ['failed','returned','rejected','cancelled','canceled','failure','declined','Failed','Returned','Rejected','Cancelled','Canceled'])
+          && !(resource.data.get('status', '') in ['paid','Paid','PAID','paid out','Paid out','disbursed','Disbursed','paid_out','paid-out','transferred','Transferred','settled','Settled','released','Released','payment sent','payment_sent','payout sent','payout_sent','completed','Completed','complete','Complete','success','successful','sent','Sent']) // i371+i402r12+i402r18 legacy paid variants terminal (client-normalised spellings)
+          && (!(resource.data.get('status', '') in ['failed','returned','rejected','cancelled','canceled','failure','declined','Failed','Returned','Rejected','Cancelled','Canceled','FAILED','RETURNED','REJECTED','CANCELLED','CANCELED','Failure','Declined'])
               || request.resource.data.status in ['failed','returned','rejected','cancelled','canceled']))
         || (request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['status','updatedAt','paidCents322','receipts322'])
-          && resource.data.get('status', '') in ['requested','processing','approved','pending','scheduled','in progress','Requested','Processing','Approved','Pending','Scheduled','In progress','PENDING','in_progress','IN PROGRESS','In Progress','REQUESTED','PROCESSING','APPROVED','SCHEDULED'] // i322+i371 legacy pending variants payable, terminal variants excluded
+              .hasOnly(['status','updatedAt','paidCents322','receipts322','claimSession402'])
+          // i402r18 receipt claim mirror: recording a payment while
+          // another session holds the payout claim is denied unless
+          // the stamped claimSession402 matches the claim doc (same
+          // guard as status moves; was missing on this shape, so a
+          // stale tab could record a second external send).
+          && request.resource.data.get('claimSession402', '') is string
+          && request.resource.data.get('claimSession402', '').size() <= 80
+          && exists(/databases/$(database)/documents/payoutClaims402/$(id))
+          && request.resource.data.get('claimSession402', '') != ''
+          && get(/databases/$(database)/documents/payoutClaims402/$(id)).data.get('session402', '')
+             == request.resource.data.get('claimSession402', '')
+          && resource.data.get('status', '') in ['requested','processing','approved','pending','scheduled','in progress','Requested','Processing','Approved','Pending','Scheduled','In progress','PENDING','in_progress','IN PROGRESS','In Progress','in-progress','In-Progress','REQUESTED','PROCESSING','APPROVED','SCHEDULED'] // i322+i371+i402r18 legacy pending variants payable, terminal variants excluded
           && !killPaused324('payouts') // i353 kill switch payouts leg in rules
           && !(resource.data.ownerUid is string
                && exists(/databases/$(database)/documents/promoterAdmin341/$(resource.data.ownerUid))

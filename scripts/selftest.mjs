@@ -6744,5 +6744,32 @@ ok("i402 AI route ip x-real-ip last hop not spoofable first XFF",
 ok("i402 malformed telemetry validated before rate limit quota",
   R340("src/app/api/client-errors/route.ts").indexOf("JSON.parse(raw)")
   < R340("src/app/api/client-errors/route.ts").indexOf("if (limited402(ip))"));
+{ // i402r18 receipt claim mirror, dispute gates, claim orphan,
+  // queue/dup scope honesty, search scope, logo thumb
+ const st18=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
+   adm18=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
+   rl18=readFileSync(join(root,'firestore.rules'),'utf8');
+ ok('i402r18 receipt claim mirror rules+client stamp',
+   rl18.includes('i402r18 receipt claim mirror')
+   &&rl18.includes("'receipts322','claimSession402'")
+   &&st18.includes('i402r18 claim session stamped'));
+ ok('i402r18 dispute missing-status open + cancel guard + views x rate gate',
+   st18.includes('dispSt402r18')
+   &&st18.includes('rateGate402r18')
+   &&adm18.includes('rateOver402r18'));
+ ok('i402r18 recount views-adjusted cancel guard',
+   st18.includes('i402r18 views-adjusted moves money'));
+ ok('i402r18 claim orphan cleared on terminal payout',
+   st18.includes('orphan402r18'));
+ ok('i402r18 queue total-null exhausted no false warning',
+   st18.includes('total === null && hasMore'));
+ ok('i402r18 dup scope loaded>total not false-clean',
+   st18.includes('list scope mismatch'));
+ ok('i402r18 search full scope + channel variants cap25',
+   st18.includes('"reports", "contactMessages", "reviews", "auditLogs"')
+   &&st18.includes('variants402r18'));
+ ok('i402r18 logo thumb contain mid-gray bg',
+   adm18.includes('.adm338-thumb img{width:100%;height:84px;object-fit:contain;background:#9ca3af'));
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

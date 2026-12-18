@@ -4317,6 +4317,12 @@ export async function setRecount341(orderId: string, status: string, note: strin
     const snap385 = await tx.get(ref385);
     if (!snap385.exists()) throw new Error("recount-order-missing385");
     const d386 = snap385.data();
+    // i402r18 views-adjusted moves money: not under a live cancel
+    // request (approve/revision/dispute parity; label outcomes
+    // stay allowed, they move no money).
+    if (status === "views-adjusted"
+        && String(d386.cancelRequestStatus || "") === "requested")
+      throw new Error("cancel-pending402r15");
     const prev385 = d386.recount341 as
       Record<string, unknown> | undefined;
     const history385 = Array.isArray(d386.recountHistory385)
@@ -5893,16 +5899,25 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
 export async function claimPayout402(id: string, session402: string) {
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  let orphan402r18 = ""; // throw AFTER commit or the delete rolls back
   await timeout(runTransaction(db, async (tx) => {
     const ref402 = doc(db, "payoutClaims402", id);
     // i402r15 claim only a real pending-class payout: a stale card
     // claiming a paid/failed/missing payout left a durable orphan
     // claim that blocked nothing useful and polluted backup/audit.
     const paySnap402r15 = await tx.get(doc(db, "payoutRequests", id));
-    if (!paySnap402r15.exists()) throw new Error("payout-not-found");
-    if (payoutStatus98(String(paySnap402r15.data().status || "")) !== "pending")
-      throw new Error("payout-not-payable402r15");
     const snap402 = await tx.get(ref402);
+    if (!paySnap402r15.exists()
+        || payoutStatus98(String(paySnap402r15.data().status || "")) !== "pending") {
+      // i402r18 orphan claim on a paid/failed/missing payout was
+      // unreachable (sheet never opens, force-release never shows):
+      // clear it here — the payout can never be sent again, so the
+      // claim guards nothing.
+      if (snap402.exists()) tx.delete(ref402);
+      orphan402r18 = paySnap402r15.exists()
+        ? "payout-not-payable402r15" : "payout-not-found";
+      return;
+    }
     const now402 = Date.now();
     if (snap402.exists()) {
       const c402 = snap402.data();
@@ -5912,6 +5927,7 @@ export async function claimPayout402(id: string, session402: string) {
     tx.set(ref402, { payoutId: id, session402,
       expiresMs402: now402 + 365 * 24 * 60 * 60e3 /* i402r9 durable */, updatedAt: serverTimestamp() });
   }), 8000);
+  if (orphan402r18) throw new Error(orphan402r18); // i402r18
 }
 export async function releasePayoutClaim402(id: string, session402: string,
     confirmNotSent402r9 = false) {
@@ -6084,6 +6100,11 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
         updatedAt: serverTimestamp() }, { merge: true }); // i353 admin re-anchors ledger at payment
       tx.update(ref, { status: plan.completes ? "paid" : "processing", // i322 paid only when paidCents == gross
         paidCents322: plan.newPaidCents, receipts322: [...oldReceipts, receipt],
+        // i402r18 claim session stamped so rules can mirror the
+        // claim guard on the receipt shape too (was: status moves
+        // mirrored, receipt shape not — a stale tab could record a
+        // second send while another session held the claim).
+        claimSession402: String(opts324?.claimSession402 || "").slice(0, 80),
         updatedAt: serverTimestamp() });
       if (!Number.isInteger(u324.payoutReservedCents234)) // i324 legacy counter seeded exact
         tx.set(doc(db, "users", owner), { payoutReservedCents234: integrity324.heldCents }, { merge: true });
@@ -8601,7 +8622,11 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
   await timeout(runTransaction(db, async (tx) => { // i309 open disputes only, paid orders untouched
     const dSnap = await tx.get(doc(db, "disputes", disputeId));
     if (!dSnap.exists()) throw new Error("dispute-not-found");
-    if (String(dSnap.data().status || "").trim().toLowerCase() !== "open") throw new Error("dispute-already-resolved309"); // i384 variant spelling still open
+    // i402r18 missing/blank status = open, same as mapDispute329 +
+    // createDisputeDoc (was: legacy missing-status dispute showed
+    // open in the queue but every resolve bricked already-resolved).
+    const dispSt402r18 = String(dSnap.data().status || "").trim().toLowerCase();
+    if (dispSt402r18 !== "" && dispSt402r18 !== "open") throw new Error("dispute-already-resolved309"); // i384 variant spelling still open
     if (orderId && String(dSnap.data().orderId || "") !== orderId) throw new Error("dispute-order-mismatch313"); // i313 pair must match
     const oRef = orderId ? doc(db, "orders", orderId) : null;
     const oSnap = oRef ? await tx.get(oRef) : null;
@@ -8612,6 +8637,12 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     if (od319 && !String(od319.status || "").toLowerCase().includes("disput")
         && String(od319.disputeId || "") !== disputeId)
       throw new Error("dispute-order-mismatch313");
+    // i402r18 cancel-pending parity with approve/revision: a
+    // dispute outcome must not release/cancel money under a live
+    // cancel request (decide the cancel first; rejecting it stays
+    // allowed during a dispute, so no deadlock).
+    if (od319 && String(od319.cancelRequestStatus || "") === "requested")
+      throw new Error("cancel-pending402r15");
     creator371 = String(od319?.creatorUid || dSnap.data().raisedBy || ""); // i371 ledger sync target
     const freshCents319 = od319 ? centsOf250(od319) : 0;
     if (confirmed319 !== freshCents319) throw new Error("dispute-amount-changed319"); // i319 confirm = fresh cents
@@ -8686,6 +8717,16 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
       // derivable campaign cap) releases ONLY with a typed
       // override reason, recorded on the dispute. Known-cap +
       // canonical-link path is unchanged.
+      // i402r18 ONE proof/views rule: release also passes the
+      // views x rate gate approve/recount use (was: cap + views>0
+      // only, so a typo'd amount far above views x rate released
+      // on cap alone). Typed override reason covers bonuses.
+      const rateGate402r18 = amountRateGate402r14({ views: views398,
+        amountCents: freshCents319,
+        rateCents: rateCentsOfOrder402r14(od319),
+        overrideReason: opts319?.overrideReason402r13 });
+      if (!rateGate402r18.ok)
+        throw new Error("dispute-release-override-required402r13");
       const stampOnly402r13 = !canonical377 && !!od319.proofApprovedAt308;
       if ((stampOnly402r13 || cap398 <= 0)
           && cutSafe384(String(opts319?.overrideReason402r13 || "")
@@ -8763,7 +8804,9 @@ export async function searchAdminById402(raw: string): Promise<AdminIdHit402[]> 
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
   const cols = ["applications", "orders", "payoutRequests", "campaigns",
-    "tickets", "creators", "users", "disputes"];
+    "tickets", "creators", "users", "disputes",
+    // i402r18 full-scope means full: these were silently missed
+    "reports", "contactMessages", "reviews", "auditLogs"];
   const hits: AdminIdHit402[] = [];
   await Promise.all(cols.map(async (col) => {
     const snap = await timeout(fs.getDoc(fs.doc(db, col, q)), 8000);
@@ -8772,11 +8815,14 @@ export async function searchAdminById402(raw: string): Promise<AdminIdHit402[]> 
         || d.name || d.username || d.status || col) }); }
   }));
   if (/^https?:\/\//i.test(q)) { // exact channel URL in socials
+    // i402r18 trailing-slash variants + cap 25 (was silent limit 5)
+    const variants402r18 = [...new Set([q,
+      q.endsWith("/") ? q.slice(0, -1) : q + "/"])];
     for (const f of ["socials.facebook", "socials.tiktok",
         "socials.youtube", "socials.instagram", "socials.x"]) {
       const snap = await timeout(fs.getDocs(fs.query(
-        fs.collection(db, "creators"), fs.where(f, "==", q),
-        fs.limit(5))), 8000);
+        fs.collection(db, "creators"), fs.where(f, "in", variants402r18),
+        fs.limit(25))), 8000);
       snap.docs.forEach((x) => { if (!hits.some((h) => h.id === x.id))
         hits.push({ col: "creators", id: x.id,
           label: String(x.data().name || x.data().username || "promoter") }); });
@@ -8792,7 +8838,10 @@ export function queueIntegrity402(count: number, total: number | null,
     return `count mismatch: loaded ${count} > total ${total}`;
   if (total !== null && count >= total && hasMore && count > 0)
     return `more claimed after all ${total} loaded — Load more to verify`;
-  if (total === null) return "total unknown (count failed)";
+  // i402r18 exhausted scan (hasMore false) proves total = seen:
+  // warning anyway was the false "Count unknown" glitch. Only a
+  // truncated scan with unknown total is a real unknown.
+  if (total === null && hasMore) return "total unknown (count failed)";
   return "";
 }
 // i402 cap reconciliation: selected-slot cap vs actual order
@@ -8811,7 +8860,11 @@ export function dupScope402(flags: string[], loaded: number,
     return "🔴 Strong match in checked records — inspect, never auto-reject";
   if (flags.length)
     return "🟡 Possible match in checked records — inspect, never auto-reject";
-  return total !== null && loaded >= total
-    ? "No match in all records checked"
-    : `No match in checked records (${loaded}${total !== null ? ` of ${total}` : ""} loaded)`;
+  // i402r18 loaded > total (support upserts inflating the users
+  // list) is NOT proof every promoter was checked — false-clean.
+  if (total !== null && loaded === total)
+    return "No match in all records checked";
+  if (total !== null && loaded > total)
+    return `No match in checked records (${loaded} loaded vs ${total} promoters — list scope mismatch, refresh)`;
+  return `No match in checked records (${loaded}${total !== null ? ` of ${total}` : ""} loaded)`;
 }

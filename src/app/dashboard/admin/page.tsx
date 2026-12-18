@@ -207,7 +207,7 @@ html[data-theme="dark"] .adm338-cell{border-color:#2e2a45}
 html[data-theme="dark"] .adm338-cell span{color:#b6c2d9}
 .adm338-thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .adm338-thumb{width:128px;max-width:42vw}
-.adm338-thumb img{width:100%;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line,#e5e7eb);display:block}
+.adm338-thumb img{width:100%;height:84px;object-fit:contain;background:#9ca3af;border-radius:12px;border:1px solid var(--line,#e5e7eb);display:block}
 .adm338-thumb span{font-size:12px;color:#475569;font-weight:700}
 html[data-theme="dark"] .adm338-thumb span{color:#b6c2d9}
 .adm338-broken{height:84px;border-radius:12px;border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:8px}
@@ -556,7 +556,7 @@ const ERR309: Record<string, string> = {
   "order-already-exists": "⛔ This order already exists — it was not created again. Refresh and open the existing order. / এই order আগেই আছে — আবার তৈরি হয়নি। Refresh করে আগের order খুলুন।",
   "campaign-commitments-unverifiable374": "⛔ Campaign commitments could not be verified (orders could not be read) — budget was NOT saved. Refresh and try again. / Campaign-এর commitment যাচাই হয়নি — budget সেভ হয়নি। Refresh করে আবার চেষ্টা করুন।",
   "campaign-budget-below-commitments314": "⛔ Budget is below existing commitments (selected promoters' caps / approved amounts) — raise the budget or reduce commitments first. Nothing was saved. / Budget আগের commitment-এর নিচে — আগে budget বাড়ান বা commitment কমান। কিছু সেভ হয়নি।",
-  "dispute-release-override-required402r13": "⛔ Release needs a typed override reason (stamp-only proof or unknown cap) — nothing was released. / Release-এ typed override কারণ লাগবে — কিছু ছাড়া হয়নি।",
+  "dispute-release-override-required402r13": "⛔ Release needs a typed override reason (stamp-only proof, unknown cap, or amount above counted views × rate) — nothing was released. / Release-এ typed override কারণ লাগবে — কিছু ছাড়া হয়নি।",
   "recount-upward-override-required402r13": "⛔ Upward recount needs a canonical proof link + registry record within views×rate, or a typed override reason — nothing was saved. / ঊর্ধ্বমুখী recount-এ proof link + registry অথবা typed override কারণ লাগবে — কিছু সেভ হয়নি।",
   "approve-rate-override-required402r14": "⛔ Approve amount is above counted views × rate (or rate is unknown) — typed override reason required, nothing was saved. / Amount views×rate-এর বেশি (বা rate অজানা) — typed override কারণ লাগবে, কিছু সেভ হয়নি।",
   "recount-below-held386": "⛔ Adjustment would make earned gross lower than money already held/paid out — that money cannot be un-earned. Nothing was saved. / এই adjustment-এ মোট earned, আগেই দেওয়া/held টাকার নিচে নেমে যাবে — বন্ধ। কিছু সেভ হয়নি।",
@@ -4604,7 +4604,16 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   && (campCap402r13.creatorsNeeded || 0) >= 1
                   && (campCap402r13.budgetCents
                     ?? Math.round((campCap402r13.budget || 0) * 100)) > 0);
+              // i402r18 views x rate gate parity with store release:
+              // amount above countedViews x rate (or rate/views
+              // unknown) needs the same typed override prompt.
+              const rateOver402r18 = !!o319 && cents319 > 0
+                && !((o319.ratePerMillion || 0) > 0
+                  && (o319.countedViews || 0) > 0
+                  && cents319 <= Math.ceil((o319.countedViews || 0)
+                    * (o319.ratePerMillion || 0) * 100 / 1000000) + 1);
               const releaseOverride402r13 = stampOnly402r13
+                || rateOver402r18
                 || (o319 ? !capKnown402r13 : false);
               const reason319 = (disputeReason319[d.id] || "").trim();
               const reasonOk319 = reason319.length >= 3 && reason319.length <= 500; // i384 over-limit blocked, never silently cut
@@ -4635,7 +4644,9 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                         ? <b>⚠️ approval stamp only, no proof link — override reason required to release</b>
                         : <b>none submitted</b>}
                     {o319 && !capKnown402r13
-                      ? <> · <b>⚠️ cap unknown — override reason required to release</b></> : null}</>
+                      ? <> · <b>⚠️ cap unknown — override reason required to release</b></> : null}
+                    {rateOver402r18
+                      ? <> · <b>⚠️ amount above counted views × rate — override reason required to release</b></> : null}</>
                     : orphan389
                       ? <>⚠️ Order record missing{d.orderId ? ` (${d.orderId.slice(0, 12)})` : " (no orderId on dispute)"} — gross/paid/held/cap/views unknown, release impossible. Close-without-release only (store re-checks $0 in-tx). / Order record নেই — শুধু close করা যাবে।</>
                       : <>Order not loaded yet — refresh before deciding. Amount at stake unknown here. / Order লোড হয়নি — refresh করুন।</>}
