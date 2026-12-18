@@ -18,6 +18,8 @@ import {
   orderMoneyState98, orderMoneyState311, centsOf250,
   adminCreateCampaign308, adminUpdateCampaign308, fetchAdminApplications308,
   rejectApplication308, shortlistApplication308, fetchAdminOrders308,
+  restoreApplication402, restoreOrderStatus402, // i402 unknown-status recovery
+  orderStatusRecovery402, appStatusRecovery402,
   setCountedViews308, requestRevision308, decideExtension308, decideCancel308,
   fetchAdminPayouts308, createNotification308, fetchAdminUsers308,
   setPublicVisible308, setSuspendedAtomic368, todayDhaka314, // i368
@@ -359,6 +361,9 @@ const ERR309: Record<string, string> = {
   "application-not-shortlistable": "That application is no longer waiting. Refreshing…",
   "application-not-selectable": "That application is no longer waiting. Refreshing…",
   "proof-not-submitted309": "Proof has not been submitted yet (or already decided).",
+  "application-status-known402": "⛔ That application already has a known status — refresh, nothing changed. / Application-এর status জানা আছে — refresh করুন, কিছু বদলায়নি।",
+  "application-has-order402": "⛔ That application already has an order — restoring to waiting could double-order. Nothing changed. / এই application-এর order আছে — waiting-এ ফেরালে double order হতে পারে।",
+  "order-status-known402": "⛔ That order already has a known status — refresh, nothing changed. / Order-এর status জানা আছে — refresh করুন, কিছু বদলায়নি।",
   "amount-above-cap309": "Amount is above the per-promoter cap (budget ÷ slots). Lower it or edit the campaign budget/slots first.",
   "amount-needs-views309": "Enter the counted views first — amount cannot be above $0 with 0 views.",
   "order-already-paid": "This order is already paid — views/amount are locked.",
@@ -2114,12 +2119,12 @@ export default function P() {
     const guard381 = notificationGuard381(notifText);
     if (!notifTo || !notifText.trim() || guard381.over > 0 || busy) return;
     const who381 = users.find((u) => u.uid === notifTo);
-    if (!await confirm309(`Send notification to ${who381 ? `${who381.name} (@${who381.username})` : notifTo}?\n“${notifText.trim()}”\n(${guard381.chars}/${NOTIFICATION_MAX381})\n/ এই promoter-কে পাঠাবেন?`)) return;
+    if (!await confirm309(`Send notification to ${who381 ? `${who381.name}${who381.username ? " (@" + who381.username + ")" : ""}` : notifTo}?\n“${notifText.trim()}”\n(${guard381.chars}/${NOTIFICATION_MAX381})\n/ এই promoter-কে পাঠাবেন?`)) return;
     act("notification.manual", notifTo, async () => {
       await createNotification308(notifTo, "🔔", notifText.trim(), "/dashboard",
         `manual-${Date.now().toString(36)}-${++notifNonceRef311.current}`, true); // i311 nonce + i381 strict
       setNotifText("");
-    }, undefined, who381 ? `${who381.name} (@${who381.username}) ${guard381.chars} chars` : `${guard381.chars} chars`);
+    }, undefined, who381 ? `${who381.name}${who381.username ? " (@" + who381.username + ")" : ""} ${guard381.chars} chars` : `${guard381.chars} chars`);
   };
   // i381 backup: count preflight + size estimate + confirm BEFORE any
   // doc download (cancel = no audit "Done", nothing fetched); scope =
@@ -2405,10 +2410,12 @@ export default function P() {
             {counts329?.missing392 && (counts329.missing392.orders
                 || counts329.missing392.payouts
                 || counts329.missing392.disputes
+                || counts329.missing392.applications
                 || counts329.missing392.orders === null
                 || counts329.missing392.payouts === null
-                || counts329.missing392.disputes === null)
-              && <p className="adm324-warn" role="alert">⚠️ No-status records (not in triage/counts above — open the tab): orders {counts329.missing392.orders ?? "unknown"} · payouts {counts329.missing392.payouts ?? "unknown"} · disputes {counts329.missing392.disputes ?? "unknown"} / status-ছাড়া রেকর্ড triage-তে নেই — tab খুলুন।</p>}
+                || counts329.missing392.disputes === null
+                || counts329.missing392.applications === null)
+              && <p className="adm324-warn" role="alert">⚠️ No-status records (not in triage/counts above — open the tab): orders {counts329.missing392.orders ?? "unknown"} · payouts {counts329.missing392.payouts ?? "unknown"} · disputes {counts329.missing392.disputes ?? "unknown"} · applications {counts329.missing392.applications ?? "unknown"} / status-ছাড়া রেকর্ড triage-তে নেই — tab খুলুন।</p>}
             {triageMeta339.loaded && triageWait389.lines.map((l) =>
               <p key={l} className="adm324-warn" role="alert">⚠️ {l} — open the tab for the full queue / পুরো queue-র জন্য tab খুলুন।</p>)}
             {triageMeta339.loaded && !triage339.length && !triageMeta339.failed.length
@@ -2881,7 +2888,7 @@ export default function P() {
               </div>
               {open339 && <>
               <div className="adm308-muted">Campaign: {a.campaignTitle}<br />
-                {u ? `@${u.username} · ${u.category} · ${u.platforms.join(", ")} · ${u.verified ? "Verified ✔" : "Not verified"}` : a.creatorUid}
+                {u ? `${u.username ? "@" + u.username : "no username"} · ${u.category} · ${u.platforms.join(", ")} · ${u.verified ? "Verified ✔" : "Not verified"}` : a.creatorUid}
                 {a.expectedViews ? <><br />Expected views: {a.expectedViews}</> : null}
                 {a.pitch ? <><br />Pitch: {a.pitch}</> : null}
                 {a.platformLink ? <><br /><a href={safeHref309(a.platformLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>Channel link ↗</a></> : null}
@@ -2889,7 +2896,27 @@ export default function P() {
                   <span key={k}> · <a href={safeHref309(v)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{k} ↗</a><LinkHost392 url={v} /></span>))}
                 {a.reason ? <><br />Reason: {a.reason}</> : null}
               </div>
-              {a.status === "applied" && (() => {
+              {/* i402 unknown/missing status: no select/reject path
+                  existed (missing even looked waiting while clicks
+                  failed) — one audited restore into the normal queue */}
+              {(a.statusMissing402
+                  || !["applied", "selected", "rejected", "withdrawn"].includes(a.status))
+                && <div style={{ marginTop: 8 }}>
+                  <span className="badge amber">⚠️ {a.statusMissing402
+                    ? "No status on record / status নেই"
+                    : `Unknown status "${a.status}" / অজানা status`}</span>
+                  {appStatusRecovery402(a.statusMissing402 ? "" : a.status, a.orderId)
+                    ? <div className="adm308-acts">
+                        <button className="btn btn-ghost" disabled={!!busy || offline329}
+                          onClick={async () => { if (!await confirm309(
+                            `Restore ${u?.name || a.creatorName || "promoter"} to waiting — "${a.campaignTitle}"?${camp311 ? `\nBudget ${money308(camp311.budgetCents ?? Math.round(camp311.budget * 100))} · cap/promoter ${camp311.creatorsNeeded ? money308(Math.floor((camp311.budgetCents ?? Math.round(camp311.budget * 100)) / camp311.creatorsNeeded)) : "—"} · rate ${money308(Math.round((camp311.ratePerMillion || 0) * 100))}/1M · slots ${camp311.selected || 0}/${camp311.creatorsNeeded || 0} · brand money recorded ${camp311.funding334 ? money308(camp311.funding334.amountCents) : camp311.fundingKnown334 === false ? "unknown" : money308(0)}` : ""}\nNo money moves — you can then select or reject normally.\n/ Waiting-এ ফেরাবেন? টাকা নড়বে না।`)) return;
+                            act("application.restore402", a.id,
+                              () => restoreApplication402(a.id)); }}>
+                          ↩ Restore to waiting / waiting-এ ফেরান</button>
+                      </div>
+                    : <p className="adm308-muted">⛔ Order already exists for this application — restoring could double-order, so no restore button. / Order আছে — restore বন্ধ।</p>}
+                </div>}
+              {a.status === "applied" && !a.statusMissing402 && (() => {
                 const selectBlock369: string | null = u?.suspended
                   ? "⛔ Suspended — Select disabled. / সাসপেন্ড করা — সিলেক্ট বন্ধ।"
                   : !camp311 ? "⏳ Campaign not loaded — Select disabled until known. / Campaign লোড হয়নি — সিলেক্ট বন্ধ।"
@@ -3089,6 +3116,22 @@ export default function P() {
                 ⛔ Amount {money308(amtCents338)} is above cap {money308(capCents309)} — lower it first.
                 / টাকা cap-এর বেশি — আগে কমান।</div>}
               {amtNoViews338 && <div className="adm308-err" role="alert">{ERR309["amount-needs-views309"]}</div>}
+              {/* i402 unknown/missing status: approve/revision/
+                  correction all refuse it, money held with no path —
+                  one audited restore into the normal queue */}
+              {orderStatusRecovery402(o.status, !!proofUrl338) && <div style={{ marginTop: 8 }}>
+                <span className="badge amber">⚠️ Unknown status "{o.status}" / অজানা status</span>
+                <div className="adm308-acts">
+                  <button className="btn btn-ghost" disabled={!!busy || offline329}
+                    onClick={async () => { const target402 = orderStatusRecovery402(o.status, !!proofUrl338);
+                      if (!target402 || !await confirm309(
+                        `Restore this order to "${target402}" — "${o.campaignTitle || o.title}"?\nPromoter: ${o.withName} · amount ${money308(centsOf250(o))} · counted views ${(o.countedViews || 0).toLocaleString("en-US")} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"} · already paid ${money308(paidCents311)} · proof ${proofUrl338 ? "on file" : "not submitted"}\nNo money moves — ${target402 === "Proof submitted" ? "then verify proof/views above and approve or request revision" : "promoter can then submit proof"}.\n/ Order restore করবেন? টাকা নড়বে না।`)) return;
+                      act("order.restore402", o.id,
+                        () => restoreOrderStatus402(o.id),
+                        undefined, `unknown status "${o.status}" -> ${target402}`); }}>
+                    ↩ Restore to {orderStatusRecovery402(o.status, !!proofUrl338)} / restore করুন</button>
+                </div>
+              </div>}
               {proofFrozen324(o.status) && <span className="badge amber">🔒 Proof frozen / প্রমাণ frozen</span>}
               {(o.proofVersions324 || []).length > 0 && <details className="adm308-muted" data-print383="1" style={{ marginTop: 8 }}>
                 <summary style={{ cursor: "pointer", fontWeight: 800, minHeight: 48 }}>
@@ -3172,21 +3215,23 @@ export default function P() {
                 return <div key={idx} className="adm308-muted" style={{ marginTop: 8 }}>
                   ⏳ Extension requested to {e.newDate}: {e.reason}
                   <div className="adm308-acts">
-                    <button className="btn btn-lime" disabled={!!busy} onClick={async () => act("order.extension.confirm", o.id,
+                    {/* i402 was one-tap: deadline moves only after a confirm naming dates + amount */}
+                    <button className="btn btn-lime" disabled={!!busy} onClick={async () => { if (!await confirm309(`Extend deadline ${o.deliveryDate || "—"} → ${e.newDate} — "${o.campaignTitle || o.title}"?\nPromoter: ${o.withName} · amount ${money308(centsOf250(o))} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"} · reason: ${e.reason}\n/ Deadline বাড়াবেন?`)) return; act("order.extension.confirm", o.id,
                       () => decideExtension308(o, idx, true),
-                      { uid: o.creatorUid, icon: "⏳", text: `Deadline extended to ${e.newDate} for "${o.campaignTitle || o.title}".`, href: "/dashboard/my-work?view=orders" })}>Confirm extension</button>
-                    <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("order.extension.decline", o.id,
-                      () => decideExtension308(o, idx, false))}>Decline</button>
+                      { uid: o.creatorUid, icon: "⏳", text: `Deadline extended to ${e.newDate} for "${o.campaignTitle || o.title}".`, href: "/dashboard/my-work?view=orders" }); }}>Confirm extension</button>
+                    <button className="btn btn-ghost" disabled={!!busy} onClick={async () => { if (!await confirm309(`Decline extension to ${e.newDate} — "${o.campaignTitle || o.title}"? Deadline stays ${o.deliveryDate || "—"} · amount ${money308(centsOf250(o))}.\n/ Extension decline করবেন?`)) return; act("order.extension.decline", o.id,
+                      () => decideExtension308(o, idx, false)); }}>Decline</button>
                   </div></div>;
               })}
               {o.cancelRequestStatus === "requested" && <div className="adm308-muted" style={{ marginTop: 8 }}>
                 🚫 Promoter requested cancellation.
                 <div className="adm308-acts">
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("order.cancel.approve", o.id,
+                  {/* i402 was one-tap destructive: cancel frees the slot + closes the order */}
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={async () => { if (!await confirm309(`Approve cancellation — "${o.campaignTitle || o.title}"?\nPromoter: ${o.withName} · amount ${money308(centsOf250(o))} · counted views ${(o.countedViews || 0).toLocaleString("en-US")} · already paid ${money308(paidCents311)} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"}\nOrder closes and the slot frees. Approved/paid money blocks this in the store.\n/ Cancel approve করবেন? Slot খালি হবে।`)) return; act("order.cancel.approve", o.id,
                     () => decideCancel308(o, true),
-                    { uid: o.creatorUid, icon: "🚫", text: `Your order "${o.campaignTitle || o.title}" was cancelled.`, href: "/dashboard/my-work?view=orders" })}>Approve cancel</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("order.cancel.reject", o.id,
-                    () => decideCancel308(o, false))}>Reject cancel</button>
+                    { uid: o.creatorUid, icon: "🚫", text: `Your order "${o.campaignTitle || o.title}" was cancelled.`, href: "/dashboard/my-work?view=orders" }); }}>Approve cancel</button>
+                  <button className="btn btn-ghost" disabled={!!busy} onClick={async () => { if (!await confirm309(`Reject cancellation — "${o.campaignTitle || o.title}"? Order stays open · amount ${money308(centsOf250(o))} · already paid ${money308(paidCents311)}.\n/ Cancel reject করবেন?`)) return; act("order.cancel.reject", o.id,
+                    () => decideCancel308(o, false)); }}>Reject cancel</button>
                 </div></div>}
               {!paid && <>
                 <div className="adm308-form" style={{ marginTop: 12 }}>
@@ -3633,7 +3678,7 @@ export default function P() {
                   <button className="btn btn-lime" disabled={!!busy || !chosen339.length || lookupFail371.includes("verification queue")}
                     onClick={() => bulkAct339("verify", "verification",
                       chosen339.map((u) => { const f392 = users.find((x) => x.uid === u.uid);
-                        return { id: u.uid, label: `${u.name} (@${u.username}) · ${u.category} · followers ${f392?.followers || "—"} · reserved ${f392?.payoutReservedCents234 != null ? money308(f392.payoutReservedCents234) : "unknown"}` }; }), // i392 amounts per person in bulk confirm
+                        return { id: u.uid, label: `${u.name}${u.username ? " (@" + u.username + ")" : ""} · ${u.category} · followers ${f392?.followers || "—"} · reserved ${f392?.payoutReservedCents234 != null ? money308(f392.payoutReservedCents234) : "unknown"}` }; }), // i392 amounts per person in bulk confirm
                       (id) => setVerification(id, true, "pending"), // i392 CAS
                       (id) => ({ uid: id, icon: "✔",
                         text: "Your promoter profile is verified ✔. You can apply to campaigns now.",
@@ -3686,14 +3731,14 @@ export default function P() {
                   <button className="btn btn-lime" disabled={!!busy || !full313 || full313.suspended}
                     title={!full313 ? "Load the promoter profile first / আগে প্রোফাইল লোড করুন" : full313.suspended ? "Suspended / সাসপেন্ড করা" : undefined}
                     onClick={async () => { // i392 approve was one-tap, no confirm
-                      if (!await confirm309(`✔ Verify ${u.name} @${u.username}?\n${u.category} · ${u.location}${full313?.platforms?.length ? ` · ${full313.platforms.join(", ")}` : ""} · followers ${full313?.followers || "—"}\nReserved ${full313?.payoutReservedCents234 != null ? money308(full313.payoutReservedCents234) : "unknown"} · profile stays ${full313?.publicVisible ? "public" : "hidden"} until shown${u.appeal314 ? `\nAppeal: ${u.appeal314}` : ""}\n/ Verify করবেন?`)) return;
+                      if (!await confirm309(`✔ Verify ${u.name}${u.username ? " @" + u.username : ""}?\n${u.category} · ${u.location}${full313?.platforms?.length ? ` · ${full313.platforms.join(", ")}` : ""} · followers ${full313?.followers || "—"}\nReserved ${full313?.payoutReservedCents234 != null ? money308(full313.payoutReservedCents234) : "unknown"} · profile stays ${full313?.publicVisible ? "public" : "hidden"} until shown${u.appeal314 ? `\nAppeal: ${u.appeal314}` : ""}\n/ Verify করবেন?`)) return;
                       act("verify.approve", u.uid,
                     () => setVerification(u.uid, true, "pending"), // i392 CAS
                     { uid: u.uid, icon: "✔", text: "Your promoter profile is verified ✔. You can apply to campaigns now.", href: "/dashboard/campaigns" }); }}>
                     ✔ Approve</button>
                   <button className="btn btn-ghost" disabled={!!busy || !full313}
                     title={!full313 ? "Load the promoter profile first / আগে প্রোফাইল লোড করুন" : undefined}
-                    onClick={async () => { if (!await confirm309(`Reject verification for ${u.name} (@${u.username})? They will be notified and must request again. / ${u.name}-এর verification reject করবেন?`)) return; act("verify.reject", u.uid,
+                    onClick={async () => { if (!await confirm309(`Reject verification for ${u.name}${u.username ? " (@" + u.username + ")" : ""}? They will be notified and must request again. / ${u.name}-এর verification reject করবেন?`)) return; act("verify.reject", u.uid,
                     () => setVerification(u.uid, false, "pending"), // i392 CAS
                     { uid: u.uid, icon: "📨", text: "Verification was not approved. Complete your profile and channel links, then request again.", href: "/dashboard/profile" }); }}>
                     Reject</button>
@@ -3749,10 +3794,10 @@ export default function P() {
                     () => setSuspendedAtomic368(u.uid, false), // i368 clears stale suspend reason
                     { uid: u.uid, icon: "✔", text: "Your suspension has been lifted. You can apply to campaigns again.", href: "/dashboard/campaigns" },
                     line391); }}>✔ Unsuspend</button>}
-                  {!u.verified && u.uid !== user?.uid && <button className="btn btn-lime" disabled={!!busy || u.suspended} title={u.suspended ? "Suspended — unsuspend first / Suspended — আগে unsuspend করুন" : undefined} onClick={async () => { if (!await confirm309(`✔ Verify ${u.name} @${u.username}?\n${u.category} · ${u.location} · ${u.platforms.join(", ")} · followers ${u.followers}\nReserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"} · Verified badge only — profile stays ${u.publicVisible ? "public" : "hidden"} until shown. / Verify করবেন?`)) return; act("verify.approve", u.uid,
+                  {!u.verified && u.uid !== user?.uid && <button className="btn btn-lime" disabled={!!busy || u.suspended} title={u.suspended ? "Suspended — unsuspend first / Suspended — আগে unsuspend করুন" : undefined} onClick={async () => { if (!await confirm309(`✔ Verify ${u.name}${u.username ? " @" + u.username : ""}?\n${u.category} · ${u.location} · ${u.platforms.join(", ")} · followers ${u.followers}\nReserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"} · Verified badge only — profile stays ${u.publicVisible ? "public" : "hidden"} until shown. / Verify করবেন?`)) return; act("verify.approve", u.uid,
                     () => setVerification(u.uid, true, "unverified"), // i392 CAS
                     { uid: u.uid, icon: "✔", text: "Your promoter profile is verified.", href: "/dashboard/campaigns" }); }}>✔ Verify</button>}
-                  {u.verified && u.uid !== user?.uid && <button className="btn adm329-danger" disabled={!!busy} onClick={async () => { if (!await confirm309(`Revoke verification for ${u.name} @${u.username}? Reserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"}. Their profile will also be hidden. / Revoke করবেন?`)) return; act("verify.revoke", u.uid,
+                  {u.verified && u.uid !== user?.uid && <button className="btn adm329-danger" disabled={!!busy} onClick={async () => { if (!await confirm309(`Revoke verification for ${u.name}${u.username ? " @" + u.username : ""}? Reserved ${u.payoutReservedCents234 != null ? money308(u.payoutReservedCents234) : "unknown"}. Their profile will also be hidden. / Revoke করবেন?`)) return; act("verify.revoke", u.uid,
                     () => setVerification(u.uid, false, "verified"), // i392 CAS
                     { uid: u.uid, icon: "📨", text: "Your verification badge was removed. Complete your profile and channel links, then request verification again.", href: "/dashboard/profile" }); }}>Revoke verification</button>}
                   {u.uid !== user?.uid && <button className="btn btn-ghost" onClick={async () => { setNotifTo(u.uid); goTab329("more"); }}>🔔 Notify</button>}
@@ -4256,7 +4301,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                 <div className="adm308-muted">{r.creatorUsername ? "@" + r.creatorUsername : "no username"} · {r.when}<br />{r.text}</div>
                 <div className="adm308-acts">
                   <button className="btn adm329-danger" disabled={!!busy}
-                    onClick={async () => { if (await confirm309(`Delete this review permanently?\n${r.stars > 0 ? `${r.stars}/5` : "No rating"} · ${r.name} · @${r.creatorUsername}${r.when ? ` · ${r.when}` : ""}\n"${r.text.slice(0, 200)}${r.text.length > 200 ? "…" : ""}"\n/ এই review স্থায়ীভাবে মুছবেন?`)) act("review.delete", r.id, () => deleteReview308(r.id), undefined, `${r.stars}/5 ${r.name} @${r.creatorUsername}`); }}>🗑 Delete review</button>
+                    onClick={async () => { if (await confirm309(`Delete this review permanently?\n${r.stars > 0 ? `${r.stars}/5` : "No rating"} · ${r.name}${r.creatorUsername ? " · @" + r.creatorUsername : ""}${r.when ? ` · ${r.when}` : ""}\n"${r.text.slice(0, 200)}${r.text.length > 200 ? "…" : ""}"\n/ এই review স্থায়ীভাবে মুছবেন?`)) act("review.delete", r.id, () => deleteReview308(r.id), undefined, `${r.stars}/5 ${r.name}${r.creatorUsername ? " @" + r.creatorUsername : ""}`); }}>🗑 Delete review</button>
                 </div>
               </div>
             ))}

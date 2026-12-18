@@ -6192,6 +6192,79 @@ ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa
  ok('i402 lookalike hosts rejected',pl402.includes('host.endsWith(".facebook.com")')&&pl402.includes('host.endsWith(".tiktok.com")'));
  ok('i402 binance usd receipt no invented bdt',adm402.includes('binance402')&&adm402.includes('Binance USD: leave blank'));
 }
+{ // i402 round6: unknown/missing-status sweep (orders+applications),
+  // waiting-variant counts, old-backup honesty, bare-@, one-tap confirms
+ const st402r=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
+   adm402r=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
+ ok('i402r recovery writes fresh-state unknown-only no money touch',
+   st402r.includes('restoreApplication402')&&st402r.includes('restoreOrderStatus402')
+   &&st402r.includes('application-status-known402')&&st402r.includes('application-has-order402')
+   &&st402r.includes('order-status-known402')
+   &&adm402r.includes('Restore to waiting')&&adm402r.includes('order.restore402')
+   &&adm402r.includes('statusMissing402'));
+ ok('i402r waiting variants one list counts triage queue liability',
+   st402r.split('APP_WAITING_VARIANTS402').length>=6
+   &&!st402r.includes('statusSpellingVariants379(["applied"])'));
+ ok('i402r applications missing-status probe + overview line',
+   st402r.includes('applications: missingStatus392(appAll402, appStatus402)')
+   &&adm402r.includes('missing392.applications'));
+ ok('i402r proof approved approve parity + bare at gone',
+   st402r.includes('"approved", "proof approved", "pending payment"')
+   &&!adm402r.includes('`@${u.username}')&&!st402r.includes('detail: `@${u.username}'));
+ ok('i402r extension cancel confirms with amounts',
+   adm402r.includes('Extend deadline')&&adm402r.includes('Approve cancellation'));
+ const src402r = st402r.slice(st402r.indexOf('// i387-pure-start'),
+   st402r.indexOf('// i387-pure-end'));
+ const tmp402r = join(root, '.selftest-i402r.mjs');
+ writeFileSync(tmp402r, ts.transpileModule(src402r, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText);
+ try {
+  const m402r = await import(tmp402r);
+  const or402 = m402r.orderStatusRecovery402, ar402 = m402r.appStatusRecovery402;
+  ok('i402r sim order recovery unknown only',
+     or402('verified', true)==='Proof submitted'
+     && or402('review', true)==='Proof submitted'
+     && or402('', false)==='selected'
+     && or402('unknown (no status)', true)==='Proof submitted'
+     && or402('selected', true)==='Proof submitted'
+     && or402('selected', false)===null
+     && or402('Proof submitted', true)===null
+     && or402('approved', true)===null
+     && or402('proof approved', true)===null
+     && or402('pending payment', true)===null
+     && or402('paid', true)===null
+     && or402('cancelled', true)===null
+     && or402('Dispute open', true)===null
+     && or402('Revision requested', true)===null);
+  ok('i402r sim application recovery unknown only no double-order',
+     ar402('', '')==='applied' && ar402('mystery', '')==='applied'
+     && ar402(null, undefined)==='applied'
+     && ar402('applied', '')===null && ar402('pending', '')===null
+     && ar402('selected', 'ord-1')===null
+     && ar402('mystery', 'ord-1')===null
+     && ar402('rejected', '')===null);
+ } finally { unlinkSync(tmp402r); }
+ const src402b = st402r.slice(st402r.indexOf('// i382-pure-start'),
+   st402r.indexOf('// i382-pure-end'));
+ const tmp402b = join(root, '.selftest-i402b.mjs');
+ writeFileSync(tmp402b, ts.transpileModule(src402b, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText);
+ try {
+  const m402b = await import(tmp402b);
+  const vb402 = m402b.verifyBackup382, cols402 = ['orders','payoutRequests','proofRegistry377'];
+  const old402 = { at:'2026-12-01T00:00:00.000Z',
+    data:{ orders:[{id:'o1',amountCents:500}], payoutRequests:[{id:'p1',amountCents:500}] } };
+  const ro402 = vb402(old402, cols402, Date.parse('2026-12-18T12:00:00Z'));
+  ok('i402r sim old backup missing collections warn not problem',
+     ro402.ok===true && ro402.problems.length===0
+     && ro402.warnings.some(w=>w.includes('older backup format')
+        && w.includes('proofRegistry377'))
+     && ro402.warnings.some(w=>w.includes('completeness')));
+  ok('i402r sim explicit all-scope missing still problem, unknown scope chunk ok',
+     vb402({scope381:'all',data:{orders:[]}}, cols402).problems
+       .some(p=>p.includes('missing collection: payoutRequests'))
+     && vb402({scope381:'newCol',data:{newCol:[{id:'x'}]}}, cols402)
+        .problems.length===0);
+ } finally { unlinkSync(tmp402b); }
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
 

@@ -493,10 +493,10 @@ export function dedupeApps236(items: AppDoc[]): AppDoc[] {
     if (!old || score(a) > score(old)) by.set(k, a); }
   return [...by.values()];
 }
-export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string; platformLink?: string; deliveryDate?: string; shortlisted308?: boolean; briefVersion?: string; createdAt?: string };
+export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string; platformLink?: string; deliveryDate?: string; shortlisted308?: boolean; briefVersion?: string; createdAt?: string; statusMissing402?: boolean }; // i402 admin recovery flag
 function mapApp(id: string, d: Record<string, unknown>): AppDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: appStatus387(s("status")) || s("status").trim().toLowerCase() || "applied", /* i387 canonical waiting/selected/rejected/withdrawn; unknown stays visible as-is */ quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId"), platformLink: s("platformLink"), deliveryDate: s("deliveryDate"), shortlisted308: d.shortlisted308 === true, briefVersion: s("briefVersion") || undefined, createdAt: isoOf311(d.createdAt) || undefined };
+  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: appStatus387(s("status")) || s("status").trim().toLowerCase() || "applied", /* i387 canonical waiting/selected/rejected/withdrawn; unknown stays visible as-is */ quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId"), platformLink: s("platformLink"), deliveryDate: s("deliveryDate"), shortlisted308: d.shortlisted308 === true, briefVersion: s("briefVersion") || undefined, createdAt: isoOf311(d.createdAt) || undefined, statusMissing402: !s("status").trim() }; // i402 missing status LOOKS waiting above but store refuses it — admin needs the truth to offer recovery
 }
 async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
   try {
@@ -1937,7 +1937,7 @@ export async function fetchAdminMoney345(): Promise<AdminMoney345> {
     ["disputedAmount375", agg("orders", "status", ORDER_DISPUTED_VARIANTS384, "amountCents")],
     ["disputedPaid375", agg("orders", "status", ORDER_DISPUTED_VARIANTS384, "paidCents311")],
     ["selectedApps", agg("applications", "status", statusSpellingVariants379(["selected"]))],
-    ["appliedApps", agg("applications", "status", statusSpellingVariants379(["applied"]))],
+    ["appliedApps", agg("applications", "status", APP_WAITING_VARIANTS402)],
     ["rejectedApps", agg("applications", "status", statusSpellingVariants379(["rejected"]))],
     ["withdrawnApps384", agg("applications", "status", statusSpellingVariants379(["withdrawn"]))],
     ["appsAll384", agg("applications", null, null)],
@@ -2462,11 +2462,27 @@ export function verifyBackup382(parsed: unknown,
     problems.push(`collections failed at export: ${failed.join(", ")} / export-এ ব্যর্থ`); }
   if (truncated.length) { partial398 = true;
     warnings.push(`PARTIAL (partial) backup — truncated at cap: ${truncated.join(", ")} / আংশিক backup`); }
+  // i402 old-format honesty: a backup with NO scope predates the
+  // scope field (and collections added since, e.g. proofRegistry377,
+  // cannot be in it) — calling those "missing collection" problems
+  // told the owner a good old backup was broken. Missing = warning
+  // naming them; only an explicit scope=all (or a named chunk)
+  // promises completeness. An unknown scope (newer chunk name)
+  // likewise promises only what the file actually carries.
+  const legacy402 = !scope;
   const expected382 = scope && scope !== "all" && knownCols.includes(scope)
-    ? [scope] : [...knownCols];
+    ? [scope] : scope === "all" ? [...knownCols]
+    : Object.keys(dataRec);
   for (const col of expected382)
     if (!(col in dataRec))
       problems.push(`missing collection: ${col} / collection নেই`);
+  if (legacy402) {
+    const absent402 = knownCols.filter((c) => !(c in dataRec));
+    if (absent402.length)
+      warnings.push(`older backup format — ${absent402.length} collection(s) not in this file (added later or not exported then): ${absent402.join(", ")} / পুরনো backup — এই collectionগুলো ফাইলে নেই`);
+    if (!Array.isArray(b.truncated) || !Array.isArray(b.failed))
+      warnings.push("older backup format — truncated/failed markers absent, completeness of each collection cannot be confirmed / পুরনো backup — সম্পূর্ণ কিনা নিশ্চিত করা যায় না");
+  }
   const collections: { name: string; docs: number }[] = [];
   const ordered382 = [...knownCols.filter((c) => c in dataRec),
     ...Object.keys(dataRec).filter((c) => !knownCols.includes(c))];
@@ -3212,6 +3228,40 @@ export function registryRecount387(input: {
     return "update-legacy"; // pr2 belongs to the override order
   if (pr2 || legacy) return "foreign-claim";
   return "none";
+}
+// i402 unknown/missing-status recovery (orders + applications):
+// payouts/disputes/campaigns already had a residual path, but an
+// order with an unknown status ("verified", "review", "", junk)
+// matched NO admin action — approve/revision/correction all refuse
+// it, so its money sat held forever with no button to free it. An
+// application with unknown/missing status was the same (select/
+// reject/shortlist all require waiting; missing status even LOOKED
+// waiting in the UI while every click failed in the store).
+// Recovery only ever moves an UNKNOWN status into the normal queue
+// (proof on file -> proof review, no proof -> waiting for proof);
+// every known status returns null and is never touched.
+export function orderStatusRecovery402(raw: unknown,
+    hasProof: boolean): "Proof submitted" | "selected" | null {
+  const v = String(raw ?? "").trim().toLowerCase()
+    .replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  if (v.includes("disput")) return null; // dispute flow owns it
+  if (["paid", "payment sent", "payout sent", "pending payment",
+      "payment pending", "completed", "complete", "approved",
+      "proof approved", "cancelled", "canceled", "rejected",
+      "declined", "expired", "withdrawn", "refunded", "closed",
+      "proof submitted", "submitted", "under review",
+      "revision requested", "revision"].includes(v)) return null;
+  if (v === "selected") // normal waiting — unless proof already
+    return hasProof ? "Proof submitted" : null; // sits unreviewed
+  return hasProof ? "Proof submitted" : "selected";
+}
+export function appStatusRecovery402(raw: unknown,
+    orderId: unknown): "applied" | null {
+  if (appStatus387(raw) !== "") return null; // known status: untouched
+  // An order already exists: restoring to waiting could double-order
+  // on select. Owner decides that one by hand, never auto-recovery.
+  if (typeof orderId === "string" && orderId.trim()) return null;
+  return "applied";
 }
 // i387-pure-end
 
@@ -4739,7 +4789,7 @@ export type AdminCounts329 = { promoters: number | null; liveCamps: number | nul
   pendingVerify: number | null; deletions: number | null;
   // i392 docs with NO status: invisible to triage/count variants
   missing392: { orders: number | null; payouts: number | null;
-    disputes: number | null } };
+    disputes: number | null; applications: number | null } }; // i402 applications joined the probe
 export async function fetchAdminCounts329(): Promise<AdminCounts329> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
@@ -4766,10 +4816,10 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
     pendingPayouts, openTickets, openContact, openDisputes, openReports,
     pendingVerify, deletions, sums, delAll392, delHandled392,
     ordAll392, ordStatus392, payAll392, payStatus392,
-    disAll392, disStatus392] = await Promise.all([
+    disAll392, disStatus392, appAll402, appStatus402] = await Promise.all([
     cnt("creators"), cnt("campaigns", [fs.where("status", "in", statusSpellingVariants379(["live"]))]),
     cnt("campaigns", [fs.where("status", "in", statusSpellingVariants379(["draft"]))]),
-    cnt("applications", [fs.where("status", "in", statusSpellingVariants379(["applied"]))]),
+    cnt("applications", [fs.where("status", "in", APP_WAITING_VARIANTS402)]),
     cnt("orders", [fs.where("status", "in", ORDER_PROOF_VARIANTS384)]),
     cnt("payoutRequests", [fs.where("status", "in", pendingStatus329)]),
     cnt("tickets", [fs.where("status", "in", OPEN_VARIANTS384)]),
@@ -4791,6 +4841,8 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
     cnt("payoutRequests"),
     cnt("payoutRequests", [fs.where("status", "!=", null)]),
     cnt("disputes"), cnt("disputes", [fs.where("status", "!=", null)]),
+    cnt("applications"), // i402 missing-status applications were unprobed
+    cnt("applications", [fs.where("status", "!=", null)]),
   ]);
   const delResidual392 = delAll392 === null || delHandled392 === null
       || deletions === null ? null
@@ -4804,7 +4856,8 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
       : deletions + (delResidual392 ?? 0),
     missing392: { orders: missingStatus392(ordAll392, ordStatus392),
       payouts: missingStatus392(payAll392, payStatus392),
-      disputes: missingStatus392(disAll392, disStatus392) } };
+      disputes: missingStatus392(disAll392, disStatus392),
+      applications: missingStatus392(appAll402, appStatus402) } };
 }
 // i339 (1.2) needs-me-now triage feed: the OLDEST actionable items of
 // every waiting queue, bounded (≤58 docs + ≤6 dispute orders) so
@@ -4844,7 +4897,7 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
         status: o.status, createdAt: o.createdAt,
         moneyCents: cents > 0 ? cents : null }; } },
     { label: "applications", col: "applications", field: "status",
-      values: statusSpellingVariants379(["applied"]), limit: 8, map: (id, d) => { const a = mapApp(id, d); return {
+      values: APP_WAITING_VARIANTS402, limit: 8, map: (id, d) => { const a = mapApp(id, d); return {
         kind: "application", id, tab: "applications",
         title: a.creatorName || "Promoter", detail: a.campaignTitle
           + (a.expectedViews ? ` · expected views ${a.expectedViews}` : "")
@@ -4864,7 +4917,7 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
       values: VERIFY_PENDING_VARIANTS384, limit: 6,
       map: (id, d) => { const u = mapPending329(id, d); return {
         kind: "verification", id, tab: "promoters", title: u.name,
-        detail: `@${u.username} · ${u.category} · ${u.location}`,
+        detail: `${u.username ? "@" + u.username : "no username"} · ${u.category} · ${u.location}`,
         status: u.status, createdAt: u.createdAt, moneyCents: null }; } },
     { label: "reports", col: "reports", field: "status",
       values: REPORT_OPEN_VARIANTS384, limit: 6,
@@ -6512,7 +6565,7 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
 export async function fetchAdminApplications308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<AppDoc>> {
   return adminPage329({ col: "applications",
-    actionable: { field: "status", values: statusSpellingVariants379(["applied"]) },
+    actionable: { field: "status", values: APP_WAITING_VARIANTS402 },
     map: (id, d) => mapApp(id, d), key: (a) => a.id,
     sort: (a, b) => (a.status === "applied" ? (a.shortlisted308 ? 0 : 1) : 2)
       - (b.status === "applied" ? (b.shortlisted308 ? 0 : 1) : 2)
@@ -6548,6 +6601,44 @@ export async function shortlistApplication308(id: string, on: boolean) {
 // i329 (0.9) orders: proof-waiting/dispute segment first oldest, then
 // the rest; adminNotes merged for THIS page's ids only (documentId
 // in-chunks, reads = notes that exist), never a 301-doc scan.
+// i402 unknown/missing-status recovery writes: fresh state in-tx,
+// only an unknown status moves (known = error, never a silent
+// flip), no money field is touched. Admin rules already allow
+// these status-only updates — no rules publish needed.
+export async function restoreApplication402(id: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => {
+    const snap = await tx.get(doc(db, "applications", id));
+    if (!snap.exists()) throw new Error("application-not-found");
+    const d = snap.data();
+    if (appStatus387(d.status) !== "")
+      throw new Error("application-status-known402");
+    if (typeof d.orderId === "string" && d.orderId.trim())
+      throw new Error("application-has-order402");
+    tx.update(doc(db, "applications", id),
+      { status: "applied", shortlisted308: false,
+        updatedAt: serverTimestamp() });
+  }), 8000);
+}
+export async function restoreOrderStatus402(id: string) {
+  const { db } = await import("@/lib/firebase");
+  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  await timeout(runTransaction(db, async (tx) => {
+    const snap = await tx.get(doc(db, "orders", id));
+    if (!snap.exists()) throw new Error("order-not-found");
+    const d = snap.data();
+    const proof402 = (d.proof && typeof d.proof === "object")
+      ? String((d.proof as Record<string, unknown>).liveLink || "") : "";
+    const target402 = orderStatusRecovery402(d.status,
+      !!(String(d.proofLink || "").trim() || proof402.trim()));
+    if (!target402) throw new Error("order-status-known402");
+    // No proofSubmittedAt402 stamp: the proof is not new, queue age
+    // keeps falling back to labelled order age — never a fake fresh.
+    tx.update(doc(db, "orders", id),
+      { status: target402, updatedAt: serverTimestamp() });
+  }), 8000);
+}
 export async function fetchAdminOrders308(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<OrderDoc>> {
   const rank311 = (o: OrderDoc) => /proof submitted|submitted|under review/i.test(o.status) ? 0
@@ -6610,7 +6701,7 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(st309))
       throw new Error("order-closed309");
     if (st309.includes("disput")) throw new Error("order-in-dispute309"); // dispute freeze cannot be bypassed
-    if (approve && !["proof submitted", "proof_submitted", "submitted", "under review", "approved", "pending payment", "payment pending"].includes(st309))
+    if (approve && !["proof submitted", "submitted", "under review", "approved", "proof approved", "pending payment", "payment pending"].includes(st309)) // i402 "proof approved" = approved everywhere else (pending/frozen/seed) but approve refused it — money held with no release path; dead "proof_submitted" dropped (normStatus98 already spaced it)
       throw new Error("proof-not-submitted309"); // approve only real submitted proof (or correction)
     // i377 approve releases money: canonical proof link must register
     // durably in this tx (duplicate across ALL orders, not just loaded).
@@ -6766,6 +6857,13 @@ export const PAYOUT_FAILED_VARIANTS384 = statusSpellingVariants379(
    "cancelled", "canceled"]);
 export const PAYOUT_PAID_VARIANTS384 = statusSpellingVariants379(
   ["paid", "completed", "complete", "success", "successful", "sent"]);
+// i402 application waiting = every appStatus387 waiting spelling.
+// Counts/triage/queue-actionable matched only "applied" spellings,
+// so a legacy "pending"/"waiting"/"new" application was decidable
+// in its tab but invisible to Overview waiting + triage (5 bases
+// x 6 spellings = 30, exactly the Firestore in cap).
+export const APP_WAITING_VARIANTS402 = statusSpellingVariants379(
+  ["applied", "pending", "shortlisted", "waiting", "new"]);
 export const OPEN_VARIANTS384 = statusSpellingVariants379(["open"]);
 export const REPORT_OPEN_VARIANTS384 = statusSpellingVariants379(
   ["open", "under review"]); // includes canonical under-review
