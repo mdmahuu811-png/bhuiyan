@@ -32,7 +32,11 @@ export async function POST(req: Request): Promise<Response> {
   if (!parsed402 || typeof parsed402 !== "object" || Array.isArray(parsed402))
     return Response.json({ ok: false }, { status: 400 });
   const body = parsed402 as Record<string, unknown>;
-  const bad402 = ["name", "path", "build"].some((k) => body[k] !== undefined && typeof body[k] !== "string")
+  // i402 empty {} / missing name+path is malformed, not a real report
+  const bad402 = typeof body.name !== "string" || !body.name.trim()
+    || typeof body.path !== "string" || !body.path.startsWith("/")
+    || (body.build !== undefined && typeof body.build !== "string")
+    || (body.overflow !== undefined && (!Number.isInteger(body.overflow) || (body.overflow as number) < 0 || (body.overflow as number) > 10000))
     || (body.orientation !== undefined && body.orientation !== "portrait" && body.orientation !== "landscape")
     || (body.device !== undefined && body.device !== "phone" && body.device !== "desktop");
   if (bad402) return Response.json({ ok: false }, { status: 400 });
@@ -44,6 +48,7 @@ export async function POST(req: Request): Promise<Response> {
     path: path.startsWith("/") ? path : "/",
     orientation: body.orientation === "landscape" ? "landscape" : "portrait",
     device: body.device === "desktop" ? "desktop" : "phone",
+    overflow: typeof body.overflow === "number" ? body.overflow : 0, // i402 dropped-report counter from client queue
     build: clean402(body.build, 40) || (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 12), // i402 server identity fallback, never empty on Vercel
     at: new Date().toISOString(),
   };

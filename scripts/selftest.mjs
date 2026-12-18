@@ -6764,10 +6764,25 @@ ok("i402 client telemetry queue cooldown overflow cap not 5-loss",
   R340("src/components/pwa.tsx").includes("__errQueue402")
   && R340("src/components/pwa.tsx").includes("queue402.length > 20")
   && !R340("src/components/pwa.tsx").includes("sent402.size < 5"));
-ok("i402 deadline parser invalid calendar date never rolls over",
-  R340("src/lib/data.ts").includes("chk402.toISOString")
-  && R340("src/lib/lifecycle.ts").includes("invalid deadline never stays open")
-  && R340("src/lib/routes.ts").includes("dlTxt402"));
+ok("i402 deadline shared contract Jan5/slash/invalid explicit",
+  R340("src/lib/deadline402.ts").includes("Jan 5, 2026")
+  && R340("src/lib/deadline402.ts").includes("slash D/M/Y explicit")
+  && R340("src/lib/deadline402.ts").includes('kind: "invalid"')
+  && R340("src/lib/data.ts").includes("parseDeadline402")
+  && R340("src/lib/lifecycle.ts").includes("campaignDeadline402")
+  && R340("src/lib/routes.ts").includes("campaignDeadline402"));
+ok("i402 telemetry empty object rejected before quota",
+  R340("src/app/api/client-errors/route.ts").includes("empty {} / missing name+path")
+  && R340("src/app/api/client-errors/route.ts").indexOf("empty {}")
+  < R340("src/app/api/client-errors/route.ts").indexOf("if (limited402(ip))"));
+ok("i402 telemetry queue retry backoff overflow counter success ack",
+  R340("src/components/pwa.tsx").includes("__errOverflow402")
+  && R340("src/components/pwa.tsx").includes("success ack")
+  && R340("src/components/pwa.tsx").includes("retry with backoff")
+  && R340("src/app/api/client-errors/route.ts").includes("overflow:"));
+ok("i402 update banner double reload guard single fire",
+  R340("src/components/pwa.tsx").includes("reloadOnce402")
+  && R340("src/components/pwa.tsx").includes("__iftopiaReloading402"));
 ok("i402 phone audit update banner wraps 320px",
   R340("src/components/pwa.tsx").includes('flexWrap: "wrap"'));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");

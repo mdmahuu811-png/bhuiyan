@@ -2,6 +2,7 @@
 import type { RightsMap } from "@/lib/proof";
 import type { PortfolioItem } from "@/lib/showcase";
 import type { AssetPack } from "@/lib/control";
+import { parseDeadline402 } from "@/lib/deadline402"; // i402 shared deadline contract
 export type Creator = {
   id: string; name: string; category: string; location: string;
   followers: string; reach: string; fromPrice: number; rating: number;
@@ -73,11 +74,9 @@ export const slotsRemaining = (c: Pick<Campaign, "creatorsNeeded" | "selected">)
 export const dhakaToday311 = (now = new Date()): string =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 export function deadlineDays311(deadlineDate?: string, now = new Date()): number | null {
-  const d = String(deadlineDate || "").slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
-  const chk402 = new Date(d + "T00:00:00Z");
-  if (Number.isNaN(chk402.getTime()) || chk402.toISOString().slice(0, 10) !== d) return null; // i402 2026-02-31 is not a date, never roll over
-  const diff = Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(dhakaToday311(now) + "T00:00:00Z")) / 86400000);
+  const p402 = parseDeadline402(deadlineDate); // i402 shared contract Jan5/slash/invalid explicit
+  if (p402.kind !== "date") return null;
+  const diff = Math.round((Date.parse(p402.iso + "T00:00:00Z") - Date.parse(dhakaToday311(now) + "T00:00:00Z")) / 86400000);
   return Number.isFinite(diff) ? diff : null;
 }
 export const campaignDeadlineDays = (c: Pick<Campaign, "deadline" | "deadlineDays" | "deadlineDate">) => {
@@ -106,8 +105,9 @@ export const deadlineLabel95 = (d: Date | string) => {
   return `${date}, 11:59 PM Asia/Dhaka`;
 };
 export const campaignDeadlineLabel = (c: Pick<Campaign, "deadline" | "deadlineDays" | "deadlineDate">) => {
-  if (deadlineDays311(c.deadlineDate) !== null)
-    return deadlineLabel95(new Date(String(c.deadlineDate).slice(0, 10) + "T23:59:59+06:00")); // i311 Dhaka end-of-day
+  const p402 = parseDeadline402(c.deadlineDate); // i402 label uses shared contract too
+  if (p402.kind === "date")
+    return deadlineLabel95(new Date(p402.iso + "T23:59:59+06:00")); // i311 Dhaka end-of-day
   const days = campaignDeadlineDays(c);
   return deadlineLabel95(new Date(Date.now() + Math.max(0, days === 999 ? 0 : days) * 86400000));
 };

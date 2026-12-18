@@ -1,3 +1,4 @@
+import { campaignDeadline402 } from "@/lib/deadline402"; // i402 shared deadline contract
 // Payment route registry — SINGLE SOURCE OF TRUTH for money display.
 // Iteration 8: pricing / checkout / order room / wallet / help all render
 // from here so held vs direct, fees, refund-by-stage and payout can never
@@ -120,12 +121,12 @@ export type CampaignLike = {
 };
 
 export function isCampaignClosed(c: CampaignLike): boolean {
-  // i402 deadline is a Dhaka calendar day, ends 23:59:59 Asia/Dhaka
-  const dlTxt402 = /^\d{4}-\d{2}-\d{2}$/.test(c.deadlineDate || "") ? c.deadlineDate : "";
-  const dl402 = dlTxt402 && new Date(dlTxt402 + "T00:00:00Z").toISOString().slice(0, 10) === dlTxt402
-    ? Date.parse(dlTxt402 + "T23:59:59+06:00") : NaN; // i402 invalid calendar date never rolls over
+  // i402 shared deadline contract: Jan5/slash accepted, invalid
+  // explicit = closed, Dhaka calendar day ends 23:59:59 +06.
+  const p402 = campaignDeadline402(c);
+  const dl402 = p402.kind === "date" ? Date.parse(p402.iso + "T23:59:59+06:00") : NaN;
   return /expired|closed|paused|completed|cancelled/i.test(c.status || "")
-    || (dlTxt402 !== "" && Number.isNaN(dl402)) || (!Number.isNaN(dl402) && dl402 < Date.now())
+    || p402.kind === "invalid" || (!Number.isNaN(dl402) && dl402 < Date.now())
     || /ended|expired/i.test(c.deadline || "");
 }
 
