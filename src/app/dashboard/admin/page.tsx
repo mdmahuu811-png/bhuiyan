@@ -207,7 +207,7 @@ html[data-theme="dark"] .adm338-cell{border-color:#2e2a45}
 html[data-theme="dark"] .adm338-cell span{color:#b6c2d9}
 .adm338-thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .adm338-thumb{width:160px;max-width:46vw}
-.adm338-thumb img{width:100%;height:96px;object-fit:contain;background:linear-gradient(135deg,#fff 50%,#241a4d 50%);padding:6px;box-sizing:border-box; /* i402r21 split backdrop: white wordmark logos (Stake) were blank on white, black ones blank on dark — one half always contrasts; i402r17 contain never crops */border-radius:12px;border:1px solid var(--line,#e5e7eb);display:block}
+.adm338-thumb img{width:100%;height:96px;object-fit:contain;background:#6b7280;padding:10px;box-sizing:border-box; /* i402r23 solid mid-gray: r21 split backdrop hid white wordmark letters on its white half (Stake/Betway final letter looked clipped); gray contrasts white AND black logos; contain never crops */border-radius:12px;border:1px solid var(--line,#e5e7eb);display:block}
 .adm338-thumb span{font-size:12px;color:#475569;font-weight:700}
 html[data-theme="dark"] .adm338-thumb span{color:#b6c2d9}
 .adm338-broken{height:84px;border-radius:12px;border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:8px}
@@ -284,8 +284,19 @@ html[data-theme="dark"] .adm308 .badge.amber{background:#2a2110!important;color:
 .adm324-cell b,.adm338-cell b{font-size:clamp(13px,9cqw,18px);white-space:normal;overflow-wrap:anywhere;max-width:100%} /* i402r17 $400.00 (100% of cap) clipped at 360px */
 /* i402r8 sticky tab bar fully opaque (canvas var was translucent,
    card text bled through the top edge) + clear separation. */
-.adm308-tabs{background:#faf9fc;border-bottom:1px solid var(--border,#e5e7eb);box-shadow:0 8px 18px rgba(42,16,101,.10)}
+.adm308-tabs{background:#faf9fc;border-bottom:1px solid var(--border,#e5e7eb);box-shadow:0 8px 18px rgba(42,16,101,.10);z-index:30;isolation:isolate} /* i402r22 tab bar above every content sticky (result/save/preview), below header60 — content sticky painting over tabs read as overlap */
 html[data-theme="dark"] .adm308-tabs{background:#12101f;border-bottom-color:#2e2a45}
+/* i402r23 tab rail scroll affordance: hidden scrollbar + right-edge
+   clip hid Support/More with no hint more tabs exist. Wrapper holds
+   a chevron overlay (fades out at rail end), thin scrollbar, snap. */
+.adm308-tabwrap{position:sticky;top:calc(var(--adm371-hdr) + env(safe-area-inset-top));z-index:30}
+.adm308-tabwrap .adm308-tabs{position:static;scrollbar-width:thin;scroll-snap-type:x proximity;padding-right:36px}
+.adm308-tabwrap .adm308-tabs::-webkit-scrollbar{display:block;height:5px}
+.adm308-tabwrap .adm308-tabs::-webkit-scrollbar-thumb{background:#c4b5fd;border-radius:99px}
+.adm308-tab{scroll-snap-align:start}
+.adm308-tabchev{position:absolute;right:0;top:0;bottom:0;width:34px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:var(--purple,#6217ee);background:linear-gradient(90deg,transparent,#faf9fc 55%);pointer-events:none;transition:opacity .15s}
+html[data-theme="dark"] .adm308-tabchev{background:linear-gradient(90deg,transparent,#12101f 55%);color:#c4b5fd}
+.adm308-tabchev.off{opacity:0}
 .adm308 .panel>h3,.adm308-card>h3,.adm308-card>h4{scroll-margin-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 150px)}
 .adm308 summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;overflow-wrap:anywhere}
 .adm308 .btn[aria-pressed="true"]{background:linear-gradient(135deg,var(--purple,#6217ee),var(--purple-deep,#4c1d95));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(98,23,238,.25)}
@@ -558,7 +569,7 @@ const ERR309: Record<string, string> = {
   "campaign-commitments-unverifiable374": "⛔ Campaign commitments could not be verified (orders could not be read) — budget was NOT saved. Refresh and try again. / Campaign-এর commitment যাচাই হয়নি — budget সেভ হয়নি। Refresh করে আবার চেষ্টা করুন।",
   "campaign-budget-below-commitments314": "⛔ Budget is below existing commitments (selected promoters' caps / approved amounts) — raise the budget or reduce commitments first. Nothing was saved. / Budget আগের commitment-এর নিচে — আগে budget বাড়ান বা commitment কমান। কিছু সেভ হয়নি।",
   "dispute-release-override-required402r13": "⛔ Release needs a typed override reason (stamp-only proof, unknown cap, or amount above counted views × rate) — nothing was released. / Release-এ typed override কারণ লাগবে — কিছু ছাড়া হয়নি।",
-  "recount-upward-override-required402r13": "⛔ Upward recount needs a canonical proof link + registry record within views×rate, or a typed override reason — nothing was saved. / ঊর্ধ্বমুখী recount-এ proof link + registry অথবা typed override কারণ লাগবে — কিছু সেভ হয়নি।",
+  "recount-upward-override-required402r13": "⛔ Recount needs cover: upward needs canonical proof link + registry within views×rate, and a counted-views correction must leave the amount within corrected views×rate — or a typed override reason. Nothing was saved. / Recount-এ cover লাগবে: amount views×rate-এর মধ্যে থাকতে হবে অথবা typed override কারণ — কিছু সেভ হয়নি।",
   "approve-rate-override-required402r14": "⛔ Approve amount is above counted views × rate (or rate is unknown) — typed override reason required, nothing was saved. / Amount views×rate-এর বেশি (বা rate অজানা) — typed override কারণ লাগবে, কিছু সেভ হয়নি।",
   "recount-views-invalid402r19": "⛔ Corrected counted views must be a whole number ≥ 0 with views-adjusted. Nothing was saved. / Counted views পূর্ণ সংখ্যা লিখুন।",
   "recount-views-down-amount-up402r19": "⛔ Lowering counted views while raising the amount is not a typo fix — blocked. Nothing was saved. / Views কমিয়ে amount বাড়ানো যাবে না।",
@@ -705,6 +716,7 @@ export default function P() {
   const { user, role, loading: authLoading402 } = useAuth();
   const isAdmin = role === "admin";
   const [tab, setTab] = useState<Tab308>("overview");
+  const [tabEnd402r23, setTabEnd402r23] = useState(false); // i402r23 chevron hides at rail end
   const [q, setQ] = useState("");
   const idSearchSeq402r8 = useRef(0); // i402r8 full-search race/stale
   const [idSearch402, setIdSearch402] = useState<{ busy: boolean; q402r8?: string;
@@ -2257,8 +2269,11 @@ export default function P() {
   };
   const Skeleton329 = ({ name }: { name: string }) =>
     pageMeta329[name]?.loading && !pageMeta329[name]?.loaded
-      ? <div aria-label="Loading queue / কিউ লোড হচ্ছে">
-          {[0, 1, 2].map((i) => <div className="adm329-skel" key={i}><i /><i /><i /></div>)}
+      ? <div aria-label="Loading queue / কিউ লোড হচ্ছে" aria-busy="true">
+          {/* i402r23 named loading line: bare bars under a "0 waiting"
+              heading read as a stuck queue, not as loading */}
+          <p className="adm308-muted" role="status">⏳ Loading {name}… / লোড হচ্ছে…</p>
+          {[0, 1, 2].map((i) => <div className="adm329-skel" aria-hidden="true" key={i}><i /><i /><i /></div>)}
         </div> : null;
 
   if (authLoading402 && !isAdmin) return ( // i402 no false "no access" flash for owner
@@ -2709,7 +2724,9 @@ export default function P() {
             </div>
           </div>
         </div>}
-        <nav className="adm308-tabs" aria-label="Admin sections">
+        <div className="adm308-tabwrap"><nav className="adm308-tabs" aria-label="Admin sections"
+          onScroll={(e) => { const n = e.currentTarget;
+            setTabEnd402r23(n.scrollLeft + n.clientWidth >= n.scrollWidth - 4); }}>
           {TABS308.map(([id, label]) => { const n = tabBadge329(id);
             // i402r13 More: paused kill legs = separate indicator;
             // null dispute/report counts = unknown state shown,
@@ -2740,15 +2757,15 @@ export default function P() {
                   : `${n > 99 ? "99+" : n}${moreUnknown402r13 ? "+?" : ""}`}</span>}
               {paused368 > 0 && <span className="badge red"
                 title="Kill switch paused leg(s) — not waiting items / Kill switch বন্ধ">
-                ⛔{paused368}</span>}</button>
+                ⛔ {paused368}</span>}</button>
           ); })}
-        </nav>
+        </nav><span aria-hidden="true" className={`adm308-tabchev ${tabEnd402r23 ? "off" : ""}`}>›</span></div>
         <div className="adm329-meta">
           <span className="adm308-muted" role="status">
             {lastUpdated329 ? `Last updated / সর্বশেষ আপডেট: ${lastUpdated329} (Asia/Dhaka)` : "Loading counts… / হিসাব লোড হচ্ছে…"}</span>
           <button className="btn btn-ghost" disabled={!!busy || refreshing390 > 0} onClick={() => refresh()}>{refreshing390 > 0 ? "↻ Refreshing… / রিফ্রেশ হচ্ছে…" : "↻ Refresh / রিফ্রেশ"}</button>
         </div>
-        {!!busy && <div className="adm324-warn adm371-result" role="status">
+        {!!busy && !result362 && <div className="adm324-warn adm371-result" role="status"> {/* i402r22 busy+result both sticky at same top overlapped; result replaces busy */}
           ⏳ Working… / কাজ হচ্ছে… ({busy})</div>}
         {itemMiss398 && item329 === itemMiss398 &&
           <p className="adm324-warn" role="status">⚠️ Linked item {itemMiss398} is not in the loaded list — Load more or search for it. / Linked item লোড করা তালিকায় নেই — Load more/search করুন।
@@ -3485,7 +3502,7 @@ export default function P() {
                 setResult362({ ok: r377.duplicates.length === 0 && !(r377.failed398 || 0),
                   text: `Proof registry seed: scanned ${r377.scanned} · registered ${r377.registered} · already ${r377.already}`
                     + ((r377.failed398 || 0) ? ` · ⛔ failed ${r377.failed398} (retry seed)` : "")
-                    + (r377.truncated ? " · ⚠️ truncated at 500 orders" : "")
+                    + (r377.truncated ? " · ⚠️ truncated at scan cap — run seed again after checking duplicates" : "")
                     + (seedAudit380.remoteOk362 === false ? " · ⚠️ audit remote save failed (local copy kept)" : "")
                     + (r377.duplicates.length
                       ? ` · ⛔ ${r377.duplicates.length} duplicate(s): ` + r377.duplicates.slice(0, 5)
@@ -3689,7 +3706,7 @@ export default function P() {
                                   !== "recount-upward-override-required402r13")
                                 throw e402r13;
                               const typed402r13 = await prompt397(
-                                `⛔ Upward recount ${money308(cur386)} → ${money308(newCents386)} lacks cover: canonical proof link + registry record within counted views × rate could not all be verified.\nType the override reason to adjust anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
+                                `⛔ Recount ${money308(cur386)} → ${money308(newCents386)}${newViews402r19 !== undefined ? ` · views ${(o.countedViews || 0).toLocaleString("en-US")} → ${newViews402r19.toLocaleString("en-US")}` : ""} lacks cover: canonical proof link + registry within counted views × rate could not all be verified (a views correction must leave amount within corrected views × rate).\nType the override reason to adjust anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
                               if (!typed402r13
                                   || typed402r13.trim().length < 3)
                                 throw e402r13;
@@ -4851,7 +4868,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
             </div>
             {orphan391 === "error" && <p className="adm308-muted">⚠️ Orphan check failed — retry / যাচাই হয়নি</p>}
             {orphan391 && orphan391 !== "loading" && orphan391 !== "error" && <>
-              <p className="adm308-muted">Scanned {orphan391.scanned} public statuses{orphan391.truncated ? " · ⚠️ TRUNCATED at 500 — more may exist" : ""} · orphans {orphan391.orphans.length}</p>
+              <p className="adm308-muted">Scanned {orphan391.scanned} public statuses{orphan391.truncated ? " · ⚠️ TRUNCATED at scan cap — more may exist" : ""} · orphans {orphan391.orphans.length}</p>
               {orphan391.orphans.map((o391) => (
                 <div className="adm308-card" key={o391.id}>
                   <b>{o391.reason || "Report"}</b> <SB329 status={o391.status} />

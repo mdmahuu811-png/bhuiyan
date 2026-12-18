@@ -6803,8 +6803,9 @@ ok("i402r19 amounts on claim-release kill-pause reopen correction verify-reject"
 ok("i402r21 tab rail no fade mask clipping last tab",
   !R340("src/app/dashboard/admin/page.tsx").includes("mask-image:linear-gradient(90deg,#000 92%")
   && R340("src/app/dashboard/admin/page.tsx").includes("no fade mask: it clipped the last tab"));
-ok("i402r21 logo thumb split backdrop white+black wordmarks visible",
-  R340("src/app/dashboard/admin/page.tsx").includes("linear-gradient(135deg,#fff 50%,#241a4d 50%)")
+ok("i402r23 logo thumb mid-gray backdrop white+black wordmarks visible",
+  R340("src/app/dashboard/admin/page.tsx").includes("background:#6b7280;padding:10px")
+  && !R340("src/app/dashboard/admin/page.tsx").includes("linear-gradient(135deg,#fff 50%")
   && R340("src/app/dashboard/admin/page.tsx").includes(".adm338-thumb{width:160px"));
 ok("i402r21 probe vs natural exhaustion hasMore never loops empty",
   R340("src/lib/store.ts").includes("naturalExhausted402r21")
@@ -6829,5 +6830,27 @@ ok("i402 telemetry schema lengths unknown fields query rejected",
   R340("src/app/api/client-errors/route.ts").includes("schema lengths")
   && R340("src/app/api/client-errors/route.ts").includes("body.name.length > 60")
   && R340("src/app/api/client-errors/route.ts").includes("body.path.length > 200"));
+ok("i402r22 seed scan continuation + registry lookup covers all rows",
+  R340("src/lib/store.ts").includes("bounded-scan continuation: the old single limit(501)")
+  && R340("src/lib/store.ts").includes("rows.map((r) => proofRegistryId378(r.fingerprint)), rows.length)")
+  && R340("src/lib/store.ts").includes("truncated: truncated402r22, duplicates, failed398"));
+ok("i402r22 orphan + deletion residual scan continuation",
+  R340("src/lib/store.ts").includes("could never reach orphans past the first 500")
+  && R340("src/lib/store.ts").includes("never reached a residual deletion request past the first 500")
+  && R340("src/lib/store.ts").includes("truncated residual scan = total unknown"));
+ok("i402r22 recount views correction rate gate one rule",
+  R340("src/lib/store.ts").includes("correcting counted views")
+  && R340("src/lib/store.ts").includes("effViews402r19 !== prevViews402r19")
+  && R340("src/app/dashboard/admin/page.tsx").includes("a views correction must leave amount within corrected views"));
+ok("i402r22 campaigns badge hidden draft + sticky busy result no overlap",
+  R340("src/lib/store.ts").includes('cntVar402r17("campaigns", "status", ["draft", "hidden"])')
+  && R340("src/app/dashboard/admin/page.tsx").includes("{!!busy && !result362")
+  && R340("src/app/dashboard/admin/page.tsx").includes("z-index:30;isolation:isolate"));
+ok("i402r23 tab rail chevron affordance + thin scrollbar + snap",
+  R340("src/app/dashboard/admin/page.tsx").includes("adm308-tabchev")
+  && R340("src/app/dashboard/admin/page.tsx").includes("scrollbar-width:thin")
+  && R340("src/app/dashboard/admin/page.tsx").includes("tabEnd402r23"));
+ok("i402r23 skeleton named loading line not bare bars",
+  R340("src/app/dashboard/admin/page.tsx").includes("Loading {name}"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

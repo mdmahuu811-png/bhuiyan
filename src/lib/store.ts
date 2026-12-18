@@ -4422,7 +4422,20 @@ export async function setRecount341(orderId: string, status: string, note: strin
             || !gate402r14.ok)
           throw new Error("recount-upward-override-required402r13");
       }
-      if (upward402r13 && override402r13.length >= 3)
+      // i402r22 ONE proof/views rule: correcting counted views
+      // re-decides the money truth, so the FINAL amount must fit
+      // corrected views x rate (or typed override) — before, views
+      // 10M->1M with amount unchanged/down-a-little kept money far
+      // above views x rate with no override, while approve and
+      // dispute release both gate exactly that state.
+      if (effViews402r19 !== prevViews402r19
+          && override402r13.length < 3
+          && !amountRateGate402r14({ views: effViews402r19,
+            amountCents: Number(newAmountCents386),
+            rateCents: rateCentsOfOrder402r14(d386) }).ok)
+        throw new Error("recount-upward-override-required402r13");
+      if (override402r13.length >= 3
+          && (upward402r13 || effViews402r19 !== prevViews402r19))
         entry385.override402r13 = override402r13; // audited in history
       entry385.prevAmountCents386 = centsOf250(d386);
       entry385.newAmountCents386 = Number(newAmountCents386);
@@ -5419,7 +5432,7 @@ export async function fetchAdminCounts329(): Promise<AdminCounts329> {
     ordAll392, ordStatus392, payAll392, payStatus392,
     disAll392, disStatus392, appAll402, appStatus402] = await Promise.all([
     cnt("creators"), cntVar402r17("campaigns", "status", ["live", "active", "open", "published"]),
-    cntVar402r17("campaigns", "status", ["draft"]),
+    cntVar402r17("campaigns", "status", ["draft", "hidden"]), // i402r22 hidden = draft everywhere else (campaignStatus386, budgetDraft) but badge missed it
     cntVar402r17("applications", "status", ["applied", "pending", "shortlisted", "waiting", "new"]),
     cntVar402r17("orders", "status", ["proof submitted", "submitted", "under review"]),
     cntVar402r17("payoutRequests", "status", pendingBases402r17),
@@ -6945,12 +6958,27 @@ export async function fetchOrphanReportStatus391(): Promise<{
       targetType: string }[]; scanned: number; truncated: boolean }> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
-  const snap = await timeout(fs.getDocs(fs.query(
-    fs.collection(db, "reportStatus"), fs.limit(501))));
-  const rows = snap.docs.slice(0, 500);
+  // i402r22 cursor continuation: the old single limit(501) scan
+  // could never reach orphans past the first 500 public statuses
+  // (if those were all live, zero orphans showed forever). Walk
+  // to exhaustion, cap 5000, truncation stays disclosed.
+  const rows: { id: string;
+    data: () => Record<string, unknown> }[] = [];
+  let cursor402r22: unknown = null, truncated402r22 = false;
+  for (;;) {
+    const cons402r22: unknown[] = [];
+    if (cursor402r22) cons402r22.push(fs.startAfter(cursor402r22 as never));
+    cons402r22.push(fs.limit(501));
+    const snap402r22 = await timeout(fs.getDocs(fs.query(
+      fs.collection(db, "reportStatus"), ...(cons402r22 as never[]))), 15000);
+    rows.push(...(snap402r22.docs as never[]));
+    if (snap402r22.docs.length < 501) break;
+    if (rows.length >= 5000) { truncated402r22 = true; break; }
+    cursor402r22 = snap402r22.docs[snap402r22.docs.length - 1];
+  }
   const live = await fetchDocsByIds329("reports",
-    rows.map((x) => x.id), 500);
-  return { scanned: rows.length, truncated: snap.size > 500,
+    rows.map((x) => x.id), rows.length); // i402r22 cover every row
+  return { scanned: rows.length, truncated: truncated402r22,
     orphans: rows.filter((x) => !live.has(x.id)).map((x) => {
       const d = x.data();
       return { id: x.id, status: reportStatus390(d.status),
@@ -8016,27 +8044,52 @@ export async function seedProofRegistry377(): Promise<ProofRegistrySeed377> {
   const chunks379: string[][] = [];
   for (let i379 = 0; i379 < variants379.length; i379 += 30)
     chunks379.push(variants379.slice(i379, i379 + 30));
-  const snaps379 = await Promise.all(chunks379.map((chunk379) =>
-    timeout(fs.getDocs(fs.query(fs.collection(db, "orders"),
-      fs.where("status", "in", chunk379), fs.limit(501))))));
+  // i402r22 bounded-scan continuation: the old single limit(501)
+  // per spelling chunk had NO continuation — past 500 money orders
+  // in one chunk, re-running the seed returned the same first 500
+  // (already registered) and the rest stayed unregistered forever,
+  // so a duplicate of order #501 could still pay. Cursor-walk each
+  // chunk to exhaustion (cap 5000/chunk, truncated stays honest).
+  let truncated402r22 = false;
+  const snaps379 = await Promise.all(chunks379.map(async (chunk379) => {
+    const docs402r22: { id: string;
+      data: () => Record<string, unknown> }[] = [];
+    let cursor402r22: unknown = null;
+    for (;;) {
+      const cons402r22: unknown[] = [fs.where("status", "in", chunk379)];
+      if (cursor402r22) cons402r22.push(fs.startAfter(cursor402r22 as never));
+      cons402r22.push(fs.limit(501));
+      const s402r22 = await timeout(fs.getDocs(fs.query(
+        fs.collection(db, "orders"), ...(cons402r22 as never[]))), 15000);
+      docs402r22.push(...(s402r22.docs as never[]));
+      if (s402r22.docs.length < 501) break; // chunk exhausted
+      if (docs402r22.length >= 5000) { truncated402r22 = true; break; }
+      cursor402r22 = s402r22.docs[s402r22.docs.length - 1];
+    }
+    return { docs: docs402r22, size: docs402r22.length };
+  }));
   const byId379 = new Map<string, { id: string; data: () => Record<string, unknown> }>();
   for (const s379 of snaps379) for (const d379 of s379.docs)
     if (SEED_MONEY_STATUSES379.includes(
         normStatus98(String(d379.data().status || ""))))
       byId379.set(d379.id, d379 as never);
   const snap = { docs: [...byId379.values()],
-    size: snaps379.some((s379) => s379.size > 500) ? 501 : byId379.size };
+    size: truncated402r22 ? 501 : byId379.size };
   const rows = snap.docs.map((x) => ({ id: x.id, d: x.data() as Record<string, unknown> }))
     .map((r) => ({ ...r, canonical: proofCanonicalOf377(r.d),
       fingerprint: proofFingerprintOf378(r.d) }))
     .filter((r) => r.canonical && r.fingerprint);
   // i378 seed writes pr2 fingerprint docs and honours legacy i377
   // claims (either doc naming another order = reported duplicate).
+  // i402r22 registry lookup must cover EVERY scanned row: the old
+  // cap 501 silently dropped existing claims past row 501, so the
+  // seed batch.set OVERWROTE those registry docs (overrides reset,
+  // claim could move to a duplicate order).
   const [existing, legacyExisting378] = await Promise.all([
     fetchDocsByIds329("proofRegistry377",
-      rows.map((r) => proofRegistryId378(r.fingerprint)), 501),
+      rows.map((r) => proofRegistryId378(r.fingerprint)), rows.length),
     fetchDocsByIds329("proofRegistry377",
-      rows.map((r) => proofRegistryId377(r.canonical)), 501)]);
+      rows.map((r) => proofRegistryId377(r.canonical)), rows.length)]);
   const seen = new Map<string, { orderId: string; amountCents: number }>();
   const duplicates: ProofRegistrySeed377["duplicates"] = [];
   let already = 0;
@@ -8082,7 +8135,7 @@ export async function seedProofRegistry377(): Promise<ProofRegistrySeed377> {
     } catch { failed398 += Math.min(50, toCreate.length - i); }
   }
   return { scanned: rows.length, registered: registered398, already,
-    truncated: snap.size > 500, duplicates, failed398 };
+    truncated: truncated402r22, duplicates, failed398 }; // i402r22
 }
 export async function requestRevision308(id: string, note: string) {
   const noteErr387 = revisionPlan387("submitted", note); // i387 note bounds
@@ -8544,9 +8597,28 @@ export async function fetchDeletionRequests308(cursor329?: AdminCursor329 | null
   try {
     const { db } = await import("@/lib/firebase");
     const fs392 = await import("firebase/firestore");
-    const snap392 = await timeout(fs392.getDocs(fs392.query(
-      fs392.collection(db, "users"),
-      fs392.where("deletionRequest", "!=", null), fs392.limit(501))));
+    // i402r22 cursor continuation: the old single limit(501) scan
+    // never reached a residual deletion request past the first 500
+    // deletionRequest docs (handled/requested ones filled the page
+    // and the unknown-status row stayed unreachable forever).
+    const docs402r22: { id: string;
+      data: () => Record<string, unknown> }[] = [];
+    let cursor402r22: unknown = null, truncated402r22 = false;
+    for (;;) {
+      const cons402r22: unknown[] = [
+        fs392.where("deletionRequest", "!=", null)];
+      if (cursor402r22)
+        cons402r22.push(fs392.startAfter(cursor402r22 as never));
+      cons402r22.push(fs392.limit(501));
+      const snap402r22 = await timeout(fs392.getDocs(fs392.query(
+        fs392.collection(db, "users"), ...(cons402r22 as never[]))), 15000);
+      docs402r22.push(...(snap402r22.docs as never[]));
+      if (snap402r22.docs.length < 501) break;
+      if (docs402r22.length >= 5000) { truncated402r22 = true; break; }
+      cursor402r22 = snap402r22.docs[snap402r22.docs.length - 1];
+    }
+    const snap392 = { docs: docs402r22, size: docs402r22.length,
+      truncated402r22 };
     const seen392 = new Set(page392.items.map((x) => x.uid));
     const residual392 = snap392.docs.flatMap((d) => {
       const r = (d.data().deletionRequest || {}) as
@@ -8555,14 +8627,16 @@ export async function fetchDeletionRequests308(cursor329?: AdminCursor329 | null
         ? [{ uid: d.id, reason: String(r.reason || ""),
             at: String(r.at || ""), status: String(r.status || "") }]
         : []; });
-    if (!residual392.length && snap392.size <= 500) return page392;
+    if (!residual392.length && !snap392.truncated402r22) return page392;
     return { ...page392,
       items: [...residual392, ...page392.items]
         .sort((a, b) => String(a.at || "9999")
           .localeCompare(String(b.at || "9999"))),
-      total: page392.total === null ? null
+      // i402r22 truncated residual scan = total unknown, never an
+      // undercount presented as exact
+      total: page392.total === null || snap392.truncated402r22 ? null
         : page392.total + residual392.length,
-      legacy329: page392.legacy329 || snap392.size > 500 };
+      legacy329: page392.legacy329 || snap392.truncated402r22 };
   } catch { return { ...page392, legacy329: true }; }
 }
 export async function markDeletionHandled308(uid: string,
