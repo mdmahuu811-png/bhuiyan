@@ -286,6 +286,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
         {c.category && <span className="camp402-cat">{c.category}</span>}
+        {!sample217 && dLeft109 >= 0 && <span className="camp402-days">◷ {dLeft109}{t("dLeft109")}</span>}
         <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? "✕ " + t("campaignClosed") : slots === 0 ? "✕ " + t("full84") : "✓ " + t("active84")}</span>
         {onSave && <button type="button" className="save397" aria-pressed={!!saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}{/* i397 saved chip needs a way to save */}
       </div>
@@ -298,6 +299,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
         {/* i292 one prominent Sample disclosure (top badge) + disabled button; no repeats in stats rows */}
         {!sample217 && <p className="camp109-row camp112-row2 camp113-row2 camp114-row2 camp115-row2 camp124-row2"><span><LineIcon name="users" size={14} /><b>{slots}</b> {t("slots109")}</span><span><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109} · ${dLeft109}${t("dLeft109")}` : t("overdue87")}</span></p>}
       </div>
+      {!sample217 && c.creatorsNeeded > 0 && <div className="camp402-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, ((c.selected ?? 0) / c.creatorsNeeded) * 100))}%` }} /></div>}
       <div className="camp-cta72 camp84-cta">
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>
         {/* i294 badge is the one Sample label; button names the blocked action */}
