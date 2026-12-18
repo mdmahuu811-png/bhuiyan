@@ -3,8 +3,8 @@
 // dirty form is never reloaded under the user. Navigations network-first.
 // i280 private routes are explicitly excluded in code below, not just in
 // this comment: their HTML/data is never written to any cache.
-const SHELL_CACHE = "iftopia-shell-v13";
-const RUNTIME_CACHE = "iftopia-runtime-v13";
+const SHELL_CACHE = "iftopia-shell-v14";
+const RUNTIME_CACHE = "iftopia-runtime-v14";
 const ESSENTIAL = ["/offline"];
 const OPTIONAL = ["/icon.svg", "/api/img224/poster?v=234", "/api/img224/mascot?v=234", "/api/img224/wordmark?v=234"]; // i402 auth poster precached for cold PWA
 const MAX_ENTRIES = 80, IMG_TTL = 7 * 24 * 3600 * 1000;
@@ -14,7 +14,7 @@ async function putStamped(cache, request, response) {
   await cache.put(request, new Response(await response.clone().blob(), { status: response.status, headers: h }));
   await trim(cache);
 }
-self.addEventListener("install", (e) => { e.waitUntil((async () => {
+self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil((async () => {
   const c = await caches.open(SHELL_CACHE);
   await c.addAll(ESSENTIAL);
   await Promise.allSettled(OPTIONAL.map((u) => c.add(u)));
@@ -40,17 +40,17 @@ self.addEventListener("fetch", (e) => {
   }
   if (request.mode === "navigate") { e.respondWith(fetch(request).catch(async () => (await caches.match("/offline")) || Response.error())); return; }
   if (url.pathname.startsWith("/_next/static/")) {
-    // i373 hashed immutable assets: cache-first. Old code had
-    // `return r` inside a // comment, so respondWith resolved
-    // undefined and repeat-visit JS/CSS could fail/blank.
     e.respondWith((async () => {
       const cache = await caches.open(RUNTIME_CACHE);
-      const hit = await cache.match(request);
-      if (hit) return hit;
-      const r = await fetch(request);
-      if (r.ok && !r.headers.get("set-cookie")) await putStamped(cache, request, r);
-      return r;
-    })().catch(() => caches.match(request)));
+      try {
+        const r = await fetch(request);
+        const ct = r.headers.get("content-type") || "";
+        const badMime = (url.pathname.endsWith(".css") && !ct.includes("text/css")) || (url.pathname.endsWith(".js") && !ct.includes("javascript"));
+        if (r.ok && !badMime && !r.headers.get("set-cookie")) await putStamped(cache, request, r);
+        if (!badMime) return r;
+        return (await cache.match(request)) || r;
+      } catch { return (await cache.match(request)) || Response.error(); }
+    })());
     return;
   }
   e.respondWith((async () => {
