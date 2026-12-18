@@ -7827,3 +7827,7 @@ html[data-theme="dark"] .earn181-card .stat74-tile,html[data-theme="dark"] .apps
  .hdr-dash82 .hdr-actions .gethelp78{display:none!important}
  .hdr-dash82 .hdr-bell,.hdr-dash82 .burger,.hdr-dash82 .logo{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 }
+/* i402 owner: profile edit pencil normal neutral colour, no purple */
+.pf306-cam,.dash-in77 .pf306-cam{background:#fff!important;color:#374151!important;border:2px solid #e5e7eb!important;box-shadow:0 2px 8px rgba(0,0,0,.12)!important}
+.pf306-cam:hover{background:#f3f4f6!important;color:#111827!important}
+html[data-theme="dark"] .pf306-cam,html[data-theme="dark"] .dash-in77 .pf306-cam{background:#1f2937!important;color:#f9fafb!important;border-color:#374151!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
