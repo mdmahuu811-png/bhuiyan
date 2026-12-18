@@ -61,7 +61,7 @@ import {
   fetchAdminPayoutsByIds392, runMissingIds392, linkHost392,
   dryRunLegacyBackfill385, applyLegacyBackfill385, promoterMoney385,
   type BackfillReport385, // i385 R13
-  duplicateFlags341, promoter360Partial402r13, searchAdminById402, queueIntegrity402, capRecon402, dupScope402, type AdminIdHit402, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, auditCsv368, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, warnPromoter379, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
+  duplicateFlags341, promoter360Partial402r13, searchAdminById402, queueIntegrity402, capRecon402, dupScope402, type AdminIdHit402, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, reconCheck402r14, auditCsv368, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, warnPromoter379, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
   type TriageRow339, type TriageKind339, type BulkAction339,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
@@ -238,7 +238,7 @@ html[data-theme="dark"] .adm308 .badge.adm339-age-critical{background:#2a1215;co
 html[data-theme="dark"] .adm308 .badge.adm339-age-unknown{background:#1e293b;color:#cbd5e1}
 .adm339-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .adm339-row-main{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
-.adm339-check{width:36px;height:36px;flex:0 0 auto;accent-color:var(--purple,#6217ee);cursor:pointer;margin-top:2px}
+.adm339-check{width:44px;height:44px;flex:0 0 auto;accent-color:var(--purple,#6217ee);cursor:pointer;margin-top:2px}
 .adm339-expand{min-height:48px;flex:0 0 auto}
 .adm339-bulkbar{border:1px dashed var(--purple,#6217ee);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .adm339-bulkbar .btn{min-height:48px}
@@ -253,10 +253,15 @@ html[data-theme="dark"] .adm339-triage-row:hover{background:#1e1a38}
    pay-sheet sticky footer, amber badge admin scope (dash-in77 pastel
    override must not wash out admin warning badges) */
 .adm308{--adm371-hdr:64px;--adm371-tab:76px;scroll-padding-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 140px)}
-@media(min-width:901px){.adm308{--adm371-hdr:92px;--adm371-tab:0px}}
-@media(pointer:coarse) and (max-height:500px){.adm308{--adm371-hdr:52px;--adm371-tab:68px}}
+@media(min-width:901px){.adm308{--adm371-hdr:67px;--adm371-tab:0px}} /* i402r14 real desktop header 67, was stale 92 (25px gap) */
+@media(pointer:coarse) and (max-height:500px){.adm308{--adm371-hdr:64px;--adm371-tab:68px}} /* i402r14 landscape header never shrinks to 52 (tabs clipped) */
+@media(min-width:901px) and (pointer:coarse) and (max-height:500px){.adm308{--adm371-hdr:67px}}
+.adm308-tabs{overscroll-behavior-x:contain} /* i402r14 rail end-swipe never chains to back-nav */
+.adm308 :is(a,button,input,select,textarea,summary,[tabindex]):not(.adm308-tab){scroll-margin-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 76px)} /* i402r14 focused control never under header+tabs */
+@media(min-width:1024px){.adm308 :is(a,button,input,select,textarea,summary,[tabindex]):not(.adm308-tab){scroll-margin-top:calc(var(--adm371-hdr) + 140px)}}
+@media(forced-colors:active){.adm308-tab.on{outline:2px solid Highlight}.adm329-count{border:1px solid ButtonText}}
 .adm308-tabs{top:calc(var(--adm371-hdr) + env(safe-area-inset-top))}
-.adm371-result{position:sticky;top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 118px);z-index:7;margin-bottom:12px} /* i402r8 clears two-row tab bar */
+.adm371-result{position:sticky;top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 75px);z-index:7;margin-bottom:12px} /* i402r14 one-row tab bar 67 + 8 gap; two-row desktop is static below */
 @media(min-width:1024px){.adm371-result{position:static} .adm308-card,.adm308 .panel{scroll-margin-top:calc(var(--adm371-hdr) + 150px)}} /* i402 wrapped desktop tab bar: result never overlaps it, anchors clear it */
 .adm308-card{scroll-margin-top:calc(var(--adm371-hdr) + env(safe-area-inset-top) + 140px)}
 .adm308-sticky{bottom:calc(var(--adm371-tab) + env(safe-area-inset-bottom))}
@@ -550,6 +555,7 @@ const ERR309: Record<string, string> = {
   "campaign-budget-below-commitments314": "⛔ Budget is below existing commitments (selected promoters' caps / approved amounts) — raise the budget or reduce commitments first. Nothing was saved. / Budget আগের commitment-এর নিচে — আগে budget বাড়ান বা commitment কমান। কিছু সেভ হয়নি।",
   "dispute-release-override-required402r13": "⛔ Release needs a typed override reason (stamp-only proof or unknown cap) — nothing was released. / Release-এ typed override কারণ লাগবে — কিছু ছাড়া হয়নি।",
   "recount-upward-override-required402r13": "⛔ Upward recount needs a canonical proof link + registry record within views×rate, or a typed override reason — nothing was saved. / ঊর্ধ্বমুখী recount-এ proof link + registry অথবা typed override কারণ লাগবে — কিছু সেভ হয়নি।",
+  "approve-rate-override-required402r14": "⛔ Approve amount is above counted views × rate (or rate is unknown) — typed override reason required, nothing was saved. / Amount views×rate-এর বেশি (বা rate অজানা) — typed override কারণ লাগবে, কিছু সেভ হয়নি।",
   "recount-below-held386": "⛔ Adjustment would make earned gross lower than money already held/paid out — that money cannot be un-earned. Nothing was saved. / এই adjustment-এ মোট earned, আগেই দেওয়া/held টাকার নিচে নেমে যাবে — বন্ধ। কিছু সেভ হয়নি।",
 };
 // i377 duplicate-proof block carries first order + both amounts.
@@ -612,6 +618,23 @@ async function withDupOverride377<T>(run: (reason: string) => Promise<T>,
     const reason = await askPrompt397(`${text}\nType the override reason to release anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
     if (!reason || reason.trim().length < 3) throw e;
     return run(reason.trim());
+  }
+}
+// i402r14 rate-override retry: store names amount/suggested/rate/
+// views; owner types reason (audited in adminNotes), rerun once.
+// Composes inside withDupOverride377 so both gates can prompt.
+async function withRateOverride402r14<T>(
+  run: (reason: string) => Promise<T>,
+  askPrompt397: (msg: string, def?: string) => Promise<string | null>): Promise<T> {
+  try { return await run(""); } catch (e) {
+    const m402r14 = (e as Error)?.message || "";
+    if (!m402r14.startsWith("approve-rate-override-required402r14|")) throw e;
+    const [, amt402r14, sug402r14, rate402r14, views402r14] =
+      m402r14.split("|").map(Number);
+    const reason402r14 = await askPrompt397(
+      `⛔ Amount ${money308(amt402r14 || 0)} is above views×rate: ${views402r14 || 0} views × ${rate402r14 ? "$" + (rate402r14 / 100).toFixed(2) + "/1M" : "rate unknown"} = suggested ${money308(sug402r14 || 0)}.\nType the override reason to approve anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
+    if (!reason402r14 || reason402r14.trim().length < 3) throw e;
+    return run(reason402r14.trim());
   }
 }
 // i338 (1.3) thumbnails: only image-like URLs (or a YouTube poster) are
@@ -927,23 +950,18 @@ export default function P() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paySheetOpen382]);
-  // i402r12 claim session: stable per tab via sessionStorage; if
-  // storage is unavailable an in-memory crypto-random id per page
-  // load (useRef) — NEVER a shared constant, which made every
-  // storage-blocked session the "same" claimant and voided the guard.
+  // i402r14 claim session: crypto-random PER PAGE LOAD, never
+  // sessionStorage — duplicate-tab clones sessionStorage, so two
+  // tabs shared one claimant and both could send externally.
+  // Reload-after-send recovery = force-release confirm (existing).
   const claimSessionRef402r12 = useRef("");
   if (!claimSessionRef402r12.current) {
-    try {
-      let v402 = sessionStorage.getItem("iftopia-claim-session402");
-      if (!v402) { v402 = "s402-" + Math.random().toString(36).slice(2, 12);
-        sessionStorage.setItem("iftopia-claim-session402", v402); }
-      claimSessionRef402r12.current = v402;
-    } catch {
-      const buf402r12 = new Uint8Array(12);
-      crypto.getRandomValues(buf402r12);
-      claimSessionRef402r12.current = "s402-mem"
-        + [...buf402r12].map((b) => b.toString(36).padStart(2, "0")).join("");
-    }
+    const buf402r12 = new Uint8Array(16);
+    try { crypto.getRandomValues(buf402r12); }
+    catch { for (let i402r14 = 0; i402r14 < buf402r12.length; i402r14++)
+      buf402r12[i402r14] = Math.floor(Math.random() * 256); }
+    claimSessionRef402r12.current = "s402-load"
+      + [...buf402r12].map((b) => b.toString(36).padStart(2, "0")).join("");
   }
   const claimSession402 = claimSessionRef402r12.current;
   const openPaySheet322 = async (p: PayoutDoc) => {
@@ -1582,6 +1600,14 @@ export default function P() {
       TABS308.map(([id]) => id)) as { tab: Tab308; item: string };
     tabRef329.current = st.tab; setTab(st.tab); setItem329(st.item);
     refresh(st.tab);
+    setTimeout(() => { // i402r14 deep-linked tab visible in rail, no page jump
+      const nav402r14 = document.querySelector(".adm308-tabs");
+      const el402r14 = document.querySelector<HTMLElement>(
+        `[data-admtab398="${st.tab}"]`);
+      if (nav402r14 && el402r14)
+        nav402r14.scrollLeft = Math.max(0, el402r14.offsetLeft
+          - (nav402r14.clientWidth - el402r14.clientWidth) / 2);
+    }, 0);
     const onPop = () => { // i329 back-history restores tab + item
       const s2 = adminUrlState329(window.location.search,
         TABS308.map(([id]) => id)) as { tab: Tab308; item: string };
@@ -1639,8 +1665,10 @@ export default function P() {
       refresh();
     };
     const onVis375 = () => { if (document.visibilityState === "visible") resync375(); };
-    const onOnline375 = () => resync375(true); // offline unlock always resyncs
-    const onFocus375 = () => resync375();
+    const onOnline375 = () => { void flushAuditOutbox402r11().catch(() => {});
+      resync375(true); }; // offline unlock always resyncs + audit flush
+    const onFocus375 = () => { void flushAuditOutbox402r11().catch(() => {});
+      resync375(); };
     document.addEventListener("visibilitychange", onVis375);
     window.addEventListener("focus", onFocus375);
     window.addEventListener("online", onOnline375);
@@ -1673,7 +1701,19 @@ export default function P() {
     }, 350);
     return () => clearTimeout(t);
   }, [item329, tab, lastUpdated329, loadedTabs329]);
-  useEffect(() => { void flushAuditOutbox402r11().catch(() => {}); try { const a = JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null");
+  useEffect(() => { void (async () => {
+      // i402r14 crash-safe audit intent: a leftover intent means the
+      // tab died after/while the mutation ran — record it honestly
+      // as unconfirmed, never pretend the action certainly happened.
+      try { const raw402r14 = localStorage.getItem("bhuiyan-audit-intent402r14");
+        if (raw402r14) { const it402r14 = JSON.parse(raw402r14);
+          localStorage.removeItem("bhuiyan-audit-intent402r14");
+          if (it402r14?.label) await logAudit(it402r14.uid || "admin",
+            it402r14.actor || "Admin", `${it402r14.label}-unconfirmed402r14`,
+            it402r14.target || "", `${it402r14.detail || ""} [intent ${it402r14.at || "?"}; tab closed/crashed before audit]`); }
+      } catch {}
+      await flushAuditOutbox402r11().catch(() => {}); })();
+    try { const a = JSON.parse(localStorage.getItem("bhuiyan-announcement") || "null");
     if (a) setAnn({ on: false, text: String(a.text || ""),
       expiresAt342: validDate390(a.expiresAt342) ? a.expiresAt342 : "", // i390 invalid seed expiry dropped
       target342: ["all", "promoters", "verified"].includes(a.target342) ? a.target342 : "all" }); } catch {} }, []); // i380 local copy = draft seed only, live status comes from server
@@ -1699,6 +1739,9 @@ export default function P() {
       ? document.activeElement : null;
     busyRef309.current = true;
     setBusy(label + target);
+    try { localStorage.setItem("bhuiyan-audit-intent402r14", JSON.stringify({
+      uid: user?.uid || "admin", actor: user?.name || "Admin",
+      label, target, detail: detail309, at: new Date().toISOString() })); } catch {}
     try {
       // i375 post-commit failures (ledger sync / internal note) mean
       // the money/state change SAVED — reporting "Failed" invites a
@@ -1711,6 +1754,11 @@ export default function P() {
           throw err375;
         committedWarn375 = errText309(err375);
       }
+      // i402r14 audit immediately after commit, BEFORE notify: a
+      // hang/crash in notification must not erase the audit record.
+      const e = await logAudit(user?.uid || "admin", user?.name || "Admin", label, target, detail309);
+      try { localStorage.removeItem("bhuiyan-audit-intent402r14"); } catch {}
+      setAudit((prev) => [e, ...prev.filter((x) => x.id !== e.id)]);
       let notifyFailed309 = false;
       // i382 templated notice past the 1000 store cap is …-truncated
       // in store — say so here, never a silent cut (was 300).
@@ -1744,8 +1792,6 @@ export default function P() {
             ? label + ":" + target + ":" + (trans402r11 || "created")
             : `${label}:${target}:${Date.now().toString(36)}${++notifNonceRef311.current}`));
       } catch { notifyFailed309 = true; } }
-      const e = await logAudit(user?.uid || "admin", user?.name || "Admin", label, target, detail309);
-      setAudit((prev) => [e, ...prev.filter((x) => x.id !== e.id)]);
       // i362 result inline; audit-remote failure reported SEPARATELY
       // from the action result (action done, audit only local).
       setResult362({ ok: committedWarn375 ? true
@@ -1767,6 +1813,8 @@ export default function P() {
       }
       await refresh();
     } catch (err) {
+      if ((err as Error)?.message !== "firestore-timeout")
+        try { localStorage.removeItem("bhuiyan-audit-intent402r14"); } catch {}
       setResult362({ ok: false, text: "Failed: " + errText309(err) }); // i362 inline error
       if ((err as Error)?.message === "firestore-timeout")
         setUnconfirmed329({ label, target, result: "",
@@ -2412,16 +2460,19 @@ export default function P() {
       const scope381 = backupScope381 || undefined;
       setBackupMsg368("💾 Counting… / গুনছি…");
       const totals381 = await fetchBackupCounts381(scope381);
-      const est381 = backupEstimate381(totals381, BACKUP_CAP380);
+      const est381 = backupEstimate381(totals381, BACKUP_CAP380, backupPart402);
+      if (est381.docs === 0 && est381.unknownCols.length === 0) {
+        setBackupMsg368(`⛔ Part ${backupPart402} is beyond the end — 0 docs, nothing downloaded. / Part শেষের বাইরে — কিছু ডাউনলোড হয়নি।`);
+        return; }
       // i398 ALWAYS confirm scope + unencrypted full accounts/emails,
       // then audit-first fail-closed before any doc download.
       if (!await confirm309(
-        `Backup ${scope381 || `all ${BACKUP_COLS381.length} collections`}: ~${est381.docs.toLocaleString("en-US")} docs.\n⚠️ UNENCRYPTED JSON with full accounts, emails and amounts. Threads + savedSearches are NOT included (owner/participant-only rules). Keep the file private.\n/ ⚠️ Encrypt ছাড়া JSON — full account/email থাকবে। ফাইল private রাখুন। Continue?`)) {
+        `Backup ${scope381 || `all ${BACKUP_COLS381.length} collections`}${backupPart402 > 1 ? ` part ${backupPart402} (slice)` : ""}: ~${est381.docs.toLocaleString("en-US")} docs.\n⚠️ UNENCRYPTED JSON with full accounts, emails and amounts. Threads/messages, savedSearches, Auth accounts, Storage files and adminClaims are NOT included. Keep the file private.\n/ ⚠️ Encrypt ছাড়া JSON — full account/email থাকবে। ফাইল private রাখুন। Continue?`)) {
         setBackupMsg368("💾 Backup cancelled — nothing downloaded. / Backup বাতিল — কিছু ডাউনলোড হয়নি।");
         return;
       }
       if (!await auditSensitive380("admin.backup.download398", "backup",
-        `scope:${scope381 || "all"} estDocs:${est381.docs} unencrypted full accounts/emails; excluded threads+savedSearches`)) {
+        `scope:${scope381 || "all"} part:${backupPart402} estDocs:${est381.docs} unencrypted full accounts/emails; excluded threads/messages+savedSearches+auth+storage+adminClaims`)) {
         setBackupMsg368("⛔ Backup blocked — audit remote save failed, nothing downloaded. / Audit সেভ হয়নি — backup বন্ধ।");
         return;
       }
@@ -2452,7 +2503,7 @@ export default function P() {
           + (b.truncated.length ? ` · ⚠️ Truncated (cap ${b.cap380}/collection): ${trunc380}` : "")
           + (b.failed.length ? ` · ⛔ Failed / ব্যর্থ: ${b.failed.join(", ")}` : "")
           + (b.partial402r11?.length ? ` · ⚠️ Partial rows kept / আংশিক rows রাখা হয়েছে: ${b.partial402r11.join(", ")}` : "")
-          + ` · excluded (not in backup): ${(b.excluded398 || ["threads", "savedSearches"]).join(", ")}`
+          + ` · excluded (not in backup): ${(b.excluded398 || ["threads", "threads/messages", "savedSearches", "Firebase Auth accounts", "Firebase Storage files", "adminClaims"]).join(", ")}`
           + (detailAudit380.remoteOk362 === false ? " · ⚠️ audit detail remote save failed (local copy kept)" : ""));
       });
     } catch (err) {
@@ -2480,7 +2531,8 @@ export default function P() {
     // as information (never a verify failure); a failed count read
     // stays "unknown", and offline verify still stands on its own.
     let driftText383 = ""; let driftCols383 = -1;
-    try {
+    if (v382.part402 > 1) driftText383 = `\n↔ Part ${v382.part402} slice — live drift not compared (slice counts always differ) / Part slice — live তুলনা হয়নি`;
+    else try {
       const live383 = await fetchBackupCounts381(
         v382.scope && v382.scope !== "all" ? v382.scope : undefined);
       const drift383 = backupDrift383(v382.collections, live383);
@@ -2492,7 +2544,8 @@ export default function P() {
       if (drift383.unknown.length)
         driftText383 += ` · live unknown: ${drift383.unknown.join(", ")}`;
     } catch { driftText383 = "\n↔ Live comparison unavailable (offline?) — file check above still stands. / Live তুলনা হয়নি।"; }
-    const head382 = `${v382.partial398 ? "⚠️ PARTIAL" : v382.ok ? "✔" : "⛔"} ${file.name} · ${formatBytes381(file.size)}` // i398 truncated never plain ✔
+    const drill382r14 = `\n🧪 Restore drill (zero writes): would write ${v382.totalDocs} docs · orders amount ${money308(v382.drill402r14.ordersAmountCents)} paid ${money308(v382.drill402r14.ordersPaidCents)} · payout gross ${money308(v382.drill402r14.payoutGrossCents)} paid ${money308(v382.drill402r14.payoutPaidCents)} · campaign budgets ${money308(v382.drill402r14.campaignBudgetCents)} · funding ${money308(v382.drill402r14.fundingCents)} · typed values ${v382.drill402r14.typedValues} · orphans orders ${v382.drill402r14.orphanOrders} applications ${v382.drill402r14.orphanApplications} disputes ${v382.drill402r14.orphanDisputes} / Restore drill — কিছু লেখা হয়নি`;
+    const head382 = `${v382.partial398 ? "⚠️ PARTIAL" : v382.ok ? "✔" : "⛔"} ${file.name} · ${formatBytes381(file.size)}${v382.part402 > 1 ? ` · part ${v382.part402} slice` : ""}` // i398 truncated never plain ✔
       + `${v382.at ? ` · backup ${dateTimeDhaka380(v382.at)}` : ""}`
       + ` · scope ${v382.scope || "?"} · ${v382.totalDocs.toLocaleString("en-US")} docs`
       + ` · ${v382.collections.map((c) => `${c.name} ${c.docs}`).join(" · ")}`;
@@ -2501,7 +2554,7 @@ export default function P() {
         : v382.partial398 ? "\n⚠️ PARTIAL backup — truncated collections above are incomplete / আংশিক backup"
         : "\n✔ No problems found / সমস্যা পাওয়া যায়নি")
       + (v382.warnings.length ? `\n⚠️ ${v382.warnings.join(" · ")}` : "")
-      + driftText383
+      + drill382r14 + driftText383
       + "\nVerify only — nothing was written or restored. / শুধু যাচাই — কিছু লেখা/restore হয়নি।");
     try {
       const e382 = await logAudit(user?.uid || "admin", user?.name || "Admin",
@@ -2617,11 +2670,13 @@ export default function P() {
               && (!counts329 || counts329.openDisputes === null
                 || counts329.openReports === null);
             const aria402r13 = id === "more"
-              ? `${label}, ${n === null ? "waiting count unknown"
-                  : `${n} waiting${moreUnknown402r13
-                    ? " (count incomplete, may be more)" : ""}`}`
+              ? `${label}, ${counts329?.openDisputes ?? "?"} disputes + ${counts329?.openReports ?? "?"} reports waiting`
                 + (paused368
                   ? `, ${paused368} kill switch leg(s) paused` : "")
+              : id === "support" && n
+                ? `${label}, ${counts329?.openTickets ?? "?"} tickets + ${counts329?.openContact ?? "?"} contact waiting`
+              : id === "promoters" && n
+                ? `${label}, ${counts329?.pendingVerify ?? "?"} verification + ${counts329?.deletions ?? "?"} deletions waiting`
               : n ? `${label}, ${n} waiting` : label;
             return (
             <button key={id} data-admtab398={id} className={`adm308-tab ${tab === id ? "on" : ""}`}
@@ -2629,9 +2684,11 @@ export default function P() {
               aria-label={aria402r13}
               onClick={(e) => goTab329(id, e.currentTarget)}>{label}
               {(!!n || moreUnknown402r13) && <span className="adm329-count"
-                title={moreUnknown402r13
-                  ? "Waiting count incomplete/unknown — open More to check / হিসাব অজানা" : undefined}>
-                {n === null ? "?" : `${n > 99 ? "99+" : n}${moreUnknown402r13 ? "?" : ""}`}</span>}
+                title={id === "more"
+                  ? `${counts329?.openDisputes ?? "?"} disputes + ${counts329?.openReports ?? "?"} reports waiting / disputes + reports`
+                  : undefined}>
+                {n === null || (moreUnknown402r13 && n === 0) ? "?"
+                  : `${n > 99 ? "99+" : n}${moreUnknown402r13 ? "+?" : ""}`}</span>}
               {paused368 > 0 && <span className="badge red"
                 title="Kill switch paused leg(s) — not waiting items / Kill switch বন্ধ">
                 ⛔{paused368}</span>}</button>
@@ -2642,8 +2699,7 @@ export default function P() {
             {lastUpdated329 ? `Last updated / সর্বশেষ আপডেট: ${lastUpdated329} (Asia/Dhaka)` : "Loading counts… / হিসাব লোড হচ্ছে…"}</span>
           <button className="btn btn-ghost" disabled={!!busy || refreshing390 > 0} onClick={() => refresh()}>{refreshing390 > 0 ? "↻ Refreshing… / রিফ্রেশ হচ্ছে…" : "↻ Refresh / রিফ্রেশ"}</button>
         </div>
-        {!!busy && <div className="adm324-warn adm371-result" role="status"
-          style={{ position: "sticky", top: 8, zIndex: 7 }}>
+        {!!busy && <div className="adm324-warn adm371-result" role="status">
           ⏳ Working… / কাজ হচ্ছে… ({busy})</div>}
         {itemMiss398 && item329 === itemMiss398 &&
           <p className="adm324-warn" role="status">⚠️ Linked item {itemMiss398} is not in the loaded list — Load more or search for it. / Linked item লোড করা তালিকায় নেই — Load more/search করুন।
@@ -2800,6 +2856,22 @@ export default function P() {
               <div className="adm308-kpi"><b>{liabShow362 && liabShow362.disputedCents !== null ? money308(liabShow362.disputedCents) : "—"}</b>
                 <span>Disputed (at stake, not in Σ owed) / Disputed (মোট দায়ে নেই)</span></div>
             </div>
+            {(() => { const rc402r14 = reconCheck402r14({
+                liabilityOwed: liab334?.liability?.totalOwedCents ?? null,
+                moneyOwed: money345?.owedTotal ?? null,
+                liabilityCoverage: liab334?.coverageCents ?? null,
+                moneyCoverage: money345?.coverage ?? null,
+                payoutPaid: liab334?.payoutPaidCents402r14 ?? money345?.payoutPaid ?? null,
+                ordersPaid: liab334?.ordersPaidCents402r14 ?? money345?.ordersPaid ?? null,
+                capExposure: capExposure402 });
+              return <>
+                {(rc402r14.owedDiff || rc402r14.coverageDiff) ? <p className="adm324-warn" role="alert">
+                  ⚠️ Reconciliation: boards disagree — Σ owed diff {rc402r14.owedDiff !== null ? money308(rc402r14.owedDiff) : "—"} · coverage diff {rc402r14.coverageDiff !== null ? money308(rc402r14.coverageDiff) : "—"} — refresh before money decisions. / হিসাব মিলছে না — টাকার সিদ্ধান্তের আগে refresh করুন।</p> : null}
+                {rc402r14.paidDrift ? <p className="adm324-warn" role="alert">
+                  ⚠️ Reconciliation: payout paid − orders paid = {money308(rc402r14.paidDrift)} — paid drift, inspect before paying. / Paid হিসাব মিলছে না — পেমেন্টের আগে দেখুন।</p> : null}
+                {rc402r14.coverageAfterCap !== null && <p className={rc402r14.coverageAfterCap < 0 ? "adm324-warn" : "adm308-muted"} role={rc402r14.coverageAfterCap < 0 ? "alert" : undefined}>
+                  Coverage after committed cap exposure: {money308(rc402r14.coverageAfterCap)}{rc402r14.coverageAfterCap < 0 ? " ⚠️ cap exposure exceeds coverage / cap exposure coverage-এর বেশি" : ""}</p>}
+              </>; })()}
             {!!liabShow362?.overReservedCents && <p className="adm324-warn" role="alert">
               ⚠️ Reserved exceeds available gross by {money308(liabShow362.overReservedCents)} — payout requests claim more than approved orders prove. Investigate before paying.
               / Reserved, available-এর চেয়ে {money308(liabShow362.overReservedCents)} বেশি — পেমেন্টের আগে খতিয়ে দেখুন।</p>}
@@ -3659,7 +3731,7 @@ export default function P() {
                       }
                     }
                     act("order.proof.approve" + (capOverride311 ? ".cap-override" : ""), o.id,
-                    () => withDupOverride377((dupReason377) => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311, dupReason377), prompt397), // i377 registry
+                    () => withDupOverride377((dupReason377) => withRateOverride402r14((rateReason402r14) => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311, dupReason377, rateReason402r14), prompt397), prompt397), // i377 registry + i402r14 views×rate gate
                     { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/payment" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`); }}>
                     ✔ Approve {money308(amtCents338)} · {viewsEcho338(views)} views</button>
                   {/* i375 views-only truly leaves amountCents untouched
@@ -4507,7 +4579,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
         </>}
 
         {tab === "more" && <>
-          <div className="panel"><h3>⚖️ Dispute queue</h3>
+          <div className="panel"><h3>⚖️ Dispute queue · {counts329?.openDisputes ?? "?"} waiting</h3>
             {[...oldestFirst339(disputes.filter((d) => d.status === "open")),
               ...oldestFirst339(disputes.filter((d) => d.status !== "open"))]
               .filter(matchDispute380).map((d) => {
@@ -4620,7 +4692,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
             {tabReady329 && q.trim() && disputes.length > 0 && !disputes.filter(matchDispute380).length && <p className="adm308-muted">No disputes match “{q}”.</p>}
           {tabReady329 && pageMeta329.disputes?.loaded && !disputes.length && <p className="adm308-muted">No disputes.</p>}
           </div>
-          <div className="panel"><h3>🚩 Guest reports queue</h3>
+          <div className="panel"><h3>🚩 Guest reports queue · {counts329?.openReports ?? "?"} waiting</h3>
             {[...oldestFirst339(reports.filter((r) => ["open", "under-review"].includes(r.status))),
               ...oldestFirst339(reports.filter((r) => !["open", "under-review"].includes(r.status)))]
               .filter(match).map((r) => (

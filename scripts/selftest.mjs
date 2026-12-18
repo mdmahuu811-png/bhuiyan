@@ -4164,7 +4164,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i319 dispute ui state amount proof reason notify both danger',adm319.includes('disputeMoneyLine389') /* i389 breakdown supersedes at-stake label */&&adm319.includes('Order state:')&&adm319.includes('none submitted')&&adm319.includes('disputeReason319')&&adm319.includes('confirmedAmountCents319: cents319')&&adm319.includes('closed without release')&&adm319.includes('marginTop: 16')&&adm319.includes('Danger zone'));
  ok('i319 ticket support identity owner-gmail only',st319.includes('OWNER_ADMIN_EMAIL319 = "mdmahuu811@gmail.com"')&&st319.includes('ticket-status-admin-only319')&&st319.includes('ticket-not-yours319')&&!st319.includes('from: status313 ? "Support"'));
  ok('i319 ticket reply rules anti-impersonation allowlist',rl319.includes("keys().hasOnly(['from','fromUid','text','at'])")&&rl319.includes('support|admin|iftopia|official|staff|moderator')&&st319.includes('/(support|admin|iftopia|official|staff|moderator)/i'));
- ok('i319 adminNotes admin-only + note moves atomically + tolerant merge',rl319.includes('match /adminNotes/{orderId}')&&st319.includes('doc(db, "adminNotes", order.id)')&&st319.includes('countedViewsNote319: note319')&&st319.includes('tolerant fallback: legacy adminNote stands')&&st319.includes('admin-note-rules-pending319')&&!st319.includes('...(note.trim() ? { adminNote:'));
+ ok('i319 adminNotes admin-only + note moves atomically + tolerant merge',rl319.includes('match /adminNotes/{orderId}')&&st319.includes('doc(db, "adminNotes", order.id)')&&st319.includes('countedViewsNote319: noteAll402r14')&&st319.includes('tolerant fallback: legacy adminNote stands')&&st319.includes('admin-note-rules-pending319')&&!st319.includes('...(note.trim() ? { adminNote:'));
  ok('i319 mapOrder admin flag strips promoter reads',st319.includes('admin319 = false')&&st319.includes('mapOrder(id, d, true)')&&st319.includes('adminFlag: admin319 ?'));
  ok('i319 reportStatus id+same-batch bound',rl319.includes("id.matches('RPT-[A-Z0-9]{10}')")&&rl319.includes('existsAfter(/databases/$(database)/documents/reports/$(id))')&&rl319.includes('same-batch reports/{id} doc'));
  ok('i319 dispute rules open-resolved reason sealed',rl319.includes("in ['resolved-promoter','resolved-closed']")&&rl319.includes("get('resolutionReason319', '').size() >= 3")&&rl319.includes('resolved dispute is sealed'));
@@ -5125,7 +5125,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    &&adm381.includes('adminEnter381(e.key, e.nativeEvent.isComposing, "send")')
    &&!adm381.includes('<form'));
  ok('i381 backup preflight estimate scope progress compact',adm381.includes('fetchBackupCounts381(scope381)')
-   &&adm381.includes('backupEstimate381(totals381, BACKUP_CAP380)')
+   &&adm381.includes('backupEstimate381(totals381, BACKUP_CAP380, backupPart402)')
    &&adm381.includes('BACKUP_COLS381.map')&&adm381.includes('onProgress381')
    &&adm381.includes('JSON.stringify(b)')&&!adm381.includes('JSON.stringify(b, null, 1)')
    &&st381.includes('BACKUP_COLS381')&&st381.includes('scope381'));
@@ -6599,7 +6599,7 @@ ok("i402r12 sw dirty-gate no unconditional skipWaiting telemetry capture rate au
  ok('i402r13 recount upward link/registry/rate override',
    st13.includes('recount-upward-override-required402r13')
    &&st13.includes('entry385.override402r13')
-   &&st13.includes('views402r13 * rate402r13 / 10000')
+   &&st13.includes('amountRateGate402r14')&&st13.includes('rateCentsOfOrder402r14(d386)')
    &&adm13.includes('recount-upward-override-required402r13'));
  ok('i402r13 deletionRequest owner requested-only rules',
    rl13.includes("deletionRequest.get('status','') == 'requested'")
@@ -6688,9 +6688,10 @@ ok("i402r12 sw dirty-gate no unconditional skipWaiting telemetry capture rate au
     excluded398:['threads'],
     data:{orders:[{id:'o3'}],users:[]}}, cols13,
     Date.parse('2026-12-18T12:00:00Z'));
-  ok('i402r13 sim verify complete final part not partial/problem',
-    completePart13.ok===true&&completePart13.partial398===false
-    &&completePart13.problems.length===0);
+  ok('i402r13 sim verify complete final part is labelled slice (r14)',
+    completePart13.part402===2&&completePart13.partial398===true
+    &&completePart13.problems.length===0
+    &&completePart13.warnings.some(x=>x.includes('slice')));
   const badManifest13=vb13({at:'2026-12-18T00:00:00.000Z',
     scope381:'all',part402:1,cap380:5000,truncated:[],
     failed:['users'],partial402r11:['users'],
@@ -6704,10 +6705,154 @@ ok("i402r12 sw dirty-gate no unconditional skipWaiting telemetry capture rate au
     &&badManifest13.partial398===true);
  } finally { unlinkSync(tmp13); }
 }
+
+{ // i402r14 round14: reconciliation cross-check, backup drill/part,
+  // audit intent/outbox, sticky/badge/mobile, views×rate gate,
+  // paid-synonym terminal, allocatable payout ceiling, claim session
+ const st14=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
+   adm14=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
+ ok('i402r14 sticky offsets match real shell header',
+   adm14.includes('--adm371-hdr:67px')
+   &&!adm14.includes('--adm371-hdr:92px')
+   &&!adm14.includes('--adm371-hdr:52px')
+   &&adm14.includes('env(safe-area-inset-top) + 75px')
+   &&!adm14.includes('top: 8, zIndex: 7')
+   &&adm14.includes('overscroll-behavior-x:contain')
+   &&adm14.includes('.adm339-check{width:44px;height:44px;')
+   &&adm14.includes('scroll-margin-top:calc(var(--adm371-hdr)'));
+ ok('i402r14 More badge composition named + floor/unknown honest',
+   adm14.includes('disputes + ')&&adm14.includes('reports waiting')
+   &&adm14.includes('"+?"')
+   &&adm14.includes('Dispute queue · ')
+   &&adm14.includes('Guest reports queue · '));
+ ok('i402r14 claim session per-load never sessionStorage-cloned',
+   adm14.includes('s402-load')
+   &&!adm14.includes('sessionStorage.getItem("iftopia-claim-session402")')
+   &&adm14.includes('duplicate-tab clones sessionStorage'));
+ ok('i402r14 audit intent + audit-before-notify + outbox fixes',
+   adm14.includes('bhuiyan-audit-intent402r14')
+   &&adm14.includes('-unconfirmed402r14')
+   &&adm14.indexOf('audit immediately after commit, BEFORE notify')
+     < adm14.indexOf('await createNotification308', adm14.indexOf('audit immediately after commit'))
+   &&st14.includes('arr402r12.slice(98)')
+   &&st14.includes('outbox copy must carry BLOCKED')
+   &&st14.includes('[...q402r11].reverse().slice(0, 20)')
+   &&st14.includes('never evict remote-failed first')
+   &&adm14.includes('flushAuditOutbox402r11().catch'));
+ ok('i402r14 backup part-aware estimate/drill/exclusions/startedAt',
+   adm14.includes('backupEstimate381(totals381, BACKUP_CAP380, backupPart402)')
+   &&adm14.includes('Restore drill (zero writes)')
+   &&adm14.includes('live drift not compared')
+   &&st14.includes('startedAt402r14')
+   &&st14.includes('"Firebase Storage files"')
+   &&st14.includes('"adminClaims"')
+   &&st14.includes('part ${part402r13} is beyond the end'));
+ ok('i402r14 reconciliation boards/drift/after-cap surfaced',
+   st14.includes('reconCheck402r14')
+   &&st14.includes('paidDriftCents402r14')
+   &&st14.includes('unknownRemain385 >= 0')
+   &&adm14.includes('boards disagree')
+   &&adm14.includes('Coverage after committed cap exposure'));
+ ok('i402r14 views×rate gate approve+recount, paid synonyms, alloc ceiling',
+   st14.includes('ratePerMillionCents239')
+   &&st14.includes('approve-rate-override-required402r14')
+   &&adm14.includes('withRateOverride402r14')
+   &&(st14.split('orderMoneyState98(').length-1)>=8
+   &&st14.includes('never reserve unallocatable money')
+   &&st14.includes('alloc402r14.totalRemaining'));
+ ok('i402r12 kill save fail-closed preserve + mark-failed claim guard (was dead after exit)',
+   st14.includes('fail-closed preserve')
+   &&st14.includes('mark-failed must not bypass a payout claim')
+   &&adm14.includes('claimSession402 })'));
+ const grab14=(name)=>{ const i=st14.indexOf('export function '+name);
+   return st14.slice(i, st14.indexOf('\n}\n', i)+3); };
+ const pure14=st14.slice(st14.indexOf('// i381-pure-start'),
+     st14.indexOf('// i381-pure-end'))+'\n'
+   +st14.slice(st14.indexOf('// i382-pure-start'),
+     st14.indexOf('// i382-pure-end'))+'\n'
+   +grab14('reconCheck402r14')+'\n'
+   +grab14('orderMoneyState311')+'\n'
+   +grab14('allocatePayout311')+'\n'
+   +grab14('rateCentsOfOrder402r14')+'\n'
+   +grab14('suggestedAmountCents402r14')+'\n'
+   +grab14('amountRateGate402r14');
+ const tmp14=join(root,'.selftest-i402r14.mjs');
+ writeFileSync(tmp14, ts.transpileModule(pure14,
+   { compilerOptions:{ module:ts.ModuleKind.ESNext,
+     target:ts.ScriptTarget.ES2022 } }).outputText);
+ try {
+  const m14=await import(tmp14+'?v='+Date.now());
+  ok('i402r14 sim backup estimate part-aware + beyond-end zero',
+    m14.backupEstimate381({a:6000},5000,1).docs===5000
+    &&m14.backupEstimate381({a:6000},5000,2).docs===1000
+    &&m14.backupEstimate381({a:6000},5000,3).docs===0
+    &&m14.backupEstimate381({a:6000},5000,2).truncatedCols.length===0);
+  const emptyPart14=m14.verifyBackup382({at:'2026-12-18T00:00:00.000Z',
+    startedAt402r14:'2026-12-18T00:00:00.000Z',scope381:'all',
+    part402:99,cap380:2,truncated:[],failed:[],partial402r11:[],
+    counts:{orders:0,users:0},totals380:{orders:3,users:0},
+    manifest402r11:{included:['orders','users'],excluded:[]},
+    excluded398:[],data:{orders:[],users:[]}},['orders','users'],
+    Date.parse('2026-12-18T12:00:00Z'));
+  ok('i402r14 sim verify empty beyond-end part is problem, part named',
+    emptyPart14.part402===99&&emptyPart14.partial398===true
+    &&emptyPart14.problems.some(x=>x.includes('beyond the end')));
+  const drillCols14=['orders','campaigns','applications',
+    'payoutRequests','campaignFunding','disputes'];
+  const drill14=m14.verifyBackup382({at:'2026-12-18T00:00:00.000Z',
+    startedAt402r14:'2026-12-18T00:00:00.000Z',scope381:'all',
+    part402:1,cap380:5000,truncated:[],failed:[],partial402r11:[],
+    counts:{orders:1,campaigns:1,applications:1,payoutRequests:1,
+      campaignFunding:1,disputes:1},
+    totals380:{orders:1,campaigns:1,applications:1,payoutRequests:1,
+      campaignFunding:1,disputes:1},
+    manifest402r11:{included:drillCols14,excluded:[]},excluded398:[],
+    data:{orders:[{id:'o1',campaignId:'c1',applicationId:'a1',
+        amountCents:1000,paidCents311:400,
+        createdAt:{type:'firestore/timestamp/1.0',seconds:1}}],
+      campaigns:[{id:'c1',budgetCents:5000}],
+      applications:[{id:'a1',campaignId:'c1'}],
+      payoutRequests:[{id:'p1',amountCents:800,paidCents322:300}],
+      campaignFunding:[{id:'f1',amountCents:5000}],
+      disputes:[{id:'d1',orderId:'missing'}]}},
+    drillCols14,Date.parse('2026-12-18T12:00:00Z'));
+  ok('i402r14 sim restore drill money/typed/orphan counts zero-write',
+    drill14.drill402r14.ordersAmountCents===1000
+    &&drill14.drill402r14.ordersPaidCents===400
+    &&drill14.drill402r14.payoutGrossCents===800
+    &&drill14.drill402r14.payoutPaidCents===300
+    &&drill14.drill402r14.campaignBudgetCents===5000
+    &&drill14.drill402r14.fundingCents===5000
+    &&drill14.drill402r14.typedValues===1
+    &&drill14.drill402r14.orphanDisputes===1
+    &&drill14.drill402r14.orphanOrders===0);
+  const rc14=m14.reconCheck402r14({liabilityOwed:1000,moneyOwed:900,
+    liabilityCoverage:5000,moneyCoverage:5000,payoutPaid:700,
+    ordersPaid:650,capExposure:6000});
+  ok('i402r14 sim reconciliation diffs/drift/after-cap',
+    rc14.owedDiff===100&&rc14.coverageDiff===0&&rc14.paidDrift===50
+    &&rc14.coverageAfterCap===-1000&&rc14.warnings.length===3);
+  ok('i402r14 sim rate gate select-shaped order (cents239, no decimal)',
+    m14.rateCentsOfOrder402r14({ratePerMillionCents239:1500})===1500
+    &&m14.suggestedAmountCents402r14(1000,1500)===2
+    &&m14.amountRateGate402r14({views:1000,amountCents:40000,rateCents:1500}).ok===false
+    &&m14.amountRateGate402r14({views:1000,amountCents:2,rateCents:1500}).ok===true
+    &&m14.amountRateGate402r14({views:100000,amountCents:15000,rateCents:1500}).ok===false
+    &&m14.amountRateGate402r14({views:100000,amountCents:150,rateCents:1500}).ok===true
+    &&m14.amountRateGate402r14({views:1000,amountCents:100,rateCents:0}).ok===false
+    &&m14.amountRateGate402r14({views:1000,amountCents:100,rateCents:0,overrideReason:'bonus agreed'}).ok===true);
+  ok('i402r14 sim paid synonyms available in 311, pending still available',
+    m14.orderMoneyState311('paid out')==='available'
+    &&m14.orderMoneyState311('DISBURSED')==='available'
+    &&m14.orderMoneyState311('pending payment')==='available'
+    &&m14.orderMoneyState311('approved')==='pending');
+  const alloc14=m14.allocatePayout311([
+    {id:'paid1',status:'paid',amountCents:10000,paidCents311:0},
+    {id:'pend1',status:'pending payment',amountCents:5000,paidCents311:0}],5100);
+  ok('i402r14 sim allocatable ceiling excludes legacy paid gross',
+    alloc14.totalRemaining===5000
+    &&alloc14.alloc.reduce((n,a)=>n+a.addCents,0)===5000);
+ } finally { unlinkSync(tmp14); }
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
-
-ok("i402r12 kill save fail-closed preserve + mark-failed claim guard",
-  R340("src/lib/store.ts").includes("fail-closed preserve")
-  && R340("src/lib/store.ts").includes("mark-failed must not bypass a payout claim")
-  && R340("src/app/dashboard/admin/page.tsx").includes("claimSession402 })"));
