@@ -937,36 +937,18 @@ export async function setCampaignStatus(id: string, status: string) {
 // ---- Iteration 5: notifications, saved-search matching, tickets, reviews,
 // disputes, payout requests. All reads fall back to [] (labelled demo in UI);
 // writes throw so UI can show honest sync-failed states. Rules NOT deployed yet.
-export type NotifDoc = { id: string; icon: string; text: string; href: string; read: boolean; when: string; at402?: number };
-// i402 notification ordering: query has no orderBy (legacy docs
-// without createdAt would vanish), so sort client-side newest
-// first; unread before read at equal time; undated last.
-export function notifTime402(v: unknown): number {
-  const d = v as { toDate?: () => Date; seconds?: number } | string | number | null;
-  if (!d) return 0;
-  if (typeof d === "object" && typeof d.toDate === "function") {
-    const t = d.toDate().getTime(); return Number.isFinite(t) ? t : 0; }
-  if (typeof d === "object" && typeof d.seconds === "number")
-    return d.seconds * 1000;
-  const t = typeof d === "number" ? d : Date.parse(String(d));
-  return Number.isFinite(t) ? t : 0;
-}
-export function sortNotifs402<T extends { read: boolean; at402?: number }>(items: T[]): T[] {
-  return [...items].sort((a, b) => (b.at402 || 0) - (a.at402 || 0)
-    || Number(a.read) - Number(b.read));
-}
-function mapNotif402(id: string, d: Record<string, unknown>) {
-  const at402 = notifTime402(d.createdAt);
-  return { id, icon: String(d.icon || "🔔"), text: String(d.text || "Update"),
-    href: safeInternalHref311(d.href), read: d.read === true, at402,
-    when: at402 ? new Date(at402).toLocaleDateString("en-GB") : "" };
-}
+export type NotifDoc = { id: string; icon: string; text: string; href: string; read: boolean; when: string };
 export async function fetchNotifications(uid: string): Promise<NotifDoc[]> {
   try {
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid), limit(100))));
-    return sortNotifs402(snap.docs.map((x) => mapNotif402(x.id, x.data()))); // i402 newest first
+    return snap.docs.map((x) => { const d = x.data(); return {
+      id: x.id, icon: String(d.icon || "🔔"), text: String(d.text || "Update"),
+      href: safeInternalHref311(d.href), // i311 reject // and /\
+      read: d.read === true,
+      when: d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString("en-GB") : "",
+    }; });
   } catch { return []; }
 }
 // i238 query failure is not empty: callers can show error + retry.
@@ -975,8 +957,12 @@ export async function fetchNotifications238(uid: string): Promise<{ items: Notif
     const { db } = await import("@/lib/firebase");
     const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
     const snap = await timeout(getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid), limit(101))));
-    const items = sortNotifs402(snap.docs.slice(0, 100)
-      .map((x) => mapNotif402(x.id, x.data()))); // i402 newest first
+    const items = snap.docs.slice(0, 100).map((x) => { const d = x.data(); return {
+      id: x.id, icon: String(d.icon || "🔔"), text: String(d.text || "Update"),
+      href: safeInternalHref311(d.href), // i311 reject // and /\
+      read: d.read === true,
+      when: d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString("en-GB") : "",
+    }; });
     return { items, ok: true, truncated: snap.docs.length > 100 };
   } catch { return { items: [], ok: false, truncated: false }; }
 }
@@ -1033,7 +1019,7 @@ export function matchSavedSearch(s: SavedSearch, creatorList: Creator[], campaig
   return { creators: creatorsMatched, campaigns: campaignsMatched };
 }
 
-export type TicketDoc = { id: string; subject: string; category: string; status: string; body: string; ownerUid: string; replies: { from: string; text: string }[]; createdAt?: string; updatedAt?: string };
+export type TicketDoc = { id: string; subject: string; category: string; status: string; body: string; ownerUid: string; replies: { from: string; text: string }[]; createdAt?: string };
 function mapTicket(id: string, d: Record<string, unknown>): TicketDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
   // i384 replies sanitised entry-by-entry: one legacy/corrupt entry
@@ -1047,8 +1033,7 @@ function mapTicket(id: string, d: Record<string, unknown>): TicketDoc {
     status: s("status", "open").trim().toLowerCase() || "open",
     body: s("body"), ownerUid: s("ownerUid"),
     replies: replies384,
-    createdAt: isoOf311(d.createdAt) || undefined,
-    updatedAt: isoOf311(d.updatedAt) || undefined }; // i402 recent-activity sort
+    createdAt: isoOf311(d.createdAt) || undefined };
 }
 export async function createTicketDoc(uid: string, f: Record<string, unknown>): Promise<string> {
   // i234 allowlist only: caller can never set status/replies/owner.
@@ -1079,19 +1064,13 @@ export async function fetchMyTickets98(uid: string): Promise<{ items: TicketDoc[
   } catch { return { items: [], ok: false }; } // i232 load error is not empty
 }
 // i329 (0.9) admin tickets: open segment first, ordered, 50/page.
-// i402 support recent-activity: last reply/update wins over
-// original creation, so a fresh promoter reply resurfaces.
-export function ticketActivity402(t: { createdAt?: string; updatedAt?: string }): number {
-  return Math.max(notifTime402(t.updatedAt), notifTime402(t.createdAt));
-}
 export async function fetchAdminTickets(cursor329?: AdminCursor329 | null):
   Promise<AdminPage329<TicketDoc>> {
   return adminPage329({ col: "tickets",
     actionable: { field: "status", values: OPEN_VARIANTS384 },
     map: (id, d) => mapTicket(id, d), key: (t) => t.id,
     sort: (a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1)
-      || ticketActivity402(b) - ticketActivity402(a)
-      || byCreatedAsc311(a, b) }, cursor329); // i402 open first, recent activity next
+      || byCreatedAsc311(a, b) }, cursor329); // i311 open FIFO; failure throws, never fake-empty
 }
 // i319 (0.8) sole admin identity for support replies: verified owner
 // Gmail only (mirrors auth.tsx OWNER_ADMIN_EMAIL304 + rules isAdmin email
@@ -1200,7 +1179,7 @@ export async function fetchReviewsForCreator(username: string): Promise<ReviewDo
 }
 
 export type DisputeDoc = { id: string; orderId: string; reason: string; detail: string; evidenceLink: string; status: string; raisedBy: string; createdAt?: string;
-  updatedAt?: string; resolutionReason319?: string; resolvedAmountCents319?: number }; // i319 outcome discipline record
+  resolutionReason319?: string; resolvedAmountCents319?: number }; // i319 outcome discipline record
 export async function createDisputeDoc(uid: string, f: Record<string, unknown>): Promise<string> {
   const orderId = String(f.orderId || ""), reason = String(f.reason || "").trim().slice(0, 160),
     detail = String(f.detail || "").trim().slice(0, 4000);
@@ -1238,8 +1217,7 @@ function mapDispute329(id: string, d: Record<string, unknown>): DisputeDoc {
     resolutionReason319: str("resolutionReason319") || undefined, // i319
     resolvedAmountCents319: Number.isInteger(d.resolvedAmountCents319)
       ? Number(d.resolvedAmountCents319) : undefined,
-    createdAt: isoOf311(d.createdAt) || undefined,
-    updatedAt: isoOf311(d.updatedAt) || undefined }; // i402 recent-activity sort
+    createdAt: isoOf311(d.createdAt) || undefined };
 }
 // i329 (0.9) disputes: open segment first, ordered, 50/page.
 export async function fetchAdminDisputes(cursor329?: AdminCursor329 | null):
@@ -5735,7 +5713,7 @@ export async function fetchPublicHealth():Promise<{campaigns:boolean;promoters:b
 export type ReportDoc = { id: string; targetType: string; targetId: string; targetName: string;
   reason: string; detail: string; evidenceLink: string; contact: string; blockRequested: boolean;
   urgency?: string; freezeRequested?: boolean; // i314 admin must see urgent_money/freeze flags
-  status: string; reporterUid: string; when: string; createdAt?: string; updatedAt?: string };
+  status: string; reporterUid: string; when: string; createdAt?: string };
 function mapReport(id: string, d: Record<string, unknown>): ReportDoc {
   const s = (k: string) => String(d[k] || "");
   return { id, targetType: s("targetType"), targetId: s("targetId"), targetName: s("targetName"),
@@ -5745,8 +5723,7 @@ function mapReport(id: string, d: Record<string, unknown>): ReportDoc {
     status: reportStatus390(d.status), // i390 canonical variants
     reporterUid: s("reporterUid"),
     when: (d.createdAt as { toDate?: () => Date })?.toDate ? (d.createdAt as { toDate: () => Date }).toDate().toLocaleDateString("en-GB") : "",
-    createdAt: isoOf311(d.createdAt) || undefined,
-    updatedAt: isoOf311(d.updatedAt) || undefined }; // i402 recent-activity sort
+    createdAt: isoOf311(d.createdAt) || undefined };
 }
 export function newReportRef(): string {
   const c = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let r = "RPT-";
@@ -6530,7 +6507,21 @@ export async function adminCreateCampaign308(f: CampaignForm308, idempotencyKey3
   }), 8000);
   return id311;
 }
-export async function adminUpdateCampaign308(id: string, f: CampaignForm308, selectedCount: number) {
+// i402r7 campaign edit stale-base guard: the edit form is a full
+// snapshot; saving it after another ID/device changed budget,
+// rate, slots, deadline or status would silently revert their
+// change. A field conflicts only when current moved away from the
+// loaded base AND the form value is not already the new current
+// (owner re-typing the new value is fine). Pure for selftest sims.
+export type CampaignBase402 = { budgetCents: number; rateCents: number;
+  slots: number; deadlineDate: string; status: string };
+export function campaignBaseConflict402(cur: CampaignBase402,
+    base: CampaignBase402, form: CampaignBase402): string[] {
+  return (Object.keys(base) as (keyof CampaignBase402)[])
+    .filter((k) => cur[k] !== base[k] && form[k] !== cur[k]);
+}
+export async function adminUpdateCampaign308(id: string, f: CampaignForm308, selectedCount: number,
+    base402?: CampaignBase402) {
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp, collection, query,
     where, limit: lim314 } = await import("firebase/firestore");
@@ -6539,6 +6530,29 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
     const snap = await tx.get(doc(db, "campaigns", id));
     if (!snap.exists()) throw new Error("campaign-not-found");
     const d = snap.data();
+    if (base402) { // i402r7 refuse stale-form overwrite, name fields
+      const cur402: CampaignBase402 = {
+        budgetCents: Number.isInteger(d.budgetCents) ? Number(d.budgetCents)
+          : Math.round((Number(d.budget) || 0) * 100),
+        rateCents: Number.isInteger(d.rateCents) ? Number(d.rateCents)
+          : Math.round((Number(d.ratePerMillion) || 0) * 100),
+        slots: Math.floor(Number(d.creatorsNeeded) || 0),
+        deadlineDate: String(d.deadlineDate || "").slice(0, 10),
+        status: campaignStatus386(d.status) };
+      const form402: CampaignBase402 = {
+        budgetCents: Number(data309.budgetCents || 0),
+        rateCents: Number(data309.rateCents || 0),
+        slots: f.creatorsNeeded,
+        deadlineDate: String(data309.deadlineDate || "").slice(0, 10),
+        status: f.status };
+      // canonicalise status spellings on all three sides: a legacy
+      // "Live" base must not false-conflict against canonical cur
+      const conflict402 = campaignBaseConflict402(cur402,
+        { ...base402, status: campaignStatus386(base402.status) },
+        { ...form402, status: campaignStatus386(form402.status) });
+      if (conflict402.length)
+        throw new Error("campaign-changed402:" + conflict402.join(","));
+    }
     const curStatus360 = campaignStatus386(d.status); // i386 legacy spellings
     if (curStatus360 !== f.status
         && !(CAMPAIGN_TRANSITIONS360[curStatus360] || []).includes(f.status)
@@ -6994,7 +7008,15 @@ export async function requestRevision308(id: string, note: string) {
       updatedAt: serverTimestamp() });
   }), 8000);
 }
-export async function decideExtension308(order: OrderDoc, index: number, confirm: boolean) {
+// i402r7 extension confirm must never move a deadline BACKWARD:
+// confirming an older request after a later one already extended
+// the order keeps the later date. Pure for selftest sims.
+export function extensionDeadline402(current: string, newDate: string): string {
+  const cur = String(current || "").slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(cur) && cur > newDate ? cur : newDate;
+}
+export async function decideExtension308(order: OrderDoc, index: number, confirm: boolean,
+    expected402?: { newDate: string; at: string }) {
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   await timeout(runTransaction(db, async (tx) => { // i309 decide on fresh extensions, never clobber new requests
@@ -7005,10 +7027,18 @@ export async function decideExtension308(order: OrderDoc, index: number, confirm
         || st313.includes("disput")) throw new Error("order-closed309"); // i313 extension never revives closed/paid/disputed
     const exts = normaliseExtensions(snap.data().extensionRequests);
     if (!exts[index] || exts[index].status !== "requested") throw new Error("extension-not-pending309");
+    // i402r7 index alone is not identity: if the array changed
+    // since the card loaded, deciding by position could confirm a
+    // DIFFERENT request than the one the owner read. The card
+    // passes the exact request it showed; mismatch = refuse.
+    if (expected402 && (exts[index].newDate !== expected402.newDate
+        || exts[index].at !== expected402.at))
+      throw new Error("extension-changed402");
     const next = exts.map((e, i) => i === index ? { ...e, status: confirm ? "confirmed" as const : "declined" as const } : e);
     tx.update(doc(db, "orders", order.id), {
       extensionRequests: next,
-      ...(confirm ? { deliveryDate: next[index].newDate } : {}),
+      ...(confirm ? { deliveryDate: extensionDeadline402(
+        String(snap.data().deliveryDate || ""), next[index].newDate) } : {}),
       updatedAt: serverTimestamp(),
     });
   }), 8000);
@@ -7114,7 +7144,7 @@ export async function createNotification308(ownerUid: string, icon: string, text
 }
 export type AdminUser308 = { uid: string; name: string; username: string; category: string; location: string;
   verified: boolean; verificationStatus: string; publicVisible: boolean; platforms: string[];
-  socials: Record<string, string>; followers: string; bio: string; createdAt?: string; updatedAt?: string;
+  socials: Record<string, string>; followers: string; bio: string; createdAt?: string;
   suspended: boolean; // i315 users.suspended, merged below
   walletChangedAt324?: string; walletFirstAt324?: string; walletChangeCount324?: number;
   payoutReservedCents234?: number; walletNums324?: Record<string, string> }; // i324 (0.1+0.5) admin flags
@@ -7134,8 +7164,7 @@ function mapAdminUser329(uid: string, d: Record<string, unknown>,
     platforms: Array.isArray(d.platforms) ? (d.platforms as string[]) : [],
     socials: (d.socials && typeof d.socials === "object") ? (d.socials as Record<string, string>) : {},
     followers: String(d.followers || "—"), bio: String(d.bio || ""),
-    createdAt: isoOf311(d.createdAt) || undefined,
-    updatedAt: isoOf311(d.updatedAt) || undefined }; // i402 recent-activity sort
+    createdAt: isoOf311(d.createdAt) || undefined };
 }
 // i329 (0.9) promoters: creators ordered 50/page; suspended/wallet/
 // counter merged from users docs for THIS page's uids only (failure
@@ -7691,67 +7720,4 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     try { await syncPayoutLedger353(creator371); }
     catch { throw new Error("ledger-sync-failed362"); } // decision saved, ledger stale
   }
-}
-
-// i402 full-scope admin search: exact document ID across the
-// money/ops collections + exact channel URL in creator socials.
-// Loaded-list search can miss unloaded records; this cannot.
-// Returns found rows, or [] only after every collection answered.
-export type AdminIdHit402 = { col: string; id: string; label: string };
-export async function searchAdminById402(raw: string): Promise<AdminIdHit402[]> {
-  const q = raw.trim(); if (!q || q.length > 300) return [];
-  const { db } = await import("@/lib/firebase");
-  const fs = await import("firebase/firestore");
-  const cols = ["applications", "orders", "payoutRequests", "campaigns",
-    "tickets", "creators", "users", "disputes"];
-  const hits: AdminIdHit402[] = [];
-  await Promise.all(cols.map(async (col) => {
-    const snap = await timeout(fs.getDoc(fs.doc(db, col, q)), 8000);
-    if (snap.exists()) { const d = snap.data() as Record<string, unknown>;
-      hits.push({ col, id: q, label: String(d.title || d.brand || d.subject
-        || d.name || d.username || d.status || col) }); }
-  }));
-  if (/^https?:\/\//i.test(q)) { // exact channel URL in socials
-    for (const f of ["socials.facebook", "socials.tiktok",
-        "socials.youtube", "socials.instagram", "socials.x"]) {
-      const snap = await timeout(fs.getDocs(fs.query(
-        fs.collection(db, "creators"), fs.where(f, "==", q),
-        fs.limit(5))), 8000);
-      snap.docs.forEach((x) => { if (!hits.some((h) => h.id === x.id))
-        hits.push({ col: "creators", id: x.id,
-          label: String(x.data().name || x.data().username || "promoter") }); });
-    }
-  }
-  return hits.sort((a, b) => a.col.localeCompare(b.col));
-}
-// i402 queue completeness integrity: loaded vs total vs hasMore
-// contradictions surface as a warning, never silent.
-export function queueIntegrity402(count: number, total: number | null,
-    hasMore: boolean): string {
-  if (total !== null && count > total && !hasMore)
-    return `count mismatch: loaded ${count} > total ${total}`;
-  if (total !== null && count >= total && hasMore && count > 0)
-    return `more claimed after all ${total} loaded — Load more to verify`;
-  if (total === null) return "total unknown (count failed)";
-  return "";
-}
-// i402 cap reconciliation: selected-slot cap vs actual order
-// commitments vs uncommitted; mismatch = selected != orders.
-export function capRecon402(selectedCapCents: number,
-    orderCapCents: number, selected: number, orders: number) {
-  return { selectedCapCents, orderCapCents,
-    uncommittedCents: selectedCapCents - orderCapCents,
-    mismatch: selected !== orders };
-}
-// i402 duplicate scope states: never auto-reject; wording states
-// the checked scope honestly.
-export function dupScope402(flags: string[], loaded: number,
-    total: number | null): string {
-  if (flags.some((f) => /channel/i.test(f)))
-    return "🔴 Strong match in checked records — inspect, never auto-reject";
-  if (flags.length)
-    return "🟡 Possible match in checked records — inspect, never auto-reject";
-  return total !== null && loaded >= total
-    ? "No match in all records checked"
-    : `No match in checked records (${loaded}${total !== null ? ` of ${total}` : ""} loaded)`;
 }

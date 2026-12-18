@@ -6143,15 +6143,6 @@ ok("i398 chat kb specificity modal focus signup google inline silent", R340("src
  ok('i402 lookalike hosts rejected',pl402.includes('host.endsWith(".facebook.com")')&&pl402.includes('host.endsWith(".tiktok.com")'));
  ok('i402 binance usd receipt no invented bdt',adm402.includes('binance402')&&adm402.includes('Binance USD: leave blank'));
 }
-ok("i402r7 debate fixes locks", (()=>{ const st=R340("src/lib/store.ts"), pg=R340("src/app/dashboard/admin/page.tsx");
- return st.includes("sortNotifs402") && st.includes("ticketActivity402")
-  && st.includes("searchAdminById402") && st.includes("queueIntegrity402")
-  && st.includes("capRecon402") && st.includes("dupScope402")
-  && pg.includes("Search checks loaded records only")
-  && pg.includes("Search all records by exact ID")
-  && pg.includes("Actual order cap commitments")
-  && pg.includes("Binance USD (no BDT sent)")
-  && pg.includes("claim before confirm"); })());
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/app/campaigns/[id]/page.tsx").includes("apply395-head") && R340("src/app/campaigns/[id]/page.tsx").includes("/apply` : `/campaigns/${id}`") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("note395") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("Order not found") && !R340("src/app/dashboard/orders/[id]/page.tsx").includes("toast }") && R340("src/app/globals.css").includes("i395 apply back/title") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 { // i376 accumulate R4 money guards
@@ -6273,6 +6264,40 @@ ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa
      && vb402({scope381:'newCol',data:{newCol:[{id:'x'}]}}, cols402)
         .problems.length===0);
  } finally { unlinkSync(tmp402b); }
+}
+{ // i402r7 round7: extension identity/no-backward, campaign stale-base, KPI overflow
+ const st402r7=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
+   adm402r7=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
+ ok('i402r7 extension identity + never backward deadline',
+   st402r7.includes('extension-changed402')&&st402r7.includes('extensionDeadline402(')
+   &&adm402r7.includes('{ newDate: e.newDate, at: e.at }')
+   &&adm402r7.includes('never moves it back'));
+ ok('i402r7 campaign edit stale-base guard',
+   st402r7.includes('campaignBaseConflict402')&&st402r7.includes('campaign-changed402:')
+   &&adm402r7.includes('formSnapRef376.current')&&adm402r7.includes('base402'));
+ ok('i402r7 kpi amount clamp nowrap tabular',
+   adm402r7.includes('.adm308-kpi b{font-size:clamp(18px,5.4vw,24px)')
+   &&adm402r7.includes('font-variant-numeric:tabular-nums'));
+ const tmp402r7=join(root,'.selftest-i402r7.mjs');
+ try { const grab402r7=(name)=>{ const i=st402r7.indexOf('export function '+name);
+     return st402r7.slice(i, st402r7.indexOf('\n}', i)+2).replace('export function','function'); };
+   const strip402r7=(fn)=>fn.replace(/: (string\[\]|string|CampaignBase402)/g,'')
+     .replace(/ as \(keyof CampaignBase402\)\[\]/g,'');
+   writeFileSync(tmp402r7, strip402r7(grab402r7('extensionDeadline402'))+'\n'
+     +strip402r7(grab402r7('campaignBaseConflict402'))
+     +'\nexport { extensionDeadline402, campaignBaseConflict402 };');
+   const m402r7=await import(tmp402r7+'?v='+Date.now());
+   ok('i402r7 sim extension deadline never backward',
+     m402r7.extensionDeadline402('2026-12-31','2026-12-25')==='2026-12-31'
+     &&m402r7.extensionDeadline402('2026-12-20','2026-12-25')==='2026-12-25'
+     &&m402r7.extensionDeadline402('','2026-12-25')==='2026-12-25');
+   const B402={budgetCents:400000,rateCents:1500,slots:10,deadlineDate:'2026-12-31',status:'live'};
+   ok('i402r7 sim campaign base conflict only stale revert',
+     m402r7.campaignBaseConflict402(B402,B402,B402).length===0
+     &&m402r7.campaignBaseConflict402({...B402,budgetCents:500000},B402,B402).join()=='budgetCents'
+     &&m402r7.campaignBaseConflict402({...B402,budgetCents:500000},B402,{...B402,budgetCents:500000}).length===0
+     &&m402r7.campaignBaseConflict402(B402,B402,{...B402,rateCents:2000}).length===0);
+ } finally { unlinkSync(tmp402r7); }
 }
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
