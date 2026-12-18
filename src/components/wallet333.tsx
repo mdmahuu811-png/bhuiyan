@@ -6,7 +6,7 @@
 // dollar only, no balance/history duplicate. Binance UID / email destination.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { DashShell } from "@/components/dash";
+import { DashShell, statusIcon401 } from "@/components/dash";
 import { useLang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { PAY75, PayLogo75 } from "@/components/pay75";
@@ -26,7 +26,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
   const [w, setW] = useState<Wallet150>(emptyWallet150);
   const [hydrated, setHydrated] = useState(false); const [syncErr397, setSyncErr397] = useState(false); const [syncing397, setSyncing397] = useState(false); // i397 sync failure inline, no empty-vault flash
   const [edit, setEdit] = useState(""); const [draft148, setDraft148] = useState(""); const [draftName, setDraftName] = useState("");
-  const [step, setStep] = useState<"form" | "review">("form"); const [err, setErr] = useState("");
+  const [step, setStep] = useState<"form" | "review">("form"); const [err, setErr] = useState(""); const [saved401, setSaved401] = useState("");
   const [bal159, setBal159] = useState<{avail:number;pending:number;paid:number}|null>(null); const [hist159, setHist159] = useState<PayoutDoc[]>([]); const [hideBal159, setHideBal159] = useState(false);
   const [balErr275, setBalErr275] = useState(false); const [balRetry275, setBalRetry275] = useState(0); const [trunc311, setTrunc311] = useState(false); // i311 truncation surfaced like Earnings const [balRetry275, setBalRetry275] = useState(0); // i275 balance failure is visible + retryable, never silent dash
   const [shown, setShown] = useState<Record<string, boolean>>({}); const [confirmRemove, setConfirmRemove] = useState("");
@@ -103,7 +103,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
       updatedAt: { ...w.updatedAt, [m]: new Date().toISOString() }, def: w.def, removedAt, defAt: w.defAt };
     if (!ready150(next.def, next)) { next.def = PAY75.find((x) => ready150(x, next)) || ""; next.defAt = new Date().toISOString(); }
     if (!persistWallet150(uid, next)) { setErr(t("saveFail149")); return; }
-    setW(next); setEdit(""); setShown((s) => ({ ...s, [m]: false })); toast(t("savedWallet150")); push177(next);
+    setW(next); setEdit(""); setShown((s) => ({ ...s, [m]: false })); setErr(""); setSaved401(t("savedWallet150")); push177(next); // i401 inline saved word, toast was no-op
   }
   function remove(m: string) {
     const nums = { ...w.nums }; delete nums[m];
@@ -159,7 +159,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
             <small>{t("methodsReady149").replace("{n}", String(readyCount))} · {t("securityNote149")}</small></span>
         </>}
       </div>
-      {syncErr397 && <p className="load98-err" role="alert">{t("syncFail177")}</p>}{err && !edit && <p className="load98-err" role="alert">{err}</p>}
+      {saved401 && <p className="ok" role="status">✓ {saved401}</p>}{syncErr397 && <p className="load98-err" role="alert">{t("syncFail177")}</p>}{err && !edit && <p className="load98-err" role="alert">{err}</p>}
       <div className="wallet149-list" style={{ marginTop: 14 }}>
         {PAY75.map((m) => {
           const v = w.nums[m] || ""; const ready = ready150(m, w); const valid = validDest150(m, v);
@@ -176,9 +176,9 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
                     : !valid ? t("checkId149") : ""}
                     {w.updatedAt[m] && <>{valid && !needsName || !valid ? " · " : ""}{t("lastChanged149")} {fmtDate(w.updatedAt[m])}</>}</span>}
                 </span>
-                {isDef ? <span className="badge green">{t("default131")}</span>
-                  : ready ? <span className="badge green">{t("ready131")}</span>
-                  : needsName ? <span className="badge amber">{t("addName149")}</span> : null}
+                {isDef ? <span className="badge green">✓ {t("default131")}</span>
+                  : ready ? <span className="badge green">✓ {t("ready131")}</span>
+                  : needsName ? <span className="badge amber">◷ {t("addName149")}</span> : null}
                 {edit !== m && confirmRemove !== m && (
                 <span className="wallet149-actions w156-rowactions">
                   <button type="button" className="btn btn-ghost btn74" onClick={() => openEdit(m)}>{v ? t("edit149") : t("add149")}</button>
@@ -249,7 +249,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
             {!embedded333 && user && <section className="w159-history"><h3>{t("payoutHistory153")}</h3>
         {hist159.length ? hist159.map((x) => <div className="w159-hrow" key={x.id}>
           <span><b>{money159(x.amount)} → {x.method}</b><small>{fmtDate(x.createdAt)} · {x.reference || x.id.slice(0,8)}</small></span>
-          <span className={`badge ${payoutStatus98(x.status)==="paid" ? "green" : payoutStatus98(x.status)==="failed" ? "gray" : "amber"}`}>{t(payoutStatus98(x.status)==="paid" ? "statusPaid149" : payoutStatus98(x.status)==="failed" ? "statusFailed149" : payoutStatus98(x.status)==="unknown" ? "checkSupport149" : "statusProcessing149")}</span></div>)
+          <span className={`badge ${payoutStatus98(x.status)==="paid" ? "green" : payoutStatus98(x.status)==="failed" ? "gray" : "amber"}`}>{statusIcon401(payoutStatus98(x.status))}{t(payoutStatus98(x.status)==="paid" ? "statusPaid149" : payoutStatus98(x.status)==="failed" ? "statusFailed149" : payoutStatus98(x.status)==="unknown" ? "checkSupport149" : "statusProcessing149")}</span></div>)
         : <p className="pf73-help">{t("noHistory159")}</p>}
       </section>}
       </>}

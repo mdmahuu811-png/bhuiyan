@@ -283,13 +283,13 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
           visible; button always responds (toast explains $0) */}
       <div className="e153-next pay348-balance">
         <span className="pay348-balmain"><small>{t("availableBalance76")}</small><b>{showMoney ? fmt(availLeft98) : "—"}</b>
-          {(!showMoney || availLeft98 <= 0) && <small className="pay348-why" role="status">{t("requestReason150")}</small>}
+          {(!showMoney || availLeft98 <= 0) && <small id="pay401-why" tabIndex={-1} className="pay348-why" role="status">{t("requestReason150")}</small>}
           {availLeft98 > 0 && user && !readyMethods.length && <small className="pay348-why" role="status">{t("vaultEmpty150")}</small>}
         </span>
         {availLeft98 > 0 && user && !readyMethods.length
           ? <Link className="btn btn-purple btn74 pay348-req" href="/dashboard/payment?view=methods">{t("requestPayout76")}</Link>
           : <button type="button" className="btn btn-purple btn74 pay348-req" aria-disabled={!showMoney || availLeft98 <= 0}
-              onClick={() => { if (!showMoney || availLeft98 <= 0) toast(t("requestReason150")); else openPayout(); }}>{t("requestPayout76")}</button>}
+              onClick={() => { if (!showMoney || availLeft98 <= 0) { const el = document.getElementById("pay401-why"); el?.scrollIntoView({ block: "nearest", behavior: "smooth" }); el?.focus({ preventScroll: true }); } else openPayout(); }}>{t("requestPayout76")}</button>}
       </div>
       {/* i338 owner: methods row removed from Overview; Methods tab remains */}
       {/* i264 unknown money never hidden behind other states */}{showMoney && (reserved98 > 0 || checkingC > 0 || disputedC > 0 || unknownHeld247 > 0 || unknownOrder267 > 0) && <p className="earn149-total">{reserved98 > 0 && <> · {t("requestedHeld152")} {fmtC(reserved98)}</>}{unknownHeld247 > 0 && <> · {t("unknownHeld247").replace("{a}", fmtC(unknownHeld247))}</>}{unknownOrder267 > 0 && <> · {t("unknownOrder267").replace("{a}", fmtC(unknownOrder267))}</>}
@@ -382,7 +382,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
         ) : step149 === "confirm" ? (
           <div className="earn149-confirm">
             <span className="earn149-big">{fmt(amtNum)}</span>
-            <span><PayLogo75 method={method} w={64} h={32} /> <b>{method} {mask150(method, num)}</b>{/* batch4 confirm restates amount+method+masked destination */}
+            <span><PayLogo75 method={method} w={64} h={32} /> <b>{method} {mask150(method, num)}</b>
               {holder && method !== "Binance" && <span className="earn149-reason">{t("holder149")}: {holder}</span>}</span>
             <span className="earn149-reason">{t("availableAfter149")}: {fmt(Math.max(0, availLeft98 - amtNum))}</span>
             {method === "Binance" && <span className="earn149-reason" role="note">{{ en: "Binance pays to your UID or account email — never paste a wallet address, and check every digit: a wrong UID or someone else's email cannot be reversed.", bn: "Binance আপনার UID বা account email-এ পাঠায় — wallet address বসাবেন না, প্রতিটা digit মিলিয়ে দেখুন: ভুল UID বা অন্যের email ফেরত আনা যায় না।", hi: "Binance आपके UID या account email पर भेजता है — wallet address न डालें, हर digit जाँचें: ग़लत UID या किसी और का email वापस नहीं आता।", ne: "Binance तपाईंको UID वा account email मा पठाउँछ — wallet address नहाल्नुहोस्, हरेक digit जाँच्नुहोस्: गलत UID वा अरूको email फिर्ता आउँदैन।" }[lang]}</span>}
