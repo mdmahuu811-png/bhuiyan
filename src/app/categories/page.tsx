@@ -7,10 +7,10 @@ import { useLang, type Lang } from "@/lib/i18n";
 // string (never DOM concatenation), no supply/reach claim.
 const CATKEY273: Record<string, string> = { "Comedy & Entertainment": "catComedy63", "Beauty & Fashion": "catBeauty63", "Food & Cooking": "catFood63", "Tech & Gadgets": "catTech63", "Sports & Fitness": "catSports63", "Education": "catEdu63", "Village & Lifestyle": "catVillage63", "Business & Finance": "catBiz63", "Music & Dance": "catMusic63" };
 const L273: Record<Lang, Record<string, string>> = {
-  en: { title: "Categories", sub: "Browse promoter categories. Iftopia posts campaigns in each category; promoters earn per million counted views.", fold: "Promoter profiles" },
-  bn: { title: "ক্যাটাগরি", sub: "Promoter category দেখুন। Iftopia প্রতিটি category-তে campaign post করে; promoter-রা প্রতি million counted views-এ আয় করে।", fold: "Promoter profile" },
-  hi: { title: "श्रेणियाँ", sub: "Promoter category देखें। Iftopia हर category में campaign post करता है; promoter प्रति million counted views कमाते हैं।", fold: "Promoter profile" },
-  ne: { title: "श्रेणीहरू", sub: "Promoter category हेर्नुहोस्। Iftopia ले हरेक category मा campaign post गर्छ; promoter ले प्रति million counted views आम्दानी गर्छन्।", fold: "Promoter profile" },
+  en: { title: "Categories", sub: "Browse promoter categories. Promoters earn per million counted views on Iftopia campaigns.", fold: "Promoter profiles" },
+  bn: { title: "ক্যাটাগরি", sub: "Promoter category দেখুন। Iftopia campaign-এ promoter-রা প্রতি million counted views-এ আয় করে।", fold: "Promoter profile" },
+  hi: { title: "श्रेणियाँ", sub: "Promoter category देखें। Iftopia campaign में promoter प्रति million counted views कमाते हैं।", fold: "Promoter profile" },
+  ne: { title: "श्रेणीहरू", sub: "Promoter category हेर्नुहोस्। Iftopia campaign मा promoter ले प्रति million counted views आम्दानी गर्छन्।", fold: "Promoter profile" },
 };
 export default function CategoriesPage() {
   const { t, lang } = useLang(); const l = L273[lang];

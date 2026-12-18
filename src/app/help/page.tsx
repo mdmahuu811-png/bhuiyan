@@ -43,7 +43,7 @@ export default function HelpPage() {
               placeholder={t("helpSearch237")} value={q} maxLength={120} onChange={(e) => setQ(e.target.value)}
               aria-label={t("helpSearchLabel237")} />
           </div>
-          <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")} {t("helpType330")}</p>
+          <p style={{ textAlign: "center", color: "var(--gray)", margin: "0 0 14px" }}>{t("help50")} · {t("helpType330")}</p>
           <div className="chip-row help293-chips help294-pills help298-pills help299-pills" style={{ marginBottom: 40 }}>{/* i293 pills start at left with fade scroll cue, never cut both sides */}
             <button type="button" className={!topic233 ? "on" : ""} aria-pressed={!topic233} onClick={() => setTopic233("")}>{t("all49")}</button>
             {cats.map(([icon, title]) => (

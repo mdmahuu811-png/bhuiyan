@@ -261,7 +261,7 @@ function PlatTiles112({ platform }: { platform?: string }) {
 }
 
 export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved?: boolean; onSave?: () => void; applied?: boolean }) {
-  const { t } = useLang();
+  const { t } = useLang(); const { user: cardUser395, demo: cardDemo395 } = useAuth(); // i395 guest Apply path
   // i106 simple Ajgubi card: tile+category+status, title, brand,
   // desc, rate/max/budget/slots, deadline, Details + Apply + heart.
   // Eligibility/estimator live on the Details page, not on the card.
@@ -292,7 +292,9 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <div className="camp-cta72 camp84-cta">
         <Link href={`/campaigns/${encodeURIComponent(c.id)}`} className="btn btn-details72"><LineIcon name="eye" size={15} />{t("details108")}</Link>
         {/* i294 badge is the one Sample label; button names the blocked action */}
-        {sample217
+        {sample217 && !cardUser395 && !cardDemo395
+          ? <Link href={`/login?next=${encodeURIComponent("/campaigns/" + c.id)}`} className="btn btn-apply72">{t("loginApply395")}</Link>
+          : sample217
           ? <button type="button" className="btn camp84-applied" disabled aria-label={t("apply")}>{t("apply")}</button>
           : applied
           ? <button type="button" className="btn camp84-applied" disabled>{t("applied84")}</button>

@@ -93,7 +93,7 @@ if (page > 1) p.set("page", String(page));
 
           {loading && !shown.length ? <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 260 }} />)}</div>
             : shown.length ? <div className="grid3" data-avoid-mascot220>{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
-            : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{t("noMatchTitle")}</h3>
+            : <div className="panel empty"><img className="empty-mascot mascot-sway" src={MASCOT_FINAL178} alt="" width={560} height={373} loading="lazy" /><h3>{t("noCamp395")}</h3>
                 {q && (() => { const dym = didYouMean(q, categories.map((c) => c.name)); return dym ? <p>{t("didYouMean")} <button type="button" className="btn btn-ghost" style={{ padding: "6px 16px", minHeight: 44 }} onClick={() => { setQ(dym); setPage(1); }}>{dym}</button> ?</p> : null; })()}
                 {(q || cat || sort !== "newest") && <p><button type="button" className="btn btn-purple" style={{ minHeight: 44 }} onClick={() => { setQ(""); setCat(""); setSort("newest"); setPage(1); }}>{t("clear234")}</button></p>}{/* i282 recovery inside the empty state itself */}</div>}
           {items.some((c) => isCampaignClosed(c)) && (

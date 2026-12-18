@@ -156,31 +156,28 @@ export const KYC_RETENTION_NOTE =
 
 // ---------- Campaigns: match honesty, eligibility, slot race, spam guard ----------
 export const MATCH_FACTORS = [
-  "Category fit between campaign and creator niche",
-  "Platform fit (campaign platform vs creator platforms)",
-  "Budget per creator vs creator package range",
-  "Funded state (advance held or still funding)",
-  "Deadline vs creator delivery days",
+  "Category fit between campaign and promoter niche",
+  "Platform fit (campaign platform vs promoter platforms)",
+  "Promoter profile and channel links",
+  "Deadline vs promoter delivery date",
 ] as const;
 export const MATCH_NOTE =
-  "No fake precision: guests see eligibility, not a percentage. Signed-in creators " +
-  "see the factor breakdown labelled as an estimate — it is not a ranking promise " +
-  "and nobody can pay to raise it.";
+  "Eligibility is checked from your promoter profile and channel links. " +
+  "Selection is confirmed per campaign by Iftopia.";
 export const SLOT_RACE_NOTE =
-  "Applying does not reserve a slot. A slot is yours only when the brand selects " +
-  "you and the order is confirmed; until then other creators can still be selected.";
+  "Applying does not reserve a slot. A slot is yours only when Iftopia selects " +
+  "you for the campaign; until then other promoters can still be selected.";
 export const APPLY_GUARD_NOTE =
-  "One application per creator per campaign. Duplicate/spam applications are " +
+  "One application per promoter per campaign. Duplicate applications are " +
   "collapsed, and the eligibility checklist must be confirmed before submitting.";
 export const APPLICATION_STATES = [
-  "applied → shortlisted → selected (order created) / rejected",
-  "applied → withdrawn by creator (while open)",
-  "every state change notifies in-app; email follows when sending is enabled",
+  "applied → shortlisted → selected / rejected",
+  "applied → withdrawn by promoter (while open)",
+  "every state change notifies in-app",
 ] as const;
 export const PER_SLOT_NOTE =
-  "Payout per slot clarity: budget ÷ creators needed is the average per slot shown " +
-  "on the card; your quote is what you ask, the order amount is what is agreed — " +
-  "the platform split is agreed privately and never displayed.";
+  "Promoters earn in US dollars per million counted views at the rate shown " +
+  "on the campaign.";
 
 // ---------- Order price confidentiality / guards / asset lock ----------
 export const PRICE_MASKING_NOTE =
