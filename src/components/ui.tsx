@@ -223,7 +223,6 @@ export function CreatorCard({ c }: { c: Creator }) {
         <div className="avatar" style={{ background: "#6d28d9" }}>{initials}</div>
       </div>
       <div className="creator-body">
-        <h3><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{!demo243 && c.verified && <span className="verified"><LineIcon name="check" size={14} /></span>}</h3>
         <div className="meta meta72"><span><LineIcon name="tag" size={16} />{t(catKey63ui[c.category] ?? c.category)}</span><span><LineIcon name="pin" size={16} />{c.location}</span></div>
         <div className="plats">{c.platforms.map((p) => <span key={p} className="plat">{p}</span>)}</div>
         <div className="meta meta72" title={t("metricsNote")}>
@@ -283,7 +282,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       {/* i402 Variant A owner reference: purple logo hero zone on top,
           clean white rate/Apply zone below, previous card size kept. */}
       <div className="camp402a-hero" style={{ background: `linear-gradient(120deg,#2a1065 0%,#6217ee 62%,hsl(${hue402} 45% 26%) 135%)` }}>
-        {logo402 && <img className="camp402a-logo" src={logo402} alt="" aria-hidden="true" loading="lazy" />}
+        <span className="camp402b-tile">{logo402 ? <img className="camp402b-logo" src={logo402} alt="" aria-hidden="true" loading="lazy" /> : <b className="camp402b-mono">{String(c.brand||c.title||"I").trim().slice(0,1).toUpperCase()}</b>}</span>
         <div className="camp402a-shade" aria-hidden="true" />
         <div className="camp402-shine" aria-hidden="true" />
         <div className="camp402a-top">
@@ -292,11 +291,12 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
             {onSave && <button type="button" className="save397 camp402a-heart" aria-pressed={!!saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}
           </span>
         </div>
-        {c.category && <span className="camp402-cat camp402a-cat">{catKey63ui[c.category] ? t(catKey63ui[c.category]) : c.category}</span>}
         <h3><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
-        <p className="camp84-desc camp124-desc camp299-desc camp402a-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
       </div>
       <div className="camp402a-body">
+        <span className="camp402b-cat">{c.category ? (catKey63ui[c.category] ? t(catKey63ui[c.category]) : c.category) : t("catSports63")}</span>
+        <h3 className="camp402b-title"><Link href={`/${c.username ?? c.id}`}>{c.name}</Link>{!demo243 && c.verified && <span className="verified"><LineIcon name="check" size={14} /></span>}</h3>
+        <p className="camp84-desc camp124-desc camp299-desc camp402b-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
         <div className="camp402a-rate-row">
           <span className="camp402a-rate"><b>${fmt107(campaignRate(c))}</b><small> {t("perMillion")}</small></span>
           {!sample217 && <span className="camp402a-meta">{t("max109")} <b>${fmt107(maxPer)}</b></span>}
@@ -315,7 +315,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
               ? <button type="button" className="btn camp84-applied" disabled>{closed ? t("campaignClosed") : t("full84")}</button>
               : <Link href={`/campaigns/${encodeURIComponent(c.id)}/apply`} className="btn btn-apply72"><LineIcon name="check" size={15} />{t("apply")} →</Link>}
         </div>
-        {(c.brand || c.category) && <p className="camp402a-foot">{c.brand && <b>{c.brand}</b>}{c.brand && c.category && <span aria-hidden="true"> · </span>}{c.category && <span>{catKey63ui[c.category] ? t(catKey63ui[c.category]) : c.category}</span>}{!sample217 && dLeft109 >= 0 && <span className="camp402a-days">{dLeft109}{t("dLeft109")}</span>}</p>}
+        {c.brand && <p className="camp402a-foot"><b>{c.brand}</b>{!sample217 && dLeft109 >= 0 && <span className="camp402a-days">{dLeft109}{t("dLeft109")}</span>}</p>}
       </div>
     </article>
   );

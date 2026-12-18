@@ -7748,3 +7748,23 @@ html[data-theme="dark"] .tab328-center,html[data-theme="dark"] .tab328-ai.on .ta
 .camp402a-desc{max-width:94%}
 .camp402a-cta .btn-apply72{flex:0 0 auto;min-width:118px}
 @media(max-width:480px){.camp402a-hero{min-height:142px;padding:14px}.camp402a-logo{left:14px;top:12px;max-width:118px;height:30px;max-height:30px}.camp402a-hero h3{font-size:20px!important;max-width:96%}.camp402a-desc{max-width:96%}}
+
+/* i402 human-eye fix: normal hero, logo in white tile no crop,
+   all text dark ink in white zone, anchored Active, equal heights */
+.camp402a{display:flex;flex-direction:column;height:100%}
+.camp402a-hero{min-height:104px!important;padding:14px 16px!important;display:flex;align-items:flex-start}
+.camp402b-tile{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:14px;padding:10px 14px;min-width:96px;max-width:52%;height:56px;box-shadow:0 10px 24px rgba(0,0,0,.25);position:relative;z-index:1}
+.camp402b-logo{max-width:100%;max-height:36px;width:auto;height:auto;object-fit:contain;display:block}
+.camp402b-mono{font-size:26px;font-weight:900;color:#6217ee;line-height:1}
+.camp402a-top{margin-left:auto;min-height:0;margin-bottom:0}
+.camp402a-body{flex:1;display:flex;flex-direction:column;color:#1c1430}
+.camp402b-cat{align-self:flex-start;display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:#f3f0ff;border:1px solid #ddd3ff;color:#6217ee;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;margin-bottom:8px}
+.camp402b-title{font-size:20px!important;line-height:1.25!important;margin:0 0 6px;overflow-wrap:anywhere}
+.camp402b-title a{color:#1c1430!important;text-decoration:none}
+.camp402b-desc{font-size:13px;line-height:1.45;color:#5b5470;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 12px}
+.camp402a-rate b{color:#1c1430!important}
+.camp402a-meta{color:#5b5470!important}
+.camp402a-badge{position:static;margin-left:auto}
+.camp402a-foot{border-top:1px solid #eee9fb;padding-top:10px;margin-top:auto}
+.camp402a-cta{margin-bottom:12px}
+@media(max-width:480px){.camp402a-hero{min-height:96px!important;padding:12px 14px!important}.camp402b-tile{min-width:84px;height:50px;padding:8px 12px}.camp402b-logo{max-height:32px}.camp402b-title{font-size:18px!important}}
