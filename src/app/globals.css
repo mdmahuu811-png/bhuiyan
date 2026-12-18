@@ -7814,3 +7814,16 @@ html[data-theme="dark"] .tab328-center,html[data-theme="dark"] .tab328-ai.on .ta
 /* i402 stat icons: NO colored background tile, just the icon */
 .earn181-card .stat74-tile,.apps348-stats .stat74-tile,.apps348-stats .stat76-amber .stat74-tile,.dash-in77[data-path="/dashboard/payment"] .earn181-card .stat74-tile{background:transparent!important;box-shadow:none!important}
 html[data-theme="dark"] .earn181-card .stat74-tile,html[data-theme="dark"] .apps348-stats .stat74-tile{background:transparent!important;box-shadow:none!important}
+
+/* i402 stat icon ONLY + browse top boxes gone (owner phone):
+   Payment Available/Pending/Paid + My Work Total/Pending/Approved
+   icon has NO background incl white tile, no border/shadow/box;
+   mobile dashboard header small boxes (help/bell/burger/logo)
+   lose their box styling, icons stay tappable, no white patch. */
+@media(max-width:900px){
+ .dash-in77[data-path="/dashboard/payment"] .stat74-tile,.dash-in77[data-path="/dashboard/my-work"] .stat74-tile,.earn181-card .stat74-tile,.apps348-stats .stat74-tile{background:transparent!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:0!important;display:inline-flex!important;align-items:center;justify-content:flex-start}
+ .dash-in77[data-path="/dashboard/payment"] .stat74-tile svg,.dash-in77[data-path="/dashboard/my-work"] .stat74-tile svg{width:20px!important;height:20px!important;display:block}
+ .hdr-dash82{border-bottom:0!important;box-shadow:none!important}
+ .hdr-dash82 .hdr-actions .gethelp78{display:none!important}
+ .hdr-dash82 .hdr-bell,.hdr-dash82 .burger,.hdr-dash82 .logo{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+}

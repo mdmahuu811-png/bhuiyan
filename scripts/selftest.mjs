@@ -6324,5 +6324,6 @@ ok("i402m money guards terminal synonyms receipts restore cap views-only",
   && R340("src/app/dashboard/admin/page.tsx").includes("slots missing = cap UNKNOWN")
   && R340("src/lib/store.ts").includes("claimPayout402")
   && R340("firestore.rules").includes("payoutClaims402"));
+ok("i402 stat icon only no white tile browse top boxes gone", R340("src/app/globals.css").includes("stat icon ONLY + browse top boxes gone") && R340("src/app/globals.css").includes("border:0!important;box-shadow:none!important;width:auto!important"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
