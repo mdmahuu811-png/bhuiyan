@@ -273,10 +273,18 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const dLeft109 = Number.isFinite(dRaw109) && dRaw109 < 999 ? Math.trunc(dRaw109) : -1; // i109 999 sentinel = unknown, never "999d left"
   const endDate109 = c.deadlineDate ? new Date(c.deadlineDate) : new Date(Date.now() + Math.max(0, dLeft109) * 86400000);
   const endShort109 = dLeft109 >= 0 && !isNaN(endDate109.getTime()) ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" }).format(endDate109) : ""; // i109 invalid date never renders
+  // i402 owner-approved Sample 3: full brand logo fills card background,
+  // white text on top, overlay for readability, gradient fallback.
+  const logoRaw402 = String(c.assetPack?.logoLink || "").trim();
+  const logo402 = /^https:\/\/[^\s"'<>\\]+$/.test(logoRaw402) || /^\/logos\/[A-Za-z0-9._-]+$/.test(logoRaw402) ? logoRaw402 : "";
+  const hue402 = [...String(c.category || c.brand || c.id)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360;
   return (
-    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126" style={{ position: "relative" }}>
+    <article className="card camp camp55 camp84 camp106 camp107 camp108 camp109 camp110 camp111 camp112 camp113 camp114 camp115 camp124 camp125 camp126 camp402" style={{ position: "relative", background: `linear-gradient(135deg,hsl(${hue402} 72% 26%),hsl(${(hue402 + 50) % 360} 78% 14%))` }}>
+      {logo402 && <img className="camp402-logo" src={logo402} alt="" aria-hidden="true" loading="lazy" />}
+      <div className="camp402-shade" aria-hidden="true" />
       <div className="camp84-top">
         <PlatTiles112 platform={c.platform} />
+        {c.category && <span className="camp402-cat">{c.category}</span>}
         <span className={closed || slots === 0 ? "badge gray camp84-badge" : "badge green camp84-badge"}>{closed ? "✕ " + t("campaignClosed") : slots === 0 ? "✕ " + t("full84") : "✓ " + t("active84")}</span>
         {onSave && <button type="button" className="save397" aria-pressed={!!saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}{/* i397 saved chip needs a way to save */}
       </div>
