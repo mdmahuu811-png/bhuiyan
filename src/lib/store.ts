@@ -2158,12 +2158,13 @@ export async function fetchBackupCounts381(only381?: string):
 }
 export async function exportAdminBackup343(opts381?: {
     only381?: string; // i381 single-collection chunk (phone-safe)
+    part402?: number; // i402 part N (1-based): skip (N-1)*cap docs so >cap collections export fully in parts
     onProgress381?: (col: string, doneCols: number, totalCols: number) => void;
   }): Promise<{ at: string; truncated: string[];
   failed: string[]; excluded398: string[];
   counts: Record<string, number>;
   totals380: Record<string, number | null>; cap380: number;
-  scope381: string; data: Record<string, unknown[]> }> {
+  scope381: string; part402: number; data: Record<string, unknown[]> }> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
   const cols = BACKUP_COLS381.filter((c) =>
@@ -2183,6 +2184,22 @@ export async function exportAdminBackup343(opts381?: {
       } catch { totals380[col] = null; } // unknown total, named below
       const rows380: unknown[] = [];
       let after380: unknown = null;
+      // i402 part export: cursor-skip earlier parts (reads only,
+      // discarded) so part 2+ reaches docs beyond the cap instead
+      // of the newest money records being unreachable forever.
+      let skip402 = Math.max(0, (Math.floor(opts381?.part402 || 1) - 1)) * BACKUP_CAP380;
+      while (skip402 > 0) {
+        const wantSkip402 = Math.min(500, skip402);
+        const consSkip402: unknown[] = [fs.orderBy(fs.documentId())];
+        if (after380) consSkip402.push(fs.startAfter(after380 as never));
+        consSkip402.push(fs.limit(wantSkip402));
+        const snapSkip402 = await timeout(fs.getDocs(
+          fs.query(fs.collection(db, col), ...(consSkip402 as never[]))));
+        if (!snapSkip402.size) break;
+        after380 = snapSkip402.docs[snapSkip402.docs.length - 1];
+        skip402 -= snapSkip402.size;
+        if (snapSkip402.size < wantSkip402) break;
+      }
       while (rows380.length < BACKUP_CAP380) {
         const want380 = Math.min(500, BACKUP_CAP380 - rows380.length);
         const cons380: unknown[] = [fs.orderBy(fs.documentId())];
@@ -2207,7 +2224,7 @@ export async function exportAdminBackup343(opts381?: {
   return { at: new Date().toISOString(), truncated, failed, counts,
     totals380, cap380: BACKUP_CAP380,
     excluded398: ["threads", "savedSearches"], // i398 not in backup: rules are participant/owner-only
-    scope381: opts381?.only381 || "all", data };
+    scope381: opts381?.only381 || "all", part402: Math.max(1, Math.floor(opts381?.part402 || 1)), data };
 }
 // i343 (2.2) reconciliation over loaded rows: paid vs paidCents vs held.
 export function reconcile343(payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[],
@@ -2858,22 +2875,54 @@ export const canonicalChannel341 = (raw: unknown): string => {
   // facebook.com/profile.php?id=123 is ONE channel; a video/post
   // URL is not a channel identity (youtu.be/<video> flagged two
   // promoters sharing one video as "same channel").
+  // i402r8 namespace segment is NOT identity: youtube /channel/UC..A
+  // vs /channel/UC..B, /c/name, /user/name, instagram /stories/name,
+  // tiktok /discover, x /home all collapsed to one false identity
+  // (youtube.com/@channel etc). Identity = the segment AFTER the
+  // namespace, kept namespaced so /c/rahim != /@rahim != /user/rahim.
   const fbId385 = t.match(/^facebook\.com\/profile\.php\?id=(\d+)/);
   if (fbId385) return "facebook.com/id:" + fbId385[1];
   t = t.replace(/[?#].*$/, "");
   const seg385 = t.split("/").filter(Boolean);
   const host385 = seg385[0] || "";
   const first385 = (seg385[1] || "").replace(/^@/, "");
-  if (["youtube.com", "tiktok.com"].includes(host385))
-    return first385 && !["watch", "shorts", "video", "embed"].includes(first385)
-      ? host385 + "/@" + first385 : "";
+  const second385 = (seg385[2] || "").replace(/^@/, "");
+  if (host385 === "youtube.com") {
+    if ((seg385[1] || "").startsWith("@"))
+      return first385 ? "youtube.com/@" + first385 : "";
+    if (["channel", "c", "user"].includes(first385))
+      return second385 ? `youtube.com/${first385}:${second385}` : "";
+    return ""; // watch/shorts/live/embed/results/feed/playlist = content, not channel
+  }
+  if (host385 === "tiktok.com") // only /@handle is a channel
+    return (seg385[1] || "").startsWith("@") && first385
+      ? "tiktok.com/@" + first385 : "";
   if (host385 === "youtu.be" || host385 === "vm.tiktok.com"
       || host385 === "vt.tiktok.com" || host385 === "fb.watch") return "";
-  if (["instagram.com", "facebook.com", "x.com", "twitter.com"]
-      .includes(host385))
+  if (host385 === "instagram.com") {
+    if (first385 === "stories") // stories/<name>/... = that account
+      return second385 ? "instagram.com/" + second385 : "";
+    return first385 && !["p", "reel", "reels", "explore", "accounts",
+      "direct", "tv", "about", "developer"].includes(first385)
+      ? "instagram.com/" + first385 : "";
+  }
+  if (host385 === "facebook.com") {
+    if (["pages", "people"].includes(first385)) {
+      const id402r8 = [...seg385.slice(2)].reverse()
+        .find((x) => /^\d{5,}$/.test(x));
+      return id402r8 ? "facebook.com/id:" + id402r8
+        : second385 ? `facebook.com/${first385}:${second385}` : "";
+    }
     return first385 && !["p", "reel", "reels", "posts", "videos",
-      "watch", "share", "groups", "pages", "profile.php"].includes(first385)
-      ? host385 + "/" + first385 : "";
+      "watch", "share", "groups", "profile.php", "events", "marketplace",
+      "gaming", "login", "help", "settings", "photo", "photos",
+      "story.php", "permalink.php", "sharer"].includes(first385)
+      ? "facebook.com/" + first385 : "";
+  }
+  if (host385 === "x.com" || host385 === "twitter.com")
+    return first385 && !["home", "explore", "notifications", "messages",
+      "search", "i", "intent", "settings", "login", "signup", "hashtag"]
+      .includes(first385) ? "x.com/" + first385 : "";
   return t.length >= 4 ? t : "";
 };
 // i385 wallet identity: +8801… and 01… are the same BD wallet;
@@ -2890,6 +2939,7 @@ export const canonicalWallet385 = (raw: unknown): string => {
 export function duplicateFlags341(users: { uid: string; socials?: Record<string, string>;
   walletNums324?: Record<string, string> }[]): Map<string, string[]> {
   const seen = new Map<string, string[]>(); const out = new Map<string, string[]>();
+  const crossRail402r8: Record<string, { uid: string; rail: string }[]> = {}; // i402r8
   const push = (key: string, uid: string, label: string) => {
     const prev = seen.get(key) || [];
     if (prev.length && !prev.includes(uid)) {
@@ -2906,7 +2956,18 @@ export function duplicateFlags341(users: { uid: string; socials?: Record<string,
       // i385 a bare handle carries no host, so it only matches the
       // same platform field — @rahim on Facebook vs @rahim on
       // TikTok is not evidence of one channel.
-      if (c) push("ch:" + (c.includes(".") ? c : k.toLowerCase() + ":" + c),
+      // i402r8 bare @handle in a handle-unique field (youtube/
+      // tiktok/instagram/x) IS the URL identity, so @rahim matches
+      // youtube.com/@rahim; facebook bare @name stays field-scoped
+      // (a display handle need not be the profile username).
+      const bare402r8 = c && !c.includes(".") && !c.includes("/")
+        ? c.replace(/^@/, "") : "";
+      const host402r8 = { youtube: "youtube.com/@", tiktok: "tiktok.com/@",
+        instagram: "instagram.com/", x: "x.com/", twitter: "x.com/" }
+        [k.toLowerCase()];
+      if (c) push("ch:" + (c.includes(".") ? c
+          : bare402r8 && host402r8 ? host402r8 + bare402r8
+          : k.toLowerCase() + ":" + c),
         u.uid, `⚠️ Same channel (${k})`);
     }
     for (const [k, v] of Object.entries(u.walletNums324 || {})) {
@@ -2915,8 +2976,22 @@ export function duplicateFlags341(users: { uid: string; socials?: Record<string,
         binance: "Binance" }[k.toLowerCase()] || k; // i385 one casing
       if (n) push("wal:" + k.toLowerCase() + ":" + n, u.uid,
         `⚠️ Same ${label385} destination`);
+      // i402r8 same BD mobile on bKash for one promoter and Nagad
+      // for another was invisible (key included the rail). Warn-only
+      // cross-rail signal, only when the rails actually differ.
+      if (/^01[3-9]\d{8}$/.test(n)
+          && ["bkash", "nagad"].includes(k.toLowerCase()))
+        (crossRail402r8[n] ||= []).push({ uid: u.uid, rail: k.toLowerCase() });
     }
   }
+  for (const rows402r8 of Object.values(crossRail402r8))
+    for (const a402r8 of rows402r8) for (const b402r8 of rows402r8)
+      if (a402r8.uid !== b402r8.uid && a402r8.rail !== b402r8.rail) {
+        const cur402r8 = out.get(a402r8.uid) || [];
+        const label402r8 = "⚠️ Same mobile on bKash/Nagad (cross-rail)";
+        if (!cur402r8.includes(label402r8))
+          out.set(a402r8.uid, [...cur402r8, label402r8]);
+      }
   return out;
 }
 export type Promoter360_341 = { applications: { id: string; status: string; campaignId: string; createdAt?: string }[];
@@ -2925,7 +3000,7 @@ export type Promoter360_341 = { applications: { id: string; status: string; camp
     paidCents322: number; bdtPaisa: number }[]; // i368 paid-so-far + BDT receipts
   disputes: { id: string; status: string; createdAt?: string }[];
   tickets: { id: string; status: string; subject: string; createdAt?: string }[];
-  admin: { ownershipCode341: string; ownershipVerified341: boolean; strikes341: number;
+  admin: { ownershipCode341: string; ownershipVerified341: boolean; ownershipChannel402: string; ownershipAt402: string; strikes341: number;
     lastWarning341: string; suspendReason341: string; payoutHold343: boolean; reservePct343: number;
     holdReason391: string; holdAt391: string; lastStrikeChange391: string } | null; // i391 hold/strike record
   approx385?: boolean; // i385 a list hit the bound without true newest-first order
@@ -3031,6 +3106,8 @@ export async function fetchPromoter360_341(uid: string,
       subject: String(d.subject || ""), createdAt: isoOf311(d.createdAt) || undefined }))),
     admin: ad ? { ownershipCode341: String(ad.ownershipCode341 || ""),
       ownershipVerified341: ad.ownershipVerified341 === true,
+      ownershipChannel402: String(ad.ownershipChannel402 || ""),
+      ownershipAt402: String(ad.ownershipAt402 || ""),
       strikes341: Number.isInteger(ad.strikes341) ? Number(ad.strikes341) : 0,
       lastWarning341: String(ad.lastWarning341 || ""),
       suspendReason341: String(ad.suspendReason341 || ""), payoutHold343: ad.payoutHold343 === true, reservePct343: Number(ad.reservePct343) || 0,
@@ -3384,9 +3461,12 @@ export function appStatusRecovery402(raw: unknown,
 export type RunCheck388 = { fp: string; copied?: boolean;
   name?: boolean; amount?: boolean; at: number };
 export function runCheckFingerprint388(method: string,
-    remainingCents: number, account: string): string {
+    remainingCents: number, account: string, holder402r8 = ""): string {
+  // i402r8 holder name is part of what the name tick verified: a
+  // holder change must invalidate ticks like amount/account changes.
   const s = `${String(method || "")}|${Math.round(remainingCents)}|`
-    + String(account || "").replace(/\s+/g, "").toLowerCase();
+    + String(account || "").replace(/\s+/g, "").toLowerCase()
+    + "|" + String(holder402r8 || "").trim().toLowerCase().replace(/\s+/g, " ");
   let h = 5381;
   for (let i = 0; i < s.length; i++)
     h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
@@ -3408,9 +3488,10 @@ export function parseRunChecks388(raw: unknown, nowMs: number):
   return out;
 }
 export function runCheckValid388(entry: RunCheck388 | undefined,
-    method: string, remainingCents: number, account: string): boolean {
+    method: string, remainingCents: number, account: string,
+    holder402r8 = ""): boolean {
   return !!entry && entry.fp
-    === runCheckFingerprint388(method, remainingCents, account);
+    === runCheckFingerprint388(method, remainingCents, account, holder402r8);
 }
 // i388 clone: funded/selected already reset (i334/i311), but the
 // deadline copied verbatim — cloning an expired campaign silently
@@ -3632,8 +3713,11 @@ export function runProgress390(ids: string[], rows: RunRow390[]):
     const r = byId.get(id);
     if (!r) { unknown++; continue; }
     const cents = Math.max(0, Math.round(r.remainingCents) || 0);
-    if (r.state === "paid") { paid++;
-      paidCents += Math.max(0, Math.round(r.paidCents || 0)); }
+    // i402r8 sent money counts in every known state: a partially
+    // paid waiting/failed row already sent real money, "paid in run"
+    // understated it by counting only fully-paid rows.
+    paidCents += Math.max(0, Math.round(r.paidCents || 0));
+    if (r.state === "paid") paid++;
     else if (r.state === "failed") { failed++; failedCents += cents; }
     else if (r.state === "pending") { waiting++; waitingCents += cents; }
     else other++;
@@ -4119,6 +4203,15 @@ export type KillSwitch324 = { applies: boolean; withdraws: boolean; payouts: boo
 export const normaliseKillSwitch324 = (v: unknown): KillSwitch324 => {
   const d = (v && typeof v === "object") ? v as Record<string, unknown> : {};
   return { applies: d.applies === true, withdraws: d.withdraws === true, payouts: d.payouts === true };
+};
+// i402 fail-closed money legs: missing doc/flag or malformed value
+// pauses withdraws+payouts (only explicit false opens). Applies
+// stays tolerant (only explicit true pauses) so a missing doc can
+// never silently stop applications.
+export const killPaused402 = (v: unknown, key: keyof KillSwitch324): boolean => {
+  const d = (v && typeof v === "object") ? v as Record<string, unknown> : null;
+  if (key === "applies") return d?.applies === true;
+  return !d || d[key] !== false;
 };
 // i324 (2.3) sole admin identity: verified owner Gmail ONLY. A
 // Firestore role="admin" field grants nothing anywhere any more.
@@ -4635,8 +4728,9 @@ export function promoterMoney385(
   orders: { status: string; amountCents: number; paidCents311: number }[],
   payouts: { status: string; amountCents: number; paidCents322: number }[]):
   { availGrossCents: number; reservedCents: number; pendingCents: number;
-    paidCents: number } {
+    paidCents: number; disputedCents: number; checkingCents: number } {
   let availGrossCents = 0, pendingCents = 0, reservedCents = 0, paidCents = 0;
+  let disputedCents = 0, checkingCents = 0; // i402r8 360 line hid these
   for (const o of orders) {
     const st98 = orderMoneyState98(o.status);
     const effPaid = st98 === "paid"
@@ -4644,6 +4738,8 @@ export function promoterMoney385(
     const rest = Math.max(0, o.amountCents - effPaid);
     if (st98 === "available" || st98 === "paid") availGrossCents += rest;
     else if (orderMoneyState311(o.status) === "pending") pendingCents += rest;
+    else if (orderMoneyState311(o.status) === "disputed") disputedCents += rest;
+    else if (orderMoneyState311(o.status) === "checking") checkingCents += rest;
   }
   for (const p of payouts) {
     paidCents += p.paidCents322;
@@ -4651,7 +4747,8 @@ export function promoterMoney385(
     if (st === "pending" || st === "unknown")
       reservedCents += Math.max(0, p.amountCents - p.paidCents322);
   }
-  return { availGrossCents, reservedCents, pendingCents, paidCents };
+  return { availGrossCents, reservedCents, pendingCents, paidCents,
+    disputedCents, checkingCents };
 }
 // i385-pure-end
 // i385 legacy backfill runner: owner-admin only, dry-run first
@@ -5429,7 +5526,7 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
       throw new Error("payout-integrity-unverifiable324"); // truncated ledger is never spendable
     const u324 = uSnap.exists() ? uSnap.data() : {};
     if (u324.suspended === true) throw new Error("promoter-suspended-withdraw324"); // i324 (0.5)
-    if (killSnap324.exists() && normaliseKillSwitch324(killSnap324.data()).withdraws)
+    if (killPaused402(killSnap324.exists() ? killSnap324.data() : null, "withdraws"))
       throw new Error("kill-switch-withdraw324"); // i324 (2.3) owner paused withdraws
     const tsMs324 = (v: unknown): number | null => {
       const t = v as { toMillis?: () => number } | string | undefined;
@@ -5549,6 +5646,11 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
       const st371 = payoutStatus98(String(d.status || "")); // i371 legacy variants too
       if (st371 === "paid") throw new Error("payout-terminal-paid268"); // completed/success/sent
       if (st371 === "failed") throw new Error("payout-terminal-failed309"); // failure/declined/...
+      // i402r8 unknown status was payable (only paid/failed blocked):
+      // money moves only from a known pending-class request.
+      if (st371 !== "pending")
+        throw new Error("payout-status-unknown402r8|"
+          + `${String(d.status || "").slice(0, 40)}|${receipt.usdCents}`);
       const fxOverride376 = cutSafe384(String(opts324?.fxOverrideReason376 || "").trim(), 300);
       const createdMs376 = (() => { const t = d.createdAt as { toMillis?: () => number } | string | undefined;
         if (typeof t === "string") { const n = Date.parse(t); return Number.isNaN(n) ? null : n; }
@@ -5586,7 +5688,7 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
         throw new Error(`payout-duplicate-trxid322|${String(trxSnap353.data().payoutId || "")}|${receipt.usdCents}`); // i377 existing payout shown
       if (oSnap.size >= 1000 || pSnap324.size >= 1000)
         throw new Error("payout-integrity-unverifiable324"); // truncated ledger never pays
-      if (killSnap324.exists() && normaliseKillSwitch324(killSnap324.data()).payouts)
+      if (killPaused402(killSnap324.exists() ? killSnap324.data() : null, "payouts"))
         throw new Error("kill-switch-payouts324"); // i324 (2.3) owner paused payouts
       const u324 = uSnap324.exists() ? uSnap324.data() : {};
       if (u324.suspended === true) throw new Error("promoter-suspended-payout324"); // i324 unsuspend to pay
@@ -5843,7 +5945,8 @@ export async function fetchKillSwitch324(): Promise<KillSwitch324> {
   const { db } = await import("@/lib/firebase");
   const { doc, getDoc } = await import("firebase/firestore");
   const snap = await timeout(getDoc(doc(db, "siteConfig", "killSwitch324")), 4000);
-  return normaliseKillSwitch324(snap.exists() ? snap.data() : null);
+  const kd402 = snap.exists() ? snap.data() : null;
+  return { applies: killPaused402(kd402, "applies"), withdraws: killPaused402(kd402, "withdraws"), payouts: killPaused402(kd402, "payouts") };
 }
 export async function saveKillSwitch324(next: KillSwitch324, onlyKey374?: keyof KillSwitch324) {
   const { db } = await import("@/lib/firebase");
@@ -6323,8 +6426,14 @@ export async function logAudit(actorUid: string, actor: string, action: string, 
     target: cutSafe384(target, 160), detail: cutSafe384(detail, 500),
     when: new Date().toISOString() };
   try { localStorage.setItem(AUDIT_KEY, JSON.stringify([entry, ...localAudit()].slice(0, 200))); } catch { /* device full */ }
-  try { await addDocTo("auditLogs", { actorUid, actor: entry.actor, action: entry.action, target: entry.target, detail: entry.detail });
-    entry.remoteOk362 = true; } catch { entry.remoteOk362 = false; /* local copy kept; caller surfaces it */ } // i239 caps; i362 failure separate
+  // i402 audit atomicity: one immediate retry on remote failure (caps; i362)
+  // (transient network/rules blip must not lose the only record);
+  // still failing = honest local-only, caller surfaces it.
+  entry.remoteOk362 = false;
+  for (let try402 = 0; try402 < 2 && !entry.remoteOk362; try402++) {
+    try { await addDocTo("auditLogs", { actorUid, actor: entry.actor, action: entry.action, target: entry.target, detail: entry.detail });
+      entry.remoteOk362 = true; } catch { /* retry once, then local copy kept */ }
+  }
   // i379 persist remote truth locally: fetchAuditLogs merges ONLY
   // known-failed local entries, so remote-backed ones never
   // duplicate on Load more and same-minute entries never suppress.
@@ -6828,11 +6937,22 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
     // i376 funded re-derived from the record vs the NEW budget on every
     // edit: budget raise / legacy label self-corrects, never stale-true.
     const fundSnap376 = await tx.get(doc(db, "campaignFunding", id));
-    const fundRec376 = fundSnap376.exists() && Number.isInteger(fundSnap376.data().amountCents)
-      ? { amountCents: Number(fundSnap376.data().amountCents),
-          receivedDate: String(fundSnap376.data().receivedDate || ""),
-          method: String(fundSnap376.data().method || ""),
-          reference: String(fundSnap376.data().reference || "") } : null;
+    // i402r8 funded truth from the INSTALMENT SUM (the history),
+    // not the top-level mirror: a drifted mirror re-derived a wrong
+    // funded flag on every budget edit. Legacy doc = 1 instalment.
+    const fundData402r8 = fundSnap376.exists() ? fundSnap376.data() : null;
+    const fundInst402r8 = fundData402r8
+      ? mapFundingInstalments377(fundData402r8.instalments377,
+          fundData402r8) : [];
+    const fundRec376 = fundInst402r8.length && fundData402r8
+      ? { amountCents: fundingInstalmentsTotal377(fundInst402r8),
+          receivedDate: String(fundData402r8.receivedDate || ""),
+          method: String(fundData402r8.method || ""),
+          reference: String(fundData402r8.reference || "") } : null;
+    // i402r8 clearing every logo-pack field omitted assetPack from
+    // the update, so the old pack silently survived. Write explicit
+    // null on update (create keeps the field absent).
+    if (!data309.assetPack) data309.assetPack = null;
     data309.funded = fundedTruth334({ budgetCents: Number(data309.budgetCents || 0),
       record: fundRec376 }).state === "funded";
     // i402r9 heal a drifted/missing counter in the same write
@@ -7598,7 +7718,7 @@ export async function fetchPayoutExactPreflight377(id: string,
   if (st === "failed") blockers.push("payout-terminal-failed309");
   if (!Number.isInteger(payCents) || payCents <= 0) blockers.push("payout-amount-invalid322");
   if (payCents > remainingCents) blockers.push("payout-overpay322");
-  if (killSnap.exists() && normaliseKillSwitch324(killSnap.data()).payouts)
+  if (killPaused402(killSnap.exists() ? killSnap.data() : null, "payouts"))
     blockers.push("kill-switch-payouts324");
   if (holdSnap?.exists() && holdSnap.data().payoutHold343 === true)
     blockers.push("payout-hold343");

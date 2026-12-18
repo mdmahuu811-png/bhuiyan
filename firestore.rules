@@ -14,8 +14,14 @@ service cloud.firestore {
     }
     // i324 (2.3) kill switch flags (siteConfig/killSwitch324).
     function killPaused324(key) {
-      return exists(/databases/$(database)/documents/siteConfig/killSwitch324)
-        && get(/databases/$(database)/documents/siteConfig/killSwitch324).data.get(key, false) == true;
+      // i402 fail-closed money legs: missing doc/flag or malformed
+      // value pauses withdraws+payouts; only explicit false opens.
+      // Applies stays tolerant (only explicit true pauses).
+      return key == 'applies'
+        ? exists(/databases/$(database)/documents/siteConfig/killSwitch324)
+          && get(/databases/$(database)/documents/siteConfig/killSwitch324).data.get(key, false) == true
+        : !exists(/databases/$(database)/documents/siteConfig/killSwitch324)
+          || get(/databases/$(database)/documents/siteConfig/killSwitch324).data.get(key, true) != false;
     }
     // i324 (0.5) wallet cooling: changed <48h ago and not the
     // first-ever wallet (changeCount > 1). Server-stamped fields only.
@@ -874,7 +880,8 @@ service cloud.firestore {
         && request.resource.data.get('contact', '') is string && request.resource.data.get('contact', '').size() <= 160
         && request.resource.data.get('blockRequested', false) is bool
         && request.resource.data.get('freezeRequested', false) is bool
-        && request.resource.data.get('urgency', 'normal') in ['normal', 'urgent_money', 'urgent_safety'] // i278 rules match producer (was low/normal/high: urgent reports were denied);
+        && request.resource.data.get('urgency', 'normal') in ['normal', 'urgent_money', 'urgent_safety'] // i278 rules match producer (was low/normal/high: urgent reports were denied)
+        && request.resource.data.createdAt == request.time; // i402 no backdated guest report (producer uses serverTimestamp)
       allow update, delete: if isAdmin();
     }
     // i287 minimal public report status: bearer receipt reference only,
@@ -894,7 +901,8 @@ service cloud.firestore {
         && request.resource.data.status == 'open'
         && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('targetType', '') == request.resource.data.targetType
         && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('reason', '') == request.resource.data.reason
-        && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('status', '') == 'open')
+        && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('status', '') == 'open'
+        && request.resource.data.createdAt == request.time) // i402 server-bound
         || (isAdmin() && request.resource.data.keys().hasOnly(['status', 'updatedAt', 'targetType', 'reason', 'createdAt'])
         && request.resource.data.status in ['open', 'under-review', 'action-taken', 'dismissed']
         && request.resource.data.get('targetType', 'other') in ['promoter','campaign','order','other']
@@ -1080,7 +1088,7 @@ service cloud.firestore {
     match /promoterAdmin341/{uid} {
       allow read, delete: if isAdmin();
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['uid','ownershipCode341','ownershipVerified341','strikes341','lastWarning341','suspendReason341','payoutHold343','reservePct343','holdReason391','holdAt391','lastStrikeChange391','updatedAt']) // i391 hold/strike record
+        && request.resource.data.keys().hasOnly(['uid','ownershipCode341','ownershipVerified341','strikes341','lastWarning341','suspendReason341','payoutHold343','reservePct343','holdReason391','holdAt391','lastStrikeChange391','ownershipChannel402','ownershipAt402','updatedAt']) // i391+i402 hold/strike/ownership-binding record
         && request.resource.data.get('uid', uid) == uid
         && request.resource.data.get('ownershipCode341', '') is string
         && request.resource.data.get('ownershipCode341', '').size() <= 20
@@ -1099,7 +1107,11 @@ service cloud.firestore {
         && request.resource.data.get('holdAt391', '') is string
         && request.resource.data.get('holdAt391', '').size() <= 40
         && request.resource.data.get('lastStrikeChange391', '') is string
-        && request.resource.data.get('lastStrikeChange391', '').size() <= 500;
+        && request.resource.data.get('lastStrikeChange391', '').size() <= 500
+        && request.resource.data.get('ownershipChannel402', '') is string
+        && request.resource.data.get('ownershipChannel402', '').size() <= 600
+        && request.resource.data.get('ownershipAt402', '') is string
+        && request.resource.data.get('ownershipAt402', '').size() <= 40;
     }
     // i343 (2.7) money-email queue: admin only, sending off.
     match /mailQueue343/{id} {

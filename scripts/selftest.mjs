@@ -6152,6 +6152,108 @@ ok("i402r7 debate fixes locks", (()=>{ const st=R340("src/lib/store.ts"), pg=R34
   && pg.includes("Actual order cap commitments")
   && pg.includes("Binance USD (no BDT sent)")
   && pg.includes("claim before confirm"); })());
+
+{ // i402r8 round8: funding stale-total, run merge ref, false dup
+  // badges, 360 disputed/checking, edit confirm, logo-pack clear,
+  // funded instalment sum, payment pending-only, views-only fresh
+  // amount, tick holder, run partial paid, search/reveal/bulk stale,
+  // liability KPI container clamp + opaque sticky tabs
+ const st402r8=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
+   adm402r8=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8');
+ ok('i402r8 funding stale-total abort + error text',
+   st402r8.includes('funding-stale-total402r9|')&&st402r8.includes('expectedTotalCents402r9')
+   &&adm402r8.includes('expectedTotalCents402r9: existingTotal378')
+   &&adm402r8.includes('Brand money changed in another tab'));
+ ok('i402r8 payout run refresh merge via ref + holder fingerprint',
+   adm402r8.includes('runIdsRef402.current.length')
+   &&adm402r8.includes('p.holderName || ""')
+   &&st402r8.includes('holder402r8'));
+ ok('i402r8 duplicate absence named on app/payout cards',
+   adm402r8.includes('DupBadge402')&&adm402r8.includes('duplicate: not loaded'));
+ ok('i402r8 360 disputed/checking + load race guard',
+   st402r8.includes('disputedCents')&&adm402r8.includes('money385.checkingCents')
+   &&adm402r8.includes('p360Seq402r8'));
+ ok('i402r8 edit confirm deadline + post-save brand total',
+   adm402r8.includes('deadline ${cur386.deadlineDate')
+   &&adm402r8.includes('after save ${money308(recTotal378)}'));
+ ok('i402r8 logo pack clear + funded instalment sum',
+   st402r8.includes('data309.assetPack = null')
+   &&st402r8.includes('fundingInstalmentsTotal377(fundInst402r8)'));
+ ok('i402r8 payment pending-class only + views-only fresh amount',
+   st402r8.includes('payout-status-unknown402r8|')
+   &&st402r8.includes('views-only save NEVER writes amountCents')); // i402m other-ID guard kept in merge
+ ok('i402r8 search stale + reveal/bulk tab-switch clear + hidden bulk',
+   adm402r8.includes('idSearchSeq402r8')&&adm402r8.includes('setReveal339({}); setSel339({})')
+   &&adm402r8.includes('more selected but hidden by search/filter'));
+ ok('i402r8 liability KPI container clamp + opaque tabs + spaces',
+   adm402r8.includes('container-type:inline-size')
+   &&adm402r8.includes('10.5cqw')&&adm402r8.includes('.adm308-tabs{background:#faf9fc')
+   &&adm402r8.includes('Brand money recorded{" "}'));
+ const src402r8=[
+   st402r8.slice(st402r8.indexOf('export type OrderMoney311'),st402r8.indexOf('export function allocatePayout311')),
+   st402r8.slice(st402r8.indexOf('// i250 shared ledger'),st402r8.indexOf('// i322-pure-end')),
+   st402r8.slice(st402r8.indexOf('export const canonicalChannel341'),st402r8.indexOf('export type Promoter360_341')),
+   st402r8.slice(st402r8.indexOf('// i385-pure-start'),st402r8.indexOf('// i385-pure-end')),
+   st402r8.slice(st402r8.indexOf('export function runCheckFingerprint388'),st402r8.indexOf('// i388 clone')),
+   st402r8.slice(st402r8.indexOf('export function runProgress390'),st402r8.indexOf('// i390 persisted run restore')),
+ ].join('\n');
+ const tmp402r8=join(root,'.selftest-i402r8.mjs');
+ writeFileSync(tmp402r8,ts.transpileModule(src402r8,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText);
+ try{
+  const m402r8=await import(tmp402r8+'?v='+Date.now());
+  const cc=m402r8.canonicalChannel341;
+  ok('i402r8 sim channel namespaces never false-merge',
+    cc('youtube.com/channel/UCA')!==cc('youtube.com/channel/UCB')
+    &&cc('youtube.com/c/rahim')!==cc('youtube.com/@rahim')
+    &&cc('youtube.com/user/rahim')!==cc('youtube.com/c/rahim')
+    &&cc('instagram.com/stories/rahim/123')==='instagram.com/rahim'
+    &&cc('instagram.com/stories/karim/9')!==cc('instagram.com/stories/rahim/9')
+    &&cc('tiktok.com/discover')===''&&cc('x.com/home')===''
+    &&cc('facebook.com/pages/Rahim/123456')==='facebook.com/id:123456'
+    &&cc('youtube.com/@Rahim/videos')==='youtube.com/@rahim');
+  const dup402r8=m402r8.duplicateFlags341([
+   {uid:'a',socials:{youtube:'@rahim'},walletNums324:{bKash:'01712345678'}},
+   {uid:'b',socials:{youtube:'youtube.com/@rahim'},walletNums324:{Nagad:'+8801712345678'}},
+   {uid:'c',socials:{youtube:'youtube.com/channel/UCA'}},
+   {uid:'d',socials:{youtube:'youtube.com/channel/UCB'}}]);
+  ok('i402r8 sim bare handle matches URL + cross-rail mobile, no channel false',
+    (dup402r8.get('a')||[]).some(x=>x.includes('Same channel'))
+    &&(dup402r8.get('a')||[]).some(x=>x.includes('cross-rail'))
+    &&(dup402r8.get('b')||[]).some(x=>x.includes('cross-rail'))
+    &&!dup402r8.has('c')&&!dup402r8.has('d'));
+  const pm402r8=m402r8.promoterMoney385([
+   {status:'dispute open',amountCents:900,paidCents311:100},
+   {status:'proof submitted',amountCents:700,paidCents311:0},
+   {status:'completed',amountCents:1000,paidCents311:300}],[]);
+  ok('i402r8 sim promoter money disputed+checking visible',
+    pm402r8.disputedCents===800&&pm402r8.checkingCents===700
+    &&pm402r8.availGrossCents===700);
+  const rp402r8=m402r8.runProgress390(['1','2','3'],[
+   {id:'1',state:'paid',remainingCents:0,paidCents:1000},
+   {id:'2',state:'pending',remainingCents:600,paidCents:400},
+   {id:'3',state:'failed',remainingCents:500,paidCents:200}]);
+  ok('i402r8 sim run paid cents include partials',
+    rp402r8.paid===1&&rp402r8.paidCents===1600&&rp402r8.waitingCents===600);
+  ok('i402r8 sim tick fingerprint holder change invalidates',
+    m402r8.runCheckFingerprint388('bKash',1000,'017','Rahim')
+      !==m402r8.runCheckFingerprint388('bKash',1000,'017','Karim')
+    &&m402r8.runCheckValid388({fp:m402r8.runCheckFingerprint388('bKash',1000,'017','Rahim'),at:Date.now()},'bKash',1000,'017','Rahim'));
+ } finally { unlinkSync(tmp402r8); }
+}
+ok("i402r10 kill fail-closed backup part audit retry ownership ui",
+  R340("src/lib/store.ts").includes("killPaused402")
+  && R340("firestore.rules").includes("fail-closed money legs")
+  && R340("firestore.rules").includes("no backdated guest report")
+  && R340("src/lib/store.ts").includes("part402")
+  && R340("src/lib/store.ts").includes("audit atomicity: one immediate retry")
+  && R340("src/lib/store.ts").includes("ownershipChannel402")
+  && R340("firestore.rules").includes("ownershipChannel402")
+  && R340("src/app/dashboard/admin/page.tsx").includes("inspection only — no restore yet")
+  && R340("src/app/dashboard/admin/page.tsx").includes("confirm focuses Cancel")
+  && R340("src/app/dashboard/admin/page.tsx").includes("adm402-printonly")
+  && R340("src/app/dashboard/admin/page.tsx").includes("searchCounts402")
+  && R340("src/app/dashboard/admin/page.tsx").includes("Save-disabled reasons always shown"));
+console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/app/campaigns/[id]/page.tsx").includes("apply395-head") && R340("src/app/campaigns/[id]/page.tsx").includes("/apply` : `/campaigns/${id}`") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("note395") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("Order not found") && !R340("src/app/dashboard/orders/[id]/page.tsx").includes("toast }") && R340("src/app/globals.css").includes("i395 apply back/title") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 { // i376 accumulate R4 money guards
  const st376=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm376=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru376=readFileSync(join(root,'firestore.rules'),'utf8');
@@ -6334,5 +6436,18 @@ ok("i402m money guards terminal synonyms receipts restore cap views-only",
   && R340("src/lib/store.ts").includes("claimPayout402")
   && R340("firestore.rules").includes("payoutClaims402"));
 ok("i402 stat icon only no white tile browse top boxes gone", R340("src/app/globals.css").includes("stat icon ONLY + browse top boxes gone") && R340("src/app/globals.css").includes("border:0!important;box-shadow:none!important;width:auto!important"));
+ok("i402r10 kill fail-closed backup part audit retry ownership ui",
+  R340("src/lib/store.ts").includes("killPaused402")
+  && R340("firestore.rules").includes("fail-closed money legs")
+  && R340("firestore.rules").includes("no backdated guest report")
+  && R340("src/lib/store.ts").includes("part402")
+  && R340("src/lib/store.ts").includes("audit atomicity: one immediate retry")
+  && R340("src/lib/store.ts").includes("ownershipChannel402")
+  && R340("firestore.rules").includes("ownershipChannel402")
+  && R340("src/app/dashboard/admin/page.tsx").includes("inspection only — no restore yet")
+  && R340("src/app/dashboard/admin/page.tsx").includes("confirm focuses Cancel")
+  && R340("src/app/dashboard/admin/page.tsx").includes("adm402-printonly")
+  && R340("src/app/dashboard/admin/page.tsx").includes("searchCounts402")
+  && R340("src/app/dashboard/admin/page.tsx").includes("Save-disabled reasons always shown"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
