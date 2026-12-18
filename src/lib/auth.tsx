@@ -47,15 +47,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // If Firebase restore has not settled in 9s, release loading so
     // DashShell shows Log in / Get started; a late session still
     // arrives via onAuthStateChanged and replaces the gate.
-    const release212 = setTimeout(() => setLoading(false), 9000);
+    const release212 = setTimeout(() => setLoading(false), 20000);
     (async () => {
       try {
         const { auth } = await import("@/lib/firebase"); // i324 no Firestore role read
-        const { onAuthStateChanged } = await import("firebase/auth");
+        const { onAuthStateChanged, setPersistence, browserLocalPersistence } = await import("firebase/auth");
+        try { await setPersistence(auth, browserLocalPersistence); } catch {} // i402 persistent session, never session-only
         // i174 deep-link race: wait for persisted session restore
         // before any null decision, else signed-in user opening
         // /dashboard/wallet directly got bounced to /login.
-        try { await Promise.race([(auth as { authStateReady?: () => Promise<void> }).authStateReady?.() ?? Promise.resolve(), new Promise((r) => setTimeout(r, 4000))]); } catch {}
+        try { await Promise.race([(auth as { authStateReady?: () => Promise<void> }).authStateReady?.() ?? Promise.resolve(), new Promise((r) => setTimeout(r, 12000))]); } catch {}
         unsub = onAuthStateChanged(auth, async (u) => {
           const myGen252 = ++gen252;
           if (!u) { if (prevUid311) clearDeviceAccountState(prevUid311); prevUid311 = null; // i311 sign-out clears device state (not first-load null)

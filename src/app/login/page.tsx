@@ -34,7 +34,7 @@ function Inner() {
     e.preventDefault(); submittingRef311.current = true; setErr(""); setOk(""); setShow(false); // i398 ok+err never together setBusy(true); // i285 password never stays visible through submit
     try {
       const { auth } = await import("@/lib/firebase");
-      const { signInWithEmailAndPassword } = await import("firebase/auth");
+      const { signInWithEmailAndPassword, setPersistence, browserLocalPersistence } = await import("firebase/auth"); await setPersistence(auth, browserLocalPersistence).catch(() => {});
       await signInWithEmailAndPassword(auth, email.trim(), password); // i122 spaces around email never fail login
       try { remember120 ? localStorage.setItem("bhuiyan-remember120", email.trim()) : localStorage.removeItem("bhuiyan-remember120"); } catch {}
       // i188  no Welcome back notification on login
@@ -46,7 +46,7 @@ function Inner() {
     submittingRef311.current = true; setErr(""); setShow(false); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
-      const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await import("firebase/auth");
+      const { GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence } = await import("firebase/auth"); await setPersistence(auth, browserLocalPersistence).catch(() => {});
       const standalone323 = window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
       const mobile323 = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       if (standalone323 || mobile323) { await signInWithRedirect(auth, new GoogleAuthProvider()); return; } // i323 popup blocked/closed on phones

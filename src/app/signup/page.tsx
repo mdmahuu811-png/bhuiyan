@@ -179,7 +179,7 @@ function Inner() {
     submittingRef311.current = true; setErr(""); setShow(false); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
-      const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await import("firebase/auth");
+      const { GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence } = await import("firebase/auth"); await setPersistence(auth, browserLocalPersistence).catch(() => {});
       const standalone398 = window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
       const mobile398 = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       if (standalone398 || mobile398) { try { sessionStorage.setItem("iftopia-signup-google398", JSON.stringify({ next, name, username })); } catch {} await signInWithRedirect(auth, new GoogleAuthProvider()); return; } // i398 popup blocked on phones, mirror login i323; return handled below
