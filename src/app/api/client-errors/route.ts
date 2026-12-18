@@ -4,18 +4,21 @@
 // visible server-side; nothing is stored in a database.
 export const dynamic = "force-dynamic";
 const hits402 = new Map<string, number[]>();
-function limited402(ip: string): boolean {
+let global402: number[] = [];
+function limited402(ip: string): boolean { // i402r12 per-IP + global ceiling, stale keys pruned
   const now = Date.now();
+  global402 = global402.filter((t) => now - t < 60000); global402.push(now);
   const recent = (hits402.get(ip) || []).filter((t) => now - t < 60000);
   recent.push(now); hits402.set(ip, recent);
-  if (hits402.size > 2000) for (const k of hits402.keys()) { if (hits402.size <= 2000) break; hits402.delete(k); }
-  return recent.length > 20;
+  if (hits402.size > 2000) for (const [k, v] of hits402) { if (hits402.size <= 2000) break; if (!v.some((t) => now - t < 60000)) hits402.delete(k); }
+  return recent.length > 20 || global402.length > 600;
 }
 const clean402 = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/[^\w\-./: ]/g, "").slice(0, max) : "";
 export async function POST(req: Request): Promise<Response> {
-  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  if (limited402(ip)) return Response.json({ ok: false }, { status: 429, headers: { "Cache-Control": "no-store" } });
+  const ip = req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",").pop()?.trim() || "unknown"; // i402r12 last hop, first XFF entry is client-spoofable
+  if (!(req.headers.get("content-type") || "").includes("application/json")) return Response.json({ ok: false }, { status: 415, headers: { "Cache-Control": "no-store" } });
+  if (limited402(ip)) return Response.json({ ok: false }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
   let body: Record<string, unknown> = {};
   try {
     const raw = await req.text();

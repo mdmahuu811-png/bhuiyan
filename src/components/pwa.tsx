@@ -60,13 +60,14 @@ export function PwaInstall() {
       // + deduped per session so a crash loop cannot flood the endpoint.
       const key402 = String(name).slice(0, 60) + "|" + window.location.pathname;
       const sent402 = (window as unknown as { __errSent402?: Set<string> }).__errSent402 ??= new Set();
-      if (!sent402.has(key402) && sent402.size < 5) { sent402.add(key402);
+      const last402 = (window as unknown as { __errAt402?: number }).__errAt402 || 0;
+      if (!sent402.has(key402) && sent402.size < 5 && Date.now() - last402 > 10000) { sent402.add(key402); (window as unknown as { __errAt402?: number }).__errAt402 = Date.now(); // i402r12 client rate 1/10s
         fetch("/api/client-errors", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: String(name).slice(0, 60), path: window.location.pathname,
             orientation: window.innerWidth > window.innerHeight ? "landscape" : "portrait",
             device: window.matchMedia("(pointer:coarse)").matches ? "phone" : "desktop" }) }).catch(() => {}); }
     } catch {} };
-    window.addEventListener("error", onErr402); window.addEventListener("unhandledrejection", onErr402);
+    window.addEventListener("error", onErr402, true); window.addEventListener("unhandledrejection", onErr402); // i402r12 capture: resource/chunk errors do not bubble
     window.addEventListener("iftopia-form-saved402", onSaved402);
     let path402 = window.location.pathname;
     const pathIv402 = setInterval(() => { if (window.location.pathname !== path402) { path402 = window.location.pathname; dirty = false; } }, 800);
@@ -94,7 +95,7 @@ export function PwaInstall() {
       const snoozed314 = Date.now() - (+(localStorage.getItem("bhuiyan-pwa-dismissed") || "0")) < 14*24*60*60*1000;
       /* i321 owner: install prompt UI removed, SW/manifest kept */ };
     window.addEventListener("beforeinstallprompt", on);
-    return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); window.removeEventListener("iftopia-form-saved402", onSaved402); window.removeEventListener("error", onErr402); window.removeEventListener("unhandledrejection", onErr402); clearInterval(pathIv402); };
+    return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); window.removeEventListener("iftopia-form-saved402", onSaved402); window.removeEventListener("error", onErr402, true); window.removeEventListener("unhandledrejection", onErr402); clearInterval(pathIv402); };
   }, []);
   // i241 update notice is in normal layout flow above <main> (layout.tsx),
   // never a fixed overlay — it cannot cover help topics, filters or

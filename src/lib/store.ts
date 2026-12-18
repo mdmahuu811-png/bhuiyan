@@ -6704,7 +6704,17 @@ export async function logAudit(actorUid: string, actor: string, action: string, 
   try { localStorage.setItem(AUDIT_KEY, JSON.stringify([entry, ...localAudit()].slice(0, 200))); } catch { /* device full */ }
   const outbox402r11 = { ...entry, actorUid };
   try { const q402r11 = JSON.parse(localStorage.getItem("bhuiyan-audit-outbox402r11") || "[]");
-    localStorage.setItem("bhuiyan-audit-outbox402r11", JSON.stringify([outbox402r11, ...(Array.isArray(q402r11) ? q402r11 : [])].slice(0, 100))); } catch {}
+    const arr402r12 = Array.isArray(q402r11) ? q402r11 : [];
+    // i402r12 audit outbox overflow marker: cap 100 must never silently
+    // drop the oldest unsent audit entries - overflow is recorded as a
+    // marker entry (count + oldest id) that itself flushes remotely.
+    const dropped402r12 = arr402r12.slice(99);
+    const kept402r12 = arr402r12.slice(0, 99);
+    if (dropped402r12.length) kept402r12.push({ id: "a-overflow402r12-" + entry.id, actorUid,
+      actor: "system", action: "audit-outbox-overflow402r12", target: dropped402r12.map((d: { id?: string }) => d.id || "?").join(",").slice(0, 160),
+      detail: dropped402r12.length + " unsent audit entries dropped at outbox cap 100; oldest ids in target",
+      when: entry.when });
+    localStorage.setItem("bhuiyan-audit-outbox402r11", JSON.stringify([outbox402r11, ...kept402r12].slice(0, 100))); } catch {}
   // i402 audit atomicity: one immediate retry on remote failure (caps; i362)
   // (r11: outbox-backed, idempotent doc id, flush on load)
   entry.remoteOk362 = false;

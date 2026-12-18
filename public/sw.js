@@ -3,8 +3,8 @@
 // dirty form is never reloaded under the user. Navigations network-first.
 // i280 private routes are explicitly excluded in code below, not just in
 // this comment: their HTML/data is never written to any cache.
-const SHELL_CACHE = "iftopia-shell-v15";
-const RUNTIME_CACHE = "iftopia-runtime-v15";
+const SHELL_CACHE = "iftopia-shell-v16";
+const RUNTIME_CACHE = "iftopia-runtime-v16";
 const ESSENTIAL = ["/offline"];
 const OPTIONAL = ["/icon.svg", "/api/img224/poster?v=234", "/api/img224/mascot?v=234", "/api/img224/wordmark?v=234"]; // i402 auth poster precached for cold PWA
 const MAX_ENTRIES = 80, IMG_TTL = 7 * 24 * 3600 * 1000;
@@ -14,7 +14,7 @@ async function putStamped(cache, request, response) {
   await cache.put(request, new Response(await response.clone().blob(), { status: response.status, headers: h }));
   await trim(cache);
 }
-self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil((async () => {
+self.addEventListener("install", (e) => { e.waitUntil((async () => { // i402r12 NO unconditional skipWaiting: update waits, banner dirty-gate posts SKIP_WAITING
   const c = await caches.open(SHELL_CACHE);
   await c.addAll(ESSENTIAL);
   await Promise.allSettled(OPTIONAL.map((u) => c.add(u)));
