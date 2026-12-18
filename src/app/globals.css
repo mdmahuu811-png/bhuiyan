@@ -7597,3 +7597,32 @@ html[data-theme="dark"] input:-webkit-autofill,html[data-theme="dark"] input:-we
  .empty394 img,.empty-mascot,.pose-mascot,.pose-strip img,.ifto224-route img{border-radius:18px;mix-blend-mode:multiply}
  html[data-theme="dark"] .empty394 img,html[data-theme="dark"] .empty-mascot,html[data-theme="dark"] .pose-mascot,html[data-theme="dark"] .pose-strip img,html[data-theme="dark"] .ifto224-route img{mix-blend-mode:normal}
 }
+
+/* i398 chat kb specificity: old focus rule bottom:0 (0,5,2) beat kb-open
+   bottom:var(--kb397) (0,4,0) so keyboard pin never applied on iOS;
+   dark mascot patch + typing img; wide-landscape rail/stage clip. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ body:has(.ifto58-page textarea:focus) .ifto58-page .mascot-chat.ifto206-full.kb-open397{bottom:var(--kb397,0px)!important}
+ .ifto58-page .ifto321-typing img{border-radius:28px;mix-blend-mode:multiply}
+ html[data-theme="dark"] .ifto58-page .ifto59-stage img,html[data-theme="dark"] .ifto58-page .ifto321-typing img{mix-blend-mode:normal;box-shadow:0 0 0 1px #3b2d6b,0 18px 40px rgba(0,0,0,.45)}
+}
+@media(pointer:coarse) and (max-height:500px){
+ .ifto58-page .ifto206-rail,.ifto58-page .ifto208-clip{display:none!important}
+ .ifto58-page .ifto180-stage{width:110px;height:110px}
+}
+
+/* i398 phone audit fixes */
+@media(pointer:coarse) and (max-height:500px){
+ .drawer103-back{position:fixed;inset:0;background:rgba(15,10,30,.55);z-index:190}
+ .drawer103{display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;width:min(75vw,320px);max-width:100vw;background:#fff;z-index:200;box-shadow:24px 0 60px rgba(15,10,30,.25);transform:translateX(-105%);transition:transform .28s ease;padding:16px 0 calc(12px + env(safe-area-inset-bottom)) 16px;box-sizing:border-box;overflow:hidden}
+ .drawer103.open{transform:translateX(0)}
+ .drawer103-nav{flex:1;min-height:0;overflow-y:auto}
+ input,textarea,select,.input,.pf73-input{font-size:16px!important}
+ .dash-main button{min-height:44px}
+}
+@media(max-width:640px){ main{padding-bottom:calc(24px + env(safe-area-inset-bottom))} }
+body:has(input:focus,textarea:focus,select:focus) .pf149-savebar{bottom:calc(var(--kb397,0px) + 12px)!important}
+.apps85-detail a,.ord332-links a,.earn97-mini{min-height:44px;display:inline-flex;align-items:center}
+.lang127{min-height:44px}
+.camp76-back{min-height:44px;display:inline-flex;align-items:center}
+input,textarea,select{scroll-margin-bottom:calc(var(--kb397,0px) + 84px)}

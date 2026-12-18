@@ -66,7 +66,7 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
     const read181 = () => { const sp = new URLSearchParams(window.location.search); const tb = sp.get(embedded332 ? "otab" : "tab") || (embedded332 ? sp.get("tab") : null); if (tb && ["revision","disputed","cancelled"].includes(tb)) setTab("active"); else if (tb && TABS181.includes(tb)) setTab(tb); const q98 = sp.get("q"); setQ(q98 || ""); };
     read181(); window.addEventListener("popstate", read181); return () => window.removeEventListener("popstate", read181);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [receipt314, setReceipt314] = useState<Record<string, string>>({});
+  const [receipt314, setReceipt314] = useState<Record<string, string>>({}); const [copied398, setCopied398] = useState("");
   const [proofErr397, setProofErr397] = useState<Record<string,string>>({}); // i397 toast no-op: proof errors inline
   const [checks314, setChecks314] = useState<Record<string, boolean[]>>({}); // i314 pass3 round25 5-toggle pre-submit check
   useEffect(() => { try { const d = JSON.parse(localStorage.getItem("bhuiyan-proof-draft314") || "{}"); if (d && typeof d === "object") setLinks(Object.fromEntries(Object.entries(d).filter(([, x]) => typeof x === "string")) as Record<string, string>); } catch {} }, []); // i314 proof draft restore, device only
@@ -142,13 +142,13 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
                 {x.deadline && <span>{t("deadline85")}: {deadlineLabel95(x.deadline)}{x.days !== null && x.canon !== "paid" && x.canon !== "cancelled"
                   ? ` (${x.days >= 0 ? `${x.days} ${t("daysLeft87")}` : t("overdue87")})` : ""}</span>}
               </span>
-              {receipt314[x.id] && <small className="ord87-wait" role="status">✓ {t("proofReceipt314")} · {receipt314[x.id]} (Asia/Dhaka) <button type="button" className="share314" onClick={async () => { const url314 = window.location.origin + (x.campaignId ? `/campaigns/${encodeURIComponent(x.campaignId)}` : "/campaigns"); const text314 = t("shareText314").replace("{title}", x.title); try { if (navigator.share) await navigator.share({ title: "Iftopia", text: text314, url: url314 }); else { await navigator.clipboard.writeText(text314 + " " + url314); toast(t("shareReceipt314")); } } catch {} }}>{t("shareReceipt314")} ↗</button> · {t("receiptPrivate314")}</small>}
+              {receipt314[x.id] && <small className="ord87-wait" role="status">✓ {t("proofReceipt314")} · {receipt314[x.id]} (Asia/Dhaka) <button type="button" className="share314" onClick={async () => { const url314 = window.location.origin + (x.campaignId ? `/campaigns/${encodeURIComponent(x.campaignId)}` : "/campaigns"); const text314 = t("shareText314").replace("{title}", x.title); try { if (navigator.share) await navigator.share({ title: "Iftopia", text: text314, url: url314 }); else { await navigator.clipboard.writeText(text314 + " " + url314); setCopied398(x.id); setTimeout(()=>setCopied398(""),2500); } } catch {} }}>{copied398===x.id ? "✓" : t("shareReceipt314")} ↗</button> · {t("receiptPrivate314")}</small>}
               {x.canon === "revision" && <small className="ord87-rev">{t("revision87")}</small>}
               {canProof && (<>
                 <span className="filter74 ord87-proof">
                   <span className="search74"><LineIcon name="send" size={17} />
                     <input type="url" inputMode="url" autoComplete="off" enterKeyHint="send" value={links[x.id] || ""} disabled={!!sending98} /* i106 one proof send at a time, state never overwritten */ onChange={(e) => { if (proofErr397[x.id]) setProofErr397({ ...proofErr397, [x.id]: "" }); const next314 = { ...links, [x.id]: e.target.value }; setLinks(next314); try { localStorage.setItem("bhuiyan-proof-draft314", JSON.stringify(next314)); } catch {} }}
-                      placeholder={t("proofLink74")} aria-label={t("proofLink74")} /></span>
+                      placeholder={t("proofLink74")} aria-label={t("proofLink74")} onKeyDown={(e)=>{ if(e.key==="Enter"){ e.preventDefault(); (e.currentTarget.closest(".ord87-proof")?.querySelector(".btn-purple") as HTMLButtonElement|null)?.click(); } }} /></span>
                   <button type="button" className="btn btn-ghost btn74" onClick={async () => { try { const txt314 = await navigator.clipboard.readText(); if (txt314) { const next314 = { ...links, [x.id]: txt314.trim() }; setLinks(next314); try { localStorage.setItem("bhuiyan-proof-draft314", JSON.stringify(next314)); } catch {} } } catch { setProofErr397({ ...proofErr397, [x.id]: t("proofLink74") }); } }}>{t("paste314")}</button>
                   <button type="button" className="btn btn-purple btn74" disabled={!!sending98} onClick={async () => {
                     if (sending98) return; // i106 concurrent proof sends never clobber Sending state // i98 idempotent: one send per click burst

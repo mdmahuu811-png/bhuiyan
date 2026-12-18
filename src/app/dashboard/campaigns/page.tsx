@@ -32,8 +32,7 @@ export default function P() {
       if (sp.get("plat")) setPlat(sp.get("plat") || ""); if (sp.get("cat")) setCat(sp.get("cat") || "");
       if (sp.get("sort")) setSort(sp.get("sort") || "new"); if (sp.get("q")) setQ(sp.get("q") || "");
       if (sp.get("qualify") === "1") setQualify314(true); if (sp.get("saved") === "1") setSavedOnly107(true); // i393 saved view survives back/share
-      const y = +(sessionStorage.getItem("bhuiyan-browse-scroll314") || "0"); // i314 scroll restore
-      if (y > 0) setTimeout(() => window.scrollTo(0, y), 350);
+      // i398 scroll restore waits for live data below (350ms race clamped on skeleton)
     } catch {}
     const withdrawn100 = new Set(arr100("bhuiyan-withdrawn98"));
     try{ setHideCheck329(localStorage.getItem("bhuiyan-check329")==="1"); }catch{}
@@ -44,7 +43,7 @@ export default function P() {
       setMyPlats314([["Facebook", chans.facebook?.url || d.facebook], ["TikTok", chans.tiktok?.url || d.tiktok], ["YouTube", chans.youtube?.url || d.youtube]]
         .filter(([, u]) => /(facebook\.com|fb\.com|tiktok\.com|youtube\.com|youtu\.be)\//.test(String(u || ""))).map(([n]) => n as string)); } catch { setMyPlats314([]); }
   }, [user?.uid]);
-  useEffect(() => { let alive232 = true; fetchCampaigns().then((r) => { if (alive232) { setCampaigns(r.items); setLive264(r.live); } }).catch(() => { if (alive232) { setCampaigns(demoCampaigns232); setLive264(false); } }); return () => { alive232 = false; }; }, []); // i264 loading/sample states explicit, failure never silent demo
+  useEffect(() => { let alive232 = true; fetchCampaigns().then((r) => { if (alive232) { setCampaigns(r.items); setLive264(r.live); const y398 = +(sessionStorage.getItem("bhuiyan-browse-scroll314") || "0"); if (y398 > 0) requestAnimationFrame(() => window.scrollTo(0, y398)); } }).catch(() => { if (alive232) { setCampaigns(demoCampaigns232); setLive264(false); } }); return () => { alive232 = false; }; }, []); // i264 loading/sample states explicit, failure never silent demo
   useEffect(() => { if (!user) return; let alive106 = true; fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites newer account/reload
   function toggleSave(id: string) { // i107 functional update: rapid heart taps never lose a save
     setSavedIds((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];

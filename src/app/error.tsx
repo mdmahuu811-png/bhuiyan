@@ -19,9 +19,9 @@ export default function Error({ error, reset }: { error: Error; reset: () => voi
     })();
   }, [error]);
   return (
-    <div className="wrap empty" style={{ padding: 60 }}>
+    <div className="wrap empty" style={{ padding: "32px 20px" }}>
       <h1>Something went wrong</h1>
-      <p>This page hit a problem. Your account and data are safe — retry, or go back to Overview.</p>
+      <p>This page hit a problem. Your account and data are safe — retry, or browse campaigns.</p>
       <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
         <button type="button" className="btn btn-purple" onClick={() => { try { sessionStorage.removeItem("bhuiyan-chunk-reload142"); } catch { /* ignore */ } reset(); }}>Retry</button>
         <Link className="btn btn-ghost" href="/dashboard/campaigns">Browse campaigns</Link>

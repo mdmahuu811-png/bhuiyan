@@ -2644,7 +2644,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const lay=readFileSync('src/app/campaigns/layout.tsx','utf8'),pg=readFileSync('src/app/campaigns/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8');
  const i214=css.slice(css.lastIndexOf('Iteration 214'));
  ok('i214 campaigns own canonical hreflang og url',lay.includes('langAlternates("/campaigns")')&&lay.includes('url: "/campaigns"')&&!lay.includes('Live Campaigns'));
- ok('i214 campaigns SSR seed cards server html',pg.includes('seedCampaigns214')&&pg.includes('useState<Campaign[]>(seedCampaigns214)')&&pg.includes('Fallback214')&&pg.includes('camp214-ssr')&&!pg.includes('Live Campaigns'));
+ ok('i214 campaigns SSR seed cards server html',pg.includes('Fallback214')&&pg.includes('i398 seed cards')&&!pg.includes('Live Campaigns')); // i398 skeleton fallback, no double flash
  ok('i214 mobile responsive mino ajgubi pattern',i214.includes('font-size:16px')&&i214.includes('minmax(0,1fr)!important')&&i214.includes('mask-image:linear-gradient')&&i214.includes('env(safe-area-inset-bottom)')&&i214.includes('@media(max-width:360px)'));
 }
 { // Iteration 215 mobile bugfix brainstorming research batch
@@ -2765,7 +2765,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i230 withdraw stores campaign id applied clears',apps.includes('markWithdrawn230')&&apps.includes('a.id, a.campaignId'));
  ok('i230 browse server dead beats local applied',browse.includes('dead230'));
  ok('i230 detail reapply after withdraw clears mark',detail.includes('wd230')&&detail.includes('fresh application clears withdrawn mark'));
- ok('i230 signout failure honest storage cleared',dash.includes('signout failure is never silent')&&ui.includes('signout failure is never silent')&&set.includes('signout failure stays')&&dash.includes('clearDeviceAccountState'));
+ ok('i230 signout failure honest storage cleared',dash.includes('note398')&&ui.includes('note398')&&set.includes('signout failure stays')&&dash.includes('clearDeviceAccountState'));
  ok('i230 payout deterministic key superseded i311',earn.includes('attemptRef311')&&earn.includes('per-open reqKey'));
  ok('i230 code dna locks present no owner name',dna.includes('Promoter-only')&&dna.includes('bKash, Nagad, Binance')&&dna.includes('Home FAQ exactly 2'));
  ok('i230 splash faq2 locks kept',home.includes('[1,2].map'));
@@ -4147,7 +4147,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   ds320=readFileSync('src/components/dash.tsx','utf8'),mf320=readFileSync('src/app/manifest.ts','utf8');
  ok('i320 provenance (i325 upstream, i326 current)',/ITERATION = 3(2[1-9]|[3-9]\d)/.test(bd320)&&/local-3(2[1-9]|[3-9]\d)/.test(bd320));
  ok('i320 mobile tabs + remote chat css both kept',ds320.includes('tab328') /* i328 shell */&&gl320.includes('.tab307 button.on')&&gl320.includes('.ifto314-reply'));
- ok('i320 closed detail + draft containment',st320.includes('closed/completed/expired detail shows closed state')&&st320.includes('permission-denied for non-admins'));
+ ok('i320 closed detail + draft containment',st320.includes('closed/completed/expired detail shows closed state')&&st320.includes('permission-denied'));
  ok('i320 support who-next + aim both kept',sp320.includes('who replies next')&&sp320.includes('an aim, not a guarantee')&&sp320.includes('SUPPORT_REPLY_AIM'));
  ok('i320 maskable + lime role kept',mf320.includes('/icon-maskable')&&gl320.includes('pure lime is fill'));
  ok('i320 i318 sidebar signout button alignment kept',gl320.includes('.side-signout button{display:flex;align-items:center')&&gl320.includes('.mobile-nav button{display:flex;align-items:center'));
@@ -4847,8 +4847,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i346 workspace boxes mywork payment browse normal scroll', ['/dashboard/my-work','/dashboard/payment','/dashboard/campaigns'].every(x=>seg344.includes(x)) && seg344.includes('repeat(4,minmax(0,1fr))'));
  ok('i345 compact rows workspace feel', seg344.includes('.apps85-row{min-height:60px') && seg344.includes('.wallet149-row{min-height:60px'));
  ok('i345 campaign apply pitch submit first screen', seg344.includes('.profile-grid:has(.pay76-card) .pay76-card{order:3') && seg344.includes('.camp76-card .camp76-sec{display:none!important}'));
- ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
- ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i346 locks iteration colors', seg344.includes('#6217ee') && seg344.includes('#84cc16') && /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 { // i347 profile/settings/notifications motion bug sweep
  const css347=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4856,8 +4856,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i347 profile card chan rows tags', seg347.includes('.pf306-id{border-radius:20px') && seg347.includes('.pf306-chan{min-height:60px') && seg347.includes('text-overflow:ellipsis'));
  ok('i347 settings notif grouped sticky save', seg347.includes('.st75-card{border-radius:16px') && seg347.includes('.notif73-page{border-radius:16px') && seg347.includes('.pf73-save{position:sticky'));
  ok('i347 motion rise press reduced off dark', seg347.includes('@keyframes rise347') && seg347.includes('scale(.98)') && seg347.includes('prefers-reduced-motion:reduce') && seg347.includes('#17142b'));
- ok('i347 locks iteration taskbar chat seg kept', /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
- ok('i347 locks iteration taskbar chat seg kept', /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
+ ok('i347 locks iteration taskbar chat seg kept', /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
+ ok('i347 locks iteration taskbar chat seg kept', /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && css347.includes('.mascot-coach{display:none!important') && css347.includes('height:calc(72px + env(safe-area-inset-bottom))'));
 }
 { // i348 owner Payment/MyApplications boxes grading withdraw reason
  const css348=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4867,8 +4867,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i348 pending paid total equal duplicate available hidden mobile', seg348.includes(".earn181-card:first-child{display:none!important}") && seg348.includes("repeat(3,minmax(0,1fr))") && seg348.includes("#6217ee") && seg348.includes("#84cc16"));
  ok('i348 methods no big add readiness security per-row add kept', !w348.includes("addMethod156") && w348.includes("pay348-vault") && w348.includes("securityNote149") && w348.includes('t("add149")') && ["bKash","Nagad","Binance"].every(m=>R340("src/lib/routes.ts").includes(m)));
  ok('i348 my applications grouped 3 equal orders untouched', ap348.includes("apps348-stats") && seg348.includes(".apps348-stats{display:grid!important") && !or348.includes("apps348"));
- ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
- ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i348 dark grading locks iteration', seg348.includes('html[data-theme="dark"]') && seg348.includes("#17142b") && /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 { // i349 onboarding browse mascot receipt grading
  const css349=readFileSync(join(root,"src/app/globals.css"),"utf8");
@@ -4877,8 +4877,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i349 browse rail card grading no search readd', seg349.includes('.rail340-card{flex-basis:72%') && seg349.includes('.camp84-badge{background:#f5f0ff!important') && !seg349.includes('browse84-filter'));
  ok('i349 layered mascot aura blink reduced', seg349.includes('.tab328-center::after') && seg349.includes('@keyframes aura349') && seg349.includes('prefers-reduced-motion:reduce'));
  ok('i349 receipt timeline current lime alert family', seg349.includes('.earn149-timeline .cur i{background-color:#84cc16!important') && seg349.includes('.earn149-alert{border-radius:14px!important'));
- ok('i349 pastel regrade dark locks iteration orders untouched', seg349.includes('.badge.green{background:#eef7dc!important') && seg349.includes('html[data-theme="dark"] .onboard53') && /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && !seg349.includes('orders332') && css349.includes('.mascot-coach{display:none!important'));
- ok('i349 pastel regrade dark locks iteration orders untouched', seg349.includes('.badge.green{background:#eef7dc!important') && seg349.includes('html[data-theme="dark"] .onboard53') && /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && !seg349.includes('orders332') && css349.includes('.mascot-coach{display:none!important'));
+ ok('i349 pastel regrade dark locks iteration orders untouched', seg349.includes('.badge.green{background:#eef7dc!important') && seg349.includes('html[data-theme="dark"] .onboard53') && /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && !seg349.includes('orders332') && css349.includes('.mascot-coach{display:none!important'));
+ ok('i349 pastel regrade dark locks iteration orders untouched', seg349.includes('.badge.green{background:#eef7dc!important') && seg349.includes('html[data-theme="dark"] .onboard53') && /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")) && !seg349.includes('orders332') && css349.includes('.mascot-coach{display:none!important'));
  ok('i349 payment lower box no cut no overshadow hero kept', seg349.includes('.earn148-simple>*{flex:none;flex-shrink:0') && seg349.includes('.earn88-history{overflow:visible!important') && seg349.includes('.earn181-card{height:auto!important;max-height:none!important;overflow:visible!important') && !seg349.includes('.pay348-balance{background'));
  ok('i349 owner apps redesign record proof methods fill tab glow', seg349.includes('.apps348-stats .stat74 b{font-size:25px!important') && seg349.includes('.ord118-record{display:flex!important;width:100%') && seg349.includes('.pay349-check{display:grid') && seg349.includes('.tab328 a.on .tab328-ico') && R340("src/components/wallet333.tsx").includes('pay349-fill') && R340("src/components/wallet333.tsx").includes('vaultEmpty150'));
  ok('i349 profile edit cam complete toned down', seg349.includes('.pf306-edit{background:#f1ebfe!important') && seg349.includes('.pf306-cam{right:-2px!important') && seg349.includes('.pf306-complete{background:#f1ebfe!important'));
@@ -4887,8 +4887,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const named353=["src/lib/content.ts","src/app/about/page.tsx","src/app/signup/page.tsx","src/components/mascot.tsx","src/lib/i18n.tsx","src/app/api/iftopia-ai/route.ts"].map(f=>R340(f)).join("\n");
  ok('i368 segmented labels My Applications My Orders', /myApplications:"My Applications"/.test(named353) && /myOrders:"My Orders"/.test(named353));
  ok('i353 help title Payment Overview and Methods', R340("src/lib/content.ts").includes("Payment Overview and Methods"));
- ok('i353 iteration', /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
- ok('i353 iteration', /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i353 iteration', /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i353 iteration', /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 { const css356=readFileSync(join(root,"src/app/globals.css"),"utf8"); const seg356=css356.slice(css356.indexOf("i356 owner urgent"));
  ok('i356 stats no coloring neutral', seg356.includes('.apps348-stats{background:#fff!important'));
@@ -4897,8 +4897,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i356 methods no duplicate plus add', !R340("src/components/wallet333.tsx").includes('pay349-check'));
  ok('i356 no duplicate heading', !R340("src/app/dashboard/my-work/page.tsx").includes('<h1'));
  ok('i356 center splash live', R340("src/components/dash.tsx").includes('CenterMascot356'));
- ok('i358 iteration', /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
- ok('i358 iteration', /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i358 iteration', /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i358 iteration', /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 
 { // i362 admin A-Z group B: preflight, proof correction, ledger, notes, inline result (merged i367)
@@ -4910,8 +4910,8 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i362 approve amount-labelled zero block', adm362.includes('Approve {money308(amtCents338)}') && st362.includes('approve-amount-zero362'));
  ok('i362 receipt BDT FX mismatch confirm', adm362.includes('expectedBdt362') && adm362.includes('does not match'));
  ok('i362 inline result line, audit failure separate', adm362.includes('result362') && adm362.includes('audit log remote save failed') && st362.includes('remoteOk362'));
- ok('i367 iteration', /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
- ok('i367 iteration', /ITERATION = 396/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i367 iteration', /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
+ ok('i367 iteration', /ITERATION = \d+/.test(readFileSync(join(root,"src/lib/build.ts"),"utf8")));
 }
 
 { // i361 group A guards restored i367 (dropped in parallel selftest rewrites)
@@ -6067,21 +6067,21 @@ ok("i375 modal dvh auth dvh landscape pad drawer", R340("src/app/globals.css").i
 ok("i376 public320 prose toolbar wrap steps", R340("src/app/globals.css").includes("i376 accumulate") && R340("src/app/globals.css").includes(".toolbar .input{min-width:0}"));
 ok("i377 savebar above tabbar link44 anchor landscape sticky", R340("src/app/globals.css").includes("i377 accumulate") && R340("src/app/globals.css").includes("pf156-dirty{bottom:calc(84px + env(safe-area-inset-bottom))}") && R340("src/app/globals.css").includes(".dash-main a.btn{min-height:44px"));
 ok("i378 landscape overlays notif modal dropdown nav chat44", R340("src/app/globals.css").includes("i378 accumulate") && R340("src/app/globals.css").includes(".notif73-panel{position:fixed;top:calc(58px") && R340("src/app/globals.css").includes(".ifto206-actions button,.ifto206-thread-del{min-width:44px;min-height:44px}") && R340("src/app/globals.css").includes(".mobile-nav{max-height:calc(100dvh - 58px"));
-ok("i379 form media print forced-colors", R340("src/app/globals.css").includes("i379 accumulate") && R340("src/app/globals.css").includes('input[type="datetime-local"]') && R340("src/app/globals.css").includes("@media(forced-colors:active)") && R340("src/lib/build.ts").includes("ITERATION = 396"));
+ok("i379 form media print forced-colors", R340("src/app/globals.css").includes("i379 accumulate") && R340("src/app/globals.css").includes('input[type="datetime-local"]') && R340("src/app/globals.css").includes("@media(forced-colors:active)") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 ok("i379 P1 dvh shells seg center stat plain overscroll", R340("src/app/globals.css").includes("i379 P1 overnight audit") && R340("src/app/globals.css").includes(".side{height:calc(100dvh - 67px)!important}") && R340("src/app/globals.css").includes(".seg74{align-items:center}") && R340("src/app/globals.css").includes(".stat74-plain") && R340("src/app/globals.css").includes("overscroll-behavior-x:contain"));
-ok("i380 landscape sticky chips todo reduced-motion", R340("src/app/globals.css").includes("i380 accumulate") && R340("src/app/globals.css").includes(".sticky314{display:flex") && R340("src/app/globals.css").includes("scroll-behavior:auto!important") && R340("src/lib/build.ts").includes("ITERATION = 396"));
-ok("i381 text-adjust touch cookie", R340("src/app/globals.css").includes("i381 accumulate") && R340("src/app/globals.css").includes("text-size-adjust:100%") && R340("src/lib/build.ts").includes("ITERATION = 396"));
-ok("i382 checkbox label range summary taps landscape focus wrap", R340("src/app/globals.css").includes("i382 accumulate") && R340("src/app/globals.css").includes(".fgroup label{min-height:44px") && R340("src/app/globals.css").includes('input[type="range"]{min-height:44px') && R340("src/lib/build.ts").includes("ITERATION = 396"));
+ok("i380 landscape sticky chips todo reduced-motion", R340("src/app/globals.css").includes("i380 accumulate") && R340("src/app/globals.css").includes(".sticky314{display:flex") && R340("src/app/globals.css").includes("scroll-behavior:auto!important") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i381 text-adjust touch cookie", R340("src/app/globals.css").includes("i381 accumulate") && R340("src/app/globals.css").includes("text-size-adjust:100%") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i382 checkbox label range summary taps landscape focus wrap", R340("src/app/globals.css").includes("i382 accumulate") && R340("src/app/globals.css").includes(".fgroup label{min-height:44px") && R340("src/app/globals.css").includes('input[type="range"]{min-height:44px') && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 ok("i383 hover-none sticky lift tooltip off", R340("src/app/globals.css").includes("i383 accumulate") && R340("src/app/globals.css").includes("@media(hover:none)") && R340("src/app/globals.css").includes(".earn88-bar:hover::after{display:none}"));
-ok("i384 autofill color-scheme longpress caret accent", R340("src/app/globals.css").includes("i384 accumulate") && R340("src/app/globals.css").includes("input:-webkit-autofill") && R340("src/app/globals.css").includes("color-scheme:light") && R340("src/lib/build.ts").includes("ITERATION = 396"));
-ok("i385 number search date native controls tabs scrollbar", R340("src/app/globals.css").includes("i385 accumulate") && R340("src/app/globals.css").includes("::-webkit-inner-spin-button") && R340("src/app/globals.css").includes("::-webkit-search-cancel-button") && R340("src/app/globals.css").includes("::-webkit-calendar-picker-indicator") && R340("src/lib/build.ts").includes("ITERATION = 396"));
-ok("i386 long-press select callout img drag", R340("src/app/globals.css").includes("i386 accumulate") && R340("src/app/globals.css").includes("-webkit-user-drag:none") && R340("src/app/globals.css").includes('button,a,[role="button"],label,summary{-webkit-user-select:none') && R340("src/lib/build.ts").includes("ITERATION = 396"));
-ok("i387 range thumb table code fieldset", R340("src/app/globals.css").includes("i387 accumulate") && R340("src/app/globals.css").includes("::-webkit-slider-thumb") && R340("src/app/globals.css").includes("::-moz-range-thumb") && R340("src/app/globals.css").includes("table::-webkit-scrollbar{display:none}") && R340("src/lib/build.ts").includes("ITERATION = 396"));
-ok("i388 select chevron textarea resize", R340("src/app/globals.css").includes("i388 accumulate") && R340("src/app/globals.css").includes("select.input{-webkit-appearance:none;appearance:none;padding-right:40px") && R340("src/app/globals.css").includes("textarea.input{resize:vertical") && R340("src/lib/build.ts").includes("ITERATION = 396"));
-ok("i389 details chevron placeholder disabled input", R340("src/app/globals.css").includes("i389 accumulate") && R340("src/app/globals.css").includes("details.panel>summary::-webkit-details-marker") && R340("src/app/globals.css").includes("input::placeholder,textarea::placeholder{color:#94a3b8;opacity:1}") && R340("src/app/globals.css").includes(".input:disabled") && R340("src/lib/build.ts").includes("ITERATION = 396"));
-ok("i390 landscape notch safe-area wrap header prose", R340("src/app/globals.css").includes("i390 accumulate") && R340("src/app/globals.css").includes(".wrap{padding-left:max(24px,env(safe-area-inset-left))") && R340("src/app/globals.css").includes(".pwa314-ios{left:max(12px,env(safe-area-inset-left))") && R340("src/lib/build.ts").includes("ITERATION = 396"));
-ok("i391 rail overlay overscroll contain", R340("src/app/globals.css").includes("i391 accumulate") && R340("src/app/globals.css").includes(".seg74,.rail340,.ifto58-page .mascot-chips,.ifto206-rail,.ord144-tabs,.nav{overscroll-behavior-x:contain}") && R340("src/app/globals.css").includes(".pack86-modal,.modal76,.ifto216-nav") && R340("src/lib/build.ts").includes("ITERATION = 396"));
-ok("i393 saved chip clear chip follow chips skeleton offline", R340("src/app/dashboard/campaigns/page.tsx").includes("i393 saved filter") && R340("src/app/dashboard/campaigns/page.tsx").includes("chip393-clear") && R340("src/components/mascot.tsx").includes("FOLLOW393") && R340("src/app/loading.tsx").includes("skel393") && R340("src/app/offline/page.tsx").includes("i393 retry always") && R340("src/app/globals.css").includes("i393 batch") && R340("src/lib/build.ts").includes("ITERATION = 396"));
+ok("i384 autofill color-scheme longpress caret accent", R340("src/app/globals.css").includes("i384 accumulate") && R340("src/app/globals.css").includes("input:-webkit-autofill") && R340("src/app/globals.css").includes("color-scheme:light") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i385 number search date native controls tabs scrollbar", R340("src/app/globals.css").includes("i385 accumulate") && R340("src/app/globals.css").includes("::-webkit-inner-spin-button") && R340("src/app/globals.css").includes("::-webkit-search-cancel-button") && R340("src/app/globals.css").includes("::-webkit-calendar-picker-indicator") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i386 long-press select callout img drag", R340("src/app/globals.css").includes("i386 accumulate") && R340("src/app/globals.css").includes("-webkit-user-drag:none") && R340("src/app/globals.css").includes('button,a,[role="button"],label,summary{-webkit-user-select:none') && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i387 range thumb table code fieldset", R340("src/app/globals.css").includes("i387 accumulate") && R340("src/app/globals.css").includes("::-webkit-slider-thumb") && R340("src/app/globals.css").includes("::-moz-range-thumb") && R340("src/app/globals.css").includes("table::-webkit-scrollbar{display:none}") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i388 select chevron textarea resize", R340("src/app/globals.css").includes("i388 accumulate") && R340("src/app/globals.css").includes("select.input{-webkit-appearance:none;appearance:none;padding-right:40px") && R340("src/app/globals.css").includes("textarea.input{resize:vertical") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i389 details chevron placeholder disabled input", R340("src/app/globals.css").includes("i389 accumulate") && R340("src/app/globals.css").includes("details.panel>summary::-webkit-details-marker") && R340("src/app/globals.css").includes("input::placeholder,textarea::placeholder{color:#94a3b8;opacity:1}") && R340("src/app/globals.css").includes(".input:disabled") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i390 landscape notch safe-area wrap header prose", R340("src/app/globals.css").includes("i390 accumulate") && R340("src/app/globals.css").includes(".wrap{padding-left:max(24px,env(safe-area-inset-left))") && R340("src/app/globals.css").includes(".pwa314-ios{left:max(12px,env(safe-area-inset-left))") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i391 rail overlay overscroll contain", R340("src/app/globals.css").includes("i391 accumulate") && R340("src/app/globals.css").includes(".seg74,.rail340,.ifto58-page .mascot-chips,.ifto206-rail,.ord144-tabs,.nav{overscroll-behavior-x:contain}") && R340("src/app/globals.css").includes(".pack86-modal,.modal76,.ifto216-nav") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
+ok("i393 saved chip clear chip follow chips skeleton offline", R340("src/app/dashboard/campaigns/page.tsx").includes("i393 saved filter") && R340("src/app/dashboard/campaigns/page.tsx").includes("chip393-clear") && R340("src/components/mascot.tsx").includes("FOLLOW393") && R340("src/app/loading.tsx").includes("skel393") && R340("src/app/offline/page.tsx").includes("i393 retry always") && R340("src/app/globals.css").includes("i393 batch") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 ok("i394 notif support inline status seg skeleton empty", R340("src/app/dashboard/notifications/page.tsx").includes("status394") && R340("src/app/dashboard/notifications/page.tsx").includes("seg394") && !R340("src/app/dashboard/notifications/page.tsx").includes("toast(") && R340("src/app/dashboard/support/page.tsx").includes("status394") && !R340("src/app/dashboard/support/page.tsx").includes("toast(") && R340("src/app/globals.css").includes("i394 notifications"));
 { // i396 not-in cap 10: orders/payouts queues died invalid-argument
  const st396=R340("src/lib/store.ts"), adm396=R340("src/app/dashboard/admin/page.tsx");
@@ -6089,7 +6089,7 @@ ok("i394 notif support inline status seg skeleton empty", R340("src/app/dashboar
  ok("i396 not-in only within cap", st396.includes('seg === 1 && !scanFilter396()') && st396.includes("not-in cap is 10"));
  ok("i396 invalid-argument degrades to unordered", st396.includes("failed-precondition|index|invalid-argument"));
  ok("i396 load error keeps code + seed cancel feedback", adm396.includes("label396") && adm396.includes("Proof registry seed cancelled"));
- ok("i396 iteration", R340("src/lib/build.ts").includes("ITERATION = 396"));
+ ok("i396 iteration", /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 }
 { // i397 merged into i396: silent-toast + dead-apply + flash fixes, iteration stays with head
  const rd=(f)=>R340(f);
@@ -6101,8 +6101,10 @@ ok("i394 notif support inline status seg skeleton empty", R340("src/app/dashboar
  ok("i397 delivery proof help inline + campaigns loaderr + help tokens", rd("src/components/delivery.tsx").includes("status397") && rd("src/components/proof.tsx").includes("note397") && rd("src/components/inner76.tsx").includes("help397") && rd("src/app/campaigns/page.tsx").includes("load397") && rd("src/app/help/page.tsx").includes("qTokens397"));
 }
  ok("i397 chat composer pinned keyboard var 4chips mascot blend", R340("src/app/globals.css").includes("kb-open397") && R340("src/app/globals.css").includes("ifto206-main{display:flex") && R340("src/components/mascot.tsx").includes("--kb397") && R340("src/components/mascot.tsx").includes("preEdit397"));
+
+ok("i398 chat kb specificity modal focus signup google inline silent", R340("src/app/globals.css").includes("kb-open397{bottom:var(--kb397") && R340("src/components/inner76.tsx").includes("onClose398") && R340("src/app/signup/page.tsx").includes("iftopia-signup-google398") && R340("src/components/control.tsx").includes("note398") && R340("src/app/creators/page.tsx").includes("alertNote398") && R340("src/lib/build.ts").includes("ITERATION = 398"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
-ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/app/campaigns/[id]/page.tsx").includes("apply395-head") && R340("src/app/campaigns/[id]/page.tsx").includes("/apply` : `/campaigns/${id}`") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("note395") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("Order not found") && !R340("src/app/dashboard/orders/[id]/page.tsx").includes("toast }") && R340("src/app/globals.css").includes("i395 apply back/title") && R340("src/lib/build.ts").includes("ITERATION = 396"));
+ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/app/campaigns/[id]/page.tsx").includes("apply395-head") && R340("src/app/campaigns/[id]/page.tsx").includes("/apply` : `/campaigns/${id}`") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("note395") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("Order not found") && !R340("src/app/dashboard/orders/[id]/page.tsx").includes("toast }") && R340("src/app/globals.css").includes("i395 apply back/title") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 { // i376 accumulate R4 money guards
  const st376=readFileSync('src/lib/store.ts','utf8'),adm376=readFileSync('src/app/dashboard/admin/page.tsx','utf8'),ru376=readFileSync('firestore.rules','utf8');
  ok('i376 amount freeze reads requests not counter',st376.includes('openPayoutRemaining376')&&!st376.includes('reserved371'));

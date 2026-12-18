@@ -4,7 +4,7 @@ import { LineIcon } from "@/components/line-icon";
 import { use, useEffect, useState } from "react";
 import { creators, type Creator } from "@/lib/data";
 import { fetchCreator } from "@/lib/store";
-import { DemoBadge, ShareButtons, toast } from "@/components/widgets";
+import { DemoBadge, ShareButtons } from "@/components/widgets";
 import { TrustPanel } from "@/components/money";
 import { ReportBlock } from "@/components/proof";
 import { useLang } from "@/lib/i18n";
@@ -29,7 +29,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
     fetchCreator(username).then(({ item, live, error291 }) => { if (done291) return; done291 = true; clearTimeout(timer291); if (item) setC(item); setLive(live); setChecked(true); if (error291 && !item) setLoadErr291(true); })
       .catch(() => { if (done291) return; done291 = true; clearTimeout(timer291); setChecked(true); setLoadErr291(true); }); // i291 error resolves to honest retry state, never skeleton
     return () => { done291 = true; clearTimeout(timer291); }; }, [username, attempt291]);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(false); const [saveNote398, setSaveNote398] = useState("");
   useEffect(() => { if (!c) return; try{const cur=JSON.parse(localStorage.getItem("bhuiyan-recent")||"[]") as string[];localStorage.setItem("bhuiyan-recent",JSON.stringify([username,...cur.filter(x=>x!==username)].slice(0,8)))}catch{} }, [username, c]); // i276 unknown/reserved never pollutes recent
   useEffect(() => { try { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(username)); } catch { setSaved(false); } }, [username]); // i276 corrupt saved list never crashes profile
   if (isReservedUsername(username)) return <div className="wrap empty"><div className="big80"><LineIcon name="shield" size={44} /></div><h1>{L276.resH}</h1><p>{L276.resP}</p><Link className="btn btn-purple" href="/creators">{L276.browse}</Link></div>;
@@ -40,7 +40,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
   function toggleSave() {
     let cur: string[] = []; try { cur = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]; } catch { cur = []; }
     const next = saved ? cur.filter((x) => x !== username) : [...cur, username];
-    localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved); toast(saved ? "Removed from saved" : "Saved promoter");
+    try { localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved); setSaveNote398(saved ? "Removed from saved" : "Saved promoter"); } catch { setSaveNote398("Could not save on this device — storage is unavailable."); } // i398 storage throw was uncaught + toast silent
   }
   return (
     <>
@@ -58,7 +58,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end" }}>
             {<><button className="btn btn-white" onClick={toggleSave} aria-pressed={saved}>{saved ? "Saved" : "Save promoter"}</button>
-            <ShareButtons title={`${c.name} — logo promotion promoter`} path={`/${c.username}`} /></>}
+            <ShareButtons title={`${c.name} — logo promotion promoter`} path={`/${c.username}`} />{saveNote398 && <span role="status" style={{fontSize:13,fontWeight:700}}>{saveNote398}</span>}</>}
           </div>
         </div>
       </section>

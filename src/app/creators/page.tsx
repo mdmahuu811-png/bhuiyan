@@ -5,7 +5,7 @@ import { MASCOT_FINAL178 } from "@/lib/mascot-url224";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { categories, type Creator } from "@/lib/data"; // i273 district filter removed (simplify lock), no invisible URL filter
 import { CreatorCard, PageHero } from "@/components/ui";
-import { DemoBadge, Pagination, toast } from "@/components/widgets";
+import { DemoBadge, Pagination } from "@/components/widgets";
 import { fetchCreators, saveSearchDoc } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
@@ -37,7 +37,7 @@ function Directory() {
   const [minViews, setMinViews] = useState(num283(params.get("views"), 100000000));
   const [page, setPage] = useState(Math.max(1, Math.floor(num283(params.get("page"), 10000)) || 1));
   const [suggestOpen, setSuggestOpen] = useState(false);
-  const [recent, setRecent] = useState<string[]>([]);
+  const [recent, setRecent] = useState<string[]>([]); const [alertNote398, setAlertNote398] = useState(""); const [alertBusy398, setAlertBusy398] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
 
@@ -92,14 +92,17 @@ function Directory() {
     const next = [v, ...recent.filter((r) => r !== v)].slice(0, 6);
     setRecent(next); localStorage.setItem("bhuiyan-recent-searches", JSON.stringify(next));
   }
-  async function saveAlert() {
-    const payload = { q, cats, plats, locs: [] as string[], maxBudget: 0, minFollowers, minViews, kind: "creators" }; // i273 shape kept for saved-search rules, values empty
+  async function saveAlert() { // i398 was dead code (no button) + silent toast; now wired, deduped, inline
+    if (alertBusy398) return; setAlertBusy398(true);
+    const payload = { q, cats, plats, locs: [] as string[], maxBudget: 0, minFollowers, minViews, kind: "creators" };
     try {
       const cur = JSON.parse(localStorage.getItem("bhuiyan-saved-searches") || "[]");
-      localStorage.setItem("bhuiyan-saved-searches", JSON.stringify([...cur, payload]));
+      const key = JSON.stringify(payload);
+      if (!cur.some((x: unknown) => JSON.stringify(x) === key)) localStorage.setItem("bhuiyan-saved-searches", JSON.stringify([...cur, payload]));
       if (user) await saveSearchDoc(user.uid, payload);
-      toast(t("searchSaved"));
-    } catch { toast("Saved on this device — log in to sync alerts"); }
+      setAlertNote398(t("searchSaved"));
+    } catch { setAlertNote398("Saved on this device — log in to sync alerts"); }
+    finally { setAlertBusy398(false); }
   }
   return (
     <>
@@ -124,6 +127,7 @@ function Directory() {
               <option value={0}>{t("anyViews241")}</option><option value={100000}>100K+</option><option value={250000}>250K+</option><option value={500000}>500K+</option>
             </select></div>
           <div className="fgroup"><label><input type="checkbox" checked={verifiedOnly} onChange={(e) => { setVerifiedOnly(e.target.checked); setPage(1); }} /> {t("verifiedOnly241")} ✔</label></div>
+          <button className="btn btn-ghost" style={{ width: "100%", marginBottom: 10 }} disabled={alertBusy398} onClick={saveAlert}>{t("saveSearch")}</button>{alertNote398 && <div role="status" style={{fontSize:13,fontWeight:700,marginBottom:10}}>{alertNote398}</div>}
           {/* i290 one Clear only: empty panel owns recovery at zero */}{results.length > 0 && <button className="btn btn-ghost" style={{ width: "100%", marginBottom: 10 }}
             onClick={() => { setQ(""); setCats([]); setPlats([]); setVerifiedOnly(false); setMinFollowers(0); setMinViews(0); setPage(1); }}>
             {t("clearAll241")}</button>}

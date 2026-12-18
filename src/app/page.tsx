@@ -22,7 +22,7 @@ export default function Home() {
           <h1 aria-label={`${t("heroTitleA")} ${t("heroTitleB")}`}>{t("heroTitleA")}{" "}<em>{t("heroTitleB")}</em></h1> {/* i221 hero221 accessible spacing */} {/* i211 spacing never swallowed */}
           <p className="hero-sub">{t("heroSub")}</p>
           <div className="home120-cta home121-cta"><Link href="/signup" className="btn btn-purple">{t("heroCta120")}</Link><Link href="/campaigns" className="btn btn-ghost">{t("heroBrowse120")}</Link></div>
-          <div className="home133-cats"><Link href="/categories">{t("catFood63")}</Link><Link href="/categories">{t("catBeauty63")}</Link><Link href="/categories">{t("catTech63")}</Link><Link href="/categories">{t("catComedy63")}</Link></div>
+          <div className="home133-cats"><Link href="/categories/food-cooking">{t("catFood63")}</Link><Link href="/categories/beauty-fashion">{t("catBeauty63")}</Link><Link href="/categories/tech-gadgets">{t("catTech63")}</Link><Link href="/categories/comedy-and-entertainment">{t("catComedy63")}</Link></div>{/* i398 chips go to their category, not all to index */}
         </div>
       </section>
 

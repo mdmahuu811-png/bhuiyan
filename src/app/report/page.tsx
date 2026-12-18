@@ -8,7 +8,6 @@ import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { createReportDoc, fetchReportStatus, newReportRef, type ReportDoc } from "@/lib/store";
-import { toast } from "@/components/widgets";
 import { REPORT_URGENCY, validateReportExtra } from "@/lib/delivery";
 
 // i278 rounds446-450: block is device-only, receipt ref is a bearer
@@ -39,7 +38,7 @@ function Inner() {
     evidenceLink: "", contact: "", block: false, urgency: "normal", freeze: false,
   });
   const [receipt, setReceipt] = useState(""); const [synced, setSynced] = useState(false);
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [copyNote398, setCopyNote398] = useState("");
   const [lookup, setLookup] = useState(q.get("ref") || "");
   const [found, setFound] = useState<ReportDoc | null>(null); const [lookupMsg, setLookupMsg] = useState("");
   useEffect(() => { if (q.get("ref")) doLookup(q.get("ref")!); /* eslint-disable-next-line */ }, []);
@@ -66,8 +65,7 @@ function Inner() {
     } catch { /* device storage unavailable */ }
     try { await createReportDoc(ref, user?.uid || "guest", payload); setSynced(true); }
     catch { setSynced(false); }
-    setReceipt(ref); setBusy(false);
-    toast("Report received");
+    setReceipt(ref); setBusy(false); // i398 receipt panel is the inline confirmation
   }
 
   async function doLookup(ref: string) {
@@ -102,9 +100,9 @@ function Inner() {
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button className="btn btn-purple" onClick={async () => {
-              try { await navigator.clipboard.writeText(receipt); toast("Reference copied ✓"); }
-              catch { toast("Copy failed — note the reference manually."); }
-            }}>Copy reference</button>
+              try { await navigator.clipboard.writeText(receipt); setCopyNote398("Reference copied ✓"); }
+              catch { setCopyNote398("Copy failed — note the reference manually."); } // i398 inline, toast no-op
+            }}>Copy reference</button>{copyNote398 && <span role="status" style={{fontSize:13,fontWeight:700,alignSelf:"center"}}>{copyNote398}</span>}
             <Link className="btn btn-ghost" href="/creators">{d278.browse}</Link>
             <Link className="btn btn-ghost" href="/help">Help Centre</Link>
           </div>

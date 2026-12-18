@@ -22,7 +22,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
     bn:"এই amount শুধু উদাহরণের earnings target — আপনি যা pay বা deposit করেন তা নয়, guarantee-ও নয়। নিচের views দেওয়া rate-এ illustrative হিসাব।",
     hi:"यह amount केवल उदाहरण का earnings target है — यह आपके द्वारा pay या deposit की गई राशि नहीं है और guarantee भी नहीं। नीचे के views डाली गई दर पर illustrative हैं।",
     ne:"यो amount उदाहरणको earnings target मात्र हो — तपाईंले pay वा deposit गर्ने रकम होइन, guarantee पनि होइन। तलका views राखिएको दरमा illustrative हुन्।" }[lang] || "This amount is only an earnings target for the example — not money you pay, deposit, or are guaranteed. The views below are illustrative at the entered rate.";
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false); const [shareUrl398, setShareUrl398] = useState("");
   const totalCents234 = mode === "views" ? Math.round((views / 1000000) * rate * 100) : Math.round(budget * 100); // i234 exact cents, never $0 rounding
   const estViews = rate > 0 ? Math.round((budget / rate) * 1000000) : 0;
   const fmt = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -30,7 +30,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
   async function share() {
     const url = `${window.location.origin}/calculator?mode=${mode}&views=${views}&budget=${budget}&rate=${rate}`;
     try { await navigator.clipboard.writeText(url); setCopied(true); }
-    catch { window.prompt(t("shareCalc"), url); }
+    catch { setShareUrl398(url); } // i398 native prompt auto-dismisses in webviews; inline selectable link
   }
   return (
     <div className="calc">
@@ -62,6 +62,7 @@ function Inner({ compact = false }: { compact?: boolean }) {
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 18 }}>
         <button className="btn btn-white" onClick={share} disabled={!rateValid283} aria-disabled={!rateValid283}><LineIcon name={copied ? "check" : "share"} size={17} />{copied ? t("copied") : t("shareCalc")}</button>
+        {shareUrl398 && <input className="input" readOnly value={shareUrl398} aria-label={t("shareCalc")} onFocus={(e)=>e.currentTarget.select()} style={{flex:"1 1 220px",minWidth:0}} />}
         <span style={{ color: "#c4b5fd", fontSize: 13 }}><span id="calc-rate-note249">{t("splitPrivacyNote")} {L283.round}</span></span>
       </div>
     </div>

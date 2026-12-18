@@ -1,5 +1,5 @@
 "use client"; import { use,useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash";
-import { demoOrders, deadlineLabel95 } from "@/lib/data"; import { fetchOrder, updateOrder, createReviewDoc, createDisputeDoc, type OrderDoc } from "@/lib/store";
+import { demoOrders, deadlineLabel95, safeHttpHref311 } from "@/lib/data"; import { fetchOrder, updateOrder, createReviewDoc, createDisputeDoc, type OrderDoc } from "@/lib/store";
 import { DemoBadge } from "@/components/widgets"; import { Skeleton76 } from "@/components/inner76"; import { useAuth } from "@/lib/auth"; import { useLang } from "@/lib/i18n"; import { DisclosureHelper, HeldFundsPanel } from "@/components/money";
 import { RightsMatrix, LogoProofLedger, ReportBlock } from "@/components/proof";
 import { TopUpPanel } from "@/components/ops";
@@ -29,19 +29,19 @@ async function transition(status:string,patch:Record<string,unknown>={}){const p
  if(!real){toast("Demo order — stage updated on screen only.");return}
  try{await updateOrder(real.id,{status,...patch});toast("Order updated: "+status)}
  catch{setStage(prevStage311);toast("Could not update — proof may be locked after approval, or sync failed.")}} // i311 pass3 no phantom stage
-async function submitReview(){
+async function submitReview(){ // i398 was phantom thanks: setReviewed before await, store always rejects promoter reviews
  if(!reviewText.trim()){toast("Write a short review first.");return}
- setReviewed(true);
- if(user&&real){try{await createReviewDoc(user.uid,{creatorUsername:real.creatorUsername||"",creatorUid:real.creatorUid,orderId:real.id,brandName:user.name,stars,text:reviewText});toast("Feedback saved ⭐")}
- catch{toast("Review shown on screen only — cloud sync failed (check connection / permissions).")}}
- else toast("Review noted in demo preview. Log in on a real order to publish.")}
-async function submitDispute(){
+ if(user&&real){try{await createReviewDoc(user.uid,{creatorUsername:real.creatorUsername||"",creatorUid:real.creatorUid,orderId:real.id,brandName:user.name,stars,text:reviewText});setReviewed(true);toast("Feedback saved ⭐")}
+ catch{toast("Feedback could not be saved — your text is kept below, please try again.")}}
+ else {setReviewed(true);toast("Review noted in demo preview. Log in on a real order to publish.")}}
+async function submitDispute(){ // i398 rollback phantom dispute on failure
  if(!disp.detail.trim()){toast("Describe what happened first.");return}
+ const prevStage398=stage, prevDisp398=disputeState;
  setDisputeState("open");setStage("Dispute open — earning stays Pending");
  if(user){try{const did=await createDisputeDoc(user.uid,{orderId:id,reason:disp.reason,detail:disp.detail,evidenceLink:disp.evidenceLink});
    if(real)await updateOrder(real.id,{status:"Dispute open",disputeId:did});
    toast("Dispute opened — the earning stays Pending while evidence is reviewed.")}
- catch{toast("Dispute shown on screen only — cloud sync failed (check connection / permissions).")}}
+ catch{setDisputeState(prevDisp398);setStage(prevStage398);toast("Dispute could not be opened — nothing changed, your text is kept below. Please try again.")}}
  else toast("Dispute noted in demo preview. Log in to open for real.")}
 const timeline:[string,string,boolean][]=[
  ["Selected","Campaign posted by Iftopia; rate shown before you applied",true],
@@ -70,8 +70,8 @@ return(<DashShell title={t("orderRoom")+" · "+id.slice(0,12)} sub={title+" — 
 <p className="tier314" role="note">{t("tierAuto314")} {t("tierManual314")}</p>
 <OrderNextAction stage={stage}/>
 <div className="panel proof95" id="proof"><h3>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</h3>
-{link&&<p><a href={link} target="_blank" rel="noreferrer" style={{fontWeight:700}}>{t("viewProof87")} ↗</a></p>}
-{proofState87!=="closed"&&<><input className="input" value={link} onChange={e=>setLink(e.target.value)} placeholder="https://…" aria-label={t("submitProof")} />
+{link&&<p><a href={safeHttpHref311(link)} target="_blank" rel="noreferrer" style={{fontWeight:700}}>{t("viewProof87")} ↗</a></p>}
+{proofState87!=="closed"&&<><input className="input" value={link} onChange={e=>setLink(e.target.value)} placeholder="https://…" aria-label={t("submitProof")} enterKeyHint="send" onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();(e.currentTarget.parentElement?.querySelector(".btn-purple") as HTMLButtonElement|null)?.click()}}} />
 <button className="btn btn-purple" onClick={()=>{const p314=/^https?:\/\/\S+\.\S+/.test(link.trim())||link.includes("http")?parseProofLink314(link):null;return p314?transition("Proof submitted",{proofLink:p314.canonical}):toast(t("proofWrongPlat314").replaceAll("{p}","Facebook/TikTok/YouTube"))}}>{proofState87==="revision"?t("resubmit87"):t("submitProof")}</button>
 {(()=>{const p314=parseProofLink314(link);return p314?<p role="status" style={{color:"var(--gray)",fontSize:13}}>✓ {t("linkOk314").replace("{p}",p314.platform)} · {p314.platform==="Facebook"?t("safeFb314"):p314.platform==="TikTok"?t("safeTt314"):t("safeYt314")}</p>:null})()}</>}
 </div>

@@ -68,7 +68,7 @@ export function Header() {
   const { lang, setLang, t } = useLang();
   const { user, demo, setDemo, loading: authLoading311 } = useAuth();
   const router = useRouter(); const pathname = usePathname();
-  const [open, setOpen] = useState(false); const [helpOpen,setHelpOpen]=useState(false);
+  const [open, setOpen] = useState(false); const [helpOpen,setHelpOpen]=useState(false); const [note398,setNote398]=useState("");
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => { const h103 = () => setHelpOpen(true); window.addEventListener("bhuiyan:help103", h103); return () => window.removeEventListener("bhuiyan:help103", h103); }, []); // i103 drawer Help fixed at bottom
   useEffect(() => {
@@ -82,7 +82,7 @@ export function Header() {
   async function logout() {
     if (demo && !user) { setDemo(false); setOpen(false); toast(t("exitDemo")); router.push("/"); return; }
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); }
-    catch { toast(t("loadErr98"), "error"); return; } // i230 signout failure is never silent/false-success
+    catch { setNote398(t("loadErr98")); setOpen(true); return; } // i398 inline in menu, toast no-op
     clearDeviceAccountState(user?.uid); // i311 central device clear
     setDemo(false); setOpen(false); toast(t("logout")); router.push("/");
   }
@@ -151,7 +151,7 @@ export function Header() {
         ))}
         {user ? (<>
           <Link href="/dashboard/campaigns">{t("dashboard")} · {user.name}</Link>
-          <button type="button" onClick={() => logout()}>{t("logout")}</button>{/* i317 real button, no dead # link */}
+          <button type="button" onClick={() => logout()}>{t("logout")}</button>{note398 && <span role="alert" style={{fontSize:13,fontWeight:700,padding:"8px 4px"}}>{note398}</span>}
         </>) : demo ? (<>
           <Link href="/dashboard/campaigns">{t("dashboard")} · Demo</Link>
           <button type="button" onClick={() => logout()}>{t("exitDemo")}</button>

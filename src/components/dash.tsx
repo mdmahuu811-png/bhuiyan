@@ -53,7 +53,7 @@ export function DashShell({ title, sub, actions, headCls, children }: { title: s
   const path = usePathname(); const router = useRouter();
   const { user, role, loading, demo, setDemo } = useAuth();
   const { t, lang } = useLang();
-  const [full274, setFull274] = useState(path); // i274 deep-link query (tab, payout, edit) survives the guard
+  const [full274, setFull274] = useState(path); const [note398, setNote398] = useState(""); // i274 deep-link query (tab, payout, edit) survives the guard
   useEffect(() => { setFull274(window.location.pathname + window.location.search); }, [path]);
     useEffect(() => {
     if (!loading && !user && !demo) router.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`); // i274 next keeps query, not path only
@@ -65,7 +65,7 @@ export function DashShell({ title, sub, actions, headCls, children }: { title: s
     const handler = (e: MouseEvent) => {
       const btn = (e.target as HTMLElement).closest("button");
       if (btn && isDemoBlockedAction(btn.textContent || "")) {
-        e.preventDefault(); e.stopPropagation(); toast(t("sandboxBlocked"));
+        e.preventDefault(); e.stopPropagation(); setNote398(t("sandboxBlocked")); window.scrollTo({top:0,behavior:"smooth"}); // i398 demo block was silent toast
       }
     };
     document.addEventListener("click", handler, true);
@@ -74,7 +74,7 @@ export function DashShell({ title, sub, actions, headCls, children }: { title: s
   async function logout() {
     if (demo && !user) { setDemo(false); toast(t("exitDemo")); router.push("/"); return; }
     try { const { auth } = await import("@/lib/firebase"); const { signOut } = await import("firebase/auth"); await signOut(auth); }
-    catch { toast(t("loadErr98"), "error"); return; } // i230 signout failure is never silent/false-success
+    catch { setNote398(t("loadErr98")); return; } // i398 inline, toast no-op
     clearDeviceAccountState(user?.uid); // i311 central device clear
     setDemo(false); toast(t("logout")); router.push("/");
   }
@@ -223,6 +223,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
           </span>
           {actions && <span className="head74-actions">{actions}</span>}
         </div>
+        {note398 && <p className="err" role="alert" style={{margin:"0 0 14px"}}>{note398} <Link href="/login" style={{fontWeight:800}}>Log in</Link></p>}
         {children}
       </div></div>
     </div>

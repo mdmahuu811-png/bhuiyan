@@ -668,7 +668,7 @@ export function IftopiaChat({ full = false, onClose }: { full?: boolean; onClose
       el.style.setProperty("--kb397", kb397 > 120 ? `${kb397}px` : "0px");
       el.classList.toggle("kb-open397", kb397 > 120);
     }); };
-    vv.addEventListener("resize", apply311); vv.addEventListener("scroll", apply311);
+    vv.addEventListener("resize", apply311); vv.addEventListener("scroll", apply311); apply311(); // i398 keyboard already open on entry
     return () => { cancelAnimationFrame(raf311); vv.removeEventListener("resize", apply311);
       vv.removeEventListener("scroll", apply311); const el397 = sectionRef311.current; if (el397) { el397.style.removeProperty("--kb397"); el397.classList.remove("kb-open397"); } };
   }, [full]);

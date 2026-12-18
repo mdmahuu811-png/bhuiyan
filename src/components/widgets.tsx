@@ -196,14 +196,14 @@ export function ConfirmButton({ label, confirmText, onConfirm, className = "btn 
 
 export function ShareButtons({ title, path }: { title: string; path: string }) {
   const { t } = useLang();
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false); const [link398, setLink398] = useState("");
   const url = typeof window !== "undefined" ? window.location.origin + path : "https://goiftopia.vercel.app" + path;
   async function copy() {
-    try { await navigator.clipboard.writeText(url); setCopied(true); toast(t("copied")); }
-    catch { window.prompt(t("copyLink") + ":", url); }
+    try { await navigator.clipboard.writeText(url); setCopied(true); setLink398(""); setTimeout(() => setCopied(false), 2500); } // i398 copied label resets
+    catch { setLink398(url); } // i398 inline link, native prompt auto-dismisses in webviews + toast no-op
   }
   async function nativeShare() {
-    if (navigator.share) { try { await navigator.share({ title, url }); return; } catch { /* fall through */ } }
+    if (navigator.share) { try { await navigator.share({ title, url }); return; } catch (e) { if ((e as {name?:string})?.name === "AbortError") return; } } // i398 cancel share must not copy
     copy();
   }
   const enc = encodeURIComponent(url); const encT = encodeURIComponent(title);
@@ -213,7 +213,7 @@ export function ShareButtons({ title, path }: { title: string; path: string }) {
       <button className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 14 }} onClick={copy}>{copied ? "✅ " + t("copied") : "🔗 " + t("copyLink")}</button>
       <a className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 14 }} target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encT}%20${enc}`}>WhatsApp</a>
       <a className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 14 }} target="_blank" rel="noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${enc}`}>Facebook</a>
-      <a className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 14 }} target="_blank" rel="noreferrer" href={`https://t.me/share/url?url=${enc}&text=${encT}`}>Telegram</a>
+      <a className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 14 }} target="_blank" rel="noreferrer" href={`https://t.me/share/url?url=${enc}&text=${encT}`}>Telegram</a>{link398 && <input className="input" readOnly value={link398} aria-label={t("copyLink")} onFocus={(e)=>e.currentTarget.select()} style={{flex:"1 1 200px",minWidth:0}} />}
     </div>
   );
 }

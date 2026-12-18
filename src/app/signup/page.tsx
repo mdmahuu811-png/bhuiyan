@@ -7,7 +7,6 @@ import { categories, slugify } from "@/lib/data";
 import { safeNext, useAuth } from "@/lib/auth";
 import { destNotice257 } from "@/lib/dest257";
 import { useLang } from "@/lib/i18n";
-import { toast } from "@/components/widgets";
 import { usernameTaken, usernameRegistryOwner315 } from "@/lib/store";
 import { isReservedUsername } from "@/lib/ops18";
 import { TERMS_PREVIEW_VERSION } from "@/lib/legal"; // i317 one legal version source
@@ -36,13 +35,13 @@ function Inner() {
   const role = "creator" as const; // promoter-only (owner lock)
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
   const [show, setShow] = useState(false); const [consent, setConsent] = useState(false); // i125 ONE terms checkbox only, age attestation inside its text
-  const [username, setUsername] = useState(""); const [unameState, setUnameState] = useState("");
+  const [username, setUsername] = useState(""); const [unameState, setUnameState] = useState(""); const unameEdited398 = useRef(false);
   const [category, setCategory] = useState(categories[0].name);
   const [links, setLinks] = useState({ facebook: "", tiktok: "", youtube: "" }); // i271 FB/TikTok/YouTube only, no Instagram key stored
   const [langs, setLangs] = useState<string[]>(["Bangla"]);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
 
-  useEffect(() => { if (name && !username) setUsername(slugify(name).replace(/-/g, "")); }, [name]); // eslint-disable-line
+  useEffect(() => { if (name && !unameEdited398.current) setUsername(slugify(name).replace(/-/g, "")); }, [name]); // i398 was first-letter only: derive until user edits username
   useEffect(() => {
     if (!username || username.length < 3) { setUnameState(""); return; }
     if (isReservedUsername(username)) { setUnameState(t("reservedName")); return; }
@@ -132,8 +131,29 @@ function Inner() {
       return true;
     } catch { return false; } // i317 consent/profile write failure is never silent
   }
+  useEffect(() => { // i398 Google redirect return: finish profile save, never profile-less silent account
+    let pending398 = ""; try { pending398 = sessionStorage.getItem("iftopia-signup-google398") || ""; } catch {}
+    if (!pending398) return;
+    submittingRef311.current = true; setBusy(true);
+    (async () => {
+      try {
+        const { auth } = await import("@/lib/firebase");
+        const { getRedirectResult } = await import("firebase/auth");
+        const cred = await getRedirectResult(auth);
+        try { sessionStorage.removeItem("iftopia-signup-google398"); } catch {}
+        if (!cred) { setErr(L286.google); return; }
+        const meta398 = JSON.parse(pending398) as { next?: string; name?: string; username?: string };
+        if (meta398.username && !unameEdited398.current) setUsername(meta398.username);
+        const saved398 = await saveProfile(cred.user.uid, cred.user.displayName || meta398.name || "Member", cred.user.email || "");
+        if (!saved398) { setErr(bn ? "Sign-in হয়েছে, কিন্তু profile save হয়নি — আবার চেষ্টা করুন।" : "Signed in, but your profile could not be saved — please try again."); return; }
+        router.push(safeNext(meta398.next || next));
+      } catch { setErr(L286.google); }
+      finally { setBusy(false); submittingRef311.current = false; }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setErr("");
+    e.preventDefault(); if (busy) return; setErr(""); // i398 Google/email race guard
     if (step === 1) { if (!consent) { setErr(L271.consent); return; } setShow(false); setStep(2); return; } // i286 password hidden again on step change
     const uname268 = username.toLowerCase().replace(/[^a-z0-9_]/g, ""); // i268 stored handle must match rules regex, never raw typed text
     if (uname268 && !/^[a-z0-9_]{3,30}$/.test(uname268)) { setErr(t("usernameBad90")); return; }
@@ -143,30 +163,33 @@ function Inner() {
     try {
       const { auth } = await import("@/lib/firebase");
       const { createUserWithEmailAndPassword, updateProfile } = await import("firebase/auth");
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password); // i398 trim like login
       await updateProfile(cred.user, { displayName: name });
-      const saved317 = await saveProfile(cred.user.uid, name, email);
+      const saved317 = await saveProfile(cred.user.uid, name, email.trim());
       if (!saved317) { setErr(bn ? "অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু profile/consent record save হয়নি — আবার log in করে profile complete করুন।" : "Account created, but your profile and consent record could not be saved — please log in again and complete your profile."); return; } // i317 fail visibly, never claim consent recorded
-      toast(bn ? "অ্যাকাউন্ট তৈরি হয়েছে!" : "Account created!");
-      router.push(next);
+      router.push(next); // i398 toast no-op removed, navigation is confirmation
     } catch (ex: unknown) {
       const code = (ex as { code?: string })?.code ?? "";
       setErr(code.includes("email-already-in-use") ? L286.dup : code.includes("weak-password") ? L286.weak : L286.generic);
-    } finally { setBusy(false); }
+    } finally { setBusy(false); submittingRef311.current = false; } // i398 failed attempt must not kill signed-in redirect
   }
   async function google() {
     if (!consent) { setErr(L271.consent); return; }
    
+    if (busy) return;
     submittingRef311.current = true; setErr(""); setShow(false); setBusy(true);
     try {
       const { auth } = await import("@/lib/firebase");
-      const { GoogleAuthProvider, signInWithPopup } = await import("firebase/auth");
+      const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await import("firebase/auth");
+      const standalone398 = window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+      const mobile398 = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (standalone398 || mobile398) { try { sessionStorage.setItem("iftopia-signup-google398", JSON.stringify({ next, name, username })); } catch {} await signInWithRedirect(auth, new GoogleAuthProvider()); return; } // i398 popup blocked on phones, mirror login i323; return handled below
       const cred = await signInWithPopup(auth, new GoogleAuthProvider());
       const savedG317 = await saveProfile(cred.user.uid, cred.user.displayName || name || "Member", cred.user.email || email);
-      if (!savedG317) { setErr(bn ? "Sign-in হয়েছে, কিন্তু profile/consent record save হয়নি — আবার চেষ্টা করুন।" : "Signed in, but your profile and consent record could not be saved — please try again."); return; } // i317
+      if (!savedG317) { setErr(bn ? "Sign-in হয়েছে, কিন্তু profile/consent record save হয়নি — আবার চেষ্টা করুন।" : "Signed in, but your profile and consent record could not be saved — please try again."); return; }
       router.push(next);
     } catch { setErr(L286.google); }
-    finally { setBusy(false); }
+    finally { setBusy(false); submittingRef311.current = false; }
   }
   return (
     <div className="auth auth201 auth302 auth303 auth304">
@@ -183,7 +206,7 @@ function Inner() {
         <p className="sub">Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>{t("login")}</Link></p>
         {/* i120 step indicator removed, Ajgubi simple; no role toggle anywhere */}
         {showDest274 && <div className="ok" role="status">↩ {destNotice257(next, lang, "signup")}</div>}
-        {err && <div className="err" role="alert">{err}</div>}
+        {err && <div className="err" role="alert" ref={(el)=>{ el?.scrollIntoView({block:"center",behavior:"smooth"}); }}>{err}</div>}
         {step === 1 ? (<>
           <div className="field"><label className="lbl" htmlFor="name">Full name</label>
             <input id="name" className="input" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" /></div>
@@ -202,14 +225,14 @@ function Inner() {
           </label>
           <p style={{ color: "var(--gray)", fontSize: 12, margin: "6px 0 0" }}>{L271.ageNote} {L286.ver}</p>
           </div>{/* i125 one terms row only; i271 age self-declaration disclosed on its own line */}
-          <button className="btn btn-lime" style={{ width: "100%" }}>Continue →</button>
+          <button className="btn btn-lime" style={{ width: "100%" }} disabled={busy}>Continue →</button>
           <div className="divider">OR</div>
           <button type="button" className="btn btn-ghost" style={{ width: "100%" }} onClick={google} disabled={busy}><span className="g298" aria-hidden="true">G</span>Continue with Google</button>
         </>) : (<>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("creatorSignupNote")}</p>
           <div className="field"><label className="lbl" htmlFor="username">Username (your public profile link)</label>
             <input id="username" className="input" required pattern="[a-z0-9_]{3,30}" value={username}
-              onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} placeholder="yourname" />
+              onChange={(e) => { unameEdited398.current = true; setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "")); }} placeholder="yourname" />
             <small style={{ color: unameState === L286.unameTaken ? "#b91c1c" : "var(--gray)" }}>Iftopia…/{username || "yourname"} {unameState && `· ${unameState}`}</small></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
             <div className="field"><label className="lbl" htmlFor="cat">Category</label>

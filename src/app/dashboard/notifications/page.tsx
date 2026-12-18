@@ -26,11 +26,11 @@ export default function P() {
   const [loadErr238, setLoadErr238] = useState(false); const [retry238, setRetry238] = useState(0); const [truncated247, setTruncated247] = useState(false);
   const [alerts, setAlerts] = useState<{ s: SavedSearch; creators: number; campaigns: number }[]>([]);
   const [alertsLive, setAlertsLive] = useState(false);
-  const [status394, setStatus394] = useState<{msg:string;err?:boolean}|null>(null); const [alertsLoading394,setAlertsLoading394]=useState(false); const [filter394, setFilter394] = useState<"all"|"unread">("all"); // i394
+  const [status394, setStatus394] = useState<{msg:string;err?:boolean}|null>(null); const [alertsLoading394,setAlertsLoading394]=useState(true); const [filter394, setFilter394] = useState<"all"|"unread">("all"); // i394
   useEffect(() => {
     // i275 account switch/sign-out: previous account rows never linger
     setNotifs([]); setLive(false); setTruncated247(false); setAlerts([]); setAlertsLive(false);
-    if (!user) { setNotifs(demo ? demoNotifs : []); setLoading275(false); return; }
+    if (!user) { setNotifs(demo ? demoNotifs : []); setLoading275(false); setAlertsLoading394(false); return; }
     setLoading275(true); let alive275 = true;
     fetchNotifications238(user.uid).then((r) => { // i238 error != empty, live empty stays empty (no demo)
       if (!alive275) return; setLoading275(false);
@@ -71,8 +71,9 @@ export default function P() {
     if (live && unread.length) { try { await markAllNotificationsRead(unread); setStatus394({msg:t("markAll73")}); } catch { setNotifs(prev266); setStatus394({msg:L266,err:true}); } } // i266 rollback, retry-safe
   }
   async function removeAlert(id: string) {
-    setAlerts(alerts.filter((a) => a.s.id !== id));
-    if (alertsLive) { try { await deleteSavedSearch(id); setStatus394({msg:"Alert removed"}); } catch { setStatus394({msg:"Removed on screen only — cloud sync failed.",err:true}); } }
+    const prev398 = alerts; setAlerts(alerts.filter((a) => a.s.id !== id));
+    if (alertsLive) { try { await deleteSavedSearch(id); setStatus394({msg:"Alert removed"}); } catch { setAlerts(prev398); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } }
+    else { try { const raw = JSON.parse(localStorage.getItem("bhuiyan-saved-searches") || "[]") as unknown[]; const idx = Number(id.replace("device-","")); if (Number.isInteger(idx)) localStorage.setItem("bhuiyan-saved-searches", JSON.stringify(raw.filter((_,i)=>i!==idx))); } catch {} setStatus394({msg:"Alert removed"}); } // i398 device remove persists, no reload resurrection
   }
   const unread = notifs.filter((n) => !n.read).length;
   useEffect(() => { try { const nav = navigator as unknown as { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> }; // i314 icon badge = unread inbox, cleared at zero

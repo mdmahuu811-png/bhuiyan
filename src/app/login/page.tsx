@@ -32,7 +32,7 @@ function Inner() {
       const r = await getRedirectResult(auth); if (r?.user) router.replace(next); } catch (e:any) { const c=String(e?.code||""); setErr(c.includes("popup") ? "Google window was blocked or closed — try again, or log in with email and password." : c.includes("unauthorized-domain") ? "This web address is not allowed for Google login yet — tell Iftopia support." : L285.badGoogle); } })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps // i291 remember-me checkbox always starts OFF (even when a saved email is prefilled) — user must opt in each login; email only, never password
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); submittingRef311.current = true; setErr(""); setShow(false); setBusy(true); // i285 password never stays visible through submit
+    e.preventDefault(); submittingRef311.current = true; setErr(""); setOk(""); setShow(false); // i398 ok+err never together setBusy(true); // i285 password never stays visible through submit
     try {
       const { auth } = await import("@/lib/firebase");
       const { signInWithEmailAndPassword } = await import("firebase/auth");
@@ -41,7 +41,7 @@ function Inner() {
       // i188  no Welcome back notification on login
       router.push(next);
     } catch (e:any) { const c=String(e?.code||""); setErr(c.includes("network") ? "Network problem — check your internet and try again." : c.includes("too-many") ? "Too many tries — wait a few minutes, then try again." : c.includes("unauthorized-domain") ? "This web address is not allowed for login yet — tell Iftopia support." : L285.badLogin); } // i323 real reason, not generic
-    finally { setBusy(false); }
+    finally { setBusy(false); submittingRef311.current = false; } // i398
   }
   async function google() {
     submittingRef311.current = true; setErr(""); setShow(false); setBusy(true);
@@ -54,7 +54,7 @@ function Inner() {
       await signInWithPopup(auth, new GoogleAuthProvider());
       router.push(next);
     } catch (e:any) { const c=String(e?.code||""); setErr(c.includes("popup") ? "Google window was blocked or closed — try again, or log in with email and password." : c.includes("unauthorized-domain") ? "This web address is not allowed for Google login yet — tell Iftopia support." : L285.badGoogle); }
-    finally { setBusy(false); }
+    finally { setBusy(false); submittingRef311.current = false; } // i398
   }
   const resetNeutral257 = { en: "If an account matches that email, password reset instructions will be sent. Check your inbox and spam folder.", bn: "ওই ইমেইলের অ্যাকাউন্ট থাকলে পাসওয়ার্ড রিসেটের নির্দেশ পাঠানো হবে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।", hi: "यदि उस ईमेल से खाता मिलता है, तो पासवर्ड रीसेट निर्देश भेजे जाएँगे। इनबॉक्स और स्पैम फ़ोल्डर देखें।", ne: "त्यो इमेलसँग खाता मिलेमा पासवर्ड रिसेट निर्देशन पठाइनेछ। इनबक्स र स्प्याम फोल्डर हेर्नुहोस्।" }[lang] || "If an account matches that email, password reset instructions will be sent. Check your inbox and spam folder.";
   async function forgot() { // i257 two-step confirm, enumeration-safe neutral result either way
@@ -80,7 +80,7 @@ function Inner() {
         <h2>{t("login")}</h2>
         <p className="sub">{L285.newHere} <Link href={`/signup?next=${encodeURIComponent(next)}`} style={{ color: "var(--purple)", fontWeight: 700 }}>{L285.create}</Link></p>
         {showDest274 && <div className="ok" role="status">↩ {destNotice257(next, lang, "login")}</div>}
-        {err && <div className="err" role="alert">{err}</div>}{ok && <div className="ok">{ok}</div>}
+        {err && <div className="err" role="alert" ref={(el)=>{ el?.scrollIntoView({block:"center",behavior:"smooth"}); }}>{err}</div>}{ok && <div className="ok">{ok}</div>}
         <div className="field"><label className="lbl" htmlFor="email">{L285.email}</label>
           <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setResetArm257(false); }} placeholder="you@example.com" /></div>
         <div className="field"><label className="lbl" htmlFor="password">{L285.password}</label>

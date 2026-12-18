@@ -103,7 +103,7 @@ if (page > 1) p.set("page", String(page));
               <h2>{t("closedCampaigns")}</h2>
               <div className="grid3">{items.filter((c) => isCampaignClosed(c)).slice(0, 6).map((c) => <CampaignCard key={c.id} c={c} />)}</div>
             </section>)}
-          <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth" }); }} />
+          {!loading && <Pagination page={safePage} pages={pages} onPage={(p) => { setPage(p); listRef.current?.scrollIntoView({ behavior: "smooth" }); }} />}
         </div>
       </section>
     </>
@@ -115,7 +115,7 @@ function Fallback214() {
     <PageHero title={t("campTitle234")} sub="" />
     <section className="sec" style={{ paddingTop: 48 }}><div className="wrap">
       <div className="camp299-reserve" aria-hidden="true"><div className="skel camp299-reserve-bar" /><div className="skel camp299-reserve-pills" /></div>{/* i299 reserve filter height, cards never jump */}
-      <div className="grid3 camp214-ssr">{seedCampaigns214.filter((c) => !isCampaignClosed(c)).map((c) => <CampaignCard key={c.id} c={c} />)}</div>
+      <div className="grid3" role="status" aria-busy="true" aria-label="Loading">{[1,2,3].map((i)=><div key={i} className="skel" style={{minHeight:260}} />)}</div>{/* i398 seed cards -> skeleton -> live was double flash */}
     </div></section>
   </>);
 }

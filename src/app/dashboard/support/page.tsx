@@ -48,12 +48,13 @@ export default function P() {
   async function reply(tk: TicketDoc) {
     const text = (replyText[tk.id] || "").trim(); if (!text || replyBusy394) return; setReplyBusy394(tk.id);
     // i315 owner reply reopens closed/answered tickets (store does the same)
+    const prev398 = tickets;
     setTickets(tickets.map((x) => x.id === tk.id ? { ...x, status: ["closed", "answered"].includes(x.status) ? "open" : x.status, replies: [...x.replies, { from: "You", text }] } : x));
     setReplyText({ ...replyText, [tk.id]: "" });
     try { // i397 busy must clear or every later reply is blocked
       if (user && live && !tk.id.startsWith("demo") && !tk.id.startsWith("local")) {
         try { await replyTicket(tk.id, user.name, text); setStatus394({msg:"Reply sent"}); }
-        catch { setStatus394({msg:"Reply shown on screen only — cloud sync failed.",err:true}); }
+        catch { setTickets(prev398); setReplyText((r) => ({ ...r, [tk.id]: text })); setStatus394({msg:"Reply could not be sent — restored below, please try again.",err:true}); } // i398 no phantom reply
       } else setStatus394({msg:"Reply noted in demo preview. Log in to send for real."});
     } finally { setReplyBusy394(""); }
   }

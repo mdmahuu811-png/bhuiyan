@@ -46,7 +46,9 @@ export default function P() {
   const [avatar149, setAvatar149] = useState("");
   const [profileName150, setProfileName150] = useState("");
   const [passOpen, setPassOpen] = useState(false);
-  const [view162, setView162] = useState<"root"|"account"|"notifications"|"security"|"password"|"theme184"|"language187">("root");
+  const [view162, setViewRaw398] = useState<"root"|"account"|"notifications"|"security"|"password"|"theme184"|"language187">("root");
+  const setView162 = (v: typeof view162) => { try { const u = new URL(window.location.href); if (v === "root") u.searchParams.delete("view"); else u.searchParams.set("view", v); window.history.pushState(null, "", u); } catch {} setViewRaw398(v); };
+  useEffect(() => { const read398 = () => { const v = new URLSearchParams(window.location.search).get("view"); setViewRaw398(["account","notifications","security","password","theme184","language187"].includes(v || "") ? v as typeof view162 : "root"); }; read398(); window.addEventListener("popstate", read398); return () => window.removeEventListener("popstate", read398); }, []); // i398 phone back to Settings root
   const [theme184, setTheme184] = useState<ThemePref184>("light");
   useEffect(() => { setTheme184(readTheme184()); }, []); // i184 saved theme // i162 nested drill-down
   const [show, setShow] = useState([false, false, false]);

@@ -97,11 +97,11 @@ const L273: Record<Lang, Record<string, string>> = {
 export default function CampaignDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter(); const pathname355 = usePathname(); const applyOnly355 = !!pathname355?.endsWith("/apply"); const { user, demo } = useAuth(); const { t, lang } = useLang(); const l = L273[lang];
-  const [c, setC] = useState<Campaign | null>(null); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true);
+  const [c, setC] = useState<Campaign | null>(null); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true); const [loadErr398, setLoadErr398] = useState(false); const [retry398, setRetry398] = useState(0);
   const [f, setF] = useState({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" });
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   useEffect(() => { try { const d = JSON.parse(localStorage.getItem("bhuiyan-apply-draft314:" + id) || "null"); // i314 draft autosave restore, device only
-    if (d && typeof d === "object") setF((v) => ({ ...v, pitch: String(d.pitch || ""), platformLink: String(d.platformLink || ""), expectedViews: String(d.expectedViews || ""), deliveryDate: String(d.deliveryDate || "") })); } catch {} }, [id]);
+    if (d && typeof d === "object") setF((v) => ({ ...v, pitch: String(d.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(d.platform)) ? String(d.platform) : v.platform, platformLink: String(d.platformLink || ""), expectedViews: String(d.expectedViews || ""), deliveryDate: String(d.deliveryDate || "") })); } catch {} }, [id]); // i398 draft platform restored
   useEffect(() => { try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate) localStorage.setItem("bhuiyan-apply-draft314:" + id, JSON.stringify(f)); } catch {} }, [f, id]); // i314 autosave on change
   useEffect(() => { if (done) try { localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} }, [done, id]); // i314 submitted draft cleared
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
@@ -110,9 +110,9 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
     if (user) { fetchMyApplications(user.uid).then((mine) => setApplied(mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status)))).catch(() => {}); return; }
     try { const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
       if ((JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]).includes(id) && !wd230.includes(id)) setApplied(true); } catch {} }, [id, user]);
-  useEffect(() => { fetchCampaign(id).then(({ item, live }) => { setC(item); setLive(live); }).finally(() => setLoading(false)); }, [id]);
-  if (loading) return <div className="wrap" style={{ padding: 60 }}><Skeleton76 rows={3} /></div>;
-  if (!c) return <div className="wrap empty"><h1>{id.startsWith("sample-") ? l.errSample : l.notFound}</h1><Link className="btn btn-purple" href="/campaigns">{l.all}</Link></div>; // i314 sample detail never dead-ends as not found
+  useEffect(() => { setLoading(true); fetchCampaign(id).then(({ item, live, error398 }) => { setC(item); setLive(live); setLoadErr398(!!error398); }).catch(() => setLoadErr398(true)).finally(() => setLoading(false)); }, [id, retry398]);
+  if (loading) return <div className="wrap" style={{ padding: 24 }} role="status" aria-busy="true" aria-label="Loading"><Skeleton76 rows={3} /></div>;
+  if (!c) return <div className="wrap empty" role={loadErr398 ? "alert" : undefined}><h1>{loadErr398 ? t("loadErr98") : id.startsWith("sample-") ? l.errSample : l.notFound}</h1><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}>{loadErr398 && <button type="button" className="btn btn-purple" onClick={() => setRetry398((x)=>x+1)}>{t("retry97")}</button>}<Link className="btn btn-ghost" href="/campaigns">{l.all}</Link></div></div>; // i314 sample detail never dead-ends as not found
   const perCreator = campaignMaxCap(c);
   const stage = campaignStage(c); const expired = !stageAcceptsApplications(stage);
   const slotsLeft = slotsRemaining(c); const sample221 = id.startsWith("demo-") || id.startsWith("sample-"); // i314 sample-* detail labelled Sample, apply disabled
@@ -224,7 +224,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <details className="fold49"><summary>{t("details50")}</summary>
         {(user || demo) && <><MatchHonestyPanel signedIn={!!user}/>
         <CampaignLifecycle c={c}/></>}{/* i395 guests never see internal match/lifecycle/brief-version wording */}
-        {!sample221 && <div style={{margin:"0 0 22px"}}><CloneCampaignButton campaign={c}/></div>}
+        {/* i398 clone button removed from public detail: draft had no consumer, dead/misleading for promoters */}
         <AssetPackView pack={c.assetPack}/>
         {(user || demo) && <RightsMatrix value={c.rights}/>}{/* i395 usage-rights brand wording signed-in only */}
 {(user || demo) && <div style={{marginBottom:22}}><ReportBlock targetType="campaign" targetId={c.id} targetName={c.title}/></div>}{/* i392 guests never see Report/Block */}
@@ -251,20 +251,20 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
           <form id="apply397-form" onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
-            {err && <div className="err" role="alert">{err}</div>}
+            {err && <div className="err" role="alert" ref={(el)=>{ el?.scrollIntoView({block:"center",behavior:"smooth"}); }}>{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
-              <textarea id="pitch" className="input" rows={3} required value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>
+              <textarea id="pitch" className="input" rows={3} required maxLength={2000} value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>
             <div className="field"><label className="lbl" htmlFor="platform354">Platform</label>
               <select id="platform354" className="input" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}><option>Facebook</option><option>TikTok</option><option>YouTube</option></select></div>
             <div className="field"><label className="lbl" htmlFor="plink">{l.plink}</label>
               <input id="plink" className="input" type="url" required value={f.platformLink} onChange={(e) => setF({ ...f, platformLink: e.target.value })} placeholder="https://facebook.com/yourpage" /></div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div className="field"><label className="lbl" htmlFor="views">{l.views}</label>
-                <input id="views" className="input" type="number" min={0} required value={f.expectedViews} onChange={(e) => setF({ ...f, expectedViews: e.target.value })} placeholder="150000" /></div>
+                <input id="views" className="input" type="number" min={1} max={1000000000} step={1} inputMode="numeric" required value={f.expectedViews} onChange={(e) => setF({ ...f, expectedViews: e.target.value })} placeholder="150000" /></div>
             </div>
             {+f.expectedViews > 0 && <p className="est107" aria-live="polite">{t("est107")}: <b>${Math.min(perCreator, (+f.expectedViews / 1000000) * campaignRate(c)).toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · {t("maxPer84")} ${perCreator.toLocaleString("en-US")}</p>}
             <div className="field"><label className="lbl" htmlFor="ddate">{l.ddate}</label>
-              <input id="ddate" className="input" type="date" required value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
+              <input id="ddate" className="input" type="date" required min={new Date().toISOString().slice(0,10)} max={c.deadlineDate ? c.deadlineDate.slice(0,10) : undefined} value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
             <label className="elig354" style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0", lineHeight: 1.6, fontSize: 14 }}>
               <input type="checkbox" checked={eligOk} onChange={(e) => setEligOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2 }} />
               <span>{l.eligOk}</span></label>
@@ -277,10 +277,11 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled><LineIcon name="check" size={18} />{t("applied76")}</button>
               : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}
                   onClick={() => {
-                    if (f.pitch.trim().length < 10) { setErr(t("applyNeed84")); document.getElementById("pitch")?.focus(); return; }
-                    if (!/^https?:\/\/\S+\.\S+/.test(f.platformLink.trim())) { setErr(t("applyNeed84")); document.getElementById("plink")?.focus(); return; }
-                    if (!(+f.expectedViews > 0)) { setErr(t("applyNeed84")); document.getElementById("views")?.focus(); return; }
-                    if (!f.deliveryDate) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
+                    // i398 same validator as submit: modal never opens then fails invisibly
+                    if (f.pitch.trim().length < 10 || f.pitch.trim().length > 2000) { setErr(t("applyNeed84")); document.getElementById("pitch")?.focus(); return; }
+                    if (!/^https:\/\/\S+\.\S+$/.test(f.platformLink.trim())) { setErr(t("applyNeed84")); document.getElementById("plink")?.focus(); return; }
+                    if (!Number.isInteger(+f.expectedViews) || +f.expectedViews <= 0 || +f.expectedViews > 1000000000) { setErr(t("applyNeed84")); document.getElementById("views")?.focus(); return; }
+                    if (!f.deliveryDate || f.deliveryDate < new Date().toISOString().slice(0,10) || (c.deadlineDate && f.deliveryDate > c.deadlineDate.slice(0,10))) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
                     if (!eligOk) { setErr(t("applyElig84")); return; }
                     setErr(""); setConfirmOpen(true);
                   }}>{expired ? l.closedBtn : busy ? l.submitting : t("apply")}</button>}

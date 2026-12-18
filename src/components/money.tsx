@@ -126,11 +126,11 @@ const CAPTIONS: Record<Lang, (brand: string) => string[]> = {
 /** Copyable #ad disclosure captions in bn/en/hi/ne. */
 export function DisclosureHelper({ defaultBrand = "" }: { defaultBrand?: string }) {
   const { t, lang } = useLang();
-  const [brand, setBrand] = useState(defaultBrand);
+  const [brand, setBrand] = useState(defaultBrand); const [note398, setNote398] = useState("");
   const caps = CAPTIONS[lang](brand.trim() || "[brand]");
   async function copy(text: string) {
-    try { await navigator.clipboard.writeText(text); toast("Caption copied ✓"); }
-    catch { toast("Copy failed — select the text manually."); }
+    try { await navigator.clipboard.writeText(text); setNote398("Caption copied ✓"); }
+    catch { setNote398("Copy failed — select the text manually."); } // i398 inline
   }
   return (
     <section className="panel" aria-label={t("disclosureHelper")} style={{ marginBottom: 18 }}>
@@ -143,7 +143,7 @@ export function DisclosureHelper({ defaultBrand = "" }: { defaultBrand?: string 
           <span style={{ lineHeight: 1.6 }}>{cap}</span>
           <button className="btn btn-ghost" style={{ padding: "6px 14px", fontSize: 13 }} onClick={() => copy(cap)}>{t("copyCaption")}</button>
         </div>
-      ))}
+      ))}{note398 && <p role="status" style={{fontSize:13,fontWeight:700}}>{note398}</p>}
     </section>
   );
 }

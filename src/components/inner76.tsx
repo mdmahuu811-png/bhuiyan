@@ -18,7 +18,7 @@ export function Modal76({ open, onClose, title, sub, children, footer, label }: 
   open: boolean; onClose: () => void; title: string; sub?: string;
   children: React.ReactNode; footer?: React.ReactNode; label?: string;
 }) {
-  const panel = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null); const onClose398 = useRef(onClose); onClose398.current = onClose; // i398 inline onClose identity must not rerun focus effect (payout amount typing lost keyboard)
   const titleId211 = useId().replace(/:/g, ""); // i211 overlay labelled + focus trapped
   useEffect(() => {
     if (!open) return;
@@ -26,7 +26,7 @@ export function Modal76({ open, onClose, title, sub, children, footer, label }: 
     const prevOverflow211 = document.body.style.overflow;
     document.body.style.overflow = "hidden"; // i211 page behind overlay never scrolls
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { onClose(); return; }
+      if (e.key === "Escape") { onClose398.current(); return; }
       if (e.key !== "Tab" || !panel.current) return;
       const els = [...panel.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
       if (!els.length) return;
@@ -38,7 +38,7 @@ export function Modal76({ open, onClose, title, sub, children, footer, label }: 
     const first = panel.current?.querySelector<HTMLElement>("input,textarea,select,button:not(.modal76-x)");
     first?.focus();
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prevOverflow211; prev211?.focus?.(); };
-  }, [open, onClose]);
+  }, [open]); // i398
   if (!open) return null;
   return createPortal(
     <div className="modal76-back" role="dialog" aria-modal="true" aria-label={label || undefined} aria-labelledby={label ? undefined : titleId211}

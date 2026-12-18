@@ -3,8 +3,8 @@
 // cancellation request. All copy via i18n keys (bn/en/hi/ne).
 import { useState } from "react";
 import { useLang } from "@/lib/i18n";
-import { toast } from "@/components/widgets";
 import { LineIcon } from "@/components/line-icon";
+import { safeHttpHref311 } from "@/lib/data";
 import {
   canWithdraw, validateAssetPack, statementCsv, cancelPreview,
   type AssetPack, type StatementRow,
@@ -13,8 +13,8 @@ import {
 export function WithdrawButton({ status, onWithdraw }: {
   status: string; onWithdraw: () => Promise<void>;
 }) {
-  const { t } = useLang(); const [confirm, setConfirm] = useState(false); const [busy, setBusy] = useState(false);
-  if (!canWithdraw(status)) return null;
+  const { t } = useLang(); const [confirm, setConfirm] = useState(false); const [busy, setBusy] = useState(false); const [note398, setNote398] = useState("");
+  if (!canWithdraw(status)) return note398 ? <span role="status" style={{fontSize:13,fontWeight:700}}>{note398}</span> : null; // i398 inline result, toast is no-op
   if (!confirm) return (
     <button className="btn btn-ghost" style={{ padding: "6px 14px", fontSize: 13 }}
       onClick={() => setConfirm(true)}>{t("withdrawBtn")}</button>
@@ -23,10 +23,10 @@ export function WithdrawButton({ status, onWithdraw }: {
     <span style={{ display: "inline-flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
       <span style={{ fontSize: 13, color: "var(--gray)" }}>{t("withdrawConfirm")}</span>
       <button className="btn btn-purple" style={{ padding: "6px 14px", fontSize: 13 }} disabled={busy}
-        onClick={async () => { setBusy(true); try { await onWithdraw(); toast(t("withdrawDone")); } catch { toast(t("withdrawFail")); } finally { setBusy(false); setConfirm(false); } }}>
+        onClick={async () => { setBusy(true); try { await onWithdraw(); setNote398(t("withdrawDone")); setConfirm(false); } catch { setNote398(t("withdrawFail")); } finally { setBusy(false); } }}>
         {t("withdrawYes")}</button>
-      <button className="btn btn-ghost" style={{ padding: "6px 14px", fontSize: 13 }}
-        onClick={() => setConfirm(false)}>{t("withdrawNo")}</button>
+      <button className="btn btn-ghost" style={{ padding: "6px 14px", fontSize: 13 }} disabled={busy}
+        onClick={() => setConfirm(false)}>{t("withdrawNo")}</button>{note398 && <span role="alert" style={{fontSize:13,fontWeight:700}}>{note398}</span>}
     </span>
   );
 }
@@ -63,7 +63,7 @@ export function AssetPackView({ pack }: { pack?: AssetPack }) {
     <section className="panel" style={{ marginBottom: 22 }}>
       <h3>🎨 {t("assetTitle")}</h3>
       {pack.logoLink && <div className="row"><b style={{ minWidth: 170 }}>{t("assetLogoLink")}</b>
-        <a href={pack.logoLink} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 800 }}>{t("assetOpenLogo")} ↗</a></div>}
+        <a href={safeHttpHref311(pack.logoLink)} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 800 }}>{t("assetOpenLogo")} ↗</a></div>}
       {pack.colour && <div className="row"><b style={{ minWidth: 170 }}>{t("assetColour")}</b>
         <span><span aria-hidden style={{ display: "inline-block", width: 16, height: 16, borderRadius: 4, verticalAlign: -3, marginRight: 8, background: pack.colour.startsWith("#") ? pack.colour : "#" + pack.colour, border: "1px solid var(--line)" }} />{pack.colour}</span></div>}
       {pack.tagline && <div className="row"><b style={{ minWidth: 170 }}>{t("assetTagline")}</b><span>{pack.tagline}</span></div>}
@@ -74,7 +74,7 @@ export function AssetPackView({ pack }: { pack?: AssetPack }) {
 }
 
 export function StatementExport({ rows, demo }: { rows: StatementRow[]; demo: boolean }) {
-  const { t } = useLang();
+  const { t } = useLang(); const [note398, setNote398] = useState("");
   return (
     <div>
       <button className="btn btn-ghost earn137-csv earn141-csv earn142-csv earn144-csv" style={{width:144,minWidth:144,maxWidth:144,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",height:43,padding:"0 6px",fontSize:12}} title={t("statementNote")} onClick={() => {
@@ -82,8 +82,8 @@ export function StatementExport({ rows, demo }: { rows: StatementRow[]; demo: bo
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `iftopia-statement${demo ? "-demo" : ""}.csv`;
-        a.click(); URL.revokeObjectURL(a.href); toast(t("statementDone"));
-      }}><LineIcon name="download" size={17} />{t("statementBtn")}</button>
+        a.click(); URL.revokeObjectURL(a.href); setNote398(t("statementDone")); // i398 inline, toast no-op
+      }}><LineIcon name="download" size={17} />{t("statementBtn")}</button>{note398 && <span role="status" style={{fontSize:13,fontWeight:700,marginLeft:8}}>{note398}</span>}
     </div>
   );
 }
@@ -92,7 +92,7 @@ export function CancelRequestPanel({ status, amount, onRequest }: {
   status: string; amount: number; onRequest?: () => Promise<void>;
 }) {
   const { t } = useLang(); const [confirm, setConfirm] = useState(false);
-  const [done, setDone] = useState(false); const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false); const [busy, setBusy] = useState(false); const [note398, setNote398] = useState("");
   const preview = cancelPreview(status);
   return (
     <div className="panel" style={{ marginBottom: 18 }}>
@@ -106,10 +106,10 @@ export function CancelRequestPanel({ status, amount, onRequest }: {
             <button className="btn btn-purple" disabled={busy} onClick={async () => {
               setBusy(true);
               try { if (onRequest) await onRequest(); setDone(true); }
-              catch { toast(t("cancelFail")); }
+              catch { setNote398(t("cancelFail")); } // i398 inline, confirm stays open to retry
               finally { setBusy(false); }
             }}>{t("cancelYes")}</button>
-            <button className="btn btn-ghost" onClick={() => setConfirm(false)}>{t("withdrawNo")}</button>
+            <button className="btn btn-ghost" disabled={busy} onClick={() => setConfirm(false)}>{t("withdrawNo")}</button>{note398 && <span role="alert" style={{fontSize:13,fontWeight:700}}>{note398}</span>}
           </span>}
     </div>
   );
@@ -132,7 +132,7 @@ export function VerificationStatusPanel({ status, verified, brand = false }: {
 }) {
   const { t } = useLang(); const { user } = useAuth();
   const [state, setState] = useState<VerifState>(() => normaliseVerifState(status, verified));
-  const [reason, setReason] = useState(""); const [busy, setBusy] = useState(false);
+  const [reason, setReason] = useState(""); const [busy, setBusy] = useState(false); const [note398, setNote398] = useState("");
   useEffect(() => { setState(normaliseVerifState(status, verified)); }, [status, verified]);
   return (
     <div className="panel" style={{ marginTop: 18 }}>
@@ -145,11 +145,11 @@ export function VerificationStatusPanel({ status, verified, brand = false }: {
           <div className="field"><label className="lbl">{t("verifAppealReason")}</label>
             <input className="input" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} /></div>
           <button className="btn btn-purple" disabled={busy || !reason.trim()} onClick={async () => {
-            if (!user) { toast(t("verifAppealLogin")); return; }
-            setBusy(true);
-            try { await requestVerificationAppeal(user.uid, reason); setState("appeal_pending"); toast(t("verifAppealDone")); }
-            catch { toast(t("verifAppealFail")); } finally { setBusy(false); }
-          }}>{t("verifAppealBtn")}</button>
+            if (!user) { setNote398(t("verifAppealLogin")); return; }
+            setBusy(true); setNote398("");
+            try { await requestVerificationAppeal(user.uid, reason); setState("appeal_pending"); setNote398(t("verifAppealDone")); }
+            catch { setNote398(t("verifAppealFail")); } finally { setBusy(false); } // i398 inline
+          }}>{t("verifAppealBtn")}</button>{note398 && <div role="status" style={{fontSize:13,fontWeight:700,marginTop:8}}>{note398}</div>}
         </div>
       )}
     </div>
@@ -163,7 +163,7 @@ export function BrandTrustPanel({ name, links, ownershipChecked = false }: {
   const { t } = useLang(); const { user } = useAuth();
   const [brandState, setBrandState] = useState<VerifState>("not_submitted");
   const [match, setMatch] = useState<"no_method" | "matched" | "needs_check">("no_method");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false); const [note398, setNote398] = useState("");
   useEffect(() => {
     if (!user) return;
     fetchMyAccountDoc(user.uid).then((d) => {
@@ -185,12 +185,12 @@ export function BrandTrustPanel({ name, links, ownershipChecked = false }: {
       <p style={{ color: "var(--gray)", fontSize: 13 }}>{t("brandVerifNote")}</p>
       {brandState !== "approved" && brandState !== "pending" && (
         <button className="btn btn-purple" disabled={busy} onClick={async () => {
-          if (!user) { toast(t("verifAppealLogin")); return; }
-          setBusy(true);
-          try { await requestBrandVerification(user.uid); setBrandState("pending"); toast(t("brandVerifDone")); }
-          catch { toast(t("verifAppealFail")); } finally { setBusy(false); }
+          if (!user) { setNote398(t("verifAppealLogin")); return; }
+          setBusy(true); setNote398("");
+          try { await requestBrandVerification(user.uid); setBrandState("pending"); setNote398(t("brandVerifDone")); }
+          catch { setNote398(t("verifAppealFail")); } finally { setBusy(false); } // i398 inline
         }}>{t("brandVerifBtn")}</button>
-      )}
+      )}{note398 && <div role="status" style={{fontSize:13,fontWeight:700,marginTop:8}}>{note398}</div>}
     </div>
   );
 }

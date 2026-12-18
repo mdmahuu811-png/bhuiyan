@@ -112,8 +112,8 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
     const next: Wallet150 = { nums, holders, updatedAt, def: w.def, defAt: w.defAt,
       removedAt: { ...(w.removedAt || {}), [m]: new Date().toISOString() } }; // i177 tombstone
     if (!ready150(next.def, next)) { next.def = PAY75.find((x) => ready150(x, next)) || ""; next.defAt = new Date().toISOString(); }
-    if (!persistWallet150(uid, next)) { toast(t("saveFail149"), "error"); return; }
-    setW(next); setConfirmRemove(""); setShown((s) => ({ ...s, [m]: false })); push177(next);
+    if (!persistWallet150(uid, next)) { setErr(t("saveFail149")); return; } // i398 inline, confirm stays
+    setW(next); setConfirmRemove(""); setErr(""); setShown((s) => ({ ...s, [m]: false })); push177(next);
   }
   const fmtDate = (iso?: string) => {
     if (!iso) return "";
@@ -159,7 +159,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
             <small>{t("methodsReady149").replace("{n}", String(readyCount))} · {t("securityNote149")}</small></span>
         </>}
       </div>
-      {syncErr397 && <p className="load98-err" role="alert">{t("syncFail177")}</p>}
+      {syncErr397 && <p className="load98-err" role="alert">{t("syncFail177")}</p>}{err && !edit && <p className="load98-err" role="alert">{err}</p>}
       <div className="wallet149-list" style={{ marginTop: 14 }}>
         {PAY75.map((m) => {
           const v = w.nums[m] || ""; const ready = ready150(m, w); const valid = validDest150(m, v);
@@ -184,8 +184,8 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
                   <button type="button" className="btn btn-ghost btn74" onClick={() => openEdit(m)}>{v ? t("edit149") : t("add149")}</button>
                   {ready && !isDef && <button type="button" className="btn btn-ghost btn74" onClick={() => {
                     const next = { ...w, def: m, defAt: new Date().toISOString() };
-                    if (persistWallet150(uid, next)) { setW(next); toast(t("defaultSet150")); push177(next); }
-                    else toast(t("saveFail149"), "error");
+                    if (persistWallet150(uid, next)) { setW(next); setErr(""); push177(next); }
+                    else setErr(t("saveFail149")); // i398 inline
                   }}>{t("setDefault149")}</button>}
                   {v && <button type="button" className="btn btn-ghost btn74" aria-pressed={!!shown[m]} onClick={() => setShown((s) => ({ ...s, [m]: !s[m] }))}>{shown[m] ? t("hide149") : t("show149")}</button>}
                   {v && <button type="button" className="btn btn-ghost btn74" style={{ color: "#dc2626" }} onClick={() => setConfirmRemove(m)}>{t("remove149")}</button>}

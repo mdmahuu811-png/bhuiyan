@@ -181,7 +181,7 @@ export async function fetchCampaigns(): Promise<{ items: Campaign[]; live: boole
     return { items: demoCampaigns, live: false }; // live list empty: samples labelled, funded view says no funded live (known empty)
   } catch { return { items: demoCampaigns, live: false, error270: true }; } // i270 unknown, not empty
 }
-export async function fetchCampaign(id: string): Promise<{ item: Campaign | null; live: boolean }> {
+export async function fetchCampaign(id: string): Promise<{ item: Campaign | null; live: boolean; error398?: boolean }> {
   const demo = demoCampaigns.find((c) => c.id === id) || null;
   if (demo) return { item: demo, live: false };
   try {
@@ -189,8 +189,8 @@ export async function fetchCampaign(id: string): Promise<{ item: Campaign | null
     const { doc, getDoc } = await import("firebase/firestore");
     const snap = await timeout(getDoc(doc(db, "campaigns", id)));
     if (snap.exists()) { const item252 = mapCampaign(snap.id, snap.data()); if (["draft","hidden","paused","cancelled","canceled"].includes(String(item252.status||"live").toLowerCase())) return { item: null, live: false }; return { item: item252, live: true }; } // i314 closed/completed/expired detail shows closed state, never Campaign not found for a listed card; i252 draft containment stays
-  } catch { /* i315 draft/hidden/cancelled get is permission-denied for non-admins under new rules: same graceful not-found, never a crash; i320 finished campaigns stay readable per rules so detail shows closed state */ }
-  return { item: null, live: false };
+  } catch (e) { const code398 = String((e as {code?:string})?.code || ""); if (!code398.includes("permission-denied")) return { item: null, live: false, error398: true }; }
+  return { item: null, live: false }; // i398 network != not found, permission-denied graceful
 }
 
 async function addDocTo(col: string, data: Record<string, unknown>): Promise<string> {

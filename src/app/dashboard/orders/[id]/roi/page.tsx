@@ -4,7 +4,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { DashShell } from "@/components/dash";
-import { demoOrders } from "@/lib/data";
+import { demoOrders, safeHttpHref311 } from "@/lib/data";
 import { fetchOrder, type OrderDoc } from "@/lib/store";
 import { DemoBadge } from "@/components/widgets";
 import { useLang } from "@/lib/i18n";
@@ -64,7 +64,7 @@ export default function P({ params }: { params: Promise<{ id: string }> }) {
           ? <p style={{ color: "var(--gray)", lineHeight: 1.7 }}>No dated ledger entries yet. Add view counts in the <Link href={`/dashboard/orders/${id}`} style={{ fontWeight: 800 }}>order Logo Proof pack</Link>, or enter totals below for a preview.</p>
           : entries.map((e, i) => (
             <div className="row" key={i}><span>{e.date} · {e.source}</span><b>{e.views.toLocaleString("en-US")} views</b></div>))}
-        {proof.liveLink && <p style={{ color: "var(--gray)", fontSize: 14 }}>Live post: <a href={proof.liveLink} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{proof.liveLink}</a>
+        {proof.liveLink && <p style={{ color: "var(--gray)", fontSize: 14 }}>Live post: <a href={safeHttpHref311(proof.liveLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>{proof.liveLink}</a>
           {" "}· logo {proof.logoSeconds}s · {proof.placement}</p>}
         <h3 style={{ marginTop: 22 }}>Preview with your own numbers</h3>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 14 }}>
