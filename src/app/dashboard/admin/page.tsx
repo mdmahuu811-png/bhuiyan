@@ -3005,8 +3005,8 @@ export default function P() {
             const proofWaiting339 = /proof submitted|proof_submitted|submitted|under review/i.test(o.status);
             return <div className={`adm308-card ${item329 === o.id ? "adm329-hit" : ""} ${proofWaiting339 ? stripe339("proof", o.createdAt) : ""}`} id={`adm329-ord-${o.id}`} key={o.id}>
               <b>{o.campaignTitle || o.title}</b> <SB329 status={o.status} /><ItemLink329 id={o.id} />
-              {proofWaiting339 && <> <AgeChip339 kind="proof" createdAt={o.createdAt} />
-                <span className="adm308-muted"> (order age / অর্ডারের বয়স)</span></>}
+              {proofWaiting339 && <> <AgeChip339 kind="proof" createdAt={o.proofSubmittedAt402 || o.createdAt} />
+                <span className="adm308-muted"> ({o.proofSubmittedAt402 ? "proof age" : "order age"} / বয়স)</span></>}
               {paidCents311 > 0 && <span className="badge green"> 💰 {money308(paidCents311)} already paid out</span>}
               <div className="adm308-muted">Promoter: {o.withName} · Rate ${o.ratePerMillion ?? "—"}/1M
                 {` · Snapshot cap ${o.capCents309 ? money308(o.capCents309) : "unknown"}`}{camp ? ` · Campaign cap $${cap.toFixed(2)}` : ""} · Counted views: {(o.countedViews || 0).toLocaleString("en-US")}
@@ -3032,6 +3032,10 @@ export default function P() {
                   <b>{money308(amtCents338)}{capCents309 > 0 ? ` (${Math.round(amtCents338 / capCents309 * 100)}% of cap)` : ""}</b>
                   <span>suggested ${suggested.toFixed(2)} · rate ${o.ratePerMillion ?? "—"}/1M
                     {fx338 > 0 ? ` · ≈ ${bdtEcho322(Math.round(amt * fx338 * 100))} @ your ৳${fx338}/$1 (display only)` : ""}</span></div>
+              </div>
+              {/* i402 standard proof/views verification checklist — same every order */}
+              <div className="adm308-muted" style={{ marginTop: 8, lineHeight: 1.7 }}>
+                <b>Verify / যাচাই:</b> {proofUrl338 ? "✔" : "⛔"} live post link · original logo, upper-left below top bar, ~20% width, first-to-last frame · no competitor logo · counted views read from live post (not screenshot alone) · amount = views/1M × rate, capped {capCents309 > 0 ? money308(capCents309) : "unknown"} · duplicate check {dup338.length ? "⚠️ duplicate found" : "✔ none loaded"}
               </div>
               <div className="adm338-thumbs">
                 <Thumb338 label="Proof screenshot / প্রমাণ ছবি" href={o.proof?.screenshotLink || ""}
