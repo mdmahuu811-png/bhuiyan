@@ -32,7 +32,7 @@ export function SplashGate170() {
   // during navigation read as the site being stuck).
   const skip210 = () => { setFading(true); setTimeout(() => setGone(true), 160); };
   useEffect(() => {
-    if (/^\/(login|signup|dashboard\/iftopia)(\/|$)/.test(window.location.pathname) || document.documentElement.classList.contains("splash-done219")) { setGone(true); return; } // i323 auth never behind splash // i222 later navigation: no splash, no 693KB video import
+    if (/^\/(login|signup|dashboard\/iftopia)(\/|$)/.test(window.location.pathname) || document.documentElement.classList.contains("splash-done219") || sessionStorage.getItem("iftopia-splash-seen402")) { setGone(true); return; } // i402 splash once per session, never repeat/in-app // i323 auth never behind splash // i222 later navigation: no splash, no 693KB video import
     let live216 = true; if (!saveData314) (video300Early ?? import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO)).then((v) => { if (live216 && v) setSrc(v); }).catch(() => {}); // i300 early clip; i314 pass5 save-data skips fetch
     try { router314.prefetch("/dashboard/campaigns"); router314.prefetch("/campaigns"); } catch {} // i314 real preload, no fake %
     const r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,10 +43,10 @@ export function SplashGate170() {
     // invisible layer can ever sit over the page eating taps. If
     // loading hangs, the splash stays visible (never an invisible
     // blocker); tap/Escape still skips.
-    const hold = r ? 350 : window.location.pathname === "/" ? 3700 : 600; // i232 owner-approved 4s splash on home entry (fade 3.7, gone 4.0); i392 inner-page entry leaves as soon as ready
+    const hold = r ? 350 : window.location.pathname === "/" ? 3700 : 0; // i232 owner-approved 4s splash on home entry (fade 3.7, gone 4.0); i392 inner-page entry leaves as soon as ready
     const born326 = performance.now();
     let t1 = 0, t2 = 0, poll326 = 0;
-    const leave326 = () => { setFading(true); t2 = window.setTimeout(() => setGone(true), 300); };
+    const leave326 = () => { try { sessionStorage.setItem("iftopia-splash-seen402","1"); } catch {} setFading(true); t2 = window.setTimeout(() => setGone(true), 300); };
     const ready326 = () => document.readyState === "complete" || (document.readyState === "interactive" && !!document.querySelector("main"));
     const check326 = () => {
       // i364 white-screen recovery: splash never traps past hold + 800ms

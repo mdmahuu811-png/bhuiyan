@@ -7768,3 +7768,7 @@ html[data-theme="dark"] .tab328-center,html[data-theme="dark"] .tab328-ai.on .ta
 .camp402a-foot{border-top:1px solid #eee9fb;padding-top:10px;margin-top:auto}
 .camp402a-cta{margin-bottom:12px}
 @media(max-width:480px){.camp402a-hero{min-height:96px!important;padding:12px 14px!important}.camp402b-tile{min-width:84px;height:50px;padding:8px 12px}.camp402b-logo{max-height:32px}.camp402b-title{font-size:18px!important}}
+
+/* i402 desc/title dark ink in white zone (was white-on-white) */
+.camp402a .camp402b-desc{color:#5b5470!important}
+.camp402a .camp402b-title,.camp402a .camp402b-title a{color:#1c1430!important}
