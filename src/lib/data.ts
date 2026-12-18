@@ -75,6 +75,8 @@ export const dhakaToday311 = (now = new Date()): string =>
 export function deadlineDays311(deadlineDate?: string, now = new Date()): number | null {
   const d = String(deadlineDate || "").slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  const chk402 = new Date(d + "T00:00:00Z");
+  if (Number.isNaN(chk402.getTime()) || chk402.toISOString().slice(0, 10) !== d) return null; // i402 2026-02-31 is not a date, never roll over
   const diff = Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(dhakaToday311(now) + "T00:00:00Z")) / 86400000);
   return Number.isFinite(diff) ? diff : null;
 }
@@ -82,7 +84,7 @@ export const campaignDeadlineDays = (c: Pick<Campaign, "deadline" | "deadlineDay
   const derived311 = deadlineDays311(c.deadlineDate);
   if (derived311 !== null) return derived311;
   if (typeof c.deadlineDays === "number" && Number.isFinite(c.deadlineDays)) return c.deadlineDays;
-  const m311 = String(c.deadline || "").match(/(\d+)\s*days?\s*(left)?/i);
+  const m311 = String(c.deadline || "").match(/(-?\d+)\s*days?\s*(left)?/i); // i402 negative stays negative
   return m311 ? Number(m311[1]) : 999;
 };
 // i311 shared href sanitizers: protocol-relative/backslash never internal.

@@ -21,12 +21,21 @@ export async function POST(req: Request): Promise<Response> {
   // i402 malformed/oversized requests must not consume the quota that
   // real error reports need: validate first, rate-limit after.
   if (Number(req.headers.get("content-length") || 0) > 1024) return Response.json({ ok: false }, { status: 413 });
-  let body: Record<string, unknown> = {};
+  let parsed402: unknown;
   try {
     const raw = await req.text();
     if (raw.length > 1024) return Response.json({ ok: false }, { status: 413 });
-    body = JSON.parse(raw) as Record<string, unknown>;
+    parsed402 = JSON.parse(raw) as unknown;
   } catch { return Response.json({ ok: false }, { status: 400 }); }
+  // i402 schema: null/array/string/number bodies and wrong field
+  // types are malformed - 400 before quota, never a 500 crash.
+  if (!parsed402 || typeof parsed402 !== "object" || Array.isArray(parsed402))
+    return Response.json({ ok: false }, { status: 400 });
+  const body = parsed402 as Record<string, unknown>;
+  const bad402 = ["name", "path", "build"].some((k) => body[k] !== undefined && typeof body[k] !== "string")
+    || (body.orientation !== undefined && body.orientation !== "portrait" && body.orientation !== "landscape")
+    || (body.device !== undefined && body.device !== "phone" && body.device !== "desktop");
+  if (bad402) return Response.json({ ok: false }, { status: 400 });
   if (limited402(ip)) return Response.json({ ok: false }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
   const path = clean402(body.path, 80).split("?")[0];
   const event402 = {

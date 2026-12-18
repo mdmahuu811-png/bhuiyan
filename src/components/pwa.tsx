@@ -59,14 +59,26 @@ export function PwaInstall() {
       // i402 server telemetry: allowlisted fields only (error name,
       // path, orientation, device class) - never message/PII. Throttled
       // + deduped per session so a crash loop cannot flood the endpoint.
+      // i402 queue+cooldown: >5 distinct errors no longer lost for
+      // the session; queue capped 20 (oldest dropped), flush 1/10s,
+      // session send cap 30 so a crash loop cannot flood.
+      const w402 = window as unknown as { __errSent402?: Set<string>; __errQueue402?: string[]; __errTimer402?: number; __errCount402?: number };
+      const sent402 = w402.__errSent402 ??= new Set();
+      const queue402 = w402.__errQueue402 ??= [];
       const key402 = String(name).slice(0, 60) + "|" + window.location.pathname;
-      const sent402 = (window as unknown as { __errSent402?: Set<string> }).__errSent402 ??= new Set();
-      const last402 = (window as unknown as { __errAt402?: number }).__errAt402 || 0;
-      if (!sent402.has(key402) && sent402.size < 5 && Date.now() - last402 > 10000) { sent402.add(key402); (window as unknown as { __errAt402?: number }).__errAt402 = Date.now(); // i402r12 client rate 1/10s
+      if (!sent402.has(key402) && !queue402.includes(key402)) {
+        queue402.push(key402); if (queue402.length > 20) queue402.shift(); // overflow: drop oldest
+      }
+      const flush402 = () => { w402.__errTimer402 = undefined;
+        const k = queue402.shift(); if (!k || (w402.__errCount402 || 0) >= 30) return;
+        sent402.add(k); w402.__errCount402 = (w402.__errCount402 || 0) + 1;
+        const [nm, pth] = k.split("|");
         fetch("/api/client-errors", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: String(name).slice(0, 60), path: window.location.pathname, build: BUILD_ID,
+          body: JSON.stringify({ name: nm, path: pth, build: BUILD_ID,
             orientation: window.innerWidth > window.innerHeight ? "landscape" : "portrait",
-            device: window.matchMedia("(pointer:coarse)").matches ? "phone" : "desktop" }) }).catch(() => {}); }
+            device: window.matchMedia("(pointer:coarse)").matches ? "phone" : "desktop" }) }).catch(() => {});
+        if (queue402.length) w402.__errTimer402 = window.setTimeout(flush402, 10000); };
+      if (queue402.length && !w402.__errTimer402) w402.__errTimer402 = window.setTimeout(flush402, 0);
     } catch {} };
     window.addEventListener("error", onErr402, true); window.addEventListener("unhandledrejection", onErr402); // i402r12 capture: resource/chunk errors do not bubble
     window.addEventListener("iftopia-form-saved402", onSaved402);
@@ -110,7 +122,7 @@ export function PwaInstall() {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { localStorage.setItem("bhuiyan-pwa-dismissed", String(Date.now())); setShow(false); } };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [show]);
   if (updateReady) return (
-    <div role="status" aria-label={t("updateReady240")} style={{ position: "relative", overflowWrap: "anywhere", maxWidth: 896, margin: "8px auto 0", width: "calc(100% - 16px)", background: "#fff", border: "1px solid var(--border)", borderRadius: 10, padding: "6px 10px", display: "flex", gap: 8, alignItems: "center" }}> {/* i241 in-flow bar above main, never covers controls */}
+    <div role="status" aria-label={t("updateReady240")} style={{ position: "relative", overflowWrap: "anywhere", maxWidth: 896, margin: "8px auto 0", width: "calc(100% - 16px)", background: "#fff", border: "1px solid var(--border)", borderRadius: 10, padding: "6px 10px", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}> {/* i241 in-flow bar above main, never covers controls */}
       <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 13 }}>{t("updateReady240")}</b><div style={{ color: "var(--gray)", fontSize: 12.5, lineHeight: 1.35 }}>{t("updateSub240")}</div></div>
       <button className="btn btn-lime" style={{ padding: "10px 16px", minHeight: 44 }} onClick={() => { const w399 = window as unknown as { __iftopiaAcceptUpdate?: () => void; __iftopiaFormDirty399?: () => boolean }; if (w399.__iftopiaFormDirty399?.() && !arm399) { setArm399(true); return; } w399.__iftopiaAcceptUpdate?.(); updateReady.postMessage({ type: "SKIP_WAITING" }); setTimeout(() => window.location.reload(), 1500); }}>{arm399 ? "Unsaved changes will be lost — tap again" : t("reload240")}</button>{/* i399 dirty-form two-step + dead-button fallback */}
       <button className="btn btn-ghost" style={{ padding: "10px 12px", minHeight: 44 }} onClick={() => { try { sessionStorage.setItem("iftopia-update-later241", "1"); localStorage.setItem("iftopia-update-later241-at", String(Date.now())); } catch {} setArm399(false); setUpdateReady(null); }}>{t("later240")}</button>{/* i401 Later disarms two-step */}

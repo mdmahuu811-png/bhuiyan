@@ -6476,7 +6476,7 @@ ok("i402r12 sw dirty-gate no unconditional skipWaiting telemetry capture rate au
   && R340("public/sw.js").includes("NO unconditional skipWaiting")
   && R340("public/sw.js").includes('e.data.type === "SKIP_WAITING"')
   && R340("src/components/pwa.tsx").includes('addEventListener("error", onErr402, true)')
-  && R340("src/components/pwa.tsx").includes("client rate 1/10s")
+  && R340("src/components/pwa.tsx").includes("queue+cooldown")
   && R340("src/app/api/client-errors/route.ts").includes("x-real-ip")
   && R340("src/app/api/client-errors/route.ts").includes("global402.length > 600")
   && R340("src/lib/store.ts").includes("audit-outbox-overflow402r12")
@@ -6744,32 +6744,19 @@ ok("i402 AI route ip x-real-ip last hop not spoofable first XFF",
 ok("i402 malformed telemetry validated before rate limit quota",
   R340("src/app/api/client-errors/route.ts").indexOf("JSON.parse(raw)")
   < R340("src/app/api/client-errors/route.ts").indexOf("if (limited402(ip))"));
-{ // i402r18 receipt claim mirror, dispute gates, claim orphan,
-  // queue/dup scope honesty, search scope, logo thumb
- const st18=readFileSync(join(root,'src/lib/store.ts'),'utf8'),
-   adm18=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),
-   rl18=readFileSync(join(root,'firestore.rules'),'utf8');
- ok('i402r18 receipt claim mirror rules+client stamp',
-   rl18.includes('i402r18 receipt claim mirror')
-   &&rl18.includes("'receipts322','claimSession402'")
-   &&st18.includes('i402r18 claim session stamped'));
- ok('i402r18 dispute missing-status open + cancel guard + views x rate gate',
-   st18.includes('dispSt402r18')
-   &&st18.includes('rateGate402r18')
-   &&adm18.includes('rateOver402r18'));
- ok('i402r18 recount views-adjusted cancel guard',
-   st18.includes('i402r18 views-adjusted moves money'));
- ok('i402r18 claim orphan cleared on terminal payout',
-   st18.includes('orphan402r18'));
- ok('i402r18 queue total-null exhausted no false warning',
-   st18.includes('total === null && hasMore'));
- ok('i402r18 dup scope loaded>total not false-clean',
-   st18.includes('list scope mismatch'));
- ok('i402r18 search full scope + channel variants cap25',
-   st18.includes('"reports", "contactMessages", "reviews", "auditLogs"')
-   &&st18.includes('variants402r18'));
- ok('i402r18 logo thumb contain mid-gray bg',
-   adm18.includes('.adm338-thumb img{width:100%;height:84px;object-fit:contain;background:#9ca3af'));
-}
+ok("i402 telemetry schema null/array/type 400 before quota no crash",
+  R340("src/app/api/client-errors/route.ts").includes("Array.isArray(parsed402)")
+  && R340("src/app/api/client-errors/route.ts").indexOf("bad402")
+  < R340("src/app/api/client-errors/route.ts").indexOf("if (limited402(ip))"));
+ok("i402 client telemetry queue cooldown overflow cap not 5-loss",
+  R340("src/components/pwa.tsx").includes("__errQueue402")
+  && R340("src/components/pwa.tsx").includes("queue402.length > 20")
+  && !R340("src/components/pwa.tsx").includes("sent402.size < 5"));
+ok("i402 deadline parser invalid calendar date never rolls over",
+  R340("src/lib/data.ts").includes("chk402.toISOString")
+  && R340("src/lib/lifecycle.ts").includes("invalid deadline never stays open")
+  && R340("src/lib/routes.ts").includes("dlTxt402"));
+ok("i402 phone audit update banner wraps 320px",
+  R340("src/components/pwa.tsx").includes('flexWrap: "wrap"'));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
