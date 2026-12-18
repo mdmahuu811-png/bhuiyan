@@ -1124,7 +1124,8 @@ const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: strin
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
   useEffect(() => {
-    const saved = localStorage.getItem("bhuiyan-lang") as Lang | null;
+    const visitLang = new URLSearchParams(window.location.search).get("lang") as Lang | null; // batch4 ?lang= visit-only override, never overwrites saved language
+    const saved = (visitLang && dict[visitLang] ? visitLang : localStorage.getItem("bhuiyan-lang")) as Lang | null;
     if (saved && dict[saved]) { setLangState(saved); document.documentElement.lang = saved === "bn" ? "bn-BD" : saved === "hi" ? "hi-IN" : saved === "ne" ? "ne-NP" : "en"; }
     // Reveal after the saved language is applied (pre-paint script hid the
     // English SSR header to avoid FOUC/clipped-then-swap); next frame so the

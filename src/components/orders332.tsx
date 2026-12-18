@@ -189,6 +189,10 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
             </span>
             <span className="apps85-side">
               <span className={badgeCls(x.status)}>{t(`st87_${x.canon}`)}</span>
+              {x.canon === "inProgress" && <small className="apps85-actor">{{ en: "Your move: post + proof", bn: "আপনার কাজ: post + proof", hi: "आपका काम: post + proof", ne: "तपाईंको काम: post + proof" }[lang]}</small>}
+              {x.canon === "proofSubmitted" && <small className="apps85-actor">{{ en: "Waiting: proof review — payout not available yet", bn: "অপেক্ষা: proof review — payout এখনো available নয়", hi: "प्रतीक्षा: proof review — payout अभी उपलब्ध नहीं", ne: "प्रतीक्षा: proof review — payout अहिले उपलब्ध छैन" }[lang]}</small>}
+              {x.canon === "revision" && <small className="apps85-actor">{{ en: "Your move: update proof", bn: "আপনার কাজ: proof update করুন", hi: "आपका काम: proof update करें", ne: "तपाईंको काम: proof update गर्नुहोस्" }[lang]}</small>}
+              {x.canon === "pendingPay" && <small className="apps85-actor">{{ en: "Waiting: payment", bn: "অপেক্ষা: payment", hi: "प्रतीक्षा: payment", ne: "प्रतीक्षा: payment" }[lang]}</small>}
               <b className="ord87-amt">{money(x.amount)}</b>
               <button type="button" className="btn btn-ghost apps85-detailbtn" aria-expanded={open === x.id}
                 onClick={() => setOpen(open === x.id ? "" : x.id)}>{t("details85")}</button>

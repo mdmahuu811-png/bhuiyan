@@ -154,14 +154,14 @@ function Directory() {
           </div>
           {/* i298 duplicate category chips removed: sidebar Filters owns category (desktop+mobile), one filter only */}
           <p style={{ color: "var(--gray)", marginTop: 0, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} aria-live="polite">
-            {loading ? t("loadingPromoters241") : `${results.length} ${L250.res}`}
+            {loading ? t("loadingPromoters241") : err ? "" : results.length ? `${results.length} ${L250.res}` : ""}{/* batch4 error is not zero, no prominent 0 counter */}
             
           </p>
-          {err && <div className="err">{err}</div>}
+          {err && <div className="err" role="alert">{err} <button type="button" className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => window.location.reload()}>{t("retry97")}</button></div>}
           {!loading && q && results.length === 0 && (() => { const dym = didYouMean(q, [...categories.map((c) => c.name), ...platforms, ...items.map((c) => c.name)]); return dym ? ( // i273 no district suggestion
             <p style={{ color: "var(--gray)" }}>{t("didYouMean")} <button className="btn btn-ghost" style={{ padding: "6px 16px" }} onClick={() => pickSearch(dym)}>{dym}</button> ?</p>) : null; })()}
           {loading ? <div className="grid3" role="status" aria-busy="true" aria-label={t("loadingPromoters241")}>{[1, 2, 3].map((i) => <div key={i} className="skel" style={{ minHeight: 320 }} />)}</div>
-            : shown.length ? (
+            : err ? null : shown.length ? (
               <div className="grid3" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(280px,100%),1fr))" }}>
                 {shown.map((c) => <CreatorCard key={c.id} c={c} />)}
               </div>) : (

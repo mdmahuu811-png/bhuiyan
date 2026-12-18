@@ -11,7 +11,7 @@
 // deadline/next step, search/platform filter/sort. Promoter-only, $ only.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { DashShell, badgeCls, statusIcon401 } from "@/components/dash";
+import { DashShell, badgeCls } from "@/components/dash";
 import { campaigns, demoApplications, demoOrders, campaignMaxCap, campaignRate, campaignDeadlineLabel, campaignDeadlineDays } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
@@ -150,7 +150,9 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
               </span>}
             </span>
             <span className="apps85-side">
-              <span className={badgeCls(a.status)}>{statusIcon401(a.status)}{t(`st85_${a.canon}`)}</span>
+              <span className={badgeCls(a.status)}>{t(`st85_${a.canon}`)}</span>
+              {(a.canon === "applied" || a.canon === "underReview") && <small className="apps85-actor">{{ en: "Waiting: Iftopia review", bn: "অপেক্ষা: Iftopia review", hi: "प्रतीक्षा: Iftopia review", ne: "प्रतीक्षा: Iftopia review" }[lang]}</small>}
+              {a.canon === "revision" && <small className="apps85-actor">{{ en: "Your move: update proof", bn: "আপনার কাজ: proof update করুন", hi: "आपका काम: proof update करें", ne: "तपाईंको काम: proof update गर्नुहोस्" }[lang]}</small>}
               <button type="button" className="btn btn-ghost apps85-detailbtn" aria-expanded={open === a.id}
                 onClick={() => setOpen(open === a.id ? "" : a.id)}>{t("details85")}</button>
               <WithdrawButton status={a.status} onWithdraw={async () => {

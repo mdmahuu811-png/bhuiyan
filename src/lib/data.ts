@@ -42,8 +42,8 @@ export type Campaign = {
 
 // Demo campaigns — sample numbers only, owner rates not locked yet.
 export const campaigns: Campaign[] = [
-  { id: "demo-c1", title: "Logo promotion for a new tea brand", brand: "Tea brand", category: "Food & Cooking", budget: 2500, ratePerMillion: 20, creatorsNeeded: 50, applied: 37, selected: 21, deadline: "7 days left", deadlineDays: 7, desc: "Place our logo in your regular videos for 30 days. Payment per 1M counted views, proof with live link and screenshot.", funded: true, platform: "Facebook · TikTok · YouTube" },
-  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Fashion brand", category: "Beauty & Fashion", budget: 1140, ratePerMillion: 20, creatorsNeeded: 30, applied: 18, selected: 12, deadline: "12 days left", deadlineDays: 12, platform: "Facebook · TikTok", desc: "Fashion and beauty promoters wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
+  { id: "demo-c1", title: "Tea logo promotion campaign", brand: "Tea logo campaign", category: "Food & Cooking", budget: 2500, ratePerMillion: 20, creatorsNeeded: 50, applied: 37, selected: 21, deadline: "7 days left", deadlineDays: 7, desc: "Place our logo in your regular videos for 30 days. Payment per 1M counted views, proof with live link and screenshot.", funded: true, platform: "Facebook · TikTok · YouTube" },
+  { id: "demo-c2", title: "Eid campaign — fashion page promotion", brand: "Fashion page", category: "Beauty & Fashion", budget: 1140, ratePerMillion: 20, creatorsNeeded: 30, applied: 18, selected: 12, deadline: "12 days left", deadlineDays: 12, platform: "Facebook · TikTok", desc: "Fashion and beauty promoters wanted for an Eid-season logo placement campaign on Facebook and TikTok.", funded: true },
   { id: "demo-c3", title: "Mobile app launch — tech promoters", brand: "Mobile app", category: "Tech & Gadgets", budget: 625, ratePerMillion: 32, creatorsNeeded: 25, applied: 9, selected: 4, deadline: "20 days left", deadlineDays: 20, platform: "YouTube · Facebook", desc: "Tech promoters to feature our app logo and a short mention in upcoming videos.", funded: false },
 ];
 
@@ -135,23 +135,23 @@ export const reviews=[
 ];
 export const paymentMethods=["bKash","Nagad","Binance"];
 export const demoOrders=[
- {id:"ORD-1001",campaignId:"demo-c1",title:"Logo placement — tea brand campaign",with:"Tea brand",status:"In progress",amount:50,due:"2 days",dueDays:2,ratePerMillion:20,countedViews:1250000,proofLink:""},
- {id:"ORD-1002",campaignId:"demo-c2",title:"Standard promotion — fashion Eid post",with:"Fashion brand",status:"Proof submitted",amount:38,due:"Awaiting approval",dueDays:5,ratePerMillion:20,countedViews:1900000,proofLink:"https://facebook.com/demo/videos/1002"},
+ {id:"ORD-1001",campaignId:"demo-c1",title:"Logo placement — tea campaign",with:"Tea logo campaign",status:"In progress",amount:50,due:"2 days",dueDays:2,ratePerMillion:20,countedViews:1250000,proofLink:""},
+ {id:"ORD-1002",campaignId:"demo-c2",title:"Standard promotion — fashion Eid post",with:"Fashion page",status:"Proof submitted",amount:38,due:"Awaiting approval",dueDays:5,ratePerMillion:20,countedViews:1900000,proofLink:"https://facebook.com/demo/videos/1002"},
  {id:"ORD-1003",campaignId:"demo-c3",title:"Basic placement — gadget review",with:"Mobile app",status:"Paid",amount:25,due:"Paid",dueDays:-3,ratePerMillion:32,countedViews:781250,proofLink:"https://youtube.com/watch?v=demo1003"},
 ];
 export const demoApplications=[
- {id:"APP-201",campaignId:"demo-c1",campaign:"Logo promotion for a new tea brand",status:"Shortlisted",price:50,when:"Yesterday",pitch:"Daily tea-time videos, logo bottom-right in every post."},
+ {id:"APP-201",campaignId:"demo-c1",campaign:"Tea logo promotion campaign",status:"Shortlisted",price:50,when:"Yesterday",pitch:"Daily tea-time videos, logo bottom-right in every post."},
  {id:"APP-202",campaignId:"demo-c2",campaign:"Eid campaign — fashion page promotion",status:"Selected",price:38,when:"2 days ago",pitch:"Eid outfit videos with logo placement and pinned comment."},
  {id:"APP-203",campaignId:"demo-c3",campaign:"Mobile app launch — tech promoters",status:"Paid",price:25,when:"3 days ago",pitch:"App review video with logo and short mention."},
 ];
 export const demoThreads=[
- {id:"t1",name:"Tea brand",last:"Please share the live link once posted 🙏",when:"10:24 AM",unread:2},
- {id:"t2",name:"Fashion brand",last:"Eid post looks great, approving today.",when:"Yesterday",unread:0},
+ {id:"t1",name:"Tea logo campaign",last:"Please share the live link once posted 🙏",when:"10:24 AM",unread:2},
+ {id:"t2",name:"Fashion page",last:"Eid post looks great, approving today.",when:"Yesterday",unread:0},
  {id:"t3",name:"Support",last:"Your verification is under review.",when:"Mon",unread:1},
 ];
 export const demoNotifications=[
  {icon:"✅",text:"Proof approved — $38 moved to available balance",when:"2h ago"},
- {icon:"📨",text:"You were shortlisted for the tea brand campaign",when:"Yesterday"},
+ {icon:"📨",text:"You were shortlisted for the tea campaign",when:"Yesterday"},
  {icon:"✔",text:"Verification review started by admin",when:"2 days ago"},
  {icon:"💰",text:"Payout method reminder: add bKash to withdraw",when:"3 days ago"},
 ];

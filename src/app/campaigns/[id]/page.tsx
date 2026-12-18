@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { DemoBadge, ShareButtons, toast } from "@/components/widgets";
 import { RightsMatrix, ReportBlock } from "@/components/proof";
 import { CampaignLifecycle } from "@/components/lifecycle";
+import { CloneCampaignButton } from "@/components/account";
 import { AssetPackView } from "@/components/control";
 import { briefVersion, campaignStage, stageAcceptsApplications } from "@/lib/lifecycle";
 import { MatchHonestyPanel } from "@/components/ops18";
@@ -100,24 +101,23 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const [f, setF] = useState({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" });
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [claim400, setClaim400] = useState<Record<string, string> | null>(null); // i400 guest draft claim consent
-  const [owner401, setOwner401] = useState<string | null>(user?.uid ?? null);
-  if (owner401 !== (user?.uid ?? null)) { setOwner401(user?.uid ?? null); setF({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" }); setDone(""); setErr(""); setClaim400(null); } // i401 uid switch blanks in render, before restore/autosave effects can cross-write drafts
   const draftKey400 = user ? `bhuiyan-apply-draft314:user:${user.uid}:${id}` : `bhuiyan-apply-draft314:guest:${id}`; // i400 account-scoped drafts
   useEffect(() => { if (authLoading400) return; try { // i400 restore own draft only; guest draft needs consent, never overwrites account draft
     const own = JSON.parse(localStorage.getItem(draftKey400) || "null");
     const guestRaw = localStorage.getItem(`bhuiyan-apply-draft314:guest:${id}`) || localStorage.getItem("bhuiyan-apply-draft314:" + id);
     const guest = guestRaw ? JSON.parse(guestRaw) : null;
     const applyDraft400 = (d: any) => { if (d && typeof d === "object") setF((v) => ({ ...v, pitch: String(d.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(d.platform)) ? String(d.platform) : v.platform, platformLink: String(d.platformLink || ""), expectedViews: String(d.expectedViews || ""), deliveryDate: String(d.deliveryDate || "") })); };
-    if (own && typeof own === "object") { applyDraft400(own); if (user && guest && (guest.pitch || guest.platformLink)) setClaim400(guest); } // i401 guest draft never silently deleted when account draft exists; consent chooses
+    if (own && typeof own === "object") { applyDraft400(own); if (user && guest) { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } }
     else if (user && guest && typeof guest === "object" && (guest.pitch || guest.platformLink)) setClaim400(guest);
     else if (!user && guest) applyDraft400(guest);
   } catch {} }, [id, user?.uid, authLoading400]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (authLoading400) return; try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate) localStorage.setItem(draftKey400, JSON.stringify(f)); } catch {} }, [f, draftKey400, authLoading400]); // i400 autosave own key only
   useEffect(() => { if (done) try { localStorage.removeItem(draftKey400); localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} }, [done, draftKey400, id]); // submitted draft cleared
-  const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false); const [appliedErr401, setAppliedErr401] = useState(false);
-  useEffect(() => { setApplied(false); setConfirmOpen(false); setAppliedErr401(false); }, [user?.uid, id]); // i401 applied/confirm never carry across accounts
+  const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false);
+  const prevUid399 = useRef<string | null | undefined>(undefined); // i399 mounted A->null/A->B blanks draft form
+  useEffect(() => { const uid = user?.uid ?? null; if (prevUid399.current && prevUid399.current !== uid) { setF({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" }); setDone(""); setErr(""); setApplied(false); setConfirmOpen(false); } prevUid399.current = uid; }, [user?.uid]);
   useEffect(() => { // i262 signed-in server state is authoritative: rejected/withdrawn can reapply, device mark never overrides it
-    if (user) { fetchMyApplications(user.uid).then((mine) => { setApplied(mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status))); setAppliedErr401(false); }).catch(() => setAppliedErr401(true)); return; } // i401 already-applied check failure is visible, never silent duplicate risk
+    if (user) { fetchMyApplications(user.uid).then((mine) => setApplied(mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status)))).catch(() => {}); return; }
     try { const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
       if ((JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]).includes(id) && !wd230.includes(id)) setApplied(true); } catch {} }, [id, user]);
   useEffect(() => { setLoading(true); fetchCampaign(id).then(({ item, live, error398 }) => { setC(item); setLive(live); setLoadErr398(!!error398); }).catch(() => setLoadErr398(true)).finally(() => setLoading(false)); }, [id, retry398]);
@@ -260,8 +260,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
           <form id="apply397-form" onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
-            {claim400 && <div className="ok" role="status" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><span style={{ flex: 1, minWidth: 200 }}>You wrote a draft before login. Use it? It replaces the draft saved in this account.</span><button type="button" className="btn btn-purple" style={{ minHeight: 44 }} onClick={() => { setF((v) => ({ ...v, pitch: String(claim400.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(claim400.platform)) ? String(claim400.platform) : v.platform, platformLink: String(claim400.platformLink || ""), expectedViews: String(claim400.expectedViews || ""), deliveryDate: String(claim400.deliveryDate || "") })); try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>Use draft</button><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>Discard</button></div>}
-            {appliedErr401 && <div className="err" role="alert">Could not check whether you already applied — please check My Work before applying again.</div>}{err && <div className="err" role="alert" ref={(el)=>{ el?.scrollIntoView({block:"center",behavior:"smooth"}); }}>{err}</div>}
+            {claim400 && <div className="ok" role="status" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><span style={{ flex: 1, minWidth: 200 }}>You wrote a draft before login. Use it?</span><button type="button" className="btn btn-purple" style={{ minHeight: 44 }} onClick={() => { setF((v) => ({ ...v, pitch: String(claim400.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(claim400.platform)) ? String(claim400.platform) : v.platform, platformLink: String(claim400.platformLink || ""), expectedViews: String(claim400.expectedViews || ""), deliveryDate: String(claim400.deliveryDate || "") })); try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>Use draft</button><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>Discard</button></div>}
+            {err && <div className="err" role="alert" ref={(el)=>{ el?.scrollIntoView({block:"center",behavior:"smooth"}); }}>{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
               <textarea id="pitch" className="input" rows={3} required maxLength={2000} value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>
             <div className="field"><label className="lbl" htmlFor="platform354">Platform</label>
@@ -276,8 +276,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <div className="field"><label className="lbl" htmlFor="ddate">{l.ddate}</label>
               <input id="ddate" className="input" type="date" required min={todayDhaka314()} max={c.deadlineDate ? c.deadlineDate.slice(0,10) : undefined} value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
             {!user && !demo
-              ? sample221 ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true">{t("apply")}</button>
-              : <Link href={`/login?next=${encodeURIComponent("/campaigns/" + id + "/apply")}`} className="btn btn-purple" style={{ width: "100%", textAlign: "center" }}>{t("loginApply395")}</Link>
+              ? <Link href={`/login?next=${encodeURIComponent("/campaigns/" + id + "/apply")}`} className="btn btn-purple" style={{ width: "100%", textAlign: "center" }}>{t("loginApply395")}</Link>
               : id.startsWith("demo-")
               ? <button type="button" className="btn applied76" style={{ width: "100%" }} disabled aria-disabled="true" aria-label={t("apply")}>{t("apply")}</button>
               : applied
