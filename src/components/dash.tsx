@@ -167,7 +167,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
             {g && <h5>{t(g)}</h5>}
             {items.map(([icon, label, href, match]) => (
               label === "ifto82"
-                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><img className="side-ifto82" src={MASCOT_FINAL178} alt="" width={32} height={32} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
+                ? <Link key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><img className="side-ifto82" src={MASCOT_FINAL178} alt="" width={32} height={32} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></Link>
                 : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined}><SideIcon71 name={icon} />{t(label)}{badge131[label] && badge131[label]!=="0" ? <span className="side-badge131">{badge131[label]}</span> : null}</Link>
             ))}
           </div>
@@ -187,7 +187,7 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
             {g && <h5>{t(g)}</h5>}
             {items.map(([icon, label, href, match]) => (
               label === "ifto82"
-                ? <a key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={() => setDrawer103(false)} aria-current={isOn(href, match) ? "page" : undefined}><img className="side-ifto82" src={MASCOT_FINAL178} alt="" width={32} height={32} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></a>
+                ? <Link key={label} href="/dashboard/iftopia" className={isOn(href, match) ? "on" : ""} onClick={() => setDrawer103(false)} aria-current={isOn(href, match) ? "page" : undefined}><img className="side-ifto82" src={MASCOT_FINAL178} alt="" width={32} height={32} />{t(label)}<span className="ai-pill56 side-ifto82-ai" aria-hidden>AI</span></Link>
                 : <Link key={label} href={href} className={isOn(href, match) ? "on" : ""} aria-current={isOn(href, match) ? "page" : undefined} onClick={() => setDrawer103(false)}><SideIcon71 name={icon} />{t(label)}{badge131[label] && badge131[label]!=="0" ? <span className="side-badge131">{badge131[label]}</span> : null}</Link>
             ))}
           </div>
@@ -207,9 +207,9 @@ const key103 = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer103(fals
           <Link key={label} href={href} className={on314?"on":""} aria-current={on314?"page":undefined} aria-label={n314&&n314!=="0"?`${t(label)} (${n314})`:undefined}
             onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} if(on314){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} }}>
             <span className="tab328-ico"><SideIcon71 name={icon}/></span><span>{t(label)}</span>{n314&&n314!=="0"?<i className="tab314-badge" aria-hidden>{n314}</i>:null}</Link>); })}
-        <a href="/dashboard/iftopia" className={`tab328-ai${isOn("/dashboard/iftopia",["/dashboard/iftopia"])?" on":""}`} aria-current={isOn("/dashboard/iftopia",["/dashboard/iftopia"])?"page":undefined} aria-label={t("ifto82")}
+        <Link href="/dashboard/iftopia" className={`tab328-ai${isOn("/dashboard/iftopia",["/dashboard/iftopia"])?" on":""}`} aria-current={isOn("/dashboard/iftopia",["/dashboard/iftopia"])?"page":undefined} aria-label={t("ifto82")}
           onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} if(isOn("/dashboard/iftopia",["/dashboard/iftopia"])){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} }}>
-          <span className="tab328-center"><CenterMascot356 /></span><span className="tab328-ailabel"><img className="tab339-wordmark" src={IFTO179_WORDMARK} alt="" aria-hidden width={870} height={275} /></span></a>
+          <span className="tab328-center"><CenterMascot356 /></span><span className="tab328-ailabel"><img className="tab339-wordmark" src={IFTO179_WORDMARK} alt="" aria-hidden width={870} height={275} /></span></Link>
         {([["wallet","tabPayment333","/dashboard/payment",["/dashboard/payment","/dashboard/earnings","/dashboard/wallet"]],["gear","settings","/dashboard/settings",["/dashboard/settings"]]] as [string,string,string,string[]][]).map(([icon,label,href,match])=>{ const on314=isOn(href,match); const n314=badge131[badgeKey314[label]||label]; return (
           <Link key={label} href={href} className={on314?"on":""} aria-current={on314?"page":undefined} aria-label={n314&&n314!=="0"?`${t(label)} (${n314})`:undefined}
             onClick={(e)=>{ try{navigator.vibrate?.(10)}catch{} if(on314){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});} }}>

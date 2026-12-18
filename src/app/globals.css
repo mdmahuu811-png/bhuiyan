@@ -6558,7 +6558,7 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .dash-in77[data-path="/dashboard/payment"] .earn181-card{background:#fff!important;border:1px solid #e9e4fb!important;border-radius:16px!important;padding:12px 10px!important;min-height:78px!important;box-shadow:0 2px 10px rgba(98,23,238,.06)}
  .dash-in77[data-path="/dashboard/payment"] .earn181-top{flex-direction:column;align-items:flex-start!important;gap:6px!important}
  .dash-in77[data-path="/dashboard/payment"] .earn181-card .stat74-tile{background:#f1ebfe!important;color:#6217ee!important;width:30px!important;height:30px!important;border-radius:10px!important;display:grid!important;place-items:center}
- .dash-in77[data-path="/dashboard/payment"] .earn181-card:nth-child(3) .stat74-tile{background:#ecfccb!important;color:#3f6212!important}
+ /* i401m Paid tile culprit removed: same purple tint as Available/Pending */
  .dash-in77[data-path="/dashboard/payment"] .earn181-txt b{font-size:17px!important;color:#1e1b2e}
  .dash-in77[data-path="/dashboard/payment"] .earn181-txt small{font-size:11px!important;color:#6d6785;font-weight:600;line-height:1.25}
  /* Methods: compact readiness vault, grouped rows, one grading */
@@ -7682,37 +7682,16 @@ html[data-theme="dark"] .check401-row{color:#e7e2f5;border-top-color:#3b2f6e}
 html[data-theme="dark"] .check401-row.done{color:#a79fc0}
 @media(pointer:coarse) and (max-height:500px){.check401{padding:10px 14px}.check401-row{min-height:40px}}
 
-/* i402 owner Sample 3: campaign card full-logo background, white text */
-.camp402{overflow:hidden;color:#fff;border:0;box-shadow:0 18px 40px rgba(20,8,50,.28)}
-.camp402-logo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.92;pointer-events:none}
-.camp402-shade{position:absolute;inset:0;background:linear-gradient(100deg,rgba(10,4,32,.82) 0%,rgba(10,4,32,.55) 52%,rgba(10,4,32,.18) 100%),linear-gradient(0deg,rgba(10,4,32,.72),transparent 55%);pointer-events:none}
-.camp402>*{position:relative;z-index:1}
-.camp402 h3{font-size:24px;line-height:1.18;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-.camp402 h3 a{color:#fff}
-.camp402 .camp84-desc{color:rgba(255,255,255,.86)}
-.camp402 .camp109-row{color:rgba(255,255,255,.92)}
-.camp402 .camp109-rate{color:#b7f04a}
-.camp402-cat{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.camp402 .camp84-badge{background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.3);color:#fff;backdrop-filter:blur(6px)}
-.camp402 .btn-details72{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;backdrop-filter:blur(6px)}
-.camp402 .btn-apply72{background:#a3e635;color:#16240a;border:0;font-weight:800}
-.camp402 .save397{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.35)}
-@media(max-width:640px){.camp402 h3{font-size:21px}.camp402-cat{font-size:11px;padding:0 9px}}
-.camp402-shine{position:absolute;inset:-40% auto -40% -30%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:camp402shine 4.5s ease-in-out infinite;pointer-events:none;z-index:1}
-@keyframes camp402shine{0%,55%{left:-35%}85%,100%{left:115%}}
-@media(prefers-reduced-motion:reduce){.camp402-shine{animation:none;display:none}}
-.camp402-rate{font-size:34px;line-height:1;font-weight:900;color:#fff!important;letter-spacing:-.02em;text-shadow:0 3px 16px rgba(0,0,0,.5)}
-.camp402-urgent{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;background:linear-gradient(90deg,#f97316,#ef4444);color:#fff;font-size:12px;font-weight:800;box-shadow:0 6px 18px rgba(249,115,22,.5)}
-@media(max-width:640px){.camp402-rate{font-size:29px}}
-.camp402{transition:transform .25s ease,box-shadow .25s ease}
-@media(hover:hover){.camp402:hover{transform:translateY(-4px)}}
-.camp402-days{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border-radius:999px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12px;font-weight:700;backdrop-filter:blur(6px)}
-.camp402-progress{height:6px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;margin:10px 0 2px}
-.camp402-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f97316,#a3e635)}
-/* i402 palette balance: site purple #6217ee / lime #84CC16 harmonise */
-.camp402-shade{background:linear-gradient(100deg,rgba(42,16,101,.86) 0%,rgba(42,16,101,.58) 52%,rgba(42,16,101,.20) 100%),linear-gradient(0deg,rgba(42,16,101,.74),transparent 55%)}
-.camp402-shine{background:linear-gradient(105deg,transparent,rgba(255,255,255,.16),transparent)}
-.camp402 .camp109-rate{color:#c8f169!important}
-.camp402 .btn-apply72{background:#84cc16;color:#1a2b05}
-.camp402-progress span{background:linear-gradient(90deg,#6217ee,#84cc16)}
-.camp402-cat{border-color:rgba(200,241,105,.45)}
+/* i401 merge owner urgent + round3: Paid tile clean, center ring OFF, chat never blank, color leftovers */
+.dash-in77[data-path="/dashboard/payment"] .earn181-card .stat74-tile,.earn181-card .stat74-tile{background:#f1ebfe!important;color:#6217ee!important;box-shadow:none!important}
+html[data-theme="dark"] .earn181-card .stat74-tile{background:#2a2145!important;color:#c4b5fd!important}
+.apps348-stats .stat76-amber .stat74-tile{background:#f1ebfe!important;color:#6217ee!important;box-shadow:none!important}
+.tab328-center{outline:none!important;box-shadow:none!important;animation:none!important}
+.tab328-ai.on .tab328-center{outline:none!important;box-shadow:none!important}
+html[data-theme="dark"] .tab328-center,html[data-theme="dark"] .tab328-ai.on .tab328-center{outline:none!important;box-shadow:none!important}
+.step-num{background:var(--purple)!important;color:#fff!important}
+.footer a:hover{color:#c4b5fd!important}
+.calc .eyebrow{color:var(--purple)!important}
+.ifto58-page .mascot-chat.ifto206-full{background:var(--bg,#fff);z-index:40;visibility:visible!important;opacity:1!important}
+.lang-pending .ifto58-page{visibility:visible!important}
+.tab328-center::after{content:none!important;display:none!important;border:0!important;animation:none!important}

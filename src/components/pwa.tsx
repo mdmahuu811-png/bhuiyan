@@ -43,9 +43,9 @@ export function PwaInstall() {
     // update checks; waiting worker shows banner; reload only when user
     // accepts or no dirty form (controllerchange guarded).
     let dirty = false; let accepted = false;
-    const onInput = () => { dirty = true; };
-    const onSubmit401 = () => { dirty = false; }; // i401 submitted form is no longer unsaved
-    document.addEventListener("submit", onSubmit401, true);
+    const onInput = (e: Event) => { if ((e.target as HTMLElement)?.closest?.("form")) dirty = true; }; // i401m search/filter typing is not unsaved form data
+    const onSubmit401 = (e: Event) => { setTimeout(() => { if (!e.defaultPrevented) dirty = false; }, 0); }; // i401m clear only when submit actually went through, never on validation-blocked submit
+    document.addEventListener("submit", onSubmit401);
     document.addEventListener("input", onInput, true);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((reg) => {
@@ -70,7 +70,7 @@ export function PwaInstall() {
       const snoozed314 = Date.now() - (+(localStorage.getItem("bhuiyan-pwa-dismissed") || "0")) < 14*24*60*60*1000;
       /* i321 owner: install prompt UI removed, SW/manifest kept */ };
     window.addEventListener("beforeinstallprompt", on);
-    return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); document.removeEventListener("submit", onSubmit401, true); };
+    return () => { window.removeEventListener("beforeinstallprompt", on); document.removeEventListener("input", onInput, true); document.removeEventListener("submit", onSubmit401); };
   }, []);
   // i241 update notice is in normal layout flow above <main> (layout.tsx),
   // never a fixed overlay — it cannot cover help topics, filters or

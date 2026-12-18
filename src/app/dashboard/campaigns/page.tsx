@@ -17,7 +17,7 @@ import { track314 } from "@/lib/analytics"; // i314 pass2 round16 consent-safe s
 import { MASCOT_FINAL178 } from "@/lib/mascot-url224"; // i328 feed spotlight mascot
 
 export default function P() {
-  const { user } = useAuth(); const { t } = useLang();
+  const { user } = useAuth(); const { t, lang } = useLang();
   const [q, setQ] = useState(""); const [cat, setCat] = useState(""); const [plat, setPlat] = useState(""); const [sort, setSort] = useState("new");
   const [appliedIds, setAppliedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]); const [savedOnly107, setSavedOnly107] = useState(false); // i107 slim saved toggle, no tab clutter
@@ -35,9 +35,10 @@ export default function P() {
       // i398 scroll restore waits for live data below (350ms race clamped on skeleton)
     } catch {}
     const withdrawn100 = new Set(arr100("bhuiyan-withdrawn98"));
-    try{ setHideCheck329(localStorage.getItem("bhuiyan-check329")==="1"); }catch{}
+    
     setAppliedIds(arr100("bhuiyan-applied").filter((id) => !withdrawn100.has(id)));
   }, []);
+  useEffect(() => { try{ setHideCheck329(!!user && localStorage.getItem(`bhuiyan-check329:${user.uid}`)==="1"); }catch{} }, [user?.uid]); // i401m checklist dismiss is per-account
   useEffect(() => { // i397 qualify reads the signed-in profile key, not demo
     try { const d = JSON.parse(localStorage.getItem(profileKey150(user?.uid)) || "null") || {}; const chans = d.channels || {};
       setMyPlats314([["Facebook", chans.facebook?.url || d.facebook], ["TikTok", chans.tiktok?.url || d.tiktok], ["YouTube", chans.youtube?.url || d.youtube]]
@@ -86,13 +87,13 @@ export default function P() {
       </section>
       {/* i401 first-run checklist: real state only, dismissible, auto-hide when done */}
       {user && !hideCheck329 && (() => { const rows401: [boolean, string, string][] = [
-        [myPlats314.length > 0, "Link your channel in your profile", "/dashboard/profile"],
-        [PAY150.some((m) => ready150(m, loadWallet150(user.uid))), "Add a payout method (bKash / Nagad / Binance)", "/dashboard/payment?view=methods"],
-        [appliedSet.size > 0, "Apply to your first campaign", "/dashboard/campaigns"],
+        [myPlats314.length > 0, { en: "Link your channel in your profile", bn: "Profile-এ channel link করুন", hi: "Profile में channel link करें", ne: "Profile मा channel link गर्नुहोस्" }[lang], "/dashboard/profile"],
+        [PAY150.some((m) => ready150(m, loadWallet150(user.uid))), { en: "Add a payout method (bKash / Nagad / Binance)", bn: "Payout method যোগ করুন (bKash / Nagad / Binance)", hi: "Payout method जोड़ें (bKash / Nagad / Binance)", ne: "Payout method थप्नुहोस् (bKash / Nagad / Binance)" }[lang], "/dashboard/payment?view=methods"],
+        [appliedSet.size > 0, { en: "Apply to your first campaign", bn: "প্রথম campaign-এ apply করুন", hi: "पहले campaign में apply करें", ne: "पहिलो campaign मा apply गर्नुहोस्" }[lang], "/dashboard/campaigns"],
       ]; if (rows401.every((r) => r[0])) return null; return (
-        <section className="check401" aria-label="Getting started">
-          <div className="check401-head"><b>Getting started</b><span>{rows401.filter((r) => r[0]).length}/{rows401.length}</span>
-            <button type="button" aria-label="Dismiss getting started" onClick={() => { setHideCheck329(true); try { localStorage.setItem("bhuiyan-check329", "1"); } catch {} }}>✕</button></div>
+        <section className="check401" aria-label={{ en: "Getting started", bn: "শুরু করুন", hi: "शुरू करें", ne: "सुरु गर्नुहोस्" }[lang]}>
+          <div className="check401-head"><b>{{ en: "Getting started", bn: "শুরু করুন", hi: "शुरू करें", ne: "सुरु गर्नुहोस्" }[lang]}</b><span>{rows401.filter((r) => r[0]).length}/{rows401.length}</span>
+            <button type="button" aria-label="Dismiss getting started" onClick={() => { setHideCheck329(true); try { localStorage.setItem(`bhuiyan-check329:${user.uid}`, "1"); } catch {} }}>✕</button></div>
           {rows401.map(([done, label, href]) => done
             ? <p key={label} className="check401-row done"><span aria-hidden>✓</span> {label}</p>
             : <Link key={label} href={href} className="check401-row"><span aria-hidden>○</span> {label} <span aria-hidden>›</span></Link>)}
