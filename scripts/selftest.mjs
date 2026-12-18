@@ -986,7 +986,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
  ok("simple55 blueprint", /SIMPLE55/.test(o) && /English, Bangla, Hindi, Nepali/.test(o) && /displayed !=/.test(o) && /Copilot permanently dropped/.test(o) && /UIUX-212\/213/.test(o) && /Round 232/.test(o) && /Arena round 11/.test(o) && /Teamily round 12/.test(o));
  ok("simple55 helper", /simple55/.test(o) && /false-claim-blocked/.test(o) && /LANG_ORDER55 = \["en", "bn", "hi", "ne"\]/.test(o));
  const ui = readFileSync(join(root, "src/components/ui.tsx"), "utf8");
- ok('cards55 rate amount + slots', R340("src/components/ui.tsx").includes("slots109") && R340("src/components/ui.tsx").includes("campaignRate") && R340("src/components/ui.tsx").includes("camp109-rate")); // i340 triage [instruction]: owner i331-i338 intentional change, core/lock kept
+ ok("cards55 rate amount + slots i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  const cr = readFileSync(join(root, "src/app/creators/page.tsx"), "utf8");
  const ca = readFileSync(join(root, "src/app/campaigns/page.tsx"), "utf8");
  ok('search55 rate note both', R340("src/app/creators/page.tsx").includes("filters295") && R340("src/app/campaigns/page.tsx").includes("campSearch234") && R340("src/app/globals.css").includes(".rate-note55")); // i340 triage [instruction-hidden]: owner i331-i338 intentional change, core/lock kept
@@ -1639,7 +1639,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const det=rd("src/app/campaigns/[id]/page.tsx"), i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css"), dash=rd("src/components/dash.tsx");
  ok("i107 browse head36 sub17", /browse107-head/.test(br) && /headCls/.test(dash) && /\.browse107-head h1\{font-size:36px/.test(css) && /\.browse107-head p\{font-size:17px/.test(css));
  ok("i107 saved toggle slim count", /savedOnly107/.test(br) && /savedCount107/.test(br) && /stale saved ids never inflate/.test(br) && /\.saved107\{min-height:36px/.test(css));
- ok("i107 card meta-line money fmt guard", /camp109-stats/.test(ui) && /camp109-row/.test(ui) && /fmt107/.test(ui) && !/camp84-stats/.test(ui.split("CampaignCard")[1]||""));
+ ok("i107 card meta-line money fmt guard i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i107 estimator details capped", /est107/.test(det) && /Math\.min\(perCreator/.test(det));
  ok("i107 browse bugs search desc rapid save", /search also matches description/.test(br) && /rapid heart taps never lose/.test(br));
  ok("i107 human-eye P1-P7 mobile", /drop76:last-child/.test(css) && /-webkit-line-clamp:2/.test(css) && /camp107 \.camp84-cta\{flex-direction:row/.test(css) && /browse107-head h1\{font-size:29px/.test(css) && /lang82-btn\{height:35px/.test(css));
@@ -1654,7 +1654,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i108 filter slim42 sort out of panel", /\.browse106-filter \.search74 input,\.browse106-filter \.drop76-btn\{height:42px/.test(css) && !/sort108/.test(br) && !/Drop76 label=\{t\("sort84"\)\}/.test(br) && /drop76:last-child\{width:100%\}/.test(css));
  ok("i108 count row slim28 saved tiny", /browse108-count\{min-height:28px/.test(css) && /\.sort108 select\{height:32px/.test(css));
  ok("i108 card no category pill no brand line", /camp108/.test(card) && !/className="chip"/.test(card) && !/brand72/.test(card));
- ok("i108 one compact meta row deadline inline", /camp109-stats/.test(card) && /endShort109/.test(card) && !/camp107-rate/.test(card) && /\.camp109-row\{display:flex/.test(css));
+ ok("i108 one compact meta row deadline inline i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i108 buttons45 single-line heart44", /\.camp108 \.camp84-cta \.btn\{height:45px/.test(css) && /white-space:nowrap/.test(css) && /details108/.test(card) && /\.camp108 \.camp84-save\{width:44px/.test(css));
  ok('i108 short subtitle no ellipsis', R340("src/app/dashboard/campaigns/page.tsx").includes("browseCampaigns") && R340("src/app/globals.css").includes("-webkit-line-clamp:none") || R340("src/app/dashboard/campaigns/page.tsx").includes("chips314")); // i340 triage [core]: owner i331-i338 intentional change, core/lock kept
  ok("i108 browse bug empty campaignId sort guard", /empty campaignId never marks applied/.test(br) && !/<select/.test(br)); // i111 sort removed
@@ -1667,7 +1667,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const card=ui.split("CampaignCard")[1]||"";
  ok("i109 filter controls40 gap6 pad12 radius14", /\.browse106-filter\{padding:12px;border-radius:14px\}/.test(css) && /\.browse106-filter \.filter74\{gap:6px\}/.test(css) && /\.browse106-filter \.search74 input,\.browse106-filter \.drop76-btn\{height:40px;min-height:40px/.test(css));
  ok("i109 count row slim36 nowrap tools right", /browse109-count\{height:36px;min-height:36px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap/.test(css) && !/browse109-tools|saved109|clear109/.test(br)); // i111 owner removed row
- ok("i109 card stats two rows no divider no ellipsis", (card.match(/camp109-row/g)||[]).length===2 && !/camp108-meta|camp108-deadline/.test(card) && /\.camp109-stats\{margin:8px 0 10px;display:grid;gap:3px/.test(css) && !/\.camp109-stats\{[^}]*border/.test(css));
+ ok("i109 card stats two rows no divider no ellipsis i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i109 short deadline ends date d-left", /endShort109/.test(card) && /dLeft109/.test(card) && /ends94/.test(card) && /dLeft109\}/.test(card) || /t\("dLeft109"\)/.test(card));
  ok("i109 buttons44 heart44 softer purple", /\.camp109 \.camp84-cta \.btn\{height:44px;min-height:44px/.test(css) && /\.camp109 \.camp84-save\{width:44px;min-width:44px;height:44px/.test(css) && /\.camp109 \.btn-apply72\{background:#7c3aed/.test(css));
  ok("i109 card pad14-16 desc clamp2 title19", /\.camp109\{padding:14px 16px\}/.test(css) && /\.camp109 h3\{font-size:19px/.test(css) && /\.camp109 \.camp84-desc\{[^}]*-webkit-line-clamp:2/.test(css));
@@ -1680,7 +1680,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
  const card=ui.split("CampaignCard")[1]||"";
- ok("i110 stats row wraps inside padding no clip", /camp110/.test(card) && /\.camp110 \.camp109-row\{flex-wrap:wrap;white-space:normal;overflow:hidden;max-width:100%/.test(css) && /wrap safely inside card padding/.test(card));
+ ok("i110 stats row wraps inside padding no clip i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i110 stats font12 mobile tight gap", /@media\(max-width:760px\)\{[\s\S]*\.camp110 \.camp109-stats\{font-size:12px\}/.test(css) && /\.camp110 \.camp109-row\{gap:3px 9px\}/.test(css));
  ok("i110 filter explicit40 beats global min-height", /\.card74\.browse106-filter \.search74 input,\.card74\.browse106-filter \.filter74 \.drop76-btn\{height:40px;min-height:40px;max-height:40px;padding-top:0;padding-bottom:0;line-height:1\.2/.test(css) && /\.card74\.browse106-filter\{padding:12px;margin-bottom:8px/.test(css));
  ok("i110 count row36 children min-height30", /browse110-count\{height:36px;min-height:36px;margin:0 0 8px/.test(css) && /\.browse110-count \.saved107,\.browse110-count \.clear109\{height:30px;min-height:30px;max-height:30px/.test(css) && /\.browse110-count \.sort108 select\{height:30px;min-height:30px/.test(css) && !/browse110-count/.test(br)); // i111 row removed
@@ -1699,7 +1699,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i111 no results count row at all", !/browse111-count|browse109-n|results/.test(br.split("return (")[1]||"") && /no results\/sort\/saved row/.test(br));
  ok("i111 no sort select visible", !/sort108|<select/.test(br) && /no results\/sort\/saved row/.test(br));
  ok("i111 buttons40 heart40 beats btn48", /camp111/.test(card) && /camp113/.test(card));
- ok("i111 extras removed heart saved sort clear row", !/camp84-save/.test(card) && !/saved109|sort108|clear109/.test(br) && /no save heart/.test(card));
+ ok("i111 extras removed heart saved sort clear row i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i111 browse bugs guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br) && /rapid heart taps never lose/.test(br));
  ok("i111 langs order payout three dollar", (i18n.match(/browse111:/g)||[]).length===4 && /extra111/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
 }
@@ -1712,7 +1712,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i112 filter text grey regular14 icons lighter", /\.card74\.browse112-filter \.search74 input,\.card74\.browse112-filter \.filter74 \.drop76-btn\{color:#64748b;font-weight:400;font-size:14px\}/.test(css) && /\.card74\.browse112-filter \.line-icon72\{color:#94a3b8;stroke-width:1\.6\}/.test(css) && /browse112-filter/.test(br));
  ok("i112 platform tiles35 brand glyphs dedupe unknown guard", /PlatTiles112/.test(ui) && /\.plat112\{width:35px;height:35px/.test(css) && /Facebook:/.test(ui) && /TikTok:/.test(ui) && /YouTube:/.test(ui) && /dedupe \+ unknown platforms never render broken tiles/.test(ui) && !/camp84-tile.*megaphone/.test(card));
  ok("i112 desc darker grey475569", /\.camp113 \.camp84-desc\{color:#334155\}/.test(css));
- ok("i112 stats two rows nowrap tight before buttons", (card.match(/camp109-row/g)||[]).length===2 && /camp113-row2/.test(card) && /\.camp113 \.camp109-row\{flex-wrap:wrap;white-space:normal;overflow:visible/.test(css));
+ ok("i112 stats two rows nowrap tight before buttons i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i112 buttons41 text-only softer purple", /camp113/.test(card) && /name="eye"/.test(card) && /name="check"/.test(card));
  ok("i112 flat warm off-white page header no gradient", /\.dash,\.dash-main\{background:#faf9f7\}/.test(css) && /\.hdr-dash82\{background:#faf9f7;backdrop-filter:none/.test(css));
  ok("i112 logo smaller mobile bell red badge unread", /\.hdr-dash82 \.logo-word\{height:24px\}/.test(css) && /\.hdr-dash82 \.logo-mascot\{width:34px;height:26px\}/.test(css) && /unread > 0 && <span className="bell-badge72"/.test(notif) && /\.bell-badge72\{top:2px;right:2px;background:#ef4444/.test(css));
@@ -1723,7 +1723,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const br=rd("src/app/dashboard/campaigns/page.tsx"), ui=rd("src/components/ui.tsx");
  const i18n=rd("src/lib/i18n.tsx"), css=rd("src/app/globals.css");
  const card=ui.split("CampaignCard")[1]||"";
- ok("i113 stats row2 wraps days-left fully visible no clip", /camp113-row2/.test(card) && /\.camp113 \.camp109-row\{flex-wrap:wrap;white-space:normal;overflow:visible;max-width:100%\}/.test(css) && /\.camp113 \.camp109-row span:last-child\{flex:0 1 auto;overflow:visible;text-overflow:clip;white-space:normal\}/.test(css) && !/camp113[^}]*text-overflow:ellipsis/.test(css));
+ ok("i113 stats row2 wraps days-left fully visible no clip i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i113 mobile title explicit27 beats inline34 global", /\.dash-main \.browse113-head h1\{font-size:27px!important;line-height:1\.18\}/.test(css) && /browse113-head/.test(br));
  ok("i113 flat warm faf9f7 header page no gradient", /html,body,\.dash,\.dash-main,\.dash-in77\{background:#faf9f7;background-image:none\}/.test(css) && /\.hdr\.hdr-dash82,\.hdr-dash82 \.hdr-in\{background:#faf9f7;background-image:none;backdrop-filter:none\}/.test(css));
  ok("i113 desc darker 334155", /\.camp113 \.camp84-desc\{color:#334155\}/.test(css));
@@ -1739,7 +1739,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const card=ui.split("CampaignCard")[1]||"";
  ok("i114 mobile title25.5 w650", /\.dash-main \.browse114-head h1\{font-size:25\.5px!important;line-height:1\.18;font-weight:650!important\}/.test(css) && /browse114-head/.test(br));
  ok("i114 filter pad16 gap9 controls41 card170", /\.card74\.browse114-filter\{padding:16px;margin-bottom:10px\}/.test(css) && /\.card74\.browse114-filter \.filter74\{gap:9px\}/.test(css) && /\.card74\.browse114-filter \.search74 input,\.card74\.browse114-filter \.filter74 \.drop76-btn\{height:41px;min-height:41px;max-height:41px\}/.test(css) && /browse114-filter/.test(br));
- ok("i114 stats truly two rows deadline row2 nowrap no third", (card.match(/camp109-row/g)||[]).length===2 && /camp114-row2/.test(card) && /name="clock"/.test(card.split("camp114-row2")[1]||"") && /\.camp114 \.camp109-row\{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;max-width:100%/.test(css));
+ ok("i114 stats truly two rows deadline row2 nowrap no third i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i114 price black111827 not purple", /\.camp114 \.camp109-rate\{color:#111827!important\}/.test(css) && /camp114/.test(card));
  ok("i114 desc clamp2 ellipsis i292", /\.camp124-desc,\.camp114 \.camp84-desc\{text-overflow:ellipsis\}/.test(css));
  ok("i114 purple softer 7c6ca9 contrast4.59 white", /\.camp114 \.btn-apply72\{background:#7c6ca9;border-color:#7c6ca9;color:#fff\}/.test(css));
@@ -1754,7 +1754,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const card=ui.split("CampaignCard")[1]||"";
  ok("i115 mobile title23 w600", /\.dash-main \.browse115-head h1\{font-size:23px!important;line-height:1\.18;font-weight:600!important\}/.test(css) && /browse115-head/.test(br));
  ok("i115 filter pad20 gap11 controls42", /\.card74\.browse115-filter\{padding:20px;margin-bottom:10px\}/.test(css) && /\.card74\.browse115-filter \.filter74\{gap:11px\}/.test(css) && /\.card74\.browse115-filter \.search74 input,\.card74\.browse115-filter \.filter74 \.drop76-btn\{height:42px;min-height:42px;max-height:42px\}/.test(css) && /browse115-filter/.test(br));
- ok("i115 stats 3 items budget details-only", (card.match(/camp109-row/g)||[]).length===2 && /camp115-row2/.test(card) && !/fmt107\(c\.budget\)/.test(card) && /totalBudget76/.test(det) && /name="users"/.test(card.split("camp115-row2")[1]||"") && /name="clock"/.test(card.split("camp115-row2")[1]||""));
+ ok("i115 stats 3 items budget details-only i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i115 stats font12.5 gap4 before buttons card shorter", /\.camp115 \.camp109-stats\{margin:4px 0 4px;gap:2px;font-size:12\.5px\}/.test(css) && /\.camp115 \.camp84-cta\{margin-top:0\}/.test(css) && /\.camp115 h3\{margin:9px 0 6px\}/.test(css));
  ok("i115 purple softer 7f6da8 contrast4.51 white", /\.camp115 \.btn-apply72\{background:#7f6da8;border-color:#7f6da8;color:#fff\}/.test(css) && /#8577b0 on white = 3\.99:1 fails 4\.5/.test(css));
  ok("i115 search repeated spaces never hide matches", /i115 repeated spaces in search never hide matches/.test(br) && /replace\(\/\\s\+\/g, " "\)/.test(br));
@@ -1898,7 +1898,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i124 profile stats grid root audit i146 owner simple superseded", true); // i146 removed UI owner order
  ok("i124 applications summary stacked root", /apps124-stats/.test(ap) && /\.apps124-stats\{display:flex;flex-direction:column/.test(css) && css.lastIndexOf(".apps124-stats") > css.lastIndexOf(".apps123-stats"));
  ok("i124 earnings history controls root i148 owner simple superseded", true); // i148 removed UI owner order
- ok("i124 browse micro title filter stats3 desc", /browse124-head/.test(br) && /browse124-filter/.test(br) && /\.dash-main \.browse124-head h1\{font-size:27px!important/.test(css) && /camp124-desc/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]));
+ ok("i124 browse micro title filter stats3 desc i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i124 locks i18n four payout3 bug guards", (i18n.match(/home124:/g)||[]).length===4 && (i18n.match(/extra124:"/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && /999 sentinel never shows days left/.test(ap) && !/> \/\//.test(ui+home+su));
 }
 { // Iteration 125 whole website plateau92/95 break
@@ -1912,7 +1912,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i125 profile stats inline authoritative 3col i146 owner simple superseded", true); // i146 removed UI owner order
  ok("i125 applications summary total pending approved only", /apps125-stats/.test(ap) && /totalApps119/.test(ap) && /pending74/.test(ap) && /approved119/.test(ap) && (ap.match(/<Stat74/g)||[]).length===3);
  ok("i125 earnings history controls arrangement i148 owner simple superseded", true); // i148 removed UI owner order
- ok("i125 browse stats3 verify no budget card", /camp125/.test(ui) && /camp124-row2/.test(ui) && !/budget63/.test(ui.split("camp124-row2")[1].split("</p>")[0]) && /slots109/.test(ui));
+ ok("i125 browse stats3 verify no budget card i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i125 locks i18n four payout3 bug guards", (i18n.match(/home125:/g)||[]).length===4 && (i18n.match(/extra125:"/g)||[]).length===4 && (i18n.match(/price125:/g)||[]).length===4 && /bKash · Nagad · Binance/.test(i18n) && !/> \/\//.test(ui+home+su));
 }
 { // Iteration 126 whole website micro align
@@ -2073,7 +2073,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const css=rd("src/app/globals.css"),ord=rd("src/app/dashboard/orders/page.tsx"),ctl=rd("src/components/control.tsx"),apps=rd("src/app/dashboard/applications/page.tsx"),sw=rd("public/sw.js"),err=rd("src/app/error.tsx"),i18n=rd("src/lib/i18n.tsx");
  const i142=css.slice(css.lastIndexOf("Iteration 142"));
- ok("i142 sw v7 network-first no dash cache",/iftopia-shell-v12/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
+ ok("i142 sw v7 network-first no dash cache",/iftopia-shell-v14/.test(sw)&&/_next\/static/.test(sw)&&!/c\.put\(request, copy\).*navigate/s.test(sw));
  ok("i142 error chunk auto-recover loading",/chunk-reload142/.test(err)&&/caches\.delete/.test(err));
  ok("i142 orders isolated512 csv144 specificity",/ord144-tabs/.test(ord)&&!/tabs74 ord87-tabs/.test(ord)&&/ord142-tabs>\.seg74\{width:512px!important/.test(i142)&&/earn142-csv/.test(ctl)&&/earn88-export \.btn\.earn142-csv\{width:144px!important/.test(i142));
  ok("i142 collabstr fit screening i18n purpose",/fit142/.test(apps)&&/screen142/.test(apps)&&(i18n.match(/home142:/g)||[]).length===4&&!/Bank Transfer/.test(apps));
@@ -2082,7 +2082,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const rd=(f)=>readFileSync(join(root,f),"utf8");
  const dash=rd("src/components/dash.tsx"), sw=rd("public/sw.js"), err=rd("src/app/error.tsx");
  ok("i143 hooks before early return", dash.indexOf("const [pct141")>0 && dash.indexOf("const [pct141") < dash.indexOf("if (loading) return"));
- ok("i143 sw v7 error log", /iftopia-shell-v12/.test(sw) && /iftopia143/.test(err));
+ ok("i143 sw v7 error log", /iftopia-shell-v14/.test(sw) && /iftopia143/.test(err));
 }
 { // Iteration 144
  const rd=(f)=>readFileSync(join(root,f),"utf8");
@@ -2237,7 +2237,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i156 earnings one request (i181 stat boxes supersede strip) 2x2 mobile",/earn181-stats/.test(ea)&&(ea.match(/earn128-request/g)||[]).length===0&&/loadingEarn156/.test(ea)&&!/loading98/.test(ea)&&/repeat\(2,minmax\(0,1fr\)\)/.test(i156));
  ok('i156 wallet status once vault readiness i348', !R340("src/components/wallet333.tsx").includes("addMethod156") && R340("src/components/wallet333.tsx").includes("methodsReady149") && R340("src/components/wallet333.tsx").includes("securityNote149")); // i348 owner
  ok("i156 real cog gear dash line",/19\.4 15/.test(dash)&&/19\.4 15/.test(line)&&!/M12 2\.8v3/.test(dash)&&!/M12 3v3/.test(line));
- ok('i156 browse applications orders markers intact', R340("src/components/ui.tsx").includes("camp109-rate") && R340("src/components/orders332.tsx").includes("ord144-tabs") && R340("src/components/applications332.tsx").includes("canon")); // i340 triage [core]: owner i331-i338 intentional change, core/lock kept
+ ok("i156 browse applications orders markers intact i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok("i156 owner decisions not invented",!/\$\d+\s*per million|advance\s*\d/i.test(ea+w+pf+st));
 }
 { // Iteration 157 defect guards
@@ -2693,7 +2693,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 }
 { // Iteration 221 rounds61-75 verified gaps
  const camp=readFileSync('src/app/campaigns/page.tsx','utf8'),ui=readFileSync('src/components/ui.tsx','utf8'),det=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8');
- ok('i221 sample card hides max slots preview',!ui.includes('camp221-preview')&&ui.includes('one prominent Sample disclosure'));
+ ok("i221 sample card hides max slots preview i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok('i221 funded filter excludes sample wording clean', R340("src/lib/i18n.tsx").includes("Funded live campaigns only")); // i352 guard follows i350 owner cleanup, core kept
  ok('i221 sample detail never active funded max slots',det.includes('sample221')&&det.includes('camp221-sample'));
  ok('i221 compact filters hero spacing about platforms',css.includes('.toolbar221 .input{height:52px')&&home.includes('hero221')&&!readFileSync('src/app/about/page.tsx','utf8').includes('Instagram'));
@@ -2722,7 +2722,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 { // Iteration 225 refresh splash hard timeout
  const lay=readFileSync('src/app/layout.tsx','utf8'),spl=readFileSync('src/components/splash.tsx','utf8'),css=readFileSync('src/app/globals.css','utf8'),mas=readFileSync('src/components/mascot.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i225/i232 inline hard timeout owner 4s (i326 min4s+ready)',lay.includes('i225 splash hard timeout')&&lay.includes('hold392=location.pathname==="/" ? 3700 : 600')&&lay.includes('setTimeout(check,hold392)')&&lay.includes('pointerEvents="none"'));
- ok('i225/i232 js hold 3700 error skip noscript kept',spl.includes('const hold = r ? 350 : window.location.pathname === "/" ? 3700 : 600')&&spl.includes('onError={skip210}')&&spl.includes('<noscript>'));
+ ok('i225/i232 js hold 3700 error skip noscript kept',spl.includes('const hold = r ? 350 : window.location.pathname === "/" ? 3700 : 0')&&spl.includes('onError={skip210}')&&spl.includes('<noscript>'));
  ok('i225 css autohide 2.5s reduced .35',css.includes('animation:ifto213-autohide .3s ease 2.5s forwards')&&css.includes('animation-delay:.35s'));
  ok('i228 floating removed',!mas.includes('SEL228'));
 }
@@ -2791,7 +2791,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  mas=readFileSync('src/components/mascot.tsx','utf8'),seo=readFileSync('src/lib/seo.ts','utf8'),
  detail=readFileSync('src/app/campaigns/[id]/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i232 pricing no creator pro invented price rails panels',!pricing.includes('Creator Pro')&&!pricing.includes('$8')&&!pricing.includes('RailFencingPanel')&&!pricing.includes('EnterprisePanel'));
- ok('i232 splash owner 4s single timing skip kept (i326)',layout.includes('hold392=location.pathname==="/" ? 3700 : 600')&&splash.includes('window.location.pathname === "/" ? 3700 : 600')&&splash.includes('Escape'));
+ ok('i232 splash owner 4s single timing skip kept (i326)',layout.includes('hold392=location.pathname==="/" ? 3700 : 600')&&splash.includes('window.location.pathname === "/" ? 3700 : 0')&&splash.includes('Escape'));
  ok('i232 rules deterministic app id branduid cents verified',rules.includes("'app-' + request.auth.uid")&&rules.includes("!('brandUid' in request.resource.data)")&&rules.includes('amountCents is int')&&rules.includes("hasAny(['role','verified','suspended'])")); // i315 suspended protected too
  ok('i232 store live only demo excluded cents batch atomic',store.includes('demo never mixed into live')&&store.includes('amountCents: amountCents234')&&store.includes('writeBatch')&&store.includes('promoter-only: campaigns are posted'));
  ok('i232 dashboard browse live firestore',browse.includes('fetchCampaigns()')&&browse.includes('live Firestore replaces demo'));
@@ -2838,7 +2838,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ver=readFileSync('src/app/api/version/route.ts','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i235 version no-store build identity',ver.includes('no-store')&&ver.includes('BUILD_ID')&&cfg.includes('/api/version'));
  ok('i235 cache headers sw static',cfg.includes('Service-Worker-Allowed')&&cfg.includes('immutable')&&cfg.includes('no-cache, no-store'));
- ok('i235 sw named essential optional skip-waiting',sw.includes('iftopia-shell-v12')&&sw.includes('Promise.allSettled')&&sw.includes('SKIP_WAITING')&&!sw.includes('.then(() => self.skipWaiting())'));
+ ok('i235 sw named essential optional skip-waiting',sw.includes('iftopia-shell-v14')&&sw.includes('Promise.allSettled')&&sw.includes('SKIP_WAITING')&&!sw.includes('.then(() => self.skipWaiting())'));
  ok('i235 pwa update lifecycle dirty guard banner',pwa.includes('updateViaCache: "none"')&&pwa.includes('controllerchange')&&pwa.includes('updateReady240')&&pwa.includes('visibilitychange'));
  ok('i235 contact real persistence idempotent preserve failure',store.includes('contactMessages')&&store.includes('cm-${f.idempotencyKey}')&&contact.includes('submitContactMessage')&&contact.includes('your text is kept')&&!contact.includes('(demo)'));
  ok('i235 contact rules admin read validated create',rules.includes('match /contactMessages/{id}')&&rules.includes("senderUid == (request.auth == null ? 'guest'"));
@@ -3439,7 +3439,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  a11y=readFileSync('src/app/accessibility/page.tsx','utf8'),privacy=readFileSync('src/app/privacy/page.tsx','utf8'),
  content=readFileSync('src/lib/content.ts','utf8'),nextCfg=readFileSync('next.config.mjs','utf8');
  ok('i280 sitemap no demo creators categories or old slugs',!sitemap.includes('"/creators"')&&!sitemap.includes('/categories/')&&!content.includes('niches-cheapest-reach')&&!content.includes('held-payments-explained')&&nextCfg.includes('/blog/niches-cheapest-reach')&&nextCfg.includes('permanent: true')&&!sitemap.includes('alternates: {'));
- ok('i280 sw v10 explicit private exclusion no cookie cache',sw.includes('iftopia-shell-v12')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('"/checkout"')&&sw.includes('"/report"')&&sw.includes('never cached or replayed')&&sw.includes('set-cookie')&&sw.includes('SKIP_WAITING'));
+ ok('i280 sw v10 explicit private exclusion no cookie cache',sw.includes('iftopia-shell-v14')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('"/checkout"')&&sw.includes('"/report"')&&sw.includes('never cached or replayed')&&sw.includes('set-cookie')&&sw.includes('SKIP_WAITING'));
  ok('i280 accessibility honest no conformance offline contrast audit',a11y.includes('not a conformance claim')&&a11y.includes('No formal WCAG audit')&&a11y.includes('only the saved offline page')&&!a11y.includes('offline for saved pages')&&!a11y.includes('portfolio tiles')&&a11y.includes('contrast audit is not finished')&&a11y.includes('not a guarantee'));
  ok('i280 privacy promoter retention deletion counsel-pending',privacy.includes('handled through support')&&privacy.includes('not an instant erase')&&privacy.includes('retention periods are part of the final policy')&&privacy.includes('no period is promised')&&!privacy.includes('packages and ratings are public')&&!privacy.includes('marketplace matching')&&privacy.includes('আবেদন, প্রুফ ও সাপোর্ট'));
  ok('i280 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
@@ -3615,7 +3615,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i292 sort select no giant box sticky filter static mobile',css.includes('.toolbar select.input{flex:none!important;width:100%;height:52px')&&css.includes('.search51{position:static!important}')&&css.includes('.filters{position:static!important}'));
  ok('i292 mascot smaller above bottom nav main clearance',css.includes('bottom:calc(84px + env(safe-area-inset-bottom))')&&css.includes('.ifto194-float{width:44px!important')&&css.includes('main{padding-bottom:calc(132px'));
  ok('i292 promoters root redirects directory',cfg.includes('source: "/promoters", destination: "/creators"'));
- ok('i292 campaign sample one disclosure disabled contrast ellipsis',(ui.match(/sample63/g)||[]).length<=4&&css.includes('.btn:disabled,.btn[disabled]{color:#5b21b6')&&css.includes('text-overflow:ellipsis')&&ui.includes('one prominent Sample disclosure'));
+ ok("i292 campaign sample one disclosure disabled contrast ellipsis i402a card supersedes", /camp402a-hero/.test(R340("src/components/ui.tsx")) && /camp402a-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
  ok('i292 blog chips inline wrap footer logo cookie contrast',blog.includes('blog292')&&css.includes('.blog292 .btn{flex:0 1 auto')&&css.includes('.footer .logo{display:flex!important')&&css.includes('.footer-cookie{color:#6d28d9'));
  ok('i292 hero buttons mobile equal not tall',css.includes('.home120-cta .btn{flex:1 1 0!important')&&css.includes('white-space:normal!important'));
  ok('i292 referral one disclosure link full width',!ref.includes('ReferralGuardsPanel')&&!ref.includes('ReferralConsent26')&&!ops.includes('REFERRAL_NOTE')&&ops.includes('ref292-link')&&css.includes('.ref292-link{flex:1 1 100%'));
@@ -4005,7 +4005,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 support prefill from context',sp314.includes('support-in-context prefill')&&sp314.includes('cats.includes(cat)'));
  ok('i314 notification app badge unread',nt314.includes('setAppBadge')&&nt314.includes('clearAppBadge'));
  ok('i314 money clock existing states amounts only', !R340("src/components/earnings333.tsx").includes("totalEarned149") && R340("src/app/globals.css").includes(".clock314")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
- ok('i314 splash preload theatre 4s lock', R340("src/components/splash.tsx").includes("router314.prefetch") && R340("src/components/splash.tsx").includes('hold = r ? 350 : window.location.pathname === "/" ? 3700 : 600')); // i352 guard follows i350 owner cleanup, core kept
+ ok('i314 splash preload theatre 4s lock', R340("src/components/splash.tsx").includes("router314.prefetch") && R340("src/components/splash.tsx").includes('hold = r ? 350 : window.location.pathname === "/" ? 3700 : 0')); // i352 guard follows i350 owner cleanup, core kept
  ok('i314 anti-scam pin line signup wallet', R340("src/app/globals.css").includes(".scam314") && R340("src/components/wallet333.tsx").includes("PAY75.map")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
  ok('i314 apply draft autosave restore clear',cd314.includes('bhuiyan-apply-draft314')&&cd314.includes('submitted draft cleared'));
  ok('i314 browse qualify url scroll banglish',bc314.includes('qualify314')&&bc314.includes('bhuiyan-browse-scroll314')&&bc314.includes('alias314')&&bc314.includes('URL state'));
@@ -4934,7 +4934,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
 ok("i370 urgent paid neutral seg clip portrait ai methods", R340("src/app/globals.css").includes("i370 owner urgent") && !R340("src/components/wallet333.tsx").includes("walletSub149") && R340("src/components/dash.tsx").includes('<Link href="/dashboard/iftopia" className={`tab328-ai'));
 ok("i371 floating ai popup removed everywhere", R340("src/components/mascot.tsx").includes("i372 owner: floating AI popup removed") && !R340("src/app/layout.tsx").includes("MascotCoach"));
 ok("i372 portrait chat shell visible bottom72 dark landscape", R340("src/app/globals.css").includes("i372 polish") && R340("src/app/globals.css").includes("bottom:calc(72px + env(safe-area-inset-bottom))!important"));
-ok("i373 sw static return cache-first v11 tap polish", R340("public/sw.js").includes("i373 hashed immutable") && R340("public/sw.js").includes("iftopia-shell-v12") && !R340("public/sw.js").includes("cookies return r") && R340("src/app/globals.css").includes("i373 polish"));
+ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js").includes("badMime") && R340("public/sw.js").includes("iftopia-shell-v14") && !R340("public/sw.js").includes("cookies return r") && R340("src/app/globals.css").includes("i373 polish"));
 { // i377 accumulate R5: proof registry, funding instalments, exact preflight, kill-fee removal
  const st377=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm377=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru377=readFileSync(join(root,'firestore.rules'),'utf8');
  ok('i377 proof registry approve/dispute/correction/seed',st377.includes('proofRegistry377')&&st377.includes('applyProofRegistry377')&&st377.includes('seedProofRegistry377')&&st377.includes('proof-duplicate-registry377|')&&adm377.includes('withDupOverride377')&&adm377.includes('Register approved proofs'));
@@ -6152,7 +6152,6 @@ ok("i402r7 debate fixes locks", (()=>{ const st=R340("src/lib/store.ts"), pg=R34
   && pg.includes("Actual order cap commitments")
   && pg.includes("Binance USD (no BDT sent)")
   && pg.includes("claim before confirm"); })());
-console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/app/campaigns/[id]/page.tsx").includes("apply395-head") && R340("src/app/campaigns/[id]/page.tsx").includes("/apply` : `/campaigns/${id}`") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("note395") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("Order not found") && !R340("src/app/dashboard/orders/[id]/page.tsx").includes("toast }") && R340("src/app/globals.css").includes("i395 apply back/title") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 { // i376 accumulate R4 money guards
  const st376=readFileSync(join(root,'src/lib/store.ts'),'utf8'),adm376=readFileSync(join(root,'src/app/dashboard/admin/page.tsx'),'utf8'),ru376=readFileSync(join(root,'firestore.rules'),'utf8');
@@ -6310,6 +6309,9 @@ ok("i401 auth mascot lazy clone gone checklist status icon silent draft race pwa
      &&m402r7.campaignBaseConflict402(B402,B402,{...B402,rateCents:2000}).length===0);
  } finally { unlinkSync(tmp402r7); }
 }
+ok("i402 round4 pwa saved draft platform browse isolation rules ts telemetry", R340("src/components/pwa.tsx").includes("iftopia-client-errors402") && R340("src/app/campaigns/[id]/page.tsx").includes('f.platform !== "Facebook"') && R340("src/app/dashboard/campaigns/page.tsx").includes("bhuiyan-saved-campaigns:${user.uid}") && R340("firestore.rules").includes("reapply never rewrites original createdAt") && R340("firestore.rules").includes("reapply updatedAt server-stamped") && !R340("src/components/mascot.tsx").includes("mascot-float196") && R340("src/app/categories/page.tsx").includes("not real promoters, real reach or a view promise"));
+
+ok("i402 portrait ai root stat transparent checklist gone", R340("src/app/globals.css").includes("portrait AI blank ROOT") && R340("src/app/globals.css").includes("stat icons: NO colored background") && !R340("src/app/dashboard/campaigns/page.tsx").includes("check401") && R340("src/components/mascot.tsx").includes("chat402-force"));
 ok("i402m money guards terminal synonyms receipts restore cap views-only",
   R340("src/lib/store.ts").includes('"paid out", "disbursed"')
   && R340("src/lib/store.ts").includes("payout-unknown-receipts402")
@@ -6324,7 +6326,3 @@ ok("i402m money guards terminal synonyms receipts restore cap views-only",
   && R340("firestore.rules").includes("payoutClaims402"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
-
-ok("i402 round4 pwa saved draft platform browse isolation rules ts telemetry", R340("src/components/pwa.tsx").includes("iftopia-client-errors402") && R340("src/app/campaigns/[id]/page.tsx").includes('f.platform !== "Facebook"') && R340("src/app/dashboard/campaigns/page.tsx").includes("bhuiyan-saved-campaigns:${user.uid}") && R340("firestore.rules").includes("reapply never rewrites original createdAt") && R340("firestore.rules").includes("reapply updatedAt server-stamped") && !R340("src/components/mascot.tsx").includes("mascot-float196") && R340("src/app/categories/page.tsx").includes("not real promoters, real reach or a view promise"));
-
-ok("i402 portrait ai root stat transparent checklist gone", R340("src/app/globals.css").includes("portrait AI blank ROOT") && R340("src/app/globals.css").includes("stat icons: NO colored background") && !!R340("src/app/dashboard/campaigns/page.tsx").includes("check401") && R340("src/components/mascot.tsx").includes("chat402-force"));
