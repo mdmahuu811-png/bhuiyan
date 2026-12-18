@@ -78,7 +78,7 @@ export function orderMoneyState311(status: string): OrderMoney311 {
   if (["cancelled", "canceled", "rejected", "declined", "expired", "withdrawn"].includes(v)) return "excluded";
   if (v.includes("disput")) return "disputed";
   if (["approved", "proof approved"].includes(v)) return "pending";
-  if (["completed", "complete", "pending payment", "payment pending", "paid", "payment sent", "payout sent"].includes(v)) return "available";
+  if (["completed", "complete", "pending payment", "payment pending", "paid", "paid out", "payment sent", "payout sent", "disbursed", "transferred", "settled", "released"].includes(v)) return "available"; // i402r14 paid synonyms agree with orderMoneyState98
   if (["", "open", "active", "in progress", "proof submitted", "submitted", "under review", "review", "revision", "revision requested", "counting", "selected", "working"].some((x) => v === x || v.includes("proof") || v.includes("revision"))) return "checking";
   return "unknown";
 }
@@ -101,6 +101,34 @@ export function allocatePayout311(orders: { id: string; status: string; amountCe
     left -= add;
   }
   return { alloc, totalRemaining };
+}
+// i402r14 ONE views×rate rule for approve + upward recount.
+// Orders snapshot rate as ratePerMillionCents239 at select time;
+// legacy docs may carry ratePerMillionCents / rateCents / decimal
+// ratePerMillion. Unknown rate fails closed (override required),
+// never silently skips the amount check.
+export function rateCentsOfOrder402r14(d: Record<string, unknown>): number {
+  for (const k402r14 of ["ratePerMillionCents239", "ratePerMillionCents", "rateCents"]) {
+    const v402r14 = d?.[k402r14];
+    if (Number.isInteger(v402r14) && Number(v402r14) > 0) return Number(v402r14);
+  }
+  const dec402r14 = Number(d?.ratePerMillion);
+  return Number.isFinite(dec402r14) && dec402r14 > 0
+    ? Math.round(dec402r14 * 100) : 0;
+}
+export function suggestedAmountCents402r14(views: number, rateCents: number): number {
+  return views > 0 && rateCents > 0
+    ? Math.ceil(views * rateCents / 1000000) : 0;
+}
+export function amountRateGate402r14(input: { views: number;
+    amountCents: number; rateCents: number; overrideReason?: string }): {
+  ok: boolean; suggestedCents: number; rateCents: number } {
+  const suggestedCents = suggestedAmountCents402r14(input.views, input.rateCents);
+  const override402r14 = String(input.overrideReason || "").trim();
+  const ok = input.amountCents <= 0 || override402r14.length >= 3
+    || (input.rateCents > 0 && suggestedCents > 0
+      && input.amountCents <= suggestedCents + 1); // +1c rounding
+  return { ok, suggestedCents, rateCents: input.rateCents };
 }
 export type Trunc311<T> = T[] & { truncated311?: boolean };
 const trunc311 = <T,>(items: T[], fetched: number, limitN: number): Trunc311<T> =>
@@ -762,8 +790,9 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
     // i319 (0.7) terminal order cannot be flipped back to Dispute open
     // through the promoter patch path either (createDisputeDoc is the gate).
     if (String(clean.status || "") === "Dispute open"
-        && ["paid", "payment sent", "payout sent", "cancelled", "canceled",
-            "rejected", "declined", "expired", "withdrawn", "refunded"].includes(cur311))
+        && (orderMoneyState98(cur311) === "paid" // i402r14 all paid synonyms terminal
+            || ["cancelled", "canceled", "rejected", "declined",
+              "expired", "withdrawn", "refunded"].includes(cur311)))
       throw new Error("dispute-order-terminal319");
     // i324 (0.2) proof freeze: approved/pending-payment/paid/completed
     // AND dispute-open are frozen for the promoter (proofFrozen324);
@@ -1282,8 +1311,9 @@ export async function createDisputeDoc(uid: string, f: Record<string, unknown>):
     // already out, cancelled/closed orders already freed their slot.
     // (completed/pending-payment = unpaid available money, still disputable.)
     const oStatus319 = normStatus98(String(oSnap314.data().status || ""));
-    if (["paid", "payment sent", "payout sent", "cancelled", "canceled",
-         "rejected", "declined", "expired", "withdrawn", "refunded"].includes(oStatus319))
+    if (orderMoneyState98(oStatus319) === "paid" // i402r14 paid synonyms cannot re-enter dispute
+        || ["cancelled", "canceled", "rejected", "declined",
+          "expired", "withdrawn", "refunded"].includes(oStatus319))
       throw new Error("dispute-order-terminal319");
     tx.set(ref, { orderId, reason, detail, evidenceLink: String(f.evidenceLink || "").slice(0, 500),
       raisedBy: uid, status: "open", createdAt: serverTimestamp() });
@@ -2176,7 +2206,7 @@ export async function exportAdminBackup343(opts381?: {
     only381?: string; // i381 single-collection chunk (phone-safe)
     part402?: number; // i402 part N (1-based): skip (N-1)*cap docs so >cap collections export fully in parts
     onProgress381?: (col: string, doneCols: number, totalCols: number) => void;
-  }): Promise<{ at: string; truncated: string[];
+  }): Promise<{ at: string; startedAt402r14: string; truncated: string[];
   failed: string[]; partial402r11: string[]; excluded398: string[];
   counts: Record<string, number>;
   totals380: Record<string, number | null>; cap380: number;
@@ -2185,6 +2215,7 @@ export async function exportAdminBackup343(opts381?: {
   const fs = await import("firebase/firestore");
   const cols = BACKUP_COLS381.filter((c) =>
     !opts381?.only381 || c === opts381.only381);
+  const startedAt402r14 = new Date().toISOString(); // i402r14 sequential reads are not a point-in-time snapshot
   const data: Record<string, unknown[]> = {}; const truncated: string[] = [];
   const failed: string[] = []; const partial402r11: string[] = []; const counts: Record<string, number> = {};
   const totals380: Record<string, number | null> = {};
@@ -2239,13 +2270,39 @@ export async function exportAdminBackup343(opts381?: {
     try { opts381?.onProgress381?.(col,
       Object.keys(counts).length, cols.length); } catch {}
   }
-  return { at: new Date().toISOString(), truncated, failed, partial402r11, counts,
+  return { at: new Date().toISOString(), startedAt402r14, truncated, failed, partial402r11, counts,
     totals380, cap380: BACKUP_CAP380,
-    excluded398: ["threads", "savedSearches"], // i398 not in backup: rules are participant/owner-only
+    excluded398: ["threads", "threads/messages", "savedSearches", "Firebase Auth accounts", "Firebase Storage files", "adminClaims"], // i402r14 complete exclusion honesty
     part402: Math.max(1, Math.floor(opts381?.part402 || 1)),
     // i402r13 manifest included EXCLUDES failed collections (a
     // failed col in "included" claimed completeness it never had)
-    manifest402r11: { included: cols.filter((c) => !failed.includes(c)), excluded: [{ col: "threads", reason: "participant-only rules" }, { col: "savedSearches", reason: "owner-only rules" }] }, scope381: opts381?.only381 || "all", data };
+    manifest402r11: { included: cols.filter((c) => !failed.includes(c)), excluded: [{ col: "threads", reason: "participant-only rules" }, { col: "threads/messages", reason: "subcollection not exported" }, { col: "savedSearches", reason: "owner-only rules" }, { col: "Firebase Auth accounts", reason: "not Firestore data" }, { col: "Firebase Storage files", reason: "files not exported" }, { col: "adminClaims", reason: "legacy deny-all collection" }] }, scope381: opts381?.only381 || "all", data };
+}
+// i402r14 production reconciliation (read-only): cross-check the
+// two aggregate boards + payout/order paid drift. Never rewrites.
+export function reconCheck402r14(input: {
+    liabilityOwed: number | null; moneyOwed: number | null;
+    liabilityCoverage: number | null; moneyCoverage: number | null;
+    payoutPaid: number | null; ordersPaid: number | null;
+    capExposure: number | null }): {
+  owedDiff: number | null; coverageDiff: number | null;
+  paidDrift: number | null; coverageAfterCap: number | null;
+  warnings: string[] } {
+  const diff402r14 = (a: number | null, b: number | null) =>
+    a === null || b === null ? null : a - b;
+  const owedDiff = diff402r14(input.liabilityOwed, input.moneyOwed);
+  const coverageDiff = diff402r14(input.liabilityCoverage, input.moneyCoverage);
+  const paidDrift = diff402r14(input.payoutPaid, input.ordersPaid);
+  const coverageAfterCap = input.liabilityCoverage === null
+      || input.capExposure === null ? null
+    : input.liabilityCoverage - input.capExposure;
+  const warnings: string[] = [];
+  if (owedDiff) warnings.push("owed boards disagree");
+  if (coverageDiff) warnings.push("coverage boards disagree");
+  if (paidDrift) warnings.push("payout/order paid drift");
+  if (coverageAfterCap !== null && coverageAfterCap < 0)
+    warnings.push("cap exposure exceeds coverage");
+  return { owedDiff, coverageDiff, paidDrift, coverageAfterCap, warnings };
 }
 // i343 (2.2) reconciliation over loaded rows: paid vs paidCents vs held.
 export function reconcile343(payouts: { status?: unknown; amountCents?: unknown; amount?: unknown; paidCents322?: unknown }[],
@@ -2469,16 +2526,20 @@ export function backupTruncated380(total: number | null,
 // is a labelled RANGE (~0.5–2.5 KB/doc compact JSON), not a promise.
 // Warn threshold: >8000 docs or any unknown total on a full backup.
 export function backupEstimate381(
-    totals: Record<string, number | null>, cap: number): {
+    totals: Record<string, number | null>, cap: number,
+    part402r14 = 1): {
   docs: number; unknownCols: string[]; truncatedCols: string[];
   lowBytes: number; highBytes: number; needsWarn: boolean } {
   let docs = 0; const unknownCols: string[] = [];
   const truncatedCols: string[] = [];
+  const offset402r14 = Math.max(0, Math.floor(part402r14 || 1) - 1) * cap;
   for (const [col, total] of Object.entries(totals)) {
     if (total === null || !Number.isFinite(total)) {
       unknownCols.push(col); docs += cap; // worst case at cap
-    } else { docs += Math.min(total, cap);
-      if (total > cap) truncatedCols.push(col); }
+    } else { const inPart402r14 = Math.max(0,
+        Math.min(total - offset402r14, cap));
+      docs += inPart402r14;
+      if (total > offset402r14 + inPart402r14) truncatedCols.push(col); }
   }
   return { docs, unknownCols, truncatedCols,
     lowBytes: docs * 512, highBytes: docs * 2560,
@@ -2560,17 +2621,27 @@ export function notificationText382(text: string): {
 export function verifyBackup382(parsed: unknown,
     knownCols: readonly string[], nowMs382?: number): {
   ok: boolean; partial398: boolean;
-  at: string; scope: string; totalDocs: number;
+  at: string; scope: string; totalDocs: number; part402: number;
+  drill402r14: { ordersAmountCents: number; ordersPaidCents: number;
+    payoutGrossCents: number; payoutPaidCents: number;
+    campaignBudgetCents: number; fundingCents: number;
+    typedValues: number; orphanOrders: number;
+    orphanApplications: number; orphanDisputes: number };
   collections: { name: string; docs: number }[];
   problems: string[]; warnings: string[] } {
   const problems: string[] = []; const warnings: string[] = [];
   let partial398 = false;
+  const drill402r14 = { ordersAmountCents: 0, ordersPaidCents: 0,
+    payoutGrossCents: 0, payoutPaidCents: 0, campaignBudgetCents: 0,
+    fundingCents: 0, typedValues: 0, orphanOrders: 0,
+    orphanApplications: 0, orphanDisputes: 0 };
+  let part402 = 1;
   const done382 = (at: string, scope: string,
       collections: { name: string; docs: number }[]) => ({
     // i398 truncated/failed export is PARTIAL, never a plain ✔
     ok: problems.length === 0 && !partial398, partial398, at, scope,
-    totalDocs: collections.reduce((s, c) => s + c.docs, 0),
-    collections, problems: problems.slice(0, 50),
+    totalDocs: collections.reduce((s, c) => s + c.docs, 0), part402,
+    drill402r14, collections, problems: problems.slice(0, 50),
     warnings: warnings.slice(0, 50) });
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     problems.push("not a backup object / backup object নয়");
@@ -2607,6 +2678,11 @@ export function verifyBackup382(parsed: unknown,
   // failed/truncated/data — each field alone used to be trusted.
   const part402r13 = Number.isInteger(b.part402)
     && Number(b.part402) >= 1 ? Number(b.part402) : 1;
+  part402 = part402r13;
+  if (part402r13 > 1) { partial398 = true;
+    warnings.push(`part ${part402r13} is a slice, not a full backup / part ${part402r13} আংশিক অংশ`); }
+  if (typeof b.startedAt402r14 === "string" && b.startedAt402r14)
+    warnings.push("sequential export — not a point-in-time snapshot / এক মুহূর্তের snapshot নয়");
   if (b.part402 !== undefined && part402r13 !== b.part402)
     warnings.push(`part field invalid: ${String(b.part402)} / part ঠিক নেই`);
   const cap402r13 = Number.isInteger(b.cap380)
@@ -2734,6 +2810,21 @@ export function verifyBackup382(parsed: unknown,
       if (typeof r.id !== "string" || !r.id) badId382++;
       else if (seen382.has(r.id)) dup382++;
       else seen382.add(r.id);
+      const int402r14 = (v: unknown) => Number.isInteger(v) ? Number(v) : 0;
+      if (col === "orders") { drill402r14.ordersAmountCents += int402r14(r.amountCents);
+        drill402r14.ordersPaidCents += int402r14(r.paidCents311); }
+      if (col === "payoutRequests") { drill402r14.payoutGrossCents += int402r14(r.amountCents);
+        drill402r14.payoutPaidCents += int402r14(r.paidCents322); }
+      if (col === "campaigns") drill402r14.campaignBudgetCents += int402r14(r.budgetCents);
+      if (col === "campaignFunding") drill402r14.fundingCents += int402r14(r.amountCents);
+      const scanTyped402r14 = (v: unknown, depth402r14: number): void => {
+        if (!v || typeof v !== "object" || depth402r14 > 8) return;
+        if (!Array.isArray(v) && typeof (v as Record<string, unknown>).type === "string"
+            && String((v as Record<string, unknown>).type).startsWith("firestore/"))
+          drill402r14.typedValues++;
+        for (const x402r14 of Object.values(v as Record<string, unknown>))
+          scanTyped402r14(x402r14, depth402r14 + 1); };
+      scanTyped402r14(r, 0);
       for (const f382 of ["amountCents", "paidCents322", "paidCents311"])
         if (r[f382] !== undefined
             && (!Number.isInteger(r[f382]) || (r[f382] as number) < 0))
@@ -2744,6 +2835,40 @@ export function verifyBackup382(parsed: unknown,
     if (badId382) problems.push(`${col}: ${badId382} doc(s) without a valid id / id ছাড়া doc`);
     if (dup382) problems.push(`${col}: ${dup382} duplicate id(s) / একই id একাধিকবার`);
     if (badMoney382) problems.push(`${col}: ${badMoney382} bad money field(s) (non-integer/negative cents) / টাকার field খারাপ`);
+  }
+  if (part402r13 === 1 && scope === "all") {
+    const ids402r14 = (col: string) => new Set((Array.isArray(dataRec[col])
+      ? dataRec[col] as Record<string, unknown>[] : [])
+      .map((r) => String(r?.id || "")).filter(Boolean));
+    const campIds402r14 = ids402r14("campaigns");
+    const appIds402r14 = ids402r14("applications");
+    const orderIds402r14 = ids402r14("orders");
+    const rows402r14 = (col: string) => Array.isArray(dataRec[col])
+      ? dataRec[col] as Record<string, unknown>[] : [];
+    drill402r14.orphanOrders = rows402r14("orders").filter((r) =>
+      (typeof r.campaignId === "string" && r.campaignId && !campIds402r14.has(r.campaignId))
+      || (typeof r.applicationId === "string" && r.applicationId
+        && !appIds402r14.has(r.applicationId))).length;
+    drill402r14.orphanApplications = rows402r14("applications").filter((r) =>
+      typeof r.campaignId === "string" && r.campaignId
+        && !campIds402r14.has(r.campaignId)).length;
+    drill402r14.orphanDisputes = rows402r14("disputes").filter((r) =>
+      typeof r.orderId === "string" && r.orderId
+        && !orderIds402r14.has(r.orderId)).length;
+    const orphans402r14 = drill402r14.orphanOrders
+      + drill402r14.orphanApplications + drill402r14.orphanDisputes;
+    if (orphans402r14) warnings.push(`restore drill: ${orphans402r14} orphan reference(s) inside file / orphan reference আছে`);
+  }
+  if (drill402r14.typedValues)
+    warnings.push(`restore drill: ${drill402r14.typedValues} Firestore typed value(s) need conversion on restore / typed value রূপান্তর লাগবে`);
+  if (part402r13 > 1 && cap402r13
+      && collections.reduce((sum, c) => sum + c.docs, 0) === 0) {
+    const offset402r14 = (part402r13 - 1) * cap402r13;
+    const totalsKnown402r14 = collections.every((c) =>
+      typeof totals?.[c.name] === "number");
+    if (totalsKnown402r14 && collections.every((c) =>
+        Number(totals?.[c.name]) <= offset402r14))
+      problems.push(`part ${part402r13} is beyond the end — 0 docs in every collection / part শেষের বাইরে`);
   }
   return done382(at, scope, collections);
 }
@@ -4242,15 +4367,16 @@ export async function setRecount341(orderId: string, status: string, note: strin
       const override402r13 = cutSafe384(
         String(overrideReason402r13 || "").trim(), 500);
       if (upward402r13 && override402r13.length < 3) {
-        const rate402r13 = Number(d386.ratePerMillion) || 0;
-        const views402r13 = typeof d386.countedViews === "number"
-          ? d386.countedViews : 0;
-        const suggested402r13 = rate402r13 > 0 && views402r13 > 0
-          ? Math.round(views402r13 * rate402r13 / 10000) : 0;
+        // i402r14 orders store ratePerMillionCents239, NOT decimal
+        // ratePerMillion — the old read was always 0 on real orders
+        // and the views×rate gate never fired (bypass to cap).
+        const gate402r14 = amountRateGate402r14({
+          views: typeof d386.countedViews === "number" ? d386.countedViews : 0,
+          amountCents: Number(newAmountCents386),
+          rateCents: rateCentsOfOrder402r14(d386) });
         if (!proofCanonicalOf377(d386)
             || !proofFingerprintOf378(d386)
-            || (suggested402r13 > 0
-              && Number(newAmountCents386) > suggested402r13 + 1))
+            || !gate402r14.ok)
           throw new Error("recount-upward-override-required402r13");
       }
       if (upward402r13 && override402r13.length >= 3)
@@ -5472,7 +5598,11 @@ export async function saveCampaignFunding334(adminUid: string, campaignId: strin
 export type LiabilityBoard334 = { liability: Liability334 | null;
   availableGrossCents: number | null; fundedRecordedCents: number | null;
   fundedRecords: number | null; liveBudgetCents: number | null;
-  coverageCents: number | null };
+  coverageCents: number | null;
+  payoutPaidCents402r14: number | null;
+  ordersPaidCents402r14: number | null;
+  paidDriftCents402r14: number | null;
+  unknownRemainCents402r14: number | null };
 export async function fetchLiability334(): Promise<LiabilityBoard334> {
   const { db } = await import("@/lib/firebase");
   const fs = await import("firebase/firestore");
@@ -5517,7 +5647,7 @@ export async function fetchLiability334(): Promise<LiabilityBoard334> {
     }
     return out; };
   const [avail, pend, disp, reserved, funded, liveBudget, paidOut371,
-    payAll385, payFailed385, payPaid385, fundedNonZero385] = await Promise.all([
+    ordersPaid402r14, payAll385, payFailed385, payPaid385, fundedNonZero385] = await Promise.all([
     // i402r9 expanded spellings + canonical synonyms (see
     // fetchAdminMoney345): padded/UPPER_/Title- legacy statuses
     // were silently missing from owed/pending/disputed/reserved.
@@ -5537,6 +5667,7 @@ export async function fetchLiability334(): Promise<LiabilityBoard334> {
     agg("campaigns", expandedStatusVariants402r9(
       ["live", "active", "open", "published", "paused"]), ["budgetCents"]),
     agg("payoutRequests", null, ["paidCents322"]), // i371 already-paid for coverage
+    agg("orders", null, ["paidCents311"]), // i402r14 paid drift vs payouts
     // i385 unknown-status payout remainder (residual) is reserved too:
     // the loaded fallback always held it as owed, the aggregate board
     // silently excluded it, so Σ owed changed with the data path.
@@ -5567,6 +5698,7 @@ export async function fetchLiability334(): Promise<LiabilityBoard334> {
       - (payAll385.paidCents322 - reserved.paidCents322 - payFailed385.paidCents322
         - payPaid385.paidCents322) : null;
   const liability = gross !== null && pend && reserved && unknownRemain385 !== null
+      && unknownRemain385 >= 0 // i402r14 negative residual = boards moved mid-refresh; unknown, never too-low owed
     ? liability334({ availableGrossCents: gross,
         pendingCents: pend.amountCents - pend.paidCents311,
         reservedCents: (reserved.amountCents - reserved.paidCents322)
@@ -5578,7 +5710,12 @@ export async function fetchLiability334(): Promise<LiabilityBoard334> {
     fundedRecords: fundedNonZero385,
     liveBudgetCents: liveBudget ? liveBudget.budgetCents : null,
     coverageCents: liability && fundedRecordedCents !== null && paidOut371
-      ? fundedRecordedCents - paidOut371.paidCents322 - liability.totalOwedCents : null }; // i371 funded-paid-owed
+      ? fundedRecordedCents - paidOut371.paidCents322 - liability.totalOwedCents : null,
+    payoutPaidCents402r14: paidOut371 ? paidOut371.paidCents322 : null,
+    ordersPaidCents402r14: ordersPaid402r14 ? ordersPaid402r14.paidCents311 : null,
+    paidDriftCents402r14: paidOut371 && ordersPaid402r14
+      ? paidOut371.paidCents322 - ordersPaid402r14.paidCents311 : null,
+    unknownRemainCents402r14: unknownRemain385 }; // i371 funded-paid-owed
 }
 // i329 (0.10) unconfirmed-action recheck: exactly 1 document read.
 export async function fetchAdminDoc329(col: string, id: string):
@@ -5708,6 +5845,19 @@ export async function createPayoutDocIdempotent98(uid: string, key: string, f: R
       orders: oSnap324.docs.map((x) => x.data()), payouts: pSnap324.docs.map((x) => x.data()) });
     if (amountCents234 > integrity324.availableCents)
       throw new Error("insufficient-available"); // i324 recomputed available is the only truth
+    // i402r14 allocatable ceiling: gross can include legacy paid-
+    // status orders allocation can never pay; reserving against
+    // them stuck the real balance too. Same rows, same tx.
+    const alloc402r14 = allocatePayout311(oSnap324.docs.map((x) => {
+      const d402r14 = x.data();
+      return { id: x.id, status: String(d402r14.status || ""),
+        amountCents: centsOf250(d402r14),
+        paidCents311: Number.isInteger(d402r14.paidCents311)
+          ? Number(d402r14.paidCents311) : 0,
+        createdAt: typeof d402r14.createdAt === "string" ? d402r14.createdAt : undefined };
+    }), amountCents234);
+    if (amountCents234 > alloc402r14.totalRemaining)
+      throw new Error("insufficient-available"); // i402r14 never reserve unallocatable money
     if (!ledgerSnap353.exists()) throw new Error("payout-ledger-not-seeded353"); // i353 admin syncs ledger first
     const ledger353 = ledgerSnap353.data();
     const ledgerGross353 = Number.isInteger(ledger353.grossCents353) ? Number(ledger353.grossCents353) : -1;
@@ -6701,8 +6851,13 @@ export async function flushAuditOutbox402r11(): Promise<number> {
     q402r11 = Array.isArray(raw402r11) ? raw402r11 : []; } catch { return 0; }
   let done402r11 = 0; const left402r11: typeof q402r11 = [];
   const doneIds402r12 = new Set<string>();
-  for (const e402r11 of q402r11.slice(0, 20)) {
-    try { await writeAuditRemote402r11(e402r11); done402r11++;
+  // i402r14 oldest-first: newest-first starved entries 21-100
+  // forever behind failing newer entries.
+  for (const e402r11 of [...q402r11].reverse().slice(0, 20)) {
+    try { const age402r14 = Date.now() - Date.parse(e402r11.when || "");
+      await writeAuditRemote402r11(age402r14 > 60000
+        ? { ...e402r11, detail: cutSafe384(`[clientWhen ${e402r11.when}] ${e402r11.detail}`, 500) }
+        : e402r11); done402r11++;
       doneIds402r12.add(e402r11.id);
       try { localStorage.setItem(AUDIT_KEY, JSON.stringify(localAudit().map((x) => x.id === e402r11.id ? { ...x, remoteOk362: true } : x))); } catch {}
     } catch { left402r11.push(e402r11); }
@@ -6725,17 +6880,22 @@ export async function logAudit(actorUid: string, actor: string, action: string, 
     actor: cutSafe384(actor, 80), action: cutSafe384(action, 80),
     target: cutSafe384(target, 160), detail: cutSafe384(detail, 500),
     when: new Date().toISOString() };
-  try { localStorage.setItem(AUDIT_KEY, JSON.stringify([entry, ...localAudit()].slice(0, 200))); } catch { /* device full */ }
+  try { const prev402r14 = localAudit();
+    const failed402r14 = prev402r14.filter((e) => e.remoteOk362 === false);
+    const ok402r14 = prev402r14.filter((e) => e.remoteOk362 !== false);
+    localStorage.setItem(AUDIT_KEY, JSON.stringify(
+      [entry, ...failed402r14, ...ok402r14].slice(0, 200)));
+  } catch { /* device full */ } // i402r14 never evict remote-failed first
   const outbox402r11 = { ...entry, actorUid };
   try { const q402r11 = JSON.parse(localStorage.getItem("bhuiyan-audit-outbox402r11") || "[]");
     const arr402r12 = Array.isArray(q402r11) ? q402r11 : [];
     // i402r12 audit outbox overflow marker: cap 100 must never silently
     // drop the oldest unsent audit entries - overflow is recorded as a
     // marker entry (count + oldest id) that itself flushes remotely.
-    const dropped402r12 = arr402r12.slice(99);
-    const kept402r12 = arr402r12.slice(0, 99);
+    const dropped402r12 = arr402r12.slice(98);
+    const kept402r12 = arr402r12.slice(0, 98); // i402r14 marker+entry fit cap 100
     if (dropped402r12.length) kept402r12.push({ id: "a-overflow402r12-" + entry.id, actorUid,
-      actor: "system", action: "audit-outbox-overflow402r12", target: dropped402r12.map((d: { id?: string }) => d.id || "?").join(",").slice(0, 160),
+      actor: "system", action: "audit-outbox-overflow402r12", target: cutSafe384(`${dropped402r12[0]?.id || "?"}..${dropped402r12[dropped402r12.length - 1]?.id || "?"}`, 160),
       detail: dropped402r12.length + " unsent audit entries dropped at outbox cap 100; oldest ids in target",
       when: entry.when });
     localStorage.setItem("bhuiyan-audit-outbox402r11", JSON.stringify([outbox402r11, ...kept402r12].slice(0, 100))); } catch {}
@@ -6765,6 +6925,15 @@ export function markAuditBlocked381(id: string, suffix: string) {
     localAudit().map((e) => e.id === id
       ? { ...e, detail: cutSafe384(e.detail + suffix, 500),
           remoteOk362: false } : e))); } catch { /* device full */ }
+  // i402r14 outbox copy must carry BLOCKED too — otherwise the next
+  // flush writes a clean remote record of an action NOT done.
+  try { const q402r14 = JSON.parse(
+      localStorage.getItem("bhuiyan-audit-outbox402r11") || "[]");
+    if (Array.isArray(q402r14)) localStorage.setItem(
+      "bhuiyan-audit-outbox402r11", JSON.stringify(q402r14.map(
+        (e: AuditEntry & { actorUid: string }) => e.id === id
+          ? { ...e, detail: cutSafe384(e.detail + suffix, 500) } : e)));
+  } catch { /* device full */ }
 }
 function mapAudit329(id: string, d: Record<string, unknown>): AuditEntry {
   const str = (k: string) => String(d[k] || "");
@@ -7434,7 +7603,7 @@ export async function fetchAdminExpectedViews338(applicationIds: string[]):
 // i308 counted views + amount: admin confirms real counted views; amount
 // is integer cents, capped by caller at budget/creatorsNeeded. Ledger
 // entry appended every time; correction allowed only before paid.
-export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean, capCents309 = 0, overrideCap311 = false, dupOverrideReason377 = "") { // i376 freeze reads requests; i377 registry override reason
+export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean, capCents309 = 0, overrideCap311 = false, dupOverrideReason377 = "", rateOverrideReason402r14 = "") { // i376 freeze; i377 registry override; i402r14 rate override
   if (!Number.isInteger(views) || views < 0 || !Number.isInteger(amountCents) || amountCents < 0)
     throw new Error("invalid-views-amount");
   // i375 amount-needs-views is enforced in-tx: a views-only save that
@@ -7526,6 +7695,14 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     }
     if (amountMoves375 && cap309 <= 0 && amountCents > 0 && !overrideCap311) throw new Error("cap-unknown311"); // i311 unknown cap is not unlimited
     if (amountMoves375 && cap309 > 0 && amountCents > cap309) throw new Error("amount-above-cap309"); // per-slot cap is a hard cap
+    // i402r14 amount bound to views×rate IN the tx (was UI-only
+    // confirm, skipped when rate missing): above suggested+1c or
+    // unknown rate needs a typed override reason, recorded below.
+    const rateGate402r14 = approve ? amountRateGate402r14({ views,
+      amountCents, rateCents: rateCentsOfOrder402r14(d),
+      overrideReason: rateOverrideReason402r14 }) : null;
+    if (rateGate402r14 && !rateGate402r14.ok)
+      throw new Error(`approve-rate-override-required402r14|${amountCents}|${rateGate402r14.suggestedCents}|${rateGate402r14.rateCents}|${views}`);
     // i402r12 typed cap-override (owner typed the exact amount, act
     // label .cap-override audits it): snapshot the typed amount as
     // the recorded ceiling so rules orderMoneyGuard338 passes with
@@ -7556,9 +7733,15 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     });
     // i319 (0.8) internal note moves to admin-only adminNotes/{orderId}
     // in the SAME transaction — never on the promoter-readable order.
-    if (withNote319 && note319)
+    const rateOverride402r14 = cutSafe384(
+      String(rateOverrideReason402r14 || "").trim(), 300);
+    const noteAll402r14 = cutSafe384([note319,
+      rateOverride402r14
+        ? `[rate-override402r14 amount ${amountCents} views ${views} rateCents ${rateGate402r14?.rateCents ?? 0} suggested ${rateGate402r14?.suggestedCents ?? 0}] ${rateOverride402r14}`
+        : ""].filter(Boolean).join(" "), 500);
+    if (withNote319 && noteAll402r14)
       tx.set(doc(db, "adminNotes", order.id),
-        { orderId: order.id, countedViewsNote319: note319, updatedAt: serverTimestamp() },
+        { orderId: order.id, countedViewsNote319: noteAll402r14, updatedAt: serverTimestamp() },
         { merge: true });
   }), 8000);
   try { await run319(true);
@@ -7573,7 +7756,7 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     // storage, so retry without the note anywhere and say so honestly.
     const code319 = String((e319 as { code?: string })?.code || (e319 as Error)?.message || "");
     if (!/permission-denied|PERMISSION_DENIED/.test(code319)) throw e319;
-    if (!note319) // i377 approve denied with no note write = registry rules pending; nothing saved
+    if (!note319 && !String(rateOverrideReason402r14 || "").trim()) // i377 approve denied with no note write = registry rules pending; nothing saved
       if (approve) throw new Error("proof-registry-rules-pending377");
       throw e319;
     try { await run319(false); }
