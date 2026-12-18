@@ -1068,7 +1068,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
 // 4) Live routes + Firestore guest probes (opt-in: --live).
 if (live) {
  const paths = ["/", "/creators", "/campaigns", "/categories", "/pricing", "/calculator",
-  "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/admin", "/dashboard/admin", "/get-started", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
+  "/blog", "/help", "/trust", "/status", "/report", "/claims", "/referral", "/help/payouts", "/blog/per-million-views-pricing", "/campaigns/demo-c1", "/rahimuddin", "/dashboard/settings", "/dashboard/iftopia", "/dashboard/profile", "/dashboard/orders", "/dashboard/earnings", "/dashboard/pipeline", "/dashboard/applications", "/dashboard/create-campaign", "/dashboard/packages", "/dashboard/orders/ORD-1002", "/checkout?creator=rahimuddin&pkg=standard&repeat=1", "/admin", "/dashboard/admin", "/get-started", "/login", "/signup", "/sitemap.xml", "/robots.txt"];
  for (const p of paths) {
   try {
    const r = await fetch(BASE + p, { redirect: "manual" });
@@ -6325,5 +6325,24 @@ ok("i402m money guards terminal synonyms receipts restore cap views-only",
   && R340("src/lib/store.ts").includes("claimPayout402")
   && R340("firestore.rules").includes("payoutClaims402"));
 ok("i402 stat icon only no white tile browse top boxes gone", R340("src/app/globals.css").includes("stat icon ONLY + browse top boxes gone") && R340("src/app/globals.css").includes("border:0!important;box-shadow:none!important;width:auto!important"));
+ok("i402 portrait e2e-ish guard exact selectors", (()=>{const css402=R340("src/app/globals.css"),ms402=R340("src/components/mascot.tsx");
+ return css402.includes(".ifto58-page .mascot-chat.ifto206-full.chat402-force{height:calc(100vh - 72px)!important")
+  && css402.includes("body:has(.ifto58-page) .dash-in77")
+  && css402.includes("animation:none!important;transform:none!important")
+  && css402.includes("inset:0 0 calc(72px + env(safe-area-inset-bottom)) 0!important")
+  && ms402.includes('getBoundingClientRect().height < 300')
+  && ms402.includes('classList.add("chat402-force")');})());
+ok("i402 telemetry endpoint privacy allowlist + beacon", (()=>{const ep=R340("src/app/api/client-errors/route.ts"),pw=R340("src/components/pwa.tsx");
+ return ep.includes("iftopia-client-error402") && ep.includes("limited402") && !ep.includes("body.message") && !ep.includes("body.uid")
+  && pw.includes('fetch("/api/client-errors"') && pw.includes("orientation:") && !pw.includes("e.message");})());
+ok("i402 ai rate limit uid ip global retry-after", (()=>{const ai=R340("src/app/api/iftopia-ai/route.ts");
+ return ai.includes('rateLimited("uid:" + uid309)') && ai.includes('rateLimited("ip:" + ip)')
+  && ai.includes('rateLimited("global402", 120)') && ai.includes('"Retry-After": "60"');})());
+ok("i402 ai eval set bn banglish en safety no-invent", (()=>{try{const ev=JSON.parse(R340("docs/ai-eval402.json"));
+ const langs=new Set(ev.cases.map(c=>c.lang));
+ return ev.cases.length>=10 && langs.has("bn") && langs.has("en")
+  && ev.cases.every(c=>c.q&&c.must.length&&c.mustNot.length)
+  && ev.cases.some(c=>c.id==="safety-en") && ev.cases.some(c=>c.id==="payout-en");}catch{return false}})());
+ok("i402 live smoke includes dashboard iftopia", R340("scripts/selftest.mjs").includes('"/dashboard/iftopia", "/dashboard/profile"'));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

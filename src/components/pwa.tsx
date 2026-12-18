@@ -55,6 +55,16 @@ export function PwaInstall() {
       const prev = JSON.parse(localStorage.getItem("iftopia-client-errors402") || "[]");
       const next = [...(Array.isArray(prev) ? prev : []), { at: Date.now(), path: window.location.pathname, name: String(name).slice(0, 60) }].slice(-10);
       localStorage.setItem("iftopia-client-errors402", JSON.stringify(next));
+      // i402 server telemetry: allowlisted fields only (error name,
+      // path, orientation, device class) - never message/PII. Throttled
+      // + deduped per session so a crash loop cannot flood the endpoint.
+      const key402 = String(name).slice(0, 60) + "|" + window.location.pathname;
+      const sent402 = (window as unknown as { __errSent402?: Set<string> }).__errSent402 ??= new Set();
+      if (!sent402.has(key402) && sent402.size < 5) { sent402.add(key402);
+        fetch("/api/client-errors", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: String(name).slice(0, 60), path: window.location.pathname,
+            orientation: window.innerWidth > window.innerHeight ? "landscape" : "portrait",
+            device: window.matchMedia("(pointer:coarse)").matches ? "phone" : "desktop" }) }).catch(() => {}); }
     } catch {} };
     window.addEventListener("error", onErr402); window.addEventListener("unhandledrejection", onErr402);
     window.addEventListener("iftopia-form-saved402", onSaved402);

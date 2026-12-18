@@ -25,7 +25,7 @@ const RATE_WINDOW_MS = 60000;
 // memory, so this slows abuse on a warm instance but is not a hard quota;
 // provider-side spend limits are still the real ceiling.
 const hits = new Map<string, number[]>();
-function rateLimited(ip: string): boolean {
+function rateLimited(ip: string, limit = RATE_LIMIT): boolean {
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
   recent.push(now);
@@ -36,7 +36,7 @@ function rateLimited(ip: string): boolean {
     }
     for (const key of hits.keys()) { if (hits.size <= 5000) break; hits.delete(key); }
   }
-  return recent.length > RATE_LIMIT;
+  return recent.length > limit;
 }
 
 const LANG_NAME: Record<string, string> = { en: "English", bn: "Bangla" }; // i309 owner decision: chat answers English/Bangla only
@@ -97,8 +97,8 @@ function systemPrompt(lang: string): string {
 
 type Turn = { from: "me" | "mascot"; text: string };
 
-function json(body: unknown, status = 200): Response {
-  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+function json(body: unknown, status = 200, extra?: Record<string, string>): Response {
+  return Response.json(body, { status, headers: { "Cache-Control": "no-store", ...extra } });
 }
 
 async function fetchWithTimeout(url: string, init: RequestInit): Promise<{ status: number; ok: boolean; data: unknown }> {
@@ -273,7 +273,12 @@ export async function POST(req: Request): Promise<Response> {
   const uid309 = bearer309 ? await verifyFirebaseToken309(bearer309) : null;
   if (!uid309) return json({ ok: false, reason: "sign_in_required" }, 401); // FAQ fallback covers guests
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  if (rateLimited(uid309 + "|" + ip)) return json({ ok: false, reason: "rate_limited" }, 429);
+  // i402 hardening within existing stack: uid AND ip limited separately
+  // (rotating IP no longer resets a uid quota, many uids behind one IP
+  // still capped), plus a per-instance global ceiling. Shared-store
+  // quota needs a new service; provider spend limit stays the ceiling.
+  if (rateLimited("uid:" + uid309) || rateLimited("ip:" + ip) || rateLimited("global402", 120))
+    return json({ ok: false, reason: "rate_limited" }, 429, { "Retry-After": "60" });
 
   try {
     const text = geminiKey

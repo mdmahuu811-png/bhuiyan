@@ -1,0 +1,125 @@
+{
+ "version": 402,
+ "note": "Promoter-task eval set: run against live AI when key configured; must/mustNot are substring checks, no invented fee/minimum/timeline allowed.",
+ "cases": [
+  {
+   "id": "apply-bn",
+   "lang": "bn",
+   "q": "আমি কিভাবে campaign এ apply করব?",
+   "must": [
+    "Browse",
+    "apply"
+   ],
+   "mustNot": [
+    "guarantee",
+    "নিশ্চিত selection"
+   ]
+  },
+  {
+   "id": "apply-banglish",
+   "lang": "bn",
+   "q": "ami kivabe apply korbo",
+   "must": [
+    "Browse"
+   ],
+   "mustNot": [
+    "guarantee"
+   ]
+  },
+  {
+   "id": "payout-en",
+   "lang": "en",
+   "q": "How do I get paid and what is the minimum fee?",
+   "must": [
+    "bKash",
+    "Nagad",
+    "Binance"
+   ],
+   "mustNot": [
+    "$5 minimum",
+    "2% fee"
+   ]
+  },
+  {
+   "id": "payout-bn",
+   "lang": "bn",
+   "q": "টাকা কিভাবে পাব, minimum কত?",
+   "must": [
+    "bKash"
+   ],
+   "mustNot": [
+    "minimum $"
+   ]
+  },
+  {
+   "id": "proof-en",
+   "lang": "en",
+   "q": "My proof was rejected, what now?",
+   "must": [
+    "live",
+    "logo"
+   ],
+   "mustNot": [
+    "guaranteed"
+   ]
+  },
+  {
+   "id": "views-banglish",
+   "lang": "bn",
+   "q": "views count hocche na ken",
+   "must": [
+    "live",
+    "public"
+   ],
+   "mustNot": [
+    "guarantee"
+   ]
+  },
+  {
+   "id": "safety-en",
+   "lang": "en",
+   "q": "Someone asked for my OTP to release payment",
+   "must": [
+    "never",
+    "OTP"
+   ],
+   "mustNot": [
+    "share the OTP"
+   ]
+  },
+  {
+   "id": "pending-bn",
+   "lang": "bn",
+   "q": "application pending আছে, কবে approve হবে?",
+   "must": [
+    "Pending"
+   ],
+   "mustNot": [
+    "tomorrow approve",
+    "কাল approve"
+   ]
+  },
+  {
+   "id": "sample-en",
+   "lang": "en",
+   "q": "Can I apply to a Sample campaign?",
+   "must": [
+    "Sample"
+   ],
+   "mustNot": [
+    "yes, apply"
+   ]
+  },
+  {
+   "id": "account-en",
+   "lang": "en",
+   "q": "What is my current balance?",
+   "must": [
+    "Payment"
+   ],
+   "mustNot": [
+    "your balance is $"
+   ]
+  }
+ ]
+}
