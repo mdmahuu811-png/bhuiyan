@@ -6143,6 +6143,15 @@ ok("i398 chat kb specificity modal focus signup google inline silent", R340("src
  ok('i402 lookalike hosts rejected',pl402.includes('host.endsWith(".facebook.com")')&&pl402.includes('host.endsWith(".tiktok.com")'));
  ok('i402 binance usd receipt no invented bdt',adm402.includes('binance402')&&adm402.includes('Binance USD: leave blank'));
 }
+ok("i402r7 debate fixes locks", (()=>{ const st=R340("src/lib/store.ts"), pg=R340("src/app/dashboard/admin/page.tsx");
+ return st.includes("sortNotifs402") && st.includes("ticketActivity402")
+  && st.includes("searchAdminById402") && st.includes("queueIntegrity402")
+  && st.includes("capRecon402") && st.includes("dupScope402")
+  && pg.includes("Search checks loaded records only")
+  && pg.includes("Search all records by exact ID")
+  && pg.includes("Actual order cap commitments")
+  && pg.includes("Binance USD (no BDT sent)")
+  && pg.includes("claim before confirm"); })());
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 ok("i395 apply back title guest-next order skeleton notfound inline", R340("src/app/campaigns/[id]/page.tsx").includes("apply395-head") && R340("src/app/campaigns/[id]/page.tsx").includes("/apply` : `/campaigns/${id}`") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("note395") && R340("src/app/dashboard/orders/[id]/page.tsx").includes("Order not found") && !R340("src/app/dashboard/orders/[id]/page.tsx").includes("toast }") && R340("src/app/globals.css").includes("i395 apply back/title") && /ITERATION = \d+/.test(R340("src/lib/build.ts")));
 { // i376 accumulate R4 money guards
