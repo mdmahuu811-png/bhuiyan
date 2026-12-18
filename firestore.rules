@@ -845,8 +845,9 @@ service cloud.firestore {
           // claiming session failing its own payout, which also
           // deletes the claim in the same transaction; get() here
           // reads pre-write state, hence the session match).
-          && (!(request.resource.data.status in ['failed','returned','rejected','cancelled','canceled'])
-              || !exists(/databases/$(database)/documents/payoutClaims402/$(id))
+          // i402r15 parity: ANY status move while another session
+          // claims the payout is denied (processing included).
+          && (!exists(/databases/$(database)/documents/payoutClaims402/$(id))
               || (request.resource.data.get('claimSession402', '') != ''
                   && get(/databases/$(database)/documents/payoutClaims402/$(id)).data.get('session402', '')
                      == request.resource.data.get('claimSession402', '')))
