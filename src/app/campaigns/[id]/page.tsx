@@ -21,7 +21,7 @@ import { Modal76, Skeleton76 } from "@/components/inner76";
 // requirements/brief/eligibility/apply form); sample stays visibly disabled.
 const CATKEY273: Record<string, string> = { "Comedy & Entertainment": "catComedy63", "Beauty & Fashion": "catBeauty63", "Food & Cooking": "catFood63", "Tech & Gadgets": "catTech63", "Sports & Fitness": "catSports63", "Education": "catEdu63", "Village & Lifestyle": "catVillage63", "Business & Finance": "catBiz63", "Music & Dance": "catMusic63" };
 
-// i402 select-only apply (owner 2026-12-19): tap ranges + pitch chips, no free writing.
+// i402 select-only apply (owner 2026-12-19, box correction): dropdown boxes like Platform/link/date, no free writing, no chips.
 const AUD402 = ["Under 10K","10K–50K","50K–100K","100K–500K","500K–1M","1M+"];
 const AVG402: [string, number][] = [["Under 5K",3000],["5K–20K",12500],["20K–50K",35000],["50K–100K",75000],["100K–500K",300000],["500K–1M",750000],["1M+",1000000]];
 const CHIP402: Record<string, Record<Lang,string>> = {
@@ -31,11 +31,11 @@ const CHIP402: Record<string, Record<Lang,string>> = {
   daily:{en:"I upload daily",bn:"প্রতিদিন upload করি",hi:"रोज़ upload करता हूँ",ne:"दैनिक upload गर्छु"},
   weekly3:{en:"3+ videos a week",bn:"সপ্তাহে 3+ ভিডিও",hi:"हफ़्ते में 3+ video",ne:"हप्तामा 3+ video"},
 };
-const SEL402: Record<Lang,{aud:string;avg:string;pitch:string;need:string}> = {
-  en:{aud:"My audience",avg:"Average views per video",pitch:"Your pitch — tap to choose",need:"Tap to choose your audience, average views and at least one pitch option, add your profile link and delivery date."},
-  bn:{aud:"আমার audience",avg:"প্রতি ভিডিওতে গড় views",pitch:"আপনার pitch — tap করে বাছুন",need:"Audience, গড় views আর অন্তত একটা pitch option tap করে বাছুন, profile link ও delivery date দিন।"},
-  hi:{aud:"मेरा audience",avg:"प्रति video औसत views",pitch:"आपकी pitch — tap करके चुनें",need:"Audience, औसत views और कम से कम एक pitch option tap करके चुनें, profile link और delivery date दें।"},
-  ne:{aud:"मेरो audience",avg:"प्रति video औसत views",pitch:"तपाईंको pitch — tap गरेर छान्नुहोस्",need:"Audience, औसत views र कम्तीमा एउटा pitch option tap गरेर छान्नुहोस्, profile link र delivery date दिनुहोस्।"},
+const SEL402: Record<Lang,{aud:string;avg:string;pitch:string;choose:string;need:string}> = {
+  en:{aud:"My audience",avg:"Average views per video",pitch:"Your pitch",choose:"Select",need:"Select your audience, average views and pitch, add your profile link and delivery date."},
+  bn:{aud:"আমার audience",avg:"প্রতি ভিডিওতে গড় views",pitch:"আপনার pitch",choose:"বাছুন",need:"Audience, গড় views আর pitch বাছুন, profile link ও delivery date দিন।"},
+  hi:{aud:"मेरा audience",avg:"प्रति video औसत views",pitch:"आपकी pitch",choose:"चुनें",need:"Audience, औसत views और pitch चुनें, profile link और delivery date दें।"},
+  ne:{aud:"मेरो audience",avg:"प्रति video औसत views",pitch:"तपाईंको pitch",choose:"छान्नुहोस्",need:"Audience, औसत views र pitch छान्नुहोस्, profile link र delivery date दिनुहोस्।"},
 };
 const L273: Record<Lang, Record<string, string>> = {
   en: { notFound: "Campaign not found", all: "All campaigns", closed: "This campaign is closed — applications are no longer accepted.", browseOpen: "Browse open campaigns →", orSave: "or save a search to be alerted about similar ones.",
@@ -297,11 +297,12 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           <form id="apply397-form" onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
             {claim400 && <div className="ok" role="status" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><span style={{ flex: 1, minWidth: 200 }}>{{ en: "You wrote a draft before login. Use it? It replaces the draft saved in this account.", bn: "Login-এর আগে একটা draft লিখেছিলেন। ওটা ব্যবহার করবেন? এই account-এর saved draft বদলে যাবে।", hi: "Login से पहले आपने draft लिखा था। उपयोग करें? इस account का saved draft बदल जाएगा।", ne: "Login अघि तपाईंले draft लेख्नुभएको थियो। प्रयोग गर्ने? यो account को saved draft बदलिन्छ।" }[lang]}</span><button type="button" className="btn btn-purple" style={{ minHeight: 44 }} onClick={() => { const claimed402 = { audience: AUD402.includes(String(claim400.audience)) ? String(claim400.audience) : "", avgViews: AVG402.some(([x]) => x === String(claim400.avgViews)) ? String(claim400.avgViews) : "", chips: Array.isArray((claim400 as any).chips) ? (claim400 as any).chips.filter((x: any) => String(x) in CHIP402) : [], price: "", platform: ["Facebook","TikTok","YouTube"].includes(String(claim400.platform)) ? String(claim400.platform) : "Facebook", platformLink: String(claim400.platformLink || ""), deliveryDate: String(claim400.deliveryDate || "") }; try { localStorage.setItem(draftKey400, JSON.stringify(claimed402)); } catch { setErr("Could not save the draft on this device — your guest draft is kept, please try again."); return; } setF(claimed402); try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>{{ en: "Use draft", bn: "Draft ব্যবহার করুন", hi: "Draft उपयोग करें", ne: "Draft प्रयोग गर्नुहोस्" }[lang]}</button><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>{{ en: "Discard", bn: "বাদ দিন", hi: "हटाएँ", ne: "हटाउनुहोस्" }[lang]}</button></div>}
             {appliedErr401 && <div className="err" role="alert">Could not check whether you already applied — please check My Work before applying again.</div>}{err && <div className="err" role="alert" ref={(el)=>{ el?.scrollIntoView({block:"center",behavior:"smooth"}); }}>{err}</div>}
-            {(() => { const chip402 = (on: boolean): React.CSSProperties => ({ minHeight: 44, padding: "9px 14px", borderRadius: 999, border: on ? "2px solid #6217ee" : "1.5px solid #ddd6fe", background: on ? "#6217ee" : "#fff", color: on ? "#fff" : "#2a1065", fontWeight: 700, fontSize: 14, cursor: "pointer" }); const row402: React.CSSProperties = { display: "flex", flexWrap: "wrap", gap: 8 }; return (<>
-            <div className="field"><span className="lbl" id="aud402">{SEL402[lang].aud}</span><div style={row402} role="group" aria-labelledby="aud402">{AUD402.map((x) => <button key={x} type="button" aria-pressed={f.audience === x} style={chip402(f.audience === x)} onClick={() => setF({ ...f, audience: x })}>{x}</button>)}</div></div>
-            <div className="field"><span className="lbl" id="avg402">{SEL402[lang].avg}</span><div style={row402} role="group" aria-labelledby="avg402">{AVG402.map(([x]) => <button key={x} type="button" aria-pressed={f.avgViews === x} style={chip402(f.avgViews === x)} onClick={() => setF({ ...f, avgViews: x })}>{x}</button>)}</div></div>
-            <div className="field"><span className="lbl" id="pitch402">{SEL402[lang].pitch}</span><div style={row402} role="group" aria-labelledby="pitch402">{Object.keys(CHIP402).map((k) => <button key={k} type="button" aria-pressed={f.chips.includes(k)} style={chip402(f.chips.includes(k))} onClick={() => setF({ ...f, chips: f.chips.includes(k) ? f.chips.filter((x) => x !== k) : [...f.chips, k] })}>{CHIP402[k][lang]}</button>)}</div></div>
-            </>); })()}
+            <div className="field"><label className="lbl" htmlFor="aud402">{SEL402[lang].aud}</label>
+              <select id="aud402" className="input" required value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}><option value="" disabled>{SEL402[lang].choose}</option>{AUD402.map((x) => <option key={x} value={x}>{x}</option>)}</select></div>
+            <div className="field"><label className="lbl" htmlFor="avg402">{SEL402[lang].avg}</label>
+              <select id="avg402" className="input" required value={f.avgViews} onChange={(e) => setF({ ...f, avgViews: e.target.value })}><option value="" disabled>{SEL402[lang].choose}</option>{AVG402.map(([x]) => <option key={x} value={x}>{x}</option>)}</select></div>
+            <div className="field"><label className="lbl" htmlFor="pitch402">{SEL402[lang].pitch}</label>
+              <select id="pitch402" className="input" required value={f.chips[0] ?? ""} onChange={(e) => setF({ ...f, chips: e.target.value ? [e.target.value] : [] })}><option value="" disabled>{SEL402[lang].choose}</option>{Object.keys(CHIP402).map((k) => <option key={k} value={k}>{CHIP402[k][lang]}</option>)}</select></div>
             <div className="field"><label className="lbl" htmlFor="platform354">Platform</label>
               <select id="platform354" className="input" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}><option>Facebook</option><option>TikTok</option><option>YouTube</option></select></div>
             <div className="field"><label className="lbl" htmlFor="plink">{l.plink}</label>
@@ -318,7 +319,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}
                   onClick={() => {
                     // i398 same validator as submit: modal never opens then fails invisibly
-                    if (!f.audience || !f.avgViews || !f.chips.length) { setErr(SEL402[lang].need); return; }
+                    if (!f.audience || !f.avgViews || !f.chips.length) { setErr(SEL402[lang].need); document.getElementById(!f.audience ? "aud402" : !f.avgViews ? "avg402" : "pitch402")?.focus(); return; }
                     if (!/^https:\/\/\S+\.\S+$/.test(f.platformLink.trim())) { setErr(t("applyNeed84")); document.getElementById("plink")?.focus(); return; }
                     if (!f.deliveryDate || f.deliveryDate < todayDhaka314() || (dlIso402 && f.deliveryDate > dlIso402)) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
                     setErr(""); setConfirmOpen(true);
