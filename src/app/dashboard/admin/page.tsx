@@ -15,7 +15,7 @@ import {
   selectApplication239, updatePayoutStatus98, payoutStatus98,
   recordPayoutPayment322, claimPayout402, releasePayoutClaim402, forceReleasePayoutClaim402r9, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322,
   validateReceipt322, trxWarn322, bdtEcho322, groupAccount322, maskAccount322, maskTrx322,
-  orderMoneyState98, orderMoneyState311, centsOf250, briefVersion311, // i402r12 edit base brief
+  orderMoneyState98, orderMoneyState311, centsOf250, moneyKnown402r25, proofAuthorVerdict402r25, briefVersion311, // i402r25 // i402r12 edit base brief
   adminCreateCampaign308, adminUpdateCampaign308, fetchAdminApplications308,
   rejectApplication308, shortlistApplication308, fetchAdminOrders308,
   restoreApplication402, restoreOrderStatus402, // i402 unknown-status recovery
@@ -482,6 +482,9 @@ const ERR309: Record<string, string> = {
   "account-suspended-wallet324": "Suspended account cannot change wallet. / সাসপেন্ড করা অ্যাকাউন্ট ওয়ালেট বদলাতে পারে না।",
   "kill-switch-applies324": "⛔ Kill switch: new applications are paused by the owner. / Kill switch: মালিক নতুন আবেদন বন্ধ রেখেছেন।",
   "kill-switch-withdraw324": "⛔ Kill switch: withdraws are paused by the owner. / Kill switch: মালিক উত্তোলন বন্ধ রেখেছেন।",
+  "kill-unknown402r25": "⛔ Kill switch state UNKNOWN — Save is disabled until it loads. Do NOT send money yet. / Kill switch-এর অবস্থা অজানা — load না হওয়া পর্যন্ত Save বন্ধ, টাকা পাঠাবেন না।",
+  "preflight-unknown402r25": "⛔ Exact preflight could not be verified — Save is disabled. Do NOT send money; close, refresh and reopen the sheet. / Preflight যাচাই হয়নি — Save বন্ধ, টাকা পাঠাবেন না; refresh করে আবার খুলুন।",
+  "order-stale402r25": "⛔ This order changed in another session (amount/views/status differ) — approve blocked from this stale tab. Refresh and re-check before approving. Nothing saved. / অন্য session-এ order বদলেছে — এই পুরনো tab থেকে approve বন্ধ। Refresh করে যাচাই করুন।",
   "kill-switch-payouts324": "⛔ Kill switch: payouts are paused — turn it off in More → Danger zone to record a payment. / Kill switch: পেআউট বন্ধ আছে — পেমেন্ট রেকর্ড করতে More → Danger zone থেকে বন্ধ করুন।",
   "proof-correction-link324": "Correction link must be a public https link. / সংশোধনের লিংক public https হতে হবে।",
   "proof-correction-reason324": "Write the correction reason first (at least 3 characters). / আগে সংশোধনের কারণ লিখুন (কমপক্ষে ৩ অক্ষর)।",
@@ -655,6 +658,37 @@ async function withRateOverride402r14<T>(
     if (!reason402r14 || reason402r14.trim().length < 3) throw e;
     return run(reason402r14.trim());
   }
+}
+// i402r25 author/placement override retry: store names the proof
+// author vs promoter channel (or placement vs standard); owner
+// types the reason (recorded in adminNotes), rerun once. Composes
+// inside the dup/rate wrappers so every gate can prompt.
+async function withAuthorPlacement402r25<T>(
+  run: (authorReason: string, placementReason: string) => Promise<T>,
+  askPrompt397: (msg: string, def?: string) => Promise<string | null>): Promise<T> {
+  let author402r25 = "", placement402r25 = "";
+  for (let i402r25 = 0; i402r25 < 3; i402r25++) {
+    try { return await run(author402r25, placement402r25); }
+    catch (e) {
+      const m402r25 = (e as Error)?.message || "";
+      if (m402r25.startsWith("proof-author-mismatch402r25|") && !author402r25) {
+        const [, proofCh402r25, chans402r25, why402r25, amt402r25] = m402r25.split("|");
+        const reason402r25 = await askPrompt397(
+          `⛔ Proof author does NOT match the promoter channel — another person's post must not be paid.\nProof: ${proofCh402r25 || "unknown"} · promoter channel: ${chans402r25 || "none on record"} · ${why402r25 || ""} · approving ${money308(Number(amt402r25) || 0)}.\nType the override reason ONLY if you verified this is the promoter's own post (recorded) / নিজের পোস্ট যাচাই করলেই override-এর কারণ লিখুন:`, "");
+        if (!reason402r25 || reason402r25.trim().length < 3) throw e;
+        author402r25 = reason402r25.trim(); continue;
+      }
+      if (m402r25.startsWith("proof-placement-override-required402r25|") && !placement402r25) {
+        const [, place402r25, secs402r25, amt402r25] = m402r25.split("|");
+        const reason402r25 = await askPrompt397(
+          `⛔ Logo placement is NOT the standard (upper-left, full duration): placement ${place402r25 || "not recorded"} · logo ${secs402r25 === "0" ? "full duration" : secs402r25 + "s"}. Approving pays ${money308(Number(amt402r25) || 0)} despite this.\nType the override reason to approve anyway (recorded) / তবু approve করতে override-এর কারণ লিখুন:`, "");
+        if (!reason402r25 || reason402r25.trim().length < 3) throw e;
+        placement402r25 = reason402r25.trim(); continue;
+      }
+      throw e;
+    }
+  }
+  return run(author402r25, placement402r25);
 }
 // i338 (1.3) thumbnails: only image-like URLs (or a YouTube poster) are
 // rendered as <img>; a Drive/Facebook page link is never shown as a
@@ -901,6 +935,8 @@ export default function P() {
     await copyText338(p.account, `${p.method} account`);
   };
   const [amtIn, setAmtIn] = useState<Record<string, string>>({});
+  // i402r25 verify checklist ticks per order (recorded on approve)
+  const [verify402r25, setVerify402r25] = useState<Record<string, Record<string, boolean>>>({});
   const [reply, setReply] = useState<Record<string, string>>({});
   const replyIdRef384 = useRef<Record<string, string>>({}); // i384 per-draft id: timeout retry never duplicates
   const [disputeReason319, setDisputeReason319] = useState<Record<string, string>>({}); // i319 required decision reason
@@ -930,18 +966,22 @@ export default function P() {
   // and returns to the Pay button on close; background scroll locks
   // (phone sheet scroll was chaining to the queue behind it).
   const paySheetRef382 = useRef<HTMLDivElement | null>(null);
+  // i402r25 claim generation for the OPEN sheet: every open mints
+  // "<pageLoad>.<gen>"; close/submit release only that generation.
+  const payClaimGen402r25 = useRef("");
   const closePaySheet382 = () => {
     if (busyRef309.current) return; // never close mid money action
     // i402r9 closing without recording: claim stays unless owner
     // explicitly confirms the transfer did NOT happen.
     if (paySheet322) { const id402r9 = paySheet322.id;
+      const gen402r25 = payClaimGen402r25.current; // i402r25 capture THIS sheet's generation
       void confirm309(`⛔ Confirm: transfer did NOT happen?\n${paySheet322.method} ${maskAccount322(paySheet322.account)} · remaining ${money308(payoutRemainingCents322(paySheet322))} · ${paySheet322.holderName || "holder not recorded"}\nOK = release claim, payout payable again. Cancel = claim stays, payout blocked. / টাকা পাঠানো হয়নি নিশ্চিত?`) // i402r19 amount on the double-send gate
         .then(async (ok402r9) => { if (!ok402r9) return;
           // i402r11 claim release is money-sensitive: audit-first,
           // fail-closed (audit fail = claim stays, payout blocked)
           if (!await auditSensitive380("payout.claim-release402r11", id402r9,
             "owner confirmed transfer did NOT happen; own-session claim release")) return;
-          void releasePayoutClaim402(id402r9, claimSession402, true); }); }
+          void releasePayoutClaim402(id402r9, gen402r25, true); }); } // i402r25 old confirm cannot release a reopened sheet's claim
     payPreSeq378.current++; setPaySheet322(null);
   };
   const paySheetOpen382 = !!paySheet322;
@@ -998,11 +1038,17 @@ export default function P() {
   }
   const claimSession402 = claimSessionRef402r12.current;
   const openPaySheet322 = async (p: PayoutDoc) => {
+    // i402r25 fresh claim generation per sheet open
+    const gen402r25 = claimSession402 + "."
+      + Math.random().toString(36).slice(2, 10)
+      + Date.now().toString(36).slice(-4);
+    payClaimGen402r25.current = gen402r25;
     // i402m claim BEFORE the sheet (and account) shows: a second
     // session must never send the same payout externally.
-    try { await claimPayout402(p.id, claimSession402); }
+    try { await claimPayout402(p.id, gen402r25); }
     catch (e402) {
-      if (String((e402 as Error)?.message || "").includes("payout-claimed402")) {
+      if (String((e402 as Error)?.message || "").startsWith("payout-claimed402")) {
+        const heldGen402r25 = String((e402 as Error)?.message || "").split("|")[1] || ""; // i402r25 exact held generation
         // i402r9 durable claim: explicit takeover only after owner
         // confirms the earlier transfer did NOT happen.
         if (!await confirm309(ERR309["payout-claimed402"]
@@ -1013,8 +1059,8 @@ export default function P() {
         // another session's claim can enable a second external send
         if (!await auditSensitive380("payout.claim-force-release402r11", p.id,
           `${p.method} ${maskAccount322(p.account)} ${money308(payoutRemainingCents322(p))} owner confirmed earlier transfer did NOT happen`)) return;
-        try { await forceReleasePayoutClaim402r9(p.id);
-          await claimPayout402(p.id, claimSession402); }
+        try { await forceReleasePayoutClaim402r9(p.id, heldGen402r25); // i402r25 only the confirmed generation
+          await claimPayout402(p.id, gen402r25); }
         catch { setResult362({ ok: false, text: ERR309["payout-claimed402"] }); return; }
       } else if (String((e402 as Error)?.message || "").includes("payout-not-payable402r15")
           || String((e402 as Error)?.message || "").includes("payout-not-found")) {
@@ -1048,7 +1094,9 @@ export default function P() {
   };
   const payPreHard378 = (p: PayoutDoc): string[] => {
     const d378 = payPre378 && payPre378.id === p.id ? payPre378.data : null;
-    if (!d378) return [];
+    // i402r25 preflight unknown/failed = Save disabled (was: enabled
+    // on stale figures, external send then record blocked).
+    if (!d378) return payPre378?.loading ? [] : ["preflight-unknown402r25"];
     const soft378 = ["payout-allocation-stale", "payout-overpay322",
       "payout-amount-invalid322", "payout-duplicate-trxid322"];
     const hard378 = d378.blockers.filter((b) => !soft378.includes(b));
@@ -1085,6 +1133,7 @@ export default function P() {
     .concat(coolingOf324(paySheet322.ownerUid).cooling && payForm322.override324.trim().length < 3
       ? ["wallet-cooling324"] : []) // i324 override reason mandatory while cooling
     .concat(kill324.payouts ? ["kill-switch-payouts324"] : [])
+    .concat(!killLoaded374 ? ["kill-unknown402r25"] : []) // i402r25 unknown kill state disables Save
     .concat(preflight362?.holds[paySheet322.ownerUid || ""] ? ["payout-hold343"] : []) // i362 preflight in sheet too
     .concat(users.find((x) => x.uid === paySheet322.ownerUid)?.suspended ? ["promoter-suspended-payout324"] : [])
     .concat(offline329 ? ["offline329"] : []) : []; // i324 kill switch; i329 offline lock
@@ -1140,14 +1189,14 @@ export default function P() {
         nameMatch: payForm322.nameMatch, accountLast3: payForm322.last3.trim() }, // i353 true tick
         { walletOverrideReason324: payForm322.override324.trim(),
           fxOverrideReason376: fxOverride376,
-          walletChangedReason378, claimSession402 }); // i324+i376+i378 audited overrides; i402m claim
+          walletChangedReason378, claimSession402: payClaimGen402r25.current }); // i402r25 sheet generation
       done322 = true;
     }, { uid: p.ownerUid || "", icon: "💰",
       text: completes ? `Payout sent: ${money308(payCents322)} to your ${p.method}. TrxID ${payForm322.trx.trim()}.`
         : `Partial payout sent: ${money308(payCents322)} to your ${p.method}. Remaining ${money308(remaining - payCents322)} is still payable. TrxID ${payForm322.trx.trim()}.`,
       href: "/dashboard/payment" },
       `${money308(payCents322)} ${p.method} ${maskAccount322(p.account)} Trx ${maskTrx322(payForm322.trx)} ${bdtEcho322(bdtPaisa322)} @${fxNum322}`); // i322 audit masked
-    if (done322) { void releasePayoutClaim402(p.id, claimSession402, true); setPaySheet322(null); // i402r9 receipt recorded // i402m
+    if (done322) { void releasePayoutClaim402(p.id, payClaimGen402r25.current, true); // i402r25 setPaySheet322(null); // i402r9 receipt recorded // i402m
       setCheck338((m) => { const n = { ...m }; delete n[p.id];
         if (run338) persistRun388(runIds338, n); return n; }); } // i338+i390 persist: 48h from last payment, not last tick
   };
@@ -3567,7 +3616,14 @@ export default function P() {
             const amtNoViews338 = amtCents338 > 0 && views === 0;
             const verdictBlock338 = viewsParseErr338 || decreased338 || overCap338 || amtNoViews338;
             const fx338 = Number(fxIn338[o.id]) || 0;
-            const proofUrl338 = o.proof?.liveLink || o.proofLink || "";
+            const proofUrl338 = o.proofLink || o.proof?.liveLink || ""; // i402r25 one truth: submitted proofLink wins
+            const author402r25 = proofUrl338 ? proofAuthorVerdict402r25(proofUrl338,
+              [apps.find((a) => a.id === o.applicationId)?.platformLink,
+                ...Object.values(users.find((u) => u.uid === o.creatorUid)?.socials || {})],
+              o.platform311) : null; // i402r25
+            const ticks402r25 = verify402r25[o.id] || {};
+            const allTicks402r25 = ["author", "logo", "competitor", "views"]
+              .every((k) => ticks402r25[k]); // i402r25
             const logoUrl338 = o.logoLink338 || camp?.assetPack?.logoLink || "";
             const proofWaiting339 = /proof submitted|proof_submitted|submitted|under review/i.test(o.status);
             return <div className={`adm308-card ${item329 === o.id ? "adm329-hit" : ""} ${proofWaiting339 ? stripe339("proof", o.createdAt) : ""}`} id={`adm329-ord-${o.id}`} key={o.id}>
@@ -3577,9 +3633,12 @@ export default function P() {
               {paidCents311 > 0 && <span className="badge green"> 💰 {money308(paidCents311)} already paid out</span>}
               <div className="adm308-muted">Promoter: {o.withName} · Rate ${o.ratePerMillion ?? "—"}/1M
                 {` · Snapshot cap ${o.capCents309 ? money308(o.capCents309) : "unknown"}`}{camp ? ` · Campaign cap $${cap.toFixed(2)}` : ""} · Counted views: {(o.countedViews || 0).toLocaleString("en-US")}
-                · Amount: {money308(centsOf250(o))}{o.deliveryDate ? ` · Due ${o.deliveryDate}` : ""}</div>
-              {(o.proofLink || o.proof?.liveLink) && <div className="adm308-muted">
-                Proof: <a href={safeHref309(o.proof?.liveLink || o.proofLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>live post ↗</a><LinkHost392 url={o.proof?.liveLink || o.proofLink} />
+                · Amount: {o.amountKnown402r25 === false ? "Unknown / অজানা" : money308(centsOf250(o))}{o.deliveryDate ? ` · Due ${o.deliveryDate}` : ""}</div>
+              {proofUrl338 && <div className="adm308-muted">
+                Proof: <a href={safeHref309(proofUrl338)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>live post ↗</a><LinkHost392 url={proofUrl338} />
+                {author402r25?.state === "match" && <span className="badge green"> ✔ author matches channel ({author402r25.proofChannel})</span>}
+                {author402r25?.state === "mismatch" && <span className="badge red"> ⛔ author {author402r25.proofChannel} ≠ promoter channel — approve needs typed override</span>}
+                {author402r25?.state === "unknown" && <span className="badge amber"> ⚠️ author not auto-verifiable — open post, tick checklist</span>}
                 {o.proof?.screenshotLink ? <> · <a href={safeHref309(o.proof.screenshotLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>screenshot ↗</a><LinkHost392 url={o.proof.screenshotLink} /></> : null}
                 {o.proof ? <><br />Placement: {o.proof.placement} · Logo {o.proof.logoSeconds === 0 ? "full duration ✔" : `${o.proof.logoSeconds}s ⚠️ not full duration`}
                   {!(/upper.?left|top.?left/i.test(o.proof.placement || "")) ? " ⚠️ placement is not upper-left — check against standard" : ""}
@@ -3602,9 +3661,23 @@ export default function P() {
                     {fx338 > 0 ? ` · ≈ ${bdtEcho322(Math.round(amt * fx338 * 100))} @ your ৳${fx338}/$1 (display only)` : ""}</span></div>
               </div>
               {/* i402 standard proof/views verification checklist — same every order */}
+              {/* i402r25 checklist ticks, recorded on approve —
+                  approve stays disabled until every tick is on */}
               <div className="adm308-muted" style={{ marginTop: 8, lineHeight: 1.7 }}>
-                <b>Verify / যাচাই:</b> {proofUrl338 ? "✔" : "⛔"} live post link · original logo, upper-left below top bar, ~20% width, first-to-last frame · no competitor logo · counted views read from live post (not screenshot alone) · amount = views/1M × rate, capped {capCents309 > 0 ? money308(capCents309) : "unknown"} · duplicate check {dup338.length ? "⚠️ duplicate found" : "✔ none loaded"}
+                <b>Verify / যাচাই</b> (tick all to approve · amount = views/1M × rate, capped {capCents309 > 0 ? money308(capCents309) : "unknown"} · duplicate {dup338.length ? "⚠️ found" : "✔ none loaded"}):
+                {([["author", "live post opened, author = promoter channel"],
+                  ["logo", "original logo upper-left ~20%, first-to-last frame"],
+                  ["competitor", "no competitor logo"],
+                  ["views", "counted views read from live post"]] as const).map(([k, label]) =>
+                  <label key={k} style={{ display: "flex", gap: 8, alignItems: "center", minHeight: 48, cursor: "pointer" }}>
+                    <input type="checkbox" checked={!!ticks402r25[k]}
+                      style={{ width: 22, height: 22 }}
+                      onChange={(e) => setVerify402r25({ ...verify402r25,
+                        [o.id]: { ...ticks402r25, [k]: e.target.checked } })} />
+                    <span>{label}</span></label>)}
               </div>
+              {proofWaiting339 && !proofUrl338 && <div className="adm308-err" role="alert">
+                ⛔ Status says proof submitted but NO proof link on record — approve is blocked until the promoter submits the live link. / Status submitted কিন্তু proof link নাই — approve বন্ধ।</div>}
               <div className="adm338-thumbs">
                 <Thumb338 label="Proof screenshot / প্রমাণ ছবি" href={o.proof?.screenshotLink || ""}
                   src={o.proof?.screenshotLink && imgTry402r19(o.proof.screenshotLink) ? o.proof.screenshotLink : ""} />{/* i392 never auto-load http/private/credential screenshot hosts; i402r19 extensionless tries too */}
@@ -3812,7 +3885,7 @@ export default function P() {
                 {!o.proofLink && !o.proof?.liveLink && <p className="adm308-muted">No proof submitted yet. / এখনো প্রমাণ জমা হয়নি।</p>}
                 {amtCents338 <= 0 && (o.proofLink || o.proof?.liveLink) && <p className="adm308-muted">⛔ Approve blocked: amount is $0.00 — enter counted views / amount first. / টাকা $0 — আগে views/amount লিখুন।</p>}
                 <div className="adm308-acts">
-                  <button className="btn btn-lime" disabled={!!busy || offline329 || verdictBlock338 || amtCents338 <= 0 || (!o.proofLink && !o.proof?.liveLink)} title={offline329 ? ERR309["offline329"] : amtCents338 <= 0 ? ERR309["approve-amount-zero362"] : undefined} onClick={async () => {
+                  <button className="btn btn-lime" disabled={!!busy || offline329 || verdictBlock338 || amtCents338 <= 0 || !proofUrl338 || !allTicks402r25} title={offline329 ? ERR309["offline329"] : amtCents338 <= 0 ? ERR309["approve-amount-zero362"] : !allTicks402r25 ? "Tick the full verify checklist first / আগে checklist-এর সব tick দিন" : undefined} onClick={async () => {
                     if (!Number.isFinite(views) || views < 0 || !Number.isFinite(amt) || amt < 0) { setResult362({ ok: false, text: "Failed: " + ERR309["invalid-views-amount"] }); return; } // i313 NaN never reaches store
                     // i398 approve ALWAYS confirms with every figure
                     // i402r13 nonstandard logo placement/duration is
@@ -3842,7 +3915,13 @@ export default function P() {
                       }
                     }
                     act("order.proof.approve" + (capOverride311 ? ".cap-override" : ""), o.id,
-                    () => withDupOverride377((dupReason377) => withRateOverride402r14((rateReason402r14) => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311, dupReason377, rateReason402r14), prompt397), prompt397), // i377 registry + i402r14 views×rate gate
+                    () => withDupOverride377((dupReason377) => withRateOverride402r14((rateReason402r14) => withAuthorPlacement402r25((authorReason402r25, placementReason402r25) => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311, dupReason377, rateReason402r14,
+                      { authorOverrideReason402r25: authorReason402r25,
+                        placementOverrideReason402r25: placementReason402r25,
+                        attestation402r25: `author+logo+competitor+views ticked; author=${author402r25?.state || "unknown"} ${author402r25?.proofChannel || ""}`,
+                        expectedPrev402r25: { amountCents: centsOf250(o),
+                          countedViews: o.countedViews || 0, status: o.status } }),
+                      prompt397), prompt397), prompt397), // i402r25 author/placement/attestation/CAS
                     { uid: o.creatorUid, icon: "✅", text: `Proof approved for "${o.campaignTitle || o.title}" — ${money308(Math.round(amt * 100))} is now in your available balance.`, href: "/dashboard/payment" }, `${Math.floor(views)} views, ${money308(Math.round(amt * 100))}`); }}>
                     ✔ Approve {money308(amtCents338)} · {viewsEcho338(views)} views</button>
                   {/* i375 views-only truly leaves amountCents untouched
@@ -4047,7 +4126,7 @@ export default function P() {
                   aria-label={`Select payout ${money308(remain322)} ${p.method} ${maskAccount322(p.account)} for bulk processing`}
                   checked={(sel339.payouts || []).includes(p.id)}
                   onChange={(e) => toggleSel339("payouts", p.id, e.target.checked)} />}
-              <b>{money308(centsOf250(p))}</b> <SB329 status={p.status} /><ItemLink329 id={p.id} />
+              <b>{p.amountKnown402r25 === false ? "Unknown / অজানা" : money308(centsOf250(p))}</b> <SB329 status={p.status} /><ItemLink329 id={p.id} />
               {st === "pending" && <> <AgeChip339 kind="payout" createdAt={p.createdAt} /></>}
               {run338 && p.id === nextRunId338 && <span className="badge green">▶ Next / পরেরটা</span>}
               {paid322 > 0 && st !== "paid" && <span className="badge amber">আংশিক পেইড · Partially paid</span>}
@@ -5169,7 +5248,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
               {result362.ok ? "✔" : "⛔"} {result362.text}</div>}
             {unconfirmed329 && <div className="adm329-unconfirmed" role="alert">
               <b>⚠️ Unconfirmed / অনিশ্চিত:</b> {unconfirmed329.label} · {unconfirmed329.target} — may already have saved. Do NOT pay again before rechecking. / যাচাই না করে আবার পেমেন্ট নয়।</div>}
-            <p className="adm308-muted">{paySheet322.method} · {paySheet322.holderName || "—"} · Request {money308(centsOf250(paySheet322))}
+            <p className="adm308-muted">{paySheet322.method} · {paySheet322.holderName || "—"} · Request {paySheet322.amountKnown402r25 === false ? "Unknown / অজানা" : money308(centsOf250(paySheet322))}
               {payoutPaidCents322(paySheet322) > 0 && <> · Paid so far {money308(payoutPaidCents322(paySheet322))} · <b>Remaining {money308(payoutRemainingCents322(paySheet322))}</b></>}
               <br /></p>
             <div className="adm322-copy">

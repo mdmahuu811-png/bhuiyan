@@ -122,13 +122,22 @@ export function suggestedAmountCents402r14(views: number, rateCents: number): nu
     ? Math.ceil(views * rateCents / 1000000) : 0;
 }
 export function amountRateGate402r14(input: { views: number;
-    amountCents: number; rateCents: number; overrideReason?: string }): {
+    amountCents: number; rateCents: number; overrideReason?: string;
+    capCents402r25?: number }): {
   ok: boolean; suggestedCents: number; rateCents: number } {
   const suggestedCents = suggestedAmountCents402r14(input.views, input.rateCents);
   const override402r14 = String(input.overrideReason || "").trim();
+  // i402r25 formula EQUALITY, not just a ceiling: underpaying below
+  // views x rate passed silently before. Either direction beyond
+  // 1c rounding needs the typed override (cap-capped amounts pass
+  // capCents402r25 so amount == min(suggested, cap) is the formula).
+  const formula402r25 = (input as { capCents402r25?: number }).capCents402r25
+    && (input as { capCents402r25?: number }).capCents402r25! > 0
+    ? Math.min(suggestedCents, (input as { capCents402r25?: number }).capCents402r25!)
+    : suggestedCents;
   const ok = input.amountCents <= 0 || override402r14.length >= 3
     || (input.rateCents > 0 && suggestedCents > 0
-      && input.amountCents <= suggestedCents + 1); // +1c rounding
+      && Math.abs(input.amountCents - formula402r25) <= 1); // +-1c rounding
   return { ok, suggestedCents, rateCents: input.rateCents };
 }
 export type Trunc311<T> = T[] & { truncated311?: boolean };
@@ -749,7 +758,7 @@ export async function selectApplication239(adminUid: string, applicationId: stri
   }), 8000);
   return orderId;
 }
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string; recount341?: { status: string; note: string; at: string }; recountHistory385?: { status: string; note: string; at: string; prevStatus: string; prevAmountCents386?: number; newAmountCents386?: number; registry387?: string; prevViews402r19?: number; newViews402r19?: number }[]; revisionHistory387?: { note: string; at: string; prevStatus: string; amountCents: number }[]; proofApprovedAt308?: string; proofSubmittedAt402?: string }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string; recount341?: { status: string; note: string; at: string }; recountHistory385?: { status: string; note: string; at: string; prevStatus: string; prevAmountCents386?: number; newAmountCents386?: number; registry387?: string; prevViews402r19?: number; newViews402r19?: number }[]; revisionHistory387?: { note: string; at: string; prevStatus: string; amountCents: number }[]; proofApprovedAt308?: string; proofSubmittedAt402?: string; amountKnown402r25?: boolean }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
 // i319 (0.8) adminNote/adminFlag are admin-only surface: promoter-facing
 // reads never carry them in the mapped object (internal notes now live in
 // the admin-only adminNotes collection; legacy order.adminNote values are
@@ -757,7 +766,7 @@ export type OrderDoc = { id: string; title: string; withName: string; status: st
 // i391 admin never sees a fake demo state for a missing-status order
 function mapOrder(id: string, d: Record<string, unknown>, admin319 = false): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status") || (admin319 ? "unknown (no status)" : "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status") || (admin319 ? "unknown (no status)" : "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, amountKnown402r25: moneyKnown402r25(d), applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
       : Number.isInteger(d.ratePerMillionCents239) && Number(d.ratePerMillionCents239) > 0 ? Number(d.ratePerMillionCents239) / 100 : undefined, // i308 order stores cents239
       countedViews: typeof d.countedViews === "number" && Number.isFinite(d.countedViews) ? Math.max(0, d.countedViews) : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests), campaignTitle: s("campaignTitle") || undefined,
     adminNote: admin319 ? s("adminNote") || undefined : undefined,
@@ -875,6 +884,10 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
       const prev402 = (snap.data().proof && typeof snap.data().proof === "object")
         ? snap.data().proof as Record<string, unknown> : {};
       sync402.proof = { ...prev402, ...(proofPatch324 || {}), liveLink: clean.proofLink };
+    } else if (proofPatch324 && String(proofPatch324.liveLink || "").trim()) {
+      // i402r25 liveLink-only submit: stamp the ONE truth field too,
+      // so no surface ever reads a different post than the registry.
+      sync402.proofLink = String(proofPatch324.liveLink).trim();
     }
     if (["Proof submitted", "proof_submitted"].includes(String(clean.status || "")))
       sync402.proofSubmittedAt402 = serverTimestamp();
@@ -1396,10 +1409,16 @@ export async function setDisputeStatus(_id: string, _status: string): Promise<ne
 export const centsOf250 = (d: { amountCents?: unknown; amount?: unknown }): number =>
   Number.isInteger(d.amountCents) ? Math.max(0, Number(d.amountCents))
   : Math.round(Math.max(0, Number.isFinite(Number(d.amount)) ? Number(d.amount) : 0) * 100);
+// i402r25 unknown money is NOT $0.00: a record with neither integer
+// amountCents nor a finite amount has UNKNOWN money (display
+// "Unknown"), a recorded 0 is a confirmed $0.00, N/A stays "—".
+export const moneyKnown402r25 = (d: { amountCents?: unknown; amount?: unknown }): boolean =>
+  Number.isInteger(d.amountCents)
+  || (typeof d.amount === "number" && Number.isFinite(d.amount));
 export type PayoutReceipt322 = { trxId: string; paidAt: string; bdtPaisa: number; fxRate: number;
   method: string; usdCents: number; nameMatch: boolean; accountLast3: string }; // i322 (0.3) one sent payment
 export type PayoutDoc = { id: string; amount: number; amountCents?: number; method: string; account: string; status: string; createdAt?: string; reference?: string; holderName?: string; ownerUid?: string;
-  paidCents322?: number; receipts322?: PayoutReceipt322[]; grossCents234?: number }; // i324 declared snapshot (recomputed at create); i152 no fee field: gross is the amount; i322 paid-so-far + receipts
+  paidCents322?: number; receipts322?: PayoutReceipt322[]; grossCents234?: number; amountKnown402r25?: boolean }; // i324 declared snapshot (recomputed at create); i152 no fee field: gross is the amount; i322 paid-so-far + receipts
 // Iteration 98 strict status enums (AI Studio/Duck brainstorm): exact
 // normalised tokens only — "unpaid" is not paid, "incomplete" is not
 // completed, "not selected" is not selected. One money definition:
@@ -1809,10 +1828,15 @@ export const proofRegistryId377 = (canonical: string): string =>
   `pr-${hash311(canonical)}`; // i378 legacy i377 doc id (read-only compat)
 export const proofRegistryId378 = (fingerprint: string): string =>
   `pr2-${sha256Hex378(fingerprint)}`;
-const proofLinkOf378 = (d: Record<string, unknown>): string =>
-  (d.proof && typeof d.proof === "object"
-    ? String((d.proof as Record<string, unknown>).liveLink || "") : "")
-  || String(d.proofLink || "");
+// i402r25 ONE proof-link truth everywhere (registry, dispute,
+// card): the submitted proofLink wins; proof.liveLink is only the
+// legacy fallback. Before, registry read liveLink first while
+// dispute read proofLink first — two posts could be judged.
+export const proofLinkTruth402r25 = (d: Record<string, unknown>): string =>
+  String(d.proofLink || "").trim()
+  || (d.proof && typeof d.proof === "object"
+    ? String((d.proof as Record<string, unknown>).liveLink || "").trim() : "");
+const proofLinkOf378 = proofLinkTruth402r25;
 export const proofCanonicalOf377 = (d: Record<string, unknown>): string =>
   canonicalProofUrl338(proofLinkOf378(d));
 export const proofFingerprintOf378 = (d: Record<string, unknown>): string =>
@@ -6118,14 +6142,25 @@ export async function claimPayout402(id: string, session402: string) {
     const now402 = Date.now();
     if (snap402.exists()) {
       const c402 = snap402.data();
-      if (String(c402.session402 || "") !== session402)
-        throw new Error("payout-claimed402"); // i402r9 no expiry takeover
+      const held402r25 = String(c402.session402 || "");
+      // i402r25 claim generation: session402 = "<pageLoad>.<sheetGen>".
+      // Same page load re-claiming (sheet reopened) replaces its own
+      // generation; a different page load is blocked, and the error
+      // names the exact held generation so force-release can only
+      // delete THAT claim, never a newer one.
+      const sameLoad402r25 = held402r25.split(".")[0]
+        === session402.split(".")[0] && held402r25 !== "";
+      if (held402r25 !== session402 && !sameLoad402r25)
+        throw new Error("payout-claimed402|" + held402r25); // i402r9 no expiry takeover
     }
     tx.set(ref402, { payoutId: id, session402,
       expiresMs402: now402 + 365 * 24 * 60 * 60e3 /* i402r9 durable */, updatedAt: serverTimestamp() });
   }), 8000);
   if (orphan402r18) throw new Error(orphan402r18); // i402r18
 }
+// i402r25 release deletes ONLY the exact sheet generation named:
+// an old close-confirm resolving after the sheet reopened (new
+// generation) can no longer release the live claim (double-send).
 export async function releasePayoutClaim402(id: string, session402: string,
     confirmNotSent402r9 = false) {
   if (!confirmNotSent402r9) return; // i402r9 explicit confirm only
@@ -6143,11 +6178,30 @@ export async function releasePayoutClaim402(id: string, session402: string,
 }
 // i402r9 explicit takeover release: caller MUST have confirmed with
 // the owner that the earlier transfer did NOT happen.
-export async function forceReleasePayoutClaim402r9(id: string) {
+export async function forceReleasePayoutClaim402r9(id: string,
+    expectedSession402r25 = "") {
   const { db } = await import("@/lib/firebase");
-  const { doc, deleteDoc } = await import("firebase/firestore");
-  await timeout(deleteDoc(doc(db, "payoutClaims402", id)), 8000);
+  const { doc, runTransaction } = await import("firebase/firestore");
+  // i402r25 conditional: only the claim generation the owner
+  // confirmed about may be force-released. If a newer claim landed
+  // meanwhile (another takeover already sending), refuse instead
+  // of deleting it unconditionally.
+  await timeout(runTransaction(db, async (tx) => {
+    const ref402r25 = doc(db, "payoutClaims402", id);
+    const snap402r25 = await tx.get(ref402r25);
+    if (!snap402r25.exists()) return;
+    if (expectedSession402r25
+        && String(snap402r25.data().session402 || "") !== expectedSession402r25)
+      throw new Error("payout-claimed402|"
+        + String(snap402r25.data().session402 || ""));
+    tx.delete(ref402r25);
+  }), 8000);
 }
+// i402r25 own-claim test: exact sheet generation, or the page-load
+// base that owns any of its sheet generations (status buttons
+// outside the sheet pass the base).
+export const claimOwns402r25 = (held: string, mine: string): boolean =>
+  !!held && !!mine && (held === mine || held.startsWith(mine + "."));
 export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
   opts324?: { walletOverrideReason324?: string; fxOverrideReason376?: string;
     walletChangedReason378?: string; claimSession402?: string }) { // i378 request-vs-saved wallet ack
@@ -6179,8 +6233,9 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
         throw new Error("payout-claim-required402r15");
       if (claimSnap402.exists()) {
         const c402 = claimSnap402.data();
-        if (String(c402.session402 || "") !== String(opts324?.claimSession402 || ""))
-          throw new Error("payout-claimed402"); // i402r9 original session only, any age
+        if (!claimOwns402r25(String(c402.session402 || ""),
+            String(opts324?.claimSession402 || "")))
+          throw new Error("payout-claimed402"); // i402r9 original session only, any age; i402r25 sheet generation
       }
       const st371 = payoutStatus98(String(d.status || "")); // i371 legacy variants too
       if (st371 === "paid") throw new Error("payout-terminal-paid268"); // completed/success/sent
@@ -6301,7 +6356,7 @@ export async function recordPayoutPayment322(id: string, input: ReceiptInput322,
         // claim guard on the receipt shape too (was: status moves
         // mirrored, receipt shape not — a stale tab could record a
         // second send while another session held the claim).
-        claimSession402: String(opts324?.claimSession402 || "").slice(0, 80),
+        claimSession402: String(claimSnap402.data().session402 || opts324?.claimSession402 || "").slice(0, 80), // i402r25 stamp held generation (rules mirror)
         updatedAt: serverTimestamp() });
       if (!Number.isInteger(u324.payoutReservedCents234)) // i324 legacy counter seeded exact
         tx.set(doc(db, "users", owner), { payoutReservedCents234: integrity324.heldCents }, { merge: true });
@@ -6372,7 +6427,8 @@ export async function updatePayoutStatus98(id: string, status: string, opts402?:
     // non-claimant session blocks — flipping a claimed payout to
     // processing under the sender hid the in-flight state.
     if (claimSnap402r12.exists()
-        && String(claimSnap402r12.data().session402 || "") !== String(opts402?.claimSession402 || ""))
+        && !claimOwns402r25(String(claimSnap402r12.data().session402 || ""),
+            String(opts402?.claimSession402 || ""))) // i402r25 own sheet generation
       throw new Error("payout-claimed402");
     const wasFailed = payoutStatus98(String(d.status || "")) === "failed"; // i371 legacy failure/declined terminal
     const nowFailed = ["failed", "returned", "rejected", "cancelled", "canceled"].includes(status.toLowerCase());
@@ -6413,7 +6469,9 @@ export async function updatePayoutStatus98(id: string, status: string, opts402?:
       // i402r12 rules read this to match the claim doc pre-write;
       // written only on failed-class moves, never on processing
       ...((nowFailed || claimSnap402r12.exists()) && opts402?.claimSession402
-        ? { claimSession402: String(opts402.claimSession402).slice(0, 80) } : {}) }); // i402r15 session written when a claim exists (rules mirror); unclaimed moves stay old-rules compatible
+        ? { claimSession402: String(claimSnap402r12.exists()
+            ? claimSnap402r12.data().session402 || opts402.claimSession402
+            : opts402.claimSession402).slice(0, 80) } : {}) }); // i402r25 stamp held generation // i402r15 session written when a claim exists (rules mirror); unclaimed moves stay old-rules compatible
     if (nowFailed && claimSnap402r12.exists())
       tx.delete(doc(db, "payoutClaims402", id)); // i402r12 own claim consumed by the fail
     if (uRef && release250 && pSnap324) {
@@ -7736,6 +7794,42 @@ export function applicationChannelDup402r24(
   }
   return out;
 }
+// i402r25 proof author/channel truth: another person's viral post
+// must not be paid. The proof link's own channel identity (TikTok
+// @handle, FB page, YT @channel) is compared with the promoter's
+// application channel link + saved socials, and the proof platform
+// with the order's chosen platform. Mismatch blocks approve until
+// a typed override reason; unknowable author (YT watch link) is
+// "unknown", never a false green — the checklist tick covers it.
+export function proofAuthorVerdict402r25(proofLink: string,
+    channelLinks: (string | undefined)[], platform311?: string):
+    { state: "match" | "mismatch" | "unknown"; proofChannel: string;
+      channels: string[]; reason: string } {
+  const known402r25 = (c: string) =>
+    /^(facebook|tiktok|youtube|instagram)\.com\//.test(c) ? c : "";
+  const proofChannel = known402r25(canonicalChannel341(proofLink));
+  const channels = [...new Set(channelLinks
+    .map((l) => known402r25(canonicalChannel341(l || "")))
+    .filter(Boolean))];
+  const host402r25 = proofChannel.split("/")[0].replace(".com", "");
+  const want402r25 = String(platform311 || "").trim().toLowerCase();
+  if (host402r25 && want402r25
+      && ["facebook", "tiktok", "youtube", "instagram"].includes(want402r25)
+      && host402r25 !== want402r25)
+    return { state: "mismatch", proofChannel, channels,
+      reason: `platform ${host402r25} != chosen ${want402r25}` };
+  if (!proofChannel || !channels.length)
+    return { state: "unknown", proofChannel, channels, reason: "" };
+  if (channels.includes(proofChannel))
+    return { state: "match", proofChannel, channels, reason: "" };
+  // same host, different handle = another person's post
+  const sameHost402r25 = channels.some((c) =>
+    c.split("/")[0] === proofChannel.split("/")[0]);
+  return sameHost402r25
+    ? { state: "mismatch", proofChannel, channels,
+        reason: `author ${proofChannel} != promoter channel ${channels.join(", ")}` }
+    : { state: "unknown", proofChannel, channels, reason: "" };
+}
 // i329 (0.9) applications: waiting (applied) segment first oldest,
 // then decided; shortlisted first within page. 50/page cursor.
 export async function fetchAdminApplications308(cursor329?: AdminCursor329 | null):
@@ -7865,7 +7959,12 @@ export async function fetchAdminExpectedViews338(applicationIds: string[]):
 // i308 counted views + amount: admin confirms real counted views; amount
 // is integer cents, capped by caller at budget/creatorsNeeded. Ledger
 // entry appended every time; correction allowed only before paid.
-export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean, capCents309 = 0, overrideCap311 = false, dupOverrideReason377 = "", rateOverrideReason402r14 = "") { // i376 freeze; i377 registry override; i402r14 rate override
+export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean, capCents309 = 0, overrideCap311 = false, dupOverrideReason377 = "", rateOverrideReason402r14 = "",
+    opts402r25?: { authorOverrideReason402r25?: string;
+      placementOverrideReason402r25?: string;
+      attestation402r25?: string;
+      expectedPrev402r25?: { amountCents: number; countedViews: number;
+        status: string } }) { // i402r25 author/placement/attestation/CAS // i376 freeze; i377 registry override; i402r14 rate override
   if (!Number.isInteger(views) || views < 0 || !Number.isInteger(amountCents) || amountCents < 0)
     throw new Error("invalid-views-amount");
   // i375 amount-needs-views is enforced in-tx: a views-only save that
@@ -7890,6 +7989,46 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     // Reject the cancel first, then approve.
     if (approve && String(d.cancelRequestStatus || "") === "requested")
       throw new Error("cancel-pending402r15");
+    // i402r25 stale-tab CAS: approving from an old tab whose saved
+    // amount/views/status no longer match the live order must not
+    // silently re-decide money another session already moved.
+    const exp402r25 = opts402r25?.expectedPrev402r25;
+    if (approve && exp402r25
+        && (centsOf250(d) !== exp402r25.amountCents
+          || (typeof d.countedViews === "number" ? d.countedViews : 0)
+            !== exp402r25.countedViews
+          || normStatus98(String(d.status || ""))
+            !== normStatus98(exp402r25.status)))
+      throw new Error(`order-stale402r25|${centsOf250(d)}|${typeof d.countedViews === "number" ? d.countedViews : 0}|${String(d.status || "").slice(0, 40)}`);
+    // i402r25 proof author + placement gates (approve only): read
+    // the application channel + promoter socials fresh in-tx.
+    if (approve) {
+      const appSnap402r25 = typeof d.applicationId === "string" && d.applicationId
+        ? await tx.get(doc(db, "applications", d.applicationId)) : null;
+      const userSnap402r25 = typeof d.creatorUid === "string" && d.creatorUid
+        ? await tx.get(doc(db, "users", d.creatorUid)) : null;
+      const socials402r25 = userSnap402r25?.exists()
+        && userSnap402r25.data().socials
+        && typeof userSnap402r25.data().socials === "object"
+        ? Object.values(userSnap402r25.data().socials as Record<string, unknown>)
+            .map((v) => String(v || "")) : [];
+      const verdict402r25 = proofAuthorVerdict402r25(
+        proofLinkTruth402r25(d),
+        [appSnap402r25?.exists()
+          ? String(appSnap402r25.data().platformLink || "") : "",
+          ...socials402r25],
+        String(d.platform311 || ""));
+      if (verdict402r25.state === "mismatch"
+          && String(opts402r25?.authorOverrideReason402r25 || "").trim().length < 3)
+        throw new Error(`proof-author-mismatch402r25|${verdict402r25.proofChannel}|${verdict402r25.channels.join(",")}|${verdict402r25.reason}|${amountCents}`);
+      const proof402r25 = (d.proof && typeof d.proof === "object")
+        ? d.proof as Record<string, unknown> : null;
+      if (proof402r25
+          && (!(/upper.?left|top.?left/i.test(String(proof402r25.placement || "")))
+            || Number(proof402r25.logoSeconds ?? -1) !== 0)
+          && String(opts402r25?.placementOverrideReason402r25 || "").trim().length < 3)
+        throw new Error(`proof-placement-override-required402r25|${String(proof402r25.placement || "not recorded").slice(0, 40)}|${String(proof402r25.logoSeconds ?? "unknown")}|${amountCents}`);
+    }
     if (approve && !["proof submitted", "submitted", "under review", "approved", "proof approved", "pending payment", "payment pending"].includes(st309)) // i402 "proof approved" = approved everywhere else (pending/frozen/seed) but approve refused it — money held with no release path; dead "proof_submitted" dropped (normStatus98 already spaced it)
       throw new Error("proof-not-submitted309"); // approve only real submitted proof (or correction)
     // i377 approve releases money: canonical proof link must register
@@ -7962,7 +8101,8 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     // unknown rate needs a typed override reason, recorded below.
     const rateGate402r14 = approve ? amountRateGate402r14({ views,
       amountCents, rateCents: rateCentsOfOrder402r14(d),
-      overrideReason: rateOverrideReason402r14 }) : null;
+      overrideReason: rateOverrideReason402r14,
+      capCents402r25: cap309 > 0 ? cap309 : undefined }) : null; // i402r25 formula = min(views x rate, cap)
     if (rateGate402r14 && !rateGate402r14.ok)
       throw new Error(`approve-rate-override-required402r14|${amountCents}|${rateGate402r14.suggestedCents}|${rateGate402r14.rateCents}|${views}`);
     // i402r12 typed cap-override (owner typed the exact amount, act
@@ -7998,6 +8138,14 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     const rateOverride402r14 = cutSafe384(
       String(rateOverrideReason402r14 || "").trim(), 300);
     const noteAll402r14 = cutSafe384([note319,
+      // i402r25 checklist attestation + author/placement overrides
+      // are recorded with the approve, never just shown as text.
+      approve && opts402r25?.attestation402r25
+        ? `[verify402r25 ${cutSafe384(opts402r25.attestation402r25, 160)}]` : "",
+      approve && String(opts402r25?.authorOverrideReason402r25 || "").trim()
+        ? `[author-override402r25] ${cutSafe384(String(opts402r25?.authorOverrideReason402r25 || "").trim(), 200)}` : "",
+      approve && String(opts402r25?.placementOverrideReason402r25 || "").trim()
+        ? `[placement-override402r25] ${cutSafe384(String(opts402r25?.placementOverrideReason402r25 || "").trim(), 200)}` : "",
       rateOverride402r14
         ? `[rate-override402r14 amount ${amountCents} views ${views} rateCents ${rateGate402r14?.rateCents ?? 0} suggested ${rateGate402r14?.suggestedCents ?? 0}] ${rateOverride402r14}`
         : ""].filter(Boolean).join(" "), 500);
@@ -8018,7 +8166,9 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     // storage, so retry without the note anywhere and say so honestly.
     const code319 = String((e319 as { code?: string })?.code || (e319 as Error)?.message || "");
     if (!/permission-denied|PERMISSION_DENIED/.test(code319)) throw e319;
-    if (!note319 && !String(rateOverrideReason402r14 || "").trim()) // i377 approve denied with no note write = registry rules pending; nothing saved
+    if (!note319 && !String(rateOverrideReason402r14 || "").trim()
+        && !opts402r25?.attestation402r25 && !opts402r25?.authorOverrideReason402r25
+        && !opts402r25?.placementOverrideReason402r25) // i402r25 attestation note write denied = note fallback, not registry // i377 approve denied with no note write = registry rules pending; nothing saved
       if (approve) throw new Error("proof-registry-rules-pending377");
       throw e319;
     try { await run319(false); }
@@ -8343,6 +8493,7 @@ export async function decideCancel308(order: OrderDoc, approve: boolean) {
 function mapPayout329(id: string, d: Record<string, unknown>): PayoutDoc {
   const ca = d.createdAt as { toDate?: () => Date } | string | undefined;
   return { id, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined,
+    amountKnown402r25: moneyKnown402r25(d),
     amount: centsOf250(d) / 100, method: String(d.method || ""),
     account: String(d.account || ""), status: String(d.status || "unknown"), // i391 missing status is unknown-held, never labelled requested
     ownerUid: String(d.ownerUid || ""),
