@@ -8136,3 +8136,30 @@ html[data-theme="dark"] .ifto58-composer .ifto194-mic{color:#a8b3c7}
  .camp404-details{font-size:12.5px}
  .camp404-apply{font-size:13px;padding:0 8px}
 }
+
+/* i402 Sample2 fit fix (visual FAIL clipping): old .camp h3/p margins
+   outranked row styles and content exceeded fixed 118px + overflow
+   hidden, cutting Apply/slots/logo. Row now auto-height compact
+   ~132px, no clipping, subtitle merged out, everything centered. */
+html body .camp404{height:auto!important;min-height:132px!important;max-height:none!important;overflow:visible!important;align-items:center!important;padding:12px 14px!important;box-sizing:border-box!important}
+html body .camp404-logo{align-self:center!important;justify-self:center;width:84px!important;height:84px!important;margin:0!important}
+html body .camp404-main{align-self:center!important;justify-content:center!important;min-width:0}
+html body .camp404-title{margin:0!important;font-size:16.5px!important;line-height:1.15!important}
+html body .camp404-sub{display:none!important}
+html body .camp404-rate{margin:5px 0 0!important;line-height:1.15!important;white-space:nowrap}
+html body .camp404-meta{margin:4px 0 0!important;line-height:1.25!important;font-size:11.5px!important;flex-wrap:wrap!important;white-space:normal!important;overflow:visible!important}
+html body .camp404-actions{align-self:center!important;gap:7px!important}
+html body .camp404-toprow{line-height:1.2}
+html body .camp404-details{padding:3px 2px!important;line-height:1.2}
+html body .camp404-apply{min-height:42px!important;height:42px!important;line-height:1!important;box-sizing:border-box!important}
+@media(max-width:640px){
+ html body .camp404{min-height:124px!important;padding:11px 12px!important}
+ html body .camp404-logo{width:70px!important;height:70px!important}
+ html body .camp404-title{font-size:15.5px!important}
+ html body .camp404-meta{font-size:10.5px!important}
+}
+@media(max-width:380px){
+ html body .camp404{min-height:118px!important;padding:10px!important}
+ html body .camp404-logo{width:60px!important;height:60px!important}
+ html body .camp404-title{font-size:14.5px!important}
+}
