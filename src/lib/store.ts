@@ -6869,6 +6869,17 @@ export async function adminCorrectProof324(orderId: string, link: string, reason
       // post; re-verify from proof review. paidCents311 stays as the
       // money-out record (typed ack above); proofApprovedAt cleared.
       status: "proof submitted", countedViews: 0, amountCents: 0, amount: 0,
+      // i402r27 rules orderMoneyGuard338: counted views may go DOWN
+      // only inside a recount-history append that does not raise the
+      // amount — record the reset there or rules deny the correction.
+      recountHistory385: [...(Array.isArray(d.recountHistory385)
+          ? d.recountHistory385 as unknown[] : []).slice(-19),
+        { status: "proof-correction402r27",
+          note: cutSafe384(reason.trim(), 500),
+          at: new Date().toISOString(),
+          prevStatus: String(d.status || ""),
+          prevAmountCents386: prevAmount402r27, newAmountCents386: 0,
+          prevViews402r19: prevViews402r27, newViews402r19: 0 }],
       proofApprovedAt308: "", proofSubmittedAt402: serverTimestamp(),
       proofVersions324: versions324, updatedAt: serverTimestamp() });
   }), 8000);
@@ -8191,6 +8202,7 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
   const { auth, db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp, collection, query, where, limit } = await import("firebase/firestore");
   const note319 = cutSafe384(note.trim(), 500);
+  let approveToken402r27 = ""; // i402r27 returned to act() for exactly-once notify
   const run319 = (withNote319: boolean) => timeout(runTransaction(db, async (tx) => { // i309 fresh state + ledger, never stale UI
     const snap = await tx.get(doc(db, "orders", order.id));
     if (!snap.exists()) throw new Error("order-not-found");
@@ -8382,7 +8394,12 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
         : overrideCap402r12 > 0 ? { capCents309: overrideCap402r12 } : {}), // snapshot derived/typed-override cap i402r12
       // i309 "pending payment" is the available/withdrawable state in
       // Earnings+Wallet; plain "approved" there means still pending.
-      ...(approve ? { status: "pending payment", proofApprovedAt308: new Date().toISOString() } : {}),
+      ...(approve ? { status: "pending payment", proofApprovedAt308: new Date().toISOString(),
+        // i402r27 deterministic approve token: identical retry (same
+        // amount/views/post) re-notifies deduped exactly once; a
+        // changed amount/views/post is a new event, new token.
+        approveToken402r27: (approveToken402r27 =
+          `ntok402r27-approve-${hash311(`${order.id}|${amountCents}|${views}|${canonical377}`)}`) } : {}),
       updatedAt: serverTimestamp(),
     });
     // i319 (0.8) internal note moves to admin-only adminNotes/{orderId}
@@ -8438,6 +8455,7 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     }
     throw new Error("admin-note-rules-pending319"); // views saved, note NOT saved
   }
+  return approveToken402r27; // i402r27 "" on views-only (no notify)
 }
 // i377 one-tap seed: register proofs of already money-released orders
 // (pre-registry approvals) so a duplicate submitted later blocks.
@@ -8632,11 +8650,12 @@ export async function seedProofRegistry377(): Promise<ProofRegistrySeed377> {
   return { scanned: rows.length, registered: registered398, already,
     truncated: truncated402r22, duplicates, failed398 }; // i402r22
 }
-export async function requestRevision308(id: string, note: string) {
+export async function requestRevision308(id: string, note: string): Promise<string> { // i402r27 notify token
   const noteErr387 = revisionPlan387("submitted", note); // i387 note bounds
   if (!noteErr387.ok) throw new Error(noteErr387.error);
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  let token402r27 = "";
   await timeout(runTransaction(db, async (tx) => { // i309 revision only from submitted proof
     const snap = await tx.get(doc(db, "orders", id));
     if (!snap.exists()) throw new Error("order-not-found");
@@ -8644,12 +8663,23 @@ export async function requestRevision308(id: string, note: string) {
       throw new Error("cancel-pending402r15"); // i402r15 decide the cancel first
     const plan387 = revisionPlan387(String(snap.data().status || ""), note);
     if (!plan387.ok) throw new Error(plan387.error); // i387 fresh status
+    // i402r27 timeout-retry: same revision already requested with the
+    // same note = return the stamped token, act() re-notifies deduped
+    // exactly once (no duplicate history entry, no lost notice).
+    if (normStatus98(String(snap.data().status || "")) === "revision requested"
+        && String(snap.data().adminNote || "") === cutSafe384(note.trim(), 500)) {
+      token402r27 = notifyTokenOf402r27(snap.data().revisionToken402r27,
+        `revision:${id}:${cutSafe384(note.trim(), 500)}:${Array.isArray(snap.data().revisionHistory387) ? snap.data().revisionHistory387.length : 0}`);
+      return;
+    }
+    token402r27 = notifyToken402r27();
     // i387 revision history: repeat revisions used to overwrite
     // adminNote with no count/trail, so round 1 vs round 5 (and
     // what was asked each time) was invisible to the owner.
     const hist387 = Array.isArray(snap.data().revisionHistory387)
       ? snap.data().revisionHistory387 as unknown[] : [];
     tx.update(doc(db, "orders", id), { status: "Revision requested",
+      revisionToken402r27: token402r27,
       adminNote: cutSafe384(note.trim(), 500),
       revisionHistory387: [...hist387.slice(-19),
         { note: cutSafe384(note.trim(), 500),
@@ -8658,6 +8688,7 @@ export async function requestRevision308(id: string, note: string) {
           amountCents: centsOf250(snap.data()) }],
       updatedAt: serverTimestamp() });
   }), 8000);
+  return token402r27;
 }
 // i402r7 extension confirm must never move a deadline BACKWARD:
 // confirming an older request after a later one already extended

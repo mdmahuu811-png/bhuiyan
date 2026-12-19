@@ -1934,7 +1934,13 @@ export default function P() {
         // stamped in the transition tx — timeout-retry re-notifies
         // exactly once, a genuinely new transition mints a new token.
         const det402r27 = trans402r11.startsWith("ntok402r27-")
-          ? `${label}:${target}:${trans402r11}` : "";
+          ? `${label}:${target}:${trans402r11}`
+          // i402r27 proof approve committed-warn path (ledger/note
+          // failure after commit) loses the token return; the notice
+          // text carries the exact amount, so keying on it dedupes an
+          // identical retry and re-notifies a changed amount.
+          : label.startsWith("order.proof.approve")
+            ? `${label}:${target}:${notify.text}` : "";
         const det402r13 = det402r27 || (label.startsWith("application.select")
             && trans402r11
           ? `application.select:${target}:${trans402r11}`
@@ -3596,7 +3602,7 @@ export default function P() {
                     { uid: a.creatorUid, icon: "🎉", text: `You were selected for "${a.campaignTitle}"${override311 ? " under the updated campaign terms — please re-check the brief, rate and deadline" : ""}. Post the logo and submit proof from your order.`, href: "/dashboard/my-work?view=orders" });
                   }}>
                     ✔ Select promoter</button>
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={async () => act("application.shortlist", a.id,
+                  <button className="btn btn-ghost" disabled={!!busy || (!!u?.suspended && !a.shortlisted308)} title={u?.suspended && !a.shortlisted308 ? "⛔ Suspended — shortlist blocked like select / সাসপেন্ড — shortlist বন্ধ" : undefined} onClick={async () => act("application.shortlist", a.id,
                     () => shortlistApplication308(a.id, !a.shortlisted308))}>{a.shortlisted308 ? "☆ Unshortlist" : "⭐ Shortlist"}</button>
                   <button className="btn btn-ghost" disabled={!!busy || (notes[a.id] || "").trim().length > 500} onClick={async () => { if (!await confirm309(
                     `Reject ${u?.name || a.creatorName || "promoter"} — "${a.campaignTitle}"?${camp311 ? `\nBudget ${money308(camp311.budgetCents ?? Math.round(camp311.budget * 100))} · cap/promoter ${(camp311.creatorsNeeded || 0) > 0 ? money308(Math.floor((camp311.budgetCents ?? Math.round(camp311.budget * 100)) / camp311.creatorsNeeded!)) : "—"} · rate ${money308(Math.round((camp311.ratePerMillion || 0) * 100))}/1M · slots ${camp311.selected || 0}/${camp311.creatorsNeeded || 0}` : ""}${notes[a.id]?.trim() ? `\nReason sent: ${notes[a.id].trim()}` : "\nNo reason written."}\nThey may reapply. / Reject করবেন?`)) return; act("application.reject", a.id,

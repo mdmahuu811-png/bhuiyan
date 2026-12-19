@@ -7049,7 +7049,10 @@ ok("i402r27 notify transition token reject ticket extension cancel exactly once"
   && R340("src/lib/store.ts").includes("cancelToken402r27")
   && R340("src/app/dashboard/admin/page.tsx").includes("det402r27")
   && R340("src/app/dashboard/admin/page.tsx").includes("extension request to")
-  && R340("src/app/dashboard/admin/page.tsx").includes("cancellation request for"));
+  && R340("src/app/dashboard/admin/page.tsx").includes("cancellation request for")
+  && R340("src/lib/store.ts").includes("revisionToken402r27")
+  && R340("src/lib/store.ts").includes("approveToken402r27")
+  && R340("src/lib/store.ts").includes("ntok402r27-approve-"));
 ok("i402r27 tab chevron fits-rail measure resize KPI spaces explicit",
   R340("src/app/dashboard/admin/page.tsx").includes("adm308-tabrail402r27")
   && R340("src/app/dashboard/admin/page.tsx").includes("ResizeObserver")
