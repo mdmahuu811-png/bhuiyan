@@ -6978,5 +6978,27 @@ ok("i402 recent+saved searches uid-scoped, notifications merge deduped",
   && R340("src/app/dashboard/notifications/page.tsx").includes("bhuiyan-saved-searches:${user.uid}")
   && R340("src/app/dashboard/notifications/page.tsx").includes("merged402")
   && R340("src/lib/auth.tsx").includes("bhuiyan-saved-searches:${uid}"));
+ok("i402r26 P6 views-only proof/status whitelist + CAS binds views-only",
+  R340("src/lib/store.ts").includes("views-only-proof-required402r26")
+  && R340("src/lib/store.ts").includes("CAS binds views-only saves too")
+  && R340("src/app/dashboard/admin/page.tsx").includes("views-only carries the CAS snapshot"));
+ok("i402r26 N3 author unknown needs typed override like mismatch",
+  R340("src/lib/store.ts").includes("proof-author-unknown402r26")
+  && R340("src/app/dashboard/admin/page.tsx").includes("author could NOT be verified")
+  && R340("src/app/dashboard/admin/page.tsx").includes("approve needs typed override"));
+ok("i402r26 R53 logoSeconds not-recorded never green placement gate",
+  R340("src/lib/store.ts").includes("placementVerdict402r26")
+  && R340("src/lib/store.ts").includes("not recorded")
+  && R340("src/app/dashboard/admin/page.tsx").includes("placeLabel402r26")
+  && !R340("src/app/dashboard/admin/page.tsx").includes('o.proof.logoSeconds === 0 ? "full duration ✔"'));
+ok("i402r26 P8 recount downward above-rate override + ledger append",
+  R340("src/lib/store.ts").includes("recount-above-rate402r26")
+  && R340("src/lib/store.ts").includes("patch386.viewLedger308")
+  && R340("src/app/dashboard/admin/page.tsx").includes("still ABOVE counted views"));
+ok("i402r26 P10 dispute release open-payout block float views stamp",
+  R340("src/lib/store.ts").includes("dispute-release-payout-open402r26")
+  && R340("src/lib/store.ts").includes("dispute-release-float-views402r26")
+  && R340("src/lib/store.ts").includes("release stamps proofApprovedAt308")
+  && R340("src/app/dashboard/admin/page.tsx").includes("floatViews402r26"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

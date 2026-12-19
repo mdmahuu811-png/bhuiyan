@@ -15,7 +15,7 @@ import {
   selectApplication239, updatePayoutStatus98, payoutStatus98,
   recordPayoutPayment322, claimPayout402, releasePayoutClaim402, forceReleasePayoutClaim402r9, payoutPaidCents322, payoutRemainingCents322, payoutHeldCents322,
   validateReceipt322, trxWarn322, bdtEcho322, groupAccount322, maskAccount322, maskTrx322,
-  orderMoneyState98, orderMoneyState311, centsOf250, moneyKnown402r25, proofAuthorVerdict402r25, briefVersion311, // i402r25 // i402r12 edit base brief
+  orderMoneyState98, orderMoneyState311, centsOf250, moneyKnown402r25, proofAuthorVerdict402r25, placementVerdict402r26, briefVersion311, // i402r26 placement truth // i402r25 // i402r12 edit base brief
   adminCreateCampaign308, adminUpdateCampaign308, fetchAdminApplications308,
   rejectApplication308, shortlistApplication308, fetchAdminOrders308,
   restoreApplication402, restoreOrderStatus402, // i402 unknown-status recovery
@@ -484,7 +484,14 @@ const ERR309: Record<string, string> = {
   "kill-switch-withdraw324": "⛔ Kill switch: withdraws are paused by the owner. / Kill switch: মালিক উত্তোলন বন্ধ রেখেছেন।",
   "kill-unknown402r25": "⛔ Kill switch state UNKNOWN — Save is disabled until it loads. Do NOT send money yet. / Kill switch-এর অবস্থা অজানা — load না হওয়া পর্যন্ত Save বন্ধ, টাকা পাঠাবেন না।",
   "preflight-unknown402r25": "⛔ Exact preflight could not be verified — Save is disabled. Do NOT send money; close, refresh and reopen the sheet. / Preflight যাচাই হয়নি — Save বন্ধ, টাকা পাঠাবেন না; refresh করে আবার খুলুন।",
-  "order-stale402r25": "⛔ This order changed in another session (amount/views/status differ) — approve blocked from this stale tab. Refresh and re-check before approving. Nothing saved. / অন্য session-এ order বদলেছে — এই পুরনো tab থেকে approve বন্ধ। Refresh করে যাচাই করুন।",
+  "order-stale402r25": "⛔ This order changed in another session (amount/views/status differ) — blocked from this stale tab (approve and views-only save). Refresh and re-check first. Nothing saved. / অন্য session-এ order বদলেছে — এই পুরনো tab থেকে বন্ধ। Refresh করে যাচাই করুন।",
+  // i402r26 views-only proof / author-unknown / recount-above-rate /
+  // dispute open-payout + float-views (amounts in errText309 detail)
+  "views-only-proof-required402r26": "⛔ Views-only save blocked — no submitted proof link on this order, or its status is not proof-submitted/checking/approved. Counted views are only recorded against a real submitted proof. Nothing saved. / Proof জমা না থাকলে views সেভ বন্ধ। কিছু সেভ হয়নি।",
+  "proof-author-unknown402r26": "⛔ Proof author could not be verified — approve needs a typed override reason. Nothing saved. / Author যাচাই হয়নি — typed override কারণ লাগবে।",
+  "recount-above-rate402r26": "⛔ Recount final amount is still above counted views × rate — typed override reason required, downward included. Nothing was saved. / Amount এখনো views×rate-এর বেশি — typed override কারণ লাগবে।",
+  "dispute-release-payout-open402r26": "⛔ A payout request is open for this promoter — complete or fail it first, then release. Nothing was released. / Payout request খোলা আছে — আগে শেষ/fail করুন, তারপর release।",
+  "dispute-release-float-views402r26": "⛔ Counted views are not a whole number — release needs a typed override reason. Nothing was released. / Counted views পূর্ণ সংখ্যা নয় — typed override কারণ লাগবে।",
   "kill-switch-payouts324": "⛔ Kill switch: payouts are paused — turn it off in More → Danger zone to record a payment. / Kill switch: পেআউট বন্ধ আছে — পেমেন্ট রেকর্ড করতে More → Danger zone থেকে বন্ধ করুন।",
   "proof-correction-link324": "Correction link must be a public https link. / সংশোধনের লিংক public https হতে হবে।",
   "proof-correction-reason324": "Write the correction reason first (at least 3 characters). / আগে সংশোধনের কারণ লিখুন (কমপক্ষে ৩ অক্ষর)।",
@@ -623,6 +630,20 @@ const errText309 = (err: unknown) => {
     return `⛔ This payout has unknown status "${status402r8 || "—"}" — paying ${money308(Number(cents402r8) || 0)} is blocked until its status is a known pending state. Nothing recorded. / অজানা status-এর payout পে করা বন্ধ — কিছু রেকর্ড হয়নি।`; }
   if (m.startsWith("campaign-changed402:")) // i402r7 stale edit form
     return `⛔ This campaign changed (${m.slice(20).split(",").join(", ")}) after you opened the edit form — saving would overwrite the newer values. Nothing was saved. Refresh, reopen Edit, check the current title/brief/budget/rate/slots/deadline/status, then re-apply your change. / Edit খোলার পর campaign বদলে গেছে — save করলে নতুন মান মুছে যেত। কিছু save হয়নি। Refresh করে আবার Edit খুলুন।`;
+  // i402r26 pipe-detail money blocks: amounts/views named, not bare codes
+  if (m.startsWith("views-only-proof-required402r26|")) {
+    const [, st402r26, v402r26, amt402r26] = m.split("|");
+    return `⛔ Views-only save blocked — order status "${st402r26 || "unknown"}", no submitted proof in a checking/approved state. Saving ${Number(v402r26 || 0).toLocaleString("en-US")} counted views (amount ${money308(Number(amt402r26) || 0)}) was NOT done; views are only recorded against a real submitted proof. / Proof ছাড়া views সেভ বন্ধ — কিছু সেভ হয়নি।`; }
+  if (m.startsWith("dispute-release-payout-open402r26|")) {
+    const [, open402r26, rem402r26, gross402r26] = m.split("|").map(Number);
+    return `⛔ Release blocked — an open payout request (${money308(open402r26 || 0)} still owed) exists for this promoter. Releasing remaining ${money308(rem402r26 || 0)} of ${money308(gross402r26 || 0)} gross now would break its declared gross. Complete or fail the open request first, then release. Nothing was released. / Payout request খোলা আছে — আগে শেষ/fail করুন, তারপর release। কিছু ছাড়া হয়নি।`; }
+  if (m.startsWith("dispute-release-float-views402r26|")) {
+    const [, v402r26, amt402r26] = m.split("|");
+    return `⛔ Counted views ${v402r26 || "?"} are not a whole number — releasing ${money308(Number(amt402r26) || 0)} needs a typed override reason. Nothing was released. / Counted views পূর্ণ সংখ্যা নয় — typed override কারণ লাগবে।`; }
+  if (m.startsWith("recount-above-rate402r26|")) {
+    const [, amt402r26, formula402r26, rate402r26, v402r26] =
+      m.split("|").map(Number);
+    return `⛔ Recount final amount ${money308(amt402r26 || 0)} is still above counted views × rate: ${(v402r26 || 0).toLocaleString("en-US")} views × ${rate402r26 ? "$" + (rate402r26 / 100).toFixed(2) + "/1M" : "rate unknown"} = ${money308(formula402r26 || 0)}. Typed override reason required (downward included). Nothing was saved. / Amount এখনো views×rate-এর বেশি — typed override কারণ লাগবে।`; }
   const known402r13 = dupProofText377(m) || payoutDetailText377(m)
     || ERR309[m] || ERR309[m.split("|")[0]]; // i402r9 pipe-detail codes
   if (known402r13) return known402r13;
@@ -678,10 +699,20 @@ async function withAuthorPlacement402r25<T>(
         if (!reason402r25 || reason402r25.trim().length < 3) throw e;
         author402r25 = reason402r25.trim(); continue;
       }
+      // i402r26 unknown author: same audited override as mismatch —
+      // author could not be verified, other person's post risk.
+      if (m402r25.startsWith("proof-author-unknown402r26|") && !author402r25) {
+        const [, proofCh402r26, chans402r26, amt402r26, views402r26] =
+          m402r25.split("|");
+        const reason402r26 = await askPrompt397(
+          `⛔ Proof author could NOT be verified (shortlink / watch link / no channel on record) — this could be another person's post.\nProof channel: ${proofCh402r26 || "unknown"} · promoter channel: ${chans402r26 || "none on record"} · approving ${money308(Number(amt402r26) || 0)} for ${Number(views402r26 || 0).toLocaleString("en-US")} views.\nType the override reason ONLY if you opened the post and verified it is the promoter's own (recorded) / নিজের পোস্ট যাচাই করলেই override-এর কারণ লিখুন:`, "");
+        if (!reason402r26 || reason402r26.trim().length < 3) throw e;
+        author402r25 = reason402r26.trim(); continue;
+      }
       if (m402r25.startsWith("proof-placement-override-required402r25|") && !placement402r25) {
         const [, place402r25, secs402r25, amt402r25] = m402r25.split("|");
         const reason402r25 = await askPrompt397(
-          `⛔ Logo placement is NOT the standard (upper-left, full duration): placement ${place402r25 || "not recorded"} · logo ${secs402r25 === "0" ? "full duration" : secs402r25 + "s"}. Approving pays ${money308(Number(amt402r25) || 0)} despite this.\nType the override reason to approve anyway (recorded) / তবু approve করতে override-এর কারণ লিখুন:`, "");
+          `⛔ Logo placement is NOT recorded as the standard (upper-left, full duration): placement ${place402r25 || "not recorded"} · logo ${secs402r25 === "not recorded" || !secs402r25 ? "not recorded ⚠️" : secs402r25 === "0" ? "full duration" : secs402r25 + "s"}. Approving pays ${money308(Number(amt402r25) || 0)} despite this.\nType the override reason to approve anyway (recorded) / তবু approve করতে override-এর কারণ লিখুন:`, "");
         if (!reason402r25 || reason402r25.trim().length < 3) throw e;
         placement402r25 = reason402r25.trim(); continue;
       }
@@ -3621,6 +3652,14 @@ export default function P() {
               [apps.find((a) => a.id === o.applicationId)?.platformLink,
                 ...Object.values(users.find((u) => u.uid === o.creatorUid)?.socials || {})],
               o.platform311) : null; // i402r25
+            // i402r26 placement truth: defaulted/absent proof pack
+            // is "not recorded ⚠️", never full-duration green
+            const place402r26 = placementVerdict402r26(
+              o as unknown as Record<string, unknown>);
+            const placeLabel402r26 = !place402r26.recorded
+              ? "not recorded ⚠️"
+              : place402r26.standard ? "upper-left, full duration ✔"
+              : `${place402r26.placement} · logo ${place402r26.logoSeconds === 0 ? "full duration" : place402r26.logoSeconds + "s ⚠️"}`;
             const ticks402r25 = verify402r25[o.id] || {};
             const allTicks402r25 = ["author", "logo", "competitor", "views"]
               .every((k) => ticks402r25[k]); // i402r25
@@ -3638,17 +3677,20 @@ export default function P() {
                 Proof: <a href={safeHref309(proofUrl338)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>live post ↗</a><LinkHost392 url={proofUrl338} />
                 {author402r25?.state === "match" && <span className="badge green"> ✔ author matches channel ({author402r25.proofChannel})</span>}
                 {author402r25?.state === "mismatch" && <span className="badge red"> ⛔ author {author402r25.proofChannel} ≠ promoter channel — approve needs typed override</span>}
-                {author402r25?.state === "unknown" && <span className="badge amber"> ⚠️ author not auto-verifiable — open post, tick checklist</span>}
+                {author402r25?.state === "unknown" && <span className="badge amber"> ⚠️ author not auto-verifiable — approve needs typed override</span>}
                 {o.proof?.screenshotLink ? <> · <a href={safeHref309(o.proof.screenshotLink)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>screenshot ↗</a><LinkHost392 url={o.proof.screenshotLink} /></> : null}
-                {o.proof ? <><br />Placement: {o.proof.placement} · Logo {o.proof.logoSeconds === 0 ? "full duration ✔" : `${o.proof.logoSeconds}s ⚠️ not full duration`}
-                  {!(/upper.?left|top.?left/i.test(o.proof.placement || "")) ? " ⚠️ placement is not upper-left — check against standard" : ""}
-                  · Disclosure {o.proof.disclosureShown ? "✔" : "✖"} · Pinned comment {o.proof.pinnedComment ? "✔" : "✖"}</> : null}
+                <br />Placement: {placeLabel402r26}
+                {place402r26.recorded && !place402r26.standard
+                  ? " ⚠️ not upper-left full duration — approve needs typed override" : ""}
+                {!place402r26.recorded
+                  ? " ⚠️ placement/logo duration not recorded — approve needs typed override" : ""}
+                {o.proof ? <> · Disclosure {o.proof.disclosureShown ? "✔" : "✖"} · Pinned comment {o.proof.pinnedComment ? "✔" : "✖"}</> : null}
               </div>}
               {/* i338 (1.3) one-glance verdict: proof + views + amount + cap */}
               <div className="adm338-verdict">
                 <div className="adm338-cell"><span>Proof / প্রমাণ</span>
                   <b>{proofUrl338 ? "✔ Submitted" : "— Not yet"}</b>
-                  <span>{o.proof ? `${o.proof.placement} · logo ${o.proof.logoSeconds === 0 ? "full duration" : o.proof.logoSeconds + "s ⚠️"}` : proofUrl338 ? "live link below" : "waiting for promoter"}</span></div>
+                  <span>{proofUrl338 ? placeLabel402r26 : "waiting for promoter"}</span></div>
                 <div className="adm338-cell"><span>Counted views / গণনা করা ভিউ</span>
                   <b>{viewsParseErr338 ? "⚠️ unreadable" : viewsEcho338(views)}</b>
                   <span>saved {viewsEcho338(o.countedViews || 0)}</span></div>
@@ -3801,11 +3843,18 @@ export default function P() {
                             // cover; typed override reason retries once
                             try { await setRecount341(o.id, st, note386, newCents386, undefined, newViews402r19); } // i402r19
                             catch (e402r13) {
-                              if ((e402r13 as Error)?.message
-                                  !== "recount-upward-override-required402r13")
+                              const msg402r26 = (e402r13 as Error)?.message || "";
+                              // i402r26 downward staying above views×rate
+                              // prompts the same audited override
+                              if (msg402r26 !== "recount-upward-override-required402r13"
+                                  && !msg402r26.startsWith("recount-above-rate402r26|"))
                                 throw e402r13;
+                              const [, , formula402r26, rate402r26] =
+                                msg402r26.split("|").map(Number);
                               const typed402r13 = await prompt397(
-                                `⛔ Recount ${money308(cur386)} → ${money308(newCents386)}${newViews402r19 !== undefined ? ` · views ${(o.countedViews || 0).toLocaleString("en-US")} → ${newViews402r19.toLocaleString("en-US")}` : ""} lacks cover: canonical proof link + registry within counted views × rate could not all be verified (a views correction must leave amount within corrected views × rate).\nType the override reason to adjust anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
+                                msg402r26.startsWith("recount-above-rate402r26|")
+                                  ? `⛔ Recount ${money308(cur386)} → ${money308(newCents386)} is still ABOVE counted views × rate: ${(o.countedViews || 0).toLocaleString("en-US")} views × ${rate402r26 ? "$" + (rate402r26 / 100).toFixed(2) + "/1M" : "rate unknown"} = ${money308(formula402r26 || 0)} (cap-aware).\nType the override reason to adjust anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`
+                                  : `⛔ Recount ${money308(cur386)} → ${money308(newCents386)}${newViews402r19 !== undefined ? ` · views ${(o.countedViews || 0).toLocaleString("en-US")} → ${newViews402r19.toLocaleString("en-US")}` : ""} lacks cover: canonical proof link + registry within counted views × rate could not all be verified (a views correction must leave amount within corrected views × rate).\nType the override reason to adjust anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
                               if (!typed402r13
                                   || typed402r13.trim().length < 3)
                                 throw e402r13;
@@ -3891,10 +3940,9 @@ export default function P() {
                     // i402r13 nonstandard logo placement/duration is
                     // repeated IN the confirm (standard: upper-left,
                     // full duration) — approving pays despite it.
-                    const placementWarn402r13 = o.proof
-                        && (!(/upper.?left|top.?left/i.test(o.proof.placement || ""))
-                          || o.proof.logoSeconds !== 0)
-                      ? `\n⚠️ Logo placement: ${o.proof.placement || "not recorded"} · logo ${o.proof.logoSeconds === 0 ? "full duration" : o.proof.logoSeconds + "s"} — standard is upper-left, full duration. Approving pays despite this. / Logo standard (upper-left, full duration) নয় — তবু approve করলে টাকা ছাড়বে।`
+                    // i402r26 absent/not-recorded placement warns too
+                    const placementWarn402r13 = !place402r26.standard
+                      ? `\n⚠️ Logo placement: ${placeLabel402r26} — standard is upper-left, full duration. Approving pays despite this (typed override will be asked). / Logo standard (upper-left, full duration) রেকর্ড নেই — তবু approve করলে টাকা ছাড়বে।`
                       : "";
                     if (!await confirm309(`✔ Approve proof?\nPromoter: ${o.creatorUsername ? "@" + o.creatorUsername : o.creatorUid} · Campaign: ${o.campaignTitle || o.title}\nAmount ${money308(amtCents338)} · counted views ${viewsEcho338(views)} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"} · already paid ${money308(paidCents311)} · remaining after approve ${money308(Math.max(0, amtCents338 - paidCents311))}${placementWarn402r13}\n/ Approve করবেন?`)) return;
                     if (dup338.length && !await confirm309(`⚠️ Same proof link is on ${dup338.length} other order(s). Approve anyway? One post must not be paid twice. / একই প্রমাণ লিংক অন্য অর্ডারে আছে — তবু approve করবেন?`)) return; // i338 duplicate guard
@@ -3931,7 +3979,12 @@ export default function P() {
                     if (!Number.isFinite(views) || views < 0) { setResult362({ ok: false, text: "Failed: " + ERR309["invalid-views-amount"] }); return; } // i313
                     if (overExpected338 && !await confirm309(`⚠️ Counted views ${viewsEcho338(views)} are over 3x expected ${viewsEcho338(expected338)}. Save anyway? / ভিউ আশার ৩ গুণের বেশি — তবু সেভ করবেন?`)) return; // i338 >3x guard
                     act("order.views.update", o.id,
-                    () => setCountedViews308(o, Math.floor(views), centsOf250(o), notes[o.id] || "", false, capCents309, false), // i402m views-only never writes amount (store)
+                    // i402r26 views-only carries the CAS snapshot +
+                    // proof/status whitelist in store; stale tab throws
+                    () => setCountedViews308(o, Math.floor(views), centsOf250(o), notes[o.id] || "", false, capCents309, false, "", "",
+                      { expectedPrev402r25: { amountCents: centsOf250(o),
+                          countedViews: o.countedViews || 0,
+                          status: o.status } }), // i402m views-only never writes amount (store)
                     undefined, `${Math.floor(views)} views, amount unchanged ${money308(centsOf250(o))}`);
                   }}>
                     Save views only · amount stays {money308(centsOf250(o))}</button>
@@ -4796,8 +4849,12 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                   && (o319.countedViews || 0) > 0
                   && cents319 <= Math.ceil((o319.countedViews || 0)
                     * (o319.ratePerMillion || 0) * 100 / 1000000) + 1);
+              // i402r26 float countedViews needs the same override
+              const floatViews402r26 = !!o319
+                && o319.countedViews !== undefined
+                && !Number.isInteger(o319.countedViews);
               const releaseOverride402r13 = stampOnly402r13
-                || rateOver402r18
+                || rateOver402r18 || floatViews402r26
                 || (o319 ? !capKnown402r13 : false);
               const reason319 = (disputeReason319[d.id] || "").trim();
               const reasonOk319 = reason319.length >= 3 && reason319.length <= 500; // i384 over-limit blocked, never silently cut
@@ -4830,7 +4887,9 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                     {o319 && !capKnown402r13
                       ? <> · <b>⚠️ cap unknown — override reason required to release</b></> : null}
                     {rateOver402r18
-                      ? <> · <b>⚠️ amount above counted views × rate — override reason required to release</b></> : null}</>
+                      ? <> · <b>⚠️ amount above counted views × rate — override reason required to release</b></> : null}
+                    {floatViews402r26
+                      ? <> · <b>⚠️ counted views {o319.countedViews} not a whole number — override reason required to release</b></> : null}</>
                     : orphan389
                       ? <>⚠️ Order record missing{d.orderId ? ` (${d.orderId.slice(0, 12)})` : " (no orderId on dispute)"} — gross/paid/held/cap/views unknown, release impossible. Close-without-release only (store re-checks $0 in-tx). / Order record নেই — শুধু close করা যাবে।</>
                       : <>Order not loaded yet — refresh before deciding. Amount at stake unknown here. / Order লোড হয়নি — refresh করুন।</>}
@@ -4851,7 +4910,7 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                       let override402r13 = "";
                       if (releaseOverride402r13) { // i402r13 typed override, audited
                         const typed402r13 = await prompt397(
-                          `⛔ ${stampOnly402r13 ? "Stamp-only proof — no canonical proof link, duplicate registry cannot check this release" : "Per-promoter cap is UNKNOWN — no ceiling protects this release"}.\nReleasing remaining ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} of ${money308(cents319)} gross.\nType the override reason to release anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
+                          `⛔ ${stampOnly402r13 ? "Stamp-only proof — no canonical proof link, duplicate registry cannot check this release" : floatViews402r26 ? `Counted views ${o319?.countedViews} are not a whole number` : rateOver402r18 ? `Amount ${money308(cents319)} is above counted views × rate (${(o319?.countedViews || 0).toLocaleString("en-US")} views × $${o319?.ratePerMillion ?? "—"}/1M)` : "Per-promoter cap is UNKNOWN — no ceiling protects this release"}.\nReleasing remaining ${money308(Math.max(0, cents319 - (o319?.paidCents311 || 0)))} of ${money308(cents319)} gross.\nType the override reason to release anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
                         if (!typed402r13 || typed402r13.trim().length < 3) return;
                         override402r13 = typed402r13.trim();
                       }

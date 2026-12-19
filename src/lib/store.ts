@@ -4540,9 +4540,24 @@ export async function setRecount341(orderId: string, status: string, note: strin
             amountCents: Number(newAmountCents386),
             rateCents: rateCentsOfOrder402r14(d386) }).ok)
         throw new Error("recount-upward-override-required402r13");
-      if (override402r13.length >= 3
-          && (upward402r13 || effViews402r19 !== prevViews402r19))
-        entry385.override402r13 = override402r13; // audited in history
+      // i402r26 downward recount staying ABOVE views x rate saved
+      // ungated (rate gate fired only on amount-up or views-changed):
+      // the FINAL amount is always checked against the cap-aware
+      // formula, downward included. Below-formula downward stays a
+      // deliberate penalty correction, no override needed.
+      const cap402r26 = Number.isInteger(d386.capCents309)
+        && Number(d386.capCents309) > 0 ? Number(d386.capCents309) : 0;
+      const formula402r26 = cap402r26 > 0
+        ? Math.min(suggestedAmountCents402r14(effViews402r19,
+            rateCentsOfOrder402r14(d386)), cap402r26)
+        : suggestedAmountCents402r14(effViews402r19,
+            rateCentsOfOrder402r14(d386));
+      if (!upward402r13 && effViews402r19 === prevViews402r19
+          && Number(newAmountCents386) > formula402r26 + 1
+          && override402r13.length < 3)
+        throw new Error(`recount-above-rate402r26|${Number(newAmountCents386)}|${formula402r26}|${rateCentsOfOrder402r14(d386)}|${effViews402r19}`);
+      if (override402r13.length >= 3)
+        entry385.override402r13 = override402r13; // audited in history (i402r26 downward too)
       entry385.prevAmountCents386 = centsOf250(d386);
       entry385.newAmountCents386 = Number(newAmountCents386);
       patch386.amountCents = Number(newAmountCents386);
@@ -4550,6 +4565,14 @@ export async function setRecount341(orderId: string, status: string, note: strin
         entry385.prevViews402r19 = prevViews402r19;
         entry385.newViews402r19 = effViews402r19;
         patch386.countedViews = effViews402r19;
+        // i402r26 recount views correction appends the view ledger
+        // in the same tx (was: countedViews moved, ledger did not —
+        // the dated views history silently disagreed). Admin rules
+        // guard only countedViews/amountCents, no rules change.
+        patch386.viewLedger308 = [...(Array.isArray(d386.viewLedger308)
+          ? d386.viewLedger308 : []),
+          { date: new Date().toISOString().slice(0, 10),
+            views: effViews402r19, note: "" }].slice(-50);
       }
       // i387 registry amountCents must move with the recount in the
       // SAME tx (reads before writes): a stale registry amount is
@@ -7875,6 +7898,38 @@ export function proofAuthorVerdict402r25(proofLink: string,
         reason: `author ${proofChannel} != promoter channel ${channels.join(", ")}` }
     : { state: "unknown", proofChannel, channels, reason: "" };
 }
+// i402r26 logo placement truth: emptyProof defaults logoSeconds 0
+// ("full duration") + a standard placement string, so a defaulted /
+// absent proof pack rendered GREEN and passed the approve gate
+// without the promoter ever recording anything. Recorded means: a
+// proof object with a non-empty placement AND a numeric logoSeconds
+// (string numbers normalised), where 0 counts as the promoter's
+// full-duration CLAIM only when a proof was actually submitted
+// (proofSubmittedAt402 stamp or a canonical proof link on record).
+// Anything else is "not recorded" — amber in admin, typed placement
+// override on approve. Standard = recorded + upper-left + 0.
+export function placementVerdict402r26(d: Record<string, unknown>):
+    { recorded: boolean; standard: boolean; placement: string;
+      logoSeconds: number | null } {
+  const proof402r26 = (d.proof && typeof d.proof === "object")
+    ? d.proof as Record<string, unknown> : null;
+  const placement = proof402r26
+    ? String(proof402r26.placement || "").trim() : "";
+  const raw402r26 = proof402r26 ? proof402r26.logoSeconds : undefined;
+  const logoSeconds = typeof raw402r26 === "number"
+      && Number.isFinite(raw402r26) && raw402r26 >= 0 ? raw402r26
+    : typeof raw402r26 === "string"
+      && /^\d+(\.\d+)?$/.test(raw402r26.trim())
+      ? Number(raw402r26.trim()) : null; // i402r26 "0" normalised
+  const submitted402r26 = !!d.proofSubmittedAt402
+    || !!proofLinkTruth402r25(d);
+  const recorded = !!proof402r26 && !!placement
+    && logoSeconds !== null
+    && (logoSeconds > 0 || submitted402r26);
+  return { recorded, placement, logoSeconds,
+    standard: recorded && logoSeconds === 0
+      && /upper.?left|top.?left/i.test(placement) };
+}
 // i329 (0.9) applications: waiting (applied) segment first oldest,
 // then decided; shortlisted first within page. 50/page cursor.
 export async function fetchAdminApplications308(cursor329?: AdminCursor329 | null):
@@ -8037,14 +8092,28 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     // i402r25 stale-tab CAS: approving from an old tab whose saved
     // amount/views/status no longer match the live order must not
     // silently re-decide money another session already moved.
+    // i402r26 the CAS binds views-only saves too: a stale tab's
+    // views write poisons the canonical countedViews + ledger and
+    // the monotonic lock then blocks lowering it back.
     const exp402r25 = opts402r25?.expectedPrev402r25;
-    if (approve && exp402r25
+    if (exp402r25
         && (centsOf250(d) !== exp402r25.amountCents
           || (typeof d.countedViews === "number" ? d.countedViews : 0)
             !== exp402r25.countedViews
           || normStatus98(String(d.status || ""))
             !== normStatus98(exp402r25.status)))
       throw new Error(`order-stale402r25|${centsOf250(d)}|${typeof d.countedViews === "number" ? d.countedViews : 0}|${String(d.status || "").slice(0, 40)}`);
+    // i402r26 views-only poison guard: counted views may only be
+    // recorded against a real submitted proof in a checking /
+    // approved-family state. Before, views could be saved on a
+    // selected/open order with no proof at all, and the monotonic
+    // lock made the poisoned number permanent.
+    if (!approve && (!proofLinkTruth402r25(d)
+        || !["proof submitted", "submitted", "under review",
+          "revision requested", "revision", "approved",
+          "proof approved", "pending payment", "payment pending",
+          "completed", "complete"].includes(st309)))
+      throw new Error(`views-only-proof-required402r26|${String(d.status || "unknown").slice(0, 40)}|${views}|${centsOf250(d)}`);
     // i402r25 proof author + placement gates (approve only): read
     // the application channel + promoter socials fresh in-tx.
     if (approve) {
@@ -8066,13 +8135,22 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
       if (verdict402r25.state === "mismatch"
           && String(opts402r25?.authorOverrideReason402r25 || "").trim().length < 3)
         throw new Error(`proof-author-mismatch402r25|${verdict402r25.proofChannel}|${verdict402r25.channels.join(",")}|${verdict402r25.reason}|${amountCents}`);
-      const proof402r25 = (d.proof && typeof d.proof === "object")
-        ? d.proof as Record<string, unknown> : null;
-      if (proof402r25
-          && (!(/upper.?left|top.?left/i.test(String(proof402r25.placement || "")))
-            || Number(proof402r25.logoSeconds ?? -1) !== 0)
+      // i402r26 unknown author (shortlink / watch link / no channel
+      // on record) is the same other-person's-post risk as a
+      // mismatch: a checklist tick alone no longer passes it, the
+      // same audited typed override reason is required.
+      if (verdict402r25.state === "unknown"
+          && String(opts402r25?.authorOverrideReason402r25 || "").trim().length < 3)
+        throw new Error(`proof-author-unknown402r26|${verdict402r25.proofChannel}|${verdict402r25.channels.join(",")}|${amountCents}|${views}`);
+      // i402r26 placement gate uses the recorded/standard truth:
+      // proof object absent, placement/logoSeconds not recorded, or
+      // recorded-but-nonstandard all need the typed override
+      // (before, an absent proof object skipped the gate entirely
+      // and defaulted logoSeconds 0 read as full-duration green).
+      const place402r26 = placementVerdict402r26(d);
+      if (!place402r26.standard
           && String(opts402r25?.placementOverrideReason402r25 || "").trim().length < 3)
-        throw new Error(`proof-placement-override-required402r25|${String(proof402r25.placement || "not recorded").slice(0, 40)}|${String(proof402r25.logoSeconds ?? "unknown")}|${amountCents}`);
+        throw new Error(`proof-placement-override-required402r25|${(place402r26.placement || "not recorded").slice(0, 40)}|${place402r26.recorded && place402r26.logoSeconds !== null ? place402r26.logoSeconds : "not recorded"}|${amountCents}`);
     }
     if (approve && !["proof submitted", "submitted", "under review", "approved", "proof approved", "pending payment", "payment pending"].includes(st309)) // i402 "proof approved" = approved everywhere else (pending/frozen/seed) but approve refused it — money held with no release path; dead "proof_submitted" dropped (normStatus98 already spaced it)
       throw new Error("proof-not-submitted309"); // approve only real submitted proof (or correction)
@@ -9100,7 +9178,8 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
   if (!Number.isInteger(confirmed319) || Number(confirmed319) < 0)
     throw new Error("dispute-amount-confirm-required319");
   const { auth, db } = await import("@/lib/firebase");
-  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const { doc, runTransaction, serverTimestamp, collection, query,
+    where, limit } = await import("firebase/firestore"); // i402r26 open-payout check
   let creator371 = "";
   await timeout(runTransaction(db, async (tx) => { // i309 open disputes only, paid orders untouched
     const dSnap = await tx.get(doc(db, "disputes", disputeId));
@@ -9164,6 +9243,27 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
     const regSnap377 = canonical377 && fingerprint378
       ? await readProofRegistry377(tx as never, db, doc as never,
           canonical377, fingerprint378) : null;
+    // i402r26 release that INCREASES gross (disputed -> pending
+    // payment) must not land while a payout request is open: the
+    // open request's declared gross was computed without this
+    // order, so mark-paid integrity would mismatch (recount and
+    // approve already block amount moves under an open request;
+    // dispute release never checked). Read before any tx write.
+    let openPayout402r26 = 0;
+    if (releaseToPromoter && od319
+        && orderMoneyState311(String(od319.status || "")) !== "available") {
+      if (!creator371) throw new Error("dispute-release-payout-open402r26|0|0|0");
+      const txGet402r26 = tx.get as unknown as (q: unknown) =>
+        Promise<{ docs: { data: () => Record<string, unknown> }[];
+          size: number }>;
+      const pSnap402r26 = await txGet402r26(query(
+        collection(db, "payoutRequests"),
+        where("ownerUid", "==", creator371), limit(1000)));
+      if (pSnap402r26.size >= 1000)
+        throw new Error("payout-integrity-unverifiable324");
+      openPayout402r26 = openPayoutRemaining376(
+        pSnap402r26.docs.map((x) => x.data()));
+    }
     if (od319 && orderMoneyState98(String(od319.status || "")) === "paid")
       throw new Error("order-already-paid");
     if (releaseToPromoter && od319
@@ -9173,6 +9273,8 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
       - (od319 && Number.isInteger(od319.paidCents311) ? Number(od319.paidCents311) : 0);
     if (releaseToPromoter && remaining371 <= 0) // i371 release only the REMAINING unpaid part
       throw new Error("dispute-release-zero368");
+    if (releaseToPromoter && openPayout402r26 > 0) // i402r26 amounts named
+      throw new Error(`dispute-release-payout-open402r26|${openPayout402r26}|${remaining371}|${freshCents319}`);
     if (releaseToPromoter) { // i319 proof-less release blocked: no proof, no money out
       const proof319 = (od319?.proof && typeof od319.proof === "object")
         ? String((od319.proof as Record<string, unknown>).liveLink || "") : "";
@@ -9215,6 +9317,12 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
           && cutSafe384(String(opts319?.overrideReason402r13 || "")
             .trim(), 500).length < 3)
         throw new Error("dispute-release-override-required402r13");
+      // i402r26 non-integer countedViews (float poison) released
+      // silently: same typed-override discipline as stamp-only.
+      if (!Number.isInteger(views398)
+          && cutSafe384(String(opts319?.overrideReason402r13 || "")
+            .trim(), 500).length < 3)
+        throw new Error(`dispute-release-float-views402r26|${views398}|${freshCents319}`);
     }
     if (!releaseToPromoter && od319) { // i311 close-without-release never erases paid/available money
       const paid311 = Number.isInteger(od319.paidCents311) ? Number(od319.paidCents311) : 0;
@@ -9239,7 +9347,8 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
       applyProofRegistry377(tx as never, db, doc as never, serverTimestamp,
         regSnap377, { orderId, creatorUid: String(od319.creatorUid || ""),
           campaignId: String(od319.campaignId || ""), amountCents: freshCents319,
-          views: typeof od319.countedViews === "number" ? od319.countedViews : 0,
+          views: typeof od319.countedViews === "number"
+            ? Math.floor(od319.countedViews) : 0, // i402r26 registry never stores float views
           canonical: canonical377, fingerprint: fingerprint378,
           overrideReason: opts319?.dupOverrideReason377,
           actorUid: auth.currentUser?.uid || "admin" }); // i377 duplicate release blocks
@@ -9259,6 +9368,12 @@ export async function resolveDispute308(disputeId: string, orderId: string, rele
         + " Reason: " + reason319, // i319 promoter-visible outcome text only
       ...(releaseToPromoter && derivedCap402r10 > 0
         ? { capCents309: derivedCap402r10 } : {}), // i402r10 snapshot derived cap
+      // i402r26 release stamps proofApprovedAt308 when missing, so
+      // later close/forfeit guards see the approval (admin write,
+      // no countedViews/amountCents touched: rules guard passes,
+      // no rules publish needed).
+      ...(releaseToPromoter && !od319.proofApprovedAt308
+        ? { proofApprovedAt308: new Date().toISOString() } : {}),
       updatedAt: serverTimestamp(),
     });
     // i319 no double slot-free: decrement ONLY while the application is
