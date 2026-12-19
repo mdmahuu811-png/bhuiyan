@@ -7016,5 +7016,8 @@ ok("i402 card no-deadline never overdue, dark camp404, heart label",
   R340("src/components/ui.tsx").includes("no-deadline (999 sentinel) never labelled overdue")
   && R340("src/components/ui.tsx").includes('t("savedCamp74")')
   && R340("src/app/globals.css").includes('html[data-theme="dark"] .camp404{'));
+ok("i402 center Iftopia button stable, no bob/scale jump",
+  R340("src/app/globals.css").includes("center-stable402")
+  && R340("src/app/globals.css").includes(".tab328-ai.on .tab328-center,.tab328-ai:active .tab328-center{animation:none!important;transform:none!important}"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

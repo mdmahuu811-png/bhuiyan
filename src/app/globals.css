@@ -8181,3 +8181,30 @@ html[data-theme="dark"] .camp404-title a,html[data-theme="dark"] .camp404-rate,h
 html[data-theme="dark"] .camp404-sub,html[data-theme="dark"] .camp404-meta,html[data-theme="dark"] .camp404-rate small{color:#a8a2c3}
 html[data-theme="dark"] .camp404-heart{background:#2a2145;color:#c4b5fd;border-color:#3b2d6b}
 @media(prefers-reduced-motion:reduce){body.kb-open402 .tab307,body.kb-closed402 .tab307{transition:none!important}}
+
+/* i402 center-stable402 owner bug 2026-12-19: center Iftopia
+   button moved up/down on entry. Root cause: poster/static img
+   had live353 bob (translateY -3px + scale/rotate) while the
+   video had animation:none, so poster->video swap jumped; the
+   circle also scaled 1.05 when active and .94 on tap. Button
+   position is now fixed in every state: no bob, no scale, no
+   transform on circle/poster/video; mascot video itself still
+   plays inside the stable circle. Label baseline aligned with
+   sibling tabs; whole circle+label stays one click target. */
+@media(max-width:900px){
+ .tab328-ai{gap:2px!important;padding-bottom:11px!important;justify-content:flex-end!important}
+ .tab328-center{width:56px!important;height:56px!important;flex:none!important;margin-top:0!important;position:relative!important;overflow:hidden!important;animation:none!important;transform:none!important;transition:none!important}
+ .tab328-ai.on .tab328-center,.tab328-ai:active .tab328-center{animation:none!important;transform:none!important}
+ .tab328-center img,.tab328-center video,.tab328-center .mv300-wrap,.tab328-center .mv300-poster,.tab328-center .tab356-live{animation:none!important;transform:none!important;transition:none!important}
+ .tab328-center>img,.tab328-center .mv300-poster,.tab328-center .tab356-live{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;display:block!important}
+ .tab328-center .mv300-wrap{position:absolute!important;inset:0!important;display:block!important}
+ .tab328-ailabel{height:14px!important;margin-top:0!important;align-items:center!important;flex:none!important}
+ .tab339-wordmark{height:14px!important}
+ .tab328-ai:active .tab328-center{opacity:.92}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .tab328-ai{gap:2px!important;padding-bottom:10px!important}
+ .tab328-center{width:50px!important;height:50px!important;margin-top:0!important;animation:none!important;transform:none!important}
+ .tab328-ailabel{height:13px!important}
+ .tab339-wordmark{height:13px!important}
+}
