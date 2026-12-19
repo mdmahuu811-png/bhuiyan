@@ -129,7 +129,7 @@ label.lbl{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
 .footer{background:#0b0618;color:#cbd5e1;padding:72px 0 0;margin-top:0}
 .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:36px;padding-bottom:52px}
 .footer h4{color:#fff;margin:0 0 16px;font-size:16px}
-.footer a{display:block;padding:5px 0;font-size:15px;color:#94a3b8}
+.footer a{display:block;padding:5px 0;font-size:15px;color:#64748b}
 .footer a:hover{color:var(--lime)}
 .footer-bottom{border-top:1px solid #1e293b;padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:#64748b}
 
@@ -361,7 +361,7 @@ body{line-height:1.65}
 /* Iteration 24 white simplicity: clean nav/sidebar/bottomnav, beauty, necessary only */
 .nav{gap:22px;flex-wrap:wrap}.nav a{padding:8px 4px;border-radius:8px}.nav a.on{color:var(--purple);font-weight:800}
 .side{background:#fff;border-right:1px solid #f1f5f9;color:#334155}
-.side h5{color:#94a3b8}.side a{color:#475569}.side a:hover{background:#faf7ff;color:var(--purple-deep)}
+.side h5{color:#64748b}.side a{color:#475569}.side a:hover{background:#faf7ff;color:var(--purple-deep)}
 .side a.on{background:var(--purple);color:#fff}
 .dash-main{background:#fff}
 .bottomnav{background:#fff!important;border-top:1px solid #f1f5f9;box-shadow:0 -8px 30px rgba(15,23,42,.06)}
@@ -888,9 +888,9 @@ button.hdr-bell{cursor:pointer;font-family:inherit}
 .notif73-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
 .notif73-txt b{font-size:15px;font-weight:600;line-height:1.4}
 .notif73-row:not(.unread) .notif73-txt b{font-weight:500;color:#475569}
-.notif73-txt small{font-size:13px;color:#94a3b8}
+.notif73-txt small{font-size:13px;color:#64748b}
 .notif73-dot{position:absolute;top:14px;right:14px;width:8px;height:8px;border-radius:50%;background:#6C00FF}
-.notif73-empty{color:#94a3b8;font-size:14px;padding:18px 14px;margin:0}
+.notif73-empty{color:#64748b;font-size:14px;padding:18px 14px;margin:0}
 .notif73-page{padding:8px}
 .notif73-page .notif73-head{margin-bottom:8px}
 .notif73-savedh{display:flex;align-items:center;gap:8px;color:#334155}

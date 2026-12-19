@@ -18,7 +18,7 @@ export function MascotVideo300({ src, poster, className, width, height, onError 
   src?: string; poster: string; className?: string; width: number; height: number; onError?: () => void;
 }) {
   const ref = useRef<HTMLVideoElement | null>(null);
-  const [playing, setPlaying] = useState(false); const [low399] = useState(() => typeof navigator !== "undefined" && lowData399());
+  const [playing, setPlaying] = useState(false); const [low399] = useState(() => typeof navigator !== "undefined" && (lowData399() || (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches))); // i402 reduced-motion: static poster, no video load
   useEffect(() => { setPlaying(false); }, [src]);
   useEffect(() => {
     const v = ref.current; if (!v || !src || low399) return;

@@ -15,7 +15,7 @@ function entry(path: string, priority: number, changeFrequency: MetadataRoute.Si
 }
 export default function sitemap(): MetadataRoute.Sitemap {
   const core: [string, number][] = [["", 1], ["/campaigns", 0.9],
-    ["/categories", 0.8], ["/pricing", 0.8], ["/get-started", 0.9],
+    ["/categories", 0.8], ["/creators", 0.8], ["/pricing", 0.8], ["/get-started", 0.9],
     ["/calculator", 0.7], ["/blog", 0.7], ["/help", 0.7], ["/faq", 0.7],
 ["/about", 0.5], ["/contact", 0.5], ["/terms", 0.4],
     ["/privacy", 0.4], ["/refund-policy", 0.4], ["/promoter-rules", 0.4],
