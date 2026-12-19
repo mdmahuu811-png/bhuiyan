@@ -267,7 +267,6 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   // Eligibility/estimator live on the Details page, not on the card.
   const closed = isCampaignClosed(c);
   const sample217 = c.id.startsWith("demo-") || c.id.startsWith("sample-"); // i217/i340 sample never Active/Apply
-  const maxPer = campaignMaxCap(c);
   const slotsRaw109 = slotsRemaining(c);
   const slots = Number.isFinite(slotsRaw109) ? Math.max(0, Math.trunc(slotsRaw109)) : 0; // i109 NaN slots never renders / never looks open
   const dRaw109 = campaignDeadlineDays(c);
@@ -294,11 +293,11 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
       <div className="camp404-main">
         <h3 className="camp404-title"><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.brand || title404}</Link></h3>
         <p className="camp404-sub">{title404}</p>
-        <p className="camp404-rate"><b>${fmt107(campaignRate(c))}</b><small> {t("perMillion")}</small>{!sample217 && <span className="camp404-max"> · {t("max109")} ${fmt107(maxPer)}</span>}</p>
+        <p className="camp404-rate"><b>${fmt107(campaignRate(c))}</b><small> {t("perMillion")}</small></p>
         <p className="camp404-meta">
           {!sample217 && !closed && slots > 0 && <span>{slots} {t("slots109")}</span>}
           {!sample217 && <span>{endShort109 ? `${t("ends94")} ${endShort109}` : t("overdue87")}{dLeft109 >= 0 ? ` · ${dLeft109}${t("dLeft109")}` : ""}</span>}
-          <span className={closed || slots === 0 ? "camp404-status gray" : "camp404-status green"}>{sample217 ? t("sampleCampaign402") : closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
+          {(sample217 || closed || slots === 0) && <span className="camp404-status gray">{sample217 ? t("sampleCampaign402") : closed ? t("campaignClosed") : t("full84")}</span>}
         </p>
       </div>
       <div className="camp404-actions">

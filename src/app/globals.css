@@ -8100,3 +8100,32 @@ html[data-theme="dark"] .ifto58-composer .ifto194-mic{color:#a8b3c7}
 }
 .grid74:has(>.camp404){display:grid;grid-template-columns:1fr;gap:14px;max-width:940px;margin:0 auto;align-items:start}
 @media(min-width:1180px){.grid74:has(>.camp404){grid-template-columns:1fr 1fr;max-width:1180px}}
+
+/* i402 Sample2 exact fix: single-column centered compact rows all widths,
+   logo left tile, middle same row, Details+Apply right, no rail duplicate */
+.grid3:has(>.camp404),.grid74:has(>.camp404){grid-template-columns:1fr!important;max-width:860px!important;margin:0 auto!important;gap:12px!important;width:100%}
+.rail340{display:none!important}
+.camp404{grid-template-columns:88px minmax(0,1fr) 118px!important;gap:14px!important;padding:14px 16px!important;min-height:0!important;height:auto!important;border-radius:18px;align-items:center!important}
+.camp404-logo{width:88px!important;height:88px!important;border-radius:15px}
+.camp404-title{font-size:18px!important}
+.camp404-sub{font-size:13.5px}
+.camp404-rate{margin-top:6px;white-space:nowrap}
+.camp404-rate b{font-size:20px}
+.camp404-meta{margin-top:5px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+.camp404-actions{gap:10px;align-self:center}
+.camp404-apply{min-height:44px}
+@media(max-width:640px){
+ .camp404{grid-template-columns:72px minmax(0,1fr) 92px!important;gap:11px!important;padding:12px!important}
+ .camp404-logo{width:72px!important;height:82px!important}
+ .camp404-title{font-size:16px!important}
+ .camp404-sub{font-size:12.5px}
+ .camp404-rate b{font-size:17px}
+ .camp404-meta{font-size:11px;gap:3px 7px}
+}
+@media(max-width:380px){
+ .camp404{grid-template-columns:60px minmax(0,1fr) 84px!important;gap:9px!important;padding:11px!important}
+ .camp404-logo{width:60px!important;height:76px!important}
+ .camp404-title{font-size:15px!important}
+ .camp404-details{font-size:13px}
+ .camp404-apply{font-size:13.5px;padding:0 8px}
+}
