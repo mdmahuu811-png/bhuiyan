@@ -276,7 +276,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       </div>
       <aside className="pay76-card sticky-card" id="apply314">
         {applyOnly355 && <div className="apply395-head">{/* i395 apply back/title/state */}
-          <Link href={`/campaigns/${id}`} className="camp76-back apply395-back"><LineIcon name="back" size={17} />{t("backCampaigns76")}</Link>
+          <Link href={(user || demo) ? "/dashboard/campaigns" : "/campaigns"} className="camp76-back apply395-back"><LineIcon name="back" size={17} />{t("backCampaigns76")}</Link>{/* i402 owner: Back to Campaigns returns to Browse list, not Details */}
           <h1 className="apply395-title">{c.title}</h1>
           <p className="apply395-sub">{c.brand} · <b>${campaignRate(c).toLocaleString("en-US")} {t("perMillion")}</b>{!sample221 && <> · {t("ends94")} {campaignDeadlineLabel(c)}</>}</p>
           {applied && !done && <div className="ok" role="status">{t("applied76")} — <Link href="/dashboard/my-work?view=applications" style={{fontWeight:800}}>{l.myApps}</Link></div>}
