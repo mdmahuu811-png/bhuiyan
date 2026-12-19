@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth, clearDeviceAccountState } from "@/lib/auth";
-import { fmtViews, pricePerMillion, campaignMaxCap, campaignRate, slotsRemaining, campaignDeadlineDays } from "@/lib/data";
+import { fmtViews, pricePerMillion, campaignRate, slotsRemaining, campaignDeadlineDays } from "@/lib/data";
 import { campaignDeadline402 } from "@/lib/deadline402"; // i402 card deadline agrees with lifecycle
 import { toast } from "@/components/widgets";
 import { LANGS, Lang, useLang } from "@/lib/i18n";
@@ -218,7 +218,7 @@ export function CreatorCard({ c }: { c: Creator }) {
   return (
     <article className="card creator" style={{ position: "relative" }}>
       <Link href={`/${c.username ?? c.id}`} className="card-stretch" aria-label={`View ${c.name}`} />
-      {saveErr401 && <span className="err" role="alert" style={{ position: "absolute", top: 52, right: 12, zIndex: 2, fontSize: 12 }}>{t("loadErr98")}</span>}{!demo243 && <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")}><LineIcon name="heart" size={20} filled={saved} /></button>}
+      {saveErr401 && <span className="err" role="alert" style={{ position: "absolute", top: 52, right: 12, zIndex: 2, fontSize: 12 }}>{t("loadErr98")}</span>}{!demo243 && <button className="heart" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? t("savedCamp74") : t("saveCamp74")}><LineIcon name="heart" size={20} filled={saved} /></button>}
       <div className="creator-cover"
         style={{ background: "#f5f3ff" }}>
         <div className="avatar" style={{ background: "#6d28d9" }}>{initials}</div>
@@ -296,7 +296,7 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
         <p className="camp404-rate"><b>${fmt107(campaignRate(c))}</b><small> {t("perMillion")}</small></p>
         <p className="camp404-meta">
           {!sample217 && !closed && slots > 0 && <span>{slots} {t("slots109")}</span>}
-          {!sample217 && <span>{endShort109 ? `${t("ends94")} ${endShort109}` : t("overdue87")}{dLeft109 >= 0 ? ` · ${dLeft109}${t("dLeft109")}` : ""}</span>}
+          {!sample217 && (endShort109 || dRaw109 !== 999) && <span>{endShort109 ? `${t("ends94")} ${endShort109}` : t("overdue87")}{dLeft109 >= 0 ? ` · ${dLeft109}${t("dLeft109")}` : ""}</span>} {/* i402 no-deadline (999 sentinel) never labelled overdue */}
           {(sample217 || closed || slots === 0) && <span className="camp404-status gray">{sample217 ? t("sampleCampaign402") : closed ? t("campaignClosed") : t("full84")}</span>}
         </p>
       </div>

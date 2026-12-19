@@ -16,12 +16,31 @@ type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome:
 export function PwaInstall() {
   useEffect(() => { // i397 global keyboard height var for modals/forms/chat
     const vv = window.visualViewport; if (!vv) return; let raf = 0;
+    // i402 Android back-dismiss: keyboard closes but input keeps focus,
+    // so :focus CSS alone hid the tabbar forever. Track real keyboard
+    // open->closed via visualViewport; once closed while still focused,
+    // suppress focus-based hiding until the field is tapped/focused again.
+    let kbWasOpen402 = false;
+    const editable402 = (el: EventTarget | null) => el instanceof HTMLElement
+      && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
     const apply = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      document.documentElement.style.setProperty("--kb397", kb > 120 ? `${kb}px` : "0px");
+      const open402 = kb > 120;
+      document.documentElement.style.setProperty("--kb397", open402 ? `${kb}px` : "0px");
+      document.body.classList.toggle("kb-open402", open402);
+      if (open402) { kbWasOpen402 = true; document.body.classList.remove("kb-closed402"); }
+      else if (kbWasOpen402) { kbWasOpen402 = false;
+        if (editable402(document.activeElement)) document.body.classList.add("kb-closed402"); }
     }); };
+    const refocus402 = (e: Event) => { if (editable402(e.target)) document.body.classList.remove("kb-closed402"); };
+    const focusOut402 = () => document.body.classList.remove("kb-closed402");
     vv.addEventListener("resize", apply); vv.addEventListener("scroll", apply); apply();
-    return () => { cancelAnimationFrame(raf); vv.removeEventListener("resize", apply); vv.removeEventListener("scroll", apply); };
+    document.addEventListener("focusin", refocus402); document.addEventListener("pointerdown", refocus402);
+    document.addEventListener("focusout", focusOut402);
+    return () => { cancelAnimationFrame(raf); vv.removeEventListener("resize", apply); vv.removeEventListener("scroll", apply);
+      document.removeEventListener("focusin", refocus402); document.removeEventListener("pointerdown", refocus402);
+      document.removeEventListener("focusout", focusOut402);
+      document.body.classList.remove("kb-open402", "kb-closed402"); };
   }, []);
   const { t, lang } = useLang(); const l314 = L314[lang] || L314.en;
   const [deferred, setDeferred] = useState<BIP | null>(null);

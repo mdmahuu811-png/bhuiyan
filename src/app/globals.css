@@ -8163,3 +8163,21 @@ html body .camp404-apply{min-height:42px!important;height:42px!important;line-he
  html body .camp404-logo{width:60px!important;height:60px!important}
  html body .camp404-title{font-size:14.5px!important}
 }
+
+/* i402 keyboard-dismiss + camp404 dark/tap: Android back closes the
+   keyboard while focus remains — tabbar/chat shell must come back.
+   Dark card follows site dark surface; heart tap area >=44px without
+   changing the owner-approved row layout. */
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ body.kb-closed402 .tab307{transform:none!important;visibility:visible!important;pointer-events:auto!important}
+ body.kb-closed402 .ifto58-page .mascot-chat.ifto206-full{bottom:calc(72px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 72px - env(safe-area-inset-bottom))}
+ body.kb-open402 .tab307{transform:translateY(110%);pointer-events:none;visibility:hidden}
+}
+html body .camp404-heart{position:relative;flex:none}
+html body .camp404-heart::after{content:"";position:absolute;inset:-9px}
+html[data-theme="dark"] .camp404{background:#17142b;border-color:#2a2640;box-shadow:none}
+html[data-theme="dark"] .camp404-logo{background:#211c3d;border-color:#2a2640}
+html[data-theme="dark"] .camp404-title a,html[data-theme="dark"] .camp404-rate,html[data-theme="dark"] .camp404-details{color:#f1edff!important}
+html[data-theme="dark"] .camp404-sub,html[data-theme="dark"] .camp404-meta,html[data-theme="dark"] .camp404-rate small{color:#a8a2c3}
+html[data-theme="dark"] .camp404-heart{background:#2a2145;color:#c4b5fd;border-color:#3b2d6b}
+@media(prefers-reduced-motion:reduce){body.kb-open402 .tab307,body.kb-closed402 .tab307{transition:none!important}}

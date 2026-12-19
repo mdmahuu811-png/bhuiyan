@@ -56,7 +56,7 @@ export default function P() {
   const days = (c: (typeof campaigns)[number]) => { const d = campaignDeadlineDays(c); return Number.isFinite(d) ? d : 9999; }; // i103 invalid deadline never scrambles sort
   const alias314: Record<string, string> = { hashi: "comedy", moja: "comedy", khabar: "food", ranna: "food", khela: "sports", cricket314: "cricket", saj: "beauty", rup: "beauty", porashona: "education", shikkha: "education", gan: "music", gaan: "music", poshak: "fashion", jama: "fashion", shari: "fashion", mobile: "gadget", phone: "gadget", gram: "village", bebsha: "business", byabsha: "business", nach: "dance", byayam: "fitness" } // i314 pass9 taxonomy aliases; // i314 Banglish search aliases, curated
   const q314 = q.trim().toLowerCase().split(/\s+/).map((w) => alias314[w] || w).join(" ");
-  const shown = campaigns.filter((c) => (savedOnly107 || campaignDeadlineDays(c) >= 0) && // i402 expired/invalid never lead Browse
+  const shown = campaigns.filter((c) => campaignDeadlineDays(c) >= 0 && // i402 expired/invalid never in Browse, Saved view included
     (!qualify314 || (myPlats314.length > 0 && myPlats314.some((mp) => (c.platform ?? "").includes(mp)) && !appliedIds.includes(c.id))) && // i314 I-qualify = linked platform + not yet applied, real profile data only
     (!cat || c.category === cat) && (!plat || (c.platform ?? "").includes(plat)) &&
     (!savedOnly107 || savedIds.includes(c.id)) && // i107 saved-only view
@@ -66,7 +66,7 @@ export default function P() {
       : sort === "slots" ? slotsRemaining(b) - slotsRemaining(a) : days(a) - days(b));
   const dead230 = new Set((real ?? []).filter((a) => ["withdrawn","withdraw","rejected","declined","not selected","expired","cancelled","canceled"].includes(normStatus98(a.status))).map((a) => a.campaignId)); // i230 server withdrawn/rejected beats stale local Applied
   const appliedSet = new Set([...appliedIds.filter((id) => !dead230.has(id)), ...(real ?? []).filter((a) => !["withdrawn","withdraw","rejected","declined","not selected","expired","cancelled","canceled"].includes(normStatus98(a.status))).map((a) => a.campaignId).filter((id) => typeof id === "string" && id)]); // i108 empty campaignId never marks applied
-  const savedCount107 = campaigns.filter((c) => savedIds.includes(c.id)).length; // i107 stale saved ids never inflate count
+  const savedCount107 = campaigns.filter((c) => savedIds.includes(c.id) && campaignDeadlineDays(c) >= 0).length; // i402 saved count matches shown (expired excluded) // i107 stale saved ids never inflate count
   const closing314 = campaigns.filter((c) => { const d = campaignDeadlineDays(c); return Number.isFinite(d) && d >= 0 && d <= 7 && !c.id.startsWith("demo-") && !c.id.startsWith("sample-"); }).length; // i314 real closing-soon only, sample never counted
   const clearFilters = () => { setQ(""); setCat(""); setPlat(""); setSort("new"); setSavedOnly107(false); setQualify314(false); };
   useEffect(() => { try { const u = new URL(window.location.href); // i314 URL state sync, no navigation

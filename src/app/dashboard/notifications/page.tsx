@@ -17,6 +17,28 @@ import { LineIcon } from "@/components/line-icon";
 
 const demoNotifs: NotifDoc[] = demoNotifications.map((n, i) => ({ id: "demo-n" + i, icon: n.icon, text: n.text, href: "/dashboard", read: false, when: n.when }));
 
+
+const sig402 = (s: SavedSearch) => JSON.stringify([s.kind, s.q, s.cats, s.plats, s.locs, s.maxBudget, s.minFollowers, s.minViews]);
+// i402 one malformed device entry never drops the whole saved list:
+// non-object rows are skipped, arrays/numbers are sanitised per row.
+const parseDevice402 = (key: string): SavedSearch[] => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || "[]") as unknown;
+    if (!Array.isArray(raw)) return [];
+    const strs402 = (v: unknown) => Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+    const num402 = (v: unknown) => { const n = Number(v || 0); return Number.isFinite(n) && n > 0 ? n : 0; };
+    return raw.flatMap((d, i) => d && typeof d === "object" && !Array.isArray(d)
+      ? [{ id: "device-" + i, kind: String((d as Record<string, unknown>).kind || "creators"),
+          q: String((d as Record<string, unknown>).q || ""),
+          cats: strs402((d as Record<string, unknown>).cats), plats: strs402((d as Record<string, unknown>).plats),
+          locs: strs402((d as Record<string, unknown>).locs),
+          maxBudget: num402((d as Record<string, unknown>).maxBudget),
+          minFollowers: num402((d as Record<string, unknown>).minFollowers),
+          minViews: num402((d as Record<string, unknown>).minViews) }]
+      : []);
+  } catch { return []; }
+};
+
 export default function P() {
   const { user, demo } = useAuth(); const { t, lang } = useLang();
   const L275 = { en:{sub:"Orders, verification, payouts and saved-search matches.",unread:"unread",loading:"Loading your notifications…",empty:"No notifications yet — order, verification and payout updates will appear here.",push:"Push delivery is not switched on yet — check this page and the bell for updates."}, bn:{sub:"অর্ডার, যাচাই, payout আর saved-search match।",unread:"unread",loading:"আপনার নোটিফিকেশন লোড হচ্ছে…",empty:"এখনো কোনো নোটিফিকেশন নেই — অর্ডার, যাচাই আর payout update এখানে আসবে।",push:"Push delivery এখনো চালু হয়নি — update-এর জন্য এই page আর bell দেখুন।"}, hi:{sub:"ऑर्डर, सत्यापन, payout और saved-search match।",unread:"unread",loading:"आपकी सूचनाएँ लोड हो रही हैं…",empty:"अभी कोई सूचना नहीं — ऑर्डर, सत्यापन और payout update यहाँ आएँगे।",push:"Push delivery अभी चालू नहीं है — update के लिए यह page और bell देखें।"}, ne:{sub:"अर्डर, प्रमाणीकरण, payout र saved-search match।",unread:"unread",loading:"तपाईंका सूचना लोड हुँदैछ…",empty:"अहिलेसम्म कुनै सूचना छैन — अर्डर, प्रमाणीकरण र payout update यहाँ आउनेछन्।",push:"Push delivery अझै चालु छैन — update का लागि यो page र bell हेर्नुहोस्।"} }[lang] || {sub:"Orders, verification, payouts and saved-search matches.",unread:"unread",loading:"Loading your notifications…",empty:"No notifications yet — order, verification and payout updates will appear here.",push:"Push delivery is not switched on yet — check this page and the bell for updates."}; // i275 localised guard-page strings
@@ -45,12 +67,7 @@ export default function P() {
       // i402 merge: this account's device-saved searches (Firestore save may
       // have failed) show alongside synced ones, deduped by payload; another
       // account's local list is never read (uid-scoped key).
-      let device402: SavedSearch[] = [];
-      try { const raw402 = JSON.parse(localStorage.getItem(`bhuiyan-saved-searches:${user.uid}`) || "[]") as Record<string, unknown>[];
-        device402 = raw402.map((d, i) => ({ id: "device-" + i, kind: String(d.kind || "creators"), q: String(d.q || ""),
-          cats: (d.cats as string[]) || [], plats: (d.plats as string[]) || [], locs: (d.locs as string[]) || [],
-          maxBudget: Number(d.maxBudget || 0), minFollowers: Number(d.minFollowers || 0), minViews: Number(d.minViews || 0) })); } catch { device402 = []; }
-      const sig402 = (s: SavedSearch) => JSON.stringify([s.kind, s.q, s.cats, s.plats, s.locs, s.maxBudget, s.minFollowers, s.minViews]);
+      const device402 = parseDevice402(`bhuiyan-saved-searches:${user.uid}`);
       const merged402 = [...saved, ...device402.filter((d) => !saved.some((s) => sig402(s) === sig402(d)))];
       if (merged402.length) {
         setAlertsLive(saved.length > 0);
@@ -62,15 +79,8 @@ export default function P() {
   // Device-saved searches (logged out / rules undeployed) still match client-side.
   useEffect(() => {
     if (user) return;
-    try {
-      const raw = JSON.parse(localStorage.getItem("bhuiyan-saved-searches") || "[]") as Record<string, unknown>[];
-      const saved: SavedSearch[] = raw.map((d, i) => ({
-        id: "device-" + i, kind: String(d.kind || "creators"), q: String(d.q || ""),
-        cats: (d.cats as string[]) || [], plats: (d.plats as string[]) || [], locs: (d.locs as string[]) || [],
-        maxBudget: Number(d.maxBudget || 0), minFollowers: Number(d.minFollowers || 0), minViews: Number(d.minViews || 0),
-      }));
-      setAlerts(saved.map((s) => { const m = matchSavedSearch(s, demoCreators, demoCampaigns); return { s, creators: m.creators.length, campaigns: m.campaigns.length }; }));
-    } catch { /* none */ }
+    const saved = parseDevice402("bhuiyan-saved-searches");
+    setAlerts(saved.map((s) => { const m = matchSavedSearch(s, demoCreators, demoCampaigns); return { s, creators: m.creators.length, campaigns: m.campaigns.length }; }));
   }, [user]);
   async function markOne(n: NotifDoc) {
     const prev266 = notifs;
@@ -86,10 +96,33 @@ export default function P() {
     if (live && unread.length) { try { await markAllNotificationsRead(unread); if (uidRef402.current === forUid402) setStatus394({msg:t("markAll73")}); } catch { if (uidRef402.current !== forUid402) return; setNotifs((v) => v.map((x) => unread.includes(x.id) ? (prev266.find((p) => p.id === x.id) ?? x) : x)); setStatus394({msg:L266,err:true}); } } // i266 rollback, retry-safe; overnight-local only affected rows
   }
   async function removeAlert(id: string) {
-    const prev398 = alerts; setAlerts(alerts.filter((a) => a.s.id !== id));
+    const prev398 = alerts; const target402 = alerts.find((a) => a.s.id === id)?.s;
+    setAlerts(alerts.filter((a) => a.s.id !== id));
     const forUid402 = uid402;
-    if (alertsLive && !id.startsWith("device-")) { try { await deleteSavedSearch(id); if (uidRef402.current === forUid402) setStatus394({msg:"Alert removed"}); } catch { if (uidRef402.current !== forUid402) return; setAlerts((v) => v.some((a) => a.s.id === id) ? v : [...prev398.filter((a) => a.s.id === id), ...v]); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } } // overnight-local restore only removed alert, never next account list
-    else { try { const localKey402 = uid402 ? `bhuiyan-saved-searches:${uid402}` : "bhuiyan-saved-searches"; const raw = JSON.parse(localStorage.getItem(localKey402) || "[]") as unknown[]; const idx = Number(id.replace("device-","")); if (!Number.isInteger(idx)) throw new Error("bad id"); localStorage.setItem(localKey402, JSON.stringify(raw.filter((_,i)=>i!==idx))); setStatus394({msg:"Alert removed"}); } catch { setAlerts(prev398); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } } // i401 removed only when persisted
+    // i402 deletion resurrection fix: removing a synced alert must also
+    // delete the same-payload device copy, or it resurfaces next load.
+    // Snapshot first so a failed remote delete restores both copies.
+    const localKey402 = uid402 ? `bhuiyan-saved-searches:${uid402}` : "bhuiyan-saved-searches";
+    let localSnapshot402: string | null = null;
+    try {
+      localSnapshot402 = localStorage.getItem(localKey402);
+      if (target402) {
+        const kept402 = parseDevice402(localKey402).filter((d) => sig402(d) !== sig402(target402));
+        localStorage.setItem(localKey402, JSON.stringify(kept402.map(({ id: _id402, ...rest402 }) => rest402)));
+      }
+    } catch { /* device copy optional; remote delete still attempted */ }
+    const restore402 = () => {
+      try { if (localSnapshot402 === null) localStorage.removeItem(localKey402);
+        else localStorage.setItem(localKey402, localSnapshot402); } catch { /* best effort */ }
+      if (uidRef402.current !== forUid402) return;
+      setAlerts((v) => v.some((a) => a.s.id === id) ? v : [...prev398.filter((a) => a.s.id === id), ...v]);
+      setStatus394({msg:"Could not remove — restored. Please try again.",err:true});
+    };
+    if (alertsLive && !id.startsWith("device-")) {
+      try { await deleteSavedSearch(id); if (uidRef402.current === forUid402) setStatus394({msg:"Alert removed"}); }
+      catch { restore402(); } // overnight-local restore only removed alert, never next account list
+    } else if (target402) setStatus394({msg:"Alert removed"});
+    else restore402();
   }
   const unread = notifs.filter((n) => !n.read).length;
   useEffect(() => { try { const nav = navigator as unknown as { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> }; // i314 icon badge = unread inbox, cleared at zero
